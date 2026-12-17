@@ -191,7 +191,7 @@
   name_type: historiographic
   founder: null
   founder_legendary: false
-  leit_names: [ "Блейддин", "Риваллон", "Мередит" ]
+  leit_names: [ "Бледдин", "Ривалон", "Мередит" ]
   coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
   claims:
     - field: existence

@@ -1,5 +1,7 @@
 # Альба (Шотландия) на 1 сентября 1066 г. (12 §2.2.4). Все записи — ai_draft (агент bi1066).
 # Не включён епископ Фотад II (роль в 1066 г. не подтверждена).
+# Ревью (s3/bi1066-rev): исключён Домналл, сын Малькольма (†1085, AU) — рождение до 1.9.1066 не засвидетельствовано,
+# мать не установлена, поэтому и «историческое рождение» (12 §1.4.2 п. 2, §1.5.3) невозможно; правило то же, что для Ульфа, сына Гарольда.
 
 - id: ch.malcolm_iii
   names:
@@ -181,58 +183,6 @@
       note: "Заложник у Вильгельма с 1072 г.; на 1066 — при дворе отца [ИГРА]"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
-- id: ch.domnall_mmc
-  names:
-    period: { lang: sga, text: "Domnall mac Maíl Choluim" }
-    ru: "Домналл"
-    en: "Domnall mac Maíl Choluim"
-  sex: m
-  birth: { edtf: "XXXX", game: "1062-07-01", rule: inferred, is_assumption: true }
-  death: "1085"
-  father: ch.malcolm_iii
-  dynasty: dyn.dunkeld
-  culture: scottish_gaelic
-  faith: chr_latin
-  start_states:
-    "1066":
-      alive: true
-      location: cty.forteviot
-      liege: null
-      court: ch.malcolm_iii
-  significance: { tier: S3 }
-  reliability: B
-  is_assumption: true
-  category: historical
-  claims:
-    - field: names
-      value: "Domnall mac Maíl Choluim"
-      reliability: A
-      sources:
-        - { src: src.au, locus: "s.a. 1085" }
-    - field: birth
-      value: "XXXX"
-      reliability: C
-      sources:
-        - { src: src.au, locus: "s.a. 1085" }
-      note: "Дата рождения неизвестна; игровая 1062 [ДОП]; мать не установлена (вероятно, Ингибьёрг — в пакет не внесено)"
-    - field: death
-      value: "1085"
-      reliability: A
-      sources:
-        - { src: src.au, locus: "s.a. 1085" }
-    - field: father
-      value: "ch.malcolm_iii"
-      reliability: A
-      sources:
-        - { src: src.au, locus: "s.a. 1085" }
-    - field: start_states
-      value: "сын короля"
-      reliability: B
-      sources:
-        - { src: src.duncan1975, locus: "[проверить]" }
-      note: "Родился до 1066 г. — B; при дворе отца [ИГРА]"
-  review: { state: ai_draft, authored_by: "agent:bi1066" }
-
 - id: ch.domnall_ban
   names:
     period: { lang: sga, text: "Domnall Bán mac Donnchada" }
@@ -327,9 +277,10 @@
         - { src: src.au, locus: "s.a. 1085" }
     - field: start_states
       value: "правитель Морея (держит cty.moray)"
-      reliability: B
+      reliability: C
       sources:
         - { src: src.au, locus: "s.a. 1085" }
+        - { src: src.asc, locus: "s.a. 1078 (рукопись D) [проверить]" }
         - { src: src.duncan1975, locus: "[проверить]" }
-      note: "Время начала правления в Морее не установлено; держание на 1066 — B (border decision в assignments)"
+      note: "Ревью: правление в Морее засвидетельствовано лишь в 1078 г. (ASC D, война с Малькольмом) и в некрологе 1085 г. (AU «rí Muireb»); кто правил Мореем в 1058–1078 гг., источники не сообщают — держание на 1.9.1066 C, журнал bd.1066.moray (12 §2.8 п. 3)"
   review: { state: ai_draft, authored_by: "agent:bi1066" }

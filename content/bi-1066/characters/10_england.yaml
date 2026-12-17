@@ -494,22 +494,24 @@
   culture: anglo_saxon
   faith: chr_latin
   significance: { tier: S3 }
-  reliability: B
-  is_assumption: false
+  reliability: C
+  is_assumption: true
   category: historical_birth
   claims:
     - field: names
       value: "Harold"
       reliability: B
       sources:
+        - { src: src.jw, locus: "s.a. 1098 [проверить]" }
         - { src: src.odnb, locus: "Harold Haroldson [проверить]" }
         - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Ревью: существование подтверждает только упоминание «Гарольда, сына короля Гарольда» в походе Магнуса Голоногого 1098 г. (JW) [B]"
     - field: birth
       value: "[1066-11..1067-06]"
-      reliability: B
+      reliability: C
       sources:
         - { src: src.barlow2002, locus: "[проверить]" }
-      note: "Сын Гарольда и Эалдгит, родился после смерти отца (зачат до 14.10.1066) — историческое рождение (12 §1.5.3)"
+      note: "Сын Гарольда и Эалдгит, родился после смерти отца (зачат до 14.10.1066) — историческое рождение (12 §1.5.3). Ревью: посмертное рождение и окно — реконструкция историографии (XIX–XX вв.), прямых свидетельств нет [C]"
     - field: father
       value: "ch.harold_ii"
       reliability: B
@@ -517,9 +519,10 @@
         - { src: src.barlow2002, locus: "[проверить]" }
     - field: mother
       value: "ch.ealdgyth"
-      reliability: B
+      reliability: C
       sources:
         - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Ревью: мать источниками не названа; Эалдгит — гипотеза историков (альтернатива — Эдит Лебединая Шея) [C]"
   review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Историческое рождение: в мир дня 0 не входит; появляется, если Эалдгит жива (12 §2.2.1)" }
 
 - id: ch.gyrth
@@ -1327,11 +1330,12 @@
         - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
     - field: start_states
       value: "эрл Нортгемптона и Хантингдона (держит cty.leicester)"
-      reliability: B
+      reliability: C
       sources:
         - { src: src.williams1995, locus: "[проверить]" }
         - { src: src.odnb, locus: "Waltheof [проверить]" }
-      note: "Статус эрла на 1066 г. — B (12 §2.2.1)"
+        - { src: src.asc, locus: "s.a. 1066 (рукопись D; отъезд Вильгельма в Нормандию весной 1067 г.) [проверить]" }
+      note: "Ревью: впервые назван эрлом среди англичан, увезённых Вильгельмом в Нормандию весной 1067 г. (ASC D); пожалование эрлдома в 1065 г. или Гарольдом в 1066 г. — вывод историографии («вероятно»), а не свидетельство. Статус на 1.9.1066 — C (в 12 §2.2.1 — B)"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - id: ch.oswulf_bam
@@ -1340,7 +1344,7 @@
     ru: "Освульф"
     en: "Oswulf of Bamburgh"
   sex: m
-  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  birth: { edtf: "XXXX", game: "1040-07-01", rule: inferred, is_assumption: true }
   death: "1067"
   dynasty: dyn.bamburgh
   culture: anglo_saxon
@@ -1366,7 +1370,7 @@
       reliability: B
       sources:
         - { src: src.symeon, locus: "[проверить]" }
-      note: "Дата рождения неизвестна; сын Эадульфа (†1041); игровая — 30 лет на старте для держателя (12 §1.4.3) [ДОП]"
+      note: "Дата рождения неизвестна; сын Эадульфа (†1041), значит, родился не позже ≈ 1042. Ревью: в 1065 г. Симеон называет его юношей (adolescens) [проверить формулировку] — игровая дата сдвинута с 1036 на 1040 (12 §1.4.3: ближайшее к ограничениям значение) [ДОП]"
     - field: death
       value: "1067"
       reliability: A

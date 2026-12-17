@@ -46,7 +46,7 @@
         - { src: src.asc, locus: "s.a. 1063 (рукопись D) [проверить]" }
         - { src: src.jw, locus: "s.a. 1063" }
         - { src: src.maund1991, locus: "[проверить]" }
-      note: "После гибели Гриффида (1063) Гарольд и Тостиг отдали Гвинед и Поуис его единоутробным братьям Бледдину и Ривалону, принёсшим клятвы королю Эдуарду (JW)"
+      note: "После гибели Грифида (1063) Гарольд и Тостиг отдали Гвинед и Поуис его единоутробным братьям Бледдину и Ривалону, принёсшим клятвы королю Эдуарду (JW)"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - id: ch.rhiwallon
@@ -193,7 +193,7 @@
 - id: ch.caradog_ag
   names:
     period: { lang: wlm, text: "Caradog ap Gruffudd" }
-    ru: "Карадог ап Гриффид"
+    ru: "Карадог ап Грифид"
     en: "Caradog ap Gruffudd"
   sex: m
   birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
@@ -374,7 +374,7 @@
 - id: ch.gruffudd_ap_cynan
   names:
     period: { lang: wlm, text: "Gruffudd ap Cynan" }
-    ru: "Гриффид ап Кинан"
+    ru: "Грифид ап Кинан"
     en: "Gruffudd ap Cynan"
   sex: m
   birth: { edtf: "1055~", rule: approx_year, is_assumption: true }

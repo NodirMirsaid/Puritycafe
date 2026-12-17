@@ -199,11 +199,11 @@
   claims:
     - field: holder
       value: ch.waltheof
-      reliability: B
+      reliability: C
       sources:
         - { src: src.williams1995, locus: "[проверить]" }
         - { src: src.odnb, locus: "Waltheof [проверить]" }
-      note: "Вальтеоф — эрл Нортгемптона и Хантингдона ≈ 1065 [B]; держание целого графства (Лестер, Бедфорд, Нортгемптон) — упрощение [ИГРА]; альтернатива — домен Эдвина (12 §5.2.1, «[проверить]»)"
+      note: "Вальтеоф — эрл Нортгемптона и Хантингдона ≈ 1065 (ревью: эрлом впервые назван весной 1067 г., ASC D; на 1.9.1066 — C); держание целого графства (Лестер, Бедфорд, Нортгемптон) — упрощение [ИГРА]; альтернатива — домен Эдвина (12 §5.2.1, «[проверить]»)"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - county: cty.tamworth
@@ -471,7 +471,7 @@
       sources:
         - { src: src.byt, locus: "s.a. 1063 [проверить]" }
         - { src: src.jw, locus: "s.a. 1063 [проверить]" }
-      note: "После гибели Грифида ап Лливелина (1063) Гвинед и Поуис получили Блейддин и Риваллон; присягнули Гарольду и Эдуарду (JW) [B для вассалитета]"
+      note: "После гибели Грифида ап Лливелина (1063) Гвинед и Поуис получили Бледдин и Ривалон; присягнули Гарольду и Эдуарду (JW) [B для вассалитета]"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - county: cty.powys
@@ -488,7 +488,7 @@
       sources:
         - { src: src.byt, locus: "s.a. 1063, 1069 [проверить]" }
         - { src: src.maund1991, locus: "[проверить]" }
-      note: "Соправитель Блейддина; раздел Гвинед — Блейддину, Поуис — Риваллону — упрощение [ИГРА]"
+      note: "Соправитель Бледдина; раздел Гвинед — Бледдину, Поуис — Ривалону — упрощение [ИГРА]"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - county: cty.seisyllwg
@@ -651,14 +651,15 @@
   culture: scottish_gaelic
   faith: chr_latin
   holdings: [ castle, town, temple ]
+  border_decision: bd.1066.moray
   claims:
     - field: holder
       value: ch.mael_snechtai
-      reliability: B
+      reliability: C
       sources:
         - { src: src.au, locus: "s.a. 1085" }
         - { src: src.asc, locus: "s.a. 1078 (рукопись D) [проверить]" }
-      note: "AU 1085: «rí Muireb»; в 1078 г. Малькольм воевал с ним (ASC D) — независимость от короля скоттов [B]; начало правления — [проверить]"
+      note: "AU 1085: «rí Muireb»; в 1078 г. Малькольм воевал с ним (ASC D). Ревью: правитель Морея в 1058–1078 гг. не засвидетельствован; держание Маэл Снехтаем на 1.9.1066 и независимость от короля скоттов — C; журнал bd.1066.moray, альтернатива — домен Малькольма III (12 §2.8 п. 3)"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - county: cty.argyll

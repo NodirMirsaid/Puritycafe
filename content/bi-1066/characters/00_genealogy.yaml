@@ -337,7 +337,7 @@
         - { src: src.ov, locus: "[проверить]" }
         - { src: src.maund1991, locus: "[проверить]" }
       note: "Эалдгит, дочь Эльфгара, — вдова Грифида (12 §2.2.1); брак ≈ 1057 [B]"
-  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: первый муж Эалдгит, единоутробный брат Блейддина и Риваллона" }
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: первый муж Эалдгит, единоутробный брат Бледдина и Ривалона" }
 
 - id: ch.duncan_i
   names:
