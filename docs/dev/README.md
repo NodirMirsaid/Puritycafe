@@ -25,8 +25,10 @@ dotnet run --project tools/mk-validate -- content --pack bi-1066    # пакет
 dotnet run --project tools/mk-validate -- content --pack bi-867 --update-id-snapshot   # переснять .ids-snapshot (VAL-P01), только без ошибок ID
 dotnet run --project tools/mk-sim -c Release -- --content content --scenario bi-867 --years 10 --seeds 5 --out out/
 dotnet run --project tools/mk-sim -c Release -- --scenario bi-867 --years 50 --seeds 5 --verify --out out/50y   # демография и коридоры экономики
+dotnet run --project tools/mk-sim -c Release -- --scenario bi-867 --years 100 --seeds 5 --verify --out out/100y # долгий прогон: коридор родов и населения (L-08)
 dotnet run --project tools/mk-sim -c Release -- --scenario bi-1066 --years 10 --seeds 3 --verify --out out/1066
 dotnet run --project tools/mk-export/src -- --pack bi-867 --years 20 --seed 42    # снимок для docs/prototype/data/bi-867.json (жизненный цикл включён; так же bi-1066)
+python3 -m http.server 8767 -d docs & node docs/prototype/check.js http://127.0.0.1:8767/prototype/   # проверка прототипа (Playwright), затем пережать PNG в 128 цветов
 ```
 
 Ключи `mk-sim` спринта 3:
@@ -34,6 +36,8 @@ dotnet run --project tools/mk-export/src -- --pack bi-867 --years 20 --seed 42  
 - `--life chronicle|free|off|none` — режим истории жизненного цикла (DYN-01); `none` — только экономика, как в v0;
 - `--historical-deaths` — опция «исторические смерти» режима «Летопись»;
 - `--require-sane` — код выхода 4, если сид вышел из коридора вменяемости демографии.
+
+С спринта 4 в `summary.txt` добавлены: наследования по закону и по запасному пути (избрание, женская линия, вакансии), повторные браки и «люди времени» (поток dynasty); сводка экономики по всем сидам — медианы казны в МД12 и долей валового по рангу и индекс накопления мира по сидам (поток econ_sinks).
 
 Вывод `mk-sim`:
 
@@ -70,15 +74,15 @@ CI (`.github/workflows/ci.yml`) выполняет шаги в таком пор
 | `src/MK.Sim` | `World`: таблицы сущностей (Character, Dynasty, House, Title, County, Holding, Army), таблицы правителей, имён и беременностей, `ComputeHash()`, инварианты 07 §16.2; тик `Simulation`; экономика v1 и бюджет ИИ (`Economy/`); жизненный цикл DYN-01 и временное наследование (`Life/`); таблицы баланса, коридоры и демография (`Balance/`, `Life/DemographyLoader`); загрузчик дня 0 `Loading/WorldLoader` |
 | `tests/MK.*.Tests` | xUnit-тесты, net8.0 |
 | `tools/mk-validate` | CLI `HistoryValidator` (net8.0), см. `content/README.md` |
-| `tools/mk-sim` | Headless-стенд (net8.0): сценарий из пакета (`bi-867`, `bi-1066`), N лет, M сидов → CSV, хеши, демография и проверка коридоров экономики, см. `docs/dev/sprint-3-demo.md` |
-| `tools/mk-export` | JSON-снимок пакета после N лет (`mk.export.snapshot/1`) для веб-прототипа; `src/` — CLI, `tests/` — тесты детерминизма и формы, `data/place-lonlat.csv` — временные координаты |
+| `tools/mk-sim` | Headless-стенд (net8.0): сценарий из пакета (`bi-867`, `bi-1066`), N лет, M сидов → CSV, хеши, демография и проверка коридоров экономики, см. `docs/dev/sprint-3-demo.md`, `docs/dev/sprint-4-demo.md` |
+| `tools/mk-export` | JSON-снимок пакета после N лет с жизненным циклом (`mk.export.snapshot/2`: `life_events`, `born_characters`, `county_changes`, `ruler_changes`) для веб-прототипа; `src/` — CLI, `tests/` — тесты детерминизма и формы, `data/place-lonlat.csv` — временные координаты |
 | `docs/prototype` | Статический прототип на JS по дизайн-системе: данные из `mk-export`, проверка `check.js` (Playwright), скриншоты, см. `docs/prototype/README.md` |
 | `tools/testvectors` | Эталонный генератор тест-векторов `Fx` на Python (точная арифметика) |
 | `tools/codegen` | Генератор `EntityIds.cs` |
 | `tools/schema` | Проверка YAML по JSON Schema (`validate_content.py`) |
 | `content/` | YAML-данные (пакеты `bi-867`, `bi-1066`, образец `_sample`; в пакете также `births_arrivals.yaml`, `name_pools/`, `id_migrations.yaml`, `.ids-snapshot`), JSON Schema, реестр источников |
-| `balance/` | Таблицы баланса (`economy.yaml`, CSV), коридоры `corridors.yaml`, демография `demography.yaml` и значения дня 0 `start_867.yaml`, `start_1066.yaml`, см. `balance/README.md` |
-| `docs/dev/` | Заметки разработчиков: `sprint-1-2-demo.md`, `review-sprint-1-2.md`, заметки потоков спринта 3 `s3-*.md`, итог `sprint-3-demo.md`, ADR в `adr/` |
+| `balance/` | Таблицы баланса (`economy.yaml`, CSV), коридоры `corridors.yaml`, демография `demography.yaml` (схема `/2`), законы наследования `succession.yaml` и значения дня 0 `start_867.yaml`, `start_1066.yaml`, см. `balance/README.md` |
+| `docs/dev/` | Заметки разработчиков: `sprint-1-2-demo.md`, `review-sprint-1-2.md`, заметки потоков спринта 3 `s3-*.md`, итог `sprint-3-demo.md`, заметки потоков спринта 4 `s4-*.md`, итог `sprint-4-demo.md`, ADR в `adr/` |
 | `unity/` | Оболочка Unity 6: `src/` подключается как локальный UPM-пакет, сборки — через `.asmdef` с `noEngineReferences: true`. См. `unity/README.md` |
 
 Общие настройки задаются в `Directory.Build.props`.
@@ -250,7 +254,7 @@ var sim = new Simulation(lw.World, balance);
 | Тест | Сценарий | Эталон |
 |---|---|---|
 | `GoldenTests` | Синтетический мир, сид 42, 10 лет, скрипт команд | `tests/MK.Sim.Tests/Golden/synthetic_seed42_10y.txt` |
-| `Bi867GoldenTests` | `content/bi-867` + `balance/`, сид 42, 10 лет (867–877), без команд, с жизненным циклом (режим «Летопись») | `tests/MK.Sim.Tests/Golden/bi867_seed42_10y.txt` (финал `0x8909AB4BF05EA2C1` после спринта 4, поток dynasty: законы наследования и «Сваха», `docs/dev/s4-dynasty.md`) |
+| `Bi867GoldenTests` | `content/bi-867` + `balance/`, сид 42, 10 лет (867–877), без команд, с жизненным циклом (режим «Летопись») | `tests/MK.Sim.Tests/Golden/bi867_seed42_10y.txt` (день 0 `0x4A3BA846BCCA4332`, финал `0x4255FB53947AD1E3` после интеграции спринта 4: законы наследования и «Сваха», стоки золота, ростеры и генеалогия, `docs/dev/sprint-4-demo.md`) |
 
 Эталон `bi-867` содержит хеш дня 0, хеш на каждое 1 января и финальный хеш. Его меняет любая правка `content/bi-867`, `balance/*`, загрузчика или систем симуляции. Так и задумано: golden ловит непреднамеренные изменения правил (SIM-07).
 
@@ -271,6 +275,6 @@ git diff tests/MK.Sim.Tests/Golden/       # проверить, что изме�
 - Загрузчик дня 0 из `.mkpak` вместо YAML (SIM-16, с S1).
 - `dev_start_867.csv` вместо заглушки Обжитости по классу плотности (`balance/start_867.yaml`).
 - «Выборный стол» как отдельный закон, смена закона (`05` §9.3), регентство (`05` §9.6), «Сваха» игрока. Законы наследования (DYN-02), «Сваха» ИИ (DYN-04) и регулятор населения (L-08) сделаны в спринте 4 — `docs/dev/s4-dynasty.md`.
-- Стоки золота (войны, наёмники, события, Великие стройки) — без них казна выходит из коридоров `11` §10.4 (`docs/dev/s3-econ.md`).
-- Сводный список открытых вопросов — `docs/dev/sprint-3-demo.md` §8.
+- Военный сток золота и наёмники ИИ: стройки ИИ, Великие стройки и пиры-сток избытка сделаны в спринте 4 (`docs/dev/s4-econ-sinks.md`), но у малых богатых держав (Дублин) казна выходит из коридора `11` §10.4, а доля строек — выше §10.3.
+- Сводный список открытых вопросов — `docs/dev/sprint-4-demo.md` §9 (спринт 3 — `sprint-3-demo.md` §8).
 - Unity-проект в `unity/` (сейчас только `Packages/manifest.json`) и кроссплатформенный golden на IL2CPP (SIM-12).

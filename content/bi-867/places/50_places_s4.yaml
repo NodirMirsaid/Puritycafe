@@ -1291,6 +1291,7 @@
       sources:
         - { src: src.au, locus: "s.a. 544 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Cluain moccu Nóis" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Clonmacnoise [проверить]" }
       note: "Обитель св. Киарана, главная церковь Миде; усыпальница королей Кланн Холмайн"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1308,6 +1309,7 @@
       sources:
         - { src: src.au, locus: "s.a. 549 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Cluain Iraird" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Clonard [проверить]" }
       note: "Обитель св. Финниана"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1325,6 +1327,7 @@
       sources:
         - { src: src.au, locus: "s.a. 804, 807" }
         - { src: src.herbert1988, locus: "[проверить страницу]" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Kells [проверить]" }
       note: "Новая обитель общины Колумбы (с 807 г.); с Ионой связан спор о местопребывании аббата Ферадаха на 1.1.867 (RV-12 celt)"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1382,6 +1385,7 @@
       sources:
         - { src: src.au, locus: "s.a. 833 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Sláine" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Slane [проверить]" }
       note: "Обитель на холме Слейн в Бреге"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1399,6 +1403,7 @@
       sources:
         - { src: src.au, locus: "[проверить год]" }
         - { src: src.hogan1910, locus: "s.v. Daimliacc" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Duleek [проверить]" }
       note: "Обитель св. Киана в Бреге"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1416,6 +1421,7 @@
       sources:
         - { src: src.au, locus: "s.a. 827 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Lusca" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Lusk [проверить]" }
       note: "Обитель в Бреге, сожжённая северянами (827)"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1433,6 +1439,7 @@
       sources:
         - { src: src.au, locus: "[проверить год]" }
         - { src: src.hogan1910, locus: "s.v. Mainistir Buiti" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Monasterboice [проверить]" }
       note: "Обитель св. Буйте"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1473,6 +1480,7 @@
       sources:
         - { src: src.au, locus: "s.a. 639 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Cell Dara" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Kildare [проверить]" }
       note: "Обитель св. Бригиты, главная церковь Лейнстера"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1490,6 +1498,7 @@
       sources:
         - { src: src.au, locus: "s.a. 618 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Glenn Dá Locha" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Glendalough [проверить]" }
       note: "Обитель св. Кевина (Коэмгена)"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1507,6 +1516,7 @@
       sources:
         - { src: src.au, locus: "[проверить год]" }
         - { src: src.hogan1910, locus: "s.v. Ferna" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Ferns [проверить]" }
       note: "Обитель св. Маэдока, главная церковь Уи Хеннселайг"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1524,6 +1534,7 @@
       sources:
         - { src: src.au, locus: "[проверить год]" }
         - { src: src.hogan1910, locus: "s.v. Cell Ausaili" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Killashee [проверить]" }
       note: "Церковь св. Аусайле (Секундина) у Нааса"
     - field: lonlat
       value: "-6.6500, 53.2000"
@@ -1547,6 +1558,7 @@
       sources:
         - { src: src.au, locus: "[проверить год]" }
         - { src: src.hogan1910, locus: "s.v. Finnglas" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Finglas [проверить]" }
       note: "Обитель «céli Dé» к северу от Дуйблинна"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1564,6 +1576,7 @@
       sources:
         - { src: src.au, locus: "s.a. 792 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Tamlachta" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Tallaght [проверить]" }
       note: "Обитель Маэл Руайна (†792), центр движения «céli Dé»"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1597,6 +1610,7 @@
       sources:
         - { src: src.au, locus: "s.a. 558 [проверить]" }
         - { src: src.au, locus: "s.a. 824 [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Bangor [проверить]" }
       note: "Обитель св. Комгалла; разграблена северянами (824)"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1614,6 +1628,7 @@
       sources:
         - { src: src.au, locus: "s.a. 579 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Mag Bile" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Movilla [проверить]" }
       note: "Обитель св. Финниана в Уладе"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1631,6 +1646,7 @@
       sources:
         - { src: src.au, locus: "[проверить год]" }
         - { src: src.hogan1910, locus: "s.v. Lugmad" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Louth [проверить]" }
       note: "Обитель св. Мохты"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1671,6 +1687,7 @@
       sources:
         - { src: src.au, locus: "s.a. 546 [проверить]" }
         - { src: src.herbert1988, locus: "[проверить страницу]" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Derry [проверить]" }
       note: "Обитель общины Колумбы в земле Кенел Эогайн"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1688,6 +1705,7 @@
       sources:
         - { src: src.au, locus: "[проверить год]" }
         - { src: src.hogan1910, locus: "s.v. Imblech Ibair" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Emly [проверить]" }
       note: "Обитель св. Айльбе, главная церковь Мунстера наряду с Кашелом"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1705,6 +1723,7 @@
       sources:
         - { src: src.au, locus: "s.a. 638 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Les Mór" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Lismore [проверить]" }
       note: "Обитель св. Мо-Хуту (†637/638)"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1722,6 +1741,7 @@
       sources:
         - { src: src.au, locus: "[проверить год]" }
         - { src: src.hogan1910, locus: "s.v. Corcach" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Cork [проверить]" }
       note: "Обитель св. Финбарра; набеги северян в 820-х гг. [проверить]"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1739,6 +1759,7 @@
       sources:
         - { src: src.au, locus: "s.a. 549 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Tír Dá Glas" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Terryglass [проверить]" }
       note: "Обитель св. Колума мокку Кримтайнн"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1756,6 +1777,7 @@
       sources:
         - { src: src.au, locus: "s.a. 600 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Achad Bó" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Aghaboe [проверить]" }
       note: "Обитель св. Каннеха, главная церковь Осрайге"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
@@ -1773,5 +1795,6 @@
       sources:
         - { src: src.au, locus: "s.a. 577 [проверить]" }
         - { src: src.hogan1910, locus: "s.v. Cluain Ferta Brénainn" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Clonfert [проверить]" }
       note: "Обитель св. Брендана"
   review: { state: ai_draft, authored_by: "agent:places-gen" }

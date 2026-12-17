@@ -350,7 +350,7 @@
       value: "ch.wulfthryth"
       reliability: B
       sources:
-        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+        - { src: src.sawyer1968, locus: "S 340 (Wulfthryth regina — подтверждено по каталогу Electronic Sawyer, s4/en-lay R-13)" }
       note: "«Wulfthryth regina» в списке свидетелей грамоты 868 г.; жена Этельреда — вероятно (B)"
     - field: start_states
       value: "kgd.wessex с 0865"
@@ -387,19 +387,19 @@
       value: "Wulfþryþ"
       reliability: B
       sources:
-        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+        - { src: src.sawyer1968, locus: "S 340 (Wulfthryth regina — подтверждено по каталогу Electronic Sawyer, s4/en-lay R-13)" }
       note: "«Wulfthryth regina» — свидетельница грамоты 868 г."
     - field: birth
       value: "XXXX"
       reliability: B
       sources:
-        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+        - { src: src.sawyer1968, locus: "S 340 (Wulfthryth regina — подтверждено по каталогу Electronic Sawyer, s4/en-lay R-13)" }
       note: "Дата рождения неизвестна; игровая — 25 лет на старте (12 §1.4.3)"
     - field: spouses
       value: "ch.aethelred_i"
       reliability: B
       sources:
-        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+        - { src: src.sawyer1968, locus: "S 340 (Wulfthryth regina — подтверждено по каталогу Electronic Sawyer, s4/en-lay R-13)" }
       note: "Брак выводится из титула regina при короле Этельреде (B)"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
