@@ -1,0 +1,379 @@
+# Пул имён Альбы (пиктские и гэльские имена, pictish_gaelic) пакета bi-867 (12 §1.5.1, §5.5). Поток s3/names, ai_draft.
+# Форма эпохи — гэльская форма «Анналов Ольстера» и «Хроники королей Альбы»; пиктские имена — в форме королевских
+# списков (src.mo_anderson1973). Пиктские имена после 840-х годов не засвидетельствованы, их окна закрыты IX в.
+# Окно first_attested..last_attested построено по конкретным носителям имени, названным в note
+# (первый и последний известный составителю носитель в источниках реестра), а не по полной выборке.
+# Поэтому окна узкие и подлежат расширению историком по справочникам (12 §1.5.1). frequency_band —
+# [оценка] составителя для всех записей. Имена без уверенного носителя в источниках не включались.
+# Цель §5.5 — 40 / 20. Женские имена Альбы до XI в. почти не сохранились: в пуле 2 имени.
+
+# ---------------------------------------------------------------- мужские (25)
+
+- name_period: "Cináed"
+  name_ru: "Кинаэд"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 843
+  last_attested: 1005
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 858" }
+    - { src: src.cka, locus: "[проверить]" }
+    - { src: src.au, locus: "s.a. 995 [проверить]" }
+  note: "Кинаэд, сын Айлпина (843–858); Кинаэд II (971–995); пиктская форма Ciniod — отдельной записью"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ailpín"
+  name_ru: "Айлпин"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 834
+  last_attested: 858
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.cka, locus: "[проверить]" }
+    - { src: src.au, locus: "s.a. 858" }
+  note: "Айлпин, отец Кинаэда (известен по отчеству сыновей); окно узкое [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Causantín"
+  name_ru: "Константин"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 789
+  last_attested: 997
+  frequency_band: mid
+  royal_only: true
+  src:
+    - { src: src.au, locus: "s.a. 820" }
+    - { src: src.au, locus: "s.a. 876" }
+    - { src: src.au, locus: "s.a. 952 [проверить]" }
+  note: "Константин, сын Фергуса (789–820); Константин I (862–876); II (900–943); III (995–997) — имя правящего дома"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Áed"
+  name_ru: "Аэд"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 839
+  last_attested: 878
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 839" }
+    - { src: src.au, locus: "s.a. 878" }
+  note: "Аэд, сын Боанты (†839); Аэд, сын Кинаэда (†878); широко употреблялось в Ирландии (пул irish)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Domnall"
+  name_ru: "Домналл"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 862
+  last_attested: 900
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 862" }
+    - { src: src.au, locus: "s.a. 900" }
+  note: "Домналл, сын Айлпина (†862); Домналл II (†900)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Giric"
+  name_ru: "Гирик"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 878
+  last_attested: 889
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.cka, locus: "[проверить]" }
+    - { src: src.mo_anderson1973, locus: "списки королей [проверить]" }
+  note: "Гирик, сын Дунгала (878–889); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Máel Coluim"
+  name_ru: "Маэл Колуим"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 943
+  last_attested: 1093
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.cka, locus: "[проверить]" }
+    - { src: src.au, locus: "s.a. 954 [проверить]" }
+    - { src: src.au, locus: "s.a. 1093 [проверить]" }
+  note: "Маэл Колуим I (943–954), II (1005–1034), III (1058–1093)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Dub"
+  name_ru: "Дуб"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 962
+  last_attested: 967
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.cka, locus: "[проверить]" }
+    - { src: src.au, locus: "s.a. 967 [проверить]" }
+  note: "Дуб, сын Маэл Колуима (962–967); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cuilén"
+  name_ru: "Кулен"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 967
+  last_attested: 971
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.cka, locus: "[проверить]" }
+    - { src: src.au, locus: "s.a. 971" }
+  note: "Кулен, сын Ильдульба (967–971); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ildulb"
+  name_ru: "Ильдульб"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 954
+  last_attested: 962
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.cka, locus: "[проверить]" }
+  note: "Скандинавское по происхождению имя в доме Альпина: Ильдульб, сын Константина (954–962); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Drest"
+  name_ru: "Дрест"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 834
+  last_attested: 837
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.mo_anderson1973, locus: "списки королей [проверить]" }
+  note: "Пиктское: Дрест, сын Константина (≈ 834–837); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Talorcan"
+  name_ru: "Талорган"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 834
+  last_attested: 837
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.mo_anderson1973, locus: "списки королей [проверить]" }
+  note: "Пиктское: Талорган, сын Утола (≈ 834–837); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Onuist"
+  name_ru: "Унуист"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 729
+  last_attested: 834
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 761" }
+    - { src: src.mo_anderson1973, locus: "списки королей [проверить]" }
+  note: "Пиктское (гэльск. Óengus): Унуист, сын Ургуиста (729–761); Унуист, сын Фергуса (820–834)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eóganán"
+  name_ru: "Эоганан"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 836
+  last_attested: 839
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 839" }
+  note: "Эоганан (пикт. Uuen), сын Унуиста (836–839); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Uurad"
+  name_ru: "Урад"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 839
+  last_attested: 842
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.mo_anderson1973, locus: "списки королей [проверить]" }
+  note: "Пиктское (гэльск. Ferat): Урад, сын Баргойта (839–842); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Bridei"
+  name_ru: "Бриде"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 693
+  last_attested: 843
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 693" }
+    - { src: src.mo_anderson1973, locus: "списки королей [проверить]" }
+  note: "Пиктское: Бриде, сын Били (†693); Бриде, сын Урада (≈ 842–843)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ciniod"
+  name_ru: "Киниод"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 763
+  last_attested: 843
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 775 [проверить]" }
+    - { src: src.mo_anderson1973, locus: "списки королей [проверить]" }
+  note: "Пиктская форма имени Кинаэд: Киниод, сын Уредеха (763–775); Киниод, сын Урада (≈ 843)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Nechtan"
+  name_ru: "Нехтан"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 706
+  last_attested: 732
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. V, гл. 21" }
+    - { src: src.au, locus: "s.a. 732 [проверить]" }
+  note: "Пиктское: Нехтан, сын Дер-Илей (706–729, †732)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Conall"
+  name_ru: "Коналл"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 785
+  last_attested: 807
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 807 [проверить]" }
+  note: "Коналл, сын Тадга (785–789, †807); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Tuathal"
+  name_ru: "Туатал"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 865
+  last_attested: 865
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 865" }
+  note: "Туатал, сын Артгуса, первый епископ Фортриу (†865); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cellach"
+  name_ru: "Келлах"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 906
+  last_attested: 906
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.cka, locus: "[проверить]" }
+  note: "Епископ Келлах на собрании в Скуне (906); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Fothad"
+  name_ru: "Фотад"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 963
+  last_attested: 963
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 963 [проверить]" }
+  note: "Фотад, сын Брана, епископ островов Альбы (†963); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Flaithbertach"
+  name_ru: "Флайтбертах"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 873
+  last_attested: 873
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 873" }
+  note: "Флайтбертах, сын Муйрхертаха, настоятель Данкелда (†873); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Indrechtach"
+  name_ru: "Индрехтах"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 854
+  last_attested: 854
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 854" }
+  note: "Индрехтах, настоятель Ионы, убит в Англии (854); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Feradach"
+  name_ru: "Ферадах"
+  sex: m
+  culture: pictish_gaelic
+  first_attested: 880
+  last_attested: 880
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 880 [проверить]" }
+  note: "Ферадах, настоятель Ионы (†880) [проверить]; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+# ---------------------------------------------------------------- женские (2)
+
+- name_period: "Máel Muire"
+  name_ru: "Маэл Муйре"
+  sex: f
+  culture: pictish_gaelic
+  first_attested: 913
+  last_attested: 913
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 913" }
+  note: "Маэл Муйре, дочь Кинаэда (†913); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Der-Ilei"
+  name_ru: "Дер-Илей"
+  sex: f
+  culture: pictish_gaelic
+  first_attested: 697
+  last_attested: 729
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.mo_anderson1973, locus: "списки королей [проверить]" }
+  note: "Пиктское женское: мать королей Бриде и Нехтана; окно вне фильтра ±100 лет для 867 г. — запись для кодекса"
+  review: { state: ai_draft, authored_by: "agent:names" }

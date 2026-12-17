@@ -1,0 +1,595 @@
+# Пул имён датчан и северян в Англии (norse_danish) пакета bi-867 (12 §1.5.1, §5.5). Поток s3/names, ai_draft.
+# Форма эпохи (name_period): форма современного событиям источника IX–XI вв. (ASC, Этельвеард), если имя там есть
+# (так рекомендует замечание H-02); иначе — заглавная древнескандинавская форма словаря Феллоуз-Йенсен (src.fellows_jensen1968).
+# Нормализованная древнескандинавская форма указана в note. Русская форма — принятая (Ивар, Хальфдан, Гутрум, Олаф).
+# Окно first_attested..last_attested построено по конкретным носителям имени, названным в note
+# (первый и последний известный составителю носитель в источниках реестра), а не по полной выборке.
+# Поэтому окна узкие и подлежат расширению историком по справочникам (12 §1.5.1). frequency_band —
+# [оценка] составителя для всех записей. Имена без уверенного носителя в источниках не включались.
+# Цель §5.5 — 60 / 30. Женских имён скандинавок в источниках по Британии до XI в. почти нет: в пуле 2 имени.
+# Нужна резервная культура для женщин (12 §1.5.2 а) — см. docs/dev/s3-names.md.
+
+# ---------------------------------------------------------------- мужские (40)
+
+- name_period: "Ingwær"
+  name_ru: "Ивар"
+  sex: m
+  culture: norse_danish
+  first_attested: 869
+  last_attested: 910
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 878" }
+    - { src: src.abbo, locus: "[проверить]" }
+    - { src: src.aethelweard, locus: "кн. IV [проверить]" }
+  note: "Др.-сканд. Ívarr; Hinguar у Аббона; Ингвер — брат Хальфдана (ASC 878); Ингвер, павший при Теттенхолле (910) [проверить]. Ирл. форма Ímar — в пуле norse_gaelic"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Healfdene"
+  name_ru: "Хальфдан"
+  sex: m
+  culture: norse_danish
+  first_attested: 871
+  last_attested: 910
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 871" }
+    - { src: src.asc, locus: "s.a. 876" }
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+  note: "Др.-сканд. Hálfdan; Хальфдан, вождь Великого войска (871–877); король Хальфдан, павший при Теттенхолле (910)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ubba"
+  name_ru: "Убба"
+  sex: m
+  culture: norse_danish
+  first_attested: 869
+  last_attested: 878
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.abbo, locus: "[проверить]" }
+    - { src: src.hsc, locus: "[проверить]" }
+  note: "Др.-сканд. Ubbi; Hubba у Аббона; ASC 878 называет лишь «брата Ивара и Хальфдана»; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Bagsecg"
+  name_ru: "Багсек"
+  sex: m
+  culture: norse_danish
+  first_attested: 871
+  last_attested: 871
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 871" }
+  note: "Король Багсек, павший при Эшдауне (871); др.-сканд. *Bakskegg — реконструкция; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Sidroc"
+  name_ru: "Сидрок"
+  sex: m
+  culture: norse_danish
+  first_attested: 871
+  last_attested: 871
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 871" }
+  note: "Ярлы Сидрок Старый и Сидрок Молодой (†871, Эшдаун); др.-сканд. форма спорна; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Osbearn"
+  name_ru: "Осберн"
+  sex: m
+  culture: norse_danish
+  first_attested: 871
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 871" }
+    - { src: src.fellows_jensen1968, locus: "s.v. Ásbjǫrn [проверить]" }
+  note: "Др.-сканд. Ásbjǫrn; ярл Осберн (†871, Эшдаун); держатели Книги Страшного суда [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Fræna"
+  name_ru: "Френа"
+  sex: m
+  culture: norse_danish
+  first_attested: 871
+  last_attested: 871
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 871" }
+    - { src: src.fellows_jensen1968, locus: "s.v. Fræni [проверить]" }
+  note: "Ярл Френа (†871, Эшдаун); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Hareld"
+  name_ru: "Харальд"
+  sex: m
+  culture: norse_danish
+  first_attested: 871
+  last_attested: 1066
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 871" }
+    - { src: src.asc, locus: "s.a. 1066" }
+  note: "Др.-сканд. Haraldr; ярл Харальд (†871, Эшдаун); Харальд Суровый (†1066)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Guþrum"
+  name_ru: "Гутрум"
+  sex: m
+  culture: norse_danish
+  first_attested: 875
+  last_attested: 890
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 875" }
+    - { src: src.asc, locus: "s.a. 890" }
+  note: "Др.-сканд. Guþormr; король Гутрум (875–890); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Oscytel"
+  name_ru: "Осцетел"
+  sex: m
+  culture: norse_danish
+  first_attested: 875
+  last_attested: 971
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 875" }
+    - { src: src.asc, locus: "s.a. 971 [проверить]" }
+  note: "Др.-сканд. Ásketill; король Осцетел (875); архиепископ Осцетел Йоркский (956–971), датского происхождения"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Anwend"
+  name_ru: "Анвенд"
+  sex: m
+  culture: norse_danish
+  first_attested: 875
+  last_attested: 875
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 875" }
+  note: "Король Анвенд (875); др.-сканд. Ǫnundr / Anundr — отождествление вероятное; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Hæsten"
+  name_ru: "Хестен"
+  sex: m
+  culture: norse_danish
+  first_attested: 882
+  last_attested: 896
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 892–896" }
+    - { src: src.ann_vedastini, locus: "s.a. 882 [проверить]" }
+  note: "Др.-сканд. Hásteinn; Хестен (Alstingus во франкских анналах, 882; в Англии 892–896); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eowils"
+  name_ru: "Эовилс"
+  sex: m
+  culture: norse_danish
+  first_attested: 910
+  last_attested: 910
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - { src: src.aethelweard, locus: "кн. IV [проверить]" }
+  note: "Король Эовилс (†910, Теттенхолл); др.-сканд. Auðgísl / Jóvils — спорно; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ohtor"
+  name_ru: "Оттар"
+  sex: m
+  culture: norse_danish
+  first_attested: 910
+  last_attested: 915
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - { src: src.asc, locus: "s.a. 914 [проверить]" }
+  note: "Др.-сканд. Óttarr; ярл Охтор (Теттенхолл, 910); ярл Охтор в набеге на Северн (914/915)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Hroald"
+  name_ru: "Хроальд"
+  sex: m
+  culture: norse_danish
+  first_attested: 914
+  last_attested: 915
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 914 [проверить]" }
+  note: "Др.-сканд. Hróaldr; ярл Хроальд, набег на Северн (914/915); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Scurfa"
+  name_ru: "Скурфа"
+  sex: m
+  culture: norse_danish
+  first_attested: 910
+  last_attested: 910
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+  note: "Ярл Скурфа (†910, Теттенхолл); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Oþulf"
+  name_ru: "Отульф"
+  sex: m
+  culture: norse_danish
+  first_attested: 910
+  last_attested: 910
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+  note: "Хольд Отульф (†910, Теттенхолл); др.-сканд. Auðulfr; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Benesing"
+  name_ru: "Бенесинг"
+  sex: m
+  culture: norse_danish
+  first_attested: 910
+  last_attested: 910
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+  note: "Хольд Бенесинг (†910, Теттенхолл); чтение имени — [проверить]; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Agmund"
+  name_ru: "Агмунд"
+  sex: m
+  culture: norse_danish
+  first_attested: 910
+  last_attested: 910
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+  note: "Хольд Агмунд (†910, Теттенхолл); др.-сканд. Ǫgmundr; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Þurferð"
+  name_ru: "Турферт"
+  sex: m
+  culture: norse_danish
+  first_attested: 910
+  last_attested: 917
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - { src: src.asc, locus: "s.a. 917 [проверить]" }
+  note: "Др.-сканд. Þórfrøðr; хольд Турферт (†910); ярл Турферт подчинился Эдуарду (917/921)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Anlaf"
+  name_ru: "Олаф"
+  sex: m
+  culture: norse_danish
+  first_attested: 910
+  last_attested: 994
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - { src: src.asc, locus: "s.a. 937" }
+    - { src: src.asc, locus: "s.a. 994 [проверить]" }
+  note: "Др.-сканд. Óláfr; Анлаф Чёрный (†910); Анлаф (Брунанбург, 937); Анлаф — Олаф Трюггвасон (991–994). Ирл. форма Amlaíb — в пуле norse_gaelic"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Guþferð"
+  name_ru: "Гутфрит"
+  sex: m
+  culture: norse_danish
+  first_attested: 895
+  last_attested: 927
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.aethelweard, locus: "кн. IV, s.a. 895 [проверить]" }
+    - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - { src: src.asc, locus: "s.a. 927 [проверить]" }
+  note: "Др.-сканд. Guðrøðr; король Гутфрит Йоркский (†895); хольд Гутферт (†910); Гутфрит, изгнанный из Йорка (927)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eohric"
+  name_ru: "Эохрик"
+  sex: m
+  culture: norse_danish
+  first_attested: 902
+  last_attested: 954
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 905 [проверить]" }
+    - { src: src.asc, locus: "s.a. 948–954 [проверить]" }
+  note: "Др.-сканд. Eiríkr; король Восточной Англии Эохрик (†902); Эйрик Кровавая Секира в Йорке (Yric, 948–954)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Þurcytel"
+  name_ru: "Тюркетиль"
+  sex: m
+  culture: norse_danish
+  first_attested: 915
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 915 [проверить]" }
+    - { src: src.fellows_jensen1968, locus: "s.v. Þorketill [проверить]" }
+  note: "Др.-сканд. Þorketill; ярл Тюркетиль в Бедфорде (914/915); Торкель Высокий (1009–1017); держатели Книги Страшного суда"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Rægnald"
+  name_ru: "Рагнальд"
+  sex: m
+  culture: norse_danish
+  first_attested: 919
+  last_attested: 944
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 923 [проверить]" }
+    - { src: src.asc, locus: "s.a. 944 [проверить]" }
+  note: "Др.-сканд. Rǫgnvaldr; Рагнальд в Йорке (919–921); Рагнальд, сын Гутфрита (944). Ирл. форма Ragnall — в пуле norse_gaelic"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Þored"
+  name_ru: "Торед"
+  sex: m
+  culture: norse_danish
+  first_attested: 966
+  last_attested: 992
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 966" }
+    - { src: src.asc, locus: "s.a. 992 [проверить]" }
+  note: "Др.-сканд. Þórðr; Торед, сын Гуннера, разорил Уэстморленд (966); элдормен Торед Йоркский"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Gunner"
+  name_ru: "Гуннар"
+  sex: m
+  culture: norse_danish
+  first_attested: 966
+  last_attested: 966
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 966" }
+  note: "Др.-сканд. Gunnarr; отец Тореда (966); окно узкое; в Книге Страшного суда — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ulfcytel"
+  name_ru: "Ульфкетиль"
+  sex: m
+  culture: norse_danish
+  first_attested: 1004
+  last_attested: 1016
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1004" }
+    - { src: src.asc, locus: "s.a. 1016" }
+  note: "Др.-сканд. Ulfketill; Ульфкетиль Восточноанглийский (1004–1016)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Swegen"
+  name_ru: "Свен"
+  sex: m
+  culture: norse_danish
+  first_attested: 994
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 994" }
+    - { src: src.asc, locus: "s.a. 1013" }
+    - { src: src.fellows_jensen1968, locus: "s.v. Sveinn [проверить]" }
+  note: "Др.-сканд. Sveinn; Свен Вилобородый (994–1014); Свен Годвинсон; держатели Книги Страшного суда"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cnut"
+  name_ru: "Кнут"
+  sex: m
+  culture: norse_danish
+  first_attested: 1013
+  last_attested: 1035
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1013" }
+    - { src: src.asc, locus: "s.a. 1035" }
+  note: "Др.-сканд. Knútr; король Кнут; ранний носитель — Кнут из Йорка (монеты ≈ 900) — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Siward"
+  name_ru: "Сивард"
+  sex: m
+  culture: norse_danish
+  first_attested: 1041
+  last_attested: 1055
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1054–1055 [проверить]" }
+  note: "Др.-сканд. Sigvarðr; эрл Сивард Нортумбрийский (†1055)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Tostig"
+  name_ru: "Тостиг"
+  sex: m
+  culture: norse_danish
+  first_attested: 1055
+  last_attested: 1066
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1065–1066" }
+  note: "Др.-сканд. Tosti; эрл Тостиг (1055–1066)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Beorn"
+  name_ru: "Бьёрн"
+  sex: m
+  culture: norse_danish
+  first_attested: 1049
+  last_attested: 1049
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1049 [проверить]" }
+  note: "Др.-сканд. Bjǫrn; эрл Беорн Эстридсон (†1049); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ketill"
+  name_ru: "Кетиль"
+  sex: m
+  culture: norse_danish
+  first_attested: 1066
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.fellows_jensen1968, locus: "s.v. Ketill" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Частое имя держателей Книги Страшного суда в Данелаге; ранние носители — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Arnketill"
+  name_ru: "Аркетиль"
+  sex: m
+  culture: norse_danish
+  first_attested: 1066
+  last_attested: 1086
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.fellows_jensen1968, locus: "s.v. Arnketill" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Archil Книги Страшного суда (Йоркшир)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Grímr"
+  name_ru: "Грим"
+  sex: m
+  culture: norse_danish
+  first_attested: 1066
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.fellows_jensen1968, locus: "s.v. Grímr" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Держатели Книги Страшного суда; топонимы на Grims-"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Tóki"
+  name_ru: "Токи"
+  sex: m
+  culture: norse_danish
+  first_attested: 1066
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.fellows_jensen1968, locus: "s.v. Tóki" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Tochi Книги Страшного суда"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ulfr"
+  name_ru: "Ульф"
+  sex: m
+  culture: norse_danish
+  first_attested: 1066
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.fellows_jensen1968, locus: "s.v. Ulfr" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Держатели Книги Страшного суда"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ormr"
+  name_ru: "Орм"
+  sex: m
+  culture: norse_danish
+  first_attested: 1055
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.fellows_jensen1968, locus: "s.v. Ormr" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Орм, сын Гамаля (солнечные часы Кёркдейла, 1055–1065); держатели Книги Страшного суда"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Gamall"
+  name_ru: "Гамаль"
+  sex: m
+  culture: norse_danish
+  first_attested: 1055
+  last_attested: 1086
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.fellows_jensen1968, locus: "s.v. Gamall" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Гамаль, отец Орма (Кёркдейл); держатели Книги Страшного суда"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+# ---------------------------------------------------------------- женские (2)
+
+- name_period: "Gunnhild"
+  name_ru: "Гуннхильд"
+  sex: f
+  culture: norse_danish
+  first_attested: 1044
+  last_attested: 1066
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1044 [проверить]" }
+    - { src: src.fellows_jensen1968, locus: "s.v. Gunnhildr [проверить]" }
+  note: "Др.-сканд. Gunnhildr; Гуннхильд, племянница Кнута, изгнана (1044) [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Gyþa"
+  name_ru: "Гита"
+  sex: f
+  culture: norse_danish
+  first_attested: 1019
+  last_attested: 1068
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1067 [проверить]" }
+    - { src: src.jw, locus: "[проверить]" }
+  note: "Др.-сканд. Gyða; Гита, дочь Торкеля, жена эрла Годвине"
+  review: { state: ai_draft, authored_by: "agent:names" }

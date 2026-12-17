@@ -1,0 +1,2396 @@
+# Исторические рождения и пришельцы пакета bi-867, 867–917 (12 §1.5.3–1.5.4, §2.1.9, §5.1; 09 §C.0.3).
+# Поток s3/names, все записи — ai_draft (authored_by: agent:names).
+#
+# Рождения — только дети, у которых ОБА родителя есть в пакете (characters.yaml или этот файл): VAL-C22.
+# Потомки S0–S2 с неизвестной матерью (Хивел Добрый, Константин II, Домналл II, дети Фланна Синны и Кербалла
+# и др.) сюда не внесены — список в docs/dev/s3-names.md (нужны записи матерей, хотя бы historical_unnamed).
+# Пришельцы — лица, не происходящие от стартовых персонажей или с неизвестным отцом (12 §1.5.4).
+#
+# Игровая дата рождения пришельца без известного года выведена по 12 §1.4.3: появление в роли − 20 лет
+# (мужчины), − 18 (жёны), − 35 (клирики: по строке «35 — для епископа», [оценка]); везде is_assumption.
+# Неуверенные локусы помечены «[проверить]».
+
+# ================================================================ рождения (16)
+
+- id: ch.aethelflaed
+  kind: birth
+  names:
+    period: { lang: ang, text: "Æþelflæd" }
+    ru: "Этельфлед"
+    en: "Æthelflæd"
+  sex: f
+  birth_window: { edtf: "0870~", rule: approx_year, is_assumption: true }
+  death: "0918-06-12"
+  father: ch.alfred
+  mother: ch.ealhswith
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Альфред и Эалсвит живы и в браке (брак — 868 г., Ассер гл. 29)"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+      note: "Ассер называет её первенцем Альфреда и Эалсвит"
+    - field: father
+      value: "ch.alfred"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: mother
+      value: "ch.ealhswith"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: birth_window
+      value: "0870~"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asser, locus: "гл. 29, 75 [проверить]" }
+        - { src: src.keynes_lapidge1983, locus: "комментарий к гл. 75 [проверить]" }
+      note: "Год не назван; первенец после брака 868 г. — 12 §2.1.9: 870~ (B)"
+    - field: death
+      value: "0918-06-12"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 918 (Мерсийский регистр) [проверить]" }
+      note: "«За двенадцать ночей до середины лета» в Тамуорте"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.edward_elder
+  kind: birth
+  names:
+    period: { lang: ang, text: "Eadweard" }
+    ru: "Эдуард"
+    en: "Edward the Elder"
+  codex_epithets: [ "Старший" ]
+  sex: m
+  birth_window: { edtf: "0874~", rule: approx_year, is_assumption: true }
+  death: "0924-07-17"
+  father: ch.alfred
+  mother: ch.ealhswith
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Альфред и Эалсвит живы и в браке (брак — 868 г., Ассер гл. 29)"
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: father
+      value: "ch.alfred"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: mother
+      value: "ch.ealhswith"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: birth_window
+      value: "0874~"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+        - { src: src.keynes_lapidge1983, locus: "комментарий к гл. 75 [проверить]" }
+      note: "Год рождения в источниках не назван; 12 §2.1.9: 874~ (B). Прозвище «Старший» — позднее (X в. и позже), только кодекс"
+    - field: death
+      value: "0924-07-17"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 924 [проверить]" }
+      note: "Умер в Фарндоне"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aethelgifu
+  kind: birth
+  names:
+    period: { lang: ang, text: "Æþelgifu" }
+    ru: "Этельгифу"
+    en: "Æthelgifu"
+  sex: f
+  birth_window: { edtf: "[0874..0880]", rule: interval_mid, is_assumption: true }
+  father: ch.alfred
+  mother: ch.ealhswith
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Альфред и Эалсвит живы и в браке (брак — 868 г., Ассер гл. 29)"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75, 98 [проверить]" }
+      note: "Третий ребёнок у Ассера; аббатиса основанного Альфредом монастыря в Шефтсбери"
+    - field: father
+      value: "ch.alfred"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: mother
+      value: "ch.ealhswith"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: birth_window
+      value: "[0874..0880]"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+      note: "Год не назван; окно — между Эдуардом (874~) и младшими детьми по порядку перечня Ассера [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aelfthryth
+  kind: birth
+  names:
+    period: { lang: ang, text: "Ælfþryþ" }
+    ru: "Эльфтрит"
+    en: "Ælfthryth"
+  sex: f
+  birth_window: { edtf: "[0875..0882]", rule: interval_mid, is_assumption: true }
+  death: "0929"
+  father: ch.alfred
+  mother: ch.ealhswith
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Альфред и Эалсвит живы и в браке (брак — 868 г., Ассер гл. 29)"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+      note: "Четвёртый ребёнок у Ассера; позднее жена Балдуина II Фландрского"
+    - field: father
+      value: "ch.alfred"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: mother
+      value: "ch.ealhswith"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: birth_window
+      value: "[0875..0882]"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+      note: "Год не назван; окно по порядку перечня Ассера [оценка]"
+    - field: death
+      value: "0929"
+      reliability: B
+      sources:
+        - { src: src.keynes_lapidge1983, locus: "комментарий к гл. 75 [проверить]" }
+      note: "Год смерти — по фламандской традиции [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aethelweard_a
+  kind: birth
+  names:
+    period: { lang: ang, text: "Æþelweard" }
+    ru: "Этельвеард"
+    en: "Æthelweard"
+  sex: m
+  birth_window: { edtf: "[0877..0886]", rule: interval_mid, is_assumption: true }
+  death: { edtf: "[0920..0922]", rule: interval_mid, is_assumption: true }
+  father: ch.alfred
+  mother: ch.ealhswith
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Альфред и Эалсвит живы и в браке (брак — 868 г., Ассер гл. 29)"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+      note: "Младший сын Альфреда, отдан в школу (Ассер)"
+    - field: father
+      value: "ch.alfred"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: mother
+      value: "ch.ealhswith"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: birth_window
+      value: "[0877..0886]"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+      note: "Год не назван; младший ребёнок, при написании «Жизни» (893) — школьник [оценка]"
+    - field: death
+      value: "[0920..0922]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 922 [проверить]" }
+      note: "Смерть «брата короля Эдуарда» — год в рукописях расходится [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aethelhelm_aetheling
+  kind: birth
+  names:
+    period: { lang: ang, text: "Æþelhelm" }
+    ru: "Этельхельм"
+    en: "Æthelhelm, son of Æthelred I"
+  sex: m
+  birth_window: { edtf: "[0867..0871]", rule: interval_mid, is_assumption: true }
+  father: ch.aethelred_i
+  mother: ch.wulfthryth
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Этельред I и Вульфтрит живы и в браке; если историк датирует рождение до 1 января 867 г., запись переходит в characters.yaml"
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+      note: "Назван в завещании Альфреда «сыном брата» вместе с Этельвольдом"
+    - field: father
+      value: "ch.aethelred_i"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+        - { src: src.yorke1990, locus: "[проверить]" }
+      note: "Завещание называет его сыном брата Альфреда; отец — Этельред I (единственный брат, оставивший сыновей) — вывод историографии"
+    - field: mother
+      value: "ch.wulfthryth"
+      reliability: C
+      sources:
+        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+      note: "Вульфтрит — королева Этельреда I в грамоте 868 г.; её материнство не засвидетельствовано прямо"
+    - field: birth_window
+      value: "[0867..0871]"
+      reliability: C
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+      note: "В 871 г. сыновья Этельреда были малолетними [оценка]; рождение до 867 г. не исключено"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aethelwold_aetheling
+  kind: birth
+  names:
+    period: { lang: ang, text: "Æþelwold" }
+    ru: "Этельвольд"
+    en: "Æthelwold ætheling"
+  sex: m
+  birth_window: { edtf: "[0867..0871]", rule: interval_mid, is_assumption: true }
+  death: "0902"
+  father: ch.aethelred_i
+  mother: ch.wulfthryth
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Этельред I и Вульфтрит живы и в браке; если историк датирует рождение до 1 января 867 г., запись переходит в characters.yaml"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 900 [проверить]" }
+        - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+      note: "Захватил Уимборн после смерти Альфреда (899), бежал к датчанам Нортумбрии"
+    - field: father
+      value: "ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 900 [проверить]" }
+      note: "ASC: «сын брата его отца» (о короле Эдуарде)"
+    - field: mother
+      value: "ch.wulfthryth"
+      reliability: C
+      sources:
+        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+      note: "Вульфтрит — королева Этельреда I в грамоте 868 г.; её материнство не засвидетельствовано прямо"
+    - field: birth_window
+      value: "[0867..0871]"
+      reliability: C
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+      note: "В 871 г. сыновья Этельреда были малолетними [оценка]; рождение до 867 г. не исключено"
+    - field: death
+      value: "0902"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 905 [проверить]" }
+      note: "Пал в битве при Холме; год в рукописях ASC — 902–905"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aelfwynn
+  kind: birth
+  names:
+    period: { lang: ang, text: "Ælfwynn" }
+    ru: "Эльфвинн"
+    en: "Ælfwynn"
+  sex: f
+  birth_window: { edtf: "[0886..0900]", rule: interval_mid, is_assumption: true }
+  father: ch.aethelred_lord
+  mother: ch.aethelflaed
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Этельред, правитель Мерсии, и Этельфлед живы и в браке (брак — после 886 г. [проверить])"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 919 (Мерсийский регистр) [проверить]" }
+      note: "«Дочь Этельреда, господина мерсийцев» лишена власти и увезена в Уэссекс (919); имя — Эльфвинн"
+    - field: father
+      value: "ch.aethelred_lord"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 919 (Мерсийский регистр) [проверить]" }
+    - field: mother
+      value: "ch.aethelflaed"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 919 (Мерсийский регистр) [проверить]" }
+        - { src: src.wm_gr, locus: "кн. II, § 125 [проверить]" }
+    - field: birth_window
+      value: "[0886..0900]"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+      note: "Год не назван; окно — от брака родителей до правдоподобного предела [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aethelstan
+  kind: birth
+  names:
+    period: { lang: ang, text: "Æþelstan" }
+    ru: "Этельстан"
+    en: "Æthelstan"
+  sex: m
+  birth_window: { edtf: "[0893..0895]", rule: interval_mid, is_assumption: true }
+  death: "0939-10-27"
+  father: ch.edward_elder
+  mother: ch.ecgwynn
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Эдуард жив; Экгвинн появилась (связь засвидетельствована поздними авторами)"
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 924–939 [проверить]" }
+    - field: father
+      value: "ch.edward_elder"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 924 [проверить]" }
+    - field: mother
+      value: "ch.ecgwynn"
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126, 131 [проверить]" }
+      note: "Имя матери — только у Уильяма Малмсберийского и поздних авторов; статус (жена или наложница) спорен"
+    - field: birth_window
+      value: "[0893..0895]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 133 [проверить]" }
+      note: "Уильям Малмсберийский: около 30 лет при воцарении (924/925)"
+    - field: death
+      value: "0939-10-27"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 940 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aelfweard
+  kind: birth
+  names:
+    period: { lang: ang, text: "Ælfweard" }
+    ru: "Эльфверд"
+    en: "Ælfweard"
+  sex: m
+  birth_window: { edtf: "[0901..0905]", rule: interval_mid, is_assumption: true }
+  death: "0924"
+  father: ch.edward_elder
+  mother: ch.aelfflaed
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Эдуард и Эльфлед живы и в браке (брак ≈ 899–901 [C])"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 924 [проверить]" }
+      note: "Умер в Оксфорде вскоре после отца (924)"
+    - field: father
+      value: "ch.edward_elder"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 924 [проверить]" }
+    - field: mother
+      value: "ch.aelfflaed"
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+    - field: birth_window
+      value: "[0901..0905]"
+      reliability: C
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Старший сын от второго брака отца [оценка]"
+    - field: death
+      value: "0924"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 924 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.eadwine_aetheling
+  kind: birth
+  names:
+    period: { lang: ang, text: "Eadwine" }
+    ru: "Эдвин"
+    en: "Edwin ætheling"
+  sex: m
+  birth_window: { edtf: "[0902..0915]", rule: interval_mid, is_assumption: true }
+  death: "0933"
+  father: ch.edward_elder
+  mother: ch.aelfflaed
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Эдуард и Эльфлед живы и в браке (брак ≈ 899–901 [C])"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 933 [проверить]" }
+      note: "Этелинг Эдвин утонул в море (933)"
+    - field: father
+      value: "ch.edward_elder"
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+    - field: mother
+      value: "ch.aelfflaed"
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+    - field: birth_window
+      value: "[0902..0915]"
+      reliability: C
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Год не назван [оценка]"
+    - field: death
+      value: "0933"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 933 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.eadgifu_edwardsdottir
+  kind: birth
+  names:
+    period: { lang: ang, text: "Eadgifu" }
+    ru: "Эадгифу"
+    en: "Eadgifu, wife of Charles the Simple"
+  sex: f
+  birth_window: { edtf: "[0901..0905]", rule: interval_mid, is_assumption: true }
+  father: ch.edward_elder
+  mother: ch.aelfflaed
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Эдуард и Эльфлед живы и в браке (брак ≈ 899–901 [C])"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.flodoard, locus: "s.a. 936 [проверить]" }
+      note: "Королева Эадгифу (Ottogeba), мать Людовика IV Заморского"
+    - field: father
+      value: "ch.edward_elder"
+      reliability: A
+      sources:
+        - { src: src.flodoard, locus: "s.a. 936 [проверить]" }
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+    - field: mother
+      value: "ch.aelfflaed"
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+    - field: birth_window
+      value: "[0901..0905]"
+      reliability: C
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Брак с Карлом Простоватым ≈ 919, сын Людовик род. ≈ 920 [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.eadgyth
+  kind: birth
+  names:
+    period: { lang: ang, text: "Eadgyþ" }
+    ru: "Эдит"
+    en: "Eadgyth (Edith), wife of Otto I"
+  sex: f
+  birth_window: { edtf: "[0908..0912]", rule: interval_mid, is_assumption: true }
+  father: ch.edward_elder
+  mother: ch.aelfflaed
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Эдуард и Эльфлед живы и в браке (брак ≈ 899–901 [C])"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Выдана за Оттона (будущего Оттона I) в 929/930 г.; современные ей немецкие источники в реестр пока не внесены"
+    - field: father
+      value: "ch.edward_elder"
+      reliability: A
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+    - field: mother
+      value: "ch.aelfflaed"
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+    - field: birth_window
+      value: "[0908..0912]"
+      reliability: C
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Год не назван [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.eadhild
+  kind: birth
+  names:
+    period: { lang: ang, text: "Eadhild" }
+    ru: "Эадхильд"
+    en: "Eadhild, wife of Hugh the Great"
+  sex: f
+  birth_window: { edtf: "[0902..0915]", rule: interval_mid, is_assumption: true }
+  father: ch.edward_elder
+  mother: ch.aelfflaed
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Эдуард и Эльфлед живы и в браке (брак ≈ 899–901 [C])"
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.flodoard, locus: "s.a. 926 [проверить]" }
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Брак Гуго Великого с дочерью короля Эдуарда (926); имя — у Уильяма Малмсберийского"
+    - field: father
+      value: "ch.edward_elder"
+      reliability: A
+      sources:
+        - { src: src.flodoard, locus: "s.a. 926 [проверить]" }
+    - field: mother
+      value: "ch.aelfflaed"
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+    - field: birth_window
+      value: "[0902..0915]"
+      reliability: C
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Год не назван [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.niall_glundub
+  kind: birth
+  names:
+    period: { lang: sga, text: "Niall" }
+    ru: "Ниалл"
+    epithet: "Глундуб"
+    en: "Niall Glúndub"
+  sex: m
+  birth_window: { edtf: "0870~", rule: approx_year, is_assumption: true }
+  death: "0919"
+  father: ch.aed_findliath
+  mother: ch.mael_muire
+  dynasty: dyn.cenel_eogain
+  culture: irish
+  faith: chr_united
+  condition_ru: "Аэд Финдлиах и Маэл Муйре живы и в браке"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 919" }
+      note: "Пал в битве с дублинскими северянами (Айлендбридж, 919)"
+    - field: father
+      value: "ch.aed_findliath"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 919" }
+      note: "«Ниалл, сын Аэда»"
+    - field: mother
+      value: "ch.mael_muire"
+      reliability: C
+      sources:
+        - { src: src.banshenchas, locus: "[проверить]" }
+      note: "Материнство Маэл Муйре — по «Banshenchas» (XII в.); в анналах не указано"
+    - field: birth_window
+      value: "0870~"
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 919" }
+      note: "Год рождения не назван; 12 §2.1.9: 870~ [оценка]"
+    - field: death
+      value: "0919"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 919" }
+      note: "День битвы (14 или 15 сентября) — [проверить]"
+    - field: names
+      value: "Niall"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 919 [проверить]" }
+        - { src: src.ocorrain_maguire1981, locus: "s.v. Niall [проверить]" }
+      note: "Прозвище Glúndub («Черноколенный») — 12 §1.5.6 считает современным эпохе [A]; проверить, есть ли оно в анналах X в."
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.eochaid_strath
+  kind: birth
+  names:
+    period: { lang: sga, text: "Eochaid" }
+    ru: "Эохайд"
+    en: "Eochaid son of Rhun"
+  historical_name_override: true
+  sex: m
+  birth_window: { edtf: "[0867..0872]", rule: interval_mid, is_assumption: true }
+  father: ch.rhun
+  mother: ch.dau_cinaed_rhun
+  dynasty: dyn.alt_clut
+  culture: cumbric
+  faith: chr_united
+  condition_ru: "Рун и дочь Кинаэда живы и в браке"
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "«Эохайд, сын Руна, короля бриттов, внук Кинаэда по дочери» правил с Гириком (878–889)"
+    - field: father
+      value: "ch.rhun"
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+    - field: mother
+      value: "ch.dau_cinaed_rhun"
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+    - field: birth_window
+      value: "[0867..0872]"
+      reliability: C
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Год не назван; в 878 г. Гирик — его «воспитатель и покровитель» (alumnus ordinatorque), т. е. Эохайд был юн [оценка]; толкование alumnus («воспитанник» или «воспитатель») в историографии спорно [проверить]"
+    - field: names
+      value: "Eochaid"
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Гэльское имя в стратклайдском доме (по материнской линии); пул cumbric его не содержит — historical_name_override (12 §1.5.2)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+# ================================================================ пришельцы (35)
+
+- id: ch.ecgberht_i_nb
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Ecgberht" }
+    ru: "Экгберт"
+    regnal_ru: "Экгберт I"
+    en: "Ecgberht I of Northumbria"
+  sex: m
+  birth: { edtf: "XXXX", game: "0847-07-01", rule: inferred, is_assumption: true }
+  death: "0873"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0867"
+  role: ruler
+  role_ru: "король нортумбрийцев к северу от Тайна, поставленный войском"
+  condition_ru: "Цепочка H-01, узел 1: войско держит Йорк, Осберхт и Элла погибли (12 §2.1.9)"
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum, s.a. 867 [проверить]" }
+        - { src: src.rollason2003, locus: "[проверить]" }
+      note: "Только у Симеона (P2) и поздних авторов; 12 §2.1.9 даёт A, но потолок P2 без P1 — B"
+    - field: first_mention
+      value: "0867"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum, s.a. 867 [проверить]" }
+    - field: death
+      value: "0873"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum, s.a. 873 [проверить]" }
+      note: "Изгнан в 872 г., умер в 873 г."
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.symeon, locus: "Historia regum, s.a. 867 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (867) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.heahmund
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Heahmund" }
+    ru: "Хеахмунд"
+    en: "Heahmund, bishop of Sherborne"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0871"
+  appears: "[0867..0868]"
+  role: bishop
+  role_ru: "епископ Шерборнский"
+  clergy: { order: bishop, rite: latin }
+  condition_ru: "Кафедра Шерборна вакантна после смерти Эалхстана (867)"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Епископ Хеахмунд пал при Меретуне (871)"
+    - field: first_mention
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: appears
+      value: "[0867..0868]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hbc1986, locus: "епископы Шерборнские [проверить]" }
+      note: "Преемник Эалхстана (†867); год посвящения — по справочнику [проверить]"
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Год рождения неизвестен; игровая дата = появление в роли (867) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.bagsecg
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Bagsecg" }
+    ru: "Багсек"
+    en: "Bagsecg"
+  sex: m
+  birth: { edtf: "XXXX", game: "0850-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0871"
+  appears: "0870"
+  role: war_leader
+  role_ru: "один из двух «королей» войска при Эшдауне"
+  arrives_with: { host_ru: "Великое войско в Уэссексе (870–871)", chain: "H-01", companions: [ ch.sidroc_old, ch.sidroc_young, ch.osbearn_jarl, ch.fraena_jarl, ch.hareld_jarl ] }
+  condition_ru: "Цепочка H-01: войско входит в Уэссекс (Рединг, конец 870 г.)"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Король Багсек пал при Эшдауне"
+    - field: first_mention
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: appears
+      value: "0870"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 35 [проверить]" }
+      note: "Войско пришло в Рединг в конце 870 г. (год ASC начинается раньше январского)"
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Год рождения неизвестен; игровая дата = появление (870) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.sidroc_old
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Sidroc" }
+    ru: "Сидрок"
+    epithet: "Старый"
+    en: "Sidroc the Old"
+  sex: m
+  birth: { edtf: "XXXX", game: "0850-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0871"
+  appears: "0870"
+  role: war_leader
+  role_ru: "ярл войска"
+  arrives_with: { host_ru: "Великое войско в Уэссексе (870–871)", chain: "H-01", companions: [ ch.bagsecg ] }
+  condition_ru: "Цепочка H-01: войско входит в Уэссекс (Рединг, конец 870 г.)"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Назван среди ярлов, павших при Эшдауне; «se alda» / «se gioncga» — Старый / Молодой"
+    - field: first_mention
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: appears
+      value: "0870"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Вместе с войском, пришедшим в Рединг в конце 870 г."
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Год рождения неизвестен; игровая дата = появление (870) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.sidroc_young
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Sidroc" }
+    ru: "Сидрок"
+    epithet: "Молодой"
+    en: "Sidroc the Young"
+  sex: m
+  birth: { edtf: "XXXX", game: "0850-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0871"
+  appears: "0870"
+  role: war_leader
+  role_ru: "ярл войска"
+  arrives_with: { host_ru: "Великое войско в Уэссексе (870–871)", chain: "H-01", companions: [ ch.bagsecg ] }
+  condition_ru: "Цепочка H-01: войско входит в Уэссекс (Рединг, конец 870 г.)"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Назван среди ярлов, павших при Эшдауне; «se alda» / «se gioncga» — Старый / Молодой"
+    - field: first_mention
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: appears
+      value: "0870"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Вместе с войском, пришедшим в Рединг в конце 870 г."
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Год рождения неизвестен; игровая дата = появление (870) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.osbearn_jarl
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Osbearn" }
+    ru: "Осберн"
+    en: "Osbearn"
+  sex: m
+  birth: { edtf: "XXXX", game: "0850-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0871"
+  appears: "0870"
+  role: war_leader
+  role_ru: "ярл войска"
+  arrives_with: { host_ru: "Великое войско в Уэссексе (870–871)", chain: "H-01", companions: [ ch.bagsecg ] }
+  condition_ru: "Цепочка H-01: войско входит в Уэссекс (Рединг, конец 870 г.)"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Назван среди ярлов, павших при Эшдауне"
+    - field: first_mention
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: appears
+      value: "0870"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Вместе с войском, пришедшим в Рединг в конце 870 г."
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Год рождения неизвестен; игровая дата = появление (870) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.fraena_jarl
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Fræna" }
+    ru: "Френа"
+    en: "Fræna"
+  sex: m
+  birth: { edtf: "XXXX", game: "0850-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0871"
+  appears: "0870"
+  role: war_leader
+  role_ru: "ярл войска"
+  arrives_with: { host_ru: "Великое войско в Уэссексе (870–871)", chain: "H-01", companions: [ ch.bagsecg ] }
+  condition_ru: "Цепочка H-01: войско входит в Уэссекс (Рединг, конец 870 г.)"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Назван среди ярлов, павших при Эшдауне"
+    - field: first_mention
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: appears
+      value: "0870"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Вместе с войском, пришедшим в Рединг в конце 870 г."
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Год рождения неизвестен; игровая дата = появление (870) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.hareld_jarl
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Hareld" }
+    ru: "Харальд"
+    en: "Harald (†871)"
+  sex: m
+  birth: { edtf: "XXXX", game: "0850-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0871"
+  appears: "0870"
+  role: war_leader
+  role_ru: "ярл войска"
+  arrives_with: { host_ru: "Великое войско в Уэссексе (870–871)", chain: "H-01", companions: [ ch.bagsecg ] }
+  condition_ru: "Цепочка H-01: войско входит в Уэссекс (Рединг, конец 870 г.)"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Назван среди ярлов, павших при Эшдауне"
+    - field: first_mention
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: appears
+      value: "0870"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Вместе с войском, пришедшим в Рединг в конце 870 г."
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Год рождения неизвестен; игровая дата = появление (870) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aethelred_abp
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Æþelred" }
+    ru: "Этельред"
+    en: "Æthelred, archbishop of Canterbury"
+  sex: m
+  birth: { edtf: "XXXX", game: "0835-07-01", rule: inferred, is_assumption: true }
+  death: "0888"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0870"
+  role: bishop
+  role_ru: "архиепископ Кентерберийский"
+  clergy: { order: bishop, rite: latin }
+  condition_ru: "Кафедра Кентербери вакантна после смерти Кеолнота (870)"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "архиепископы Кентерберийские [проверить]" }
+        - { src: src.sawyer1968, locus: "[проверить]" }
+    - field: first_mention
+      value: "0870"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "архиепископы Кентерберийские [проверить]" }
+    - field: death
+      value: "0888"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "архиепископы Кентерберийские [проверить]" }
+        - { src: src.asc, locus: "s.a. 888 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Год рождения неизвестен; игровая дата = появление в роли (870) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.guthrum
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Guþrum" }
+    ru: "Гутрум"
+    en: "Guthrum"
+  sex: m
+  birth: { edtf: "XXXX", game: "0851-07-01", rule: inferred, is_assumption: true }
+  death: "0890"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0875"
+  appears: "0871"
+  role: war_leader
+  role_ru: "один из трёх «королей» войска; с 880 г. король Восточной Англии"
+  arrives_with: { host_ru: "Великое летнее войско (871)", chain: "H-01", companions: [ ch.oscetel, ch.anwend ] }
+  condition_ru: "Цепочка H-01: летнее войско приходит в Англию; если цепочка закрыта — наёмником или изгнанником с вероятностью 50 % [ИГРА] (12 §1.5.4)"
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: names
+      value: "Guþrum"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Крестильное имя — Этельстан (ASC s.a. 890; под 878 г. сообщено лишь о крещении, без имени)"
+    - field: first_mention
+      value: "0875"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Гутрум, Осцетел и Анвенд уходят из Рептона в Кембридж"
+    - field: appears
+      value: "0871"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.stenton1971, locus: "[проверить]" }
+      note: "ASC называет «великое летнее войско» без имён вождей; приход Гутрума с ним — вывод историографии (12 §1.5.4)"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Год рождения неизвестен; игровая дата = появление в роли вождя (871) − 20 лет (12 §1.4.3)"
+    - field: death
+      value: "0890"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 890" }
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.oscetel
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Oscytel" }
+    ru: "Осцетел"
+    en: "Oscetel"
+  sex: m
+  birth: { edtf: "XXXX", game: "0851-07-01", rule: inferred, is_assumption: true }
+  culture: norse_danish
+  faith: norse
+  first_mention: "0875"
+  appears: "0871"
+  role: war_leader
+  role_ru: "один из трёх «королей» войска (875)"
+  arrives_with: { host_ru: "Великое летнее войско (871)", chain: "H-01", companions: [ ch.guthrum, ch.anwend ] }
+  condition_ru: "Цепочка H-01: летнее войско приходит в Англию (12 §1.5.4)"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Гутрум, Осцетел и Анвенд — три «короля», ушедшие из Рептона в Кембридж"
+    - field: first_mention
+      value: "0875"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+    - field: appears
+      value: "0871"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.stenton1971, locus: "[проверить]" }
+      note: "Приход с летним войском 871 г. — вывод историографии (12 §1.5.4)"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Год рождения неизвестен; игровая дата = появление (871) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.anwend
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Anwend" }
+    ru: "Анвенд"
+    en: "Anwend"
+  sex: m
+  birth: { edtf: "XXXX", game: "0851-07-01", rule: inferred, is_assumption: true }
+  culture: norse_danish
+  faith: norse
+  first_mention: "0875"
+  appears: "0871"
+  role: war_leader
+  role_ru: "один из трёх «королей» войска (875)"
+  arrives_with: { host_ru: "Великое летнее войско (871)", chain: "H-01", companions: [ ch.guthrum, ch.oscetel ] }
+  condition_ru: "Цепочка H-01: летнее войско приходит в Англию (12 §1.5.4)"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Гутрум, Осцетел и Анвенд — три «короля», ушедшие из Рептона в Кембридж"
+    - field: first_mention
+      value: "0875"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+    - field: appears
+      value: "0871"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.stenton1971, locus: "[проверить]" }
+      note: "Приход с летним войском 871 г. — вывод историографии (12 §1.5.4)"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Год рождения неизвестен; игровая дата = появление (871) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.waerferth
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Wærferþ" }
+    ru: "Верферт"
+    en: "Wærferth, bishop of Worcester"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[0907..0915]", rule: interval_mid, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "[0872..0873]"
+  role: bishop
+  role_ru: "епископ Вустерский; перевёл «Диалоги» Григория Великого по поручению Альфреда"
+  clergy: { order: bishop, rite: latin }
+  condition_ru: "Кафедра Вустера вакантна после смерти Эалххуна (872)"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: first_mention
+      value: "[0872..0873]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hbc1986, locus: "епископы Вустерские [проверить]" }
+      note: "Посвящён в 872/873 г."
+    - field: death
+      value: "[0907..0915]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hbc1986, locus: "епископы Вустерские [проверить]" }
+        - { src: src.jw, locus: "s.a. 915 [проверить]" }
+      note: "Последняя подпись — 907 г.; Иоанн Вустерский — 915 г."
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Год рождения неизвестен; игровая дата = появление в роли (872) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.ricsige
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Ricsige" }
+    ru: "Рикзиге"
+    en: "Ricsige of Northumbria"
+  sex: m
+  birth: { edtf: "XXXX", game: "0853-07-01", rule: inferred, is_assumption: true }
+  death: "0876"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0873"
+  role: ruler
+  role_ru: "король нортумбрийцев к северу от Тайна"
+  condition_ru: "Смута в Нортумбрии: Экгберт I изгнан (872) или умер"
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum, s.a. 873 [проверить]" }
+        - { src: src.rollason2003, locus: "[проверить]" }
+      note: "Только поздняя даремская традиция (P2)"
+    - field: first_mention
+      value: "0873"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum, s.a. 873 [проверить]" }
+    - field: death
+      value: "0876"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum, s.a. 876 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.symeon, locus: "[проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (873) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.ceolwulf_ii
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Ceolwulf" }
+    ru: "Кеолвульф"
+    regnal_ru: "Кеолвульф II"
+    en: "Ceolwulf II of Mercia"
+  sex: m
+  birth: { edtf: "XXXX", game: "0854-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "0879~", rule: approx_year, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0874"
+  role: ruler
+  role_ru: "король Мерсии, поставленный войском («неразумный королевский тэн» в ASC)"
+  condition_ru: "Бургред свергнут или Мерсия под войском (12 §2.1.9)"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+      note: "Датчане отдали Мерсию «неразумному королевскому тэну» Кеолвульфу"
+    - field: first_mention
+      value: "0874"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+    - field: death
+      value: "0879~"
+      reliability: C
+      sources:
+        - { src: src.kirby1991, locus: "[проверить]" }
+      note: "Мерсийский королевский список даёт ему 5 лет правления; год смерти — вывод [оценка]"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (874) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.ecgberht_ii_nb
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Ecgberht" }
+    ru: "Экгберт"
+    regnal_ru: "Экгберт II"
+    en: "Ecgberht II of Northumbria"
+  sex: m
+  birth: { edtf: "XXXX", game: "0856-07-01", rule: inferred, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0876"
+  role: ruler
+  role_ru: "король нортумбрийцев к северу от Тайна"
+  condition_ru: "Смерть Рикзиге (876)"
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum, s.a. 876 [проверить]" }
+        - { src: src.rollason2003, locus: "[проверить]" }
+      note: "Только поздняя даремская традиция (P2); правил около двух лет [проверить]"
+    - field: first_mention
+      value: "0876"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum, s.a. 876 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.symeon, locus: "[проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (876) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.giric
+  kind: arrival
+  names:
+    period: { lang: sga, text: "Giric" }
+    ru: "Гирик"
+    en: "Giric mac Dúngail"
+  sex: m
+  birth: { edtf: "XXXX", game: "0858-07-01", rule: inferred, is_assumption: true }
+  death: "0889"
+  culture: pictish_gaelic
+  faith: chr_united
+  first_mention: "0878"
+  role: ruler
+  role_ru: "король (по «Хронике королей Альбы» — воспитатель и соправитель Эохайда, сына Руна)"
+  condition_ru: "Смерть Аэда мак Кинаэда (878)"
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Происхождение (сын Дунгала) — по королевским спискам, C"
+    - field: first_mention
+      value: "0878"
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+    - field: death
+      value: "0889"
+      reliability: B
+      sources:
+        - { src: src.mo_anderson1973, locus: "списки королей [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (878) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.denewulf
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Denewulf" }
+    ru: "Деневульф"
+    en: "Denewulf, bishop of Winchester"
+  sex: m
+  birth: { edtf: "XXXX", game: "0844-07-01", rule: inferred, is_assumption: true }
+  death: "0908"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "[0878..0879]"
+  role: bishop
+  role_ru: "епископ Винчестерский"
+  clergy: { order: bishop, rite: latin }
+  condition_ru: "Кафедра Винчестера вакантна после смерти Тунберхта [проверить]"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 909 [проверить]" }
+      note: "Смерть епископа Деневульфа; легенда о свинопасе (Уильям Малмсберийский) — C, не используется"
+    - field: first_mention
+      value: "[0878..0879]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hbc1986, locus: "епископы Винчестерские [проверить]" }
+    - field: death
+      value: "0908"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 909 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Год рождения неизвестен; игровая дата = появление в роли (879) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aethelred_lord
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Æþelred" }
+    ru: "Этельред"
+    en: "Æthelred, Lord of the Mercians"
+  sex: m
+  birth: { edtf: "XXXX", game: "0863-07-01", rule: inferred, is_assumption: true }
+  death: "0911"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0883"
+  role: ruler
+  role_ru: "элдормен, правитель Мерсии под верховенством Альфреда"
+  condition_ru: "Мерсия существует и не под войском; происхождение неизвестно (12 §2.1.9)"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 886" }
+        - { src: src.asser, locus: "гл. 80, 83 [проверить]" }
+      note: "Альфред передал Лондон элдормену Этельреду (886)"
+    - field: first_mention
+      value: "0883"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 218 [проверить]" }
+      note: "Грамота 883 г. от имени Этельреда с согласия Альфреда [проверить]"
+    - field: death
+      value: "0911"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.sawyer1968, locus: "S 218 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (883) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.guthfrith_york
+  kind: arrival
+  names:
+    period: { lang: la, text: "Guthfrid" }
+    ru: "Гутфрит"
+    en: "Guthfrith of York"
+  sex: m
+  birth: { edtf: "XXXX", game: "0863-07-01", rule: inferred, is_assumption: true }
+  death: "0895"
+  culture: norse_danish
+  faith: chr_united
+  first_mention: "0883~"
+  role: ruler
+  role_ru: "король Йорка; по преданию общины св. Кутберта — избран по видению аббата Эадреда"
+  condition_ru: "Войско держит Йорк; в Нортумбрии нет короля"
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, s.a. 895 [проверить]" }
+      note: "Этельвеард: король нортумбрийцев Гутфрит умер и погребён в Йорке"
+    - field: first_mention
+      value: "0883~"
+      reliability: B
+      sources:
+        - { src: src.hsc, locus: "§ 13 [проверить]" }
+        - { src: src.symeon, locus: "Libellus [проверить]" }
+      note: "«История св. Кутберта» называет его Guthred, сын Хардакнута; тождество с Гутфритом Этельвеарда — B"
+    - field: death
+      value: "0895"
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, s.a. 895 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.hsc, locus: "§ 13 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (883) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.asser
+  kind: arrival
+  names:
+    period: { lang: la, text: "Asser" }
+    ru: "Ассер"
+    en: "Asser"
+  sex: m
+  birth: { edtf: "XXXX", game: "0850-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[0908..0910]", rule: interval_mid, is_assumption: true }
+  culture: welsh
+  faith: chr_united
+  first_mention: "0885~"
+  role: scholar
+  role_ru: "учёный при дворе Альфреда, позднее епископ Шерборнский"
+  clergy: { order: priest, rite: latin, note: "При прибытии — монах и священник Сент-Дейвидса (епископский сан до прихода не засвидетельствован); епископ Шерборнский не позднее 900 г. — смена сана по ходу игры [проверить]" }
+  condition_ru: "Существует Сент-Дейвидс; Правитель Уэссекса — учёный нрав или карта «Скрипторий» (12 §2.1.9); Уэссекс существует"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+      note: "Ассер сам рассказывает о приглашении ко двору Альфреда"
+    - field: first_mention
+      value: "0885~"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+        - { src: src.keynes_lapidge1983, locus: "введение [проверить]" }
+      note: "Первая встреча с Альфредом — около 885 г. (12 §2.1.9)"
+    - field: death
+      value: "[0908..0910]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 909 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (885) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.plegmund
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Plegmund" }
+    ru: "Плегмунд"
+    en: "Plegmund"
+  sex: m
+  birth: { edtf: "XXXX", game: "0849-07-01", rule: inferred, is_assumption: true }
+  death: "0923"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "[0881..0887]"
+  role: scholar
+  role_ru: "мерсийский учёный при дворе Альфреда; архиепископ Кентерберийский с 890 г."
+  clergy: { order: priest, rite: latin, note: "Архиепископ с 890 г. (ASC)" }
+  condition_ru: "Существует Мерсия; Правитель Уэссекса — учёный нрав или карта «Скрипторий» (12 §2.1.9); Уэссекс существует"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+        - { src: src.asc, locus: "s.a. 890" }
+      note: "Альфред призвал из Мерсии Верферта, Плегмунда, Этельстана и Вервульфа"
+    - field: first_mention
+      value: "[0881..0887]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+        - { src: src.keynes_lapidge1983, locus: "комментарий к гл. 77 [проверить]" }
+      note: "Ассер помещает призыв до 887 г.; точный год не назван"
+    - field: death
+      value: "0923"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "архиепископы Кентерберийские [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (884) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.werwulf
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Werwulf" }
+    ru: "Вервульф"
+    en: "Werwulf"
+  sex: m
+  birth: { edtf: "XXXX", game: "0849-07-01", rule: inferred, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "[0881..0887]"
+  role: scholar
+  role_ru: "мерсийский священник при дворе Альфреда"
+  clergy: { order: priest, rite: latin }
+  condition_ru: "Существует Мерсия; Правитель Уэссекса — учёный нрав или карта «Скрипторий» (12 §2.1.9); Уэссекс существует"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: first_mention
+      value: "[0881..0887]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+      note: "Ассер помещает призыв до 887 г."
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (884) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.grimbald
+  kind: arrival
+  names:
+    period: { lang: la, text: "Grimbald" }
+    ru: "Гримбальд"
+    en: "Grimbald of Saint-Bertin"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0851-07-01", rule: inferred, is_assumption: true }
+  death: "0901"
+  culture: frankish
+  faith: chr_united
+  first_mention: "[0885..0887]"
+  role: scholar
+  role_ru: "священник и учёный из Сен-Бертена, приглашённый Альфредом"
+  clergy: { order: priest, rite: latin }
+  condition_ru: "Правитель Уэссекса — учёный нрав или карта «Скрипторий» (12 §2.1.9); Уэссекс существует"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 78" }
+        - { src: src.keynes_lapidge1983, locus: "предисловие Альфреда к «Пастырскому правилу» [проверить]" }
+      note: "Альфред называет его «мой месс-священник Гримбольд»"
+    - field: first_mention
+      value: "[0885..0887]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asser, locus: "гл. 78" }
+        - { src: src.keynes_lapidge1983, locus: "комментарий к гл. 78 [проверить]" }
+    - field: death
+      value: "0901"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 903 [проверить]" }
+      note: "ASC сообщает о смерти месс-священника Гримбальда под 903 г.; в историографии принят 901 г. [проверить]"
+    - field: names
+      value: "Grimbald"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 78" }
+      note: "Франкское имя; пула frankish в пакете нет — historical_name_override (12 §1.5.2)"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 78" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (886) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.john_old_saxon
+  kind: arrival
+  names:
+    period: { lang: la, text: "Iohannes" }
+    ru: "Иоанн"
+    epithet: "Старый Сакс"
+    en: "John the Old Saxon"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0851-07-01", rule: inferred, is_assumption: true }
+  culture: frankish
+  faith: chr_united
+  first_mention: "[0885..0887]"
+  role: scholar
+  role_ru: "священник и монах из Старой Саксонии; аббат Этелни"
+  clergy: { order: priest, rite: latin }
+  condition_ru: "Правитель Уэссекса — учёный нрав или карта «Скрипторий» (12 §2.1.9); Уэссекс существует"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 78, 94–97 [проверить]" }
+        - { src: src.keynes_lapidge1983, locus: "предисловие Альфреда к «Пастырскому правилу» [проверить]" }
+      note: "«Из рода древних саксов»; аббат Этелни, пережил покушение монахов"
+    - field: first_mention
+      value: "[0885..0887]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asser, locus: "гл. 78" }
+    - field: culture
+      value: "frankish"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 94 [проверить]" }
+      note: "Старая Саксония входила в Восточно-Франкское королевство; культуры old_saxon в справочнике нет — временно frankish"
+    - field: names
+      value: "Iohannes"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 94 [проверить]" }
+      note: "Пула frankish в пакете нет — historical_name_override (12 §1.5.2)"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 78" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (886) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.haesten
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Hæsten" }
+    ru: "Хестен"
+    en: "Hæsten"
+  sex: m
+  birth: { edtf: "XXXX", game: "0862-07-01", rule: inferred, is_assumption: true }
+  culture: norse_danish
+  faith: norse
+  first_mention: "0892"
+  role: war_leader
+  role_ru: "вождь войска, пришедшего из Франкии (892–896)"
+  arrives_with: { host_ru: "Войско из Франкии (Милтон, 892)" }
+  condition_ru: "Северное войско действует во Франкии или в Англии (12 §2.1.9)"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 892–896" }
+    - field: first_mention
+      value: "0892"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 892 [проверить]" }
+      note: "Пришёл с 80 кораблями в устье Темзы и построил укрепление в Милтоне"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.ann_vedastini, locus: "s.a. 882 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли вождя во франкских анналах (Alstingus, 882) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.ecgwynn
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Ecgwynn" }
+    ru: "Экгвинн"
+    en: "Ecgwynn"
+  sex: f
+  birth: { edtf: "XXXX", game: "0875-07-01", rule: inferred, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0893~"
+  role: consort
+  role_ru: "мать Этельстана; жена или наложница Эдуарда — спорно"
+  condition_ru: "Эдуард жив и не в браке; связь засвидетельствована лишь поздними авторами"
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126, 131 [проверить]" }
+      note: "У Этельстана, несомненно, была мать; сведения о ней (имя, знатность, статус) — только у поздних авторов"
+    - field: names
+      value: "Ecgwynn"
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126, 131 [проверить]" }
+      note: "Имя — у Уильяма Малмсберийского (Egwinna) и поздних авторов"
+    - field: first_mention
+      value: "0893~"
+      reliability: C
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 133 [проверить]" }
+      note: "Условная дата — за год до рождения Этельстана [оценка]"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание (893) − 18 лет (12 §1.4.3, брак женщины)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.aelfflaed
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Ælfflæd" }
+    ru: "Эльфлед"
+    en: "Ælfflæd, wife of Edward the Elder"
+  sex: f
+  birth: { edtf: "XXXX", game: "0882-07-01", rule: inferred, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "[0909..0916]"
+  appears: "0900~"
+  role: consort
+  role_ru: "вторая жена Эдуарда; по Уильяму Малмсберийскому — дочь элдормена Этельхельма"
+  condition_ru: "Эдуард жив и не в браке"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.battiscombe1956, locus: "надпись на епитрахили [проверить]" }
+      note: "«Эльфлед велела сделать для благочестивого епископа Фритестана» (909–916)"
+    - field: first_mention
+      value: "[0909..0916]"
+      reliability: A
+      sources:
+        - { src: src.battiscombe1956, locus: "надпись на епитрахили [проверить]" }
+    - field: appears
+      value: "0900~"
+      reliability: C
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Брак ≈ 899–901 — вывод из возраста детей [оценка]"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = появление (900) − 18 лет (12 §1.4.3, брак женщины)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.eohric
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Eohric" }
+    ru: "Эохрик"
+    en: "Eohric of East Anglia"
+  sex: m
+  birth: { edtf: "XXXX", game: "0882-07-01", rule: inferred, is_assumption: true }
+  death: "0902"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0902"
+  role: ruler
+  role_ru: "король датчан Восточной Англии"
+  condition_ru: "Восточная Англия под датчанами (после Гутрума)"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 905 [проверить]" }
+      note: "Король Эохрик пал при Холме вместе с Этельвольдом"
+    - field: first_mention
+      value: "0902"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 905 [проверить]" }
+      note: "Год битвы при Холме в рукописях ASC — 902–905"
+    - field: death
+      value: "0902"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 905 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 905 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (902) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.ingimund
+  kind: arrival
+  names:
+    period: { lang: sga, text: "Ingimund" }
+    ru: "Ингимунд"
+    en: "Ingimund"
+  sex: m
+  birth: { edtf: "XXXX", game: "0883-07-01", rule: inferred, is_assumption: true }
+  culture: norse_gaelic
+  faith: norse
+  first_mention: "0903"
+  role: war_leader
+  role_ru: "вождь северян, изгнанных из Дублина (902); по «Фрагментарным анналам» — поселился близ Честера"
+  condition_ru: "Северяне изгнаны из Дублина (902)"
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 903 [проверить]" }
+        - { src: src.fai, locus: "[проверить]" }
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "«Анналы Камбрии»: Igmund приходит на Англси; подробности «Фрагментарных анналов» — C"
+    - field: first_mention
+      value: "0903"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 903 [проверить]" }
+      note: "Изгнание из Дублина — AU s.a. 902; запись «Анналов Камбрии» об Igmund в историографии датируют 902 или 903 г. — год сверить по изданию [проверить]"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.ac, locus: "s.a. 903 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (903) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.frithestan
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Friþestan" }
+    ru: "Фритестан"
+    en: "Frithestan, bishop of Winchester"
+  sex: m
+  birth: { edtf: "XXXX", game: "0874-07-01", rule: inferred, is_assumption: true }
+  death: "0933"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0909"
+  role: bishop
+  role_ru: "епископ Винчестерский"
+  clergy: { order: bishop, rite: latin }
+  condition_ru: "Кафедра Винчестера вакантна после смерти Деневульфа (908)"
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 909 [проверить]" }
+        - { src: src.battiscombe1956, locus: "надпись на епитрахили [проверить]" }
+    - field: first_mention
+      value: "0909"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 909 [проверить]" }
+    - field: death
+      value: "0933"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Винчестерские [проверить]" }
+      note: "Сложил сан в 931 г."
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 909 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (909) − 35 лет (12 §1.4.3); для клириков-пришельцев принято 35 лет (12 §1.4.3: «35 — для епископа»), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.eowils
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Eowils" }
+    ru: "Эовилс"
+    en: "Eowils"
+  sex: m
+  birth: { edtf: "XXXX", game: "0890-07-01", rule: inferred, is_assumption: true }
+  death: "0910"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0910"
+  role: war_leader
+  role_ru: "один из королей нортумбрийских датчан"
+  arrives_with: { host_ru: "Войско нортумбрийских датчан (поход 910 г.)", companions: [ ch.halfdan_ii ] }
+  condition_ru: "Нортумбрия под датчанами"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 911 [проверить]" }
+        - { src: src.aethelweard, locus: "кн. IV [проверить]" }
+      note: "Пал при Теттенхолле (910)"
+    - field: first_mention
+      value: "0910"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - field: death
+      value: "0910"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 911 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (910) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.halfdan_ii
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Healfdene" }
+    ru: "Хальфдан"
+    en: "Healfdene (†910)"
+  sex: m
+  birth: { edtf: "XXXX", game: "0890-07-01", rule: inferred, is_assumption: true }
+  death: "0910"
+  culture: norse_danish
+  faith: norse
+  first_mention: "0910"
+  role: war_leader
+  role_ru: "один из королей нортумбрийских датчан"
+  arrives_with: { host_ru: "Войско нортумбрийских датчан (поход 910 г.)", companions: [ ch.eowils ] }
+  condition_ru: "Нортумбрия под датчанами"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 911 [проверить]" }
+        - { src: src.aethelweard, locus: "кн. IV [проверить]" }
+      note: "Пал при Теттенхолле (910); не путать с Хальфданом (ch.halfdan, †877)"
+    - field: first_mention
+      value: "0910"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - field: death
+      value: "0910"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 911 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 911 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (910) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.ragnall_ua_imair
+  kind: arrival
+  names:
+    period: { lang: sga, text: "Ragnall" }
+    ru: "Рагналл"
+    en: "Ragnall ua Ímair"
+  sex: m
+  birth: { edtf: "XXXX", game: "0894-07-01", rule: inferred, is_assumption: true }
+  death: "0921"
+  dynasty: dyn.uimair
+  culture: norse_gaelic
+  faith: norse
+  first_mention: "0914"
+  role: war_leader
+  role_ru: "внук Имара, вождь флота; позднее король Йорка (919–921)"
+  condition_ru: "Династия Имара существует; отец неизвестен, поэтому не историческое рождение (12 §1.5.4)"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 914" }
+        - { src: src.au, locus: "s.a. 921" }
+      note: "Морская битва у Мэна против Барида, сына Оттира (914)"
+    - field: first_mention
+      value: "0914"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 914" }
+    - field: dynasty
+      value: "dyn.uimair"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 914" }
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "«ua Ímair» — внук Имара"
+    - field: death
+      value: "0921"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 921" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 914" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (914) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: ch.sitriuc_ua_imair
+  kind: arrival
+  names:
+    period: { lang: sga, text: "Sitriuc" }
+    ru: "Ситрик"
+    en: "Sitriuc ua Ímair"
+  sex: m
+  birth: { edtf: "XXXX", game: "0897-07-01", rule: inferred, is_assumption: true }
+  death: "0927"
+  dynasty: dyn.uimair
+  culture: norse_gaelic
+  faith: norse
+  first_mention: "0917"
+  role: war_leader
+  role_ru: "внук Имара; король Дублина (917–920) и Йорка (921–927)"
+  condition_ru: "Династия Имара существует; отец неизвестен, поэтому не историческое рождение (12 §1.5.4)"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 917" }
+        - { src: src.au, locus: "s.a. 927" }
+      note: "Высадка в Кенн Фуайт (917)"
+    - field: first_mention
+      value: "0917"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 917" }
+    - field: dynasty
+      value: "dyn.uimair"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 917" }
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "«ua Ímair» — внук Имара"
+    - field: death
+      value: "0927"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 927" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 917" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (917) − 20 лет (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:names" }

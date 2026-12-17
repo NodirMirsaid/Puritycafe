@@ -711,3 +711,107 @@
   edition_policy: "Локус — статья (заглавное слово)"
   licence_note: "Под охраной авторского права; формы топонимов — факты"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+# --- added by s3/names ---
+# Источники для пулов имён (name_pools/*.yaml) и исторических рождений и пришельцев (births_arrivals.yaml)
+# пакета bi-867. Только реально существующие издания и справочники; выходные данные историк сверяет
+# при переводе записи из ai_draft. Локусы в пакете на эти работы пока в основном «[проверить]».
+
+- id: src.wm_gr
+  class: P2
+  title_orig: "William of Malmesbury, Gesta regum Anglorum (ed. and trans. R. A. B. Mynors, R. M. Thomson, M. Winterbottom, Oxford Medieval Texts, 1998–1999)"
+  title_ru: "Уильям Малмсберийский, «Деяния английских королей» (≈ 1125)"
+  composed: "≈ 1125, Малмсбери"
+  coverage: { region: ["Англия"], years: "0449..1120" }
+  bias_ru: "Писал через 200 лет после событий X в.; для детей и жён Эдуарда Старшего и для Этельстана опирается на утраченный источник и устную традицию; литературные вставки — класс C"
+  edition_policy: "Локус — книга и параграф (GR II.126)"
+  licence_note: "Оригинал — PD; текст перевода OMT под охраной, не копируется"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.flodoard
+  class: P1
+  title_orig: "Flodoard of Reims, Annales (ed. Ph. Lauer, Paris, 1905; trans. S. Fanning, B. S. Bachrach, 2004)"
+  title_ru: "Флодоард Реймсский, «Анналы» (919–966)"
+  composed: "919–966, Реймс"
+  coverage: { region: ["Западно-Франкское королевство, соседи"], years: "0919..0966" }
+  bias_ru: "Каноник Реймса, современник событий; английские дела упоминает только в связи с браками и изгнанием Людовика IV"
+  edition_policy: "Локус — год статьи (s.a. 926)"
+  licence_note: "Оригинал — PD; перевод под охраной"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.banshenchas
+  class: P3
+  title_orig: "Banshenchas (ed. M. E. Dobbs, 'The Ban-shenchus', Revue Celtique 47–49, 1930–1932)"
+  title_ru: "«Banshenchas» («Предания о женщинах»), ирландский стихотворный и прозаический свод о жёнах и матерях королей (XII в.)"
+  composed: "стихотворная версия — 1147 (Гилла Мо Дуту Уа Кайсиде); прозаическая — позднее"
+  coverage: { region: ["Ирландия, Альба"] }
+  bias_ru: "Генеалогическая литература XII в.; браки и материнство королев IX в. — реконструкция составителя, класс C без подтверждения анналами"
+  edition_policy: "Локус — том «Revue Celtique» и страница издания Доббс [проверить]"
+  licence_note: "Оригинал — PD; статус издания 1930-х — проверить"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.ann_vedastini
+  class: P1
+  title_orig: "Annales Vedastini (in: Annales Xantenses et Annales Vedastini, ed. B. von Simson, MGH SRG 12, 1909)"
+  title_ru: "«Ведастинские анналы» (аббатство Сен-Васт, Аррас; 874–900)"
+  composed: "конец IX — начало X в., Аррас"
+  coverage: { region: ["Франкия, Нидерланды"], years: "0874..0900" }
+  bias_ru: "Современный событиям северофранцузский монастырский источник; о норманнах — со стороны жертв набегов"
+  edition_policy: "Локус — год статьи (s.a. 882)"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.battiscombe1956
+  class: S
+  title_orig: "C. F. Battiscombe (ed.), The Relics of Saint Cuthbert (Oxford, 1956)"
+  title_ru: "К. Ф. Баттискомб (ред.), «Реликвии святого Кутберта» (1956)"
+  composed: "1956"
+  coverage: { region: ["Нортумбрия, Уэссекс X в."] }
+  bias_ru: "Сборник исследований о реликвиях Дарема, включая епитрахиль и манипул с надписью Эльфлед для епископа Фритестана (909–916)"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; текст надписи — факт"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.fellows_jensen1968
+  class: R
+  title_orig: "Gillian Fellows Jensen, Scandinavian Personal Names in Lincolnshire and Yorkshire (Navnestudier 7, Copenhagen, 1968)"
+  title_ru: "Г. Феллоуз-Йенсен, «Скандинавские личные имена в Линкольншире и Йоркшире» (1968)"
+  composed: "1968"
+  coverage: { region: ["Данелаг (Линкольншир, Йоркшир)"], years: "0900..1250" }
+  bias_ru: "Словарь засвидетельствованных форм; основная масса примеров — Книга Страшного суда и XII в., для IX–X вв. материала мало"
+  edition_policy: "Локус — заглавная (древнескандинавская) форма статьи: «s.v. Ketill»"
+  licence_note: "Под охраной авторского права; имена и формы — факты"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.mo_anderson1973
+  class: S
+  title_orig: "Marjorie O. Anderson, Kings and Kingship in Early Scotland (Edinburgh, 1973; rev. ed. 1980)"
+  title_ru: "М. О. Андерсон, «Короли и королевская власть в ранней Шотландии» (1973)"
+  composed: "1973; испр. изд. 1980"
+  coverage: { region: ["Пиктландия, Дал Риада, Альба"] }
+  bias_ru: "Издание и анализ пиктских королевских списков и «Хроники королей Альбы»; хронология списков — реконструкция (B)"
+  edition_policy: "Локус — список (A–K по Андерсон) или страница"
+  licence_note: "Под охраной авторского права; списки — факты"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.ocorrain_maguire1981
+  class: R
+  title_orig: "Donnchadh Ó Corráin, Fidelma Maguire, Gaelic Personal Names (Dublin, 1981)"
+  title_ru: "Д. О Коррайн, Ф. Магуайр, «Гэльские личные имена» (1981)"
+  composed: "1981; переизд. под заглавием «Irish Names» (1990)"
+  coverage: { region: ["Ирландия, Альба"] }
+  bias_ru: "Словарь имён с ранними носителями по анналам и генеалогиям; частотность не указывает"
+  edition_policy: "Локус — заглавная форма статьи: «s.v. Cerball»"
+  licence_note: "Под охраной авторского права; имена — факты"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.okasha1993
+  class: R
+  title_orig: "Elisabeth Okasha, Corpus of Early Christian Inscribed Stones of South-west Britain (Leicester, 1993)"
+  title_ru: "Э. Окаша, «Корпус раннехристианских надписей на камнях Юго-Западной Британии» (1993)"
+  composed: "1993"
+  coverage: { region: ["Корнуолл, Девон"] }
+  bias_ru: "Корпус надписей с чтениями и датировками; датировки камней палеографические и приблизительные (B/C)"
+  edition_policy: "Локус — номер надписи в корпусе [проверить]"
+  licence_note: "Под охраной авторского права; тексты надписей — факты"
+  review: { state: ai_draft, authored_by: "agent:names" }
