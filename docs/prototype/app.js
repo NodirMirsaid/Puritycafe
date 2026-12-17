@@ -84,7 +84,7 @@
   const CULTURE_TOKEN = { anglo_saxon: '--realm-wessex', norse_danish: '--her-sable', norse_gaelic: '--her-azure', pictish_gaelic: '--realm-alba', cumbric: '--realm-mercia', welsh: '--her-gules', cornish: '--realm-east-anglia', irish: '--her-vert' };
   const FAITHS = { chr_united: 'христианство', norse: 'северное язычество' };
   const LANGS = { ang: 'др.-англ.', sga: 'др.-ирл.', owl: 'др.-валл.', wlm: 'ср.-валл.', la: 'лат.', non: 'др.-сканд.', pgl: 'пикт.', on: 'др.-сканд.' };
-  const TIER_RU = { empire: 'император', kingdom: 'король', duchy: 'правитель области', county: 'владетель графства', none: '' };
+  const TIER_RU = { empire: 'император', kingdom: 'король' };
   const RANK_RU = { empire: 'империя', kingdom: 'королевство', duchy: 'область', county: 'графство', barony: 'барония' };
   const HOLDING_RU = { castle: 'замок', town: 'город', temple: 'обитель', hillfort: 'городище', camp: 'стан' };
   const DENSITY_RU = { high: 'высокая', medium: 'средняя', low: 'низкая' };
@@ -144,8 +144,12 @@
   function styleOf(c) {
     if (!c || !c.sim || !c.sim.primary_title) return '';
     const t = S.ttl[c.sim.primary_title];
-    const style = t && t.style_ru && t.style_ru !== '—' ? t.style_ru : TIER_RU[c.sim.top_tier] || '';
-    return `${style} · ${titleName(c.sim.primary_title)}`;
+    // Стиль — только из данных титула (style_ru). У графств стиля в пакете нет, и игровой ярус («владетель графства»)
+    // не подставляем: иначе мелкие короли (Осберхт, Амлаиб, Кербалл, валлийские короли) получили бы выдуманный статус.
+    const fallback = c.sim.top_tier === 'kingdom' || c.sim.top_tier === 'empire' ? TIER_RU[c.sim.top_tier] : '';
+    const style = t && t.style_ru && t.style_ru !== '—' ? t.style_ru : fallback;
+    const name = titleName(c.sim.primary_title);
+    return style ? `${style} · ${name}` : name;
   }
   function topOf(id) {
     let c = S.ch[id];
@@ -175,6 +179,16 @@
     let a = n.y - b.y;
     if (n.m < b.m || (n.m === b.m && n.d < b.d)) a--;
     return a;
+  }
+  /** Правила дат рождения, при которых возраст опирается на источник (12 §1.4.1); остальные — условная игровая дата [ДОП]. */
+  const AGE_RULES = ['exact', 'tradition_day', 'month_mid', 'year_mid', 'approx_year', 'uncertain_year'];
+  const ageKnown = (c) => !!(c && c.birth && c.birth.game && c.birth.edtf && c.birth.edtf !== 'XXXX' && AGE_RULES.includes(c.birth.rule));
+  /** Возраст для показа: «19 лет», «ок. 19 лет» или «возраст неизв.»; long — с условным игровым возрастом и пометкой [ДОП]. */
+  function ageText(c, long) {
+    const a = ageNow(c);
+    if (a == null) return 'возраст неизв.';
+    if (ageKnown(c)) return `${c.birth.rule === 'approx_year' || c.birth.rule === 'uncertain_year' ? 'ок. ' : ''}${a} ${ageWord(a)}`;
+    return long ? `возраст неизв. (в игре условно ${a} ${ageWord(a)} [ДОП])` : 'возраст неизв.';
   }
   const ageWord = (a) => { const n = a % 100; const m = a % 10; return (n >= 11 && n <= 14) ? 'лет' : m === 1 ? 'год' : (m >= 2 && m <= 4) ? 'года' : 'лет'; };
   function portrait(c, size, opts) {
@@ -244,8 +258,7 @@
     const rulers = S.realms.slice().sort(rulerSort);
     const rows = rulers.map((r) => {
       const c = S.ch[r.ruler];
-      const age = ageNow(c);
-      const sub = `${styleOf(c)} · ${age != null ? age + ' ' + ageWord(age) : 'возраст неизв.'} · ${r.realm_counties} ${r.realm_counties === 1 ? 'графство' : r.realm_counties < 5 ? 'графства' : 'графств'}`;
+      const sub = `${styleOf(c)} · ${ageText(c)} · ${r.realm_counties} ${r.realm_counties === 1 ? 'графство' : r.realm_counties < 5 ? 'графства' : 'графств'}`;
       return `<button class="mk-charrow${S.selectedRuler === r.ruler ? ' is-selected' : ''}" data-ruler="${esc(r.ruler)}" aria-pressed="${S.selectedRuler === r.ruler}">
         ${portrait(c, 's')}
         <span class="mk-charrow__main"><span class="mk-charrow__name" style="display:block">${esc(chName(r.ruler))}</span><span class="mk-charrow__sub" style="display:block">${esc(sub)}</span></span>
@@ -278,7 +291,7 @@
       </div>
       <h2 class="heading" style="margin:20px 16px 4px">Выбор правителя</h2>
       <p class="mk-caption" style="margin:0 16px 8px">Только реальные лица из пакета bi-867 (класс достоверности и источники — в карточке персонажа). Все записи — черновик ИИ, ждут проверки историком.</p>
-      <div class="proto-rulers" role="listbox" aria-label="Правители">${rows}</div>
+      <div class="proto-rulers" role="group" aria-label="Правители">${rows}</div>
       <div class="proto-pick">
         <div class="mk-row" style="justify-content:space-between;margin-bottom:8px;flex-wrap:nowrap">
           <span class="mk-col" style="gap:0;min-width:0"><span class="mk-caption">Ты будешь править как</span><b class="heading proto-wrap" id="pick-name">${esc(chName(sel.id))}</b></span>
@@ -597,6 +610,11 @@
     const scale = r.width / v.w;
     const toScreen = ([x, y]) => [((x - v.x) / v.w) * r.width, ((y - v.y) / v.h) * r.height];
     const placed = [];
+    // Подписи не прячем под кнопками масштаба и лентой Свитков: их прямоугольники считаются занятыми.
+    $$('#screen-map .proto-zoom > *, #scrolls > *').forEach((el) => {
+      const b = el.getBoundingClientRect();
+      if (b.width) placed.push([b.left - r.left + b.width / 2, b.top - r.top + b.height / 2, b.width + 8, b.height + 8]);
+    });
     const free = (x, y, w, h) => { if (x - w / 2 < 2 || x + w / 2 > r.width - 2 || y < 52 || y > r.height - 150) return false; for (const b of placed) if (Math.abs(b[0] - x) < (b[2] + w) / 2 && Math.abs(b[1] - y) < (b[3] + h) / 2) return false; return true; };
     let html = '';
     // Державы
@@ -639,7 +657,12 @@
   }
 
   // ───────────────────────────────────────────── лист графства (L-01)
-  function closeCounty() { S.selectedCounty = null; $('#county-sheet').hidden = true; $$('.proto-cell.is-selected').forEach((p) => p.classList.remove('is-selected')); }
+  function closeCounty() {
+    const wasOpen = !!S.selectedCounty;
+    S.selectedCounty = null; $('#county-sheet').hidden = true; $$('.proto-cell.is-selected').forEach((p) => p.classList.remove('is-selected'));
+    // Пока лист открыт, вид можно увести вниз (padB = 70 %); после закрытия возвращаем его в обычные пределы.
+    if (wasOpen && S.view && !$('#screen-map').hidden) { applyView(); drawLabels(); }
+  }
   function crumbs(c) {
     const chain = [];
     if (c.dejure_kingdom) chain.push([c.dejure_kingdom, titleName(c.dejure_kingdom)]);
@@ -662,7 +685,6 @@
     }
     $$('.proto-cell').forEach((p) => p.classList.toggle('is-selected', p.dataset.county === id));
     const holder = c.holder ? S.ch[c.holder] : null;
-    const age = holder ? ageNow(holder) : null;
     const a = c.assignment || {};
     const hClaim = (a.claims || [])[0];
     const holdings = (c.holdings || []).map((h) => `<span class="mk-chip"><span>${esc(HOLDING_RU[h.kind] || h.kind)} ${h.level}</span></span>`).join('');
@@ -677,7 +699,7 @@
           <button class="mk-btn mk-btn--icon" id="sheet-close" aria-label="Закрыть">${icon('close', 'mk-i--20')}</button>
         </div>
         ${crumbs(c)}
-        ${holder ? charRow(holder.id, `${styleOf(holder)}${age != null ? ' · ' + age + ' ' + ageWord(age) : ''}`) : `<p class="body" style="margin:8px 0">Нет держателя: ${a.unorganized ? 'правители не засвидетельствованы' : 'держатель не известен'}.</p>`}
+        ${holder ? charRow(holder.id, `${styleOf(holder)} · ${ageText(holder)}`) : `<p class="body" style="margin:8px 0">Нет держателя: ${a.unorganized ? 'правители не засвидетельствованы' : 'держатель не известен'}.</p>`}
         ${c.holder_liege ? `<p class="mk-caption" style="margin:4px 0 0">Сеньор: ${esc(chName(c.holder_liege))}</p>` : ''}
         <div class="mk-ornament" style="margin:10px 0 4px"><i></i></div>
         <dl class="proto-kv">
@@ -736,7 +758,6 @@
     const root = $('#screen-char');
     if (!c) { root.innerHTML = header('Персонаж') + `<div class="proto-pad"><p class="body">Нет такого персонажа: ${esc(id)}</p></div>`; bindCommon(root); return; }
     const dead = isDeadNow(c) || (c.sim ? false : !c.alive_start);
-    const age = ageNow(c);
     const dyn = c.dynasty ? S.dyn[c.dynasty] : null;
     const titles = c.sim ? c.sim.titles : [];
     const fam = [];
@@ -746,7 +767,7 @@
     const sibs = S.data.characters.filter((o) => o.id !== c.id && ((c.father && o.father === c.father) || (c.mother && o.mother === c.mother)));
     sibs.forEach((o) => fam.push([o.id, o.sex === 'f' ? 'сестра' : 'брат']));
     c.children.forEach((k) => fam.push([k, S.ch[k] && S.ch[k].sex === 'f' ? 'дочь' : 'сын']));
-    const famHtml = fam.length ? fam.map(([fid, rel]) => { const f = S.ch[fid]; const fa = f ? ageNow(f) : null; return charRow(fid, `${rel}${f && f.sim && f.sim.primary_title ? ' · ' + styleOf(f) : ''}${fa != null && f && !isDeadNow(f) && f.alive_start ? ' · ' + fa + ' ' + ageWord(fa) : f && (!f.alive_start || isDeadNow(f)) ? ' · † ' + fmtEdtf(f.death && f.death.edtf) : ''}`); }).join('') : '<p class="body">Родственные связи в данных не указаны.</p>';
+    const famHtml = fam.length ? fam.map(([fid, rel]) => { const f = S.ch[fid]; return charRow(fid, `${rel}${f && f.sim && f.sim.primary_title ? ' · ' + styleOf(f) : ''}${f && !isDeadNow(f) && f.alive_start ? ' · ' + ageText(f) : f && (!f.alive_start || isDeadNow(f)) ? ' · † ' + fmtEdtf(f.death && f.death.edtf) : ''}`); }).join('') : '<p class="body">Родственные связи в данных не указаны.</p>';
     const deathNote = c.death && c.death.game && parseDate(c.death.game) <= S.j && c.sim && c.sim.alive
       ? `<p class="mk-caption" style="margin:6px 0 0">По летописи: умер ${esc(fmtEdtf(c.death.edtf))}. Смерть и наследование в симуляции ещё не моделируются (DYN-01).</p>` : '';
     const skills = c.sim ? `<div class="proto-skills">${SKILLS.map(([k, n]) => `<div class="proto-skill"><span class="mk-caption">${n}</span><b>${c.sim.skills[k]}</b></div>`).join('')}</div><p class="mk-caption" style="margin:6px 0 0">[ИГРА] Навыки — заглушка ${esc(c.sim.skills_source)}.</p>` : '<p class="body">Персонажа нет в мире на 1.1.867 (запись для генеалогии).</p>';
@@ -761,7 +782,7 @@
             <h1 class="proto-name">${esc(chName(id))}</h1>
             ${c.names.period ? `<p class="proto-period">${esc(c.names.period.text)} <span class="mk-caption">(${esc(LANGS[c.names.period.lang] || c.names.period.lang)})</span></p>` : ''}
             <p class="body" style="margin:6px 0 0">${esc(styleOf(c) || (c.sex === 'f' ? 'без титула' : 'без титула'))}</p>
-            <p class="body" style="margin:2px 0 0">${age != null && !dead ? `${age} ${ageWord(age)} · ` : ''}${esc(fmtEdtf(c.birth.edtf))} — ${esc(c.death ? fmtEdtf(c.death.edtf) : 'неизв.')}</p>
+            <p class="body" style="margin:2px 0 0">${!dead ? `${esc(ageText(c, true))} · ` : ''}${esc(fmtEdtf(c.birth.edtf))} — ${esc(c.death ? fmtEdtf(c.death.edtf) : 'неизв.')}</p>
             <p class="mk-caption" style="margin:2px 0 0">${esc(CULTURES[c.culture] || c.culture || '')} · ${esc(FAITHS[c.faith] || c.faith || '')} · значимость ${esc(c.significance || '—')} · ${relBadge(c.reliability)}</p>
             ${deathNote}
           </div>
@@ -1059,7 +1080,7 @@
           <div class="proto-entry__date">${esc(fmtDate(e.j, e.precision))}${hist ? ' · история' : ' · ваша летопись'}</div>
           <p class="proto-entry__text">${e.who ? `<a class="mk-term" href="#/char/${encodeURIComponent(e.who)}">${esc(e.text)}</a>` : esc(e.text)}</p>
           ${e.note ? `<p class="mk-caption" style="margin:0">${esc(e.note)}</p>` : ''}
-          ${hist ? `<div class="mk-event__note" style="margin-top:4px"><span class="mk-chronicle-seal" style="width:28px;height:28px" aria-label="Печать Летописи">${icon('seal', 'mk-i--20')}<b style="font-size:8px">Л</b></span><span class="proto-claim__src" style="flex:1">${srcLine(e.sources)}</span>${relBadge(e.reliability)}</div>` : ''}
+          ${hist ? `<div class="mk-event__note" style="margin-top:4px"><span class="mk-chronicle-seal proto-seal-sm" aria-label="Печать Летописи">${icon('seal')}<b>Л</b></span><span class="proto-claim__src" style="flex:1">${srcLine(e.sources)}</span>${relBadge(e.reliability)}</div>` : ''}
         </div></div>`;
     });
     root.innerHTML = header('Летопись') + `

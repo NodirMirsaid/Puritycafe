@@ -1,6 +1,7 @@
-// Проверка прототипа в Chromium (Playwright): ошибки консоли, достижимость экранов, переполнение по ширине 390 px.
+// Проверка прототипа в Chromium (Playwright): ошибки консоли, внешние запросы, достижимость экранов, переполнение
+// по ширине 390 px, текст мельче 11 px (дизайн-система: вторичный текст ≥ 11 px), рамка телефона целиком в окне 1280×800.
 // Запуск: из корня репозитория `python3 -m http.server 8767 -d docs` и затем `node docs/prototype/check.js [http://127.0.0.1:8767/prototype/]`.
-// Скриншоты (deviceScaleFactor 2) пишутся в docs/prototype/screenshots/.
+// Скриншоты (deviceScaleFactor 1, чтобы не раздувать репозиторий) пишутся в docs/prototype/screenshots/.
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path');
@@ -17,7 +18,7 @@ const OUT = path.join(__dirname, 'screenshots');
   const errors = [];
 
   async function newPage(viewport) {
-    const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: viewport.width < 500, isMobile: false });
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport.width < 500, isMobile: false });
     const page = await ctx.newPage();
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`[console] ${m.text()}`); });
     page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
@@ -55,11 +56,35 @@ const OUT = path.join(__dirname, 'screenshots');
     return ok;
   }
 
+  /** Видимый текст мельче 11 px (кроме SVG карты и графика: их подписи масштабируются вместе с картинкой). */
+  async function smallText(page, name) {
+    const items = await page.evaluate(() => {
+      const out = [];
+      const vw = document.documentElement.clientWidth; const vh = document.documentElement.clientHeight;
+      const screen = Array.from(document.querySelectorAll('.proto-screen')).find((s) => !s.hidden);
+      const ov = document.querySelector('#overlay:not([hidden])');
+      [screen, ov].filter(Boolean).forEach((root) => root.querySelectorAll('*').forEach((el) => {
+        if (el.closest('svg')) return;
+        const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim());
+        if (!own) return;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
+        if (parseFloat(cs.fontSize) < 11) out.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 30)} ${cs.fontSize} «${el.textContent.trim().slice(0, 20)}»`);
+      }));
+      return Array.from(new Set(out)).slice(0, 6);
+    });
+    if (items.length) problems.push(`${name}: text < 11px: ${items.join(' | ')}`);
+    return items.length === 0;
+  }
+
   async function shot(page, name) {
     await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(OUT, name + '.png') });
     const ok = await overflow(page, name);
-    results.push(`${name}: ${ok ? 'ok' : 'OVERFLOW'}`);
+    const ok2 = await smallText(page, name);
+    results.push(`${name}: ${ok && ok2 ? 'ok' : !ok ? 'OVERFLOW' : 'SMALL TEXT'}`);
   }
   const visible = (page, sel) => page.waitForSelector(sel, { state: 'visible', timeout: 8000 });
 
@@ -178,13 +203,21 @@ const OUT = path.join(__dirname, 'screenshots');
     await c2.close();
   }
 
-  // ── десктоп: рамка телефона
+  // ── десктоп: рамка телефона целиком в окне 1280×800 (раньше при 844 px верх HUD и кнопка «Править» уходили за край)
   {
-    const { ctx: c3, page: p3 } = await newPage({ width: 1280, height: 900 });
+    const { ctx: c3, page: p3 } = await newPage({ width: 1280, height: 800 });
     await p3.goto(BASE, { waitUntil: 'networkidle' });
     await p3.waitForFunction(() => document.documentElement.dataset.ready === '1');
+    const fit = async (what) => {
+      const r = await p3.evaluate(() => { const b = document.querySelector('#device').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, vh: innerHeight }; });
+      if (r.top < 0 || r.bottom > r.vh) problems.push(`desktop ${what}: phone frame ${Math.round(r.top)}..${Math.round(r.bottom)} outside 0..${r.vh}`);
+    };
+    await fit('start');
+    const rule = await p3.evaluate(() => { const b = document.querySelector('#btn-rule').getBoundingClientRect(); return b.bottom <= innerHeight && b.top >= 0; });
+    if (!rule) problems.push('desktop: «Править» is outside the viewport');
     await p3.click('#btn-rule');
     await visible(p3, '#screen-map');
+    await fit('map');
     await p3.waitForSelector('.mk-map-county');
     await p3.waitForTimeout(300);
     await p3.screenshot({ path: path.join(OUT, '18-desktop-frame.png') });
