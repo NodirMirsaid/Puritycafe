@@ -30,7 +30,7 @@ public static class Program
     private const string Usage = """
         usage: mk-sim --scenario <pack> [options]
 
-          --scenario <pack>   content pack, e.g. bi-867 (aliases: 867-bi, 867)
+          --scenario <pack>   content pack, e.g. bi-867 (aliases: 867-bi, 867) or bi-1066 (1066-bi, 1066)
           --content <dir>     content root (default: content)
           --balance <dir>     balance tables incl. start_<era>.yaml (default: balance)
           --years <n>         years to simulate, 1..587 (default: 10)
@@ -129,6 +129,7 @@ public static class Program
         string pack = scenario switch
         {
             "867-bi" or "867" => "bi-867",
+            "1066-bi" or "1066" => "bi-1066",
             _ => scenario,
         };
 

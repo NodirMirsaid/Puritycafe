@@ -1,0 +1,1597 @@
+# Англия на 1 сентября 1066 г.: дом Годвина, Уэссекский дом, дом Леофрика и двор (12 §2.2.1). Только реальные лица.
+# Неизвестные даты рождения — игровая дата по 12 §1.4.3 (rule: inferred, is_assumption: true). Все записи — ai_draft (агент bi1066).
+# Не включён Ульф, сын Гарольда (12 §2.2.1, S3): мать спорна, рождение до 1.9.1066 не засвидетельствовано (12 §1.4.2 п. 2).
+
+- id: ch.harold_ii
+  names:
+    period: { lang: ang, text: "Harold" }
+    ru: "Гарольд"
+    regnal_ru: "Гарольд II"
+    en: "Harold II"
+  sex: m
+  birth: { edtf: "1022~", rule: approx_year, is_assumption: true }
+  death: "1066-10-14"
+  father: ch.godwine_earl
+  mother: ch.gytha_t
+  spouses:
+    - { id: ch.ealdgyth, type: marriage, from: "1066", reliability: A }
+    - { id: ch.edith_swanneck, type: more_danico, reliability: B }
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.winchester
+      titles: [ { title: kgd.england, from: "1066-01-06" }, { title: dch.wessex, from: "1053" } ]
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Harold"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D/E)" }
+      note: "Сын Годвина (Godwinesunu) — 12 §2.2.1"
+    - field: birth
+      value: "1022~"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Год рождения — оценка историографии (12 §2.2.1: 1022~, B)"
+    - field: death
+      value: "1066-10-14"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи D/E)" }
+        - { src: src.jw, locus: "s.a. 1066" }
+        - { src: src.wpoit, locus: "II [проверить]" }
+      note: "Погиб при Гастингсе (12 §5.9)"
+    - field: father
+      value: "ch.godwine_earl"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+    - field: mother
+      value: "ch.gytha_t"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1067 [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: spouses
+      value: "ch.ealdgyth"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+      note: "Королева Эалдгит, сестра Эдвина и Моркара; брак — в начале 1066 г. [B]"
+    - field: spouses
+      value: "ch.edith_swanneck"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Союз «по датскому обычаю» (more danico) — статус B (12 §2.2.1)"
+    - field: start_states
+      value: "kgd.england с 1066-01-06; dch.wessex с 1053"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D/E)" }
+        - { src: src.jw, locus: "s.a. 1066" }
+      note: "Всё лето 1066 г. стерёг южное побережье с флотом и ополчением (остров Уайт — ASC C), распустил войско 8.09 (12 §5.9); местонахождение — B"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.ealdgyth
+  names:
+    period: { lang: ang, text: "Ealdgyð" }
+    ru: "Эалдгит"
+    en: "Ealdgyth"
+  sex: f
+  birth: { edtf: "XXXX", game: "1041-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.aelfgar
+  spouses:
+    - { id: ch.gruffudd_ap_llywelyn, type: marriage, from: "1057~", to: "1063-08-05", reliability: A }
+    - { id: ch.harold_ii, type: marriage, from: "1066", reliability: A }
+  dynasty: dyn.leofric
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ealdgyð"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 25 лет на дату первого брака (≈ 1057–1058, 12 §1.4.3) → 1041 [ДОП]"
+    - field: father
+      value: "ch.aelfgar"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Сестра эрлов Эдвина и Моркара"
+    - field: spouses
+      value: "ch.harold_ii"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+    - field: spouses
+      value: "ch.gruffudd_ap_llywelyn"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+    - field: start_states
+      value: "королева, двор Гарольда"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+      note: "После Гастингса братья отправили её в Честер (JW); на 1.9.1066 — местонахождение не установлено, Лондон — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.edith_swanneck
+  names:
+    period: { lang: ang, text: "Eadgifu" }
+    ru: "Эдит Лебединая Шея"
+    en: "Edith Swanneck"
+  codex_epithets: [ "Лебединая Шея" ]
+  sex: f
+  birth: { edtf: "XXXX", game: "1029-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.harold_ii, type: more_danico, reliability: B }
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.ely
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadgifu"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "«Eddeva pulchra», T.R.E. [проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Прозвище «Swanneshals» — в позднем источнике (Уолтемская традиция) [B]; отождествление с богатой землевладелицей Эддевой T.R.E. — B"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Игровая дата — рождение старшего сына (≈ 1049) − 20 лет (12 §1.4.3) → 1029 [ДОП]"
+    - field: spouses
+      value: "ch.harold_ii"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: start_states
+      value: "жива на 1.9.1066"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "По традиции опознала тело Гарольда после Гастингса [C]; земли T.R.E. — в Кембриджшире и др. (Domesday, B); местонахождение — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.godwine_h
+  names:
+    period: { lang: ang, text: "Godwine" }
+    ru: "Годвин"
+    en: "Godwine Haroldson"
+  sex: m
+  birth: { edtf: "1049~", rule: approx_year, is_assumption: true }
+  death: "XXXX"
+  father: ch.harold_ii
+  mother: ch.edith_swanneck
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.winchester
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Godwine"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+      note: "JW называет Годвина, Эдмунда и Магнуса сыновьями короля Гарольда, приплывшими из Ирландии"
+    - field: birth
+      value: "1049~"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1049~, C)"
+    - field: father
+      value: "ch.harold_ii"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067, 1068 (рукопись D) [проверить]" }
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+    - field: mother
+      value: "ch.edith_swanneck"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Мать — Эдит Лебединая Шея по общему мнению историков [B]"
+    - field: start_states
+      value: "при дворе отца"
+      reliability: B
+      sources:
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+      note: "Жив на 1.9.1066 (набеги из Ирландии 1068–1069); местонахождение — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.edmund_h
+  names:
+    period: { lang: ang, text: "Eadmund" }
+    ru: "Эдмунд"
+    en: "Edmund Haroldson"
+  sex: m
+  birth: { edtf: "XXXX", game: "1050-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.harold_ii
+  mother: ch.edith_swanneck
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.winchester
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Eadmund"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+      note: "JW называет Годвина, Эдмунда и Магнуса сыновьями короля Гарольда, приплывшими из Ирландии"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — по порядку старшинства сыновей [ДОП]"
+    - field: father
+      value: "ch.harold_ii"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067, 1068 (рукопись D) [проверить]" }
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+    - field: mother
+      value: "ch.edith_swanneck"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Мать — Эдит Лебединая Шея по общему мнению историков [B]"
+    - field: start_states
+      value: "при дворе отца"
+      reliability: B
+      sources:
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+      note: "Жив на 1.9.1066 (набеги из Ирландии 1068–1069); местонахождение — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.magnus_h
+  names:
+    period: { lang: ang, text: "Magnus" }
+    ru: "Магнус"
+    en: "Magnus Haroldson"
+  sex: m
+  birth: { edtf: "XXXX", game: "1051-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.harold_ii
+  mother: ch.edith_swanneck
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.winchester
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Magnus"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+      note: "JW называет Годвина, Эдмунда и Магнуса сыновьями короля Гарольда, приплывшими из Ирландии"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — по порядку старшинства сыновей [ДОП]"
+    - field: father
+      value: "ch.harold_ii"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067, 1068 (рукопись D) [проверить]" }
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+    - field: mother
+      value: "ch.edith_swanneck"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Мать — Эдит Лебединая Шея по общему мнению историков [B]"
+    - field: start_states
+      value: "при дворе отца"
+      reliability: B
+      sources:
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+      note: "Жив на 1.9.1066 (набеги из Ирландии 1068–1069); местонахождение — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.gytha_h
+  names:
+    period: { lang: ang, text: "Gyða" }
+    ru: "Гита"
+    en: "Gytha of Wessex"
+  sex: f
+  birth: { edtf: "1053~", rule: approx_year, is_assumption: true }
+  death: { edtf: "[1098..1107]", rule: interval_mid, is_assumption: true }
+  father: ch.harold_ii
+  mother: ch.edith_swanneck
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.winchester
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Gyða"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: birth
+      value: "1053~"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1053~, C)"
+    - field: death
+      value: "[1098..1107]"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "12 §2.2.1: 1098/1107 (C)"
+    - field: father
+      value: "ch.harold_ii"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Позднее — жена Владимира Мономаха (брак ≈ 1074/1075, B); датская и русская традиции — [проверить первичные источники]"
+    - field: mother
+      value: "ch.edith_swanneck"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: start_states
+      value: "дочь короля"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Местонахождение — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.gunhild_h
+  names:
+    period: { lang: ang, text: "Gunnhild" }
+    ru: "Гунхильд"
+    en: "Gunhild Haroldsdaughter"
+  sex: f
+  birth: { edtf: "XXXX", game: "1055-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.harold_ii
+  mother: ch.edith_swanneck
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.wilton
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Gunnhild"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Gunnhild [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая 1055 — допущение [ДОП]"
+    - field: father
+      value: "ch.harold_ii"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: mother
+      value: "ch.edith_swanneck"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: start_states
+      value: "в Уилтонском аббатстве"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Воспитывалась в Уилтоне (12 §2.2.1) [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.harold_haroldson
+  names:
+    period: { lang: ang, text: "Harold" }
+    ru: "Гарольд (сын)"
+    en: "Harold Haroldson"
+  sex: m
+  birth: { edtf: "[1066-11..1067-06]", rule: interval_mid, is_assumption: true }
+  death: "XXXX"
+  father: ch.harold_ii
+  mother: ch.ealdgyth
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  significance: { tier: S3 }
+  reliability: C
+  is_assumption: true
+  category: historical_birth
+  claims:
+    - field: names
+      value: "Harold"
+      reliability: B
+      sources:
+        - { src: src.jw, locus: "s.a. 1098 [проверить]" }
+        - { src: src.odnb, locus: "Harold Haroldson [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Ревью: существование подтверждает только упоминание «Гарольда, сына короля Гарольда» в походе Магнуса Голоногого 1098 г. (JW) [B]"
+    - field: birth
+      value: "[1066-11..1067-06]"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Сын Гарольда и Эалдгит, родился после смерти отца (зачат до 14.10.1066) — историческое рождение (12 §1.5.3). Ревью: посмертное рождение и окно — реконструкция историографии (XIX–XX вв.), прямых свидетельств нет [C]"
+    - field: father
+      value: "ch.harold_ii"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: mother
+      value: "ch.ealdgyth"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Ревью: мать источниками не названа; Эалдгит — гипотеза историков (альтернатива — Эдит Лебединая Шея) [C]"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Историческое рождение: в мир дня 0 не входит; появляется, если Эалдгит жива (12 §2.2.1)" }
+
+- id: ch.gyrth
+  names:
+    period: { lang: ang, text: "Gyrð" }
+    ru: "Гирт"
+    en: "Gyrth Godwinson"
+  sex: m
+  birth: { edtf: "1032~", rule: approx_year, is_assumption: true }
+  death: "1066-10-14"
+  father: ch.godwine_earl
+  mother: ch.gytha_t
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.thetford
+      titles: [ { title: dch.east_anglia, from: "1057~" } ]
+      liege: ch.harold_ii
+      court: ch.harold_ii
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Gyrð"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи D/E)" }
+    - field: birth
+      value: "1032~"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1032~, C)"
+    - field: death
+      value: "1066-10-14"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи D/E)" }
+        - { src: src.jw, locus: "s.a. 1066" }
+      note: "Погиб при Гастингсе вместе с братьями"
+    - field: father
+      value: "ch.godwine_earl"
+      reliability: A
+      sources:
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+        - { src: src.jw, locus: "s.a. 1051 [проверить]" }
+    - field: mother
+      value: "ch.gytha_t"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: start_states
+      value: "dch.east_anglia с ≈ 1057"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 [проверить]" }
+        - { src: src.domesday, locus: "Norfolk, Suffolk, T.R.E. [проверить]" }
+      note: "Эрл Восточной Англии; резиденция — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.leofwine
+  names:
+    period: { lang: ang, text: "Leofwine" }
+    ru: "Леофвине"
+    en: "Leofwine Godwinson"
+  sex: m
+  birth: { edtf: "1035~", rule: approx_year, is_assumption: true }
+  death: "1066-10-14"
+  father: ch.godwine_earl
+  mother: ch.gytha_t
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.canterbury
+      titles: [ { title: dch.kent, from: "1057~" } ]
+      liege: ch.harold_ii
+      court: ch.harold_ii
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Leofwine"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи D/E)" }
+    - field: birth
+      value: "1035~"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1035~, C)"
+    - field: death
+      value: "1066-10-14"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи D/E)" }
+        - { src: src.jw, locus: "s.a. 1066" }
+    - field: father
+      value: "ch.godwine_earl"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1051 [проверить]" }
+    - field: mother
+      value: "ch.gytha_t"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: start_states
+      value: "dch.kent с ≈ 1057"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+        - { src: src.domesday, locus: "Kent, Essex, Middlesex, T.R.E. [проверить]" }
+      note: "Состав эрлдома — по Domesday [B] (12 §2.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.tostig
+  names:
+    period: { lang: ang, text: "Tostig" }
+    ru: "Тостиг"
+    en: "Tostig Godwinson"
+  sex: m
+  birth: { edtf: "1026~", rule: approx_year, is_assumption: true }
+  death: "1066-09-25"
+  father: ch.godwine_earl
+  mother: ch.gytha_t
+  spouses:
+    - { id: ch.judith_fl, type: marriage, from: "1051", reliability: A }
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.forteviot
+      liege: null
+      court: ch.malcolm_iii
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Tostig"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1055, 1065, 1066" }
+    - field: birth
+      value: "1026~"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1026~, C)"
+    - field: death
+      value: "1066-09-25"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D/E)" }
+        - { src: src.jw, locus: "s.a. 1066" }
+      note: "Погиб при Стамфорд-Бридже"
+    - field: father
+      value: "ch.godwine_earl"
+      reliability: A
+      sources:
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+    - field: mother
+      value: "ch.gytha_t"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: spouses
+      value: "ch.judith_fl"
+      reliability: A
+      sources:
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+        - { src: src.asc, locus: "s.a. 1051 (рукопись D) [проверить]" }
+      note: "Брак осенью 1051 г. во Фландрии [B для даты]"
+    - field: start_states
+      value: "изгнанник при дворе Малькольма III"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись C)" }
+      note: "После набегов весны 1066 г. «ушёл в Шотландию и пробыл там всё лето» (ASC C); Ордерик пишет о поездке в Норвегию — альтернатива. Место двора — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.judith_fl
+  names:
+    period: { lang: la, text: "Iudith" }
+    ru: "Юдифь Фландрская"
+    en: "Judith of Flanders"
+  sex: f
+  birth: { edtf: "1033~", rule: approx_year, is_assumption: true }
+  death: "1094-03-05"
+  spouses:
+    - { id: ch.tostig, type: marriage, from: "1051", reliability: A }
+  dynasty: dyn.flanders
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Iudith"
+      reliability: A
+      sources:
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+    - field: birth
+      value: "1033~"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1033~, C); дочь графа Балдуина IV (в пакет не включён)"
+    - field: death
+      value: "1094-03-05"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "12 §2.2.1: 5.03.1094 (B)"
+    - field: spouses
+      value: "ch.tostig"
+      reliability: A
+      sources:
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+    - field: start_states
+      value: "во Фландрии"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оставалась во Фландрии (12 §2.2.1); вне карты вертикального среза — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.wulfnoth
+  names:
+    period: { lang: ang, text: "Wulfnoð" }
+    ru: "Вульфнот"
+    en: "Wulfnoth Godwinson"
+  sex: m
+  birth: { edtf: "1040~", rule: approx_year, is_assumption: true }
+  death: "1094"
+  father: ch.godwine_earl
+  mother: ch.gytha_t
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Wulfnoð"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: birth
+      value: "1040~"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1040~, C)"
+    - field: death
+      value: "1094"
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "12 §2.2.1: 1094 (B)"
+    - field: father
+      value: "ch.godwine_earl"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: mother
+      value: "ch.gytha_t"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+    - field: start_states
+      value: "заложник в Нормандии с 1051/1052"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+        - { src: src.wpoit, locus: "I [проверить]" }
+      note: "Заложник при дворе Вильгельма (12 §2.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.gytha_t
+  names:
+    period: { lang: non, text: "Gyða Þorkelsdóttir" }
+    ru: "Гита"
+    en: "Gytha Thorkelsdóttir"
+  sex: f
+  birth: { edtf: "0997~", rule: approx_year, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.godwine_earl, type: marriage, to: "1053-04-15", reliability: A }
+  culture: danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.exeter
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Gyða"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1067 [проверить]" }
+    - field: birth
+      value: "997~"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 997~, C)"
+    - field: spouses
+      value: "ch.godwine_earl"
+      reliability: A
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Вдова эрла Годвина; датского знатного рода (сестра ярла Ульва — B)"
+    - field: start_states
+      value: "вдова эрла, мать короля"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D) [проверить]" }
+      note: "В 1068 г. — в Эксетере (ASC D); на 1.9.1066 местонахождение не установлено — Эксетер [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.edith_queen
+  names:
+    period: { lang: ang, text: "Eadgyð" }
+    ru: "Эдит"
+    en: "Edith of Wessex"
+  sex: f
+  birth: { edtf: "1025~", rule: approx_year, is_assumption: true }
+  death: "1075-12-18"
+  father: ch.godwine_earl
+  mother: ch.gytha_t
+  spouses:
+    - { id: ch.edward_confessor, type: marriage, from: "1045-01-23", to: "1066-01-05", reliability: A }
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.winchester
+      liege: null
+      court: null
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Eadgyð"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1045, 1075" }
+    - field: birth
+      value: "1025~"
+      reliability: C
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1025~, C)"
+    - field: death
+      value: "1075-12-18"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1075 (рукописи D/E)" }
+      note: "Умерла в Винчестере за неделю до Рождества 1075 г."
+    - field: father
+      value: "ch.godwine_earl"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1045" }
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+    - field: mother
+      value: "ch.gytha_t"
+      reliability: A
+      sources:
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+    - field: spouses
+      value: "ch.edward_confessor"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1045" }
+    - field: start_states
+      value: "вдовствующая королева в Винчестере"
+      reliability: B
+      sources:
+        - { src: src.vita_ed, locus: "[проверить]" }
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Винчестер — её вдовья резиденция [B]; заказчица «Жизни короля Эдуарда»"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.edgar_aetheling
+  names:
+    period: { lang: ang, text: "Eadgar æþeling" }
+    ru: "Эдгар Этелинг"
+    en: "Edgar Ætheling"
+  sex: m
+  birth: { edtf: "1051~", rule: approx_year, is_assumption: true }
+  death: { edtf: "[1125..1126]", rule: interval_mid, is_assumption: true }
+  father: ch.edward_exile
+  mother: ch.agatha
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadgar æþeling"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись D)" }
+    - field: birth
+      value: "1051~"
+      reliability: B
+      sources:
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Родился в Венгрии около 1051–1052 гг. (12 §2.2.1: B)"
+    - field: death
+      value: "[1125..1126]"
+      reliability: B
+      sources:
+        - { src: src.wm_gr, locus: "кн. III [проверить]" }
+      note: "Жив ещё около 1125 г. (Вильгельм Малмсберийский) [B]"
+    - field: father
+      value: "ch.edward_exile"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+    - field: mother
+      value: "ch.agatha"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+    - field: start_states
+      value: "этелинг при дворе"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057, 1066 (рукопись D)" }
+      note: "Избран лондонцами после Гастингса (ASC D); местонахождение на 1.9.1066 — Лондон [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.agatha
+  names:
+    period: { lang: la, text: "Agatha" }
+    ru: "Агата"
+    en: "Agatha"
+  sex: f
+  birth: { edtf: "XXXX", game: "1025-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.edward_exile, type: marriage, reliability: A }
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Agatha"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — рождение старшей дочери Маргариты (≈ 1045) − 20 (12 §1.4.3) [ДОП]. Происхождение (киевское, германское, венгерское) — C, только кодекс"
+    - field: spouses
+      value: "ch.edward_exile"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+    - field: start_states
+      value: "мать этелинга"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1067 [проверить]" }
+      note: "В 1068 г. бежала с детьми в Шотландию; на 1.9.1066 — при дворе [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.margaret
+  names:
+    period: { lang: la, text: "Margareta" }
+    ru: "Маргарита"
+    en: "Margaret of Wessex"
+  sex: f
+  birth: { edtf: "1045~", rule: approx_year, is_assumption: true }
+  death: "1093-11-16"
+  father: ch.edward_exile
+  mother: ch.agatha
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Margareta"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D)" }
+    - field: birth
+      value: "1045~"
+      reliability: B
+      sources:
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1045~, B)"
+    - field: death
+      value: "1093-11-16"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1093 [проверить]" }
+        - { src: src.jw, locus: "s.a. 1093" }
+    - field: father
+      value: "ch.edward_exile"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D)" }
+    - field: mother
+      value: "ch.agatha"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+    - field: start_states
+      value: "сестра этелинга"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D)" }
+      note: "Позднее — жена Малькольма III (≈ 1070); брак — событие симуляции"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.cristina
+  names:
+    period: { lang: la, text: "Cristina" }
+    ru: "Кристина"
+    en: "Cristina"
+  sex: f
+  birth: { edtf: "XXXX", game: "1047-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.edward_exile
+  mother: ch.agatha
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cristina"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая 1047 — между рождениями Маргариты и Эдгара [ДОП]"
+    - field: father
+      value: "ch.edward_exile"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+    - field: mother
+      value: "ch.agatha"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+    - field: start_states
+      value: "сестра этелинга"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D)" }
+      note: "Позднее — монахиня (Ромси) (12 §2.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.edwin
+  names:
+    period: { lang: ang, text: "Eadwine" }
+    ru: "Эдвин"
+    en: "Edwin of Mercia"
+  sex: m
+  birth: { edtf: "104X", game: "1042-07-01", rule: inferred, is_assumption: true }
+  death: "1071"
+  father: ch.aelfgar
+  dynasty: dyn.leofric
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.tamworth
+      titles: [ { title: dch.mercia, from: "1062~" } ]
+      liege: ch.harold_ii
+      court: ch.edwin
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadwine"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065, 1066 (рукописи C/D)" }
+    - field: birth
+      value: "104X"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Родился в 1040-е; игровая дата 1042 [ДОП] (12 §2.2.1)"
+    - field: death
+      value: "1071"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1071 (рукописи D/E)" }
+      note: "Убит своими людьми при бегстве в Шотландию"
+    - field: father
+      value: "ch.aelfgar"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065 (рукопись D) [проверить]" }
+        - { src: src.jw, locus: "s.a. 1065" }
+    - field: start_states
+      value: "dch.mercia с ≈ 1062"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D)" }
+      note: "Эрл Мерсии; весной 1066 г. изгнал Тостига из Линдси (ASC C)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.morcar
+  names:
+    period: { lang: ang, text: "Morcar" }
+    ru: "Моркар"
+    en: "Morcar"
+  sex: m
+  birth: { edtf: "104X", rule: interval_mid, is_assumption: true }
+  death: "XXXX"
+  father: ch.aelfgar
+  dynasty: dyn.leofric
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.york
+      titles: [ { title: dch.northumbria, from: "1065-10-28" } ]
+      liege: ch.harold_ii
+      court: ch.morcar
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Morcar"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065, 1066" }
+    - field: birth
+      value: "104X"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Родился в 1040-е (12 §2.2.1: [ДОП 1044] = середина интервала)"
+    - field: death
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Умер после 1087 г. (освобождён и вновь заключён в 1087 г.) — дата неизвестна"
+    - field: father
+      value: "ch.aelfgar"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065 (рукопись D) [проверить]" }
+        - { src: src.jw, locus: "s.a. 1065" }
+    - field: start_states
+      value: "dch.northumbria с 28.10.1065"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065 (рукописи D/E)" }
+        - { src: src.jw, locus: "s.a. 1065" }
+      note: "Избран нортумбрийцами, утверждён королём Эдуардом в Оксфорде"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.waltheof
+  names:
+    period: { lang: ang, text: "Wælþeof" }
+    ru: "Вальтеоф"
+    en: "Waltheof"
+  sex: m
+  birth: { edtf: "1050~", rule: approx_year, is_assumption: true }
+  death: "1076-05-31"
+  father: ch.siward
+  dynasty: dyn.siward
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.leicester
+      liege: ch.harold_ii
+      court: null
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wælþeof"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1069, 1075, 1076" }
+    - field: birth
+      value: "1050~"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.1: 1050~, B)"
+    - field: death
+      value: "1076-05-31"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1076 (рукописи D/E)" }
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Казнён в Винчестере 31 мая 1076 г."
+    - field: father
+      value: "ch.siward"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1055 [проверить]" }
+        - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
+    - field: start_states
+      value: "эрл Нортгемптона и Хантингдона (держит cty.leicester)"
+      reliability: C
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+        - { src: src.odnb, locus: "Waltheof [проверить]" }
+        - { src: src.asc, locus: "s.a. 1066 (рукопись D; отъезд Вильгельма в Нормандию весной 1067 г.) [проверить]" }
+      note: "Ревью: впервые назван эрлом среди англичан, увезённых Вильгельмом в Нормандию весной 1067 г. (ASC D); пожалование эрлдома в 1065 г. или Гарольдом в 1066 г. — вывод историографии («вероятно»), а не свидетельство. Статус на 1.9.1066 — C (в 12 §2.2.1 — B)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.oswulf_bam
+  names:
+    period: { lang: ang, text: "Osulf" }
+    ru: "Освульф"
+    en: "Oswulf of Bamburgh"
+  sex: m
+  birth: { edtf: "XXXX", game: "1040-07-01", rule: inferred, is_assumption: true }
+  death: "1067"
+  dynasty: dyn.bamburgh
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.bamburgh
+      liege: ch.morcar
+      court: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Osulf"
+      reliability: A
+      sources:
+        - { src: src.symeon, locus: "Historia regum s.a. 1072 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; сын Эадульфа (†1041), значит, родился не позже ≈ 1042. Ревью: в 1065 г. Симеон называет его юношей (adolescens) [проверить формулировку] — игровая дата сдвинута с 1036 на 1040 (12 §1.4.3: ближайшее к ограничениям значение) [ДОП]"
+    - field: death
+      value: "1067"
+      reliability: A
+      sources:
+        - { src: src.symeon, locus: "Historia regum s.a. 1072 [проверить]" }
+      note: "Убил Копси в 1067 г. и вскоре погиб сам"
+    - field: start_states
+      value: "держит Бамбург под эрлом Моркаром"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
+      note: "Моркар поручил ему земли к северу от Тайна (12 §2.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Отец Эадульф (†1041) в пакет не включён: дата рождения Освульфа не выведена из неё" }
+
+- id: ch.gospatric
+  names:
+    period: { lang: ang, text: "Gospatric" }
+    ru: "Госпатрик"
+    en: "Gospatric"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.bamburgh
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Gospatric"
+      reliability: A
+      sources:
+        - { src: src.symeon, locus: "Historia regum s.a. 1072 [проверить]" }
+        - { src: src.asc, locus: "s.a. 1068 (рукопись D)" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: start_states
+      value: "знатный нортумбриец"
+      reliability: A
+      sources:
+        - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
+      note: "Сын Малдреда, сына Кринана, и Эалдгит из рода Бамбурга (Симеон) [B]; эрл в 1067–1068, 1070–1072 (12 §2.2.1). Род в пакете не указан: отец и мать не внесены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.copsi
+  names:
+    period: { lang: ang, text: "Copsig" }
+    ru: "Копси"
+    en: "Copsi"
+  sex: m
+  birth: { edtf: "XXXX", game: "1030-07-01", rule: inferred, is_assumption: true }
+  death: "1067"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.forteviot
+      liege: null
+      court: ch.tostig
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Copsig"
+      reliability: A
+      sources:
+        - { src: src.symeon, locus: "Historia regum s.a. 1072 [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 36 лет на старте [ДОП]"
+    - field: death
+      value: "1067"
+      reliability: A
+      sources:
+        - { src: src.symeon, locus: "Historia regum s.a. 1072 [проверить]" }
+      note: "Убит Освульфом в 1067 г."
+    - field: start_states
+      value: "сподвижник Тостига"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "[проверить]" }
+      note: "Помощник Тостига в Нортумбрии; в 1066 г. — в его отряде (12 §2.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.ansgar
+  names:
+    period: { lang: ang, text: "Esgar" }
+    ru: "Ансгар (Эсгар)"
+    en: "Ansgar the Staller"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Esgar"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "«Esgar stalre», T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте [ДОП]"
+    - field: start_states
+      value: "стальер, шериф Мидлсекса"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Middlesex, Essex, T.R.E. [проверить]" }
+        - { src: src.carmen, locus: "[проверить]" }
+      note: "Стальер (B); ранен при Гастингсе, вёл переговоры в Лондоне (Carmen) [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.eadric_wild
+  names:
+    period: { lang: ang, text: "Eadric" }
+    ru: "Эадрик Дикий"
+    en: "Eadric the Wild"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.hereford
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadric"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1067 [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+      note: "«cognomento Silvaticus» (JW) [B]"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: start_states
+      value: "тэн Шропшира и Херефордшира"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Shropshire, Herefordshire, T.R.E. [проверить]" }
+      note: "Земли T.R.E. (12 §2.2.1); мятеж 1067–1070"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.hereward
+  names:
+    period: { lang: ang, text: "Hereward" }
+    ru: "Херевард"
+    en: "Hereward"
+  sex: m
+  birth: { edtf: "XXXX", game: "1040-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.lincoln
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hereward"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1070 (рукопись E)" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая 1040 [ДОП]"
+    - field: start_states
+      value: "тэн Линкольншира"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Lincolnshire, T.R.E. [проверить]" }
+      note: "Держатель T.R.E. в Линкольншире [B]; пребывание во Фландрии в 1066 г. — C (12 §2.2.1); прозвище «Уэйк» — позднее (C)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

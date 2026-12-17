@@ -1,0 +1,419 @@
+# Уэльс на 1 сентября 1066 г. (12 §2.2.5). Все записи — ai_draft (агент bi1066).
+
+- id: ch.bleddyn
+  names:
+    period: { lang: wlm, text: "Bleddyn ap Cynfyn" }
+    ru: "Бледдин ап Кинвин"
+    en: "Bleddyn ap Cynfyn"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "1075"
+  dynasty: dyn.mathrafal
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.gwynedd
+      titles: [ { title: dch.gwynedd, from: "1063" } ]
+      liege: ch.harold_ii
+      court: ch.bleddyn
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Bleddyn ap Cynfyn"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1075 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: death
+      value: "1075"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1075 [проверить]" }
+    - field: start_states
+      value: "dch.gwynedd с 1063; держит Гвинед под сюзеренитетом английского короля"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1063 (рукопись D) [проверить]" }
+        - { src: src.jw, locus: "s.a. 1063" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "После гибели Грифида (1063) Гарольд и Тостиг отдали Гвинед и Поуис его единоутробным братьям Бледдину и Ривалону, принёсшим клятвы королю Эдуарду (JW)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.rhiwallon
+  names:
+    period: { lang: wlm, text: "Rhiwallon ap Cynfyn" }
+    ru: "Ривалон ап Кинвин"
+    en: "Rhiwallon ap Cynfyn"
+  sex: m
+  birth: { edtf: "XXXX", game: "1038-07-01", rule: inferred, is_assumption: true }
+  death: "1069"
+  dynasty: dyn.mathrafal
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.powys
+      liege: ch.bleddyn
+      court: ch.rhiwallon
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rhiwallon ap Cynfyn"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1069 [проверить годовой стиль]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая [ДОП]"
+    - field: death
+      value: "1069"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1069 [проверить годовой стиль]" }
+    - field: start_states
+      value: "держит Поуис вместе с братом"
+      reliability: B
+      sources:
+        - { src: src.jw, locus: "s.a. 1063" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Соправитель Бледдина; держание Поуиса — B"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.maredudd_ao
+  names:
+    period: { lang: wlm, text: "Maredudd ab Owain" }
+    ru: "Маредид аб Оуайн"
+    en: "Maredudd ab Owain"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "1072"
+  dynasty: dyn.dinefwr
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.seisyllwg
+      titles: [ { title: dch.deheubarth, from: "1063~" } ]
+      liege: null
+      court: ch.maredudd_ao
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Maredudd ab Owain"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1072 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: death
+      value: "1072"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1072 [проверить]" }
+    - field: start_states
+      value: "dch.deheubarth с ≈ 1063"
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1063–1072 [проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Правитель Дехейбарта после 1063 г. (B для начала)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.rhys_ao
+  names:
+    period: { lang: wlm, text: "Rhys ab Owain" }
+    ru: "Рис аб Оуайн"
+    en: "Rhys ab Owain"
+  sex: m
+  birth: { edtf: "XXXX", game: "1038-07-01", rule: inferred, is_assumption: true }
+  death: "1078"
+  dynasty: dyn.dinefwr
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.seisyllwg
+      liege: null
+      court: ch.maredudd_ao
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rhys ab Owain"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1078 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая [ДОП]"
+    - field: death
+      value: "1078"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1078 [проверить]" }
+    - field: start_states
+      value: "брат Маредида"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Король Дехейбарта в 1072–1078 гг.; на 1066 — при брате [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.caradog_ag
+  names:
+    period: { lang: wlm, text: "Caradog ap Gruffudd" }
+    ru: "Карадог ап Грифид"
+    en: "Caradog ap Gruffudd"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "1081"
+  dynasty: dyn.rhydderch
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.gwent
+      liege: null
+      court: ch.caradog_ag
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Caradog ap Gruffudd"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1081 (битва при Минид-Карн)" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: death
+      value: "1081"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1081 (битва при Минид-Карн)" }
+    - field: start_states
+      value: "правитель Гвента (Гвинлуга)"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1065 (рукописи C/D)" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "В августе 1065 г. разорил охотничий дом Гарольда в Портсквете (ASC) [A]; держание Гвента — B"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.cadwgan_meurig
+  names:
+    period: { lang: wlm, text: "Cadwgan ap Meurig" }
+    ru: "Кадуган ап Мейриг"
+    en: "Cadwgan ap Meurig"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  dynasty: dyn.morgannwg
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.glywysing
+      liege: null
+      court: ch.cadwgan_meurig
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Cadwgan ap Meurig"
+      reliability: A
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: start_states
+      value: "король Морганнуга (Гливисинга)"
+      reliability: B
+      sources:
+        - { src: src.llandaff, locus: "грамоты Кадугана [проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Датировка грамот Лландафа ненадёжна; правление в 1066 г. — B"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.trahaearn
+  names:
+    period: { lang: wlm, text: "Trahaearn ap Caradog" }
+    ru: "Трахайарн ап Карадог"
+    en: "Trahaearn ap Caradog"
+  sex: m
+  birth: { edtf: "XXXX", game: "1040-07-01", rule: inferred, is_assumption: true }
+  death: "1081"
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.powys
+      liege: ch.bleddyn
+      court: ch.bleddyn
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Trahaearn ap Caradog"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1081 (битва при Минид-Карн)" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая [ДОП]"
+    - field: death
+      value: "1081"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1081 (битва при Минид-Карн)" }
+    - field: start_states
+      value: "правитель Арвистли"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Король Гвинеда с 1075 г.; на 1066 — правитель Арвистли [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.rhys_ap_tewdwr
+  names:
+    period: { lang: wlm, text: "Rhys ap Tewdwr" }
+    ru: "Рис ап Тудур"
+    en: "Rhys ap Tewdwr"
+  sex: m
+  birth: { edtf: "XXXX", game: "1045-07-01", rule: inferred, is_assumption: true }
+  death: "1093"
+  dynasty: dyn.dinefwr
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dyfed
+      liege: null
+      court: ch.maredudd_ao
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rhys ap Tewdwr"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1093 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая 1045 [ДОП]"
+    - field: death
+      value: "1093"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1093 [проверить]" }
+    - field: start_states
+      value: "член дома Диневура"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+        - { src: src.lloyd1911, locus: "т. II [проверить стр.]" }
+      note: "Король Дехейбарта с 1078/1081 г.; на 1066 — без титула [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.gruffudd_ap_cynan
+  names:
+    period: { lang: wlm, text: "Gruffudd ap Cynan" }
+    ru: "Грифид ап Кинан"
+    en: "Gruffudd ap Cynan"
+  sex: m
+  birth: { edtf: "1055~", rule: approx_year, is_assumption: true }
+  death: "1137"
+  dynasty: dyn.aberffraw
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dublin
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Gruffudd ap Cynan"
+      reliability: A
+      sources:
+        - { src: src.hist_gruffudd, locus: "гл. 1–4 [проверить]" }
+    - field: birth
+      value: "1055~"
+      reliability: B
+      sources:
+        - { src: src.hist_gruffudd, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Около 1055 г. (12 §2.2.5)"
+    - field: death
+      value: "1137"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1137" }
+    - field: start_states
+      value: "ребёнок в Дублине"
+      reliability: B
+      sources:
+        - { src: src.hist_gruffudd, locus: "гл. 1–4 [проверить]" }
+      note: "Родился и воспитан в Дублине (Historia) [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

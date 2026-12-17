@@ -1,0 +1,913 @@
+# Назначения графств на 1 сентября 1066 г. (эра 1066 из pack.yaml), 12 §5.2 (колонка «Держатель 1066»), §4.2.6, §5.9.
+# holder — известный держатель; held_by_liege — графство в домене сюзерена (держатель шира T.R.E. — эрл или король;
+# 12 §2.8 п. 1); unorganized — правитель не засвидетельствован. Основной источник по Англии — src.domesday (T.R.E.).
+# holdings — игровые слоты [ИГРА] (11 §4.1), как в bi-867, до таблицы dev_start_1066. Вера всюду — chr_latin (12 §5.9).
+
+- county: cty.winchester
+  holder: ch.harold_ii
+  liege: null
+  dejure_duchy: dch.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple, temple ]
+  claims:
+    - field: holder
+      value: ch.harold_ii
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066" }
+        - { src: src.domesday, locus: "Hampshire, T.R.E. [проверить]" }
+      note: "Король Англии с 6.01.1066; Винчестер — королевская казна и усыпальница [B как «столица»]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.wilton
+  held_by_liege: true
+  liege: ch.harold_ii
+  dejure_duchy: dch.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.harold_ii
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "T.R.E. [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Домен Гарольда II: держатель шира в 1066 г. (T.R.E.) на уровне графства — король; эрлдом Уэссекса после коронации никому не передан (12 §5.2.1, §2.8)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.dorchester
+  held_by_liege: true
+  liege: ch.harold_ii
+  dejure_duchy: dch.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.harold_ii
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "T.R.E. [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Домен Гарольда II: держатель шира в 1066 г. (T.R.E.) на уровне графства — король; эрлдом Уэссекса после коронации никому не передан (12 §5.2.1, §2.8)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.somerton
+  held_by_liege: true
+  liege: ch.harold_ii
+  dejure_duchy: dch.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.harold_ii
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "T.R.E. [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Домен Гарольда II: держатель шира в 1066 г. (T.R.E.) на уровне графства — король; эрлдом Уэссекса после коронации никому не передан (12 §5.2.1, §2.8)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.exeter
+  held_by_liege: true
+  liege: ch.harold_ii
+  dejure_duchy: dch.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.harold_ii
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Devon, T.R.E. [проверить]" }
+      note: "Домен Гарольда II: держатель шира в 1066 г. (T.R.E.) на уровне графства — король; эрлдом Уэссекса после коронации никому не передан; Гита держит Эксетер в 1068 г. (ASC D) — после старта"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.cornwall
+  held_by_liege: true
+  liege: ch.harold_ii
+  dejure_duchy: dch.wessex
+  culture: cornish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.harold_ii
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Cornwall, T.R.E. [проверить]" }
+      note: "Корнуолл — шир Англии [A] (12 §5.9); местный держатель не включён, домен короля по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.reading
+  held_by_liege: true
+  liege: ch.harold_ii
+  dejure_duchy: dch.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.harold_ii
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "T.R.E. [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Домен Гарольда II: держатель шира в 1066 г. (T.R.E.) на уровне графства — король; эрлдом Уэссекса после коронации никому не передан (12 §5.2.1, §2.8)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.chichester
+  held_by_liege: true
+  liege: ch.harold_ii
+  dejure_duchy: dch.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.harold_ii
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Sussex, T.R.E. [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Родовые земли Годвинов в Суссексе (Bosham и др.) — T.R.E. за Гарольдом [A]; домен короля"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.canterbury
+  holder: ch.leofwine
+  liege: ch.harold_ii
+  dejure_duchy: dch.kent
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple, temple ]
+  claims:
+    - field: holder
+      value: ch.leofwine
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Kent, Essex, Middlesex, T.R.E. [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Эрл Леофвине — Кент и юго-восточные ширы с 1057 г. [B]; кафедра Кентербери — архиепископ Стиганд (церковное владение не моделируется)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.essex
+  held_by_liege: true
+  liege: ch.leofwine
+  dejure_duchy: dch.kent
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.leofwine
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Kent, Essex, Middlesex, T.R.E. [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Эссекс — в эрлдоме Леофвине [B] (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.london
+  held_by_liege: true
+  liege: ch.leofwine
+  dejure_duchy: dch.kent
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.leofwine
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Kent, Essex, Middlesex, T.R.E. [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+        - { src: src.asc, locus: "s.a. 1066 (рукопись D)" }
+      note: "Мидлсекс в эрлдоме Леофвине [B]; Лондон — королевский город, альтернатива — домен короля (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.leicester
+  holder: ch.waltheof
+  liege: ch.harold_ii
+  dejure_duchy: dch.mercia
+  culture: anglo_danish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.waltheof
+      reliability: C
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+        - { src: src.odnb, locus: "Waltheof [проверить]" }
+      note: "Вальтеоф — эрл Нортгемптона и Хантингдона ≈ 1065 (ревью: эрлом впервые назван весной 1067 г., ASC D; на 1.9.1066 — C); держание целого графства (Лестер, Бедфорд, Нортгемптон) — упрощение [ИГРА]; альтернатива — домен Эдвина (12 §5.2.1, «[проверить]»)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.tamworth
+  holder: ch.edwin
+  liege: ch.harold_ii
+  dejure_duchy: dch.mercia
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.edwin
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D)" }
+        - { src: src.domesday, locus: "Staffordshire, T.R.E. [проверить]" }
+      note: "Эдвин — эрл Мерсии"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.worcester
+  held_by_liege: true
+  liege: ch.edwin
+  dejure_duchy: dch.mercia
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.edwin
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "В эрлдоме Мерсии [B]; альтернатива — королевский шир (12 §5.2.1); кафедра — епископ Вульфстан"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.hereford
+  held_by_liege: true
+  liege: ch.harold_ii
+  dejure_duchy: dch.mercia
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.harold_ii
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1058 [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Эрлдом Херефорда — за Гарольдом с 1058 г. [B]; после коронации — домен короля (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.chester
+  held_by_liege: true
+  liege: ch.edwin
+  dejure_duchy: dch.mercia
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.edwin
+      reliability: B
+      sources:
+        - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Честер — в эрлдоме Мерсии [B]; после Гастингса Эдвин и Моркар отправили сестру Эалдгит в Честер (JW)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.lincoln
+  held_by_liege: true
+  liege: ch.edwin
+  dejure_duchy: dch.mercia
+  culture: anglo_danish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.edwin
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись C)" }
+      note: "Весной 1066 г. эрл Эдвин с ополчением изгнал Тостига из Линдси (ASC C) — Линкольншир в сфере Эдвина [B]; альтернатива — Моркар (12 §5.2.1, «[проверить]»)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.nottingham
+  held_by_liege: true
+  liege: ch.morcar
+  dejure_duchy: dch.mercia
+  culture: anglo_danish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.morcar
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Ноттингемшир — в эрлдоме Нортумбрии при Тостиге и Моркаре [B] (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.thetford
+  holder: ch.gyrth
+  liege: ch.harold_ii
+  dejure_duchy: dch.east_anglia
+  culture: anglo_danish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.gyrth
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 [проверить]" }
+        - { src: src.domesday, locus: "Norfolk, Suffolk, T.R.E. [проверить]" }
+      note: "Гирт — эрл Восточной Англии с ≈ 1057 г. [A/B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.dunwich
+  held_by_liege: true
+  liege: ch.gyrth
+  dejure_duchy: dch.east_anglia
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.gyrth
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 [проверить]" }
+        - { src: src.domesday, locus: "Norfolk, Suffolk, T.R.E. [проверить]" }
+      note: "В эрлдоме Восточной Англии"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.ely
+  held_by_liege: true
+  liege: ch.gyrth
+  dejure_duchy: dch.east_anglia
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.gyrth
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Кембриджшир — в эрлдоме Гирта [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.york
+  holder: ch.morcar
+  liege: ch.harold_ii
+  dejure_duchy: dch.northumbria
+  culture: anglo_danish
+  faith: chr_latin
+  holdings: [ castle, town, town, temple ]
+  claims:
+    - field: holder
+      value: ch.morcar
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065" }
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D)" }
+      note: "Моркар избран нортумбрийцами в октябре 1065 г., утверждён королём Эдуардом (ASC D/E)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.ripon
+  held_by_liege: true
+  liege: ch.morcar
+  dejure_duchy: dch.northumbria
+  culture: anglo_danish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.morcar
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1065" }
+      note: "В эрлдоме Нортумбрии (Эофорвикшир)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.bamburgh
+  holder: ch.oswulf_bam
+  liege: ch.morcar
+  dejure_duchy: dch.northumbria
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.oswulf_bam
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum s.a. 1072 [проверить]" }
+        - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
+      note: "Моркар передал Освульфу земли к северу от Тайна (Симеон) [B]; дата передачи — 1065 [проверить]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.carlisle
+  held_by_liege: true
+  liege: ch.malcolm_iii
+  dejure_duchy: dch.strathclyde
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.malcolm_iii
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+        - { src: src.asc, locus: "s.a. 1092 [проверить]" }
+      note: "Камбрия под королями скоттов до 1092 г. [B] (12 §5.2.1); культура смешанная — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.lothian
+  held_by_liege: true
+  liege: ch.malcolm_iii
+  dejure_duchy: dch.pictland_south
+  culture: anglo_saxon
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.malcolm_iii
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Лотиан под королями скоттов [B] (12 §5.9)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.whithorn
+  unorganized: true
+  liege: null
+  dejure_duchy: dch.strathclyde
+  culture: norse_gaelic
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  border_decision: bd.1066.galloway
+  claims:
+    - field: unorganized
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 1034, 1065 [проверить]" }
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "Правитель Галлоуэя на 1.9.1066 не засвидетельствован (Эхмарках мак Рагнайлл, «rex Innarenn», умер в 1065 г. — [проверить]); 12 §2.8 п. 3: решение историка, журнал bd.1066.galloway"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.gwynedd
+  holder: ch.bleddyn
+  liege: ch.harold_ii
+  dejure_duchy: dch.gwynedd
+  culture: welsh
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.bleddyn
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1063 [проверить]" }
+        - { src: src.jw, locus: "s.a. 1063 [проверить]" }
+      note: "После гибели Грифида ап Лливелина (1063) Гвинед и Поуис получили Бледдин и Ривалон; присягнули Гарольду и Эдуарду (JW) [B для вассалитета]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.powys
+  holder: ch.rhiwallon
+  liege: ch.bleddyn
+  dejure_duchy: dch.gwynedd
+  culture: welsh
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.rhiwallon
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1063, 1069 [проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Соправитель Бледдина; раздел Гвинед — Бледдину, Поуис — Ривалону — упрощение [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.seisyllwg
+  holder: ch.maredudd_ao
+  liege: null
+  dejure_duchy: dch.deheubarth
+  culture: welsh
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.maredudd_ao
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1072 [проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Маредид аб Овайн — король Дехейбарта 1063–1072 [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.dyfed
+  held_by_liege: true
+  liege: ch.maredudd_ao
+  dejure_duchy: dch.deheubarth
+  culture: welsh
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.maredudd_ao
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "В королевстве Дехейбарт"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.brycheiniog
+  held_by_liege: true
+  liege: ch.maredudd_ao
+  dejure_duchy: dch.glywysing
+  culture: welsh
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  border_decision: bd.1066.brycheiniog
+  claims:
+    - field: held_by_liege
+      value: ch.maredudd_ao
+      reliability: C
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+        - { src: src.lloyd1911, locus: "[проверить]" }
+      note: "Правитель Брихейниога на 1.9.1066 не установлен (12 §5.2.2 — «[проверить]»); передан Дехейбарту по 12 §2.8 п. 3 [C]; журнал bd.1066.brycheiniog"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.glywysing
+  holder: ch.cadwgan_meurig
+  liege: null
+  dejure_duchy: dch.glywysing
+  culture: welsh
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.cadwgan_meurig
+      reliability: B
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Кадуган ап Мейриг — король Морганнуга по грамотам Лландава [B] (12 §5.2.2)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.gwent
+  holder: ch.caradog_ag
+  liege: null
+  dejure_duchy: dch.glywysing
+  culture: welsh
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.caradog_ag
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1065" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Карадог ап Грифид разрушил постройку Гарольда в Портскуэтте (ASC 1065) — правитель Гвента/Гвинллуга [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.forteviot
+  holder: ch.malcolm_iii
+  liege: null
+  dejure_duchy: dch.pictland_south
+  culture: scottish_gaelic
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.malcolm_iii
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1058 [проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Король скоттов с 1058 г.; Скон — место инавгурации [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.fife
+  held_by_liege: true
+  liege: ch.malcolm_iii
+  dejure_duchy: dch.pictland_south
+  culture: scottish_gaelic
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.malcolm_iii
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1058 [проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Мормэр на 1.9.1066 не засвидетельствован — домен короля (12 §2.8 п. 1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.circinn
+  held_by_liege: true
+  liege: ch.malcolm_iii
+  dejure_duchy: dch.pictland_south
+  culture: scottish_gaelic
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.malcolm_iii
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1058 [проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Мормэр на 1.9.1066 не засвидетельствован — домен короля (12 §2.8 п. 1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.atholl
+  held_by_liege: true
+  liege: ch.malcolm_iii
+  dejure_duchy: dch.pictland_north
+  culture: scottish_gaelic
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.malcolm_iii
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1058 [проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Мормэр на 1.9.1066 не засвидетельствован — домен короля (12 §2.8 п. 1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.moray
+  holder: ch.mael_snechtai
+  liege: null
+  dejure_duchy: dch.pictland_north
+  culture: scottish_gaelic
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  border_decision: bd.1066.moray
+  claims:
+    - field: holder
+      value: ch.mael_snechtai
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+        - { src: src.asc, locus: "s.a. 1078 (рукопись D) [проверить]" }
+      note: "AU 1085: «rí Muireb»; в 1078 г. Малькольм воевал с ним (ASC D). Ревью: правитель Морея в 1058–1078 гг. не засвидетельствован; держание Маэл Снехтаем на 1.9.1066 и независимость от короля скоттов — C; журнал bd.1066.moray, альтернатива — домен Малькольма III (12 §2.8 п. 3)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.argyll
+  held_by_liege: true
+  liege: ch.malcolm_iii
+  dejure_duchy: dch.pictland_north
+  culture: scottish_gaelic
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.malcolm_iii
+      reliability: C
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Держатель Аргайла на 1066 г. не установлен; номинально — король скоттов [C] (12 §5.2.3, как в bi-867)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.dumbarton
+  held_by_liege: true
+  liege: ch.malcolm_iii
+  dejure_duchy: dch.strathclyde
+  culture: scottish_gaelic
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.malcolm_iii
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Стратклайд под королями скоттов [B] (12 §5.2.3); культура — гэлизация к XI в. [ИГРА, B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.orkney
+  holder: ch.paul_orkney
+  liege: ch.harald_hardrada
+  dejure_duchy: dch.orkney
+  culture: norwegian
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.paul_orkney
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+        - { src: src.anderson1922, locus: "[проверить]" }
+      note: "Пол и Эрленд Торфиннсоны — совместные ярлы под норвежским королём; держателем графства записан старший, Пол [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.hebrides
+  holder: ch.godred_sihtricson
+  liege: null
+  dejure_duchy: dch.isles
+  culture: norse_gaelic
+  faith: chr_latin
+  holdings: [ castle, temple, temple ]
+  claims:
+    - field: holder
+      value: ch.godred_sihtricson
+      reliability: C
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1066 [проверить]" }
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "«Хроника Мэна»: Гудрёд Крован после Стамфорд-Бриджа бежал к Гудрёду, сыну Ситрика, «который тогда правил на Мэне» [B для Мэна]; власть над Гебридами — C (12 §5.2.3 — «[проверить]»)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.ailech
+  holder: ch.ailech_1066
+  liege: null
+  dejure_duchy: dch.tuaiscert
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.ailech_1066
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1064–1067 [проверить]" }
+      note: "Король Айлеха на 1.9.1066 не назван до сверки (12 §2.2.5); «безымянный исторический» правитель по 12 §2.8 п. 2"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.ulaid
+  holder: ch.ulaid_1066
+  liege: null
+  dejure_duchy: dch.tuaiscert
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.ulaid_1066
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1065–1071 [проверить]" }
+      note: "Король Улада на 1.9.1066 не назван до сверки (12 §5.2.4 — «[проверить]»); «безымянный исторический» правитель по 12 §2.8 п. 2"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.airgialla
+  held_by_liege: true
+  liege: ch.ailech_1066
+  dejure_duchy: dch.tuaiscert
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, temple, temple ]
+  border_decision: bd.1066.airgialla
+  claims:
+    - field: held_by_liege
+      value: ch.ailech_1066
+      reliability: C
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Правитель Айргиаллы на 1.9.1066 не установлен; передан под власть короля Айлеха по 12 §2.8 п. 3 [C]; церковное владение Армы — Маэл Ису мак Амалгада (не моделируется)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.brega
+  held_by_liege: true
+  liege: ch.conchobar_umsl
+  dejure_duchy: dch.mide
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  border_decision: bd.1066.brega
+  claims:
+    - field: held_by_liege
+      value: ch.conchobar_umsl
+      reliability: C
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Король Бреги на 1.9.1066 не установлен (12 §5.2.4 — «[проверить]»); домен короля Миде [C]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.mide
+  holder: ch.conchobar_umsl
+  liege: null
+  dejure_duchy: dch.mide
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.conchobar_umsl
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1073" }
+      note: "Король Миде 1030–1073"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.dublin
+  holder: ch.murchad_md
+  liege: ch.diarmait_mmb
+  dejure_duchy: dch.laigin
+  culture: norse_gaelic
+  faith: chr_latin
+  holdings: [ castle, town, town ]
+  claims:
+    - field: holder
+      value: ch.murchad_md
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1070" }
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "Мурхад, сын Диармайта, — король Дублина под отцом; умер в Дублине в 1070 г. (AU)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.laigin
+  holder: ch.diarmait_mmb
+  liege: null
+  dejure_duchy: dch.laigin
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.diarmait_mmb
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1072" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Король Лейнстера с 1042 г."
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.osraige
+  held_by_liege: true
+  liege: ch.diarmait_mmb
+  dejure_duchy: dch.laigin
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  border_decision: bd.1066.osraige
+  claims:
+    - field: held_by_liege
+      value: ch.diarmait_mmb
+      reliability: C
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Король Осрайге на 1.9.1066 не установлен (12 §5.2.4 — «[проверить]»); под властью короля Лейнстера [C]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.cashel
+  holder: ch.toirdelbach
+  liege: null
+  dejure_duchy: dch.mumu
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.toirdelbach
+      reliability: A
+      sources:
+        - { src: src.ai, locus: "s.a. 1063–1064 [проверить]" }
+        - { src: src.au, locus: "s.a. 1086" }
+      note: "Король Мунстера после изгнания Доннхада мак Бриайна (1063–1064)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.iarmumu
+  held_by_liege: true
+  liege: ch.toirdelbach
+  dejure_duchy: dch.mumu
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.toirdelbach
+      reliability: B
+      sources:
+        - { src: src.ai, locus: "[проверить]" }
+      note: "Местный король Иармуму на 1.9.1066 не включён; сюзерен — Тойрделбах [B] (12 §5.2.4)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- county: cty.connacht
+  holder: ch.aed_ua_conchobair
+  liege: null
+  dejure_duchy: dch.connachta
+  culture: irish
+  faith: chr_latin
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.aed_ua_conchobair
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1067" }
+      note: "Король Коннахта; погиб в 1067 г. (AU)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

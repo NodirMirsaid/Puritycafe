@@ -1,0 +1,550 @@
+# Мёртвые записи пакета bi-1066 (только генеалогия, 12 §2.0): родители и предшественники персонажей ядра 12 §2.2.
+# Все записи — ai_draft (агент bi1066).
+
+- id: ch.edmund_ironside
+  names:
+    period: { lang: ang, text: "Eadmund" }
+    ru: "Эдмунд"
+    regnal_ru: "Эдмунд II"
+    en: "Edmund Ironside"
+  codex_epithets: [ "Железнобокий" ]
+  sex: m
+  birth: "XXXX"
+  death: "1016-11-30"
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadmund"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016" }
+      note: "Дата рождения неизвестна; запись мёртвая (12 §2.0)"
+    - field: death
+      value: "1016-11-30"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016" }
+      note: "Умер в день св. Андрея (30 ноября) 1016 г. (ASC)"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: дед Эдгара Этелинга" }
+
+- id: ch.edward_exile
+  names:
+    period: { lang: ang, text: "Eadweard" }
+    ru: "Эдуард"
+    en: "Edward the Exile"
+  codex_epithets: [ "Изгнанник" ]
+  sex: m
+  birth: "1016"
+  death: "1057"
+  father: ch.edmund_ironside
+  spouses:
+    - { id: ch.agatha, type: marriage, reliability: A }
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadweard"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+    - field: birth
+      value: "1016"
+      reliability: B
+      sources:
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Родился в 1016 г., незадолго до или после смерти отца [B]"
+    - field: death
+      value: "1057"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+      note: "Умер вскоре после возвращения в Англию (ASC D)"
+    - field: father
+      value: "ch.edmund_ironside"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+      note: "ASC D: сын короля Эдмунда"
+    - field: spouses
+      value: "ch.agatha"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Агата — мать Эдгара, Маргариты и Кристины; происхождение — C (только кодекс)"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: отец Эдгара Этелинга" }
+
+- id: ch.edward_confessor
+  names:
+    period: { lang: ang, text: "Eadweard" }
+    ru: "Эдуард"
+    regnal_ru: "Эдуард"
+    en: "Edward the Confessor"
+  codex_epithets: [ "Исповедник (позднее прозвище)" ]
+  sex: m
+  birth: { edtf: "[1003..1005]", rule: interval_mid, is_assumption: true }
+  death: "1066-01-05"
+  spouses:
+    - { id: ch.edith_queen, type: marriage, from: "1045-01-23", to: "1066-01-05", reliability: A }
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadweard"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1042, 1066" }
+    - field: birth
+      value: "[1003..1005]"
+      reliability: B
+      sources:
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Год рождения — между 1003 и 1005 [B]"
+    - field: death
+      value: "1066-01-05"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065/1066 [проверить рукопись и годовой стиль]" }
+        - { src: src.vita_ed, locus: "кн. II [проверить]" }
+      note: "Умер накануне Богоявления 1066 г.; погребён в Вестминстере 6.01.1066"
+    - field: spouses
+      value: "ch.edith_queen"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1045 (рукописи C/D)" }
+      note: "Брак — за десять дней до Сретения 1045 г. (ASC) [день — проверить]"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: предшественник Гарольда II (holder_history kgd.england)" }
+
+- id: ch.godwine_earl
+  names:
+    period: { lang: ang, text: "Godwine" }
+    ru: "Годвин"
+    en: "Godwine"
+  sex: m
+  birth: "XXXX"
+  death: "1053-04-15"
+  spouses:
+    - { id: ch.gytha_t, type: marriage, reliability: A }
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Godwine"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "1053-04-15"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053 (рукописи C/D)" }
+        - { src: src.jw, locus: "s.a. 1053" }
+      note: "Умер в Винчестере на Пасху 1053 г.; день 15 апреля — по JW [B]"
+    - field: spouses
+      value: "ch.gytha_t"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1053 [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: отец Гарольда II" }
+
+- id: ch.leofric
+  names:
+    period: { lang: ang, text: "Leofric" }
+    ru: "Леофрик"
+    en: "Leofric"
+  sex: m
+  birth: "XXXX"
+  death: "1057"
+  dynasty: dyn.leofric
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Leofric"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+    - field: death
+      value: "1057"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+        - { src: src.jw, locus: "s.a. 1057" }
+      note: "Эрл Мерсии; умер осенью 1057 г. (день — [проверить])"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: основатель дома Леофрика" }
+
+- id: ch.aelfgar
+  names:
+    period: { lang: ang, text: "Ælfgar" }
+    ru: "Эльфгар"
+    en: "Ælfgar"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "1062~", rule: approx_year, is_assumption: true }
+  father: ch.leofric
+  dynasty: dyn.leofric
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ælfgar"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1055, 1057" }
+    - field: death
+      value: "1062~"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+        - { src: src.odnb, locus: "Ælfgar [проверить]" }
+      note: "Последнее упоминание — ≈ 1062; смерть хроникой не отмечена [B]"
+    - field: father
+      value: "ch.leofric"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+      note: "ASC D: Эльфгар, сын Леофрика, получил эрлдом отца"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: отец Эдвина, Моркара и Эалдгит" }
+
+- id: ch.siward
+  names:
+    period: { lang: ang, text: "Sigeweard" }
+    ru: "Сивард"
+    en: "Siward"
+  sex: m
+  birth: "XXXX"
+  death: "1055"
+  dynasty: dyn.siward
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Siward"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1054, 1055" }
+    - field: death
+      value: "1055"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1055 (рукописи C/D)" }
+      note: "Умер в Йорке в 1055 г."
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: отец Вальтеофа" }
+
+- id: ch.gruffudd_ap_llywelyn
+  names:
+    period: { lang: wlm, text: "Gruffudd ap Llywelyn" }
+    ru: "Грифид ап Лливелин"
+    en: "Gruffudd ap Llywelyn"
+  sex: m
+  birth: "XXXX"
+  death: "1063-08-05"
+  spouses:
+    - { id: ch.ealdgyth, type: marriage, from: "1057~", to: "1063-08-05", reliability: A }
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Gruffudd ap Llywelyn"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1063" }
+        - { src: src.byt, locus: "s.a. 1063 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "[проверить]" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "1063-08-05"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1063 (рукопись D)" }
+        - { src: src.byt, locus: "s.a. 1063 [проверить]" }
+      note: "Убит своими людьми в августе 1063 г.; день 5 августа — [проверить]"
+    - field: spouses
+      value: "ch.ealdgyth"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Эалдгит, дочь Эльфгара, — вдова Грифида (12 §2.2.1); брак ≈ 1057 [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: первый муж Эалдгит, единоутробный брат Бледдина и Ривалона" }
+
+- id: ch.duncan_i
+  names:
+    period: { lang: sga, text: "Donnchad mac Crínáin" }
+    ru: "Доннхад мак Кринайн"
+    regnal_ru: "Дункан I"
+    en: "Duncan I"
+  sex: m
+  birth: "XXXX"
+  death: "1040-08-14"
+  dynasty: dyn.dunkeld
+  culture: scottish_gaelic
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Donnchad mac Crínáin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1040" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1040" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "1040-08-14"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1040" }
+        - { src: src.anderson1922, locus: "[проверить]" }
+      note: "Убит Макбетом в 1040 г.; день 14 августа — по поздним спискам [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: отец Малькольма III и Дональда Бана" }
+
+- id: ch.lulach
+  names:
+    period: { lang: sga, text: "Lulach mac Gilla Comgáin" }
+    ru: "Лулах"
+    en: "Lulach"
+  sex: m
+  birth: "XXXX"
+  death: "1058-03-17"
+  dynasty: dyn.moray
+  culture: scottish_gaelic
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Lulach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1058" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1058" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "1058-03-17"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1058" }
+        - { src: src.anderson1922, locus: "[проверить]" }
+      note: "Убит Малькольмом в 1058 г.; день 17 марта — по королевским спискам [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: отец Маэл Снехтая, король скоттов 1057–1058" }
+
+- id: ch.thorfinn
+  names:
+    period: { lang: non, text: "Þorfinnr Sigurðarson" }
+    ru: "Торфинн Сигурдарсон"
+    en: "Thorfinn Sigurdsson"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[1057..1065]", rule: interval_mid, is_assumption: true }
+  spouses:
+    - { id: ch.ingibjorg, type: marriage, reliability: C }
+  dynasty: dyn.orkney
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Þorfinnr"
+      reliability: A
+      sources:
+        - { src: src.adam_bremen, locus: "кн. IV [проверить]" }
+        - { src: src.orkn, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.orkn, locus: "[проверить]" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "[1057..1065]"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "[проверить]" }
+        - { src: src.anderson1922, locus: "[проверить]" }
+      note: "Год смерти — между ≈ 1057 и 1065 [B]; ранняя граница нужна, чтобы Ингибьорг родила Дункана II (≈ 1060) в браке с Малькольмом"
+    - field: spouses
+      value: "ch.ingibjorg"
+      reliability: C
+      sources:
+        - { src: src.orkn, locus: "[проверить]" }
+      note: "Брак — по саге (P3) [C]"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: отец ярлов Пола и Эрленда" }
+
+- id: ch.robert_i_nmd
+  names:
+    period: { lang: la, text: "Robertus" }
+    ru: "Роберт"
+    regnal_ru: "Роберт I"
+    en: "Robert I of Normandy"
+  sex: m
+  birth: "XXXX"
+  death: "1035-07"
+  spouses:
+    - { id: ch.herleva, type: concubinage, reliability: A }
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Robertus"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VI [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VI [проверить]" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "1035-07"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VI [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Умер в Никее на обратном пути из Иерусалима, июль 1035 г."
+    - field: spouses
+      value: "ch.herleva"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Внебрачная связь — мать Вильгельма"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: отец Вильгельма" }
+
+- id: ch.herleva
+  names:
+    period: { lang: la, text: "Herleva" }
+    ru: "Херлева"
+    en: "Herleva"
+  sex: f
+  birth: "XXXX"
+  death: { edtf: "1050~", rule: approx_year, is_assumption: true }
+  spouses:
+    - { id: ch.robert_i_nmd, type: concubinage, reliability: A }
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Herleva"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: death
+      value: "1050~"
+      reliability: C
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Год смерти неизвестен; ≈ 1050 — допущение историографии [C]"
+    - field: spouses
+      value: "ch.robert_i_nmd"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: мать Вильгельма, Одо и Роберта Мортенского; муж Херлюэн де Контвиль в пакет не включён (дата смерти неизвестна)" }

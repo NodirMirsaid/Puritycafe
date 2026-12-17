@@ -721,10 +721,10 @@
   class: P2
   title_orig: "William of Malmesbury, Gesta regum Anglorum (ed. and trans. R. A. B. Mynors, R. M. Thomson, M. Winterbottom, Oxford Medieval Texts, 1998–1999)"
   title_ru: "Уильям Малмсберийский, «Деяния английских королей» (≈ 1125)"
-  composed: "≈ 1125, Малмсбери"
-  coverage: { region: ["Англия"], years: "0449..1120" }
-  bias_ru: "Писал через 200 лет после событий X в.; для детей и жён Эдуарда Старшего и для Этельстана опирается на утраченный источник и устную традицию; литературные вставки — класс C"
-  edition_policy: "Локус — книга и параграф (GR II.126)"
+  composed: "≈ 1125, Малмсбери; переработки до ≈ 1135"
+  coverage: { region: ["Англия"], years: "0449..1127" }
+  bias_ru: "Англонормандский монах смешанного происхождения, морализаторские оценки. Писал через 200 лет после событий X в.: для детей и жён Эдуарда Старшего и для Этельстана опирается на утраченный источник и устную традицию; литературные вставки — класс C. Для 1066 г. — через 60 лет после событий"
+  edition_policy: "Локус — книга и параграф по изданию Майнорса, Томсона и Уинтерботтома (GR II.126) [проверить]"
   licence_note: "Оригинал — PD; текст перевода OMT под охраной, не копируется"
   review: { state: ai_draft, authored_by: "agent:names" }
 
@@ -876,3 +876,143 @@
   edition_policy: "Локус — строка надписи по изданию Нэша-Уильямса [проверить]"
   licence_note: "Текст — PD"
   review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+# --- added by s3/bi1066 ---
+# Пакет bi-1066 (Британские острова, 1 сентября 1066 г.): первичные источники XI–XII вв. и научные работы
+# по 1066 г. Только реально существующие издания и работы; выходные данные историк сверяет при переводе
+# записи из ai_draft. Локусы на эти работы в пакете в основном помечены «[проверить]».
+
+- id: src.at
+  class: P1/P2
+  title_orig: "Annals of Tigernach (Annála Tighearnaigh)"
+  title_ru: "«Анналы Тигернаха»"
+  composed: "статьи XI в. — современные событиям записи (Клонмакнойс); рукопись XIV в."
+  coverage: { region: ["Ирландия, Альба"], years: "1000..1178" }
+  bias_ru: "Клонмакнойсская (центральноирландская) перспектива; для XI в. — близкий к событиям источник"
+  edition_policy: "Локус — год статьи (s.a.) по изданию У. Стоукса (Revue Celtique, 1895–1897) [проверить]"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.adam_bremen
+  class: P1
+  title_orig: "Adam Bremensis, Gesta Hammaburgensis ecclesiae pontificum"
+  title_ru: "Адам Бременский, «Деяния архиепископов Гамбургской церкви» (≈ 1075)"
+  composed: "≈ 1073–1076, Бремен"
+  coverage: { region: ["Скандинавия, Северная Германия"], years: "0788..1072" }
+  bias_ru: "Каноник Бремена; интересы Гамбург-Бременской митрополии; враждебен Харальду Суровому как противнику архиепископа"
+  edition_policy: "Локус — книга и глава (схолии отмечаются отдельно)"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# src.wmalm_gr объединён при интеграции с src.wm_gr (блок s3/names): это одно и то же сочинение; ссылки bi-1066 переведены на src.wm_gr.
+
+- id: src.carmen
+  class: P1/P2
+  title_orig: "Carmen de Hastingae Proelio"
+  title_ru: "«Песнь о битве при Гастингсе»"
+  composed: "спорно: ≈ 1067 (Ги Амьенский) или первая половина XII в."
+  coverage: { region: ["Англия, Нормандия 1066"] }
+  bias_ru: "Поэма в честь Вильгельма; датировка и авторство спорны, детали — не выше B"
+  edition_policy: "Локус — номер строки по изданию Ф. Барлоу (Oxford Medieval Texts, 1999); раннее издание — К. Мортон и Х. Мантц (1972)"
+  # ревью s3/bi1066-rev: исправлены издатели (в черновике — несуществующие «Ф. Бартон и Р. Моррис»)
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.hist_gruffudd
+  class: P2
+  title_orig: "Historia Gruffud vab Kenan (Vita Griffini filii Conani)"
+  title_ru: "«История Грифида ап Кинана» (XII в.)"
+  composed: "≈ 1137–1170, Гвинед; латинский оригинал, валлийский перевод XIII в."
+  coverage: { region: ["Гвинед, Дублин"], years: "1055..1137" }
+  bias_ru: "Панегирик Грифиду и дому Аберфрау; генеалогии и детали детства — B/C"
+  edition_policy: "Локус — глава по изданию П. Расселла (2005) [проверить]"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.barlow1970
+  class: S
+  title_orig: "Frank Barlow, Edward the Confessor (London, 1970)"
+  title_ru: "Ф. Барлоу, «Эдуард Исповедник» (1970)"
+  composed: "1970; новое изд. 1997"
+  coverage: { region: ["Англия 1003–1066"] }
+  bias_ru: "Классическая биография; скептична к агиографической традиции об Эдуарде"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.barlow2002
+  class: S
+  title_orig: "Frank Barlow, The Godwins: The Rise and Fall of a Noble Dynasty (Harlow, 2002)"
+  title_ru: "Ф. Барлоу, «Годвины: возвышение и падение знатного рода» (2002)"
+  composed: "2002"
+  coverage: { region: ["Англия 1018–1100"] }
+  bias_ru: "Научная монография о доме Годвина; реконструкции родства детей Гарольда — B/C"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.douglas1964
+  class: S
+  title_orig: "David C. Douglas, William the Conqueror: The Norman Impact upon England (London, 1964)"
+  title_ru: "Д. К. Дуглас, «Вильгельм Завоеватель: нормандское влияние на Англию» (1964)"
+  composed: "1964"
+  coverage: { region: ["Нормандия, Англия 1028–1087"] }
+  bias_ru: "Классическая биография с генеалогическими приложениями; ряд датировок уточнён позднее (Bates)"
+  edition_policy: "Локус — страница или приложение"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.williams1995
+  class: S
+  title_orig: "Ann Williams, The English and the Norman Conquest (Woodbridge, 1995)"
+  title_ru: "Э. Уильямс, «Англичане и нормандское завоевание» (1995)"
+  composed: "1995"
+  coverage: { region: ["Англия 1066–1100"] }
+  bias_ru: "Просопографическое исследование английской знати после 1066 г. (в т. ч. по Книге Страшного суда)"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.devries1999
+  class: S
+  title_orig: "Kelly DeVries, The Norwegian Invasion of England in 1066 (Woodbridge, 1999)"
+  title_ru: "К. Деврис, «Норвежское вторжение в Англию в 1066 г.» (1999)"
+  composed: "1999"
+  coverage: { region: ["Норвегия, Англия 1066"] }
+  bias_ru: "Военно-историческое исследование; сопоставляет саги с английскими хрониками"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.duncan1975
+  class: S
+  title_orig: "A. A. M. Duncan, Scotland: The Making of the Kingdom (Edinburgh History of Scotland, vol. 1; 1975)"
+  title_ru: "А. А. М. Дункан, «Шотландия: становление королевства» (1975)"
+  composed: "1975"
+  coverage: { region: ["Шотландия до 1286"] }
+  bias_ru: "Классический обзор; ряд выводов о XI в. пересмотрен (Woolf, Broun)"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.maund1991
+  class: S
+  title_orig: "K. L. Maund, Ireland, Wales, and England in the Eleventh Century (Woodbridge, 1991)"
+  title_ru: "К. Л. Монд, «Ирландия, Уэльс и Англия в XI веке» (1991)"
+  composed: "1991"
+  coverage: { region: ["Уэльс, Ирландия, Англия XI в."] }
+  bias_ru: "Исследование валлийских династий и их связей; списки правителей с оценкой источников"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.duffy1992
+  class: S
+  title_orig: "Seán Duffy, «Irishmen and Islesmen in the Kingdoms of Dublin and Man, 1052–1171», Ériu 43 (1992)"
+  title_ru: "Ш. Даффи, «Ирландцы и островитяне в королевствах Дублина и Мэна, 1052–1171» (1992)"
+  composed: "1992"
+  coverage: { region: ["Дублин, Мэн, Гебриды XI–XII вв."] }
+  bias_ru: "Статья; сопоставляет ирландские анналы с «Хроникой Мэна», критична к её хронологии"
+  edition_policy: "Локус — страница журнала"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

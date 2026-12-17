@@ -1,0 +1,1802 @@
+# Графства пакета bi-1066: те же 54 графства (полигоны), что в bi-867 (12 §5.9); названия — шайры и формы XI в.
+# (колонка «Название 1066» 12 §5.2). terrain, density_class и coast — как в bi-867 [ИГРА]. Де-юре 1066 — эрлдомы и
+# группировки 12 §5.3/§5.9 (см. titles.yaml). Площади и координаты — MapBaker / GIS. Все записи — ai_draft (агент bi1066).
+
+- id: cty.winchester
+  names:
+    - { lang: ang, text: "Hamtunscir", src: src.asc, reliability: A }
+    - { lang: ang, text: "Wintanceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Хамтуншир (Хэмпшир)", modern: true }
+    - { lang: en, text: "Winchester, Hampshire", modern: true }
+  ru_period: { ang: "Хамтуншир" }
+  unit: { "1066": "Hamtunscir (Хэмпшир с островом Уайт)" }
+  center: { place: plc.winchester }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "1066": dch.wessex }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Hamtunscir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1011 [проверить]" }
+      note: "Перечень широв, разорённых датчанами, в статье 1011 г. [проверить рукопись и форму]"
+    - field: center
+      value: plc.winchester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.wessex
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.wilton
+  names:
+    - { lang: ang, text: "Wiltunscir", src: src.asc, reliability: A }
+    - { lang: ru, text: "Уилтуншир (Уилтшир)", modern: true }
+    - { lang: en, text: "Wilton, Wiltshire", modern: true }
+  ru_period: { ang: "Уилтуншир" }
+  unit: { "1066": "Wiltunscir (Уилтшир)" }
+  center: { place: plc.wilton }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.wessex }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Wiltunscir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1011 [проверить]" }
+      note: "Перечень широв, разорённых датчанами, в статье 1011 г. [проверить рукопись и форму]"
+    - field: center
+      value: plc.wilton
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.wessex
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.dorchester
+  names:
+    - { lang: ang, text: "Dornsæte", src: src.asc, reliability: A }
+    - { lang: ru, text: "Дорсетшир (Дорсет)", modern: true }
+    - { lang: en, text: "Dorchester, Dorset", modern: true }
+  ru_period: { ang: "Дорнсете" }
+  unit: { "1066": "Dornsæte (Дорсет)" }
+  center: { place: plc.dorchester }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "1066": dch.wessex }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Dornsæte"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1015 [проверить]" }
+        - { src: src.domesday, locus: "Dorset [проверить]" }
+      note: "Шир Дорсет; кафедра в Шерборне (с 1058 г. объединена с Рамсбери под епископом Херманом)"
+    - field: center
+      value: plc.dorchester
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Dorchester [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.wessex
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.somerton
+  names:
+    - { lang: ang, text: "Sumorsæte", src: src.asc, reliability: A }
+    - { lang: ru, text: "Сумерсетшир (Сомерсет)", modern: true }
+    - { lang: en, text: "Somerton, Somerset", modern: true }
+  ru_period: { ang: "Сумерсете" }
+  unit: { "1066": "Sumorsæte (Сомерсет)" }
+  center: { place: plc.somerton }
+  terrain: marsh
+  density_class: high
+  dejure_parent: { "1066": dch.wessex }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Sumorsæte"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1015 [проверить]" }
+        - { src: src.domesday, locus: "Somerset [проверить]" }
+    - field: center
+      value: plc.somerton
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 733" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.wessex
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.exeter
+  names:
+    - { lang: ang, text: "Defenascir", src: src.asc, reliability: A }
+    - { lang: ang, text: "Escanceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Дефнашир (Девон)", modern: true }
+    - { lang: en, text: "Exeter, Devon", modern: true }
+  ru_period: { ang: "Дефенашир" }
+  unit: { "1066": "Defenascir (Девон); кафедра в Эксетере с 1050 г." }
+  center: { place: plc.exeter }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "1066": dch.wessex }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Defenascir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1068 [проверить]" }
+        - { src: src.domesday, locus: "Devon [проверить]" }
+      note: "Эксетер — центр восстания 1068 г. (ASC D)"
+    - field: center
+      value: plc.exeter
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.wessex
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.cornwall
+  names:
+    - { lang: ang, text: "Cornwealas", src: src.asc, reliability: A }
+    - { lang: ru, text: "Корнуолл (шир)", modern: true }
+    - { lang: en, text: "Cornwall", modern: true }
+  ru_period: { ang: "Корнвеалас" }
+  unit: { "1066": "Cornwealas — шир Английского королевства" }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.wessex }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Cornwealas"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 997 [проверить]" }
+        - { src: src.domesday, locus: "Cornwall [проверить]" }
+      note: "К 1066 г. Корнуолл — шир Англии [A] (12 §5.9); центр не выбран (Бодмин — C)"
+    - field: dejure_parent
+      value: dch.wessex
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.reading
+  names:
+    - { lang: ang, text: "Bearrucscir", src: src.asc, reliability: A }
+    - { lang: ru, text: "Беррокшир (Беркшир)", modern: true }
+    - { lang: en, text: "Reading, Berkshire", modern: true }
+  ru_period: { ang: "Беррукшир" }
+  unit: { "1066": "Bearrucscir (Беркшир)" }
+  center: { place: plc.reading }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.wessex }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Bearrucscir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1011 [проверить]" }
+      note: "Перечень широв, разорённых датчанами, в статье 1011 г. [проверить рукопись и форму]"
+    - field: center
+      value: plc.reading
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.wessex
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.chichester
+  names:
+    - { lang: ang, text: "Suþseaxe", src: src.asc, reliability: A }
+    - { lang: ang, text: "Suþrige", src: src.asc, reliability: A }
+    - { lang: ru, text: "Суссекс (Сассекс и Суррей)", modern: true }
+    - { lang: en, text: "Chichester, Sussex and Surrey", modern: true }
+  ru_period: { ang: "Сутсеаксе" }
+  unit: { "1066": "Suþseaxe и Suþrige (Сассекс и Суррей)" }
+  center: { place: plc.chichester }
+  terrain: forest
+  density_class: high
+  dejure_parent: { "1066": dch.wessex }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Suþseaxe"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1011 [проверить]" }
+      note: "Перечень широв, разорённых датчанами, в статье 1011 г. [проверить рукопись и форму]; Певенси и Гастингс — в этом графстве (12 §5.9)"
+    - field: center
+      value: plc.chichester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 895" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.wessex
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.canterbury
+  names:
+    - { lang: ang, text: "Cent", src: src.asc, reliability: A }
+    - { lang: ang, text: "Cantwaraburh", src: src.asc, reliability: A }
+    - { lang: ru, text: "Кент", modern: true }
+    - { lang: en, text: "Canterbury, Kent", modern: true }
+  ru_period: { ang: "Кент" }
+  unit: { "1066": "Cent (Кент)" }
+  center: { place: plc.canterbury }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "1066": dch.kent }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Cent"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1011 [проверить]" }
+      note: "Перечень широв, разорённых датчанами, в статье 1011 г. [проверить рукопись и форму]"
+    - field: center
+      value: plc.canterbury
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.kent
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+        - { src: src.domesday, locus: "T.R.E., Кент, Эссекс, Мидлсекс [проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.essex
+  names:
+    - { lang: ang, text: "Eastseaxe", src: src.asc, reliability: A }
+    - { lang: ru, text: "Эссекс", modern: true }
+    - { lang: en, text: "Essex", modern: true }
+  ru_period: { ang: "Эастсеаксе" }
+  unit: { "1066": "Eastseaxe (Эссекс)" }
+  center: { place: plc.colchester }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.kent }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Eastseaxe"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1011 [проверить]" }
+      note: "Перечень широв, разорённых датчанами, в статье 1011 г. [проверить рукопись и форму]"
+    - field: center
+      value: plc.colchester
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 921" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.kent
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+        - { src: src.domesday, locus: "T.R.E., Кент, Эссекс, Мидлсекс [проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.london
+  names:
+    - { lang: ang, text: "Lundenburh", src: src.asc, reliability: A }
+    - { lang: ang, text: "Middelseaxe", src: src.asc, reliability: A }
+    - { lang: ru, text: "Лунденбург (Мидлсекс)", modern: true }
+    - { lang: en, text: "London", modern: true }
+  ru_period: { ang: "Лунденбург" }
+  unit: { "1066": "Lundenburh в римских стенах и Middelseaxe (Мидлсекс); Вестминстер" }
+  center: { place: plc.london }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "1066": dch.kent }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Lundenburh"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016 [проверить]" }
+        - { src: src.asc, locus: "s.a. 1011 [проверить]" }
+      note: "Лунденбург — город в римских стенах с 886 г. (12 §2.9 E3); Мидлсекс — в перечне 1011 г."
+    - field: center
+      value: plc.london
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1066" }
+        - { src: src.vita_ed, locus: "[проверить]" }
+      note: "Центр 1066 г. по 12 §5.2"
+    - field: dejure_parent
+      value: dch.kent
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+        - { src: src.domesday, locus: "T.R.E., Кент, Эссекс, Мидлсекс [проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.leicester
+  names:
+    - { lang: ang, text: "Lægreceasterscir", src: src.asc, reliability: B }
+    - { lang: ru, text: "Лейгрекастршир (Лестер, Бедфорд, Нортгемптон)", modern: true }
+    - { lang: en, text: "Leicester", modern: true }
+  ru_period: { ang: "Лейгрекастршир" }
+  unit: { "1066": "Lægreceasterscir с Беданфордом и Хамтуном (Лестер, Бедфорд, Нортгемптон)" }
+  center: { place: plc.leicester }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.mercia }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Lægreceasterscir"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "[проверить: статья и форма]" }
+        - { src: src.domesday, locus: "Leicestershire [проверить]" }
+      note: "Графство объединяет три шира [ИГРА, 12 §3.5]; форма эпохи — [проверить]"
+    - field: center
+      value: plc.leicester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 918" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mercia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057, 1065 [проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.tamworth
+  names:
+    - { lang: ang, text: "Stæfordscir", src: src.asc, reliability: A }
+    - { lang: ang, text: "Tamaweorþig", src: src.asc, reliability: A }
+    - { lang: ru, text: "Стафордшир (Стаффордшир)", modern: true }
+    - { lang: en, text: "Tamworth, Staffordshire", modern: true }
+  ru_period: { ang: "Стафордшир" }
+  unit: { "1066": "Stæfordscir (Стаффордшир)" }
+  center: { place: plc.tamworth }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.mercia }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Stæfordscir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016 [проверить]" }
+    - field: center
+      value: plc.tamworth
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 913" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mercia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057, 1065 [проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.worcester
+  names:
+    - { lang: ang, text: "Wigraceasterscir", src: src.asc, reliability: B }
+    - { lang: ang, text: "Gleawceasterscir", src: src.asc, reliability: B }
+    - { lang: ru, text: "Вигрекастршир (Вустер и Глостер)", modern: true }
+    - { lang: en, text: "Worcester, Gloucester", modern: true }
+  ru_period: { ang: "Вигрекастршир" }
+  unit: { "1066": "Wigraceasterscir и Gleawceasterscir (Вустершир и Глостершир)" }
+  center: { place: plc.worcester }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "1066": dch.mercia }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Wigraceasterscir"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1038 [проверить]" }
+        - { src: src.domesday, locus: "Worcestershire, Gloucestershire [проверить]" }
+    - field: center
+      value: plc.worcester
+      reliability: A
+      sources:
+        - { src: src.watts2004, locus: "Worcester [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mercia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057, 1065 [проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.hereford
+  names:
+    - { lang: ang, text: "Herefordscir", src: src.asc, reliability: A }
+    - { lang: ru, text: "Херефордшир", modern: true }
+    - { lang: en, text: "Hereford", modern: true }
+  ru_period: { ang: "Херефордшир" }
+  unit: { "1066": "Herefordscir (Херефордшир)" }
+  center: { place: plc.hereford }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "1066": dch.mercia }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Herefordscir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1051 [проверить]" }
+      note: "Эрлдом Херефорда держал Гарольд с 1058 г. [B]"
+    - field: center
+      value: plc.hereford
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 914" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mercia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057, 1065 [проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.chester
+  names:
+    - { lang: ang, text: "Legeceasterscir", src: src.asc, reliability: A }
+    - { lang: ang, text: "Scrobbesbyrigscir", src: src.asc, reliability: B }
+    - { lang: ru, text: "Чештершир (Честер и Шропшир)", modern: true }
+    - { lang: en, text: "Chester, Shrewsbury", modern: true }
+  ru_period: { ang: "Легекестершир" }
+  unit: { "1066": "Legeceasterscir и Scrobbesbyrigscir (Чешир и Шропшир)" }
+  center: { place: plc.chester }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.mercia }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Legeceasterscir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 980 [проверить]" }
+        - { src: src.domesday, locus: "Cheshire, Shropshire [проверить]" }
+    - field: center
+      value: plc.chester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 894" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mercia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057, 1065 [проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.lincoln
+  names:
+    - { lang: ang, text: "Lincolnescir", src: src.asc, reliability: A }
+    - { lang: ang, text: "Lindesse", src: src.asc, reliability: A }
+    - { lang: ru, text: "Линкольншир", modern: true }
+    - { lang: en, text: "Lincoln", modern: true }
+  ru_period: { ang: "Линкольншир" }
+  unit: { "1066": "Lincolnescir с Линдси (Линкольншир)" }
+  center: { place: plc.lincoln }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.mercia }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Lincolnescir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016 [проверить]" }
+        - { src: src.asc, locus: "s.a. 1066 (Линдси, рукопись C)" }
+      note: "Тостиг разорял Линдси весной 1066 г. (ASC C)"
+    - field: center
+      value: plc.lincoln
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 942" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mercia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057, 1065 [проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.nottingham
+  names:
+    - { lang: ang, text: "Snotingahamscir", src: src.asc, reliability: A }
+    - { lang: ang, text: "Deorbyscir", src: src.asc, reliability: B }
+    - { lang: ru, text: "Снотингахамшир (Ноттингем и Дерби)", modern: true }
+    - { lang: en, text: "Nottingham, Derby", modern: true }
+  ru_period: { ang: "Снотингахамшир" }
+  unit: { "1066": "Snotingahamscir и Deorbyscir (Ноттингемшир и Дербишир)" }
+  center: { place: plc.nottingham }
+  terrain: forest
+  density_class: high
+  dejure_parent: { "1066": dch.mercia }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Snotingahamscir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016 [проверить]" }
+    - field: center
+      value: plc.nottingham
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mercia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057, 1065 [проверить]" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.thetford
+  names:
+    - { lang: ang, text: "Norþfolc", src: src.asc, reliability: B }
+    - { lang: ang, text: "Þeodford", src: src.asc, reliability: A }
+    - { lang: ru, text: "Нортфолк (Норфолк)", modern: true }
+    - { lang: en, text: "Thetford, Norfolk", modern: true }
+  ru_period: { ang: "Нортфолк" }
+  unit: { "1066": "Norþfolc (Норфолк)" }
+  center: { place: plc.thetford }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "1066": dch.east_anglia }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Norþfolc"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1075 [проверить]" }
+        - { src: src.domesday, locus: "Norfolk [проверить]" }
+      note: "Тетфорд — центр (B); кафедра Элмхема (епископ Этельмер)"
+    - field: center
+      value: plc.thetford
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.east_anglia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.dunwich
+  names:
+    - { lang: ang, text: "Suþfolc", src: src.asc, reliability: B }
+    - { lang: ru, text: "Сутфолк (Суффолк)", modern: true }
+    - { lang: en, text: "Dunwich, Suffolk", modern: true }
+  ru_period: { ang: "Сутфолк" }
+  unit: { "1066": "Suþfolc (Суффолк)" }
+  center: { place: plc.dommoc }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "1066": dch.east_anglia }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Suþfolc"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Suffolk [проверить]" }
+    - field: center
+      value: plc.dommoc
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE II.15" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.east_anglia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.ely
+  names:
+    - { lang: ang, text: "Grantebrycgscir", src: src.asc, reliability: A }
+    - { lang: ang, text: "Elig", src: src.asc, reliability: A }
+    - { lang: ru, text: "Грантебрюгшир (Кембридж и Или)", modern: true }
+    - { lang: en, text: "Ely, Cambridge", modern: true }
+  ru_period: { ang: "Грантебрюгшир" }
+  unit: { "1066": "Grantebrycgscir с островом Или (Кембриджшир)" }
+  center: { place: plc.ely }
+  terrain: marsh
+  density_class: high
+  dejure_parent: { "1066": dch.east_anglia }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Grantebrycgscir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1011 [проверить]" }
+      note: "Перечень широв, разорённых датчанами, в статье 1011 г. [проверить рукопись и форму]"
+    - field: center
+      value: plc.ely
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE IV.19" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.east_anglia
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.york
+  names:
+    - { lang: ang, text: "Eoforwicscir", src: src.asc, reliability: A }
+    - { lang: ang, text: "Eoforwic", src: src.asc, reliability: A }
+    - { lang: ru, text: "Эофорвик (Йорк)", modern: true }
+    - { lang: en, text: "York", modern: true }
+  ru_period: { ang: "Эофорвикшир" }
+  unit: { "1066": "Eoforwic и Eoforwicscir (Йорк и Йоркшир, восточная часть)" }
+  center: { place: plc.york }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "1066": dch.northumbria }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Eoforwicscir"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065" }
+        - { src: src.asc, locus: "s.a. 1066" }
+      note: "Тэны Эофорвикшира восстали против Тостига в 1065 г. (ASC D/E); Фулфорд и Стамфорд-Бридж — в этом графстве"
+    - field: center
+      value: plc.york
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.northumbria
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1065" }
+        - { src: src.symeon, locus: "Historia regum [проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.ripon
+  names:
+    - { lang: la, text: "Westreding", src: src.domesday, reliability: B }
+    - { lang: ang, text: "Hrypum", src: src.asc, reliability: A }
+    - { lang: ru, text: "Западный райдинг (Эофорвикшир)", modern: true }
+    - { lang: en, text: "Ripon, West Yorkshire", modern: true }
+  ru_period: { la: "Вестрединг", ang: "Хрипум" }
+  unit: { "1066": "Westreding — западная треть Йоркшира (Рипон)" }
+  center: { place: plc.ripon }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "1066": dch.northumbria }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Westreding"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Yorkshire, West Riding [проверить]" }
+      note: "Деление Йоркшира на трети (ridings) засвидетельствовано в Книге Страшного суда [B]"
+    - field: center
+      value: plc.ripon
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE III.25" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.northumbria
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1065" }
+        - { src: src.symeon, locus: "Historia regum [проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.bamburgh
+  names:
+    - { lang: ang, text: "Bebbanburh", src: src.asc, reliability: A }
+    - { lang: ru, text: "Беббанбург (Бамбург и Дарем)", modern: true }
+    - { lang: en, text: "Bamburgh, Northumberland", modern: true }
+  ru_period: { ang: "Беббанбург" }
+  unit: { "1066": "Bebbanburh — земли между Тисом и Твидом (власть рода Бамбурга под эрлом Нортумбрии)" }
+  center: { place: plc.bamburgh }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "1066": dch.northumbria }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Bebbanburh"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1093 [проверить]" }
+        - { src: src.symeon, locus: "Historia regum s.a. 1072 [проверить]" }
+      note: "Кафедра Дарема (епископ Этельвине) — в этом графстве [ИГРА]"
+    - field: center
+      value: plc.bamburgh
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 547" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.northumbria
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1065" }
+        - { src: src.symeon, locus: "Historia regum [проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.carlisle
+  names:
+    - { lang: ang, text: "Cumbraland", src: src.asc, reliability: A }
+    - { lang: ang, text: "Luel", src: src.asc, reliability: B }
+    - { lang: ru, text: "Камбрия (Карлайл)", modern: true }
+    - { lang: en, text: "Carlisle, Cumbria", modern: true }
+  ru_period: { ang: "Кумбраланд" }
+  unit: { "1066": "Cumbraland — южная Камбрия с Карлайлом (под Шотландией, B)" }
+  center: { place: plc.carlisle }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "1066": dch.strathclyde }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Cumbraland"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 945" }
+        - { src: src.asc, locus: "s.a. 1092 [проверить]" }
+      note: "Подчинение Малькольму III в 1066 г. — B (12 §5.9); английская власть восстановлена в 1092 г."
+    - field: center
+      value: plc.carlisle
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE IV.29 [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.strathclyde
+      reliability: B
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.lothian
+  names:
+    - { lang: ang, text: "Loðene", src: src.asc, reliability: B }
+    - { lang: ru, text: "Лодене (Лотиан)", modern: true }
+    - { lang: en, text: "Lothian", modern: true }
+  ru_period: { ang: "Лодене" }
+  unit: { "1066": "Loðene — Берниция между Твидом и Фортом (под Шотландией)" }
+  center: { place: plc.dunbar }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.pictland_south }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Loðene"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1091 [проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Лотиан под королями скоттов после Кархема (1018) [B]"
+    - field: center
+      value: plc.dunbar
+      reliability: B
+      sources:
+        - { src: src.vita_wilfridi, locus: "гл. 38 [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.pictland_south
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.whithorn
+  names:
+    - { lang: sga, text: "Gall-Gáedil", src: src.au, reliability: B }
+    - { lang: la, text: "Candida Casa", src: src.bede, reliability: A }
+    - { lang: ru, text: "Галлоуэй (Уитхорн)", modern: true }
+    - { lang: en, text: "Whithorn, Galloway", modern: true }
+  ru_period: { sga: "Галл-Гаэдил", la: "Кандида Каса" }
+  unit: { "1066": "Gall-Gáedil — Галлоуэй (правители 1066 г. не засвидетельствованы)" }
+  center: { place: plc.whithorn }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.strathclyde }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Gall-Gáedil"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1034 [проверить]" }
+      note: "Король Галл-Гаэдил в AU под 1034 г. [проверить]; в 1066 г. держатель неизвестен (12 §5.2.1 — «[проверить]»)"
+    - field: center
+      value: plc.whithorn
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE III.4" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.strathclyde
+      reliability: B
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.gwynedd
+  names:
+    - { lang: wlm, text: "Gwynedd", src: src.byt, reliability: A }
+    - { lang: ru, text: "Гвинед (и Англси)", modern: true }
+    - { lang: en, text: "Gwynedd, Anglesey", modern: true }
+  ru_period: { wlm: "Гвинед" }
+  unit: { "1066": "Gwynedd с Мон (Англси)" }
+  center: { place: plc.aberffraw }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "1066": dch.gwynedd }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Gwynedd"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1063 [проверить]" }
+    - field: center
+      value: plc.aberffraw
+      reliability: B
+      sources:
+        - { src: src.owen_morgan2007, locus: "Aberffraw" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.gwynedd
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1063 [проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.powys
+  names:
+    - { lang: wlm, text: "Powys", src: src.byt, reliability: A }
+    - { lang: ru, text: "Поуис", modern: true }
+    - { lang: en, text: "Powys", modern: true }
+  ru_period: { wlm: "Поуис" }
+  unit: { "1066": "Powys (с Арвистли и Мехайном)" }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.gwynedd }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Powys"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1063 [проверить]" }
+      note: "Центр не выбран (Мейвод — [проверить], 12 §5.2.2)"
+    - field: dejure_parent
+      value: dch.gwynedd
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1063 [проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.seisyllwg
+  names:
+    - { lang: wlm, text: "Deheubarth", src: src.byt, reliability: B }
+    - { lang: wlm, text: "Ceredigion", src: src.byt, reliability: A }
+    - { lang: ru, text: "Дехейбарт (Кередигион и Истрад-Тиви)", modern: true }
+    - { lang: en, text: "Ceredigion, Ystrad Tywi", modern: true }
+  ru_period: { wlm: "Дехейбарт" }
+  unit: { "1066": "Ceredigion и Ystrad Tywi — ядро Дехейбарта" }
+  center: { place: plc.llanbadarn }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.deheubarth }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Deheubarth"
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1063 [проверить]" }
+      note: "«Deheubarth» в хронике — Южный Уэльс в целом; применение к графству — [ИГРА]"
+    - field: center
+      value: plc.llanbadarn
+      reliability: B
+      sources:
+        - { src: src.owen_morgan2007, locus: "Llanbadarn Fawr" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.deheubarth
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.dyfed
+  names:
+    - { lang: wlm, text: "Dyfed", src: src.byt, reliability: A }
+    - { lang: la, text: "Menevia", src: src.ac, reliability: A }
+    - { lang: ru, text: "Дивед (Пембрукшир)", modern: true }
+    - { lang: en, text: "Dyfed, Pembrokeshire", modern: true }
+  ru_period: { wlm: "Дивед", la: "Меневия" }
+  unit: { "1066": "Dyfed (с кафедрой Сент-Дейвидс)" }
+  center: { place: plc.mynyw }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.deheubarth }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Dyfed"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "[проверить]" }
+    - field: center
+      value: plc.mynyw
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.deheubarth
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.brycheiniog
+  names:
+    - { lang: wlm, text: "Brycheiniog", src: src.byt, reliability: A }
+    - { lang: ru, text: "Брихейниог (Брекнокшир)", modern: true }
+    - { lang: en, text: "Brycheiniog, Brecknockshire", modern: true }
+  ru_period: { wlm: "Брихейниог" }
+  unit: { "1066": "Brycheiniog (правитель 1066 г. не установлен)" }
+  center: { place: plc.llangorse }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "1066": dch.glywysing }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Brycheiniog"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1093 [проверить]" }
+    - field: center
+      value: plc.llangorse
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 916" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.glywysing
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.glywysing
+  names:
+    - { lang: wlm, text: "Morgannwg", src: src.llandaff, reliability: B }
+    - { lang: la, text: "Gleguising", src: src.llandaff, reliability: B }
+    - { lang: ru, text: "Морганнуг (Гламорган)", modern: true }
+    - { lang: en, text: "Glywysing, Glamorgan", modern: true }
+  ru_period: { wlm: "Морганнуг", la: "Глегуисинг" }
+  unit: { "1066": "Morgannwg — бывший Глиуисинг (Гламорган)" }
+  center: { place: plc.llandaf }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.glywysing }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Morgannwg"
+      reliability: B
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+    - field: center
+      value: plc.llandaf
+      reliability: B
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.glywysing
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.gwent
+  names:
+    - { lang: wlm, text: "Gwent", src: src.byt, reliability: A }
+    - { lang: ru, text: "Гвент (Монмутшир)", modern: true }
+    - { lang: en, text: "Gwent, Monmouthshire", modern: true }
+  ru_period: { wlm: "Гвент" }
+  unit: { "1066": "Gwent с Гвинллугом" }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.glywysing }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Gwent"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065 (Портскуэтт)" }
+        - { src: src.byt, locus: "[проверить]" }
+      note: "Набег Карадога на Портскуэтт в 1065 г. (ASC); центр не выбран (Карвент — C)"
+    - field: dejure_parent
+      value: dch.glywysing
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.forteviot
+  names:
+    - { lang: sga, text: "Fothuirtabaicht", src: src.cka, reliability: A }
+    - { lang: sga, text: "Scoine", src: src.cka, reliability: B }
+    - { lang: ru, text: "Гоури и Страт-Эрн (Скон)", modern: true }
+    - { lang: en, text: "Forteviot, Perthshire", modern: true }
+  ru_period: { sga: "Фотуиртабахт" }
+  unit: { "1066": "Гоури и Страт-Эрн; Скон — место королевских инавгураций" }
+  center: { place: plc.forteviot }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "1066": dch.pictland_south }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Fothuirtabaicht"
+      reliability: A
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Форма «Scoine» (Скон) — [проверить]"
+    - field: center
+      value: plc.forteviot
+      reliability: A
+      sources:
+        - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.pictland_south
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.fife
+  names:
+    - { lang: sga, text: "Fib", src: src.watson1926, reliability: B }
+    - { lang: ru, text: "Файф", modern: true }
+    - { lang: en, text: "Fife", modern: true }
+  ru_period: { sga: "Фиб" }
+  unit: { "1066": "Fib (Файф) с Кеннригмонайдом (Сент-Эндрюс)" }
+  center: { place: plc.kinrimund }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.pictland_south }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Fib"
+      reliability: B
+      sources:
+        - { src: src.watson1926, locus: "[проверить]" }
+    - field: center
+      value: plc.kinrimund
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 747" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.pictland_south
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.circinn
+  names:
+    - { lang: sga, text: "Circinn", src: src.au, reliability: A }
+    - { lang: ru, text: "Ангус и Мернс", modern: true }
+    - { lang: en, text: "Angus and the Mearns", modern: true }
+  ru_period: { sga: "Киркинн" }
+  unit: { "1066": "Ангус и Мернс (бывший Киркинн)" }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "1066": dch.pictland_south }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Circinn"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 599 [проверить]" }
+      note: "Центр не выбран (12 §5.2.3)"
+    - field: dejure_parent
+      value: dch.pictland_south
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.atholl
+  names:
+    - { lang: sga, text: "Athfotla", src: src.au, reliability: A }
+    - { lang: ru, text: "Атолл", modern: true }
+    - { lang: en, text: "Atholl", modern: true }
+  ru_period: { sga: "Атфотла" }
+  unit: { "1066": "Athfotla (Атолл) с Дун-Хайленном (Данкелд)" }
+  center: { place: plc.dunkeld }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "1066": dch.pictland_north }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Athfotla"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 739 [проверить]" }
+    - field: center
+      value: plc.dunkeld
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.pictland_north
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.moray
+  names:
+    - { lang: sga, text: "Muireb", src: src.au, reliability: A }
+    - { lang: ru, text: "Морей (Морейф)", modern: true }
+    - { lang: en, text: "Moray, Ross, Mar", modern: true }
+  ru_period: { sga: "Морейф" }
+  unit: { "1066": "Muireb — область правителей Морея (Росс и Мар — [ИГРА])" }
+  center: { place: plc.burghead }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.pictland_north }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Muireb"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+      note: "AU 1085: Маэл Снехтай, сын Лулаха, «rí Muireb»"
+    - field: center
+      value: plc.burghead
+      reliability: B
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.pictland_north
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.argyll
+  names:
+    - { lang: sga, text: "Airer Goídel", src: src.watson1926, reliability: B }
+    - { lang: ru, text: "Аргайл", modern: true }
+    - { lang: en, text: "Argyll", modern: true }
+  ru_period: { sga: "Айрер Гойдел" }
+  unit: { "1066": "Airer Goídel (Аргайл)" }
+  center: { place: plc.dunadd }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "1066": dch.pictland_north }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Airer Goídel"
+      reliability: B
+      sources:
+        - { src: src.watson1926, locus: "[проверить]" }
+      note: "Держатель 1066 г. не установлен (12 §5.2.3 — «[проверить]»)"
+    - field: center
+      value: plc.dunadd
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 683" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.pictland_north
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.dumbarton
+  names:
+    - { lang: sga, text: "Srath Clúaide", src: src.au, reliability: A }
+    - { lang: owl, text: "Alt Clut", src: src.ac, reliability: A }
+    - { lang: ru, text: "Стратклайд (Камбрия)", modern: true }
+    - { lang: en, text: "Dumbarton, Clydesdale", modern: true }
+  ru_period: { sga: "Срат-Клуайде", owl: "Алт-Клут" }
+  unit: { "1066": "Srath Clúaide — королевство кумбрийцев (под Шотландией, B)" }
+  center: { place: plc.govan }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.strathclyde }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Srath Clúaide"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить]" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Форма «Srath Clúaide» — после падения Алт-Клута (870/872), для 1066 г. уместна (ср. H-06)"
+    - field: center
+      value: plc.govan
+      reliability: B
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Центр 1066 г. по 12 §5.2"
+    - field: dejure_parent
+      value: dch.strathclyde
+      reliability: B
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.orkney
+  names:
+    - { lang: non, text: "Orkneyjar", src: src.orkn, reliability: A }
+    - { lang: la, text: "Orcades", src: src.bede, reliability: A }
+    - { lang: ru, text: "Оркнейское ярлство (Оркни, Шетланд, Кейтнесс)", modern: true }
+    - { lang: en, text: "Orkney, Shetland, Caithness", modern: true }
+  ru_period: { non: "Оркнейяр", la: "Оркады" }
+  unit: { "1066": "Orkneyjar — ярлство под норвежским королём (с Шетландом и Кейтнессом)" }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "1066": dch.orkney }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Orkneyjar"
+      reliability: A
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+        - { src: src.anderson1922, locus: "[проверить]" }
+      note: "Центр не выбран (Бирсей — B, 12 §5.2.3)"
+    - field: dejure_parent
+      value: dch.orkney
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "[проверить]" }
+        - { src: src.anderson1922, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.hebrides
+  names:
+    - { lang: sga, text: "Innse Gall", src: src.watson1926, reliability: B }
+    - { lang: la, text: "Mannia", src: src.chron_mann, reliability: A }
+    - { lang: ru, text: "Королевство островов (Гебриды и Мэн)", modern: true }
+    - { lang: en, text: "Hebrides and Isle of Man", modern: true }
+  ru_period: { sga: "Иннсе Галл", la: "Манния" }
+  unit: { "1066": "Гебриды и остров Мэн" }
+  center: { place: plc.iona }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.isles }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Innse Gall"
+      reliability: B
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1066 [проверить]" }
+        - { src: src.watson1926, locus: "[проверить]" }
+      note: "Иона — церковный центр; политический центр — Мэн [B]"
+    - field: center
+      value: plc.iona
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 825 [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.isles
+      reliability: B
+      sources:
+        - { src: src.chron_mann, locus: "[проверить]" }
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.ailech
+  names:
+    - { lang: sga, text: "Ailech", src: src.au, reliability: A }
+    - { lang: ru, text: "Айлех (Инишоуэн и Тирон)", modern: true }
+    - { lang: en, text: "Inishowen, Tyrone", modern: true }
+  ru_period: { sga: "Айлех" }
+  unit: { "1066": "Ailech (Кенел Эогайн)" }
+  center: { place: plc.ailech }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.tuaiscert }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Ailech"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1064 [проверить]" }
+    - field: center
+      value: plc.ailech
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.tuaiscert
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.ulaid
+  names:
+    - { lang: sga, text: "Ulaid", src: src.au, reliability: A }
+    - { lang: ru, text: "Улад (Даун и Антрим)", modern: true }
+    - { lang: en, text: "Down, Antrim", modern: true }
+  ru_period: { sga: "Улад" }
+  unit: { "1066": "Ulaid" }
+  center: { place: plc.downpatrick }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.tuaiscert }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Ulaid"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+    - field: center
+      value: plc.downpatrick
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.tuaiscert
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.airgialla
+  names:
+    - { lang: sga, text: "Airgíalla", src: src.au, reliability: A }
+    - { lang: ru, text: "Айргиалла (Арма и Монахан)", modern: true }
+    - { lang: en, text: "Armagh, Monaghan", modern: true }
+  ru_period: { sga: "Айргиалла" }
+  unit: { "1066": "Airgíalla с Ард-Махой" }
+  center: { place: plc.armagh }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.tuaiscert }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Airgíalla"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+    - field: center
+      value: plc.armagh
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 874" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.tuaiscert
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.brega
+  names:
+    - { lang: sga, text: "Brega", src: src.au, reliability: A }
+    - { lang: ru, text: "Брега (Восточный Мит)", modern: true }
+    - { lang: en, text: "East Meath", modern: true }
+  ru_period: { sga: "Брега" }
+  unit: { "1066": "Brega" }
+  center: { place: plc.knowth }
+  terrain: farmland
+  density_class: medium
+  dejure_parent: { "1066": dch.mide }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Brega"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+    - field: center
+      value: plc.knowth
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mide
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.mide
+  names:
+    - { lang: sga, text: "Mide", src: src.au, reliability: A }
+    - { lang: ru, text: "Миде (Уэстмит)", modern: true }
+    - { lang: en, text: "Westmeath", modern: true }
+  ru_period: { sga: "Миде" }
+  unit: { "1066": "Mide (Кланн Холмайн)" }
+  center: { place: plc.dun_na_sciath }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "1066": dch.mide }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Mide"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1073" }
+    - field: center
+      value: plc.dun_na_sciath
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "Dún na Sciath [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mide
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.dublin
+  names:
+    - { lang: sga, text: "Áth Cliath", src: src.au, reliability: A }
+    - { lang: non, text: "Dyflinn", src: src.heimskringla, reliability: B }
+    - { lang: ru, text: "Дюфлинн (Дублин)", modern: true }
+    - { lang: en, text: "Dublin", modern: true }
+  ru_period: { sga: "Ат-Клиат", non: "Дюфлинн" }
+  unit: { "1066": "Дюфлинн — норвежско-гэльский город под королём Лейнстера" }
+  center: { place: plc.dublin }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "1066": dch.laigin }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Áth Cliath"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1070" }
+        - { src: src.heimskringla, locus: "[проверить]" }
+    - field: center
+      value: plc.dublin
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 841" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.laigin
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.laigin
+  names:
+    - { lang: sga, text: "Laigin", src: src.au, reliability: A }
+    - { lang: sga, text: "Ferna", src: src.au, reliability: A }
+    - { lang: ru, text: "Лагин (Фернс)", modern: true }
+    - { lang: en, text: "Kildare, Wicklow, Wexford", modern: true }
+  ru_period: { sga: "Лагин" }
+  unit: { "1066": "Laigin (Лейнстер без Осрайге) с Фернсом — центром Уи Хеннселайг" }
+  center: { place: plc.ferns }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.laigin }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Laigin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1072" }
+      note: "Центр 1066 г. — Фернс (12 §5.2.4)"
+    - field: center
+      value: plc.ferns
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1072 [проверить]" }
+      note: "Центр 1066 г. по 12 §5.2"
+    - field: dejure_parent
+      value: dch.laigin
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.osraige
+  names:
+    - { lang: sga, text: "Osraige", src: src.au, reliability: A }
+    - { lang: ru, text: "Осраиге (Килкенни и Лиишь)", modern: true }
+    - { lang: en, text: "Kilkenny, Laois", modern: true }
+  ru_period: { sga: "Осраиге" }
+  unit: { "1066": "Osraige" }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "1066": dch.laigin }
+  coast: { "1066": false }
+  claims:
+    - field: names
+      value: "Osraige"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+      note: "Центр не выбран (12 §5.2.4)"
+    - field: dejure_parent
+      value: dch.laigin
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.cashel
+  names:
+    - { lang: sga, text: "Caisel", src: src.ai, reliability: A }
+    - { lang: sga, text: "Tuadmumu", src: src.ai, reliability: A }
+    - { lang: ru, text: "Кашел и Тумуму", modern: true }
+    - { lang: en, text: "Tipperary, Limerick, Clare, Cork", modern: true }
+  ru_period: { sga: "Кашел" }
+  unit: { "1066": "Mumu (Мунстер без Иармуму) с Тумуму — землёй Уа Бриайн" }
+  center: { place: plc.cashel }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "1066": dch.mumu }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Caisel"
+      reliability: A
+      sources:
+        - { src: src.ai, locus: "s.a. 1063 [проверить]" }
+    - field: center
+      value: plc.cashel
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mumu
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.iarmumu
+  names:
+    - { lang: sga, text: "Iarmumu", src: src.ai, reliability: A }
+    - { lang: ru, text: "Иармуму (Керри)", modern: true }
+    - { lang: en, text: "Kerry", modern: true }
+  ru_period: { sga: "Иармуму" }
+  unit: { "1066": "Iarmumu (Западный Мунстер)" }
+  center: { place: plc.loch_lein }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "1066": dch.mumu }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Iarmumu"
+      reliability: A
+      sources:
+        - { src: src.ai, locus: "[проверить]" }
+    - field: center
+      value: plc.loch_lein
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "Loch Léin [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.mumu
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: cty.connacht
+  names:
+    - { lang: sga, text: "Connachta", src: src.au, reliability: A }
+    - { lang: ru, text: "Коннахта (Коннахт)", modern: true }
+    - { lang: en, text: "Connacht", modern: true }
+  ru_period: { sga: "Коннахта" }
+  unit: { "1066": "Connachta (Уа Конхобайр)" }
+  center: { place: plc.cruachu }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "1066": dch.connachta }
+  coast: { "1066": true }
+  claims:
+    - field: names
+      value: "Connachta"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1067" }
+    - field: center
+      value: plc.cruachu
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "Crúachu [проверить]" }
+      note: "Центр — как в bi-867 (12 §5.2)"
+    - field: dejure_parent
+      value: dch.connachta
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Де-юре-герцогство 1066 г. — игровая группировка по эрлдомам и областям 1066 г. (12 §5.3, §5.9) [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

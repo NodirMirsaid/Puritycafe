@@ -1,0 +1,515 @@
+# Ирландия, Дублин и Острова на 1 сентября 1066 г. (12 §2.2.6). Все записи — ai_draft (агент bi1066).
+# Короли Айлеха и Улада — безымянные исторические (historical_unnamed, 12 §2.8 п. 2) до проверки анналов.
+
+- id: ch.diarmait_mmb
+  names:
+    period: { lang: sga, text: "Diarmait mac Máel na mBó" }
+    ru: "Диармайт мак Маэл на м-Бо"
+    en: "Diarmait mac Máel na mBó"
+  sex: m
+  birth: { edtf: "XXXX", game: "1016-07-01", rule: inferred, is_assumption: true }
+  death: "1072-02-07"
+  dynasty: dyn.ui_chennselaig
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.laigin
+      titles: [ { title: dch.laigin, from: "1042" } ]
+      liege: null
+      court: ch.diarmait_mmb
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Diarmait mac Máel na mBó"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1072" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1072" }
+      note: "Дата рождения неизвестна; игровая — 50 лет на старте [ДОП]"
+    - field: death
+      value: "1072-02-07"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1072" }
+    - field: start_states
+      value: "dch.laigin с 1042; сюзерен Дублина"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1042, 1052 [проверить]" }
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "Король Лейнстера; в 1052 г. изгнал Эхмаркаха из Дублина и поставил сына Мурхада"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.murchad_md
+  names:
+    period: { lang: sga, text: "Murchad mac Diarmata" }
+    ru: "Мурхад мак Диармата"
+    en: "Murchad mac Diarmata"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "1070"
+  father: ch.diarmait_mmb
+  dynasty: dyn.ui_chennselaig
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dublin
+      liege: ch.diarmait_mmb
+      court: ch.murchad_md
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Murchad mac Diarmata"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1070" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1070" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: death
+      value: "1070"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1070" }
+    - field: father
+      value: "ch.diarmait_mmb"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1070" }
+    - field: start_states
+      value: "король Дублина при отце"
+      reliability: A
+      sources:
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "Правит Дублином с ≈ 1052 г. [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.toirdelbach
+  names:
+    period: { lang: sga, text: "Toirdelbach Ua Briain" }
+    ru: "Тойрделбах Уа Бриайн"
+    en: "Toirdelbach Ua Briain"
+  sex: m
+  birth: "1009"
+  death: "1086-07-14"
+  dynasty: dyn.ua_briain
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.cashel
+      titles: [ { title: dch.mumu, from: "1063" } ]
+      liege: null
+      court: ch.toirdelbach
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Toirdelbach Ua Briain"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1086" }
+        - { src: src.ai, locus: "s.a. 1086" }
+    - field: birth
+      value: "1009"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1086" }
+        - { src: src.ai, locus: "s.a. 1086" }
+      note: "Год рождения выведен из возраста при смерти (77 лет) в анналах [B]"
+    - field: death
+      value: "1086-07-14"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1086" }
+        - { src: src.ai, locus: "s.a. 1086" }
+    - field: start_states
+      value: "dch.mumu с 1063"
+      reliability: A
+      sources:
+        - { src: src.ai, locus: "s.a. 1063 [проверить]" }
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "В 1063 г. изгнал дядю Доннхада мак Бриайн и стал королём Мунстера"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.muirchertach
+  names:
+    period: { lang: sga, text: "Muirchertach Ua Briain" }
+    ru: "Муйрхертах Уа Бриайн"
+    en: "Muirchertach Ua Briain"
+  sex: m
+  birth: { edtf: "1050~", rule: approx_year, is_assumption: true }
+  death: "1119"
+  father: ch.toirdelbach
+  dynasty: dyn.ua_briain
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.cashel
+      liege: null
+      court: ch.toirdelbach
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Muirchertach Ua Briain"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1119" }
+    - field: birth
+      value: "1050~"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1119" }
+      note: "Оценка (12 §2.2.6)"
+    - field: death
+      value: "1119"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1119" }
+    - field: father
+      value: "ch.toirdelbach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1119" }
+    - field: start_states
+      value: "сын короля Мунстера"
+      reliability: A
+      sources:
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "При дворе отца [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.aed_ua_conchobair
+  names:
+    period: { lang: sga, text: "Áed Ua Conchobair" }
+    ru: "Аэд Уа Конхобайр"
+    en: "Áed in Gaí Bernaig"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "1067"
+  dynasty: dyn.ua_conchobair
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.connacht
+      titles: [ { title: dch.connachta, from: "1046" } ]
+      liege: null
+      court: ch.aed_ua_conchobair
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Áed Ua Conchobair"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1067" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1067" }
+      note: "Дата рождения неизвестна; игровая — 40 лет на старте [ДОП]"
+    - field: death
+      value: "1067"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1067" }
+    - field: start_states
+      value: "dch.connachta с 1046"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1067" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Король Коннахта; пал при Турлах-Аднах в 1067 г."
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.conchobar_umsl
+  names:
+    period: { lang: sga, text: "Conchobar Ua Máel Sechlainn" }
+    ru: "Конхобар Уа Маэл Сехлайнн"
+    en: "Conchobar Ua Máel Sechlainn"
+  sex: m
+  birth: { edtf: "XXXX", game: "1010-07-01", rule: inferred, is_assumption: true }
+  death: "1073"
+  dynasty: dyn.clann_cholmain
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.mide
+      titles: [ { title: dch.mide, from: "1030" } ]
+      liege: null
+      court: ch.conchobar_umsl
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Conchobar Ua Máel Sechlainn"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1073" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1073" }
+      note: "Дата рождения неизвестна; игровая [ДОП]"
+    - field: death
+      value: "1073"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1073" }
+    - field: start_states
+      value: "dch.mide с 1030"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1073" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Король Миде"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.mael_isu_armagh
+  names:
+    period: { lang: sga, text: "Máel Ísu mac Amalgada" }
+    ru: "Маэл Ису мак Амалгада"
+    en: "Máel Ísu mac Amalgada"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1091"
+  dynasty: dyn.clann_sinaich
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.airgialla
+      liege: null
+      court: ch.mael_isu_armagh
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Ísu mac Amalgada"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1091 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1091 [проверить]" }
+      note: "Дата рождения неизвестна; игровая [ДОП]"
+    - field: death
+      value: "1091"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1091 [проверить]" }
+    - field: start_states
+      value: "коарб Патрика (аббат Арма) с 1064"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1064 [проверить]" }
+      note: "Церковная должность [B для года вступления]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.ailech_1066
+  names:
+    ru: "король Айлеха (имя не установлено)"
+    en: "King of Ailech (unnamed)"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.ailech
+      liege: null
+      court: ch.ailech_1066
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: true
+  category: historical_unnamed
+  claims:
+    - field: names
+      value: "имя не установлено"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1064–1068 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Королевство засвидетельствовано анналами непрерывно; имя короля на 1.9.1066 в пакете не устанавливается до проверки (12 §2.8 п. 2)"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Игровая дата рождения — 40 лет на старте [ДОП]"
+    - field: start_states
+      value: "правитель cty.ailech"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1064–1068 [проверить]" }
+      note: "Безымянный исторический правитель (12 §2.8 п. 2)"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "historical_unnamed: заменить на поимённого правителя после проверки анналов" }
+
+- id: ch.ulaid_1066
+  names:
+    ru: "король Улада (имя не установлено)"
+    en: "King of Ulaid (unnamed)"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.ulaid
+      liege: null
+      court: ch.ulaid_1066
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: true
+  category: historical_unnamed
+  claims:
+    - field: names
+      value: "имя не установлено"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1064–1068 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Королевство засвидетельствовано анналами непрерывно; имя короля на 1.9.1066 в пакете не устанавливается до проверки (12 §2.8 п. 2)"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Игровая дата рождения — 40 лет на старте [ДОП]"
+    - field: start_states
+      value: "правитель cty.ulaid"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1064–1068 [проверить]" }
+      note: "Безымянный исторический правитель (12 §2.8 п. 2)"
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "historical_unnamed: заменить на поимённого правителя после проверки анналов" }
+
+- id: ch.godred_crovan
+  names:
+    period: { lang: sga, text: "Gofraid Crobán" }
+    ru: "Годред Крован"
+    en: "Godred Crovan"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "1095"
+  culture: norse_gaelic
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.orkney
+      liege: ch.harald_hardrada
+      court: ch.harald_hardrada
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Gofraid Crobán"
+      reliability: A
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1066 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1066 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: death
+      value: "1095"
+      reliability: A
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1095 [проверить]" }
+    - field: start_states
+      value: "норвежско-гэльский воин в войске Харальда"
+      reliability: B
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1066 [проверить]" }
+      note: "Хроника Мэна: бежал с поля Стамфорд-Бриджа к Годреду, сыну Сигтрюгга; участие в походе — B, местонахождение с флотом [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.godred_sihtricson
+  names:
+    period: { lang: sga, text: "Gofraid mac Sitriuc" }
+    ru: "Годред Сигтрюггссон"
+    en: "Godred Sihtricson"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norse_gaelic
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.hebrides
+      titles: [ { title: kgd.isles } ]
+      liege: null
+      court: ch.godred_sihtricson
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Gofraid mac Sitriuc"
+      reliability: A
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1066 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1066 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: start_states
+      value: "король Мэна и Островов"
+      reliability: B
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1066 [проверить]" }
+      note: "Хроника Мэна s.a. 1066 называет его королём Мэна [B]; держание Гебрид — C (border decision); местонахождение — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

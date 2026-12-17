@@ -1,0 +1,557 @@
+# Норвегия и Оркни на 1 сентября 1066 г. (12 §2.2.3). Флот Харальда — у Оркни (B). Все записи — ai_draft (агент bi1066).
+
+- id: ch.harald_hardrada
+  names:
+    period: { lang: non, text: "Haraldr Sigurðarson" }
+    ru: "Харальд Суровый"
+    regnal_ru: "Харальд III"
+    en: "Harald Hardrada"
+  codex_epithets: [ "Суровый" ]
+  sex: m
+  birth: { edtf: "1015~", rule: approx_year, is_assumption: true }
+  death: "1066-09-25"
+  spouses:
+    - { id: ch.ellisif, type: marriage, reliability: A }
+    - { id: ch.tora_t, type: concubinage, reliability: B }
+  dynasty: dyn.hardrada
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.orkney
+      titles: [ { title: kgd.norway, from: "1046" } ]
+      liege: null
+      court: ch.harald_hardrada
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Haraldr Sigurðarson"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+        - { src: src.adam_bremen, locus: "кн. III [проверить]" }
+    - field: birth
+      value: "1015~"
+      reliability: B
+      sources:
+        - { src: src.devries1999, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.3)"
+    - field: death
+      value: "1066-09-25"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D)" }
+        - { src: src.jw, locus: "s.a. 1066" }
+      note: "Погиб при Стамфорд-Бридже"
+    - field: spouses
+      value: "ch.ellisif"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: spouses
+      value: "ch.tora_t"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Тора — вторая жена/конкубина (статус B)"
+    - field: start_states
+      value: "король Норвегии с 1046 (соправитель до 1047)"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+        - { src: src.devries1999, locus: "[проверить]" }
+      note: "По саге флот шёл через Шетланд и Оркни в конце августа — начале сентября 1066 г.; местонахождение на 1.9 — B"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.ellisif
+  names:
+    period: { lang: non, text: "Ellisif" }
+    ru: "Елизавета Ярославна"
+    en: "Elisiv of Kiev"
+  sex: f
+  birth: { edtf: "1025~", rule: approx_year, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.harald_hardrada, type: marriage, reliability: A }
+  culture: null
+  faith: chr_greek
+  start_states:
+    "1066":
+      alive: true
+      location: cty.orkney
+      liege: null
+      court: ch.harald_hardrada
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Ellisif"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: birth
+      value: "1025~"
+      reliability: C
+      sources:
+        - { src: src.devries1999, locus: "[проверить]" }
+      note: "Оценка [C]; дочь Ярослава Мудрого (в пакет не включён). Культура не задана (нет древнерусской в справочнике)"
+    - field: spouses
+      value: "ch.harald_hardrada"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: start_states
+      value: "оставлена с дочерьми на Оркни"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Сага: Харальд оставил Елизавету и дочерей на Оркнейских островах [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.tora_t
+  names:
+    period: { lang: non, text: "Þóra Þorbergsdóttir" }
+    ru: "Тора Торбергсдоттир"
+    en: "Tora Torbergsdatter"
+  sex: f
+  birth: { edtf: "XXXX", game: "1028-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.harald_hardrada, type: concubinage, reliability: B }
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.harald_hardrada
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Þóra"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Дата рождения неизвестна; игровая — рождение старшего сына Магнуса (≈ 1048) − 20 [ДОП]"
+    - field: spouses
+      value: "ch.harald_hardrada"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: start_states
+      value: "в Норвегии"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Вне карты среза — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.magnus_ii_nor
+  names:
+    period: { lang: non, text: "Magnús Haraldsson" }
+    ru: "Магнус"
+    en: "Magnus II of Norway"
+  sex: m
+  birth: { edtf: "1048~", rule: approx_year, is_assumption: true }
+  death: "1069-04-28"
+  father: ch.harald_hardrada
+  mother: ch.tora_t
+  dynasty: dyn.hardrada
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.harald_hardrada
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Magnús Haraldsson"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: birth
+      value: "1048~"
+      reliability: B
+      sources:
+        - { src: src.devries1999, locus: "[проверить]" }
+    - field: death
+      value: "1069-04-28"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Magnúss saga Haraldssonar [проверить]" }
+    - field: father
+      value: "ch.harald_hardrada"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: mother
+      value: "ch.tora_t"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: start_states
+      value: "сын/дочь короля"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Оставлен в Норвегии королём-соправителем; вне карты — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.olaf_kyrre
+  names:
+    period: { lang: non, text: "Óláfr Haraldsson" }
+    ru: "Олаф Тихий"
+    en: "Olaf Kyrre"
+  sex: m
+  birth: { edtf: "1050~", rule: approx_year, is_assumption: true }
+  death: "1093-09-22"
+  father: ch.harald_hardrada
+  mother: ch.tora_t
+  dynasty: dyn.hardrada
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.orkney
+      liege: null
+      court: ch.harald_hardrada
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Óláfr Haraldsson"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: birth
+      value: "1050~"
+      reliability: B
+      sources:
+        - { src: src.devries1999, locus: "[проверить]" }
+    - field: death
+      value: "1093-09-22"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Óláfs saga kyrra [проверить]" }
+    - field: father
+      value: "ch.harald_hardrada"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: mother
+      value: "ch.tora_t"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: start_states
+      value: "сын/дочь короля"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Сопровождал отца в походе 1066 г. [A]; местонахождение — с флотом [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.maria_hdr
+  names:
+    period: { lang: non, text: "María Haraldsdóttir" }
+    ru: "Мария"
+    en: "Maria Haraldsdottir"
+  sex: f
+  birth: { edtf: "XXXX", game: "1045-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "1066-09-25", rule: exact, is_assumption: true }
+  father: ch.harald_hardrada
+  mother: ch.ellisif
+  dynasty: dyn.hardrada
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.orkney
+      liege: null
+      court: ch.harald_hardrada
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "María Haraldsdóttir"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Дата рождения неизвестна; игровая 1045 [ДОП]"
+    - field: death
+      value: "1066-09-25"
+      reliability: C
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Сага: умерла на Оркни в тот же день и час, что и отец [C]"
+    - field: father
+      value: "ch.harald_hardrada"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: mother
+      value: "ch.ellisif"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: start_states
+      value: "сын/дочь короля"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "На Оркни с матерью"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.ingegerd_hdr
+  names:
+    period: { lang: non, text: "Ingigerðr Haraldsdóttir" }
+    ru: "Ингигерд"
+    en: "Ingegerd of Norway"
+  sex: f
+  birth: { edtf: "1046~", rule: approx_year, is_assumption: true }
+  death: "XXXX"
+  father: ch.harald_hardrada
+  mother: ch.ellisif
+  dynasty: dyn.hardrada
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.orkney
+      liege: null
+      court: ch.harald_hardrada
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Ingigerðr Haraldsdóttir"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: birth
+      value: "1046~"
+      reliability: C
+      sources:
+        - { src: src.devries1999, locus: "[проверить]" }
+    - field: father
+      value: "ch.harald_hardrada"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: mother
+      value: "ch.ellisif"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: start_states
+      value: "сын/дочь короля"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "На Оркни с матерью; позднее — королева Дании и Швеции"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.eystein_orri
+  names:
+    period: { lang: non, text: "Eysteinn orri" }
+    ru: "Эйстейн Тетерев"
+    en: "Eystein Orre"
+  codex_epithets: [ "Тетерев" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "1066-09-25"
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.orkney
+      liege: null
+      court: ch.harald_hardrada
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eysteinn orri"
+      reliability: A
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте [ДОП]"
+    - field: death
+      value: "1066-09-25"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Погиб в «битве Орри» у Стамфорд-Бриджа"
+    - field: start_states
+      value: "лендрманн, брат Торы; жених Марии"
+      reliability: B
+      sources:
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "В походе 1066 г.; с флотом [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.paul_orkney
+  names:
+    period: { lang: non, text: "Páll Þorfinnsson" }
+    ru: "Пауль Торфиннссон"
+    en: "Paul Thorfinnsson"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1098..1099]", rule: interval_mid, is_assumption: true }
+  father: ch.thorfinn
+  mother: ch.ingibjorg
+  dynasty: dyn.orkney
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.orkney
+      titles: [ { title: dch.orkney, from: "[1057..1065]" } ]
+      liege: ch.harald_hardrada
+      court: ch.paul_orkney
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Páll Þorfinnsson"
+      reliability: A
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+      note: "Дата рождения неизвестна; игровая — по порядку старшинства сыновей Торфинна [ДОП]"
+    - field: death
+      value: "[1098..1099]"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+      note: "Умер в плену в Норвегии после похода Магнуса Голоногого"
+    - field: father
+      value: "ch.thorfinn"
+      reliability: A
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+    - field: mother
+      value: "ch.ingibjorg"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+    - field: start_states
+      value: "соправитель-ярл Оркни (держатель титула — Пауль); в походе с Харальдом"
+      reliability: A
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Ярлы Пауль и Эрленд правили совместно; модель допускает одного держателя — титул у старшего [ИГРА]. Оставались при кораблях у Риккола [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.erlend_orkney
+  names:
+    period: { lang: non, text: "Erlendr Þorfinnsson" }
+    ru: "Эрленд Торфиннссон"
+    en: "Erlend Thorfinnsson"
+  sex: m
+  birth: { edtf: "XXXX", game: "1038-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1098..1099]", rule: interval_mid, is_assumption: true }
+  father: ch.thorfinn
+  mother: ch.ingibjorg
+  dynasty: dyn.orkney
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.orkney
+      liege: null
+      court: ch.paul_orkney
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Erlendr Þorfinnsson"
+      reliability: A
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+      note: "Дата рождения неизвестна; игровая — по порядку старшинства сыновей Торфинна [ДОП]"
+    - field: death
+      value: "[1098..1099]"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+      note: "Умер в плену в Норвегии после похода Магнуса Голоногого"
+    - field: father
+      value: "ch.thorfinn"
+      reliability: A
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+    - field: mother
+      value: "ch.ingibjorg"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+    - field: start_states
+      value: "соправитель-ярл Оркни (держатель титула — Пауль); в походе с Харальдом"
+      reliability: A
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+        - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
+      note: "Ярлы Пауль и Эрленд правили совместно; модель допускает одного держателя — титул у старшего [ИГРА]. Оставались при кораблях у Риккола [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

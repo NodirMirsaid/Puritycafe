@@ -1,0 +1,626 @@
+# Английский епископат на 1 сентября 1066 г. (HBC 1986). Только лица, чьи кафедры на 1066 г. засвидетельствованы.
+# Даты рождения неизвестны: игровая = посвящение − 30 (12 §1.4.3, rule: inferred). Все записи — ai_draft (агент bi1066).
+
+- id: ch.stigand
+  names:
+    period: { lang: la, text: "Stigandus" }
+    ru: "Стиганд"
+    en: "Stigand"
+  sex: m
+  birth: { edtf: "XXXX", game: "1000-07-01", rule: inferred, is_assumption: true }
+  death: "1072-02-22"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.canterbury
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Stigandus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: архиепископ Кентерберийский (одновременно держит Винчестер) [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "архиепископ Кентерберийский (одновременно держит Винчестер) [проверить стр.]" }
+      note: "Дата рождения неизвестна; капеллан Кнута уже около 1020 г. → игровая 1000 [ДОП]"
+    - field: death
+      value: "1072-02-22"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1072 [проверить]" }
+        - { src: src.hbc1986, locus: "Canterbury [проверить]" }
+    - field: start_states
+      value: "епископ: архиепископ Кентерберийский (одновременно держит Винчестер) (с 1052)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "архиепископ Кентерберийский (одновременно держит Винчестер) [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1052 (рукопись E) [проверить]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.ealdred
+  names:
+    period: { lang: la, text: "Ealdredus" }
+    ru: "Эалдред"
+    en: "Ealdred"
+  sex: m
+  birth: { edtf: "XXXX", game: "1000-07-01", rule: inferred, is_assumption: true }
+  death: "1069-09-11"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.york
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ealdredus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: архиепископ Йоркский [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "архиепископ Йоркский [проверить стр.]" }
+      note: "Дата рождения неизвестна; аббат Тавистока около 1027 г. → игровая 1000 [ДОП]"
+    - field: death
+      value: "1069-09-11"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1069 (рукопись D)" }
+        - { src: src.jw, locus: "s.a. 1069" }
+    - field: start_states
+      value: "епископ: архиепископ Йоркский (с 1061)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "архиепископ Йоркский [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1066 (рукопись D)" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.wulfstan_w
+  names:
+    period: { lang: la, text: "Wulstanus" }
+    ru: "Вульфстан"
+    en: "Wulfstan of Worcester"
+  sex: m
+  birth: { edtf: "1008~", rule: approx_year, is_assumption: true }
+  death: "1095-01-20"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.worcester
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Wulstanus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Worcester [проверить стр.]" }
+        - { src: src.jw, locus: "s.a. 1062 [проверить]" }
+    - field: birth
+      value: "1008~"
+      reliability: C
+      sources:
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Оценка по житию (Vita Wulfstani) [C]"
+    - field: death
+      value: "1095-01-20"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1095 [проверить]" }
+        - { src: src.hbc1986, locus: "Worcester [проверить стр.]" }
+    - field: start_states
+      value: "епископ Вустерский (с 1062)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Worcester [проверить стр.]" }
+      note: "Посвящён 8.09.1062 (HBC) [проверить]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.aethelwine_dur
+  names:
+    period: { lang: la, text: "Æthelwinus" }
+    ru: "Этельвине"
+    en: "Æthelwine of Durham"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1071..1072]", rule: interval_mid, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.bamburgh
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æthelwinus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Даремский [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Даремский [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1056) − 30 [ДОП]"
+    - field: death
+      value: "[1071..1072]"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Libellus de exordio III [проверить]" }
+    - field: start_states
+      value: "епископ: епископ Даремский (с 1056)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Даремский [проверить стр.]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.leofric_exeter
+  names:
+    period: { lang: la, text: "Leofricus" }
+    ru: "Леофрик"
+    en: "Leofric of Exeter"
+  sex: m
+  birth: { edtf: "XXXX", game: "1016-07-01", rule: inferred, is_assumption: true }
+  death: "1072-02-10"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.exeter
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Leofricus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Эксетерский (Кредитон до 1050) [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Эксетерский (Кредитон до 1050) [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1046) − 30 [ДОП]"
+    - field: death
+      value: "1072-02-10"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Exeter [проверить стр.]" }
+    - field: start_states
+      value: "епископ: епископ Эксетерский (Кредитон до 1050) (с 1046)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Эксетерский (Кредитон до 1050) [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1046 (рукопись C) [проверить]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.herman
+  names:
+    period: { lang: la, text: "Hereman" }
+    ru: "Херман"
+    en: "Herman of Ramsbury"
+  sex: m
+  birth: { edtf: "XXXX", game: "1015-07-01", rule: inferred, is_assumption: true }
+  death: "1078-02-20"
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dorchester
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hereman"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Рамсбери и Шерборна [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Рамсбери и Шерборна [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1045) − 30 [ДОП]"
+    - field: death
+      value: "1078-02-20"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Ramsbury/Sherborne [проверить стр.]" }
+    - field: start_states
+      value: "епископ: епископ Рамсбери и Шерборна (с 1045)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Рамсбери и Шерборна [проверить стр.]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.giso_wells
+  names:
+    period: { lang: la, text: "Giso" }
+    ru: "Гизо"
+    en: "Giso of Wells"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1088"
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.somerton
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Giso"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Уэлсский [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Уэлсский [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1061) − 30 [ДОП]"
+    - field: death
+      value: "1088"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Wells [проверить стр.]" }
+    - field: start_states
+      value: "епископ: епископ Уэлсский (с 1061)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Уэлсский [проверить стр.]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.walter_hereford
+  names:
+    period: { lang: la, text: "Walterus" }
+    ru: "Вальтер"
+    en: "Walter of Hereford"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1079"
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.hereford
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Walterus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Херефордский [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Херефордский [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1061) − 30 [ДОП]"
+    - field: death
+      value: "1079"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Hereford [проверить стр.]" }
+    - field: start_states
+      value: "епископ: епископ Херефордский (с 1061)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Херефордский [проверить стр.]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.william_london
+  names:
+    period: { lang: la, text: "Willelmus" }
+    ru: "Вильгельм"
+    en: "William of London"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "1075"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Willelmus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Лондонский [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Лондонский [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1051) − 30 [ДОП]"
+    - field: death
+      value: "1075"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "London [проверить стр.]" }
+    - field: start_states
+      value: "епископ: епископ Лондонский (с 1051)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Лондонский [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1051, 1052 (рукопись E) [проверить]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.wulfwig_dorchester
+  names:
+    period: { lang: la, text: "Wulfwius" }
+    ru: "Вульфвиг"
+    en: "Wulfwig of Dorchester"
+  sex: m
+  birth: { edtf: "XXXX", game: "1023-07-01", rule: inferred, is_assumption: true }
+  death: "1067"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.reading
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wulfwius"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Дорчестерский (на Темзе) [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Дорчестерский (на Темзе) [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1053) − 30 [ДОП]. Кафедра Дорчестер-на-Темзе лежит вне графства cty.reading — местонахождение [ИГРА]"
+    - field: death
+      value: "1067"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Dorchester [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D) [проверить]" }
+    - field: start_states
+      value: "епископ: епископ Дорчестерский (на Темзе) (с 1053)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Дорчестерский (на Темзе) [проверить стр.]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.aethelmaer_elmham
+  names:
+    period: { lang: la, text: "Æthelmærus" }
+    ru: "Этельмер"
+    en: "Æthelmær of Elmham"
+  sex: m
+  birth: { edtf: "XXXX", game: "1017-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.thetford
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æthelmærus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Элмхемский [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Элмхемский [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1047) − 30 [ДОП]; брат Стиганда (B) — связь в пакет не внесена"
+    - field: start_states
+      value: "епископ: епископ Элмхемский (с 1047)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Элмхемский [проверить стр.]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.aethelric_selsey
+  names:
+    period: { lang: la, text: "Æthelricus" }
+    ru: "Этельрик"
+    en: "Æthelric of Selsey"
+  sex: m
+  birth: { edtf: "XXXX", game: "1028-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.chichester
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æthelricus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Селсийский [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Селсийский [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1058) − 30 [ДОП]"
+    - field: start_states
+      value: "епископ: епископ Селсийский (с 1058)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Селсийский [проверить стр.]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.siward_rochester
+  names:
+    period: { lang: la, text: "Siwardus" }
+    ru: "Сивард"
+    en: "Siward of Rochester"
+  sex: m
+  birth: { edtf: "XXXX", game: "1028-07-01", rule: inferred, is_assumption: true }
+  death: "1075"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.canterbury
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Siwardus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Рочестерский [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Рочестерский [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1058) − 30 [ДОП]"
+    - field: death
+      value: "1075"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Rochester [проверить стр.]" }
+    - field: start_states
+      value: "епископ: епископ Рочестерский (с 1058)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Рочестерский [проверить стр.]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.leofwine_lichfield
+  names:
+    period: { lang: la, text: "Leofwinus" }
+    ru: "Леофвине"
+    en: "Leofwine of Lichfield"
+  sex: m
+  birth: { edtf: "XXXX", game: "1023-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.tamworth
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Leofwinus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "списки епископов: епископ Личфилдский [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископ Личфилдский [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (1053) − 30 [ДОП]"
+    - field: start_states
+      value: "епископ: епископ Личфилдский (с 1053)"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископ Личфилдский [проверить стр.]" }
+      note: "Церковная должность; кафедра — местонахождение. Церковные титулы в модели не представлены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
