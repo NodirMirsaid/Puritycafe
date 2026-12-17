@@ -66,7 +66,8 @@ public class HistoryTests
     {
         ContentPack basePack = Bi867.Value.Pack! with { BirthsArrivals = Sample.Value.Pack!.BirthsArrivals, NamePools = Sample.Value.Pack!.NamePools };
         var link = new SpouseLink { Id = "ch.alfred", Type = "marriage", From = EdtfParser.Parse("0868-05-01"), Reliability = Reliability.A };
-        CharacterRecord[] chars = basePack.Characters.Select(c => c.Id == "ch.ealhswith" ? WithMarriage(c, link) : c).ToArray();
+        // bi-867 carries the marriage on both records since the Sprint 3 integration: keep it on the wife's side only.
+        CharacterRecord[] chars = basePack.Characters.Select(c => c.Id == "ch.ealhswith" ? WithMarriage(c, link) : c.Id == "ch.alfred" ? WithoutMarriage(c) : c).ToArray();
         LoadedWorld lw = WorldLoader.Build(basePack with { Characters = chars }, Bi867.Value.Sources, TestPaths.Balance, TestPaths.Start867, new WorldLoadOptions { Seed = 42 });
 
         HistoricalMarriageEntry m = Assert.Single(lw.Life.Marriages);
@@ -79,6 +80,9 @@ public class HistoryTests
         Assert.Equal(ByKey(lw.World, "ch.ealhswith"), lw.World.Characters.Get(ByKey(lw.World, "ch.alfred")).PrimarySpouse);
         Assert.False(ByKey(lw.World, "ch.aethelflaed").IsNone);
     }
+
+    private static CharacterRecord WithoutMarriage(CharacterRecord c)
+        => c with { Spouses = new SpouseLink[0], Claims = c.Claims.Where(x => x.Field != "spouses").ToArray() };
 
     // The marriage link plus its claim (Asser ch. 29 tells of the marriage of 868 — the same locus as her parents' claims).
     private static CharacterRecord WithMarriage(CharacterRecord c, SpouseLink link)
@@ -126,10 +130,13 @@ public class HistoryTests
     [Fact]
     public void HistoricalBirth_RequiresTheMarriage()
     {
-        LoadedWorld lw = LoadWithSampleHistory();
+        // Without the marriage of 868 (removed from both records) the couple's historical births never happen.
+        ContentPack basePack = Bi867.Value.Pack! with { BirthsArrivals = Sample.Value.Pack!.BirthsArrivals, NamePools = Sample.Value.Pack!.NamePools };
+        CharacterRecord[] chars = basePack.Characters.Select(c => c.Id == "ch.alfred" || c.Id == "ch.ealhswith" ? WithoutMarriage(c) : c).ToArray();
+        LoadedWorld lw = WorldLoader.Build(basePack with { Characters = chars }, Bi867.Value.Sources, TestPaths.Balance, TestPaths.Start867, new WorldLoadOptions { Seed = 42 });
         Simulation sim = Sim(lw, new LifeOptions());
         sim.AdvanceTo(GameDate.FromYmd(873, 1, 1));
-        Assert.True(ByKey(lw.World, "ch.aethelflaed").IsNone, "Alfred and Ealhswith are not married in bi-867: no birth");
+        Assert.True(ByKey(lw.World, "ch.aethelflaed").IsNone, "Alfred and Ealhswith are not married: no birth");
         Assert.Equal(0, sim.Life!.Log.Count(LifeEventKind.HistoricalBirth));
     }
 

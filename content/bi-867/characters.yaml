@@ -393,6 +393,8 @@
   death: "0899-10-26"
   father: ch.aethelwulf
   mother: ch.osburh
+  spouses:
+    - { id: ch.ealhswith, type: marriage, from: "0868", reliability: A }
   house: house.wessex
   dynasty: dyn.wessex
   culture: anglo_saxon
@@ -435,7 +437,14 @@
       reliability: A
       sources:
         - { src: src.asser, locus: "гл. 2" }
-  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Брак с Эалсвит (868) не задан на старте — событие симуляции" }
+    - field: spouses
+      value: "ch.ealhswith"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+        - { src: src.asc, locus: "s.a. 902 [проверить]" }
+      note: "Брак в 868 г. (Ассер: жена из Мерсии, дочь элдормена Этельреда Мукела и Эадбурх; имя — по ASC). Брак после старта: загрузчик ставит его в историческое расписание (DYN-01), а не в состояние дня 0"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Брак с Эалсвит (868) задан ссылкой spouses с from: 0868 при интеграции спринта 3 (поток s3/life: без него исторические рождения детей Альфреда не наступают)" }
 
 - id: ch.aethelswith
   names:
@@ -876,6 +885,8 @@
   death: "0902-12-05"
   father: ch.aethelred_mucel
   mother: ch.eadburh_m
+  spouses:
+    - { id: ch.alfred, type: marriage, from: "0868", reliability: A }
   culture: anglo_saxon
   faith: chr_united
   start_states:
@@ -916,7 +927,13 @@
       reliability: A
       sources:
         - { src: src.asser, locus: "гл. 29" }
-  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Брак с Альфредом (868) — событие симуляции, на старте не задан" }
+    - field: spouses
+      value: "ch.alfred"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+      note: "Брак в 868 г.; после старта — историческое расписание DYN-01"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Брак с Альфредом (868) задан ссылкой spouses с from: 0868 при интеграции спринта 3; на день 0 не действует" }
 
 - id: ch.ealhhun
   names:
