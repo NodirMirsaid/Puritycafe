@@ -798,8 +798,8 @@
       reliability: A
       sources:
         - { src: src.au, locus: "s.a. 863, 871" }
-      note: "Амлаиб — король северян Дублина (AU); соправитель Имар (ch.imar) на 1.1.867 в Англии"
-  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+      note: "Амлаиб — король северян Дублина (AU). Соправители: Ауисле (ch.auisle, убит родичами в 867, AU) и Имар (ch.imar); пребывание Имара на 1.1.867 в Англии — через тождество Ingwær = Ímar (C, 12 §1.4.4)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Примечание уточнено потоком s3/roster-celt (H-01)" }
 
 - county: cty.laigin
   holder: ch.dunlaing

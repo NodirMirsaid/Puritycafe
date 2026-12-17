@@ -1,0 +1,225 @@
+# Уэльс и Альба: дополнение ростера bi-867 на 1 января 867 г. (12 §2.1.6, §2.1.7). Поток s3/roster-celt.
+# Источники: Annales Cambriae (AC), Ассер, «Хроника королей Альбы» (CKA), «Анналы Ольстера» (AU), надпись столпа Элисега.
+# Поздние валлийские генеалогии (класс C) для родства S2 не используются (12 §1.3.3).
+
+# ---------------------------------------------------------------------------------------------------------------
+# Альба
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.domnall_mac_ailpin
+  names:
+    period: { lang: sga, text: "Domnall mac Ailpín" }
+    ru: "Домналл мак Айлпин"
+    regnal_ru: "Домналл I"
+    en: "Domnall mac Ailpín"
+  sex: m
+  birth: "XXXX"
+  death: "0862"
+  dynasty: dyn.alpin
+  culture: pictish_gaelic
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Domnall mac Ailpín"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+        - { src: src.cka, locus: "Dofnal filius Alpini [проверить]" }
+    - field: death
+      value: "0862"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Король пиктов (858–862), брат Кинаэда мак Айлпина; преемник — племянник Константин"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для кодекса: предшественник Константина I. Отец (Альпин) в пакет не включён: данные о нём только поздние" }
+
+- id: ch.domnall_mac_causantin
+  names:
+    period: { lang: sga, text: "Domnall mac Causantín" }
+    ru: "Домналл"
+    en: "Domnall mac Causantín"
+  sex: m
+  birth: { edtf: "XXXX", game: "0862-07-01", rule: inferred, is_assumption: true }
+  death: "0900"
+  father: ch.causantin_i
+  dynasty: dyn.alpin
+  culture: pictish_gaelic
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.forteviot
+      liege: null
+      court: ch.causantin_i
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Domnall mac Causantín"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 900" }
+        - { src: src.cka, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая 862 — по таблице 12 §2.1.6 [ДОП]. Рождение до 1.1.867 источником не засвидетельствовано (12 §1.4.2 п. 2) — решение историка, см. docs/dev/s3-roster-celt.md"
+    - field: death
+      value: "0900"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 900" }
+      note: "«Король Альбы» (AU) — первое употребление этого титула в анналах"
+    - field: father
+      value: "ch.causantin_i"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 900" }
+        - { src: src.cka, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Король 889–900 (09 H-02)" }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Уэльс
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.cyngen_powys
+  names:
+    period: { lang: owl, text: "Concenn" }
+    ru: "Кинген ап Каделл"
+    en: "Cyngen ap Cadell"
+  sex: m
+  birth: "XXXX"
+  death: "[0854,0855]"
+  dynasty: dyn.powys
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Concenn"
+      reliability: A
+      sources:
+        - { src: src.eliseg, locus: "[проверить строку]" }
+        - { src: src.ac, locus: "s.a. 854 [проверить]" }
+      note: "На столпе Элисега — «Concenn filius Cattell»; в AC — «Cinnen rex Pouis» [проверить написание по изданию]"
+    - field: death
+      value: "[0854,0855]"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 854 [проверить]" }
+      note: "Последний король Поуиса из своего дома, умер в Риме; после этого Поуис — под властью Родри (B)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для кодекса: объясняет держание Поуиса Родри (cty.powys)" }
+
+- id: ch.merfyn_ap_rhodri
+  names:
+    period: { lang: owl, text: "Mermin map Rotri" }
+    ru: "Мервин ап Родри"
+    en: "Merfyn ap Rhodri"
+  sex: m
+  birth: { edtf: "XXXX", game: "0854-07-01", rule: inferred, is_assumption: true }
+  death: "0904"
+  father: ch.rhodri_mawr
+  dynasty: dyn.merfyn
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.gwynedd
+      liege: null
+      court: ch.rhodri_mawr
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Merfyn"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 904 [проверить]" }
+        - { src: src.byt, locus: "s.a. 904 [проверить]" }
+      note: "Форма эпохи — [проверить по изданию AC]"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.bartrum1993, locus: "Merfyn ap Rhodri [проверить]" }
+      note: "Дата рождения неизвестна; игровая 854 — между Каделлом (852) и Гуриадом (858) [ДОП]; строка таблицы 12 §2.1.7. Рождение до 1.1.867 источником не засвидетельствовано (12 §1.4.2 п. 2)"
+    - field: death
+      value: "0904"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 904 [проверить]" }
+        - { src: src.byt, locus: "s.a. 904 [проверить]" }
+      note: "Убит своими людьми [проверить формулировку и год]"
+    - field: father
+      value: "ch.rhodri_mawr"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 904 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: ch.nobis
+  names:
+    period: { lang: la, text: "Nobis" }
+    ru: "Нобис"
+    en: "Nobis of St Davids"
+  sex: m
+  birth: { edtf: "XXXX", game: "0805-07-01", rule: inferred, is_assumption: true }
+  death: "[0873,0874]"
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dyfed
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Nobis"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 840 [проверить]" }
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+      note: "Ассер называет его «архиепископом» (Novis), своим родичем; его изгнал Хивайдд, король Диведа"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 840 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 805 — епископ к 840 (35 лет при посвящении, 12 §1.4.3)"
+    - field: death
+      value: "[0873,0874]"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 873 [проверить]" }
+      note: "Год смерти по AC [проверить годовой сдвиг]"
+    - field: start_states
+      value: "cty.dyfed"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 840 [проверить]" }
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+      note: "Епископ Миниу (Сент-Дейвидс) с 840 [проверить]; на 1.1.867 на кафедре или уже изгнан Хивайддом — неизвестно (B)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
