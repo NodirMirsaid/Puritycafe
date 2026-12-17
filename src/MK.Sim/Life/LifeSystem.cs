@@ -35,7 +35,7 @@ namespace MK.Sim.Life
     /// married woman (05 §5.6);</item>
     /// <item>daily: births due today; historical marriages, births (12 §1.5.3), arrivals (12 §1.5.4) and
     /// natural historical deaths (12 §1.6.3, «Летопись» option) whose day it is;</item>
-    /// <item>yearly (1 January): the interim marriage rule for characters born in play.</item>
+    /// <item>yearly (1 January): the matchmaker «Сваха» (DYN-04) with the population regulator (L-08).</item>
     /// </list>
     /// Every random draw uses its own stream keyed by (seed, character handle, day), so a result never
     /// depends on how many draws happened before. Age is not ticked: it is derived from the birth date.
@@ -51,8 +51,6 @@ namespace MK.Sim.Life
         /// <summary>RNG stream of the sex and name of a newborn ("LIFEBIRT").</summary>
         public const ulong StreamBirth = 0x4C494645_42495254UL;
 
-        /// <summary>RNG stream of the interim marriage rule ("LIFEMARR").</summary>
-        public const ulong StreamMarriage = 0x4C494645_4D415252UL;
 
         private readonly DemographyTables _t;
         private readonly LifeOptions _o;
@@ -62,10 +60,12 @@ namespace MK.Sim.Life
         // Lookup only (never enumerated): content key → handle of characters that came from the content.
         private readonly Dictionary<ulong, CharacterId> _byKey = new Dictionary<ulong, CharacterId>();
         private readonly List<CharacterId> _due = new List<CharacterId>();
-        private readonly List<CharacterId> _women = new List<CharacterId>();
-        private readonly List<CharacterId> _men = new List<CharacterId>();
-        private readonly List<bool> _taken = new List<bool>();
         private GameDate _today;
+
+        // Living characters at the start of the day (recounted by the first hook of every tick: derived from the world,
+        // never carried between ticks, so a save loaded mid-month continues identically).
+        private int _living;
+        private GameDate _livingDay;
 
         /// <summary>Creates the system for <paramref name="world"/> (indexes the historical characters by content key).</summary>
         public LifeSystem(World world, LifeSettings settings)
@@ -96,6 +96,7 @@ namespace MK.Sim.Life
             _economy = economy;
             _today = world.Date;
             Naming = new Naming(_t, _c) { IsReserved = IsReservedName };
+            Matchmaker = new Matchmaker(_t, _c, Naming, IsHistoryBound);
             foreach (CharacterId id in world.Characters)
             {
                 ulong key = world.Characters.Get(id).ContentKey;
@@ -114,6 +115,9 @@ namespace MK.Sim.Life
 
         /// <summary>Naming rule of 12 §1.5.2.</summary>
         public Naming Naming { get; }
+
+        /// <summary>The yearly matchmaker «Сваха» (DYN-04) with the population regulator (L-08).</summary>
+        public Matchmaker Matchmaker { get; }
 
         /// <summary>Handle of the character with content key <paramref name="key"/> (none when it is not in the world).</summary>
         public CharacterId ByContentKey(ulong key) => _byKey.TryGetValue(key, out CharacterId id) ? id : CharacterId.None;
@@ -156,6 +160,7 @@ namespace MK.Sim.Life
             }
 
             _today = ctx.Date;
+            CountLiving(world, ctx.Date);
             _due.Clear();
             for (int i = 0; i < world.Pregnancies.Count; i++)
             {
@@ -191,7 +196,7 @@ namespace MK.Sim.Life
             }
         }
 
-        /// <summary>Yearly processing (1 January): the interim marriage rule.</summary>
+        /// <summary>Yearly processing (1 January): the matchmaker «Сваха» (DYN-04).</summary>
         public void RunYearly(World world, in TickContext ctx)
         {
             if (world is null)
@@ -200,10 +205,26 @@ namespace MK.Sim.Life
             }
 
             _today = ctx.Date;
-            if (_t.InterimMarriage)
+            Matchmaker.Run(world, ctx.Seed, ctx.Date, CountLiving(world, ctx.Date), Log);
+        }
+
+        /// <summary>Living characters at the start of <paramref name="date"/> (counted once per tick by the first hook).</summary>
+        private int CountLiving(World world, GameDate date)
+        {
+            if (_livingDay == date && _living > 0)
             {
-                InterimMarriages(world, ctx);
+                return _living;
             }
+
+            int n = 0;
+            foreach (CharacterId id in world.Characters)
+            {
+                n += world.Characters.Get(id).IsAlive ? 1 : 0;
+            }
+
+            _living = n;
+            _livingDay = date;
+            return n;
         }
 
         private void TryConceive(World world, CharacterId woman, in TickContext ctx)
@@ -226,6 +247,19 @@ namespace MK.Sim.Life
             if (p <= Fx.Zero || !LifeRules.SameCourt(world, woman, husband))
             {
                 return;
+            }
+
+            // Population regulator (L-08): no conception at the hard cap below INV-POP (07 §16.2); optionally the
+            // pressure factor for couples outside the ruling line (neither spouse holds a title).
+            int living = CountLiving(world, ctx.Date);
+            if (living >= _t.PopulationHardCap)
+            {
+                return;
+            }
+
+            if (_t.PressureFertility && world.Indexes.TitlesOf(world, woman).Length == 0 && world.Indexes.TitlesOf(world, husband).Length == 0)
+            {
+                p *= Matchmaker.PressureFactor(_t, living, world.Counties.Count);
             }
 
             GameDate? last = LifeRules.LastChildBirth(world, woman);
@@ -550,7 +584,7 @@ namespace MK.Sim.Life
         }
 
         // A historical character the content still expects: a pending historical marriage, or a parent of a pending
-        // historical birth (12 §1.5.3). The interim rule never marries such a character to someone else.
+        // historical birth (12 §1.5.3). The matchmaker never marries such a character to someone else.
         private bool IsHistoryBound(ulong key)
         {
             if (key == 0)
@@ -581,87 +615,6 @@ namespace MK.Sim.Life
             }
 
             return false;
-        }
-
-        private void InterimMarriages(World world, in TickContext ctx)
-        {
-            _women.Clear();
-            _men.Clear();
-            foreach (CharacterId id in world.Characters)
-            {
-                ref CharacterRow c = ref world.Characters.Get(id);
-                if (!c.IsAlive || (c.Flags & CharacterFlags.Clergy) != 0 || !c.PrimarySpouse.IsNone)
-                {
-                    continue;
-                }
-
-                if ((c.Flags & CharacterFlags.Historical) != 0 && (!_t.InterimIncludeHistorical || IsHistoryBound(c.ContentKey)))
-                {
-                    continue;
-                }
-
-                int age = LifeRules.Age(c, ctx.Date);
-                if (age < _t.MarriageMinAge)
-                {
-                    continue;
-                }
-
-                if (c.IsFemale && age <= _t.InterimFemaleMaxAge)
-                {
-                    _women.Add(id);
-                }
-                else if (!c.IsFemale && age <= _t.InterimMaleMaxAge)
-                {
-                    _men.Add(id);
-                }
-            }
-
-            LifeRules.SortByAge(world, _women);
-            _taken.Clear();
-            for (int i = 0; i < _men.Count; i++)
-            {
-                _taken.Add(false);
-            }
-
-            int maxGapDays = (_t.InterimMaxAgeGap * 365) + (_t.InterimMaxAgeGap / 4);
-            foreach (CharacterId woman in _women)
-            {
-                var rng = Rng.For(ctx.Seed, StreamMarriage, woman.Packed, (ulong)ctx.Date.Days);
-                if (!rng.Chance(_t.InterimMarriageChance))
-                {
-                    continue;
-                }
-
-                ref CharacterRow wr = ref world.Characters.Get(woman);
-                int best = -1;
-                int bestGap = int.MaxValue;
-                for (int i = 0; i < _men.Count; i++)
-                {
-                    if (_taken[i])
-                    {
-                        continue;
-                    }
-
-                    ref CharacterRow mr = ref world.Characters.Get(_men[i]);
-                    int gap = Math.Abs(mr.Birth - wr.Birth);
-                    if (mr.Faith != wr.Faith || gap > maxGapDays || gap >= bestGap || LifeRules.AreCloseKin(world, woman, _men[i]))
-                    {
-                        continue;
-                    }
-
-                    best = i;
-                    bestGap = gap;
-                }
-
-                if (best < 0)
-                {
-                    continue;
-                }
-
-                _taken[best] = true;
-                LifeRules.Marry(world, _men[best], woman);
-                Log.Add(new LifeEvent(ctx.Date, LifeEventKind.Marriage, _men[best], woman, TitleId.None));
-            }
         }
     }
 }

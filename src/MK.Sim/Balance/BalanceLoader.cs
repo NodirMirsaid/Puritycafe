@@ -53,7 +53,9 @@ namespace MK.Sim.Balance
         public static BalanceTables LoadDirectory(string directory)
         {
             string Read(string name) => File.ReadAllText(Path.Combine(directory, name));
-            return Load(Read(EconomyFile), Read(HoldingsFile), Read(TerrainFile), Read(BuildingsFile), Read(GovernmentsFile));
+            BalanceTables tables = Load(Read(EconomyFile), Read(HoldingsFile), Read(TerrainFile), Read(BuildingsFile), Read(GovernmentsFile));
+            tables.Succession = Life.SuccessionLoader.LoadDirectory(directory); // succession.yaml (DYN-02), defaults when absent
+            return tables;
         }
 
         /// <summary>Loads all tables from text (e.g. Unity <c>TextAsset</c>s).</summary>

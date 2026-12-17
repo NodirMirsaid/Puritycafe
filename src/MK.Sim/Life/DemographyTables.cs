@@ -28,7 +28,7 @@ namespace MK.Sim.Life
     /// <summary>
     /// Demographic parameters (DYN-01) from <c>balance/demography.yaml</c>: mortality by age and health
     /// (05 §5.6), conception (05 §5.6, 12 §1.5.5), historical births and arrivals (12 §1.5.3–1.5.4, §1.4.3),
-    /// naming (12 §1.5.2) and the interim marriage rule (until DYN-04). Pure data plus pure functions;
+    /// naming (12 §1.5.2), the matchmaker (DYN-04) and the population regulator (L-08). Pure data plus pure functions;
     /// every value is <see cref="Fx"/> or an integer.
     /// </summary>
     public sealed class DemographyTables
@@ -84,26 +84,65 @@ namespace MK.Sim.Life
         /// <summary>Minimum age of both spouses for married life in play (12 §1.5.5: 16).</summary>
         public int MarriageMinAge { get; set; } = 16;
 
-        /// <summary>Interim marriage rule enabled (placeholder for the matchmaker DYN-04).</summary>
-        public bool InterimMarriage { get; set; } = true;
-
-        /// <summary>Interim marriage: yearly chance of an eligible woman to be married [ИГРА, временно].</summary>
-        public Fx InterimMarriageChance { get; set; } = Fx.FromRatio(1, 2);
-
-        /// <summary>Interim marriage: oldest bride [ИГРА, временно].</summary>
-        public int InterimFemaleMaxAge { get; set; } = 40;
-
-        /// <summary>Interim marriage: oldest groom [ИГРА, временно].</summary>
-        public int InterimMaleMaxAge { get; set; } = 60;
-
-        /// <summary>Interim marriage: largest age gap in years [ИГРА, временно].</summary>
-        public int InterimMaxAgeGap { get; set; } = 15;
+        /// <summary>The yearly AI matchmaker «Сваха» (DYN-04, 05 §15.1–§15.2, §15.6) is on.</summary>
+        public bool MatchmakingEnabled { get; set; } = true;
 
         /// <summary>
-        /// Whether historical characters take part in the interim marriage rule (those not bound to a pending
-        /// historical marriage or birth); otherwise only characters born in play do.
+        /// Whether historical characters take part in matchmaking (those not bound to a pending historical marriage
+        /// or birth of the content); otherwise only characters born in play do.
         /// </summary>
-        public bool InterimIncludeHistorical { get; set; }
+        public bool MatchIncludeHistorical { get; set; } = true;
+
+        /// <summary>Yearly chance of a member of a ruler's family (child, sibling) to be matched [ИГРА], before the population pressure.</summary>
+        public Fx FamilyMarriageChance { get; set; } = Fx.FromRatio(1, 2);
+
+        /// <summary>Oldest bride (05 §15.2 warns about «возраст &gt; 40»).</summary>
+        public int MatchFemaleMaxAge { get; set; } = 40;
+
+        /// <summary>Oldest groom [ИГРА].</summary>
+        public int MatchMaleMaxAge { get; set; } = 60;
+
+        /// <summary>Largest age gap of a matched couple in years [ИГРА].</summary>
+        public int MatchMaxAgeGap { get; set; } = 15;
+
+        /// <summary>Candidates looked at around the ideal age of the partner (bounds the search: O(n log n) per year).</summary>
+        public int MatchSearchWindow { get; set; } = 24;
+
+        /// <summary>Score weight of the rank difference (per tier of the family).</summary>
+        public int MatchWeightRank { get; set; } = 20;
+
+        /// <summary>Score bonus of a partner of the same culture.</summary>
+        public int MatchWeightCulture { get; set; } = 10;
+
+        /// <summary>Score weight of the partner's dynasty standing (per tier of the dynasty head, plus renown level).</summary>
+        public int MatchWeightDynasty { get; set; } = 5;
+
+        /// <summary>Score penalty per year of distance from the ideal age of the partner.</summary>
+        public int MatchWeightAgeYear { get; set; } = 1;
+
+        /// <summary>Population regulator (L-08): characters the map carries per county before family marriages stop.</summary>
+        public int CapacityPerCounty { get; set; } = 4;
+
+        /// <summary>Share of the capacity from which the family marriage chance falls linearly to 0 at the full capacity.</summary>
+        public Fx PressureSoftShare { get; set; } = Fx.FromRatio(3, 4);
+
+        /// <summary>The same pressure also scales the conception chance of couples outside the ruling line.</summary>
+        public bool PressureFertility { get; set; }
+
+        /// <summary>Hard cap below INV-POP (07 §16.2, 15 000): at this many living characters nobody conceives or is matched.</summary>
+        public int PopulationHardCap { get; set; } = 13500;
+
+        /// <summary>«Человек времени» (09 §C.0.3) may arrive at a court as the spouse of a ruler or heir without a match.</summary>
+        public bool TimePersonEnabled { get; set; } = true;
+
+        /// <summary>Youngest «человек времени» (09 §C.0.3: 18).</summary>
+        public int TimePersonMinAge { get; set; } = 18;
+
+        /// <summary>Oldest «человек времени» (09 §C.0.3: 35).</summary>
+        public int TimePersonMaxAge { get; set; } = 35;
+
+        /// <summary>A «человек времени» arrives only while the court has fewer adults than this (09 §C.0.3: 6).</summary>
+        public int TimePersonCourtMaxAdults { get; set; } = 6;
 
         /// <summary>Historical births: youngest mother (12 §1.5.3: 14).</summary>
         public int HistMotherMinAge { get; set; } = 14;

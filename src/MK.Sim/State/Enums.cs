@@ -35,6 +35,9 @@ namespace MK.Sim.State
 
         /// <summary>Cleric (bishop, abbot, priest; content <c>clergy</c> block or arrival role): does not inherit titles and is not matched in marriages.</summary>
         Clergy = 1u << 8,
+
+        /// <summary>Widowed: the primary spouse died; cleared by a new marriage (DYN-04 widow remarriage).</summary>
+        Widowed = 1u << 9,
     }
 
     /// <summary>Title tier of the simulation (07 §5.2.4: count / duke / king / emperor).</summary>

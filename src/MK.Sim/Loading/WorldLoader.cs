@@ -304,6 +304,7 @@ namespace MK.Sim.Loading
                 FinishDynasties();
                 _w.RebuildIndexes();
                 SetUpRealms();
+                Life.SuccessionLoader.AssignDayZero(_w, _balance.Succession); // DYN-02: laws by realm culture
                 PrepareLife();
 
                 if (_options.CheckInvariants)

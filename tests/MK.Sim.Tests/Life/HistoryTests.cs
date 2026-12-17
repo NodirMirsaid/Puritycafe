@@ -258,7 +258,7 @@ public class HistoryTests
         lw.W.Characters.Get(lw.King).ContentKey = Fnv1a64.Hash("test.king");
         var content = new LifeContent { StartDate = lw.W.Date };
         content.Marriages.Add(new HistoricalMarriageEntry { Husband = Fnv1a64.Hash("test.king"), Wife = Fnv1a64.Hash("test.queen"), On = GameDate.FromYmd(868, 5, 1) });
-        Simulation sim = lw.Sim(LifeWorld.Tables(t => { LifeWorld.Immortal(t); t.InterimMarriage = false; }), null, content);
+        Simulation sim = lw.Sim(LifeWorld.Tables(t => { LifeWorld.Immortal(t); t.MatchmakingEnabled = false; }), null, content);
         sim.AdvanceTo(GameDate.FromYmd(868, 4, 30));
         Assert.True(lw.W.Characters.Get(lw.King).PrimarySpouse.IsNone);
         sim.AdvanceTo(GameDate.FromYmd(868, 5, 2));
