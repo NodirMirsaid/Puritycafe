@@ -34,6 +34,8 @@ internal sealed class ValidationFixture
 
     public List<PlaceRecord> Places { get; } = new();
 
+    public List<AdjacencyRecord> Adjacency { get; } = new();
+
     public List<AssignmentRecord> Assignments { get; } = new();
 
     public List<BirthArrivalRecord> BirthsArrivals { get; } = new();
@@ -176,6 +178,16 @@ internal sealed class ValidationFixture
 
         foreach (string n in new[] { "one", "two" })
         {
+            string other = n == "one" ? "two" : "one";
+            f.Adjacency.Add(new AdjacencyRecord
+            {
+                Id = "adj.cty." + n,
+                County = "cty." + n,
+                Land = new[] { new LandLink { To = "cty." + other, Cost = LandCostClass.Open } },
+                Claims = new[] { Cl("land", rel: Reliability.B) },
+                Review = Draft,
+                Origin = At("adjacency.yaml"),
+            });
             f.Counties.Add(new CountyRecord
             {
                 Id = "cty." + n,
@@ -243,6 +255,7 @@ internal sealed class ValidationFixture
         Titles = Titles.ToArray(),
         Counties = Counties.ToArray(),
         Places = Places.ToArray(),
+        Adjacency = Adjacency.ToArray(),
         Assignments = Assignments.ToArray(),
         BirthsArrivals = BirthsArrivals.ToArray(),
         NamePools = NamePools.ToArray(),
