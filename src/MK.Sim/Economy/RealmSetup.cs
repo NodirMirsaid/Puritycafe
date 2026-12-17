@@ -208,7 +208,66 @@ namespace MK.Sim.Economy
             }
 
             CountyId cap = world.Titles.Get(primary).Capital;
-            return world.Counties.Contains(cap) ? cap : CountyId.None;
+            if (world.Counties.Contains(cap))
+            {
+                return cap;
+            }
+
+            // A county title without a capital (synthetic and hand-built worlds): its own county.
+            return world.Titles.Get(primary).Tier == TitleTier.County ? CountyOfTitle(world, primary) : CountyId.None;
+        }
+
+        /// <summary>
+        /// True when <paramref name="county"/> is the county <paramref name="ruler"/> never gives away (<see cref="CapitalOf"/>),
+        /// without scanning the counties: the capital of the primary title, or the county of a county-tier primary title.
+        /// </summary>
+        public static bool IsKeptCounty(World world, CharacterId ruler, CountyId county)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (!world.Characters.Contains(ruler) || !world.Counties.Contains(county))
+            {
+                return false;
+            }
+
+            TitleId primary = world.Characters.Get(ruler).PrimaryTitle;
+            if (!world.Titles.Contains(primary))
+            {
+                return false;
+            }
+
+            return world.Counties.Get(county).Title == primary || world.Titles.Get(primary).Capital == county;
+        }
+
+        /// <summary>The county whose county title is <paramref name="title"/>; <see cref="CountyId.None"/> when none (slot order scan).</summary>
+        public static CountyId CountyOfTitle(World world, TitleId title)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (world.Titles.Contains(title))
+            {
+                CountyId cap = world.Titles.Get(title).Capital;
+                if (world.Counties.Contains(cap) && world.Counties.Get(cap).Title == title)
+                {
+                    return cap;
+                }
+            }
+
+            foreach (CountyId c in world.Counties)
+            {
+                if (world.Counties.Get(c).Title == title)
+                {
+                    return c;
+                }
+            }
+
+            return CountyId.None;
         }
     }
 }

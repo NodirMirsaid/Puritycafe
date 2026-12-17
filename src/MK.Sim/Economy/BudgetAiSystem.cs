@@ -127,13 +127,16 @@ namespace MK.Sim.Economy
                     continue;
                 }
 
-                if (cid != RealmSetup.CapitalOf(world, holder) && (_worstDirect[k].IsNone || income < _worstDirectIncome[k]))
+                ref RulerRow r = ref world.Rulers.Get(holder);
+
+                // Never the kept county, never a county with a project under way (giving it away would abandon the paid part).
+                if (!RealmSetup.IsKeptCounty(world, holder, cid) && !HasProjectIn(world, r, c)
+                    && (_worstDirect[k].IsNone || income < _worstDirectIncome[k]))
                 {
                     _worstDirect[k] = cid;
                     _worstDirectIncome[k] = income;
                 }
 
-                ref RulerRow r = ref world.Rulers.Get(holder);
                 ref CharacterRow ch = ref world.Characters.Get(holder);
                 int maxLevel = Math.Min(BuildingDef.MaxLevel, _balance.Government(r.Government).MaxBuildingLevel);
                 Fx yearFactor = EconomyMath.ControlFactor(c) * (Fx.One + (_balance.Economy.StewardshipIncomePerPoint * ch.Stewardship)) * l.DomainLimitMultiplier * 12;
@@ -257,7 +260,9 @@ namespace MK.Sim.Economy
         {
             AiBudgetRules ai = _balance.Economy.AiBudget;
             int tier = (int)l.Tier;
-            if (l.Gross > Fx.Zero && l.RetinueUpkeep > l.Gross * ai.ArmyShareMax[tier])
+
+            // At the debt limit the economy already disbands one regiment a month (11 §8.1 «по полку в месяц»).
+            if (r.DebtStage != DebtStage.Limit && l.Gross > Fx.Zero && l.RetinueUpkeep > l.Gross * ai.ArmyShareMax[tier])
             {
                 _economy.DisbandMostExpensive(ref r);
                 return;
@@ -341,6 +346,20 @@ namespace MK.Sim.Economy
             {
                 ConstructionSlot cs = r.GetConstruction(s);
                 if (cs.IsActive && cs.Holding == holding)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool HasProjectIn(World world, in RulerRow r, in CountyRow county)
+        {
+            for (int s = 0; s < CountyRow.HoldingSlots; s++)
+            {
+                HoldingId hid = county.GetHolding(s);
+                if (world.Holdings.Contains(hid) && HasProject(r, hid))
                 {
                     return true;
                 }
