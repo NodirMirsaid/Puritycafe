@@ -1,6 +1,6 @@
-import json, sys
-sys.path.insert(0, '/tmp/claude-0/s/824993430776/scratchpad/dsbuild')
-OUT = '/tmp/claude-0/s/824993430776/scratchpad/ds/project'
+import json, os, sys
+# Пишет tokens.json и tokens.css в docs/design-system (или в $MK_DS_OUT).
+OUT = os.environ.get('MK_DS_OUT') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 THEMES = [{"id": "base", "name": "Базовая"}, {"id": "contrast", "name": "Высокий контраст"},
           {"id": "deutan", "name": "Протанопия · дейтеранопия"}, {"id": "tritan", "name": "Тританопия"}]
 C = []
@@ -79,6 +79,34 @@ c("realm-northumbria", "#5F7FA0", "Образец державного цвет�
 c("realm-alba", "#8E6C9E", "Образец державного цвета (Пикты/Альба).")
 c("realm-east-anglia", "#B48A45", "Образец державного цвета (Восточная Англия).")
 
+# Рукопись: пигменты (README «Рукопись: буквицы, гравюры, орнамент»). Только орнамент, буквицы и гравюры:
+# смысла не несут, поэтому в deutan/tritan не подменяются; как текст допустимы только rubric и engraving-ink.
+c("pigment-gold-light", "#F2D88A", "Сусальное золото, блик полировки (агатовый лощитель): верхний край, искра блеска, «проволока» перегородок на тёмном фоне (9,9:1 к pigment-murex).")
+c("pigment-gold", "#D2A33E", "Сусальное золото, основной тон: тело буквицы, рамки, наконечники. На пергаменте — только с контуром ink или pigment-gold-shadow (к bg-sheet 1,8:1).")
+c("pigment-gold-shadow", "#8A6220", "Сусальное золото в тени: нижний и правый край, тиснение, контур золота на пергаменте (4,3:1 к bg-sheet).", contrast="#6E4C14")
+c("pigment-lapis", "#25479A", "Ультрамарин (лазурит): фон романских и византийских буквиц, плащи на гравюре-раскраске; золото на нём 3,7:1, блик золота 6,1:1.")
+c("pigment-woad", "#3B5277", "Индиго (вайда): синий островных и северных буквиц — у островных писцов не было ультрамарина.")
+c("pigment-vermilion", "#CF3B25", "Киноварь пигментная: рубрики-заливки, ячейки перегородчатой эмали, ягоды аканфа. Как текст не годится (3,8:1) — для текста rubric.")
+c("pigment-minium", "#DD6B35", "Сурик (свинцовый): контурные точки островных буквиц, тело северного ленточного зверя.")
+c("pigment-verdigris", "#2E866D", "Ярь-медянка: листья аканфа, плетёнка, ячейки эмали.")
+c("pigment-orpiment", "#E6B42C", "Аурипигмент: «золото без золота» островных рукописей — заливка полостей буквы, глаза зверей.")
+c("pigment-folium", "#7A3A76", "Фолиум (пурпур из лакмусника): плетёнка и листья; в «винчестерском» стиле — розово-лиловые прожилки.")
+c("pigment-murex", "#4A1A3E", "Порфира (пурпурный пергамент): фон византийских буквиц и заставок; золото на нём 6,0:1.")
+c("pigment-lime-white", "#F7F0E0", "Свинцовые белила / известь: жемчужные точки-тройки, блики на эмали, прожилки листьев на тёмном фоне.")
+c("pigment-vellum-shade", "#D8C29A", "Потемневший край пергамента: тонирование полей, вытертые углы, подложка северной «доски».")
+c("pigment-ink-sepia", "#4A3221", "Железо-галловые чернила, выцветшие в бурое: штрих гравюр, контур раскраски (9,3:1 к bg-sheet).", contrast="#33221A")
+c("rubric", "#A3281D", "Рубрика: красный текст — капитель первого слова после буквицы, заголовки-рубрики, даты Летописи (5,7:1 к bg-sheet, 4,9:1 к bg-sheet-alt).", contrast="#861E15")
+c("engraving-ink", "{pigment-ink-sepia}", "Единственный цвет линий гравюры; подписи под гравюрой (9,3:1 к bg-sheet).")
+# Палитры стилей буквиц: line — контур, body — тело буквы, ground — фон рамки/поля, fill/fill-alt — орнамент, accent — точки, жемчуг, искры
+for st, roles, note in [
+  ("insular", dict(line="{ink}", body="{pigment-orpiment}", ground="{bg-sheet}", fill="{pigment-verdigris}", fill_alt="{pigment-folium}", accent="{pigment-minium}"), "Островной стиль (ирландцы, Альба, Нортумбрия, валлийцы)"),
+  ("wessex", dict(line="{pigment-ink-sepia}", body="{pigment-gold}", ground="{bg-sheet}", fill="{pigment-verdigris}", fill_alt="{pigment-folium}", accent="{pigment-lapis}"), "Уэссекс-Винчестер (Уэссекс, Мерсия, англы)"),
+  ("norse", dict(line="{ink}", body="{pigment-minium}", ground="{pigment-vellum-shade}", fill="{pigment-woad}", fill_alt="{pigment-verdigris}", accent="{pigment-gold}"), "Северный звериный стиль (даны, норвежцы, норвежско-гэлы)"),
+  ("romanesque", dict(line="{ink}", body="{pigment-gold}", ground="{pigment-lapis}", fill="{pigment-verdigris}", fill_alt="{pigment-vermilion}", accent="{pigment-lime-white}"), "Каролингско-романский позолоченный (франки, нормандцы, Италия)"),
+  ("byzantine", dict(line="{pigment-gold-light}", body="{pigment-gold}", ground="{pigment-murex}", fill="{pigment-lapis}", fill_alt="{pigment-vermilion}", accent="{pigment-lime-white}"), "Византийский (ромеи, Русь)")]:
+    for r, v in roles.items():
+        c(f"illum-{st}-{r.replace('_', '-')}", v, f"{note}: роль «{r.replace('_', '-')}».")
+
 TYPE = {
  "fonts": [
   {"family": "Alegreya SC", "file": "fonts/AlegreyaSC-Regular.woff2", "weight": "400", "style": "normal"},
@@ -123,7 +151,10 @@ BORDER = [("border-hair", "1px", "Волосяная линия разделит
           ("border-frame", "3px", "Рамка ранга портрета и рамка Молвы «Примечательное» и выше.")]
 DURATION = [("duration-instant", "80ms", "motion.instant, linear: нажатие (затемнение и сжатие 0,97)."), ("duration-fast", "150ms", "motion.fast, ease-out: чипы, вкладки, тосты; замена всех переходов при «Уменьшить движение»."),
             ("duration-base", "250ms", "motion.base: листы, карточки-разборы."), ("duration-slow", "400ms", "motion.slow, ease-in-out: полноэкранные экраны, центрирование карты."),
-            ("duration-moment", "1800ms", "motion.moment (1 200–2 500 мс): Перелом, итог битвы, наследство — прерываемо тапом.")]
+            ("duration-moment", "1800ms", "motion.moment (1 200–2 500 мс): Перелом, итог битвы, наследство — прерываемо тапом."),
+            ("duration-page-turn", "420ms", "Добавлено (Рукопись): перелистывание страницы при открытии Вести; при «Уменьшить движение» — растворение duration-fast."),
+            ("duration-ink-draw", "900ms", "Добавлено (Рукопись): «перо выводит» контур буквицы (stroke-dashoffset); при «Уменьшить движение» — сразу готовая буквица."),
+            ("duration-gilding", "1200ms", "Добавлено (Рукопись): однократный блик сусального золота при первом показе; при «Уменьшить движение» — не играется.")]
 EASING = [("ease-out", "cubic-bezier(0.2, 0, 0, 1)", "motion.base: появление. Исчезновение — 70 % длительности, ease-in."), ("ease-in", "cubic-bezier(0.4, 0, 1, 1)", "Исчезновение, растворение."),
           ("ease-in-out", "cubic-bezier(0.4, 0, 0.2, 1)", "motion.slow: смена экранов, центрирование карты.")]
 SHADOW = [("shadow-card", {"base": "0 1px 0 #1A140F, 0 6px 14px rgba(20, 14, 8, 0.45)", "contrast": "0 0 0 2px #FFFDF7"}, "Добавлено: карта в Руке и плитка Свитка над картой мира."),
