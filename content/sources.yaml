@@ -1211,3 +1211,40 @@
   edition_policy: "Локус — номер грамоты в издании и номер S"
   licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
   review: { state: ai_draft, authored_by: "agent:en-lay" }
+# --- added by s4/clergy ---
+# Духовенство bi-867 (поток s4/clergy): научные справочники и исследования по церкви Ирландии и Англии IX в.
+# Только реально существующие издания; выходные данные и страницы историк сверяет при переводе записей из ai_draft.
+# Атлас Кейнса (2002) этого потока объединён при интеграции спринта 4 с src.keynes2002 (блок s4/en-lay).
+
+- id: src.gwynn_hadcock1970
+  class: R
+  title_orig: "Aubrey Gwynn and R. Neville Hadcock, Medieval Religious Houses: Ireland (London: Longman, 1970)"
+  title_ru: "О. Гвинн, Р. Н. Хэдкок, «Средневековые религиозные обители: Ирландия» (1970)"
+  composed: "1970"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Справочник обителей и их отождествлений; ранние списки глав обителей сведены по анналам без критики хронологии"
+  edition_policy: "Локус — статья (название обители) и страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: src.etchingham1999
+  class: S
+  title_orig: "Colmán Etchingham, Church Organisation in Ireland, A.D. 650 to 1000 (Maynooth: Laigin Publications, 1999)"
+  title_ru: "К. Этчингем, «Церковная организация в Ирландии, 650–1000» (1999)"
+  composed: "1999"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Исследование терминов анналов (princeps, abbas, episcopus, scriba, ancorita) и соотношения епископской и монастырской власти; полемично к модели «монастырской церкви»"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: src.hughes1966
+  class: S
+  title_orig: "Kathleen Hughes, The Church in Early Irish Society (London: Methuen, 1966)"
+  title_ru: "К. Хьюз, «Церковь в раннеирландском обществе» (1966)"
+  composed: "1966"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Классическая модель «монастырской церкви» и светских (наследственных) глав обителей IX–X вв.; частично пересмотрена (Etchingham, Sharpe)"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
