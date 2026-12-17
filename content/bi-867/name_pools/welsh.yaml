@@ -1,0 +1,448 @@
+# Пул валлийских имён (welsh) пакета bi-867 (12 §1.5.1, §5.5). Поток s3/names, ai_draft.
+# Форма эпохи — древневаллийская форма «Annales Cambriae» и «Харлеанских генеалогий» (как в characters.yaml:
+# Mermin, Rotri, Anaraut); русская форма — принятая по средневаллийскому произношению (Мервин, Родри, Анарауд).
+# Окно first_attested..last_attested построено по конкретным носителям имени, названным в note
+# (первый и последний известный составителю носитель в источниках реестра), а не по полной выборке.
+# Поэтому окна узкие и подлежат расширению историком по справочникам (12 §1.5.1). frequency_band —
+# [оценка] составителя для всех записей. Имена без уверенного носителя в источниках не включались.
+# Цель §5.5 — 60 / 30. Женских имён IX–X вв. в источниках реестра очень мало: в пуле 2 имени. Грамоты Лландава
+# (src.llandaff) и генеалогии (Bartrum) дадут больше имён — при вычитке историком.
+
+# ---------------------------------------------------------------- мужские (30)
+
+- name_period: "Mermin"
+  name_ru: "Мервин"
+  sex: m
+  culture: welsh
+  first_attested: 844
+  last_attested: 904
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 844" }
+    - { src: src.ac, locus: "s.a. 904 [проверить]" }
+  note: "Мервин Фрих (†844); Мервин, сын Родри (†904)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Rotri"
+  name_ru: "Родри"
+  sex: m
+  culture: welsh
+  first_attested: 754
+  last_attested: 905
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 754 [проверить]" }
+    - { src: src.ac, locus: "s.a. 878" }
+    - { src: src.ac, locus: "s.a. 905 [проверить]" }
+  note: "Родри Молвиног (†754); Родри Маур (†878); Родри, сын Хивайдда (†905)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Anaraut"
+  name_ru: "Анарауд"
+  sex: m
+  culture: welsh
+  first_attested: 878
+  last_attested: 916
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 80" }
+    - { src: src.ac, locus: "s.a. 916 [проверить]" }
+  note: "Анарауд, сын Родри (†916); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Catell"
+  name_ru: "Каделл"
+  sex: m
+  culture: welsh
+  first_attested: 808
+  last_attested: 909
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 808 [проверить]" }
+    - { src: src.ac, locus: "s.a. 909 [проверить]" }
+  note: "Каделл, сын Брохвайла (Повис, †808); Каделл, сын Родри (†909)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Guriat"
+  name_ru: "Гуриад"
+  sex: m
+  culture: welsh
+  first_attested: 878
+  last_attested: 878
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 878" }
+  note: "Гуриад, сын Родри (†878); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Gurcon"
+  name_ru: "Гвгон"
+  sex: m
+  culture: welsh
+  first_attested: 871
+  last_attested: 871
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 871 [проверить]" }
+  note: "Гвгон Сейсиллугский (утонул 871/872); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Hemeid"
+  name_ru: "Хивайдд"
+  sex: m
+  culture: welsh
+  first_attested: 885
+  last_attested: 893
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 80" }
+    - { src: src.ac, locus: "s.a. 893 [проверить]" }
+  note: "Хивайдд Диведский (†892/893); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Helised"
+  name_ru: "Элисе"
+  sex: m
+  culture: welsh
+  first_attested: 885
+  last_attested: 885
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 80" }
+  note: "Элисе, сын Тудура, король Брихейниога (при Ассере); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Houil"
+  name_ru: "Хивел"
+  sex: m
+  culture: welsh
+  first_attested: 825
+  last_attested: 950
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 825 [проверить]" }
+    - { src: src.asser, locus: "гл. 80" }
+    - { src: src.ac, locus: "s.a. 950 [проверить]" }
+  note: "Хивел, сын Родри Молвинога (†825); Хивел, сын Риса (†886); Хивел Добрый (†950); формы Houel, Higuel"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Res"
+  name_ru: "Рис"
+  sex: m
+  culture: welsh
+  first_attested: 885
+  last_attested: 885
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 80" }
+  note: "Рис, отец Хивела Глиуисингского (известен по отчеству); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Brochmail"
+  name_ru: "Брохвайл"
+  sex: m
+  culture: welsh
+  first_attested: 808
+  last_attested: 885
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 808 [проверить]" }
+    - { src: src.asser, locus: "гл. 80" }
+  note: "Брохвайл Повисский (отец Каделла, †808); Брохвайл, сын Мейрига, король Гвента (при Ассере)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Fernmail"
+  name_ru: "Фернвайл"
+  sex: m
+  culture: welsh
+  first_attested: 775
+  last_attested: 885
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 775 [проверить]" }
+    - { src: src.asser, locus: "гл. 80" }
+  note: "Фернвайл, сын Итела (†775); Фернвайл, сын Мейрига, король Гвента (при Ассере)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Mouric"
+  name_ru: "Мейриг"
+  sex: m
+  culture: welsh
+  first_attested: 849
+  last_attested: 885
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 849 [проверить]" }
+    - { src: src.asser, locus: "гл. 80" }
+  note: "Мейриг, убит саксами (849); Мейриг, отец Брохвайла и Фернвайла"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Iudhail"
+  name_ru: "Ител"
+  sex: m
+  culture: welsh
+  first_attested: 775
+  last_attested: 848
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 775 [проверить]" }
+    - { src: src.ac, locus: "s.a. 848 [проверить]" }
+  note: "Ител, отец Фернвайла (775); Ител, король Гвента, убит людьми Брихейниога (848)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Concenn"
+  name_ru: "Кинген"
+  sex: m
+  culture: welsh
+  first_attested: 854
+  last_attested: 854
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 854 [проверить]" }
+  note: "Кинген, сын Каделла, король Повиса, умер в Риме (854/855); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Caratauc"
+  name_ru: "Карадог"
+  sex: m
+  culture: welsh
+  first_attested: 798
+  last_attested: 798
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 798 [проверить]" }
+  note: "Карадог, король Гвинеда (†798); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cinan"
+  name_ru: "Кинан"
+  sex: m
+  culture: welsh
+  first_attested: 816
+  last_attested: 816
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 816 [проверить]" }
+  note: "Кинан Диндайтуи (†816); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Arthen"
+  name_ru: "Артен"
+  sex: m
+  culture: welsh
+  first_attested: 807
+  last_attested: 807
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 807 [проверить]" }
+  note: "Артен, король Кередигиона (†807); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Margetiud"
+  name_ru: "Маредидд"
+  sex: m
+  culture: welsh
+  first_attested: 796
+  last_attested: 999
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 796 [проверить]" }
+    - { src: src.ac, locus: "s.a. 999 [проверить]" }
+  note: "Маредидд Диведский (†796); Маредидд, сын Оуайна (†999)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ouein"
+  name_ru: "Оуайн"
+  sex: m
+  culture: welsh
+  first_attested: 811
+  last_attested: 988
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 811 [проверить]" }
+    - { src: src.ac, locus: "s.a. 988 [проверить]" }
+  note: "Оуайн, сын Маредидда (†811); Оуайн, сын Хивела Доброго (†988)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Loumarch"
+  name_ru: "Ллиуарх"
+  sex: m
+  culture: welsh
+  first_attested: 904
+  last_attested: 904
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 904 [проверить]" }
+  note: "Ллиуарх, сын Хивайдда (†904); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Clitauc"
+  name_ru: "Клидог"
+  sex: m
+  culture: welsh
+  first_attested: 920
+  last_attested: 920
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 920 [проверить]" }
+  note: "Клидог, сын Каделла (†920); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Idwal"
+  name_ru: "Идвал"
+  sex: m
+  culture: welsh
+  first_attested: 942
+  last_attested: 942
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 942 [проверить]" }
+  note: "Идвал Лысый, сын Анарауда (†942); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Morcant"
+  name_ru: "Морган"
+  sex: m
+  culture: welsh
+  first_attested: 974
+  last_attested: 974
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 974 [проверить]" }
+  note: "Морган (Морган Старый?), †974 [проверить]; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Enniaun"
+  name_ru: "Эйнион"
+  sex: m
+  culture: welsh
+  first_attested: 984
+  last_attested: 984
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 984 [проверить]" }
+  note: "Эйнион, сын Оуайна (†984); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Nobis"
+  name_ru: "Нобис"
+  sex: m
+  culture: welsh
+  first_attested: 840
+  last_attested: 874
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 79 [проверить]" }
+    - { src: src.ac, locus: "s.a. 873 [проверить]" }
+  note: "Нобис, епископ Сент-Дейвидса, родственник Ассера (†873/874)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Asser"
+  name_ru: "Ассер"
+  sex: m
+  culture: welsh
+  first_attested: 885
+  last_attested: 909
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 79" }
+    - { src: src.asc, locus: "s.a. 909 [проверить]" }
+  note: "Ассер, епископ Шерборнский (†909/910); ветхозаветное имя в валлийской церкви"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Elbodug"
+  name_ru: "Эльбодуг"
+  sex: m
+  culture: welsh
+  first_attested: 768
+  last_attested: 809
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 768 [проверить]" }
+    - { src: src.ac, locus: "s.a. 809 [проверить]" }
+  note: "Эльбодуг, «архиепископ» Гвинеда (768–809)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cameleac"
+  name_ru: "Кифейлиог"
+  sex: m
+  culture: welsh
+  first_attested: 914
+  last_attested: 914
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 914 [проверить]" }
+    - { src: src.llandaff, locus: "[проверить]" }
+  note: "Форма ASC; валл. Cyfeiliog — епископ Эргинга, захвачен датчанами (914); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Morgeneu"
+  name_ru: "Моргенеу"
+  sex: m
+  culture: welsh
+  first_attested: 999
+  last_attested: 999
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 999 [проверить]" }
+  note: "Моргенеу, епископ Сент-Дейвидса (†999); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+# ---------------------------------------------------------------- женские (2)
+
+- name_period: "Angharad"
+  name_ru: "Ангарад"
+  sex: f
+  culture: welsh
+  first_attested: 870
+  last_attested: 870
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ce2013, locus: "[проверить]" }
+    - { src: src.harl_gen, locus: "[проверить]" }
+  note: "Ангарад, дочь Мейрига, жена Родри Маура — по поздним генеалогиям (B); окно — условная точка [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Etthil"
+  name_ru: "Этиль"
+  sex: f
+  culture: welsh
+  first_attested: 825
+  last_attested: 825
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.harl_gen, locus: "№ 1 [проверить]" }
+  note: "Этиль (ср.-валл. Esyllt), дочь Кинана, мать Мервина Фриха (генеалогия № 1); окно — условная точка [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
