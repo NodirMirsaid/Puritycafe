@@ -40,6 +40,31 @@ namespace MK.Content.Validation
         public static DateSpan Of(EdtfDate? d) => d == null ? default : new DateSpan(d.Earliest, d.Latest, d.DefaultGameDate);
     }
 
+    /// <summary>Sex and life dates of a person from either <c>characters.yaml</c> or <c>births_arrivals.yaml</c>.</summary>
+    public sealed class PersonDates
+    {
+        /// <summary>Creates the view.</summary>
+        public PersonDates(IHistoricalRecord record, Sex sex, HistDate? birth, HistDate? death)
+        {
+            Record = record;
+            Sex = sex;
+            Birth = birth;
+            Death = death;
+        }
+
+        /// <summary>The underlying record.</summary>
+        public IHistoricalRecord Record { get; }
+
+        /// <summary>Sex.</summary>
+        public Sex Sex { get; }
+
+        /// <summary>Birth (window for historical births); null when absent.</summary>
+        public HistDate? Birth { get; }
+
+        /// <summary>Death; null when absent.</summary>
+        public HistDate? Death { get; }
+    }
+
     /// <summary>Options of <see cref="HistoryValidator"/>.</summary>
     public sealed class HistoryValidatorOptions
     {
@@ -75,6 +100,7 @@ namespace MK.Content.Validation
         private readonly Dictionary<string, CountyRecord> _counties;
         private readonly Dictionary<string, PlaceRecord> _places;
         private readonly Dictionary<string, AssignmentRecord> _assignments;
+        private readonly Dictionary<string, BirthArrivalRecord> _births;
         private readonly Dictionary<string, List<string>> _heldTitles = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _titleHolder = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly HashSet<string> _cultures;
@@ -95,6 +121,7 @@ namespace MK.Content.Validation
             _titles = Index(pack.Titles);
             _counties = Index(pack.Counties);
             _places = Index(pack.Places);
+            _births = Index(pack.BirthsArrivals);
             _assignments = new Dictionary<string, AssignmentRecord>(StringComparer.Ordinal);
             foreach (AssignmentRecord a in pack.Assignments)
             {
@@ -147,6 +174,25 @@ namespace MK.Content.Validation
 
         /// <summary>Place by ID or null.</summary>
         public PlaceRecord? Place(string? id) => Find(_places, id);
+
+        /// <summary>Historical birth or arrival (<c>births_arrivals.yaml</c>) by ID or null.</summary>
+        public BirthArrivalRecord? BirthArrival(string? id) => Find(_births, id);
+
+        /// <summary>
+        /// A person by ID from <c>characters.yaml</c> or <c>births_arrivals.yaml</c> as (sex, birth, death);
+        /// null when unknown. The birth of a historical birth is its window.
+        /// </summary>
+        public PersonDates? Person(string? id)
+        {
+            CharacterRecord? c = Character(id);
+            if (c != null)
+            {
+                return new PersonDates(c, c.Sex, c.Birth, c.Death);
+            }
+
+            BirthArrivalRecord? b = BirthArrival(id);
+            return b == null ? null : new PersonDates(b, b.Sex, b.BirthDate, b.Death);
+        }
 
         /// <summary>Start assignment of a county or null.</summary>
         public AssignmentRecord? AssignmentOf(string? countyId) => Find(_assignments, countyId);
@@ -272,6 +318,15 @@ namespace MK.Content.Validation
 
         /// <summary>Reports a problem of the running rule with an explicit severity.</summary>
         public void Report(DiagnosticSeverity severity, IHistoricalRecord r, string field, string message) => Report(severity, r.Origin, r.Id, field, message);
+
+        /// <summary>Reports a problem about a name pool entry.</summary>
+        public void Report(DiagnosticSeverity severity, NameRecord n, string field, string message) => Report(severity, n.Origin, n.Key, field, message);
+
+        /// <summary>Reports a problem about an ID migration entry.</summary>
+        public void Report(DiagnosticSeverity severity, IdMigration m, string field, string message) => Report(severity, m.Origin, m.From, field, message);
+
+        /// <summary>Reports a problem located in a file without a record (e.g. the ID snapshot).</summary>
+        public void Report(DiagnosticSeverity severity, string file, string id, string message) => Report(severity, new SourceLocation(file, 0), id, string.Empty, message);
 
         /// <summary>Reports a problem about a source registry entry.</summary>
         public void Report(DiagnosticSeverity severity, SourceRecord s, string field, string message) => Report(severity, s.Origin, s.Id, field, message);

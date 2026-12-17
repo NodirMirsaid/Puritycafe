@@ -1,6 +1,8 @@
 # Персонажи образца. Источник фактов — таблица 12 §2.1.1 и пример 12 §4.2.2.
 # Мать (ch.osburh), супруга Этельреда (ch.wulfthryth) и муж Этельсвит (ch.burgred) в образец не включены,
 # поэтому поля mother/spouses опущены (ссылка на отсутствующую запись — ошибка LOAD-008).
+# ch.ealhswith перенесена из content/bi-867 без ссылок на родителей: она нужна как мать исторических
+# рождений в births_arrivals.yaml.
 
 - id: ch.aethelwulf
   names:
@@ -162,3 +164,40 @@
         - { src: src.asc, locus: "s.a. 888" }
       note: "Умерла в Павии"
   review: { state: ai_draft, authored_by: "agent:A-CORE", notes: "Королева Мерсии; муж ch.burgred не включён в образец" }
+
+- id: ch.ealhswith
+  names:
+    period: { lang: ang, text: "Ealhswiþ" }
+    ru: "Эалсвит"
+    en: "Ealhswith"
+  sex: f
+  birth: { edtf: "0852~", rule: approx_year, is_assumption: true }
+  death: "0902-12-05"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: true }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ealhswiþ"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 902 [проверить]" }
+      note: "Имя — по ASC; Ассер имени жены Альфреда не называет"
+    - field: birth
+      value: "0852~"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+      note: "Год рождения — допущение по году брака (868) [C]"
+    - field: death
+      value: "0902-12-05"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 902 [проверить]" }
+      note: "Год — ASC; день 5 декабря — по поздним обитуариям (B)"
+  review: { state: ai_draft, authored_by: "agent:pipeline", notes: "Копия ch.ealhswith из bi-867 без родителей (их нет в образце); брак с Альфредом (868) — событие симуляции" }

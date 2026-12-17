@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/name.schema.json",
+  "title": "Пулы имён (name_pools.yaml или name_pools/*.yaml)",
+  "description": "Засвидетельствованные имена культуры (12 §1.5.1). Ключ записи — (culture, sex, name_period). Окно first_attested..last_attested — фильтр наречения ±100 лет (§1.5.2 б).",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/name"
+  },
+  "$defs": {
+    "name": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name_period": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Форма эпохи, напр. Ēadweard"
+        },
+        "name_ru": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Принятая русская форма"
+        },
+        "sex": {
+          "enum": [
+            "m",
+            "f"
+          ]
+        },
+        "culture": {
+          "type": "string",
+          "description": "ID культуры (VAL-P08)"
+        },
+        "first_attested": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "last_attested": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "frequency_band": {
+          "enum": [
+            "high",
+            "mid",
+            "low"
+          ],
+          "description": "Частота в источниках [оценка]; веса 3:2:1 (§1.5.2)"
+        },
+        "royal_only": {
+          "type": "boolean",
+          "description": "Только в правящих домах: «людям времени» не даётся"
+        },
+        "src": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/source_ref"
+          },
+          "description": "Основание для включения имени: источники реестра с локусом"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "name_period",
+        "name_ru",
+        "sex",
+        "culture",
+        "first_attested",
+        "last_attested",
+        "frequency_band",
+        "src",
+        "review"
+      ]
+    }
+  }
+}

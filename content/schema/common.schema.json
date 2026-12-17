@@ -229,6 +229,43 @@
       "minItems": 2,
       "maxItems": 2,
       "description": "[долгота, широта] в десятичных градусах; читается как fixed-point, не как float"
+    },
+    "clergy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Духовный сан (расширение MK для VAL-C21): дети клирика латинского обряда, рождённые после рукоположения, — предупреждение",
+      "properties": {
+        "order": {
+          "enum": [
+            "deacon",
+            "priest",
+            "bishop"
+          ]
+        },
+        "rite": {
+          "enum": [
+            "latin",
+            "greek"
+          ]
+        },
+        "ordained": {
+          "$ref": "#/$defs/edtf"
+        },
+        "children_exception": {
+          "type": "boolean",
+          "description": "Засвидетельствованное историческое исключение: дети после рукоположения известны (VAL-C21 молчит)"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "order",
+        "rite"
+      ]
     }
   }
 }

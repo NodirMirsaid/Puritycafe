@@ -18,6 +18,9 @@ public class SchemaSyncTests
         yield return new object[] { "place", ContentSchema.Place };
         yield return new object[] { "assignment", ContentSchema.Assignment };
         yield return new object[] { "claim", ContentSchema.Claim };
+        yield return new object[] { "birth_arrival", ContentSchema.BirthArrival };
+        yield return new object[] { "name", ContentSchema.Name };
+        yield return new object[] { "id_migration", ContentSchema.IdMigration };
     }
 
     private static JsonElement LoadSchema(string name)

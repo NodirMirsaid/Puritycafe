@@ -60,6 +60,13 @@ namespace MK.Content.Loading
             }
 
             v.CheckAssignments();
+            foreach (BirthArrivalRecord b in pack.BirthsArrivals)
+            {
+                v.CheckBirthArrival(b);
+            }
+
+            v.CheckNamePools(options);
+            v.CheckIdMigrations();
             v.Summarize(options);
         }
 
@@ -82,6 +89,7 @@ namespace MK.Content.Loading
                 Titles = Index(pack.Titles);
                 Counties = Index(pack.Counties);
                 Places = Index(pack.Places);
+                Births = Index(pack.BirthsArrivals);
             }
 
             public Dictionary<string, CharacterRecord> Characters { get; }
@@ -95,6 +103,8 @@ namespace MK.Content.Loading
             public Dictionary<string, CountyRecord> Counties { get; }
 
             public Dictionary<string, PlaceRecord> Places { get; }
+
+            public Dictionary<string, BirthArrivalRecord> Births { get; }
 
             private GameDate Start => _pack.Manifest.StartDate;
 
@@ -143,6 +153,7 @@ namespace MK.Content.Loading
                 switch (r)
                 {
                     case CharacterRecord _: return "ch.";
+                    case BirthArrivalRecord _: return "ch.";
                     case DynastyRecord _: return "dyn.";
                     case HouseRecord _: return "house.";
                     case CountyRecord _: return "cty.";
@@ -204,6 +215,15 @@ namespace MK.Content.Loading
                     if (head != ContentSchema.ExistenceField && (head == "id" || head == "claims" || head == "review" || !Contains(fields, head)))
                     {
                         Error(r, LoadCodes.UnknownClaimField, "claim refers to unknown field '" + claim.Field + "'");
+                    }
+
+                    if (claim.IsAssumption == false && claim.Reliability == Reliability.C)
+                    {
+                        Error(r, "VAL-C15", "claim on '" + claim.Field + "' has reliability C and is_assumption: false; class C is an assumption by definition (12 §4.2.1)");
+                    }
+                    else if (claim.IsAssumption == true && claim.Reliability == Reliability.A)
+                    {
+                        Error(r, "VAL-C15", "claim on '" + claim.Field + "' has reliability A and is_assumption: true; a reconstruction is at most class B (12 §4.2.1)");
                     }
 
                     CheckRefs(r, claim.Sources, claim.Note);
@@ -477,6 +497,126 @@ namespace MK.Content.Loading
                 }
             }
 
+            // -------------------------------------------------------------- births & arrivals, name pools, migrations
+
+            public void CheckBirthArrival(BirthArrivalRecord b)
+            {
+                if (b.Reliability == Reliability.C && !b.IsAssumption)
+                {
+                    Error(b, "VAL-C15", "reliability C requires is_assumption: true");
+                }
+
+                HistDate? birth = b.BirthDate;
+                if (birth != null && b.Death != null && birth.Edtf.Earliest != null && b.Death.Edtf.Latest != null && birth.Edtf.Earliest.Value > b.Death.Edtf.Latest.Value)
+                {
+                    Error(b, "VAL-C01", "birth (" + birth.Edtf + ") is after death (" + b.Death.Edtf + ")");
+                }
+
+                CheckParent(b, "father", b.Father, Sex.Male);
+                CheckParent(b, "mother", b.Mother, Sex.Female);
+                Ref(b, "house", b.House, Houses, "house");
+                Ref(b, "dynasty", b.Dynasty, Dynasties, "dynasty");
+                Ref(b, "location", b.Location, Counties, "county");
+                if (b.ArrivesWith != null)
+                {
+                    foreach (string companion in b.ArrivesWith.Companions)
+                    {
+                        if (!Births.TryGetValue(companion, out BirthArrivalRecord? other) || other.Kind != BirthArrivalKind.Arrival)
+                        {
+                            Error(b, LoadCodes.UnresolvedReference, "arrives_with.companions: '" + companion + "' is not an arrival in births_arrivals.yaml");
+                        }
+                    }
+                }
+
+                foreach (TraitBasis t in b.TraitBasis)
+                {
+                    CheckSource(b, t.Src);
+                    CountOpenChecks(t.Locus);
+                }
+            }
+
+            private void CheckParent(BirthArrivalRecord b, string field, string? id, Sex expected)
+            {
+                if (id == null || id.Length == 0)
+                {
+                    return;
+                }
+
+                Sex? sex = Characters.TryGetValue(id, out CharacterRecord? c) ? c.Sex : Births.TryGetValue(id, out BirthArrivalRecord? p) ? p.Sex : (Sex?)null;
+                if (sex == null)
+                {
+                    Error(b, LoadCodes.UnresolvedReference, field + ": unknown character '" + id + "' (characters.yaml or births_arrivals.yaml)");
+                }
+                else if (sex.Value != expected)
+                {
+                    Error(b, "VAL-C09", field + " '" + id + "' is not " + (expected == Sex.Male ? "male" : "female"));
+                }
+            }
+
+            public void CheckNamePools(LoadOptions options)
+            {
+                var seen = new Dictionary<string, NameRecord>(StringComparer.Ordinal);
+                foreach (NameRecord n in _pack.NamePools)
+                {
+                    if (n.NamePeriod.Length != 0 && n.Culture.Length != 0)
+                    {
+                        if (seen.TryGetValue(n.Key, out NameRecord? first))
+                        {
+                            NameError(n, LoadCodes.DuplicateId, "duplicate pool name '" + n.NamePeriod + "' for " + n.Culture + " (first at " + first.Origin + ")");
+                        }
+                        else
+                        {
+                            seen.Add(n.Key, n);
+                        }
+                    }
+
+                    foreach (SourceRef src in n.Src)
+                    {
+                        if (src.Src.Length != 0 && !_sources.Contains(src.Src))
+                        {
+                            NameError(n, "VAL-C14", "source '" + src.Src + "' is not in the closed registry sources.yaml");
+                        }
+
+                        CountOpenChecks(src.Locus);
+                    }
+
+                    CountOpenChecks(n.Note);
+                    if (n.Review.State == ReviewState.AiDraft)
+                    {
+                        _aiDrafts++;
+                        if (!options.AllowAiDraft)
+                        {
+                            NameError(n, LoadCodes.AiDraft, "pool name is an unreviewed AI draft (review.state: ai_draft) and cannot enter this build");
+                        }
+                    }
+                }
+            }
+
+            public void CheckIdMigrations()
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (IdMigration mg in _pack.IdMigrations)
+                {
+                    if (mg.From.Length != 0 && !IdSnapshots.IsStableId(mg.From))
+                    {
+                        _bag.Error(LoadCodes.BadId, "malformed id '" + mg.From + "'", mg.Origin.File, mg.Origin.Line, mg.From + ".from");
+                    }
+
+                    if (mg.To != null && !IdSnapshots.IsStableId(mg.To))
+                    {
+                        _bag.Error(LoadCodes.BadId, "malformed id '" + mg.To + "'", mg.Origin.File, mg.Origin.Line, mg.From + ".to");
+                    }
+
+                    if (mg.From.Length != 0 && !seen.Add(mg.From))
+                    {
+                        _bag.Error(LoadCodes.DuplicateId, "id '" + mg.From + "' is migrated twice", mg.Origin.File, mg.Origin.Line, mg.From);
+                    }
+                }
+            }
+
+            private void NameError(NameRecord n, string code, string message)
+                => _bag.Error(code, message, n.Origin.File, n.Origin.Line, n.Key);
+
             // -------------------------------------------------------------- helpers
 
             public void Ref<T>(IHistoricalRecord r, string field, string? id, Dictionary<string, T> table, string kind, bool optionalIfMissing = false)
@@ -515,6 +655,7 @@ namespace MK.Content.Loading
                     case TitleRecord _: return ContentSchema.Title;
                     case CountyRecord _: return ContentSchema.County;
                     case PlaceRecord _: return ContentSchema.Place;
+                    case BirthArrivalRecord _: return ContentSchema.BirthArrival;
                     default: return ContentSchema.Assignment;
                 }
             }

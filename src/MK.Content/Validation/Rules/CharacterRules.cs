@@ -38,6 +38,26 @@ namespace MK.Content.Validation.Rules
                     ctx.Error(c, "birth", "game birth date " + b.Game + " is after game death date " + d.Game);
                 }
             }
+
+            foreach (BirthArrivalRecord r in ctx.Pack.BirthsArrivals)
+            {
+                if (r.Death == null || r.BirthDate == null)
+                {
+                    continue;
+                }
+
+                string field = r.Kind == BirthArrivalKind.Birth ? "birth_window" : "birth";
+                DateSpan b = DateSpan.Of(r.BirthDate);
+                DateSpan d = DateSpan.Of(r.Death);
+                if (DateMath.DefinitelyBefore(d, b))
+                {
+                    ctx.Error(r, field, "birth (" + r.BirthDate.Edtf + ") is after death (" + r.Death.Edtf + ")");
+                }
+                else if (DateMath.GameBefore(d, b))
+                {
+                    ctx.Error(r, field, "game birth date " + b.Game + " is after game death date " + d.Game);
+                }
+            }
         }
     }
 
@@ -372,6 +392,21 @@ namespace MK.Content.Validation.Rules
                     ctx.Error(c, "mother", "mother '" + mother.Id + "' is not female");
                 }
             }
+
+            foreach (BirthArrivalRecord b in ctx.Pack.BirthsArrivals)
+            {
+                PersonDates? father = ctx.Person(b.Father);
+                if (father != null && father.Sex != Sex.Male)
+                {
+                    ctx.Error(b, "father", "father '" + b.Father + "' is not male");
+                }
+
+                PersonDates? mother = ctx.Person(b.Mother);
+                if (mother != null && mother.Sex != Sex.Female)
+                {
+                    ctx.Error(b, "mother", "mother '" + b.Mother + "' is not female");
+                }
+            }
         }
     }
 
@@ -602,6 +637,24 @@ namespace MK.Content.Validation.Rules
                     case PlaceRecord p:
                         CheckNames(ctx, r, p.Names);
                         break;
+                    case BirthArrivalRecord b:
+                        foreach (TraitBasis t in b.TraitBasis)
+                        {
+                            CheckId(ctx, r, "trait_basis", t.Src);
+                        }
+
+                        break;
+                }
+            }
+
+            foreach (NameRecord n in ctx.Pack.NamePools)
+            {
+                foreach (SourceRef s in n.Src)
+                {
+                    if (s.Src.Length != 0 && !ctx.Sources.Contains(s.Src))
+                    {
+                        ctx.Report(DiagnosticSeverity.Error, n, "src", "source '" + s.Src + "' is not in the closed registry sources.yaml");
+                    }
                 }
             }
         }
@@ -623,7 +676,12 @@ namespace MK.Content.Validation.Rules
         }
     }
 
-    /// <summary>VAL-C15: reliability C requires <c>is_assumption: true</c> (record and C-class birth/death claims).</summary>
+    /// <summary>
+    /// VAL-C15: reliability C requires <c>is_assumption: true</c> (record and C-class birth/death claims).
+    /// R-12 decision (12 §4.2.1): on a claim, class C is itself the assumption marker; an explicit claim
+    /// <c>is_assumption</c> may mark a B-class reconstruction, but <c>false</c> on class C or <c>true</c> on
+    /// class A contradicts the class and is an error.
+    /// </summary>
     public sealed class ClassCAssumptionRule : ValidationRule
     {
         /// <summary>Creates the rule.</summary>
@@ -656,6 +714,38 @@ namespace MK.Content.Validation.Rules
                     }
                 }
             }
+
+            foreach (BirthArrivalRecord b in ctx.Pack.BirthsArrivals)
+            {
+                if (b.Reliability == Reliability.C && !b.IsAssumption)
+                {
+                    ctx.Error(b, "is_assumption", "reliability C requires is_assumption: true");
+                }
+
+                foreach (Claim claim in b.Claims)
+                {
+                    HistDate? date = claim.Field == "birth_window" ? b.BirthWindow : claim.Field == "birth" ? b.Birth : claim.Field == "death" ? b.Death : null;
+                    if (claim.Reliability == Reliability.C && date != null && !date.IsAssumption)
+                    {
+                        ctx.Error(b, claim.Field + ".is_assumption", "claim on '" + claim.Field + "' has reliability C, so the date must have is_assumption: true");
+                    }
+                }
+            }
+
+            foreach (IHistoricalRecord r in ctx.Pack.AllRecords())
+            {
+                foreach (Claim claim in r.Claims)
+                {
+                    if (claim.IsAssumption == false && claim.Reliability == Reliability.C)
+                    {
+                        ctx.Error(r, "claims[" + claim.Field + "].is_assumption", "class C claim with is_assumption: false; class C is an assumption by definition (12 §4.2.1)");
+                    }
+                    else if (claim.IsAssumption == true && claim.Reliability == Reliability.A)
+                    {
+                        ctx.Error(r, "claims[" + claim.Field + "].is_assumption", "class A claim with is_assumption: true; a reconstruction is at most class B (12 §4.2.1)");
+                    }
+                }
+            }
         }
     }
 
@@ -676,9 +766,16 @@ namespace MK.Content.Validation.Rules
                 Check(ctx, c, "birth", c.Birth);
                 Check(ctx, c, "death", c.Death);
             }
+
+            foreach (BirthArrivalRecord b in ctx.Pack.BirthsArrivals)
+            {
+                Check(ctx, b, "birth_window", b.BirthWindow);
+                Check(ctx, b, "birth", b.Birth);
+                Check(ctx, b, "death", b.Death);
+            }
         }
 
-        private static void Check(ValidationContext ctx, CharacterRecord c, string field, HistDate? d)
+        private static void Check(ValidationContext ctx, IHistoricalRecord c, string field, HistDate? d)
         {
             if (d != null && d.Rule != DateRule.Exact && !d.IsAssumption)
             {
@@ -774,7 +871,12 @@ namespace MK.Content.Validation.Rules
         }
     }
 
-    /// <summary>VAL-C22: a historical birth has existing parents and a birth window inside their fertile ages.</summary>
+    /// <summary>
+    /// VAL-C22: a historical birth has existing parents and a birth window inside their fertile ages.
+    /// For <c>births_arrivals.yaml</c> births the conditions of 12 §1.5.3 are used: within the window ± 1 year
+    /// the mother can be 14–48 and the father at least 15 (game dates); the window ends after the start
+    /// and its game date is at least one month after the start (12 §1.4.2); neither parent is dead before it.
+    /// </summary>
     public sealed class HistoricalBirthRule : ValidationRule
     {
         /// <summary>Creates the rule.</summary>
@@ -821,6 +923,76 @@ namespace MK.Content.Validation.Rules
                     ctx.Error(c, "birth", "a parent is dead before the birth window " + c.Birth.Edtf);
                 }
             }
+
+            foreach (BirthArrivalRecord r in ctx.Pack.BirthsArrivals)
+            {
+                if (r.Kind == BirthArrivalKind.Birth && r.BirthWindow != null)
+                {
+                    CheckBirth(ctx, r, r.BirthWindow, start);
+                }
+            }
+        }
+
+        /// <summary>Mother's age range for a historical birth (12 §1.5.3).</summary>
+        public const int MotherMinAge = 14;
+
+        /// <summary>Mother's maximum age for a historical birth (12 §1.5.3).</summary>
+        public const int MotherMaxAge = 48;
+
+        /// <summary>Father's minimum age for a historical birth (12 §1.5.3).</summary>
+        public const int FatherMinAge = 15;
+
+        private static void CheckBirth(ValidationContext ctx, BirthArrivalRecord r, HistDate window, DateSpan start)
+        {
+            DateSpan w = DateSpan.Of(window);
+            if (DateMath.DefinitelyBefore(w, start))
+            {
+                ctx.Error(r, "birth_window", "birth window " + window.Edtf + " ends before the start " + ctx.Start + ": a person born before the start is a day-0 character");
+            }
+            else if (w.Game != null && w.Game.Value < OneMonthAfter(ctx.Start))
+            {
+                ctx.Error(r, "birth_window.game", "game birth date " + w.Game + " is earlier than one month after the start (12 §1.4.2)");
+            }
+
+            PersonDates? father = ctx.Person(r.Father);
+            PersonDates? mother = ctx.Person(r.Mother);
+            if (father == null || mother == null)
+            {
+                ctx.Error(r, father == null ? "father" : "mother", "a historical birth needs both parents in the pack (characters.yaml or births_arrivals.yaml)");
+                return;
+            }
+
+            GameDate? lo = DateMath.EarliestOrGame(w)?.AddYears(-1);
+            GameDate? hi = DateMath.LatestOrGame(w)?.AddYears(1);
+            GameDate? mb = mother.Birth?.Game;
+            GameDate? fb = father.Birth?.Game;
+            if (lo != null && hi != null && mb != null && (hi.Value < mb.Value.AddYears(MotherMinAge) || lo.Value >= mb.Value.AddYears(MotherMaxAge + 1)))
+            {
+                ctx.Error(r, "birth_window", "mother '" + r.Mother + "' (born " + mb + ") is outside 14–48 years for the whole window " + window.Edtf + " ± 1 year (12 §1.5.3)");
+            }
+
+            if (hi != null && fb != null && hi.Value < fb.Value.AddYears(FatherMinAge))
+            {
+                ctx.Error(r, "birth_window", "father '" + r.Father + "' (born " + fb + ") is under 15 for the whole window " + window.Edtf + " ± 1 year (12 §1.5.3)");
+            }
+
+            if (DateMath.DefinitelyBefore(DateSpan.Of(mother.Death), w) || DateMath.DefinitelyBefore(DateSpan.Of(father.Death), w, FatherAliveAtConceptionRule.GestationDays))
+            {
+                ctx.Error(r, "birth_window", "a parent is dead before the birth window " + window.Edtf);
+            }
+        }
+
+        private static GameDate OneMonthAfter(GameDate d)
+        {
+            int y = d.Year;
+            int m = d.Month + 1;
+            if (m > 12)
+            {
+                m = 1;
+                y++;
+            }
+
+            return GameDate.FromYmd(y, m, Math.Min(d.Day, GameDate.DaysInMonth(y, m)));
         }
     }
 
@@ -874,32 +1046,42 @@ namespace MK.Content.Validation.Rules
         {
             foreach (CharacterRecord c in ctx.Pack.Characters)
             {
-                foreach (Claim claim in c.Claims)
+                CheckClaims(ctx, c, field => field == "birth" ? c.Birth : field == "death" ? c.Death : null, "birth", "death");
+            }
+
+            foreach (BirthArrivalRecord b in ctx.Pack.BirthsArrivals)
+            {
+                CheckClaims(ctx, b, field => field == "birth_window" ? b.BirthWindow : field == "birth" ? b.Birth : field == "death" ? b.Death : null, "birth_window", "birth", "death");
+            }
+        }
+
+        private static void CheckClaims(ValidationContext ctx, IHistoricalRecord c, Func<string, HistDate?> dateOf, params string[] dateFields)
+        {
+            foreach (Claim claim in c.Claims)
+            {
+                if (Array.IndexOf(dateFields, claim.Field) < 0)
                 {
-                    if (claim.Field != "birth" && claim.Field != "death")
-                    {
-                        continue;
-                    }
+                    continue;
+                }
 
-                    HistDate? recordDate = claim.Field == "birth" ? c.Birth : c.Death;
-                    if (claim.Value != null)
+                HistDate? recordDate = dateOf(claim.Field);
+                if (claim.Value != null)
+                {
+                    if (!EdtfParser.TryParse(claim.Value, out EdtfDate? parsed, out string? error))
                     {
-                        if (!EdtfParser.TryParse(claim.Value, out EdtfDate? parsed, out string? error))
-                        {
-                            ctx.Error(c, "claims[" + claim.Field + "].value", "EDTF does not parse: " + error);
-                        }
-                        else if (recordDate != null && parsed!.Normalized != recordDate.Edtf.Normalized)
-                        {
-                            ctx.Warning(c, "claims[" + claim.Field + "].value", "claim value '" + parsed.Normalized + "' differs from the record date '" + recordDate.Edtf.Normalized + "'");
-                        }
+                        ctx.Error(c, "claims[" + claim.Field + "].value", "EDTF does not parse: " + error);
                     }
-
-                    foreach (ClaimAlternative alt in claim.Alternatives)
+                    else if (recordDate != null && parsed!.Normalized != recordDate.Edtf.Normalized)
                     {
-                        if (alt.Value != null && !EdtfParser.TryParse(alt.Value, out _, out string? altError))
-                        {
-                            ctx.Error(c, "claims[" + claim.Field + "].alternatives", "EDTF does not parse: " + altError);
-                        }
+                        ctx.Warning(c, "claims[" + claim.Field + "].value", "claim value '" + parsed.Normalized + "' differs from the record date '" + recordDate.Edtf.Normalized + "'");
+                    }
+                }
+
+                foreach (ClaimAlternative alt in claim.Alternatives)
+                {
+                    if (alt.Value != null && !EdtfParser.TryParse(alt.Value, out _, out string? altError))
+                    {
+                        ctx.Error(c, "claims[" + claim.Field + "].alternatives", "EDTF does not parse: " + altError);
                     }
                 }
             }
@@ -923,9 +1105,16 @@ namespace MK.Content.Validation.Rules
                 Check(ctx, c, "birth", c.Birth);
                 Check(ctx, c, "death", c.Death);
             }
+
+            foreach (BirthArrivalRecord b in ctx.Pack.BirthsArrivals)
+            {
+                Check(ctx, b, "birth_window", b.BirthWindow);
+                Check(ctx, b, "birth", b.Birth);
+                Check(ctx, b, "death", b.Death);
+            }
         }
 
-        private static void Check(ValidationContext ctx, CharacterRecord c, string field, HistDate? d)
+        private static void Check(ValidationContext ctx, IHistoricalRecord c, string field, HistDate? d)
         {
             if (d?.Game != null && !d.Edtf.Contains(d.Game.Value))
             {

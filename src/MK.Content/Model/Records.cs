@@ -225,6 +225,9 @@ namespace MK.Content.Model
         /// <summary>Later epithets shown only in the codex.</summary>
         public IReadOnlyList<string> CodexEpithets { get; init; } = new string[0];
 
+        /// <summary>Name attested although absent from the culture's name pool (VAL-C17).</summary>
+        public bool HistoricalNameOverride { get; init; }
+
         /// <summary>Sex.</summary>
         public Sex Sex { get; init; }
 
@@ -263,6 +266,9 @@ namespace MK.Content.Model
 
         /// <summary>Trait bases.</summary>
         public IReadOnlyList<TraitBasis> TraitBasis { get; init; } = new TraitBasis[0];
+
+        /// <summary>Clerical status (VAL-C21); null for lay people.</summary>
+        public ClergyInfo? Clergy { get; init; }
 
         /// <summary>Certainty class of the record as a whole.</summary>
         public Reliability Reliability { get; init; }
@@ -741,7 +747,22 @@ namespace MK.Content.Model
         /// <summary>Start-date county assignments.</summary>
         public IReadOnlyList<AssignmentRecord> Assignments { get; init; } = new AssignmentRecord[0];
 
-        /// <summary>All historical records in a fixed order (characters, dynasties, houses, titles, counties, places, assignments).</summary>
+        /// <summary>Historical births and arrivals (<c>births_arrivals.yaml</c>, 12 §1.5.3–1.5.4).</summary>
+        public IReadOnlyList<BirthArrivalRecord> BirthsArrivals { get; init; } = new BirthArrivalRecord[0];
+
+        /// <summary>Name pools of the pack's cultures (<c>name_pools.yaml</c> / <c>name_pools/*.yaml</c>, 12 §1.5.1).</summary>
+        public IReadOnlyList<NameRecord> NamePools { get; init; } = new NameRecord[0];
+
+        /// <summary>Committed ID snapshot of the previous version (VAL-P01); null when the pack has none.</summary>
+        public IdSnapshot? IdSnapshot { get; init; }
+
+        /// <summary>Declared ID changes (<c>id_migrations.yaml</c>, VAL-P01).</summary>
+        public IReadOnlyList<IdMigration> IdMigrations { get; init; } = new IdMigration[0];
+
+        /// <summary>
+        /// All historical records in a fixed order (characters, dynasties, houses, titles, counties, places,
+        /// assignments, births/arrivals). Name pool entries are not ID-bearing records and are not included.
+        /// </summary>
         public IEnumerable<IHistoricalRecord> AllRecords()
         {
             foreach (var r in Characters)
@@ -778,6 +799,39 @@ namespace MK.Content.Model
             {
                 yield return r;
             }
+
+            foreach (var r in BirthsArrivals)
+            {
+                yield return r;
+            }
+        }
+
+        /// <summary>
+        /// Stable entity IDs of the pack (everything except synthetic assignment IDs) in ordinal order:
+        /// the content of the VAL-P01 snapshot.
+        /// </summary>
+        public IReadOnlyList<string> StableIds()
+        {
+            var ids = new List<string>();
+            foreach (IHistoricalRecord r in AllRecords())
+            {
+                if (!(r is AssignmentRecord) && r.Id.Length != 0)
+                {
+                    ids.Add(r.Id);
+                }
+            }
+
+            ids.Sort(System.StringComparer.Ordinal);
+            var unique = new List<string>(ids.Count);
+            foreach (string id in ids)
+            {
+                if (unique.Count == 0 || unique[unique.Count - 1] != id)
+                {
+                    unique.Add(id);
+                }
+            }
+
+            return unique;
         }
     }
 }

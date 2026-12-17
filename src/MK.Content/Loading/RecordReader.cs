@@ -93,6 +93,7 @@ namespace MK.Content.Loading
                 Field = m.RequiredString("field"),
                 Value = m["value"].AsString(),
                 Reliability = m.Required("reliability", ReadReliability, Reliability.C),
+                IsAssumption = m["is_assumption"].AsBool(),
                 Sources = ReadSourceRefs(m["sources"]),
                 Note = m["note"].AsString(),
                 Alternatives = m["alternatives"].AsList(alt =>
@@ -311,24 +312,7 @@ namespace MK.Content.Loading
             }
 
             string id = RequiredId(m);
-            CharacterNames names = new CharacterNames();
-            MapReader? nm = m["names"].AsMap();
-            if (nm == null)
-            {
-                m.Ctx.Bag.Error(LoadCodes.Required, "required field 'names' is missing", m.Ctx.File, m.Line, m.Path + ".names");
-            }
-            else
-            {
-                names = new CharacterNames
-                {
-                    Period = ReadLocalized(nm["period"]),
-                    Ru = nm.RequiredString("ru"),
-                    RegnalRu = nm["regnal_ru"].AsString(),
-                    En = nm["en"].AsString(),
-                    Epithet = nm["epithet"].AsString(),
-                };
-                nm.Finish();
-            }
+            CharacterNames names = ReadCharacterNames(m);
 
             YNode birthNode = m["birth"];
             HistDate? birth = ReadHistDate(birthNode);
@@ -343,7 +327,8 @@ namespace MK.Content.Loading
                 WikidataQid = m["wikidata_qid"].AsString(),
                 Names = names,
                 CodexEpithets = m["codex_epithets"].AsStringList(),
-                Sex = m.Required("sex", n => n.AsEnum(("m", Sex.Male), ("f", Sex.Female)), Sex.Male),
+                HistoricalNameOverride = m["historical_name_override"].AsBool() ?? false,
+                Sex = ReadSex(m),
                 Birth = birth ?? HistDate.FromEdtf(EdtfParser.Parse("XXXX")),
                 Death = ReadHistDate(m["death"]),
                 Father = m["father"].AsString(),
@@ -373,25 +358,8 @@ namespace MK.Content.Loading
                 Faith = m["faith"].AsString(),
                 StartStates = ReadStartStates(m),
                 Significance = ReadSignificance(m["significance"]),
-                TraitBasis = m["trait_basis"].AsList(item =>
-                {
-                    MapReader? t = item.AsMap();
-                    if (t == null)
-                    {
-                        return null;
-                    }
-
-                    var basis = new TraitBasis
-                    {
-                        Trait = t.RequiredString("trait"),
-                        Depth = t["depth"].AsInt() ?? 1,
-                        Src = t.RequiredString("src"),
-                        Locus = ReadLocus(t),
-                        Note = t["note"].AsString(),
-                    };
-                    t.Finish();
-                    return basis;
-                }),
+                TraitBasis = ReadTraitBasis(m),
+                Clergy = ReadClergy(m["clergy"]),
                 Reliability = m.Required("reliability", ReadReliability, Reliability.C),
                 IsAssumption = m["is_assumption"].AsBool() ?? false,
                 Category = m.Required("category", n => n.AsEnum(
@@ -749,6 +717,261 @@ namespace MK.Content.Loading
                 BorderDecision = m["border_decision"].AsString(),
                 Claims = ReadClaims(m),
                 Review = ReadReview(m),
+                Origin = new SourceLocation(m.Ctx.File, m.Line),
+            };
+            m.Finish();
+            return record;
+        }
+        // ------------------------------------------------------------------ shared person pieces
+
+        private static CharacterNames ReadCharacterNames(MapReader m)
+        {
+            MapReader? nm = m["names"].AsMap();
+            if (nm == null)
+            {
+                m.Ctx.Bag.Error(LoadCodes.Required, "required field 'names' is missing", m.Ctx.File, m.Line, m.Path + ".names");
+                return new CharacterNames();
+            }
+
+            var names = new CharacterNames
+            {
+                Period = ReadLocalized(nm["period"]),
+                Ru = nm.RequiredString("ru"),
+                RegnalRu = nm["regnal_ru"].AsString(),
+                En = nm["en"].AsString(),
+                Epithet = nm["epithet"].AsString(),
+            };
+            nm.Finish();
+            return names;
+        }
+
+        private static Sex ReadSex(MapReader m) => m.Required("sex", n => n.AsEnum(("m", Sex.Male), ("f", Sex.Female)), Sex.Male);
+
+        private static IReadOnlyList<TraitBasis> ReadTraitBasis(MapReader m) => m["trait_basis"].AsList(item =>
+        {
+            MapReader? t = item.AsMap();
+            if (t == null)
+            {
+                return null;
+            }
+
+            var basis = new TraitBasis
+            {
+                Trait = t.RequiredString("trait"),
+                Depth = t["depth"].AsInt() ?? 1,
+                Src = t.RequiredString("src"),
+                Locus = ReadLocus(t),
+                Note = t["note"].AsString(),
+            };
+            t.Finish();
+            return basis;
+        });
+
+        private static ClergyInfo? ReadClergy(YNode node)
+        {
+            MapReader? c = node.AsMap();
+            if (c == null)
+            {
+                return null;
+            }
+
+            var info = new ClergyInfo
+            {
+                Order = c.Required("order", n => n.AsEnum(("deacon", ClericalOrder.Deacon), ("priest", ClericalOrder.Priest), ("bishop", ClericalOrder.Bishop)), ClericalOrder.Priest),
+                Rite = c.Required("rite", n => n.AsEnum(("latin", ClericalRite.Latin), ("greek", ClericalRite.Greek)), ClericalRite.Latin),
+                Ordained = c["ordained"].AsEdtf(),
+                ChildrenException = c["children_exception"].AsBool() ?? false,
+                Note = c["note"].AsString(),
+            };
+            c.Finish();
+            return info;
+        }
+
+        // ------------------------------------------------------------------ births & arrivals, name pools, migrations
+
+        public BirthArrivalRecord? ReadBirthArrival(YNode node)
+        {
+            MapReader? m = node.AsMap();
+            if (m == null)
+            {
+                return null;
+            }
+
+            string id = RequiredId(m);
+            BirthArrivalKind kind = m.Required("kind", n => n.AsEnum(("birth", BirthArrivalKind.Birth), ("arrival", BirthArrivalKind.Arrival)), BirthArrivalKind.Birth);
+            ArrivalHost? host = null;
+            MapReader? h = m["arrives_with"].AsMap();
+            if (h != null)
+            {
+                host = new ArrivalHost
+                {
+                    HostRu = h.RequiredString("host_ru"),
+                    Chain = h["chain"].AsString(),
+                    Companions = h["companions"].AsStringList(),
+                };
+                h.Finish();
+            }
+
+            var record = new BirthArrivalRecord
+            {
+                Id = id,
+                Kind = kind,
+                Names = ReadCharacterNames(m),
+                CodexEpithets = m["codex_epithets"].AsStringList(),
+                HistoricalNameOverride = m["historical_name_override"].AsBool() ?? false,
+                Sex = ReadSex(m),
+                BirthWindow = ReadHistDate(m["birth_window"]),
+                Birth = ReadHistDate(m["birth"]),
+                Death = ReadHistDate(m["death"]),
+                Father = m["father"].AsString(),
+                Mother = m["mother"].AsString(),
+                House = m["house"].AsString(),
+                Dynasty = m["dynasty"].AsString(),
+                Culture = m["culture"].AsString(),
+                Faith = m["faith"].AsString(),
+                FirstMention = m["first_mention"].AsEdtf(),
+                Appears = m["appears"].AsEdtf(),
+                Role = m["role"].AsEnum(
+                    ("ruler", ArrivalRole.Ruler),
+                    ("war_leader", ArrivalRole.WarLeader),
+                    ("noble", ArrivalRole.Noble),
+                    ("thegn", ArrivalRole.Thegn),
+                    ("bishop", ArrivalRole.Bishop),
+                    ("abbot", ArrivalRole.Abbot),
+                    ("cleric", ArrivalRole.Cleric),
+                    ("scholar", ArrivalRole.Scholar),
+                    ("consort", ArrivalRole.Consort)),
+                RoleRu = m["role_ru"].AsString(),
+                ArrivesWith = host,
+                Location = m["location"].AsString(),
+                ConditionRu = m["condition_ru"].AsString(),
+                Clergy = ReadClergy(m["clergy"]),
+                Significance = ReadSignificance(m["significance"]),
+                TraitBasis = ReadTraitBasis(m),
+                Reliability = m.Required("reliability", ReadReliability, Reliability.C),
+                IsAssumption = m["is_assumption"].AsBool() ?? false,
+                Claims = ReadClaims(m),
+                Review = ReadReview(m),
+                Origin = new SourceLocation(m.Ctx.File, m.Line),
+            };
+
+            // Kind-specific shape (12 §1.5.3 births: parents + window; §1.5.4 arrivals: first mention + role).
+            if (kind == BirthArrivalKind.Birth)
+            {
+                RequireFor(m, "birth_window", "a historical birth needs birth_window (EDTF window of the birth)");
+                RequireFor(m, "father", "a historical birth needs both historical parents (father)");
+                RequireFor(m, "mother", "a historical birth needs both historical parents (mother)");
+                ForbidFor(m, "birth", "a historical birth uses birth_window, not birth");
+                ForbidFor(m, "first_mention", "first_mention belongs to arrivals");
+                ForbidFor(m, "appears", "appears belongs to arrivals");
+                ForbidFor(m, "role", "role belongs to arrivals");
+                ForbidFor(m, "role_ru", "role_ru belongs to arrivals");
+                ForbidFor(m, "arrives_with", "arrives_with belongs to arrivals");
+            }
+            else
+            {
+                RequireFor(m, "birth", "an arrival needs birth (use \"XXXX\" when unknown; VAL-C23 checks the age at appearance)");
+                RequireFor(m, "first_mention", "an arrival needs first_mention (year of the first mention in the sources)");
+                RequireFor(m, "role", "an arrival needs its role from the source (12 §1.5.4)");
+                ForbidFor(m, "birth_window", "an arrival is not born in play: use birth (XXXX when unknown)");
+                if (record.Appears != null && record.FirstMention != null && record.Appears.Earliest != null && record.FirstMention.Latest != null
+                    && record.Appears.Earliest.Value > record.FirstMention.Latest.Value)
+                {
+                    m["appears"].Error(LoadCodes.BadValue, "appears (" + record.Appears + ") is later than first_mention (" + record.FirstMention + "); drop appears");
+                }
+            }
+
+            m.Finish();
+            return record;
+        }
+
+        private static void RequireFor(MapReader m, string key, string message)
+        {
+            if (!m.Has(key))
+            {
+                m.Ctx.Bag.Error(LoadCodes.Required, message, m.Ctx.File, m.Line, m.Path + "." + key);
+            }
+        }
+
+        private static void ForbidFor(MapReader m, string key, string message)
+        {
+            YNode n = m[key];
+            if (!n.IsNull)
+            {
+                n.Error(LoadCodes.BadValue, message);
+            }
+        }
+
+        public static NameRecord? ReadName(YNode node)
+        {
+            MapReader? m = node.AsMap();
+            if (m == null)
+            {
+                return null;
+            }
+
+            string period = m.RequiredString("name_period");
+            if (period.Length != 0)
+            {
+                m.Label(period);
+            }
+
+            int first = m.Required("first_attested", n => n.AsInt(), 0);
+            int last = m.Required("last_attested", n => n.AsInt(), 0);
+            var record = new NameRecord
+            {
+                NamePeriod = period,
+                NameRu = m.RequiredString("name_ru"),
+                Sex = ReadSex(m),
+                Culture = m.RequiredString("culture"),
+                FirstAttested = first,
+                LastAttested = last,
+                FrequencyBand = m.Required("frequency_band", n => n.AsEnum(("high", FrequencyBand.High), ("mid", FrequencyBand.Mid), ("low", FrequencyBand.Low)), FrequencyBand.Low),
+                RoyalOnly = m["royal_only"].AsBool() ?? false,
+                Src = ReadSourceRefs(m["src"]),
+                Note = m["note"].AsString(),
+                Review = ReadReview(m),
+                Origin = new SourceLocation(m.Ctx.File, m.Line),
+            };
+            if (record.Src.Count == 0)
+            {
+                m.Ctx.Bag.Error(LoadCodes.Required, "a pool name needs at least one source in src (12 §1.5.1)", m.Ctx.File, m.Line, m.Path + ".src");
+            }
+
+            if (first > last)
+            {
+                m["last_attested"].Error(LoadCodes.BadValue, "last_attested (" + last.ToString(System.Globalization.CultureInfo.InvariantCulture) + ") is before first_attested (" + first.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")");
+            }
+
+            if (first < 1 || last > 9999)
+            {
+                m["first_attested"].Error(LoadCodes.BadValue, "attestation years must lie in 1..9999");
+            }
+
+            m.Finish();
+            return record;
+        }
+
+        public static IdMigration? ReadIdMigration(YNode node)
+        {
+            MapReader? m = node.AsMap();
+            if (m == null)
+            {
+                return null;
+            }
+
+            string from = m.RequiredString("from");
+            if (from.Length != 0)
+            {
+                m.Label(from);
+            }
+
+            var record = new IdMigration
+            {
+                From = from,
+                To = m["to"].AsString(),
+                Since = m["since"].AsString(),
+                NoteRu = m.RequiredString("note_ru"),
                 Origin = new SourceLocation(m.Ctx.File, m.Line),
             };
             m.Finish();

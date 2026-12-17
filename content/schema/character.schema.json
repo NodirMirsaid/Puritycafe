@@ -61,6 +61,10 @@
             "type": "string"
           }
         },
+        "historical_name_override": {
+          "type": "boolean",
+          "description": "Имя засвидетельствовано, но отсутствует в пуле культуры (VAL-C17)"
+        },
         "sex": {
           "enum": [
             "m",
@@ -277,6 +281,9 @@
               "locus"
             ]
           }
+        },
+        "clergy": {
+          "$ref": "common.schema.json#/$defs/clergy"
         },
         "reliability": {
           "$ref": "common.schema.json#/$defs/reliability"

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MK.Content.Loading;
 using MK.Content.Model;
 
 namespace MK.Content.Validation.Rules
@@ -46,6 +47,7 @@ namespace MK.Content.Validation.Rules
             switch (r)
             {
                 case CharacterRecord _: return "ch.";
+                case BirthArrivalRecord _: return "ch.";
                 case DynastyRecord _: return "dyn.";
                 case HouseRecord _: return "house.";
                 case CountyRecord _: return "cty.";
@@ -198,6 +200,42 @@ namespace MK.Content.Validation.Rules
                     ctx.Error(a, "dejure_duchy", "unknown title '" + a.DejureDuchy + "'");
                 }
             }
+
+            foreach (BirthArrivalRecord b in ctx.Pack.BirthsArrivals)
+            {
+                Person(ctx, b, "father", b.Father);
+                Person(ctx, b, "mother", b.Mother);
+                if (b.House != null && ctx.House(b.House) == null)
+                {
+                    ctx.Error(b, "house", "unknown house '" + b.House + "'");
+                }
+
+                if (b.Dynasty != null && ctx.Dynasty(b.Dynasty) == null)
+                {
+                    ctx.Error(b, "dynasty", "unknown dynasty '" + b.Dynasty + "'");
+                }
+
+                if (b.Location != null && ctx.County(b.Location) == null)
+                {
+                    ctx.Error(b, "location", "unknown county '" + b.Location + "'");
+                }
+
+                foreach (string companion in b.ArrivesWith?.Companions ?? new string[0])
+                {
+                    if (ctx.BirthArrival(companion)?.Kind != BirthArrivalKind.Arrival)
+                    {
+                        ctx.Error(b, "arrives_with.companions", "'" + companion + "' is not an arrival in births_arrivals.yaml");
+                    }
+                }
+            }
+        }
+
+        private static void Person(ValidationContext ctx, IHistoricalRecord r, string field, string? id)
+        {
+            if (id != null && id.Length != 0 && ctx.Person(id) == null)
+            {
+                ctx.Error(r, field, "unknown character '" + id + "' (characters.yaml or births_arrivals.yaml)");
+            }
         }
 
         private static void Char(ValidationContext ctx, IHistoricalRecord r, string field, string? id)
@@ -247,6 +285,19 @@ namespace MK.Content.Validation.Rules
                     case ReviewState.Disputed:
                         ctx.Warning(r, "review.state", "disputed record: it is not used until the dispute is resolved");
                         break;
+                }
+            }
+
+            foreach (NameRecord n in ctx.Pack.NamePools)
+            {
+                ReviewInfo rv = n.Review;
+                if (rv.State == ReviewState.AiDraft && (rv.AuthoredBy == null || !rv.AuthoredBy.StartsWith("agent:", StringComparison.Ordinal)))
+                {
+                    ctx.Report(DiagnosticSeverity.Error, n, "review.authored_by", "ai_draft records must name the authoring agent (authored_by: \"agent:<name>\")");
+                }
+                else if ((rv.State == ReviewState.Signed || rv.State == ReviewState.Locked) && (string.IsNullOrEmpty(rv.Historian) || string.IsNullOrEmpty(rv.SignedAt)))
+                {
+                    ctx.Report(DiagnosticSeverity.Error, n, "review.historian", rv.State + " records need historian and signed_at");
                 }
             }
         }
