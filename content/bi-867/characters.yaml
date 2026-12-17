@@ -64,6 +64,7 @@
   sex: f
   birth: "XXXX"
   death: { edtf: "[..0856]", game: "0855-07-01", rule: inferred, is_assumption: true }
+  father: ch.oslac
   spouses:
     - { id: ch.aethelwulf, type: marriage, reliability: A }
   culture: anglo_saxon
@@ -92,6 +93,12 @@
       reliability: A
       sources:
         - { src: src.asser, locus: "гл. 2" }
+    - field: father
+      value: "ch.oslac"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 2" }
+      note: "«filia Oslac, famosi pincernae Æthelwulfi regis»; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии" }
 
 - id: ch.cinaed_mac_ailpin
@@ -102,6 +109,7 @@
   sex: m
   birth: "XXXX"
   death: "0858"
+  father: ch.alpin
   dynasty: dyn.alpin
   culture: pictish_gaelic
   faith: chr_united
@@ -130,6 +138,12 @@
         - { src: src.au, locus: "s.a. 858" }
         - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
       note: "Умер во дворце Фортевиот (CKA)"
+    - field: father
+      value: "ch.alpin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 858" }
+      note: "Патроним «mac Ailpín» в некрологе AU; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии; основатель рода Альпинидов" }
 
 - id: ch.merfyn_frych
@@ -140,6 +154,7 @@
   sex: m
   birth: "XXXX"
   death: "0844"
+  mother: ch.etthil
   dynasty: dyn.merfyn
   culture: welsh
   faith: chr_united
@@ -167,6 +182,12 @@
       reliability: A
       sources:
         - { src: src.ac, locus: "s.a. 844" }
+    - field: mother
+      value: "ch.etthil"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 1 [проверить номер]" }
+      note: "«Mermin map Etthil merch Cinnan» — Харлейские генеалогии ведут род по матери. Отец Гуриад — только по поздним генеалогиям (12 §1.3.3), в пакет не внесён; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии; эпоним Мервинидов" }
 
 - id: ch.niall_caille
@@ -1701,6 +1722,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "0827-07-01", rule: inferred, is_assumption: true }
   death: "0872"
+  father: ch.dumnagual_alt_clut
   dynasty: dyn.alt_clut
   culture: cumbric
   faith: chr_united
@@ -1740,6 +1762,12 @@
       sources:
         - { src: src.au, locus: "s.a. 870, 872" }
       note: "Король бриттов Страт-Клуада; осада Дамбартона 870–871 [A]"
+    - field: father
+      value: "ch.dumnagual_alt_clut"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 5 [проверить номер]" }
+      note: "«Arthgal map Dumnagual» — Харлейские генеалогии; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.rhun
@@ -2054,6 +2082,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
   death: "[0871,0872]"
+  father: ch.mouric_ceredigion
   dynasty: dyn.seisyllwg
   culture: welsh
   faith: chr_united
@@ -2092,6 +2121,12 @@
       sources:
         - { src: src.ac, locus: "s.a. 871 [проверить]" }
       note: "Король Кередигиона"
+    - field: father
+      value: "ch.mouric_ceredigion"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 26 [проверить номер]" }
+      note: "«Guocaun map Mouric» — Харлейские генеалогии; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.hyfaidd
@@ -2149,6 +2184,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
   death: "XXXX"
+  father: ch.teudubr_brycheiniog
   dynasty: dyn.brycheiniog
   culture: welsh
   faith: chr_united
@@ -2181,6 +2217,12 @@
       sources:
         - { src: src.asser, locus: "гл. 80 [проверить]" }
       note: "Король Брихейниога в 880-е; правление на 1.1.867 — допущение [C]"
+    - field: father
+      value: "ch.teudubr_brycheiniog"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80" }
+      note: "«Helised filius Teudubr»; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.hywel_ap_rhys
@@ -2191,6 +2233,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
   death: "0886"
+  father: ch.ris_glywysing
   dynasty: dyn.glywysing
   culture: welsh
   faith: chr_united
@@ -2229,6 +2272,13 @@
       sources:
         - { src: src.asser, locus: "гл. 80 [проверить]" }
       note: "Король Глиуисинга в 880-е; правление на 1.1.867 — допущение [C]"
+    - field: father
+      value: "ch.ris_glywysing"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80" }
+        - { src: src.redknap_lewis2007, locus: "Llantwit Major, крест Хоуэлта [проверить номер]" }
+      note: "«Houil filius Ris» (Ассер) и крест Хоуэлта «pro anima Res patres eius» [проверить чтение]; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.brochfael_gwent
@@ -2239,6 +2289,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
   death: "XXXX"
+  father: ch.mouric_gwent
   dynasty: dyn.gwent
   culture: welsh
   faith: chr_united
@@ -2272,6 +2323,12 @@
         - { src: src.asser, locus: "гл. 80 [проверить]" }
         - { src: src.llandaff, locus: "[проверить]" }
       note: "Король Гвента в 880-е; правление на 1.1.867 — допущение [C]"
+    - field: father
+      value: "ch.mouric_gwent"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80" }
+      note: "«Brochmail atque Fernmail, filii Mouric»; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.ffernfael_gwent
@@ -2282,6 +2339,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
   death: "XXXX"
+  father: ch.mouric_gwent
   dynasty: dyn.gwent
   culture: welsh
   faith: chr_united
@@ -2301,13 +2359,19 @@
       reliability: A
       sources:
         - { src: src.asser, locus: "гл. 80 [проверить]" }
-      note: "Брат Брохвайла (сыновья Мейрига); отец в пакет не включён"
+      note: "Брат Брохвайла (сыновья Мейрига); отец — ch.mouric_gwent (добавлен s4/places-gen)"
     - field: birth
       value: "XXXX"
       reliability: B
       sources:
         - { src: src.asser, locus: "гл. 80 [проверить]" }
       note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: father
+      value: "ch.mouric_gwent"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80" }
+      note: "«Brochmail atque Fernmail, filii Mouric»; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Соправитель Гвента; в модели одного держателя графства — при дворе брата [ИГРА]" }
 
 - id: ch.aed_findliath
@@ -2483,6 +2547,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
   death: "0868"
+  father: ch.conaing_mac_flainn
   dynasty: dyn.sil_aedo_slaine
   culture: irish
   faith: chr_united
@@ -2520,6 +2585,12 @@
       sources:
         - { src: src.au, locus: "s.a. 868" }
       note: "Король Бреги"
+    - field: father
+      value: "ch.conaing_mac_flainn"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "Патроним «mac Conaing» в AU; отец — король Бреги Конайнг мак Флайнн (†849) [проверить по CGH]; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.cerball

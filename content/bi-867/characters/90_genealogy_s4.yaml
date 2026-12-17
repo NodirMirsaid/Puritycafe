@@ -1,0 +1,924 @@
+# Мёртвые записи для генеалогии пакета bi-867 (поток s4/places-gen; 12 §2.0, §5.1: родители и деды S0–S2, до 2 колен).
+# Правило заказчика: только лица, засвидетельствованные в источниках. Включён тот, кто прямо назван источником
+# как родитель (патроним в анналах, Ассер, столп Элисега) или как колено ранней генеалогии (Харлейские генеалогии,
+# сер. X в.; ASC s.a. 855 и Ассер, гл. 1). Поздние генеалогии (≥ 300 лет после событий, Jesus College MS 20 и др.)
+# не используются (12 §1.3.3): поэтому НЕ включены Гуриад (отец Мервина Фриха) и Нест из Поуиса (мать Родри),
+# см. docs/dev/s4-places-gen.md.
+# Запись мёртвая (alive: false), только если смерть до 1.1.867 засвидетельствована или следует из хронологии
+# поколений (сын или внук умер взрослым до 867 г. либо правит на 1.1.867 по допущению пакета). Неизвестная дата
+# смерти — EDTF «[..0866]» с выведенной игровой датой (rule: inferred, is_assumption: true); вывод только из
+# хронологии поколений — класс B с is_assumption, вывод из допущения пакета о правлении сына — класс C.
+# Где смерть до 867 г. не доказуема, лицо не включено (кандидаты — в заметке потока).
+# Форма эпохи (names.period) — личное имя; патроним и прозвище — в en/ru и epithet (VAL-C17).
+# Все записи — ai_draft (agent:places-gen).
+
+# --- Уэссекс: предки Экгберхта и Осбурги ---
+
+- id: ch.eafa_wsx
+  names:
+    period: { lang: ang, text: "Eafa" }
+    ru: "Эафа"
+    en: "Eafa"
+  historical_name_override: true
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0770-07-01", rule: inferred, is_assumption: true }
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eafa"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 855 (генеалогия Этельвульфа)" }
+        - { src: src.asser, locus: "гл. 1" }
+      note: "«Ealhmund Eafing» — колено западносаксонской королевской генеалогии; вне генеалогий не засвидетельствован, поэтому B"
+    - field: death
+      value: "[..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 855 (генеалогия Этельвульфа)" }
+      note: "Год смерти неизвестен. Прадед Этельвульфа (†858), дед Экгберхта (†839): к 867 г. заведомо умер — вывод по поколениям; игровая дата 770 г. условная (12 §1.4.3)"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: дед Экгберхта (S2)" }
+
+- id: ch.ealhmund_kent
+  names:
+    period: { lang: ang, text: "Ealhmund" }
+    ru: "Эалхмунд"
+    en: "Ealhmund (king in Kent)"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[0784..0866]", game: "0786-07-01", rule: inferred, is_assumption: true }
+  father: ch.eafa_wsx
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ealhmund"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855 (генеалогия: «Ecgbryht Ealhmunding»)" }
+        - { src: src.asser, locus: "гл. 1" }
+      note: "Отец Экгберхта Уэссекского по генеалогии ASC и Ассера"
+    - field: existence
+      value: "король Кента (784)"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 784, рук. F [проверить]" }
+        - { src: src.sawyer1968, locus: "S 38 [проверить]" }
+        - { src: src.kirby1991, locus: "[проверить страницу]" }
+      note: "Грамота S 38 (784) от имени «Ealhmundus rex» в пользу монастыря Реколвер и вставка рук. F в ASC s.a. 784 («Ealhmund was cyning on Cent»); тождество отца Экгберхта с этим королём Кента принято в историографии, но выводится из поздней рук. F — B [проверить чтение]"
+    - field: death
+      value: "[0784..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.sawyer1968, locus: "S 38 [проверить]" }
+      note: "Последнее упоминание — 784 г.; к 867 г. заведомо умер (сын умер в 839 г. после 37 лет правления). Игровая дата 786 г. — допущение: с середины 780-х Кент под властью Оффы [C для точного года]"
+    - field: father
+      value: "ch.eafa_wsx"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 855 (генеалогия Этельвульфа)" }
+        - { src: src.asser, locus: "гл. 1" }
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Экгберхта (S2), дед Этельвульфа (S1)" }
+
+- id: ch.oslac
+  names:
+    period: { lang: ang, text: "Oslac" }
+    ru: "Ослак"
+    en: "Oslac (butler of King Æthelwulf)"
+  historical_name_override: true
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0845-07-01", rule: inferred, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Oslac"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 2", original_text: "quae erat filia Oslac, famosi pincernae Æthelwulfi regis" }
+        - { src: src.keynes_lapidge1983, locus: "гл. 2 и прим. [проверить номер]" }
+      note: "Отец Осбурги, «знаменитый виночерпий короля Этельвульфа». По Ассеру — из готов и ютов, потомок Стуфа и Витгара, владевших островом Уайт (легендарная часть родословной — только кодекс)"
+    - field: death
+      value: "[..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asser, locus: "гл. 2" }
+      note: "Год смерти неизвестен. Внуки (Этельстан, Этельсвит ≈ 838) родились до 840 г., значит, Ослак родился не позже ≈ 795 г. и к 1.1.867 почти наверняка умер — вывод по поколениям; игровая дата условная"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: дед Альфреда и Этельреда I по матери" }
+
+# --- Альба и Стратклайд ---
+
+- id: ch.alpin
+  names:
+    period: { lang: sga, text: "Ailpín" }
+    ru: "Айлпин"
+    en: "Alpín (father of Cináed)"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0834-07-01", rule: inferred, is_assumption: true }
+  dynasty: dyn.alpin
+  culture: pictish_gaelic
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ailpín"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 858" }
+        - { src: src.au, locus: "s.a. 862" }
+      note: "Известен только как отец Кинаэда (†858) и Домналла (†862): патроним «mac Ailpín» в некрологах AU"
+    - field: existence
+      value: "отец Кинаэда и Домналла"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 858, 862" }
+      alternatives:
+        - value: "король Дал Риады, убит в 834 г. в Галлоуэе"
+          sources:
+            - { src: src.anderson1922, locus: "т. I, списки королей [проверить страницу]" }
+          note: "Поздние списки королей (XII в. и позже) — C; в симуляции не используется (12 §1.3.3)"
+    - field: death
+      value: "[..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 858, 862" }
+        - { src: src.woolf2007, locus: "гл. 3 [проверить]" }
+      note: "Сыновья умерли в 858 и 862 гг. взрослыми королями — отец к 867 г. заведомо умер (вывод по поколениям). Игровая дата 834 г. — по позднему преданию (C), только как условная"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Кинаэда мак Айлпина (S1) и Домналла (S2)" }
+
+- id: ch.riderch_alt_clut
+  names:
+    period: { lang: owl, text: "Riderch" }
+    ru: "Ридерх"
+    en: "Rhydderch (Alt Clut)"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0810-07-01", rule: inferred, is_assumption: true }
+  dynasty: dyn.alt_clut
+  culture: cumbric
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Riderch"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 5 [проверить номер]" }
+        - { src: src.ce2013, locus: "[проверить страницу]" }
+      note: "«Run map Arthgal map Dumnagual map Riderch map Eugein…» — Харлейские генеалогии; вне генеалогии не засвидетельствован"
+    - field: death
+      value: "[..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.harl_gen, locus: "№ 5 [проверить номер]" }
+      note: "Дед Артгала (король в 870 г., †872): к 867 г. заведомо умер — вывод по поколениям; игровая дата условная"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: дед Артгала (S1)" }
+
+- id: ch.dumnagual_alt_clut
+  names:
+    period: { lang: owl, text: "Dumnagual" }
+    ru: "Думнагуал"
+    en: "Dyfnwal (father of Artgal)"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0846-07-01", rule: inferred, is_assumption: true }
+  father: ch.riderch_alt_clut
+  dynasty: dyn.alt_clut
+  culture: cumbric
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Dumnagual"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 5 [проверить номер]" }
+        - { src: src.bartrum1993, locus: "s.v. Dyfnwal [проверить статью]" }
+      note: "Отец Артгала по Харлейским генеалогиям («Arthgal map Dumnagual»)"
+    - field: father
+      value: "ch.riderch_alt_clut"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 5 [проверить номер]" }
+    - field: death
+      value: "[..0866]"
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 870, 872" }
+      note: "Год смерти неизвестен. Сын Артгал в пакете — король на 1.1.867 (по AU — в 870–872 гг.); при наследовании от отца это предполагает смерть Думнагуала до 867 г. — допущение [C]. Игровая дата — середина окна [рождение Артгала по игре 827; 866]"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Артгала (S1), дед Руна (S1)" }
+
+# --- Уэльс ---
+
+- id: ch.cinan_gwynedd
+  names:
+    period: { lang: owl, text: "Cinan" }
+    ru: "Кинан"
+    en: "Cynan ap Rhodri"
+  sex: m
+  birth: "XXXX"
+  death: "0816"
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cinan"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 816 [проверить]" }
+        - { src: src.harl_gen, locus: "№ 1 («Cinnan map Rotri») [проверить номер]" }
+      note: "Король Гвинеда; прозвище «Диндайтуи» — позднее, только кодекс. Род Кинана до Мервина Фриха в пакете не моделируется (род не указан)"
+    - field: death
+      value: "0816"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 816 [проверить]" }
+      note: "AC: смерть короля Кинана [проверить чтение и год по изданию]; в годы 813–816 — борьба с Хивелом за Англси"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: дед Мервина Фриха (S1) по матери" }
+
+- id: ch.etthil
+  names:
+    period: { lang: owl, text: "Etthil" }
+    ru: "Этиль"
+    en: "Ethyllt ferch Cynan"
+  sex: f
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0830-07-01", rule: inferred, is_assumption: true }
+  father: ch.cinan_gwynedd
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Etthil"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 1 [проверить номер]" }
+        - { src: src.bartrum1993, locus: "s.v. Ethyllt [проверить статью]" }
+      note: "«…Rotri map Mermin map Etthil merch Cinnan map Rotri…» — генеалогия ведёт права Мервина Фриха на Гвинед через мать"
+    - field: father
+      value: "ch.cinan_gwynedd"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 1 [проверить номер]" }
+    - field: death
+      value: "[..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.ac, locus: "s.a. 844" }
+      note: "Год смерти неизвестен. Сын Мервин умер в 844 г. после ≈ 20 лет правления, отец — в 816 г.: к 867 г. Этиль заведомо умерла — вывод по поколениям; игровая дата условная"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: мать Мервина Фриха (S1), бабка Родри (S0)" }
+
+- id: ch.brochfael_powys
+  names:
+    period: { lang: owl, text: "Brohcmail" }
+    ru: "Брохвайл"
+    en: "Brochfael ap Elisedd"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0790-07-01", rule: inferred, is_assumption: true }
+  dynasty: dyn.powys
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Brohcmail"
+      reliability: A
+      sources:
+        - { src: src.eliseg, locus: "строки 1–3 [проверить строку]" }
+      note: "«Cattell filius Brohcmail, Brohcmail filius Eliseg» — столп Элисега (форма по списку Ллуйда)"
+    - field: death
+      value: "[..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.eliseg, locus: "строки 1–3 [проверить строку]" }
+      note: "Год смерти неизвестен [проверить AC]. Отец Каделла (†808), дед Кингена (†854/855): к 867 г. заведомо умер — вывод по поколениям; игровая дата условная"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: дед Кингена (S2)" }
+
+- id: ch.cadell_powys
+  names:
+    period: { lang: owl, text: "Cattell" }
+    ru: "Каделл"
+    en: "Cadell ap Brochfael"
+  sex: m
+  birth: "XXXX"
+  death: "0808"
+  father: ch.brochfael_powys
+  dynasty: dyn.powys
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cattell"
+      reliability: A
+      sources:
+        - { src: src.eliseg, locus: "строки 1–3 [проверить строку]" }
+        - { src: src.ac, locus: "s.a. 808 [проверить]" }
+      note: "«Concenn filius Cattell» — столп Элисега; король Поуиса"
+    - field: father
+      value: "ch.brochfael_powys"
+      reliability: A
+      sources:
+        - { src: src.eliseg, locus: "строки 1–3 [проверить строку]" }
+    - field: death
+      value: "0808"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 808 [проверить]" }
+      note: "AC: смерть «Catell Pouis» [проверить чтение и год по изданию]"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Кингена (S2)" }
+
+- id: ch.dumnguallaun_ceredigion
+  names:
+    period: { lang: owl, text: "Dumnguallaun" }
+    ru: "Думнгуаллаун"
+    en: "Dyfnwallon ab Arthen"
+  historical_name_override: true
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0820-07-01", rule: inferred, is_assumption: true }
+  dynasty: dyn.seisyllwg
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dumnguallaun"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 26 [проверить номер и чтение]" }
+        - { src: src.bartrum1993, locus: "s.v. Dyfnwallon [проверить статью]" }
+      note: "«Guocaun map Mouric map Dumnguallaun map Arthgen map Seissil…» — генеалогия Кередигиона; Артен (Arthgen), король Кередигиона, умер в 807 г. (AC) — в пакет не внесён (3-е колено от Гвгона)"
+    - field: death
+      value: "[..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.harl_gen, locus: "№ 26 [проверить номер]" }
+      note: "Год смерти неизвестен. Сын Артена (†807) и дед Гвгона (†871/872): к 867 г. заведомо умер — вывод по поколениям; игровая дата условная"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: дед Гвгона (S1)" }
+
+- id: ch.mouric_ceredigion
+  names:
+    period: { lang: owl, text: "Mouric" }
+    ru: "Мейриг"
+    en: "Meurig ap Dyfnwallon"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0851-07-01", rule: inferred, is_assumption: true }
+  father: ch.dumnguallaun_ceredigion
+  dynasty: dyn.seisyllwg
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Mouric"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 26 [проверить номер]" }
+        - { src: src.bartrum1993, locus: "s.v. Meurig ap Dyfnwallon [проверить статью]" }
+      note: "Отец Гвгона по Харлейским генеалогиям. По поздним генеалогиям — также отец Ангарад, жены Родри; связь Ангарад с ним в пакете не проставлена (поздний источник, 12 §1.3.3)"
+    - field: father
+      value: "ch.dumnguallaun_ceredigion"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 26 [проверить номер]" }
+    - field: death
+      value: "[..0866]"
+      reliability: C
+      sources:
+        - { src: src.ac, locus: "s.a. 871 [проверить]" }
+      note: "Год смерти неизвестен. Сын Гвгон — король Кередигиона на 1.1.867 (пакет; AC s.a. 871), что при наследовании от отца предполагает смерть Мейрига до 867 г. — допущение [C]. Игровая дата — середина окна [рождение Гвгона по игре 837; 866]"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Гвгона (S1)" }
+
+- id: ch.teudubr_brycheiniog
+  names:
+    period: { lang: la, text: "Teudubr" }
+    ru: "Тевдур"
+    en: "Tewdwr (father of Elise)"
+  historical_name_override: true
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0851-07-01", rule: inferred, is_assumption: true }
+  dynasty: dyn.brycheiniog
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Teudubr"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80", original_text: "Helised quoque, filius Teudubr, rex Brecheniauc" }
+        - { src: src.keynes_lapidge1983, locus: "гл. 80 и прим. [проверить номер]" }
+      note: "Известен как отец Элисе, короля Брихейниога в 880-е гг."
+    - field: death
+      value: "[..0866]"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 80" }
+      note: "Год смерти неизвестен. Элисе в пакете правит на 1.1.867 (допущение C, ch.elise_brych), отсюда смерть отца до 867 г. — тоже допущение [C]; если историк сдвинет начало правления Элисе, запись пересматривается. Игровая дата — середина окна [837; 866]"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Элисе (S1)" }
+
+- id: ch.ris_glywysing
+  names:
+    period: { lang: la, text: "Ris" }
+    ru: "Рис"
+    en: "Rhys (father of Hywel)"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0851-07-01", rule: inferred, is_assumption: true }
+  dynasty: dyn.glywysing
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Ris"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80", original_text: "Houil filius Ris, rex Gleguising" }
+        - { src: src.redknap_lewis2007, locus: "Llantwit Major, крест Хоуэлта [проверить номер]" }
+      note: "Отец Хивела ап Риса: Ассер и надпись на кресте в Ллантуит-Майоре, поставленном Хоуэлтом «за душу Реса, отца своего» [проверить чтение]"
+    - field: death
+      value: "[..0866]"
+      reliability: C
+      sources:
+        - { src: src.redknap_lewis2007, locus: "Llantwit Major, крест Хоуэлта [проверить номер]" }
+      note: "Год смерти неизвестен; крест поставлен уже после смерти Риса (дата креста — [проверить]). Хивел в пакете правит на 1.1.867 (допущение C), отсюда смерть отца до 867 г. — допущение [C]. Игровая дата — середина окна [837; 866]"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Хивела ап Риса (S1)" }
+
+- id: ch.mouric_gwent
+  names:
+    period: { lang: la, text: "Mouric" }
+    ru: "Мейриг"
+    en: "Meurig (father of Brochfael and Ffernfael)"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0851-07-01", rule: inferred, is_assumption: true }
+  dynasty: dyn.gwent
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Mouric"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80", original_text: "Brochmail atque Fernmail, filii Mouric, reges Guent" }
+        - { src: src.keynes_lapidge1983, locus: "гл. 80 и прим. [проверить номер]" }
+      note: "Отец королей Гвента Брохвайла и Фернвайла. Отождествление с Мейригом ап Артфайлом «Книги Лландава» не утверждается [проверить]"
+    - field: death
+      value: "[..0866]"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 80" }
+      note: "Год смерти неизвестен. Сыновья в пакете правят Гвентом на 1.1.867 (допущение C), отсюда смерть отца до 867 г. — допущение [C]. Игровая дата — середина окна [837; 866]"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Брохвайла и Фернвайла (S2)" }
+
+# --- Ирландия ---
+
+- id: ch.fergal_mac_maele_duin
+  names:
+    period: { lang: sga, text: "Fergal" }
+    ru: "Фергал мак Маэл-Дуйн"
+    en: "Fergal mac Máele Dúin"
+  sex: m
+  birth: "XXXX"
+  death: "0722"
+  dynasty: dyn.cenel_eogain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Fergal"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 722" }
+        - { src: src.byrne1973, locus: "[проверить страницу]" }
+      note: "Король Айлеха и Тары (Кенел Эогайн)"
+    - field: death
+      value: "0722"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 722" }
+      note: "Погиб в битве при Алмайн (Аллен) против лейнстерцев"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: дед Аэда Ойрдниде (S2)" }
+
+- id: ch.niall_frossach
+  names:
+    period: { lang: sga, text: "Niall" }
+    epithet: "Frossach"
+    ru: "Ниалл Фроссах"
+    en: "Niall Frossach mac Fergaile"
+  sex: m
+  birth: "XXXX"
+  death: "0778"
+  father: ch.fergal_mac_maele_duin
+  dynasty: dyn.cenel_eogain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Niall"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 778" }
+      note: "Прозвище Frossach («ливневый») — в некрологе AU [проверить]; король Тары (763–770), отрёкся"
+    - field: father
+      value: "ch.fergal_mac_maele_duin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 778 («m. Fergaile») [проверить]" }
+        - { src: src.cgh, locus: "Cenél nEógain [проверить страницу]" }
+    - field: death
+      value: "0778"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 778" }
+      note: "Умер на Айоне [проверить место по AU]"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Аэда Ойрдниде (S2), дед Ниалла Кайлле (S1)" }
+
+- id: ch.domnall_midi
+  names:
+    period: { lang: sga, text: "Domnall" }
+    ru: "Домналл Миди"
+    en: "Domnall Midi mac Murchada"
+  sex: m
+  birth: "XXXX"
+  death: "0763"
+  dynasty: dyn.clann_cholmain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Domnall"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 763 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить страницу]" }
+      note: "Король Тары (743–763), первый верховный король из Кланн Холмайн; прозвище «Миди» (из Миде) — по генеалогиям, только кодекс"
+    - field: death
+      value: "0763"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 763 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: дед Маэла Руанайда (S2)" }
+
+- id: ch.donnchad_midi
+  names:
+    period: { lang: sga, text: "Donnchad" }
+    ru: "Доннхад Миди"
+    en: "Donnchad Midi mac Domnaill"
+  sex: m
+  birth: "XXXX"
+  death: "0797"
+  father: ch.domnall_midi
+  dynasty: dyn.clann_cholmain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Donnchad"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 797" }
+      note: "Король Тары (770–797)"
+    - field: father
+      value: "ch.domnall_midi"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 797 («m. Domnaill») [проверить]" }
+        - { src: src.cgh, locus: "Clann Cholmáin [проверить страницу]" }
+    - field: death
+      value: "0797"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 797" }
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Маэла Руанайда (S2), дед Маэла Сехнайлла (S1)" }
+
+- id: ch.conaing_mac_flainn
+  names:
+    period: { lang: sga, text: "Conaing" }
+    ru: "Конайнг мак Флайнн"
+    en: "Conaing mac Flainn"
+  sex: m
+  birth: "XXXX"
+  death: "0849"
+  dynasty: dyn.sil_aedo_slaine
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Conaing"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 849 [проверить]" }
+      note: "Король Бреги (Кногба), Сил Аэдо Слане"
+    - field: death
+      value: "0849"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 849 [проверить]" }
+      note: "Год по некрологу AU [проверить]"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Фланна мак Конайнга (S1)" }
+
+- id: ch.tommaltach_mac_murgaile
+  names:
+    period: { lang: sga, text: "Tommaltach" }
+    ru: "Томмалтах мак Мургайле"
+    en: "Tommaltach mac Murgaile"
+  historical_name_override: true
+  sex: m
+  birth: "XXXX"
+  death: "0774"
+  dynasty: dyn.ui_briuin
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Tommaltach"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 774 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить страницу]" }
+      note: "Король Коннахта (Уи Бриуйн)"
+    - field: death
+      value: "0774"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 774 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: дед Тайдга Мора (S2)" }
+
+- id: ch.muirgius_mac_tommaltaig
+  names:
+    period: { lang: sga, text: "Muirgius" }
+    ru: "Муйргиус мак Томмалтайг"
+    en: "Muirgius mac Tommaltaig"
+  sex: m
+  birth: "XXXX"
+  death: "0815"
+  father: ch.tommaltach_mac_murgaile
+  dynasty: dyn.ui_briuin
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Muirgius"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 815" }
+      note: "Король Коннахта (Уи Бриуйн)"
+    - field: father
+      value: "ch.tommaltach_mac_murgaile"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 815 («m. Tommaltaig») [проверить]" }
+        - { src: src.cgh, locus: "Uí Briúin [проверить страницу]" }
+      note: "Патроним в некрологе; тождество отца с королём Томмалтахом мак Мургайле (†774) — по генеалогиям [B]"
+    - field: death
+      value: "0815"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 815" }
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Тайдга Мора (S2), дед Конхобара (S1)" }
+
+- id: ch.fergal_mac_anmchada
+  names:
+    period: { lang: sga, text: "Fergal" }
+    ru: "Фергал мак Анмхада"
+    en: "Fergal mac Anmchada"
+  sex: m
+  birth: "XXXX"
+  death: "0802"
+  dynasty: dyn.osraige
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Fergal"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 802 [проверить]" }
+        - { src: src.ocorrain1972, locus: "[проверить страницу]" }
+      note: "Король Осрайге"
+    - field: death
+      value: "0802"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 802 [проверить]" }
+      note: "Год по некрологу AU [проверить]"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Дунгала (S2), дед Кербалла (S1) и Ланд (S2)" }
+
+- id: ch.diarmait_ui_dunlainge
+  names:
+    period: { lang: sga, text: "Diarmait" }
+    ru: "Диармайт"
+    en: "Diarmait (father of Muirecán)"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0830-07-01", rule: inferred, is_assumption: true }
+  dynasty: dyn.ui_dunlainge
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Diarmait"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 863 («Muirecán m. Diarmata») [проверить]" }
+        - { src: src.cgh, locus: "Uí Fáeláin [проверить страницу]" }
+      note: "Известен как отец Муйрекана, короля Нааса и Ойртир-Лифе (†863). Генеалогическое отождествление (ветвь Уи Фаэлайн) — [проверить]"
+    - field: death
+      value: "[..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 863 [проверить]" }
+      note: "Год смерти неизвестен. Сын умер в 863 г. взрослым королём, внуки (Дунлайнг, Домналл, Кербалл) — взрослые на 1.1.867: отец к 867 г. заведомо умер — вывод по поколениям; игровая дата условная"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Муйрекана (S2), дед Дунлайнга (S1)" }
+
+- id: ch.donngal_eoganachta
+  names:
+    period: { lang: sga, text: "Donngal" }
+    ru: "Доннгал"
+    en: "Donngal (father of Máel Gualae)"
+  historical_name_override: true
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[..0866]", game: "0835-07-01", rule: inferred, is_assumption: true }
+  dynasty: dyn.eoganachta
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Donngal"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 859 («Máel Gualae m. Donngaile») [проверить]" }
+      note: "Известен как отец Маэла Гуалаэ, короля Мунстера (†859); ветвь Эоганахты — [проверить по CGH]"
+    - field: death
+      value: "[..0866]"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 859 [проверить]" }
+      note: "Год смерти неизвестен. Сын умер в 859 г. взрослым королём, внук Дуб Лахтна взрослый к 867 г.: отец к 867 г. почти наверняка умер — вывод по поколениям; игровая дата условная"
+  review: { state: ai_draft, authored_by: "agent:places-gen", notes: "Мёртвая запись для генеалогии: отец Маэла Гуалаэ (S2), дед Дуба Лахтны (S2)" }

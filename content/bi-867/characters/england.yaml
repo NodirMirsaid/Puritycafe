@@ -15,6 +15,7 @@
   sex: m
   birth: "XXXX"
   death: "0839"
+  father: ch.ealhmund_kent
   house: house.wessex
   dynasty: dyn.wessex
   culture: anglo_saxon
@@ -50,6 +51,13 @@
       sources:
         - { src: src.asc, locus: "s.a. 800 [= 802], 836 [= 839]" }
       note: "Вступил после смерти Беорхтрика (ASC s.a. 800, по исправленной хронологии — 802)"
+    - field: father
+      value: "ch.ealhmund_kent"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855 (генеалогия: «Ecgbryht Ealhmunding»)" }
+        - { src: src.asser, locus: "гл. 1" }
+      note: "Сын Эалхмунда по генеалогии ASC и Ассера; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-en", notes: "Дед Этельреда I и Альфреда по отцу (12 §5.1: генеалогия до 2 колен)" }
 
 - id: ch.aethelstan_kent

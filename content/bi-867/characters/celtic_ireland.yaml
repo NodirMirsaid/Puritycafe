@@ -16,6 +16,7 @@
   sex: m
   birth: "XXXX"
   death: "0819"
+  father: ch.niall_frossach
   dynasty: dyn.cenel_eogain
   culture: irish
   faith: chr_united
@@ -38,6 +39,13 @@
       sources:
         - { src: src.au, locus: "s.a. 819 [проверить]" }
       note: "Король Айлеха, верховный король (797–819)"
+    - field: father
+      value: "ch.niall_frossach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 819 [проверить]" }
+        - { src: src.cgh, locus: "Cenél nEógain [проверить страницу]" }
+      note: "«Áed mac Néill» — сын Ниалла Фроссаха; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Ниалла Кайлле, дед Аэда Финдлиаха" }
 
 - id: ch.mael_ruanaid
@@ -48,6 +56,7 @@
   sex: m
   birth: "XXXX"
   death: "0843"
+  father: ch.donnchad_midi
   dynasty: dyn.clann_cholmain
   culture: irish
   faith: chr_united
@@ -69,6 +78,13 @@
       sources:
         - { src: src.au, locus: "s.a. 843 [проверить]" }
       note: "Король Миде; в некрологе AU, возможно, «полукороль Миде» (leth-rí) [проверить титулование в статье AU]"
+    - field: father
+      value: "ch.donnchad_midi"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 843 [проверить]" }
+        - { src: src.cgh, locus: "Clann Cholmáin [проверить страницу]" }
+      note: "Патроним «mac Donnchada»: сын Доннхада Миди; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Маэла Сехнайлла, дед Фланна Синны" }
 
 - id: ch.dungal_osraige
@@ -79,6 +95,7 @@
   sex: m
   birth: "XXXX"
   death: "0842"
+  father: ch.fergal_mac_anmchada
   dynasty: dyn.osraige
   culture: irish
   faith: chr_united
@@ -101,6 +118,12 @@
       sources:
         - { src: src.au, locus: "s.a. 842 [проверить]" }
       note: "Король Осрайге; преемник — сын Кербалл (842)"
+    - field: father
+      value: "ch.fergal_mac_anmchada"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 842 [проверить]" }
+      note: "Патроним «mac Fergaile»: сын Фергала мак Анмхада, короля Осрайге [проверить по CGH]; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Кербалла и Ланд" }
 
 - id: ch.muirecan
@@ -111,6 +134,7 @@
   sex: m
   birth: "XXXX"
   death: "0863"
+  father: ch.diarmait_ui_dunlainge
   dynasty: dyn.ui_dunlainge
   culture: irish
   faith: chr_united
@@ -132,6 +156,12 @@
       sources:
         - { src: src.au, locus: "s.a. 863 [проверить]" }
       note: "Король Нааса и Ойртир-Лифе, убит язычниками (северянами); ветвь Уи Фаэлайн"
+    - field: father
+      value: "ch.diarmait_ui_dunlainge"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 863 [проверить]" }
+      note: "Патроним «mac Diarmata»; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Дунлайнга, Домналла и Кербалла" }
 
 - id: ch.mael_gualae
@@ -142,6 +172,7 @@
   sex: m
   birth: "XXXX"
   death: "0859"
+  father: ch.donngal_eoganachta
   dynasty: dyn.eoganachta
   culture: irish
   faith: chr_united
@@ -164,6 +195,12 @@
         - { src: src.au, locus: "s.a. 859 [проверить]" }
         - { src: src.ai, locus: "[проверить]" }
       note: "Король Мунстера, побит камнями северянами; ветвь Эоганахты — [проверить]"
+    - field: father
+      value: "ch.donngal_eoganachta"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 859 [проверить]" }
+      note: "Патроним «mac Donngaile»; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Дуб Лахтны" }
 
 - id: ch.tadg_mor
@@ -174,6 +211,7 @@
   sex: m
   birth: "XXXX"
   death: "0810"
+  father: ch.muirgius_mac_tommaltaig
   dynasty: dyn.ui_briuin
   culture: irish
   faith: chr_united
@@ -196,6 +234,12 @@
       sources:
         - { src: src.au, locus: "s.a. 810 [проверить]" }
       note: "Король Коннахта"
+    - field: father
+      value: "ch.muirgius_mac_tommaltaig"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 810 [проверить]" }
+      note: "Патроним «mac Muirgiusa»: сын Муйргиуса мак Томмалтайга, короля Коннахта; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Конхобара мак Тайдг" }
 
 # ---------------------------------------------------------------------------------------------------------------
