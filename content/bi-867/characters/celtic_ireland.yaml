@@ -120,10 +120,10 @@
       note: "Король Осрайге; преемник — сын Кербалл (842)"
     - field: father
       value: "ch.fergal_mac_anmchada"
-      reliability: A
+      reliability: B
       sources:
         - { src: src.au, locus: "s.a. 842 [проверить]" }
-      note: "Патроним «mac Fergaile»: сын Фергала мак Анмхада, короля Осрайге [проверить по CGH]; связь добавлена потоком s4/places-gen"
+      note: "Патроним «mac Fergaile»; тождество отца с Фергалом мак Анмхада, королём Осрайге (†802), — по генеалогиям [B, проверить по CGH]; связь добавлена потоком s4/places-gen, класс снижен ревью"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Кербалла и Ланд" }
 
 - id: ch.muirecan
@@ -134,7 +134,6 @@
   sex: m
   birth: "XXXX"
   death: "0863"
-  father: ch.diarmait_ui_dunlainge
   dynasty: dyn.ui_dunlainge
   culture: irish
   faith: chr_united
@@ -156,12 +155,6 @@
       sources:
         - { src: src.au, locus: "s.a. 863 [проверить]" }
       note: "Король Нааса и Ойртир-Лифе, убит язычниками (северянами); ветвь Уи Фаэлайн"
-    - field: father
-      value: "ch.diarmait_ui_dunlainge"
-      reliability: A
-      sources:
-        - { src: src.au, locus: "s.a. 863 [проверить]" }
-      note: "Патроним «mac Diarmata»; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Дунлайнга, Домналла и Кербалла" }
 
 - id: ch.mael_gualae
@@ -172,7 +165,6 @@
   sex: m
   birth: "XXXX"
   death: "0859"
-  father: ch.donngal_eoganachta
   dynasty: dyn.eoganachta
   culture: irish
   faith: chr_united
@@ -195,12 +187,6 @@
         - { src: src.au, locus: "s.a. 859 [проверить]" }
         - { src: src.ai, locus: "[проверить]" }
       note: "Король Мунстера, побит камнями северянами; ветвь Эоганахты — [проверить]"
-    - field: father
-      value: "ch.donngal_eoganachta"
-      reliability: A
-      sources:
-        - { src: src.au, locus: "s.a. 859 [проверить]" }
-      note: "Патроним «mac Donngaile»; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Дуб Лахтны" }
 
 - id: ch.tadg_mor

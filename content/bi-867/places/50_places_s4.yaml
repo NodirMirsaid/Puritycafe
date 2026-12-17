@@ -84,7 +84,7 @@
   lonlat: ["-2.7160", "51.1460"]
   claims:
     - field: existence
-      reliability: A
+      reliability: B
       sources:
         - { src: src.sawyer1968, locus: "ранние грамоты Гластонбери (S 238 и др.) [проверить номера]" }
         - { src: src.blair2005, locus: "[проверить страницу]" }
@@ -223,7 +223,7 @@
   lonlat: ["-2.0980", "51.5850"]
   claims:
     - field: existence
-      reliability: A
+      reliability: B
       sources:
         - { src: src.bede, locus: "HE V.18" }
         - { src: src.knowles_hadcock1971, locus: "Malmesbury [проверить страницу]" }
@@ -443,8 +443,7 @@
 - id: plc.cynwit
   type: battle_site
   names:
-    - { lang: ang, text: "Cynwit", src: src.asc, reliability: B }
-    - { lang: la, text: "arx Cynuit", src: src.asser, reliability: A }
+    - { lang: la, text: "Cynuit", src: src.asser, reliability: A }
     - { lang: ru, text: "Кинвит", modern: true }
   county: cty.exeter
   location_reliability: C
@@ -455,7 +454,7 @@
       sources:
         - { src: src.asser, locus: "гл. 54" }
         - { src: src.asc, locus: "s.a. 878" }
-      note: "Осада крепости Кинвит в Девоне и гибель брата Ивара и Хальфдана (878); название «Cynwit» дают Ассер и Этельвеард, ASC говорит лишь «в Девоне» [проверить]"
+      note: "Осада крепости Кинвит в Девоне и гибель брата Ивара и Хальфдана (878). Название даёт Ассер («ad arcem quae dicitur Cynuit»); ASC s.a. 878 места не называет («on Defenascire»), поэтому форма эпохи по ASC снята ревью [Этельвеард — проверить]"
     - field: lonlat
       value: "null"
       reliability: C
@@ -757,11 +756,11 @@
   lonlat: ["-1.4010", "52.8060"]
   claims:
     - field: existence
-      reliability: A
+      reliability: B
       sources:
         - { src: src.bede, locus: "HE V.23" }
         - { src: src.knowles_hadcock1971, locus: "Breedon [проверить страницу]" }
-      note: "Мерсийская обитель на холме (архиепископ Татвин — её священник, Беда)"
+      note: "Мерсийская обитель на холме (архиепископ Татвин — её священник, Беда); существование в 867 г. — B (ревью: только Беда, как у прочих обителей по Беде)"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
 - id: plc.crowland
@@ -1068,10 +1067,10 @@
   lonlat: ["-3.8260", "53.2980"]
   claims:
     - field: existence
-      reliability: A
+      reliability: B
       sources:
         - { src: src.ac, locus: "s.a. 822" }
-      note: "Крепость Гвинеда, разрушенная саксами в 822 г. (AC)"
+      note: "Крепость Гвинеда, разрушенная саксами в 822 г. (AC: «arx Decantorum ab Saxonibus destruitur»). О восстановлении до 867 г. источники молчат: место существует, но состояние крепости на 1.1.867 — B (ревью: класс снижен с A)"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
 
 - id: plc.llanilltud
@@ -1648,7 +1647,7 @@
       reliability: A
       sources:
         - { src: src.au, locus: "s.a. 841, 842" }
-      note: "Лонгфорт северян (841) — второй после Дуйблинна; из него ходили на Армаг"
+      note: "Лонгфорт северян (841) — второй после Дуйблинна; из него ходили на Армаг. Место засвидетельствовано (A); занят ли лонгфорт на 1.1.867, источники не говорят — для игры это не утверждается (ревью)"
     - field: lonlat
       value: "-6.3410, 53.8830"
       reliability: B

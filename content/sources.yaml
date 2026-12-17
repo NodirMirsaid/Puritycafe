@@ -1090,10 +1090,10 @@
 
 - id: src.haddan_stubbs1869
   class: P2
-  title_orig: "A. W. Haddan, W. Stubbs (eds.), Councils and Ecclesiastical Documents relating to Great Britain and Ireland, vol. I (Oxford: Clarendon Press, 1869)"
-  title_ru: "А. Хэддан, У. Стаббс (изд.), «Соборы и церковные документы Великобритании и Ирландии», т. I (1869)"
+  title_orig: "A. W. Haddan, W. Stubbs (eds.), Councils and Ecclesiastical Documents relating to Great Britain and Ireland, 3 vols. (Oxford: Clarendon Press, 1869–1878)"
+  title_ru: "А. Хэддан, У. Стаббс (изд.), «Соборы и церковные документы Великобритании и Ирландии», т. I–III (1869–1878)"
   composed: "1869"
-  coverage: { region: ["Британия и Корнуолл до 1066 (т. I — бритты)"] }
+  coverage: { region: ["Британия до 1066 (т. I — бритты и Корнуолл; т. III — англосаксонская церковь, соборы Клофесхо)"] }
   bias_ru: "Свод текстов XIX в.: включает и подложные документы, комментарии устарели; использовать как источник текста (например, исповедание епископа Кенстека), датировки — по новым изданиям"
   edition_policy: "Локус — том и страница"
   licence_note: "PD"
