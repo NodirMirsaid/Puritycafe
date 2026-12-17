@@ -1131,3 +1131,83 @@
   edition_policy: "Локус — страница и название обители"
   licence_note: "Под охраной авторского права; используются только факты"
   review: { state: ai_draft, authored_by: "agent:places-gen" }
+# --- added by s4/en-lay ---
+# Издания грамот и справочники для мирян Англии на 1.1.867 (поток s4/en-lay). Выходные данные — по памяти агента
+# и по каталогу Electronic Sawyer (номера S сверены по каталожным описаниям; номера изданий — [проверить]).
+
+- id: src.keynes2002
+  class: R
+  title_orig: "Simon Keynes, An Atlas of Attestations in Anglo-Saxon Charters, c. 670–1066, ASNC Guides, Texts and Studies 5 (Cambridge, 2002)"
+  title_ru: "С. Кейнс, «Атлас свидетельств в англосаксонских грамотах, ≈ 670–1066» (2002)"
+  composed: "2002"
+  coverage: { region: ["Англия 670–1066"] }
+  bias_ru: "Таблицы свидетелей по рангам и годам; включает и подложные грамоты (помечены), группировка элдорменов по ширам — реконструкция автора"
+  edition_policy: "Локус — номер таблицы (римская цифра) и строка имени"
+  licence_note: "Под охраной авторского права; используются только факты (имя, ранг, номер грамоты)"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.keynes1998
+  class: S
+  title_orig: "Simon Keynes, «King Alfred and the Mercians», in M. A. S. Blackburn, D. N. Dumville (eds.), Kings, Currency and Alliances: History and Coinage of Southern England in the Ninth Century (Woodbridge, 1998), 1–45"
+  title_ru: "С. Кейнс, «Король Альфред и мерсийцы» (1998)"
+  composed: "1998"
+  coverage: { region: ["Уэссекс и Мерсия 850–900"] }
+  bias_ru: "Исследование политических связей Уэссекса и Мерсии по грамотам и монетам; списки свидетелей S 340 и S 1201 разбираются как подлинные"
+  edition_policy: "Локус — страница сборника [проверить]"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.kelly_abingdon
+  class: P2
+  title_orig: "S. E. Kelly (ed.), Charters of Abingdon Abbey, Parts 1–2, Anglo-Saxon Charters 7–8 (Oxford, 2000–2001)"
+  title_ru: "С. Келли (изд.), «Грамоты аббатства Абингдон», ч. 1–2 (2000–2001)"
+  composed: "2000–2001"
+  coverage: { region: ["Беркшир, Уэссекс и Мерсия VII–XI вв."] }
+  bias_ru: "Критическое издание картуляров Абингдона; монастырские копии XII–XIII вв. местами переработаны, подлинность оценивается по каждой грамоте"
+  edition_policy: "Локус — номер грамоты в издании и номер S"
+  licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.campbell1973
+  class: P2
+  title_orig: "A. Campbell (ed.), Charters of Rochester, Anglo-Saxon Charters 1 (London, 1973)"
+  title_ru: "А. Кэмпбелл (изд.), «Грамоты Рочестера» (1973)"
+  composed: "1973"
+  coverage: { region: ["Кент VII–XI вв."] }
+  bias_ru: "Издание по «Textus Roffensis» (XII в.); формуляр части грамот необычен, Кэмпбелл оценивает подлинность по каждой"
+  edition_policy: "Локус — номер грамоты в издании и номер S (номер S 339 в издании — [проверить])"
+  licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.brooks_kelly2013
+  class: P2
+  title_orig: "N. P. Brooks, S. E. Kelly (eds.), Charters of Christ Church Canterbury, Parts 1–2, Anglo-Saxon Charters 17–18 (Oxford, 2013)"
+  title_ru: "Н. Брукс, С. Келли (изд.), «Грамоты Крайст-Черч, Кентербери», ч. 1–2 (2013)"
+  composed: "2013"
+  coverage: { region: ["Кент, Мерсия, Уэссекс VII–XI вв."] }
+  bias_ru: "Критическое издание архива Крайст-Черч (в том числе оригиналов IX в.); оценка подлинности по каждой грамоте"
+  edition_policy: "Локус — номер грамоты в издании и номер S"
+  licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.birch1885
+  class: P2
+  title_orig: "W. de Gray Birch (ed.), Cartularium Saxonicum, 3 vols. (London, 1885–1893)"
+  title_ru: "У. де Г. Бёрч (изд.), «Cartularium Saxonicum», т. 1–3 (1885–1893)"
+  composed: "1885–1893"
+  coverage: { region: ["Англия до 975"] }
+  bias_ru: "Некритическое собрание текстов грамот (номера BCS); подлинные и подложные грамоты печатаются вместе без разбора"
+  edition_policy: "Локус — номер BCS"
+  licence_note: "PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.kelly_shaftesbury
+  class: P2
+  title_orig: "S. E. Kelly (ed.), Charters of Shaftesbury Abbey, Anglo-Saxon Charters 5 (Oxford, 1996)"
+  title_ru: "С. Келли (изд.), «Грамоты аббатства Шафтсбери» (1996)"
+  composed: "1996"
+  coverage: { region: ["Дорсет, Уилтшир IX–XI вв."] }
+  bias_ru: "Критическое издание картуляра Шафтсбери (рукопись XV в.); границы и детали части грамот интерполированы, Келли отмечает это по каждой"
+  edition_policy: "Локус — номер грамоты в издании и номер S"
+  licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
