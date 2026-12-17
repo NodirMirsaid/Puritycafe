@@ -54,6 +54,7 @@ namespace MK.Sim.Loading
         private readonly List<string> _characterNames = new List<string>();
         private readonly List<string> _titleIds = new List<string>();
         private readonly List<string> _titleNames = new List<string>();
+        private readonly List<CountyId> _abstract = new List<CountyId>();
 
         internal LoadedWorld(World world, PackManifest manifest, ValidationReport report)
         {
@@ -76,6 +77,12 @@ namespace MK.Sim.Loading
 
         /// <summary>Implicit main houses created for dynasty members without an explicit house (technical rows, no persons).</summary>
         public int ImplicitHouses { get; internal set; }
+
+        /// <summary>
+        /// Counties put into abstract tenure at day 0 (ADR-S3-01: unattested holder, liege's domain over the limit), in
+        /// the order of <see cref="RealmSetup.AssignAbstractTenure"/>.
+        /// </summary>
+        public IReadOnlyList<CountyId> AbstractCounties => _abstract;
 
         /// <summary>Character handle of a content ID (none when absent).</summary>
         public CharacterId Character(string id) => _characters.TryGetValue(id, out CharacterId c) ? c : CharacterId.None;
@@ -119,6 +126,8 @@ namespace MK.Sim.Loading
         }
 
         internal void AddCounty(string id, CountyId handle) => _counties.Add(id, handle);
+
+        internal void AddAbstractCounty(CountyId handle) => _abstract.Add(handle);
 
         internal void AddDynasty(string id, DynastyId handle) => _dynasties.Add(id, handle);
 
@@ -233,6 +242,7 @@ namespace MK.Sim.Loading
             private readonly Dictionary<string, AssignmentRecord> _assignmentByCounty = new Dictionary<string, AssignmentRecord>(StringComparer.Ordinal);
             private readonly Dictionary<string, HouseId> _mainHouseOfDynasty = new Dictionary<string, HouseId>(StringComparer.Ordinal);
             private readonly List<List<TitleId>> _heldBySlot = new List<List<TitleId>>();
+            private readonly List<CountyId> _unattested = new List<CountyId>();
 
             public Builder(ContentPack pack, ValidationReport report, BalanceTables balance, StartRules start, WorldLoadOptions options)
             {
@@ -531,6 +541,7 @@ namespace MK.Sim.Loading
                         Control = (byte)_start.CountyControl,
                         Faith = IndexOf(ReferenceData.Faiths, a?.Faith),
                         Culture = IndexOf(ReferenceData.Cultures, a?.Culture),
+                        Region = _start.RegionFor(c.Id),
                     };
                     CountyId county = _w.Counties.Create(row);
                     _r.AddCounty(c.Id, county);
@@ -653,6 +664,10 @@ namespace MK.Sim.Loading
                     }
 
                     Grant(a, _r.Title(county.Id), holder);
+                    if (a.HeldByLiege)
+                    {
+                        _unattested.Add(_r.County(county.Id));
+                    }
                 }
             }
 
@@ -811,37 +826,14 @@ namespace MK.Sim.Loading
                     }
                 }
 
-                // Starting retinue: a share of the day-0 gross income (rounded to whole regiments), capped by the tier limit (11 §10.3, §6.6.1).
-                var economy = new EconomySystem(_balance);
-                economy.Compute(_w, _date);
-                Fx price = _balance.Economy.PriceIndexAt(_date.Year);
-                Fx perRegiment = _balance.Economy.RetinueUpkeep[(int)_start.RetinueRegiment] * price;
-                foreach (CharacterId id in _w.Rulers)
+                // Counties without an attested holder that would overload the liege's domain become abstract holdings
+                // (ADR-S3-01); then the starting retinue and treasury (11 §6.6.1, §10.3, §10.4). See Economy/RealmSetup.
+                foreach (CountyId c in RealmSetup.AssignAbstractTenure(_w, _balance, _unattested))
                 {
-                    if (!economy.TryGetLedger(id, out RealmLedger l))
-                    {
-                        continue;
-                    }
-
-                    ref RulerRow r = ref _w.Rulers.Get(id);
-                    Fx cost = perRegiment * _balance.Government(r.Government).RetinueGoldMultiplier;
-                    int n = cost > Fx.Zero ? (l.Gross * _start.RetinueShare / cost).RoundToInt() : 0;
-                    n = Math.Max(0, Math.Min(n, _start.RetinueLimit[(int)l.Tier]));
-                    r.SetRegiments(_start.RetinueRegiment, (byte)n);
+                    _r.AddAbstractCounty(c);
                 }
 
-                // Starting treasury: months of day-0 net income (МД12 proxy, 11 §10.4).
-                economy.Compute(_w, _date);
-                foreach (CharacterId id in _w.Rulers)
-                {
-                    if (!economy.TryGetLedger(id, out RealmLedger l))
-                    {
-                        continue;
-                    }
-
-                    Fx net = l.Net;
-                    _w.Rulers.Get(id).Gold = net > Fx.Zero ? net * _start.TreasuryMonths[(int)l.Tier] : Fx.Zero;
-                }
+                RealmSetup.SetUpTreasuries(_w, _balance, _start, _date);
             }
 
             private static ushort IndexOf(IReadOnlyList<string> list, string? id)

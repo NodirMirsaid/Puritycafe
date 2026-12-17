@@ -18,6 +18,8 @@ county:
     - { county: cty.dublin, development: 10, source: "11 §4.4 Дублин 867" }
   terrain_aliases:                      # content/ (12, ReferenceData) → balance/terrain.csv (11 §4.3)
     - { content: farmland, balance: floodplain }   # «Пойма / пашня»
+  region_default: europe                # R-06: столбец М_эпохи 11 §4.6 (europe | middle_east); Британские острова — Европа
+  region_overrides: []                  # { county: <id>, region: middle_east, source: "..." } — для пакетов Средиземноморья и Востока
 
 character:                              # Навыков и здоровья в content/ пока нет (trait_basis → RP-01)
   skill: 5                              # все шесть навыков; Хозяйство 5 → Предел удела 3 (+1 король)
@@ -33,10 +35,9 @@ realm:
     duke: 10
     king: 8
     emperor: 6
-  retinue_share: 0.25                   # 11 §10.3: войско 20–35 % валового дохода
-  retinue_regiment: spearmen
-  retinue_limit:                        # 11 §6.6.1: предел полков Г 2 / Гц 4 / К 7 / И 10
-    count: 2
-    duke: 4
-    king: 7
-    emperor: 10
+  retinue_regiment: spearmen            # [оценка] копейщики — основа пеших дружин IX в. (05 §14.2)
+  retinue_start:                        # [оценка] полков на старте ≈ половина предела по рангу (11 §6.6.1: Г 2 / Гц 4 / К 7 / И 10),
+    count: 1                            # округление вверх; затем урезается до верха коридора «Войско» 11 §10.3
+    duke: 2                             # (economy.yaml ai_budget.army_share_max) от валового дохода дня 0
+    king: 4
+    emperor: 5

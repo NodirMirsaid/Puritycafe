@@ -72,6 +72,60 @@ namespace MK.Sim.State
         /// <summary>Last monthly balance (net change of <see cref="Gold"/>).</summary>
         public Fx LastBalance;
 
+        /// <summary>
+        /// МД12: average monthly net income over 12 months (00 glossary), kept as a 12-month moving average of the
+        /// recurring net (gross − liege − retinue − levy − court; construction and deeds excluded), 11 §8.1, §10.4.
+        /// </summary>
+        public Fx Md12;
+
+        /// <summary>Debt stage after the last monthly pulse (11 §8.1).</summary>
+        public DebtStage DebtStage;
+
+        /// <summary>Number of defaults (reaching the debt limit, 11 §8.3 minimal) of this ruler.</summary>
+        public byte Defaults;
+
+        /// <summary>Date of the last default; meaningful when <see cref="Defaults"/> &gt; 0.</summary>
+        public GameDate LastDefaultOn;
+
+        /// <summary>Construction project slot 0 (11 §5.1).</summary>
+        public ConstructionSlot Construction0;
+
+        /// <summary>Construction project slot 1.</summary>
+        public ConstructionSlot Construction1;
+
+        /// <summary>Construction project slot 2.</summary>
+        public ConstructionSlot Construction2;
+
+        /// <summary>Number of construction slots (11 §5.1: 3 projects at once).</summary>
+        public const int ConstructionSlots = 3;
+
+        /// <summary>Total regiments of all kinds.</summary>
+        public readonly int TotalRegiments => Spearmen + HeavyInfantry + Archers + LightCavalry + HeavyCavalry + SiegeEngines;
+
+        /// <summary>Construction slot <paramref name="slot"/> (0..2).</summary>
+        public readonly ConstructionSlot GetConstruction(int slot)
+        {
+            switch (slot)
+            {
+                case 0: return Construction0;
+                case 1: return Construction1;
+                case 2: return Construction2;
+                default: throw new ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
+
+        /// <summary>Sets construction slot <paramref name="slot"/> (0..2).</summary>
+        public void SetConstruction(int slot, ConstructionSlot value)
+        {
+            switch (slot)
+            {
+                case 0: Construction0 = value; break;
+                case 1: Construction1 = value; break;
+                case 2: Construction2 = value; break;
+                default: throw new ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
+
         /// <summary>Number of regiments of <paramref name="kind"/>.</summary>
         public readonly int GetRegiments(RegimentKind kind)
         {
@@ -125,6 +179,13 @@ namespace MK.Sim.State
             hash.Append(LastPaidToLiege);
             hash.Append(LastExpenses);
             hash.Append(LastBalance);
+            hash.Append(Md12);
+            hash.Append((byte)DebtStage);
+            hash.Append(Defaults);
+            hash.Append(LastDefaultOn);
+            Construction0.AppendTo(hash);
+            Construction1.AppendTo(hash);
+            Construction2.AppendTo(hash);
         }
     }
 

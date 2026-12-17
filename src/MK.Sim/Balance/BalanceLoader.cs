@@ -46,6 +46,8 @@ namespace MK.Sim.Balance
         private static readonly string[] PompKeys = { "proper", "modest", "splendid" };
         private static readonly string[] RegimentKeys = { "spearmen", "heavy_infantry", "archers", "light_cavalry", "heavy_cavalry", "siege_engines" };
         private static readonly string[] HoldingKindKeys = { "empty", "castle", "town", "temple", "hillfort", "camp" };
+        private static readonly string[] CeremonyKeys = { "coronation", "royal_wedding", "funeral", "great_feast" };
+        private static readonly string[] RegionKeys = { "europe", "middle_east" };
 
         /// <summary>Loads all tables from <paramref name="directory"/>.</summary>
         public static BalanceTables LoadDirectory(string directory)
@@ -62,6 +64,28 @@ namespace MK.Sim.Balance
             var terrains = ParseTerrains(terrainCsv, TerrainFile);
             var buildings = ParseBuildings(buildingsCsv, BuildingsFile);
             var governments = ParseGovernments(governmentsCsv, GovernmentsFile);
+
+            // ai_budget.build_lines refers to buildings.csv ids.
+            string[] ids = economy.AiBudget.BuildLineIds;
+            var lines = new int[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                lines[i] = -1;
+                for (int b = 0; b < buildings.Count; b++)
+                {
+                    if (string.Equals(buildings[b].Id, ids[i], StringComparison.Ordinal))
+                    {
+                        lines[i] = b;
+                    }
+                }
+
+                if (lines[i] < 0)
+                {
+                    throw new BalanceLoadException(EconomyFile + ":0: ai_budget.build_lines: unknown building '" + ids[i] + "' (not in " + BuildingsFile + ")");
+                }
+            }
+
+            economy.AiBudget.BuildLines = lines;
             return new BalanceTables(economy, holdings, terrains, buildings, governments);
         }
 
@@ -184,6 +208,80 @@ namespace MK.Sim.Balance
 
             e.PriceIndex = steps;
             price.Done();
+
+            Map retinue = root.Sub("retinue");
+            e.RetinueLimit = TierIntArray(retinue.Sub("limit_by_rank"));
+            e.RetinueHireCost = KeyedArray(retinue.Sub("hire_cost_per_regiment"), RegimentKeys);
+            retinue.Done();
+
+            Map build = root.Sub("construction");
+            for (int lvl = 0; lvl < BuildingDef.MaxLevel; lvl++)
+            {
+                string n = (lvl + 1).ToString(CultureInfo.InvariantCulture);
+                e.ConstructionCost[lvl] = build.Positive("cost_level_" + n);
+                e.ConstructionMonths[lvl] = build.Int("months_level_" + n, 1, 255);
+            }
+
+            e.ConstructionStewardshipDiscount = build.Fraction("stewardship_discount_per_point");
+            e.ConstructionCraftQuarterDiscount = build.Fraction("craft_quarter_discount_per_level");
+            e.ConstructionMinCostShare = build.Fraction("min_cost_share");
+            e.ConstructionQueue = build.Int("queue", 0, RulerRow.ConstructionSlots);
+            build.Done();
+
+            Map debt = root.Sub("debt");
+            e.DebtStageDebtMd12 = debt.Positive("debt_md12");
+            e.DebtStageInsolvencyMd12 = debt.Positive("insolvency_md12");
+            e.DebtStageLimitMd12 = debt.Positive("limit_md12");
+            if (!(e.DebtStageDebtMd12 < e.DebtStageInsolvencyMd12 && e.DebtStageInsolvencyMd12 < e.DebtStageLimitMd12))
+            {
+                throw debt.Error("limit_md12", "stages must increase: debt_md12 < insolvency_md12 < limit_md12");
+            }
+
+            e.DebtScaleMinGrossShare = debt.Fraction("scale_min_gross_share");
+            e.Md12Months = debt.Int("md12_months", 1, 120);
+            debt.Done();
+
+            Map ceremonies = root.Sub("ceremonies");
+            for (int k = 0; k < CeremonyKeys.Length; k++)
+            {
+                Map c = ceremonies.Sub(CeremonyKeys[k]);
+                e.Ceremonies[k] = new CeremonyDef
+                {
+                    GoldMd12 = TierFxArray(c.Sub("gold_md12")),
+                    Piety = TierFxArray(c.Sub("piety")),
+                    PrestigePerRank = c.NonNegative("prestige_per_rank"),
+                    PrestigeRankOffset = c.Int("prestige_rank_offset", 0, 4),
+                };
+                c.Done();
+            }
+
+            ceremonies.Done();
+
+            Map ai = root.Sub("ai_budget");
+            AiBudgetRules rules = e.AiBudget;
+            rules.ReserveMd12 = ai.NonNegative("reserve_md12");
+            rules.ConstructionShare = ai.Fraction("construction_share");
+            rules.ConstructionShareHighStewardship = ai.Fraction("construction_share_high_stewardship");
+            rules.HighStewardship = ai.Int("high_stewardship", 0, 30);
+            rules.MaxPaybackYears = ai.Positive("max_payback_years");
+            rules.BuildLineIds = ai.Str("build_lines").Split('|');
+            for (int i = 0; i < rules.BuildLineIds.Length; i++)
+            {
+                rules.BuildLineIds[i] = rules.BuildLineIds[i].Trim();
+            }
+
+            string hire = ai.Str("hire_regiment");
+            int hireKind = Array.IndexOf(RegimentKeys, hire);
+            if (hireKind < 0)
+            {
+                throw ai.Error("hire_regiment", "unknown regiment '" + hire + "'");
+            }
+
+            rules.HireRegiment = (RegimentKind)hireKind;
+            rules.ArmyShareTarget = TierFxArray(ai.Sub("army_share_target"));
+            rules.ArmyShareMax = TierFxArray(ai.Sub("army_share_max"));
+            rules.SplendidAboveMd12 = TierFxArray(ai.Sub("splendid_above_md12"));
+            ai.Done();
             root.Done();
             return e;
         }
@@ -336,7 +434,7 @@ namespace MK.Sim.Balance
         /// <summary>Parses <c>governments.csv</c>.</summary>
         public static List<GovernmentDef> ParseGovernments(string csv, string file)
         {
-            var t = new Csv(csv, file, "index", "id", "vassal_tax_treasury", "vassal_tax_balance", "vassal_tax_banners", "retinue_gold_mult", "owner", "source");
+            var t = new Csv(csv, file, "index", "id", "vassal_tax_treasury", "vassal_tax_balance", "vassal_tax_banners", "court_min", "max_building_level", "retinue_gold_mult", "owner", "source");
             var list = new List<GovernmentDef>();
             for (int r = 0; r < t.RowCount; r++)
             {
@@ -345,7 +443,16 @@ namespace MK.Sim.Balance
                 {
                     Id = t.UniqueId(r, list, x => x.Id),
                     RetinueGoldMultiplier = t.NonNegative(r, "retinue_gold_mult"),
+                    MaxBuildingLevel = t.Int(r, "max_building_level", 0, BuildingDef.MaxLevel),
                 };
+                string court = t.Str(r, "court_min");
+                int pomp = Array.IndexOf(PompKeys, court);
+                if (pomp < 0)
+                {
+                    throw t.Error(r, "court_min", "unknown court level '" + court + "' (modest, proper, splendid)");
+                }
+
+                g.CourtMinimum = (CourtPomp)pomp;
                 g.VassalTax[(int)VassalContract.Treasury] = t.Fraction(r, "vassal_tax_treasury");
                 g.VassalTax[(int)VassalContract.Balance] = t.Fraction(r, "vassal_tax_balance");
                 g.VassalTax[(int)VassalContract.Banners] = t.Fraction(r, "vassal_tax_banners");

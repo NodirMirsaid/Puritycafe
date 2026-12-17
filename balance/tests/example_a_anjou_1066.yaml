@@ -39,11 +39,12 @@ counties:
       - {kind: temple}
 
 # value — что проверяет тест; spec — число из 11 §6.8, если оно отличается (расхождение описано в note и в README).
+# С S3 (R-14) пример А в 11 §6.8 пересчитан по §6.1/§5.1, расхождений со спекой нет.
 expect:
-  - {line: county_income, county: angers, value: 2.64, spec: 2.73, note: "в примере +8 % Торга применены ко всему графству (2,0 × 1,15 × 1,08); по 11 §6.1 и §5.1 процент Торга — только к налогу города: 0,69 + (1,15 × 1,08 + 0,25) + 0,46 = 2,64"}
+  - {line: county_income, county: angers, value: 2.64}   # 0,69 + (1,15 × 1,08 + 0,25) + 0,46: +8 % Торга — только к налогу города (11 §6.1, §5.1; R-14)
   - {line: county_income, county: saumur, value: 1.12}
-  - {line: domain_income, ruler: geoffrey_iii, value: 4.03, spec: 4.12, note: "следствие строки Анжера: (2,64 + 1,12) × 1,07"}
-  - {line: paid_to_liege, ruler: geoffrey_iii, value: 0.82}
+  - {line: domain_income, ruler: geoffrey_iii, value: 4.03}
+  - {line: paid_to_liege, ruler: geoffrey_iii, value: 0.81}
   - {line: retinue, ruler: geoffrey_iii, value: 1.21}
   - {line: court, ruler: geoffrey_iii, value: 0.10}
-  - {line: net, ruler: geoffrey_iii, value: 1.91, spec: 2.0, note: "следствие строки Анжера; в примере «≈ +2,0»"}
+  - {line: net, ruler: geoffrey_iii, value: 1.91}

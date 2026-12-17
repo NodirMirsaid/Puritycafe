@@ -34,9 +34,9 @@ public class WorldHashTests
         Assert.Equal(FixtureGolden, WorldFixture.Build().World.ComputeHash());
     }
 
-    // Layout v2 (Sprint 2): ruler side table, CountyRow.DevelopmentProgress, HoldingRow buildings.
-    private const ulong EmptyGolden = 16099141594728775205UL;
-    private const ulong FixtureGolden = 12978418435178898320UL;
+    // Layout v3 (Sprint 3, economy v1): CountyRow.Tenure/Region; RulerRow Md12, debt stage, defaults, construction queue.
+    private const ulong EmptyGolden = 3569313875735299910UL;
+    private const ulong FixtureGolden = 2564873777575951685UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()
@@ -73,6 +73,13 @@ public class WorldHashTests
             (w, h) => w.EnsureRuler(h.King).TaxLevel = VassalContract.Treasury,
             (w, h) => w.EnsureRuler(h.King).HeavyCavalry = 1,
             (w, h) => w.EnsureRuler(h.Vassal),
+            (w, h) => w.Counties.Get(h.B).Tenure = CountyTenure.Abstract,
+            (w, h) => w.Counties.Get(h.B).Region = EconomicRegion.MiddleEast,
+            (w, h) => w.EnsureRuler(h.King).Md12 = Fx.FromInt(3),
+            (w, h) => w.EnsureRuler(h.King).DebtStage = DebtStage.Debt,
+            (w, h) => w.EnsureRuler(h.King).Defaults = 1,
+            (w, h) => w.EnsureRuler(h.King).LastDefaultOn = GameDate.FromYmd(870, 1, 1),
+            (w, h) => w.EnsureRuler(h.King).Construction1 = new ConstructionSlot { Holding = h.CastleA, Building = HoldingRow.PackBuilding(1, 1), MonthsLeft = 12, Monthly = Fx.One },
         };
 
         ulong baseline = WorldFixture.Build().World.ComputeHash();

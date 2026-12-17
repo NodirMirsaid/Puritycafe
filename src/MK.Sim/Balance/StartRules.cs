@@ -49,14 +49,34 @@ namespace MK.Sim.Balance
         /// <summary>Starting treasury in months of day-0 net income (МД12 proxy), by tier (index 0 = landless, 1..4 = count..emperor).</summary>
         public int[] TreasuryMonths { get; set; } = new int[5];
 
-        /// <summary>Share of day-0 gross income spent on the starting retinue (11 §10.3).</summary>
-        public Fx RetinueShare { get; set; }
-
         /// <summary>Regiment type of the starting retinue.</summary>
         public RegimentKind RetinueRegiment { get; set; }
 
-        /// <summary>Maximum starting regiments by tier (11 §6.6.1), index 0 = landless.</summary>
-        public int[] RetinueLimit { get; set; } = new int[5];
+        /// <summary>
+        /// Starting regiments by tier (index 0 = landless) [оценка]: about half the rank limit of 11 §6.6.1; trimmed at load to
+        /// the top of the army corridor of 11 §10.3 (<see cref="AiBudgetRules.ArmyShareMax"/>).
+        /// </summary>
+        public int[] RetinueStart { get; set; } = new int[5];
+
+        /// <summary>Economic region of counties without an override (11 §4.6, R-06).</summary>
+        public EconomicRegion RegionDefault { get; set; }
+
+        /// <summary>Per-county economic region overrides (content county ID → region).</summary>
+        public IReadOnlyList<KeyValuePair<string, EconomicRegion>> RegionOverrides { get; set; } = Array.Empty<KeyValuePair<string, EconomicRegion>>();
+
+        /// <summary>Economic region of <paramref name="countyId"/>: its override or <see cref="RegionDefault"/>.</summary>
+        public EconomicRegion RegionFor(string countyId)
+        {
+            for (int i = 0; i < RegionOverrides.Count; i++)
+            {
+                if (string.Equals(RegionOverrides[i].Key, countyId, StringComparison.Ordinal))
+                {
+                    return RegionOverrides[i].Value;
+                }
+            }
+
+            return RegionDefault;
+        }
 
         /// <summary>Development for a density class; throws for an unknown class.</summary>
         public int DevelopmentFor(string densityClass)
@@ -187,6 +207,16 @@ namespace MK.Sim.Balance
             }
 
             r.TerrainAliases = aliases;
+            r.RegionDefault = Region(county, "region_default");
+            var regions = new List<KeyValuePair<string, EconomicRegion>>();
+            foreach (Map m in county.List("region_overrides"))
+            {
+                regions.Add(new KeyValuePair<string, EconomicRegion>(m.Str("county"), Region(m, "region")));
+                m.Str("source");
+                m.Done();
+            }
+
+            r.RegionOverrides = regions;
             county.Done();
 
             Map character = root.Sub("character");
@@ -207,7 +237,6 @@ namespace MK.Sim.Balance
 
             r.GovernmentByFaith = govs;
             r.TreasuryMonths = TierIntArray(realm.Sub("treasury_months"));
-            r.RetinueShare = realm.Fraction("retinue_share");
             string regiment = realm.Str("retinue_regiment");
             int kind = Array.IndexOf(RegimentKeys, regiment);
             if (kind < 0)
@@ -216,10 +245,22 @@ namespace MK.Sim.Balance
             }
 
             r.RetinueRegiment = (RegimentKind)kind;
-            r.RetinueLimit = TierIntArray(realm.Sub("retinue_limit"));
+            r.RetinueStart = TierIntArray(realm.Sub("retinue_start"));
             realm.Done();
             root.Done();
             return r;
+        }
+
+        private static EconomicRegion Region(Map m, string key)
+        {
+            string id = m.Str(key);
+            int k = Array.IndexOf(RegionKeys, id);
+            if (k < 0)
+            {
+                throw m.Error(key, "unknown region '" + id + "' (europe, middle_east)");
+            }
+
+            return (EconomicRegion)k;
         }
     }
 }

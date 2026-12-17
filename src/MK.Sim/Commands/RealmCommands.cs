@@ -198,6 +198,14 @@ namespace MK.Sim.Commands
 
             world.SetTitleHolder(Title, Recipient);
             world.SetLiege(Recipient, Author);
+
+            // A county granted to a real vassal leaves abstract tenure (ADR-S3-01): the named holder replaces the unnamed one.
+            CountyId county = world.Titles.Get(Title).Capital;
+            if (world.Titles.Get(Title).Tier == TitleTier.County && world.Counties.Contains(county) && world.Counties.Get(county).Title == Title)
+            {
+                world.Counties.Get(county).Tenure = CountyTenure.Direct;
+            }
+
             ref CharacterRow rec = ref world.Characters.Get(Recipient);
             rec.Flags |= CharacterFlags.Ruler;
             TitleTier tier = world.Titles.Get(Title).Tier;

@@ -31,8 +31,23 @@ namespace MK.Sim.Economy
         /// <summary>Domain income (11 §6.2).</summary>
         public Fx DomainIncome;
 
-        /// <summary>Income from direct vassals (11 §6.3).</summary>
+        /// <summary>Number of counties held in abstract tenure (ADR-S3-01): not in the domain, pay the vassal share.</summary>
+        public int AbstractCounties;
+
+        /// <summary>Σ county income of the abstract-tenure counties (before the vassal rate).</summary>
+        public Fx AbstractRaw;
+
+        /// <summary>Vassal share paid by the unnamed holders of abstract-tenure counties (part of <see cref="VassalIncome"/>).</summary>
+        public Fx AbstractIncome;
+
+        /// <summary>Income from direct vassals (11 §6.3), including <see cref="AbstractIncome"/>.</summary>
         public Fx VassalIncome;
+
+        /// <summary>МД12 after the pulse (11 §8.1).</summary>
+        public Fx Md12;
+
+        /// <summary>Debt stage after the pulse (11 §8.1).</summary>
+        public DebtStage DebtStage;
 
         /// <summary>Gross income: domain + vassals.</summary>
         public Fx Gross;
@@ -49,14 +64,20 @@ namespace MK.Sim.Economy
         /// <summary>Court upkeep.</summary>
         public Fx CourtUpkeep;
 
+        /// <summary>Construction payments of this month (11 §6.7: price spread evenly over the build time).</summary>
+        public Fx ConstructionSpend;
+
         /// <summary>Prestige gained this month.</summary>
         public Fx PrestigeGain;
 
         /// <summary>Piety gained this month.</summary>
         public Fx PietyGain;
 
-        /// <summary>Total expenses.</summary>
-        public readonly Fx Expenses => RetinueUpkeep + LevyUpkeep + CourtUpkeep;
+        /// <summary>Total expenses (retinue, raised levy, court, construction).</summary>
+        public readonly Fx Expenses => RetinueUpkeep + LevyUpkeep + CourtUpkeep + ConstructionSpend;
+
+        /// <summary>Recurring net used for МД12: gross − liege − retinue − levy − court (construction is investment).</summary>
+        public readonly Fx RecurringNet => Gross - PaidToLiege - RetinueUpkeep - LevyUpkeep - CourtUpkeep;
 
         /// <summary>Net change of gold in peace: gross − liege − retinue − court (11 §6.8 "Сальдо мира").</summary>
         public readonly Fx NetPeace => Gross - PaidToLiege - RetinueUpkeep - CourtUpkeep;
@@ -67,10 +88,10 @@ namespace MK.Sim.Economy
 
     /// <summary>
     /// Monthly realm economy, run on the 1st of every month (07 §4.3 step 5, 11 §2.1): county and domain
-    /// income, vassal shares bottom-up through the liege tree, retinue / raised levy / court expenses,
-    /// treasury accumulation, prestige and piety. Results depend only on the state at the start of the
-    /// pulse (everything is computed first, then applied), so the order of rulers does not matter.
-    /// Scratch buffers are reused between months.
+    /// income, abstract holdings (ADR-S3-01), vassal shares bottom-up through the liege tree, retinue / raised levy /
+    /// court / construction expenses (11 §6.6, §6.7), treasury accumulation, МД12, debt stages (11 §8.1), prestige
+    /// and piety. Results depend only on the state at the start of the pulse (everything is computed first, then
+    /// applied), so the order of rulers does not matter. Scratch buffers are reused between months.
     /// </summary>
     public sealed class EconomySystem : IMonthlySystem
     {
@@ -80,6 +101,7 @@ namespace MK.Sim.Economy
         private int[] _depth = new int[64];
         private readonly List<int> _actors = new List<int>();
         private readonly List<int> _order = new List<int>();
+        private GameDate _date;
 
         /// <summary>Creates the system.</summary>
         public EconomySystem(BalanceTables balance)
@@ -96,6 +118,9 @@ namespace MK.Sim.Economy
             Compute(world, ctx.Date);
             Apply(world);
         }
+
+        /// <summary>Price index of the last <see cref="Compute"/>.</summary>
+        public Fx PriceIndex { get; private set; } = Fx.One;
 
         /// <summary>Ledger of <paramref name="ruler"/> from the last <see cref="Compute"/>; false when it has none.</summary>
         public bool TryGetLedger(CharacterId ruler, out RealmLedger ledger)
@@ -152,6 +177,8 @@ namespace MK.Sim.Economy
             EnsureRulers(world);
             EconomyConstants e = _balance.Economy;
             Fx priceIndex = e.PriceIndexAt(date.Year);
+            PriceIndex = priceIndex;
+            _date = date;
             int n = Math.Max(world.Characters.SlotCount, world.Rulers.Capacity);
             Grow(n);
             Array.Clear(_ledgers, 0, _ledgers.Length);
@@ -178,9 +205,17 @@ namespace MK.Sim.Economy
                 }
 
                 CharacterId holder = world.Titles.Get(c.Title).Holder;
+                bool isAbstract = c.Tenure == CountyTenure.Abstract;
                 if (IsActor(holder))
                 {
-                    _ledgers[holder.Index].DomainCounties++;
+                    if (isAbstract)
+                    {
+                        _ledgers[holder.Index].AbstractCounties++;
+                    }
+                    else
+                    {
+                        _ledgers[holder.Index].DomainCounties++;
+                    }
                 }
 
                 Fx control = EconomyMath.ControlFactor(c);
@@ -204,7 +239,15 @@ namespace MK.Sim.Economy
                         continue;
                     }
 
-                    _ledgers[owner.Index].DomainRaw += EconomyMath.HoldingTax(_balance, h, c) * control;
+                    Fx tax = EconomyMath.HoldingTax(_balance, h, c) * control;
+                    if (isAbstract && owner == holder)
+                    {
+                        // The unnamed holder keeps the holding (and its piety) and pays the vassal share (05 §10.1, 11 §6.3).
+                        _ledgers[owner.Index].AbstractRaw += tax;
+                        continue;
+                    }
+
+                    _ledgers[owner.Index].DomainRaw += tax;
                     _ledgers[owner.Index].PietyGain += _balance.Holding(h.Kind).PietyToOwner;
                 }
             }
@@ -226,6 +269,8 @@ namespace MK.Sim.Economy
                 l.DomainLimit = EconomyMath.DomainLimit(e, ch.Stewardship, l.Tier);
                 l.DomainLimitMultiplier = EconomyMath.DomainLimitMultiplier(e, l.DomainCounties, l.DomainLimit);
                 l.DomainIncome = EconomyMath.DomainIncome(e, l.DomainRaw, ch.Stewardship, l.DomainLimitMultiplier);
+                l.AbstractIncome = EconomyMath.VassalShare(_balance, l.AbstractRaw, world.Rulers.Get(r));
+                l.VassalIncome += l.AbstractIncome;
 
                 int depth = 0;
                 CharacterId up = ch.Liege;
@@ -278,6 +323,19 @@ namespace MK.Sim.Economy
                 l.LevyUpkeep = EconomyMath.LevyUpkeep(e, r.RaisedLevy, priceIndex);
                 l.CourtUpkeep = EconomyMath.CourtUpkeep(e, l.Gross, r.Court, l.Tier);
                 l.PrestigeGain = EconomyMath.MonthlyPrestige(e, r.Court, l.Tier);
+
+                // Construction is paid only while the treasury is above the debt stage «Долг» (11 §8.1: стройки на паузе).
+                if (r.DebtStage < DebtStage.Debt)
+                {
+                    for (int k = 0; k < RulerRow.ConstructionSlots; k++)
+                    {
+                        ConstructionSlot cs = r.GetConstruction(k);
+                        if (cs.IsActive && EconomyMath.IsDomainHolding(world, l.Ruler, cs.Holding))
+                        {
+                            l.ConstructionSpend += cs.Monthly;
+                        }
+                    }
+                }
             }
         }
 
@@ -307,6 +365,110 @@ namespace MK.Sim.Economy
                 r.LastPaidToLiege = l.PaidToLiege;
                 r.LastExpenses = l.Expenses;
                 r.LastBalance = net;
+                AdvanceConstruction(world, id, ref r, r.DebtStage < DebtStage.Debt);
+
+                // МД12 and the debt ladder (11 §8.1).
+                EconomyConstants e = _balance.Economy;
+                r.Md12 = EconomyMath.NextMd12(e, r.Md12, l.RecurringNet);
+                DebtStage before = r.DebtStage;
+                r.DebtStage = EconomyMath.DebtStageOf(e, r.Gold, EconomyMath.DebtScale(e, r.Md12, l.Gross));
+                if (r.DebtStage == DebtStage.Limit)
+                {
+                    if (before != DebtStage.Limit)
+                    {
+                        // Minimal default (11 §8.3): no loans yet, so reaching the limit is the default; remembered for loan rates.
+                        r.Defaults = (byte)Math.Min(byte.MaxValue, r.Defaults + 1);
+                        r.LastDefaultOn = _date;
+                    }
+
+                    DisbandMostExpensive(ref r);
+                }
+
+                l.Md12 = r.Md12;
+                l.DebtStage = r.DebtStage;
+            }
+        }
+
+        /// <summary>
+        /// Disbands one regiment of the kind with the highest upkeep rate (ties: lower kind index), 11 §8.1 «Предел»:
+        /// «автороспуск … дружины по полку в месяц». Returns false when there is no regiment.
+        /// </summary>
+        public bool DisbandMostExpensive(ref RulerRow r)
+        {
+            int best = -1;
+            for (int k = 0; k < _balance.Economy.RetinueUpkeep.Length; k++)
+            {
+                if (r.GetRegiments((RegimentKind)k) > 0 && (best < 0 || _balance.Economy.RetinueUpkeep[k] > _balance.Economy.RetinueUpkeep[best]))
+                {
+                    best = k;
+                }
+            }
+
+            if (best < 0)
+            {
+                return false;
+            }
+
+            r.SetRegiments((RegimentKind)best, (byte)(r.GetRegiments((RegimentKind)best) - 1));
+            return true;
+        }
+
+        // Paid projects advance by one month; a project whose holding left the domain is abandoned (no refund);
+        // a finished project puts the building into the holding.
+        private void AdvanceConstruction(World world, CharacterId ruler, ref RulerRow r, bool paid)
+        {
+            for (int k = 0; k < RulerRow.ConstructionSlots; k++)
+            {
+                ConstructionSlot cs = r.GetConstruction(k);
+                if (!cs.IsActive)
+                {
+                    continue;
+                }
+
+                if (!EconomyMath.IsDomainHolding(world, ruler, cs.Holding))
+                {
+                    r.SetConstruction(k, default);
+                    continue;
+                }
+
+                if (!paid)
+                {
+                    continue;
+                }
+
+                cs.MonthsLeft--;
+                if (cs.MonthsLeft == 0)
+                {
+                    Finish(world, cs);
+                    cs = default;
+                }
+
+                r.SetConstruction(k, cs);
+            }
+        }
+
+        private void Finish(World world, in ConstructionSlot cs)
+        {
+            ref HoldingRow h = ref world.Holdings.Get(cs.Holding);
+            int free = -1;
+            for (int s = 0; s < HoldingRow.BuildingSlots; s++)
+            {
+                ushort packed = h.GetBuilding(s);
+                if ((packed & 0xFF) > 0 && (packed >> 8) == cs.Line)
+                {
+                    h.SetBuilding(s, cs.Building);
+                    return;
+                }
+
+                if ((packed & 0xFF) == 0 && free < 0 && s < _balance.Holding(h.Kind).BuildingSlots)
+                {
+                    free = s;
+                }
+            }
+
+            if (free >= 0)
+            {
+                h.SetBuilding(free, cs.Building);
             }
         }
 

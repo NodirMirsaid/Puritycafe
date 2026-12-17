@@ -55,8 +55,8 @@ namespace MK.Sim
         private long _nextSeq;
 
         /// <summary>
-        /// Creates a simulation with the default v0 pipeline: character lifecycle hook, county control
-        /// growth, county development growth, realm economy. Rebuilds the world indexes once.
+        /// Creates a simulation with the default pipeline: character lifecycle hook, county control
+        /// growth, county development growth, realm economy, AI budget policy. Rebuilds the world indexes once.
         /// </summary>
         public Simulation(World world, BalanceTables balance)
         {
@@ -64,10 +64,12 @@ namespace MK.Sim
             Balance = balance ?? throw new ArgumentNullException(nameof(balance));
             World.RebuildIndexes();
             Economy = new EconomySystem(balance);
+            BudgetAi = new BudgetAiSystem(balance, Economy);
             CharacterMonthly.Add(new CharacterLifecycleSystem());
             CountyMonthly.Add(new ControlGrowthSystem());
             CountyYearly.Add(new DevelopmentGrowthSystem());
             Monthly.Add(Economy);
+            Monthly.Add(BudgetAi);
         }
 
         /// <summary>The simulated world.</summary>
@@ -78,6 +80,9 @@ namespace MK.Sim
 
         /// <summary>The realm economy (also in <see cref="Monthly"/>); its last ledgers are readable.</summary>
         public EconomySystem Economy { get; }
+
+        /// <summary>AI budget policy (11 §12.2), in <see cref="Monthly"/> right after <see cref="Economy"/>; skips player rulers.</summary>
+        public BudgetAiSystem BudgetAi { get; }
 
         /// <summary>Journal of executed commands.</summary>
         public CommandJournal Journal { get; } = new CommandJournal();

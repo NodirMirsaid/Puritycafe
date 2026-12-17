@@ -53,7 +53,10 @@ public class BalanceLoaderTests
     [InlineData(1066, "1.1")]
     [InlineData(1200, "1.35")]
     [InlineData(1300, "1.5")]
-    [InlineData(1347, "1.7")] // jump (ramp 0)
+    [InlineData(1347, "1.5")] // 11 §4.7 (R-07): the plague step starts in 1348
+    [InlineData(1348, "1.5")] // ramp of 2 years: 1.5 → 1.6 → 1.7
+    [InlineData(1349, "1.6")]
+    [InlineData(1350, "1.7")]
     [InlineData(1405, "1.65")]
     [InlineData(1453, "1.6")]
     public void PriceIndex_FollowsSteps(int year, string expected)

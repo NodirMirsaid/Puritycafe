@@ -36,7 +36,7 @@ namespace MK.Sim.Economy
     /// Yearly development growth of a county (11 §4.6), run in the county's yearly bucket:
     /// <c>Δ = (Б + П) × [столица × k] × М_рельефа × М_эпохи × (1 − Обжитость / Предел_рельефа)</c>.
     /// The treasurer (К) and spreading (Р, needs adjacency) terms and the losses come later; the era
-    /// multiplier uses the European column until counties carry a region. Fractional growth accumulates in
+    /// multiplier uses the column of the county's <see cref="CountyRow.Region"/> (R-06). Fractional growth accumulates in
     /// <see cref="CountyRow.DevelopmentProgress"/>.
     /// </summary>
     public sealed class DevelopmentGrowthSystem : ICountyYearlySystem
@@ -70,7 +70,7 @@ namespace MK.Sim.Economy
             }
 
             Fx room = Fx.One - Fx.FromRatio(c.Development, limit);
-            Fx delta = sum * terrain.DevelopmentGrowth * e.EraGrowthAt(ctx.Date.Year) * room;
+            Fx delta = sum * terrain.DevelopmentGrowth * e.EraGrowthAt(ctx.Date.Year, c.Region) * room;
             Fx progress = c.DevelopmentProgress + delta;
             int whole = progress.FloorToInt();
             int dev = Math.Min(limit, c.Development + whole);
