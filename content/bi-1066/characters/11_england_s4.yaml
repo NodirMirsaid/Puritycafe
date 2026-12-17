@@ -5,6 +5,8 @@
 # Неизвестные даты рождения — игровые по 12 §1.4.3 (rule: inferred, is_assumption: true). Все записи — ai_draft (агент r1066).
 # Не включены: Хакон, сын Свейна Годвинсона (после 1064/1065 г. не упоминается), дочь Вигода (имя и дата брака — поздние),
 # Нест, дочь Грифида ап Лливелина (жива ли в 1066 г. — не установлено), Азур «диспенсатор» (отождествления спорны).
+# Ревью s4/r1066-rev: удалён Орм, сын Гамаля (ch.orm_gamal) — надпись в Киркдейле датирует его лишь 1055–1065 гг., а
+# отождествление с одним из многих «Orm» T.R.E. в Йоркшире не однозначно; жив ли на 1.9.1066 — не установлено.
 
 - id: ch.gunhild_g
   names:
@@ -26,7 +28,7 @@
       location: cty.exeter
       liege: null
       court: ch.harold_ii
-  significance: { tier: S3 }
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
   reliability: B
   is_assumption: false
   category: historical
@@ -439,10 +441,11 @@
       note: "Умер в Первом крестовом походе"
     - field: father
       value: "ch.ralph_staller"
-      reliability: A
+      reliability: B
       sources:
         - { src: src.asc, locus: "s.a. 1075 (рукописи D/E)" }
-      note: "ASC: мать — бретонка, отец — англичанин из Норфолка"
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "ASC: мать — бретонка, отец — англичанин из Норфолка, но имени отца не называет; отождествление отца с Ральфом-стальером — вывод историографии [B] (ревью s4/r1066-rev: было A)"
     - field: start_states
       value: "сеньор Гаэля в Бретани"
       reliability: B
@@ -724,9 +727,10 @@
       reliability: A
       sources:
         - { src: src.domesday, locus: "Kent, Surrey, Sussex и др., T.R.E. [проверить]" }
-        - { src: src.asc, locus: "s.a. 1066 (рукопись D) [проверить]" }
+        - { src: src.jw, locus: "s.a. 1067: «Ægelnothum Cantuariensem satrapam» [проверить]" }
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
         - { src: src.clarke1994, locus: "[проверить стр.]" }
-      note: "Весной 1067 г. увезён Вильгельмом в Нормандию вместе с Эдгаром, Эдвином, Моркаром и Вальтеофом"
+      note: "ASC D называет среди увезённых лишь аббата Гластонбери Этельнота; «сатрап» Кента — у Иоанна Вустерского и Гийома Пуатевинского (ревью s4/r1066-rev: ссылка на ASC заменена). Весной 1067 г. увезён Вильгельмом в Нормандию вместе с Эдгаром, Эдвином, Моркаром и Вальтеофом"
   review: { state: ai_draft, authored_by: "agent:r1066" }
 
 - id: ch.maerleswein
@@ -1067,50 +1071,6 @@
         - { src: src.domesday, locus: "Warwickshire, T.R.E. [проверить]" }
         - { src: src.williams1995, locus: "[проверить стр.]" }
       note: "Один из немногих англичан — главных держателей короны в 1086 г. → жив в 1066 г."
-  review: { state: ai_draft, authored_by: "agent:r1066" }
-
-- id: ch.orm_gamal
-  names:
-    period: { lang: ang, text: "Orm" }
-    ru: "Орм"
-    en: "Orm son of Gamal"
-    epithet: "Gamal suna"
-  sex: m
-  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
-  death: "XXXX"
-  culture: anglo_danish
-  faith: chr_latin
-  start_states:
-    "1066":
-      alive: true
-      location: cty.york
-      liege: null
-      court: ch.morcar
-  significance: { tier: S3 }
-  reliability: B
-  is_assumption: false
-  category: historical
-  claims:
-    - field: names
-      value: "Orm Gamal suna"
-      reliability: A
-      sources:
-        - { src: src.okasha1971, locus: "№ 64 (солнечные часы Киркдейла) [проверить]", original_text: "Orm Gamal suna bohte Scs Gregorius minster ... in Eadward dagum cng 7 in Tosti dagum eorl" }
-      note: "Надпись датируется эрлством Тостига (1055–1065)"
-    - field: birth
-      value: "XXXX"
-      reliability: B
-      sources:
-        - { src: src.okasha1971, locus: "№ 64 [проверить]" }
-      note: "Дата рождения неизвестна; игровая — 1021 (строитель церкви в 1055–1065 гг.) [ДОП]"
-    - field: start_states
-      value: "тэн Йоркшира"
-      reliability: B
-      is_assumption: true
-      sources:
-        - { src: src.okasha1971, locus: "№ 64 [проверить]" }
-        - { src: src.domesday, locus: "Yorkshire, T.R.E. («Orm») [проверить]" }
-      note: "Отождествление с держателем T.R.E. и жизнь на 1.9.1066 — класс B"
   review: { state: ai_draft, authored_by: "agent:r1066" }
 
 - id: ch.ligulf

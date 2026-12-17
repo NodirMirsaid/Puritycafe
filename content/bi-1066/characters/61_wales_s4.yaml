@@ -20,7 +20,7 @@
       location: cty.gwynedd
       liege: null
       court: null
-  significance: { tier: S3 }
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
   reliability: A
   is_assumption: false
   category: historical
@@ -42,7 +42,7 @@
       reliability: B
       sources:
         - { src: src.byt, locus: "s.a. 1069 [проверить]" }
-      note: "Битва при Мехайне против Бледдина и Ривалона"
+      note: "Битва при Мехайне против Бледдина и Ривалона: Маредид умер от холода во время бегства (Брут)"
     - field: father
       value: "ch.gruffudd_ap_llywelyn"
       reliability: A
@@ -56,11 +56,11 @@
       note: "Где жил в 1066 г., не известно; помещён в Гвинед [ИГРА]"
   review: { state: ai_draft, authored_by: "agent:r1066" }
 
-- id: ch.idwal_ag
+- id: ch.ithel_ag
   names:
-    period: { lang: wlm, text: "Idwal" }
-    ru: "Идвал ап Грифид"
-    en: "Idwal ap Gruffudd"
+    period: { lang: wlm, text: "Ithel" }
+    ru: "Итель ап Грифид"
+    en: "Ithel ap Gruffudd"
     epithet: "ap Gruffudd"
   sex: m
   birth: { edtf: "[..1064]", game: "1050-07-01", rule: inferred, is_assumption: true }
@@ -74,17 +74,18 @@
       location: cty.gwynedd
       liege: null
       court: null
-  significance: { tier: S3 }
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
   reliability: A
   is_assumption: false
   category: historical
   claims:
     - field: names
-      value: "Idwal ap Gruffudd"
+      value: "Ithel ap Gruffudd"
       reliability: A
       sources:
-        - { src: src.byt, locus: "s.a. 1069 [проверить]" }
-        - { src: src.ac, locus: "s.a. 1069/1070 [проверить]" }
+        - { src: src.byt, locus: "s.a. 1069: «Maredudd ac Ithel, meibion Gruffudd» [проверить]" }
+        - { src: src.lloyd1911, locus: "[проверить стр.]" }
+      note: "Ревью s4/r1066-rev: в черновике было «Idwal»; Брут называет второго сына Ithel, Annales Cambriae — «filii Grifini» без имён"
     - field: birth
       value: "[..1064]"
       reliability: A
@@ -96,7 +97,7 @@
       reliability: B
       sources:
         - { src: src.byt, locus: "s.a. 1069 [проверить]" }
-      note: "Битва при Мехайне против Бледдина и Ривалона"
+      note: "Битва при Мехайне против Бледдина и Ривалона: Итель пал в бою (Брут)"
     - field: father
       value: "ch.gruffudd_ap_llywelyn"
       reliability: A

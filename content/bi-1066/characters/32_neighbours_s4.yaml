@@ -83,7 +83,7 @@
       location: null
       liege: null
       court: ch.baldwin_v_fl
-  significance: { tier: S3 }
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
   reliability: A
   is_assumption: false
   category: historical
@@ -139,7 +139,7 @@
       location: null
       liege: null
       court: ch.baldwin_v_fl
-  significance: { tier: S3 }
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
   reliability: B
   is_assumption: false
   category: historical
@@ -256,7 +256,7 @@
       location: null
       liege: null
       court: null
-  significance: { tier: S3 }
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
   reliability: B
   is_assumption: false
   category: historical
@@ -725,7 +725,7 @@
       reliability: A
       sources:
         - { src: src.fliche1912, locus: "[проверить стр.]" }
-      note: "Подпись «ANA ΡΗΙΝΑ» на грамоте 1063 г. [проверить]"
+      note: "Кириллическая подпись «АНА РЪИНА» на грамоте 1063 г. для Сен-Креспена в Суассоне [проверить]"
     - field: birth
       value: "XXXX"
       reliability: B
