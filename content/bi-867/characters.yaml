@@ -177,6 +177,7 @@
   sex: m
   birth: "XXXX"
   death: "0846"
+  father: ch.aed_oirdnide
   dynasty: dyn.cenel_eogain
   culture: irish
   faith: chr_united
@@ -204,6 +205,13 @@
       reliability: A
       sources:
         - { src: src.au, locus: "s.a. 846" }
+    - field: father
+      value: "ch.aed_oirdnide"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 846 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "«Niall mac Áeda» — сын Аэда Ойрдниде (†819); связь добавлена потоком s3/roster-celt"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии" }
 
 - id: ch.mael_sechnaill
@@ -214,6 +222,9 @@
   sex: m
   birth: "XXXX"
   death: "0862"
+  father: ch.mael_ruanaid
+  spouses:
+    - { id: ch.land, type: marriage, reliability: B }
   dynasty: dyn.clann_cholmain
   culture: irish
   faith: chr_united
@@ -241,6 +252,18 @@
       sources:
         - { src: src.au, locus: "s.a. 862" }
       note: "Верховный король; день смерти в пакете не используется"
+    - field: father
+      value: "ch.mael_ruanaid"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+      note: "Патроним «mac Máele Ruanaid»; связь добавлена потоком s3/roster-celt"
+    - field: spouses
+      value: "ch.land"
+      reliability: B
+      sources:
+        - { src: src.banshenchas, locus: "[проверить]" }
+      note: "Ланд, дочь Дунгала, — мать Фланна Синны (B, «Баншенхас»)"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии (отец Фланна Синны)" }
 
 - id: ch.aethelred_i
@@ -1166,7 +1189,7 @@
   names:
     period: { lang: ang, text: "Ingwær" }
     ru: "Ивар"
-    en: "Ímar / Ivar"
+    en: "Ingwær / Ímar"
   sex: m
   birth: { edtf: "[0820..0840]", rule: interval_mid, is_assumption: true }
   death: "0873"
@@ -1181,7 +1204,7 @@
       court: ch.imar
   significance: { tier: S0 }
   reliability: B
-  is_assumption: false
+  is_assumption: true
   category: historical
   claims:
     - field: names
@@ -1189,15 +1212,21 @@
       reliability: A
       sources:
         - { src: src.asc, locus: "s.a. 878" }
+      note: "Форма эпохи — по ASC (Ingwær; в рукописи A s.a. 878 — «Inwæres», род. п.; у Этельвеарда — «Igwar»: варианты написания по рукописям [проверить]). Сагская форма «Ívarr» засвидетельствована позже и в names.period не используется (H-02). Класс A относится к имени в ASC"
+    - field: names
+      value: "Ímar"
+      reliability: C
+      sources:
         - { src: src.au, locus: "s.a. 863, 873" }
-      note: "Форма эпохи — из ASC (Inwær/Ingwær [проверить написание по рукописям]); AU: Ímar; «Ívarr» — нормализованная форма саг, только кодекс (ревью H-02). Класс A относится к имени в ASC; тождество с Имаром — отдельное утверждение existence (C)"
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "Форма AU; относится к этому лицу только через тождество Ingwær = Ímar (см. existence, C)"
     - field: existence
       value: "Ingwær (ASC) = Ímar (AU)"
       reliability: C
       sources:
         - { src: src.downham2007, locus: "[проверить]" }
         - { src: src.au, locus: "s.a. 863, 871, 873" }
-      note: "12 §1.4.4: одно лицо в данных, класс тождества C (ревью H-01)"
+      note: "12 §1.4.4: одно лицо в данных, класс тождества C (ревью H-01); решение занести в identity_decisions.yaml, когда файл появится"
     - field: birth
       value: "[0820..0840]"
       reliability: C
@@ -1206,10 +1235,10 @@
       note: "Интервал — допущение [ДОП]"
     - field: death
       value: "0873"
-      reliability: A
+      reliability: C
       sources:
         - { src: src.au, locus: "s.a. 873" }
-      note: "AU: «Ímar, король северян всей Ирландии и Британии, окончил жизнь» (для Имара — A)"
+      note: "AU: «Ímar, король северян всей Ирландии и Британии, окончил жизнь». Для Имара — A; для Ивара (Ingwær) дата следует только из тождества — C (H-01)"
     - field: start_states
       value: "cty.york"
       reliability: B
@@ -1217,7 +1246,7 @@
         - { src: src.asc, locus: "s.a. 867" }
         - { src: src.symeon, locus: "Historia regum s.a. 867 [проверить]" }
         - { src: src.abbo, locus: "[проверить]" }
-      note: "Взятие Йорка войском 1.11.866 — A; предводительство Ивара — по Аббону и поздним источникам, поэтому утверждение в целом B (ревью H-01)"
+      note: "Взятие Йорка войском 1.11.866 — A (ASC); предводительство Ивара — по Аббону (описывает его в Восточной Англии в 869 г.) и поздним источникам, поэтому утверждение в целом B (H-01; ревью R-RE-07: набор источников сверить)"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "«Сын Рагнара» — сага (C), в симуляции не используется" }
 
 - id: ch.halfdan
@@ -1239,7 +1268,7 @@
       court: ch.imar
   significance: { tier: S1 }
   reliability: A
-  is_assumption: false
+  is_assumption: true
   category: historical
   claims:
     - field: names
@@ -1247,7 +1276,7 @@
       reliability: A
       sources:
         - { src: src.asc, locus: "s.a. 871, 875, 876" }
-      note: "Форма эпохи — из ASC; «Hálfdan» — нормализованная древнескандинавская форма, только кодекс (ревью H-02)"
+      note: "Форма эпохи — по ASC; «Hálfdan» — нормализованная древнескандинавская (сагская) форма, в names.period не используется, только кодекс (H-02)"
     - field: birth
       value: "XXXX"
       reliability: A
@@ -1260,7 +1289,7 @@
       sources:
         - { src: src.au, locus: "s.a. 877 [проверить]" }
         - { src: src.asc, locus: "s.a. 876" }
-      note: "Последнее надёжное упоминание — ASC s.a. 876 (раздел земель Нортумбрии); смерть в 877 г. — только через отождествление с «Альбанном», убитым у Страйнгфорд-Лох (AU), — C (ревью H-03)"
+      note: "Последнее надёжное упоминание — ASC s.a. 876 (раздел земель Нортумбрии). Год 877 следует только из отождествления с «Альбанном», убитым у Страйнгфорд-Лох (AU), — C (H-03)"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Брат Ивара (ASC s.a. 878, B) — родство без общего отца в пакете не моделируется" }
 
 - id: ch.ubba
@@ -1653,7 +1682,7 @@
     ru: "Артгал"
     en: "Artgal"
   sex: m
-  birth: { edtf: "XXXX", game: "0825-07-01", rule: inferred, is_assumption: true }
+  birth: { edtf: "XXXX", game: "0827-07-01", rule: inferred, is_assumption: true }
   death: "0872"
   dynasty: dyn.alt_clut
   culture: cumbric
@@ -1681,7 +1710,7 @@
       reliability: A
       sources:
         - { src: src.au, locus: "s.a. 872" }
-      note: "Дата рождения неизвестна; игровая — рождение сына Руна (≈ 845) − 20 лет"
+      note: "Дата рождения неизвестна; игровая — рождение сына Руна (≈ 845) − 18 лет по 12 §1.4.3 (отец ≤ C − 18, ближайшее значение; H-09)"
     - field: death
       value: "0872"
       reliability: A
@@ -1823,7 +1852,7 @@
     ru: "Ангарад"
     en: "Angharad ferch Meurig"
   sex: f
-  birth: { edtf: "XXXX", game: "0842-07-01", rule: inferred, is_assumption: true }
+  birth: { edtf: "XXXX", game: "0826-07-01", rule: inferred, is_assumption: true }
   death: "XXXX"
   spouses:
     - { id: ch.rhodri_mawr, type: marriage, reliability: B }
@@ -1852,7 +1881,7 @@
       reliability: B
       sources:
         - { src: src.ce2013, locus: "[проверить]" }
-      note: "Дата рождения неизвестна; игровая — 25 лет на старте (супруга)"
+      note: "Дата рождения неизвестна. Игровая 826 выведена от детей Родри по 12 §1.4.3 (H-04): Анарауд ≈ 850, Каделл ≈ 852, Гуриад ≈ 858 → мать ∈ [818; 834], середина — 826. Прежнее значение 842 (25 лет супруге) противоречило материнству"
     - field: spouses
       value: "ch.rhodri_mawr"
       reliability: B
@@ -2336,6 +2365,7 @@
   birth: "[0847,0848]"
   death: "0916-05-25"
   father: ch.mael_sechnaill
+  mother: ch.land
   dynasty: dyn.clann_cholmain
   culture: irish
   faith: chr_united
@@ -2371,6 +2401,13 @@
       reliability: A
       sources:
         - { src: src.au, locus: "s.a. 916" }
+    - field: mother
+      value: "ch.land"
+      reliability: B
+      sources:
+        - { src: src.banshenchas, locus: "[проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Мать — Ланд, дочь Дунгала, сестра Кербалла Осрайгского (B); связь добавлена потоком s3/roster-celt"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.donnchad_mide
@@ -2476,6 +2513,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "0822-07-01", rule: inferred, is_assumption: true }
   death: "0888"
+  father: ch.dungal_osraige
   dynasty: dyn.osraige
   culture: irish
   faith: chr_united
@@ -2513,6 +2551,13 @@
         - { src: src.au, locus: "s.a. 888" }
         - { src: src.fai, locus: "[проверить]" }
       note: "Король Осрайге 842–888; детали «Фрагментарных анналов» — C"
+    - field: father
+      value: "ch.dungal_osraige"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 842 [проверить]" }
+        - { src: src.cgh, locus: "Osraige [проверить]" }
+      note: "Патроним «mac Dúnlainge» передаёт имя отца Дунгала (Dúngal/Dúnlang) мак Фергайле, короля Осрайге (†842); связь добавлена потоком s3/roster-celt"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.cenn_faelad
@@ -2569,8 +2614,9 @@
     ru: "Дунлайнг"
     en: "Dúnlaing mac Muiricáin"
   sex: m
-  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  birth: { edtf: "XXXX", game: "0831-07-01", rule: inferred, is_assumption: true }
   death: "0869"
+  father: ch.muirecan
   dynasty: dyn.ui_dunlainge
   culture: irish
   faith: chr_united
@@ -2596,7 +2642,7 @@
       reliability: B
       sources:
         - { src: src.au, locus: "s.a. 869 [проверить]" }
-      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+      note: "Дата рождения неизвестна; игровая 831 — рождение сына Айлиля (≤ 849) − 18 лет по 12 §1.4.3 (поток s3/roster-celt; было 837)"
     - field: death
       value: "0869"
       reliability: B
@@ -2609,6 +2655,13 @@
       sources:
         - { src: src.au, locus: "s.a. 869 [проверить]" }
       note: "Король Лейнстера [проверить начало правления]"
+    - field: father
+      value: "ch.muirecan"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 863, 869 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Сын Муйрекана мак Диармата (†863), ветвь Уи Фаэлайн; связь добавлена потоком s3/roster-celt"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.conchobar_connacht
@@ -2617,8 +2670,9 @@
     ru: "Конхобар"
     en: "Conchobar mac Taidg Móir"
   sex: m
-  birth: { edtf: "XXXX", game: "0813-07-01", rule: inferred, is_assumption: true }
+  birth: { edtf: "XXXX", game: "0810-07-01", rule: inferred, is_assumption: true }
   death: "0882"
+  father: ch.tadg_mor
   dynasty: dyn.ui_briuin
   culture: irish
   faith: chr_united
@@ -2644,7 +2698,7 @@
       reliability: A
       sources:
         - { src: src.au, locus: "s.a. 882" }
-      note: "Дата рождения неизвестна; игровая — начало правления (833) − 20 лет"
+      note: "Дата рождения неизвестна; игровая 810 — не позже смерти отца Тайдга (810) по 12 §1.4.3 (ограничение сильнее, чем начало правления 833 − 20; поток s3/roster-celt, было 813)"
     - field: death
       value: "0882"
       reliability: A
@@ -2656,6 +2710,13 @@
       sources:
         - { src: src.au, locus: "s.a. 882" }
       note: "Король Коннахта 833–882"
+    - field: father
+      value: "ch.tadg_mor"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 882" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Патроним «mac Taidg» — сын Тайдга Мора мак Муйргиуса (†810); связь добавлена потоком s3/roster-celt"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.lethlobar

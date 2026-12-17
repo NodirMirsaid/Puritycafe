@@ -1,0 +1,50 @@
+# Дополнительные рода Уэльса и Ирландии для ростера bi-867 (12 §5.4). Поток s3/roster-celt.
+# Тип названия: contemporary — родовое имя эпохи; conventional — условное название (родство членов не доказано).
+
+- id: dyn.loigis
+  name_ru: "Лойгис (Лаигси)"
+  name_type: contemporary
+  founder: null
+  founder_legendary: true
+  leit_names: [ "Кеннетиг", "Гайтине" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 903 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Народ и королевство Лойгис (Loíges), ныне графство Лиишь; эпоним Лугайд Лойгсе легендарен (C)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: dyn.dal_fiatach
+  name_ru: "Дал Фиатах"
+  name_type: contemporary
+  founder: null
+  founder_legendary: true
+  leit_names: [ "Каталан", "Аэд", "Айнбит" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Правящий род Улада (Даунпатрик), соперник Дал нАраиде; эпоним Фиатах Финд легендарен (C)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: dyn.powys
+  name_ru: "дом Поуиса"
+  name_type: conventional
+  founder: null
+  founder_legendary: true
+  leit_names: [ "Кинген", "Каделл", "Элисед" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.eliseg, locus: "[проверить строку]" }
+        - { src: src.ac, locus: "s.a. 854 [проверить]" }
+      note: "Королевский дом Поуиса до смерти Кингена (854/855); ранние колена надписи Элисега легендарны (C)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }

@@ -741,15 +741,14 @@
 
 - id: src.banshenchas
   class: P3
-  title_orig: "Banshenchas (ed. M. E. Dobbs, 'The Ban-shenchus', Revue Celtique 47–49, 1930–1932)"
-  title_ru: "«Banshenchas» («Предания о женщинах»), ирландский стихотворный и прозаический свод о жёнах и матерях королей (XII в.)"
+  title_orig: "Banshenchas (stanzaic version by Gilla Mo Dutu Úa Caiside, 1147, and prose version); ed. Margaret E. Dobbs, 'The Ban-shenchus', Revue Celtique 47–49 (1930–1932)"
+  title_ru: "«Баншенхас» («Предания о женщинах»), ирландский свод о жёнах и матерях королей: стихотворная (1147) и прозаическая версии; изд. М. Доббс (1930–1932)"
   composed: "стихотворная версия — 1147 (Гилла Мо Дуту Уа Кайсиде); прозаическая — позднее"
   coverage: { region: ["Ирландия, Альба"] }
-  bias_ru: "Генеалогическая литература XII в.; браки и материнство королев IX в. — реконструкция составителя, класс C без подтверждения анналами"
-  edition_policy: "Локус — том «Revue Celtique» и страница издания Доббс [проверить]"
-  licence_note: "Оригинал — PD; статус издания 1930-х — проверить"
-  review: { state: ai_draft, authored_by: "agent:names" }
-
+  bias_ru: "Генеалогическая литература XII в.; браки и материнство королев IX в. — реконструкция составителя: без подтверждения анналами не выше B, при расхождении с анналами — C; хронология браков не указана"
+  edition_policy: "Локус — строфа (стихотворная версия) или раздел (прозаическая версия), том «Revue Celtique» и страница издания Доббс [проверить]"
+  licence_note: "Оригинал — PD; статус охраны издания и перевода Доббс — проверить"
+  review: { state: ai_draft, authored_by: "agent:names", notes: "Объединено при интеграции s3: одинаковый id добавили потоки s3/names и s3/roster-celt" }
 - id: src.ann_vedastini
   class: P1
   title_orig: "Annales Vedastini (in: Annales Xantenses et Annales Vedastini, ed. B. von Simson, MGH SRG 12, 1909)"
@@ -827,3 +826,53 @@
   edition_policy: "Локус — страница статьи [проверить]"
   licence_note: "Под охраной авторского права; цитаты не копируются"
   review: { state: ai_draft, authored_by: "agent:roster-en" }
+
+# --- added by s3/roster-celt ---
+# Реальные издания и исследования для ростера Уэльса, Альбы, Ирландии и северян (поток s3/roster-celt).
+# Выходные данные даны по памяти агента: историку сверить с каталогом библиотеки (state: ai_draft).
+
+- id: src.cgh
+  class: P2
+  title_orig: "M. A. O'Brien (ed.), Corpus Genealogiarum Hiberniae, vol. I (Dublin: Dublin Institute for Advanced Studies, 1962)"
+  title_ru: "М. А. О'Брайен (изд.), «Corpus Genealogiarum Hiberniae», т. I (1962) — свод ирландских генеалогий"
+  composed: "Генеалогические тексты VIII–XII вв.; рукописи Rawlinson B 502, Book of Leinster и др.; издание 1962"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Генеалогии составлены в интересах правящих родов XI–XII вв.; ранние колена легендарны; для IX в. родство ветвей — класс B"
+  edition_policy: "Локус — раздел генеалогии (род) и страница издания [проверить]"
+  licence_note: "Тексты — PD; издание под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+# src.banshenchas — общий с блоком s3/names выше (дубль id объединён при интеграции).
+
+- id: src.herbert1988
+  class: S
+  title_orig: "Máire Herbert, Iona, Kells, and Derry: The History and Hagiography of the Monastic Familia of Columba (Oxford: Clarendon Press, 1988)"
+  title_ru: "М. Херберт, «Иона, Келс и Дерри: история и агиография монашеской общины Колумбы» (1988)"
+  composed: "1988"
+  coverage: { region: ["Иона, Келс, Ирландия, Альба"] }
+  bias_ru: "Исследование общины Колумбы; список аббатов Ионы IX в. реконструирован по анналам"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: src.bartrum1993
+  class: R
+  title_orig: "P. C. Bartrum, A Welsh Classical Dictionary: People in History and Legend up to about A.D. 1000 (Aberystwyth: National Library of Wales, 1993)"
+  title_ru: "П. К. Бартрум, «Валлийский классический словарь: лица истории и легенды до ≈ 1000 г.» (1993)"
+  composed: "1993"
+  coverage: { region: ["Уэльс, Стратклайд, Корнуолл"] }
+  bias_ru: "Справочник; сводит анналы с поздними генеалогиями, поэтому родство по нему — не выше B без раннего источника"
+  edition_policy: "Локус — статья (заглавное имя)"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: src.eliseg
+  class: P1/P2
+  title_orig: "Inscription of the Pillar of Eliseg (Llantysilio-yn-Iâl, Denbighshire), set up by Concenn (Cyngen) of Powys; text known from Edward Lhuyd's transcription (1696); V. E. Nash-Williams, The Early Christian Monuments of Wales (1950), no. 182 [проверить номер]"
+  title_ru: "Надпись на столпе Элисега (Поуис, IX в.), поставленном Кингеном ап Каделлом; текст — по списку Э. Ллуйда (1696)"
+  composed: "Первая половина IX в. (при Кингене, †854/855); надпись ныне почти не читается"
+  coverage: { region: ["Поуис"] }
+  bias_ru: "Династическая надпись: прославляет предков Кингена; ранние колена легендарны; текст известен только по копии XVII в."
+  edition_policy: "Локус — строка надписи по изданию Нэша-Уильямса [проверить]"
+  licence_note: "Текст — PD"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }

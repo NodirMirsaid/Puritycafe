@@ -1,0 +1,756 @@
+# Ирландия: дополнение ростера bi-867 на 1 января 867 г. (12 §2.1.8, §1.3, §1.4). Поток s3/roster-celt.
+# Только реальные лица, известные по анналам (AU, AI, CS, AFM — со сдвигом дат) и генеалогиям.
+# Неизвестные даты рождения выведены по 12 §1.4.3 (rule: inferred, is_assumption: true).
+# Номера статей анналов не указаны: локус — год статьи (s.a.) по стандартной хронологии AU; все локусы — к сверке.
+# Лица, о которых нет уверенности (существование или роль на 1.1.867), сюда не включены — см. docs/dev/s3-roster-celt.md.
+
+# ---------------------------------------------------------------------------------------------------------------
+# Мёртвые записи для генеалогии (12 §2.0)
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.aed_oirdnide
+  names:
+    period: { lang: sga, text: "Áed mac Néill" }
+    ru: "Аэд Ойрдниде"
+    en: "Áed Oirdnide"
+  sex: m
+  birth: "XXXX"
+  death: "0819"
+  dynasty: dyn.cenel_eogain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Áed mac Néill"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 819 [проверить]" }
+      note: "Форма эпохи — по AU («Áed mac Néill»). Прозвище «Ойрдниде» («Помазанный») — из поздней традиции, поэтому только в ru [проверить] (ревью: H-02)"
+    - field: death
+      value: "0819"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 819 [проверить]" }
+      note: "Король Айлеха, верховный король (797–819)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Ниалла Кайлле, дед Аэда Финдлиаха" }
+
+- id: ch.mael_ruanaid
+  names:
+    period: { lang: sga, text: "Máel Ruanaid mac Donnchada" }
+    ru: "Маэл Руанайд мак Доннхада"
+    en: "Máel Ruanaid mac Donnchada"
+  sex: m
+  birth: "XXXX"
+  death: "0843"
+  dynasty: dyn.clann_cholmain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Ruanaid mac Donnchada"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 843 [проверить]" }
+    - field: death
+      value: "0843"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 843 [проверить]" }
+      note: "Король Миде; в некрологе AU, возможно, «полукороль Миде» (leth-rí) [проверить титулование в статье AU]"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Маэла Сехнайлла, дед Фланна Синны" }
+
+- id: ch.dungal_osraige
+  names:
+    period: { lang: sga, text: "Dúngal mac Fergaile" }
+    ru: "Дунгал мак Фергайле"
+    en: "Dúngal mac Fergaile"
+  sex: m
+  birth: "XXXX"
+  death: "0842"
+  dynasty: dyn.osraige
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dúngal mac Fergaile"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 842 [проверить]" }
+      note: "Варианты имени: Dúngal / Dúnlang; от него патроним Кербалла «mac Dúnlainge»"
+    - field: death
+      value: "0842"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 842 [проверить]" }
+      note: "Король Осрайге; преемник — сын Кербалл (842)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Кербалла и Ланд" }
+
+- id: ch.muirecan
+  names:
+    period: { lang: sga, text: "Muirecán mac Diarmata" }
+    ru: "Муйрекан мак Диармата"
+    en: "Muirecán mac Diarmata"
+  sex: m
+  birth: "XXXX"
+  death: "0863"
+  dynasty: dyn.ui_dunlainge
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Muirecán mac Diarmata"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 863 [проверить]" }
+    - field: death
+      value: "0863"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 863 [проверить]" }
+      note: "Король Нааса и Ойртир-Лифе, убит язычниками (северянами); ветвь Уи Фаэлайн"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Дунлайнга, Домналла и Кербалла" }
+
+- id: ch.mael_gualae
+  names:
+    period: { lang: sga, text: "Máel Gualae mac Donngaile" }
+    ru: "Маэл Гуалаэ мак Доннгайле"
+    en: "Máel Gualae mac Donngaile"
+  sex: m
+  birth: "XXXX"
+  death: "0859"
+  dynasty: dyn.eoganachta
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Gualae mac Donngaile"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 859 [проверить]" }
+    - field: death
+      value: "0859"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 859 [проверить]" }
+        - { src: src.ai, locus: "[проверить]" }
+      note: "Король Мунстера, побит камнями северянами; ветвь Эоганахты — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Дуб Лахтны" }
+
+- id: ch.tadg_mor
+  names:
+    period: { lang: sga, text: "Tadg mac Muirgiusa" }
+    ru: "Тайдг Мор мак Муйргиуса"
+    en: "Tadg Mór mac Muirgiusa"
+  sex: m
+  birth: "XXXX"
+  death: "0810"
+  dynasty: dyn.ui_briuin
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Tadg mac Muirgiusa"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 810 [проверить]" }
+      note: "Прозвище «Мор» («Великий») — генеалогическое [проверить]"
+    - field: death
+      value: "0810"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 810 [проверить]" }
+      note: "Король Коннахта"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Конхобара мак Тайдг" }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Миде и Осрайге: семья Маэла Сехнайлла и Кербалла
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.land
+  names:
+    period: { lang: sga, text: "Land ingen Dúngaile" }
+    ru: "Ланд"
+    en: "Land ingen Dúngaile"
+  sex: f
+  birth: { edtf: "XXXX", game: "0819-07-01", rule: inferred, is_assumption: true }
+  death: "0890"
+  father: ch.dungal_osraige
+  spouses:
+    - { id: ch.mael_sechnaill, type: marriage, to: "0862", reliability: B }
+  dynasty: dyn.osraige
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Land ingen Dúngaile"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 890 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 890 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 819 — мать Фланна Синны (847/848): ∈ [807; 831], середина (12 §1.4.3)"
+    - field: death
+      value: "0890"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 890 [проверить]" }
+      note: "Умерла как «королева короля Тары» [проверить формулировку]"
+    - field: father
+      value: "ch.dungal_osraige"
+      reliability: B
+      sources:
+        - { src: src.banshenchas, locus: "[проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Дочь Дунгала, сестра Кербалла мак Дунлайнге"
+    - field: spouses
+      value: "ch.mael_sechnaill"
+      reliability: B
+      sources:
+        - { src: src.banshenchas, locus: "[проверить]" }
+      note: "Жена Маэла Сехнайлла (†862), мать Фланна Синны. По «Баншенхас» затем жена Аэда Финдлиаха (B): дата брака неизвестна, в симуляции не моделируется (иначе — второй брак Аэда на 1.1.867, VAL-C10)"
+    - field: start_states
+      value: "cty.mide"
+      reliability: C
+      sources:
+        - { src: src.banshenchas, locus: "[проверить]" }
+      note: "Местонахождение на 1.1.867 не засвидетельствовано: вдова короля Миде при сыне — допущение [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Лейнстер: Уи Дунлайнге (ветвь Уи Фаэлайн) и Лойгис
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.ailill_mac_dunlainge
+  names:
+    period: { lang: sga, text: "Ailill mac Dúnlainge" }
+    ru: "Айлиль мак Дунлайнге"
+    en: "Ailill mac Dúnlainge"
+  sex: m
+  birth: { edtf: "XXXX", game: "0849-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  father: ch.dunlaing
+  dynasty: dyn.ui_dunlainge
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+      court: ch.dunlaing
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ailill mac Dúnlainge"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 849 — король Лейнстера к 869 → 869 − 20 (12 §1.4.3)"
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить]" }
+      note: "Король Лейнстера, убит северянами"
+    - field: father
+      value: "ch.dunlaing"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Патроним «mac Dúnlainge»; отождествление отца с Дунлайнгом мак Муйрекайном (†869) — B"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: ch.domnall_mac_muirecain
+  names:
+    period: { lang: sga, text: "Domnall mac Muirecáin" }
+    ru: "Домналл мак Муйрекайн"
+    en: "Domnall mac Muirecáin"
+  sex: m
+  birth: { edtf: "[..0864]", game: "0851-07-01", rule: inferred, is_assumption: true }
+  death: "0884"
+  father: ch.muirecan
+  dynasty: dyn.ui_dunlainge
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+      court: ch.dunlaing
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Domnall mac Muirecáin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 884 [проверить]" }
+    - field: birth
+      value: "[..0864]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 863, 884 [проверить]" }
+      note: "Дата рождения неизвестна; не позже 864 (отец †863). Игровая 851 — король Лейнстера с 871 [проверить] → 871 − 20 (12 §1.4.3)"
+    - field: death
+      value: "0884"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 884 [проверить]" }
+      note: "Король Лейнстера, убит своими [проверить формулировку]"
+    - field: father
+      value: "ch.muirecan"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 884 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Брат Дунлайнга и Кербалла мак Муйрекайна (B)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: ch.cerball_mac_muirecain
+  names:
+    period: { lang: sga, text: "Cerball mac Muirecáin" }
+    ru: "Кербалл мак Муйрекайн"
+    en: "Cerball mac Muirecáin"
+  sex: m
+  birth: { edtf: "[..0864]", game: "0858-07-01", rule: inferred, is_assumption: true }
+  death: "0909"
+  father: ch.muirecan
+  dynasty: dyn.ui_dunlainge
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+      court: ch.dunlaing
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cerball mac Muirecáin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 909 [проверить]" }
+    - field: birth
+      value: "[..0864]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 863, 909 [проверить]" }
+      note: "Не позже 864 (отец убит в 863), поэтому жив на 1.1.867. Игровая 858 — [ДОП]: король Лейнстера с 885 даёт ≤ 865, ближайшее к ограничению отца с запасом"
+    - field: death
+      value: "0909"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 909 [проверить]" }
+      note: "Король Лейнстера (885–909)"
+    - field: father
+      value: "ch.muirecan"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 909 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Сын Муйрекана мак Диармата (B)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Позднее — муж Гормлайт, дочери Фланна Синны (B); брак после 867, не моделируется" }
+
+- id: ch.cennetig_mac_gaithine
+  names:
+    period: { lang: sga, text: "Cennétig mac Gaíthíne" }
+    ru: "Кеннетиг мак Гайтине"
+    en: "Cennétig mac Gaíthíne"
+  sex: m
+  birth: { edtf: "XXXX", game: "0847-07-01", rule: inferred, is_assumption: true }
+  death: "0903"
+  dynasty: dyn.loigis
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.osraige
+      liege: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cennétig mac Gaíthíne"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867, 903 [проверить]" }
+      note: "AU s.a. 867: «сын Гайтине» вместе с Маэлом Кьярайном мак Ронайном сжёг крепость Амлаиба в Клуайн-Долкайн"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 847 — первое упоминание в роли (867) − 20 (12 §1.4.3)"
+    - field: death
+      value: "0903"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 903 [проверить]" }
+      note: "Король Лойгиса"
+    - field: start_states
+      value: "cty.osraige"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить]" }
+        - { src: src.fai, locus: "[проверить]" }
+      note: "AU s.a. 867 называет лишь «сына Гайтине» без личного имени; отождествление с Кеннетигом — по FAI и некрологу 903 г. (B). Король Лойгиса (Лаигси, ныне Лиишь), входящего в игровое графство Осрайге. Титула нет: отдельного графства Лойгис в карте 867 нет [ИГРА]; когда он стал королём — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Мунстер: Эоганахта
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.dunchad_mac_duibdabairenn
+  names:
+    period: { lang: sga, text: "Dúnchad mac Duib dá Bairenn" }
+    ru: "Дунхад мак Дуйб-да-Барейнн"
+    en: "Dúnchad mac Duibdábairenn"
+  sex: m
+  birth: { edtf: "XXXX", game: "0852-07-01", rule: inferred, is_assumption: true }
+  death: "0888"
+  dynasty: dyn.eoganachta
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.cashel
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dúnchad mac Duib dá Bairenn"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+        - { src: src.ai, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ai, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая 852 — король Кашела с 872 → 872 − 20 (12 §1.4.3). Существование до 1.1.867 выводится из этого (B)"
+    - field: death
+      value: "0888"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+      note: "Король Кашела (872–888) [проверить годы]; ветвь Эоганахты — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: ch.dub_lachtna
+  names:
+    period: { lang: sga, text: "Dub Lachtna mac Máele Gualae" }
+    ru: "Дуб Лахтна мак Маэл Гуалаэ"
+    en: "Dub Lachtna mac Máele Gualae"
+  sex: m
+  birth: { edtf: "[..0860]", game: "0859-07-01", rule: inferred, is_assumption: true }
+  death: "0895"
+  father: ch.mael_gualae
+  dynasty: dyn.eoganachta
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.cashel
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dub Lachtna mac Máele Gualae"
+      reliability: A
+      sources:
+        - { src: src.ai, locus: "s.a. 895 [проверить]" }
+        - { src: src.au, locus: "s.a. 895 [проверить]" }
+    - field: birth
+      value: "[..0860]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 859 [проверить]" }
+      note: "Не позже 860 (отец убит в 859), поэтому жив на 1.1.867. Игровая 859 — ближайшее значение к ограничению (12 §1.4.3)"
+    - field: death
+      value: "0895"
+      reliability: B
+      sources:
+        - { src: src.ai, locus: "s.a. 895 [проверить]" }
+      note: "Король Кашела (888–895) [проверить годы]"
+    - field: father
+      value: "ch.mael_gualae"
+      reliability: A
+      sources:
+        - { src: src.ai, locus: "s.a. 895 [проверить]" }
+      note: "Патроним «mac Máele Gualae»"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Коннахт: Уи Бриуйн
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.aed_mac_conchobair
+  names:
+    period: { lang: sga, text: "Áed mac Conchobair" }
+    ru: "Аэд мак Конхобайр"
+    en: "Áed mac Conchobair"
+  sex: m
+  birth: { edtf: "XXXX", game: "0862-07-01", rule: inferred, is_assumption: true }
+  death: "0888"
+  father: ch.conchobar_connacht
+  dynasty: dyn.ui_briuin
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.connacht
+      liege: null
+      court: ch.conchobar_connacht
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Áed mac Conchobair"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 862 — король Коннахта с 882 → 882 − 20 (12 §1.4.3). Рождение до 1.1.867 прямо не засвидетельствовано: при рождении в 866–867 гг. ему было бы 15–16 лет при воцарении — маловероятно, но возможно (12 §1.4.2 п. 2; ревью: класс C)"
+    - field: death
+      value: "0888"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+      note: "Король Коннахта, пал в битве Фланна Синны с северянами Дублина"
+    - field: father
+      value: "ch.conchobar_connacht"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Сын и преемник Конхобара мак Тайдг (B)"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Улад: Дал Фиатах
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.cathalan_mac_indrechtaig
+  names:
+    period: { lang: sga, text: "Cathalán mac Indrechtaig" }
+    ru: "Каталан мак Индрехтайг"
+    en: "Cathalán mac Indrechtaig"
+  sex: m
+  birth: { edtf: "XXXX", game: "0851-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  dynasty: dyn.dal_fiatach
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ulaid
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cathalán mac Indrechtaig"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 851 — роль «полукороля» к 871 → 871 − 20 (12 §1.4.3)"
+    - field: death
+      value: "0871"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить]" }
+      note: "«Полукороль» (leth-rí) Улада, убит коварством по совету Аэда Финдлиаха [проверить формулировку]"
+    - field: start_states
+      value: "cty.ulaid"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Дал Фиатах; соперник Летлобара (Дал нАраиде) за власть в Уладе. Без титула: Улад в пакете держит Летлобар [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Церковь: Клонард, Иона (Келс)
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.suairlech
+  names:
+    period: { lang: sga, text: "Suairlech" }
+    ru: "Суайрлех"
+    en: "Suairlech of Clonard"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0870"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Suairlech"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870 [проверить]" }
+      note: "В некрологе AU, по-видимому, с прозвищем «ind Eidnén» [проверить по изданию]; форма «ua hEochada» из черновика удалена ревью как не подтверждённая"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (епископ, 12 §1.4.3)"
+    - field: death
+      value: "0870"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 [проверить]" }
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 [проверить]" }
+      note: "Епископ и аббат Клонарда (Cluain Iraird, в Миде) — по некрологу; на 1.1.867 в этой роли — B"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: ch.feradach_iona
+  names:
+    period: { lang: sga, text: "Feradach mac Cormaic" }
+    ru: "Ферадах мак Кормайк"
+    en: "Feradach mac Cormaic"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0880"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.hebrides
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Feradach mac Cormaic"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 880 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 880 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (глава обители, 12 §1.4.3)"
+    - field: death
+      value: "0880"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 880 [проверить]" }
+      note: "Аббат Ионы (Í)"
+    - field: start_states
+      value: "cty.hebrides"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 865, 880 [проверить]" }
+        - { src: src.herbert1988, locus: "[проверить]" }
+      note: "Преемник Келлаха мак Айлелла (†865, AU) во главе общины Колумбы — B. Пребывал ли он на Ионе или в Келсе в 867 г. — [проверить]; в пакете — Иона"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
