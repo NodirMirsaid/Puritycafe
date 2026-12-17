@@ -1,0 +1,42 @@
+{
+  "schema": "mk.proto.cards/1",
+  "review": { "state": "ai_draft", "authored_by": "agent:s3/proto", "notes": "Пять карт Руки из таблицы примеров 09 §B.12. Это не исторические утверждения: системные карты без печати «Летопись». Эффекты, которых нет в симуляции (Разлад, расположение), только показываются." },
+  "seals_rule_ru": "Печати сезона: P = clamp(2 + R + T + A − G, 1, 5); R = 1 у короля (09 §B.5.1). Нравов и регентства в данных ещё нет: T = A = G = 0.",
+  "hand": [
+    {
+      "id": "card.feast", "b12": 10, "type": "deed", "rarity": "common", "title_ru": "Пир в столице",
+      "source_ru": "Любой правитель", "target": "character", "target_ru": "Двор", "term": 4,
+      "seals": 1, "gold_formula": { "min": 20, "share_of_annual_income": 0.10 },
+      "rules_ru": "Разлад −30; гости +10 к расположению; 15 % — Нить «Побратимство».",
+      "effects": { "gold": "-cost" }, "shown_only_ru": [ "Разлад −30", "Гости +10" ]
+    },
+    {
+      "id": "card.embassy", "b12": 18, "type": "council", "rarity": "common", "title_ru": "Посольство",
+      "source_ru": "Совет: Посланник (Слово ≥ 5)", "target": "character", "target_ru": "Правитель", "term": 4,
+      "seals": 1, "gold_formula": { "fixed": 15 },
+      "rules_ru": "+15 расположения; +10 к следующему предложению этому правителю (1 год).",
+      "effects": { "gold": "-cost" }, "shown_only_ru": [ "Расположение +15" ]
+    },
+    {
+      "id": "card.taxes", "b12": 17, "type": "council", "rarity": "common", "title_ru": "Сбор податей",
+      "source_ru": "Совет: Казначей (Хозяйство ≥ 5)", "target": "county", "target_ru": "Графство удела", "term": 3,
+      "seals": 1, "gold_formula": { "fixed": 0 },
+      "rules_ru": "+1,5 × месячный доход графства × Хозяйство/10; Обжитость −1.",
+      "effects": { "gold": "+1.5*county_income*stewardship/10" }, "shown_only_ru": [ "Обжитость −1" ]
+    },
+    {
+      "id": "card.pilgrimage", "b12": 12, "type": "deed", "rarity": "common", "title_ru": "Паломничество",
+      "source_ru": "Вера: христианин, не на войне", "target": "character", "target_ru": "Себя", "term": 6,
+      "seals": 1, "gold_formula": { "fixed": 50 }, "requires_faith": "chr_united",
+      "rules_ru": "Благочестие +150; Разлад −50; отсутствие 6–12 мес. (регент).",
+      "effects": { "gold": "-cost", "piety": 150 }, "shown_only_ru": [ "Разлад −50", "Отсутствие 6–12 мес." ]
+    },
+    {
+      "id": "card.drill", "b12": 19, "type": "council", "rarity": "common", "title_ru": "Муштра",
+      "source_ru": "Совет: Воевода (Меч ≥ 5)", "target": "army", "target_ru": "Армия", "term": 4,
+      "seals": 1, "gold_formula": { "fixed": 20 },
+      "rules_ru": "Дружина армии: Натиск +10 % на 2 года.",
+      "effects": { "gold": "-cost" }, "shown_only_ru": [ "Натиск +10 % (2 года)" ]
+    }
+  ]
+}
