@@ -417,6 +417,12 @@ namespace MK.Sim.Balance
         /// <summary>Shortest interval between two great feasts of one ruler, in years.</summary>
         public int FeastCooldownYears { get; set; }
 
+        /// <summary>Treasury in МД12 above which the AI holds great feasts more often (surplus sink, s4/econ-sinks).</summary>
+        public Fx SurplusFeastAboveMd12 { get; set; }
+
+        /// <summary>Shortest interval between two great feasts while the treasury is above <see cref="SurplusFeastAboveMd12"/>, in months.</summary>
+        public int SurplusFeastCooldownMonths { get; set; } = 3;
+
         /// <summary>Lowest tier that founds Great works (11 §12.2: К+).</summary>
         public TitleTier GreatWorkMinTier { get; set; } = TitleTier.Kingdom;
 

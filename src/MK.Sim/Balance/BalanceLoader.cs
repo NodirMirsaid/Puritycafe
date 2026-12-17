@@ -312,6 +312,8 @@ namespace MK.Sim.Balance
             }
 
             rules.FeastCooldownYears = ai.Int("feast_cooldown_years", 1, 100);
+            rules.SurplusFeastAboveMd12 = ai.NonNegative("surplus_feast_above_md12");
+            rules.SurplusFeastCooldownMonths = ai.Int("surplus_feast_cooldown_months", 1, 120);
             string gwTier = ai.Str("great_work_min_tier");
             int gwTierIndex = Array.IndexOf(TierKeys, gwTier);
             if (gwTierIndex < 0)

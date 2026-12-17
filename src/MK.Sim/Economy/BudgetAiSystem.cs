@@ -439,7 +439,8 @@ namespace MK.Sim.Economy
         {
             AiBudgetRules ai = _balance.Economy.AiBudget;
             Fx md = r.Md12;
-            if (r.DebtStage != DebtStage.None || md <= Fx.Zero || (date - r.LastFeastOn) < ai.FeastCooldownYears * 365
+            int cooldownDays = md > Fx.Zero && r.Gold > ai.SurplusFeastAboveMd12 * md ? ai.SurplusFeastCooldownMonths * 30 : ai.FeastCooldownYears * 365;
+            if (r.DebtStage != DebtStage.None || md <= Fx.Zero || (date - r.LastFeastOn) < cooldownDays
                 || r.Gold - Ceremonies.GoldCost(_balance, CeremonyKind.GreatFeast, l.Tier, md) < ai.ReserveMd12 * md)
             {
                 return;
