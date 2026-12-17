@@ -14,6 +14,7 @@ ENTITIES = [
     ('County', 'a county row', '§5.2.5'),
     ('Holding', 'a holding row: castle, town, temple', '§5.2.5'),
     ('Army', 'an army row', '§5.2.9'),
+    ('War', 'a war row', '§5.2.9'),
 ]
 
 HEADER = """// Typed generational IDs. Produced by tools/codegen/gen_entity_ids.py from one template:

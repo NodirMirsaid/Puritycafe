@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/warband.schema.json",
+  "title": "Наёмные дружины (warbands.yaml)",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/warband"
+  },
+  "$defs": {
+    "warband": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^wb\\.[a-z0-9_]+$"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "name_period": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "army",
+            "fleet",
+            "contingent"
+          ]
+        },
+        "culture": {
+          "type": "string"
+        },
+        "faith": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "$ref": "common.schema.json#/$defs/game_date"
+        },
+        "until": {
+          "$ref": "common.schema.json#/$defs/game_date"
+        },
+        "base_county": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^cty\\.[a-z0-9_.-]+$"
+        },
+        "composition": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spearmen": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "heavy_infantry": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "archers": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "light_cavalry": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "heavy_cavalry": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "siege_engines": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            }
+          }
+        },
+        "hirers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cultures": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "faiths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "leader": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ch\\.[a-z0-9_.-]+$"
+        },
+        "region": {
+          "type": "string"
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "id",
+        "name_ru",
+        "kind",
+        "culture",
+        "from",
+        "until",
+        "composition",
+        "region",
+        "claims",
+        "review"
+      ]
+    }
+  }
+}

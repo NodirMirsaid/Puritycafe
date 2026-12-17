@@ -1,0 +1,296 @@
+# Константы войны (поток war-core): ополчение, дружина, витязи, полководец, передвижение, снабжение, битва, осада,
+# Перевес, мир (05 §14.1–§14.10, §15.5; 11 §2.3, §6.3, §7). Числа из спецификации помечены разделом; [оценка] — стартовые
+# значения дизайнера войны, проверяются стендом mk-sim (--war-script) и плейтестом. Правки — PR с меткой balance-change.
+# Содержание собранного ополчения здесь НЕ задаётся: применяется economy.yaml expenses.levy_upkeep_per_man = 0,002 × Индекс цен
+# (11 §2.3 и §6.6.2 имеют приоритет над 05 §14.1 «0,02»). Базы ополчения владений — holdings.csv (11 §2.3: 300/160/80),
+# множители рельефа (ополчение, снабжение) — terrain.csv (11 §4.3), предел полков по рангу — economy.yaml retinue.limit_by_rank.
+schema: mk.balance.war/1
+owner: war_designer
+status: draft
+
+levy:
+  vassal_share_by_contract:              # 05 §11.2, 11 §6.3: доля ополчения вассала сеньору по Ряду (Казна / Равновесие / Знамёна)
+    treasury: 0.15
+    balance: 0.25
+    banners: 0.40
+  development_per_point: 0.01            # 05 §14.1: × (1 + обжитость/100)
+  muster_points: 3                       # 05 §14.1: столица + 2 крупнейших графства удела
+  muster_days_min: 30                    # 05 §14.1: сбор за 30–60 дней по расстоянию
+  muster_days_max: 60
+  replenish_per_month: 0.10              # 05 §14.1: ополчение восстанавливается +10 %/мес до полного
+  scattered_share: 0.5                   # 05 §14.6: половина потерь ополчения — «рассеянные»
+  scattered_return_months: 6             # 05 §14.6: возвращаются через 6 месяцев
+
+men_at_arms:                             # 05 §14.2; полк = 100 человек
+  regiment_size: 100
+  reinforce_per_month: 0.10              # [оценка] пополнение потерь дружины вне поля, доля полного состава в месяц
+  types:                                 # Натиск, Стойкость, Преследование, Прикрытие (05 §14.2); levy — полк ополчения (05 §14.1)
+    levy: {attack: 10, defense: 10, pursuit: 0, screen: 0}
+    spearmen: {attack: 18, defense: 26, pursuit: 0, screen: 15}
+    heavy_infantry: {attack: 30, defense: 30, pursuit: 0, screen: 10}
+    archers: {attack: 25, defense: 10, pursuit: 0, screen: 15}
+    light_cavalry: {attack: 20, defense: 14, pursuit: 25, screen: 25}
+    heavy_cavalry: {attack: 45, defense: 25, pursuit: 10, screen: 10}
+    siege_engines: {attack: 0, defense: 5, pursuit: 0, screen: 0}
+  counters:                              # K_контр (05 §14.2, §14.6): 1,5 — выгодно, 0,75 — невыгодно; ×0,5 тяжёлой конницы против копий — из таблицы §14.2
+    - {unit: spearmen, versus: light_cavalry, factor: 1.5}
+    - {unit: spearmen, versus: heavy_cavalry, factor: 1.5}
+    - {unit: spearmen, versus: archers, factor: 0.75}
+    - {unit: heavy_infantry, versus: spearmen, factor: 1.5}
+    - {unit: heavy_infantry, versus: light_cavalry, factor: 0.75}
+    - {unit: heavy_infantry, versus: heavy_cavalry, factor: 0.75}
+    - {unit: archers, versus: heavy_infantry, factor: 1.5}
+    - {unit: archers, versus: light_cavalry, factor: 0.75}
+    - {unit: light_cavalry, versus: archers, factor: 1.5}
+    - {unit: light_cavalry, versus: spearmen, factor: 0.75}
+    - {unit: heavy_cavalry, versus: heavy_infantry, factor: 1.5}
+    - {unit: heavy_cavalry, versus: archers, factor: 1.5}
+    - {unit: heavy_cavalry, versus: spearmen, factor: 0.5}
+
+knights:                                 # Витязи, 05 §14.3
+  slots_by_rank:                         # 6 (граф) … 10 (император); промежуточные ранги — [оценка]
+    count: 6
+    duke: 7
+    king: 8
+    emperor: 10
+  prowess_power: 10                      # вклад в Мощь: Удаль × 10
+  min_age: 16                            # [оценка] совершеннолетие (05 §7.1: воспитание до 16 лет)
+  death_win: 0.03                        # шанс гибели витязя: 3 % при победе
+  death_loss: 0.10                       # 10 % при поражении
+  wound_multiplier: 3                    # ранения: ×3 к этим числам
+  wound_health: 1                        # [оценка] ранение: −1 здоровья (0..10)
+
+commander:                               # Полководец, 05 §14.4
+  advantage_cap: 15                      # разница Меча ограничена ±15
+  min_age: 16                            # «любой взрослый»
+  death_loss: 0.02                       # гибель 2 % за проигранную битву (×2 Робкому — нет таблицы черт, см. docs/dev/w-war-core.md)
+  capture_loss: 0.05                     # [оценка] плен полководца проигравшей стороны
+  wound_loss: 0.10                       # [оценка] ранение полководца проигравшей стороны
+  wound_health: 1                        # [оценка]
+
+movement:                                # 05 §14.5: переход 6–10 дней по рельефу, дороги −10 %, море 15–40 дней
+  land_open_days: 6
+  land_broken_days: 8
+  land_rough_days: 10
+  road_factor: 0.9
+  sea_strait_days: 15
+  sea_short_days: 25
+  sea_open_days: 40
+  sea_cost_per_100_men: 0.5              # море: 0,5 зол. на 100 чел.
+
+supply:                                  # 11 §2.3 (вместо 05 §14.5 «1000 + обжитость × 30»): 2000 + обжитость × 60 + постройки; × рельеф (terrain.csv)
+  base: 2000
+  per_development: 60
+  winter_months: 12|1|2                  # зима — дек–фев
+  winter_multiplier: 0.5                 # ×0,5 в северной зоне
+  winter_regions: europe                 # [ИГРА, временно] «северная зона» = экономический регион europe (Британия и Ирландия целиком)
+  attrition_per_step: 0.02               # потери 2 %/мес за каждые 50 % превышения
+  excess_step: 0.5
+
+battle:                                  # 05 §14.6
+  advantage_factor: 0.04                 # R = P_ат × (1 + 0,04 × A_ат) / (P_об × (1 + 0,04 × A_об))
+  min_factor: 0.2                        # [оценка] нижняя граница (1 + 0,04 × A): защита от деления на 0 при больших штрафах
+  terrain_defense:                       # холмы +4, горы +8, болото +4, лес +3 обороне
+    hills: 4
+    mountains: 8
+    marsh: 4
+    forest: 3
+  river_crossing_penalty: 5              # переправа: −5 атакующему
+  fort_per_level: 2                      # +2 за уровень стен при бое в графстве обороны
+  random_r: 0.10                         # случайность ±10 % к R
+  clash_days: 3                          # фазы: Сшибка 3 дня, Сеча до 20 дней, Преследование 2 дня
+  melee_max_days: 20
+  pursuit_days: 2
+  loser_losses_min: 0.25                 # проигравший 25–40 %
+  loser_losses_max: 0.40
+  pursuit_per_10: 0.005                  # + 0,5 % за каждые 10 очков преследования победителя (за вычетом Прикрытия проигравшего — [ИГРА])
+  loser_losses_cap: 0.60                 # [оценка] верхняя граница потерь проигравшего
+  winner_losses_min: 0.08                # победитель 8–20 %
+  winner_losses_max: 0.20                # победитель теряет не больше, чем было людей у проигравшего ([ИГРА], ревью)
+  rout_destroy_ratio: 0.10               # [ИГРА][оценка] разбитая армия, в которой осталось < 10 % от людей победителя, уничтожена
+  prestige_min: 10                       # престиж за победу +10…+100
+  prestige_max: 100
+  prestige_per_enemy_man: 0.02           # [оценка] 10 + 0,02 × потери врага (5 000 убитых → +100)
+
+siege:                                   # 05 §14.7
+  base_days: 45                          # 45 × уровень × √(1000 / max(численность, 500)) × (1 − 0,25 × машины) × (1 − Меч × 0,01)
+  reference_men: 1000
+  min_men: 500
+  engines_factor: 0.25
+  martial_factor: 0.01
+  base_fort_level: 1                     # [оценка] уровень укреплений графства с замком, городищем или городом, пока нет линейки «Стены»
+  garrison_per_fort_level: 200           # [оценка] гарнизон = 200 × уровень
+  min_ratio: 1.5                         # осада: численность ≥ гарнизон × 1,5
+  fork_min_fort_level: 2                 # развилка — для укреплений ≥ 2, раз на половине прогресса
+  fork_progress: 0.5
+  assault_ratio: 3                       # Штурм: численность ≥ гарнизон × 3
+  assault_losses_min: 0.20               # потери штурма 20–35 % армии
+  assault_losses_max: 0.35
+  bribe_per_level: 25                    # Подкуп: 25 × уровень × обжитость/10 + 50; шанс 60 %; провал −20 % прогресса
+  bribe_development_divisor: 10
+  bribe_base: 50
+  bribe_chance: 0.60
+  bribe_fail_progress: 0.20
+  loot_months: 2                         # добыча = 2 × месячный доход графства
+
+war_score:                               # Перевес, 05 §14.8 (в процентах; знак — в пользу нападающего)
+  battle_cap: 25                         # (потери врага / его общая численность в войне) × 100, максимум 25 за битву
+  target_county_min: 10                  # занятое графство-цель: 10–40, пропорционально доле графств цели: clamp(100 / N_цели, 10, 40) — [ИГРА] прочтение
+  target_county_max: 40
+  other_county_min: 2                    # прочее занятое графство врага: 2–5 (2 + 3 × обжитость/100 — [ИГРА] прочтение)
+  other_county_max: 5
+  hold_per_month: 1                      # удержание цели войны: +1/мес, максимум 30
+  hold_cap: 30
+  capture_ruler: 50                      # плен вражеского правителя / наследника: +50 / +25
+  capture_heir: 25
+  enforce: 100                           # ≥ 100 % — мир с выполнением цели (ИИ обязан принять)
+  offer: 50                              # ≥ 50 % — можно предложить, ИИ решает по оценке 05 §11.4
+
+peace:                                   # 05 §14.8, 11 §7.6–§7.7
+  truce_years: 5                         # перемирие 5 лет
+  conquest_control: 25                   # 11 §7.7: Контроль нового графства 25 %
+  ai_enforce_threshold: 75               # [оценка] 05 §11.4: ИИ принимает требование при Перевес + усталость ≥ 75
+  ai_white_threshold: 0                  # [оценка] белый мир: ИИ принимает при (−свой Перевес) + усталость ≥ 0
+  ai_exhaustion_per_month: 1             # [оценка] усталость от войны: +1 к оценке за месяц войны
+  ai_exhaustion_cap: 25
+  ai_white_after_months: 36              # [оценка] ИИ против ИИ: белый мир после 36 мес. при |Перевес| ≤ 20; затем граница растёт на ai_exhaustion_per_month в мес. (ревью war-ext: без этого войны шли 20–39 лет)
+  ai_white_max_score: 20
+  ransom_months: 12                      # 11 §7.6: выкуп = 12 × МД12 × k_ранга × k_родства
+  ransom_rank:
+    count: 0.3
+    duke: 0.5
+    king: 1.0
+    emperor: 1.5
+  ransom_ruler: 1.0
+  ransom_heir: 0.5
+  ransom_other: 0.1                      # 11 §7.6: «вассал без титула 0,1»; прочие близкие (0,25) — с системой родства
+
+casus_belli:                             # Право меча, 05 §15.5: цена объявления и условия
+  claim_prestige_per_rank: 50            # По притязанию: 50 × ранг (нет системы притязаний — недоступно)
+  de_jure_prestige: 100                  # Собирание земель
+  holy_war_piety: 200                    # Священная война
+  conquest_prestige: 300                 # Завоевание (нет обычаев — недоступно)
+  subjugation_prestige: 150              # Покорение
+  subjugation_size_ratio: 2              # цель меньше в 2+ раза
+  subjugation_governments: tribal|nomadic
+  conquest_governments: tribal|nomadic   # Завоевание (05 §15.5 №4): обычай «Завоеватели» = племенной/кочевой уклад или норманнская культура/язычество [ИГРА]
+  conquest_cultures: norse_danish|norse_gaelic|norwegian|danish
+  conquest_faiths: norse|slavic|baltic|finnic|tengri
+  conquest_failure_prestige: 75          # [ИГРА] «+25 % Беззакония при провале» (Беззаконие не моделируется): 25 % цены престижем
+  overthrow_claim_min_tier: 2            # Свержение: сильное притязание на титул сеньора, от герцогства [оценка]
+  retaliation_years: 10                  # Возмездие: Право меча на 10 лет (11 §7.4)
+  retaliation_prestige: 0                # 05 §14.9: Право меча вне 7 основных, цена 0
+  retaliation_targets: 2                 # [ИГРА] цель войны — до 2 графств набежчика, ближайших к жертве
+
+ai:                                      # 05 §14.10, только армии
+  replan_days: 10                        # пересчёт раз в 10 дней и при событиях (битва, осада)
+  attack_min_chance: 0.60                # атакует при прогнозе ≥ «Победа»
+  retreat_max_chance: 0.40               # отступает при «Поражение» и ниже
+  defend_min_chance: 0.40                # «Оборонять край»: выходит при прогнозе ≥ «Равно»
+  groups: 2                              # 1–2 группы
+  raise_min_share: 0.5                   # [оценка] ИИ созывает знамёна, если доступно ≥ 50 % ополчения
+  bribe_gold_ratio: 3                    # [оценка] развилка осады: подкуп, если казна ≥ 3 × цены
+
+claims:                                  # 05 §15.4
+  strong_generations: 3                  # «3 поколения, затем слабое»
+  prepare_months: 27                     # «Готовить притязание»: ≈ 2 г. 3 мес. (05 §15.5)
+  prepare_gold_per_rank: 60              # [оценка] зол. × ранг титула (граф = 1 … империя = 4) × Индекс цен
+  max_pending: 3                         # [оценка] одновременно готовящихся притязаний на правителя
+  scan_months: 1                         # [ИГРА] притязания по рождению пересчитываются раз в месяц
+
+alliances:                               # 05 §15.3
+  max: 4                                 # максимум 4 союза
+  treaty_base_opinion: -25               # «Предложить союз»: база −25 (формула 05 §11.4)
+  call_min_opinion: 0                    # призыв: союзник согласен при расположении ≥ 0
+  refuse_opinion: -30                    # отказ: расположение −30
+  refuse_prestige: 100                   # отказ: престиж −100
+  refuse_opinion_years: 10               # [оценка] срок штрафа к расположению
+  marriage_defensive_only: 1             # брачный союз зовёт только в обороне; договорной — и в нападении (поручение ГД)
+
+opinion:                                 # прокси расположения (05 §11.1 в симе ещё нет): складывается из этих частей и записей-штрафов
+  same_dynasty: 20
+  allied_marriage: 15
+  same_faith_family: 5
+  other_faith_family: -15
+  same_culture: 5
+  recent_war_enemy: -20                  # перемирие после войны (5 лет)
+  ai_accept_threshold: 25                # [оценка] ИИ принимает «Предложить союз»: расположение + база (−25) ≥ 0, т. е. расположение ≥ 25
+
+league:                                  # 11 §11.5 (AS-8): Тревога соседей и оборонительные лиги
+  alarm_per_county: 4                    # за графство, взятое войной
+  alarm_per_offensive_war: 5
+  alarm_per_raid: 1
+  alarm_decay_per_year: 3
+  alarm_decay_peaceful: 5                # 10 лет без наступательных войн
+  peaceful_years: 10
+  threshold: 20                          # [оценка] с этого уровня Тревоги соседи объединяются против агрессора
+  join_chance: 0.5                       # [оценка] шанс вступления соседа в лигу при объявлении войны
+  max_members: 3
+  ai_weight: 0.5                         # [оценка] вес силы будущей лиги в оценке ИИ-агрессора
+  difficulty_scale: {soft: 0.0, normal: 0.5, cruel: 1.0}   # 05 §23: коалиции «Нет / Слабо / Да» (Мягкий / Обычный / Жестокий): множитель шанса вступления
+
+ai_war:                                  # 05 §14.10, §21.2, §23
+  enabled: 1
+  difficulty: normal                     # soft | normal | cruel — порог объявления войны (05 §23)
+  threshold: {soft: 1.6, normal: 1.3, cruel: 1.1}
+  eval_months: {count: 12, duke: 3, king: 1, emperor: 1}   # 05 §21.2: LOD «лёгкий / средний / полный»
+  temperament:                           # [ИГРА, временно] вес агрессии нрава: чёрт в симе нет (05 §5.2, §21.1) — выводится из навыков и культуры
+    base: 1.0
+    martial_per_point: 0.02              # от Воинского дела (центр 10)
+    diplomacy_per_point: -0.015          # от Дипломатии (центр 10)
+    raider_bonus: 0.15                   # язычник или норманнская культура
+    jitter: 0.15                         # устойчивая «личная» поправка ±0,15 (Rng по персонажу)
+    min: 0.6
+    max: 1.6
+  ally_weight: 0.7                       # какая доля силы союзников входит в оценку
+  min_levy: 300                          # [оценка] слабее — не нападает
+  min_gold_months: 3                     # [оценка] казна ≥ 3 мес. МД12 (и не ниже ступени «Долг»)
+  max_attacker_wars: 1                   # одна наступательная война за раз
+  max_total_wars: 2
+  cooldown_months: 18                    # [оценка] пауза после объявления войны
+  max_candidates: 6                      # [оценка] столько соседей оценивается за раз
+  limit_tolerance: 0.1                   # ПУ (11 §11.2): при графствах > ПУ × 1,1 ИИ не расширяется
+  limit_by_rank: {count: 5, duke: 14, king: 35, emperor: 80}
+  revolt:                                # хук мятежа вассала (05 §18 Крамола ещё не в симе): ИИ-вассал объявляет Независимость
+    enabled: 1
+    threshold: 0.9                       # (сила вассала + союзники) / (сила остального сеньора) × нрав ≥ порога
+    chance_per_year: 0.2                 # [оценка] шанс решиться в год при выполненном условии
+    min_tier: 1
+  prestige_min_reserve: 0                # ИИ не объявляет, если престиж < цена + этот запас
+  hire_mercenaries: 1                    # ИИ нанимает вольные дружины (11 §12.2)
+  hire_forecast_max: 1.0                 # нанимает, если силы своей стороны / силы врага ≤ 1,0 («Равно» и хуже)
+
+raids:                                   # 05 §14.9, 11 §7.4
+  enabled: 1
+  cultures: norse_danish|norse_gaelic|norwegian|danish   # обычай «Морские походы» = культура
+  pagan_faiths: norse|slavic|baltic|finnic|tengri        # язычники грабят всегда
+  custom_end_year: 1100                  # [ИГРА] обычай «Морские походы» у христиан угасает (11 §7.4: через 50 лет после книжной веры)
+  loot_months: 3                         # добыча = 3 × мес. доход графства
+  fort_factor: 0.2                       # × (1 − 0,2 × Укрепления)
+  immune_fort: 3                         # Укрепления ≥ 3 — графство неуязвимо
+  monastery_multiplier: 1.25             # Обитель
+  repeat_multiplier: 0.25                # разорено за последние 3 года
+  repeat_years: 3
+  capacity_per_man: 0.04                 # Ёмкость = 0,04 зол. × численность
+  days_per_county: 30
+  development_loss: 3                    # жертва: Обжитость −3
+  control_loss: 10                       # жертва: Контроль −10
+  victim_opinion: -30
+  victim_opinion_years: 10
+  alarm_to_raider: 1
+  prestige_per_10_percent: 1             # престиж +1 × ранг за каждые 10 % добычи от МД12
+  prestige_cap: 10
+  army_share: 0.5                        # доля доступного ополчения, идущая в набег
+  min_men: 150
+  max_targets: 3                         # графств за один поход
+  max_travel_days: 60                    # [оценка] радиус от столицы
+  muster_days: 30
+  ai_chance_per_month: 0.04              # [оценка] ИИ-набежчик: шанс начать поход в месяц (≈ 40 % в год)
+  gold_pressure: 1                       # [ИГРА] шанс ×2 при казне ниже 3 мес. МД12
+
+danegeld:                                # 11 §7.4 «Откуп»
+  base: 4                                # 4 × МД12 жертвы × 1,5^(n−1)
+  growth: 1.5
+  truce_years: 5                         # перемирие от набегов рода на 5 лет
+  memory_years: 30                       # [оценка] сколько лет помнится уплата: следующий откуп тому же роду ×1,5 (ревью war-ext)
+  ai_max_gold_share: 0.6                 # [оценка] ИИ платит, если откуп ≤ 60 % казны

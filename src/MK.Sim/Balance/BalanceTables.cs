@@ -94,6 +94,23 @@ namespace MK.Sim.Balance
         /// <summary>Index of the craft quarter line (<c>craft_quarter</c>, 11 §5.1: −5 % building price per level); −1 when absent.</summary>
         public int CraftQuarterLine { get; }
 
+        /// <summary>
+        /// War constants (<c>war.yaml</c>, war-core); null when the bundle was loaded without them (economy-only tests):
+        /// <see cref="Simulation"/> then runs without the war system.
+        /// </summary>
+        public MK.Sim.War.WarRules? War { get; private set; }
+
+        /// <summary>Attaches the war constants once (<see cref="BalanceLoader.LoadWar"/>).</summary>
+        public void AttachWar(MK.Sim.War.WarRules rules)
+        {
+            if (War != null)
+            {
+                throw new InvalidOperationException("War rules are already attached");
+            }
+
+            War = rules ?? throw new ArgumentNullException(nameof(rules));
+        }
+
         private static int IndexOf<T>(IReadOnlyList<T> list, string id, Func<T, string> key)
         {
             for (int i = 0; i < list.Count; i++)
@@ -290,7 +307,11 @@ namespace MK.Sim.Balance
         /// <summary>Great works (11 §5.4) in file order; position = row in <see cref="MK.Sim.Economy.GreatWorkTable"/>.</summary>
         public IReadOnlyList<GreatWorkDef> GreatWorks { get; set; } = Array.Empty<GreatWorkDef>();
 
-        /// <summary>Mercenary companies' price rules (11 §7.3); no AI uses them yet.</summary>
+        /// <summary>
+        /// Mercenary price hook of econ-sinks (11 §7.3, <c>EconomyMath.Mercenary*</c>). The live companies of war-ext use
+        /// <c>mercenaries.yaml</c> (<see cref="MK.Sim.War.WarRules.Mercenaries"/>, 05 §14.9); this hook is not used by the
+        /// simulation (integ/war, open question: one source of mercenary prices).
+        /// </summary>
         public MercenaryRules Mercenaries { get; set; } = new MercenaryRules();
     }
 

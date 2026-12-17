@@ -37,8 +37,17 @@ public class WorldHashTests
     // Layout v2 (Sprint 2): ruler side table, CountyRow.DevelopmentProgress, HoldingRow buildings.
     // Layout v3 (Sprint 3, economy v1): CountyRow.Tenure/Region; RulerRow Md12, debt stage, defaults, construction queue.
     // Layout v4 (Sprint 3 integration): v3 economy + DYN-01 name table (tag 9) and pregnancies (tag 10).
-    private const ulong EmptyGolden = 13755000799064106142UL;
-    private const ulong FixtureGolden = 6397484398412946576UL;
+    // Layout v5 (Sprint 4 WIP / war-core branch): branch-local, never on the main line together.
+    // Layout v6 (Sprint 4, econ-sinks): Great works table (tag 11), RulerRow.LastFeastOn.
+    //   (The war-ext branch also called its layout v6: ArmyRow march/composition, RulerRow war losses, WarState + WarExtState.)
+    // Layout v7 (integ/war): v6 Sprint 4 + war state: ArmyRow march/composition fields, RulerRow war losses,
+    //   WarState with WarExtState (tag 12, after the Great works).
+    //   Golden change (integ/war): EmptyWorld 13755000799064106142 (Sprint 4 v6) / 3056881276736394307 (war-ext v6)
+    //   -> 12357851602046464988; FixtureWorld 6397484398412946576 / 5962562235998783119 -> 10154216457016725826.
+    //   Scenario goldens: synthetic final 0x184270538992EA6B -> 0x310C56E762E5AB0B; bi-867 seed 42 day 0
+    //   0x4A3BA846BCCA4332 -> 0x8A2590B503A16D14, final 0x4255FB53947AD1E3 -> 0x57EF046A37A198F0 (docs/dev/integ-war.md).
+    private const ulong EmptyGolden = 12357851602046464988UL;
+    private const ulong FixtureGolden = 10154216457016725826UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

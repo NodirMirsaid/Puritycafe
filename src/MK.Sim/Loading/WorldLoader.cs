@@ -307,6 +307,7 @@ namespace MK.Sim.Loading
                 SetUpRealms();
                 Life.SuccessionLoader.AssignDayZero(_w, _balance.Succession); // DYN-02: laws by realm culture
                 PrepareLife();
+                SetUpWarbands();
 
                 if (_options.CheckInvariants)
                 {
@@ -515,6 +516,59 @@ namespace MK.Sim.Loading
             }
 
             // Historical births, arrivals, dated marriages (12 §1.5.3–1.5.4) for the life cycle.
+            private static readonly string[] WarUnitKinds = { "spearmen", "heavy_infantry", "archers", "light_cavalry", "heavy_cavalry", "siege_engines" };
+
+            // war-ext: the mercenary market from warbands.yaml plus the generic types of balance/mercenaries.yaml.
+            private void SetUpWarbands()
+            {
+                if (_balance.War is null)
+                {
+                    return;
+                }
+
+                var defs = new List<MK.Sim.War.WarbandDef>();
+                foreach (MK.Content.Model.WarbandRecord wb in _pack.Warbands)
+                {
+                    var d = new MK.Sim.War.WarbandDef
+                    {
+                        Id = wb.Id,
+                        NameRu = wb.NameRu,
+                        From = wb.From,
+                        Until = wb.Until,
+                        Historical = true,
+                    };
+                    if (wb.BaseCounty != null)
+                    {
+                        d.Base = _r.County(wb.BaseCounty);
+                    }
+
+                    foreach (System.Collections.Generic.KeyValuePair<string, int> kv in wb.Composition)
+                    {
+                        int k = Array.IndexOf(WarUnitKinds, kv.Key);
+                        if (k >= 0)
+                        {
+                            d.Composition[k] = kv.Value;
+                        }
+                    }
+
+                    foreach (string c in wb.Hirers.Cultures)
+                    {
+                        for (int ci = 0; ci < ReferenceData.Cultures.Count; ci++)
+                        {
+                            if (ReferenceData.Cultures[ci] == c)
+                            {
+                                d.HirerCultures.Add(ci + 1);
+                            }
+                        }
+                    }
+
+                    d.HirerFaiths.AddRange(wb.Hirers.Faiths);
+                    defs.Add(d);
+                }
+
+                MK.Sim.War.WarExt.InitMarket(_w, _balance.War, defs);
+            }
+
             private void PrepareLife()
             {
                 LifeContent life = _r.Life;

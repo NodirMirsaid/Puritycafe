@@ -5,6 +5,7 @@ using MK.Core.Hashing;
 using MK.Sim.Indexes;
 using MK.Sim.Map;
 using MK.Sim.State;
+using MK.Sim.War;
 
 namespace MK.Sim
 {
@@ -22,7 +23,7 @@ namespace MK.Sim
     public sealed class World
     {
         /// <summary>Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes.</summary>
-        public const int HashLayoutVersion = 6;
+        public const int HashLayoutVersion = 7;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -73,8 +74,21 @@ namespace MK.Sim
         /// <summary>Great works (11 §5.4): progress by row of <c>EconomyConstants.GreatWorks</c>; empty until day-0 setup.</summary>
         public MK.Sim.Economy.GreatWorkTable GreatWorks { get; } = new MK.Sim.Economy.GreatWorkTable();
 
+        /// <summary>
+        /// War side tables: wars, participants, occupation and sieges, truces, prisoners, and the war-ext state
+        /// (claims, alliances, raids, danegeld, mercenaries) (war-core/war-ext; hashed, tag 12).
+        /// </summary>
+        public WarState Wars { get; } = new WarState();
+
         /// <summary>Derived reverse indexes (not hashed).</summary>
         public WorldIndexes Indexes { get; } = new WorldIndexes();
+
+        /// <summary>
+        /// Report of the gold moved by the war systems through <see cref="MK.Sim.Economy.Treasury"/> (integ/war): the
+        /// flows since the last economy pulse and world totals. Not hashed: the movements themselves are in
+        /// <see cref="RulerRow.Gold"/>.
+        /// </summary>
+        public MK.Sim.Economy.TreasuryBook GoldFlows { get; } = new MK.Sim.Economy.TreasuryBook();
 
         /// <summary>
         /// County adjacency for movement and war (static content from <c>adjacency.yaml</c>, set by the loader). Not
@@ -203,8 +217,9 @@ namespace MK.Sim
         /// Deterministic xxHash64 of the whole state (07 §4.4). Canonical order: layout version, seed, date,
         /// then tables in a fixed order (characters, dynasties, houses, titles, counties, holdings, armies),
         /// then the ruler side table (tag 8, <see cref="RulerTable.AppendTo"/>), the name table (tag 9,
-        /// <see cref="NameTable.AppendTo"/>), the pregnancies (tag 10, <see cref="PregnancyTable.AppendTo"/>) and the Great
-        /// works (tag 11, <see cref="MK.Sim.Economy.GreatWorkTable.AppendTo"/>).
+        /// <see cref="NameTable.AppendTo"/>), the pregnancies (tag 10, <see cref="PregnancyTable.AppendTo"/>), the Great
+        /// works (tag 11, <see cref="MK.Sim.Economy.GreatWorkTable.AppendTo"/>) and the war state with its war-ext part
+        /// (tag 12, <see cref="WarState.AppendTo"/>).
         /// Derived indexes are excluded.
         /// For each table: a tag, the slot count, every slot's generation and liveness, the row of every live
         /// slot (<see cref="IHashableRow.AppendTo"/>), and the free list (it determines future handles).
@@ -231,6 +246,8 @@ namespace MK.Sim
             Pregnancies.AppendTo(hash);
             hash.Append((byte)11);
             GreatWorks.AppendTo(hash);
+            hash.Append((byte)12);
+            Wars.AppendTo(hash);
             return hash.Finish();
         }
 

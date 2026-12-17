@@ -82,6 +82,13 @@ namespace MK.Sim.Economy
         /// </summary>
         public byte PaidSlots;
 
+        /// <summary>
+        /// Gold moved by the war systems since the previous pulse (mercenaries, danegeld, loot, ransom, bribes, transport,
+        /// claims; integ/war). Already applied to the treasury by <see cref="Treasury"/>: not part of <see cref="Net"/>,
+        /// <see cref="Expenses"/> or <see cref="RecurringNet"/> (МД12 stays the peace-time recurring net).
+        /// </summary>
+        public WarFlows War;
+
         /// <summary>Total expenses (retinue, raised levy, court, construction, Great works).</summary>
         public readonly Fx Expenses => RetinueUpkeep + LevyUpkeep + CourtUpkeep + ConstructionSpend + GreatWorkSpend;
 
@@ -91,8 +98,11 @@ namespace MK.Sim.Economy
         /// <summary>Net change of gold in peace: gross − liege − retinue − court (11 §6.8 "Сальдо мира").</summary>
         public readonly Fx NetPeace => Gross - PaidToLiege - RetinueUpkeep - CourtUpkeep;
 
-        /// <summary>Net change of gold: gross − liege − all expenses.</summary>
+        /// <summary>Net change of gold applied by the pulse: gross − liege − all expenses.</summary>
         public readonly Fx Net => Gross - PaidToLiege - Expenses;
+
+        /// <summary>Net change of gold over the month: the pulse <see cref="Net"/> plus the war flows booked since the previous pulse.</summary>
+        public readonly Fx NetWithWar => Net + War.Net;
     }
 
     /// <summary>
@@ -204,6 +214,7 @@ namespace MK.Sim.Economy
                 {
                     _has[r.Index] = true;
                     _ledgers[r.Index].Ruler = r;
+                    _ledgers[r.Index].War = world.GoldFlows.Month(r);
                 }
             }
 
@@ -477,6 +488,9 @@ namespace MK.Sim.Economy
             }
 
             AdvanceGreatWorks(world);
+
+            // The war flows of the month are now in the ledgers (RealmLedger.War); the book starts the next month.
+            world.GoldFlows.ClearMonth();
         }
 
         /// <summary>

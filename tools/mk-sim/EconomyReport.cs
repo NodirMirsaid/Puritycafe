@@ -27,7 +27,7 @@ internal sealed class EconomyReport
     private readonly ulong _seed;
     private readonly StringBuilder _csv = new(
         "seed,year,ruler,ruler_name,tier,bench_rank,independent,realm_counties,domain_counties,abstract_counties,regiments,court,"
-        + "gross,domain,vassal,abstract,paid_to_liege,retinue,hire,levy,court_upkeep,construction,great_works,deeds,net,gold,md12,treasury_md12,debt_stage,"
+        + "gross,domain,vassal,abstract,paid_to_liege,retinue,hire,levy,court_upkeep,construction,great_works,deeds,mercenaries,war_other,net,gold,md12,treasury_md12,debt_stage,"
         + "domain_pct,vassal_pct,army_pct,court_pct,construction_pct,deeds_pct,savings_pct,"
         + "check_gross,check_domain,check_vassal,check_army,check_court,check_construction,check_savings,check_treasury\n");
 
@@ -120,7 +120,8 @@ internal sealed class EconomyReport
                 .Append(Inv(ru.TotalRegiments)).Append(',').Append(ru.Court.ToString().ToLowerInvariant()).Append(',')
                 .Append(M(t.Gross)).Append(',').Append(M(t.Domain)).Append(',').Append(M(t.Vassal)).Append(',').Append(M(t.Abstract)).Append(',')
                 .Append(M(t.Liege)).Append(',').Append(M(t.Retinue)).Append(',').Append(M(t.Hire)).Append(',').Append(M(t.Levy)).Append(',')
-                .Append(M(t.Court)).Append(',').Append(M(t.Construction)).Append(',').Append(M(t.GreatWorks)).Append(',').Append(M(t.Deeds)).Append(',').Append(M(t.Net)).Append(',')
+                .Append(M(t.Court)).Append(',').Append(M(t.Construction)).Append(',').Append(M(t.GreatWorks)).Append(',').Append(M(t.Deeds)).Append(',')
+                .Append(M(t.Mercenaries)).Append(',').Append(M(t.WarOther)).Append(',').Append(M(t.Net)).Append(',')
                 .Append(M(ru.Gold)).Append(',').Append(M(ru.Md12)).Append(',').Append(M(v.TreasuryMd12)).Append(',').Append(Stages[(int)ru.DebtStage]).Append(',')
                 .Append(P(v.DomainShare)).Append(',').Append(P(v.VassalShare)).Append(',').Append(P(v.ArmyShare)).Append(',')
                 .Append(P(v.CourtShare)).Append(',').Append(P(v.ConstructionShare)).Append(',').Append(P(v.DeedsShare)).Append(',').Append(P(v.SavingsShare)).Append(',')

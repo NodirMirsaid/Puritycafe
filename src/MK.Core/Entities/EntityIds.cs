@@ -445,4 +445,67 @@ namespace MK.Core.Entities
         public static bool operator !=(ArmyId a, ArmyId b) => !a.Equals(b);
 #pragma warning restore CS1591
     }
+
+    /// <summary>Typed generational handle of a war row (07 §5.2.9). <c>default</c> is <see cref="None"/>.</summary>
+    [Serializable]
+    public readonly struct WarId : IEntityId<WarId>
+    {
+        /// <summary>The "no entity" value (generation 0 is never issued by a table).</summary>
+        public static readonly WarId None = default;
+
+        /// <summary>Creates a handle; normally only <see cref="EntityTable{TId, TRow}"/> does this.</summary>
+        public WarId(int index, ushort generation)
+        {
+            if (index < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+
+            Index = index;
+            Generation = generation;
+        }
+
+        /// <inheritdoc/>
+        public int Index { get; }
+
+        /// <inheritdoc/>
+        public ushort Generation { get; }
+
+        /// <inheritdoc/>
+        public bool IsNone => Generation == 0;
+
+        /// <inheritdoc/>
+        public ulong Packed => ((ulong)Generation << 32) | (uint)Index;
+
+        /// <summary>Inverse of <see cref="Packed"/>.</summary>
+        public static WarId FromPacked(ulong packed) => new WarId((int)(uint)packed, (ushort)(packed >> 32));
+
+        /// <inheritdoc/>
+        public WarId Create(int index, ushort generation) => new WarId(index, generation);
+
+        /// <inheritdoc/>
+        public bool Equals(WarId other) => Index == other.Index && Generation == other.Generation;
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is WarId other && Equals(other);
+
+        /// <summary>Deterministic hash code.</summary>
+        public override int GetHashCode() => unchecked((Index * 397) ^ Generation);
+
+        /// <summary>Total order: by index, then by generation.</summary>
+        public int CompareTo(WarId other)
+        {
+            int c = Index.CompareTo(other.Index);
+            return c != 0 ? c : Generation.CompareTo(other.Generation);
+        }
+
+        /// <summary>Debug representation, e.g. <c>War#12g3</c>.</summary>
+        public override string ToString()
+            => IsNone ? "War#none" : "War#" + Index.ToString(CultureInfo.InvariantCulture) + "g" + Generation.ToString(CultureInfo.InvariantCulture);
+
+#pragma warning disable CS1591
+        public static bool operator ==(WarId a, WarId b) => a.Equals(b);
+        public static bool operator !=(WarId a, WarId b) => !a.Equals(b);
+#pragma warning restore CS1591
+    }
 }

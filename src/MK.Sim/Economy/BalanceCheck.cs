@@ -50,8 +50,14 @@ namespace MK.Sim.Economy
         /// <summary>Σ solemn deeds paid by the AI (great feasts, 11 §6.6.6).</summary>
         public Fx Deeds;
 
-        /// <summary>Σ net change of gold from the ledger minus hiring and deeds.</summary>
-        public readonly Fx Net => Gross - Liege - Retinue - Hire - Levy - Court - Construction - Deeds;
+        /// <summary>Σ mercenary hire and upkeep (<see cref="WarFlows.MercenarySpend"/>, integ/war): part of the army line of 11 §10.3.</summary>
+        public Fx Mercenaries;
+
+        /// <summary>Σ net of the other war flows (loot, danegeld, ransom, bribes, sea transport, claims; <see cref="WarFlows.OtherNet"/>).</summary>
+        public Fx WarOther;
+
+        /// <summary>Σ net change of gold from the ledger minus hiring and deeds, war flows included.</summary>
+        public readonly Fx Net => Gross - Liege - Retinue - Hire - Levy - Court - Construction - Deeds - Mercenaries + WarOther;
 
         /// <summary>Adds one monthly ledger and the hire spending of that month.</summary>
         public void Add(in RealmLedger l, Fx hire) => Add(l, hire, Fx.Zero);
@@ -73,6 +79,8 @@ namespace MK.Sim.Economy
             Levy += l.LevyUpkeep;
             Court += l.CourtUpkeep;
             Construction += l.ConstructionSpend;
+            Mercenaries += l.War.MercenarySpend;
+            WarOther += l.War.OtherNet;
         }
     }
 
@@ -91,7 +99,7 @@ namespace MK.Sim.Economy
         /// <summary>Vassal share of gross (abstract holdings included).</summary>
         public Fx VassalShare;
 
-        /// <summary>Army share (retinue upkeep + hiring) of gross.</summary>
+        /// <summary>Army share (retinue upkeep + hiring + mercenaries) of gross.</summary>
         public Fx ArmyShare;
 
         /// <summary>Court share of gross.</summary>
@@ -159,7 +167,7 @@ namespace MK.Sim.Economy
             {
                 v.DomainShare = t.Domain / t.Gross;
                 v.VassalShare = t.Vassal / t.Gross;
-                v.ArmyShare = (t.Retinue + t.Hire) / t.Gross;
+                v.ArmyShare = (t.Retinue + t.Hire + t.Mercenaries) / t.Gross;
                 v.CourtShare = t.Court / t.Gross;
                 v.ConstructionShare = t.Construction / t.Gross;
                 v.DeedsShare = t.Deeds / t.Gross;

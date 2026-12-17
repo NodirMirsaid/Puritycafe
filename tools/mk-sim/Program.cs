@@ -9,10 +9,12 @@ using MK.Core;
 using MK.Core.Entities;
 using MK.Sim;
 using MK.Sim.Balance;
+using MK.Sim.Commands;
 using MK.Sim.Economy;
 using MK.Sim.Life;
 using MK.Sim.Loading;
 using MK.Sim.State;
+using MK.Sim.War;
 
 namespace MK.Tools.Sim;
 
@@ -41,6 +43,11 @@ public static class Program
           --historical-deaths enable the "historical deaths" option of the chronicle mode (12 §1.6.3)
           --verify            run every seed twice and compare hashes (exit 3 on mismatch)
           --require-sane      exit 4 when a seed leaves the demography sanity corridor
+          --war-script <name> scripted test war declared by command on day 1 ([ИГРА] test scenario, not history):
+                              mercia-deira (bi-867: Burgred of Mercia, holy war for the duchy of Deira held
+                              by Ívarr); writes war_<seed>.csv (events) and battles_<seed>.csv
+          --difficulty <d>    AI war threshold: soft (1.6) | normal (1.3, default) | cruel (1.1) (05 §23)
+          --no-ai-wars        switch the AI war declarations of war-ext off (raids and claims stay)
           --quiet             do not print the treasury table
           -h, --help          this help
 
@@ -69,6 +76,9 @@ public static class Program
         bool requireSane = false;
         string lifeMode = "chronicle";
         bool historicalDeaths = false;
+        string? warScript = null;
+        string? difficulty = null;
+        bool noAiWars = false;
         for (int i = 0; i < args.Length; i++)
         {
             string a = args[i];
@@ -102,6 +112,9 @@ public static class Program
                     case "--life": lifeMode = Next(); break;
                     case "--historical-deaths": historicalDeaths = true; break;
                     case "--quiet": quiet = true; break;
+                    case "--difficulty": difficulty = Next(); break;
+                    case "--no-ai-wars": noAiWars = true; break;
+                    case "--war-script": warScript = Next(); break;
                     default: return Fail("unknown argument " + a);
                 }
             }
@@ -119,6 +132,11 @@ public static class Program
         if (years < 1 || years > 587 || seeds < 1 || seeds > 10000)
         {
             return Fail("--years must be 1..587 and --seeds 1..10000");
+        }
+
+        if (warScript != null && warScript != WarScripts.MerciaDeira)
+        {
+            return Fail("--war-script must be " + WarScripts.MerciaDeira);
         }
 
         if (lifeMode != "chronicle" && lifeMode != "free" && lifeMode != "off" && lifeMode != "none")
@@ -172,14 +190,40 @@ public static class Program
             Mode = lifeMode == "free" ? HistoryMode.Free : lifeMode == "off" ? HistoryMode.Off : HistoryMode.Chronicle,
             HistoricalDeaths = historicalDeaths,
         };
-        var cfg = new RunConfig(balance, start, corridors, demography, lifeOptions, years);
+        if (balance.War != null)
+        {
+            if (difficulty != null)
+            {
+                switch (difficulty)
+                {
+                    case "soft": balance.War.Difficulty = AiDifficulty.Soft; break;
+                    case "normal": balance.War.Difficulty = AiDifficulty.Normal; break;
+                    case "cruel": balance.War.Difficulty = AiDifficulty.Cruel; break;
+                    default: return Fail("--difficulty must be soft, normal or cruel");
+                }
+            }
+
+            if (noAiWars)
+            {
+                balance.War.Ext.AiWarEnabled = false;
+            }
+        }
+
+        if (warScript != null && balance.War == null)
+        {
+            return Fail("--war-script needs war.yaml in the balance directory");
+        }
+
+        var cfg = new RunConfig(balance, start, corridors, demography, lifeOptions, years, warScript);
 
         Directory.CreateDirectory(outDir);
         var summary = new StringBuilder();
         var hashes = new StringBuilder("seed,year,date,hash\n");
         var demo = new StringBuilder("seed,year,date,living,births,deaths,historical_births,arrivals,marriages,pregnancies,dynasties_alive,unnamed_born,title_transfers,successions,landed_rulers,vacant_titles,remarriages,time_persons,married_adults,unmarried_adults\n");
         var decades = new StringBuilder("seed,decade,births,deaths,historical_births,arrivals,marriages,title_transfers,successions,remarriages,time_persons,by_partition,by_primogeniture,by_seniority,via_dynasty,via_liege,via_dejure_above,via_election,via_female_line,vacated\n");
+        var warExt = new StringBuilder();
         var demoSummary = new StringBuilder();
+        var warSummary = new StringBuilder();
         bool insane = false;
         summary.Append("mk-sim v0: scenario ").Append(pack).Append(", years ").Append(Inv(years)).Append(", seeds ").Append(Inv(seeds))
             .Append(" (base ").Append(Inv(seedBase)).Append("), life ").Append(lifeMode).Append(historicalDeaths ? " + historical deaths" : string.Empty).Append("\n\n");
@@ -205,7 +249,7 @@ public static class Program
             if (verify)
             {
                 RunResult again = RunSeed(load, cfg, seed);
-                if (again.FinalHash != r.FinalHash || again.Csv != r.Csv || again.Demography != r.Demography || again.EconomyCsv != r.EconomyCsv)
+                if (again.FinalHash != r.FinalHash || again.Csv != r.Csv || again.Demography != r.Demography || again.EconomyCsv != r.EconomyCsv || again.WarCsv != r.WarCsv || again.WarExtCsv != r.WarExtCsv || again.BattlesCsv != r.BattlesCsv)
                 {
                     Console.Error.WriteLine("mk-sim: determinism check failed for seed " + Inv(seed));
                     mismatch = true;
@@ -214,6 +258,15 @@ public static class Program
 
             File.WriteAllText(Path.Combine(outDir, "seed_" + Inv(seed) + ".csv"), r.Csv, new UTF8Encoding(false));
             File.WriteAllText(Path.Combine(outDir, "economy_" + Inv(seed) + ".csv"), r.EconomyCsv, new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(outDir, "wars_" + Inv(seed) + ".csv"), r.WarExtCsv, new UTF8Encoding(false));
+            warExt.Append(r.WarExtSummary);
+            if (cfg.WarScript != null)
+            {
+                File.WriteAllText(Path.Combine(outDir, "war_" + Inv(seed) + ".csv"), r.WarCsv, new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(outDir, "battles_" + Inv(seed) + ".csv"), r.BattlesCsv, new UTF8Encoding(false));
+                warSummary.Append(r.WarSummary);
+            }
+
             hashes.Append(Inv(seed)).Append(",day0,").Append(r.StartDate).Append(",0x").Append(Hex(r.Day0Hash)).Append('\n');
             foreach (var kv in r.YearHashes)
             {
@@ -235,6 +288,16 @@ public static class Program
         }
 
         summary.Append(CrossSeedEconomy(allSeeds, seedBase));
+        if (balance.War != null)
+        {
+            summary.Append("\nWar extension (AI wars ").Append(balance.War.Ext.AiWarEnabled ? "on" : "off").Append(", difficulty ").Append(balance.War.Difficulty).Append("):\n").Append(warExt);
+        }
+
+        if (warScript != null)
+        {
+            summary.Append("\nWar script ").Append(warScript).Append(" ([ИГРА] test scenario):\n").Append(warSummary);
+        }
+
         summary.Append('\n').Append(first!.Table).Append(first.Check);
         File.WriteAllText(Path.Combine(outDir, "hashes.csv"), hashes.ToString(), new UTF8Encoding(false));
         if (demography != null)
@@ -245,7 +308,7 @@ public static class Program
 
         File.WriteAllText(Path.Combine(outDir, "summary.txt"), summary.ToString(), new UTF8Encoding(false));
         Console.Write(quiet ? summary.ToString().Substring(0, summary.ToString().IndexOf(first.Table, StringComparison.Ordinal)) : summary.ToString());
-        Console.WriteLine("written: " + Path.Combine(outDir, "summary.txt") + ", hashes.csv, seed_*.csv, economy_*.csv" + (demography != null ? ", demography.csv, demography_decades.csv" : string.Empty));
+        Console.WriteLine("written: " + Path.Combine(outDir, "summary.txt") + ", hashes.csv, seed_*.csv, economy_*.csv" + (demography != null ? ", demography.csv, demography_decades.csv" : string.Empty) + (warScript != null ? ", war_*.csv, battles_*.csv" : string.Empty));
         if (mismatch)
         {
             return 3;
@@ -371,7 +434,7 @@ public static class Program
         return sb.ToString();
     }
 
-    private sealed record RunConfig(BalanceTables Balance, StartRules Start, BalanceCorridors? Corridors, DemographyTables? Demography, LifeOptions? LifeOptions, int Years);
+    private sealed record RunConfig(BalanceTables Balance, StartRules Start, BalanceCorridors? Corridors, DemographyTables? Demography, LifeOptions? LifeOptions, int Years, string? WarScript);
 
     private sealed class RunResult
     {
@@ -391,6 +454,12 @@ public static class Program
         public List<KeyValuePair<TitleTier, BalanceVerdict>> RealmYears = new();
         public List<int> Years = new();
         public List<Fx> Accumulation = new();
+        public string WarCsv = string.Empty;
+        public string BattlesCsv = string.Empty;
+        public string WarSummary = string.Empty;
+        public string WarExtCsv = string.Empty;
+        public string WarExtSummary = string.Empty;
+        public int MaxSharePct;
     }
 
     private struct Acc
@@ -410,6 +479,10 @@ public static class Program
         var r = new RunResult { Day0Hash = w.ComputeHash(), StartDate = w.Date };
         LifeSettings? life = cfg.Demography == null ? null : new LifeSettings(cfg.Demography, cfg.LifeOptions, lw.Life);
         var sim = new Simulation(w, cfg.Balance, life);
+        if (cfg.WarScript != null)
+        {
+            WarScripts.Submit(lw, sim, cfg.WarScript);
+        }
         GameDate end = GameDate.FromYmd(w.Date.Year + cfg.Years, 1, 1);
         var acc = new Acc[w.Characters.SlotCount];
         var eco = new EconomyReport(lw, cfg.Corridors, seed);
@@ -426,6 +499,7 @@ public static class Program
         }
 
         var demo = new Demography(seed, w);
+        var warReport = new WarReport(seed, w);
         var gold = new List<string[]>();
         var dates = new List<string>();
         Snapshot(lw, seed, acc, csv, realms, gold, dates);
@@ -450,7 +524,7 @@ public static class Program
                         a.Vassal += l.VassalIncome;
                         a.Liege += l.PaidToLiege;
                         a.Expenses += l.Expenses;
-                        a.Net += l.Net;
+                        a.Net += l.NetWithWar; // gold change of the month: the pulse plus the war flows booked once by Treasury
                     }
                 }
 
@@ -460,6 +534,7 @@ public static class Program
                     Array.Clear(acc);
                     eco.CloseYear(realms);
                     demo.Year(w, sim.Life);
+                    warReport.Year(w);
                 }
             }
         }
@@ -476,8 +551,18 @@ public static class Program
         r.Accumulation = eco.Accumulation.ToList();
         r.Demography = demo.Csv.ToString();
         r.Decades = demo.DecadesCsv();
+        r.WarExtCsv = warReport.Csv;
+        r.WarExtSummary = warReport.Summary() + WarReport.GoldSummary(w);
+        r.MaxSharePct = warReport.MaxSharePct;
         r.Sane = demo.Sane(out string verdict);
         r.DemographySummary = verdict;
+        if (cfg.WarScript != null)
+        {
+            r.WarCsv = WarScripts.EventsCsv(lw, seed);
+            r.BattlesCsv = WarScripts.BattlesCsv(lw, seed);
+            r.WarSummary = WarScripts.Summary(lw, sim, seed);
+        }
+
         return r;
     }
 
