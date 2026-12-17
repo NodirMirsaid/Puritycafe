@@ -10,16 +10,20 @@ using MK.Core.Entities;
 using MK.Sim;
 using MK.Sim.Balance;
 using MK.Sim.Economy;
+using MK.Sim.Life;
 using MK.Sim.Loading;
 using MK.Sim.State;
 
 namespace MK.Tools.Sim;
 
 /// <summary>
-/// mk-sim v0 (ECO-10, 11 §13.2): headless run of a content scenario for N years and M seeds.
-/// Writes per-seed CSV of yearly treasury and income by ruler, and a summary with world hashes per seed.
-/// Output is a pure function of (content, balance, scenario, years, seeds): no timestamps, no host data.
-/// Exit codes: 0 — ok; 1 — content refused or run failed; 2 — usage error; 3 — determinism check failed (--verify).
+/// mk-sim v0 (ECO-10, 11 §13.2): headless run of a content scenario for N years and M seeds, with the life
+/// cycle (DYN-01: aging, death, births, succession) unless --life none. Writes per-seed CSV of yearly treasury
+/// and income by ruler, a demography report (living, births and deaths, dynasties, titles changing hands) and a
+/// summary with world hashes per seed. Output is a pure function of (content, balance, scenario, options, years,
+/// seeds): no timestamps, no host data.
+/// Exit codes: 0 — ok; 1 — content refused or run failed; 2 — usage error; 3 — determinism check failed (--verify);
+/// 4 — demography out of the sanity corridor (--require-sane).
 /// </summary>
 public static class Program
 {
@@ -33,13 +37,18 @@ public static class Program
           --seeds <n>         number of seeds (default: 1)
           --seed-base <n>     first seed; seeds are base, base+1, ... (default: 42)
           --out <dir>         output directory (default: out)
+          --life <mode>       chronicle (default) | free | off | none (none: economy only, no life cycle)
+          --historical-deaths enable the "historical deaths" option of the chronicle mode (12 §1.6.3)
           --verify            run every seed twice and compare hashes (exit 3 on mismatch)
+          --require-sane      exit 4 when a seed leaves the demography sanity corridor
           --quiet             do not print the treasury table
           -h, --help          this help
 
-        output: <out>/seed_<seed>.csv  yearly treasury & income by ruler
-                <out>/hashes.csv       world hash per seed and year
-                <out>/summary.txt      hashes per seed + treasury table of independent realms (first seed)
+        output: <out>/seed_<seed>.csv          yearly treasury & income by ruler
+                <out>/hashes.csv               world hash per seed and year
+                <out>/demography.csv           per seed and year: living, births, deaths, dynasties, titles changing hands
+                <out>/demography_decades.csv   per seed and decade: births, deaths, successions
+                <out>/summary.txt              hashes, demography per seed, treasury table of day-0 realms (first seed)
         """;
 
     private static readonly string[] TierNames = { "landless", "count", "duke", "king", "emperor" };
@@ -56,6 +65,9 @@ public static class Program
         ulong seedBase = 42;
         bool verify = false;
         bool quiet = false;
+        bool requireSane = false;
+        string lifeMode = "chronicle";
+        bool historicalDeaths = false;
         for (int i = 0; i < args.Length; i++)
         {
             string a = args[i];
@@ -85,6 +97,9 @@ public static class Program
                     case "--seeds": seeds = int.Parse(Next(), CultureInfo.InvariantCulture); break;
                     case "--seed-base": seedBase = ulong.Parse(Next(), CultureInfo.InvariantCulture); break;
                     case "--verify": verify = true; break;
+                    case "--require-sane": requireSane = true; break;
+                    case "--life": lifeMode = Next(); break;
+                    case "--historical-deaths": historicalDeaths = true; break;
                     case "--quiet": quiet = true; break;
                     default: return Fail("unknown argument " + a);
                 }
@@ -105,6 +120,11 @@ public static class Program
             return Fail("--years must be 1..587 and --seeds 1..10000");
         }
 
+        if (lifeMode != "chronicle" && lifeMode != "free" && lifeMode != "off" && lifeMode != "none")
+        {
+            return Fail("--life must be chronicle, free, off or none");
+        }
+
         string pack = scenario switch
         {
             "867-bi" or "867" => "bi-867",
@@ -114,23 +134,39 @@ public static class Program
         LoadResult load = ContentLoader.Load(content, pack, new LoadOptions());
         BalanceTables balance;
         StartRules start;
+        DemographyTables? demography = null;
         try
         {
             balance = BalanceLoader.LoadDirectory(balanceDir);
             string era = load.Pack?.Manifest.Era ?? string.Empty;
             start = BalanceLoader.LoadStartRules(balanceDir, era);
+            if (lifeMode != "none")
+            {
+                demography = DemographyLoader.LoadDirectory(balanceDir);
+            }
         }
-        catch (Exception ex) when (ex is BalanceLoadException || ex is IOException)
+        catch (Exception ex) when (ex is BalanceLoadException || ex is DemographyLoadException || ex is IOException)
         {
             Console.Error.WriteLine("mk-sim: balance: " + ex.Message);
             return 1;
         }
 
+        LifeOptions? lifeOptions = demography == null ? null : new LifeOptions
+        {
+            Mode = lifeMode == "free" ? HistoryMode.Free : lifeMode == "off" ? HistoryMode.Off : HistoryMode.Chronicle,
+            HistoricalDeaths = historicalDeaths,
+        };
+        var cfg = new RunConfig(balance, start, demography, lifeOptions, years);
+
         Directory.CreateDirectory(outDir);
         var summary = new StringBuilder();
         var hashes = new StringBuilder("seed,year,date,hash\n");
+        var demo = new StringBuilder("seed,year,date,living,births,deaths,historical_births,arrivals,marriages,pregnancies,dynasties_alive,unnamed_born,title_transfers,successions,landed_rulers,vacant_titles\n");
+        var decades = new StringBuilder("seed,decade,births,deaths,historical_births,arrivals,marriages,title_transfers,successions\n");
+        var demoSummary = new StringBuilder();
+        bool insane = false;
         summary.Append("mk-sim v0: scenario ").Append(pack).Append(", years ").Append(Inv(years)).Append(", seeds ").Append(Inv(seeds))
-            .Append(" (base ").Append(Inv(seedBase)).Append(")\n\n");
+            .Append(" (base ").Append(Inv(seedBase)).Append("), life ").Append(lifeMode).Append(historicalDeaths ? " + historical deaths" : string.Empty).Append("\n\n");
         summary.Append("seed  day0_hash           final_hash          final_date\n");
 
         RunResult? first = null;
@@ -141,7 +177,7 @@ public static class Program
             RunResult r;
             try
             {
-                r = RunSeed(load, balance, start, seed, years);
+                r = RunSeed(load, cfg, seed);
             }
             catch (WorldLoadException ex)
             {
@@ -151,8 +187,8 @@ public static class Program
 
             if (verify)
             {
-                RunResult again = RunSeed(load, balance, start, seed, years);
-                if (again.FinalHash != r.FinalHash || again.Csv != r.Csv)
+                RunResult again = RunSeed(load, cfg, seed);
+                if (again.FinalHash != r.FinalHash || again.Csv != r.Csv || again.Demography != r.Demography)
                 {
                     Console.Error.WriteLine("mk-sim: determinism check failed for seed " + Inv(seed));
                     mismatch = true;
@@ -167,19 +203,51 @@ public static class Program
             }
 
             summary.Append(Inv(seed).PadRight(6)).Append("0x").Append(Hex(r.Day0Hash)).Append("  0x").Append(Hex(r.FinalHash)).Append("  ").Append(r.EndDate).Append('\n');
+            demo.Append(r.Demography);
+            decades.Append(r.Decades);
+            demoSummary.Append(r.DemographySummary);
+            insane |= !r.Sane;
             first ??= r;
+        }
+
+        if (demography != null)
+        {
+            summary.Append("\nDemography (living: day 0 → min / max → final; dynasties alive: day 0 → final):\n").Append(demoSummary);
         }
 
         summary.Append('\n').Append(first!.Table);
         File.WriteAllText(Path.Combine(outDir, "hashes.csv"), hashes.ToString(), new UTF8Encoding(false));
+        if (demography != null)
+        {
+            File.WriteAllText(Path.Combine(outDir, "demography.csv"), demo.ToString(), new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(outDir, "demography_decades.csv"), decades.ToString(), new UTF8Encoding(false));
+        }
+
         File.WriteAllText(Path.Combine(outDir, "summary.txt"), summary.ToString(), new UTF8Encoding(false));
         Console.Write(quiet ? summary.ToString().Substring(0, summary.ToString().IndexOf(first.Table, StringComparison.Ordinal)) : summary.ToString());
-        Console.WriteLine("written: " + Path.Combine(outDir, "summary.txt") + ", hashes.csv, seed_*.csv");
-        return mismatch ? 3 : 0;
+        Console.WriteLine("written: " + Path.Combine(outDir, "summary.txt") + ", hashes.csv, seed_*.csv" + (demography != null ? ", demography.csv, demography_decades.csv" : string.Empty));
+        if (mismatch)
+        {
+            return 3;
+        }
+
+        if (requireSane && insane)
+        {
+            Console.Error.WriteLine("mk-sim: demography out of the sanity corridor (see summary.txt)");
+            return 4;
+        }
+
+        return 0;
     }
+
+    private sealed record RunConfig(BalanceTables Balance, StartRules Start, DemographyTables? Demography, LifeOptions? LifeOptions, int Years);
 
     private sealed class RunResult
     {
+        public string Demography = string.Empty;
+        public string Decades = string.Empty;
+        public string DemographySummary = string.Empty;
+        public bool Sane = true;
         public ulong Day0Hash;
         public ulong FinalHash;
         public GameDate StartDate;
@@ -199,34 +267,41 @@ public static class Program
         public Fx Net;
     }
 
-    private static RunResult RunSeed(LoadResult load, BalanceTables balance, StartRules start, ulong seed, int years)
+    private static RunResult RunSeed(LoadResult load, RunConfig cfg, ulong seed)
     {
-        LoadedWorld lw = WorldLoader.Build(load, balance, start, new WorldLoadOptions { Seed = seed });
+        LoadedWorld lw = WorldLoader.Build(load, cfg.Balance, cfg.Start, new WorldLoadOptions { Seed = seed });
         World w = lw.World;
         var r = new RunResult { Day0Hash = w.ComputeHash(), StartDate = w.Date };
-        var sim = new Simulation(w, balance);
-        GameDate end = GameDate.FromYmd(w.Date.Year + years, 1, 1);
+        LifeSettings? life = cfg.Demography == null ? null : new LifeSettings(cfg.Demography, cfg.LifeOptions, lw.Life);
+        var sim = new Simulation(w, cfg.Balance, life);
+        GameDate end = GameDate.FromYmd(w.Date.Year + cfg.Years, 1, 1);
         var acc = new Acc[w.Characters.SlotCount];
         var csv = new StringBuilder("seed,date,ruler,ruler_name,primary_title,title_name,tier,liege,independent,domain_counties,realm_counties,gold,income_12m,domain_income_12m,vassal_income_12m,paid_to_liege_12m,expenses_12m,net_12m,prestige,piety\n");
 
-        // Treasury table: independent realms (no liege) in slot order, gold at each 1 January.
-        var independents = new List<CharacterId>();
+        // Treasury table: the primary titles of the day-0 independent realms, gold of their holder at each 1 January.
+        var realms = new List<TitleId>();
         foreach (CharacterId id in w.Rulers)
         {
             if (w.Characters.Get(id).Liege.IsNone && !w.Characters.Get(id).PrimaryTitle.IsNone)
             {
-                independents.Add(id);
+                realms.Add(w.Characters.Get(id).PrimaryTitle);
             }
         }
 
+        var demo = new Demography(seed, w);
         var gold = new List<string[]>();
         var dates = new List<string>();
-        Snapshot(lw, seed, acc, csv, independents, gold, dates);
+        Snapshot(lw, seed, acc, csv, realms, gold, dates);
         while (w.Date < end)
         {
             sim.Tick();
             if (w.Date.Day == 1)
             {
+                if (acc.Length < w.Characters.SlotCount)
+                {
+                    Array.Resize(ref acc, Math.Max(w.Characters.SlotCount, acc.Length * 2));
+                }
+
                 foreach (CharacterId id in w.Rulers)
                 {
                     if (sim.Economy.TryGetLedger(id, out RealmLedger l))
@@ -243,8 +318,9 @@ public static class Program
 
                 if (w.Date.Month == 1)
                 {
-                    Snapshot(lw, seed, acc, csv, independents, gold, dates);
+                    Snapshot(lw, seed, acc, csv, realms, gold, dates);
                     Array.Clear(acc);
+                    demo.Year(w, sim.Life);
                 }
             }
         }
@@ -253,11 +329,182 @@ public static class Program
         r.EndDate = w.Date;
         r.YearHashes = sim.YearHashes.ToList();
         r.Csv = csv.ToString();
-        r.Table = Table(lw, seed, independents, gold, dates);
+        r.Table = Table(lw, seed, realms, gold, dates);
+        r.Demography = demo.Csv.ToString();
+        r.Decades = demo.DecadesCsv();
+        r.Sane = demo.Sane(out string verdict);
+        r.DemographySummary = verdict;
         return r;
     }
 
-    private static void Snapshot(LoadedWorld lw, ulong seed, Acc[] acc, StringBuilder csv, List<CharacterId> independents, List<string[]> gold, List<string> dates)
+    /// <summary>Per-year demography counters from the life log (13 §? / 08 Sp3 "50 лет headless").</summary>
+    private sealed class Demography
+    {
+        private readonly ulong _seed;
+        private readonly int _day0Living;
+        private readonly int _day0Dynasties;
+        private readonly SortedDictionary<int, int[]> _decades = new();
+        private int _logPos;
+        private int _minLiving = int.MaxValue;
+        private int _maxLiving;
+        private int _lastLiving;
+        private int _lastDynasties;
+
+        public Demography(ulong seed, World w)
+        {
+            _seed = seed;
+            _day0Living = Living(w);
+            _day0Dynasties = DynastiesAlive(w);
+            _lastLiving = _day0Living;
+            _lastDynasties = _day0Dynasties;
+            _minLiving = _maxLiving = _day0Living;
+            Csv.Append(Inv(seed)).Append(',').Append(w.Date.Year.ToString(CultureInfo.InvariantCulture)).Append(',').Append(w.Date).Append(',')
+                .Append(Inv(_day0Living)).Append(",0,0,0,0,0,").Append(Inv(w.Pregnancies.Count)).Append(',').Append(Inv(_day0Dynasties)).Append(",0,0,0,").Append(Inv(Landed(w))).Append(',').Append(Inv(Vacant(w))).Append('\n');
+        }
+
+        public StringBuilder Csv { get; } = new();
+
+        public void Year(World w, LifeSystem? life)
+        {
+            // Events of the year that just ended: [1 Jan previous year, 1 Jan this year).
+            int births = 0, deaths = 0, hist = 0, arrivals = 0, marriages = 0, transfers = 0, successions = 0, unnamed = 0;
+            CharacterId lastSubject = CharacterId.None;
+            GameDate lastDate = default;
+            if (life != null)
+            {
+                IReadOnlyList<LifeEvent> ev = life.Log.Events;
+                for (; _logPos < ev.Count; _logPos++)
+                {
+                    LifeEvent e = ev[_logPos];
+                    switch (e.Kind)
+                    {
+                        case LifeEventKind.Birth:
+                            births++;
+                            unnamed += w.Characters.Get(e.Subject).Name == 0 ? 1 : 0;
+                            break;
+                        case LifeEventKind.HistoricalBirth: births++; hist++; break;
+                        case LifeEventKind.Arrival: arrivals++; break;
+                        case LifeEventKind.Death:
+                        case LifeEventKind.HistoricalDeath: deaths++; break;
+                        case LifeEventKind.Marriage:
+                        case LifeEventKind.HistoricalMarriage: marriages++; break;
+                        case LifeEventKind.TitleTransfer:
+                            transfers++;
+                            if (e.Subject != lastSubject || e.Date != lastDate)
+                            {
+                                successions++;
+                                lastSubject = e.Subject;
+                                lastDate = e.Date;
+                            }
+
+                            break;
+                    }
+                }
+            }
+
+            int living = Living(w);
+            int dyn = DynastiesAlive(w);
+            _lastLiving = living;
+            _lastDynasties = dyn;
+            _minLiving = Math.Min(_minLiving, living);
+            _maxLiving = Math.Max(_maxLiving, living);
+            int year = w.Date.Year - 1;
+            Csv.Append(Inv(_seed)).Append(',').Append(Inv(w.Date.Year)).Append(',').Append(w.Date).Append(',').Append(Inv(living)).Append(',')
+                .Append(Inv(births)).Append(',').Append(Inv(deaths)).Append(',').Append(Inv(hist)).Append(',').Append(Inv(arrivals)).Append(',')
+                .Append(Inv(marriages)).Append(',').Append(Inv(w.Pregnancies.Count)).Append(',').Append(Inv(dyn)).Append(',').Append(Inv(unnamed)).Append(',')
+                .Append(Inv(transfers)).Append(',').Append(Inv(successions)).Append(',').Append(Inv(Landed(w))).Append(',').Append(Inv(Vacant(w))).Append('\n');
+            int decade = year / 10 * 10;
+            if (!_decades.TryGetValue(decade, out int[]? d))
+            {
+                d = new int[7];
+                _decades.Add(decade, d);
+            }
+
+            d[0] += births;
+            d[1] += deaths;
+            d[2] += hist;
+            d[3] += arrivals;
+            d[4] += marriages;
+            d[5] += transfers;
+            d[6] += successions;
+        }
+
+        public string DecadesCsv()
+        {
+            var sb = new StringBuilder();
+            foreach (var kv in _decades)
+            {
+                sb.Append(Inv(_seed)).Append(',').Append(Inv(kv.Key)).Append("s");
+                foreach (int v in kv.Value)
+                {
+                    sb.Append(',').Append(Inv(v));
+                }
+
+                sb.Append('\n');
+            }
+
+            return sb.ToString();
+        }
+
+        // Sanity corridor of the 50-year run (08 Sp3): nobody left or more than the 07 §16.2 limit, the population
+        // more than halved or grown over 5× (the interim rule marries everyone: about 2,5 %/year growth with the
+        // 05 §5.6 rates), fewer than a third of the day-0 dynasties alive. Corridor values are [оценка] of this tool.
+        public bool Sane(out string verdict)
+        {
+            bool ok = _minLiving > 0 && _maxLiving <= WorldInvariants.MaxLivingCharacters
+                && _lastLiving * 2 >= _day0Living && _lastLiving <= _day0Living * 5
+                && _lastDynasties * 3 >= _day0Dynasties;
+            verdict = Inv(_seed).PadRight(6) + Inv(_day0Living) + " → " + Inv(_minLiving) + " / " + Inv(_maxLiving) + " → " + Inv(_lastLiving)
+                + "; dynasties " + Inv(_day0Dynasties) + " → " + Inv(_lastDynasties) + (ok ? "  ok" : "  OUT OF CORRIDOR") + "\n";
+            return ok;
+        }
+
+        private static int Living(World w)
+        {
+            int n = 0;
+            foreach (CharacterId id in w.Characters)
+            {
+                n += w.Characters.Get(id).IsAlive ? 1 : 0;
+            }
+
+            return n;
+        }
+
+        private static int Landed(World w)
+        {
+            int n = 0;
+            foreach (CharacterId id in w.Characters)
+            {
+                n += w.Characters.Get(id).IsAlive && w.Indexes.TitlesOf(w, id).Length > 0 ? 1 : 0;
+            }
+
+            return n;
+        }
+
+        private static int Vacant(World w)
+        {
+            int n = 0;
+            foreach (TitleId id in w.Titles)
+            {
+                n += w.Titles.Get(id).Holder.IsNone ? 1 : 0;
+            }
+
+            return n;
+        }
+
+        private static int DynastiesAlive(World w)
+        {
+            int n = 0;
+            foreach (DynastyId id in w.Dynasties)
+            {
+                n += w.Dynasties.Get(id).MemberCountAlive > 0 ? 1 : 0;
+            }
+
+            return n;
+        }
+    }
+
+    private static void Snapshot(LoadedWorld lw, ulong seed, Acc[] acc, StringBuilder csv, List<TitleId> realms, List<string[]> gold, List<string> dates)
     {
         World w = lw.World;
         var domain = new int[w.Characters.SlotCount];
@@ -296,20 +543,21 @@ public static class Program
                 .Append(Money(a.Net)).Append(',').Append(Money(ru.Prestige)).Append(',').Append(Money(ru.Piety)).Append('\n');
         }
 
-        var row = new string[independents.Count];
-        for (int i = 0; i < independents.Count; i++)
+        var row = new string[realms.Count];
+        for (int i = 0; i < realms.Count; i++)
         {
-            row[i] = w.Rulers.Get(independents[i]).Gold.ToString(1);
+            CharacterId holder = w.Titles.Get(realms[i]).Holder;
+            row[i] = w.Rulers.Contains(holder) ? w.Rulers.Get(holder).Gold.ToString(1) : "—";
         }
 
         gold.Add(row);
         dates.Add(w.Date.ToString());
     }
 
-    private static string Table(LoadedWorld lw, ulong seed, List<CharacterId> independents, List<string[]> gold, List<string> dates)
+    private static string Table(LoadedWorld lw, ulong seed, List<TitleId> realms, List<string[]> gold, List<string> dates)
     {
         var sb = new StringBuilder();
-        sb.Append("Treasury of independent realms on 1 January, seed ").Append(Inv(seed)).Append(" (gold):\n");
+        sb.Append("Treasury of the day-0 independent realms on 1 January (gold of the holder that year; name = holder at the end), seed ").Append(Inv(seed)).Append(" (gold):\n");
         sb.Append("realm".PadRight(44));
         foreach (string d in dates)
         {
@@ -317,10 +565,10 @@ public static class Program
         }
 
         sb.Append('\n');
-        for (int i = 0; i < independents.Count; i++)
+        for (int i = 0; i < realms.Count; i++)
         {
-            CharacterId id = independents[i];
-            string label = lw.Name(lw.World.Characters.Get(id).PrimaryTitle) + " — " + lw.Name(id);
+            CharacterId holder = lw.World.Titles.Get(realms[i]).Holder;
+            string label = lw.Name(realms[i]) + " — " + (holder.IsNone ? "(вакантен)" : lw.Name(holder));
             sb.Append(label.Length > 43 ? label.Substring(0, 43) : label.PadRight(44));
             foreach (string[] row in gold)
             {
