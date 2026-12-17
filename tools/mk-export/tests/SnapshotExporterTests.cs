@@ -138,7 +138,8 @@ public class SnapshotExporterTests
             kinds.Add(e.GetProperty("kind").GetString()!);
             if (e.GetProperty("origin").GetString() == "history")
             {
-                Assert.True(e.TryGetProperty("claim", out _), "historical life event without claim");
+                Assert.True(e.TryGetProperty("claim", out JsonElement claim) && claim.ValueKind == JsonValueKind.Object && claim.GetProperty("sources").GetArrayLength() > 0, "historical life event without sourced claim: " + e.GetProperty("who").GetString());
+                Assert.DoesNotContain("gen.", e.GetProperty("who").GetString());
             }
         }
 

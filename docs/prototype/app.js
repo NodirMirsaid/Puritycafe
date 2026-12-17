@@ -1185,7 +1185,7 @@
         <span class="proto-entry__icon">${icon(e.icon || 'quill', 'mk-i--20')}</span>
         <div class="proto-entry__body">
           <div class="proto-entry__date">${esc(fmtDate(e.j, e.precision))}${hist ? ' · история' : simE ? ' · игра [ИГРА]' : ' · ваша летопись'}</div>
-          <p class="proto-entry__text">${e.who ? `<a class="mk-term" href="#/char/${encodeURIComponent(e.who)}">${esc(e.text)}</a>` : esc(e.text)}</p>
+          <p class="proto-entry__text">${e.who && S.ch[e.who] ? `<a class="mk-term" href="#/char/${encodeURIComponent(e.who)}">${esc(e.text)}</a>` : esc(e.text)}</p>
           ${e.note ? `<p class="mk-caption" style="margin:0">${esc(e.note)}</p>` : ''}
           ${hist && e.sources ? `<div class="mk-event__note" style="margin-top:4px"><span class="mk-chronicle-seal proto-seal-sm" aria-label="Печать Летописи">${icon('seal')}<b>Л</b></span><span class="proto-claim__src" style="flex:1">${srcLine(e.sources)}</span>${relBadge(e.reliability)}</div>` : ''}
         </div></div>`;
@@ -1355,7 +1355,7 @@
       const founder = dyn.founder && S.ch[dyn.founder] ? chName(dyn.founder) : null;
       body = `
         <div class="mk-row" style="flex-wrap:nowrap">${gonfanon(dyn.id, 40)}<span class="mk-col" style="gap:0;min-width:0"><b class="heading proto-wrap">${esc(dyn.name_ru)}${dyn.name_hist_ru ? ' («' + esc(dyn.name_hist_ru) + '»)' : ''}</b><span class="mk-caption">${ids.length} в древе, живых ${alive}${founder ? ' · основатель: ' + esc(founder) : ''}${dyn.founder_legendary ? ' (предание)' : ''}</span></span></div>
-        <p class="mk-caption" style="margin:0">${esc((dyn.coa && dyn.coa.note) || '')} Древо строится по полям father/mother записей пакета и по рождениям в игре; браки в игре дописываются у супругов. Тап — карточка персонажа.</p>
+        <p class="mk-caption" style="margin:0">${esc(((dyn.coa && dyn.coa.note) || '').replace(/\s*$/, '').replace(/([^.!?])$/, '$1.'))} Древо строится по полям father/mother записей пакета и по рождениям в игре; браки в игре дописываются у супругов. Тап — карточка персонажа.</p>
         <ul class="proto-tree proto-tree--root">${tree}</ul>`;
     }
     root.innerHTML = header('Род') + `<div class="proto-scroll"><div class="proto-pad proto-stack">
@@ -1398,6 +1398,7 @@
     const c = S.ch[id];
     const root = $('#screen-codex');
     if (!c) { root.innerHTML = header('Кодекс') + `<div class="proto-pad"><p class="body">Нет такого персонажа: ${esc(id)}</p></div>`; bindCommon(root); return; }
+    if (S.codexFor !== id) { S.codexFor = id; S.codexFilter = 'all'; }
     const f = S.codexFilter;
     const cnt = { A: 0, B: 0, C: 0 };
     c.claims.forEach((cl) => { if (cnt[cl.reliability] != null) cnt[cl.reliability]++; });

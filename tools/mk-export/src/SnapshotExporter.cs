@@ -254,6 +254,13 @@ public static class SnapshotExporter
                 _idByKey[Fnv1a64.Hash(c.Id)] = c.Id;
             }
 
+            // Historical births and arrivals (births_arrivals.yaml) enter play later under their content key.
+            foreach (BirthArrivalRecord b in pack.BirthsArrivals)
+            {
+                BaById[b.Id] = b;
+                _idByKey[Fnv1a64.Hash(b.Id)] = b.Id;
+            }
+
             foreach (PlaceRecord p in pack.Places)
             {
                 PlaceById[p.Id] = p;
@@ -283,6 +290,14 @@ public static class SnapshotExporter
         public string[] CountyIds { get; }
 
         public Dictionary<string, CharacterRecord> CharById { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Historical births and arrivals of the pack by content ID.</summary>
+        public Dictionary<string, BirthArrivalRecord> BaById { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Claims of a character or birth/arrival record by content ID (empty when none).</summary>
+        public IReadOnlyList<Claim> ClaimsOf(string cid) =>
+            CharById.TryGetValue(cid, out CharacterRecord? c) ? c.Claims
+            : BaById.TryGetValue(cid, out BirthArrivalRecord? b) ? b.Claims : Array.Empty<Claim>();
 
         public Dictionary<string, PlaceRecord> PlaceById { get; } = new(StringComparer.Ordinal);
 
@@ -349,6 +364,11 @@ public static class SnapshotExporter
             if (CharById.TryGetValue(cid, out CharacterRecord? rec))
             {
                 return rec.Names.Ru;
+            }
+
+            if (BaById.TryGetValue(cid, out BirthArrivalRecord? ba))
+            {
+                return ba.Names.Ru;
             }
 
             return Lw.Name(id);
@@ -503,6 +523,11 @@ public static class SnapshotExporter
             {
                 ctx.UseSource(t.Src);
             }
+        }
+
+        foreach (BirthArrivalRecord b in ctx.Pack.BirthsArrivals)
+        {
+            UseClaimSources(ctx, b.Claims);
         }
 
         foreach (DynastyRecord d in ctx.Pack.Dynasties)
@@ -1492,7 +1517,7 @@ public static class SnapshotExporter
                         origin = "history";
                         text = (female ? "Умерла " : "Умер ") + OrUnnamed(whoName);
                         covered.Add("death:" + who);
-                        claim = ctx.CharById.TryGetValue(who, out CharacterRecord? dr) ? FindClaim(dr.Claims, "death") : null;
+                        claim = FindClaim(ctx.ClaimsOf(who), "death");
                         break;
                     case LifeEventKind.Birth:
                         kind = "birth";
@@ -1503,13 +1528,13 @@ public static class SnapshotExporter
                         kind = "birth";
                         origin = "history";
                         text = (female ? "Родилась " : "Родился ") + OrUnnamed(whoName);
-                        claim = ctx.CharById.TryGetValue(who, out CharacterRecord? br) ? FindClaim(br.Claims, "birth") : null;
+                        claim = FindClaim(ctx.ClaimsOf(who), "birth") ?? FindClaim(ctx.ClaimsOf(who), "birth_window");
                         break;
                     case LifeEventKind.Arrival:
                         kind = "arrival";
                         origin = "history";
                         text = "Прибыл" + (female ? "а " : " ") + OrUnnamed(whoName);
-                        claim = ctx.CharById.TryGetValue(who, out CharacterRecord? ar) ? FindClaim(ar.Claims, "birth") : null;
+                        claim = FindClaim(ctx.ClaimsOf(who), "birth");
                         break;
                     case LifeEventKind.Marriage:
                         kind = "marriage";
@@ -1520,7 +1545,7 @@ public static class SnapshotExporter
                         origin = "history";
                         text = "Брак: " + OrUnnamed(whoName) + " и " + OrUnnamed(ctx.NameOf(e.Other));
                         covered.Add("marriage:" + who + "+" + ctx.Cid(e.Other));
-                        claim = ctx.CharById.TryGetValue(who, out CharacterRecord? mr) ? FindClaim(mr.Claims, "spouses") : null;
+                        claim = FindClaim(ctx.ClaimsOf(who), "spouses");
                         break;
                     default:
                         kind = "succession";
