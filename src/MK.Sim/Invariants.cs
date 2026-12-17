@@ -72,6 +72,9 @@ namespace MK.Sim
         /// <summary>Something is still tied to a dead character: a living character's liege or court, a holding or army owner, an army commander, a ruler entry (the death was not processed, DYN-01).</summary>
         public const string DeadLink = "INV-DEADLINK";
 
+        /// <summary>War state (05 §14): armies of landless owners, inconsistent army men, occupations or sieges outside a war, dead war leaders, stale participants or prisoners.</summary>
+        public const string War = "INV-WAR";
+
         /// <summary>A pregnancy is inconsistent: mother dead or male, father dangling, due before conception (DYN-01).</summary>
         public const string Pregnancy = "INV-PREGNANCY";
 
@@ -108,6 +111,7 @@ namespace MK.Sim
             CheckRulers(world, v);
             CheckIndexes(world, v);
             CheckLife(world, v);
+            CheckWars(world, v);
             return v;
         }
 
@@ -492,6 +496,90 @@ namespace MK.Sim
                 }
             }
         }
+
+        // 05 §14: armies need a landed owner and consistent men; occupations and sieges exist only in a live war.
+        private static void CheckWars(World w, List<InvariantViolation> v)
+        {
+            foreach (ArmyId id in w.Armies)
+            {
+                ref ArmyRow a = ref w.Armies.Get(id);
+                string e = id.ToString();
+                if (w.Characters.Contains(a.Owner) && w.Characters.Get(a.Owner).IsAlive && w.Indexes.TitlesOf(w, a.Owner).Length == 0)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, e, "owner " + a.Owner + " holds no title"));
+                }
+
+                int parts = a.LevyMen + a.MenAtArms;
+                if (a.LevyMen < 0 || a.Spearmen < 0 || a.HeavyInfantry < 0 || a.Archers < 0 || a.LightCavalry < 0 || a.HeavyCavalry < 0 || a.SiegeEngines < 0)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, e, "negative unit men"));
+                }
+                else if (parts > 0 && parts != a.Men)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, e, "men " + a.Men + " differ from the units' sum " + parts));
+                }
+
+                if (!a.NextCounty.IsNone && !w.Counties.Contains(a.NextCounty))
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, e, "march step to a missing county " + a.NextCounty));
+                }
+            }
+
+            foreach (WarId id in w.Wars.Wars)
+            {
+                ref MK.Sim.War.WarRow r = ref w.Wars.Wars.Get(id);
+                string e = id.ToString();
+                if (!IsLive(w, r.Attacker) || !IsLive(w, r.Defender) || r.Attacker == r.Defender)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, e, "war leaders must be two living characters"));
+                }
+            }
+
+            for (int i = 0; i < w.Wars.Participants.Count; i++)
+            {
+                MK.Sim.War.WarParticipant p = w.Wars.Participants[i];
+                if (!w.Wars.Wars.Contains(p.War) || !IsLive(w, p.Character))
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, p.Character.ToString(), "stale war participant of " + p.War));
+                }
+            }
+
+            for (int i = 0; i < w.Wars.Prisoners.Count; i++)
+            {
+                MK.Sim.War.PrisonerRecord p = w.Wars.Prisoners[i];
+                if (!w.Wars.Wars.Contains(p.War) || !IsLive(w, p.Prisoner) || (w.Characters.Get(p.Prisoner).Flags & CharacterFlags.Prisoner) == 0)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, p.Prisoner.ToString(), "stale prisoner record of " + p.War));
+                }
+            }
+
+            for (int c = 0; c < w.Wars.CountySlots; c++)
+            {
+                MK.Sim.War.CountyWarRow r = w.Wars.PeekCounty(c);
+                if (r.IsEmpty)
+                {
+                    continue;
+                }
+
+                string e = "county#" + c.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (!r.OccupiedIn.IsNone && (!w.Wars.Wars.Contains(r.OccupiedIn) || w.Wars.DirectSide(r.OccupiedIn, r.Occupier) == MK.Sim.War.WarSide.None))
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, e, "occupied outside a war by " + r.Occupier));
+                }
+
+                if (r.OccupiedIn.IsNone != r.Occupier.IsNone)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, e, "occupier without a war or a war without an occupier"));
+                }
+
+                if (!r.SiegeWar.IsNone && (!w.Wars.Wars.Contains(r.SiegeWar) || w.Wars.DirectSide(r.SiegeWar, r.Besieger) == MK.Sim.War.WarSide.None))
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, e, "siege outside a war by " + r.Besieger));
+                }
+            }
+        }
+
+        private static bool IsLive(World w, CharacterId id) => w.Characters.Contains(id) && w.Characters.Get(id).IsAlive;
 
         private static void CheckArmies(World w, List<InvariantViolation> v)
         {

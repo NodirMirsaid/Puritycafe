@@ -5,6 +5,7 @@ using MK.Core.Hashing;
 using MK.Sim.Indexes;
 using MK.Sim.Map;
 using MK.Sim.State;
+using MK.Sim.War;
 
 namespace MK.Sim
 {
@@ -22,7 +23,7 @@ namespace MK.Sim
     public sealed class World
     {
         /// <summary>Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes.</summary>
-        public const int HashLayoutVersion = 4;
+        public const int HashLayoutVersion = 5;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -69,6 +70,9 @@ namespace MK.Sim
 
         /// <summary>Current pregnancies (DYN-01; hashed, tag 10).</summary>
         public PregnancyTable Pregnancies { get; } = new PregnancyTable();
+
+        /// <summary>War side tables: wars, participants, occupation and sieges, truces, prisoners (war-core; hashed, tag 11).</summary>
+        public WarState Wars { get; } = new WarState();
 
         /// <summary>Derived reverse indexes (not hashed).</summary>
         public WorldIndexes Indexes { get; } = new WorldIndexes();
@@ -200,7 +204,8 @@ namespace MK.Sim
         /// Deterministic xxHash64 of the whole state (07 §4.4). Canonical order: layout version, seed, date,
         /// then tables in a fixed order (characters, dynasties, houses, titles, counties, holdings, armies),
         /// then the ruler side table (tag 8, <see cref="RulerTable.AppendTo"/>), the name table (tag 9,
-        /// <see cref="NameTable.AppendTo"/>) and the pregnancies (tag 10, <see cref="PregnancyTable.AppendTo"/>).
+        /// <see cref="NameTable.AppendTo"/>), the pregnancies (tag 10, <see cref="PregnancyTable.AppendTo"/>) and the war
+        /// state (tag 11, <see cref="WarState.AppendTo"/>).
         /// Derived indexes are excluded.
         /// For each table: a tag, the slot count, every slot's generation and liveness, the row of every live
         /// slot (<see cref="IHashableRow.AppendTo"/>), and the free list (it determines future handles).
@@ -225,6 +230,8 @@ namespace MK.Sim
             Names.AppendTo(hash);
             hash.Append((byte)10);
             Pregnancies.AppendTo(hash);
+            hash.Append((byte)11);
+            Wars.AppendTo(hash);
             return hash.Finish();
         }
 

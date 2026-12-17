@@ -21,7 +21,7 @@ namespace MK.Sim.Balance
 
     /// <summary>
     /// Loads <c>balance/economy.yaml</c>, <c>holdings.csv</c>, <c>terrain.csv</c>, <c>buildings.csv</c>
-    /// and <c>governments.csv</c> (format: <c>balance/README.md</c>). Strict: unknown keys and columns, missing
+    /// and <c>governments.csv</c> (format: <c>balance/README.md</c>), and <c>war.yaml</c> when present (war-core). Strict: unknown keys and columns, missing
     /// values, a missing <c>owner</c> (ECO-01) and out-of-range numbers are errors. Numbers are parsed
     /// straight into <see cref="Fx"/> from decimal text (no floating point).
     /// </summary>
@@ -53,7 +53,13 @@ namespace MK.Sim.Balance
         public static BalanceTables LoadDirectory(string directory)
         {
             string Read(string name) => File.ReadAllText(Path.Combine(directory, name));
-            return Load(Read(EconomyFile), Read(HoldingsFile), Read(TerrainFile), Read(BuildingsFile), Read(GovernmentsFile));
+            BalanceTables tables = Load(Read(EconomyFile), Read(HoldingsFile), Read(TerrainFile), Read(BuildingsFile), Read(GovernmentsFile));
+            if (File.Exists(Path.Combine(directory, WarFile)))
+            {
+                LoadWar(directory, tables);
+            }
+
+            return tables;
         }
 
         /// <summary>Loads all tables from text (e.g. Unity <c>TextAsset</c>s).</summary>

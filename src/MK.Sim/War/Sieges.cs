@@ -1,0 +1,339 @@
+using System;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim.Balance;
+using MK.Sim.Economy;
+using MK.Sim.State;
+
+namespace MK.Sim.War
+{
+    /// <summary>
+    /// Sieges (05 §14.7): daily progress <c>1 / дней_до_падения</c>, the minimum of garrison × 1,5, the fork at half the
+    /// progress for walls ≥ 2 (assault / wait / bribe), occupation with loot of 2 months of income, liberation of own
+    /// counties occupied by the enemy.
+    /// </summary>
+    public static class Sieges
+    {
+        /// <summary>RNG stream of siege decisions.</summary>
+        public const ulong StreamSiege = 0x57415253_49454745UL; // "WARSIEGE"
+
+        /// <summary>
+        /// True when the army besieges its location today: a siege order at that county, not on a step, not busy.
+        /// </summary>
+        public static bool IsBesieging(World world, in ArmyRow a)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            return a.Order == ArmyOrder.Siege && a.OrderCounty == a.Location && a.NextCounty.IsNone && world.Date >= a.BusyUntil
+                && a.State != ArmyState.Mustering && a.State != ArmyState.Retreating && a.Men > 0;
+        }
+
+        /// <summary>Men of the side's besieging armies at <paramref name="county"/> and whether any has siege engines; the lead owner and best martial.</summary>
+        public static int Besiegers(World world, WarId war, WarSide side, CountyId county, out bool engines, out CharacterId lead, out int martial)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            int men = 0;
+            int largest = -1;
+            engines = false;
+            lead = CharacterId.None;
+            martial = 0;
+            foreach (ArmyId id in world.Armies)
+            {
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (a.Location != county || !IsBesieging(world, a) || world.Wars.DirectSide(war, a.Owner) != side)
+                {
+                    continue;
+                }
+
+                men += a.Men;
+                engines |= a.SiegeEngines > 0;
+                if (a.Men > largest)
+                {
+                    largest = a.Men;
+                    lead = a.Owner;
+                }
+
+                if (WarQueries.IsFitForWar(world, a.Commander, 0))
+                {
+                    martial = Math.Max(martial, (int)world.Characters.Get(a.Commander).Martial);
+                }
+            }
+
+            return men;
+        }
+
+        /// <summary>
+        /// Advances the siege of <paramref name="county"/> by one day for <paramref name="war"/> and <paramref name="side"/>
+        /// (whose armies besiege it). Returns true when the county fell today.
+        /// </summary>
+        public static bool Advance(World world, BalanceTables balance, WarRules rules, WarId war, WarSide side, CountyId county)
+        {
+            if (world is null || balance is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : balance is null ? nameof(balance) : nameof(rules));
+            }
+
+            int men = Besiegers(world, war, side, county, out bool engines, out CharacterId lead, out int martial);
+            if (men <= 0 || lead.IsNone || EnemyPresent(world, war, side, county))
+            {
+                return false;
+            }
+
+            int level = WarQueries.FortLevel(world, rules, county);
+            int garrison = WarQueries.Garrison(world, rules, county);
+            if (Fx.FromInt(men) < rules.SiegeMinRatio * garrison)
+            {
+                return false;
+            }
+
+            ref CountyWarRow cw = ref world.Wars.County(county.Index);
+            if (cw.SiegeWar != war || world.Wars.DirectSide(war, cw.Besieger) != side)
+            {
+                cw.ClearSiege();
+                cw.SiegeWar = war;
+                cw.Besieger = lead;
+                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.SiegeStarted, war, county, lead, WarQueries.CountyHolder(world, county), men));
+            }
+
+            if (level <= 0)
+            {
+                Take(world, balance, rules, war, county);
+                return true;
+            }
+
+            Fx days = WarMath.SiegeDays(rules, level, men, engines, martial);
+            cw.SiegeProgress = days <= Fx.One ? Fx.One : Fx.Min(Fx.One, cw.SiegeProgress + (Fx.One / days));
+            if (level >= rules.ForkMinFortLevel && !cw.ForkReached && cw.SiegeProgress >= rules.ForkProgress && cw.SiegeProgress < Fx.One)
+            {
+                cw.ForkReached = true;
+                if ((world.Characters.Get(cw.Besieger).Flags & CharacterFlags.Player) == 0)
+                {
+                    SiegeChoice choice = AiChoice(world, rules, county, men, cw.Besieger);
+                    if (Decide(world, balance, rules, county, choice))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            if (world.Wars.County(county.Index).SiegeProgress >= Fx.One)
+            {
+                Take(world, balance, rules, war, county);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// AI fork decision: assault when the besiegers reach garrison × 3; else a bribe when the treasury holds 3× its
+        /// cost; else wait.
+        /// </summary>
+        public static SiegeChoice AiChoice(World world, WarRules rules, CountyId county, int men, CharacterId besieger)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            int garrison = WarQueries.Garrison(world, rules, county);
+            if (Fx.FromInt(men) >= rules.AssaultRatio * garrison)
+            {
+                return SiegeChoice.Assault;
+            }
+
+            Fx cost = WarMath.BribeCost(rules, WarQueries.FortLevel(world, rules, county), world.Counties.Get(county).Development);
+            if (world.Rulers.Contains(besieger) && world.Rulers.Get(besieger).Gold >= cost * rules.AiBribeGoldRatio)
+            {
+                return SiegeChoice.Bribe;
+            }
+
+            return SiegeChoice.Wait;
+        }
+
+        /// <summary>Null when the besieger may take <paramref name="choice"/> at the fork of <paramref name="county"/>, else the reason.</summary>
+        public static string? CheckDecision(World world, WarRules rules, CharacterId author, CountyId county, SiegeChoice choice)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            if (!world.Counties.Contains(county))
+            {
+                return "county does not exist";
+            }
+
+            CountyWarRow cw = world.Wars.PeekCounty(county.Index);
+            if (cw.SiegeWar.IsNone || !world.Wars.Wars.Contains(cw.SiegeWar))
+            {
+                return "no siege at the county";
+            }
+
+            if (cw.Besieger != author)
+            {
+                return "author does not lead the siege";
+            }
+
+            if (!cw.ForkReached || cw.ForkResolved)
+            {
+                return "the siege is not at its fork";
+            }
+
+            WarSide side = world.Wars.DirectSide(cw.SiegeWar, author);
+            int men = Besiegers(world, cw.SiegeWar, side, county, out _, out _, out _);
+            switch (choice)
+            {
+                case SiegeChoice.Wait:
+                    return null;
+                case SiegeChoice.Assault:
+                    return Fx.FromInt(men) >= rules.AssaultRatio * WarQueries.Garrison(world, rules, county) ? null : "an assault needs garrison × " + rules.AssaultRatio.ToString(1) + " men";
+                case SiegeChoice.Bribe:
+                    {
+                        Fx cost = WarMath.BribeCost(rules, WarQueries.FortLevel(world, rules, county), world.Counties.Get(county).Development);
+                        return world.Rulers.Contains(author) && world.Rulers.Get(author).Gold >= cost ? null : "not enough gold for the bribe";
+                    }
+
+                default:
+                    return "unknown choice";
+            }
+        }
+
+        /// <summary>
+        /// Applies a fork decision: assault — the county falls, each besieging army loses 20–35 %; bribe — pay, 60 % the
+        /// county falls, else −20 % progress; wait — nothing. Returns true when the county fell.
+        /// </summary>
+        public static bool Decide(World world, BalanceTables balance, WarRules rules, CountyId county, SiegeChoice choice)
+        {
+            if (world is null || balance is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : balance is null ? nameof(balance) : nameof(rules));
+            }
+
+            ref CountyWarRow cw = ref world.Wars.County(county.Index);
+            WarId war = cw.SiegeWar;
+            CharacterId besieger = cw.Besieger;
+            cw.ForkResolved = true;
+            var rng = Rng.For(world.Seed, StreamSiege, county.Packed, war.Packed, (ulong)world.Date.Days);
+            switch (choice)
+            {
+                case SiegeChoice.Assault:
+                    {
+                        WarSide side = world.Wars.DirectSide(war, besieger);
+                        Fx share = rng.NextFx(rules.AssaultLossesMin, rules.AssaultLossesMax);
+                        int lost = 0;
+                        foreach (ArmyId id in world.Armies)
+                        {
+                            ref ArmyRow a = ref world.Armies.Get(id);
+                            if (a.Location == county && IsBesieging(world, a) && world.Wars.DirectSide(war, a.Owner) == side)
+                            {
+                                lost += Battles.TakeLosses(world, rules, id, share, true);
+                            }
+                        }
+
+                        world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Assault, war, county, besieger, CharacterId.None, lost));
+                        Take(world, balance, rules, war, county);
+                        return true;
+                    }
+
+                case SiegeChoice.Bribe:
+                    {
+                        Fx cost = WarMath.BribeCost(rules, WarQueries.FortLevel(world, rules, county), world.Counties.Get(county).Development);
+                        world.EnsureRuler(besieger).Gold -= cost;
+                        bool ok = rng.Chance(rules.BribeChance);
+                        world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Bribe, war, county, besieger, CharacterId.None, ok ? cost : -cost));
+                        if (ok)
+                        {
+                            Take(world, balance, rules, war, county);
+                            return true;
+                        }
+
+                        ref CountyWarRow c2 = ref world.Wars.County(county.Index);
+                        c2.SiegeProgress = Fx.Max(Fx.Zero, c2.SiegeProgress - rules.BribeFailProgress);
+                        return false;
+                    }
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// The county falls to the besieger of <paramref name="war"/>: an own county occupied by the enemy is liberated;
+        /// an enemy county is occupied and looted (2 × monthly county income to the besieger, 05 §14.7). Armies of the war
+        /// replan.
+        /// </summary>
+        public static void Take(World world, BalanceTables balance, WarRules rules, WarId war, CountyId county)
+        {
+            if (world is null || balance is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : balance is null ? nameof(balance) : nameof(rules));
+            }
+
+            ref CountyWarRow cw = ref world.Wars.County(county.Index);
+            CharacterId besieger = cw.Besieger;
+            WarSide side = world.Wars.DirectSide(war, besieger);
+            cw.ClearSiege();
+            if (WarQueries.OwnerSide(world, war, county) == side)
+            {
+                cw.Occupier = CharacterId.None;
+                cw.OccupiedIn = WarId.None;
+                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Liberated, war, county, besieger, CharacterId.None, Fx.Zero));
+            }
+            else
+            {
+                cw.Occupier = besieger;
+                cw.OccupiedIn = war;
+                Fx loot = Fx.Max(Fx.Zero, EconomyMath.CountyIncome(world, balance, county)) * rules.LootMonths;
+                world.EnsureRuler(besieger).Gold += loot;
+                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Occupied, war, county, besieger, WarQueries.CountyHolder(world, county), loot));
+            }
+
+            foreach (ArmyId id in world.Armies)
+            {
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (world.Wars.DirectSide(war, a.Owner) != WarSide.None)
+                {
+                    a.ReplanDue = true;
+                    if (a.Order == ArmyOrder.Siege && a.OrderCounty == county)
+                    {
+                        a.Order = ArmyOrder.None;
+                        a.OrderCounty = CountyId.None;
+                        if (a.State == ArmyState.Sieging)
+                        {
+                            a.State = ArmyState.Idle;
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>True when an army of the other side of <paramref name="war"/> stands at the county.</summary>
+        public static bool EnemyPresent(World world, WarId war, WarSide side, CountyId county)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            WarSide enemy = WarQueries.Opposite(side);
+            foreach (ArmyId id in world.Armies)
+            {
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (a.Location == county && a.Men > 0 && a.State != ArmyState.Retreating && world.Wars.DirectSide(war, a.Owner) == enemy)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+}

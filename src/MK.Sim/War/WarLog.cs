@@ -1,0 +1,187 @@
+using System.Collections.Generic;
+using MK.Core;
+using MK.Core.Entities;
+
+namespace MK.Sim.War
+{
+    /// <summary>Kind of a war journal entry.</summary>
+    public enum WarEventKind : byte
+    {
+        /// <summary>War declared (<see cref="WarEvent.A"/> attacker, <see cref="WarEvent.B"/> defender).</summary>
+        Declared = 1,
+
+        /// <summary>Levy raised: an army formed at a muster point (<see cref="WarEvent.A"/> owner, <see cref="WarEvent.Value"/> men).</summary>
+        Raised = 2,
+
+        /// <summary>Battle (see <see cref="BattleReport"/>).</summary>
+        Battle = 3,
+
+        /// <summary>Siege started (<see cref="WarEvent.A"/> besieger).</summary>
+        SiegeStarted = 4,
+
+        /// <summary>County occupied (<see cref="WarEvent.A"/> occupier, <see cref="WarEvent.Value"/> loot).</summary>
+        Occupied = 5,
+
+        /// <summary>County liberated by its own side.</summary>
+        Liberated = 6,
+
+        /// <summary>Assault at the siege fork.</summary>
+        Assault = 7,
+
+        /// <summary>Bribe at the siege fork (<see cref="WarEvent.Value"/> 1 = success, 0 = failure).</summary>
+        Bribe = 8,
+
+        /// <summary>Peace (<see cref="WarEvent.Value"/> = <see cref="WarOutcome"/>).</summary>
+        Peace = 9,
+
+        /// <summary>Army disbanded (<see cref="WarEvent.Value"/> men).</summary>
+        Disbanded = 10,
+
+        /// <summary>Attrition (<see cref="WarEvent.Value"/> men lost in the county this month).</summary>
+        Attrition = 11,
+
+        /// <summary>A commander or knight died in battle (<see cref="WarEvent.A"/>).</summary>
+        FellInBattle = 12,
+
+        /// <summary>A commander was captured (<see cref="WarEvent.A"/> prisoner, <see cref="WarEvent.B"/> captor).</summary>
+        Captured = 13,
+
+        /// <summary>A prisoner was released at peace (<see cref="WarEvent.Value"/> ransom paid).</summary>
+        Released = 14,
+    }
+
+    /// <summary>One war journal entry (07 §5.2.8 «летопись», 05 §14.6 battle card source).</summary>
+    public readonly struct WarEvent
+    {
+        /// <summary>Creates an entry.</summary>
+        public WarEvent(GameDate date, WarEventKind kind, WarId war, CountyId county, CharacterId a, CharacterId b, Fx value)
+        {
+            Date = date;
+            Kind = kind;
+            War = war;
+            County = county;
+            A = a;
+            B = b;
+            Value = value;
+        }
+
+        /// <summary>Day.</summary>
+        public GameDate Date { get; }
+
+        /// <summary>Kind.</summary>
+        public WarEventKind Kind { get; }
+
+        /// <summary>War (none for events outside a war).</summary>
+        public WarId War { get; }
+
+        /// <summary>County.</summary>
+        public CountyId County { get; }
+
+        /// <summary>First character.</summary>
+        public CharacterId A { get; }
+
+        /// <summary>Second character.</summary>
+        public CharacterId B { get; }
+
+        /// <summary>Amount (men, gold, outcome code).</summary>
+        public Fx Value { get; }
+    }
+
+    /// <summary>Battle card data (05 §14.6 «Карточка битвы»): sides before and after, chance, phases, losses, prestige, score.</summary>
+    public sealed class BattleReport
+    {
+        /// <summary>Day of the clash.</summary>
+        public GameDate Date { get; set; }
+
+        /// <summary>War the battle counted for.</summary>
+        public WarId War { get; set; }
+
+        /// <summary>County.</summary>
+        public CountyId County { get; set; }
+
+        /// <summary>Owner of the attacker's largest army.</summary>
+        public CharacterId AttackerLead { get; set; }
+
+        /// <summary>Owner of the defender's largest army.</summary>
+        public CharacterId DefenderLead { get; set; }
+
+        /// <summary>Attacker men before the battle.</summary>
+        public int AttackerMen { get; set; }
+
+        /// <summary>Defender men before the battle.</summary>
+        public int DefenderMen { get; set; }
+
+        /// <summary>Attacker losses.</summary>
+        public int AttackerLosses { get; set; }
+
+        /// <summary>Defender losses.</summary>
+        public int DefenderLosses { get; set; }
+
+        /// <summary>Attacker power P.</summary>
+        public Fx AttackerPower { get; set; }
+
+        /// <summary>Defender power P.</summary>
+        public Fx DefenderPower { get; set; }
+
+        /// <summary>Attacker advantage A.</summary>
+        public int AttackerAdvantage { get; set; }
+
+        /// <summary>Defender advantage A.</summary>
+        public int DefenderAdvantage { get; set; }
+
+        /// <summary>Win chance of the attacker before the ±10 % noise (the forecast).</summary>
+        public Fx Chance { get; set; }
+
+        /// <summary>True when the attacker won.</summary>
+        public bool AttackerWon { get; set; }
+
+        /// <summary>Total length in days (clash + melee + pursuit).</summary>
+        public int Days { get; set; }
+
+        /// <summary>War score gained by the winner.</summary>
+        public Fx Score { get; set; }
+
+        /// <summary>Prestige gained by each winning owner.</summary>
+        public Fx Prestige { get; set; }
+
+        /// <summary>Attacker knights' prowess sum.</summary>
+        public int AttackerKnights { get; set; }
+
+        /// <summary>Defender knights' prowess sum.</summary>
+        public int DefenderKnights { get; set; }
+
+        /// <summary>The attacker crossed a major river into the battle.</summary>
+        public bool RiverCrossing { get; set; }
+    }
+
+    /// <summary>
+    /// War journal: events and battle reports, in the order they happen. Output for reports and the chronicle; not part
+    /// of the world hash (like <see cref="Life.LifeLog"/>), but deterministic.
+    /// </summary>
+    public sealed class WarLog
+    {
+        private readonly List<WarEvent> _events = new List<WarEvent>();
+        private readonly List<BattleReport> _battles = new List<BattleReport>();
+
+        /// <summary>Events.</summary>
+        public IReadOnlyList<WarEvent> Events => _events;
+
+        /// <summary>Battle reports.</summary>
+        public IReadOnlyList<BattleReport> Battles => _battles;
+
+        /// <summary>Adds an event.</summary>
+        public void Add(in WarEvent e) => _events.Add(e);
+
+        /// <summary>Adds a battle report (and a <see cref="WarEventKind.Battle"/> event).</summary>
+        public void Add(BattleReport report)
+        {
+            if (report is null)
+            {
+                throw new System.ArgumentNullException(nameof(report));
+            }
+
+            _battles.Add(report);
+            _events.Add(new WarEvent(report.Date, WarEventKind.Battle, report.War, report.County, report.AttackerLead, report.DefenderLead, report.AttackerWon ? Fx.One : Fx.Zero));
+        }
+    }
+}

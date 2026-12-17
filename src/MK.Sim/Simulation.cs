@@ -57,7 +57,8 @@ namespace MK.Sim
 
         /// <summary>
         /// Creates a simulation with the default pipeline: character lifecycle hook, county control
-        /// growth, county development growth, realm economy, AI budget policy. Rebuilds the world indexes once.
+        /// growth, county development growth, realm economy, AI budget policy, and the war system when the balance has
+        /// war.yaml. Rebuilds the world indexes once.
         /// </summary>
         public Simulation(World world, BalanceTables balance)
             : this(world, balance, null)
@@ -93,7 +94,19 @@ namespace MK.Sim
             CountyYearly.Add(new DevelopmentGrowthSystem());
             Monthly.Add(Economy);
             Monthly.Add(BudgetAi);
+            if (balance.War != null)
+            {
+                Warfare = new MK.Sim.War.WarSystem(balance, Life?.Log);
+                Daily.Add(Warfare);
+                LateDaily.Add(Warfare.Cleanup);
+            }
         }
+
+        /// <summary>The war system (05 §14; null when the balance has no war.yaml), in <see cref="Daily"/> with its cleanup in <see cref="LateDaily"/>.</summary>
+        public MK.Sim.War.WarSystem? Warfare { get; }
+
+        /// <summary>Daily systems run at the end of the day, after the monthly and yearly systems (consistency steps).</summary>
+        public List<IDailySystem> LateDaily { get; } = new List<IDailySystem>();
 
         /// <summary>The life cycle (null for an economy-only simulation).</summary>
         public LifeSystem? Life { get; }
@@ -224,6 +237,11 @@ namespace MK.Sim
                         Yearly[i].RunYearly(w, ctx);
                     }
                 }
+            }
+
+            for (int i = 0; i < LateDaily.Count; i++)
+            {
+                LateDaily[i].RunDaily(w, ctx);
             }
 
             if (CheckInvariantsEveryTick)

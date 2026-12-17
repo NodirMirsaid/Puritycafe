@@ -96,6 +96,33 @@ namespace MK.Sim.State
         /// <summary>Construction project slot 2.</summary>
         public ConstructionSlot Construction2;
 
+        /// <summary>Levy men lost in war and not yet replenished (05 §14.1: +10 %/month of the full levy).</summary>
+        public int LevyLost;
+
+        /// <summary>Levy men scattered in lost battles (05 §14.6): they come back on <see cref="LevyScatteredReturn"/>.</summary>
+        public int LevyScattered;
+
+        /// <summary>Day the scattered levy returns; meaningful when <see cref="LevyScattered"/> &gt; 0.</summary>
+        public GameDate LevyScatteredReturn;
+
+        /// <summary>Men-at-arms lost, spearmen (men, replenished monthly; war.yaml <c>men_at_arms.reinforce_per_month</c>).</summary>
+        public int SpearmenLost;
+
+        /// <summary>Men-at-arms lost, heavy infantry.</summary>
+        public int HeavyInfantryLost;
+
+        /// <summary>Men-at-arms lost, archers.</summary>
+        public int ArchersLost;
+
+        /// <summary>Men-at-arms lost, light cavalry.</summary>
+        public int LightCavalryLost;
+
+        /// <summary>Men-at-arms lost, heavy cavalry.</summary>
+        public int HeavyCavalryLost;
+
+        /// <summary>Men-at-arms lost, siege engines.</summary>
+        public int SiegeEnginesLost;
+
         /// <summary>Number of construction slots (11 §5.1: 3 projects at once).</summary>
         public const int ConstructionSlots = 3;
 
@@ -123,6 +150,36 @@ namespace MK.Sim.State
                 case 1: Construction1 = value; break;
                 case 2: Construction2 = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
+
+        /// <summary>Men-at-arms men lost of <paramref name="kind"/> (05 §14.2, not yet replenished).</summary>
+        public readonly int GetLost(RegimentKind kind)
+        {
+            switch (kind)
+            {
+                case RegimentKind.Spearmen: return SpearmenLost;
+                case RegimentKind.HeavyInfantry: return HeavyInfantryLost;
+                case RegimentKind.Archers: return ArchersLost;
+                case RegimentKind.LightCavalry: return LightCavalryLost;
+                case RegimentKind.HeavyCavalry: return HeavyCavalryLost;
+                case RegimentKind.SiegeEngines: return SiegeEnginesLost;
+                default: throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+        }
+
+        /// <summary>Sets the men-at-arms men lost of <paramref name="kind"/>.</summary>
+        public void SetLost(RegimentKind kind, int men)
+        {
+            switch (kind)
+            {
+                case RegimentKind.Spearmen: SpearmenLost = men; break;
+                case RegimentKind.HeavyInfantry: HeavyInfantryLost = men; break;
+                case RegimentKind.Archers: ArchersLost = men; break;
+                case RegimentKind.LightCavalry: LightCavalryLost = men; break;
+                case RegimentKind.HeavyCavalry: HeavyCavalryLost = men; break;
+                case RegimentKind.SiegeEngines: SiegeEnginesLost = men; break;
+                default: throw new ArgumentOutOfRangeException(nameof(kind));
             }
         }
 
@@ -186,6 +243,15 @@ namespace MK.Sim.State
             Construction0.AppendTo(hash);
             Construction1.AppendTo(hash);
             Construction2.AppendTo(hash);
+            hash.Append(LevyLost);
+            hash.Append(LevyScattered);
+            hash.Append(LevyScatteredReturn);
+            hash.Append(SpearmenLost);
+            hash.Append(HeavyInfantryLost);
+            hash.Append(ArchersLost);
+            hash.Append(LightCavalryLost);
+            hash.Append(HeavyCavalryLost);
+            hash.Append(SiegeEnginesLost);
         }
     }
 

@@ -1,0 +1,870 @@
+using System;
+using System.Collections.Generic;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim.Balance;
+using MK.Sim.Life;
+using MK.Sim.Map;
+using MK.Sim.State;
+
+namespace MK.Sim.War
+{
+    /// <summary>
+    /// The war system (05 §14): one daily step — musters, army AI, marches, battles, sieges; on the first of the month
+    /// attrition, holding the war goal, recovery of levy and men-at-arms, truce expiry and AI peace. The end-of-day
+    /// <see cref="Cleanup"/> (after the monthly and yearly systems, so after deaths) keeps wars, armies, prisoners and
+    /// occupations consistent. Without wars, armies and prisoners the step only touches the monthly recovery and does not
+    /// allocate.
+    /// </summary>
+    public sealed class WarSystem : IDailySystem
+    {
+        private readonly BalanceTables _balance;
+        private readonly WarRules _rules;
+        private readonly LifeLog? _lifeLog;
+        private readonly Pathfinder _pf = new Pathfinder();
+        private readonly List<ArmyId> _armies = new List<ArmyId>();
+        private readonly List<CharacterId> _owners = new List<CharacterId>();
+        private readonly List<CharacterId> _deaths = new List<CharacterId>();
+        private readonly List<WarId> _wars = new List<WarId>();
+        private bool[] _fought = Array.Empty<bool>();
+        private bool[] _sieged = Array.Empty<bool>();
+
+        /// <summary>Creates the system.</summary>
+        /// <param name="balance">Balance tables (with <see cref="BalanceTables.War"/>).</param>
+        /// <param name="lifeLog">Life journal for deaths in battle, if any.</param>
+        public WarSystem(BalanceTables balance, LifeLog? lifeLog = null)
+        {
+            _balance = balance ?? throw new ArgumentNullException(nameof(balance));
+            _rules = balance.War ?? throw new ArgumentException("balance has no war.yaml", nameof(balance));
+            _lifeLog = lifeLog;
+            Ai = new ArmyAi(balance, _rules);
+            Cleanup = new WarCleanup(this);
+        }
+
+        /// <inheritdoc />
+        public string Name => "war";
+
+        /// <summary>The war rules.</summary>
+        public WarRules Rules => _rules;
+
+        /// <summary>The army AI.</summary>
+        public ArmyAi Ai { get; }
+
+        /// <summary>End-of-day consistency step; register after the monthly and yearly systems.</summary>
+        public IDailySystem Cleanup { get; }
+
+        /// <inheritdoc />
+        public void RunDaily(World world, in TickContext ctx)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            bool active = world.Wars.Wars.Count > 0 || world.Armies.Count > 0;
+            if (active)
+            {
+                Musters(world);
+                RunAi(world);
+                March(world);
+                FightBattles(world);
+                RunSieges(world);
+                ApplyDeaths(world);
+            }
+
+            if (world.Date.Day == 1)
+            {
+                Monthly(world);
+            }
+        }
+
+        /// <summary>The end-of-day consistency step (see <see cref="Clean"/>).</summary>
+        public void RunCleanup(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (world.Wars.Wars.Count == 0 && world.Armies.Count == 0 && world.Wars.Prisoners.Count == 0)
+            {
+                return;
+            }
+
+            Clean(world);
+        }
+
+        // Mustered armies become free.
+        private static void Musters(World world)
+        {
+            foreach (ArmyId id in world.Armies)
+            {
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (a.State == ArmyState.Mustering && world.Date >= a.ReadyOn)
+                {
+                    a.State = ArmyState.Idle;
+                    a.ReplanDue = true;
+                }
+            }
+        }
+
+        // AI participants plan every AiReplanDays days and after events of their armies.
+        private void RunAi(World world)
+        {
+            _owners.Clear();
+            for (int i = 0; i < world.Wars.Participants.Count; i++)
+            {
+                CharacterId p = world.Wars.Participants[i].Character;
+                if (!_owners.Contains(p))
+                {
+                    _owners.Add(p);
+                }
+            }
+
+            _owners.Sort((x, y) => x.Index.CompareTo(y.Index));
+            bool periodic = _rules.AiReplanDays > 0 && world.Date.Days % _rules.AiReplanDays == 0;
+            for (int i = 0; i < _owners.Count; i++)
+            {
+                CharacterId p = _owners[i];
+                if (!WarQueries.IsLiving(world, p) || (world.Characters.Get(p).Flags & CharacterFlags.Player) != 0)
+                {
+                    continue;
+                }
+
+                bool due = periodic || !HasArmy(world, p);
+                if (!due)
+                {
+                    foreach (ArmyId id in world.Armies)
+                    {
+                        ref ArmyRow a = ref world.Armies.Get(id);
+                        if (a.Owner == p && a.ReplanDue && a.State != ArmyState.Mustering)
+                        {
+                            due = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (due)
+                {
+                    Ai.Plan(world, p);
+                }
+            }
+        }
+
+        private static bool HasArmy(World world, CharacterId owner)
+        {
+            foreach (ArmyId id in world.Armies)
+            {
+                if (world.Armies.Get(id).Owner == owner)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // One day of marching for every army.
+        private void March(World world)
+        {
+            _armies.Clear();
+            foreach (ArmyId id in world.Armies)
+            {
+                _armies.Add(id);
+            }
+
+            for (int i = 0; i < _armies.Count; i++)
+            {
+                if (world.Armies.Contains(_armies[i]))
+                {
+                    MarchOne(world, _armies[i]);
+                }
+            }
+        }
+
+        /// <summary>
+        /// One day of an army's march (05 §14.5): starts a step towards the destination of its order (shortest path by
+        /// travel days; a sea step costs 0,5 gold per 100 men at embarkation), advances it by a day, arrives after the
+        /// link's travel days; on arrival follows waypoints and completes the order.
+        /// </summary>
+        public void MarchOne(World world, ArmyId id)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            ref ArmyRow a = ref world.Armies.Get(id);
+            if (a.State == ArmyState.Mustering || world.Date < a.BusyUntil)
+            {
+                return;
+            }
+
+            if (a.NextCounty.IsNone)
+            {
+                CountyId dest = Destination(world, ref a);
+                if (dest.IsNone || dest == a.Location)
+                {
+                    Arrive(world, ref a);
+                    return;
+                }
+
+                _pf.Run(world.Adjacency, _rules.Travel, a.Location);
+                int step = _pf.FirstStep(dest);
+                if (step < 0 || !world.Counties.IsSlotAlive(step))
+                {
+                    ArmyAi.Order(ref a, ArmyOrder.None, CountyId.None, ArmyId.None);
+                    a.State = ArmyState.Idle;
+                    a.ReplanDue = true;
+                    return;
+                }
+
+                CountyId next = world.Counties.IdAt(step);
+                world.Adjacency.TryGetLink(a.Location, next, out CountyLink link);
+                if (link.Kind == LinkKind.Sea && world.Characters.Contains(a.Owner))
+                {
+                    world.EnsureRuler(a.Owner).Gold -= _rules.SeaCostPer100Men * Fx.FromRatio(a.Men, 100);
+                }
+
+                a.NextCounty = next;
+                a.StepDays = Pathfinder.LinkDays(_rules.Travel, link);
+                a.StepProgress = Fx.Zero;
+                a.StepRiver = link.IsRiverCrossing;
+                if (a.State != ArmyState.Retreating)
+                {
+                    a.State = ArmyState.Marching;
+                }
+            }
+
+            a.StepProgress += Fx.One;
+            if (a.StepProgress < a.StepDays)
+            {
+                return;
+            }
+
+            a.Location = a.NextCounty;
+            a.NextCounty = CountyId.None;
+            a.StepProgress = Fx.Zero;
+            a.StepDays = Fx.Zero;
+            a.ArrivedOn = world.Date;
+            CountyId d2 = Destination(world, ref a);
+            if (d2.IsNone || d2 == a.Location)
+            {
+                Arrive(world, ref a);
+            }
+        }
+
+        // Where the order leads now (advancing past reached waypoints); the location when the order is done.
+        private static CountyId Destination(World world, ref ArmyRow a)
+        {
+            switch (a.Order)
+            {
+                case ArmyOrder.None:
+                    return a.Location;
+                case ArmyOrder.Attack:
+                case ArmyOrder.Follow:
+                    if (!world.Armies.Contains(a.OrderArmy))
+                    {
+                        a.Order = ArmyOrder.None;
+                        a.OrderArmy = ArmyId.None;
+                        a.ReplanDue = true;
+                        return a.Location;
+                    }
+
+                    return world.Armies.Get(a.OrderArmy).Location;
+                default:
+                    while (a.WaypointIndex < 4 && (a.GetWaypoint(a.WaypointIndex).IsNone || a.GetWaypoint(a.WaypointIndex) == a.Location))
+                    {
+                        a.WaypointIndex++;
+                    }
+
+                    if (a.WaypointIndex < 4)
+                    {
+                        return a.GetWaypoint(a.WaypointIndex);
+                    }
+
+                    return a.OrderCounty.IsNone ? a.Location : a.OrderCounty;
+            }
+        }
+
+        // The army stands at the destination of its order.
+        private static void Arrive(World world, ref ArmyRow a)
+        {
+            switch (a.Order)
+            {
+                case ArmyOrder.Move:
+                case ArmyOrder.Path:
+                    if (a.State == ArmyState.Retreating || a.State == ArmyState.Marching)
+                    {
+                        a.ReplanDue = true;
+                    }
+
+                    ArmyAi.Order(ref a, ArmyOrder.None, CountyId.None, ArmyId.None);
+                    a.State = ArmyState.Idle;
+                    break;
+                case ArmyOrder.Siege:
+                    a.State = ArmyState.Sieging;
+                    break;
+                default:
+                    if (a.State == ArmyState.Marching || a.State == ArmyState.Retreating)
+                    {
+                        a.State = ArmyState.Idle;
+                    }
+
+                    break;
+            }
+        }
+
+        // Battles: every county where armies of two sides of a war stand, at most one battle per county a day.
+        private void FightBattles(World world)
+        {
+            EnsureFlags(ref _fought, world.Counties.SlotCount);
+            _armies.Clear();
+            foreach (ArmyId id in world.Armies)
+            {
+                _armies.Add(id);
+            }
+
+            for (int i = 0; i < _armies.Count; i++)
+            {
+                if (!world.Armies.Contains(_armies[i]))
+                {
+                    continue;
+                }
+
+                ArmyRow a = world.Armies.Get(_armies[i]);
+                if (!Battles.CanFight(world, a) || a.Location.Index >= _fought.Length || _fought[a.Location.Index])
+                {
+                    continue;
+                }
+
+                for (int j = i + 1; j < _armies.Count; j++)
+                {
+                    if (!world.Armies.Contains(_armies[j]))
+                    {
+                        continue;
+                    }
+
+                    ArmyRow b = world.Armies.Get(_armies[j]);
+                    if (b.Location != a.Location || !Battles.CanFight(world, b))
+                    {
+                        continue;
+                    }
+
+                    WarId war = WarQueries.EnemyWar(world, a.Owner, b.Owner);
+                    if (war.IsNone)
+                    {
+                        continue;
+                    }
+
+                    _fought[a.Location.Index] = true;
+                    Battles.Fight(world, _balance, _rules, war, a.Location, _deaths);
+                    break;
+                }
+            }
+
+            Array.Clear(_fought, 0, _fought.Length);
+        }
+
+        // Sieges: each county besieged by armies of a side of a war advances a day; sieges without besiegers end.
+        private void RunSieges(World world)
+        {
+            EnsureFlags(ref _sieged, world.Counties.SlotCount);
+            _armies.Clear();
+            foreach (ArmyId id in world.Armies)
+            {
+                _armies.Add(id);
+            }
+
+            for (int i = 0; i < _armies.Count; i++)
+            {
+                if (!world.Armies.Contains(_armies[i]))
+                {
+                    continue;
+                }
+
+                ArmyRow a = world.Armies.Get(_armies[i]);
+                if (!Sieges.IsBesieging(world, a) || a.Location.Index >= _sieged.Length || _sieged[a.Location.Index])
+                {
+                    continue;
+                }
+
+                WarId war = WarQueries.HostileWar(world, a.Owner, a.Location, out WarSide side);
+                if (war.IsNone)
+                {
+                    ref ArmyRow r = ref world.Armies.Get(_armies[i]);
+                    ArmyAi.Order(ref r, ArmyOrder.None, CountyId.None, ArmyId.None);
+                    r.State = ArmyState.Idle;
+                    r.ReplanDue = true;
+                    continue;
+                }
+
+                _sieged[a.Location.Index] = true;
+                Sieges.Advance(world, _balance, _rules, war, side, a.Location);
+            }
+
+            for (int c = 0; c < world.Wars.CountySlots; c++)
+            {
+                ref CountyWarRow cw = ref world.Wars.County(c);
+                if (!cw.SiegeWar.IsNone && (c >= _sieged.Length || !_sieged[c]))
+                {
+                    cw.ClearSiege();
+                }
+            }
+
+            Array.Clear(_sieged, 0, _sieged.Length);
+        }
+
+        private static void EnsureFlags(ref bool[] flags, int n)
+        {
+            if (flags.Length < n)
+            {
+                flags = new bool[n];
+            }
+        }
+
+        // Deaths of the day's battles (succession runs inside Kill).
+        private void ApplyDeaths(World world)
+        {
+            for (int i = 0; i < _deaths.Count; i++)
+            {
+                if (WarQueries.IsLiving(world, _deaths[i]))
+                {
+                    LifeRules.Kill(world, _deaths[i], world.Date, LifeEventKind.Death, _lifeLog, _balance);
+                }
+            }
+
+            _deaths.Clear();
+        }
+
+        // First of the month.
+        private void Monthly(World world)
+        {
+            if (world.Armies.Count > 0)
+            {
+                Attrition(world);
+            }
+
+            Recover(world);
+            for (int i = world.Wars.Truces.Count - 1; i >= 0; i--)
+            {
+                if (world.Wars.Truces[i].Until <= world.Date)
+                {
+                    world.Wars.Truces.RemoveAt(i);
+                }
+            }
+
+            if (world.Wars.Wars.Count == 0)
+            {
+                return;
+            }
+
+            _wars.Clear();
+            foreach (WarId w in world.Wars.Wars)
+            {
+                _wars.Add(w);
+            }
+
+            for (int i = 0; i < _wars.Count; i++)
+            {
+                Hold(world, _wars[i]);
+            }
+
+            for (int i = 0; i < _wars.Count; i++)
+            {
+                if (world.Wars.Wars.Contains(_wars[i]))
+                {
+                    AiPeace(world, _wars[i]);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Monthly attrition (05 §14.5, 11 §2.3): an army above the supply limit of its county (winter ×0,5 in the northern
+        /// zone) loses 2 % per started 50 % of excess. <see cref="ArmyRow.Supply"/> keeps limit / men (≤ 1) before the month's losses.
+        /// </summary>
+        public void Attrition(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            _armies.Clear();
+            foreach (ArmyId id in world.Armies)
+            {
+                _armies.Add(id);
+            }
+
+            for (int i = 0; i < _armies.Count; i++)
+            {
+                ArmyId id = _armies[i];
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (a.Men <= 0 || !world.Counties.Contains(a.Location))
+                {
+                    continue;
+                }
+
+                Fx limit = WarMath.SupplyLimit(_balance, _rules, world.Counties.Get(a.Location), world.Date.Month);
+                a.Supply = Fx16.FromFx(Fx.Min(Fx.One, limit / a.Men));
+                Fx rate = WarMath.AttritionRate(_rules, a.Men, limit);
+                if (rate <= Fx.Zero)
+                {
+                    continue;
+                }
+
+                int lost = Battles.TakeLosses(world, _rules, id, rate, false);
+                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Attrition, WarId.None, a.Location, a.Owner, CharacterId.None, lost));
+                CharacterId owner = world.Armies.Get(id).Owner;
+                if (world.Armies.Get(id).Men <= 0)
+                {
+                    Mobilization.Disband(world, id);
+                }
+                else
+                {
+                    Mobilization.SyncRaisedLevy(world, owner);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Monthly recovery (05 §14.1): lost levy +10 % of the full levy, scattered levy back after 6 months, lost
+        /// men-at-arms +10 % of the regiments' full strength.
+        /// </summary>
+        public void Recover(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            foreach (CharacterId id in world.Rulers)
+            {
+                ref RulerRow r = ref world.Rulers.Get(id);
+                if (r.LevyScattered > 0 && world.Date >= r.LevyScatteredReturn)
+                {
+                    r.LevyScattered = 0;
+                }
+
+                if (r.LevyLost > 0 && world.Characters.Contains(id))
+                {
+                    int full = Mobilization.RealmLevyMen(world, _balance, _rules, id);
+                    int back = Math.Max(1, (_rules.LevyReplenishPerMonth * full).RoundToInt());
+                    r = ref world.Rulers.Get(id);
+                    r.LevyLost = Math.Max(0, r.LevyLost - back);
+                }
+
+                for (int k = 0; k < UnitClass.Count - 1; k++)
+                {
+                    var kind = (RegimentKind)k;
+                    int lost = r.GetLost(kind);
+                    if (lost <= 0)
+                    {
+                        continue;
+                    }
+
+                    int size = r.GetRegiments(kind) * _rules.RegimentSize;
+                    int back = Math.Max(1, (_rules.MenAtArmsReinforcePerMonth * size).RoundToInt());
+                    r.SetLost(kind, Math.Max(0, Math.Min(size, lost) - back));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Holding the war goal (05 §14.8, +1/month up to 30): the attacker when it controls every goal county, the
+        /// defender when it controls all of them ([ИГРА]: the defender's hold is the mirror of the attacker's).
+        /// </summary>
+        public void Hold(World world, WarId war)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            bool any = false;
+            bool attackerAll = true;
+            bool defenderAll = true;
+            for (int i = 0; i < world.Wars.Targets.Count; i++)
+            {
+                WarTarget t = world.Wars.Targets[i];
+                if (t.War != war || !world.Counties.Contains(t.County))
+                {
+                    continue;
+                }
+
+                any = true;
+                WarSide c = WarQueries.ControllerSide(world, war, t.County);
+                attackerAll &= c == WarSide.Attacker;
+                defenderAll &= c == WarSide.Defender;
+            }
+
+            if (!any)
+            {
+                return;
+            }
+
+            ref WarRow w = ref world.Wars.Wars.Get(war);
+            if (attackerAll)
+            {
+                w.AttackerHold = Fx.Min(_rules.ScoreHoldCap, w.AttackerHold + _rules.ScoreHoldPerMonth);
+            }
+            else if (defenderAll)
+            {
+                w.DefenderHold = Fx.Min(_rules.ScoreHoldCap, w.DefenderHold + _rules.ScoreHoldPerMonth);
+            }
+        }
+
+        /// <summary>
+        /// AI peace (05 §14.8): an AI leader at ≥ 100 % enforces its goal; an AI leader at −100 % concedes; an AI leader
+        /// whose demand the enemy accepts makes peace; after 36 months a close war (|score| ≤ 20) between AI leaders ends
+        /// in a white peace when the enemy accepts it.
+        /// </summary>
+        public void AiPeace(World world, WarId war)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            WarRow w = world.Wars.Wars.Get(war);
+            bool attackerAi = IsAi(world, w.Attacker);
+            bool defenderAi = IsAi(world, w.Defender);
+            Fx score = WarDiplomacy.Score(world, _rules, war);
+            if (attackerAi && WarDiplomacy.CheckOffer(world, _rules, w.Attacker, war, PeaceKind.Demand) == null)
+            {
+                WarDiplomacy.MakePeace(world, _balance, _rules, war, WarOutcome.AttackerWon);
+                return;
+            }
+
+            if (defenderAi && WarDiplomacy.CheckOffer(world, _rules, w.Defender, war, PeaceKind.Demand) == null)
+            {
+                WarDiplomacy.MakePeace(world, _balance, _rules, war, WarOutcome.DefenderWon);
+                return;
+            }
+
+            if (attackerAi && score <= -_rules.ScoreEnforce)
+            {
+                WarDiplomacy.MakePeace(world, _balance, _rules, war, WarOutcome.DefenderWon);
+                return;
+            }
+
+            if (defenderAi && score >= _rules.ScoreEnforce)
+            {
+                WarDiplomacy.MakePeace(world, _balance, _rules, war, WarOutcome.AttackerWon);
+                return;
+            }
+
+            int months = (world.Date - w.Started) / 30;
+            if (attackerAi && defenderAi && months >= _rules.AiWhiteAfterMonths && Fx.Abs(score) <= _rules.AiWhiteMaxScore
+                && WarDiplomacy.CheckOffer(world, _rules, w.Attacker, war, PeaceKind.White) == null)
+            {
+                WarDiplomacy.MakePeace(world, _balance, _rules, war, WarOutcome.White);
+            }
+        }
+
+        private static bool IsAi(World world, CharacterId id) => WarQueries.IsLiving(world, id) && (world.Characters.Get(id).Flags & CharacterFlags.Player) == 0;
+
+        /// <summary>
+        /// End-of-day consistency (05 §14, invariants of docs/dev/w-war-core.md): a dead war leader is replaced by the
+        /// holder of its primary title, else the war ends invalidated (also when the leaders end in one realm); dead
+        /// participants leave; prisoner records of the dead or of ended wars go; armies of the dead, the landless and rulers
+        /// at peace disband; commanders that died, were captured or left are dismissed; occupations and sieges of ended wars
+        /// or by non-participants end; the raised levy is synced.
+        /// </summary>
+        public void Clean(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            // Leaders.
+            _wars.Clear();
+            foreach (WarId w in world.Wars.Wars)
+            {
+                _wars.Add(w);
+            }
+
+            for (int i = 0; i < _wars.Count; i++)
+            {
+                WarId war = _wars[i];
+                ref WarRow w = ref world.Wars.Wars.Get(war);
+                bool ok = ReplaceLeader(world, war, ref w.Attacker, WarSide.Attacker);
+                w = ref world.Wars.Wars.Get(war);
+                ok &= ReplaceLeader(world, war, ref w.Defender, WarSide.Defender);
+                w = ref world.Wars.Wars.Get(war);
+                if (!ok || w.Attacker == w.Defender || WarQueries.InRealmOf(world, w.Attacker, w.Defender) || WarQueries.InRealmOf(world, w.Defender, w.Attacker))
+                {
+                    WarDiplomacy.MakePeace(world, _balance, _rules, war, WarOutcome.Invalidated);
+                }
+            }
+
+            // Participants that are no longer alive.
+            for (int i = world.Wars.Participants.Count - 1; i >= 0; i--)
+            {
+                WarParticipant p = world.Wars.Participants[i];
+                if (!world.Wars.Wars.Contains(p.War) || !WarQueries.IsLiving(world, p.Character))
+                {
+                    world.Wars.Participants.RemoveAt(i);
+                }
+            }
+
+            // Prisoners.
+            for (int i = world.Wars.Prisoners.Count - 1; i >= 0; i--)
+            {
+                PrisonerRecord pr = world.Wars.Prisoners[i];
+                bool keep = world.Wars.Wars.Contains(pr.War) && WarQueries.IsLiving(world, pr.Prisoner) && WarQueries.IsLiving(world, pr.Captor);
+                if (!keep)
+                {
+                    if (world.Characters.Contains(pr.Prisoner))
+                    {
+                        world.Characters.Get(pr.Prisoner).Flags &= ~CharacterFlags.Prisoner;
+                    }
+
+                    world.Wars.Prisoners.RemoveAt(i);
+                    world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Released, pr.War, CountyId.None, pr.Prisoner, pr.Captor, Fx.Zero));
+                }
+            }
+
+            // Armies.
+            _armies.Clear();
+            foreach (ArmyId id in world.Armies)
+            {
+                _armies.Add(id);
+            }
+
+            for (int i = 0; i < _armies.Count; i++)
+            {
+                ArmyId id = _armies[i];
+                ref ArmyRow a = ref world.Armies.Get(id);
+                bool valid = WarQueries.IsLiving(world, a.Owner) && world.Indexes.TitlesOf(world, a.Owner).Length > 0
+                    && world.Wars.IsAtWar(a.Owner) && world.Counties.Contains(a.Location) && a.Men > 0;
+                if (!valid)
+                {
+                    Mobilization.Disband(world, id);
+                    continue;
+                }
+
+                if (!a.Commander.IsNone && !WarQueries.IsFitForWar(world, a.Commander, 0))
+                {
+                    a.Commander = CharacterId.None;
+                }
+
+                if (!a.OrderArmy.IsNone && !world.Armies.Contains(a.OrderArmy))
+                {
+                    a.OrderArmy = ArmyId.None;
+                    if (a.Order == ArmyOrder.Attack || a.Order == ArmyOrder.Follow)
+                    {
+                        a.Order = ArmyOrder.None;
+                    }
+
+                    a.ReplanDue = true;
+                }
+            }
+
+            // Occupations and sieges.
+            for (int c = 0; c < world.Wars.CountySlots; c++)
+            {
+                ref CountyWarRow cw = ref world.Wars.County(c);
+                if (cw.IsEmpty)
+                {
+                    continue;
+                }
+
+                bool occupationOk = cw.OccupiedIn.IsNone
+                    || (world.Wars.Wars.Contains(cw.OccupiedIn) && world.Wars.DirectSide(cw.OccupiedIn, cw.Occupier) != WarSide.None
+                        && world.Counties.IsSlotAlive(c)
+                        && WarQueries.OwnerSide(world, cw.OccupiedIn, world.Counties.IdAt(c)) == WarQueries.Opposite(world.Wars.DirectSide(cw.OccupiedIn, cw.Occupier)));
+                if (!occupationOk)
+                {
+                    cw.Occupier = CharacterId.None;
+                    cw.OccupiedIn = WarId.None;
+                }
+
+                bool siegeOk = cw.SiegeWar.IsNone || (world.Wars.Wars.Contains(cw.SiegeWar) && world.Wars.DirectSide(cw.SiegeWar, cw.Besieger) != WarSide.None);
+                if (!siegeOk)
+                {
+                    cw.ClearSiege();
+                }
+            }
+
+            // Raised levy of every ruler with armies or a stale count.
+            foreach (CharacterId id in world.Rulers)
+            {
+                if (world.Rulers.Get(id).RaisedLevy != 0 || HasArmy(world, id))
+                {
+                    Mobilization.SyncRaisedLevy(world, id);
+                }
+            }
+        }
+
+        // A dead leader is replaced by the holder of its primary title (its successor); false when there is none.
+        private static bool ReplaceLeader(World world, WarId war, ref CharacterId leader, WarSide side)
+        {
+            if (WarQueries.IsLiving(world, leader))
+            {
+                return true;
+            }
+
+            CharacterId dead = leader;
+            CharacterId successor = CharacterId.None;
+            if (world.Characters.Contains(dead))
+            {
+                TitleId primary = world.Characters.Get(dead).PrimaryTitle;
+                if (world.Titles.Contains(primary))
+                {
+                    successor = world.Titles.Get(primary).Holder;
+                }
+            }
+
+            if (!WarQueries.IsLiving(world, successor) || world.Wars.DirectSide(war, successor) == WarQueries.Opposite(side))
+            {
+                return false;
+            }
+
+            leader = successor;
+            for (int i = world.Wars.Participants.Count - 1; i >= 0; i--)
+            {
+                WarParticipant p = world.Wars.Participants[i];
+                if (p.War == war && p.Character == dead)
+                {
+                    world.Wars.Participants.RemoveAt(i);
+                }
+            }
+
+            if (world.Wars.DirectSide(war, successor) == WarSide.None)
+            {
+                world.Wars.Participants.Add(new WarParticipant(war, successor, side));
+            }
+
+            for (int c = 0; c < world.Wars.CountySlots; c++)
+            {
+                ref CountyWarRow cw = ref world.Wars.County(c);
+                if (cw.Occupier == dead)
+                {
+                    cw.Occupier = successor;
+                }
+
+                if (cw.Besieger == dead)
+                {
+                    cw.Besieger = successor;
+                }
+            }
+
+            world.EnsureRuler(successor);
+            return true;
+        }
+
+        private sealed class WarCleanup : IDailySystem
+        {
+            private readonly WarSystem _owner;
+
+            public WarCleanup(WarSystem owner) => _owner = owner;
+
+            public string Name => "war.cleanup";
+
+            public void RunDaily(World world, in TickContext ctx) => _owner.RunCleanup(world);
+        }
+    }
+}

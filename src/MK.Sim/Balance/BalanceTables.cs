@@ -88,6 +88,23 @@ namespace MK.Sim.Balance
         /// <summary>Index of the craft quarter line (<c>craft_quarter</c>, 11 §5.1: −5 % building price per level); −1 when absent.</summary>
         public int CraftQuarterLine { get; }
 
+        /// <summary>
+        /// War constants (<c>war.yaml</c>, war-core); null when the bundle was loaded without them (economy-only tests):
+        /// <see cref="Simulation"/> then runs without the war system.
+        /// </summary>
+        public MK.Sim.War.WarRules? War { get; private set; }
+
+        /// <summary>Attaches the war constants once (<see cref="BalanceLoader.LoadWar"/>).</summary>
+        public void AttachWar(MK.Sim.War.WarRules rules)
+        {
+            if (War != null)
+            {
+                throw new InvalidOperationException("War rules are already attached");
+            }
+
+            War = rules ?? throw new ArgumentNullException(nameof(rules));
+        }
+
         private static int IndexOf<T>(IReadOnlyList<T> list, string id, Func<T, string> key)
         {
             for (int i = 0; i < list.Count; i++)

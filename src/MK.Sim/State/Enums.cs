@@ -152,7 +152,7 @@ namespace MK.Sim.State
         SiegeEngines = 5,
     }
 
-    /// <summary>Army state (07 §5.2.9; stub for Sprint 1).</summary>
+    /// <summary>Army state (07 §5.2.9, 05 §14.1–§14.7).</summary>
     public enum ArmyState : byte
     {
         /// <summary>Stationary.</summary>
@@ -169,5 +169,8 @@ namespace MK.Sim.State
 
         /// <summary>Retreating.</summary>
         Retreating = 4,
+
+        /// <summary>Gathering at a muster point (05 §14.1 «Созвать знамёна»): cannot march until <see cref="ArmyRow.ReadyOn"/>.</summary>
+        Mustering = 5,
     }
 }

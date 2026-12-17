@@ -16,6 +16,24 @@ namespace MK.Sim.Commands
 
         /// <summary>Grant a title to a vassal or courtier (05 §11.3).</summary>
         GrantTitle = 2,
+
+        /// <summary><see cref="DeclareWarCommand"/> (05 §15.5). War commands start at 20.</summary>
+        DeclareWar = 20,
+
+        /// <summary><see cref="RaiseArmyCommand"/> (05 §14.1).</summary>
+        RaiseArmy = 21,
+
+        /// <summary><see cref="MoveArmyCommand"/> (05 §14.5).</summary>
+        MoveArmy = 22,
+
+        /// <summary><see cref="SiegeDecisionCommand"/> (05 §14.7).</summary>
+        SiegeDecision = 23,
+
+        /// <summary><see cref="OfferPeaceCommand"/> (05 §14.8).</summary>
+        OfferPeace = 24,
+
+        /// <summary><see cref="DisbandArmyCommand"/> (05 §14.1).</summary>
+        DisbandArmy = 25,
     }
 
     /// <summary>Outcome of a command.</summary>
@@ -127,7 +145,8 @@ namespace MK.Sim.Commands
                         CharacterId.FromPacked(ParseULong(Arg(args, "recipient", line))));
                     break;
                 default:
-                    throw new FormatException("Unknown command type '" + parts[3] + "'");
+                    cmd = WarCommandCodec.Decode(author, parts[3], args, line) ?? throw new FormatException("Unknown command type '" + parts[3] + "'");
+                    break;
             }
 
             cmd.ExecuteOn = date;
