@@ -895,7 +895,7 @@ namespace MK.Sim.War
             }
         }
 
-        /// <summary>True when <paramref name="who"/> is the first heir of <paramref name="ruler"/> (interim succession rule).</summary>
+        /// <summary>True when <paramref name="who"/> is the main heir of <paramref name="ruler"/> by the succession law of its primary title (DYN-02, <see cref="Succession.Heirs"/>).</summary>
         public static bool IsHeir(World world, CharacterId ruler, CharacterId who)
         {
             if (world is null)

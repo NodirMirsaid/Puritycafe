@@ -186,6 +186,35 @@ public class SnapshotExporterTests
         }
     }
 
+    /// <summary>
+    /// The prototype data in docs/prototype/data is the output of mk-export with the parameters of
+    /// docs/prototype/README.md (seed 42, 20 years, «Летопись» with historical deaths). Any change of content, balance or
+    /// rules must regenerate it together with the golden files; integ/war first missed this (the prototype kept the
+    /// sprint-4 snapshot with hash layout v6 and no wars).
+    /// </summary>
+    [Theory]
+    [InlineData("bi-867", "867")]
+    [InlineData("bi-1066", "1066")]
+    public void CommittedPrototypeData_IsTheCurrentExport(string pack, string era)
+    {
+        string file = Path.Combine(RepoRoot, "docs", "prototype", "data", pack + ".json");
+        string committed = File.ReadAllText(file).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string fresh = ExportPack(pack, era, 20, true);
+        if (committed == fresh)
+        {
+            return;
+        }
+
+        using JsonDocument a = JsonDocument.Parse(committed);
+        using JsonDocument b = JsonDocument.Parse(fresh);
+        JsonElement ma = a.RootElement.GetProperty("meta");
+        JsonElement mb = b.RootElement.GetProperty("meta");
+        Assert.Fail(
+            file + " is stale: committed day 0 " + ma.GetProperty("hash_day0").GetString() + ", final " + ma.GetProperty("hash_final").GetString()
+            + "; current export day 0 " + mb.GetProperty("hash_day0").GetString() + ", final " + mb.GetProperty("hash_final").GetString()
+            + ". Regenerate: dotnet run --project tools/mk-export/src -- --pack " + pack + " --years 20 --seed 42 (docs/prototype/README.md).");
+    }
+
     [Fact]
     public void Bi1066Exports()
     {
