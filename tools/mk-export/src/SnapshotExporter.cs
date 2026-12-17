@@ -7,9 +7,11 @@ using MK.Content.Loading;
 using MK.Content.Model;
 using MK.Core;
 using MK.Core.Entities;
+using MK.Core.Hashing;
 using MK.Sim;
 using MK.Sim.Balance;
 using MK.Sim.Economy;
+using MK.Sim.Life;
 using MK.Sim.Loading;
 using MK.Sim.State;
 
@@ -31,6 +33,18 @@ public sealed class ExportOptions
     /// <summary>Simulated years, 1..50.</summary>
     public int Years { get; set; } = 10;
 
+    /// <summary>
+    /// Demography tables (<c>balance/demography.yaml</c>); null runs without the life cycle (births, deaths and
+    /// succession off), as <c>mk-sim --life none</c>.
+    /// </summary>
+    public DemographyTables? Demography { get; set; }
+
+    /// <summary>History mode of the life cycle: <c>chronicle</c> (default), <c>free</c> or <c>off</c> (12 §1.6.2).</summary>
+    public string LifeMode { get; set; } = "chronicle";
+
+    /// <summary>Option «исторические смерти» of the «Летопись» mode (12 §1.6.3); on by default in the export so the chronicle shows attested deaths.</summary>
+    public bool HistoricalDeaths { get; set; } = true;
+
     /// <summary>Placeholder coordinates by place ID or county ID (data/place-lonlat.csv); content lonlat wins.</summary>
     public IReadOnlyDictionary<string, MapPoint> MapPoints { get; set; } = new Dictionary<string, MapPoint>(StringComparer.Ordinal);
 }
@@ -45,7 +59,7 @@ public sealed class ExportOptions
 public static class SnapshotExporter
 {
     /// <summary>Snapshot format identifier.</summary>
-    public const string Schema = "mk.export.snapshot/1";
+    public const string Schema = "mk.export.snapshot/2";
 
     // Map projection of docs/design-system/_build/bi_map.txt (Natural Earth 1:50m, viewBox 0 0 760 885):
     // x = (lon − Lon0) · Kx, y = (Lat0 − lat) · Ky — an equirectangular projection with cos(≈54.7°) shrink of
@@ -116,6 +130,14 @@ public static class SnapshotExporter
         ulong day0Hash = w.ComputeHash();
         GameDate startDate = w.Date;
         var ctx = new Ctx(pack, load.Sources, lw, balance);
+        List<RealmRec> realms0 = CaptureRealms(ctx);
+        Dictionary<string, StartState> start0 = CaptureStart(ctx);
+        var day0Control = new (CharacterId Holder, CharacterId Top, TitleId TopTitle)[w.Counties.SlotCount];
+        foreach (CountyId c in w.Counties)
+        {
+            day0Control[c.Index] = ControlOf(w, c);
+        }
+
 
         // Day-0 county development (before growth) for the "development fields".
         var devStart = new int[w.Counties.SlotCount];
@@ -125,11 +147,35 @@ public static class SnapshotExporter
         }
 
         // ---- simulation: monthly samples, as mk-sim (sample on every 1st after the monthly pulse) ----
-        var sim = new Simulation(w, balance);
+        LifeSettings? life = options.Demography == null
+            ? null
+            : new LifeSettings(
+                options.Demography,
+                new LifeOptions
+                {
+                    Mode = options.LifeMode == "free" ? HistoryMode.Free : options.LifeMode == "off" ? HistoryMode.Off : HistoryMode.Chronicle,
+                    HistoricalDeaths = options.HistoricalDeaths,
+                },
+                lw.Life);
+        var sim = new Simulation(w, balance, life);
         GameDate end = GameDate.FromYmd(startDate.Year + options.Years, 1, 1);
         var dates = new List<GameDate>();
         var series = new List<Series>();
         var seriesBySlot = new Dictionary<int, Series>();
+        var control = new List<ControlChange>();
+        var rulerChanges = new List<RulerChange>();
+        var lastRuler = new Dictionary<int, (CharacterId Liege, TitleId Title, string Tier)>();
+        foreach (CharacterId r in w.Rulers)
+        {
+            lastRuler[r.Index] = (w.Characters.Get(r).Liege, w.Characters.Get(r).PrimaryTitle, TierNames[(int)w.TopTier(r)]);
+        }
+
+        var lastControl = new (CharacterId Holder, CharacterId Top, TitleId TopTitle)[w.Counties.SlotCount];
+        foreach (CountyId c in w.Counties)
+        {
+            lastControl[c.Index] = ControlOf(w, c);
+        }
+
         Sample(w, sim, dates, series, seriesBySlot, false);
         while (w.Date < end)
         {
@@ -137,22 +183,46 @@ public static class SnapshotExporter
             if (w.Date.Day == 1)
             {
                 Sample(w, sim, dates, series, seriesBySlot, true);
+                foreach (CharacterId r in w.Rulers)
+                {
+                    var now = (w.Characters.Get(r).Liege, w.Characters.Get(r).PrimaryTitle, TierNames[(int)w.TopTier(r)]);
+                    if (!lastRuler.TryGetValue(r.Index, out var before) || before != now)
+                    {
+                        rulerChanges.Add(new RulerChange(w.Date, r, now.Item1, now.Item2, now.Item3));
+                        lastRuler[r.Index] = now;
+                    }
+                }
+
+                foreach (CountyId c in w.Counties)
+                {
+                    var now = ControlOf(w, c);
+                    if (now != lastControl[c.Index])
+                    {
+                        control.Add(new ControlChange(w.Date, c, now.Holder, now.Top, now.TopTitle));
+                        lastControl[c.Index] = now;
+                    }
+                }
             }
         }
 
         ulong finalHash = w.ComputeHash();
+        ctx.IndexHandles();
 
         using var j = new Json();
         j.Obj();
-        WriteMeta(j, pack, options, startDate, w.Date, day0Hash, finalHash);
+        WriteMeta(j, pack, options, startDate, w.Date, day0Hash, finalHash, life != null);
         WriteSources(j, ctx);
         WriteTitles(j, ctx);
-        WriteRealms(j, ctx);
-        WriteCounties(j, ctx, options, devStart);
-        WriteCharacters(j, ctx, startDate, w.Date);
+        WriteRealms(j, realms0);
+        WriteRulerChanges(j, ctx, rulerChanges);
+        WriteCounties(j, ctx, options, devStart, day0Control);
+        WriteCountyControl(j, ctx, control);
+        WriteCharacters(j, ctx, startDate, w.Date, start0);
+        WriteBorn(j, ctx);
         WriteDynasties(j, ctx);
         WriteTimeline(j, ctx, dates, series);
-        WriteEvents(j, ctx, startDate, w.Date);
+        HashSet<string> covered = WriteLifeEvents(j, ctx, sim.Life);
+        WriteEvents(j, ctx, startDate, w.Date, covered);
         j.End();
         return j.Finish();
     }
@@ -181,6 +251,14 @@ public static class SnapshotExporter
             foreach (CharacterRecord c in pack.Characters)
             {
                 CharById[c.Id] = c;
+                _idByKey[Fnv1a64.Hash(c.Id)] = c.Id;
+            }
+
+            // Historical births and arrivals (births_arrivals.yaml) enter play later under their content key.
+            foreach (BirthArrivalRecord b in pack.BirthsArrivals)
+            {
+                BaById[b.Id] = b;
+                _idByKey[Fnv1a64.Hash(b.Id)] = b.Id;
             }
 
             foreach (PlaceRecord p in pack.Places)
@@ -213,6 +291,14 @@ public static class SnapshotExporter
 
         public Dictionary<string, CharacterRecord> CharById { get; } = new(StringComparer.Ordinal);
 
+        /// <summary>Historical births and arrivals of the pack by content ID.</summary>
+        public Dictionary<string, BirthArrivalRecord> BaById { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Claims of a character or birth/arrival record by content ID (empty when none).</summary>
+        public IReadOnlyList<Claim> ClaimsOf(string cid) =>
+            CharById.TryGetValue(cid, out CharacterRecord? c) ? c.Claims
+            : BaById.TryGetValue(cid, out BirthArrivalRecord? b) ? b.Claims : Array.Empty<Claim>();
+
         public Dictionary<string, PlaceRecord> PlaceById { get; } = new(StringComparer.Ordinal);
 
         public Dictionary<string, TitleRecord> TitleById { get; } = new(StringComparer.Ordinal);
@@ -224,11 +310,100 @@ public static class SnapshotExporter
 
         public HashSet<string> UsedSourceSet { get; } = new(StringComparer.Ordinal);
 
-        public string Cid(CharacterId id) => id.IsNone ? string.Empty : Lw.ContentId(id);
+        /// <summary>Content ID of a character; "gen.N" (N = slot) for a character born in play without a record.</summary>
+        public string Cid(CharacterId id)
+        {
+            if (id.IsNone || !W.Characters.Contains(id))
+            {
+                return string.Empty;
+            }
 
-        public string? CidOrNull(CharacterId id) => id.IsNone ? null : Lw.ContentId(id);
+            ref CharacterRow row = ref W.Characters.Get(id);
+            if (row.ContentKey != 0)
+            {
+                if (_idByKey.TryGetValue(row.ContentKey, out string? cid))
+                {
+                    return cid;
+                }
+            }
+
+            return "gen." + id.Index.ToString(CultureInfo.InvariantCulture);
+        }
+
+        public string? CidOrNull(CharacterId id) => id.IsNone ? null : Cid(id);
+
+        /// <summary>Handle of a character record: day-0 character or a historical birth / arrival that entered play.</summary>
+        public CharacterId Handle(string contentId)
+        {
+            CharacterId h = Lw.Character(contentId);
+            if (!h.IsNone)
+            {
+                return h;
+            }
+
+            return _handleByKey.TryGetValue(Fnv1a64.Hash(contentId), out CharacterId g) ? g : CharacterId.None;
+        }
+
+        /// <summary>Indexes characters by content key after the run (lookup only).</summary>
+        public void IndexHandles()
+        {
+            foreach (CharacterId id in W.Characters)
+            {
+                ulong key = W.Characters.Get(id).ContentKey;
+                if (key != 0)
+                {
+                    _handleByKey[key] = id;
+                }
+            }
+        }
+
+        /// <summary>Russian display name of a character (record name or given name from the name table).</summary>
+        public string NameOf(CharacterId id)
+        {
+            string cid = Cid(id);
+            if (CharById.TryGetValue(cid, out CharacterRecord? rec))
+            {
+                return rec.Names.Ru;
+            }
+
+            if (BaById.TryGetValue(cid, out BirthArrivalRecord? ba))
+            {
+                return ba.Names.Ru;
+            }
+
+            return Lw.Name(id);
+        }
+
+        private readonly Dictionary<ulong, string> _idByKey = new();
+        private readonly Dictionary<ulong, CharacterId> _handleByKey = new();
 
         public string? TidOrNull(TitleId id) => id.IsNone ? null : Lw.ContentId(id);
+
+        public string DynastyIdOf(DynastyId d)
+        {
+            foreach (DynastyRecord r in Pack.Dynasties)
+            {
+                if (Lw.Dynasty(r.Id) == d)
+                {
+                    return r.Id;
+                }
+            }
+
+            return string.Empty;
+        }
+
+        public string HouseIdOf(HouseId h)
+        {
+            foreach (HouseRecord r in Pack.Houses)
+            {
+                if (Lw.House(r.Id) == h)
+                {
+                    return r.Id;
+                }
+            }
+
+            return string.Empty;
+        }
 
         public void UseSource(string src)
         {
@@ -300,7 +475,7 @@ public static class SnapshotExporter
 
     // ------------------------------------------------------------------------------------------ sections
 
-    private static void WriteMeta(Json j, ContentPack pack, ExportOptions o, GameDate start, GameDate end, ulong day0, ulong final)
+    private static void WriteMeta(Json j, ContentPack pack, ExportOptions o, GameDate start, GameDate end, ulong day0, ulong final, bool life)
     {
         j.Obj("meta");
         j.Str("schema", Schema);
@@ -313,6 +488,11 @@ public static class SnapshotExporter
         j.Str("end_date", end.ToString());
         j.Int("seed", (long)o.Seed);
         j.Int("years", o.Years);
+        j.Obj("life");
+        j.Bool("enabled", life);
+        j.Str("mode", life ? o.LifeMode : "none");
+        j.Bool("historical_deaths", life && o.LifeMode == "chronicle" && o.HistoricalDeaths);
+        j.End();
         j.Str("hash_day0", "0x" + day0.ToString("X16", CultureInfo.InvariantCulture));
         j.Str("hash_final", "0x" + final.ToString("X16", CultureInfo.InvariantCulture));
         j.Str("note_ru", "Снимок для веб-прототипа. Исторические поля — из content/ (ai_draft, требуют проверки историком); "
@@ -343,6 +523,11 @@ public static class SnapshotExporter
             {
                 ctx.UseSource(t.Src);
             }
+        }
+
+        foreach (BirthArrivalRecord b in ctx.Pack.BirthsArrivals)
+        {
+            UseClaimSources(ctx, b.Claims);
         }
 
         foreach (DynastyRecord d in ctx.Pack.Dynasties)
@@ -434,7 +619,12 @@ public static class SnapshotExporter
         j.EndArr();
     }
 
-    private static void WriteRealms(Json j, Ctx ctx)
+    private sealed record RealmRec(string Ruler, string Title, string TitleName, string Tier, string? Color, int Domain, int Realm, List<string> Vassals);
+
+    private sealed record StartState(bool Alive, string? Liege, string? PrimaryTitle, string TopTier, List<string> Titles);
+
+    /// <summary>Independent realms of the day-0 world (the start screen and the map legend of the prototype).</summary>
+    private static List<RealmRec> CaptureRealms(Ctx ctx)
     {
         World w = ctx.W;
         var domain = new int[w.Characters.SlotCount];
@@ -456,7 +646,7 @@ public static class SnapshotExporter
             }
         }
 
-        j.Arr("realms");
+        var list = new List<RealmRec>();
         foreach (CharacterId id in w.Rulers)
         {
             ref CharacterRow ch = ref w.Characters.Get(id);
@@ -466,21 +656,71 @@ public static class SnapshotExporter
             }
 
             string title = ctx.Lw.ContentId(ch.PrimaryTitle);
-            j.Obj();
-            j.Str("ruler", ctx.Cid(id));
-            j.Str("title", title);
-            j.Str("title_name_ru", ctx.Lw.Name(ch.PrimaryTitle));
-            j.Str("tier", TierNames[(int)w.TopTier(id)]);
-            j.Str("color_token", ColorToken(title));
-            j.Int("domain_counties", domain[id.Index]);
-            j.Int("realm_counties", realm[id.Index]);
-            j.Arr("vassals");
+            var vassals = new List<string>();
             foreach (CharacterId v in w.Rulers)
             {
                 if (w.Characters.Get(v).Liege == id)
                 {
-                    j.Str(ctx.Cid(v));
+                    vassals.Add(ctx.Cid(v));
                 }
+            }
+
+            list.Add(new RealmRec(ctx.Cid(id), title, ctx.Lw.Name(ch.PrimaryTitle), TierNames[(int)w.TopTier(id)], ColorToken(title), domain[id.Index], realm[id.Index], vassals));
+        }
+
+        return list;
+    }
+
+    /// <summary>Day-0 state of every record that is in the world at the start (the end state is in <c>sim</c>).</summary>
+    private static Dictionary<string, StartState> CaptureStart(Ctx ctx)
+    {
+        World w = ctx.W;
+        var map = new Dictionary<string, StartState>(StringComparer.Ordinal);
+        foreach (CharacterRecord c in ctx.Pack.Characters)
+        {
+            CharacterId id = ctx.Handle(c.Id);
+            if (id.IsNone || !w.Characters.Contains(id))
+            {
+                continue;
+            }
+
+            ref CharacterRow ch = ref w.Characters.Get(id);
+            var titles = new List<string>();
+            for (int tier = (int)TitleTier.Empire; tier >= (int)TitleTier.County; tier--)
+            {
+                foreach (TitleId t in w.Titles)
+                {
+                    ref TitleRow tr = ref w.Titles.Get(t);
+                    if (tr.Holder == id && (int)tr.Tier == tier)
+                    {
+                        titles.Add(ctx.Lw.ContentId(t));
+                    }
+                }
+            }
+
+            map[c.Id] = new StartState(ch.IsAlive, ctx.CidOrNull(ch.Liege), ctx.TidOrNull(ch.PrimaryTitle), TierNames[(int)w.TopTier(id)], titles);
+        }
+
+        return map;
+    }
+
+    private static void WriteRealms(Json j, List<RealmRec> realms)
+    {
+        j.Arr("realms");
+        foreach (RealmRec r in realms)
+        {
+            j.Obj();
+            j.Str("ruler", r.Ruler);
+            j.Str("title", r.Title);
+            j.Str("title_name_ru", r.TitleName);
+            j.Str("tier", r.Tier);
+            j.Str("color_token", r.Color);
+            j.Int("domain_counties", r.Domain);
+            j.Int("realm_counties", r.Realm);
+            j.Arr("vassals");
+            foreach (string v in r.Vassals)
+            {
+                j.Str(v);
             }
 
             j.EndArr();
@@ -490,7 +730,27 @@ public static class SnapshotExporter
         j.EndArr();
     }
 
-    private static void WriteCounties(Json j, Ctx ctx, ExportOptions o, int[] devStart)
+    /// <summary>Changes of liege, primary title and top tier of landed characters over the run (month samples, from day-0 values).</summary>
+    private static void WriteRulerChanges(Json j, Ctx ctx, List<RulerChange> changes)
+    {
+        j.Arr("ruler_changes");
+        foreach (RulerChange c in changes)
+        {
+            j.Obj();
+            j.Str("date", c.Date.ToString());
+            j.Str("who", ctx.Cid(c.Who));
+            j.Str("liege", ctx.CidOrNull(c.Liege));
+            j.Str("primary_title", ctx.TidOrNull(c.Title));
+            j.Str("top_tier", c.Tier);
+            j.End();
+        }
+
+        j.EndArr();
+    }
+
+    private readonly record struct RulerChange(GameDate Date, CharacterId Who, CharacterId Liege, TitleId Title, string Tier);
+
+    private static void WriteCounties(Json j, Ctx ctx, ExportOptions o, int[] devStart, (CharacterId Holder, CharacterId Top, TitleId TopTitle)[] day0)
     {
         World w = ctx.W;
         string era = ctx.Pack.Manifest.Era;
@@ -591,6 +851,9 @@ public static class SnapshotExporter
             {
                 ref CountyRow row = ref w.Counties.Get(cid);
                 CharacterId holder = w.Titles.Get(row.Title).Holder;
+                j.Str("holder_start", ctx.CidOrNull(day0[cid.Index].Holder));
+                j.Str("top_ruler_start", ctx.CidOrNull(day0[cid.Index].Top));
+                j.Str("top_title_start", ctx.TidOrNull(day0[cid.Index].TopTitle));
                 j.Str("holder", ctx.CidOrNull(holder));
                 j.Str("holder_liege", holder.IsNone ? null : ctx.CidOrNull(w.Characters.Get(holder).Liege));
                 CharacterId top = ctx.Top(holder);
@@ -642,7 +905,7 @@ public static class SnapshotExporter
         j.EndArr();
     }
 
-    private static void WriteCharacters(Json j, Ctx ctx, GameDate start, GameDate end)
+    private static void WriteCharacters(Json j, Ctx ctx, GameDate start, GameDate end, Dictionary<string, StartState> start0)
     {
         World w = ctx.W;
         string era = ctx.Pack.Manifest.Era;
@@ -682,7 +945,7 @@ public static class SnapshotExporter
         j.Arr("characters");
         foreach (CharacterRecord c in ctx.Pack.Characters)
         {
-            CharacterId id = ctx.Lw.Character(c.Id);
+            CharacterId id = ctx.Handle(c.Id);
             j.Obj();
             j.Str("id", c.Id);
             j.Obj("names");
@@ -780,11 +1043,34 @@ public static class SnapshotExporter
 
             j.EndArr();
 
+            if (start0.TryGetValue(c.Id, out StartState? st))
+            {
+                j.Obj("sim_start");
+                j.Bool("alive", st.Alive);
+                j.Str("liege", st.Liege);
+                j.Str("primary_title", st.PrimaryTitle);
+                j.Str("top_tier", st.TopTier);
+                j.Arr("titles");
+                foreach (string t in st.Titles)
+                {
+                    j.Str(t);
+                }
+
+                j.EndArr();
+                j.End();
+            }
+            else
+            {
+                j.Null("sim_start");
+            }
+
             if (!id.IsNone && w.Characters.Contains(id))
             {
                 ref CharacterRow ch = ref w.Characters.Get(id);
                 j.Obj("sim");
                 j.Bool("alive", ch.IsAlive);
+                j.Str("died", ch.IsAlive ? null : ch.Death.ToString());
+                j.Str("born", ch.Birth.ToString());
                 j.Str("liege", ctx.CidOrNull(ch.Liege));
                 j.Str("court", ctx.CidOrNull(ch.Court));
                 j.Str("primary_title", ctx.TidOrNull(ch.PrimaryTitle));
@@ -1006,12 +1292,12 @@ public static class SnapshotExporter
     /// simulated window. Each carries the claim it rests on (sources, reliability). Nothing is invented here: an
     /// event exists only when a record has a dated field (see <see cref="IsDated"/>) and a claim about it.
     /// </summary>
-    private static void WriteEvents(Json j, Ctx ctx, GameDate start, GameDate end)
+    private static void WriteEvents(Json j, Ctx ctx, GameDate start, GameDate end, HashSet<string> covered)
     {
         var events = new List<(GameDate Date, int Kind, string Key, Action Write)>();
         foreach (CharacterRecord c in ctx.Pack.Characters)
         {
-            if (c.Death?.Game is GameDate dd && dd >= start && dd < end && IsDated(c.Death.Rule))
+            if (c.Death?.Game is GameDate dd && dd >= start && dd < end && IsDated(c.Death.Rule) && !covered.Contains("death:" + c.Id))
             {
                 Claim? cl = FindClaim(c.Claims, "death");
                 CharacterRecord cc = c;
@@ -1030,7 +1316,7 @@ public static class SnapshotExporter
 
             foreach (SpouseLink s in c.Spouses)
             {
-                if (s.From?.DefaultGameDate is GameDate sd && sd >= start && sd < end && IsDated(s.From.DefaultRule))
+                if (s.From?.DefaultGameDate is GameDate sd && sd >= start && sd < end && IsDated(s.From.DefaultRule) && !covered.Contains("marriage:" + c.Id + "+" + s.Id) && !covered.Contains("marriage:" + s.Id + "+" + c.Id))
                 {
                     Claim? cl = FindClaim(c.Claims, "spouses");
                     CharacterRecord cc = c;
@@ -1112,6 +1398,192 @@ public static class SnapshotExporter
 
         j.EndArr();
     }
+
+    private readonly record struct ControlChange(GameDate Date, CountyId County, CharacterId Holder, CharacterId Top, TitleId TopTitle);
+
+    private static (CharacterId Holder, CharacterId Top, TitleId TopTitle) ControlOf(World w, CountyId c)
+    {
+        CharacterId holder = w.Titles.Get(w.Counties.Get(c).Title).Holder;
+        CharacterId top = holder;
+        int guard = w.Characters.Count + 1;
+        while (!top.IsNone && guard-- > 0)
+        {
+            CharacterId up = w.Characters.Get(top).Liege;
+            if (up.IsNone)
+            {
+                break;
+            }
+
+            top = up;
+        }
+
+        return (holder, top, top.IsNone ? TitleId.None : w.Characters.Get(top).PrimaryTitle);
+    }
+
+    /// <summary>
+    /// Changes of the holder and the top liege of every county over the run (month samples). Together with the
+    /// day-0 fields of <c>counties</c> they let the prototype recolour the map for any date.
+    /// </summary>
+    private static void WriteCountyControl(Json j, Ctx ctx, List<ControlChange> changes)
+    {
+        j.Arr("county_changes");
+        foreach (ControlChange c in changes)
+        {
+            j.Obj();
+            j.Str("date", c.Date.ToString());
+            j.Str("county", ctx.CountyIds[c.County.Index]);
+            j.Str("holder", ctx.CidOrNull(c.Holder));
+            j.Str("top_ruler", ctx.CidOrNull(c.Top));
+            j.Str("top_title", ctx.TidOrNull(c.TopTitle));
+            j.End();
+        }
+
+        j.EndArr();
+    }
+
+    /// <summary>Characters born or arrived in play without a content record (named from attested pools only; may be unnamed).</summary>
+    private static void WriteBorn(Json j, Ctx ctx)
+    {
+        World w = ctx.W;
+        j.Arr("born_characters");
+        foreach (CharacterId id in w.Characters)
+        {
+            ref CharacterRow ch = ref w.Characters.Get(id);
+            if (ch.ContentKey != 0)
+            {
+                continue;
+            }
+
+            string name = ctx.Lw.Name(id);
+            j.Obj();
+            j.Str("id", ctx.Cid(id));
+            j.Str("name_ru", name.Length == 0 ? null : name);
+            j.Str("sex", ch.IsFemale ? "f" : "m");
+            j.Str("birth", ch.Birth.ToString());
+            j.Str("death", ch.IsAlive ? null : ch.Death.ToString());
+            j.Bool("alive", ch.IsAlive);
+            j.Str("father", ctx.CidOrNull(ch.Father));
+            j.Str("mother", ctx.CidOrNull(ch.Mother));
+            HouseId hid = ch.House;
+            j.Str("house", hid.IsNone ? null : ctx.HouseIdOf(hid));
+            j.Str("dynasty", hid.IsNone || !w.Houses.Contains(hid) ? null : ctx.DynastyIdOf(w.Houses.Get(hid).Dynasty));
+            j.Str("liege", ctx.CidOrNull(ch.Liege));
+            j.Str("primary_title", ctx.TidOrNull(ch.PrimaryTitle));
+            j.Obj("skills");
+            j.Int("diplomacy", ch.Diplomacy);
+            j.Int("martial", ch.Martial);
+            j.Int("stewardship", ch.Stewardship);
+            j.Int("intrigue", ch.Intrigue);
+            j.Int("learning", ch.Learning);
+            j.Int("prowess", ch.Prowess);
+            j.End();
+            j.Str("origin", "sim");
+            j.Str("note_ru", "Рождён в ходе игры [ИГРА]: не историческое лицо, у записи нет утверждений и источников. Имя взято из засвидетельствованных пулов культуры, родовых и предковых имён (12 §1.5.2).");
+            j.End();
+        }
+
+        j.EndArr();
+    }
+
+    /// <summary>
+    /// The life-cycle journal of the run (deaths, births, arrivals, marriages, title transfers) in the order they
+    /// happened. Historical kinds carry the claim of the record they come from; the rest are simulation events
+    /// ([ИГРА]). Returns the keys of historical events so <see cref="WriteEvents"/> does not repeat them.
+    /// </summary>
+    private static HashSet<string> WriteLifeEvents(Json j, Ctx ctx, LifeSystem? life)
+    {
+        var covered = new HashSet<string>(StringComparer.Ordinal);
+        j.Arr("life_events");
+        if (life != null)
+        {
+            World w = ctx.W;
+            foreach (LifeEvent e in life.Log.Events)
+            {
+                string who = ctx.Cid(e.Subject);
+                string whoName = ctx.NameOf(e.Subject);
+                bool female = w.Characters.Contains(e.Subject) && w.Characters.Get(e.Subject).IsFemale;
+                string kind;
+                string text;
+                Claim? claim = null;
+                string origin = "sim";
+                switch (e.Kind)
+                {
+                    case LifeEventKind.Death:
+                        kind = "death";
+                        text = (female ? "Умерла " : "Умер ") + OrUnnamed(whoName);
+                        break;
+                    case LifeEventKind.HistoricalDeath:
+                        kind = "death";
+                        origin = "history";
+                        text = (female ? "Умерла " : "Умер ") + OrUnnamed(whoName);
+                        covered.Add("death:" + who);
+                        claim = FindClaim(ctx.ClaimsOf(who), "death");
+                        break;
+                    case LifeEventKind.Birth:
+                        kind = "birth";
+                        string father = ctx.NameOf(w.Characters.Get(e.Subject).Father);
+                        text = (female ? "Родилась " : "Родился ") + OrUnnamed(whoName) + (father.Length == 0 ? string.Empty : "; отец — " + father);
+                        break;
+                    case LifeEventKind.HistoricalBirth:
+                        kind = "birth";
+                        origin = "history";
+                        text = (female ? "Родилась " : "Родился ") + OrUnnamed(whoName);
+                        claim = FindClaim(ctx.ClaimsOf(who), "birth") ?? FindClaim(ctx.ClaimsOf(who), "birth_window");
+                        break;
+                    case LifeEventKind.Arrival:
+                        kind = "arrival";
+                        origin = "history";
+                        text = "Прибыл" + (female ? "а " : " ") + OrUnnamed(whoName);
+                        claim = FindClaim(ctx.ClaimsOf(who), "birth");
+                        break;
+                    case LifeEventKind.Marriage:
+                        kind = "marriage";
+                        text = "Брак: " + OrUnnamed(whoName) + " и " + OrUnnamed(ctx.NameOf(e.Other));
+                        break;
+                    case LifeEventKind.HistoricalMarriage:
+                        kind = "marriage";
+                        origin = "history";
+                        text = "Брак: " + OrUnnamed(whoName) + " и " + OrUnnamed(ctx.NameOf(e.Other));
+                        covered.Add("marriage:" + who + "+" + ctx.Cid(e.Other));
+                        claim = FindClaim(ctx.ClaimsOf(who), "spouses");
+                        break;
+                    default:
+                        kind = "succession";
+                        string title = ctx.Lw.Name(e.Title);
+                        text = e.Other.IsNone
+                            ? "Титул без держателя: " + title
+                            : title + ": " + OrUnnamed(ctx.NameOf(e.Other)) + " наследует " + OrUnnamed(whoName);
+                        break;
+                }
+
+                j.Obj();
+                j.Str("date", e.Date.ToString());
+                j.Str("kind", kind);
+                j.Str("origin", origin);
+                j.Str("who", who);
+                j.Str("other", ctx.CidOrNull(e.Other));
+                if (!e.Title.IsNone)
+                {
+                    j.Str("title", ctx.TidOrNull(e.Title));
+                    j.Str("title_tier", TierNames[(int)w.Titles.Get(e.Title).Tier]);
+                    j.Str("title_name_ru", ctx.Lw.Name(e.Title));
+                }
+
+                j.Str("text_ru", text);
+                if (origin == "history")
+                {
+                    WriteClaimObj(j, ctx, "claim", claim);
+                }
+
+                j.End();
+            }
+        }
+
+        j.EndArr();
+        return covered;
+    }
+
+    private static string OrUnnamed(string name) => name.Length == 0 ? "безымянный ребёнок" : name;
 
     // ------------------------------------------------------------------------------------------ helpers
 

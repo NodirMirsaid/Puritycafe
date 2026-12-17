@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Medieval Kingdoms — прототип первых экранов</title>
+<title>Medieval Kingdoms — прототип v2</title>
 <link rel="stylesheet" href="../design-system/tokens.css">
 <link rel="stylesheet" href="../design-system/components/bundle.css">
 <link rel="stylesheet" href="styles.css">
@@ -24,7 +24,7 @@
   <!-- S-05 карта (хаб) -->
   <section class="proto-screen" id="screen-map" aria-label="Карта" hidden>
     <div class="mk-map proto-map" id="map">
-      <svg id="map-svg" class="proto-map__svg" viewBox="0 0 760 885" aria-label="Карта Британских островов, 867 г."></svg>
+      <svg id="map-svg" class="proto-map__svg" viewBox="0 0 760 885" aria-label="Карта Британских островов"></svg>
       <div class="proto-map__labels" id="map-labels"></div>
     </div>
     <div class="proto-vignette" id="vignette" aria-hidden="true"></div>
@@ -43,6 +43,12 @@
 
   <!-- S-09/S-18 держава и казна -->
   <section class="proto-screen mk-binding" id="screen-realm" aria-label="Держава" hidden></section>
+
+  <!-- «Род»: древо рода -->
+  <section class="proto-screen mk-binding" id="screen-dynasty" aria-label="Род" hidden></section>
+
+  <!-- «Кодекс»: утверждения и источники персонажа -->
+  <section class="proto-screen mk-binding" id="screen-codex" aria-label="Кодекс" hidden></section>
 
   <!-- Рука карт -->
   <section class="proto-screen mk-binding" id="screen-cards" aria-label="Карты" hidden></section>

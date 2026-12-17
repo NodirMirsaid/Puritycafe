@@ -2,6 +2,7 @@ using System.Text.Json;
 using MK.Content.Loading;
 using MK.Core;
 using MK.Sim.Balance;
+using MK.Sim.Life;
 
 namespace MK.Tools.Export.Tests;
 
@@ -22,16 +23,19 @@ public class SnapshotExporterTests
         }
     }
 
-    private static string ExportBi867(int years)
+    private static string ExportBi867(int years, bool life = false) => ExportPack("bi-867", "867", years, life);
+
+    private static string ExportPack(string pack, string era, int years, bool life)
     {
         string root = RepoRoot;
-        LoadResult load = ContentLoader.Load(Path.Combine(root, "content"), "bi-867", new LoadOptions());
+        LoadResult load = ContentLoader.Load(Path.Combine(root, "content"), pack, new LoadOptions());
         BalanceTables balance = BalanceLoader.LoadDirectory(Path.Combine(root, "balance"));
-        StartRules start = BalanceLoader.LoadStartRules(Path.Combine(root, "balance"), "867");
+        StartRules start = BalanceLoader.LoadStartRules(Path.Combine(root, "balance"), era);
         var options = new ExportOptions
         {
             Seed = 42,
             Years = years,
+            Demography = life ? DemographyLoader.LoadDirectory(Path.Combine(root, "balance")) : null,
             MapPoints = SnapshotExporter.LoadMapPoints(Path.Combine(root, "tools", "mk-export", "data", "place-lonlat.csv")),
         };
         return SnapshotExporter.Export(load, balance, start, options);
@@ -104,5 +108,91 @@ public class SnapshotExporterTests
     public void TrimsDecimalStrings(string input, string expected)
     {
         Assert.Equal(expected, Json.Trim(input));
+    }
+
+    [Fact]
+    public void LifeExportIsDeterministic()
+    {
+        Assert.Equal(ExportBi867(6, true), ExportBi867(6, true));
+    }
+
+    [Fact]
+    public void LifeCycleProducesDatedEventsAndChangesTheWorldHash()
+    {
+        using JsonDocument off = JsonDocument.Parse(ExportBi867(10));
+        using JsonDocument on = JsonDocument.Parse(ExportBi867(10, true));
+        JsonElement root = on.RootElement;
+        Assert.True(root.GetProperty("meta").GetProperty("life").GetProperty("enabled").GetBoolean());
+        Assert.False(off.RootElement.GetProperty("meta").GetProperty("life").GetProperty("enabled").GetBoolean());
+        Assert.NotEqual(off.RootElement.GetProperty("meta").GetProperty("hash_final").GetString(), root.GetProperty("meta").GetProperty("hash_final").GetString());
+        Assert.Equal(0, off.RootElement.GetProperty("life_events").GetArrayLength());
+
+        // The journal is dated, in order, and has every kind the prototype shows.
+        string prev = string.Empty;
+        var kinds = new HashSet<string>();
+        foreach (JsonElement e in root.GetProperty("life_events").EnumerateArray())
+        {
+            string date = e.GetProperty("date").GetString()!;
+            Assert.True(string.CompareOrdinal(prev, date) <= 0, "life_events are not in date order");
+            prev = date;
+            kinds.Add(e.GetProperty("kind").GetString()!);
+            if (e.GetProperty("origin").GetString() == "history")
+            {
+                Assert.True(e.TryGetProperty("claim", out JsonElement claim) && claim.ValueKind == JsonValueKind.Object && claim.GetProperty("sources").GetArrayLength() > 0, "historical life event without sourced claim: " + e.GetProperty("who").GetString());
+                Assert.DoesNotContain("gen.", e.GetProperty("who").GetString());
+            }
+        }
+
+        Assert.Contains("death", kinds);
+        Assert.Contains("birth", kinds);
+        Assert.Contains("succession", kinds);
+        Assert.Contains("marriage", kinds);
+
+        // A historical death is shown once: in life_events, not again in events.
+        var lifeDeaths = new HashSet<string>(root.GetProperty("life_events").EnumerateArray().Where(e => e.GetProperty("kind").GetString() == "death" && e.GetProperty("origin").GetString() == "history").Select(e => e.GetProperty("who").GetString()!));
+        foreach (JsonElement e in root.GetProperty("events").EnumerateArray())
+        {
+            if (e.GetProperty("kind").GetString() == "death")
+            {
+                Assert.DoesNotContain(e.GetProperty("who").GetString()!, lifeDeaths);
+            }
+        }
+
+        // Born characters carry no invented history: no claims, "sim" origin, parents resolvable.
+        var ids = new HashSet<string>(root.GetProperty("characters").EnumerateArray().Select(c => c.GetProperty("id").GetString()!));
+        foreach (JsonElement b in root.GetProperty("born_characters").EnumerateArray())
+        {
+            ids.Add(b.GetProperty("id").GetString()!);
+        }
+
+        foreach (JsonElement b in root.GetProperty("born_characters").EnumerateArray())
+        {
+            Assert.Equal("sim", b.GetProperty("origin").GetString());
+            Assert.StartsWith("gen.", b.GetProperty("id").GetString());
+            foreach (string parent in new[] { "father", "mother" })
+            {
+                if (b.GetProperty(parent).GetString() is string pid)
+                {
+                    Assert.Contains(pid, ids);
+                }
+            }
+        }
+
+        // Every county change names a county of the pack.
+        var counties = new HashSet<string>(root.GetProperty("counties").EnumerateArray().Select(c => c.GetProperty("id").GetString()!));
+        foreach (JsonElement c in root.GetProperty("county_changes").EnumerateArray())
+        {
+            Assert.Contains(c.GetProperty("county").GetString()!, counties);
+        }
+    }
+
+    [Fact]
+    public void Bi1066Exports()
+    {
+        using JsonDocument doc = JsonDocument.Parse(ExportPack("bi-1066", "1066", 3, true));
+        JsonElement root = doc.RootElement;
+        Assert.Equal("1066-09-01", root.GetProperty("meta").GetProperty("start_date").GetString());
+        Assert.Equal(54, root.GetProperty("counties").GetArrayLength());
+        Assert.Equal(ExportPack("bi-1066", "1066", 3, true), ExportPack("bi-1066", "1066", 3, true));
     }
 }

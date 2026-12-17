@@ -1,7 +1,8 @@
 // Проверка прототипа в Chromium (Playwright): ошибки консоли, внешние запросы, достижимость экранов, переполнение
 // по ширине 390 px, текст мельче 11 px (дизайн-система: вторичный текст ≥ 11 px), рамка телефона целиком в окне 1280×800.
+// v2: жизненный цикл (рождения, смерти, наследование), «Род», «Кодекс», время по годам, раскраска держав во времени, старт 1066.
 // Запуск: из корня репозитория `python3 -m http.server 8767 -d docs` и затем `node docs/prototype/check.js [http://127.0.0.1:8767/prototype/]`.
-// Скриншоты (deviceScaleFactor 1, чтобы не раздувать репозиторий) пишутся в docs/prototype/screenshots/.
+// Скриншоты (deviceScaleFactor 2) пишутся в docs/prototype/screenshots/.
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path');
@@ -18,7 +19,7 @@ const OUT = path.join(__dirname, 'screenshots');
   const errors = [];
 
   async function newPage(viewport) {
-    const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport.width < 500, isMobile: false });
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: viewport.width < 500, isMobile: false });
     const page = await ctx.newPage();
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`[console] ${m.text()}`); });
     page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
@@ -40,7 +41,7 @@ const OUT = path.join(__dirname, 'screenshots');
         const cs = getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden') return;
         // Карта, веер карт и подписи карты намеренно выходят за край (обрезаются контейнером).
-        if (el.closest('.mk-hand, .proto-map, .proto-handzone, svg')) return;
+        if (el.closest('.mk-hand, .proto-map, .proto-handzone, svg, .proto-hscroll')) return;
         if (el.scrollWidth > el.clientWidth + 1 && (cs.overflowX === 'auto' || cs.overflowX === 'scroll')) res.items.push('scroll-x: ' + (el.id || el.className));
         const r = el.getBoundingClientRect();
         if (r.width > 0 && (r.right > root.right + 1 || r.left < root.left - 1)) res.items.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)} [${Math.round(r.left)}..${Math.round(r.right)}]`);
@@ -139,7 +140,9 @@ const OUT = path.join(__dirname, 'screenshots');
   await page.click('[data-speed="0"]');
   await shot(page, '07-map-later');
 
+
   // Персонаж
+  await page.evaluate(() => { location.hash = '#/map'; });
   await page.click('#btn-ruler');
   await visible(page, '#screen-char .proto-hero');
   await shot(page, '08-character');
@@ -149,6 +152,36 @@ const OUT = path.join(__dirname, 'screenshots');
   await page.click('#screen-char [data-char="ch.alfred"]');
   await page.waitForFunction(() => location.hash.includes('ch.alfred'));
   results.push('family link → ch.alfred: ok');
+
+  // «Кодекс»: утверждения и источники с классами A/B/C
+  await page.evaluate(() => { location.hash = '#/char/ch.alfred'; });
+  await visible(page, '#screen-char [data-go-codex]');
+  await page.click('[data-go-codex]');
+  await visible(page, '#screen-codex .proto-ccard');
+  const nClaims = await page.$$eval('#screen-codex .proto-ccard', (l) => l.length);
+  const nBadges = await page.$$eval('#screen-codex .proto-ccard .proto-rel', (l) => l.length);
+  results.push(`codex alfred: ${nClaims} утверждений, ${nBadges} значков A/B/C`);
+  if (nClaims < 1 || nBadges < nClaims) problems.push('codex: claims without reliability badges');
+  await shot(page, '20-codex');
+  await page.click('[data-cf="A"]');
+  const onlyA = await page.$$eval('#screen-codex .proto-ccard > header .proto-rel', (l) => l.every((x) => x.textContent.trim() === 'A'));
+  if (!onlyA) problems.push('codex filter A shows other classes');
+  await page.evaluate(() => { document.querySelector('#screen-codex .proto-scroll').scrollTop = 99999; });
+  await shot(page, '21-codex-bottom');
+
+  // «Род»: древо рода с портретами и ссылками
+  await page.evaluate(() => { location.hash = '#/dynasty/dyn.wessex'; });
+  await visible(page, '#screen-dynasty .proto-tcard');
+  const nNodes = await page.$$eval('#screen-dynasty .proto-tcard', (l) => l.length);
+  const nPortraits = await page.$$eval('#screen-dynasty .proto-tcard .mk-portrait', (l) => l.length);
+  results.push(`dynasty tree: ${nNodes} узлов, ${nPortraits} портретов`);
+  if (nNodes < 5 || nPortraits !== nNodes) problems.push('dynasty tree is too small or has nodes without portraits');
+  await shot(page, '22-dynasty');
+  await page.evaluate(() => { document.querySelector('#screen-dynasty .proto-scroll').scrollTop = 99999; });
+  await shot(page, '23-dynasty-bottom');
+  await page.click('#screen-dynasty .proto-tcard');
+  await page.waitForFunction(() => location.hash.startsWith('#/char/'));
+  results.push('dynasty node → character: ok');
 
   // Держава
   await page.evaluate(() => { location.hash = '#/realm'; });
@@ -187,6 +220,41 @@ const OUT = path.join(__dirname, 'screenshots');
   await shot(page, '15-chronicle');
   await page.click('[data-filter="player"]');
   await shot(page, '16-chronicle-mine');
+  await page.evaluate(() => { location.hash = '#/map'; });
+  await visible(page, '#screen-map');
+  // v2: быстрые часы 10× и «+1 год» — время идёт по годам, державы перекрашиваются, события пишутся в Летопись.
+  const fills0 = await page.evaluate(() => Object.fromEntries(Array.from(document.querySelectorAll('.proto-cell')).map((p) => [p.dataset.county, p.getAttribute('style')])));
+  const j0 = await page.evaluate(() => window.MK_PROTO.state.j);
+  await page.click('[data-speed="10"]');
+  await page.waitForTimeout(1500);
+  await page.click('[data-speed="0"]');
+  const j10 = await page.evaluate(() => window.MK_PROTO.state.j);
+  if (j10 - j0 < 60) problems.push('10× did not advance fast enough: +' + (j10 - j0));
+  results.push(`10×: +${j10 - j0} дн. за 1,5 с`);
+  for (let i = 0; i < 40; i++) {
+    const st = await page.evaluate(() => { const S = window.MK_PROTO.state; return { j: S.j, end: S.endJ, pend: S.pending.length, ov: !document.querySelector('#overlay').hidden }; });
+    if (st.j >= st.end) break;
+    if (st.ov || st.pend) {
+      await page.evaluate(() => window.MK_PROTO.openEvent(window.MK_PROTO.state.pending[0] || window.MK_PROTO.state.fired && Object.keys(window.MK_PROTO.state.fired).pop()));
+      const opt = await page.$('[data-opt="0"]');
+      if (opt) await opt.click();
+      const done = await page.$('#ev-done');
+      if (done) await done.click();
+      continue;
+    }
+    await page.click('#btn-year');
+  }
+  const endInfo = await page.evaluate(() => { const S = window.MK_PROTO.state; const k = S.chronicle.reduce((a, e) => { a[e.kind] = (a[e.kind] || 0) + 1; return a; }, {}); return { y: Math.floor((S.j - S.startJ) / 365.25), kinds: k, died: Object.keys(S.died).length, succ: S.chronicle.filter((e) => /наследует|без держателя/.test(e.text)).length, recol: S.chronicle.filter((e) => /державе|сюзерена/.test(e.text)).length }; });
+  results.push(`+1 год ×N: ${endInfo.y} лет, летопись ${JSON.stringify(endInfo.kinds)}, умерших ${endInfo.died}, наследований ${endInfo.succ}, смен державы ${endInfo.recol}`);
+  if (endInfo.y < 15) problems.push('years did not play through: ' + endInfo.y);
+  if (!endInfo.kinds.sim) problems.push('no simulation entries in the chronicle');
+  if (!endInfo.died) problems.push('nobody died in 20 years');
+  const fills1 = await page.evaluate(() => Object.fromEntries(Array.from(document.querySelectorAll('.proto-cell')).map((p) => [p.dataset.county, p.getAttribute('style')])));
+  const changed = Object.keys(fills0).filter((k) => fills0[k] !== fills1[k]).length;
+  results.push(`realm colour changes on the map: ${changed} графств`);
+  if (changed < 1) problems.push('map colours did not change over 20 years');
+  await shot(page, '19-map-years-later');
+
   await ctx.close();
 
   // ── Нортумбрия: другой вариант Вести
@@ -201,6 +269,66 @@ const OUT = path.join(__dirname, 'screenshots');
     await visible(p2, '#overlay .mk-event');
     await shot(p2, '17-event-northumbria');
     await c2.close();
+  }
+
+  // ── наследование игрока: играем за Бургреда, пока он не умер в симуляции; правление переходит к наследнику
+  {
+    const { ctx: c4, page: p4 } = await newPage({ width: 390, height: 844 });
+    await p4.goto(BASE + '#/start', { waitUntil: 'networkidle' });
+    await p4.waitForFunction(() => document.documentElement.dataset.ready === '1');
+    await p4.click('[data-ruler="ch.burgred"]');
+    await p4.click('#btn-rule');
+    await visible(p4, '#screen-map');
+    for (let i = 0; i < 20 && (await p4.evaluate(() => window.MK_PROTO.state.player === 'ch.burgred')); i++) await p4.evaluate(() => window.MK_PROTO.jumpYear());
+    const heir = await p4.evaluate(() => { const S = window.MK_PROTO.state; return { player: S.player, reason: S.autoReason, name: S.ch[S.player] && S.ch[S.player].names.ru, born: !!(S.ch[S.player] && S.ch[S.player].born) }; });
+    results.push(`player succession: Бургред → ${heir.player} (${heir.name}), пауза «${heir.reason}»`);
+    if (heir.player === 'ch.burgred') problems.push('Burgred did not die/succeed within 20 years');
+    else {
+      const collapse = await p4.$('#ev-collapse');
+      if (collapse) await collapse.click();
+      await p4.waitForTimeout(300);
+      await shot(p4, '24-succession');
+      await p4.evaluate(() => { location.hash = '#/char/' + window.MK_PROTO.state.player; });
+      await visible(p4, '#screen-char .proto-hero');
+      await shot(p4, '25-heir-character');
+      await p4.evaluate(() => { location.hash = '#/realm'; });
+      await visible(p4, '#screen-realm .mk-breakdown');
+      await shot(p4, '26-heir-realm');
+    }
+    await c4.close();
+  }
+
+  // ── 1066: те же экраны на выгрузке bi-1066
+  {
+    const { ctx: c5, page: p5 } = await newPage({ width: 390, height: 844 });
+    await p5.goto(BASE, { waitUntil: 'networkidle' });
+    await p5.waitForFunction(() => document.documentElement.dataset.ready === '1');
+    await p5.click('[data-era="bi-1066"]');
+    await p5.waitForSelector('[data-era="bi-1066"].is-selected');
+    const era1066 = await p5.evaluate(() => { const b = document.querySelector('#era-1066'); return !b.disabled; });
+    if (!era1066) problems.push('1066 era is disabled');
+    await shot(p5, '27-start-1066');
+    await p5.click('#btn-rule');
+    await visible(p5, '#screen-map');
+    await p5.waitForSelector('.mk-map-county');
+    await shot(p5, '28-map-1066');
+    for (let i = 0; i < 6; i++) await p5.evaluate(() => window.MK_PROTO.jumpYear());
+    const y66 = await p5.evaluate(() => { const S = window.MK_PROTO.state; return { pack: S.pack, y: Math.floor((S.j - S.startJ) / 365.25), chron: S.chronicle.length, died: Object.keys(S.died).length, start: S.data.meta.start_date }; });
+    results.push(`1066: ${y66.pack} from ${y66.start}, ${y66.y} лет, летопись ${y66.chron}, умерших ${y66.died}`);
+    if (y66.pack !== 'bi-1066' || y66.y < 5) problems.push('1066 did not play');
+    await p5.evaluate(() => { location.hash = '#/chronicle'; });
+    await visible(p5, '#screen-chron .proto-entry');
+    await shot(p5, '29-chronicle-1066');
+    await p5.evaluate(() => { location.hash = '#/dynasty'; });
+    await visible(p5, '#screen-dynasty .proto-tcard');
+    await shot(p5, '30-dynasty-1066');
+    await p5.evaluate(() => { location.hash = '#/codex/ch.harold_ii'; });
+    await visible(p5, '#screen-codex .proto-ccard');
+    await shot(p5, '31-codex-1066');
+    await p5.evaluate(() => { location.hash = '#/cards'; });
+    await visible(p5, '#screen-cards .mk-hand');
+    await shot(p5, '32-cards-1066');
+    await c5.close();
   }
 
   // ── десктоп: рамка телефона целиком в окне 1280×800 (раньше при 844 px верх HUD и кнопка «Править» уходили за край)
