@@ -26,7 +26,8 @@ public class PopulationTests
     /// <summary>
     /// 30 game couples at one court (test fixture, not content). With the spec rates a marriage gives 4–7
     /// children (05 §5.6 [оценка]; ±1 of tolerance for a sample of 30), and the population neither dies out nor
-    /// explodes in 50 years. Everyone marries under the interim rule, so the growth is fast (see docs/dev/s3-life.md).
+    /// explodes in 50 years. The matchmaker (05 §15.6) only seeks spouses for the ruler's family, so the children of
+    /// the 30 untitled couples stay single (see docs/dev/s4-dynasty.md); the corridor still holds.
     /// </summary>
     [Fact]
     public void SyntheticCourt_StaysInCorridor_For50Years()
@@ -66,7 +67,7 @@ public class PopulationTests
 
         Assert.Empty(WorldInvariants.Check(lw.W));
         Assert.True(sim.Life!.Log.Count(LifeEventKind.Birth) > 100, "births: " + sim.Life.Log.Count(LifeEventKind.Birth));
-        Assert.True(sim.Life.Log.Count(LifeEventKind.Marriage) > 10, "interim marriages: " + sim.Life.Log.Count(LifeEventKind.Marriage));
+        Assert.True(sim.Life.Log.Count(LifeEventKind.Marriage) >= 1, "the ruler's children marry: " + sim.Life.Log.Count(LifeEventKind.Marriage));
         int children = 0;
         foreach (CharacterId w in wives)
         {
@@ -106,6 +107,45 @@ public class PopulationTests
         Assert.Equal(a, c);
         Assert.True(a.Deaths > 0);
         Assert.True(a.Births > 0);
+    }
+
+    /// <summary>
+    /// L-08 / DYN-04: bi-867 over 100 years stays inside the mk-sim corridor (living ½×–5× of day 0, at least a third of
+    /// the day-0 dynasties alive) and below INV-POP (07 §16.2). One seed here; the 5-seed report is in docs/dev/s4-dynasty.md.
+    /// </summary>
+    [Fact]
+    public void Bi867_100Years_StaysInCorridor()
+    {
+        LoadedWorld lw = WorldLoaderTests.LoadBi867(42);
+        World w = lw.World;
+        int day0 = Living(w);
+        int dyn0 = Dynasties(w);
+        var sim = new Simulation(w, TestPaths.Balance, new LifeSettings(TestPaths.Demography, new LifeOptions(), lw.Life));
+        int max = day0;
+        for (int y = 877; y <= 967; y += 10)
+        {
+            sim.AdvanceTo(GameDate.FromYmd(y, 1, 1));
+            max = Math.Max(max, Living(w));
+        }
+
+        int final = Living(w);
+        Assert.Empty(WorldInvariants.Check(w));
+        Assert.InRange(final, day0 / 2, day0 * 5);
+        Assert.InRange(max, day0, Math.Min(day0 * 5, WorldInvariants.MaxLivingCharacters));
+        Assert.True(Dynasties(w) * 3 >= dyn0, "dynasties " + dyn0 + " → " + Dynasties(w));
+        Assert.True(sim.Life!.Log.Count(LifeEventKind.Marriage) > 50);
+        Assert.True(sim.Life.Log.Count(LifeEventKind.TimePerson) > 0);
+    }
+
+    private static int Dynasties(World w)
+    {
+        int n = 0;
+        foreach (DynastyId id in w.Dynasties)
+        {
+            n += w.Dynasties.Get(id).MemberCountAlive > 0 ? 1 : 0;
+        }
+
+        return n;
     }
 
     [Fact]

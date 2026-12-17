@@ -120,7 +120,7 @@ public class BirthAndDeathTests
     {
         LifeWorld lw = LifeWorld.Build(married: false);
         LifeOptions noHistory = new() { Mode = HistoryMode.Off };
-        Simulation sim = lw.Sim(LifeWorld.Tables(t => { LifeWorld.Immortal(t); t.InterimMarriage = false; }), noHistory);
+        Simulation sim = lw.Sim(LifeWorld.Tables(t => { LifeWorld.Immortal(t); t.MatchmakingEnabled = false; }), noHistory);
         sim.AdvanceTo(GameDate.FromYmd(872, 1, 1));
         Assert.Equal(0, sim.Life!.Log.Count(LifeEventKind.Birth));
     }

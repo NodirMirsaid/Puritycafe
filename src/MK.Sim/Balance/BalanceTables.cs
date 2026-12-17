@@ -51,6 +51,12 @@ namespace MK.Sim.Balance
         /// <summary>Global constants (<c>economy.yaml</c>).</summary>
         public EconomyConstants Economy { get; }
 
+        /// <summary>
+        /// Succession laws of day 0 and the succession fallbacks (<c>succession.yaml</c>, DYN-02); the built-in defaults
+        /// (all «Раздел») when the file is absent or the tables were built from text.
+        /// </summary>
+        public Life.SuccessionTables Succession { get; set; } = Life.SuccessionTables.Defaults;
+
         /// <summary>Holding types (<c>holdings.csv</c>) in file order.</summary>
         public IReadOnlyList<HoldingTypeDef> Holdings { get; }
 

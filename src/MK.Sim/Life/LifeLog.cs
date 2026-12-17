@@ -22,7 +22,7 @@ namespace MK.Sim.Life
         /// <summary>Historical arrival (12 §1.5.4).</summary>
         Arrival = 4,
 
-        /// <summary>Marriage by the interim rule.</summary>
+        /// <summary>Marriage arranged by the matchmaker «Сваха» (DYN-04).</summary>
         Marriage = 5,
 
         /// <summary>Marriage attested in the content.</summary>
@@ -30,14 +30,25 @@ namespace MK.Sim.Life
 
         /// <summary>A title passed to a new holder on the death of the previous one (<see cref="LifeEvent.Other"/>; none when vacated).</summary>
         TitleTransfer = 7,
+
+        /// <summary>
+        /// Summary of one succession (DYN-02, «succession_resolved» of DYN-05): <see cref="LifeEvent.Subject"/> the dead,
+        /// <see cref="LifeEvent.Other"/> the main recipient (none when the titles became vacant), <see cref="LifeEvent.Title"/>
+        /// the primary title; <see cref="LifeEvent.Detail"/> = law | (route &lt;&lt; 4) (<see cref="SuccessionLaw"/>, <see cref="SuccessionRoute"/>).
+        /// </summary>
+        Succession = 8,
+
+        /// <summary>A «человек времени» (09 §C.0.3) arrived at a court as a spouse: <see cref="LifeEvent.Subject"/> the newcomer, <see cref="LifeEvent.Other"/> the future spouse.</summary>
+        TimePerson = 9,
     }
 
     /// <summary>One life-cycle event: date, kind, subject, other party and title (for transfers).</summary>
     public readonly struct LifeEvent
     {
         /// <summary>Creates an event.</summary>
-        public LifeEvent(GameDate date, LifeEventKind kind, CharacterId subject, CharacterId other, TitleId title)
+        public LifeEvent(GameDate date, LifeEventKind kind, CharacterId subject, CharacterId other, TitleId title, byte detail = 0)
         {
+            Detail = detail;
             Date = date;
             Kind = kind;
             Subject = subject;
@@ -59,6 +70,12 @@ namespace MK.Sim.Life
 
         /// <summary>Title of a transfer; none otherwise.</summary>
         public TitleId Title { get; }
+
+        /// <summary>
+        /// Extra detail by kind: <see cref="LifeEventKind.Succession"/> — law | (route &lt;&lt; 4); <see cref="LifeEventKind.Marriage"/> —
+        /// 1 when one of the spouses was widowed (remarriage); 0 otherwise.
+        /// </summary>
+        public byte Detail { get; }
 
         /// <inheritdoc/>
         public override string ToString() => Date + " " + Kind + " " + Subject + (Other.IsNone ? string.Empty : " → " + Other) + (Title.IsNone ? string.Empty : " " + Title);

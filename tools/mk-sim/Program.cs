@@ -147,7 +147,7 @@ public static class Program
                 demography = DemographyLoader.LoadDirectory(balanceDir);
             }
         }
-        catch (Exception ex) when (ex is BalanceLoadException || ex is DemographyLoadException || ex is IOException)
+        catch (Exception ex) when (ex is BalanceLoadException || ex is DemographyLoadException || ex is SuccessionLoadException || ex is IOException)
         {
             Console.Error.WriteLine("mk-sim: balance: " + ex.Message);
             return 1;
@@ -177,8 +177,8 @@ public static class Program
         Directory.CreateDirectory(outDir);
         var summary = new StringBuilder();
         var hashes = new StringBuilder("seed,year,date,hash\n");
-        var demo = new StringBuilder("seed,year,date,living,births,deaths,historical_births,arrivals,marriages,pregnancies,dynasties_alive,unnamed_born,title_transfers,successions,landed_rulers,vacant_titles\n");
-        var decades = new StringBuilder("seed,decade,births,deaths,historical_births,arrivals,marriages,title_transfers,successions\n");
+        var demo = new StringBuilder("seed,year,date,living,births,deaths,historical_births,arrivals,marriages,pregnancies,dynasties_alive,unnamed_born,title_transfers,successions,landed_rulers,vacant_titles,remarriages,time_persons,married_adults,unmarried_adults\n");
+        var decades = new StringBuilder("seed,decade,births,deaths,historical_births,arrivals,marriages,title_transfers,successions,remarriages,time_persons,by_partition,by_primogeniture,by_seniority,via_dynasty,via_liege,via_dejure_above,via_election,via_female_line,vacated\n");
         var demoSummary = new StringBuilder();
         bool insane = false;
         summary.Append("mk-sim v0: scenario ").Append(pack).Append(", years ").Append(Inv(years)).Append(", seeds ").Append(Inv(seeds))
@@ -373,6 +373,12 @@ public static class Program
         private int _maxLiving;
         private int _lastLiving;
         private int _lastDynasties;
+        private int _successions;
+        private int _vacated;
+        private int _elected;
+        private int _femaleLine;
+        private int _timePersons;
+        private int _remarriages;
 
         public Demography(ulong seed, World w)
         {
@@ -383,7 +389,8 @@ public static class Program
             _lastDynasties = _day0Dynasties;
             _minLiving = _maxLiving = _day0Living;
             Csv.Append(Inv(seed)).Append(',').Append(w.Date.Year.ToString(CultureInfo.InvariantCulture)).Append(',').Append(w.Date).Append(',')
-                .Append(Inv(_day0Living)).Append(",0,0,0,0,0,").Append(Inv(w.Pregnancies.Count)).Append(',').Append(Inv(_day0Dynasties)).Append(",0,0,0,").Append(Inv(Landed(w))).Append(',').Append(Inv(Vacant(w))).Append('\n');
+                .Append(Inv(_day0Living)).Append(",0,0,0,0,0,").Append(Inv(w.Pregnancies.Count)).Append(',').Append(Inv(_day0Dynasties)).Append(",0,0,0,").Append(Inv(Landed(w))).Append(',').Append(Inv(Vacant(w)))
+                .Append(",0,0,").Append(Inv(Adults(w, true))).Append(',').Append(Inv(Adults(w, false))).Append('\n');
         }
 
         public StringBuilder Csv { get; } = new();
@@ -391,9 +398,9 @@ public static class Program
         public void Year(World w, LifeSystem? life)
         {
             // Events of the year that just ended: [1 Jan previous year, 1 Jan this year).
-            int births = 0, deaths = 0, hist = 0, arrivals = 0, marriages = 0, transfers = 0, successions = 0, unnamed = 0;
-            CharacterId lastSubject = CharacterId.None;
-            GameDate lastDate = default;
+            int births = 0, deaths = 0, hist = 0, arrivals = 0, marriages = 0, transfers = 0, successions = 0, unnamed = 0, remarriages = 0, timePersons = 0;
+            var byLaw = new int[3];
+            var byRoute = new int[7];
             if (life != null)
             {
                 IReadOnlyList<LifeEvent> ev = life.Log.Events;
@@ -416,16 +423,16 @@ public static class Program
                         case LifeEventKind.Death:
                         case LifeEventKind.HistoricalDeath: deaths++; break;
                         case LifeEventKind.Marriage:
+                            marriages++;
+                            remarriages += e.Detail;
+                            break;
                         case LifeEventKind.HistoricalMarriage: marriages++; break;
-                        case LifeEventKind.TitleTransfer:
-                            transfers++;
-                            if (e.Subject != lastSubject || e.Date != lastDate)
-                            {
-                                successions++;
-                                lastSubject = e.Subject;
-                                lastDate = e.Date;
-                            }
-
+                        case LifeEventKind.TimePerson: timePersons++; break;
+                        case LifeEventKind.TitleTransfer: transfers++; break;
+                        case LifeEventKind.Succession:
+                            successions++;
+                            byLaw[Math.Min(2, e.Detail & 0xF)]++;
+                            byRoute[Math.Min(6, e.Detail >> 4)]++;
                             break;
                     }
                 }
@@ -441,13 +448,33 @@ public static class Program
             Csv.Append(Inv(_seed)).Append(',').Append(Inv(w.Date.Year)).Append(',').Append(w.Date).Append(',').Append(Inv(living)).Append(',')
                 .Append(Inv(births)).Append(',').Append(Inv(deaths)).Append(',').Append(Inv(hist)).Append(',').Append(Inv(arrivals)).Append(',')
                 .Append(Inv(marriages)).Append(',').Append(Inv(w.Pregnancies.Count)).Append(',').Append(Inv(dyn)).Append(',').Append(Inv(unnamed)).Append(',')
-                .Append(Inv(transfers)).Append(',').Append(Inv(successions)).Append(',').Append(Inv(Landed(w))).Append(',').Append(Inv(Vacant(w))).Append('\n');
+                .Append(Inv(transfers)).Append(',').Append(Inv(successions)).Append(',').Append(Inv(Landed(w))).Append(',').Append(Inv(Vacant(w))).Append(',')
+                .Append(Inv(remarriages)).Append(',').Append(Inv(timePersons)).Append(',').Append(Inv(Adults(w, true))).Append(',').Append(Inv(Adults(w, false))).Append('\n');
             int decade = year / 10 * 10;
             if (!_decades.TryGetValue(decade, out int[]? d))
             {
-                d = new int[7];
+                d = new int[19];
                 _decades.Add(decade, d);
             }
+
+            d[7] += remarriages;
+            d[8] += timePersons;
+            for (int i = 0; i < 3; i++)
+            {
+                d[9 + i] += byLaw[i];
+            }
+
+            for (int i = 1; i < 7; i++)
+            {
+                d[11 + i] += byRoute[i];
+            }
+
+            _successions += successions;
+            _vacated += byRoute[6];
+            _femaleLine += byRoute[5];
+            _elected += byRoute[4];
+            _timePersons += timePersons;
+            _remarriages += remarriages;
 
             d[0] += births;
             d[1] += deaths;
@@ -484,7 +511,9 @@ public static class Program
                 && _lastLiving * 2 >= _day0Living && _lastLiving <= _day0Living * 5
                 && _lastDynasties * 3 >= _day0Dynasties;
             verdict = Inv(_seed).PadRight(6) + Inv(_day0Living) + " → " + Inv(_minLiving) + " / " + Inv(_maxLiving) + " → " + Inv(_lastLiving)
-                + "; dynasties " + Inv(_day0Dynasties) + " → " + Inv(_lastDynasties) + (ok ? "  ok" : "  OUT OF CORRIDOR") + "\n";
+                + "; dynasties " + Inv(_day0Dynasties) + " → " + Inv(_lastDynasties) + (ok ? "  ok" : "  OUT OF CORRIDOR")
+                + "; successions " + Inv(_successions) + " (elected " + Inv(_elected) + ", female line " + Inv(_femaleLine) + ", vacated " + Inv(_vacated) + "); time persons " + Inv(_timePersons)
+                + "; remarriages " + Inv(_remarriages) + "\n";
             return ok;
         }
 
@@ -494,6 +523,21 @@ public static class Program
             foreach (CharacterId id in w.Characters)
             {
                 n += w.Characters.Get(id).IsAlive ? 1 : 0;
+            }
+
+            return n;
+        }
+
+        private static int Adults(World w, bool married)
+        {
+            int n = 0;
+            foreach (CharacterId id in w.Characters)
+            {
+                ref CharacterRow c = ref w.Characters.Get(id);
+                if (c.IsAlive && LifeRules.Age(c, w.Date) >= 16 && (c.Flags & CharacterFlags.Clergy) == 0 && LifeRules.IsLiving(w, c.PrimarySpouse) == married)
+                {
+                    n++;
+                }
             }
 
             return n;

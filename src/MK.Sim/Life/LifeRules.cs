@@ -53,7 +53,7 @@ namespace MK.Sim.Life
         }
 
         /// <summary>
-        /// Blood relation close enough to forbid an interim marriage: the two share an ancestor within two
+        /// Blood relation close enough to forbid a matched marriage (05 §5.4, §15.2 «близкое родство»): the two share an ancestor within two
         /// generations or one is such an ancestor of the other (siblings, parent/child, grandparents, uncles
         /// and aunts, first cousins).
         /// </summary>
@@ -166,13 +166,17 @@ namespace MK.Sim.Life
                 throw new ArgumentNullException(nameof(world));
             }
 
-            world.Characters.Get(husband).PrimarySpouse = wife;
-            world.Characters.Get(wife).PrimarySpouse = husband;
+            ref CharacterRow hr = ref world.Characters.Get(husband);
+            hr.PrimarySpouse = wife;
+            hr.Flags &= ~CharacterFlags.Widowed;
+            ref CharacterRow wr = ref world.Characters.Get(wife);
+            wr.PrimarySpouse = husband;
+            wr.Flags &= ~CharacterFlags.Widowed;
             bool wifeRules = world.Indexes.TitlesOf(world, wife).Length > 0;
             bool husbandRules = world.Indexes.TitlesOf(world, husband).Length > 0;
             if (wifeRules && husbandRules)
             {
-                return; // two rulers keep their courts (05 §15.1; the matrimonial variants come with DYN-04)
+                return; // two rulers keep their courts (05 §15.1); the matchmaker does not pair two landed rulers
             }
 
             CharacterId mover = wifeRules ? husband : wife;
@@ -208,7 +212,7 @@ namespace MK.Sim.Life
 
         /// <summary>
         /// Death of a character (05 §5.6) and its consequences: the dead flag and date, an unborn child of a dead
-        /// mother is lost, the widowed spouse is free, the titles pass by the interim succession rule
+        /// mother is lost, the widowed spouse is free, the titles pass by the succession laws
         /// (<see cref="Succession"/>), vassals and courtiers follow the heir, the dynasty count and heads are
         /// updated. The dead row stays in the table (genealogy, 07 §5.2.1). With <paramref name="economy"/> the funeral
         /// and the treasury split of 11 §6.6.6 / §8.3 are applied (see <see cref="Succession.OnDeath"/>).
@@ -239,7 +243,9 @@ namespace MK.Sim.Life
             CharacterId spouse = c.PrimarySpouse;
             if (IsLiving(world, spouse) && world.Characters.Get(spouse).PrimarySpouse == id)
             {
-                world.Characters.Get(spouse).PrimarySpouse = CharacterId.None;
+                ref CharacterRow widow = ref world.Characters.Get(spouse);
+                widow.PrimarySpouse = CharacterId.None;
+                widow.Flags |= CharacterFlags.Widowed; // free to remarry (DYN-04)
             }
 
             log?.Add(new LifeEvent(date, kind, id, CharacterId.None, TitleId.None));

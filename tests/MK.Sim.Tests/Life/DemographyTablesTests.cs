@@ -84,7 +84,9 @@ public class DemographyTablesTests
         Assert.Equal((60, 30, 10), (T.NameAncestorPercent, T.NameLeitPercent, T.NamePoolPercent));
         Assert.Equal(new[] { 3, 2, 1 }, T.NameBandWeights);
         Assert.Equal(100, T.NameAttestedSlackYears);
-        Assert.False(T.InterimIncludeHistorical);
+        Assert.True(T.MatchIncludeHistorical);
+        Assert.Equal((18, 35, 6), (T.TimePersonMinAge, T.TimePersonMaxAge, T.TimePersonCourtMaxAdults)); // 09 §C.0.3
+        Assert.True(T.PopulationHardCap < WorldInvariants.MaxLivingCharacters); // 07 §16.2 INV-POP
     }
 
     [Fact]
@@ -92,6 +94,6 @@ public class DemographyTablesTests
     {
         string yaml = File.ReadAllText(Path.Combine(TestPaths.BalanceDir, DemographyLoader.FileName));
         Assert.Throws<DemographyLoadException>(() => DemographyLoader.Parse(yaml + "\nsurprise: 1\n", "x.yaml"));
-        Assert.Throws<DemographyLoadException>(() => DemographyLoader.Parse(yaml.Replace("mk.balance.demography/1", "mk.balance.demography/9"), "x.yaml"));
+        Assert.Throws<DemographyLoadException>(() => DemographyLoader.Parse(yaml.Replace("mk.balance.demography/2", "mk.balance.demography/9"), "x.yaml"));
     }
 }

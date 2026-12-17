@@ -5,7 +5,7 @@ using MK.Sim.State;
 
 namespace MK.Sim.Tests.Life;
 
-/// <summary>Interim succession (05 §9.1 «Раздел» with male preference) until the full laws of Sp4.</summary>
+/// <summary>Succession by the default law (05 §9.1 «Раздел», male preference); the other laws are in <see cref="SuccessionLawsTests"/>.</summary>
 public class SuccessionTests
 {
     private static int CountHeld(World w, CharacterId id) => w.Indexes.TitlesOf(w, id).Length;
@@ -127,7 +127,7 @@ public class SuccessionTests
     }
 
     [Fact]
-    public void NoHeirs_NoLiege_TitlesBecomeVacant_VassalsFreed()
+    public void NoHeirs_NoLiege_TheOnlyVassalIsElected()
     {
         LifeWorld lw = LifeWorld.Build(married: false);
         CharacterId count = lw.Add("Беорн", false, GameDate.FromYmd(830, 1, 1), lw.HouseB);
@@ -136,10 +136,10 @@ public class SuccessionTests
         lw.W.SetLiege(count, lw.King);
         lw.W.Characters.Get(count).PrimaryTitle = lw.Counties[3];
 
-        // The king is the only member of his dynasty.
+        // The king is the only member of his dynasty: the great vassal is elected (fallback of DYN-02).
         LifeRules.Kill(lw.W, lw.King, lw.W.Date, LifeEventKind.Death, null);
-        Assert.True(lw.W.Titles.Get(lw.Kingdom).Holder.IsNone);
-        Assert.True(lw.W.Titles.Get(lw.Counties[0]).Holder.IsNone);
+        Assert.Equal(count, lw.W.Titles.Get(lw.Kingdom).Holder);
+        Assert.Equal(count, lw.W.Titles.Get(lw.Counties[0]).Holder);
         Assert.Equal(count, lw.W.Titles.Get(lw.Counties[3]).Holder);
         Assert.True(lw.W.Characters.Get(count).Liege.IsNone);
         AssertNoDeadHolders(lw.W);
@@ -160,7 +160,7 @@ public class SuccessionTests
 
     /// <summary>
     /// 05 §9.1 step 5: a junior heir who receives a second duchy of the primary's tier (step 3) also receives the
-    /// counties de jure inside it; the counties of the primary duchy are shared round robin, the capital to the first.
+    /// counties de jure inside it; the counties of the primary duchy go to the heir with the fewest counties so far (L-13), the capital to the first.
     /// </summary>
     [Fact]
     public void DukeWithTwoDuchies_SecondDuchyCarriesItsCounties()
@@ -213,6 +213,7 @@ public class SuccessionTests
         Assert.Equal(elder, w.Titles.Get(duchies[0]).Holder);
         Assert.Equal(younger, w.Titles.Get(duchies[1]).Holder);
         Assert.Equal(elder, w.Titles.Get(counties[0][0]).Holder);
+        Assert.Equal(elder, w.Titles.Get(counties[0][1]).Holder); // L-13: to the heir with the fewest counties
         Assert.Equal(younger, w.Titles.Get(counties[1][0]).Holder);
         Assert.Equal(younger, w.Titles.Get(counties[1][1]).Holder);
         Assert.Equal(lw.King, w.Characters.Get(elder).Liege);

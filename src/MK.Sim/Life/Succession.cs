@@ -9,140 +9,188 @@ using MK.Sim.State;
 namespace MK.Sim.Life
 {
     /// <summary>
-    /// Interim succession on death (until DYN-02, 08 Sp4): the «Раздел» algorithm of 05 §9.1, the default law
-    /// of most cultures in 867, with the gender law «Предпочтение мужчин» (05 §9.2) for every title. Succession
-    /// and gender laws stored on titles are not read yet. Clerics never inherit. Without any heir the titles
-    /// escheat to the liege of the dead; without a liege, each title goes to the holder of the closest de jure
-    /// title above it, or becomes vacant when there is none. Deterministic: heirs and titles
-    /// are ordered by total orders ending with the slot index.
+    /// The planned outcome of a succession (05 §9.5 «Если я умру сейчас»): the law that decided it, the heirs in order and
+    /// the new holder of every title. <see cref="Succession.Preview"/> builds it without touching the world;
+    /// <see cref="Succession.OnDeath"/> builds the same plan and applies it, so the preview always matches the result
+    /// (DYN-02 acceptance).
+    /// </summary>
+    public sealed class SuccessionPlan
+    {
+        internal SuccessionPlan(CharacterId dead)
+        {
+            Dead = dead;
+        }
+
+        /// <summary>The character whose succession this is.</summary>
+        public CharacterId Dead { get; }
+
+        /// <summary>Succession law of the primary title (the default rule for a landless character).</summary>
+        public SuccessionLaw Law { get; internal set; }
+
+        /// <summary>Gender law of the primary title.</summary>
+        public GenderLaw Gender { get; internal set; }
+
+        /// <summary>How the titles found their holders.</summary>
+        public SuccessionRoute Route { get; internal set; }
+
+        /// <summary>Heirs in order (the first is the main heir); empty when the titles escheat or become vacant.</summary>
+        public List<CharacterId> Heirs { get; } = new List<CharacterId>();
+
+        /// <summary>The main recipient: the first heir, the liege, the elected vassal; none when nobody takes the realm.</summary>
+        public CharacterId Main { get; internal set; }
+
+        /// <summary>Titles of the dead, highest tier first (the first is the primary title).</summary>
+        public List<TitleId> Titles { get; } = new List<TitleId>();
+
+        /// <summary>New holder of <see cref="Titles"/>[i]; none when the title becomes vacant.</summary>
+        public List<CharacterId> To { get; } = new List<CharacterId>();
+
+        /// <summary>The primary title (none for a landless character).</summary>
+        public TitleId Primary => Titles.Count > 0 ? Titles[0] : TitleId.None;
+
+        /// <summary>The planned holder of <paramref name="title"/> (none when it is not a title of the dead or becomes vacant).</summary>
+        public CharacterId HolderOf(TitleId title)
+        {
+            int i = Titles.IndexOf(title);
+            return i >= 0 ? To[i] : CharacterId.None;
+        }
+    }
+
+    /// <summary>
+    /// Succession on death (DYN-02, 05 §9.1–§9.2). The law and gender law of the primary title of the dead decide the
+    /// heirs of all his titles (a realm has one law; vassals inherit by the laws of their own titles):
+    /// <list type="bullet">
+    /// <item>«Раздел» (<see cref="SuccessionLaw.Partition"/>): the family order of 05 §9.1 step 1 (children, the eldest
+    /// child's line, siblings, uncles and aunts, the nearest member of the dynasty), all share by steps 2–6;</item>
+    /// <item>«Старший наследник» (<see cref="SuccessionLaw.Primogeniture"/>): the first of that order takes everything;</item>
+    /// <item>«Лествица» (<see cref="SuccessionLaw.Seniority"/>): the eldest member of the dynasty by the gender law takes
+    /// everything; without one, the first of the family order.</item>
+    /// </list>
+    /// Clerics never inherit. Without any heir the titles escheat to the living liege; without one, each goes to the holder
+    /// of the closest de jure title above; what is left goes to a vassal elected by the great vassals of the dead (or by the
+    /// holders of the titles de jure inside his realm) [ИГРА]; under «Мужская линия» the female line comes last [ИГРА];
+    /// only then a title becomes vacant. Deterministic: heirs and titles are ordered by total orders ending with the slot.
     /// </summary>
     public static class Succession
     {
+        /// <summary>Heirs of <paramref name="dead"/> by the law of the primary title, in order (empty when none).</summary>
+        public static List<CharacterId> Heirs(World world, CharacterId dead) => Preview(world, dead).Heirs;
+
         /// <summary>
-        /// Heirs of <paramref name="dead"/> by 05 §9.1 step 1 with male preference: living children (sons, or
-        /// daughters when there are no sons), oldest first; otherwise the children of the eldest child's line;
-        /// otherwise siblings; otherwise paternal, then maternal uncles and aunts; otherwise the nearest living
-        /// member of the dynasty (one heir: highest tier, then oldest). Clerics are skipped. Empty when none.
+        /// Plans the succession of <paramref name="dead"/> without changing the world (05 §9.5 «Если я умру сейчас»).
+        /// Works for a living character (the preview) and for one whose dead flag is already set (the real succession);
+        /// both give the same plan.
         /// </summary>
-        public static List<CharacterId> Heirs(World world, CharacterId dead)
+        /// <param name="world">World.</param>
+        /// <param name="dead">The character whose succession is planned.</param>
+        /// <param name="rules">Succession tables for the fallbacks; null uses <see cref="SuccessionTables.Defaults"/>.</param>
+        public static SuccessionPlan Preview(World world, CharacterId dead, SuccessionTables? rules = null)
         {
             if (world is null)
             {
                 throw new ArgumentNullException(nameof(world));
             }
 
-            var heirs = new List<CharacterId>();
-            var tmp = new List<CharacterId>();
-            ref CharacterRow d = ref world.Characters.Get(dead);
-
-            // 1. Children.
-            Eligible(world, world.Indexes.ChildrenOf(world, dead), dead, tmp);
-            if (Preferred(world, tmp, heirs))
+            rules ??= SuccessionTables.Defaults;
+            var plan = new SuccessionPlan(dead);
+            ReadOnlySpan<TitleId> span = world.Indexes.TitlesOf(world, dead);
+            for (int i = 0; i < span.Length; i++)
             {
-                return heirs;
+                plan.Titles.Add(span[i]);
             }
 
-            // 2. Grandchildren by the line of the eldest child (sons' lines first, then daughters').
-            var children = new List<CharacterId>();
-            ReadOnlySpan<CharacterId> kids = world.Indexes.ChildrenOf(world, dead);
-            for (int i = 0; i < kids.Length; i++)
+            SortTitles(world, plan.Titles);
+            SuccessionRule rule = rules.Default;
+            if (plan.Titles.Count > 0)
             {
-                children.Add(kids[i]);
+                ref TitleRow primary = ref world.Titles.Get(plan.Titles[0]);
+                rule = new SuccessionRule((SuccessionLaw)primary.SuccessionLaw, (GenderLaw)primary.GenderLaw);
             }
 
-            LifeRules.SortByAge(world, children);
-            for (int pass = 0; pass < 2; pass++)
+            plan.Law = rule.Law;
+            plan.Gender = rule.Gender;
+            plan.Route = SuccessionRoute.Law;
+            FindHeirs(world, dead, plan);
+
+            CharacterId deadLiege = world.Characters.Get(dead).Liege;
+            deadLiege = deadLiege != dead && LifeRules.IsLiving(world, deadLiege) ? deadLiege : CharacterId.None;
+            if (plan.Heirs.Count > 0)
             {
-                for (int i = 0; i < children.Count; i++)
+                plan.Main = plan.Heirs[0];
+                Partition(world, plan);
+                return plan;
+            }
+
+            // No heir: escheat (liege, then the holder above, then the election of a great vassal), else vacant.
+            if (!deadLiege.IsNone)
+            {
+                plan.Route = SuccessionRoute.Liege;
+                plan.Main = deadLiege;
+                for (int i = 0; i < plan.Titles.Count; i++)
                 {
-                    if (world.Characters.Get(children[i]).IsFemale != (pass == 1))
+                    plan.To.Add(deadLiege);
+                }
+
+                return plan;
+            }
+
+            bool any = false;
+            bool left = false;
+            for (int i = 0; i < plan.Titles.Count; i++)
+            {
+                // The overlord holds it directly, as «держание без известного держателя», 09 §C.0.3.
+                CharacterId above = HolderAbove(world, plan.Titles[i], dead);
+                plan.To.Add(above);
+                any |= !above.IsNone;
+                left |= above.IsNone;
+            }
+
+            plan.Route = any ? SuccessionRoute.DejureAbove : SuccessionRoute.Vacant;
+            CharacterId taker = CharacterId.None;
+            if (left && rules.VassalElection)
+            {
+                taker = Elect(world, dead, plan.Titles);
+                plan.Route = taker.IsNone ? plan.Route : SuccessionRoute.Election;
+            }
+
+            if (left && taker.IsNone && plan.Gender == GenderLaw.MaleOnly)
+            {
+                var female = new List<CharacterId>();
+                FamilyHeirs(world, dead, GenderLaw.MalePreference, female);
+                taker = female.Count > 0 ? female[0] : CharacterId.None;
+                plan.Route = taker.IsNone ? plan.Route : SuccessionRoute.FemaleLine;
+            }
+
+            if (!taker.IsNone)
+            {
+                plan.Main = taker;
+                plan.Heirs.Add(taker);
+                for (int i = 0; i < plan.To.Count; i++)
+                {
+                    if (plan.To[i].IsNone)
                     {
-                        continue;
-                    }
-
-                    Eligible(world, world.Indexes.ChildrenOf(world, children[i]), dead, tmp);
-                    if (Preferred(world, tmp, heirs))
-                    {
-                        return heirs;
-                    }
-                }
-            }
-
-            // 3. Siblings (children of the father, or of the mother when the father is unknown).
-            CharacterId parent = world.Characters.Contains(d.Father) ? d.Father : d.Mother;
-            if (world.Characters.Contains(parent))
-            {
-                Eligible(world, world.Indexes.ChildrenOf(world, parent), dead, tmp);
-                if (Preferred(world, tmp, heirs))
-                {
-                    return heirs;
-                }
-            }
-
-            // 4. Uncles and aunts: the father's siblings, then the mother's.
-            CharacterId[] parents = { d.Father, d.Mother };
-            foreach (CharacterId p in parents)
-            {
-                if (!world.Characters.Contains(p))
-                {
-                    continue;
-                }
-
-                ref CharacterRow pr = ref world.Characters.Get(p);
-                CharacterId gp = world.Characters.Contains(pr.Father) ? pr.Father : pr.Mother;
-                if (!world.Characters.Contains(gp))
-                {
-                    continue;
-                }
-
-                Eligible(world, world.Indexes.ChildrenOf(world, gp), p, tmp);
-                if (Preferred(world, tmp, heirs))
-                {
-                    return heirs;
-                }
-            }
-
-            // 5. Nearest member of the dynasty: one heir, men first, then highest tier, then oldest.
-            DynastyId dyn = LifeRules.DynastyOf(world, dead);
-            if (!dyn.IsNone)
-            {
-                CharacterId best = CharacterId.None;
-                foreach (CharacterId id in world.Characters)
-                {
-                    if (id == dead || !CanInherit(world, id) || LifeRules.DynastyOf(world, id) != dyn)
-                    {
-                        continue;
-                    }
-
-                    if (best.IsNone || Better(world, id, best))
-                    {
-                        best = id;
+                        plan.To[i] = taker;
                     }
                 }
-
-                if (!best.IsNone)
-                {
-                    heirs.Add(best);
-                }
             }
 
-            return heirs;
+            return plan;
         }
 
         /// <summary>
-        /// Passes the titles of <paramref name="dead"/> (05 §9.1 steps 2–6) and moves its vassals, courtiers,
-        /// holdings, armies and treasury. Called by <see cref="LifeRules.Kill"/> after the dead flag is set.
+        /// Passes the titles of <paramref name="dead"/> by <see cref="Preview"/> (05 §9.1 steps 2–6) and moves its vassals,
+        /// courtiers, holdings, armies and treasury. Called by <see cref="LifeRules.Kill"/> after the dead flag is set.
         /// The treasury (gold or debt) is split among the heirs who receive titles by
         /// <see cref="Ceremonies.InheritTreasury"/> (11 §8.3, BAL-051); the main heir takes over the dead ruler's realm
         /// settings, МД12 and construction queue. With <paramref name="economy"/> the main heir then pays the funeral of a
         /// titled ruler (11 §6.6.6, <see cref="Ceremonies.PayFuneral"/>; [ИГРА, временно]: paid at once, refused at the
-        /// debt limit).
+        /// debt limit), and the succession fallbacks come from <see cref="BalanceTables.Succession"/>.
         /// </summary>
         /// <param name="world">World.</param>
         /// <param name="dead">The dead character (dead flag already set).</param>
         /// <param name="date">Date of death.</param>
         /// <param name="log">Life journal, if any.</param>
-        /// <param name="economy">Balance tables for the funeral; null skips it.</param>
+        /// <param name="economy">Balance tables for the funeral and the succession fallbacks; null skips the funeral.</param>
         public static void OnDeath(World world, CharacterId dead, GameDate date, LifeLog? log, BalanceTables? economy = null)
         {
             if (world is null)
@@ -150,17 +198,13 @@ namespace MK.Sim.Life
                 throw new ArgumentNullException(nameof(world));
             }
 
-            var held = new List<TitleId>();
-            ReadOnlySpan<TitleId> span = world.Indexes.TitlesOf(world, dead);
-            for (int i = 0; i < span.Length; i++)
-            {
-                held.Add(span[i]);
-            }
-
-            List<CharacterId> heirs = held.Count > 0 || world.Rulers.Contains(dead) ? Heirs(world, dead) : new List<CharacterId>();
+            bool titled = world.Indexes.TitlesOf(world, dead).Length > 0;
+            SuccessionPlan plan = titled || world.Rulers.Contains(dead) ? Preview(world, dead, economy?.Succession) : new SuccessionPlan(dead);
+            List<CharacterId> heirs = plan.Heirs;
+            List<TitleId> held = plan.Titles;
             TitleTier deadTop = held.Count > 0 ? world.TopTier(dead) : TitleTier.None;
             CharacterId deadLiege = LifeRules.IsLiving(world, world.Characters.Get(dead).Liege) ? world.Characters.Get(dead).Liege : CharacterId.None;
-            CharacterId main = heirs.Count > 0 ? heirs[0] : deadLiege;
+            CharacterId main = plan.Main;
 
             // Top tier held before the inheritance, per heir (decides who changes liege).
             var prevTop = new TitleTier[heirs.Count];
@@ -170,20 +214,21 @@ namespace MK.Sim.Life
             }
 
             var receivedTop = new TitleTier[heirs.Count];
+            for (int i = 0; i < held.Count; i++)
+            {
+                world.SetTitleHolder(held[i], plan.To[i]);
+                log?.Add(new LifeEvent(date, LifeEventKind.TitleTransfer, dead, plan.To[i], held[i]));
+                int k = heirs.IndexOf(plan.To[i]);
+                TitleTier tier = world.Titles.Get(held[i]).Tier;
+                if (k >= 0 && tier > receivedTop[k])
+                {
+                    receivedTop[k] = tier;
+                }
+            }
+
             if (held.Count > 0)
             {
-                CharacterId[] to = Partition(world, held, heirs, main);
-                for (int i = 0; i < held.Count; i++)
-                {
-                    world.SetTitleHolder(held[i], to[i]);
-                    log?.Add(new LifeEvent(date, LifeEventKind.TitleTransfer, dead, to[i], held[i]));
-                    int k = heirs.IndexOf(to[i]);
-                    TitleTier tier = world.Titles.Get(held[i]).Tier;
-                    if (k >= 0 && tier > receivedTop[k])
-                    {
-                        receivedTop[k] = tier;
-                    }
-                }
+                log?.Add(new LifeEvent(date, LifeEventKind.Succession, dead, main, plan.Primary, (byte)((int)plan.Law | ((int)plan.Route << 4))));
             }
 
             // Lieges of the heirs (05 §9.1 step 6).
@@ -230,7 +275,7 @@ namespace MK.Sim.Life
                 TitleId pt = world.Characters.Get(v).PrimaryTitle;
                 if (world.Titles.Contains(pt) && world.Titles.Get(pt).Holder == v)
                 {
-                    CharacterId above = HolderAbove(world, pt);
+                    CharacterId above = HolderAbove(world, pt, dead);
                     if (above != v && !above.IsNone && (heirs.Contains(above) || (heirs.Count == 0 && main.IsNone)))
                     {
                         liege = above;
@@ -301,17 +346,271 @@ namespace MK.Sim.Life
             {
                 UpdatePrimary(world, main);
             }
+
+            for (int i = 0; i < plan.To.Count; i++)
+            {
+                if (!plan.To[i].IsNone)
+                {
+                    UpdatePrimary(world, plan.To[i]);
+                }
+            }
         }
 
+        // The heirs of the plan by its law and gender law.
+        private static void FindHeirs(World world, CharacterId dead, SuccessionPlan plan)
+        {
+            if (plan.Law == SuccessionLaw.Seniority)
+            {
+                CharacterId eldest = EldestOfDynasty(world, dead, plan.Gender);
+                if (!eldest.IsNone)
+                {
+                    plan.Heirs.Add(eldest);
+                    return;
+                }
+            }
+
+            bool fromDynasty = FamilyHeirs(world, dead, plan.Gender, plan.Heirs);
+            if (fromDynasty)
+            {
+                plan.Route = SuccessionRoute.Dynasty;
+            }
+
+            if (plan.Law != SuccessionLaw.Partition && plan.Heirs.Count > 1)
+            {
+                plan.Heirs.RemoveRange(1, plan.Heirs.Count - 1); // one heir takes everything
+            }
+        }
+
+        /// <summary>
+        /// 05 §9.1 step 1 with the gender law: living children, oldest first; otherwise the children of the eldest child's
+        /// line (sons' lines first unless the law is «Равное»); otherwise siblings; otherwise paternal, then maternal uncles
+        /// and aunts; otherwise the nearest living member of the dynasty (one heir). Returns true when the heir came from the
+        /// dynasty clause.
+        /// </summary>
+        private static bool FamilyHeirs(World world, CharacterId dead, GenderLaw gender, List<CharacterId> heirs)
+        {
+            var tmp = new List<CharacterId>();
+            ref CharacterRow d = ref world.Characters.Get(dead);
+
+            // 1. Children.
+            Eligible(world, world.Indexes.ChildrenOf(world, dead), dead, tmp);
+            if (Admit(world, tmp, gender, heirs))
+            {
+                return false;
+            }
+
+            // 2. Grandchildren by the line of the eldest child (sons' lines first, then daughters').
+            var children = new List<CharacterId>();
+            ReadOnlySpan<CharacterId> kids = world.Indexes.ChildrenOf(world, dead);
+            for (int i = 0; i < kids.Length; i++)
+            {
+                children.Add(kids[i]);
+            }
+
+            LifeRules.SortByAge(world, children);
+            int passes = gender == GenderLaw.Equal ? 1 : 2;
+            for (int pass = 0; pass < passes; pass++)
+            {
+                for (int i = 0; i < children.Count; i++)
+                {
+                    if (passes == 2 && world.Characters.Get(children[i]).IsFemale != (pass == 1))
+                    {
+                        continue;
+                    }
+
+                    Eligible(world, world.Indexes.ChildrenOf(world, children[i]), dead, tmp);
+                    if (Admit(world, tmp, gender, heirs))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            // 3. Siblings (children of the father, or of the mother when the father is unknown).
+            CharacterId parent = world.Characters.Contains(d.Father) ? d.Father : d.Mother;
+            if (world.Characters.Contains(parent))
+            {
+                Eligible(world, world.Indexes.ChildrenOf(world, parent), dead, tmp);
+                if (Admit(world, tmp, gender, heirs))
+                {
+                    return false;
+                }
+            }
+
+            // 4. Uncles and aunts: the father's siblings, then the mother's.
+            CharacterId[] parents = { d.Father, d.Mother };
+            foreach (CharacterId p in parents)
+            {
+                if (!world.Characters.Contains(p))
+                {
+                    continue;
+                }
+
+                ref CharacterRow pr = ref world.Characters.Get(p);
+                CharacterId gp = world.Characters.Contains(pr.Father) ? pr.Father : pr.Mother;
+                if (!world.Characters.Contains(gp))
+                {
+                    continue;
+                }
+
+                Eligible(world, world.Indexes.ChildrenOf(world, gp), p, tmp);
+                if (Admit(world, tmp, gender, heirs))
+                {
+                    return false;
+                }
+            }
+
+            // 5. Nearest member of the dynasty: one heir by the gender law, then highest tier, then oldest.
+            DynastyId dyn = LifeRules.DynastyOf(world, dead);
+            if (dyn.IsNone)
+            {
+                return false;
+            }
+
+            CharacterId best = CharacterId.None;
+            foreach (CharacterId id in world.Characters)
+            {
+                if (id == dead || !CanInherit(world, id) || LifeRules.DynastyOf(world, id) != dyn || !Allowed(world, id, gender))
+                {
+                    continue;
+                }
+
+                if (best.IsNone || Better(world, id, best, gender))
+                {
+                    best = id;
+                }
+            }
+
+            if (best.IsNone)
+            {
+                return false;
+            }
+
+            heirs.Add(best);
+            return true;
+        }
+
+        // «Лествица»: the eldest living member of the dynasty admitted by the gender law (men first under male preference).
+        private static CharacterId EldestOfDynasty(World world, CharacterId dead, GenderLaw gender)
+        {
+            DynastyId dyn = LifeRules.DynastyOf(world, dead);
+            if (dyn.IsNone)
+            {
+                return CharacterId.None;
+            }
+
+            CharacterId best = CharacterId.None;
+            foreach (CharacterId id in world.Characters)
+            {
+                if (id == dead || !CanInherit(world, id) || LifeRules.DynastyOf(world, id) != dyn || !Allowed(world, id, gender))
+                {
+                    continue;
+                }
+
+                ref CharacterRow c = ref world.Characters.Get(id);
+                if (best.IsNone)
+                {
+                    best = id;
+                    continue;
+                }
+
+                ref CharacterRow b = ref world.Characters.Get(best);
+                if (gender == GenderLaw.MalePreference && c.IsFemale != b.IsFemale)
+                {
+                    best = c.IsFemale ? best : id;
+                    continue;
+                }
+
+                if (c.Birth < b.Birth || (c.Birth == b.Birth && id.Index < best.Index))
+                {
+                    best = id;
+                }
+            }
+
+            return best;
+        }
+
+        // [ИГРА] fallback after 05 §9.1 «Выборный стол» without opinions: the landed direct vassals of the dead — or, when he
+        // has none, the holders of the titles de jure inside his duchies and kingdoms (the great men of the realm) — vote for
+        // the strongest of themselves: highest tier, then the sum of skills, then prestige, then the eldest, then the slot.
+        private static CharacterId Elect(World world, CharacterId dead, List<TitleId> titles)
+        {
+            CharacterId best = CharacterId.None;
+            ReadOnlySpan<CharacterId> vs = world.Indexes.VassalsOf(world, dead);
+            for (int i = 0; i < vs.Length; i++)
+            {
+                CharacterId v = vs[i];
+                if (v != dead && CanInherit(world, v) && world.Indexes.TitlesOf(world, v).Length > 0 && (best.IsNone || Stronger(world, v, best)))
+                {
+                    best = v;
+                }
+            }
+
+            if (!best.IsNone)
+            {
+                return best;
+            }
+
+            foreach (TitleId t in world.Titles)
+            {
+                CharacterId h = world.Titles.Get(t).Holder;
+                if (h == dead || h.IsNone || !CanInherit(world, h) || (!best.IsNone && !Stronger(world, h, best)))
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < titles.Count; i++)
+                {
+                    if (world.Titles.Get(titles[i]).Tier > TitleTier.County && IsDejureInside(world, t, titles[i]))
+                    {
+                        best = h;
+                        break;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        private static bool Stronger(World world, CharacterId a, CharacterId b)
+        {
+            TitleTier ta = world.TopTier(a);
+            TitleTier tb = world.TopTier(b);
+            if (ta != tb)
+            {
+                return ta > tb;
+            }
+
+            int sa = Skills(world.Characters.Get(a));
+            int sb = Skills(world.Characters.Get(b));
+            if (sa != sb)
+            {
+                return sa > sb;
+            }
+
+            Fx pa = world.Rulers.Contains(a) ? world.Rulers.Get(a).Prestige : Fx.Zero;
+            Fx pb = world.Rulers.Contains(b) ? world.Rulers.Get(b).Prestige : Fx.Zero;
+            if (pa != pb)
+            {
+                return pa > pb;
+            }
+
+            GameDate ba = world.Characters.Get(a).Birth;
+            GameDate bb = world.Characters.Get(b).Birth;
+            return ba < bb || (ba == bb && a.Index < b.Index);
+        }
+
+        private static int Skills(in CharacterRow c) => c.Diplomacy + c.Martial + c.Stewardship + c.Intrigue + c.Learning + c.Prowess;
+
         /// <summary>Highest tier first; then more counties of the dead's domain de jure inside; then slot.</summary>
-        private static void SortTitles(World world, List<TitleId> titles, List<TitleId> domain)
+        private static void SortTitles(World world, List<TitleId> titles)
         {
             var size = new int[titles.Count];
             for (int i = 0; i < titles.Count; i++)
             {
-                foreach (TitleId c in domain)
+                for (int c = 0; c < titles.Count; c++)
                 {
-                    if (world.Titles.Get(c).Tier == TitleTier.County && IsDejureInside(world, c, titles[i]))
+                    if (world.Titles.Get(titles[c]).Tier == TitleTier.County && IsDejureInside(world, titles[c], titles[i]))
                     {
                         size[i]++;
                     }
@@ -347,22 +646,16 @@ namespace MK.Sim.Life
             return sa != sb ? sa > sb : a.Index < b.Index;
         }
 
-        // 05 §9.1 steps 2–5. Returns the new holder of every title of `held` (same order as `held` after sorting).
-        private static CharacterId[] Partition(World world, List<TitleId> held, List<CharacterId> heirs, CharacterId escheat)
+        // 05 §9.1 steps 2–5 over the sorted titles of the plan; fills plan.To.
+        private static void Partition(World world, SuccessionPlan plan)
         {
-            SortTitles(world, held, new List<TitleId>(held));
+            List<TitleId> held = plan.Titles;
+            List<CharacterId> heirs = plan.Heirs;
             var to = new CharacterId[held.Count];
             int n = heirs.Count;
-            if (n == 0)
+            if (held.Count == 0)
             {
-                // Escheat: to the liege of the dead; without one, to the holder of the closest de jure title
-                // above (the overlord holds it directly, as «держание без известного держателя», 09 §C.0.3); else vacant.
-                for (int i = 0; i < to.Length; i++)
-                {
-                    to[i] = escheat.IsNone ? HolderAbove(world, held[i]) : escheat;
-                }
-
-                return to;
+                return;
             }
 
             TitleTier top = world.Titles.Get(held[0]).Tier;
@@ -397,8 +690,7 @@ namespace MK.Sim.Life
 
             // Step 5: counties follow the heir of their closest de jure carrier — an inherited title above a
             // county other than the primary one: the titles of step 4 and those of the primary's tier given out
-            // in step 3 (a duke's second duchy carries its counties to its heir); the others go round robin, the
-            // capital of the primary title to the first heir.
+            // in step 3 (a duke's second duchy carries its counties to its heir).
             var carriers = new List<int>(mids);
             for (int i = 1; i < held.Count; i++)
             {
@@ -408,9 +700,7 @@ namespace MK.Sim.Life
                 }
             }
 
-            CountyId capital = world.Titles.Get(held[0]).Capital;
-            TitleId capitalTitle = world.Counties.Contains(capital) ? world.Counties.Get(capital).Title : TitleId.None;
-            int rr = 1;
+            var counties = new int[n];
             for (int i = 0; i < held.Count; i++)
             {
                 if (!to[i].IsNone || world.Titles.Get(held[i]).Tier != TitleTier.County)
@@ -430,24 +720,56 @@ namespace MK.Sim.Life
                     }
                 }
 
-                if (owner.IsNone)
+                to[i] = owner;
+            }
+
+            for (int i = 0; i < held.Count; i++)
+            {
+                if (!to[i].IsNone && world.Titles.Get(held[i]).Tier == TitleTier.County)
                 {
-                    owner = held[i] == capitalTitle ? heirs[0] : heirs[rr++ % n];
+                    counties[heirs.IndexOf(to[i])]++;
+                }
+            }
+
+            // The other counties: the capital of the primary title to the first heir, the rest one by one to the heir
+            // with the fewest counties so far, the first heir on ties (L-13: «по кругу» without leaving the first heir
+            // with fewer counties than a junior one; [ИГРА] reading of 05 §9.1 step 5).
+            CountyId capital = world.Titles.Get(held[0]).Capital;
+            TitleId capitalTitle = world.Counties.Contains(capital) ? world.Counties.Get(capital).Title : TitleId.None;
+            for (int i = 0; i < held.Count; i++)
+            {
+                if (to[i].IsNone && held[i] == capitalTitle)
+                {
+                    to[i] = heirs[0];
+                    counties[0]++;
+                }
+            }
+
+            for (int i = 0; i < held.Count; i++)
+            {
+                if (!to[i].IsNone || world.Titles.Get(held[i]).Tier != TitleTier.County)
+                {
+                    continue;
                 }
 
-                to[i] = owner;
+                int pick = 0;
+                for (int h = 1; h < n; h++)
+                {
+                    if (counties[h] < counties[pick])
+                    {
+                        pick = h;
+                    }
+                }
+
+                to[i] = heirs[pick];
+                counties[pick]++;
             }
 
             // Anything left (a lower title held without the matching tiers) goes to the first heir.
             for (int i = 0; i < to.Length; i++)
             {
-                if (to[i].IsNone)
-                {
-                    to[i] = heirs[0];
-                }
+                plan.To.Add(to[i].IsNone ? heirs[0] : to[i]);
             }
-
-            return to;
         }
 
         private static bool IsDejureInside(World world, TitleId inner, TitleId outer)
@@ -467,15 +789,15 @@ namespace MK.Sim.Life
             return false;
         }
 
-        // Holder of the closest de jure ancestor of `title` that someone living holds.
-        private static CharacterId HolderAbove(World world, TitleId title)
+        // Holder of the closest de jure ancestor of `title` that someone living (other than `except`) holds.
+        private static CharacterId HolderAbove(World world, TitleId title, CharacterId except)
         {
             TitleId cur = world.Titles.Get(title).DejureParent;
             int steps = 0;
             while (world.Titles.Contains(cur) && steps++ <= world.Titles.Count)
             {
                 CharacterId h = world.Titles.Get(cur).Holder;
-                if (LifeRules.IsLiving(world, h))
+                if (h != except && LifeRules.IsLiving(world, h))
                 {
                     return h;
                 }
@@ -611,6 +933,9 @@ namespace MK.Sim.Life
             return c.IsAlive && (c.Flags & CharacterFlags.Clergy) == 0;
         }
 
+        private static bool Allowed(World world, CharacterId id, GenderLaw gender)
+            => gender != GenderLaw.MaleOnly || !world.Characters.Get(id).IsFemale;
+
         private static void Eligible(World world, ReadOnlySpan<CharacterId> from, CharacterId except, List<CharacterId> into)
         {
             into.Clear();
@@ -625,11 +950,19 @@ namespace MK.Sim.Life
             LifeRules.SortByAge(world, into);
         }
 
-        // Male preference: the men of the list, or the women when there are no men. True when any.
-        private static bool Preferred(World world, List<CharacterId> candidates, List<CharacterId> heirs)
+        // The gender law over one group of candidates (oldest first): «Предпочтение мужчин» — the men, or the women when
+        // there are no men; «Мужская линия» — the men only; «Равное» — everyone. True when anyone is admitted.
+        private static bool Admit(World world, List<CharacterId> candidates, GenderLaw gender, List<CharacterId> heirs)
         {
             heirs.Clear();
-            for (int pass = 0; pass < 2 && heirs.Count == 0; pass++)
+            if (gender == GenderLaw.Equal)
+            {
+                heirs.AddRange(candidates);
+                return heirs.Count > 0;
+            }
+
+            int passes = gender == GenderLaw.MaleOnly ? 1 : 2;
+            for (int pass = 0; pass < passes && heirs.Count == 0; pass++)
             {
                 foreach (CharacterId c in candidates)
                 {
@@ -643,11 +976,11 @@ namespace MK.Sim.Life
             return heirs.Count > 0;
         }
 
-        private static bool Better(World world, CharacterId a, CharacterId b)
+        private static bool Better(World world, CharacterId a, CharacterId b, GenderLaw gender)
         {
             ref CharacterRow ra = ref world.Characters.Get(a);
             ref CharacterRow rb = ref world.Characters.Get(b);
-            if (ra.IsFemale != rb.IsFemale)
+            if (gender != GenderLaw.Equal && ra.IsFemale != rb.IsFemale)
             {
                 return !ra.IsFemale;
             }
