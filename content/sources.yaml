@@ -1529,3 +1529,26 @@
   edition_policy: "Локус — номер листа"
   licence_note: "Проверить статус охраны"
   review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+# Поток play/sim-build: источники владений зоны A и Бургальной росписи (16 §1.3). ai_draft — сверка историком обязательна.
+- id: src.burghal_hidage
+  class: P1
+  title_orig: "The Burghal Hidage (список бургов Уэссекса с числом гайд; рукописи XI–XVI вв., текст начала X в.)"
+  title_ru: "«Бургальная роспись» (список бургов Уэссекса с гайдами, начало X в.)"
+  composed: "≈ 911–919 (по Хиллу); список отражает систему бургов Альфреда и Эдуарда Старшего"
+  coverage: { region: ["Уэссекс, Сассекс, Суррей"] }
+  bias_ru: "Административный список; числа гайд расходятся в рукописных версиях, отождествление Эорпебурнана и Сашеса спорно"
+  edition_policy: "Локус — название бурга в росписи; числа — по изданию Хилла и Рамбла (1996)"
+  licence_note: "Средневековый текст — PD"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: src.hill_rumble1996
+  class: S
+  title_orig: "David Hill, Alexander R. Rumble (eds.), The Defence of Wessex: The Burghal Hidage and Anglo-Saxon Fortifications (Manchester, 1996)"
+  title_ru: "Д. Хилл, А. Рамбл (ред.), «Оборона Уэссекса: Бургальная роспись и англосаксонские укрепления» (1996)"
+  composed: "1996"
+  coverage: { region: ["Уэссекс IX–X вв."] }
+  bias_ru: "Сводное издание росписи и археологии бургов; гайды по версии A, расхождения версий — в комментарии"
+  edition_policy: "Локус — раздел о бурге (gazetteer)"
+  licence_note: "Под охраной авторского права; используются только числа гайд и отождествления мест"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
