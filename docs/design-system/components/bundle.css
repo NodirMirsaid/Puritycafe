@@ -1,0 +1,419 @@
+/* Medieval Kingdoms — компоненты «Живой летописи». Значения только из tokens.css; классы повторяют USS-классы UI Toolkit (mk-*). */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-ui); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+/* ── Подложки: переплёт и лист ─────────────────────────────── */
+.mk-binding { background-color: var(--bg-binding); color: var(--ink-light);
+  background-image: radial-gradient(120% 90% at 50% 0%, rgba(255, 230, 190, 0.05), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 7px); }
+.mk-sheet { background-color: var(--bg-sheet); color: var(--ink);
+  background-image: radial-gradient(140% 100% at 30% 20%, rgba(255, 255, 255, 0.18), transparent 55%),
+    repeating-linear-gradient(8deg, rgba(120, 90, 40, 0.035) 0 1px, transparent 1px 5px); }
+/* Контекст: переплёт или лист. Вложенный лист внутри переплёта получает свои цвета через наследование. */
+:root, .mk-sheet, .mk-banner, .mk-scroll:not(.mk-scroll--more) { --_fg: var(--ink); --_fg-muted: var(--ink-muted); --_good: var(--good); --_bad: var(--bad); --_link: var(--ink-link); --_focus: var(--focus-ring-sheet); --_well: var(--bg-sheet-alt); --_mark: var(--ink); --_danger: var(--accent-primary); --_disabled: var(--disabled-ink); }
+.mk-binding, .mk-toast, .mk-belt, .mk-clock, .mk-regalia__slot { --_fg: var(--ink-light); --_fg-muted: var(--ink-light-muted); --_good: var(--good-on-binding); --_bad: var(--bad-on-binding); --_link: var(--info-on-binding); --_focus: var(--focus-ring); --_well: var(--bg-binding-alt); --_mark: var(--ink-light); --_danger: var(--primary-on-binding); --_disabled: var(--ink-light-muted); }
+.mk-stage { padding: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; min-height: 100vh; }
+.mk-stage--center { align-items: center; justify-content: center; }
+.mk-col { display: flex; flex-direction: column; gap: var(--space-3); }
+.mk-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.mk-caption { font: 400 11px/14px var(--font-ui); color: var(--_fg-muted); }
+.mk-ornament { display: flex; align-items: center; gap: var(--space-2); color: var(--metal-brass); }
+.mk-ornament::before, .mk-ornament::after { content: ""; flex: 1; height: var(--border-hair); background: currentColor; }
+.mk-ornament > i { width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
+
+/* ── Иконки: маска + currentColor ─────────────────────────────── */
+.mk-i { display: inline-block; width: 24px; height: 24px; flex: none; background-color: currentColor;
+  -webkit-mask: var(--mk-icon) center / contain no-repeat; mask: var(--mk-icon) center / contain no-repeat; vertical-align: middle; }
+.mk-i--16 { width: 16px; height: 16px; } .mk-i--20 { width: 20px; height: 20px; } .mk-i--32 { width: 32px; height: 32px; } .mk-i--48 { width: 48px; height: 48px; }
+
+/* ── K01 Кнопка ─────────────────────────────── */
+.mk-btn { --_h: var(--control-h); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--_h); min-width: 88px; padding: 0 var(--space-4); border-radius: var(--radius-md); border: var(--border-control) solid transparent;
+  font: 500 13px/16px var(--font-ui); letter-spacing: 0.01em; cursor: pointer; background: none; color: inherit; text-decoration: none;
+  transition: transform var(--duration-instant) linear, filter var(--duration-instant) linear; }
+.mk-btn:active, .mk-btn.is-pressed { transform: scale(0.97); filter: brightness(0.9); }
+.mk-btn:focus-visible, .mk-btn.is-focus { outline: var(--border-control) solid var(--_focus); outline-offset: 2px; }
+.mk-btn--primary { --_h: var(--control-primary-h); padding: 0 var(--space-6) 0 var(--space-4); background: var(--accent-primary); color: var(--on-primary);
+  box-shadow: var(--shadow-emboss); font: 700 15px/18px var(--font-display); letter-spacing: 0.04em; }
+.mk-btn--primary .mk-btn__seal { width: 30px; height: 30px; margin-left: calc(-1 * var(--space-1)); color: var(--on-primary); opacity: 0.9; }
+.mk-btn--secondary { border-color: var(--metal-brass); color: var(--_fg); background: transparent; }
+.mk-btn--tertiary { min-width: 0; padding: 0 var(--space-2); color: var(--_link); text-decoration: underline dotted 1.5px; text-underline-offset: 4px; }
+.mk-btn--danger { border-color: var(--_danger); color: var(--_danger); }
+.mk-btn--icon { color: var(--_fg); }
+.mk-btn--icon { min-width: var(--target-min); width: var(--target-min); min-height: var(--target-min); padding: 0; border-radius: var(--radius-md); }
+.mk-btn--block { display: flex; width: 100%; }
+.mk-btn[disabled], .mk-btn.is-disabled { cursor: not-allowed; transform: none; filter: none; background: transparent; border-color: var(--state-disabled); color: var(--_disabled); box-shadow: none; }
+.mk-btn__reason { display: block; font: 400 11px/14px var(--font-ui); color: var(--_disabled); margin-top: var(--space-1); }
+[data-theme="contrast"] .mk-btn { border-width: var(--border-control); }
+[data-theme="contrast"] .mk-btn--primary { border-color: var(--on-primary); }
+
+/* ── K02 Кнопка удержания ─────────────────────────────── */
+.mk-hold { position: relative; }
+.mk-hold__ring { width: 30px; height: 30px; transform: rotate(-90deg); }
+.mk-hold__ring circle { fill: none; stroke-width: 3; }
+.mk-hold__ring .track { stroke: rgba(251, 244, 228, 0.3); }
+.mk-hold__ring .fill { stroke: var(--on-primary); stroke-dasharray: 75.4; stroke-dashoffset: calc(75.4 * (1 - var(--p, 0))); stroke-linecap: round; }
+.mk-btn--danger .mk-hold__ring .track { stroke: rgba(180, 51, 42, 0.25); }
+.mk-btn--danger .mk-hold__ring .fill { stroke: var(--accent-primary); }
+
+/* ── K03 Чип ─────────────────────────────── */
+.mk-chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); padding: 0; background: none; border: 0; cursor: pointer; font: 500 13px/16px var(--font-ui); color: var(--ink); }
+.mk-chip > span { display: inline-flex; align-items: center; gap: var(--space-1); height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-sm); border: var(--border-hair) solid var(--metal-brass); background: var(--bg-sheet); }
+.mk-chip.is-selected > span { background: var(--bg-binding-alt); color: var(--ink-light); border-color: var(--metal-gold); }
+.mk-chip.is-selected > span::before { content: ""; width: 14px; height: 14px; background: var(--metal-gold); -webkit-mask: var(--mk-icon-check) center/contain no-repeat; mask: var(--mk-icon-check) center/contain no-repeat; }
+
+/* ── K04 Вкладки с «закладкой» ─────────────────────────────── */
+.mk-tabs { display: flex; gap: var(--space-1); border-bottom: var(--border-hair) solid var(--metal-brass); overflow-x: auto; }
+.mk-tab { position: relative; min-height: var(--control-h); padding: 0 var(--space-4); background: none; border: 0; cursor: pointer; font: 500 13px/16px var(--font-ui); color: var(--_fg-muted); display: inline-flex; align-items: center; gap: var(--space-2); }
+.mk-tab.is-active { color: var(--_fg); }
+.mk-tab.is-active::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 18px; height: 16px; transform: translateX(-50%); background: var(--accent-primary);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+.mk-tab.is-active::before { content: ""; position: absolute; left: var(--space-3); right: var(--space-3); bottom: -1px; height: 2px; background: var(--metal-gold); }
+
+/* ── K06 Переключатель ─────────────────────────────── */
+.mk-toggle { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--target-min); cursor: pointer; font: 400 14px/20px var(--font-ui); }
+.mk-toggle__track { position: relative; width: 51px; height: 31px; border-radius: 16px; background: var(--state-disabled); border: var(--border-hair) solid var(--metal-brass); transition: background var(--duration-fast) var(--ease-out); }
+.mk-toggle__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 23px; height: 23px; border-radius: 50%; background: var(--bg-sheet); box-shadow: var(--shadow-emboss); transition: transform var(--duration-fast) var(--ease-out); }
+.mk-toggle.is-on .mk-toggle__track { background: var(--accent-positive); }
+.mk-toggle.is-on .mk-toggle__track::after { transform: translateX(20px); }
+.mk-toggle__state { font: 500 11px/14px var(--font-ui); color: var(--_fg-muted); min-width: 34px; }
+.mk-toggle.is-locked { cursor: not-allowed; }
+.mk-toggle.is-locked .mk-toggle__track { opacity: 0.55; }
+
+/* ── K10 Тост, K11 Баннер, K12 Значок-счётчик ─────────────────────────────── */
+.mk-toast { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-h); padding: 0 var(--space-2) 0 var(--space-4); border-radius: var(--radius-md); background: var(--bg-binding-alt); color: var(--ink-light); border: var(--border-hair) solid var(--metal-brass); box-shadow: var(--shadow-card); font: 400 14px/20px var(--font-ui); }
+.mk-toast .mk-btn--tertiary { color: var(--warning-on-binding); }
+.mk-banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: var(--border-control) solid; font: 400 14px/20px var(--font-ui); background: var(--bg-sheet); color: var(--ink); }
+.mk-banner b { display: block; font: 500 13px/16px var(--font-ui); margin-bottom: 2px; }
+.mk-banner--info { border-color: var(--accent-info); } .mk-banner--info > .mk-i { color: var(--accent-info); }
+.mk-banner--warning { border-color: var(--accent-warning); background: var(--bg-sheet-alt); } .mk-banner--warning > .mk-i { color: var(--warning-ink); }
+.mk-banner--danger { border-color: var(--accent-primary); } .mk-banner--danger > .mk-i { color: var(--accent-primary); }
+.mk-badge { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-primary); color: var(--on-primary); font: 600 11px/18px var(--font-ui); text-align: center; box-shadow: 0 0 0 2px var(--bg-binding); }
+.mk-badge--dot { min-width: 10px; width: 10px; height: 10px; padding: 0; }
+
+/* ── K13 Перо пишет (загрузка) ─────────────────────────────── */
+.mk-ink { display: inline-flex; align-items: flex-end; gap: var(--space-1); color: var(--ink-light-muted); font: 400 13px/16px var(--font-narrative); }
+.mk-ink__line { position: relative; width: 180px; height: 2px; background: rgba(205, 191, 163, 0.2); overflow: visible; }
+.mk-ink__line::before { content: ""; position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: var(--metal-gold); transform-origin: left; animation: mk-write 2.4s var(--ease-in-out) infinite; }
+.mk-ink__quill { position: absolute; top: -26px; left: 0; color: var(--metal-gold); animation: mk-quill 2.4s var(--ease-in-out) infinite; }
+@keyframes mk-write { from { transform: scaleX(0); } 80%, to { transform: scaleX(1); } }
+@keyframes mk-quill { from { transform: translateX(-4px) rotate(-4deg); } 40% { transform: translateX(70px) rotate(6deg); } 80%, to { transform: translateX(176px) rotate(-2deg); } }
+
+/* ── K20 Нижний лист, K21 Шапка экрана ─────────────────────────────── */
+.mk-bottomsheet { position: relative; border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-sheet); padding: var(--space-6) var(--space-4) var(--space-4); }
+.mk-bottomsheet__handle { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 36px; height: 14px; background: var(--accent-primary); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%); }
+.mk-bottomsheet__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.mk-header { display: flex; align-items: center; gap: var(--space-2); height: var(--header-h); padding: 0 var(--space-2); border-bottom: var(--border-hair) solid var(--metal-brass); }
+.mk-header__title { flex: 1; text-align: center; color: var(--ink-light); }
+.mk-header .mk-btn--secondary { min-width: 0; }
+
+/* ── K23 Карточка-разбор ─────────────────────────────── */
+.mk-breakdown { position: relative; width: 300px; padding: var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-md); border: var(--border-hair) solid var(--metal-brass); box-shadow: var(--shadow-card); }
+.mk-breakdown::after { content: ""; position: absolute; left: 32px; bottom: -8px; width: 16px; height: 16px; background: var(--bg-sheet); border-right: var(--border-hair) solid var(--metal-brass); border-bottom: var(--border-hair) solid var(--metal-brass); transform: rotate(45deg); }
+.mk-breakdown__def { margin: var(--space-1) 0 var(--space-2); font: 400 13px/18px var(--font-ui); color: var(--ink-muted); }
+.mk-breakdown__rows { margin: 0; padding: 0; list-style: none; }
+.mk-breakdown__rows li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 5px 0; border-top: var(--border-hair) dotted rgba(90, 78, 64, 0.45); font: 400 14px/18px var(--font-ui); }
+.mk-breakdown__total { display: flex; justify-content: space-between; margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border-control) solid var(--ink); font: 600 14px/16px var(--font-ui); }
+.mk-num { font: 600 14px/16px var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-good { color: var(--_good); } .mk-bad { color: var(--_bad); }
+.mk-good::before, .mk-bad::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 3px; background: currentColor; vertical-align: 0; }
+.mk-good::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); } .mk-bad::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.mk-term { color: var(--_link); text-decoration: underline dotted 1.5px; text-underline-offset: 3px; cursor: pointer; }
+.mk-stacked { position: absolute; }
+
+/* ── K30 Портрет, K31 Строка персонажа, K33 Черта ─────────────────────────────── */
+.mk-portrait { --_w: 64px; position: relative; width: var(--_w); height: calc(var(--_w) * 1.19); flex: none; }
+.mk-portrait--xs { --_w: 32px; } .mk-portrait--s { --_w: 44px; } .mk-portrait--l { --_w: 120px; }
+.mk-portrait__frame { position: absolute; inset: 0; border-radius: 46% 46% var(--radius-md) var(--radius-md) / 34% 34% var(--radius-md) var(--radius-md); border: var(--border-frame) solid var(--_rank, var(--metal-bronze)); overflow: hidden;
+  background: var(--_culture, var(--realm-wessex)); background-image: repeating-linear-gradient(45deg, rgba(255, 240, 210, 0.13) 0 3px, transparent 3px 9px), repeating-linear-gradient(-45deg, rgba(255, 240, 210, 0.13) 0 3px, transparent 3px 9px);
+  display: grid; place-items: center; box-shadow: var(--shadow-emboss); }
+.mk-portrait__mono { font: 700 calc(var(--_w) * 0.42)/1 var(--font-display); color: var(--ink-light); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+.mk-portrait--king { --_rank: var(--metal-gold); } .mk-portrait--duke { --_rank: var(--metal-gold); } .mk-portrait--regent { --_rank: var(--metal-silver); } .mk-portrait--count { --_rank: var(--metal-bronze); }
+.mk-portrait--king::before { content: ""; position: absolute; z-index: 2; top: calc(var(--_w) * -0.2); left: 50%; width: calc(var(--_w) * 0.42); height: calc(var(--_w) * 0.3); transform: translateX(-50%); background: var(--metal-gold);
+  -webkit-mask: var(--mk-icon-prestige) center/contain no-repeat; mask: var(--mk-icon-prestige) center/contain no-repeat; }
+.mk-portrait.is-dead .mk-portrait__frame { filter: sepia(0.9) saturate(0.6); }
+.mk-portrait__states { position: absolute; z-index: 2; right: -6px; top: 18%; display: flex; flex-direction: column; gap: 2px; }
+.mk-portrait__state { width: 20px; height: 20px; border-radius: var(--radius-medallion); background: var(--bg-binding); border: var(--border-hair) solid var(--metal-brass); display: grid; place-items: center; color: var(--ink-light); }
+.mk-portrait__candle { position: absolute; z-index: 2; left: -8px; bottom: -4px; width: 24px; height: 28px; border-radius: var(--radius-sm); background: var(--bg-binding); border: var(--border-hair) solid var(--metal-brass); display: grid; place-items: center; color: var(--warning-on-binding); }
+.mk-portrait__candle[data-level="2"] { color: var(--primary-on-binding); } .mk-portrait__candle[data-level="0"] { color: var(--ink-light-muted); }
+.mk-portrait__arms { position: absolute; z-index: 2; right: -6px; bottom: -6px; width: 24px; height: 28px; }
+.mk-charrow { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) var(--space-3); border-bottom: var(--border-hair) solid rgba(156, 123, 69, 0.45); }
+.mk-charrow__main { flex: 1; min-width: 0; }
+.mk-charrow__name { font: 500 15px/20px var(--font-display); }
+.mk-charrow__sub { font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+.mk-charrow__vals { display: flex; gap: var(--space-3); }
+.mk-medal { --_c: var(--state-disabled); position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; color: var(--ink-light); background: var(--bg-binding-alt); box-shadow: 0 0 0 2px var(--_c), var(--shadow-emboss); border-radius: var(--radius-medallion); }
+.mk-medal--good { --_c: var(--accent-positive); } .mk-medal--bad { --_c: var(--accent-primary); border-radius: var(--radius-sm); transform: rotate(45deg); }
+.mk-medal--bad > .mk-i { transform: rotate(-45deg); }
+.mk-medal--neutral { --_c: var(--metal-silver); clip-path: polygon(50% 0, 61% 10%, 75% 6%, 80% 20%, 94% 25%, 90% 39%, 100% 50%, 90% 61%, 94% 75%, 80% 80%, 75% 94%, 61% 90%, 50% 100%, 39% 90%, 25% 94%, 20% 80%, 6% 75%, 10% 61%, 0 50%, 10% 39%, 6% 25%, 20% 20%, 25% 6%, 39% 10%); box-shadow: inset 0 0 0 3px var(--_c); }
+[data-theme="deutan"] .mk-medal--good { --_c: var(--accent-info); } [data-theme="deutan"] .mk-medal--bad { --_c: var(--accent-warning); }
+
+/* ── K34 Валюта, K35/K36 шкалы ─────────────────────────────── */
+.mk-currency { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target-min); padding: 0 var(--space-2); border-radius: var(--radius-md); color: inherit; }
+.mk-currency__ico { width: 28px; height: 28px; border-radius: var(--radius-medallion); display: grid; place-items: center; background: var(--bg-binding-alt); box-shadow: 0 0 0 1.5px var(--metal-brass), var(--shadow-emboss); }
+.mk-currency__ico > .mk-i { width: 18px; height: 18px; }
+.mk-currency--gold .mk-currency__ico { color: var(--metal-gold); } .mk-currency--prestige .mk-currency__ico { color: var(--primary-on-binding); }
+.mk-currency--piety .mk-currency__ico { color: var(--info-on-binding); } .mk-currency--renown .mk-currency__ico { color: var(--positive-on-binding); }
+.mk-currency__val { font: 600 14px/16px var(--font-ui); font-variant-numeric: tabular-nums; }
+.mk-currency__delta { font: 500 11px/14px var(--font-ui); font-variant-numeric: tabular-nums; }
+.mk-meter { width: 100%; }
+.mk-meter__bar { position: relative; height: 10px; border-radius: 5px; background: var(--_well); border: var(--border-hair) solid var(--metal-brass); overflow: hidden; }
+.mk-meter__fill { position: absolute; inset: 0 auto 0 0; width: var(--v, 50%); background: var(--metal-gold); }
+.mk-meter__mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--_mark); }
+.mk-meter__legend { display: flex; justify-content: space-between; margin-top: var(--space-1); font: 400 11px/14px var(--font-ui); color: var(--_fg-muted); }
+.mk-warscore .mk-meter__bar { height: 14px; background: linear-gradient(90deg, var(--_bad) 0 50%, var(--_good) 50% 100%); }
+.mk-warscore__cover { position: absolute; top: 0; bottom: 0; background: var(--_well); }
+.mk-warscore__zero { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--metal-gold); }
+
+/* ── K39 Свитки, K49 Часы ─────────────────────────────── */
+.mk-scrolls { display: flex; flex-direction: column; gap: var(--space-2); }
+.mk-scroll { position: relative; width: var(--scroll-tile); height: var(--scroll-tile); border-radius: var(--radius-md); display: grid; place-items: center; background: var(--bg-sheet); color: var(--ink); border: var(--border-frame) solid var(--_c, var(--state-disabled)); box-shadow: var(--shadow-card); cursor: pointer; }
+.mk-scroll--urgent { --_c: var(--accent-primary); } .mk-scroll--urgent > .mk-i { color: var(--accent-primary); }
+.mk-scroll--important { --_c: var(--accent-warning); } .mk-scroll--important > .mk-i { color: var(--warning-ink); }
+.mk-scroll--info { --_c: var(--state-disabled); } .mk-scroll--info > .mk-i { color: var(--ink-muted); }
+.mk-scroll--more { background: var(--bg-binding-alt); color: var(--ink-light); border-color: var(--metal-brass); font: 600 14px/16px var(--font-ui); }
+.mk-scroll__tag { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); padding: 0 4px; border-radius: 3px; background: var(--bg-binding); color: var(--ink-light); font: 500 9px/13px var(--font-ui); white-space: nowrap; }
+.mk-clock { display: inline-flex; align-items: stretch; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--bg-binding-alt); border: var(--border-hair) solid var(--metal-brass); }
+.mk-clock__btn { min-width: var(--target-min); height: var(--control-h); border: 0; border-radius: 6px; background: transparent; color: var(--ink-light-muted); display: grid; place-items: center; cursor: pointer; }
+.mk-clock__btn--pause { min-width: var(--control-primary-h); }
+.mk-clock__btn.is-active { background: var(--bg-binding); color: var(--metal-gold); box-shadow: inset 0 0 0 1.5px var(--metal-gold); }
+.mk-clock__btn.is-auto { color: var(--metal-gold); }
+.mk-clock__btn.is-auto .mk-i { background: none; -webkit-mask: none; mask: none; outline: 2px solid currentColor; outline-offset: -5px; border-radius: 2px; }
+.mk-clock__btn--skip { min-width: var(--control-primary-h); color: var(--ink-light); }
+.mk-clock__speed { display: inline-flex; gap: 0; } .mk-clock__speed .mk-i { width: 13px; height: 18px; margin: 0 -2px; }
+.mk-clock__reason { display: block; text-align: center; font: 500 11px/14px var(--font-ui); color: var(--metal-gold); margin-top: 2px; }
+.mk-date { display: inline-flex; flex-direction: column; align-items: center; padding: 3px var(--space-3); color: var(--ink-light); }
+.mk-date b { font: 500 15px/18px var(--font-display); letter-spacing: 0.03em; }
+
+/* ── K43 Герб, K46 Крошки титулов ─────────────────────────────── */
+.mk-arms { width: 64px; height: 76px; flex: none; }
+.mk-arms .or { fill: var(--her-or); } .mk-arms .argent { fill: var(--her-argent); } .mk-arms .gules { fill: var(--her-gules); } .mk-arms .azure { fill: var(--her-azure); }
+.mk-arms .vert { fill: var(--her-vert); } .mk-arms .sable { fill: var(--her-sable); } .mk-arms .purpure { fill: var(--her-purpure); }
+.mk-arms .rim { fill: none; stroke: var(--metal-brass); stroke-width: 2.4; } .mk-arms .shade { fill: rgba(255, 245, 220, 0.16); }
+.mk-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); font: 500 13px/16px var(--font-ui); }
+.mk-crumbs a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target-min); padding: 0 var(--space-2); color: var(--ink-link); text-decoration: none; border-radius: var(--radius-sm); }
+.mk-crumbs a[aria-current] { color: var(--ink); font-weight: 600; }
+.mk-crumbs .sep { color: var(--metal-brass); font: 400 16px/1 var(--font-display); }
+
+/* ── Карта (B.2): 7 типов × 4 Молвы ─────────────────────────────── */
+.mk-card { --_t: var(--card-deed); --_on: var(--ink); --_r: var(--rarity-common); --_w: var(--hand-card-w); position: relative; width: var(--_w); height: calc(var(--_w) * 1.4); flex: none;
+  border-radius: var(--radius-lg); padding: 6px; display: flex; flex-direction: column; gap: 3px; background: var(--bg-sheet); color: var(--ink);
+  box-shadow: 0 0 0 2px var(--_r), var(--shadow-card); overflow: hidden; }
+.mk-card--lg { --_w: 220px; padding: 8px; gap: 5px; }
+.mk-card__head { display: flex; justify-content: space-between; align-items: flex-start; flex: none; height: calc(var(--_w) * 0.24 + 4px); }
+.mk-card__emblem { position: relative; width: calc(var(--_w) * 0.24); height: calc(var(--_w) * 0.24); display: grid; place-items: center; border-radius: var(--radius-medallion); background: var(--_t); color: var(--_on); box-shadow: 0 0 0 1.5px var(--_r), var(--shadow-emboss); }
+.mk-card__emblem .mk-i { width: 64%; height: 64%; }
+.mk-card__emblem b { position: absolute; right: -5px; bottom: -3px; min-width: 15px; height: 15px; padding: 0 2px; border-radius: 3px; background: var(--bg-binding); color: var(--ink-light); font: 700 11px/15px var(--font-display); text-align: center; }
+.mk-card--lg .mk-card__emblem b { min-width: 20px; height: 20px; font-size: 14px; line-height: 20px; }
+.mk-card__cost { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font: 600 max(11px, calc(var(--_w) * 0.09))/1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.mk-card__seals { display: flex; gap: 1px; color: var(--accent-primary); } .mk-card__seals .mk-i { width: max(14px, calc(var(--_w) * 0.12)); height: max(14px, calc(var(--_w) * 0.12)); }
+.mk-card__price { display: inline-flex; align-items: center; gap: 2px; } .mk-card__price .mk-i { width: 1em; height: 1em; color: var(--metal-brass); }
+.mk-card__price.is-short { color: var(--accent-primary); text-decoration: underline wavy 1px; text-underline-offset: 2px; }
+.mk-card__title { flex: none; margin: 0; font: 700 max(11px, calc(var(--_w) * 0.102))/1.12 var(--font-display); letter-spacing: 0; text-align: center; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mk-card__art { position: relative; flex: 1 1 auto; min-height: 38%; border-radius: 6px; background-color: var(--_t); color: var(--_on); display: grid; place-items: center; overflow: hidden;
+  background-image: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 4px), radial-gradient(90% 70% at 50% 30%, rgba(255, 246, 225, 0.28), transparent 70%); }
+.mk-card__art > .mk-i { width: 42%; height: 42%; opacity: 0.55; }
+.mk-card__target { position: absolute; left: 4px; bottom: 4px; width: max(20px, calc(var(--_w) * 0.15)); height: max(20px, calc(var(--_w) * 0.15)); border-radius: var(--radius-medallion); background: var(--bg-sheet); color: var(--ink); display: grid; place-items: center; box-shadow: 0 0 0 1px var(--metal-brass); }
+.mk-card__target .mk-i { width: 70%; height: 70%; }
+.mk-card__chronicle { position: absolute; right: 4px; top: 4px; padding: 1px 4px; border-radius: 3px; background: var(--bg-sheet); color: var(--accent-primary); font: 700 max(9px, calc(var(--_w) * 0.05))/1.4 var(--font-display); letter-spacing: 0.06em; box-shadow: 0 0 0 1px var(--accent-primary); }
+.mk-card__term-badge { position: absolute; right: 4px; bottom: 4px; display: inline-flex; align-items: center; gap: 1px; padding: 0 4px; height: 18px; border-radius: 9px; background: var(--bg-sheet); color: var(--ink); font: 600 11px/18px var(--font-ui); box-shadow: 0 0 0 1px var(--metal-brass); }
+.mk-card__term-badge .mk-i { width: 12px; height: 12px; }
+.mk-card__rules { display: none; margin: 0 1px; font: 400 13px/17px var(--font-ui); }
+.mk-card__foot { display: none; justify-content: space-between; align-items: center; gap: 4px; font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+.mk-card--lg .mk-card__art { min-height: 28%; } .mk-card--lg .mk-card__rules { display: block; } .mk-card--lg .mk-card__foot { display: flex; } .mk-card--lg .mk-card__term-badge { display: none; }
+.mk-card__term { display: inline-flex; align-items: center; gap: 1px; font-weight: 600; color: var(--ink); white-space: nowrap; } .mk-card__term .mk-i { width: 13px; height: 13px; }
+.mk-card--tiding { --_t: var(--card-tiding); --_on: var(--on-primary); } .mk-card--deed { --_t: var(--card-deed); --_on: var(--ink); }
+.mk-card--plot { --_t: var(--card-plot); --_on: var(--ink-light); } .mk-card--council { --_t: var(--card-council); --_on: var(--ink-light); }
+.mk-card--martial { --_t: var(--card-martial); --_on: var(--ink-light); } .mk-card--people { --_t: var(--card-people); --_on: var(--ink-light); }
+.mk-card--legacy { --_t: var(--card-legacy); --_on: var(--ink); } .mk-card--omen { --_t: var(--card-omen); --_on: var(--ink-light); }
+.mk-card--martial .mk-card__emblem { box-shadow: 0 0 0 2px var(--accent-primary), var(--shadow-emboss); }
+.mk-card--common { --_r: var(--rarity-common); }
+.mk-card--notable { --_r: var(--rarity-notable); box-shadow: 0 0 0 3px var(--_r), var(--shadow-card); }
+.mk-card--notable::after { content: ""; position: absolute; inset: 3px; border-radius: 10px; z-index: 2; border: 1.5px dotted var(--rarity-notable); pointer-events: none; }
+.mk-card--glorious { --_r: var(--rarity-glorious); box-shadow: 0 0 0 3px var(--_r), 0 0 0 4px var(--accent-primary), var(--shadow-card); }
+.mk-card--glorious::after { content: ""; position: absolute; inset: 3px; border-radius: 10px; border: 1px solid var(--accent-primary); pointer-events: none; }
+.mk-card--unique { --_r: var(--rarity-unique); background: var(--bg-sheet); box-shadow: 0 0 0 3px var(--rarity-unique), 0 0 0 4.5px var(--metal-gold), var(--shadow-card); }
+.mk-card--unique::after { content: ""; position: absolute; inset: 3px; border-radius: 10px; border: 1.5px double var(--metal-gold); pointer-events: none; }
+.mk-card--unique .mk-card__title { color: var(--rarity-unique); }
+.mk-card.is-unplayable { filter: saturate(0.4); }
+.mk-card.is-unplayable::before { content: ""; position: absolute; inset: 0; background: rgba(239, 227, 200, 0.35); z-index: 1; }
+.mk-card.is-selected { transform: translateY(-14px); box-shadow: 0 0 0 3px var(--metal-gold), 0 0 0 5px var(--focus-ring), var(--shadow-card); }
+.mk-card-back { width: var(--hand-card-w); height: calc(var(--hand-card-w) * 1.4); border-radius: var(--radius-lg); background: var(--bg-binding-alt); box-shadow: 0 0 0 2px var(--metal-brass), var(--shadow-card);
+  background-image: repeating-linear-gradient(45deg, rgba(201, 154, 59, 0.22) 0 1px, transparent 1px 10px), repeating-linear-gradient(-45deg, rgba(201, 154, 59, 0.22) 0 1px, transparent 1px 10px); display: grid; place-items: center; color: var(--metal-gold); }
+.mk-rarity-label { font: 500 11px/14px var(--font-ui); color: var(--_fg-muted); }
+
+/* ── Печати, Рука, Ряд Регалий ─────────────────────────────── */
+.mk-seals { display: inline-flex; align-items: center; gap: var(--space-1); }
+.mk-seals .mk-i { width: 30px; height: 30px; color: var(--accent-primary); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35)); }
+.mk-seals .mk-i.is-spent { color: transparent; background: none; -webkit-mask: none; mask: none; border: 2px dashed var(--metal-brass); border-radius: var(--radius-medallion); width: 26px; height: 26px; margin: 2px; }
+.mk-hand { position: relative; height: 250px; display: flex; justify-content: center; align-items: flex-end; }
+.mk-hand > .mk-card { position: absolute; bottom: 40px; left: 50%; margin-left: calc(var(--hand-card-w) / -2); transform-origin: 50% 100%;
+  transform: translate(calc(var(--i) * 84px), calc(var(--i) * var(--i) * 6px)) rotate(calc(var(--i) * 6deg)); }
+.mk-hand > .mk-card.is-selected { transform: translate(calc(var(--i) * 84px), -26px) rotate(0deg); z-index: 5; }
+.mk-regalia { display: flex; gap: var(--space-2); }
+.mk-regalia__slot { width: 64px; height: 64px; border-radius: var(--radius-md); background: var(--bg-binding-alt); border: var(--border-hair) solid var(--metal-brass); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--metal-gold); font: 500 9px/11px var(--font-ui); text-align: center; }
+.mk-regalia__slot span { color: var(--ink-light); padding: 0 2px; }
+.mk-regalia__slot.is-empty { border-style: dashed; color: var(--ink-light-muted); }
+.mk-regalia__slot.is-temp { box-shadow: 0 0 0 2px var(--metal-gold); }
+
+/* ── Событие (S-15): K22 + K37 + K38 + K47 ─────────────────────────────── */
+.mk-event { display: grid; grid-template-columns: 55fr 45fr; width: 100%; max-width: 780px; min-height: 340px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 0 2px var(--metal-brass), var(--shadow-card); }
+.mk-event.is-urgent { box-shadow: 0 0 0 3px var(--accent-primary), var(--shadow-card); }
+.mk-event__art { position: relative; min-height: 300px; background-color: var(--card-tiding); color: var(--on-primary);
+  background-image: repeating-linear-gradient(160deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 5px), radial-gradient(80% 60% at 60% 25%, rgba(255, 220, 160, 0.35), transparent 70%); display: flex; flex-direction: column; justify-content: flex-end; }
+.mk-event__mark { position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-primary); opacity: 0.12; }
+.mk-event__mark .mk-i { width: 180px; height: 180px; }
+.mk-event__figures { position: absolute; inset: var(--space-4) var(--space-4) auto; display: flex; justify-content: space-between; }
+.mk-event__plate { margin: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: rgba(30, 22, 15, 0.78); color: var(--ink-light); }
+.mk-event__chain { display: block; font: 500 11px/14px var(--font-ui); color: var(--warning-on-binding); }
+.mk-event__body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.mk-event__text { margin: 0; font: 400 15px/22px var(--font-narrative); color: var(--ink); }
+.mk-dropcap { float: left; margin: 2px 6px 0 0; font: 800 52px/44px var(--font-narrative); color: var(--accent-primary); text-shadow: 1px 1px 0 var(--metal-gold); }
+.mk-event__note { display: flex; gap: var(--space-2); align-items: center; font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+.mk-chronicle-seal { display: inline-grid; place-items: center; width: 40px; height: 40px; color: var(--accent-primary); position: relative; flex: none; }
+.mk-chronicle-seal .mk-i { width: 40px; height: 40px; }
+.mk-chronicle-seal b { position: absolute; font: 700 10px/1 var(--font-display); color: var(--on-primary); letter-spacing: 0.04em; }
+.mk-option { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: var(--control-primary-h); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--bg-sheet-alt); border: var(--border-hair) solid var(--metal-brass); text-align: left; font: 500 14px/18px var(--font-ui); color: var(--ink); cursor: pointer; }
+.mk-option:active { transform: scale(0.98); }
+.mk-option.is-against { border-left-width: var(--border-hair); }
+.mk-option[disabled] { background: transparent; color: var(--_disabled); border-style: dashed; cursor: not-allowed; }
+.mk-consequences { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font: 600 13px/16px var(--font-ui); font-variant-numeric: tabular-nums; }
+.mk-consequences > span { display: inline-flex; align-items: center; gap: 3px; }
+.mk-consequences .mk-i { width: 16px; height: 16px; }
+.mk-chance { font: 500 11px/14px var(--font-ui); color: var(--_fg-muted); }
+.mk-event__collapse { position: absolute; top: var(--space-2); right: var(--space-2); }
+
+/* ── K48 Рамка «момента» ─────────────────────────────── */
+.mk-moment { position: relative; width: 100%; max-width: 760px; padding: var(--space-8) var(--space-8) var(--space-6); text-align: center; color: var(--ink-light);
+  outline: var(--border-frame) solid var(--metal-gold); outline-offset: -14px; box-shadow: inset 0 0 0 20px var(--bg-binding), inset 0 0 0 21px var(--metal-brass); }
+.mk-moment__corner { position: absolute; width: 34px; height: 34px; color: var(--metal-gold); }
+.mk-moment__corner::before { content: ""; position: absolute; inset: 0; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 16%, 30% 30%, 16% 100%, 0 100%); }
+.mk-moment__corner::after { content: ""; position: absolute; left: 9px; top: 9px; width: 9px; height: 9px; background: var(--accent-primary); transform: rotate(45deg); }
+.mk-moment__corner.tl { top: 6px; left: 6px; } .mk-moment__corner.tr { top: 6px; right: 6px; transform: scaleX(-1); }
+.mk-moment__corner.bl { bottom: 6px; left: 6px; transform: scaleY(-1); } .mk-moment__corner.br { bottom: 6px; right: 6px; transform: scale(-1); }
+.mk-moment__kicker { font: 500 13px/16px var(--font-display); letter-spacing: 0.2em; color: var(--metal-gold); }
+.mk-moment__title { margin: var(--space-2) 0 var(--space-1); font: 700 28px/34px var(--font-display); letter-spacing: 0.02em; }
+.mk-moment__text { max-width: 520px; margin: var(--space-3) auto var(--space-4); font: 400 15px/22px var(--font-narrative); color: var(--ink-light-muted); }
+.mk-moment__cast { display: flex; justify-content: center; align-items: flex-end; gap: var(--space-8); margin: var(--space-4) 0; }
+.mk-moment__arrow { color: var(--metal-gold); font: 400 28px/1 var(--font-display); align-self: center; }
+
+/* ── Метки карты (K50) ─────────────────────────────── */
+.mk-map { position: relative; overflow: hidden; background: var(--map-sea); }
+.mk-map svg.mk-map__land { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mk-map__land .land { fill: var(--map-land); }
+.mk-map-realm { position: absolute; transform: translate(-50%, -50%); font: 500 26px/1 var(--font-display); letter-spacing: 0.15em; color: rgba(30, 26, 22, 0.72); white-space: nowrap; pointer-events: none; }
+.mk-map-county { position: absolute; transform: translate(-50%, -50%); font: 500 12px/14px var(--font-display); letter-spacing: 0.04em; color: var(--ink); white-space: nowrap;
+  text-shadow: 0 0 2px var(--map-land), 0 0 2px var(--map-land), 1px 1px 0 var(--map-land), -1px -1px 0 var(--map-land), 1px -1px 0 var(--map-land), -1px 1px 0 var(--map-land); }
+.mk-map-county::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--ink); vertical-align: 1px; }
+.mk-marker { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
+.mk-marker__flag { display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; border-radius: 4px; background: var(--bg-binding); color: var(--ink-light); font: 600 11px/14px var(--font-ui); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1.5px var(--_c, var(--metal-gold)), var(--shadow-card); }
+.mk-marker__flag svg { width: 18px; height: 22px; }
+.mk-marker__pole { width: 2px; height: 14px; background: var(--bg-binding); }
+.mk-marker--enemy { --_c: var(--primary-on-binding); }
+.mk-marker__route { position: absolute; height: 0; border-top: 3px dotted var(--accent-primary); transform-origin: 0 50%; }
+.mk-siege { position: absolute; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(var(--accent-primary) var(--p, 60%), rgba(30, 26, 22, 0.35) 0); display: grid; place-items: center; }
+.mk-siege::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--bg-binding); }
+.mk-siege .mk-i { position: relative; z-index: 1; width: 18px; height: 18px; color: var(--ink-light); }
+.mk-battle { position: absolute; transform: translate(-50%, -50%); width: 40px; height: 40px; display: grid; place-items: center; color: var(--on-primary); background: var(--accent-primary); clip-path: polygon(50% 0, 62% 30%, 98% 22%, 72% 50%, 98% 78%, 62% 70%, 50% 100%, 38% 70%, 2% 78%, 28% 50%, 2% 22%, 38% 30%); }
+.mk-battle .mk-i { width: 18px; height: 18px; }
+.mk-cluster { position: absolute; transform: translate(-50%, -50%); min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; background: var(--bg-binding); color: var(--ink-light); font: 600 12px/28px var(--font-ui); text-align: center; box-shadow: 0 0 0 1.5px var(--metal-gold); }
+
+/* ── HUD (S-05) ─────────────────────────────── */
+.mk-hud { position: relative; width: 844px; height: 390px; overflow: hidden; border-radius: 28px; box-shadow: 0 0 0 8px #0d0a07; }
+.mk-hud__top { position: absolute; inset: 0 0 auto; height: var(--hud-bar-h); display: flex; align-items: center; gap: 2px; padding: 0 var(--space-4) 0 44px; background: linear-gradient(180deg, rgba(43, 33, 24, 0.96), rgba(43, 33, 24, 0.88)); border-bottom: var(--border-hair) solid var(--metal-brass); color: var(--ink-light); }
+.mk-hud__top .mk-currency { min-height: var(--hud-bar-h); padding: 0 6px; } .mk-hud__top .mk-currency__ico { width: 24px; height: 24px; }
+.mk-hud__date { position: absolute; left: 50%; transform: translateX(-50%); top: 0; height: var(--hud-bar-h); display: flex; align-items: center; }
+.mk-hud__war { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--radius-md); background: var(--bg-binding-alt); box-shadow: 0 0 0 1.5px var(--good-on-binding); font: 600 12px/16px var(--font-ui); }
+.mk-hud__goals { position: absolute; left: 44px; top: 64px; width: 172px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); border: var(--border-hair) solid var(--metal-brass); box-shadow: var(--shadow-card); }
+.mk-hud__goals h4 { margin: 0 0 4px; font: 500 13px/16px var(--font-display); letter-spacing: 0.04em; }
+.mk-hud__goal { font: 400 12px/15px var(--font-ui); margin: 6px 0 2px; display: flex; justify-content: space-between; }
+.mk-hud__scrolls { position: absolute; right: 44px; top: 52px; }
+.mk-hud__modes { position: absolute; right: 44px; bottom: 76px; }
+.mk-hud__bottom { position: absolute; left: 44px; right: 44px; bottom: 12px; display: flex; align-items: flex-end; gap: var(--space-3); }
+.mk-belt { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--bg-binding-alt); border: var(--border-hair) solid var(--metal-brass); }
+.mk-belt__btn { position: relative; width: var(--control-h); height: var(--control-h); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--ink-light); font: 500 9px/11px var(--font-ui); }
+.mk-belt__btn .mk-i { width: 20px; height: 20px; color: var(--metal-gold); }
+.mk-hud__spacer { flex: 1; }
+
+/* ── Обложка и прочее ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .mk-ink__line::before, .mk-ink__quill { animation: none; }
+  .mk-ink__line::before { transform: scaleX(1); }
+  .mk-ink__quill { transform: translateX(176px); }
+  .mk-btn, .mk-toggle__track, .mk-toggle__track::after { transition: none; }
+}
+
+/* ── Иконки (generated from icons.py): .mk-i--<name>, --mk-icon-<name> ── */
+:root {
+  --mk-icon-gold: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm0 2a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15Z%22/%3E%3Cpath fill-rule=%22evenodd%22 d=%22M12 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 0 0 0-11.2Zm-.9 2.4h1.8v2.3h2.3v1.8h-2.3v2.3h-1.8v-2.3H8.8v-1.8h2.3Z%22/%3E%3C/svg%3E");
+  --mk-icon-prestige: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M3 8.2l4.2 3.6L12 4.6l4.8 7.2L21 8.2 19.2 18H4.8Z%22/%3E%3Ccircle cx=%223%22 cy=%227%22 r=%221.4%22/%3E%3Ccircle cx=%2212%22 cy=%223.4%22 r=%221.4%22/%3E%3Ccircle cx=%2221%22 cy=%227%22 r=%221.4%22/%3E%3Cpath d=%22M4.8 19.4h14.4V21H4.8z%22/%3E%3C/svg%3E");
+  --mk-icon-piety: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M12 1.8c2 2.4 2.9 4 2.9 5.4a2.9 2.9 0 0 1-5.8 0c0-1.4.9-3 2.9-5.4Z%22/%3E%3Cpath d=%22M9.6 11.2h4.8V20H9.6z%22/%3E%3Cpath d=%22M6.6 20h10.8v1.8H6.6z%22/%3E%3C/svg%3E");
+  --mk-icon-renown: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M11.09 20.93L10.49 20.81L9.89 20.62L9.31 20.38L8.75 20.08L8.21 19.72L7.69 19.31L7.20 18.85L6.75 18.34L6.32 17.78L5.93 17.18L5.59 16.55L5.28 15.88L5.02 15.19L4.80 14.47L4.63 13.72L4.50 12.97L4.43 12.20L4.40 11.43L4.42 10.66L4.49 9.89L4.61 9.14L4.78 8.40L5.00 7.67L5.26 6.97%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.2%22/%3E%3Cellipse cx=%227.82%22 cy=%2217.61%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-196.0 7.82 17.61%29%22/%3E%3Cellipse cx=%226.01%22 cy=%2219.61%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-260.0 6.01 19.61%29%22/%3E%3Cellipse cx=%226.55%22 cy=%2215.54%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-177.5 6.55 15.54%29%22/%3E%3Cellipse cx=%224.20%22 cy=%2216.87%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-241.5 4.20 16.87%29%22/%3E%3Cellipse cx=%225.83%22 cy=%2212.97%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-161.3 5.83 12.97%29%22/%3E%3Cellipse cx=%223.20%22 cy=%2213.59%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-225.3 3.20 13.59%29%22/%3E%3Cellipse cx=%225.78%22 cy=%2210.17%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-146.2 5.78 10.17%29%22/%3E%3Cellipse cx=%223.08%22 cy=%2210.08%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-210.2 3.08 10.08%29%22/%3E%3Cellipse cx=%226.47%22 cy=%227.47%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-131.0 6.47 7.47%29%22/%3E%3Cellipse cx=%223.88%22 cy=%226.68%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-195.0 3.88 6.68%29%22/%3E%3Cellipse cx=%226.30%22 cy=%224.97%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-150.0 6.30 4.97%29%22/%3E%3Cpath d=%22M12.91 20.93L13.51 20.81L14.11 20.62L14.69 20.38L15.25 20.08L15.79 19.72L16.31 19.31L16.80 18.85L17.25 18.34L17.68 17.78L18.07 17.18L18.41 16.55L18.72 15.88L18.98 15.19L19.20 14.47L19.37 13.72L19.50 12.97L19.57 12.20L19.60 11.43L19.58 10.66L19.51 9.89L19.39 9.14L19.22 8.40L19.00 7.67L18.74 6.97%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.2%22/%3E%3Cellipse cx=%2217.99%22 cy=%2219.61%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-100.0 17.99 19.61%29%22/%3E%3Cellipse cx=%2216.18%22 cy=%2217.61%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-164.0 16.18 17.61%29%22/%3E%3Cellipse cx=%2219.80%22 cy=%2216.87%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-118.5 19.80 16.87%29%22/%3E%3Cellipse cx=%2217.45%22 cy=%2215.54%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-182.5 17.45 15.54%29%22/%3E%3Cellipse cx=%2220.80%22 cy=%2213.59%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-134.7 20.80 13.59%29%22/%3E%3Cellipse cx=%2218.17%22 cy=%2212.97%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-198.7 18.17 12.97%29%22/%3E%3Cellipse cx=%2220.92%22 cy=%2210.08%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-149.8 20.92 10.08%29%22/%3E%3Cellipse cx=%2218.22%22 cy=%2210.17%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-213.8 18.22 10.17%29%22/%3E%3Cellipse cx=%2220.12%22 cy=%226.68%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-165.0 20.12 6.68%29%22/%3E%3Cellipse cx=%2217.53%22 cy=%227.47%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-229.0 17.53 7.47%29%22/%3E%3Cellipse cx=%2217.70%22 cy=%224.97%22 rx=%220.95%22 ry=%222.05%22 transform=%22rotate%28-210.0 17.70 4.97%29%22/%3E%3C/svg%3E");
+  --mk-icon-seal: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M12.00 2.80L12.86 2.20L13.75 2.05L14.55 2.50L15.15 3.35L15.62 4.24L16.15 4.81L16.91 4.99L17.91 4.95L18.96 5.04L19.74 5.51L20.06 6.36L19.97 7.40L19.76 8.38L19.80 9.16L20.27 9.78L21.06 10.40L21.80 11.14L22.10 12.00L21.80 12.86L21.06 13.60L20.27 14.22L19.80 14.84L19.76 15.62L19.97 16.60L20.06 17.64L19.74 18.49L18.96 18.96L17.91 19.05L16.91 19.01L16.15 19.19L15.62 19.76L15.15 20.65L14.55 21.50L13.75 21.95L12.86 21.80L12.00 21.20L11.25 20.53L10.56 20.17L9.78 20.27L8.85 20.65L7.84 20.91L6.95 20.75L6.36 20.06L6.09 19.05L5.94 18.06L5.64 17.34L4.99 16.91L4.03 16.60L3.09 16.16L2.51 15.45L2.50 14.55L2.94 13.60L3.47 12.75L3.70 12.00L3.47 11.25L2.94 10.40L2.50 9.45L2.51 8.55L3.09 7.84L4.03 7.40L4.99 7.09L5.64 6.66L5.94 5.94L6.09 4.95L6.36 3.94L6.95 3.25L7.84 3.09L8.85 3.35L9.78 3.73L10.56 3.83L11.25 3.47L12.00 2.80Z M12.00 7.40L13.18 10.38L16.37 10.58L13.90 12.62L14.70 15.72L12.00 14.00L9.30 15.72L10.10 12.62L7.63 10.58L10.82 10.38Z%22/%3E%3C/svg%3E");
+  --mk-icon-hourglass: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M5.5 2.5h13v2h-1.3c0 3.2-1.9 5-3.7 7.5 1.8 2.5 3.7 4.3 3.7 7.5h1.3v2h-13v-2h1.3c0-3.2 1.9-5 3.7-7.5C8.7 9.5 6.8 7.7 6.8 4.5H5.5Z%22/%3E%3C/svg%3E");
+  --mk-icon-candle-discord: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M12 1.5c2.4 2.7 3.4 4.6 3.4 6.2a3.4 3.4 0 0 1-6.8 0c0-1.6 1-3.5 3.4-6.2Zm0 4.1c-.9 1-1.3 1.8-1.3 2.4a1.3 1.3 0 0 0 2.6 0c0-.6-.4-1.4-1.3-2.4Z%22/%3E%3Cpath d=%22M9.8 12.4h4.4v9.1H9.8z%22/%3E%3C/svg%3E");
+  --mk-icon-emblem-tiding: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M12.00 2.80L12.86 2.20L13.75 2.05L14.55 2.50L15.15 3.35L15.62 4.24L16.15 4.81L16.91 4.99L17.91 4.95L18.96 5.04L19.74 5.51L20.06 6.36L19.97 7.40L19.76 8.38L19.80 9.16L20.27 9.78L21.06 10.40L21.80 11.14L22.10 12.00L21.80 12.86L21.06 13.60L20.27 14.22L19.80 14.84L19.76 15.62L19.97 16.60L20.06 17.64L19.74 18.49L18.96 18.96L17.91 19.05L16.91 19.01L16.15 19.19L15.62 19.76L15.15 20.65L14.55 21.50L13.75 21.95L12.86 21.80L12.00 21.20L11.25 20.53L10.56 20.17L9.78 20.27L8.85 20.65L7.84 20.91L6.95 20.75L6.36 20.06L6.09 19.05L5.94 18.06L5.64 17.34L4.99 16.91L4.03 16.60L3.09 16.16L2.51 15.45L2.50 14.55L2.94 13.60L3.47 12.75L3.70 12.00L3.47 11.25L2.94 10.40L2.50 9.45L2.51 8.55L3.09 7.84L4.03 7.40L4.99 7.09L5.64 6.66L5.94 5.94L6.09 4.95L6.36 3.94L6.95 3.25L7.84 3.09L8.85 3.35L9.78 3.73L10.56 3.83L11.25 3.47L12.00 2.80Z M10.6 7.5h2.8v9h-2.8Z%22/%3E%3C/svg%3E");
+  --mk-icon-emblem-deed: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M12.00 2.50L12.53 2.77L12.97 3.05L13.41 3.33L13.87 3.60L14.32 3.88L14.76 4.15L15.16 4.42L15.51 4.70L15.79 4.97L16.00 5.25L16.12 5.53L16.16 5.80L16.10 6.08L15.96 6.35L15.74 6.62L15.45 6.90L15.11 7.17L15.53 7.45L16.09 7.72L16.63 8.00L17.13 8.27L17.57 8.55L17.95 8.82L18.23 9.10L18.42 9.38L18.49 9.65L18.46 9.93L18.32 10.20L18.07 10.47L17.73 10.75L17.31 11.03L16.82 11.30L16.29 11.58L15.73 11.85L15.92 12.12L16.39 12.40L16.81 12.68L17.16 12.95L17.43 13.22L17.61 13.50L17.68 13.78L17.66 14.05L17.53 14.32L17.31 14.60L17.00 14.88L16.62 15.15L16.18 15.43L15.71 15.70L15.21 15.97L14.71 16.25L14.22 16.52L14.10 16.80L14.18 17.07L14.19 17.35L14.11 17.62L13.94 17.90L13.68 18.17L13.32 18.45L12.83 18.72L12.00 19.00L12.00 19.00L11.17 18.72L10.68 18.45L10.32 18.17L10.06 17.90L9.89 17.62L9.81 17.35L9.82 17.07L9.90 16.80L9.78 16.52L9.29 16.25L8.79 15.97L8.29 15.70L7.82 15.43L7.38 15.15L7.00 14.88L6.69 14.60L6.47 14.32L6.34 14.05L6.32 13.78L6.39 13.50L6.57 13.22L6.84 12.95L7.19 12.68L7.61 12.40L8.08 12.12L8.27 11.85L7.71 11.58L7.18 11.30L6.69 11.03L6.27 10.75L5.93 10.47L5.68 10.20L5.54 9.93L5.51 9.65L5.58 9.38L5.77 9.10L6.05 8.82L6.43 8.55L6.87 8.27L7.37 8.00L7.91 7.72L8.47 7.45L8.89 7.17L8.55 6.90L8.26 6.62L8.04 6.35L7.90 6.08L7.84 5.80L7.88 5.53L8.00 5.25L8.21 4.97L8.49 4.70L8.84 4.42L9.24 4.15L9.68 3.88L10.13 3.60L10.59 3.33L11.03 3.05L11.47 2.77L12.00 2.50Z%22/%3E%3Cpath d=%22M11.2 17h1.6v5.2h-1.6z%22/%3E%3C/svg%3E");
+  --mk-icon-emblem-plot: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M2.2 9.4c0-1.9 1.7-2.8 3.9-2.8 2.8 0 4.2 1.4 5.9 1.4s3.1-1.4 5.9-1.4c2.2 0 3.9.9 3.9 2.8 0 3.9-2.4 7.4-5.6 7.4-2.2 0-3.1-1.7-4.2-1.7s-2 1.7-4.2 1.7c-3.2 0-5.6-3.5-5.6-7.4Zm3.6 1.2c1-1.1 2.9-1.1 3.9.1-1 1.2-2.9 1.2-3.9-.1Zm12.4 0c-1-1.1-2.9-1.1-3.9.1 1 1.2 2.9 1.2 3.9-.1Z%22/%3E%3C/svg%3E");
+  --mk-icon-emblem-council: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M7.5 2.5a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6Zm0 2.3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z%22/%3E%3Cpath d=%22M10.5 10.6l1.6-1.6 9.3 9.3-1.6 1.6-1.2-1.2-1.7 1.7-1.5-1.5 1.7-1.7-1.1-1.1-1.7 1.7-1.5-1.5 1.7-1.7Z%22/%3E%3C/svg%3E");
+  --mk-icon-emblem-martial: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M3.5 3.5h17v7.4c0 5.4-3.8 9-8.5 10.6-4.7-1.6-8.5-5.2-8.5-10.6Zm2 2v5.4c0 4.1 2.8 7 6.5 8.5 3.7-1.5 6.5-4.4 6.5-8.5V5.5Z%22/%3E%3Cpath d=%22M6.6 12.6 12 8.4l5.4 4.2v2.4L12 10.8l-5.4 4.2Z%22/%3E%3C/svg%3E");
+  --mk-icon-emblem-people: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M12 1.8c4.2 0 7.3 4.5 7.3 10.2S16.2 22.2 12 22.2 4.7 17.7 4.7 12 7.8 1.8 12 1.8Zm0 2c-3 0-5.3 3.7-5.3 8.2s2.3 8.2 5.3 8.2 5.3-3.7 5.3-8.2S15 3.8 12 3.8Z%22/%3E%3Ccircle cx=%2212%22 cy=%229.6%22 r=%222.6%22/%3E%3Cpath d=%22M7.9 18.2c.4-3 2-4.8 4.1-4.8s3.7 1.8 4.1 4.8c-1.1 1-2.5 1.6-4.1 1.6s-3-.6-4.1-1.6Z%22/%3E%3C/svg%3E");
+  --mk-icon-emblem-legacy: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M4 5.5h16v6c0 5.3-3.6 8.8-8 10.4-4.4-1.6-8-5.1-8-10.4Zm0 3.3v1.7h16V8.8Z%22/%3E%3Cpath d=%22M7 1.6h2v2.6H7zM11 1.2h2v3h-2zM15 1.6h2v2.6h-2z%22/%3E%3C/svg%3E");
+  --mk-icon-emblem-omen: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M15.50 2.90L16.30 6.56L19.46 4.54L17.44 7.70L21.10 8.50L17.44 9.30L19.46 12.46L16.30 10.44L15.50 14.10L14.70 10.44L11.54 12.46L13.56 9.30L9.90 8.50L13.56 7.70L11.54 4.54L14.70 6.56Z%22/%3E%3Cpath d=%22M2.5 21.5 11 13l1 1-8.5 8.5ZM2 17.2 9.6 11.6l.8 1.1-7.6 5.6ZM6.8 22l5.6-7.6 1.1.8L7.9 22.8Z%22/%3E%3C/svg%3E");
+  --mk-icon-target-county: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M5.5 21.5v-12L4 8.4V3.5h3v2h2v-2h6v2h2v-2h3v4.9l-1.5 1.1v12h-5v-4.6a1.5 1.5 0 0 0-3 0v4.6Z%22/%3E%3C/svg%3E");
+  --mk-icon-target-army: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M4.5 2h1.8v20.5H4.5Z%22/%3E%3Cpath d=%22M6.3 3.5H20l-3.4 4.3L20 12H6.3Z%22/%3E%3C/svg%3E");
+  --mk-icon-target-character: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Ccircle cx=%2212%22 cy=%227.5%22 r=%224.2%22/%3E%3Cpath d=%22M3.8 21.5c.6-5 3.9-8 8.2-8s7.6 3 8.2 8Z%22/%3E%3C/svg%3E");
+  --mk-icon-war: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cg transform=%22rotate%2838 12 12%29%22%3E%3Cpath d=%22M11 1h2v14.2h-2zM12 -.4 13 1h-2Z%22/%3E%3Crect x=%227.8%22 y=%2215%22 width=%228.4%22 height=%221.9%22 rx=%22.7%22/%3E%3Crect x=%2211.2%22 y=%2216.9%22 width=%221.6%22 height=%223.6%22/%3E%3Ccircle cx=%2212%22 cy=%2221.6%22 r=%221.5%22/%3E%3C/g%3E%3Cg transform=%22rotate%28-38 12 12%29%22%3E%3Cpath d=%22M11 1h2v14.2h-2zM12 -.4 13 1h-2Z%22/%3E%3Crect x=%227.8%22 y=%2215%22 width=%228.4%22 height=%221.9%22 rx=%22.7%22/%3E%3Crect x=%2211.2%22 y=%2216.9%22 width=%221.6%22 height=%223.6%22/%3E%3Ccircle cx=%2212%22 cy=%2221.6%22 r=%221.5%22/%3E%3C/g%3E%3C/svg%3E");
+  --mk-icon-menu: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M3.5 6h17v2h-17zM3.5 11h17v2h-17zM3.5 16h17v2h-17z%22/%3E%3C/svg%3E");
+  --mk-icon-close: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22m5.6 4.2 6.4 6.4 6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4Z%22/%3E%3C/svg%3E");
+  --mk-icon-back: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M15.6 3.6 17 5l-7 7 7 7-1.4 1.4L7.2 12Z%22/%3E%3C/svg%3E");
+  --mk-icon-collapse: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M3.6 8.4 5 7l7 7 7-7 1.4 1.4-8.4 8.4Z%22/%3E%3C/svg%3E");
+  --mk-icon-pause: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z%22/%3E%3C/svg%3E");
+  --mk-icon-play: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M7 4.2 19.5 12 7 19.8Z%22/%3E%3C/svg%3E");
+  --mk-icon-skip: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M3.5 4.5 12 12l-8.5 7.5ZM12 4.5l8.5 7.5-8.5 7.5Z%22/%3E%3C/svg%3E");
+  --mk-icon-info: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm-1.1 7.8h2.2V17h-2.2Zm1.1-4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Z%22/%3E%3C/svg%3E");
+  --mk-icon-warning: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M12 2.5 22.5 20.5h-21Zm-1.1 6.3v6h2.2v-6Zm1.1 7.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z%22/%3E%3C/svg%3E");
+  --mk-icon-up: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M12 5 20 18H4Z%22/%3E%3C/svg%3E");
+  --mk-icon-down: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M12 19 4 6h16Z%22/%3E%3C/svg%3E");
+  --mk-icon-check: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M9.3 17.6 3.6 11.9 5 10.5l4.3 4.3 9.7-9.7 1.4 1.4Z%22/%3E%3C/svg%3E");
+  --mk-icon-cross: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22m6 4.6 6 6 6-6 1.4 1.4-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6Z%22/%3E%3C/svg%3E");
+  --mk-icon-lock: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22/%3E%3Crect x=%225.5%22 y=%2210%22 width=%2213%22 height=%2211.5%22 rx=%221.5%22/%3E%3C/svg%3E");
+  --mk-icon-quill: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M21 2.8C13.6 3.4 8.4 8.6 6.9 15.2L5.3 21.4l1.5-.5C8.3 16.3 11.4 12.6 15.6 10.6c-2.7.2-4.8 1.4-6.4 3.1C10.9 9 15.4 5.1 21 2.8Z%22/%3E%3C/svg%3E");
+  --mk-icon-map: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M2.5 5.2 8.8 3l6.4 2.2L21.5 3v15.8L15.2 21l-6.4-2.2-6.3 2.2Zm7.3.2v11.5l4.4 1.6V7Z%22/%3E%3C/svg%3E");
+}
+.mk-i--gold { --mk-icon: var(--mk-icon-gold); }
+.mk-i--prestige { --mk-icon: var(--mk-icon-prestige); }
+.mk-i--piety { --mk-icon: var(--mk-icon-piety); }
+.mk-i--renown { --mk-icon: var(--mk-icon-renown); }
+.mk-i--seal { --mk-icon: var(--mk-icon-seal); }
+.mk-i--hourglass { --mk-icon: var(--mk-icon-hourglass); }
+.mk-i--candle-discord { --mk-icon: var(--mk-icon-candle-discord); }
+.mk-i--emblem-tiding { --mk-icon: var(--mk-icon-emblem-tiding); }
+.mk-i--emblem-deed { --mk-icon: var(--mk-icon-emblem-deed); }
+.mk-i--emblem-plot { --mk-icon: var(--mk-icon-emblem-plot); }
+.mk-i--emblem-council { --mk-icon: var(--mk-icon-emblem-council); }
+.mk-i--emblem-martial { --mk-icon: var(--mk-icon-emblem-martial); }
+.mk-i--emblem-people { --mk-icon: var(--mk-icon-emblem-people); }
+.mk-i--emblem-legacy { --mk-icon: var(--mk-icon-emblem-legacy); }
+.mk-i--emblem-omen { --mk-icon: var(--mk-icon-emblem-omen); }
+.mk-i--target-county { --mk-icon: var(--mk-icon-target-county); }
+.mk-i--target-army { --mk-icon: var(--mk-icon-target-army); }
+.mk-i--target-character { --mk-icon: var(--mk-icon-target-character); }
+.mk-i--war { --mk-icon: var(--mk-icon-war); }
+.mk-i--menu { --mk-icon: var(--mk-icon-menu); }
+.mk-i--close { --mk-icon: var(--mk-icon-close); }
+.mk-i--back { --mk-icon: var(--mk-icon-back); }
+.mk-i--collapse { --mk-icon: var(--mk-icon-collapse); }
+.mk-i--pause { --mk-icon: var(--mk-icon-pause); }
+.mk-i--play { --mk-icon: var(--mk-icon-play); }
+.mk-i--skip { --mk-icon: var(--mk-icon-skip); }
+.mk-i--info { --mk-icon: var(--mk-icon-info); }
+.mk-i--warning { --mk-icon: var(--mk-icon-warning); }
+.mk-i--up { --mk-icon: var(--mk-icon-up); }
+.mk-i--down { --mk-icon: var(--mk-icon-down); }
+.mk-i--check { --mk-icon: var(--mk-icon-check); }
+.mk-i--cross { --mk-icon: var(--mk-icon-cross); }
+.mk-i--lock { --mk-icon: var(--mk-icon-lock); }
+.mk-i--quill { --mk-icon: var(--mk-icon-quill); }
+.mk-i--map { --mk-icon: var(--mk-icon-map); }

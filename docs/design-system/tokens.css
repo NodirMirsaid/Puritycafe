@@ -1,0 +1,190 @@
+/* Medieval Kingdoms — generated from tokens.json */
+@font-face { font-family: "Alegreya SC"; src: url("fonts/AlegreyaSC-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya SC"; src: url("fonts/AlegreyaSC-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya SC"; src: url("fonts/AlegreyaSC-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya"; src: url("fonts/Alegreya-Variable.woff2") format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya"; src: url("fonts/Alegreya-Italic-Variable.woff2") format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Noto Sans"; src: url("fonts/NotoSans-Variable.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; font-feature-settings: "tnum" 1; }
+:root, [data-theme="base"] {
+  --bg-binding: #2B2118;
+  --bg-binding-alt: #3A2D22;
+  --bg-sheet: #EFE3C8;
+  --bg-sheet-alt: #E2D2AE;
+  --scrim: rgba(20, 15, 10, 0.5);
+  --ink: #1E1A16;
+  --ink-muted: #5A4E40;
+  --ink-light: #F4EBD8;
+  --ink-light-muted: #CDBFA3;
+  --ink-link: #2A5785;
+  --metal-gold: #C99A3B;
+  --metal-brass: #9C7B45;
+  --metal-silver: #A9A9A2;
+  --metal-bronze: #A0693A;
+  --accent-primary: #B4332A;
+  --on-primary: #FBF4E4;
+  --accent-positive: #3F7A4A;
+  --accent-info: #2F5D8A;
+  --accent-warning: #C7862E;
+  --accent-intrigue: #6B3A6B;
+  --state-disabled: #8A8478;
+  --positive-ink: #2E6038;
+  --warning-ink: #7A4D10;
+  --disabled-ink: #655E53;
+  --primary-on-binding: #E0644F;
+  --positive-on-binding: #7FB98A;
+  --info-on-binding: #8FB4DC;
+  --warning-on-binding: #E3A64F;
+  --intrigue-on-binding: #C79AC7;
+  --good: var(--positive-ink);
+  --bad: var(--accent-primary);
+  --good-on-binding: var(--positive-on-binding);
+  --bad-on-binding: var(--primary-on-binding);
+  --focus-ring: #E0B456;
+  --focus-ring-sheet: #1F4F86;
+  --card-tiding: var(--accent-primary);
+  --card-deed: var(--accent-warning);
+  --card-plot: #2C4A3A;
+  --card-council: var(--accent-info);
+  --card-martial: #4A4D50;
+  --card-people: #6E5134;
+  --card-legacy: var(--metal-gold);
+  --card-omen: #1F2B48;
+  --rarity-common: var(--metal-bronze);
+  --rarity-notable: var(--metal-silver);
+  --rarity-glorious: var(--metal-gold);
+  --rarity-unique: #5B1F45;
+  --her-or: #D8A93F;
+  --her-argent: #EEE8DA;
+  --her-gules: #B42E28;
+  --her-azure: #2B5A97;
+  --her-vert: #2F7543;
+  --her-sable: #1E1A16;
+  --her-purpure: #6B356D;
+  --map-sea: #BCC3B4;
+  --map-land: #E6D7B5;
+  --realm-wessex: #B9614A;
+  --realm-mercia: #6F8F5E;
+  --realm-northumbria: #5F7FA0;
+  --realm-alba: #8E6C9E;
+  --realm-east-anglia: #B48A45;
+  --shadow-card: 0 1px 0 #1A140F, 0 6px 14px rgba(20, 14, 8, 0.45);
+  --shadow-sheet: 0 -2px 0 #1A140F, 0 -10px 24px rgba(20, 14, 8, 0.4);
+  --shadow-emboss: inset 0 1px 0 rgba(255, 240, 200, 0.35), inset 0 -2px 0 rgba(40, 10, 6, 0.35);
+}
+[data-theme="contrast"] {
+  --bg-binding: #1A130D;
+  --bg-binding-alt: #271D15;
+  --bg-sheet: #F6EEDC;
+  --bg-sheet-alt: #ECE0C4;
+  --scrim: rgba(12, 9, 6, 0.88);
+  --ink: #0E0B08;
+  --ink-muted: #3A3128;
+  --ink-light: #FFFDF7;
+  --ink-light-muted: #EDE3CC;
+  --ink-link: #173F66;
+  --metal-gold: #E0B456;
+  --metal-brass: #C9A86A;
+  --accent-primary: #9E2219;
+  --positive-ink: #1F4A28;
+  --warning-ink: #5C3A0A;
+  --disabled-ink: #4A443B;
+  --primary-on-binding: #FF8C78;
+  --positive-on-binding: #A6DDB0;
+  --info-on-binding: #B9D5F2;
+  --warning-on-binding: #F5C57A;
+  --intrigue-on-binding: #E2C2E2;
+  --good: var(--positive-ink);
+  --bad: var(--accent-primary);
+  --good-on-binding: var(--positive-on-binding);
+  --bad-on-binding: var(--primary-on-binding);
+  --focus-ring: #FFD36B;
+  --focus-ring-sheet: #0B2E57;
+  --card-tiding: var(--accent-primary);
+  --card-deed: var(--accent-warning);
+  --card-council: var(--accent-info);
+  --card-legacy: var(--metal-gold);
+  --rarity-common: var(--metal-bronze);
+  --rarity-notable: var(--metal-silver);
+  --rarity-glorious: var(--metal-gold);
+  --shadow-card: 0 0 0 2px #FFFDF7;
+  --shadow-sheet: 0 -2px 0 #FFFDF7;
+}
+[data-theme="deutan"] {
+  --good: var(--accent-info);
+  --bad: var(--warning-ink);
+  --good-on-binding: var(--info-on-binding);
+  --bad-on-binding: var(--warning-on-binding);
+  --card-tiding: var(--accent-primary);
+  --card-deed: var(--accent-warning);
+  --card-council: var(--accent-info);
+  --card-legacy: var(--metal-gold);
+  --rarity-common: var(--metal-bronze);
+  --rarity-notable: var(--metal-silver);
+  --rarity-glorious: var(--metal-gold);
+}
+[data-theme="tritan"] {
+  --accent-info: #2E5B3C;
+  --accent-warning: #E08A72;
+  --warning-ink: #9E2F22;
+  --info-on-binding: #8CC79C;
+  --warning-on-binding: #EE8A78;
+  --good: var(--positive-ink);
+  --bad: var(--accent-primary);
+  --good-on-binding: var(--positive-on-binding);
+  --bad-on-binding: var(--primary-on-binding);
+  --card-tiding: var(--accent-primary);
+  --card-deed: var(--accent-warning);
+  --card-council: var(--accent-info);
+  --card-legacy: var(--metal-gold);
+  --rarity-common: var(--metal-bronze);
+  --rarity-notable: var(--metal-silver);
+  --rarity-glorious: var(--metal-gold);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-medallion: 50%;
+  --target-min: 44px;
+  --control-h: 48px;
+  --control-primary-h: 56px;
+  --hud-bar-h: 40px;
+  --header-h: 56px;
+  --scroll-tile: 56px;
+  --hand-card-w: 112px;
+  --tablet-panel-w: 380px;
+  --border-hair: 1px;
+  --border-control: 2px;
+  --border-frame: 3px;
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --duration-moment: 1800ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --font-display: "Alegreya SC", "PT Serif", Georgia, serif;
+  --font-narrative: Alegreya, "PT Serif", Georgia, serif;
+  --font-ui: "Noto Sans", "PT Sans", system-ui, sans-serif;
+}
+.display { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: 0.02em; }
+.title { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 500; }
+.event-title { font-family: var(--font-display); font-size: 20px; line-height: 26px; font-weight: 700; }
+.heading { font-family: var(--font-display); font-size: 18px; line-height: 24px; font-weight: 500; }
+.card-title { font-family: var(--font-display); font-size: 15px; line-height: 18px; font-weight: 700; letter-spacing: 0.01em; }
+.map-realm { font-family: var(--font-display); font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: 0.15em; }
+.map-county { font-family: var(--font-display); font-size: 12px; line-height: 14px; font-weight: 500; letter-spacing: 0.04em; }
+.dropcap { font-family: var(--font-narrative); font-size: 52px; line-height: 44px; font-weight: 800; }
+.narrative { font-family: var(--font-narrative); font-size: 15px; line-height: 22px; font-weight: 400; }
+.quote { font-family: var(--font-narrative); font-size: 15px; line-height: 22px; font-weight: 400; font-style: italic; }
+.body { font-family: var(--font-ui); font-size: 14px; line-height: 20px; font-weight: 400; }
+.label { font-family: var(--font-ui); font-size: 13px; line-height: 16px; font-weight: 500; }
+.number { font-family: var(--font-ui); font-size: 14px; line-height: 16px; font-weight: 600; }
+.caption { font-family: var(--font-ui); font-size: 11px; line-height: 14px; font-weight: 400; }
