@@ -59,6 +59,7 @@ internal static class WorldFixture
 
         ref DynastyRow d = ref w.Dynasties.Get(dyn);
         d.Head = king;
+        d.MemberCountAlive = 2;
         w.Houses.Get(house).Head = king;
 
         TitleId kingdom = w.Titles.Create(new TitleRow { ContentKey = Fnv1a64.Hash("kgd.wessex"), Tier = TitleTier.Kingdom, Holder = king });

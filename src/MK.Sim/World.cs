@@ -21,7 +21,7 @@ namespace MK.Sim
     public sealed class World
     {
         /// <summary>Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes.</summary>
-        public const int HashLayoutVersion = 2;
+        public const int HashLayoutVersion = 3;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -62,6 +62,12 @@ namespace MK.Sim
 
         /// <summary>Ruler data (treasury, realm settings) keyed by character.</summary>
         public RulerTable Rulers { get; } = new RulerTable(64);
+
+        /// <summary>Personal names (<see cref="CharacterRow.Name"/> indexes into it; hashed, tag 9).</summary>
+        public NameTable Names { get; } = new NameTable();
+
+        /// <summary>Current pregnancies (DYN-01; hashed, tag 10).</summary>
+        public PregnancyTable Pregnancies { get; } = new PregnancyTable();
 
         /// <summary>Derived reverse indexes (not hashed).</summary>
         public WorldIndexes Indexes { get; } = new WorldIndexes();
@@ -180,7 +186,9 @@ namespace MK.Sim
         /// <summary>
         /// Deterministic xxHash64 of the whole state (07 §4.4). Canonical order: layout version, seed, date,
         /// then tables in a fixed order (characters, dynasties, houses, titles, counties, holdings, armies),
-        /// then the ruler side table (tag 8, <see cref="RulerTable.AppendTo"/>). Derived indexes are excluded.
+        /// then the ruler side table (tag 8, <see cref="RulerTable.AppendTo"/>), the name table (tag 9,
+        /// <see cref="NameTable.AppendTo"/>) and the pregnancies (tag 10, <see cref="PregnancyTable.AppendTo"/>).
+        /// Derived indexes are excluded.
         /// For each table: a tag, the slot count, every slot's generation and liveness, the row of every live
         /// slot (<see cref="IHashableRow.AppendTo"/>), and the free list (it determines future handles).
         /// Dead rows are excluded (they are zeroed on delete anyway).
@@ -200,6 +208,10 @@ namespace MK.Sim
             AppendTable(hash, 7, Armies);
             hash.Append((byte)8);
             Rulers.AppendTo(hash);
+            hash.Append((byte)9);
+            Names.AppendTo(hash);
+            hash.Append((byte)10);
+            Pregnancies.AppendTo(hash);
             return hash.Finish();
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MK.Content.Dates;
 using MK.Content.Loading;
 using MK.Content.Model;
 using MK.Content.Validation;
@@ -8,6 +9,7 @@ using MK.Core.Entities;
 using MK.Core.Hashing;
 using MK.Sim.Balance;
 using MK.Sim.Economy;
+using MK.Sim.Life;
 using MK.Sim.State;
 
 namespace MK.Sim.Loading
@@ -71,6 +73,12 @@ namespace MK.Sim.Loading
         /// <summary>Validation report of the pack (no blocking errors, warnings possible).</summary>
         public ValidationReport Report { get; }
 
+        /// <summary>
+        /// Historical births, arrivals, dated marriages, name pools and leading names prepared for the life cycle
+        /// (<see cref="LifeSettings"/>); not part of the world hash.
+        /// </summary>
+        public LifeContent Life { get; } = new LifeContent();
+
         /// <summary>Character records of the pack that are not in the day-0 world (historical births and arrivals, 12 §1.5.3–1.5.4).</summary>
         public int DeferredCharacters { get; internal set; }
 
@@ -98,8 +106,27 @@ namespace MK.Sim.Loading
         /// <summary>Content ID of a title handle.</summary>
         public string ContentId(TitleId id) => id.Index < _titleIds.Count ? _titleIds[id.Index] : string.Empty;
 
-        /// <summary>Russian display name of a character.</summary>
-        public string Name(CharacterId id) => id.Index < _characterNames.Count ? _characterNames[id.Index] : string.Empty;
+        /// <summary>
+        /// Russian display name of a character: the content name of a day-0 character; for a character that
+        /// entered during play, the content name of a historical birth or arrival, or the given name from
+        /// <see cref="World.Names"/> («Рождённый в летописи»; empty when unnamed).
+        /// </summary>
+        public string Name(CharacterId id)
+        {
+            if (id.Index < _characterNames.Count && _characterNames[id.Index].Length > 0 && World.Characters.Contains(id) && World.Characters.Get(id).ContentKey == Fnv1a64.Hash(_characterIds[id.Index]))
+            {
+                return _characterNames[id.Index];
+            }
+
+            if (!World.Characters.Contains(id))
+            {
+                return string.Empty;
+            }
+
+            ref CharacterRow c = ref World.Characters.Get(id);
+            string display = c.ContentKey != 0 ? Life.DisplayName(c.ContentKey) : string.Empty;
+            return display.Length > 0 ? display : World.Names[c.Name];
+        }
 
         /// <summary>Russian display name of a title in the pack era.</summary>
         public string Name(TitleId id) => id.Index < _titleNames.Count ? _titleNames[id.Index] : string.Empty;
@@ -222,6 +249,7 @@ namespace MK.Sim.Loading
 
         private sealed class Builder
         {
+
             private readonly ContentPack _pack;
             private readonly BalanceTables _balance;
             private readonly StartRules _start;
@@ -257,6 +285,7 @@ namespace MK.Sim.Loading
                 }
 
                 CreateDynastiesAndHouses();
+                PrepareNames();
                 CreateCharacters();
                 CreateTitles();
                 CreateCounties();
@@ -265,6 +294,7 @@ namespace MK.Sim.Loading
                 FinishDynasties();
                 _w.RebuildIndexes();
                 SetUpRealms();
+                PrepareLife();
 
                 if (_options.CheckInvariants)
                 {
@@ -376,7 +406,9 @@ namespace MK.Sim.Loading
                     {
                         ContentKey = Key(c.Id),
                         Birth = c.Birth.Game ?? default(GameDate),
-                        Flags = CharacterFlags.Historical | (c.Sex == Sex.Female ? CharacterFlags.Female : CharacterFlags.None),
+                        Flags = CharacterFlags.Historical | (c.Sex == Sex.Female ? CharacterFlags.Female : CharacterFlags.None)
+                            | (c.Clergy != null ? CharacterFlags.Clergy : CharacterFlags.None),
+                        Name = GivenNameIndex(c.Names.Ru, c.Category, c.Dynasty, c.Culture, c.Sex),
                         House = HouseOf(c),
                         Faith = IndexOf(ReferenceData.Faiths, c.Faith),
                         Culture = IndexOf(ReferenceData.Cultures, c.Culture),
@@ -408,6 +440,188 @@ namespace MK.Sim.Loading
                     CharacterId id = _w.Characters.Create(row);
                     _r.AddCharacter(c.Id, c.Names.Ru, id);
                 }
+            }
+
+            // Name pools by culture index and leading names by dynasty (12 §1.5.1, 09 §C.0.3).
+            private void PrepareNames()
+            {
+                foreach (DynastyRecord d in _pack.Dynasties)
+                {
+                    _r.Life.SetLeitNames(_r.Dynasty(d.Id), d.LeitNames);
+                }
+
+                foreach (NameRecord n in _pack.NamePools)
+                {
+                    ushort culture = IndexOf(ReferenceData.Cultures, n.Culture);
+                    if (culture == 0)
+                    {
+                        continue;
+                    }
+
+                    int band = n.FrequencyBand == FrequencyBand.High ? 0 : (n.FrequencyBand == FrequencyBand.Mid ? 1 : 2);
+                    _r.Life.AddPoolName(culture, new PoolName
+                    {
+                        Ru = n.NameRu,
+                        Female = n.Sex == Sex.Female,
+                        FirstAttested = n.FirstAttested,
+                        LastAttested = n.LastAttested,
+                        Band = band,
+                        RoyalOnly = n.RoyalOnly,
+                    });
+                }
+            }
+
+            // Given name of a historical person (12 §1.5.2 "имя предка"): unnamed persons have none.
+            private ushort GivenNameIndex(string ru, CharacterCategory category, string? dynasty, string? culture, Sex sex)
+            {
+                if (category == CharacterCategory.HistoricalUnnamed)
+                {
+                    return 0;
+                }
+
+                string? given = GivenName(ru, dynasty, culture, sex);
+                return given == null ? (ushort)0 : _w.Names.Intern(given);
+            }
+
+            private string? GivenName(string ru, string? dynasty, string? culture, Sex sex)
+            {
+                var known = new List<string>();
+                if (dynasty != null)
+                {
+                    known.AddRange(_r.Life.LeitNames(_r.Dynasty(dynasty)));
+                }
+
+                foreach (PoolName p in _r.Life.Pool(IndexOf(ReferenceData.Cultures, culture)))
+                {
+                    if (p.Female == (sex == Sex.Female))
+                    {
+                        known.Add(p.Ru);
+                    }
+                }
+
+                return LifeContent.ExtractGivenName(ru, known);
+            }
+
+            // Historical births, arrivals, dated marriages (12 §1.5.3–1.5.4) for the life cycle.
+            private void PrepareLife()
+            {
+                LifeContent life = _r.Life;
+                life.StartDate = _date;
+                foreach (BirthArrivalRecord b in _pack.BirthsArrivals)
+                {
+                    ulong key = Key(b.Id);
+                    life.SetDisplayName(key, b.Names.Ru);
+                    HouseId house = b.House != null ? _r.House(b.House) : HouseId.None;
+                    ushort culture = IndexOf(ReferenceData.Cultures, b.Culture);
+                    ushort faith = IndexOf(ReferenceData.Faiths, b.Faith);
+                    string? given = GivenName(b.Names.Ru, b.Dynasty, b.Culture, b.Sex);
+                    bool female = b.Sex == Sex.Female;
+                    bool clergy = b.Clergy != null || b.Role == ArrivalRole.Bishop || b.Role == ArrivalRole.Abbot || b.Role == ArrivalRole.Cleric;
+                    if (b.Kind == BirthArrivalKind.Birth)
+                    {
+                        HistDate? window = b.BirthWindow;
+                        GameDate? target = window?.Game;
+                        GameDate? last = window?.Edtf.Latest;
+                        if (target == null || last == null || b.Father == null || b.Mother == null)
+                        {
+                            continue; // the validator reports such records; they cannot be born
+                        }
+
+                        DynastyId dyn = house.IsNone ? (b.Dynasty != null ? _r.Dynasty(b.Dynasty) : DynastyId.None) : _w.Houses.Get(house).Dynasty;
+                        if (dyn.IsNone)
+                        {
+                            CharacterId father = _r.Character(b.Father);
+                            dyn = father.IsNone ? DynastyId.None : LifeRules.DynastyOf(_w, father);
+                        }
+
+                        life.Births.Add(new HistoricalBirthEntry
+                        {
+                            Id = b.Id,
+                            Key = key,
+                            Female = female,
+                            GivenName = given,
+                            DisplayRu = b.Names.Ru,
+                            FatherKey = Key(b.Father),
+                            MotherKey = Key(b.Mother),
+                            AttestedUnion = HasNonMarriageUnion(b.Father, b.Mother),
+                            House = house,
+                            Dynasty = dyn,
+                            Culture = culture,
+                            Faith = faith,
+                            Clergy = clergy,
+                            Target = target.Value,
+                            WindowEnd = last.Value,
+                        });
+                    }
+                    else
+                    {
+                        GameDate? appears = b.Appearance?.DefaultGameDate;
+                        if (appears == null)
+                        {
+                            continue;
+                        }
+
+                        life.Arrivals.Add(new ArrivalEntry
+                        {
+                            Id = b.Id,
+                            Key = key,
+                            Female = female,
+                            GivenName = given,
+                            DisplayRu = b.Names.Ru,
+                            Birth = b.Birth?.Game,
+                            Appears = appears.Value,
+                            Role = b.Role,
+                            House = house,
+                            Culture = culture,
+                            Faith = faith,
+                            Location = b.Location != null ? _r.County(b.Location) : CountyId.None,
+                            Clergy = clergy,
+                        });
+                    }
+                }
+
+                // Marriages attested with a start after day 0 (each pair once, from the husband's record).
+                foreach (CharacterRecord c in _pack.Characters)
+                {
+                    if (c.Sex != Sex.Male)
+                    {
+                        continue;
+                    }
+
+                    foreach (SpouseLink link in c.Spouses)
+                    {
+                        GameDate? from = link.From?.DefaultGameDate;
+                        if (from == null || from.Value <= _date || !string.Equals(link.Type, "marriage", StringComparison.Ordinal))
+                        {
+                            continue;
+                        }
+
+                        life.Marriages.Add(new HistoricalMarriageEntry { Husband = Key(c.Id), Wife = Key(link.Id), On = from.Value });
+                    }
+                }
+            }
+
+            // A union between the parents attested in the content other than a marriage (12 §1.5.3 «засвидетельствованная связь»).
+            private bool HasNonMarriageUnion(string father, string mother)
+            {
+                foreach (CharacterRecord c in _pack.Characters)
+                {
+                    if (!string.Equals(c.Id, father, StringComparison.Ordinal) && !string.Equals(c.Id, mother, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    string other = string.Equals(c.Id, father, StringComparison.Ordinal) ? mother : father;
+                    foreach (SpouseLink link in c.Spouses)
+                    {
+                        if (string.Equals(link.Id, other, StringComparison.Ordinal) && !string.Equals(link.Type, "marriage", StringComparison.Ordinal))
+                        {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
             }
 
             private static TitleTier Tier(TitleRank rank)

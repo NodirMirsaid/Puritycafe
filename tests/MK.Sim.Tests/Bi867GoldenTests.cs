@@ -1,13 +1,15 @@
 using System.Globalization;
 using System.Text;
 using MK.Core;
+using MK.Sim.Life;
 using MK.Sim.Loading;
 
 namespace MK.Sim.Tests;
 
 /// <summary>
 /// Golden test "bi-867, seed 42, 10 years" (SIM-07, 07 §16.3): the day-0 world from content/bi-867 with the
-/// balance tables of balance/, no commands, hashed every 1 January. Any change of content, balance, loader or
+/// balance tables of balance/ and the life cycle in the default «Летопись» mode (DYN-01, the same run as
+/// <c>mk-sim --scenario bi-867</c>), no commands, hashed every 1 January. Any change of content, balance, loader or
 /// rules changes the hashes; update the golden file only together with the intended change (docs/dev/README.md,
 /// "Golden-тесты"): run with MK_UPDATE_GOLDEN=1 or copy the "actual" block from the failure message.
 /// </summary>
@@ -18,12 +20,12 @@ public class Bi867GoldenTests
 
     private static string GoldenFile => Path.Combine(TestPaths.GoldenDir, "bi867_seed42_10y.txt");
 
-    internal static (List<KeyValuePair<int, ulong>> Years, ulong Day0, ulong Final, Simulation Sim) Run(ulong seed = Seed, int batch = 30, bool checkInvariants = false)
+    internal static (List<KeyValuePair<int, ulong>> Years, ulong Day0, ulong Final, Simulation Sim) Run(ulong seed = Seed, int batch = 30, bool checkInvariants = false, int years = Years)
     {
         LoadedWorld lw = WorldLoaderTests.LoadBi867(seed);
         ulong day0 = lw.World.ComputeHash();
-        var sim = new Simulation(lw.World, TestPaths.Balance) { CheckInvariantsEveryTick = checkInvariants };
-        GameDate end = GameDate.FromYmd(lw.World.Date.Year + Years, 1, 1);
+        var sim = new Simulation(lw.World, TestPaths.Balance, new LifeSettings(TestPaths.Demography, new LifeOptions(), lw.Life)) { CheckInvariantsEveryTick = checkInvariants };
+        GameDate end = GameDate.FromYmd(lw.World.Date.Year + years, 1, 1);
         while (sim.World.Date < end)
         {
             sim.AdvanceDays(Math.Min(batch, end - sim.World.Date));

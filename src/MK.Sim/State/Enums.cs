@@ -32,6 +32,9 @@ namespace MK.Sim.State
 
         /// <summary>Hidden from the player UI.</summary>
         Hidden = 1u << 7,
+
+        /// <summary>Cleric (bishop, abbot, priest; content <c>clergy</c> block or arrival role): does not inherit titles and is not matched in marriages.</summary>
+        Clergy = 1u << 8,
     }
 
     /// <summary>Title tier of the simulation (07 §5.2.4: count / duke / king / emperor).</summary>

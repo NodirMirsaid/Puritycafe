@@ -1,0 +1,207 @@
+using MK.Content.Loading;
+using MK.Content.Model;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Core.Hashing;
+using MK.Sim.Life;
+using MK.Sim.Loading;
+using MK.Sim.State;
+
+namespace MK.Sim.Tests.Life;
+
+/// <summary>
+/// Historical births, arrivals, marriages and deaths (12 §1.5.3, §1.5.4, §1.6). bi-867 has no births and
+/// arrivals of its own yet, so the records of the _sample pack are put on top of it.
+/// </summary>
+public class HistoryTests
+{
+    private static readonly Lazy<LoadResult> Bi867 = new(() => ContentLoader.Load(TestPaths.ContentDir, "bi-867"));
+    private static readonly Lazy<LoadResult> Sample = new(() => ContentLoader.Load(TestPaths.ContentDir, "_sample"));
+
+    private static LoadedWorld LoadWithSampleHistory()
+    {
+        ContentPack pack = Bi867.Value.Pack! with { BirthsArrivals = Sample.Value.Pack!.BirthsArrivals, NamePools = Sample.Value.Pack!.NamePools };
+        return WorldLoader.Build(pack, Bi867.Value.Sources, TestPaths.Balance, TestPaths.Start867, new WorldLoadOptions { Seed = 42 });
+    }
+
+    private static CharacterId ByKey(World w, string id)
+    {
+        ulong key = Fnv1a64.Hash(id);
+        foreach (CharacterId c in w.Characters)
+        {
+            if (w.Characters.Get(c).ContentKey == key)
+            {
+                return c;
+            }
+        }
+
+        return CharacterId.None;
+    }
+
+    private static Simulation Sim(LoadedWorld lw, LifeOptions options)
+        => new(lw.World, TestPaths.Balance, new LifeSettings(LifeWorld.Tables(LifeWorld.Immortal), options, lw.Life)) { CheckInvariantsEveryTick = true };
+
+    [Fact]
+    public void Loader_ReadsBirthsArrivalsAndPools()
+    {
+        LoadedWorld lw = LoadWithSampleHistory();
+        Assert.Equal(new[] { "ch.aethelflaed", "ch.edward_elder" }, lw.Life.Births.Select(b => b.Id).ToArray());
+        Assert.Equal(new[] { "ch.guthrum", "ch.asser" }, lw.Life.Arrivals.Select(b => b.Id).ToArray());
+        Assert.Equal("Этельфлед", lw.Life.Births[0].GivenName);
+        Assert.True(lw.Life.Births[0].Female);
+        Assert.Equal(870, lw.Life.Births[0].Target.Year);
+        Assert.Equal(GameDate.FromYmd(851, 7, 1), lw.Life.Arrivals[0].Birth);
+        Assert.Equal(871, lw.Life.Arrivals[0].Appears.Year);
+        Assert.Equal(885, lw.Life.Arrivals[1].Appears.Year);
+        Assert.NotEqual(0, lw.Life.Arrivals[0].Culture);
+    }
+
+    [Fact]
+    public void HistoricalBirth_RequiresTheMarriage()
+    {
+        LoadedWorld lw = LoadWithSampleHistory();
+        Simulation sim = Sim(lw, new LifeOptions());
+        sim.AdvanceTo(GameDate.FromYmd(873, 1, 1));
+        Assert.True(ByKey(lw.World, "ch.aethelflaed").IsNone, "Alfred and Ealhswith are not married in bi-867: no birth");
+        Assert.Equal(0, sim.Life!.Log.Count(LifeEventKind.HistoricalBirth));
+    }
+
+    [Fact]
+    public void HistoricalBirths_HappenInTheirWindow_WhenParentsAreMarried()
+    {
+        LoadedWorld lw = LoadWithSampleHistory();
+        World w = lw.World;
+        CharacterId alfred = ByKey(w, "ch.alfred");
+        CharacterId ealhswith = ByKey(w, "ch.ealhswith");
+        Assert.True(w.Characters.Get(alfred).PrimarySpouse.IsNone);
+        LifeRules.Marry(w, alfred, ealhswith);
+
+        Simulation sim = Sim(lw, new LifeOptions());
+        sim.AdvanceTo(GameDate.FromYmd(877, 1, 1));
+
+        CharacterId aethelflaed = ByKey(w, "ch.aethelflaed");
+        CharacterId edward = ByKey(w, "ch.edward_elder");
+        Assert.False(aethelflaed.IsNone);
+        Assert.False(edward.IsNone);
+        ref CharacterRow a = ref w.Characters.Get(aethelflaed);
+        Assert.Equal(870, a.Birth.Year);
+        Assert.True(a.IsFemale);
+        Assert.Equal(alfred, a.Father);
+        Assert.Equal(ealhswith, a.Mother);
+        Assert.Equal(w.Characters.Get(alfred).House, a.House);
+        Assert.Equal("Этельфлед", w.Names[a.Name]);
+        Assert.Equal("Этельфлед", lw.Name(aethelflaed));
+        Assert.NotEqual(CharacterFlags.None, a.Flags & CharacterFlags.Historical);
+        Assert.InRange(w.Characters.Get(edward).Birth.Year, 874, 875);
+        Assert.Equal(2, sim.Life!.Log.Count(LifeEventKind.HistoricalBirth));
+
+        // The game children of the couple never take the reserved names of pending historical children.
+        ReadOnlySpan<CharacterId> kids = w.Indexes.ChildrenOf(w, alfred);
+        for (int i = 0; i < kids.Length; i++)
+        {
+            ref CharacterRow k = ref w.Characters.Get(kids[i]);
+            if ((k.Flags & CharacterFlags.Historical) == 0 && k.Name != 0)
+            {
+                Assert.NotEqual("Эдуард", w.Names[k.Name]);
+            }
+        }
+    }
+
+    [Fact]
+    public void Arrivals_AppearLandless_InTheirYear()
+    {
+        LoadedWorld lw = LoadWithSampleHistory();
+        Simulation sim = Sim(lw, new LifeOptions());
+        sim.AdvanceTo(GameDate.FromYmd(871, 12, 31));
+        CharacterId guthrum = ByKey(lw.World, "ch.guthrum");
+        Assert.False(guthrum.IsNone);
+        Assert.True(ByKey(lw.World, "ch.asser").IsNone);
+        ref CharacterRow g = ref lw.World.Characters.Get(guthrum);
+        Assert.Equal(GameDate.FromYmd(851, 7, 1), g.Birth);
+        Assert.Equal(0, lw.World.Indexes.TitlesOf(lw.World, guthrum).Length);
+        Assert.True(g.Liege.IsNone);
+        Assert.Equal("Гутрум", lw.Name(guthrum));
+
+        sim.AdvanceTo(GameDate.FromYmd(886, 1, 1));
+        CharacterId asser = ByKey(lw.World, "ch.asser");
+        Assert.False(asser.IsNone);
+        Assert.Equal(885, sim.Life!.Log.Events.First(e => e.Subject == asser).Date.Year);
+    }
+
+    [Fact]
+    public void OffMode_And_Switches_DisableHistory()
+    {
+        LoadedWorld off = LoadWithSampleHistory();
+        Simulation simOff = Sim(off, new LifeOptions { Mode = HistoryMode.Off });
+        simOff.AdvanceTo(GameDate.FromYmd(872, 1, 1));
+        Assert.True(ByKey(off.World, "ch.guthrum").IsNone);
+
+        LoadedWorld noArrivals = LoadWithSampleHistory();
+        Simulation simNo = Sim(noArrivals, new LifeOptions { Mode = HistoryMode.Free, Arrivals = false });
+        simNo.AdvanceTo(GameDate.FromYmd(872, 1, 1));
+        Assert.True(ByKey(noArrivals.World, "ch.guthrum").IsNone);
+    }
+
+    [Fact]
+    public void HistoricalDeaths_OnlyInChronicleWithOption_NeverThePlayer()
+    {
+        static (LifeWorld, LifeContent) Make(bool player)
+        {
+            LifeWorld lw = LifeWorld.Build();
+            lw.W.Characters.Get(lw.Queen).ContentKey = Fnv1a64.Hash("test.queen");
+            lw.W.Characters.Get(lw.King).ContentKey = Fnv1a64.Hash("test.king");
+            if (player)
+            {
+                lw.W.Characters.Get(lw.King).Flags |= CharacterFlags.Player;
+            }
+
+            var content = new LifeContent { StartDate = lw.W.Date };
+            content.NaturalDeaths.Add(new HistoricalDeathEntry { Key = Fnv1a64.Hash("test.queen"), On = GameDate.FromYmd(867, 3, 1) });
+            content.NaturalDeaths.Add(new HistoricalDeathEntry { Key = Fnv1a64.Hash("test.king"), On = GameDate.FromYmd(867, 3, 1) });
+            return (lw, content);
+        }
+
+        (LifeWorld a, LifeContent ca) = Make(false);
+        a.Sim(LifeWorld.Tables(LifeWorld.Immortal), new LifeOptions { HistoricalDeaths = true }, ca).AdvanceTo(GameDate.FromYmd(867, 4, 1));
+        Assert.False(a.W.Characters.Get(a.Queen).IsAlive);
+        Assert.Equal(GameDate.FromYmd(867, 3, 1), a.W.Characters.Get(a.Queen).Death);
+
+        (LifeWorld b, LifeContent cb) = Make(false);
+        b.Sim(LifeWorld.Tables(LifeWorld.Immortal), new LifeOptions { Mode = HistoryMode.Free, HistoricalDeaths = true }, cb).AdvanceTo(GameDate.FromYmd(867, 4, 1));
+        Assert.True(b.W.Characters.Get(b.Queen).IsAlive);
+
+        (LifeWorld c, LifeContent cc) = Make(true);
+        c.Sim(LifeWorld.Tables(LifeWorld.Immortal), new LifeOptions { HistoricalDeaths = true }, cc).AdvanceTo(GameDate.FromYmd(867, 4, 1));
+        Assert.True(c.W.Characters.Get(c.King).IsAlive);
+        Assert.False(c.W.Characters.Get(c.Queen).IsAlive);
+    }
+
+    [Fact]
+    public void HistoricalMarriage_HappensOnItsDay()
+    {
+        LifeWorld lw = LifeWorld.Build(married: false);
+        lw.W.Characters.Get(lw.Queen).ContentKey = Fnv1a64.Hash("test.queen");
+        lw.W.Characters.Get(lw.King).ContentKey = Fnv1a64.Hash("test.king");
+        var content = new LifeContent { StartDate = lw.W.Date };
+        content.Marriages.Add(new HistoricalMarriageEntry { Husband = Fnv1a64.Hash("test.king"), Wife = Fnv1a64.Hash("test.queen"), On = GameDate.FromYmd(868, 5, 1) });
+        Simulation sim = lw.Sim(LifeWorld.Tables(t => { LifeWorld.Immortal(t); t.InterimMarriage = false; }), null, content);
+        sim.AdvanceTo(GameDate.FromYmd(868, 4, 30));
+        Assert.True(lw.W.Characters.Get(lw.King).PrimarySpouse.IsNone);
+        sim.AdvanceTo(GameDate.FromYmd(868, 5, 2));
+        Assert.Equal(lw.Queen, lw.W.Characters.Get(lw.King).PrimarySpouse);
+        Assert.Equal(lw.King, lw.W.Characters.Get(lw.Queen).PrimarySpouse);
+    }
+
+    [Theory]
+    [InlineData("Хивел ап Рис", "Хивел")]
+    [InlineData("Фланн мак Конайнг", "Фланн")]
+    [InlineData("Маэл Сехнайлл мак Маэл Руанайд", "Маэл Сехнайлл")]
+    [InlineData("Альфред", "Альфред")]
+    [InlineData("Аэд Финдлиах", null)]
+    public void ExtractGivenName_TakesOnlyAttestedParts(string ru, string? expected)
+        => Assert.Equal(expected, LifeContent.ExtractGivenName(ru, Array.Empty<string>()));
+
+    [Fact]
+    public void ExtractGivenName_PrefersKnownNames()
+        => Assert.Equal("Аэд", LifeContent.ExtractGivenName("Аэд Финдлиах", new[] { "Аэд", "Аэд Финд" }));
+}

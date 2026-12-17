@@ -35,8 +35,9 @@ public class WorldHashTests
     }
 
     // Layout v2 (Sprint 2): ruler side table, CountyRow.DevelopmentProgress, HoldingRow buildings.
-    private const ulong EmptyGolden = 16099141594728775205UL;
-    private const ulong FixtureGolden = 12978418435178898320UL;
+    // Layout v3 (Sprint 3, DYN-01): name table (tag 9) and pregnancies (tag 10).
+    private const ulong EmptyGolden = 11826172152198501310UL;
+    private const ulong FixtureGolden = 3198428180895111491UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()
@@ -54,6 +55,8 @@ public class WorldHashTests
         var mutations = new List<Action<World, WorldFixture.Handles>>
         {
             (w, h) => w.Characters.Get(h.Brother).Stress = 1,
+            (w, h) => w.Names.Intern("Альфред"),
+            (w, h) => w.Pregnancies.Add(new PregnancyRow { Mother = h.Brother, Father = h.King, Conceived = w.Date, Due = w.Date.AddDays(280) }),
             (w, h) => w.Characters.Get(h.Brother).Health = w.Characters.Get(h.Brother).Health + Fx16.Epsilon,
             (w, h) => w.Characters.Get(h.Brother).TraitsHi = 1UL << 63,
             (w, h) => w.Characters.Get(h.Brother).Dna = 7,
