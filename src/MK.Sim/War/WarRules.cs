@@ -193,6 +193,12 @@ namespace MK.Sim.War
         /// <summary>Winner casualties, maximum share.</summary>
         public Fx WinnerLossesMax { get; set; }
 
+        /// <summary>
+        /// A beaten army left with fewer men than this share of the winners' remaining men is destroyed ([ИГРА]: routed
+        /// remnants do not survive to block sieges and draw endless pursuits).
+        /// </summary>
+        public Fx RoutDestroyRatio { get; set; }
+
         /// <summary>Lowest prestige of a victory.</summary>
         public Fx VictoryPrestigeMin { get; set; }
 

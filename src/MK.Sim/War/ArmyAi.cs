@@ -9,7 +9,7 @@ namespace MK.Sim.War
 {
     /// <summary>
     /// Army AI of 05 §14.10 (armies only: the AI does not declare wars yet). For an AI war participant: raise the banners
-    /// when no army is in the field and at least half the levy is at hand; keep 1–2 groups (smaller armies join the
+    /// when at least half the levy is at hand (also to reinforce armies already in the field); keep 1–2 groups (smaller armies join the
     /// largest, armies of one owner standing together merge); each group attacks an enemy army when the forecast is
     /// «Победа» or better, retreats home when it is «Поражение» or worse, otherwise besieges the nearest hostile war-goal
     /// county (then any hostile county), otherwise guards the capital. Recomputed every 10 days and after events
@@ -65,15 +65,17 @@ namespace MK.Sim.War
                 }
             }
 
+            // Raise the banners when at least half the levy is at home and ready — also with armies in the field, so that
+            // a beaten remnant does not keep the recovered levy at home for the rest of the war.
+            int full = Mobilization.RealmLevyMen(world, _balance, _rules, owner);
+            int available = Mobilization.AvailableLevy(world, _balance, _rules, owner);
+            if (available > 0 && Fx.FromInt(available) >= _rules.AiRaiseMinShare * full)
+            {
+                Mobilization.Raise(world, _balance, _rules, owner);
+            }
+
             if (_own.Count == 0)
             {
-                int full = Mobilization.RealmLevyMen(world, _balance, _rules, owner);
-                int available = Mobilization.AvailableLevy(world, _balance, _rules, owner);
-                if (available > 0 && Fx.FromInt(available) >= _rules.AiRaiseMinShare * full)
-                {
-                    Mobilization.Raise(world, _balance, _rules, owner);
-                }
-
                 return;
             }
 
@@ -182,7 +184,8 @@ namespace MK.Sim.War
 
         /// <summary>
         /// Forecast for the side's armies at <paramref name="from"/> attacking the enemy armies at <paramref name="at"/>
-        /// (the enemy defends with the terrain and walls of its county).
+        /// (the enemy defends with the terrain and walls of its county). Knights count as in the battle itself (05 §14.6:
+        /// the forecast is the battle formula without the random factor).
         /// </summary>
         public Fx Forecast(World world, WarId war, WarSide side, CountyId from, CountyId at)
         {
@@ -191,8 +194,8 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(nameof(world));
             }
 
-            Battles.Gather(world, _rules, war, side, from, false, _mine);
-            Battles.Gather(world, _rules, war, WarQueries.Opposite(side), at, false, _theirs);
+            Battles.Gather(world, _rules, war, side, from, true, _mine);
+            Battles.Gather(world, _rules, war, WarQueries.Opposite(side), at, true, _theirs);
             if (_theirs.Men <= 0)
             {
                 return Fx.One;

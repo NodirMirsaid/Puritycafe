@@ -191,7 +191,7 @@ namespace MK.Sim.War
                 if (s != WarSide.None)
                 {
                     WarSide c = ControllerSide(world, w, county);
-                    if (c != s)
+                    if (c != s && c != WarSide.None)
                     {
                         return false;
                     }

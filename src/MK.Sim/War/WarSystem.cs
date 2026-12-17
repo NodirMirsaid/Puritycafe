@@ -28,6 +28,7 @@ namespace MK.Sim.War
         private readonly List<WarId> _wars = new List<WarId>();
         private bool[] _fought = Array.Empty<bool>();
         private bool[] _sieged = Array.Empty<bool>();
+        private int[] _load = Array.Empty<int>();
 
         /// <summary>Creates the system.</summary>
         /// <param name="balance">Balance tables (with <see cref="BalanceTables.War"/>).</param>
@@ -198,6 +199,11 @@ namespace MK.Sim.War
             ref ArmyRow a = ref world.Armies.Get(id);
             if (a.State == ArmyState.Mustering || world.Date < a.BusyUntil)
             {
+                if (a.NextCounty.IsNone)
+                {
+                    a.StepProgress = Fx.Zero;
+                }
+
                 return;
             }
 
@@ -216,20 +222,33 @@ namespace MK.Sim.War
                 {
                     ArmyAi.Order(ref a, ArmyOrder.None, CountyId.None, ArmyId.None);
                     a.State = ArmyState.Idle;
+                    a.StepProgress = Fx.Zero;
                     a.ReplanDue = true;
                     return;
                 }
 
                 CountyId next = world.Counties.IdAt(step);
+
+                // An enemy army already marching the same link towards us: hold and meet it here instead of passing it
+                // on the road (an army counts at its origin until it arrives, so two opposite steps would never meet).
+                if (a.State != ArmyState.Retreating && EnemyIncoming(world, a.Owner, a.Location, next))
+                {
+                    a = ref world.Armies.Get(id);
+                    a.StepProgress = Fx.Zero;
+                    return;
+                }
+
+                a = ref world.Armies.Get(id);
                 world.Adjacency.TryGetLink(a.Location, next, out CountyLink link);
                 if (link.Kind == LinkKind.Sea && world.Characters.Contains(a.Owner))
                 {
                     world.EnsureRuler(a.Owner).Gold -= _rules.SeaCostPer100Men * Fx.FromRatio(a.Men, 100);
                 }
 
+                // StepProgress keeps the fraction of a day left over from the previous step of a continuous march, so that
+                // fractional link times (roads −10 %, 05 §14.5) add up instead of rounding every step up to whole days.
                 a.NextCounty = next;
                 a.StepDays = Pathfinder.LinkDays(_rules.Travel, link);
-                a.StepProgress = Fx.Zero;
                 a.StepRiver = link.IsRiverCrossing;
                 if (a.State != ArmyState.Retreating)
                 {
@@ -245,7 +264,7 @@ namespace MK.Sim.War
 
             a.Location = a.NextCounty;
             a.NextCounty = CountyId.None;
-            a.StepProgress = Fx.Zero;
+            a.StepProgress -= a.StepDays;
             a.StepDays = Fx.Zero;
             a.ArrivedOn = world.Date;
             CountyId d2 = Destination(world, ref a);
@@ -255,8 +274,85 @@ namespace MK.Sim.War
             }
         }
 
-        // Where the order leads now (advancing past reached waypoints); the location when the order is done.
-        private static CountyId Destination(World world, ref ArmyRow a)
+        // True when an army of an enemy of owner (in any war), able to fight, is on a step from `to` to `from`.
+        private static bool EnemyIncoming(World world, CharacterId owner, CountyId from, CountyId to)
+        {
+            if (world.Wars.Wars.Count == 0)
+            {
+                return false;
+            }
+
+            foreach (ArmyId id in world.Armies)
+            {
+                ref ArmyRow e = ref world.Armies.Get(id);
+                if (e.Location == to && e.NextCounty == from && e.Men > 0 && e.State != ArmyState.Retreating
+                    && !WarQueries.EnemyWar(world, owner, e.Owner).IsNone)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Sally of an army guarding a county (05 §14.5 «Оборонять край Z»): the neighbouring county (by link days, ties by
+        /// slot) where an enemy army stands that the forecast lets the guards at <paramref name="at"/> meet at
+        /// «Равно» or better (<see cref="WarRules.AiDefendMinChance"/>); none when there is no such county.
+        /// </summary>
+        public CountyId Sally(World world, CharacterId owner, CountyId at)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (world.Wars.Wars.Count == 0 || !world.Counties.Contains(at))
+            {
+                return CountyId.None;
+            }
+
+            CountyId best = CountyId.None;
+            Fx bestDays = Fx.MaxValue;
+            ReadOnlySpan<CountyLink> links = world.Adjacency.Neighbours(at);
+            for (int i = 0; i < links.Length; i++)
+            {
+                CountyId n = links[i].To;
+                Fx days = Pathfinder.LinkDays(_rules.Travel, links[i]);
+                if (!world.Counties.Contains(n) || days > bestDays || (days == bestDays && n.Index > best.Index))
+                {
+                    continue;
+                }
+
+                foreach (ArmyId eid in world.Armies)
+                {
+                    ArmyRow e = world.Armies.Get(eid);
+                    if (e.Location != n || !Battles.CanFight(world, e))
+                    {
+                        continue;
+                    }
+
+                    WarId war = WarQueries.EnemyWar(world, owner, e.Owner);
+                    if (war.IsNone)
+                    {
+                        continue;
+                    }
+
+                    if (Ai.Forecast(world, war, world.Wars.DirectSide(war, owner), at, n) >= _rules.AiDefendMinChance)
+                    {
+                        best = n;
+                        bestDays = days;
+                        break;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        // Where the order leads now (advancing past reached waypoints); the location when the order is done. A guard
+        // (Defend) standing at its county sallies against a beatable enemy next door and comes back afterwards.
+        private CountyId Destination(World world, ref ArmyRow a)
         {
             switch (a.Order)
             {
@@ -284,6 +380,15 @@ namespace MK.Sim.War
                         return a.GetWaypoint(a.WaypointIndex);
                     }
 
+                    if (a.Order == ArmyOrder.Defend && a.Location == a.OrderCounty && a.State != ArmyState.Retreating)
+                    {
+                        CountyId sally = Sally(world, a.Owner, a.Location);
+                        if (!sally.IsNone)
+                        {
+                            return sally;
+                        }
+                    }
+
                     return a.OrderCounty.IsNone ? a.Location : a.OrderCounty;
             }
         }
@@ -291,6 +396,7 @@ namespace MK.Sim.War
         // The army stands at the destination of its order.
         private static void Arrive(World world, ref ArmyRow a)
         {
+            a.StepProgress = Fx.Zero;
             switch (a.Order)
             {
                 case ArmyOrder.Move:
@@ -481,8 +587,9 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// Monthly attrition (05 §14.5, 11 §2.3): an army above the supply limit of its county (winter ×0,5 in the northern
-        /// zone) loses 2 % per started 50 % of excess. <see cref="ArmyRow.Supply"/> keeps limit / men (≤ 1) before the month's losses.
+        /// Monthly attrition (05 §14.5, 11 §2.3): armies whose men together exceed the supply limit of their county (winter
+        /// ×0,5 in the northern zone) each lose 2 % per started 50 % of excess. <see cref="ArmyRow.Supply"/> keeps limit / men
+        /// of the county's armies (≤ 1) before the month's losses.
         /// </summary>
         public void Attrition(World world)
         {
@@ -491,10 +598,23 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(nameof(world));
             }
 
+            // The supply limit feeds every army standing in the county together: the load is the men of all of them, taken
+            // before the month's losses (splitting a host into several armies in one county does not escape attrition).
+            if (_load.Length < world.Counties.SlotCount)
+            {
+                _load = new int[world.Counties.SlotCount];
+            }
+
+            Array.Clear(_load, 0, _load.Length);
             _armies.Clear();
             foreach (ArmyId id in world.Armies)
             {
                 _armies.Add(id);
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (a.Men > 0 && world.Counties.Contains(a.Location))
+                {
+                    _load[a.Location.Index] += a.Men;
+                }
             }
 
             for (int i = 0; i < _armies.Count; i++)
@@ -506,9 +626,10 @@ namespace MK.Sim.War
                     continue;
                 }
 
+                int load = _load[a.Location.Index];
                 Fx limit = WarMath.SupplyLimit(_balance, _rules, world.Counties.Get(a.Location), world.Date.Month);
-                a.Supply = Fx16.FromFx(Fx.Min(Fx.One, limit / a.Men));
-                Fx rate = WarMath.AttritionRate(_rules, a.Men, limit);
+                a.Supply = Fx16.FromFx(Fx.Min(Fx.One, limit / load));
+                Fx rate = WarMath.AttritionRate(_rules, load, limit);
                 if (rate <= Fx.Zero)
                 {
                     continue;
@@ -694,7 +815,7 @@ namespace MK.Sim.War
                 w = ref world.Wars.Wars.Get(war);
                 ok &= ReplaceLeader(world, war, ref w.Defender, WarSide.Defender);
                 w = ref world.Wars.Wars.Get(war);
-                if (!ok || w.Attacker == w.Defender || WarQueries.InRealmOf(world, w.Attacker, w.Defender) || WarQueries.InRealmOf(world, w.Defender, w.Attacker))
+                if (!ok || !LeadersValid(world, w))
                 {
                     WarDiplomacy.MakePeace(world, _balance, _rules, war, WarOutcome.Invalidated);
                 }
@@ -797,6 +918,27 @@ namespace MK.Sim.War
                     Mobilization.SyncRaisedLevy(world, id);
                 }
             }
+        }
+
+        /// <summary>
+        /// True when the leaders of a war can still fight it: two different characters in separate realms; for a war of
+        /// independence (05 §15.5) the attacker must still be inside the defender's realm (it is the defender's vassal by
+        /// definition) and the defender not inside the attacker's.
+        /// </summary>
+        public static bool LeadersValid(World world, in WarRow w)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (w.Attacker == w.Defender || WarQueries.InRealmOf(world, w.Defender, w.Attacker))
+            {
+                return false;
+            }
+
+            bool attackerInside = WarQueries.InRealmOf(world, w.Attacker, w.Defender);
+            return w.CasusBelli == CasusBelli.Independence ? attackerInside : !attackerInside;
         }
 
         // A dead leader is replaced by the holder of its primary title (its successor); false when there is none.

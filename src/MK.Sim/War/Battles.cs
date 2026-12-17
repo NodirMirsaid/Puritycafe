@@ -254,8 +254,12 @@ namespace MK.Sim.War
             Fx winnerShare = rng.NextFx(rules.WinnerLossesMin, rules.WinnerLossesMax);
             int days = rules.ClashDays + WarMath.MeleeDays(rules, chance) + rules.PursuitDays;
 
+            // The winner cannot lose more men than the beaten side brought to the field ([ИГРА]: a host crushing a
+            // remnant does not bleed 8–20 % of itself).
+            winnerShare = Fx.Min(winnerShare, Fx.FromRatio(loser.Men, Math.Max(1, winner.Men)));
             int loserLosses = Casualties(world, rules, loser, loserShare, true);
             int winnerLosses = Casualties(world, rules, winner, winnerShare, true);
+            loserLosses += DestroyRemnants(world, rules, loser, winner.Men - winnerLosses);
 
             // Fates of knights and commanders.
             Fates(world, rules, ref rng, winner, true, deaths, war, winner.Lead);
@@ -308,7 +312,11 @@ namespace MK.Sim.War
                     continue;
                 }
 
+                // The retreat turns back from a step in progress (the army still stands at its origin).
                 r = ref world.Armies.Get(id);
+                r.NextCounty = CountyId.None;
+                r.StepDays = Fx.Zero;
+                r.StepProgress = Fx.Zero;
                 r.BusyUntil = until;
                 r.Order = ArmyOrder.Move;
                 r.OrderCounty = refuge;
@@ -383,6 +391,31 @@ namespace MK.Sim.War
             }
 
             return total;
+        }
+
+        /// <summary>
+        /// Destroys the beaten armies left with fewer men than <see cref="WarRules.RoutDestroyRatio"/> × the winners'
+        /// remaining men ([ИГРА]); their men count as battle losses. Returns the men lost.
+        /// </summary>
+        public static int DestroyRemnants(World world, WarRules rules, BattleSide loser, int winnerMen)
+        {
+            if (world is null || rules is null || loser is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : rules is null ? nameof(rules) : nameof(loser));
+            }
+
+            int lost = 0;
+            Fx floor = rules.RoutDestroyRatio * Math.Max(0, winnerMen);
+            for (int i = 0; i < loser.Armies.Count; i++)
+            {
+                int men = world.Armies.Get(loser.Armies[i]).Men;
+                if (men > 0 && Fx.FromInt(men) < floor)
+                {
+                    lost += TakeLosses(world, rules, loser.Armies[i], Fx.One, true);
+                }
+            }
+
+            return lost;
         }
 
         /// <summary>Takes <paramref name="share"/> of an army's men; see <see cref="Casualties"/>.</summary>

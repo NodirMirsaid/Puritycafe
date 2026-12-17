@@ -255,8 +255,6 @@ namespace MK.Sim.War
                 CasusBelli = cb,
                 Target = target,
                 Started = world.Date,
-                AttackerStrength = Mobilization.FullStrength(world, balance, rules, attacker),
-                DefenderStrength = Mobilization.FullStrength(world, balance, rules, defender),
                 PrestigeCost = PrestigeCost(world, rules, cb, target),
                 PietyCost = PietyCost(rules, cb),
             };
@@ -268,6 +266,11 @@ namespace MK.Sim.War
             WarId war = world.Wars.Wars.Create(row);
             world.Wars.Participants.Add(new WarParticipant(war, attacker, WarSide.Attacker));
             world.Wars.Participants.Add(new WarParticipant(war, defender, WarSide.Defender));
+
+            // Strengths once the sides exist: a rebel vassal's levy no longer counts for its liege (independence).
+            ref WarRow created = ref world.Wars.Wars.Get(war);
+            created.AttackerStrength = Mobilization.FullStrength(world, balance, rules, attacker);
+            created.DefenderStrength = Mobilization.FullStrength(world, balance, rules, defender);
             var targets = new List<CountyId>();
             TargetCounties(world, cb, target, attacker, defender, targets);
             foreach (CountyId c in targets)

@@ -42,7 +42,7 @@ namespace MK.Sim.War
         /// <summary>
         /// Full levy of a realm (05 §14.1): <c>Σ ополчение графств удела + доля вассалов по Ряду</c>. Counties in abstract
         /// tenure (ADR-S3-01) give the vassal share of their levy, like their income; each vassal gives its own realm levy ×
-        /// the share of the liege's contract (05 §11.2).
+        /// the share of the liege's contract (05 §11.2), except a vassal at war with the liege (independence).
         /// </summary>
         public static Fx RealmLevy(World world, BalanceTables balance, WarRules rules, CharacterId ruler) => RealmLevy(world, balance, rules, ruler, 0);
 
@@ -231,7 +231,7 @@ namespace MK.Sim.War
             ReadOnlySpan<CharacterId> vassals = world.Indexes.VassalsOf(world, ruler);
             for (int i = 0; i < vassals.Length; i++)
             {
-                if (!WarQueries.IsLiving(world, vassals[i]))
+                if (!SendsLevy(world, vassals[i], ruler))
                 {
                     continue;
                 }
@@ -387,8 +387,9 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// Knights of <paramref name="ruler"/> (05 §14.3): the best by prowess among the ruler, courtiers and vassals — men,
-        /// fit for war, not commanding an army, not clergy; at most the slots of the ruler's tier. Best first, ties by slot.
+        /// Knights of <paramref name="ruler"/> (05 §14.3 «придворные/вассалы-рыцари»): the best by prowess among courtiers and
+        /// vassals — men, fit for war, not commanding an army, not clergy; at most the slots of the ruler's tier. The ruler
+        /// himself is not a knight: he risks his life only at the head of an army (05 §14.4). Best first, ties by slot.
         /// </summary>
         public static void Knights(World world, WarRules rules, CharacterId ruler, List<CharacterId> into)
         {
@@ -407,7 +408,7 @@ namespace MK.Sim.War
             foreach (CharacterId id in world.Characters)
             {
                 ref CharacterRow c = ref world.Characters.Get(id);
-                bool ofRealm = id == ruler || c.Court == ruler || c.Liege == ruler;
+                bool ofRealm = id != ruler && (c.Court == ruler || c.Liege == ruler);
                 if (ofRealm && !c.IsFemale && (c.Flags & CharacterFlags.Clergy) == 0 && c.Prowess > 0
                     && WarQueries.IsFitForWar(world, id, rules.KnightMinAge) && !IsCommanding(world, id))
                 {
@@ -462,7 +463,7 @@ namespace MK.Sim.War
             ReadOnlySpan<CharacterId> vassals = world.Indexes.VassalsOf(world, ruler);
             for (int i = 0; i < vassals.Length; i++)
             {
-                if (WarQueries.IsLiving(world, vassals[i]))
+                if (SendsLevy(world, vassals[i], ruler))
                 {
                     sum += RealmLevy(world, balance, rules, vassals[i], depth + 1) * rate;
                 }
@@ -470,5 +471,9 @@ namespace MK.Sim.War
 
             return sum;
         }
+
+        // A living vassal sends its share to the liege, unless it is at war with it (a war of independence, 05 §15.5).
+        private static bool SendsLevy(World world, CharacterId vassal, CharacterId liege)
+            => WarQueries.IsLiving(world, vassal) && (world.Wars.Wars.Count == 0 || WarQueries.EnemyWar(world, vassal, liege).IsNone);
     }
 }

@@ -187,6 +187,7 @@ namespace MK.Sim.Balance
             w.LoserLossesCap = bt.Fraction("loser_losses_cap");
             w.WinnerLossesMin = bt.Fraction("winner_losses_min");
             w.WinnerLossesMax = bt.Fraction("winner_losses_max");
+            w.RoutDestroyRatio = bt.Fraction("rout_destroy_ratio");
             w.VictoryPrestigeMin = bt.NonNegative("prestige_min");
             w.VictoryPrestigeMax = bt.NonNegative("prestige_max");
             w.VictoryPrestigePerMan = bt.NonNegative("prestige_per_enemy_man");
