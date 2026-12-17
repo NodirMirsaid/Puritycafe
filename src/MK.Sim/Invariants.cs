@@ -69,7 +69,7 @@ namespace MK.Sim
         /// <summary>Marriage is not mutual: a living character's spouse is dead or married to someone else (DYN-01).</summary>
         public const string Spouse = "INV-SPOUSE";
 
-        /// <summary>A living character's liege or court is a dead character (the death was not processed, DYN-01).</summary>
+        /// <summary>Something is still tied to a dead character: a living character's liege or court, a holding or army owner, an army commander, a ruler entry (the death was not processed, DYN-01).</summary>
         public const string DeadLink = "INV-DEADLINK";
 
         /// <summary>A pregnancy is inconsistent: mother dead or male, father dangling, due before conception (DYN-01).</summary>
@@ -195,6 +195,39 @@ namespace MK.Sim
                 if (chars.Contains(h.Head) && !chars.Get(h.Head).IsAlive)
                 {
                     v.Add(new InvariantViolation(InvariantCodes.Dynasty, id.ToString(), "head " + h.Head + " is dead"));
+                }
+            }
+
+            // Nothing a death hands over may stay with the dead: holdings, armies (owner and commander), treasuries.
+            foreach (HoldingId id in w.Holdings)
+            {
+                CharacterId owner = w.Holdings.Get(id).Owner;
+                if (chars.Contains(owner) && !chars.Get(owner).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, id.ToString(), "owner " + owner + " is dead"));
+                }
+            }
+
+            foreach (ArmyId id in w.Armies)
+            {
+                ref ArmyRow a = ref w.Armies.Get(id);
+                if (chars.Contains(a.Owner) && !chars.Get(a.Owner).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, id.ToString(), "owner " + a.Owner + " is dead"));
+                }
+
+                if (chars.Contains(a.Commander) && !chars.Get(a.Commander).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, id.ToString(), "commander " + a.Commander + " is dead"));
+                }
+            }
+
+            for (int i = 0; i < w.Rulers.Capacity; i++)
+            {
+                CharacterId owner = w.Rulers.OwnerAt(i);
+                if (chars.Contains(owner) && !chars.Get(owner).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, "Ruler#" + i, "owner " + owner + " is dead"));
                 }
             }
         }

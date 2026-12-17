@@ -382,8 +382,19 @@ namespace MK.Sim.Life
                 to[mids[m]] = m < firstShare ? heirs[0] : heirs[(1 + (m - firstShare)) % n];
             }
 
-            // Step 5: counties follow the heir of their de jure duchy; the others go round robin, the capital
-            // of the primary title to the first heir.
+            // Step 5: counties follow the heir of their closest de jure carrier — an inherited title above a
+            // county other than the primary one: the titles of step 4 and those of the primary's tier given out
+            // in step 3 (a duke's second duchy carries its counties to its heir); the others go round robin, the
+            // capital of the primary title to the first heir.
+            var carriers = new List<int>(mids);
+            for (int i = 1; i < held.Count; i++)
+            {
+                if (world.Titles.Get(held[i]).Tier == top && top > TitleTier.County)
+                {
+                    carriers.Add(i);
+                }
+            }
+
             CountyId capital = world.Titles.Get(held[0]).Capital;
             TitleId capitalTitle = world.Counties.Contains(capital) ? world.Counties.Get(capital).Title : TitleId.None;
             int rr = 1;
@@ -395,11 +406,14 @@ namespace MK.Sim.Life
                 }
 
                 CharacterId owner = CharacterId.None;
-                for (int m = 0; m < mids.Count && owner.IsNone; m++)
+                TitleTier ownerTier = TitleTier.None;
+                for (int m = 0; m < carriers.Count; m++)
                 {
-                    if (IsDejureInside(world, held[i], held[mids[m]]))
+                    TitleTier t = world.Titles.Get(held[carriers[m]]).Tier;
+                    if ((owner.IsNone || t < ownerTier) && IsDejureInside(world, held[i], held[carriers[m]]))
                     {
-                        owner = to[mids[m]];
+                        owner = to[carriers[m]];
+                        ownerTier = t;
                     }
                 }
 
@@ -459,16 +473,18 @@ namespace MK.Sim.Life
             return CharacterId.None;
         }
 
-        // A junior heir stays inside the realm of the first heir when one of its titles lies de jure inside a title of the first heir.
+        // 05 §9.1 step 6: a junior heir stays inside the realm of the first heir when one of its titles lies de jure
+        // inside a highest-tier title of the first heir (not inside some lower title the first heir happens to hold).
         private static bool InsideRealmOf(World world, CharacterId junior, CharacterId first)
         {
             ReadOnlySpan<TitleId> mine = world.Indexes.TitlesOf(world, junior);
             ReadOnlySpan<TitleId> his = world.Indexes.TitlesOf(world, first);
+            TitleTier top = world.TopTier(first);
             for (int i = 0; i < mine.Length; i++)
             {
                 for (int j = 0; j < his.Length; j++)
                 {
-                    if (IsDejureInside(world, mine[i], his[j]))
+                    if (world.Titles.Get(his[j]).Tier == top && IsDejureInside(world, mine[i], his[j]))
                     {
                         return true;
                     }

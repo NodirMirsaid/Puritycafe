@@ -137,4 +137,97 @@ public class SuccessionTests
         Assert.Equal(Fx.FromInt(100), lw.W.Rulers.Get(grandson).Gold);
         AssertNoDeadHolders(lw.W);
     }
+
+    /// <summary>
+    /// 05 §9.1 step 5: a junior heir who receives a second duchy of the primary's tier (step 3) also receives the
+    /// counties de jure inside it; the counties of the primary duchy are shared round robin, the capital to the first.
+    /// </summary>
+    [Fact]
+    public void DukeWithTwoDuchies_SecondDuchyCarriesItsCounties()
+    {
+        LifeWorld lw = LifeWorld.Build();
+        World w = lw.W;
+        var duchies = new List<TitleId>();
+        var counties = new List<List<TitleId>>();
+        for (int d = 0; d < 2; d++)
+        {
+            TitleId duchy = w.Titles.Create(new TitleRow { Tier = TitleTier.Duchy, DejureParent = lw.Kingdom });
+            var inner = new List<TitleId>();
+            for (int i = 0; i < 2; i++)
+            {
+                TitleId t = w.Titles.Create(new TitleRow { Tier = TitleTier.County, DejureParent = duchy });
+                CountyId c = w.Counties.Create(new CountyRow { Title = t, Development = 5, Control = 100 });
+                w.Titles.Get(t).Capital = c;
+                inner.Add(t);
+            }
+
+            w.Titles.Get(duchy).Capital = w.Titles.Get(inner[0]).Capital;
+            duchies.Add(duchy);
+            counties.Add(inner);
+        }
+
+        CharacterId duke = lw.Add("Беорн", false, GameDate.FromYmd(830, 1, 1), lw.HouseB);
+        w.Characters.Get(duke).Court = CharacterId.None;
+        foreach (TitleId t in duchies)
+        {
+            lw.Grant(t, duke);
+        }
+
+        foreach (List<TitleId> inner in counties)
+        {
+            foreach (TitleId t in inner)
+            {
+                lw.Grant(t, duke);
+            }
+        }
+
+        w.SetLiege(duke, lw.King);
+        w.Characters.Get(duke).PrimaryTitle = duchies[0];
+        w.Characters.Get(duke).Flags |= CharacterFlags.Ruler;
+        w.EnsureRuler(duke);
+        CharacterId elder = lw.Add("Беорнвульф", false, GameDate.FromYmd(850, 1, 1), lw.HouseB, duke);
+        CharacterId younger = lw.Add("Беорнред", false, GameDate.FromYmd(852, 1, 1), lw.HouseB, duke);
+
+        LifeRules.Kill(w, duke, w.Date, LifeEventKind.Death, null);
+
+        Assert.Equal(elder, w.Titles.Get(duchies[0]).Holder);
+        Assert.Equal(younger, w.Titles.Get(duchies[1]).Holder);
+        Assert.Equal(elder, w.Titles.Get(counties[0][0]).Holder);
+        Assert.Equal(younger, w.Titles.Get(counties[1][0]).Holder);
+        Assert.Equal(younger, w.Titles.Get(counties[1][1]).Holder);
+        Assert.Equal(lw.King, w.Characters.Get(elder).Liege);
+        AssertNoDeadHolders(w);
+    }
+
+    /// <summary>A child heir takes the realm (no regency yet, 05 §9.6 is [1.0]); the widow and the court follow the child.</summary>
+    [Fact]
+    public void InfantSon_Inherits_CourtFollowsHim()
+    {
+        LifeWorld lw = LifeWorld.Build();
+        CharacterId baby = lw.Add("Этельред", false, GameDate.FromYmd(866, 11, 1), lw.HouseA, lw.King, lw.Queen);
+        LifeRules.Kill(lw.W, lw.King, lw.W.Date, LifeEventKind.Death, null);
+        Assert.Equal(baby, lw.W.Titles.Get(lw.Kingdom).Holder);
+        Assert.Equal(5, CountHeld(lw.W, baby));
+        Assert.True(lw.W.Characters.Get(baby).Court.IsNone);
+        Assert.Equal(baby, lw.W.Characters.Get(lw.Queen).Court);
+        Assert.True(lw.W.Characters.Get(lw.Queen).PrimarySpouse.IsNone);
+        AssertNoDeadHolders(lw.W);
+    }
+
+    /// <summary>Husband and wife die on the same day (Feb 29 of a leap year): both rows are closed, the heir takes everything.</summary>
+    [Fact]
+    public void SimultaneousDeaths_OnLeapDay_KeepInvariants()
+    {
+        LifeWorld lw = LifeWorld.Build();
+        CharacterId son = lw.Add("Этельхельм", false, GameDate.FromYmd(856, 2, 29), lw.HouseA, lw.King, lw.Queen);
+        GameDate leap = GameDate.FromYmd(868, 2, 29);
+        LifeRules.Kill(lw.W, lw.Queen, leap, LifeEventKind.Death, null);
+        LifeRules.Kill(lw.W, lw.King, leap, LifeEventKind.Death, null);
+        Assert.Equal(leap, lw.W.Characters.Get(lw.King).Death);
+        Assert.Equal(leap, lw.W.Characters.Get(lw.Queen).Death);
+        Assert.Equal(son, lw.W.Titles.Get(lw.Kingdom).Holder);
+        Assert.Equal(12, LifeRules.Age(lw.W.Characters.Get(son), leap));
+        Assert.Equal(11, LifeRules.Age(lw.W.Characters.Get(son), GameDate.FromYmd(868, 2, 28)));
+        AssertNoDeadHolders(lw.W);
+    }
 }

@@ -27,6 +27,10 @@ namespace MK.Sim.Life
         private readonly List<CharacterId> _frontier = new List<CharacterId>();
         private readonly List<CharacterId> _next = new List<CharacterId>();
 
+        // Lookup only (never enumerated): ancestors already visited by FromAncestors. Without it the frontier holds
+        // every path (2^generations) and explodes under pedigree collapse in long runs.
+        private readonly HashSet<CharacterId> _seen = new HashSet<CharacterId>();
+
         /// <summary>Creates the naming rule over the demography tables and the content.</summary>
         public Naming(DemographyTables tables, LifeContent content)
         {
@@ -146,6 +150,7 @@ namespace MK.Sim.Life
         {
             _candidates.Clear();
             _frontier.Clear();
+            _seen.Clear();
             _frontier.Add(father);
             _frontier.Add(mother);
             for (int g = 0; g < generations && _frontier.Count > 0; g++)
@@ -153,7 +158,9 @@ namespace MK.Sim.Life
                 _next.Clear();
                 foreach (CharacterId a in _frontier)
                 {
-                    if (!world.Characters.Contains(a))
+                    // An ancestor reached again (pedigree collapse) adds nothing: its name and its parents were
+                    // taken at its first, nearest visit, so the candidate order is unchanged.
+                    if (!world.Characters.Contains(a) || !_seen.Add(a))
                     {
                         continue;
                     }

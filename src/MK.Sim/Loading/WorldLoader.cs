@@ -507,98 +507,135 @@ namespace MK.Sim.Loading
             {
                 LifeContent life = _r.Life;
                 life.StartDate = _date;
-                foreach (BirthArrivalRecord b in _pack.BirthsArrivals)
+
+                // Historical births kept in characters.yaml (category historical_birth, s3-pipeline compatibility):
+                // deferred by CreateCharacters, they enter play like the births of births_arrivals.yaml.
+                foreach (CharacterRecord c in _pack.Characters)
                 {
-                    ulong key = Key(b.Id);
-                    life.SetDisplayName(key, b.Names.Ru);
-                    HouseId house = b.House != null ? _r.House(b.House) : HouseId.None;
-                    ushort culture = IndexOf(ReferenceData.Cultures, b.Culture);
-                    ushort faith = IndexOf(ReferenceData.Faiths, b.Faith);
-                    string? given = GivenName(b.Names.Ru, b.Dynasty, b.Culture, b.Sex);
-                    bool female = b.Sex == Sex.Female;
-                    bool clergy = b.Clergy != null || b.Role == ArrivalRole.Bishop || b.Role == ArrivalRole.Abbot || b.Role == ArrivalRole.Cleric;
-                    if (b.Kind == BirthArrivalKind.Birth)
+                    if (c.Category == CharacterCategory.HistoricalBirth)
                     {
-                        HistDate? window = b.BirthWindow;
-                        GameDate? target = window?.Game;
-                        GameDate? last = window?.Edtf.Latest;
-                        if (target == null || last == null || b.Father == null || b.Mother == null)
-                        {
-                            continue; // the validator reports such records; they cannot be born
-                        }
-
-                        DynastyId dyn = house.IsNone ? (b.Dynasty != null ? _r.Dynasty(b.Dynasty) : DynastyId.None) : _w.Houses.Get(house).Dynasty;
-                        if (dyn.IsNone)
-                        {
-                            CharacterId father = _r.Character(b.Father);
-                            dyn = father.IsNone ? DynastyId.None : LifeRules.DynastyOf(_w, father);
-                        }
-
-                        life.Births.Add(new HistoricalBirthEntry
-                        {
-                            Id = b.Id,
-                            Key = key,
-                            Female = female,
-                            GivenName = given,
-                            DisplayRu = b.Names.Ru,
-                            FatherKey = Key(b.Father),
-                            MotherKey = Key(b.Mother),
-                            AttestedUnion = HasNonMarriageUnion(b.Father, b.Mother),
-                            House = house,
-                            Dynasty = dyn,
-                            Culture = culture,
-                            Faith = faith,
-                            Clergy = clergy,
-                            Target = target.Value,
-                            WindowEnd = last.Value,
-                        });
-                    }
-                    else
-                    {
-                        GameDate? appears = b.Appearance?.DefaultGameDate;
-                        if (appears == null)
-                        {
-                            continue;
-                        }
-
-                        life.Arrivals.Add(new ArrivalEntry
-                        {
-                            Id = b.Id,
-                            Key = key,
-                            Female = female,
-                            GivenName = given,
-                            DisplayRu = b.Names.Ru,
-                            Birth = b.Birth?.Game,
-                            Appears = appears.Value,
-                            Role = b.Role,
-                            House = house,
-                            Culture = culture,
-                            Faith = faith,
-                            Location = b.Location != null ? _r.County(b.Location) : CountyId.None,
-                            Clergy = clergy,
-                        });
+                        AddHistoricalBirth(c.Id, c.Names.Ru, c.Sex, c.Birth, c.Father, c.Mother, c.House, c.Dynasty, c.Culture, c.Faith, c.Clergy != null);
                     }
                 }
 
-                // Marriages attested with a start after day 0 (each pair once, from the husband's record).
-                foreach (CharacterRecord c in _pack.Characters)
+                foreach (BirthArrivalRecord b in _pack.BirthsArrivals)
                 {
-                    if (c.Sex != Sex.Male)
+                    bool clergy = b.Clergy != null || b.Role == ArrivalRole.Bishop || b.Role == ArrivalRole.Abbot || b.Role == ArrivalRole.Cleric;
+                    if (b.Kind == BirthArrivalKind.Birth)
+                    {
+                        AddHistoricalBirth(b.Id, b.Names.Ru, b.Sex, b.BirthWindow, b.Father, b.Mother, b.House, b.Dynasty, b.Culture, b.Faith, clergy);
+                        continue;
+                    }
+
+                    ulong key = Key(b.Id);
+                    life.SetDisplayName(key, b.Names.Ru);
+                    GameDate? appears = b.Appearance?.DefaultGameDate;
+                    if (appears == null)
                     {
                         continue;
                     }
 
-                    foreach (SpouseLink link in c.Spouses)
+                    life.Arrivals.Add(new ArrivalEntry
                     {
-                        GameDate? from = link.From?.DefaultGameDate;
-                        if (from == null || from.Value <= _date || !string.Equals(link.Type, "marriage", StringComparison.Ordinal))
+                        Id = b.Id,
+                        Key = key,
+                        Female = b.Sex == Sex.Female,
+                        GivenName = GivenName(b.Names.Ru, b.Dynasty, b.Culture, b.Sex),
+                        DisplayRu = b.Names.Ru,
+                        Birth = b.Birth?.Game,
+                        Appears = appears.Value,
+                        Role = b.Role,
+                        House = b.House != null ? _r.House(b.House) : HouseId.None,
+                        Culture = IndexOf(ReferenceData.Cultures, b.Culture),
+                        Faith = IndexOf(ReferenceData.Faiths, b.Faith),
+                        Location = b.Location != null ? _r.County(b.Location) : CountyId.None,
+                        Clergy = clergy,
+                    });
+                }
+
+                // Marriages attested with a start after day 0, each pair once: from the husband's record, then from
+                // the wife's record when only she carries the link.
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    foreach (CharacterRecord c in _pack.Characters)
+                    {
+                        if (c.Sex != (pass == 0 ? Sex.Male : Sex.Female))
                         {
                             continue;
                         }
 
-                        life.Marriages.Add(new HistoricalMarriageEntry { Husband = Key(c.Id), Wife = Key(link.Id), On = from.Value });
+                        foreach (SpouseLink link in c.Spouses)
+                        {
+                            GameDate? from = link.From?.DefaultGameDate;
+                            if (from == null || from.Value <= _date || !string.Equals(link.Type, "marriage", StringComparison.Ordinal))
+                            {
+                                continue;
+                            }
+
+                            ulong husband = pass == 0 ? Key(c.Id) : Key(link.Id);
+                            ulong wife = pass == 0 ? Key(link.Id) : Key(c.Id);
+                            if (!HasMarriage(life, husband, wife))
+                            {
+                                life.Marriages.Add(new HistoricalMarriageEntry { Husband = husband, Wife = wife, On = from.Value });
+                            }
+                        }
                     }
                 }
+            }
+
+            private static bool HasMarriage(LifeContent life, ulong husband, ulong wife)
+            {
+                foreach (HistoricalMarriageEntry e in life.Marriages)
+                {
+                    if (e.Husband == husband && e.Wife == wife)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            // One historical birth (12 §1.5.3) from either source; records without a window or both parents are
+            // skipped (the validator reports them: they cannot be born).
+            private void AddHistoricalBirth(string id, string ru, Sex sex, HistDate? window, string? fatherId, string? motherId, string? houseId, string? dynastyId, string? cultureId, string? faithId, bool clergy)
+            {
+                LifeContent life = _r.Life;
+                ulong key = Key(id);
+                life.SetDisplayName(key, ru);
+                GameDate? target = window?.Game;
+                GameDate? last = window?.Edtf.Latest;
+                if (target == null || last == null || fatherId == null || motherId == null)
+                {
+                    return;
+                }
+
+                HouseId house = houseId != null ? _r.House(houseId) : HouseId.None;
+                DynastyId dyn = house.IsNone ? (dynastyId != null ? _r.Dynasty(dynastyId) : DynastyId.None) : _w.Houses.Get(house).Dynasty;
+                if (dyn.IsNone)
+                {
+                    CharacterId father = _r.Character(fatherId);
+                    dyn = father.IsNone ? DynastyId.None : LifeRules.DynastyOf(_w, father);
+                }
+
+                life.Births.Add(new HistoricalBirthEntry
+                {
+                    Id = id,
+                    Key = key,
+                    Female = sex == Sex.Female,
+                    GivenName = GivenName(ru, dynastyId, cultureId, sex),
+                    DisplayRu = ru,
+                    FatherKey = Key(fatherId),
+                    MotherKey = Key(motherId),
+                    AttestedUnion = HasNonMarriageUnion(fatherId, motherId),
+                    House = house,
+                    Dynasty = dyn,
+                    Culture = IndexOf(ReferenceData.Cultures, cultureId),
+                    Faith = IndexOf(ReferenceData.Faiths, faithId),
+                    Clergy = clergy,
+                    Target = target.Value,
+                    WindowEnd = last.Value,
+                });
             }
 
             // A union between the parents attested in the content other than a marriage (12 §1.5.3 «засвидетельствованная связь»).

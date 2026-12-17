@@ -376,6 +376,11 @@ public static class Program
                 for (; _logPos < ev.Count; _logPos++)
                 {
                     LifeEvent e = ev[_logPos];
+                    if (e.Date >= w.Date)
+                    {
+                        break; // 1 January belongs to the new year (the yearly marriages, the deaths of its bucket)
+                    }
+
                     switch (e.Kind)
                     {
                         case LifeEventKind.Birth:

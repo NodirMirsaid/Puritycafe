@@ -1,3 +1,4 @@
+using MK.Content.Dates;
 using MK.Content.Loading;
 using MK.Content.Model;
 using MK.Core;
@@ -54,6 +55,71 @@ public class HistoryTests
         Assert.Equal(871, lw.Life.Arrivals[0].Appears.Year);
         Assert.Equal(885, lw.Life.Arrivals[1].Appears.Year);
         Assert.NotEqual(0, lw.Life.Arrivals[0].Culture);
+    }
+
+    /// <summary>
+    /// A marriage dated after the start that only the wife's record carries is still scheduled (once), and the
+    /// historical births of the couple then follow (12 §1.5.3): Alfred and Ealhswith marry in 868, Æthelflæd follows.
+    /// </summary>
+    [Fact]
+    public void MarriageLink_OnTheWifesRecordOnly_IsScheduled()
+    {
+        ContentPack basePack = Bi867.Value.Pack! with { BirthsArrivals = Sample.Value.Pack!.BirthsArrivals, NamePools = Sample.Value.Pack!.NamePools };
+        var link = new SpouseLink { Id = "ch.alfred", Type = "marriage", From = EdtfParser.Parse("0868-05-01"), Reliability = Reliability.A };
+        CharacterRecord[] chars = basePack.Characters.Select(c => c.Id == "ch.ealhswith" ? WithMarriage(c, link) : c).ToArray();
+        LoadedWorld lw = WorldLoader.Build(basePack with { Characters = chars }, Bi867.Value.Sources, TestPaths.Balance, TestPaths.Start867, new WorldLoadOptions { Seed = 42 });
+
+        HistoricalMarriageEntry m = Assert.Single(lw.Life.Marriages);
+        Assert.Equal(Fnv1a64.Hash("ch.alfred"), m.Husband);
+        Assert.Equal(Fnv1a64.Hash("ch.ealhswith"), m.Wife);
+        Assert.Equal(GameDate.FromYmd(868, 5, 1), m.On);
+
+        Simulation sim = Sim(lw, new LifeOptions());
+        sim.AdvanceTo(GameDate.FromYmd(871, 1, 1));
+        Assert.Equal(ByKey(lw.World, "ch.ealhswith"), lw.World.Characters.Get(ByKey(lw.World, "ch.alfred")).PrimarySpouse);
+        Assert.False(ByKey(lw.World, "ch.aethelflaed").IsNone);
+    }
+
+    // The marriage link plus its claim (Asser ch. 29 tells of the marriage of 868 — the same locus as her parents' claims).
+    private static CharacterRecord WithMarriage(CharacterRecord c, SpouseLink link)
+    {
+        Claim parent = c.Claims.First(x => x.Field == "father");
+        return c with { Spouses = new[] { link }, Claims = c.Claims.Append(parent with { Field = "spouses", Value = link.Id, Note = null }).ToArray() };
+    }
+
+    /// <summary>A historical birth kept in characters.yaml (category historical_birth) is deferred at load and still enters play.</summary>
+    [Fact]
+    public void HistoricalBirth_FromCharactersYaml_IsScheduled()
+    {
+        BirthArrivalRecord b = Sample.Value.Pack!.BirthsArrivals.First(r => r.Id == "ch.aethelflaed");
+        var rec = new CharacterRecord
+        {
+            Id = b.Id,
+            Names = b.Names,
+            Sex = b.Sex,
+            Birth = b.BirthWindow!,
+            Death = b.Death,
+            Father = b.Father,
+            Mother = b.Mother,
+            House = b.House,
+            Dynasty = b.Dynasty,
+            Culture = b.Culture,
+            Faith = b.Faith,
+            Significance = null,
+            Reliability = b.Reliability,
+            Category = CharacterCategory.HistoricalBirth,
+            Claims = b.Claims,
+            Review = b.Review,
+        };
+        ContentPack pack = Bi867.Value.Pack! with { Characters = Bi867.Value.Pack!.Characters.Append(rec).ToArray() };
+        LoadedWorld lw = WorldLoader.Build(pack, Bi867.Value.Sources, TestPaths.Balance, TestPaths.Start867, new WorldLoadOptions { Seed = 42 });
+
+        HistoricalBirthEntry e = Assert.Single(lw.Life.Births);
+        Assert.Equal("ch.aethelflaed", e.Id);
+        Assert.Equal("Этельфлед", e.GivenName);
+        Assert.True(e.Female);
+        Assert.Equal(870, e.Target.Year);
+        Assert.True(ByKey(lw.World, "ch.aethelflaed").IsNone, "not on day 0");
     }
 
     [Fact]
