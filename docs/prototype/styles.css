@@ -1,0 +1,164 @@
+/* Medieval Kingdoms — прототип первых экранов. Только раскладка прототипа: цвета, шрифты, размеры — токены
+   tokens.css, внешний вид элементов — классы mk-* из components/bundle.css. Классы proto-* — каркас телефона. */
+
+html, body { height: 100%; }
+.proto-body { box-sizing: border-box; margin: 0; min-height: 100%; background: var(--bg-binding); color: var(--ink-light); overflow-x: hidden;
+  background-image: radial-gradient(80% 60% at 50% 0%, rgba(201, 154, 59, 0.10), transparent 70%); }
+[hidden] { display: none !important; }
+
+/* ── Телефон: 390 × 844 на десктопе — в рамке; на телефоне — во весь экран ── */
+.proto-device { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: var(--bg-binding); }
+@media (min-width: 520px) and (min-height: 700px) {
+  .proto-body { display: grid; place-items: center; padding: var(--space-6) 0; }
+  /* Высота — не больше окна минус поля: при 1280×800 рамка 390×752, а не 844 с обрезанными HUD и кнопкой «Править». */
+  .proto-device { width: 390px; height: min(844px, calc(100vh - 2 * var(--space-6))); height: min(844px, calc(100dvh - 2 * var(--space-6))); border-radius: 44px; box-shadow: 0 0 0 10px #0d0a07, 0 0 0 12px var(--metal-brass), 0 30px 80px rgba(0, 0, 0, 0.6); }
+}
+.proto-screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.proto-center { align-items: center; justify-content: center; }
+.proto-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+.proto-pad { padding: var(--space-4); }
+.proto-stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.proto-sheetcard { border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: 0 0 0 1px var(--metal-brass), var(--shadow-card); }
+.proto-section-title { margin: var(--space-4) 0 var(--space-2); }
+.proto-muted { color: var(--_fg-muted); }
+.proto-wrap { overflow-wrap: anywhere; }
+button.mk-belt__btn { border: 0; background: none; cursor: pointer; padding: 0; }
+button.mk-scroll, button.mk-charrow { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; text-align: left; }
+button.mk-charrow { width: 100%; }
+button.mk-scroll { background: var(--bg-sheet); border: var(--border-frame) solid var(--_c, var(--state-disabled)); }
+
+/* ── Старт ── */
+.proto-cover { position: relative; padding: 56px var(--space-4) var(--space-4); }
+.proto-cover__seals { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
+.proto-cover__name { margin: 0; font: 700 48px/0.95 var(--font-display); letter-spacing: 0.01em; color: var(--metal-gold); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+.proto-cover__tag { margin: var(--space-3) 0 0; font: 400 15px/22px var(--font-narrative); color: var(--ink-light-muted); max-width: 320px; }
+.proto-eras { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding: 0 var(--space-4); }
+.proto-era { position: relative; min-height: 150px; border-radius: var(--radius-lg); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); text-align: left; cursor: pointer;
+  border: var(--border-control) solid var(--metal-brass); font: inherit; }
+.proto-era.is-selected { border-color: var(--metal-gold); box-shadow: 0 0 0 2px var(--metal-gold), var(--shadow-card); }
+.proto-era[disabled] { cursor: not-allowed; background: var(--bg-binding-alt); color: var(--ink-light-muted); border-style: dashed; border-color: var(--state-disabled); }
+.proto-era__date { font: 600 14px/16px var(--font-ui); font-variant-numeric: tabular-nums; }
+.proto-era__lock { position: absolute; right: var(--space-2); top: var(--space-2); }
+.proto-rulers { display: flex; flex-direction: column; padding: 0 var(--space-4) var(--space-6); }
+.proto-rulers .mk-charrow { border-radius: var(--radius-md); }
+.proto-rulers .mk-charrow.is-selected { box-shadow: inset 0 0 0 2px var(--metal-gold); background: var(--bg-binding-alt); }
+.proto-rulers .mk-charrow__sub { color: var(--ink-light-muted); }
+.proto-pick { position: sticky; bottom: 0; z-index: 2; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--bg-binding); border-top: var(--border-hair) solid var(--metal-brass); box-shadow: 0 -8px 16px rgba(0, 0, 0, .35); }
+
+/* ── Карта ── */
+.proto-map { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.proto-map.is-dragging { cursor: grabbing; }
+.proto-map__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.proto-map__labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.proto-cell { stroke: var(--ink-muted); stroke-width: 0.6; stroke-opacity: 0.55; cursor: pointer; }
+.proto-cell.is-player { stroke: var(--metal-gold); stroke-width: 1.6; stroke-opacity: 1; }
+.proto-cell.is-selected { stroke: var(--accent-primary); stroke-width: 2.4; stroke-opacity: 1; }
+.proto-map .mk-map-county { font-size: 11px; }
+.proto-map .mk-map-county.is-capital { font-weight: 700; }
+.proto-map .mk-map-realm { font-size: 15px; letter-spacing: 0.15em; text-transform: uppercase; }
+.proto-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px rgba(30, 26, 22, 0.35); opacity: 0; transition: opacity var(--duration-fast) linear; }
+.proto-vignette.is-on { opacity: 1; }
+.proto-top { position: absolute; left: 0; right: 0; top: 0; z-index: 5; height: 48px; display: flex; align-items: center; gap: 0; padding: 0 var(--space-2); border-bottom: var(--border-hair) solid var(--metal-brass); box-shadow: var(--shadow-card); }
+.proto-top .mk-currency { padding: 0 4px; gap: 4px; }
+.proto-top .mk-currency__ico { width: 24px; height: 24px; }
+.proto-top .mk-currency__ico > .mk-i { width: 16px; height: 16px; }
+.proto-scrolls { position: absolute; right: var(--space-2); top: 60px; z-index: 4; }
+.proto-zoom { position: absolute; left: var(--space-2); top: 60px; z-index: 4; display: flex; flex-direction: column; gap: var(--space-2); }
+.proto-zoombtn { background: var(--bg-binding-alt); box-shadow: 0 0 0 1px var(--metal-brass); color: var(--ink-light); }
+.proto-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 0 var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); pointer-events: none; }
+.proto-bottom > * { pointer-events: auto; }
+.proto-timebar { display: flex; align-items: flex-end; gap: var(--space-2); }
+.proto-datepill { flex: 1; min-width: 0; border-radius: var(--radius-md); border: var(--border-hair) solid var(--metal-brass); background: var(--bg-binding-alt); align-items: flex-start; padding: 4px var(--space-3); }
+.proto-datepill .mk-caption { color: var(--ink-light-muted); }
+.proto-belt { justify-content: space-between; }
+.proto-belt .mk-belt__btn { flex: 1 1 0; width: auto; min-width: 0; padding: 0; white-space: nowrap; font-size: 11px; line-height: 14px; }
+.proto-scrolls .mk-scroll__tag { font-size: 11px; line-height: 14px; }
+.mk-chronicle-seal b { font-size: 11px; }
+.proto-seal-sm { width: 32px; height: 32px; }
+.proto-seal-sm .mk-i { width: 32px; height: 32px; }
+/* Причина автопаузы лежит над картой (светлое море) — золото без подложки нечитаемо; даём плашку переплёта. */
+.proto-bottom .mk-clock__reason { align-self: flex-end; margin: 0; padding: 2px var(--space-2); border-radius: var(--radius-sm); background: var(--bg-binding); box-shadow: 0 0 0 1px var(--metal-brass); }
+.proto-zoomglyph { font: 600 24px/1 var(--font-ui); }
+.proto-portrait-btn { position: relative; border: 0; background: none; padding: 0; cursor: pointer; margin-bottom: 2px; }
+
+/* ── Нижний лист графства ── */
+.proto-sheet-wrap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 70%; display: flex; flex-direction: column; }
+.proto-sheet-wrap .mk-bottomsheet { overflow-y: auto; overflow-x: hidden; max-height: 100%; }
+.proto-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--space-3); margin: var(--space-2) 0; font: 400 14px/20px var(--font-ui); }
+.proto-kv dt { color: var(--_fg-muted); }
+.proto-kv dd { margin: 0; text-align: right; }
+.proto-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.proto-actions > .mk-btn { flex: 1; min-width: 0; }
+
+/* ── Экраны систем ── */
+.proto-screen > .mk-header { flex: none; }
+.proto-header-title { font: 500 20px/26px var(--font-display); }
+.proto-hero { display: flex; gap: var(--space-4); align-items: flex-start; }
+.proto-hero__text { min-width: 0; flex: 1; }
+.proto-name { margin: 0; font: 500 22px/28px var(--font-display); }
+.proto-period { margin: 2px 0 0; font: italic 400 15px/22px var(--font-narrative); color: var(--_fg-muted); }
+.proto-chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.proto-chips .mk-chip { min-height: 36px; }
+.proto-chips .mk-chip > span { height: 32px; }
+.proto-rel { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: var(--radius-sm); font: 700 12px/22px var(--font-ui); border: var(--border-control) solid currentColor; }
+.proto-rel--A { color: var(--positive-ink); }
+.proto-rel--B { color: var(--warning-ink); border-style: dashed; }
+.proto-rel--C { color: var(--accent-primary); border-style: dotted; }
+.mk-binding .proto-rel--A { color: var(--positive-on-binding); }
+.mk-binding .proto-rel--B { color: var(--warning-on-binding); }
+.mk-binding .proto-rel--C { color: var(--primary-on-binding); }
+.mk-binding .mk-sheet .proto-rel--A { color: var(--positive-ink); }
+.mk-binding .mk-sheet .proto-rel--B { color: var(--warning-ink); }
+.mk-binding .mk-sheet .proto-rel--C { color: var(--accent-primary); }
+.proto-claim { padding: var(--space-2) 0; border-top: var(--border-hair) dotted var(--metal-brass); }
+.proto-claim__head { display: flex; gap: var(--space-2); align-items: baseline; justify-content: space-between; }
+.proto-claim__field { font: 500 13px/16px var(--font-ui); }
+.proto-claim__src { font: 400 12px/16px var(--font-ui); color: var(--_fg-muted); }
+.proto-claim__note { margin: 2px 0 0; font: italic 400 14px/20px var(--font-narrative); }
+.proto-skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.proto-skill { border-radius: var(--radius-md); padding: var(--space-2); background: var(--_well); text-align: center; }
+.proto-skill b { display: block; font: 600 18px/22px var(--font-ui); font-variant-numeric: tabular-nums; }
+.proto-chart { width: 100%; height: 120px; display: block; }
+.proto-chart .line { fill: none; stroke: var(--metal-brass); stroke-width: 2; }
+.proto-chart .area { fill: var(--metal-gold); opacity: 0.14; }
+.proto-chart .now { stroke: var(--accent-primary); stroke-width: 1.5; }
+.proto-chart .dot { fill: var(--accent-primary); }
+.proto-chart text { font: 400 11px var(--font-ui); fill: var(--ink-muted); }
+.proto-realm-head { display: flex; gap: var(--space-3); align-items: center; }
+.mk-breakdown.proto-breakdown { width: 100%; }
+.mk-breakdown.proto-breakdown::after { display: none; }
+
+/* ── Карты и Весть ── */
+.proto-handzone { position: relative; flex: none; }
+.proto-handzone .mk-hand { height: 230px; }
+/* Веер на 390 px: шаг 62 вместо 84, иначе крайние карты выходят за экран (ширина Т в портрете). */
+.proto-handzone .mk-hand > .mk-card { transform: translate(calc(var(--i) * 48px), calc(var(--i) * var(--i) * 5px)) rotate(calc(var(--i) * 5deg)); cursor: pointer; }
+.proto-handzone .mk-hand > .mk-card.is-selected { transform: translate(calc(var(--i) * 48px), -22px) rotate(0deg); }
+.proto-tiding { display: flex; gap: var(--space-3); align-items: center; width: 100%; padding: var(--space-3); border-radius: var(--radius-lg); border: var(--border-control) solid var(--accent-primary); cursor: pointer; text-align: left; font: inherit; }
+.proto-tiding[disabled] { cursor: default; border-color: var(--state-disabled); border-style: dashed; }
+.proto-overlay { position: absolute; inset: 0; z-index: 20; background: var(--scrim); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.proto-overlay__scroll { overflow-y: auto; overflow-x: hidden; max-height: 100%; padding: var(--space-3); }
+.proto-overlay .mk-event { grid-template-columns: 1fr; min-height: 0; max-width: none; }
+.proto-overlay .mk-event__art { min-height: 200px; }
+.proto-overlay .mk-event__figures { inset: var(--space-3) 60px auto var(--space-3); }
+.proto-cardview { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-4); }
+.proto-flavour { margin: 0; font: italic 400 13px/18px var(--font-narrative); color: var(--ink-muted); }
+.proto-result { border-radius: var(--radius-md); padding: var(--space-3); background: var(--bg-sheet-alt); border: var(--border-hair) solid var(--metal-brass); }
+
+/* ── Летопись ── */
+.proto-year { margin: var(--space-4) 0 var(--space-2); display: flex; align-items: center; gap: var(--space-2); }
+.proto-year .heading { color: var(--metal-gold); }
+.proto-entry { display: flex; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); margin-bottom: var(--space-2); }
+.proto-entry__icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-medallion); background: var(--bg-binding-alt); color: var(--metal-gold); box-shadow: 0 0 0 1.5px var(--metal-brass); }
+.proto-entry__body { min-width: 0; flex: 1; }
+.proto-entry__date { font: 500 12px/16px var(--font-ui); color: var(--_fg-muted); }
+.proto-entry__text { margin: 2px 0; font: 400 15px/22px var(--font-narrative); }
+.proto-entry--player { border: var(--border-hair) dashed var(--metal-brass); }
+
+/* ── Тост ── */
+.proto-toast-wrap { position: absolute; left: 0; right: 0; bottom: 150px; z-index: 30; display: flex; justify-content: center; pointer-events: none; padding: 0 var(--space-4); }
+.proto-toast-wrap .mk-toast { max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) { .proto-vignette { transition: none; } }
+
+.proto-cur { display: contents; }

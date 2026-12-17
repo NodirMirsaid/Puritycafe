@@ -1,0 +1,65 @@
+# Временные координаты центров графств bi-867 для прототипа (mk-export). НЕ исторические данные пакета.
+# В content/bi-867/places.yaml координат пока нет: их вносит GIS по засвидетельствованной точке (12 §3.5 R9).
+# Здесь — современное положение того же места (город, монастырь, городище), округлённое до ~0,05° (~5 км),
+# только для раскладки ячеек карты прототипа. Если у места в content/ появится lonlat, mk-export возьмёт его.
+# kind: place — точка места из places.yaml; anchor — у графства нет центра-места (center: null), точка ставится
+# примерно в середине исторической области только для раскладки карты и не обозначает поселение.
+# key,lon,lat,kind,note
+plc.winchester,-1.31,51.06,place,Винчестер
+plc.wilton,-1.86,51.08,place,Уилтон
+plc.dorchester,-2.44,50.71,place,Дорчестер
+plc.somerton,-2.73,51.05,place,Сомертон
+plc.exeter,-3.53,50.72,place,Эксетер
+cty.cornwall,-4.85,50.42,anchor,середина Корнуолла (не поселение)
+plc.reading,-0.97,51.45,place,Рединг
+plc.chichester,-0.78,50.84,place,Чичестер
+plc.canterbury,1.08,51.28,place,Кентербери
+plc.colchester,0.90,51.89,place,Колчестер
+plc.london_867,-0.12,51.51,place,Лунденвик (Олдвич)
+plc.leicester,-1.13,52.64,place,Лестер
+plc.tamworth,-1.69,52.63,place,Тамуэрт
+plc.worcester,-2.22,52.19,place,Вустер
+plc.hereford,-2.72,52.06,place,Херефорд
+plc.chester,-2.89,53.19,place,Честер
+plc.lincoln,-0.54,53.23,place,Линкольн
+plc.nottingham,-1.15,52.95,place,Ноттингем
+plc.thetford,0.75,52.41,place,Тетфорд
+plc.dommoc,1.63,52.28,place,Данидж (отождествление Доммока спорно)
+plc.ely,0.26,52.40,place,Или
+plc.york,-1.08,53.96,place,Йорк
+plc.ripon,-1.52,54.14,place,Рипон
+plc.bamburgh,-1.71,55.61,place,Бамбург
+plc.carlisle,-2.94,54.89,place,Карлайл
+plc.dunbar,-2.52,56.00,place,Данбар
+plc.whithorn,-4.42,54.73,place,Уитхорн
+plc.aberffraw,-4.46,53.19,place,Аберфрау
+cty.powys,-3.35,52.62,anchor,середина Поуиса (не поселение)
+plc.llanbadarn,-4.06,52.41,place,Лланбадарн-Ваур
+plc.mynyw,-5.27,51.88,place,Сент-Дейвидс
+plc.llangorse,-3.27,51.93,place,Ллангорс
+plc.llandaf,-3.22,51.50,place,Лландаф
+cty.gwent,-2.90,51.72,anchor,середина Гвента (не поселение)
+plc.forteviot,-3.53,56.34,place,Фортевиот
+plc.kinrimund,-2.80,56.34,place,Сент-Эндрюс
+cty.circinn,-2.90,56.68,anchor,середина Ангуса (не поселение)
+plc.dunkeld,-3.59,56.57,place,Данкелд
+plc.burghead,-3.49,57.70,place,Бергхед
+plc.dunadd,-5.48,56.09,place,Дунадд
+plc.dumbarton,-4.56,55.94,place,Дамбартон
+cty.orkney,-3.15,58.95,anchor,Оркни (не поселение)
+plc.iona,-6.41,56.33,place,Айона
+plc.ailech,-7.43,55.02,place,Гринан-оф-Эйлех
+plc.downpatrick,-5.72,54.33,place,Даунпатрик
+plc.armagh,-6.65,54.35,place,Арма
+plc.knowth,-6.49,53.70,place,Науф
+plc.dun_na_sciath,-7.40,53.47,place,Дун-на-Шкиах (Лох-Эннел)
+plc.dublin,-6.27,53.34,place,Дублин
+plc.naas,-6.66,53.22,place,Нас
+cty.osraige,-7.25,52.75,anchor,середина Осрайге (не поселение)
+plc.cashel,-7.89,52.52,place,Кашел
+plc.loch_lein,-9.53,52.04,place,Лох-Лейн
+plc.cruachu,-8.30,53.80,place,Раткроган
+plc.lindisfarne,-1.80,55.67,place,Линдисфарн
+plc.sherborne,-2.52,50.95,place,Шерборн
+plc.lichfield,-1.83,52.68,place,Личфилд
+plc.repton,-1.55,52.84,place,Рептон
