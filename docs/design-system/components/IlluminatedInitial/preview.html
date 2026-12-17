@@ -1,0 +1,98 @@
+<!-- @dsCard group="Narrative" height=2780 width=820 -->
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>IlluminatedInitial — превью</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<style>
+ body { margin: 0; background: var(--bg-binding); }
+ .ii { max-width: 788px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+ .ii h2 { margin: 0; color: var(--ink-light); font: 700 22px/28px var(--font-display); letter-spacing: .02em; }
+ .ii h2 + p { margin: -8px 0 0; color: var(--ink-light-muted); font: 400 13px/18px var(--font-ui); }
+ .ii-phones { display: grid; grid-template-columns: repeat(2, 358px); gap: 16px 24px; justify-content: center; }
+ .ii-card { width: 358px; box-sizing: border-box; padding: 16px; border-radius: var(--radius-lg);
+   box-shadow: inset 0 0 0 1px var(--metal-brass), inset 0 0 0 4px var(--bg-sheet), inset 0 0 0 5px var(--pigment-gold-shadow), inset 0 0 50px rgba(120, 84, 30, .16); }
+ .ii-card > h3 { margin: 0 0 2px; font: 700 15px/18px var(--font-display); color: var(--rubric); letter-spacing: .02em; }
+ .ii-card > small { display: block; margin-bottom: 10px; font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+ .ii-card .mk-illum + .mk-illum { margin-top: 10px; }
+ .ii-wide { grid-column: 1 / -1; width: auto; }
+ .ii-abc { display: flex; flex-wrap: wrap; gap: 6px 4px; }
+ .ii-abc svg { height: 54px; width: auto; display: block; }
+ .ii-abc + h3 { margin-top: 14px; }
+ .ii-note { margin: 8px 0 0; font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="ii">
+ <h2>Буквицы</h2>
+ <p>Стиль выбирается по культуре говорящего или места (README, «Выбор стиля»). Весть и диалог — 3 строки, Великий момент и жизнеописание — 4, Книга знаний — 5, глава саги — инципит.</p>
+
+ <div class="ii-phones">
+  <section class="ii-card mk-sheet">
+   <h3>Островной · 867</h3><small>Нортумбрия, Ирландия, Альба, Уэльс</small>
+   <p class="mk-illum" data-style="insular">Великая армия язычников взяла Эофорвик в день Всех святых. Весной короли Осберт и Элла, забыв распрю, вместе пошли на город — и оба пали у его стен.</p>
+  </section>
+  <section class="ii-card mk-sheet">
+   <h3>Уэссекс · Винчестер · 1066</h3><small>Англия, Нортумбрия после 950</small>
+   <p class="mk-illum" data-style="wessex">Гарольд, сын Годвине, коронован в Вестминстере на Богоявление, наутро после погребения короля Эдуарда. На Пасху в небе встала хвостатая звезда, и люди говорили о ней с опаской.</p>
+  </section>
+  <section class="ii-card mk-sheet">
+   <h3>Северный · Урнес · 1066</h3><small>Даны, норвежцы, Великое войско</small>
+   <p class="mk-illum" data-style="norse">Харальд Суровый с тремя сотнями кораблей вошёл в Хамбер. У Фулфорда он разбил графов Эдвина и Моркара, и Йорк открыл ему ворота.</p>
+  </section>
+  <section class="ii-card mk-sheet">
+   <h3>Романский · 1066</h3><small>Нормандия, франки, Италия</small>
+   <p class="mk-illum" data-style="romanesque">Вильгельм, герцог Нормандии, высадился в Певенси на исходе сентября и поставил деревянный замок в Гастингсе. Туда, на юг, уже спешил от Йорка король Гарольд.</p>
+  </section>
+
+  <section class="ii-card mk-sheet">
+   <h3>Великий момент · 4 строки</h3><small>Рама буквицы на ультрамарине</small>
+   <p class="mk-illum" data-style="wessex" data-lines="4">Альфред, сын Этельвульфа, принял королевство западных саксов после смерти брата Этельреда, в год, когда язычники стояли в Рединге и битвы шли одна за другой, без передышки.</p>
+  </section>
+  <section class="ii-card mk-sheet">
+   <h3>Жизнеописание · 4 строки</h3><small>Северный — с доской и заклёпками</small>
+   <p class="mk-illum" data-style="norse" data-lines="4">Ивар, сын Рагнара, вёл Великое войско из Восточной Англии на север. Ирландские анналы называют его королём северян всей Ирландии и Британии.</p>
+  </section>
+
+  <section class="ii-card mk-sheet ii-wide">
+   <h3>Книга знаний · 5 строк</h3><small>Статья: культура предмета</small>
+   <p class="mk-illum" data-style="romanesque" data-lines="5">Нормандия выросла из земель, которые король западных франков Карл Простоватый уступил вождю северян Роллону. Через полтора века его потомок Вильгельм правил герцогством, где северный язык уже забыли, а конница и замки стали главной силой. Хронисты называют Роллона первым из нормандских правителей, хотя титул герцога его наследники приняли позже.</p>
+  </section>
+
+  <section class="ii-card mk-sheet ii-wide">
+   <h3>Инципит · глава саги</h3><small>Буквица на 6 строк, остаток слова — капитель display</small>
+   <p class="mk-illum mk-illum--incipit" data-style="insular">Эофорвик пал. Над старыми римскими стенами поднимается дым, а в соборе святого Петра молчат колокола. Великое войско зимует в городе, и ни один король Нортумбрии больше не выйдет против него: Осберт и Элла лежат среди павших. Из Уэссекса за этим следят двое — король Этельред и его младший брат Альфред.</p>
+  </section>
+
+  <section class="ii-card mk-sheet ii-wide">
+   <h3>Набор знаков</h3><small>33 кириллические и 26 латинских прописных в каждом стиле; Ё и Й собраны в стиле</small>
+   <div id="abc"></div>
+   <p class="ii-note">Файлы: assets/Initials/&lt;стиль&gt;/&lt;вариант&gt;/U+XXXX.svg, спрайт sprite.svg, отчёт о весе budget.md.</p>
+  </section>
+ </div>
+</div>
+<script>window.MKInitials = { mode: 'sprite' };</script>
+<script src="../initial.js"></script>
+<script>
+ (function () {
+  var L = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var S = [['insular', '867', 'Островной'], ['wessex', '1066', 'Уэссекс · Винчестер'], ['norse', '1066', 'Северный · Урнес'], ['romanesque', '1066', 'Романский']];
+  var box = document.getElementById('abc');
+  Promise.all(S.map(function (s) { return MKInitials.sprite(s[0], s[1]); })).then(function () {
+   var html = '';
+   S.forEach(function (s) {
+    html += '<h3 style="margin:10px 0 6px;font:700 13px/16px var(--font-display);color:var(--ink)">' + s[2] + '</h3><div class="ii-abc" aria-hidden="true">';
+    for (var ch of L) {
+     var id = 'mki-' + s[0] + '-u' + ch.codePointAt(0).toString(16).padStart(4, '0');
+     var vb = document.getElementById(id).getAttribute('viewBox');
+     html += '<svg viewBox="' + vb + '" width="' + (vb.split(' ')[2] * .54) + '"><use href="#' + id + '"/></svg>';
+    }
+    html += '</div>';
+   });
+   box.innerHTML = html;
+   document.title += ' · ready';
+  });
+ })();
+</script>
+</body>
+</html>

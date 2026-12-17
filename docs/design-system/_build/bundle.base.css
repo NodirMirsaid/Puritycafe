@@ -343,3 +343,49 @@ body { margin: 0; font-family: var(--font-ui); color: var(--ink); -webkit-font-s
   .mk-ink__quill { transform: translateX(176px); }
   .mk-btn, .mk-toggle__track, .mk-toggle__track::after { transition: none; }
 }
+
+/* ── Буквицы (IlluminatedInitial): .mk-illum + components/initial.js; арт — assets/Initials ──── */
+@property --mk-ink { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --mk-fill { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --mk-ink-o { syntax: "<number>"; inherits: true; initial-value: 0; }
+.mk-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mk-illum { display: flow-root; margin: 0; font: 400 15px/22px var(--font-narrative); color: var(--_fg, var(--ink)); }
+.mk-initial { --n: 3; --w: 1; float: left; position: relative; display: block;
+  height: calc((var(--n) - 1) * 22px + 0.637em); width: calc(var(--w) * ((var(--n) - 1) * 22px + 0.637em));
+  height: calc((var(--n) - 1) * 1lh + 0.637em); width: calc(var(--w) * ((var(--n) - 1) * 1lh + 0.637em));
+  margin: calc((1lh - 1.361em) / 2 + 0.379em) 6px 0 0; }
+.mk-initial--4 { --n: 4; margin-right: 8px; }
+.mk-initial--5 { --n: 5; margin-right: 8px; }
+.mk-initial--4, .mk-initial--5 { --mk-ini-board: inline; --mk-ini-ground: var(--pigment-lapis); }
+.mk-initial > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Рубрика: запасной вариант, пока рисунок грузится или если буквы нет в наборе */
+.mk-initial__alt { display: none; font: 700 calc((var(--n) - 1) * 1lh * 1.12) / 1 var(--font-display); color: var(--rubric); text-shadow: 1px 1px 0 var(--pigment-gold); text-align: center; }
+.mk-initial.is-rubric > .mk-initial__alt { display: block; margin-top: -0.06em; }
+.mk-initial.is-rubric { width: auto; min-width: calc(((var(--n) - 1) * 1lh + 0.637em) * 0.7); }
+/* Капитель первого слова: Alegreya SC, rubric; на переплёте — золото */
+.mk-illum__lead { font-family: var(--font-display); font-weight: 500; letter-spacing: 0.04em; color: var(--rubric); }
+.mk-binding .mk-illum__lead { color: var(--metal-gold); }
+.mk-illum__quote { position: absolute; left: -0.55em; top: 0; font: 400 15px/22px var(--font-narrative); color: var(--rubric); }
+/* Инципит: буквица на 6 строк, хвост первого слова — display прописными */
+.mk-illum--incipit .mk-initial { --n: 6; --mk-ini-board: inline; --mk-ini-ground: var(--pigment-lapis); margin-right: 10px; }
+.mk-illum--incipit .mk-illum__lead { display: inline-block; font: 700 28px/34px var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink); text-shadow: 1px 1px 0 var(--pigment-gold); margin-bottom: 4px; }
+.mk-illum--incipit[data-style="insular"] .mk-illum__lead, .mk-illum--incipit[data-style="norse"] .mk-illum__lead { color: var(--rubric); text-shadow: 1px 1px 0 var(--pigment-orpiment); }
+.mk-illum--incipit .mk-illum__lead::after { content: ""; display: block; height: 0; }
+/* «Перо выводит» и блик золота: анимируются только opacity, transform и stroke-dashoffset */
+.mk-initial.is-inking { animation: mk-ink-draw var(--duration-ink-draw, 900ms) ease-in-out both; }
+@keyframes mk-ink-draw { 0% { --mk-ink: 1; --mk-ink-o: 1; --mk-fill: 0; } 62% { --mk-ink: 0; --mk-ink-o: 1; --mk-fill: 0; } 100% { --mk-ink: 0; --mk-ink-o: 0; --mk-fill: 1; } }
+.mk-initial.is-gilding { overflow: hidden; }
+.mk-initial.is-gilding::after { content: ""; position: absolute; inset: -10% -40%; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(110deg, transparent 38%, var(--pigment-gold-light) 50%, transparent 62%); opacity: 0;
+  animation: mk-gild var(--duration-gilding, 1200ms) ease-in-out 100ms both; }
+@keyframes mk-gild { 0% { transform: translateX(-60%); opacity: 0; } 40% { opacity: .7; } 100% { transform: translateX(60%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mk-initial.is-inking, .mk-initial.is-gilding::after { animation: none; }
+  .mk-initial.is-gilding::after { display: none; }
+}
+@media (forced-colors: active) {
+  .mk-initial > svg { display: none; }
+  .mk-initial > .mk-initial__alt { display: block; color: CanvasText; text-shadow: none; }
+  .mk-initial { width: auto; }
+}
