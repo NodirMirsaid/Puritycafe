@@ -96,4 +96,14 @@ public class DemographyTablesTests
         Assert.Throws<DemographyLoadException>(() => DemographyLoader.Parse(yaml + "\nsurprise: 1\n", "x.yaml"));
         Assert.Throws<DemographyLoadException>(() => DemographyLoader.Parse(yaml.Replace("mk.balance.demography/2", "mk.balance.demography/9"), "x.yaml"));
     }
+
+    /// <summary>12 §1.5.5: in game, marriage from 16 for both; the loader refuses a lower marriage age.</summary>
+    [Fact]
+    public void Loader_RejectsMarriageBelow16()
+    {
+        string yaml = File.ReadAllText(Path.Combine(TestPaths.BalanceDir, DemographyLoader.FileName));
+        string low = yaml.Replace("  min_age: 16                           # 12 §1.5.5", "  min_age: 15                           # 12 §1.5.5", StringComparison.Ordinal);
+        Assert.NotEqual(yaml, low);
+        Assert.Throws<DemographyLoadException>(() => DemographyLoader.Parse(low, "x.yaml"));
+    }
 }

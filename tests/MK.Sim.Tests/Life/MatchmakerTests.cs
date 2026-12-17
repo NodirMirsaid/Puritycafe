@@ -75,6 +75,37 @@ public class MatchmakerTests
         Assert.Equal(son, lw.W.Characters.Get(free).PrimarySpouse);
     }
 
+    /// <summary>
+    /// 05 §15.2 / §15.6: the AI matches the families of AI rulers only. The children of the player's ruler are the player's to
+    /// marry (the «Сваха» screen): the AI neither seeks a spouse for them nor takes them as partners for its own family.
+    /// </summary>
+    [Fact]
+    public void PlayersFamily_IsNeitherSeekerNorPartner()
+    {
+        LifeWorld lw = LifeWorld.Build();
+        CharacterId son = lw.Add("Этельхельм", false, GameDate.FromYmd(848, 1, 1), lw.HouseA, lw.King, CharacterId.None, historical: false);
+        CharacterId daughter = lw.Add("Этельсвит", true, GameDate.FromYmd(849, 1, 1), lw.HouseA, lw.King, CharacterId.None, historical: false);
+        CharacterId bride = lw.Add("Эалсвит", true, GameDate.FromYmd(848, 6, 1), lw.HouseB, historical: false);
+
+        // An AI count with an unmarried son of the daughter's age.
+        HouseId countHouse = lw.W.Houses.Create(new HouseRow { Dynasty = lw.W.Dynasties.Create(new DynastyRow()) });
+        CharacterId count = lw.Add("Беорн", false, GameDate.FromYmd(820, 1, 1), countHouse, historical: false);
+        lw.W.Characters.Get(count).Court = CharacterId.None;
+        lw.W.SetTitleHolder(lw.Counties[3], count);
+        lw.W.SetLiege(count, lw.King);
+        CharacterId countSon = lw.Add("Беорнвульф", false, GameDate.FromYmd(846, 1, 1), countHouse, count, CharacterId.None, historical: false);
+        lw.W.Characters.Get(lw.King).Flags |= CharacterFlags.Player;
+        lw.W.RebuildIndexes();
+
+        DemographyTables t = Always();
+        t.TimePersonEnabled = false;
+        Run(lw, t);
+        Assert.True(lw.W.Characters.Get(son).PrimarySpouse.IsNone, "the player's son is not matched by the AI");
+        Assert.True(lw.W.Characters.Get(daughter).PrimarySpouse.IsNone, "the player's daughter is not taken by an AI family");
+        Assert.Equal(bride, lw.W.Characters.Get(countSon).PrimarySpouse);
+        Assert.Empty(WorldInvariants.Check(lw.W));
+    }
+
     /// <summary>A widowed ruler remarries at the next yearly round; the marriage is journaled as a remarriage.</summary>
     [Fact]
     public void WidowedRuler_Remarries()

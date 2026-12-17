@@ -10,7 +10,8 @@ namespace MK.Sim.Life
     /// The yearly AI matchmaker «Сваха» (DYN-04; 05 §15.1–§15.2, §15.6 «ИИ сватается раз в год для каждого холостого
     /// совершеннолетнего члена семьи правителя») with the population regulator of L-08.
     /// <list type="number">
-    /// <item>Pool: living unmarried (or widowed) adults, not clerics, not the player (who uses the Сваха screen), within
+    /// <item>Pool: living unmarried (or widowed) adults, not clerics, not the player nor the family of the player's ruler
+    /// (children, siblings, heir apparent: the player marries them on the Сваха screen, 05 §15.2), within
     /// the age limits; historical characters only when the content does not expect them (a pending historical marriage
     /// or birth).</item>
     /// <item>Seekers: landed rulers and their heirs apparent (always), their children and siblings (yearly chance ×
@@ -41,6 +42,7 @@ namespace MK.Sim.Life
         private const byte Eligible = 1;
         private const byte Family = 2;
         private const byte Priority = 3;
+        private const byte Excluded = 4;
 
         private readonly DemographyTables _t;
         private readonly LifeContent _c;
@@ -198,27 +200,38 @@ namespace MK.Sim.Life
             }
 
             // The ruler's family (05 §15.6): the ruler and the heir apparent always, children and siblings by chance.
+            // The family of the player's ruler is the player's to marry (the «Сваха» screen, 05 §15.2): the AI neither
+            // seeks for it nor picks it as a partner.
+            bool player = false;
             foreach (CharacterId r in _rulers)
             {
-                Mark(r, Priority);
+                bool isPlayer = (world.Characters.Get(r).Flags & CharacterFlags.Player) != 0;
+                player |= isPlayer;
+                byte family = isPlayer ? Excluded : Family;
+                Mark(r, isPlayer ? Excluded : Priority);
                 List<CharacterId> heirs = Succession.Preview(world, r).Heirs;
                 if (heirs.Count > 0)
                 {
-                    Mark(heirs[0], Priority);
+                    Mark(heirs[0], isPlayer ? Excluded : Priority);
                 }
 
-                MarkChildren(world, r);
+                MarkChildren(world, r, family);
                 ref CharacterRow rr = ref world.Characters.Get(r);
                 CharacterId parent = world.Characters.Contains(rr.Father) ? rr.Father : rr.Mother;
                 if (world.Characters.Contains(parent))
                 {
-                    MarkChildren(world, parent);
+                    MarkChildren(world, parent, family);
                 }
+            }
+
+            if (player)
+            {
+                _pool.RemoveAll(id => _state[id.Index] == Excluded);
             }
 
             foreach (CharacterId id in _pool)
             {
-                if (_state[id.Index] >= Family)
+                if (_state[id.Index] == Family || _state[id.Index] == Priority)
                 {
                     _seekers.Add(id);
                 }
@@ -230,20 +243,22 @@ namespace MK.Sim.Life
             _pool.Sort((a, b) => CompareCandidates(world, a, b));
         }
 
+        // Raises the state of an eligible character; Excluded (the player's family) wins over everything.
         private void Mark(CharacterId id, byte state)
         {
-            if (!id.IsNone && id.Index < _state.Length && _state[id.Index] != NotEligible && _state[id.Index] < state)
+            if (!id.IsNone && id.Index < _state.Length && _state[id.Index] != NotEligible && _state[id.Index] != Excluded
+                && (_state[id.Index] < state || state == Excluded))
             {
                 _state[id.Index] = state;
             }
         }
 
-        private void MarkChildren(World world, CharacterId parent)
+        private void MarkChildren(World world, CharacterId parent, byte state)
         {
             ReadOnlySpan<CharacterId> kids = world.Indexes.ChildrenOf(world, parent);
             for (int i = 0; i < kids.Length; i++)
             {
-                Mark(kids[i], Family);
+                Mark(kids[i], state);
             }
         }
 

@@ -94,7 +94,7 @@ namespace MK.Sim.Life
             fert.Done();
 
             StrictYamlNode marriage = root.Sub("marriage");
-            t.MarriageMinAge = marriage.Int("min_age", 1, 100);
+            t.MarriageMinAge = marriage.Int("min_age", 16, 100); // 12 §1.5.5: in game, marriage from 16 for both
             StrictYamlNode match = marriage.Sub("matchmaking");
             t.MatchmakingEnabled = match.Bool("enabled");
             t.MatchIncludeHistorical = match.Bool("include_historical");
