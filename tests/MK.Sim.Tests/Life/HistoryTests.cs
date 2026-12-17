@@ -111,7 +111,8 @@ public class HistoryTests
             Claims = b.Claims,
             Review = b.Review,
         };
-        ContentPack pack = Bi867.Value.Pack! with { Characters = Bi867.Value.Pack!.Characters.Append(rec).ToArray() };
+        // bi-867 has its own births_arrivals.yaml (s3/names) with the same id: drop it so the record comes only from characters.yaml.
+        ContentPack pack = Bi867.Value.Pack! with { Characters = Bi867.Value.Pack!.Characters.Append(rec).ToArray(), BirthsArrivals = new BirthArrivalRecord[0] };
         LoadedWorld lw = WorldLoader.Build(pack, Bi867.Value.Sources, TestPaths.Balance, TestPaths.Start867, new WorldLoadOptions { Seed = 42 });
 
         HistoricalBirthEntry e = Assert.Single(lw.Life.Births);

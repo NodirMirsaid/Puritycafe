@@ -988,11 +988,19 @@ namespace MK.Sim.Loading
                 }
             }
 
-            // First listed spouse who is alive on day 0 in a marriage that has begun and not ended by then.
+            // First listed spouse who is alive on day 0 in a marriage that has begun and not ended by then. Only links of
+            // type "marriage" become the primary spouse: the world keeps one mutual marriage per character (INV-SPOUSE),
+            // so unions more_danico and concubinage (exempt from VAL-C10, e.g. Harold II and Edith Swan-neck in bi-1066)
+            // stay in the content and the codex but are not modelled in the simulation yet [ИГРА, временно].
             private CharacterId CurrentSpouse(CharacterRecord c)
             {
                 foreach (SpouseLink link in c.Spouses)
                 {
+                    if (!string.Equals(link.Type, "marriage", StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
                     CharacterId s = Live(link.Id);
                     if (s.IsNone)
                     {
