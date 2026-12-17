@@ -75,6 +75,7 @@
   sex: f
   birth: { edtf: "1025~", rule: approx_year, is_assumption: true }
   death: "XXXX"
+  father: ch.yaroslav
   spouses:
     - { id: ch.harald_hardrada, type: marriage, reliability: A }
   culture: null
@@ -112,6 +113,12 @@
       sources:
         - { src: src.heimskringla, locus: "Haralds saga Sigurðarsonar [проверить гл.]" }
       note: "Сага: Харальд оставил Елизавету и дочерей на Оркнейских островах [B]"
+    - field: father
+      value: "ch.yaroslav"
+      reliability: A
+      sources:
+        - { src: src.adam_bremen, locus: "кн. III [проверить]" }
+      note: "Добавлено s4/r1066; Адам: Харальд взял в жёны дочь короля Руси"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - id: ch.tora_t

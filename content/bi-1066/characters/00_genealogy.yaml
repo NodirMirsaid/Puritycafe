@@ -11,6 +11,7 @@
   sex: m
   birth: "XXXX"
   death: "1016-11-30"
+  father: ch.aethelred_ii
   house: house.wessex
   dynasty: dyn.wessex
   culture: anglo_saxon
@@ -39,6 +40,12 @@
       sources:
         - { src: src.asc, locus: "s.a. 1016" }
       note: "Умер в день св. Андрея (30 ноября) 1016 г. (ASC)"
+    - field: father
+      value: "ch.aethelred_ii"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1015–1016" }
+      note: "Добавлено s4/r1066; мать (первая жена Этельреда) в данные не заведена"
   review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: дед Эдгара Этелинга" }
 
 - id: ch.edward_exile
@@ -106,6 +113,8 @@
   sex: m
   birth: { edtf: "[1003..1005]", rule: interval_mid, is_assumption: true }
   death: "1066-01-05"
+  father: ch.aethelred_ii
+  mother: ch.emma_nmd
   spouses:
     - { id: ch.edith_queen, type: marriage, from: "1045-01-23", to: "1066-01-05", reliability: A }
   dynasty: dyn.wessex
@@ -142,6 +151,20 @@
       sources:
         - { src: src.asc, locus: "s.a. 1045 (рукописи C/D)" }
       note: "Брак — за десять дней до Сретения 1045 г. (ASC) [день — проверить]"
+    - field: father
+      value: "ch.aethelred_ii"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1041–1042 [проверить]" }
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+      note: "Добавлено s4/r1066"
+    - field: mother
+      value: "ch.emma_nmd"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1043 [проверить]" }
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+      note: "Добавлено s4/r1066"
   review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: предшественник Гарольда II (holder_history kgd.england)" }
 
 - id: ch.godwine_earl
@@ -198,6 +221,8 @@
   sex: m
   birth: "XXXX"
   death: "1057"
+  spouses:
+    - { id: ch.godgifu, type: marriage, to: "1057", reliability: A }
   dynasty: dyn.leofric
   culture: anglo_saxon
   faith: chr_latin
@@ -220,6 +245,12 @@
         - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
         - { src: src.jw, locus: "s.a. 1057" }
       note: "Эрл Мерсии; умер осенью 1057 г. (день — [проверить])"
+    - field: spouses
+      value: "ch.godgifu"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+      note: "Добавлено s4/r1066"
   review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: основатель дома Леофрика" }
 
 - id: ch.aelfgar
@@ -300,6 +331,7 @@
   sex: m
   birth: "XXXX"
   death: "1063-08-05"
+  father: ch.llywelyn_ap_seisyll
   spouses:
     - { id: ch.ealdgyth, type: marriage, from: "1057~", to: "1063-08-05", reliability: A }
   culture: welsh
@@ -337,6 +369,12 @@
         - { src: src.ov, locus: "[проверить]" }
         - { src: src.maund1991, locus: "[проверить]" }
       note: "Эалдгит, дочь Эльфгара, — вдова Грифида (12 §2.2.1); брак ≈ 1057 [B]"
+    - field: father
+      value: "ch.llywelyn_ap_seisyll"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1039 [проверить]" }
+      note: "Добавлено s4/r1066"
   review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: первый муж Эалдгит, единоутробный брат Бледдина и Ривалона" }
 
 - id: ch.duncan_i
@@ -348,6 +386,7 @@
   sex: m
   birth: "XXXX"
   death: "1040-08-14"
+  father: ch.crinan
   dynasty: dyn.dunkeld
   culture: scottish_gaelic
   faith: chr_latin
@@ -376,6 +415,13 @@
         - { src: src.au, locus: "s.a. 1040" }
         - { src: src.anderson1922, locus: "[проверить]" }
       note: "Убит Макбетом в 1040 г.; день 14 августа — по поздним спискам [B]"
+    - field: father
+      value: "ch.crinan"
+      reliability: B
+      sources:
+        - { src: src.anderson1922, locus: "[проверить стр.]" }
+        - { src: src.duncan1975, locus: "[проверить стр.]" }
+      note: "Добавлено s4/r1066; «Donnchad mac Crínáin» — шотландские королевские списки и историография [B]"
   review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: отец Малькольма III и Дональда Бана" }
 
 - id: ch.lulach
@@ -386,6 +432,7 @@
   sex: m
   birth: "XXXX"
   death: "1058-03-17"
+  father: ch.gille_coemgain
   dynasty: dyn.moray
   culture: scottish_gaelic
   faith: chr_latin
@@ -414,6 +461,12 @@
         - { src: src.au, locus: "s.a. 1058" }
         - { src: src.anderson1922, locus: "[проверить]" }
       note: "Убит Малькольмом в 1058 г.; день 17 марта — по королевским спискам [B]"
+    - field: father
+      value: "ch.gille_coemgain"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1058 [проверить]" }
+      note: "Добавлено s4/r1066; AU: «Lulach m. Gilla Comgain»"
   review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись: отец Маэл Снехтая, король скоттов 1057–1058" }
 
 - id: ch.thorfinn
@@ -472,6 +525,7 @@
   sex: m
   birth: "XXXX"
   death: "1035-07"
+  father: ch.richard_ii_nmd
   spouses:
     - { id: ch.herleva, type: concubinage, reliability: A }
   dynasty: dyn.normandy
@@ -509,6 +563,12 @@
         - { src: src.ov, locus: "[проверить]" }
         - { src: src.douglas1964, locus: "[проверить]" }
       note: "Внебрачная связь — мать Вильгельма"
+    - field: father
+      value: "ch.richard_ii_nmd"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. V–VI [проверить]" }
+      note: "Добавлено s4/r1066"
   review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Мёртвая запись для генеалогии: отец Вильгельма" }
 
 - id: ch.herleva

@@ -1016,3 +1016,247 @@
   edition_policy: "Локус — страница журнала"
   licence_note: "Под охраной авторского права"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --- added by s4/r1066 ---
+
+- id: src.hrh2001
+  class: R
+  title_orig: "D. Knowles, C. N. L. Brooke, V. C. M. London, The Heads of Religious Houses: England and Wales, I. 940–1216, 2nd edn (Cambridge, 2001)"
+  title_ru: "Д. Ноулз, К. Н. Л. Брук, В. Лондон, «Настоятели монашеских обителей Англии и Уэльса», т. I: 940–1216 (2-е изд., 2001)"
+  composed: "2001"
+  coverage: { region: ["Англия и Уэльс 940–1216"] }
+  bias_ru: "Справочник: списки аббатов и приоров с датами по грамотам и хроникам; даты XI в. часто приблизительны"
+  edition_policy: "Локус — обитель и страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.clarke1994
+  class: S
+  title_orig: "P. A. Clarke, The English Nobility under Edward the Confessor (Oxford, 1994)"
+  title_ru: "П. А. Кларк, «Английская знать при Эдуарде Исповеднике» (1994)"
+  composed: "1994"
+  coverage: { region: ["Англия 1042–1066"] }
+  bias_ru: "Исследование держаний T.R.E. по Domesday; реконструкция крупных держаний зависит от отождествления одноимённых держателей"
+  edition_policy: "Локус — страница или таблица приложения"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.harmer1952
+  class: P1
+  title_orig: "F. E. Harmer (ed.), Anglo-Saxon Writs (Manchester, 1952)"
+  title_ru: "Ф. Е. Хармер (изд.), «Англосаксонские распоряжения (writs)» (1952)"
+  composed: "1952 (тексты — XI в.)"
+  coverage: { region: ["Англия XI в."] }
+  bias_ru: "Издание королевских распоряжений с комментарием; часть текстов дошла в поздних копиях или интерполирована"
+  edition_policy: "Локус — номер распоряжения"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.green1990
+  class: R
+  title_orig: "J. A. Green, English Sheriffs to 1154 (Public Record Office Handbooks 24; London, 1990)"
+  title_ru: "Дж. Грин, «Английские шерифы до 1154 г.» (1990)"
+  composed: "1990"
+  coverage: { region: ["Англия до 1154"] }
+  bias_ru: "Справочник: списки шерифов по ширам; для времени до 1066 г. списки неполны"
+  edition_policy: "Локус — шир и страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.keats_rohan1999
+  class: R
+  title_orig: "K. S. B. Keats-Rohan, Domesday People: A Prosopography of Persons Occurring in English Documents 1066–1166, I. Domesday Book (Woodbridge, 1999)"
+  title_ru: "К. Китс-Роэн, «Люди Domesday: просопография лиц английских документов 1066–1166 гг.», т. I (1999)"
+  composed: "1999"
+  coverage: { region: ["Англия 1066–1166"] }
+  bias_ru: "Просопографический справочник; отождествления одноимённых лиц — гипотезы автора"
+  edition_policy: "Локус — статья о лице"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.shiplist
+  class: P2
+  title_orig: "«Ship List of William the Conqueror» (лат.; изд. E. M. C. van Houts, Anglo-Norman Studies 10, 1988, 159–183)"
+  title_ru: "«Список кораблей Вильгельма Завоевателя» (изд. Э. ван Хаутс, 1988)"
+  composed: "XI в. (по ван Хаутс — ≈1067–1072); копия XII в."
+  coverage: { region: ["Нормандия 1066"] }
+  bias_ru: "Перечень вкладов магнатов во флот 1066 г.; числа кораблей, вероятно, округлены; дошёл в поздней копии"
+  edition_policy: "Локус — запись списка по изданию ван Хаутс"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.baxter2007
+  class: S
+  title_orig: "S. Baxter, The Earls of Mercia: Lordship and Power in Late Anglo-Saxon England (Oxford, 2007)"
+  title_ru: "С. Бакстер, «Эрлы Мерсии: власть и господство в позднеанглосаксонской Англии» (2007)"
+  composed: "2007"
+  coverage: { region: ["Мерсия XI в."] }
+  bias_ru: "Исследование дома Леофрика по Domesday и грамотам"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.mason2004
+  class: S
+  title_orig: "E. Mason, The House of Godwine: The History of a Dynasty (London, 2004)"
+  title_ru: "Э. Мейсон, «Дом Годвина: история династии» (2004)"
+  composed: "2004"
+  coverage: { region: ["Англия XI в."] }
+  bias_ru: "Обзор истории семьи Годвина, в т. ч. судеб её членов после 1066 г.; местами опирается на поздние источники"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.lewis1995
+  class: S
+  title_orig: "C. P. Lewis, «The French in England before the Norman Conquest», Anglo-Norman Studies 17 (1995), 123–139"
+  title_ru: "К. П. Льюис, «Французы в Англии до нормандского завоевания» (1995)"
+  composed: "1995"
+  coverage: { region: ["Англия 1042–1066"] }
+  bias_ru: "Статья о французах — держателях T.R.E.; отождествления по Domesday"
+  edition_policy: "Локус — страница журнала"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.liber_eliensis
+  class: P2
+  title_orig: "Liber Eliensis, ed. E. O. Blake (Camden Third Series 92; London, 1962)"
+  title_ru: "«Книга Или» (хроника аббатства Или, XII в.; изд. Э. Блейк, 1962)"
+  composed: "XII в."
+  coverage: { region: ["Или, Восточная Англия X–XII вв."] }
+  bias_ru: "Монастырская хроника; защищает права обители, использует утраченные грамоты и предания"
+  edition_policy: "Локус — книга и глава"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.hist_abingdon
+  class: P2
+  title_orig: "Historia Ecclesie Abbendonensis, ed. and trans. J. Hudson, 2 vols (Oxford Medieval Texts, 2002–2007)"
+  title_ru: "«История церкви Абингдона» (XII в.; изд. Дж. Хадсон, 2002–2007)"
+  composed: "XII в."
+  coverage: { region: ["Абингдон, Беркшир"] }
+  bias_ru: "Монастырская хроника; интересы обители, позднее оформление преданий о 1066 г."
+  edition_policy: "Локус — книга и глава по изданию Хадсона"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.hugh_candidus
+  class: P2
+  title_orig: "The Chronicle of Hugh Candidus, a Monk of Peterborough, ed. W. T. Mellows (London, 1949)"
+  title_ru: "Хью Кандид, «Хроника» монастыря Питерборо (XII в.; изд. У. Меллоус, 1949)"
+  composed: "XII в."
+  coverage: { region: ["Питерборо"] }
+  bias_ru: "Монастырская хроника; сведения о родстве аббатов — местное предание"
+  edition_policy: "Локус — страница издания"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.chron_evesham
+  class: P2
+  title_orig: "Thomas of Marlborough, History of the Abbey of Evesham, ed. and trans. J. Sayers and L. Watkiss (Oxford Medieval Texts, 2003)"
+  title_ru: "Томас Марлборо, «История аббатства Ившем» (XIII в., на основе более ранних текстов; изд. 2003)"
+  composed: "XIII в. (часть об Этельвиге — по тексту конца XI в.)"
+  coverage: { region: ["Ившем, Вустершир"] }
+  bias_ru: "Монастырская история, хвалебна к аббатам обители"
+  edition_policy: "Локус — глава по изданию"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.liber_vitae_nm
+  class: P1/P2
+  title_orig: "The Liber Vitae of the New Minster and Hyde Abbey, Winchester, ed. S. Keynes (Early English Manuscripts in Facsimile 26; Copenhagen, 1996)"
+  title_ru: "«Книга жизни» Нового монастыря и аббатства Хайд (изд. С. Кейнс, 1996)"
+  composed: "1031 г. с добавлениями XI–XVI вв."
+  coverage: { region: ["Винчестер"] }
+  bias_ru: "Поминальная книга обители; добавления разного времени, датировка записей по почеркам"
+  edition_policy: "Локус — лист рукописи"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.vita_wulfstani
+  class: P2
+  title_orig: "William of Malmesbury, Vita Wulfstani, in Saints' Lives, ed. and trans. M. Winterbottom and R. M. Thomson (Oxford Medieval Texts, 2002)"
+  title_ru: "Вильгельм Малмсберийский, «Житие Вульфстана» (≈1124–1143; изд. 2002)"
+  composed: "≈1124–1143"
+  coverage: { region: ["Вустер, Англия XI в."] }
+  bias_ru: "Агиография; переработка утраченного английского жития Колмана"
+  edition_policy: "Локус — книга и глава"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.okasha1971
+  class: R
+  title_orig: "E. Okasha, Hand-List of Anglo-Saxon Non-Runic Inscriptions (Cambridge, 1971)"
+  title_ru: "Э. Окаша, «Список англосаксонских нерунических надписей» (1971)"
+  composed: "1971"
+  coverage: { region: ["Англия до 1100"] }
+  bias_ru: "Корпус надписей с чтениями и датировками"
+  edition_policy: "Локус — номер надписи"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.pvl
+  class: P1/P2
+  title_orig: "Повѣсть времяньныхъ лѣтъ; изд.: Повесть временных лет / подг. текста Д. С. Лихачёва, под ред. В. П. Адриановой-Перетц (М.; Л., 1950)"
+  title_ru: "«Повесть временных лет» (свод начала XII в.; изд. 1950)"
+  composed: "нач. XII в."
+  coverage: { region: ["Русь IX — нач. XII в."] }
+  bias_ru: "Летописный свод; даты по эре от сотворения мира, для XI в. в основном надёжны"
+  edition_policy: "Локус — год по летописи (ультрамартовский/мартовский стиль учитывать)"
+  licence_note: "Текст летописи — общественное достояние; издание 1950 г. — проверить статус"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.bates1982
+  class: S
+  title_orig: "D. Bates, Normandy before 1066 (London, 1982)"
+  title_ru: "Д. Бейтс, «Нормандия до 1066 года» (1982)"
+  composed: "1982"
+  coverage: { region: ["Нормандия X–XI вв."] }
+  bias_ru: "Обзор по грамотам и хроникам; критичен к нормандской придворной историографии"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.nicholas1992
+  class: S
+  title_orig: "D. Nicholas, Medieval Flanders (London, 1992)"
+  title_ru: "Д. Николас, «Средневековая Фландрия» (1992)"
+  composed: "1992"
+  coverage: { region: ["Фландрия IX–XV вв."] }
+  bias_ru: "Обзорная монография; генеалогия графов по стандартной историографии"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.chedeville_tonnerre1987
+  class: S
+  title_orig: "A. Chédeville, N.-Y. Tonnerre, La Bretagne féodale, XIe–XIIIe siècle (Rennes, 1987)"
+  title_ru: "А. Шедвиль, Н.-И. Тоннер, «Феодальная Бретань, XI–XIII вв.» (1987)"
+  composed: "1987"
+  coverage: { region: ["Бретань XI–XIII вв."] }
+  bias_ru: "Обзорная монография; генеалогия герцогского дома и Пентьевра"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.fliche1912
+  class: S
+  title_orig: "A. Fliche, Le règne de Philippe Ier, roi de France (1060–1108) (Paris, 1912)"
+  title_ru: "О. Флиш, «Правление Филиппа I, короля Франции (1060–1108)» (1912)"
+  composed: "1912"
+  coverage: { region: ["Франция 1060–1108"] }
+  bias_ru: "Классическая монография по грамотам Филиппа I; ряд выводов уточнён позднейшими работами"
+  edition_policy: "Локус — страница"
+  licence_note: "Общественное достояние (1912)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.lapidge1974
+  class: S
+  title_orig: "M. Lapidge, «The Welsh-Latin Poetry of Sulien's Family», Studia Celtica 8–9 (1973–1974), 68–106"
+  title_ru: "М. Лапидж, «Валлийско-латинская поэзия семьи Сулиена» (1973–1974)"
+  composed: "1973–1974"
+  coverage: { region: ["Уэльс XI в."] }
+  bias_ru: "Издание и разбор латинских стихов Ригиварха и Иоанна ап Сулиена"
+  edition_policy: "Локус — страница журнала"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }

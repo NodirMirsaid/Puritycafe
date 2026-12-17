@@ -109,6 +109,7 @@
   sex: m
   birth: "1009"
   death: "1086-07-14"
+  father: ch.tadc_mac_briain
   dynasty: dyn.ua_briain
   culture: irish
   faith: chr_latin
@@ -150,6 +151,13 @@
         - { src: src.ai, locus: "s.a. 1063 [проверить]" }
         - { src: src.duffy1992, locus: "[проверить]" }
       note: "В 1063 г. изгнал дядю Доннхада мак Бриайн и стал королём Мунстера"
+    - field: father
+      value: "ch.tadc_mac_briain"
+      reliability: B
+      sources:
+        - { src: src.ai, locus: "s.a. 1086 [проверить]" }
+        - { src: src.cgh, locus: "[проверить]" }
+      note: "Добавлено s4/r1066"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - id: ch.muirchertach
