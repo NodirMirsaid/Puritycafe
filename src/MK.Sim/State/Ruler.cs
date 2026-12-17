@@ -87,6 +87,9 @@ namespace MK.Sim.State
         /// <summary>Date of the last default; meaningful when <see cref="Defaults"/> &gt; 0.</summary>
         public GameDate LastDefaultOn;
 
+        /// <summary>Date of the last great feast (11 §6.6.6) the ruler held; <c>default</c> (year 1) when none.</summary>
+        public GameDate LastFeastOn;
+
         /// <summary>Construction project slot 0 (11 §5.1).</summary>
         public ConstructionSlot Construction0;
 
@@ -183,6 +186,7 @@ namespace MK.Sim.State
             hash.Append((byte)DebtStage);
             hash.Append(Defaults);
             hash.Append(LastDefaultOn);
+            hash.Append(LastFeastOn);
             Construction0.AppendTo(hash);
             Construction1.AppendTo(hash);
             Construction2.AppendTo(hash);

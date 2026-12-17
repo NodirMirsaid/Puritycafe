@@ -67,16 +67,25 @@ namespace MK.Sim.Economy
         /// <summary>Construction payments of this month (11 §6.7: price spread evenly over the build time).</summary>
         public Fx ConstructionSpend;
 
+        /// <summary>Great work payments of this month (11 §5.4: a phase is paid evenly over its years).</summary>
+        public Fx GreatWorkSpend;
+
         /// <summary>Prestige gained this month.</summary>
         public Fx PrestigeGain;
 
         /// <summary>Piety gained this month.</summary>
         public Fx PietyGain;
 
-        /// <summary>Total expenses (retinue, raised levy, court, construction).</summary>
-        public readonly Fx Expenses => RetinueUpkeep + LevyUpkeep + CourtUpkeep + ConstructionSpend;
+        /// <summary>
+        /// Construction slots paid this month (bit <c>1 &lt;&lt; slot</c>). An unpaid project waits and does not advance
+        /// (AI payment floor, 11 §12.2; debt stage «Долг», 11 §8.1).
+        /// </summary>
+        public byte PaidSlots;
 
-        /// <summary>Recurring net used for МД12: gross − liege − retinue − levy − court (construction is investment).</summary>
+        /// <summary>Total expenses (retinue, raised levy, court, construction, Great works).</summary>
+        public readonly Fx Expenses => RetinueUpkeep + LevyUpkeep + CourtUpkeep + ConstructionSpend + GreatWorkSpend;
+
+        /// <summary>Recurring net used for МД12: gross − liege − retinue − levy − court (construction and Great works are investment).</summary>
         public readonly Fx RecurringNet => Gross - PaidToLiege - RetinueUpkeep - LevyUpkeep - CourtUpkeep;
 
         /// <summary>Net change of gold in peace: gross − liege − retinue − court (11 §6.8 "Сальдо мира").</summary>
@@ -99,6 +108,8 @@ namespace MK.Sim.Economy
         private RealmLedger[] _ledgers = new RealmLedger[64];
         private bool[] _has = new bool[64];
         private int[] _depth = new int[64];
+        private Fx[] _available = new Fx[64];
+        private bool[] _greatWorkPaid = Array.Empty<bool>();
         private readonly List<int> _actors = new List<int>();
         private readonly List<int> _order = new List<int>();
         private GameDate _date;
@@ -184,6 +195,7 @@ namespace MK.Sim.Economy
             Array.Clear(_ledgers, 0, _ledgers.Length);
             Array.Clear(_has, 0, _has.Length);
             Array.Clear(_depth, 0, _depth.Length);
+            Array.Clear(_available, 0, _available.Length);
 
             // 1. Economic actors: live characters with a ruler entry.
             foreach (CharacterId r in world.Rulers)
@@ -325,16 +337,92 @@ namespace MK.Sim.Economy
                 l.PrestigeGain = EconomyMath.MonthlyPrestige(e, r.Court, l.Tier);
 
                 // Construction is paid only while the treasury is above the debt stage «Долг» (11 §8.1: стройки на паузе).
+                // An AI realm pays a project only while the treasury stays at or above its reserve after the payment
+                // (11 §12.2 «целевой резерв»): the project waits otherwise (pay-as-you-go, s4/econ-sinks).
+                bool ai = (world.Characters.Get(l.Ruler).Flags & CharacterFlags.Player) == 0;
+                Fx available = ai ? r.Gold + l.RecurringNet - (e.AiBudget.ReserveMd12 * Fx.Max(Fx.Zero, r.Md12)) : Fx.MaxValue;
                 if (r.DebtStage < DebtStage.Debt)
                 {
                     for (int k = 0; k < RulerRow.ConstructionSlots; k++)
                     {
                         ConstructionSlot cs = r.GetConstruction(k);
-                        if (cs.IsActive && EconomyMath.IsDomainHolding(world, l.Ruler, cs.Holding))
+                        if (cs.IsActive && EconomyMath.IsDomainHolding(world, l.Ruler, cs.Holding) && available >= cs.Monthly)
                         {
                             l.ConstructionSpend += cs.Monthly;
+                            l.PaidSlots |= (byte)(1 << k);
+                            available -= cs.Monthly;
                         }
                     }
+                }
+
+                _available[_order[i]] = r.DebtStage < DebtStage.Debt ? available : Fx.MinValue;
+            }
+
+            // 6. Great works (11 §5.4): the funder (GreatWorks.FunderOf) pays an active phase after the building projects, under the same
+            //    rules (paused from «Долг»; an AI pays only above its reserve); +0,5 prestige a month while paid; a
+            //    complete work gives its prestige and piety every month. Works are visited in table order.
+            ComputeGreatWorks(world, priceIndex);
+        }
+
+        private void ComputeGreatWorks(World world, Fx priceIndex)
+        {
+            IReadOnlyList<GreatWorkDef> defs = _balance.Economy.GreatWorks;
+            int n = Math.Min(defs.Count, world.GreatWorks.Count);
+            if (_greatWorkPaid.Length < n)
+            {
+                _greatWorkPaid = new bool[n];
+            }
+
+            Array.Clear(_greatWorkPaid, 0, _greatWorkPaid.Length);
+            for (int i = 0; i < n; i++)
+            {
+                ref GreatWorkRow g = ref world.GreatWorks[i];
+                CharacterId holder = GreatWorks.FunderOf(world, g, _balance.Economy.AiBudget.GreatWorkMinTier);
+                if (!IsActor(holder))
+                {
+                    continue;
+                }
+
+                ref RealmLedger l = ref _ledgers[holder.Index];
+                GreatWorkDef def = defs[i];
+                if (GreatWorks.IsComplete(def, g))
+                {
+                    l.PrestigeGain += def.PrestigeMonthly;
+                    l.PietyGain += def.PietyMonthly;
+                    continue;
+                }
+
+                Fx pay = GreatWorks.MonthlyPayment(def, priceIndex);
+                if (g.Active && _available[holder.Index] >= pay)
+                {
+                    l.GreatWorkSpend += pay;
+                    l.PrestigeGain += _balance.Economy.GreatWorkBuildingPrestige;
+                    _available[holder.Index] -= pay;
+                    _greatWorkPaid[i] = true;
+                }
+            }
+        }
+
+        // A paid month advances the phase; the last month of a phase completes it and ends the foundation (the next
+        // phase has to be founded again, 11 §5.4 rule 3).
+        private void AdvanceGreatWorks(World world)
+        {
+            IReadOnlyList<GreatWorkDef> defs = _balance.Economy.GreatWorks;
+            int n = Math.Min(Math.Min(defs.Count, world.GreatWorks.Count), _greatWorkPaid.Length);
+            for (int i = 0; i < n; i++)
+            {
+                if (!_greatWorkPaid[i])
+                {
+                    continue;
+                }
+
+                ref GreatWorkRow g = ref world.GreatWorks[i];
+                g.MonthsPaid++;
+                if (g.MonthsPaid >= defs[i].PhaseMonths)
+                {
+                    g.PhasesDone++;
+                    g.MonthsPaid = 0;
+                    g.Active = false;
                 }
             }
         }
@@ -365,7 +453,7 @@ namespace MK.Sim.Economy
                 r.LastPaidToLiege = l.PaidToLiege;
                 r.LastExpenses = l.Expenses;
                 r.LastBalance = net;
-                AdvanceConstruction(world, id, ref r, r.DebtStage < DebtStage.Debt);
+                AdvanceConstruction(world, id, ref r, l.PaidSlots);
 
                 // МД12 and the debt ladder (11 §8.1).
                 EconomyConstants e = _balance.Economy;
@@ -387,6 +475,8 @@ namespace MK.Sim.Economy
                 l.Md12 = r.Md12;
                 l.DebtStage = r.DebtStage;
             }
+
+            AdvanceGreatWorks(world);
         }
 
         /// <summary>
@@ -415,7 +505,7 @@ namespace MK.Sim.Economy
 
         // Paid projects advance by one month; a project whose holding left the domain is abandoned (no refund);
         // a finished project puts the building into the holding.
-        private void AdvanceConstruction(World world, CharacterId ruler, ref RulerRow r, bool paid)
+        private void AdvanceConstruction(World world, CharacterId ruler, ref RulerRow r, byte paid)
         {
             for (int k = 0; k < RulerRow.ConstructionSlots; k++)
             {
@@ -431,7 +521,7 @@ namespace MK.Sim.Economy
                     continue;
                 }
 
-                if (!paid)
+                if ((paid & (1 << k)) == 0)
                 {
                     continue;
                 }
@@ -490,6 +580,7 @@ namespace MK.Sim.Economy
             _ledgers = new RealmLedger[size];
             _has = new bool[size];
             _depth = new int[size];
+            _available = new Fx[size];
         }
     }
 }

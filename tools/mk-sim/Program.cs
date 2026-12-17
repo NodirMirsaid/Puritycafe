@@ -187,6 +187,7 @@ public static class Program
 
         RunResult? first = null;
         bool mismatch = false;
+        var allSeeds = new List<RunResult>();
         for (int s = 0; s < seeds; s++)
         {
             ulong seed = seedBase + (ulong)s;
@@ -225,6 +226,7 @@ public static class Program
             demoSummary.Append(r.DemographySummary);
             insane |= !r.Sane;
             first ??= r;
+            allSeeds.Add(r);
         }
 
         if (demography != null)
@@ -232,6 +234,7 @@ public static class Program
             summary.Append("\nDemography (living: day 0 → min / max → final; dynasties alive: day 0 → final):\n").Append(demoSummary);
         }
 
+        summary.Append(CrossSeedEconomy(allSeeds, seedBase));
         summary.Append('\n').Append(first!.Table).Append(first.Check);
         File.WriteAllText(Path.Combine(outDir, "hashes.csv"), hashes.ToString(), new UTF8Encoding(false));
         if (demography != null)
@@ -257,6 +260,117 @@ public static class Program
         return 0;
     }
 
+    /// <summary>
+    /// Cross-seed balance section (11 §10.3–§10.4, BAL-052): medians over the realm-years of the day-0 independent
+    /// realms of all seeds by bench rank, and the world accumulation index by seed at the decade checkpoints.
+    /// </summary>
+    private static string CrossSeedEconomy(List<RunResult> runs, ulong seedBase)
+    {
+        var sb = new StringBuilder();
+        if (runs.Count == 0 || runs[0].Years.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        string[] ranks = { "-", "Г", "Гц", "К", "И" };
+        sb.Append("\nEconomy across ").Append(Inv(runs.Count)).Append(" seeds (day-0 independent realms, all realm-years by bench rank): ")
+            .Append("n, median treasury МД12 (p25 / p75), median build% / savings% / court% / army% of gross, mean deeds% (feasts)\n");
+        for (int rank = 1; rank <= 4; rank++)
+        {
+            var tr = new List<Fx>();
+            var build = new List<Fx>();
+            var save = new List<Fx>();
+            var court = new List<Fx>();
+            var army = new List<Fx>();
+            var deeds = new List<Fx>();
+            foreach (RunResult r in runs)
+            {
+                foreach (var kv in r.RealmYears)
+                {
+                    if ((int)kv.Key == rank)
+                    {
+                        tr.Add(kv.Value.TreasuryMd12);
+                        build.Add(kv.Value.ConstructionShare);
+                        save.Add(kv.Value.SavingsShare);
+                        court.Add(kv.Value.CourtShare);
+                        army.Add(kv.Value.ArmyShare);
+                        deeds.Add(kv.Value.DeedsShare);
+                    }
+                }
+            }
+
+            if (tr.Count == 0)
+            {
+                continue;
+            }
+
+            tr.Sort();
+            build.Sort();
+            save.Sort();
+            court.Sort();
+            army.Sort();
+            deeds.Sort();
+            Fx deedsMean = Fx.Zero;
+            foreach (Fx d in deeds)
+            {
+                deedsMean += d;
+            }
+
+            deedsMean /= deeds.Count;
+            sb.Append("  ").Append(ranks[rank].PadRight(3)).Append(" n=").Append(Inv(tr.Count).PadRight(6))
+                .Append(" treasury ").Append(tr[tr.Count / 2].ToString(1)).Append(" (").Append(tr[tr.Count / 4].ToString(1)).Append(" / ").Append(tr[tr.Count * 3 / 4].ToString(1)).Append(')')
+                .Append("  build ").Append((build[build.Count / 2] * 100).ToString(1))
+                .Append("  savings ").Append((save[save.Count / 2] * 100).ToString(1))
+                .Append("  court ").Append((court[court.Count / 2] * 100).ToString(1))
+                .Append("  army ").Append((army[army.Count / 2] * 100).ToString(1))
+                .Append("  deeds (mean) ").Append((deedsMean * 100).ToString(1)).Append('\n');
+        }
+
+        sb.Append("World accumulation index Σ gold / Σ МД12 by seed (BAL-052: 6–18):\n");
+        sb.Append("seed  ");
+        List<int> years = runs[0].Years;
+        var cols = new List<int>();
+        for (int k = 0; k < years.Count; k++)
+        {
+            if (k == 0 || k == years.Count - 1 || (years[k] - years[0]) % 10 == 9)
+            {
+                cols.Add(k);
+                sb.Append(Inv(years[k]).PadLeft(7));
+            }
+        }
+
+        sb.Append('\n');
+        for (int i = 0; i < runs.Count; i++)
+        {
+            sb.Append(Inv(seedBase + (ulong)i).PadRight(6));
+            foreach (int k in cols)
+            {
+                sb.Append((k < runs[i].Accumulation.Count ? runs[i].Accumulation[k].ToString(1) : "-").PadLeft(7));
+            }
+
+            sb.Append('\n');
+        }
+
+        sb.Append("median");
+        foreach (int k in cols)
+        {
+            var v = new List<Fx>();
+            foreach (RunResult r in runs)
+            {
+                if (k < r.Accumulation.Count)
+                {
+                    v.Add(r.Accumulation[k]);
+                }
+            }
+
+            v.Sort();
+            sb.Append(v[v.Count / 2].ToString(1).PadLeft(7));
+        }
+
+        sb.Append('\n');
+        return sb.ToString();
+    }
+
     private sealed record RunConfig(BalanceTables Balance, StartRules Start, BalanceCorridors? Corridors, DemographyTables? Demography, LifeOptions? LifeOptions, int Years);
 
     private sealed class RunResult
@@ -274,6 +388,9 @@ public static class Program
         public string Table = string.Empty;
         public string EconomyCsv = string.Empty;
         public string Check = string.Empty;
+        public List<KeyValuePair<TitleTier, BalanceVerdict>> RealmYears = new();
+        public List<int> Years = new();
+        public List<Fx> Accumulation = new();
     }
 
     private struct Acc
@@ -326,7 +443,7 @@ public static class Program
                 {
                     if (sim.Economy.TryGetLedger(id, out RealmLedger l))
                     {
-                        eco.Add(id, l, sim.BudgetAi.HireSpend(id));
+                        eco.Add(id, l, sim.BudgetAi.HireSpend(id), sim.BudgetAi.DeedSpend(id));
                         ref Acc a = ref acc[id.Index];
                         a.Gross += l.Gross;
                         a.Domain += l.DomainIncome;
@@ -354,6 +471,9 @@ public static class Program
         r.Table = Table(lw, seed, realms, gold, dates);
         r.EconomyCsv = eco.Csv;
         r.Check = eco.Summary(realms);
+        eco.CollectRealmYears(realms, r.RealmYears);
+        r.Years = eco.Years.ToList();
+        r.Accumulation = eco.Accumulation.ToList();
         r.Demography = demo.Csv.ToString();
         r.Decades = demo.DecadesCsv();
         r.Sane = demo.Sane(out string verdict);

@@ -191,6 +191,37 @@ namespace MK.Sim.Economy
         }
 
         /// <summary>
+        /// Day-0 rows of the Great works (11 §5.4): one row per <see cref="EconomyConstants.GreatWorks"/> entry, its county
+        /// resolved through <paramref name="countyOf"/> (content id → handle). A work whose county is empty or not in the pack
+        /// stays off the map (<see cref="CountyId.None"/>) and is never built. No work starts with paid phases: the spec
+        /// rows on the British Isles map are all «доступна к закладке» or later at 867 and 1066.
+        /// </summary>
+        public static void SetUpGreatWorks(World world, BalanceTables balance, Func<string, CountyId> countyOf)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (balance is null)
+            {
+                throw new ArgumentNullException(nameof(balance));
+            }
+
+            if (countyOf is null)
+            {
+                throw new ArgumentNullException(nameof(countyOf));
+            }
+
+            IReadOnlyList<GreatWorkDef> defs = balance.Economy.GreatWorks;
+            world.GreatWorks.Reset(defs.Count);
+            for (int i = 0; i < defs.Count; i++)
+            {
+                world.GreatWorks[i].County = defs[i].County.Length == 0 ? CountyId.None : countyOf(defs[i].County);
+            }
+        }
+
+        /// <summary>
         /// The county a ruler never gives away: the capital of the primary title, or the county of a county-tier primary
         /// title; <see cref="CountyId.None"/> when unknown.
         /// </summary>

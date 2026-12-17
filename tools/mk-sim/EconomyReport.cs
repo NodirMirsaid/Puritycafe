@@ -27,8 +27,8 @@ internal sealed class EconomyReport
     private readonly ulong _seed;
     private readonly StringBuilder _csv = new(
         "seed,year,ruler,ruler_name,tier,bench_rank,independent,realm_counties,domain_counties,abstract_counties,regiments,court,"
-        + "gross,domain,vassal,abstract,paid_to_liege,retinue,hire,levy,court_upkeep,construction,net,gold,md12,treasury_md12,debt_stage,"
-        + "domain_pct,vassal_pct,army_pct,court_pct,construction_pct,savings_pct,"
+        + "gross,domain,vassal,abstract,paid_to_liege,retinue,hire,levy,court_upkeep,construction,great_works,deeds,net,gold,md12,treasury_md12,debt_stage,"
+        + "domain_pct,vassal_pct,army_pct,court_pct,construction_pct,deeds_pct,savings_pct,"
         + "check_gross,check_domain,check_vassal,check_army,check_court,check_construction,check_savings,check_treasury\n");
 
     private readonly Dictionary<int, RealmPeriodTotals> _year = new();
@@ -45,10 +45,10 @@ internal sealed class EconomyReport
 
     public string Csv => _csv.ToString();
 
-    public void Add(CharacterId ruler, in RealmLedger l, Fx hire)
+    public void Add(CharacterId ruler, in RealmLedger l, Fx hire, Fx deeds)
     {
         _year.TryGetValue(ruler.Index, out RealmPeriodTotals t);
-        t.Add(l, hire);
+        t.Add(l, hire, deeds);
         _year[ruler.Index] = t;
     }
 
@@ -120,10 +120,10 @@ internal sealed class EconomyReport
                 .Append(Inv(ru.TotalRegiments)).Append(',').Append(ru.Court.ToString().ToLowerInvariant()).Append(',')
                 .Append(M(t.Gross)).Append(',').Append(M(t.Domain)).Append(',').Append(M(t.Vassal)).Append(',').Append(M(t.Abstract)).Append(',')
                 .Append(M(t.Liege)).Append(',').Append(M(t.Retinue)).Append(',').Append(M(t.Hire)).Append(',').Append(M(t.Levy)).Append(',')
-                .Append(M(t.Court)).Append(',').Append(M(t.Construction)).Append(',').Append(M(t.Net)).Append(',')
+                .Append(M(t.Court)).Append(',').Append(M(t.Construction)).Append(',').Append(M(t.GreatWorks)).Append(',').Append(M(t.Deeds)).Append(',').Append(M(t.Net)).Append(',')
                 .Append(M(ru.Gold)).Append(',').Append(M(ru.Md12)).Append(',').Append(M(v.TreasuryMd12)).Append(',').Append(Stages[(int)ru.DebtStage]).Append(',')
                 .Append(P(v.DomainShare)).Append(',').Append(P(v.VassalShare)).Append(',').Append(P(v.ArmyShare)).Append(',')
-                .Append(P(v.CourtShare)).Append(',').Append(P(v.ConstructionShare)).Append(',').Append(P(v.SavingsShare)).Append(',')
+                .Append(P(v.CourtShare)).Append(',').Append(P(v.ConstructionShare)).Append(',').Append(P(v.DeedsShare)).Append(',').Append(P(v.SavingsShare)).Append(',')
                 .Append(F(v.GrossFlag)).Append(',').Append(F(v.DomainFlag)).Append(',').Append(F(v.VassalFlag)).Append(',')
                 .Append(F(v.ArmyFlag)).Append(',').Append(F(v.CourtFlag)).Append(',').Append(F(v.ConstructionFlag)).Append(',')
                 .Append(F(v.SavingsFlag)).Append(',').Append(F(v.TreasuryFlag)).Append('\n');
@@ -144,6 +144,30 @@ internal sealed class EconomyReport
         _history.Add(byRealm);
         _accumulation.Add(sumMd > Fx.Zero ? sumGold / sumMd : Fx.Zero);
         _year.Clear();
+    }
+
+    /// <summary>Years closed so far (the year that ended at each 1 January).</summary>
+    public IReadOnlyList<int> Years => _years;
+
+    /// <summary>World accumulation index (Σ gold / Σ МД12 of rulers with МД12 &gt; 0) at the end of each year of <see cref="Years"/>.</summary>
+    public IReadOnlyList<Fx> Accumulation => _accumulation;
+
+    /// <summary>
+    /// Adds the realm-years of the day-0 independent realms (by primary title, all years) to <paramref name="sink"/>:
+    /// one entry per realm-year with its bench rank (11 §2.2) and verdict, for cross-seed medians.
+    /// </summary>
+    public void CollectRealmYears(List<TitleId> realms, List<KeyValuePair<TitleTier, BalanceVerdict>> sink)
+    {
+        for (int k = 0; k < _years.Count; k++)
+        {
+            foreach (TitleId t in realms)
+            {
+                if (_history[k].TryGetValue(t.Index, out Row r))
+                {
+                    sink.Add(new KeyValuePair<TitleTier, BalanceVerdict>(r.Verdict.BenchRank, r.Verdict));
+                }
+            }
+        }
     }
 
     /// <summary>Text section of summary.txt for the day-0 independent realms (by primary title).</summary>

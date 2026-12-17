@@ -41,15 +41,27 @@ namespace MK.Sim.Economy
         /// <summary>Σ court upkeep.</summary>
         public Fx Court;
 
-        /// <summary>Σ construction payments.</summary>
+        /// <summary>Σ construction payments, Great works included (11 §10.3 «Постройки (включая Великие стройки)»).</summary>
         public Fx Construction;
 
-        /// <summary>Σ net change of gold from the ledger minus hiring.</summary>
-        public readonly Fx Net => Gross - Liege - Retinue - Hire - Levy - Court - Construction;
+        /// <summary>Σ Great work payments (part of <see cref="Construction"/>).</summary>
+        public Fx GreatWorks;
+
+        /// <summary>Σ solemn deeds paid by the AI (great feasts, 11 §6.6.6).</summary>
+        public Fx Deeds;
+
+        /// <summary>Σ net change of gold from the ledger minus hiring and deeds.</summary>
+        public readonly Fx Net => Gross - Liege - Retinue - Hire - Levy - Court - Construction - Deeds;
 
         /// <summary>Adds one monthly ledger and the hire spending of that month.</summary>
-        public void Add(in RealmLedger l, Fx hire)
+        public void Add(in RealmLedger l, Fx hire) => Add(l, hire, Fx.Zero);
+
+        /// <summary>Adds one monthly ledger, the hire spending and the deeds (great feasts) of that month.</summary>
+        public void Add(in RealmLedger l, Fx hire, Fx deeds)
         {
+            Deeds += deeds;
+            GreatWorks += l.GreatWorkSpend;
+            Construction += l.GreatWorkSpend;
             Months++;
             Gross += l.Gross;
             Domain += l.DomainIncome;
@@ -87,6 +99,9 @@ namespace MK.Sim.Economy
 
         /// <summary>Construction share of gross.</summary>
         public Fx ConstructionShare;
+
+        /// <summary>Solemn deeds share of gross (11 §10.3 «Дипломатия, подарки, карты, деяния»).</summary>
+        public Fx DeedsShare;
 
         /// <summary>Savings (net) share of gross.</summary>
         public Fx SavingsShare;
@@ -147,6 +162,7 @@ namespace MK.Sim.Economy
                 v.ArmyShare = (t.Retinue + t.Hire) / t.Gross;
                 v.CourtShare = t.Court / t.Gross;
                 v.ConstructionShare = t.Construction / t.Gross;
+                v.DeedsShare = t.Deeds / t.Gross;
                 v.SavingsShare = t.Net / t.Gross;
             }
 
