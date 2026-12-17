@@ -107,7 +107,7 @@ namespace MK.Sim.Economy
                     StartConstruction(world, ref r, id);
                 }
 
-                HoldFeast(world, ref r, l, id, ctx.Date);
+                HoldFeast(world, ref r, l, id, ctx.Date, saving);
             }
         }
 
@@ -435,11 +435,13 @@ namespace MK.Sim.Economy
             return saving;
         }
 
-        private void HoldFeast(World world, ref RulerRow r, in RealmLedger l, CharacterId id, GameDate date)
+        private void HoldFeast(World world, ref RulerRow r, in RealmLedger l, CharacterId id, GameDate date, bool savingForGreatWork)
         {
             AiBudgetRules ai = _balance.Economy.AiBudget;
             Fx md = r.Md12;
-            int cooldownDays = md > Fx.Zero && r.Gold > ai.SurplusFeastAboveMd12 * md ? ai.SurplusFeastCooldownMonths * 30 : ai.FeastCooldownYears * 365;
+            // While a first phase of a Great work waits for its reserve (24 МД12 > the surplus threshold) the surplus feasts pause:
+            // otherwise they would hold the treasury under the reserve for good and the saving would block construction forever.
+            int cooldownDays = !savingForGreatWork && md > Fx.Zero && r.Gold > ai.SurplusFeastAboveMd12 * md ? ai.SurplusFeastCooldownMonths * 30 : ai.FeastCooldownYears * 365;
             if (r.DebtStage != DebtStage.None || md <= Fx.Zero || (date - r.LastFeastOn) < cooldownDays
                 || r.Gold - Ceremonies.GoldCost(_balance, CeremonyKind.GreatFeast, l.Tier, md) < ai.ReserveMd12 * md)
             {

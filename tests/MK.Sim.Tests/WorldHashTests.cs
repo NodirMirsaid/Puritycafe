@@ -83,6 +83,12 @@ public class WorldHashTests
             (w, h) => w.EnsureRuler(h.King).DebtStage = DebtStage.Debt,
             (w, h) => w.EnsureRuler(h.King).Defaults = 1,
             (w, h) => w.EnsureRuler(h.King).LastDefaultOn = GameDate.FromYmd(870, 1, 1),
+            (w, h) => w.EnsureRuler(h.King).LastFeastOn = GameDate.FromYmd(870, 1, 1),
+            (w, h) => w.GreatWorks.Reset(2),
+            (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[1].PhasesDone = 1; },
+            (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].Active = true; },
+            (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].MonthsPaid = 3; },
+            (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].County = h.A; },
             (w, h) => w.EnsureRuler(h.King).Construction1 = new ConstructionSlot { Holding = h.CastleA, Building = HoldingRow.PackBuilding(1, 1), MonthsLeft = 12, Monthly = Fx.One },
         };
 
