@@ -106,6 +106,18 @@ public class MkValidateCliTests
     }
 
     [Fact]
+    public void UpdateIdSnapshot_IsRefused_EvenWhenTheRuleFilterSkipsValP01()
+    {
+        // Review s3/pipeline: the refusal used the filtered report, so --rule <other> froze the ID loss.
+        using var content = new TempContent();
+        content.Write("pack/characters.yaml", GeneratedCharacter);
+        const string Snapshot = "# old\ncty.gone\nch.nobody\n";
+        content.Write("pack/.ids-snapshot", Snapshot);
+        Assert.Equal(1, Run(content.Root, "--pack", "pack", "--update-id-snapshot", "--rule", "VAL-C04"));
+        Assert.Equal(Snapshot, File.ReadAllText(Path.Combine(content.Root, "pack", ".ids-snapshot")));
+    }
+
+    [Fact]
     public void Bi867_HasAnIdSnapshot_AndNoIdLoss()
     {
         Assert.True(File.Exists(Path.Combine(TestPaths.ContentRoot, "bi-867", ".ids-snapshot")));

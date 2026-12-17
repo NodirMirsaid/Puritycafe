@@ -14,7 +14,9 @@ namespace MK.Content.Validation.Rules
     /// (<c>names.period.text</c> = <c>name_period</c>) or Russian form (<c>names.ru</c> = <c>name_ru</c>) for
     /// the same culture and sex. The rule is active once the pack has at least one pool: a culture without a
     /// pool is reported once. A pooled name whose attestation window does not cover the bearer's birth year
-    /// ± 100 (the naming filter 12 §1.5.2 б) is reported too: the window is too narrow.
+    /// ± 100 (the naming filter 12 §1.5.2 б) is reported too: the window is too narrow. Characters with
+    /// <c>category: historical_unnamed</c> carry a descriptive label ("Дочь Кинаэда"), not a personal name,
+    /// and are not checked.
     /// </summary>
     public sealed class NamePoolRule : ValidationRule
     {
@@ -47,6 +49,11 @@ namespace MK.Content.Validation.Rules
             var reported = new HashSet<string>(StringComparer.Ordinal);
             foreach (CharacterRecord c in ctx.Pack.Characters)
             {
+                if (c.Category == CharacterCategory.HistoricalUnnamed)
+                {
+                    continue;
+                }
+
                 Check(ctx, c, c.Names, c.Sex, c.Culture, c.HistoricalNameOverride, c.Birth, cultures, byForm, reported);
             }
 
@@ -245,7 +252,8 @@ namespace MK.Content.Validation.Rules
     /// committed snapshot <c>&lt;pack&gt;/.ids-snapshot</c> must still exist or be declared in
     /// <c>id_migrations.yaml</c>. A removed county ID is an error (the rule of 12); other removed IDs are
     /// warnings (MK extension). Migrations must point from a removed ID to an existing ID of the same kind,
-    /// or to null (retired). Without a snapshot the rule is silent; <c>mk-validate --update-id-snapshot</c>
+    /// or to null (retired); a county (<c>cty.*</c>, a map polygon) migrates only to a county, title ranks
+    /// (<c>bar/dch/kgd/emp</c>) may migrate to one another. Without a snapshot the rule is silent; <c>mk-validate --update-id-snapshot</c>
     /// writes one.
     /// </summary>
     public sealed class IdStabilityRule : ValidationRule
@@ -307,7 +315,10 @@ namespace MK.Content.Validation.Rules
             }
         }
 
-        /// <summary>Kind of an ID for migrations: its prefix, with all title ranks counted as one kind.</summary>
+        /// <summary>
+        /// Kind of an ID for migrations: its prefix, with the title ranks above the county counted as one kind.
+        /// Counties are their own kind: a save or map reference to a county must stay a county.
+        /// </summary>
         private static string Kind(string id)
         {
             int dot = id.IndexOf('.');
@@ -315,7 +326,6 @@ namespace MK.Content.Validation.Rules
             switch (prefix)
             {
                 case "bar":
-                case "cty":
                 case "dch":
                 case "kgd":
                 case "emp":

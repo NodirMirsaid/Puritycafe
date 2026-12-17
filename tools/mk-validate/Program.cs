@@ -118,22 +118,27 @@ public static class Program
             Console.WriteLine(report.HasBlocking ? "RESULT: FAIL (" + pack + ")" : "RESULT: OK (" + pack + ")");
             if (updateSnapshot)
             {
-                blocking |= !UpdateSnapshot(Path.Combine(root, pack), load.Pack, report);
+                blocking |= !UpdateSnapshot(Path.Combine(root, pack), load);
             }
         }
 
         return blocking ? 1 : 0;
     }
 
-    /// <summary>Rewrites the VAL-P01 snapshot unless ID errors would be frozen into it; false when refused.</summary>
-    private static bool UpdateSnapshot(string packDir, ContentPack? pack, ValidationReport report)
+    /// <summary>
+    /// Rewrites the VAL-P01 snapshot unless ID errors would be frozen into it; false when refused. The ID
+    /// rules are run here on their own, so a <c>--rule</c> filter of the main report cannot skip them.
+    /// </summary>
+    private static bool UpdateSnapshot(string packDir, LoadResult load)
     {
+        ContentPack? pack = load.Pack;
         if (pack == null)
         {
             Console.Error.WriteLine("mk-validate: no pack loaded, snapshot not written");
             return false;
         }
 
+        ValidationReport report = HistoryValidator.Validate(load, new HistoryValidatorOptions { OnlyRules = new[] { "VAL-P01", "VAL-M01" } });
         int idErrors = 0;
         foreach (string code in new[] { "VAL-P01", "VAL-M01", LoadCodes.DuplicateId, LoadCodes.BadId })
         {

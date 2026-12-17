@@ -9,7 +9,9 @@ namespace MK.Sim.Tests;
 /// A second scan (R-09) covers the simulation core (MK.Core, MK.Sim): no enumeration of
 /// <c>Dictionary</c>/<c>HashSet</c> (foreach, <c>.Keys</c>, <c>.Values</c>, order-sensitive LINQ) and no
 /// sort without an explicit comparer (<c>List.Sort()</c>, one-argument <c>Array.Sort</c>,
-/// <c>OrderBy</c>/<c>ThenBy</c> without a comparer argument).
+/// <c>OrderBy</c>/<c>ThenBy</c> without a comparer argument), and no process-randomised hash
+/// (<c>x.GetHashCode()</c>, <c>System.HashCode</c>). An enumeration that is re-sorted in the same chain
+/// (<c>d.Keys.OrderBy(k =&gt; k, cmp)</c>) or fed to a <c>Sorted*</c> constructor is accepted.
 /// </summary>
 public class DeterminismGuardTests
 {
@@ -153,6 +155,98 @@ public class DeterminismGuardTests
     private static readonly Regex SortCall = new(@"(?:\.(?<op>Sort|OrderBy|OrderByDescending|ThenBy|ThenByDescending)|\bArray\.(?<op>Sort))\s*\(");
 
     /// <summary>
+    /// Process-randomised hashes (07 §4.4): any <c>x.GetHashCode(...)</c> call (string hashes differ per
+    /// process; object hashes per runtime) and <c>System.HashCode</c> (random per-process seed). Declaring
+    /// <c>override int GetHashCode()</c> on a value type is fine and is not matched (no receiver).
+    /// </summary>
+    private static readonly Regex RandomisedHash = new(@"\.\s*GetHashCode\s*\(|\bHashCode\s*\.\s*(?:Combine|Add)\b|\bnew\s+(?:System\.)?HashCode\s*\(");
+
+    /// <summary>A sort or a sorted container that restores a total order downstream of an unordered enumeration.</summary>
+    private static readonly Regex OrderedChainStep = new(@"^\s*\.\s*(?:OrderBy|OrderByDescending)\s*\(");
+
+    private static readonly Regex SortedContainerBefore = new(@"\bnew\s+Sorted(?:Set|List|Dictionary)\s*<[^;{}]*\(\s*(?:this\s*\.\s*)?$");
+
+    /// <summary>
+    /// True when the enumeration that ends at <paramref name="end"/> is re-ordered before it is consumed:
+    /// a later step of the same member-access chain is <c>OrderBy</c>/<c>OrderByDescending</c> (whose
+    /// comparer the sort scan checks separately), or the receiver is the argument of a <c>Sorted*</c>
+    /// constructor. Review s3/pipeline: without this the correct idiom <c>d.Keys.OrderBy(k =&gt; k,
+    /// StringComparer.Ordinal)</c> was reported and nothing could silence it.
+    /// </summary>
+    private static bool IsReordered(string code, int recvStart, int end)
+    {
+        string before = code.Substring(System.Math.Max(0, recvStart - 200), recvStart - System.Math.Max(0, recvStart - 200));
+        if (SortedContainerBefore.IsMatch(before))
+        {
+            return true;
+        }
+
+        int i = end;
+        while (i < code.Length)
+        {
+            if (OrderedChainStep.IsMatch(code.Substring(i, System.Math.Min(64, code.Length - i))))
+            {
+                return true;
+            }
+
+            // Skip one chain step: whitespace, '.', an identifier, optional generic arguments and call parentheses.
+            int j = i;
+            while (j < code.Length && char.IsWhiteSpace(code[j]))
+            {
+                j++;
+            }
+
+            if (j >= code.Length || code[j] != '.')
+            {
+                return false;
+            }
+
+            j++;
+            while (j < code.Length && (char.IsWhiteSpace(code[j]) || char.IsLetterOrDigit(code[j]) || code[j] == '_'))
+            {
+                j++;
+            }
+
+            if (j < code.Length && code[j] == '<')
+            {
+                int angle = 0;
+                while (j < code.Length)
+                {
+                    angle += code[j] == '<' ? 1 : code[j] == '>' ? -1 : 0;
+                    j++;
+                    if (angle == 0 || code[j - 1] == ';')
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if (j < code.Length && code[j] == '(')
+            {
+                int depth = 0;
+                while (j < code.Length)
+                {
+                    depth += code[j] == '(' ? 1 : code[j] == ')' ? -1 : 0;
+                    j++;
+                    if (depth == 0)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if (j == i)
+            {
+                return false;
+            }
+
+            i = j;
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Declarations in <paramref name="code"/> in source order: position, name and whether the declared
     /// type (or, for <c>var</c>, the initializer) is a hash-ordered collection.
     /// </summary>
@@ -226,12 +320,25 @@ public class DeterminismGuardTests
                 foreach (Match m in pattern.Matches(code))
                 {
                     Group recv = m.Groups["recv"];
-                    if (IsHashAt(declarations, recv.Value, recv.Index))
+                    int end = m.Value.EndsWith(")", StringComparison.Ordinal) && rule.StartsWith("foreach", StringComparison.Ordinal) ? m.Index + m.Length - 1 : m.Index + m.Length;
+                    if (m.Value.EndsWith("(", StringComparison.Ordinal) || m.Value.EndsWith("<", StringComparison.Ordinal))
+                    {
+                        // LINQ step: the chain continues after this call's argument list.
+                        int open = m.Index + m.Length - 1;
+                        end = SkipBalanced(code, open);
+                    }
+
+                    if (IsHashAt(declarations, recv.Value, recv.Index) && !IsReordered(code, recv.Index, end))
                     {
                         hits.Add((LineOf(code, m.Index), rule));
                     }
                 }
             }
+        }
+
+        foreach (Match m in RandomisedHash.Matches(code))
+        {
+            hits.Add((LineOf(code, m.Index), "process-randomised hash (GetHashCode / System.HashCode)"));
         }
 
         foreach (Match m in SortCall.Matches(code))
@@ -247,6 +354,46 @@ public class DeterminismGuardTests
         }
 
         return hits.Distinct().OrderBy(h => h.Line).ThenBy(h => h.Rule, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>Index just after the bracket group (generic '&lt;…&gt;' then call '(…)') that starts at <paramref name="open"/>.</summary>
+    private static int SkipBalanced(string code, int open)
+    {
+        int j = open;
+        if (code[j] == '<')
+        {
+            int angle = 0;
+            while (j < code.Length)
+            {
+                angle += code[j] == '<' ? 1 : code[j] == '>' ? -1 : 0;
+                j++;
+                if (angle == 0)
+                {
+                    break;
+                }
+            }
+
+            while (j < code.Length && char.IsWhiteSpace(code[j]))
+            {
+                j++;
+            }
+        }
+
+        if (j < code.Length && code[j] == '(')
+        {
+            int depth = 0;
+            while (j < code.Length)
+            {
+                depth += code[j] == '(' ? 1 : code[j] == ')' ? -1 : 0;
+                j++;
+                if (depth == 0)
+                {
+                    break;
+                }
+            }
+        }
+
+        return j;
     }
 
     /// <summary>
@@ -354,6 +501,16 @@ public class DeterminismGuardTests
     [InlineData("var o = xs.OrderBy(x => x.Name, StringComparer.Ordinal);", false)]
     [InlineData("var o = xs.OrderBy(x => Key(x, y), Cmp).ThenBy(x => x.Id);", true)]
     [InlineData("var o = xs.OrderBy(x => x.A > 0 ? 1 : 0, Comparer<int>.Default);", false)]
+    [InlineData("var d = new Dictionary<string, int>(); foreach (string k in d.Keys.OrderBy(k => k, StringComparer.Ordinal)) { }", false)]
+    [InlineData("var d = new Dictionary<string, int>(); var l = d.Values.Where(v => v > 0).OrderBy(v => v, Comparer<int>.Default).ToList();", false)]
+    [InlineData("var d = new Dictionary<string, int>(); var l = d.Select(kv => kv.Key).OrderBy(k => k, StringComparer.Ordinal).ToList();", false)]
+    [InlineData("var d = new Dictionary<string, int>(); var s = new SortedSet<string>(d.Keys, StringComparer.Ordinal);", false)]
+    [InlineData("var d = new Dictionary<string, int>(); var l = d.Keys.Where(k => k.Length > 0).ToList();", true)]
+    [InlineData("var d = new Dictionary<string, int>(); var l = d.Keys.OrderBy(k => k).ToList();", true)]
+    [InlineData("var d = new Dictionary<string, int>(); foreach (var kv in d) { } var o = xs.OrderBy(x => x, Cmp);", true)]
+    [InlineData("int h = name.GetHashCode();", true)]
+    [InlineData("int h = HashCode.Combine(a, b);", true)]
+    [InlineData("public override int GetHashCode() => unchecked((Index * 397) ^ Generation);", false)]
     public void OrderingScanner_SelfTest(string code, bool expectHit)
     {
         Assert.Equal(expectHit, OrderingHits(StripCommentsAndStrings(code)).Count != 0);

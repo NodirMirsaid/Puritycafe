@@ -186,6 +186,16 @@ public class PipelineRuleTests
     }
 
     [Fact]
+    public void C17_UnnamedHistoricalPerson_IsNotChecked()
+    {
+        // Review s3/pipeline: "Дочь Кинаэда" (bi-867) is a label, not a name; it must not be asked to be pooled.
+        ValidationFixture f = WithPool();
+        f.NamePools.RemoveAll(n => n.NameRu == "Элдормен");
+        f.Char("ch.count", c => c with { Category = CharacterCategory.HistoricalUnnamed });
+        AssertClean(f, "VAL-C17");
+    }
+
+    [Fact]
     public void C17_ChecksBirthsAndArrivals()
     {
         ValidationFixture f = WithPool();
@@ -240,6 +250,14 @@ public class PipelineRuleTests
     {
         ValidationFixture f = Valid();
         f.BirthsArrivals.Add(Baby("0876")); // mother born 825: 50–51 at 875–877
+        AssertFires(f, "VAL-C22", DiagnosticSeverity.Error, "14–48");
+    }
+
+    [Fact]
+    public void C22_MotherTooYoung_ForTheWholeWindow()
+    {
+        ValidationFixture f = Valid().Char("ch.mother", c => c with { Birth = D("0860") });
+        f.BirthsArrivals.Add(Baby("0870")); // mother 8–11 in 869–871
         AssertFires(f, "VAL-C22", DiagnosticSeverity.Error, "14–48");
     }
 
@@ -404,6 +422,15 @@ public class PipelineRuleTests
         ValidationFixture f = WithSnapshot("dch.gone");
         f.IdMigrations.Add(Migration("dch.gone", "kgd.k"));
         AssertClean(f, "VAL-P01");
+    }
+
+    [Fact]
+    public void P01_MigrationFromCountyToTitle_IsAnError()
+    {
+        // Review s3/pipeline: counties were grouped with title ranks, so cty.* → kgd.* passed.
+        ValidationFixture f = WithSnapshot("cty.gone");
+        f.IdMigrations.Add(Migration("cty.gone", "kgd.k"));
+        AssertFires(f, "VAL-P01", DiagnosticSeverity.Error, "different kinds");
     }
 
     [Fact]

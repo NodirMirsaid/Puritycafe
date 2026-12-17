@@ -86,7 +86,7 @@
     ru: "Гутрум"
     en: "Guthrum"
   sex: m
-  birth: { edtf: "XXXX", game: "0855-07-01", rule: inferred, is_assumption: true }
+  birth: { edtf: "XXXX", game: "0851-07-01", rule: inferred, is_assumption: true }
   death: "0890"
   first_mention: "0875"
   appears: "0871"
@@ -124,7 +124,7 @@
       reliability: C
       sources:
         - { src: src.asc, locus: "s.a. 875" }
-      note: "Год рождения неизвестен; игровая дата = первое упоминание в роли − 20 лет (12 §1.4.3)"
+      note: "Год рождения неизвестен; игровая дата = появление в роли вождя (871, поле appears) − 20 лет (12 §1.4.3); от 875 вышло бы 16 лет при появлении"
     - field: death
       value: "0890"
       reliability: A
