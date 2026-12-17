@@ -977,5 +977,78 @@ namespace MK.Content.Loading
             m.Finish();
             return record;
         }
+
+        public static AdjacencyRecord? ReadAdjacency(YNode node)
+        {
+            MapReader? m = node.AsMap();
+            if (m == null)
+            {
+                return null;
+            }
+
+            string county = m.RequiredString("county");
+            if (county.Length != 0)
+            {
+                m.Label(county);
+            }
+
+            var record = new AdjacencyRecord
+            {
+                Id = "adj." + county,
+                County = county,
+                Land = m["land"].AsList(ReadLandLink),
+                Sea = m["sea"].AsList(ReadSeaLink),
+                Claims = ReadClaims(m),
+                Review = ReadReview(m),
+                Origin = new SourceLocation(m.Ctx.File, m.Line),
+            };
+            m.Finish();
+            return record;
+        }
+
+        private static LandLink? ReadLandLink(YNode node)
+        {
+            MapReader? m = node.AsMap();
+            if (m == null)
+            {
+                return null;
+            }
+
+            var link = new LandLink
+            {
+                To = m.RequiredString("to"),
+                Cost = m.Required("cost", n => n.AsEnum(("open", LandCostClass.Open), ("broken", LandCostClass.Broken), ("rough", LandCostClass.Rough)), LandCostClass.Open),
+                Road = m["road"].AsBool() ?? false,
+                River = m["river"].AsString(),
+                Note = m["note"].AsString(),
+                Line = m.Line,
+            };
+            if (link.River != null && link.River.Trim().Length == 0)
+            {
+                m["river"].Error(LoadCodes.BadValue, "river must name a river or be omitted");
+            }
+
+            m.Finish();
+            return link;
+        }
+
+        private static SeaLink? ReadSeaLink(YNode node)
+        {
+            MapReader? m = node.AsMap();
+            if (m == null)
+            {
+                return null;
+            }
+
+            var link = new SeaLink
+            {
+                To = m.RequiredString("to"),
+                Crossing = m.Required("crossing", n => n.AsEnum(("strait", SeaCrossingType.Strait), ("short_sea", SeaCrossingType.ShortSea), ("open_sea", SeaCrossingType.OpenSea)), SeaCrossingType.ShortSea),
+                Note = m["note"].AsString(),
+                Line = m.Line,
+            };
+            m.Finish();
+            return link;
+        }
     }
 }

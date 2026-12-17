@@ -1016,3 +1016,52 @@
   edition_policy: "Локус — страница журнала"
   licence_note: "Под охраной авторского права"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --- added by w/adjacency ---
+# Исторические атласы и справочник дорог для графа смежности графств (adjacency.yaml пакетов bi-867 и bi-1066).
+# Сам граф — игровая конструкция [ИГРА]; атласы обосновывают взаимное положение исторических единиц. Номера карт
+# и маршрутов в локусах пока «[проверить]»: выходные данные и локусы историк сверяет при переводе из ai_draft.
+
+- id: src.hill1981
+  class: R
+  title_orig: "David Hill, An Atlas of Anglo-Saxon England (Oxford: Blackwell, 1981)"
+  title_ru: "Д. Хилл, «Атлас англосаксонской Англии» (1981)"
+  composed: "1981"
+  coverage: { region: ["Англия VII–XI вв."] }
+  bias_ru: "Карты-реконструкции; границы ранних королевств и широв до X в. частью гипотетичны"
+  edition_policy: "Локус — номер карты"
+  licence_note: "Под охраной авторского права; взаимное положение единиц — факт"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- id: src.margary1973
+  class: R
+  title_orig: "Ivan D. Margary, Roman Roads in Britain (3rd ed., London: John Baker, 1973)"
+  title_ru: "И. Д. Маргари, «Римские дороги в Британии» (3-е изд., 1973)"
+  composed: "1955–1957; 3-е изд. 1973"
+  coverage: { region: ["Британия (римская)"] }
+  bias_ru: "Справочник трасс римского времени; использование дорог в IX–XI вв. из него не следует"
+  edition_policy: "Локус — номер маршрута по Маргари"
+  licence_note: "Под охраной авторского права; трассы — факты"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- id: src.mcneill_nicholson1975
+  class: R
+  title_orig: "Peter McNeill, Ranald Nicholson (eds.), An Historical Atlas of Scotland c.400–c.1600 (St Andrews, 1975)"
+  title_ru: "П. Макнил, Р. Николсон (ред.), «Исторический атлас Шотландии ок. 400 — ок. 1600» (1975)"
+  composed: "1975"
+  coverage: { region: ["Шотландия, острова"] }
+  bias_ru: "Карты-реконструкции; границы пиктских и гэльских областей IX–XI вв. спорны"
+  edition_policy: "Локус — номер карты"
+  licence_note: "Под охраной авторского права; взаимное положение областей — факт"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- id: src.rees1951
+  class: R
+  title_orig: "William Rees, An Historical Atlas of Wales from Early to Modern Times (Cardiff, 1951)"
+  title_ru: "У. Рис, «Исторический атлас Уэльса с древнейших времён до Нового времени» (1951)"
+  composed: "1951"
+  coverage: { region: ["Уэльс"] }
+  bias_ru: "Классический атлас; границы раннесредневековых королевств даны по поздним кантрефам"
+  edition_policy: "Локус — номер листа"
+  licence_note: "Проверить статус охраны"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }

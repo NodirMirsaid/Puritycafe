@@ -3,6 +3,7 @@ using MK.Core;
 using MK.Core.Entities;
 using MK.Core.Hashing;
 using MK.Sim.Indexes;
+using MK.Sim.Map;
 using MK.Sim.State;
 
 namespace MK.Sim
@@ -71,6 +72,18 @@ namespace MK.Sim
 
         /// <summary>Derived reverse indexes (not hashed).</summary>
         public WorldIndexes Indexes { get; } = new WorldIndexes();
+
+        /// <summary>
+        /// County adjacency for movement and war (static content from <c>adjacency.yaml</c>, set by the loader). Not
+        /// hashed by <see cref="ComputeHash"/>: it never changes during play; <see cref="CountyGraph.Checksum"/> identifies it.
+        /// </summary>
+        public CountyGraph Adjacency
+        {
+            get => _adjacency;
+            set => _adjacency = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        private CountyGraph _adjacency = CountyGraph.Empty;
 
         /// <summary>Creates a character and indexes it under its parents and liege.</summary>
         public CharacterId CreateCharacter(in CharacterRow row)

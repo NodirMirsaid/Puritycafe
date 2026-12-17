@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/adjacency.schema.json",
+  "title": "Смежность графств (adjacency.yaml)",
+  "description": "Соседи графства по суше и морские переправы для передвижения и войны (05 §14.5–14.6). Игровая конструкция [ИГРА]: одна запись на графство, каждая связь повторяется в записи соседа с теми же атрибутами (VAL-G05).",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/adjacency"
+  },
+  "$defs": {
+    "adjacency": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "county": {
+          "type": "string",
+          "pattern": "^cty\\.[a-z0-9_.-]+$"
+        },
+        "land": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/land_link"
+          }
+        },
+        "sea": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sea_link"
+          }
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "county",
+        "claims",
+        "review"
+      ]
+    },
+    "land_link": {
+      "type": "object",
+      "description": "Сухопутный переход к соседнему графству.",
+      "additionalProperties": false,
+      "properties": {
+        "to": {
+          "type": "string",
+          "pattern": "^cty\\.[a-z0-9_.-]+$"
+        },
+        "cost": {
+          "description": "Класс пути по рельефу: open — пашня/равнина (6 дн.), broken — холмы/лес (8 дн.), rough — горы/болота (10 дн.).",
+          "enum": [
+            "open",
+            "broken",
+            "rough"
+          ]
+        },
+        "road": {
+          "description": "Римская дорога между ядрами графств (−10 % ко времени перехода).",
+          "type": "boolean"
+        },
+        "river": {
+          "description": "Крупная река, которую пересекает переход (переправа в битве).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "to",
+        "cost"
+      ]
+    },
+    "sea_link": {
+      "type": "object",
+      "description": "Морская переправа к графству на другом берегу.",
+      "additionalProperties": false,
+      "properties": {
+        "to": {
+          "type": "string",
+          "pattern": "^cty\\.[a-z0-9_.-]+$"
+        },
+        "crossing": {
+          "description": "strait — пролив < 40 км, short_sea — 40–120 км, open_sea — > 120 км.",
+          "enum": [
+            "strait",
+            "short_sea",
+            "open_sea"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "to",
+        "crossing"
+      ]
+    }
+  }
+}

@@ -111,7 +111,9 @@ namespace MK.Content.Validation
     /// <summary>
     /// Full automatic checks of historical content (12 §4.4, HIS-03): characters (VAL-C), titles (VAL-T),
     /// counties and places (VAL-P), sources (VAL-S, VAL-W) and MK integrity extensions (VAL-M).
-    /// Map checks (VAL-G) belong to MapBaker; event checks (VAL-E) to the chain pipeline.
+    /// Map checks (VAL-G) belong to MapBaker; until it exists VAL-G05, VAL-G08 and VAL-G11 run on the hand-made
+    /// <c>adjacency.yaml</c>, together with the MK adjacency extensions VAL-N01–N02. Event checks (VAL-E) belong
+    /// to the chain pipeline.
     /// </summary>
     public static class HistoryValidator
     {
@@ -171,6 +173,11 @@ namespace MK.Content.Validation
             new ReferenceListsRule(),
             new HolySiteRule(),
             new HoldingSlotsRule(),
+            new AdjacencySymmetryRule(),
+            new AdjacencyConnectedRule(),
+            new RiverCrossingRule(),
+            new SeaCrossingCoastRule(),
+            new LandCostTerrainRule(),
             new SourceClassBiasRule(),
             new NoTertiarySourcesRule(),
             new LocusPresentRule(),

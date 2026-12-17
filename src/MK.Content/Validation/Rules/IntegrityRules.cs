@@ -20,7 +20,7 @@ namespace MK.Content.Validation.Rules
             var seen = new Dictionary<string, IHistoricalRecord>(StringComparer.Ordinal);
             foreach (IHistoricalRecord r in ctx.Pack.AllRecords())
             {
-                if (r is AssignmentRecord || r.Id.Length == 0)
+                if (r is AssignmentRecord || r is AdjacencyRecord || r.Id.Length == 0)
                 {
                     continue;
                 }
