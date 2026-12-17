@@ -27,7 +27,10 @@
   dejure_parent: { "867": emp.bretwalda }
   capital: cty.winchester
   holder_history:
+    - { holder: ch.ecgberht_wsx, from: "0802", to: "0839", reliability: A }
     - { holder: ch.aethelwulf, from: "0839", to: "0858", reliability: A }
+    - { holder: ch.aethelbald_wsx, from: "0858", to: "0860", reliability: A }
+    - { holder: ch.aethelberht_wsx, from: "0860", to: "0865", reliability: A }
     - { holder: ch.aethelred_i, from: "0865", reliability: A }
   game_construct: false
   claims:
@@ -35,9 +38,9 @@
       value: ch.aethelred_i
       reliability: A
       sources:
-        - { src: src.asc, locus: "s.a. 855, 866" }
-        - { src: src.asser, locus: "гл. 21" }
-      note: "Неполная история: Этельбальд (855/858–860) и Этельберхт (860–865) в пакет не включены. ASC s.a. 866 = осень 865 г."
+        - { src: src.asc, locus: "s.a. 802, 836, 855, 860, 866" }
+        - { src: src.asser, locus: "гл. 12, 17–19, 21 [проверить]" }
+      note: "Экгберхт 802–839 (ASC s.a. 836 = 839); Этельвульф 839–858; Этельбальд 858–860; Этельберхт 860–865; Этельред I с 865 (ASC s.a. 866 = осень 865 г.). Раздел 855/856–858 (Этельбальд на западе при жизни отца, Ассер гл. 12) в истории держателей не моделируется — см. claims ch.aethelbald_wsx (ревью H-05, поток roster-en)"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: kgd.mercia
@@ -79,6 +82,12 @@
         - { src: src.asc, locus: "s.a. 870" }
         - { src: src.keynes_lapidge1983, locus: "[проверить]" }
       note: "Начало правления ≈ 855 — по монетам и поздней традиции (B)"
+    - field: capital
+      value: cty.thetford
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Тетфорд впервые назван в ASC s.a. 870 как место зимовки войска (869/870); роль королевского центра Восточной Англии в 867 г. — игровая реконструкция [C] (ревью H-08, поток roster-en)"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: kgd.northumbria

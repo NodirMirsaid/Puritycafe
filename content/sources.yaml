@@ -711,3 +711,15 @@
   edition_policy: "Локус — статья (заглавное слово)"
   licence_note: "Под охраной авторского права; формы топонимов — факты"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+# --- added by s3/roster-en ---
+- id: src.keynes1994
+  class: S
+  title_orig: "Simon Keynes, The West Saxon Charters of King Æthelwulf and his Sons, English Historical Review 109 (1994), 1109–1149"
+  title_ru: "С. Кейнс, «Западносаксонские грамоты короля Этельвульфа и его сыновей» (1994)"
+  composed: "1994"
+  coverage: { region: ["Уэссекс 839–871"] }
+  bias_ru: "Дипломатический анализ списков свидетелей; отождествления элдорменов с ширами — реконструкция автора по совокупности грамот"
+  edition_policy: "Локус — страница статьи [проверить]"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:roster-en" }

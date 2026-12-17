@@ -19,20 +19,21 @@
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - county: cty.wilton
-  held_by_liege: true
+  holder: ch.wulfhere_wil
   liege: ch.aethelred_i
   dejure_duchy: dch.wessex_core
   culture: anglo_saxon
   faith: chr_united
   holdings: [ castle, town, temple ]
   claims:
-    - field: held_by_liege
-      value: ch.aethelred_i
+    - field: holder
+      value: ch.wulfhere_wil
       reliability: B
       sources:
-        - { src: src.asc, locus: "s.a. 866" }
-      note: "Элдормен Уилтшира на 1.1.867 в пакет не включён (Вульфхер — [проверить], 12 §2.1.1); домен короля по 12 §2.8"
-  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+        - { src: src.sawyer1968, locus: "S 362" }
+        - { src: src.keynes1994, locus: "свидетельства dux Wulfhere [проверить страницу]" }
+      note: "Элдормен Вульфхер (12 §2.1.1): уилтширское поместье Уайли конфисковано за измену Альфреду (S 362); в должности на 1.1.867 — по спискам свидетелей (B). Было: домен короля (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:roster-en" }
 
 - county: cty.dorchester
   held_by_liege: true
@@ -51,20 +52,22 @@
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - county: cty.somerton
-  held_by_liege: true
+  holder: ch.eanwulf_som
   liege: ch.aethelred_i
   dejure_duchy: dch.wessex_west
   culture: anglo_saxon
   faith: chr_united
   holdings: [ castle, town, temple ]
   claims:
-    - field: held_by_liege
-      value: ch.aethelred_i
+    - field: holder
+      value: ch.eanwulf_som
       reliability: B
       sources:
-        - { src: src.asc, locus: "s.a. 866" }
-      note: "Домен короля по 12 §2.8"
-  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+        - { src: src.asc, locus: "s.a. 845" }
+        - { src: src.asser, locus: "гл. 12" }
+        - { src: src.aethelweard, locus: "кн. IV, гл. 2 [проверить]" }
+      note: "Эанвульф — элдормен Сомерсета (ASC s.a. 845; Ассер гл. 12), умер в 867 г. (Этельвеард) — на 1.1.867 жив (B, см. запись персонажа). Было: домен короля (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:roster-en" }
 
 - county: cty.exeter
   held_by_liege: true

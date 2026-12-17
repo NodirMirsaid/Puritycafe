@@ -85,7 +85,9 @@ public class WorldLoaderTests
         }
 
         // held_by_liege: the county is in the liege's domain; a vassal county keeps its own holder and liege.
-        Assert.Equal(lw.Character("ch.aethelred_i"), w.Titles.Get(lw.Title("cty.wilton")).Holder);
+        Assert.Equal(lw.Character("ch.aethelred_i"), w.Titles.Get(lw.Title("cty.dorchester")).Holder);
+        Assert.Equal(lw.Character("ch.wulfhere_wil"), w.Titles.Get(lw.Title("cty.wilton")).Holder);
+        Assert.Equal(lw.Character("ch.aethelred_i"), w.Characters.Get(lw.Character("ch.wulfhere_wil")).Liege);
         Assert.Equal(lw.Character("ch.dungarth"), w.Titles.Get(lw.Title("cty.cornwall")).Holder);
         Assert.Equal(lw.Character("ch.aethelred_i"), w.Characters.Get(lw.Character("ch.dungarth")).Liege);
 

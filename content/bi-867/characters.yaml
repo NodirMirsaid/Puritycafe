@@ -10,6 +10,7 @@
   sex: m
   birth: "XXXX"
   death: "0858"
+  father: ch.ecgberht_wsx
   spouses:
     - { id: ch.osburh, type: marriage, reliability: A }
   house: house.wessex
@@ -41,6 +42,12 @@
         - { src: src.asc, locus: "s.a. 855 [проверить годовой сдвиг]" }
         - { src: src.asser, locus: "гл. 16 [проверить]" }
       note: "Умер в 858 г. (день 13 января — поздняя традиция, не используется)"
+    - field: father
+      value: "ch.ecgberht_wsx"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 836, 855" }
+      note: "«Æþelwulf Ecgbryhting» (ASC s.a. 836 и генеалогия s.a. 855); добавлено потоком roster-en"
     - field: spouses
       value: "ch.osburh"
       reliability: A
@@ -1157,7 +1164,7 @@
 
 - id: ch.imar
   names:
-    period: { lang: non, text: "Ívarr" }
+    period: { lang: ang, text: "Ingwær" }
     ru: "Ивар"
     en: "Ímar / Ivar"
   sex: m
@@ -1183,7 +1190,14 @@
       sources:
         - { src: src.asc, locus: "s.a. 878" }
         - { src: src.au, locus: "s.a. 863, 873" }
-      note: "ASC: Ingwær; AU: Ímar. Тождество — одно лицо (C), 12 §1.4.4"
+      note: "Форма эпохи — из ASC (Inwær/Ingwær [проверить написание по рукописям]); AU: Ímar; «Ívarr» — нормализованная форма саг, только кодекс (ревью H-02). Класс A относится к имени в ASC; тождество с Имаром — отдельное утверждение existence (C)"
+    - field: existence
+      value: "Ingwær (ASC) = Ímar (AU)"
+      reliability: C
+      sources:
+        - { src: src.downham2007, locus: "[проверить]" }
+        - { src: src.au, locus: "s.a. 863, 871, 873" }
+      note: "12 §1.4.4: одно лицо в данных, класс тождества C (ревью H-01)"
     - field: birth
       value: "[0820..0840]"
       reliability: C
@@ -1198,21 +1212,22 @@
       note: "AU: «Ímar, король северян всей Ирландии и Британии, окончил жизнь» (для Имара — A)"
     - field: start_states
       value: "cty.york"
-      reliability: A
+      reliability: B
       sources:
         - { src: src.asc, locus: "s.a. 867" }
         - { src: src.symeon, locus: "Historia regum s.a. 867 [проверить]" }
-      note: "Войско взяло Йорк 1.11.866; предводительство Ивара — по поздним источникам и Аббону (B)"
+        - { src: src.abbo, locus: "[проверить]" }
+      note: "Взятие Йорка войском 1.11.866 — A; предводительство Ивара — по Аббону и поздним источникам, поэтому утверждение в целом B (ревью H-01)"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "«Сын Рагнара» — сага (C), в симуляции не используется" }
 
 - id: ch.halfdan
   names:
-    period: { lang: non, text: "Hálfdan" }
+    period: { lang: ang, text: "Healfdene" }
     ru: "Хальфдан"
     en: "Halfdan"
   sex: m
   birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
-  death: "0877"
+  death: { edtf: "0877", rule: year_mid, is_assumption: true }
   dynasty: dyn.uimair
   culture: norse_danish
   faith: norse
@@ -1232,6 +1247,7 @@
       reliability: A
       sources:
         - { src: src.asc, locus: "s.a. 871, 875, 876" }
+      note: "Форма эпохи — из ASC; «Hálfdan» — нормализованная древнескандинавская форма, только кодекс (ревью H-02)"
     - field: birth
       value: "XXXX"
       reliability: A
@@ -1240,10 +1256,11 @@
       note: "Дата рождения неизвестна; игровая — 30 лет на старте"
     - field: death
       value: "0877"
-      reliability: B
+      reliability: C
       sources:
         - { src: src.au, locus: "s.a. 877 [проверить]" }
-      note: "Отождествление с «Альбанном», убитым у Страйнгфорд-Лох в 877 г. — C"
+        - { src: src.asc, locus: "s.a. 876" }
+      note: "Последнее надёжное упоминание — ASC s.a. 876 (раздел земель Нортумбрии); смерть в 877 г. — только через отождествление с «Альбанном», убитым у Страйнгфорд-Лох (AU), — C (ревью H-03)"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Брат Ивара (ASC s.a. 878, B) — родство без общего отца в пакете не моделируется" }
 
 - id: ch.ubba
