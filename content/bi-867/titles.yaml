@@ -14,7 +14,7 @@
     - field: existence
       reliability: B
       sources:
-        - { src: src.asc, locus: "s.a. 829 [проверить]" }
+        - { src: src.asc, locus: "s.a. 827 [= 829]" }
       note: "Термин хроники (Экгберхт — восьмой «bretwalda») [B]; титул — игровая конструкция [ИГРА], в 867 г. не существует"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
@@ -38,9 +38,9 @@
       value: ch.aethelred_i
       reliability: A
       sources:
-        - { src: src.asc, locus: "s.a. 802, 836, 855, 860, 866" }
+        - { src: src.asc, locus: "s.a. 800 [= 802], 836 [= 839], 855, 860, 866" }
         - { src: src.asser, locus: "гл. 12, 17–19, 21 [проверить]" }
-      note: "Экгберхт 802–839 (ASC s.a. 836 = 839); Этельвульф 839–858; Этельбальд 858–860; Этельберхт 860–865; Этельред I с 865 (ASC s.a. 866 = осень 865 г.). Раздел 855/856–858 (Этельбальд на западе при жизни отца, Ассер гл. 12) в истории держателей не моделируется — см. claims ch.aethelbald_wsx (ревью H-05, поток roster-en)"
+      note: "Экгберхт 802–839 (ASC s.a. 800 = 802; s.a. 836 = 839); Этельвульф 839–858; Этельбальд 858–860; Этельберхт 860–865; Этельред I с 865 (ASC s.a. 866 = осень 865 г.). Раздел 855/856–858 (Этельбальд на западе при жизни отца, Ассер гл. 12) в истории держателей не моделируется — см. claims ch.aethelbald_wsx (ревью H-05, поток roster-en)"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: kgd.mercia

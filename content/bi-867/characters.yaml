@@ -47,7 +47,7 @@
       reliability: A
       sources:
         - { src: src.asc, locus: "s.a. 836, 855" }
-      note: "«Æþelwulf Ecgbryhting» (ASC s.a. 836 и генеалогия s.a. 855); добавлено потоком roster-en"
+      note: "Сын Экгберхта: ASC s.a. 836 (= 839) — наследует отцу; генеалогия s.a. 855 — патроним «Ecgbrihting» [проверить написание по рук. A]; добавлено потоком roster-en, уточнено ревью roster-en-rev"
     - field: spouses
       value: "ch.osburh"
       reliability: A

@@ -30,8 +30,8 @@
       value: "Ecgbryht"
       reliability: A
       sources:
-        - { src: src.asc, locus: "s.a. 802, 829, 836" }
-      note: "Король Уэссекса; в ASC s.a. 829 — восьмой «bretwalda»"
+        - { src: src.asc, locus: "s.a. 800 [= 802], 827 [= 829], 836 [= 839]" }
+      note: "Король Уэссекса; в ASC s.a. 827 (= 829 по исправленной хронологии) — восьмой «Bretwalda» (рук. A). Годы анналов ASC здесь сдвинуты (12 §1.4.1); исправлено ревью roster-en-rev (было «s.a. 802, 829»)"
     - field: birth
       value: "XXXX"
       reliability: A
@@ -48,8 +48,8 @@
       value: "kgd.wessex 0802–0839 (holder_history)"
       reliability: A
       sources:
-        - { src: src.asc, locus: "s.a. 802, 836" }
-      note: "Вступил после смерти Беорхтрика (ASC s.a. 802)"
+        - { src: src.asc, locus: "s.a. 800 [= 802], 836 [= 839]" }
+      note: "Вступил после смерти Беорхтрика (ASC s.a. 800, по исправленной хронологии — 802)"
   review: { state: ai_draft, authored_by: "agent:roster-en", notes: "Дед Этельреда I и Альфреда по отцу (12 §5.1: генеалогия до 2 колен)" }
 
 - id: ch.aethelstan_kent
@@ -77,7 +77,7 @@
       reliability: A
       sources:
         - { src: src.asc, locus: "s.a. 836, 851" }
-      note: "Получил от Этельвульфа Кент, Эссекс, Суррей и Суссекс (ASC s.a. 836 = 839); s.a. 851 — «король Этельстан» побеждает войско при Сандвиче"
+      note: "Получил от Этельвульфа Кент, Эссекс, Суррей и Суссекс (ASC s.a. 836 = 839); s.a. 851 — «король Этельстан» и элдормен Эалхере бьются на кораблях у Сандвича (Кент) и захватывают 9 кораблей"
     - field: birth
       value: "XXXX"
       reliability: A
