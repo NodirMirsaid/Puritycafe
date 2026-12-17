@@ -1016,3 +1016,51 @@
   edition_policy: "Локус — страница журнала"
   licence_note: "Под охраной авторского права"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --- added by s4/clergy ---
+# Духовенство bi-867 (поток s4/clergy): научные справочники и исследования по церкви Ирландии и Англии IX в.
+# Только реально существующие издания; выходные данные и страницы историк сверяет при переводе записей из ai_draft.
+
+- id: src.keynes_atlas2002
+  class: R
+  title_orig: "Simon Keynes, An Atlas of Attestations in Anglo-Saxon Charters, c. 670–1066 (ASNC Guides, Texts and Studies 5; Cambridge: Department of Anglo-Saxon, Norse and Celtic, 2002)"
+  title_ru: "С. Кейнс, «Атлас свидетельств в англосаксонских грамотах, ≈ 670–1066» (2002)"
+  composed: "2002"
+  coverage: { region: ["Англия до 1066"] }
+  bias_ru: "Сводные таблицы свидетелей грамот по царствованиям; подлинность отдельных грамот оценивается по Sawyer — подложные дают класс C"
+  edition_policy: "Локус — номер таблицы и столбец (епископ, элдормен)"
+  licence_note: "Под охраной авторского права; таблицы — факты"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: src.gwynn_hadcock1970
+  class: R
+  title_orig: "Aubrey Gwynn and R. Neville Hadcock, Medieval Religious Houses: Ireland (London: Longman, 1970)"
+  title_ru: "О. Гвинн, Р. Н. Хэдкок, «Средневековые религиозные обители: Ирландия» (1970)"
+  composed: "1970"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Справочник обителей и их отождествлений; ранние списки глав обителей сведены по анналам без критики хронологии"
+  edition_policy: "Локус — статья (название обители) и страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: src.etchingham1999
+  class: S
+  title_orig: "Colmán Etchingham, Church Organisation in Ireland, A.D. 650 to 1000 (Maynooth: Laigin Publications, 1999)"
+  title_ru: "К. Этчингем, «Церковная организация в Ирландии, 650–1000» (1999)"
+  composed: "1999"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Исследование терминов анналов (princeps, abbas, episcopus, scriba, ancorita) и соотношения епископской и монастырской власти; полемично к модели «монастырской церкви»"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: src.hughes1966
+  class: S
+  title_orig: "Kathleen Hughes, The Church in Early Irish Society (London: Methuen, 1966)"
+  title_ru: "К. Хьюз, «Церковь в раннеирландском обществе» (1966)"
+  composed: "1966"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Классическая модель «монастырской церкви» и светских (наследственных) глав обителей IX–X вв.; частично пересмотрена (Etchingham, Sharpe)"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }

@@ -1,0 +1,3248 @@
+# Духовенство Британских островов на 1 января 867 г. (поток s4/clergy): дополнение ростера bi-867.
+# Правило заказчика: только реальные лица из источников. Ирландия — некрологи «Анналов Ольстера» 867–885 гг.
+# (годы — по U-номерам издания Mac Airt & Mac Niocaill 1983, т. е. исправленный год н. э.); сверка по выдержкам
+# издания CELT, сеть к самому изданию была закрыта — все локусы помечены «[проверить]».
+# Жив на 1.1.867: лицо умерло в 867–888 гг. в сане/должности, для которых нужен взрослый возраст (12 §1.3.1, S3 —
+# «лица, известные по некрологам»). Роль на старте — утверждение start_states (класс B): если должность занята
+# позже, на старте лицо — член общины. Неизвестные даты рождения — 12 §1.4.3 (35 лет на старте для клирика).
+# Кафедры и обители — не титулы (WorldLoader не принимает барониями, решение s3/roster-en п. 5): location — графство.
+# Флаг духовенства — поле clergy; там, где сан не назван, order: priest — условность формата [ИГРА].
+# Лица с одним поздним источником (AFM, FAI) и с неустановленным годом статьи не включены (12 §1.3.3, §1.9.2) —
+# см. docs/dev/s4-clergy.md. Все записи — ai_draft.
+
+# --------------------------------------------------------------------------------------------------------------
+# Ирландия: некрологи AU 867–885 гг. (12 §2.1.8; S3, главы крупнейших обителей — S2)
+# --------------------------------------------------------------------------------------------------------------
+
+- id: ch.robartach_finnglas
+  names:
+    period: { lang: sga, text: "Robartach" }
+    ru: "Робартах"
+    en: "Robartach of Finnglas"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0867"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Robartach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Епископ и книжник Финнгласа; полная форма — Robartach of Finnglas"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0867"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.fai, locus: "s.a. 867 [проверить]" }
+      note: "AU 867 (пер. CELT): «Робартах из Финнгласа, епископ и книжник» — в общем некрологе 867 г.; FAI — тот же год"
+    - field: start_states
+      value: "cty.dublin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Финглас (Finnglas) к северу от Дуйблинна [проверить]" }
+      note: "В 867 г. — епископ и книжник Финнгласа (смерть в том же году). Финглас отнесён к графству Дублин [ИГРА: граница]"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.conall_cell_scire
+  names:
+    period: { lang: sga, text: "Conall" }
+    ru: "Коналл"
+    en: "Conall of Cell Scíre"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0867"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Conall"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Епископ Келл-Скире; полная форма — Conall of Cell Scíre"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0867"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "AU 867 (пер. CELT): «Коналл, епископ Келл-Скире» — в одном некрологе с Робартахом из Финнгласа"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Келл-Скире (Kilskyre, близ Кенаннаса) [проверить]" }
+      note: "Епископ Келл-Скире (Kilskyre); церковь в северо-западной Бреге/Миде — отнесена к Бреге [ИГРА: граница]"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.coscrach_tech_taille
+  names:
+    period: { lang: sga, text: "Coscrach" }
+    ru: "Коскрах"
+    en: "Coscrach of Tech Taille"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0867"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Coscrach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Книжник (scriba) Тех-Талле; полная форма — Coscrach of Tech Taille"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0867"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "AU 867 (пер. CELT): «Коскрах из Тех-Талле, книжник» — в том же некрологе"
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Тех-Талле (Tehelly, близ Дарроу) [проверить]" }
+      note: "Книжник (scriba) обители Тех-Талле в Миде"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.oegedchar_condaire
+  names:
+    period: { lang: sga, text: "Óegedchar" }
+    ru: "Ойгедхар"
+    en: "Óegedchar of Condaire and Lann Ela"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0867"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ulaid
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Óegedchar"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Аббат Кондайре и Ланн-Эла; полная форма — Óegedchar of Condaire and Lann Ela"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0867"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "AU 867 (пер. CELT): аббат Кондайре и Ланн-Эла — в том же некрологе"
+    - field: start_states
+      value: "cty.ulaid"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Кондайре (Коннор, Дал нАраиде) и Ланн-Эла (Линалли, Миде) [проверить]" }
+      note: "Аббат двух обителей; в пакете — Кондайре (Улад), вторая обитель (Ланн-Эла) — в Миде [ИГРА: одно место]"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.cormac_ua_liathain
+  names:
+    period: { lang: sga, text: "Cormac" }
+    ru: "Кормак уа Лиатайн"
+    en: "Cormac ua Liatháin"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0867"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: null
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cormac"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Епископ, книжник и отшельник; полная форма — Cormac ua Liatháin"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0867"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.fai, locus: "s.a. 867 [проверить]" }
+      note: "AU 867 (пер. CELT): «Кормак уа Лиатайн, книжник, епископ и отшельник»; FAI 867 — «епископ и отшельник»"
+    - field: start_states
+      value: "location: null"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+      note: "Обитель в некрологе не названа; location: null (не выдумываем место)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_tuile_ara
+  names:
+    period: { lang: sga, text: "Máel Tuile" }
+    ru: "Маэл Туйле"
+    en: "Máel Tuile of Ára Airthir"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0867"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.connacht
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Tuile"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 (U867.3) [проверить]" }
+      note: "Аббат Ара-Айртир; полная форма — Máel Tuile of Ára Airthir"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 (U867.3) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0867"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 (U867.3) [проверить]" }
+      note: "AU 867 (пер. CELT, U867.3): «Маэл Туйле, аббат Ара-Айртир, почил»"
+    - field: start_states
+      value: "cty.connacht"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 (U867.3) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Aran [проверить]" }
+      note: "Аббат Ара-Айртир (Árainn, Аранские острова в заливе Голуэй); отнесён к Коннахту [ИГРА: граница]; отождествление места — по справочнику [проверить]"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 867 (U867.3) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.martan_cluain
+  names:
+    period: { lang: sga, text: "Martan" }
+    ru: "Мартан"
+    en: "Martan of Clonmacnoise and Devenish"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0869"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S2 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Martan"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+      note: "Аббат Клонмакнойса и Девениша, книжник; полная форма — Martan of Clonmacnoise and Devenish"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0869"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+      note: "AU 869 (пер. CELT): «Мартан, аббат Клуан-мок-Нойса и Дайминиса, книжник» — в одной статье с Ниалланом"
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+        - { src: src.cs, locus: "s.a. 869 [проверить]" }
+      note: "На 1.1.867 — во главе Клонмакнойса (B: умер в должности в 869 г.; начало аббатства не датировано)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.niallan_slaine
+  names:
+    period: { lang: sga, text: "Niallán" }
+    ru: "Ниаллан"
+    en: "Niallán of Sláine"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0869"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Niallán"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+      note: "Епископ Слане; полная форма — Niallán of Sláine"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0869"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+      note: "AU 869 (пер. CELT): «Ниаллан, епископ Слане» — в одной статье с Мартаном"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Слане (Sláine) [проверить]" }
+      note: "Епископ Слане в Бреге"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.1) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.ailill_clochar
+  names:
+    period: { lang: sga, text: "Ailill" }
+    ru: "Айлиль"
+    en: "Ailill of Clochar"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0869"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.airgialla
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ailill"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.8) [проверить]" }
+      note: "Епископ, книжник и аббат Клохара; полная форма — Ailill of Clochar"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.8) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0869"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.8) [проверить]" }
+      note: "AU 869 (пер. CELT): «Айлиль из Клохара, книжник, епископ и аббат Клохар мак нДайминь, почил»"
+    - field: start_states
+      value: "cty.airgialla"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.8) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Клохар мак нДайминь (Клохер) [проверить]" }
+      note: "Епископ и аббат Клохара (Айргиалла)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.8) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.cormac_saigir
+  names:
+    period: { lang: sga, text: "Cormac" }
+    ru: "Кормак мак Эладайг"
+    en: "Cormac mac Éládaig"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0799-07-01", rule: inferred, is_assumption: true }
+  death: "0869"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.osraige
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cormac"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.2) [проверить]" }
+      note: "Аббат Сайгира, епископ и книжник; полная форма — Cormac mac Éládaig"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.2) [проверить]" }
+      note: "Дата рождения неизвестна. AU 869: умер «в глубокой старости» (senex); игровая — ≈ 70 лет на момент смерти [оценка, 12 §1.4.3: ближайшее к ограничению значение]"
+    - field: death
+      value: "0869"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.2) [проверить]" }
+      note: "AU 869 (пер. CELT): «Кормак мак Эладайг, аббат Сайгира, епископ и книжник, окончил жизнь глубоким стариком»"
+    - field: start_states
+      value: "cty.osraige"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.2) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Сайгир (Серкиран) [проверить]" }
+      note: "Аббат Сайгира — главной церкви Осрайге (B)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.2) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.dubthach_mac_maele_tuile
+  names:
+    period: { lang: sga, text: "Dubthach" }
+    ru: "Дубтах мак Маэле Туйле"
+    en: "Dubthach mac Máele Tuile"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0869"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: null
+      liege: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dubthach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.9) [проверить]" }
+      note: "Учёный («ученейший из латинистов всей Европы»); полная форма — Dubthach mac Máele Tuile"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.9) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0869"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.9) [проверить]" }
+      note: "AU 869: «Dubtach m. Maele Tuile, doctissimus Latinorum totius Europe, in Christo dormiuit»"
+    - field: start_states
+      value: "location: null"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.9) [проверить]" }
+      note: "Учёный-латинист; место пребывания в 867 г. не известно (возможно, на континенте) — location: null"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.dub_da_thuile_liath
+  names:
+    period: { lang: sga, text: "Dub dá Thuile" }
+    ru: "Дуб да Туйле"
+    en: "Dub dá Thuile of Liath Mór"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0870"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.cashel
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dub dá Thuile"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+      note: "Аббат Лиат-Мора; полная форма — Dub dá Thuile of Liath Mór"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0870"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+        - { src: src.fai, locus: "s.a. 870 [проверить]" }
+      note: "AU 870 (пер. CELT): Дуб да Туйле, аббат Лиат-Мора Мо-Хаэмок, — в общем некрологе с Маэлом Одаром и Кумскутом"
+    - field: start_states
+      value: "cty.cashel"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "s.v. Liath Mór [проверить]" }
+      note: "Аббат Лиат-Мора (Мунстер)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_odar_daiminis
+  names:
+    period: { lang: sga, text: "Máel Odar" }
+    ru: "Маэл Одар"
+    en: "Máel Odar of Daiminis"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0870"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.airgialla
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Odar"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+      note: "Отшельник, аббат Дайминиса; полная форма — Máel Odar of Daiminis"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0870"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+      note: "AU 870 (пер. CELT): «отшельник Маэл Одар, аббат Дайминиса» (в латинском тексте — Mael Odhor)"
+    - field: start_states
+      value: "cty.airgialla"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Дайминис (Девениш, Лох-Эрн) [проверить]" }
+      note: "Отшельник и аббат Дайминиса (после Мартана, †869, — B); на 1.1.867 во главе обители, вероятно, Мартан — роль на старте: член общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.cumscuth_belach_duin
+  names:
+    period: { lang: sga, text: "Cumscuth" }
+    ru: "Кумскут"
+    en: "Cumscuth of Dísert Chiaráin"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0870"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cumscuth"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+      note: "Аббат Дисерт-Кьярайна, книжник и епископ; полная форма — Cumscuth of Dísert Chiaráin"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0870"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+        - { src: src.fai, locus: "s.a. 870 [проверить]" }
+      note: "AU 870 (пер. CELT): аббат обители Кьярана в Белах-Дуйн, «то есть Кумскут, книжник и епископ»; FAI 870 — «Cumsud»"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Дисерт-Кьярайн Белайг-Дуйн (Каслкиран, близ Кенаннаса) [проверить]" }
+      note: "Аббат Дисерт-Кьярайна (Каслкиран); отнесён к Бреге [ИГРА: граница]"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870 (U870.5) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.cobthach_cell_dara
+  names:
+    period: { lang: sga, text: "Cobthach" }
+    ru: "Кобтах мак Муйредайг"
+    en: "Cobthach mac Muiredaig"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "[0870,0871]"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+  significance: { tier: S2 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cobthach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870/871 [проверить]" }
+      note: "Аббат Килдэра; полная форма — Cobthach mac Muiredaig"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870/871 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "[0870,0871]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870/871 [проверить]" }
+        - { src: src.fai, locus: "s.a. 870 [проверить]" }
+      note: "Аббат (princeps) Килдэра; AU и FAI расходятся на год (870/871) — оба значения в EDTF"
+    - field: start_states
+      value: "cty.laigin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 870/871 [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Келл-Дара (Килдэр) [проверить]" }
+      note: "На 1.1.867 — во главе Келл-Дары (B: умер в должности в 870/871 г.). Родство с королевским домом Лейнстера не установлено — отец не указан"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 870/871 [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.ailill_fobar
+  names:
+    period: { lang: sga, text: "Ailill" }
+    ru: "Айлиль"
+    en: "Ailill of Fobar"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ailill"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "Епископ, аббат Фобара; полная форма — Ailill of Fobar"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "AU 871 (пер. CELT): «епископ Айлиль, аббат Фобара, почил во Христе»"
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Фобар (Фор) [проверить]" }
+      note: "Епископ и аббат Фобара (Фор, Миде)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.cu_rai_inis_clothrann
+  names:
+    period: { lang: sga, text: "Cú Raí" }
+    ru: "Ку Рай мак Алдниад"
+    en: "Cú Raí mac Aldniad"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cú Raí"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "Аббат Инис-Клотранна, знаток преданий; полная форма — Cú Raí mac Aldniad"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "AU 871 (пер. CELT): «Ку Рай мак Алдниад, из Инис-Клотранна и Фохла Миде, учёный аббат и искуснейший в историях ирландцев, почил во Христе»"
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Инис-Клотранн (Лох-Ри) [проверить]" }
+      note: "Аббат Инис-Клотранна и «Фохла Миде»; отнесён к Миде [ИГРА: граница]"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.colgu_cluain_conaire
+  names:
+    period: { lang: sga, text: "Colgu" }
+    ru: "Колгу мак Маэле Туйле"
+    en: "Colgu mac Máele Tuile"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан священника назван в AU 871 (sacerdos)" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Colgu"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "Священник, отшельник, аббат; полная форма — Colgu mac Máele Tuile"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "AU 871 (пер. CELT): «Колгу мак Маэле Туйле, священник, отшельник и аббат Клуан-Конайре-Томайн, почил»"
+    - field: start_states
+      value: "cty.laigin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Клуан-Конайре Томайн (Клонкарри, Килдэр) [проверить]" }
+      note: "Аббат Клуан-Конайре (Клонкарри) в Лейнстере"
+    - field: clergy
+      value: "priest"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан священника назван в AU 871 (sacerdos)"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_mide_cluain
+  names:
+    period: { lang: sga, text: "Máel Mide" }
+    ru: "Маэл Миде мак Кумаскайг"
+    en: "Máel Mide mac Cumascaig"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0871"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Mide"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "Приор (secnap) Клонмакнойса; полная форма — Máel Mide mac Cumascaig"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0871"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+      note: "AU 871 (пер. CELT): «Маэл Миде мак Кумаскайг, приор Клуан-мок-Нойса, умирает»"
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Клуан-мок-Нойс (Клонмакнойс) [проверить]" }
+      note: "Приор Клонмакнойса (в должности ли на 1.1.867 — B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 871 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.gnia_daimliac
+  names:
+    period: { lang: sga, text: "Gnia" }
+    ru: "Гниа"
+    en: "Gnia of Daimliac"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0872"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Gnia"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "Глава (princeps) Дам-Ляга, отшельник, епископ, книжник; полная форма — Gnia of Daimliac"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0872"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "AU 872: «Gnia, princeps Doim Liacc, ancorita & episcopus & scriba optimus»"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Дам-Ляг (Дулик) [проверить]" }
+      note: "Глава обители Дам-Ляг (Дулик) в Бреге"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.ferdomnach_cluain
+  names:
+    period: { lang: sga, text: "Ferdomnach" }
+    ru: "Фердомнах"
+    en: "Ferdomnach of Clonmacnoise"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0872"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ferdomnach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "Глава (princeps) Клонмакнойса после 869 г.; полная форма — Ferdomnach of Clonmacnoise"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0872"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "AU 872 (пер. CELT): «Фердомнах, глава Клуан-мок-Нойса, почил»"
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Клуан-мок-Нойс [проверить]" }
+      note: "Глава Клонмакнойса после смерти Мартана (869); на 1.1.867 — член общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_tuile_tuilen
+  names:
+    period: { lang: sga, text: "Máel Tuile" }
+    ru: "Маэл Туйле"
+    en: "Máel Tuile of Tuilén"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0872"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Tuile"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "Епископ Туйлена; полная форма — Máel Tuile of Tuilén"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0872"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "AU 872 (пер. CELT): «епископ Маэл Туйле из Туйлена почил во Христе»"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Туйлен (Дулейн, близ Кенаннаса) [проверить]" }
+      note: "Епископ Туйлена (Дулейн); отнесён к Бреге [ИГРА: граница]"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.loingsech_cell_ausaili
+  names:
+    period: { lang: sga, text: "Loingsech" }
+    ru: "Лойнгсех мак Фойллейн"
+    en: "Loingsech mac Foilléin"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0872"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Loingsech"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "Глава Келл-Аусайле; полная форма — Loingsech mac Foilléin"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0872"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+      note: "AU 872 (пер. CELT): «Лойнгсех мак Фойллейн, глава Келл-Аусайле, умирает»"
+    - field: start_states
+      value: "cty.laigin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Келл-Аусайле (Киллаши, Килдэр) [проверить]" }
+      note: "Глава обители Келл-Аусайле (Киллаши) в Лейнстере"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 872 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.colman_noendruim
+  names:
+    period: { lang: sga, text: "Colmán" }
+    ru: "Колман"
+    en: "Colmán of Nóendruim"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "[0873,0876]"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ulaid
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Colmán"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.7) или 876 [проверить]" }
+      note: "Епископ, книжник, аббат Нойндрума; полная форма — Colmán of Nóendruim"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.7) или 876 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "[0873,0876]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.7) или 876 [проверить]" }
+        - { src: src.afm, locus: "s.a. 871 [проверить]" }
+      note: "Епископ, книжник и аббат Нойндрума. Год в выдержках AU не согласован (873 или 876; AFM 871 со сдвигом) — оба значения в EDTF"
+    - field: start_states
+      value: "cty.ulaid"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.7) или 876 [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Нойндрум (Нендрум, Лох-Куан) [проверить]" }
+      note: "Аббат Нойндрума (Улад)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.7) или 876 [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.aed_ros_comain
+  names:
+    period: { lang: sga, text: "Áed" }
+    ru: "Аэд мак Фиангуса"
+    en: "Áed mac Fiangusa"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0874"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.connacht
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Áed"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+      note: "Глава Рос-Комана, епископ, книжник; полная форма — Áed mac Fiangusa"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0874"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+      note: "AU 874 (пер. CELT): «Аэд мак Фиангуса, глава Рос-Комана, епископ и превосходный книжник»"
+    - field: start_states
+      value: "cty.connacht"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Рос-Коман (Роскоммон) [проверить]" }
+      note: "Глава обители Рос-Коман в Коннахте"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_morda_mac_diarmata
+  names:
+    period: { lang: sga, text: "Máel Mórda" }
+    ru: "Маэл Морда мак Диармата"
+    en: "Máel Mórda mac Diarmata"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0874"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: null
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Mórda"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+      note: "Епископ и книжник; полная форма — Máel Mórda mac Diarmata"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0874"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+      note: "AU 874 (пер. CELT): «Маэл Морда мак Диармата, епископ и книжник, умерли» — в одной статье с Аэдом мак Фиангуса"
+    - field: start_states
+      value: "location: null"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+      note: "Кафедра в некрологе не названа; location: null"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 874 (U874.1) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.torpaid_tamlachta
+  names:
+    period: { lang: sga, text: "Torpaid" }
+    ru: "Торпайд"
+    en: "Torpaid of Tamlachta"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "[0869,0874]"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Torpaid"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.9) или 874 [проверить]" }
+      note: "Глава Тамлахты, епископ, книжник; полная форма — Torpaid of Tamlachta"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.9) или 874 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "[0869,0874]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.9) или 874 [проверить]" }
+      note: "Глава Тамлахты, епископ и превосходный книжник. Выдержки AU расходятся (869 или 874) — оба значения в EDTF; сверить по изданию"
+    - field: start_states
+      value: "cty.dublin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.9) или 874 [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Тамлахт (Таллахт) [проверить]" }
+      note: "Глава обители Тамлахт (Таллахт) к югу от Дуйблинна; отнесён к графству Дублин [ИГРА: граница]"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 (U869.9) или 874 [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mac_oige_tamlachta
+  names:
+    period: { lang: sga, text: "Mac Óige" }
+    ru: "Мак Ойге"
+    en: "Mac Óige of Tamlachta"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0875"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Mac Óige"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+      note: "Глава Тамлахты (после Торпайда); полная форма — Mac Óige of Tamlachta"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0875"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+      note: "AU 875 (пер. CELT): «Мак Ойге, глава Тамлахты, и Маэл Беннахта, епископ Луски, мирно почили»"
+    - field: start_states
+      value: "cty.dublin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Тамлахт (Таллахт) [проверить]" }
+      note: "Глава Тамлахты к 875 г.; на 1.1.867 — член общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_bennachta_lusca
+  names:
+    period: { lang: sga, text: "Máel Bennachta" }
+    ru: "Маэл Беннахта"
+    en: "Máel Bennachta of Lusca"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0875"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Bennachta"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+      note: "Епископ Луски; полная форма — Máel Bennachta of Lusca"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0875"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+      note: "AU 875 (пер. CELT): «Мак Ойге, глава Тамлахты, и Маэл Беннахта, епископ Луски, мирно почили»"
+    - field: start_states
+      value: "cty.dublin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Луска (Луск) [проверить]" }
+      note: "Епископ Луски (Луск) к северу от Дуйблинна; отнесён к графству Дублин [ИГРА: граница]"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.domnall_corcach
+  names:
+    period: { lang: sga, text: "Domnall" }
+    ru: "Домналл"
+    en: "Domnall of Corcach"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0876"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.cashel
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Domnall"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 876 (U876.4) [проверить]" }
+      note: "Епископ Корка, книжник; полная форма — Domnall of Corcach"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 876 (U876.4) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0876"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 876 (U876.4) [проверить]" }
+      note: "AU 876 (пер. CELT, U876.4): «Домналл, епископ Коркаха, превосходный книжник, умер внезапно»"
+    - field: start_states
+      value: "cty.cashel"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 876 (U876.4) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Корках (Корк) [проверить]" }
+      note: "Епископ Коркаха (Корк); Корк входит в графство Кашел пакета"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 876 (U876.4) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.eogan_cluain
+  names:
+    period: { lang: sga, text: "Eógan" }
+    ru: "Эоган"
+    en: "Eógan of Clonmacnoise"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "[0876,0877]"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eógan"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "Аббат Клонмакнойса (после 872 г.); полная форма — Eógan of Clonmacnoise"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "[0876,0877]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "AU 877: Эоган и Маэл Туйле уа Куанах — «два аббата Клуан-мок-Нойса» (duo abbates), мирно почили. Часть списков аббатов даёт 876 — оба значения в EDTF"
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Клуан-мок-Нойс [проверить]" }
+      note: "Аббат Клонмакнойса после Фердомнаха (†872); на 1.1.867 — член общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_tuile_ua_cuanach
+  names:
+    period: { lang: sga, text: "Máel Tuile" }
+    ru: "Маэл Туйле уа Куанах"
+    en: "Máel Tuile ua Cuanach"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0877"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Tuile"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "Аббат Клонмакнойса; полная форма — Máel Tuile ua Cuanach"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0877"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "AU 877: второй из «двух аббатов Клуан-мок-Нойса» (duo abbates) в одной статье с Эоганом"
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Клуан-мок-Нойс [проверить]" }
+      note: "Аббат Клонмакнойса в 870-х; на 1.1.867 — член общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_brigte_slaine
+  names:
+    period: { lang: sga, text: "Máel Brigte" }
+    ru: "Маэл Бригте"
+    en: "Máel Brigte of Sláine"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0877"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Brigte"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "Епископ Слане (после Ниаллана, †869); полная форма — Máel Brigte of Sláine"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0877"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "AU 877: «Маэл Бригте, епископ Слане», мирно почил"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Слане [проверить]" }
+      note: "Епископ Слане после 869 г.; на 1.1.867 — клирик (B)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.finchar_daimliac
+  names:
+    period: { lang: sga, text: "Finchar" }
+    ru: "Финхар"
+    en: "Finchar of Daimliac"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0877"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Finchar"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "Епископ и книжник Дам-Ляга; полная форма — Finchar of Daimliac"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0877"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+      note: "AU 877 (пер. CELT): «Финхар, епископ и превосходный книжник Дам-Ляга, счастливо почил»"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Дам-Ляг (Дулик) [проверить]" }
+      note: "Епископ Дам-Ляга (после Гниа, †872) — на 1.1.867 клирик обители (B)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.cenn_faelad_fobar
+  names:
+    period: { lang: sga, text: "Cenn Fáelad" }
+    ru: "Кенн Фаэлад"
+    en: "Cenn Fáelad of Fobar"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "[0877,0878]"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cenn Fáelad"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+      note: "Аббат Фобара (после Айлиля, †871); полная форма — Cenn Fáelad of Fobar"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "[0877,0878]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+      note: "AU (пер. CELT): «Кенн Фаэлад, аббат Фобара, умирает»; статья стоит у границы 877/878 гг. — оба значения в EDTF"
+    - field: start_states
+      value: "cty.mide"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Фобар (Фор) [проверить]" }
+      note: "Аббат Фобара в 870-х; на 1.1.867 — член общины (B). Не путать с королём Кашела Кенн Фаэладом (ch.cenn_faelad)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_patraic_mainistir
+  names:
+    period: { lang: sga, text: "Máel Pátraic" }
+    ru: "Маэл Патрайк мак Келлайг"
+    en: "Máel Pátraic mac Cellaig"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "[0878,0879]"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Pátraic"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+      note: "Глава Монастербойса; полная форма — Máel Pátraic mac Cellaig"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "[0878,0879]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+      note: "AU (пер. CELT): «Маэл Патрайк мак Келлайг, глава Майнистир-Буйте, умер внезапной смертью» (878; граница статьи 878/879 — оба значения в EDTF)"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Майнистир-Буйте (Монастербойс) [проверить]" }
+      note: "Глава Монастербойса (Кианнахта Breg); отнесён к Бреге [ИГРА: граница]"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 878 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.tigernach_druim_inasclainn
+  names:
+    period: { lang: sga, text: "Tigernach" }
+    ru: "Тигернах мак Муйредайг"
+    en: "Tigernach mac Muiredaig"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0879"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.airgialla
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Tigernach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+      note: "Епископ, глава Дромискина; полная форма — Tigernach mac Muiredaig"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0879"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+      note: "AU 879: «Tigernach m. Muiredhaich, episcopus, princeps Droma Inasclainn, extenso dolore pausauit»"
+    - field: start_states
+      value: "cty.airgialla"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Друим-Инасклайнн (Дромискин, Конайлле) [проверить]" }
+      note: "Епископ и глава Друим-Инасклайнна; отнесён к Айргиалле [ИГРА: граница]"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.muirecan_sentrab
+  names:
+    period: { lang: sga, text: "Muirecán" }
+    ru: "Муйрекан мак Кормайк"
+    en: "Muirecán mac Cormaic"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0879"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Muirecán"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+      note: "Глава Сентраба; полная форма — Muirecán mac Cormaic"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0879"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+      note: "AU 879 (пер. CELT): «Муйрекан мак Кормайк, глава Сентраба, умирает»"
+    - field: start_states
+      value: "cty.dublin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Сентраб (Сантри) [проверить]" }
+      note: "Глава обители Сентраб (Сантри) к северу от Дуйблинна; отнесён к графству Дублин [ИГРА: граница]"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.ainmere_ard_macha
+  names:
+    period: { lang: sga, text: "Ainmere" }
+    ru: "Айнмере уа Фаэлайн"
+    en: "Ainmere ua Fáeláin"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0879"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.airgialla
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ainmere"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 877, 879 [проверить номера статей]" }
+      note: "Аббат Армы в 874–878 гг. (спорно с Маэлом Кобой); полная форма — Ainmere ua Fáeláin"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877, 879 [проверить номера статей]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0879"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877, 879 [проверить номера статей]" }
+      note: "AU 877: смена аббатов в Арме (Айнмере вместо Маэла Кобы, или наоборот — сверить); смерть — 879 г. [проверить]"
+    - field: start_states
+      value: "cty.airgialla"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877, 879 [проверить номера статей]" }
+        - { src: src.nhi9, locus: "список аббатов Армы [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Ард-Маха (Арма) [проверить]" }
+      note: "Аббат Армы после Фетгны (†874); на 1.1.867 — клирик общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 877, 879 [проверить номера статей]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_coba_ard_macha
+  names:
+    period: { lang: sga, text: "Máel Coba" }
+    ru: "Маэл Коба мак Круннмайл"
+    en: "Máel Coba mac Crunnmaíl"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0888"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.airgialla
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Coba"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+      note: "Аббат Армы с 877 г.; полная форма — Máel Coba mac Crunnmaíl"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0888"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+      note: "Аббат Армы с 877 г.; в 879 г. взят в плен северянами вместе с лектором Мохтой (AU 879). Смерть — 888 [проверить]"
+    - field: start_states
+      value: "cty.airgialla"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+        - { src: src.au, locus: "s.a. 877, 879 [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Ард-Маха (Арма) [проверить]" }
+      note: "На 1.1.867 — клирик Армы (B): в должности аббата засвидетельствован с 877 г."
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 888 [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.cathassach_ard_macha
+  names:
+    period: { lang: sga, text: "Cathassach" }
+    ru: "Катассах мак Робартайг"
+    en: "Cathassach mac Robartaig"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0883"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.airgialla
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cathassach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 883 [проверить номер статьи]" }
+      note: "Аббат Армы (≈ 879–883); полная форма — Cathassach mac Robartaig"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 883 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0883"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 883 [проверить номер статьи]" }
+        - { src: src.cs, locus: "s.a. 884 [проверить]" }
+      note: "AU 883 (пер. CELT): «Катассах мак Робартайг, глава Ард-Махи, мирно почил»; CS — 884, AFM — 880 (сдвиг)"
+    - field: start_states
+      value: "cty.airgialla"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 883 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Ард-Маха (Арма) [проверить]" }
+      note: "На 1.1.867 — клирик Армы (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 883 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mochta_ard_macha
+  names:
+    period: { lang: sga, text: "Mochta" }
+    ru: "Мохта"
+    en: "Mochta, fer léigind of Ard Macha"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.airgialla
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Mochta"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить]" }
+      note: "Лектор (fer léigind) Армы; полная форма — Mochta, fer léigind of Ard Macha"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить]" }
+      note: "Дата смерти не установлена; последнее надёжное упоминание — плен 879 г. (AU: аббат Маэл Коба и «Мохта, лектор» взяты северянами)"
+    - field: start_states
+      value: "cty.airgialla"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Ард-Маха (Арма) [проверить]" }
+      note: "Лектор Армы к 879 г.; на 1.1.867 — член общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.ruidgel_imlech
+  names:
+    period: { lang: sga, text: "Ruidgel" }
+    ru: "Руйдгел"
+    en: "Ruidgel of Imlech Ibuir"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0881"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.cashel
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ruidgel"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "Епископ, аббат Эмли; полная форма — Ruidgel of Imlech Ibuir"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0881"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "AU 881 (пер. CELT): «епископ Руйдгел, аббат Имлех-Ибуйра, почил»"
+    - field: start_states
+      value: "cty.cashel"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Имлех-Ибуйр (Эмли) [проверить]" }
+      note: "Епископ и аббат Имлеха (Эмли) — главной церкви Мунстера после Кашела; на 1.1.867 в должности ли — B"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.suibne_cell_dara
+  names:
+    period: { lang: sga, text: "Suibne" }
+    ru: "Суибне"
+    en: "Suibne of Cell Dara"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0881"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Suibne"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "Епископ Килдэра; полная форма — Suibne of Cell Dara"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0881"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "AU 881 (пер. CELT): «Суибне, епископ Келл-Дары, почил»"
+    - field: start_states
+      value: "cty.laigin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Келл-Дара (Килдэр) [проверить]" }
+      note: "Епископ Келл-Дары; на 1.1.867 в сане ли — B"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.crunnmael_cluain_cain
+  names:
+    period: { lang: sga, text: "Crunnmáel" }
+    ru: "Круннмаэл"
+    en: "Crunnmáel of Cluain Caín"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0881"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: null
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Crunnmáel"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "Епископ и отшельник Клуан-Кайна; полная форма — Crunnmáel of Cluain Caín"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0881"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "AU 881 (пер. CELT): «Круннмаэл из Клуан-Кайна, епископ и отшельник, почил»"
+    - field: start_states
+      value: "location: null"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+      note: "Клуан-Кайн — несколько возможных мест (Клонкин в Лауте и др.); location: null до отождествления"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 881 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.ferchar_bennchor
+  names:
+    period: { lang: sga, text: "Ferchar" }
+    ru: "Ферхар"
+    en: "Ferchar of Bennchor"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "[0880,0881]"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ulaid
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ferchar"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 880/881 [проверить]" }
+      note: "Аббат Бангора; полная форма — Ferchar of Bennchor"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 880/881 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "[0880,0881]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 880/881 [проверить]" }
+      note: "AU (пер. CELT): «Ферхар, аббат Беннхора, умер»; статья у границы 880/881 гг. — оба значения в EDTF"
+    - field: start_states
+      value: "cty.ulaid"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 880/881 [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Беннхор (Бангор) [проверить]" }
+      note: "Аббат Беннхора к 880 г.; на 1.1.867 — член общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 880/881 [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.muirchertach_daire
+  names:
+    period: { lang: sga, text: "Muirchertach" }
+    ru: "Муйрхертах мак Нейлл"
+    en: "Muirchertach mac Néill"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0882"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ailech
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Muirchertach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 882 (U882.2) [проверить]" }
+      note: "Аббат Дерри и других церквей; полная форма — Muirchertach mac Néill"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 882 (U882.2) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0882"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 882 (U882.2) [проверить]" }
+      note: "AU 882 (пер. CELT, U882.2): «Муйрхертах мак Нейлл, аббат Дайре-Калгайг и других обителей, почил»"
+    - field: start_states
+      value: "cty.ailech"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 882 (U882.2) [проверить]" }
+        - { src: src.herbert1988, locus: "о Дерри в IX в. [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Дайре-Калгайг (Дерри) [проверить]" }
+      note: "Аббат Дайре-Калгайг (Дерри). Отождествление его отца Ниалла с Ниаллом Кайлле (ch.niall_caille) возможно, но в источнике не сказано — родство не моделируется [проверить по src.herbert1988]"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 882 (U882.2) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.mael_ruain_lusca
+  names:
+    period: { lang: sga, text: "Máel Rúain" }
+    ru: "Маэл Руайн"
+    en: "Máel Rúain of Lusca"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0883"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Rúain"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 883 (U883.1) [проверить]" }
+      note: "Епископ Луски (после Маэла Беннахты, †875); полная форма — Máel Rúain of Lusca"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 883 (U883.1) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0883"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 883 (U883.1) [проверить]" }
+      note: "AU 883 (пер. CELT, U883.1): «Маэл Руайн, епископ Луски, мирно почил»"
+    - field: start_states
+      value: "cty.dublin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 883 (U883.1) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Луска (Луск) [проверить]" }
+      note: "Епископ Луски с конца 870-х; на 1.1.867 — клирик (B)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 883 (U883.1) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.rogaillnech_bennchor
+  names:
+    period: { lang: sga, text: "Rogaillnech" }
+    ru: "Рогайллнех"
+    en: "Rogaillnech of Bennchor"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0884"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ulaid
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rogaillnech"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+      note: "Аббат Бангора (после Ферхара); полная форма — Rogaillnech of Bennchor"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0884"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+      note: "AU 884 (пер. CELT, U884.9): Рогайллнех, аббат Беннхора, — в одном некрологе с Дунаканом и Коналланом"
+    - field: start_states
+      value: "cty.ulaid"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Беннхор (Бангор) [проверить]" }
+      note: "Аббат Беннхора в 880-х; на 1.1.867 — член общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.dunacan_mainistir
+  names:
+    period: { lang: sga, text: "Dúnacán" }
+    ru: "Дунакан мак Кормайк"
+    en: "Dúnacán mac Cormaic"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0884"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dúnacán"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+      note: "Аббат Монастербойса (после Маэла Патрайка); полная форма — Dúnacán mac Cormaic"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0884"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+      note: "AU 884 (пер. CELT, U884.9): Дунакан мак Кормайк, аббат Майнистир-Буйте, — в том же некрологе"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Майнистир-Буйте (Монастербойс) [проверить]" }
+      note: "Аббат Монастербойса в 880-х; на 1.1.867 — член общины (B)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.conallan_inis_cain
+  names:
+    period: { lang: sga, text: "Conallán" }
+    ru: "Коналлан мак Маэле Темин"
+    en: "Conallán mac Máele Teimin"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0884"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.airgialla
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Conallán"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+      note: "Глава Инис-Кайн-Дега; полная форма — Conallán mac Máele Teimin"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0884"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+      note: "AU 884 (пер. CELT, U884.9): Коналлан мак Маэле Темин, глава Инис-Кайн-Дега, — в том же некрологе"
+    - field: start_states
+      value: "cty.airgialla"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Инис-Кайн-Дега (Инишкин) [проверить]" }
+      note: "Глава обители Инис-Кайн-Дега; отнесён к Айргиалле [ИГРА: граница]"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 884 (U884.9) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.tuileflaith_cell_dara
+  names:
+    period: { lang: sga, text: "Tuileflaith" }
+    ru: "Туйлефлайт"
+    en: "Tuileflaith of Cell Dara"
+  historical_name_override: true
+  sex: f
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0885"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Tuileflaith"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 885 [проверить номер статьи]" }
+      note: "Аббатиса Килдэра; полная форма — Tuileflaith of Cell Dara"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 885 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (глава обители; правило 12 §1.4.3 для епископа применено по аналогии [оценка])"
+    - field: death
+      value: "0885"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 885 [проверить номер статьи]" }
+      note: "AU 885 (пер. CELT): «Туйлефлайт, аббатиса Келл-Дары, почила; и Сканнал, епископ Келл-Дары, умирает»"
+    - field: start_states
+      value: "cty.laigin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 885 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Келл-Дара (Килдэр) [проверить]" }
+      note: "Аббатиса Келл-Дары к 885 г.; на 1.1.867 — член общины (B)"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.scannal_cell_dara
+  names:
+    period: { lang: sga, text: "Scannal" }
+    ru: "Сканнал"
+    en: "Scannal of Cell Dara"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0885"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Scannal"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 885 [проверить номер статьи]" }
+      note: "Епископ Килдэра (после Суибне, †881); полная форма — Scannal of Cell Dara"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 885 [проверить номер статьи]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0885"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 885 [проверить номер статьи]" }
+      note: "AU 885 (пер. CELT): «Туйлефлайт, аббатиса Келл-Дары, почила; и Сканнал, епископ Келл-Дары, умирает»"
+    - field: start_states
+      value: "cty.laigin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 885 [проверить номер статьи]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Келл-Дара (Килдэр) [проверить]" }
+      note: "Епископ Келл-Дары в 880-х; на 1.1.867 — клирик (B)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 885 [проверить номер статьи]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+# --------------------------------------------------------------------------------------------------------------
+# Альба: Дун-Каллен (12 §2.1.6)
+# --------------------------------------------------------------------------------------------------------------
+
+- id: ch.flaithbertach_dun_caillen
+  names:
+    period: { lang: sga, text: "Flaithbertach" }
+    ru: "Флайтбертах мак Муйрхертайг"
+    en: "Flaithbertach mac Muirchertaig"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0873"
+  culture: pictish_gaelic
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.atholl
+      liege: null
+  significance: { tier: S2 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Flaithbertach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.8) [проверить]" }
+      note: "Глава (princeps) Дун-Каллена; полная форма — Flaithbertach mac Muirchertaig"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.8) [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "0873"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.8) [проверить]" }
+      note: "AU 873: «Flaithbertach m. Muirchertaigh, princeps Duin Chaillden, obiit»"
+    - field: start_states
+      value: "cty.atholl"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.8) [проверить]" }
+        - { src: src.woolf2007, locus: "о Дун-Каллене при Константине I [проверить]" }
+        - { src: src.gwynn_hadcock1970, locus: "отождествление обители: Дун-Каллен (Данкелд) [проверить]" }
+      note: "Глава Дун-Каллена (Данкелд) — главной церкви королевства пиктов после переноса мощей Колумбы (≈ 849); на 1.1.867 в должности — B (предшественник Туатал мак Артгуссо умер в 865 г., AU)"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.au, locus: "s.a. 873 (U873.8) [проверить]" }
+        - { src: src.etchingham1999, locus: "о princeps/abbas и сане глав обителей [проверить]" }
+        - { src: src.hughes1966, locus: "о светских и духовных главах обителей [проверить]" }
+      note: "Сан не назван; главы ирландских обителей IX в. не всегда были священниками — order: priest только флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+# --------------------------------------------------------------------------------------------------------------
+# Англия: епископы Мерсии и аббат Луэла (12 §2.1.2–2.1.3)
+# --------------------------------------------------------------------------------------------------------------
+
+- id: ch.ceolred_leicester
+  names:
+    period: { lang: ang, text: "Ceolred" }
+    ru: "Кеолред"
+    en: "Ceolred"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0820-07-01", rule: inferred, is_assumption: true }
+  death: "[0869..0888]"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.leicester
+      liege: null
+  significance: { tier: S2 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ceolred"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1271 [проверить]" }
+        - { src: src.hbc1986, locus: "епископы Лестера [проверить стр.]" }
+      note: "Епископ Лестерский; аренда Пангборна королю Беорхтвульфу (S 1271, 843×844)"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Лестера [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (839/840) − 20 лет (12 §1.4.3), как у ch.ceolnoth"
+    - field: death
+      value: "[0869..0888]"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Лестера: 839/840 – 869×888 [проверить]" }
+      note: "Дата смерти неизвестна: последнее свидетельство — не ранее 869 г., преемник на перенесённой в Дорчестер кафедре — к 888 г."
+    - field: start_states
+      value: "cty.leicester"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Лестера: 839/840 – 869×888 [проверить]" }
+        - { src: src.keynes_atlas2002, locus: "свидетельства епископов Лестера [проверить таблицу]" }
+      note: "Епископ Лестера с 839/840 г.; жив и в сане на 1.1.867 — B (терминус «не ранее 869»)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Лестера: 839/840 – 869×888 [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.deorlaf_hereford
+  names:
+    period: { lang: ang, text: "Deorlaf" }
+    ru: "Деорлаф"
+    en: "Deorlaf"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "[0884..0888]"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.hereford
+      liege: null
+  significance: { tier: S2 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Deorlaf"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "епископы Херефорда [проверить стр.]" }
+      note: "Епископ Херефордский"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Херефорда: посв. 857×866, ум. 884×888 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "[0884..0888]"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Херефорда: посв. 857×866, ум. 884×888 [проверить]" }
+      note: "Год смерти неизвестен: между 884 и 888 гг."
+    - field: start_states
+      value: "cty.hereford"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Херефорда: посв. 857×866, ум. 884×888 [проверить]" }
+        - { src: src.keynes_atlas2002, locus: "свидетельства епископов Херефорда [проверить таблицу]" }
+      note: "Посвящён не позднее 866 г., умер не ранее 884 г. — на 1.1.867 епископ Херефорда (B; если посвящение пришлось на 866 г. — уже в сане)"
+    - field: clergy
+      value: "bishop"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Херефорда: посв. 857×866, ум. 884×888 [проверить]" }
+      note: "Сан епископа назван в источнике"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: ch.eadred_luel
+  names:
+    period: { lang: ang, text: "Eadred" }
+    ru: "Эадред"
+    en: "Eadred, abbot of Luel"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.carlisle
+      liege: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "Сан в источнике не назван; order: priest — условность формата для флага духовенства [ИГРА]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadred"
+      reliability: A
+      sources:
+        - { src: src.hsc, locus: "§ 13 [проверить]" }
+        - { src: src.symeon, locus: "Libellus II.13 [проверить]" }
+      note: "«Eadred abbas de Luel» (аббат Карлайла); по видению св. Кутберта добился избрания Гутфрита королём (≈ 883)"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hsc, locus: "§ 13 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (клирик, 12 §1.4.3)"
+    - field: death
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hsc, locus: "§ 13 [проверить]" }
+      note: "Дата смерти неизвестна"
+    - field: start_states
+      value: "cty.carlisle"
+      reliability: B
+      sources:
+        - { src: src.hsc, locus: "§ 13 [проверить]" }
+      note: "Аббат Луэла засвидетельствован в 870–880-х (странствия общины Кутберта и избрание Гутфрита); на 1.1.867 — жив (B), аббат ли уже — [проверить]"
+    - field: clergy
+      value: "priest"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.hsc, locus: "§ 13 [проверить]" }
+      note: "Сан не назван; аббат — флаг духовенства [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
