@@ -1,0 +1,1498 @@
+# Англия на 1 сентября 1066 г., добавлено потоком s4/r1066 (12 §2.2.1, §5.9): родичи эрлов, стальеры, шерифы,
+# королевские клирики и крупные держатели T.R.E. по Книге Страшного суда. Только реальные лица.
+# «T.R.E.» (tempore regis Edwardi) — держание на 5.01.1066; что держатель жив на 1.9.1066, — вывод класса B, если нет
+# прямого свидетельства (смерть между январём и сентябрём 1066 г. по источникам не известна).
+# Неизвестные даты рождения — игровые по 12 §1.4.3 (rule: inferred, is_assumption: true). Все записи — ai_draft (агент r1066).
+# Не включены: Хакон, сын Свейна Годвинсона (после 1064/1065 г. не упоминается), дочь Вигода (имя и дата брака — поздние),
+# Нест, дочь Грифида ап Лливелина (жива ли в 1066 г. — не установлено), Азур «диспенсатор» (отождествления спорны).
+# Ревью s4/r1066-rev: удалён Орм, сын Гамаля (ch.orm_gamal) — надпись в Киркдейле датирует его лишь 1055–1065 гг., а
+# отождествление с одним из многих «Orm» T.R.E. в Йоркшире не однозначно; жив ли на 1.9.1066 — не установлено.
+
+- id: ch.gunhild_g
+  names:
+    period: { lang: ang, text: "Gunnhild" }
+    ru: "Гунхильд"
+    en: "Gunnhild, daughter of Earl Godwine"
+    epithet: "Godwines dohtor"
+  sex: f
+  birth: { edtf: "XXXX", game: "1038-07-01", rule: inferred, is_assumption: true }
+  death: "1087-08-24"
+  father: ch.godwine_earl
+  mother: ch.gytha_t
+  dynasty: dyn.godwine
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.exeter
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Gunnhild"
+      reliability: A
+      sources:
+        - { src: src.mason2004, locus: "[проверить стр.]" }
+        - { src: src.barlow2002, locus: "[проверить стр.]" }
+      note: "Известна по свинцовой эпитафии в Брюгге (церковь Св. Донатиана), изданной в работах о доме Годвина"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.mason2004, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1038 (младшая дочь Годвина и Гиты) [ДОП]"
+    - field: death
+      value: "1087-08-24"
+      reliability: B
+      sources:
+        - { src: src.mason2004, locus: "[проверить стр.]" }
+      note: "Дата — по брюггской эпитафии"
+    - field: father
+      value: "ch.godwine_earl"
+      reliability: B
+      sources:
+        - { src: src.mason2004, locus: "[проверить стр.]" }
+        - { src: src.barlow2002, locus: "[проверить стр.]" }
+    - field: mother
+      value: "ch.gytha_t"
+      reliability: B
+      sources:
+        - { src: src.mason2004, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "при матери Гите"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D) [проверить]" }
+        - { src: src.mason2004, locus: "[проверить стр.]" }
+      note: "В 1068 г. Гита ушла из Эксетера на о. Флэт-Холм «с жёнами многих добрых людей» (ASC D), затем во Фландрию; Гунхильд — с нею (по эпитафии и историографии)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.godgifu
+  names:
+    period: { lang: ang, text: "Godgifu" }
+    ru: "Годгифу (Годива)"
+    en: "Godgifu (Lady Godiva)"
+  sex: f
+  birth: { edtf: "XXXX", game: "1010-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.leofric, type: marriage, to: "1057", reliability: A }
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.tamworth
+      liege: null
+      court: ch.edwin
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Godgifu"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+        - { src: src.domesday, locus: "«Godeva comitissa», T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.baxter2007, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1010 (жена эрла Леофрика уже в 1040-е) [ДОП]"
+    - field: spouses
+      value: "ch.leofric"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1057 [проверить]" }
+      note: "Вместе с Леофриком основала монастырь в Ковентри"
+    - field: start_states
+      value: "вдова эрла, держательница T.R.E."
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.domesday, locus: "Warwickshire, Leicestershire и др., T.R.E. [проверить]" }
+        - { src: src.odnb, locus: "Godgifu [проверить]" }
+        - { src: src.baxter2007, locus: "[проверить стр.]" }
+      note: "Умерла между 1066 и 1086 гг.; что жива на 1.9.1066 — допущение класса B"
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Легенда о проезде по Ковентри — XIII в. (Роджер Вендоверский), в данные не входит" }
+
+- id: ch.harold_ewyas
+  names:
+    period: { lang: la, text: "Haroldus" }
+    ru: "Гарольд, сын Ральфа"
+    en: "Harold of Ewyas"
+    epithet: "filius Radulfi comitis"
+  sex: m
+  birth: { edtf: "[..1058]", game: "1054-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.ralph_hereford
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.winchester
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Haroldus filius Radulfi"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Herefordshire, Warwickshire и др., 1086 [проверить]" }
+        - { src: src.keats_rohan1999, locus: "Harold son of Earl Ralph [проверить]" }
+    - field: birth
+      value: "[..1058]"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+      note: "Отец умер 21.12.1057 → рождение не позже 1058 г.; игровая 1054 [ДОП]"
+    - field: father
+      value: "ch.ralph_hereford"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "«filius Radulfi comitis» [проверить]" }
+    - field: start_states
+      value: "ребёнок, внучатый племянник Эдуарда Исповедника"
+      reliability: B
+      sources:
+        - { src: src.lewis1995, locus: "[проверить стр.]" }
+      note: "Жив в 1086 г. (Domesday) → жив и в 1066 г.; где и под чьей опекой жил в 1066 г. — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.regenbald
+  names:
+    period: { lang: la, text: "Regenbaldus" }
+    ru: "Регенбальд"
+    en: "Regenbald the Chancellor"
+  codex_epithets: [ "канцлер" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Regenbald"
+      reliability: A
+      sources:
+        - { src: src.harmer1952, locus: "грамоты Эдуарда: «Regenbald min canceler» [проверить]" }
+        - { src: src.domesday, locus: "«Rainbaldus presbyter / canceler», T.R.E. и 1086 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.keats_rohan1999, locus: "Regenbald [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (на службе Эдуарда с 1050-х) [ДОП]"
+    - field: start_states
+      value: "королевский священник и «канцлер»"
+      reliability: A
+      sources:
+        - { src: src.harmer1952, locus: "[проверить]" }
+        - { src: src.domesday, locus: "[проверить]" }
+      note: "Держал земли и при Эдуарде, и при Вильгельме → жив на 1.9.1066"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.engelric
+  names:
+    period: { lang: la, text: "Ingelricus" }
+    ru: "Ингельрик"
+    en: "Ingelric the priest"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ingelricus"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Essex, T.R.E. и T.R.W. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.keats_rohan1999, locus: "Ingelric [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (35–40 лет на старте) [ДОП]"
+    - field: start_states
+      value: "королевский священник, держатель T.R.E. в Эссексе"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Essex [проверить]" }
+        - { src: src.keats_rohan1999, locus: "Ingelric [проверить]" }
+      note: "В 1068 г. — основатель коллегии Сент-Мартин-ле-Гранд в Лондоне (грамота Вильгельма) [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.robert_fitzwimarc
+  names:
+    period: { lang: la, text: "Rotbertus" }
+    ru: "Роберт Фиц-Уимарк"
+    en: "Robert fitz Wimarc"
+    epithet: "filius Wimarc"
+  codex_epithets: [ "стальер" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1011-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.essex
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rotbertus filius Wimarc"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Essex, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.lewis1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1011 (сын Свейн взрослый к концу 1060-х) [ДОП]"
+    - field: start_states
+      value: "стальер, родич Эдуарда Исповедника"
+      reliability: A
+      sources:
+        - { src: src.vita_ed, locus: "кн. II, у смертного ложа Эдуарда [проверить]" }
+        - { src: src.wpoit, locus: "кн. II, послание Вильгельму после высадки [проверить]" }
+        - { src: src.lewis1995, locus: "[проверить стр.]" }
+      note: "Нормандец или бретонец по происхождению [B]; родич и Эдуарда, и Вильгельма"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.swein_essex
+  names:
+    period: { lang: ang, text: "Swegen" }
+    ru: "Свейн Эссекский"
+    en: "Swein of Essex"
+  sex: m
+  birth: { edtf: "XXXX", game: "1041-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.robert_fitzwimarc
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.essex
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Suen"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Essex, 1086 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.green1990, locus: "Essex [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1041 (шериф Эссекса уже в первые годы Вильгельма) [ДОП]"
+    - field: father
+      value: "ch.robert_fitzwimarc"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Essex [проверить]" }
+        - { src: src.keats_rohan1999, locus: "Swein of Essex [проверить]" }
+    - field: start_states
+      value: "при отце"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.green1990, locus: "Essex [проверить]" }
+      note: "Взрослый шериф к ≈1067–1070 гг. → родился до 1066 г. (вывод)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ralph_staller
+  names:
+    period: { lang: ang, text: "Raulf" }
+    ru: "Ральф Стальер"
+    en: "Ralph the Staller"
+  codex_epithets: [ "стальер" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1011-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1068..1070]", rule: interval_mid, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.thetford
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Raulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1075 (рукописи D/E)" }
+        - { src: src.harmer1952, locus: "«Raulf stalre» [проверить]" }
+      note: "ASC: отец эрла Ральфа был англичанином, родом из Норфолка"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1011 (сын — эрл к ≈1069) [ДОП]"
+    - field: death
+      value: "[1068..1070]"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+        - { src: src.odnb, locus: "Ralph the Staller [проверить]" }
+    - field: start_states
+      value: "стальер Эдуарда; держатель T.R.E. в Норфолке, Саффолке, Линкольншире"
+      reliability: A
+      sources:
+        - { src: src.harmer1952, locus: "[проверить]" }
+        - { src: src.domesday, locus: "Norfolk, Suffolk, Lincolnshire, T.R.E. [проверить]" }
+      note: "После 1066 г. — эрл Восточной Англии при Вильгельме [B]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ralph_gael
+  names:
+    period: { lang: la, text: "Radulfus" }
+    ru: "Ральф де Гаэль"
+    en: "Ralph de Gael"
+  sex: m
+  birth: { edtf: "XXXX", game: "1042-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1096..1099]", rule: interval_mid, is_assumption: true }
+  father: ch.ralph_staller
+  culture: breton
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Raulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1075 (рукописи D/E)" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.keats_rohan1999, locus: "Ralph de Gael [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1042 (эрл Восточной Англии к ≈1069/1070) [ДОП]"
+    - field: death
+      value: "[1096..1099]"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Ralph de Gael [проверить]" }
+      note: "Умер в Первом крестовом походе"
+    - field: father
+      value: "ch.ralph_staller"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1075 (рукописи D/E)" }
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "ASC: мать — бретонка, отец — англичанин из Норфолка, но имени отца не называет; отождествление отца с Ральфом-стальером — вывод историографии [B] (ревью s4/r1066-rev: было A)"
+    - field: start_states
+      value: "сеньор Гаэля в Бретани"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+        - { src: src.keats_rohan1999, locus: "Ralph de Gael [проверить]" }
+      note: "Взрослый к 1069 г. → жив в 1066 г. (вывод); участие в битве при Гастингсе — только поздняя традиция, не используется"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.eadnoth_staller
+  names:
+    period: { lang: ang, text: "Eadnoþ" }
+    ru: "Эаднот"
+    en: "Eadnoth the Staller"
+  codex_epithets: [ "стальер" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1016-07-01", rule: inferred, is_assumption: true }
+  death: "1068"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.somerton
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadnoð steallere"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D)" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1016 (стальер ещё при Эдуарде) [ДОП]"
+    - field: death
+      value: "1068"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D)" }
+        - { src: src.jw, locus: "s.a. 1068 [проверить]" }
+      note: "Погиб в Сомерсете в бою с сыновьями Гарольда; ASC D ставит под 1067, по принятой хронологии — лето 1068 г."
+    - field: start_states
+      value: "стальер; держатель T.R.E. в Сомерсете, Уилтшире, Глостершире"
+      reliability: A
+      sources:
+        - { src: src.harmer1952, locus: "[проверить]" }
+        - { src: src.domesday, locus: "Somerset, Wiltshire, T.R.E. [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.bondi_staller
+  names:
+    period: { lang: non, text: "Bóndi" }
+    ru: "Бонди"
+    en: "Bondi the Staller"
+  codex_epithets: [ "стальер" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Bundi stalre"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Bedfordshire, Buckinghamshire и др., T.R.E. [проверить]" }
+        - { src: src.harmer1952, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "стальер Эдуарда; держатель T.R.E."
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.domesday, locus: "[проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Жив ли на 1.9.1066, прямо не засвидетельствовано (держатель на 5.01.1066)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.wigod
+  names:
+    period: { lang: ang, text: "Wigod" }
+    ru: "Вигод"
+    en: "Wigod of Wallingford"
+  sex: m
+  birth: { edtf: "XXXX", game: "1016-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.reading
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wigot de Walingeford"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Berkshire, Oxfordshire, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1016 (сын Токи взрослый к 1079 г.) [ДОП]"
+    - field: start_states
+      value: "тэн короля, держатель Уоллингфорда"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Berkshire [проверить]" }
+        - { src: src.hist_abingdon, locus: "[проверить]" }
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Родич Эдуарда — по абингдонской традиции [B]; сдача Уоллингфорда Вильгельму осенью 1066 г. — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.toki_wigod
+  names:
+    period: { lang: ang, text: "Tokig" }
+    ru: "Токи"
+    en: "Toki son of Wigod"
+    epithet: "Wigodes sunu"
+  sex: m
+  birth: { edtf: "XXXX", game: "1046-07-01", rule: inferred, is_assumption: true }
+  death: "1079"
+  father: ch.wigod
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.reading
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Tokig Wigodes sunu"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1079 (рукописи D/E) [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1079 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1046 (воин в 1079 г.) [ДОП]"
+    - field: death
+      value: "1079"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1079 (рукописи D/E) [проверить]" }
+      note: "Убит при Жерберуа, прикрывая Вильгельма"
+    - field: father
+      value: "ch.wigod"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1079 [проверить]" }
+    - field: start_states
+      value: "при отце"
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.asc, locus: "s.a. 1079 [проверить]" }
+      note: "Взрослый воин в 1079 г. → родился до 1066 г. (вывод)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.brihtric_aelfgar
+  names:
+    period: { lang: ang, text: "Beorhtric" }
+    ru: "Брихтрик"
+    en: "Brihtric son of Ælfgar"
+    epithet: "Ælfgares sunu"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.worcester
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Brictric"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Gloucestershire, Devon, Cornwall, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Gloucestershire (Тьюксбери), Devon, Cornwall, Dorset"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Gloucestershire (Тьюксбери), Devon, Cornwall, Dorset, T.R.E. [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Один из крупнейших тэнов Запада; его земли позднее отданы королеве Матильде. Рассказ о сватовстве к Матильде во Фландрии — поздний (продолжатель Уэйса), не используется"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aethelnoth_cild
+  names:
+    period: { lang: ang, text: "Æþelnoþ" }
+    ru: "Этельнот Кентский"
+    en: "Æthelnoth Cild of Kent"
+    epithet: "cild"
+  codex_epithets: [ "Чайлд («знатный юноша»)" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.canterbury
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ægelnoð Cantwarena"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись D) [проверить]" }
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Kent, Surrey, Sussex и др."
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Kent, Surrey, Sussex и др., T.R.E. [проверить]" }
+        - { src: src.jw, locus: "s.a. 1067: «Ægelnothum Cantuariensem satrapam» [проверить]" }
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "ASC D называет среди увезённых лишь аббата Гластонбери Этельнота; «сатрап» Кента — у Иоанна Вустерского и Гийома Пуатевинского (ревью s4/r1066-rev: ссылка на ASC заменена). Весной 1067 г. увезён Вильгельмом в Нормандию вместе с Эдгаром, Эдвином, Моркаром и Вальтеофом"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.maerleswein
+  names:
+    period: { lang: ang, text: "Mærleswegen" }
+    ru: "Мерлесвейн"
+    en: "Mærleswein"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.lincoln
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Mærleswegen"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1067 (рукопись D)" }
+        - { src: src.domesday, locus: "Lincolnshire, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.green1990, locus: "Lincolnshire [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "шериф Линкольншира"
+      reliability: B
+      sources:
+        - { src: src.harmer1952, locus: "[проверить]" }
+        - { src: src.green1990, locus: "Lincolnshire [проверить]" }
+      note: "В 1068 г. бежал к Малькольму III вместе с Госпатриком и Эдгаром (ASC D)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.godric_sheriff
+  names:
+    period: { lang: ang, text: "Godric" }
+    ru: "Годрик"
+    en: "Godric, sheriff of Berkshire"
+  codex_epithets: [ "шериф Беркшира" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "1066-10-14"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.reading
+      liege: null
+      court: ch.harold_ii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Godric vicecomes"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Berkshire [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.green1990, locus: "Berkshire [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: death
+      value: "1066-10-14"
+      reliability: B
+      sources:
+        - { src: src.hist_abingdon, locus: "[проверить]" }
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Погиб при Гастингсе (абингдонская традиция)"
+    - field: start_states
+      value: "шериф Беркшира"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Berkshire [проверить]" }
+        - { src: src.green1990, locus: "Berkshire [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.cyneweard
+  names:
+    period: { lang: ang, text: "Cyneweard" }
+    ru: "Киневард"
+    en: "Cyneweard, sheriff of Worcestershire"
+  codex_epithets: [ "шериф Вустершира" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.worcester
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cyneweard"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Worcestershire [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.green1990, locus: "Worcestershire [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "шериф Вустершира"
+      reliability: B
+      sources:
+        - { src: src.green1990, locus: "Worcestershire [проверить]" }
+        - { src: src.domesday, locus: "Worcestershire [проверить]" }
+      note: "Шериф около 1066 г.; точные годы — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.siward_barn
+  names:
+    period: { lang: ang, text: "Siward" }
+    ru: "Сивард Барн"
+    en: "Siward Barn"
+    epithet: "Bearn"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.leicester
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Siward Bearn"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1071 (рукопись D) [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1031 (35 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Gloucestershire, Warwickshire, Nottinghamshire, Derbyshire и др."
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Gloucestershire, Warwickshire, Nottinghamshire, Derbyshire и др., T.R.E. [проверить]" }
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "В 1071 г. — с Моркаром на о. Или (ASC D)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.wulfweard_white
+  names:
+    period: { lang: ang, text: "Wulfweard" }
+    ru: "Вульфвеард Белый"
+    en: "Wulfweard White"
+    epithet: "Hwita"
+  sex: m
+  birth: { edtf: "XXXX", game: "1016-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wluuard Wit"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "T.R.E., ряд широв [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1016 (крупный тэн уже при Эдуарде) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Middlesex, Buckinghamshire, Kent, Somerset и др."
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Middlesex, Buckinghamshire, Kent, Somerset и др., T.R.E. [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Человек королевы Эдит; часть земель сохранил после 1066 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ulf_fenisc
+  names:
+    period: { lang: non, text: "Ulfr" }
+    ru: "Ульф Фениск"
+    en: "Ulf Fenisc"
+    epithet: "Fenisc"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.lincoln
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ulf Fenisc"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Lincolnshire, Nottinghamshire, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (35–40 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Lincolnshire, Nottinghamshire, Derbyshire и др."
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Lincolnshire, Nottinghamshire, Derbyshire и др., T.R.E. [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.toki_outi
+  names:
+    period: { lang: non, text: "Tóki" }
+    ru: "Токи, сын Оути"
+    en: "Toki son of Outi"
+    epithet: "filius Outi"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.lincoln
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Tochi filius Outi"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Lincolnshire, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (35–40 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Lincolnshire (в т. ч. дома в Линкольне)"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Lincolnshire (в т. ч. дома в Линкольне), T.R.E. [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.thurkil_arden
+  names:
+    period: { lang: ang, text: "Þurcil" }
+    ru: "Туркиль"
+    en: "Thurkil of Arden (of Warwick)"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.tamworth
+      liege: null
+      court: ch.edwin
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Turchil"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Warwickshire, T.R.E. и 1086 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1036 (главный держатель ещё в 1086 г.) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Warwickshire"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Warwickshire, T.R.E. [проверить]" }
+        - { src: src.williams1995, locus: "[проверить стр.]" }
+      note: "Один из немногих англичан — главных держателей короны в 1086 г. → жив в 1066 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ligulf
+  names:
+    period: { lang: ang, text: "Ligulf" }
+    ru: "Лигульф"
+    en: "Ligulf"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "1080"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.york
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ligulfus"
+      reliability: A
+      sources:
+        - { src: src.symeon, locus: "Libellus de exordio, кн. III [проверить]" }
+        - { src: src.jw, locus: "s.a. 1080 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (знатный тэн уже при Эдуарде) [ДОП]"
+    - field: death
+      value: "1080"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1080 [проверить]" }
+        - { src: src.symeon, locus: "[проверить]" }
+      note: "Убит людьми епископа Вальхера"
+    - field: start_states
+      value: "знатный нортумбрийский тэн"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Libellus de exordio, кн. III [проверить]" }
+      note: "По Симеону, имел наследственные владения по всей Англии ещё при Эдуарде [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.eadric_laxfield
+  names:
+    period: { lang: ang, text: "Eadric" }
+    ru: "Эадрик из Лаксфилда"
+    en: "Eadric of Laxfield"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dunwich
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Edricus de Laxefelda"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Suffolk, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Suffolk, Norfolk"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Suffolk, Norfolk, T.R.E. [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Крупнейший тэн Саффолка T.R.E."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aelfric_wihtgar
+  names:
+    period: { lang: ang, text: "Ælfric" }
+    ru: "Эльфрик, сын Вихтгара"
+    en: "Ælfric son of Wihtgar"
+    epithet: "Wihtgares sunu"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dunwich
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Aluricus filius Wihtgari"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Suffolk, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Suffolk (Клэр), Essex"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Suffolk (Клэр), Essex, T.R.E. [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Земли позднее — у Ричарда Фиц-Гилберта (Клэр)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.esbearn_bigga
+  names:
+    period: { lang: ang, text: "Esbearn" }
+    ru: "Эсберн Бигга"
+    en: "Esbearn Bigga"
+    epithet: "Bigga"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.canterbury
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Esbern biga"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Kent, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Kent"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Kent, T.R.E. [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.sired_chilham
+  names:
+    period: { lang: ang, text: "Sired" }
+    ru: "Сиред из Чилема"
+    en: "Sired of Chilham"
+  sex: m
+  birth: { edtf: "XXXX", game: "1024-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.canterbury
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Sired"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Kent (Чилем), T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1024 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Kent"
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Kent, T.R.E. [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aelfstan_boscombe
+  names:
+    period: { lang: ang, text: "Ælfstan" }
+    ru: "Эльфстан из Боскома"
+    en: "Ælfstan of Boscombe"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.wilton
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Alestan de Boscumbe"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Wiltshire, T.R.E. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: start_states
+      value: "держатель T.R.E.: Wiltshire, Hampshire, Bedfordshire и др."
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Wiltshire, Hampshire, Bedfordshire и др., T.R.E. [проверить]" }
+        - { src: src.clarke1994, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.alfred_marlborough
+  names:
+    period: { lang: la, text: "Aluredus" }
+    ru: "Альфред из Марлборо"
+    en: "Alfred of Marlborough"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.wilton
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Aluredus de Merleberge"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Wiltshire, Herefordshire, 1086 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.lewis1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (держатель уже при Эдуарде) [ДОП]"
+    - field: start_states
+      value: "француз на службе Эдуарда, держатель T.R.E."
+      reliability: B
+      sources:
+        - { src: src.lewis1995, locus: "[проверить стр.]" }
+        - { src: src.domesday, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.richard_scrob
+  names:
+    period: { lang: la, text: "Ricardus" }
+    ru: "Ричард, сын Скроба"
+    en: "Richard fitz Scrob"
+    epithet: "filius Scrob"
+  sex: m
+  birth: { edtf: "XXXX", game: "1011-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.hereford
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ricardus filius Scrob"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1052, 1067 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.lewis1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1011 (в Херефордшире уже в 1050-е; сын взрослый) [ДОП]"
+    - field: start_states
+      value: "нормандец, поселенец Херефордшира при Эдуарде"
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1052, 1067 [проверить]" }
+        - { src: src.lewis1995, locus: "[проверить стр.]" }
+      note: "Оставлен в Англии в 1052 г.; в 1067 г. воевал с Эадриком Диким (JW)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.osbern_fitzrichard
+  names:
+    period: { lang: la, text: "Osbernus" }
+    ru: "Осберн, сын Ричарда"
+    en: "Osbern fitz Richard"
+    epithet: "filius Ricardi"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.richard_scrob
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.hereford
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Osbernus filius Ricardi"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Herefordshire, Worcestershire, T.R.E. и 1086 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.lewis1995, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1036 (держатель T.R.E. и в 1086 г.) [ДОП]"
+    - field: father
+      value: "ch.richard_scrob"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "[проверить]" }
+        - { src: src.keats_rohan1999, locus: "Osbern fitz Richard [проверить]" }
+    - field: start_states
+      value: "держатель T.R.E. в Херефордшире"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Herefordshire [проверить]" }
+      note: "Женат на Нест, дочери Грифида ап Лливелина (Ордерик) — брак в данные не заведён: Нест не включена [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.arnketil
+  names:
+    period: { lang: non, text: "Arnketill" }
+    ru: "Арнкетиль"
+    en: "Arnketil (Archil)"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.york
+      liege: null
+      court: ch.morcar
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Archil"
+      reliability: A
+      sources:
+        - { src: src.domesday, locus: "Yorkshire, T.R.E. [проверить]" }
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте; сын — заложник в 1068 г.) [ДОП]"
+    - field: start_states
+      value: "крупнейший держатель Йоркшира T.R.E."
+      reliability: B
+      sources:
+        - { src: src.domesday, locus: "Yorkshire [проверить]" }
+        - { src: src.ov, locus: "кн. IV: «Archillus potentissimus Northanhymbrorum» [проверить]" }
+      note: "В 1068 г. примкнул к мятежу, затем дал сына заложником (Ордерик)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }

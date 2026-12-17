@@ -198,6 +198,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
   death: "1081"
+  father: ch.gruffudd_ap_rhydderch
   dynasty: dyn.rhydderch
   culture: welsh
   faith: chr_latin
@@ -235,6 +236,13 @@
         - { src: src.asc, locus: "s.a. 1065 (рукописи C/D)" }
         - { src: src.maund1991, locus: "[проверить]" }
       note: "В августе 1065 г. разорил охотничий дом Гарольда в Портсквете (ASC) [A]; держание Гвента — B"
+    - field: father
+      value: "ch.gruffudd_ap_rhydderch"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1065 [проверить]" }
+        - { src: src.byt, locus: "[проверить]" }
+      note: "Добавлено s4/r1066; ASC: «Caradoc Griffines sunu»; отождествление отца с Грифидом ап Рихерхом — B"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - id: ch.cadwgan_meurig

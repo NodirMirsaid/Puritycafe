@@ -53,7 +53,7 @@ public class Bi1066PackTests
         foreach (CharacterRecord c in Content.Characters)
         {
             Assert.Equal(ReviewState.AiDraft, c.Review.State);
-            Assert.Equal("agent:bi1066", c.Review.AuthoredBy);
+            Assert.Contains(c.Review.AuthoredBy, new[] { "agent:bi1066", "agent:r1066" });
             Assert.NotEmpty(c.Claims);
         }
 

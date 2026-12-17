@@ -1,0 +1,146 @@
+# Ирландия на 1 сентября 1066 г., добавлено потоком s4/r1066 (12 §2.2.5). Короли Айлеха и Улада по-прежнему без имени
+# (RV-13): поимённая сверка AU 1064–1068 не сделана. Не включены: Дербфоргалл (жена Диармайта; только AFM и «Баншенхас»,
+# P3), сыновья Диармайта и Тойрделбаха, чьё рождение до 1066 г. не засвидетельствовано. Все записи — ai_draft (агент r1066).
+
+- id: ch.aed_ua_ruairc
+  names:
+    period: { lang: sga, text: "Áed" }
+    ru: "Аэд Уа Руайрк"
+    en: "Áed Ua Ruairc"
+    epithet: "Ua Ruairc"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1087"
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.connacht
+      liege: null
+      court: ch.aed_ua_ruairc
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Áed Ua Ruairc"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1067 [проверить]" }
+        - { src: src.at, locus: "s.a. 1067 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1067 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1031 (35 лет на старте) [ДОП]"
+    - field: death
+      value: "1087"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1087 [проверить]" }
+      note: "Убит в битве при Конахайле"
+    - field: start_states
+      value: "король Брейфне"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1067 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить стр.]" }
+      note: "В 1067 г. разбил и убил Аэда Уа Конхобайра и стал королём Коннахта; Брейфне в модели — в Коннахте [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.dunan_dublin
+  names:
+    period: { lang: sga, text: "Dúnán" }
+    ru: "Дунан (Донат)"
+    en: "Dúnán (Donatus), bishop of Dublin"
+  sex: m
+  birth: { edtf: "XXXX", game: "1006-07-01", rule: inferred, is_assumption: true }
+  death: "1074-05-06"
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dublin
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dúnán"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1074 [проверить]" }
+      note: "Лат. Donatus"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1074 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1006 (епископ с ≈1030-х) [ДОП]"
+    - field: death
+      value: "1074-05-06"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1074 [проверить]" }
+    - field: start_states
+      value: "епископ Дублина"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1074 [проверить]" }
+        - { src: src.duffy1992, locus: "[проверить стр.]" }
+      note: "Первый известный епископ Дублина; год посвящения — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.tigernach_ua_brain
+  names:
+    period: { lang: sga, text: "Tigernach" }
+    ru: "Тигернах Уа Браин"
+    en: "Tigernach Ua Braín"
+    epithet: "Ua Braín"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "1088"
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.mide
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Tigernach Ua Braín"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1088 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1088 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 [ДОП]"
+    - field: death
+      value: "1088"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1088 [проверить]" }
+    - field: start_states
+      value: "клирик Клонмакнойса"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1088 [проверить]" }
+      note: "К смерти — комарба Киарана и Коммана; с какого года — [проверить]. Связь с «Анналами Тигернаха» — традиционная атрибуция, спорна. Сан не задан: настоятели часто были мирянами"
+  review: { state: ai_draft, authored_by: "agent:r1066" }

@@ -83,6 +83,8 @@
   sex: f
   birth: { edtf: "1031~", rule: approx_year, is_assumption: true }
   death: "1083-11-02"
+  father: ch.baldwin_v_fl
+  mother: ch.adela_fr
   spouses:
     - { id: ch.william_nmd, type: marriage, from: "[1050..1052]", reliability: A }
   dynasty: dyn.flanders
@@ -127,6 +129,19 @@
       sources:
         - { src: src.ov, locus: "кн. III–IV [проверить]" }
       note: "Вне карты среза — location: null"
+    - field: father
+      value: "ch.baldwin_v_fl"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+        - { src: src.wpoit, locus: "кн. I [проверить]" }
+      note: "Добавлено s4/r1066"
+    - field: mother
+      value: "ch.adela_fr"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+      note: "Добавлено s4/r1066"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - id: ch.robert_curthose
@@ -442,6 +457,7 @@
       liege: null
       court: ch.william_nmd
   significance: { tier: S1 }
+  clergy: { order: bishop, rite: latin, ordained: "1049" }
   reliability: A
   is_assumption: true
   category: historical
@@ -585,6 +601,8 @@
   sex: m
   birth: { edtf: "XXXX", game: "1030-07-01", rule: inferred, is_assumption: true }
   death: "1094-07-27"
+  spouses:
+    - { id: ch.mabel_belleme, type: marriage, reliability: A }
   culture: norman
   faith: chr_latin
   start_states:
@@ -620,6 +638,12 @@
       sources:
         - { src: src.ov, locus: "кн. III–IV [проверить]" }
       note: "Вне карты — location: null"
+    - field: spouses
+      value: "ch.mabel_belleme"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Добавлено s4/r1066"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - id: ch.lanfranc
@@ -639,6 +663,7 @@
       liege: null
       court: ch.william_nmd
   significance: { tier: S2 }
+  clergy: { order: priest, rite: latin }
   reliability: A
   is_assumption: true
   category: historical
@@ -674,6 +699,8 @@
   sex: m
   birth: { edtf: "1015~", rule: approx_year, is_assumption: true }
   death: { edtf: "[1087..1088]", rule: interval_mid, is_assumption: true }
+  spouses:
+    - { id: ch.ida_boulogne, type: marriage, reliability: B }
   culture: frankish
   faith: chr_latin
   start_states:
@@ -709,4 +736,10 @@
         - { src: src.carmen, locus: "[проверить]" }
         - { src: src.bayeux, locus: "сцены битвы [проверить]" }
       note: "Вне карты — location: null"
+    - field: spouses
+      value: "ch.ida_boulogne"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Eustace II [проверить]" }
+      note: "Добавлено s4/r1066; первая жена — Года, сестра Эдуарда Исповедника, в данные не заведена"
   review: { state: ai_draft, authored_by: "agent:bi1066" }

@@ -726,6 +726,7 @@
   sex: f
   birth: { edtf: "1033~", rule: approx_year, is_assumption: true }
   death: "1094-03-05"
+  father: ch.baldwin_iv_fl
   spouses:
     - { id: ch.tostig, type: marriage, from: "1051", reliability: A }
   dynasty: dyn.flanders
@@ -770,6 +771,13 @@
       sources:
         - { src: src.barlow2002, locus: "[проверить]" }
       note: "Оставалась во Фландрии (12 §2.2.1); вне карты вертикального среза — location: null"
+    - field: father
+      value: "ch.baldwin_iv_fl"
+      reliability: A
+      sources:
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+      note: "Добавлено s4/r1066; мать спорна (Элеонора Нормандская — B), в данные не заведена"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
 
 - id: ch.wulfnoth
@@ -1346,6 +1354,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "1040-07-01", rule: inferred, is_assumption: true }
   death: "1067"
+  father: ch.eadwulf_bam
   dynasty: dyn.bamburgh
   culture: anglo_saxon
   faith: chr_latin
@@ -1383,6 +1392,12 @@
       sources:
         - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
       note: "Моркар поручил ему земли к северу от Тайна (12 §2.2.1)"
+    - field: father
+      value: "ch.eadwulf_bam"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
+      note: "Добавлено s4/r1066"
   review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Отец Эадульф (†1041) в пакет не включён: дата рождения Освульфа не выведена из неё" }
 
 - id: ch.gospatric
