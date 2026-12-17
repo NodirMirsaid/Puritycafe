@@ -69,12 +69,7 @@ namespace MK.Sim.War
                 return "attacker is a prisoner";
             }
 
-            if (cb == CasusBelli.Claim || cb == CasusBelli.Conquest || cb == CasusBelli.Overthrow)
-            {
-                return cb + " is not available: claims and customs are not modelled yet";
-            }
-
-            if (!world.Titles.Contains(target) && cb != CasusBelli.Independence)
+            if (!world.Titles.Contains(target) && cb != CasusBelli.Independence && cb != CasusBelli.Retaliation)
             {
                 return "target title does not exist";
             }
@@ -127,7 +122,7 @@ namespace MK.Sim.War
                             return "no county of the duchy is held by a ruler of another faith family";
                         }
 
-                        if (!Borders(world, attacker, defender))
+                        if (!BordersRealms(world, attacker, defender))
                         {
                             return "the realms do not border";
                         }
@@ -181,6 +176,20 @@ namespace MK.Sim.War
                         break;
                     }
 
+                case CasusBelli.Claim:
+                case CasusBelli.Conquest:
+                case CasusBelli.Overthrow:
+                case CasusBelli.Retaliation:
+                    {
+                        string? why = WarExt.Of(world, null, rules).CheckExtCb(world, attacker, cb, target, out defender);
+                        if (why != null)
+                        {
+                            return why;
+                        }
+
+                        break;
+                    }
+
                 default:
                     return "unknown casus belli";
             }
@@ -216,6 +225,7 @@ namespace MK.Sim.War
                 case CasusBelli.Claim: return rules.CbClaimPrestigePerRank * (world.Titles.Contains(target) ? (int)world.Titles.Get(target).Tier : 1);
                 case CasusBelli.DeJure: return rules.CbDeJurePrestige;
                 case CasusBelli.Conquest: return rules.CbConquestPrestige;
+                case CasusBelli.Retaliation: return rules.Ext.RetaliationPrestige;
                 case CasusBelli.Subjugation: return rules.CbSubjugationPrestige;
                 default: return Fx.Zero;
             }
@@ -243,9 +253,15 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(world is null ? nameof(world) : balance is null ? nameof(balance) : nameof(rules));
             }
 
+            WarExt logic = WarExt.Of(world, balance, rules);
             if (cb == CasusBelli.Independence || cb == CasusBelli.Subjugation)
             {
                 target = world.Characters.Get(defender).PrimaryTitle;
+            }
+            else if (cb == CasusBelli.Retaliation)
+            {
+                target = world.Characters.Get(defender).PrimaryTitle;
+                world.Wars.Ext.Grievances.RemoveAll(g => g.Victim == attacker && WarQueries.InRealmOf(world, g.Raider, defender));
             }
 
             var row = new WarRow
@@ -272,13 +288,22 @@ namespace MK.Sim.War
             created.AttackerStrength = Mobilization.FullStrength(world, balance, rules, attacker);
             created.DefenderStrength = Mobilization.FullStrength(world, balance, rules, defender);
             var targets = new List<CountyId>();
-            TargetCounties(world, cb, target, attacker, defender, targets);
+            if (cb == CasusBelli.Retaliation)
+            {
+                logic.RetaliationTargets(world, attacker, defender, targets);
+            }
+            else
+            {
+                TargetCounties(world, cb, target, attacker, defender, targets);
+            }
+
             foreach (CountyId c in targets)
             {
                 world.Wars.Targets.Add(new WarTarget(war, c));
             }
 
             world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Declared, war, CountyId.None, attacker, defender, (int)cb));
+            logic.OnDeclared(world, war);
             return war;
         }
 
@@ -307,6 +332,7 @@ namespace MK.Sim.War
                         break;
                     case CasusBelli.Independence:
                     case CasusBelli.Subjugation:
+                    case CasusBelli.Overthrow:
                         take = h == defender;
                         break;
                     default:
@@ -523,6 +549,7 @@ namespace MK.Sim.War
             }
 
             WarRow w = world.Wars.Wars.Get(war);
+            WarExt.Of(world, balance, rules).OnPeace(world, war, w, outcome);
             if (outcome == WarOutcome.AttackerWon)
             {
                 ApplyGoal(world, rules, war, w);
@@ -574,7 +601,7 @@ namespace MK.Sim.War
             var drop = new List<ArmyId>();
             foreach (ArmyId a in world.Armies)
             {
-                if (!world.Wars.IsAtWar(world.Armies.Get(a).Owner))
+                if (!world.Wars.IsAtWar(world.Armies.Get(a).Owner) && !world.Wars.Ext.IsRaidArmy(a))
                 {
                     drop.Add(a);
                 }
@@ -733,8 +760,8 @@ namespace MK.Sim.War
             return best;
         }
 
-        // Some county of one realm is linked (land or sea) to a county of the other.
-        private static bool Borders(World world, CharacterId a, CharacterId b)
+        /// <summary>Some county of the realm of <paramref name="a"/> is linked (land or sea) to a county of the realm of <paramref name="b"/>.</summary>
+        public static bool BordersRealms(World world, CharacterId a, CharacterId b)
         {
             foreach (CountyId c in world.Counties)
             {
@@ -775,6 +802,26 @@ namespace MK.Sim.War
                     if (WarQueries.IsLiving(world, w.Defender) && !LifeRules.WouldCycle(world, w.Defender, w.Attacker))
                     {
                         world.SetLiege(w.Defender, w.Attacker);
+                    }
+
+                    return;
+                case CasusBelli.Overthrow:
+                    // The throne passes to the claimant; the old liege's liege becomes his, the deposed ruler stays a vassal.
+                    if (world.Titles.Contains(w.Target) && WarQueries.IsLiving(world, w.Attacker) && WarQueries.IsLiving(world, w.Defender)
+                        && world.Titles.Get(w.Target).Holder == w.Defender)
+                    {
+                        CharacterId up = world.Characters.Get(w.Defender).Liege;
+                        TransferTitle(world, rules, w.Target, w.Attacker);
+                        world.SetLiege(w.Attacker, CharacterId.None);
+                        if (!up.IsNone && !LifeRules.WouldCycle(world, w.Attacker, up))
+                        {
+                            world.SetLiege(w.Attacker, up);
+                        }
+
+                        if (!LifeRules.WouldCycle(world, w.Defender, w.Attacker))
+                        {
+                            world.SetLiege(w.Defender, w.Attacker);
+                        }
                     }
 
                     return;

@@ -582,7 +582,7 @@ namespace MK.Sim.Commands
                 case nameof(CommandType.DisbandArmy):
                     return new DisbandArmyCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)));
                 default:
-                    return null;
+                    return WarExtCommandCodec.Decode(author, type, args, line);
             }
         }
     }

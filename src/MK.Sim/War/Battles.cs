@@ -445,7 +445,11 @@ namespace MK.Sim.War
             }
 
             a.RecountMen();
-            RecordLosses(world, rules, a.Owner, loss, scatter);
+            if (!world.Wars.Ext.IsCompanyArmy(army))
+            {
+                RecordLosses(world, rules, a.Owner, loss, scatter);
+            }
+
             return lost;
         }
 

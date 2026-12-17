@@ -34,6 +34,21 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="DisbandArmyCommand"/> (05 §14.1).</summary>
         DisbandArmy = 25,
+
+        /// <summary><see cref="PrepareClaimCommand"/> (05 §15.4).</summary>
+        PrepareClaim = 26,
+
+        /// <summary><see cref="ProposeAllianceCommand"/> (05 §15.3).</summary>
+        ProposeAlliance = 27,
+
+        /// <summary><see cref="HireMercenaryCommand"/> (05 §14.9).</summary>
+        HireMercenary = 28,
+
+        /// <summary><see cref="StartRaidCommand"/> (05 §14.9).</summary>
+        StartRaid = 29,
+
+        /// <summary><see cref="PayDanegeldCommand"/> (11 §7.4).</summary>
+        PayDanegeld = 30,
     }
 
     /// <summary>Outcome of a command.</summary>

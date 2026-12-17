@@ -51,6 +51,9 @@ namespace MK.Sim.War
         /// <summary>The army AI.</summary>
         public ArmyAi Ai { get; }
 
+        /// <summary>The war extension of a world (claims, alliances, AI declarations, mercenaries, raids).</summary>
+        public WarExt Ext(World world) => WarExt.Of(world, _balance, _rules);
+
         /// <summary>End-of-day consistency step; register after the monthly and yearly systems.</summary>
         public IDailySystem Cleanup { get; }
 
@@ -63,6 +66,11 @@ namespace MK.Sim.War
             }
 
             bool active = world.Wars.Wars.Count > 0 || world.Armies.Count > 0;
+            if (world.Wars.Ext.Raids.Count > 0)
+            {
+                Ext(world).Daily(world);
+            }
+
             if (active)
             {
                 Musters(world);
@@ -87,12 +95,18 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(nameof(world));
             }
 
+            if (world.Wars.Ext.Companies.Count > 0 || world.Wars.Ext.Raids.Count > 0)
+            {
+                Ext(world).Clean(world);
+            }
+
             if (world.Wars.Wars.Count == 0 && world.Armies.Count == 0 && world.Wars.Prisoners.Count == 0)
             {
                 return;
             }
 
             Clean(world);
+            Ext(world).Clean(world);
         }
 
         // Mustered armies become free.
@@ -561,6 +575,8 @@ namespace MK.Sim.War
                 }
             }
 
+            Ext(world).Monthly(world);
+
             if (world.Wars.Wars.Count == 0)
             {
                 return;
@@ -860,7 +876,7 @@ namespace MK.Sim.War
                 ArmyId id = _armies[i];
                 ref ArmyRow a = ref world.Armies.Get(id);
                 bool valid = WarQueries.IsLiving(world, a.Owner) && world.Indexes.TitlesOf(world, a.Owner).Length > 0
-                    && world.Wars.IsAtWar(a.Owner) && world.Counties.Contains(a.Location) && a.Men > 0;
+                    && (world.Wars.IsAtWar(a.Owner) || world.Wars.Ext.IsRaidArmy(id)) && world.Counties.Contains(a.Location) && a.Men > 0;
                 if (!valid)
                 {
                     Mobilization.Disband(world, id);

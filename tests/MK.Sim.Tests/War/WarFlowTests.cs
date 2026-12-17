@@ -29,10 +29,10 @@ public class WarFlowTests
         Assert.Null(WarDiplomacy.CheckDeclare(x.W, R, x.A, CasusBelli.HolyWar, x.DB, out CharacterId d2));
         Assert.Equal(x.B, d2);
 
-        // B has no de jure title above A1; claims and conquest are not available yet; own county is not a target.
+        // B has no de jure title above A1; claim and conquest need a claim or a custom; own county is not a target.
         Assert.NotNull(WarDiplomacy.CheckDeclare(x.W, R, x.B, CasusBelli.DeJure, x.TA1, out _));
-        Assert.Contains("not available", WarDiplomacy.CheckDeclare(x.W, R, x.A, CasusBelli.Claim, x.TB1, out _));
-        Assert.Contains("not available", WarDiplomacy.CheckDeclare(x.W, R, x.A, CasusBelli.Conquest, x.KB, out _));
+        Assert.Contains("no claim", WarDiplomacy.CheckDeclare(x.W, R, x.A, CasusBelli.Claim, x.TB1, out _));
+        Assert.NotNull(WarDiplomacy.CheckDeclare(x.W, R, x.A, CasusBelli.Conquest, x.KB, out _));
         Assert.NotNull(WarDiplomacy.CheckDeclare(x.W, R, x.A, CasusBelli.DeJure, x.TA1, out _));
 
         // Same faith family: no holy war.

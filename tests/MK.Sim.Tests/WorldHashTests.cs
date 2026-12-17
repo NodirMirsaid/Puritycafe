@@ -38,8 +38,8 @@ public class WorldHashTests
     // Layout v3 (Sprint 3, economy v1): CountyRow.Tenure/Region; RulerRow Md12, debt stage, defaults, construction queue.
     // Layout v4 (Sprint 3 integration): v3 economy + DYN-01 name table (tag 9) and pregnancies (tag 10).
     // Layout v5 (war-core): ArmyRow march/composition fields, RulerRow war losses, WarState (tag 11).
-    private const ulong EmptyGolden = 1850827673403628085UL;
-    private const ulong FixtureGolden = 12341184060488121168UL;
+    private const ulong EmptyGolden = 3056881276736394307UL;
+    private const ulong FixtureGolden = 5962562235998783119UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

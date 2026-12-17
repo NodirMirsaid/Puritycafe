@@ -500,6 +500,33 @@ namespace MK.Sim
         // 05 §14: armies need a landed owner and consistent men; occupations and sieges exist only in a live war.
         private static void CheckWars(World w, List<InvariantViolation> v)
         {
+            // war-ext: a hired company has a living employer and an army; a raid has an army; alarm and claims point at live titles.
+            MK.Sim.War.WarExtState ext = w.Wars.Ext;
+            for (int i = 0; i < ext.Companies.Count; i++)
+            {
+                MK.Sim.War.CompanyRow c = ext.Companies[i];
+                if (c.State == MK.Sim.War.CompanyState.Hired && (!w.Armies.Contains(c.Army) || !w.Characters.Contains(c.Employer)))
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, "company#" + i, "a hired company has no army or employer"));
+                }
+            }
+
+            for (int i = 0; i < ext.Raids.Count; i++)
+            {
+                if (!w.Armies.Contains(ext.Raids[i].Army))
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, "raid#" + i, "a raid has no army"));
+                }
+            }
+
+            for (int i = 0; i < ext.Claims.Count; i++)
+            {
+                if (!w.Titles.Contains(ext.Claims[i].Title))
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.War, "claim#" + i, "a claim on a missing title"));
+                }
+            }
+
             foreach (ArmyId id in w.Armies)
             {
                 ref ArmyRow a = ref w.Armies.Get(id);

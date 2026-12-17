@@ -55,6 +55,9 @@ namespace MK.Sim.War
 
         /// <summary>Покорение.</summary>
         Subjugation = 7,
+
+        /// <summary>«Возмездие» (war-ext): up to two counties of a raider, within the grievance term.</summary>
+        Retaliation = 8,
     }
 
     /// <summary>Side of a war.</summary>
@@ -335,6 +338,15 @@ namespace MK.Sim.War
         /// <summary>War journal (battle reports, sieges, peace): output only, not hashed.</summary>
         public WarLog Log { get; } = new WarLog();
 
+        /// <summary>State of the war extension (claims, alliances, raids, companies); hashed after the core state.</summary>
+        public WarExtState Ext { get; } = new WarExtState();
+
+        /// <summary>The war-ext logic of this world (not hashed; see <see cref="WarExt.Of"/>).</summary>
+        public WarExt? Logic { get; set; }
+
+        /// <summary>Company definitions (not hashed: built at load from content and balance).</summary>
+        public WarCatalog Catalog { get; set; } = new WarCatalog();
+
         /// <summary>Number of county slots covered by <see cref="County"/>.</summary>
         public int CountySlots => _counties.Length;
 
@@ -476,6 +488,8 @@ namespace MK.Sim.War
                     _counties[i].AppendTo(hash);
                 }
             }
+
+            Ext.AppendTo(hash);
         }
     }
 }

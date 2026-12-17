@@ -90,7 +90,7 @@ namespace MK.Sim.War
             foreach (ArmyId a in world.Armies)
             {
                 ref ArmyRow row = ref world.Armies.Get(a);
-                if (row.Owner == ruler)
+                if (row.Owner == ruler && !world.Wars.Ext.IsSpecialArmy(a))
                 {
                     men += row.GetRegimentMen(kind);
                 }

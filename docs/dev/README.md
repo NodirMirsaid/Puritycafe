@@ -78,7 +78,7 @@ CI (`.github/workflows/ci.yml`) выполняет шаги в таком пор
 | `tools/schema` | Проверка YAML по JSON Schema (`validate_content.py`) |
 | `content/` | YAML-данные (пакеты `bi-867`, `bi-1066`, образец `_sample`; в пакете также `births_arrivals.yaml`, `name_pools/`, `id_migrations.yaml`, `.ids-snapshot`), JSON Schema, реестр источников |
 | `balance/` | Таблицы баланса (`economy.yaml`, CSV), коридоры `corridors.yaml`, демография `demography.yaml` и значения дня 0 `start_867.yaml`, `start_1066.yaml`, см. `balance/README.md` |
-| `docs/dev/` | Заметки разработчиков: `sprint-1-2-demo.md`, `review-sprint-1-2.md`, заметки потоков спринта 3 `s3-*.md`, итог `sprint-3-demo.md`, ADR в `adr/` |
+| `docs/dev/` | Заметки разработчиков: `sprint-1-2-demo.md`, `review-sprint-1-2.md`, заметки потоков спринта 3 `s3-*.md`, `w-war-core.md`, `w-war-ext.md`, итог `sprint-3-demo.md`, ADR в `adr/` |
 | `unity/` | Оболочка Unity 6: `src/` подключается как локальный UPM-пакет, сборки — через `.asmdef` с `noEngineReferences: true`. См. `unity/README.md` |
 
 Общие настройки задаются в `Directory.Build.props`.

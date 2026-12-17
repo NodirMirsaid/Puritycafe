@@ -59,7 +59,7 @@ namespace MK.Sim.War
             _own.Clear();
             foreach (ArmyId id in world.Armies)
             {
-                if (world.Armies.Get(id).Owner == owner)
+                if (world.Armies.Get(id).Owner == owner && !world.Wars.Ext.IsRaidArmy(id))
                 {
                     _own.Add(id);
                 }
@@ -267,7 +267,7 @@ namespace MK.Sim.War
 
                     ArmyRow o = world.Armies.Get(other);
                     ref ArmyRow k = ref world.Armies.Get(keep);
-                    if (o.Location != k.Location || !Free(world, o))
+                    if (o.Location != k.Location || !Free(world, o) || world.Wars.Ext.IsCompanyArmy(other) || world.Wars.Ext.IsCompanyArmy(keep))
                     {
                         continue;
                     }

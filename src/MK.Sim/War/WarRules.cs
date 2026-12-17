@@ -394,6 +394,7 @@ namespace MK.Sim.War
         /// </summary>
         public AiDifficulty Difficulty { get; set; } = AiDifficulty.Normal;
 
+
         /// <summary>Counter matrix with every factor 1.</summary>
         public static Fx[,] NeutralCounters()
         {
