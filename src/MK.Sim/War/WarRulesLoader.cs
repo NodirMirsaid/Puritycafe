@@ -431,6 +431,7 @@ namespace MK.Sim.Balance
             x.DanegeldBase = dg.NonNegative("base");
             x.DanegeldGrowth = dg.Positive("growth");
             x.DanegeldTruceYears = dg.Int("truce_years", 0, 100);
+            x.DanegeldMemoryYears = dg.Int("memory_years", 0, 200);
             x.DanegeldAiMaxGoldShare = dg.Fraction("ai_max_gold_share");
             dg.Done();
         }
@@ -475,6 +476,12 @@ namespace MK.Sim.Balance
                 if (k < 0)
                 {
                     throw m.Error(key, "unknown id '" + id + "'");
+                }
+
+                // The masks are tested with 1L << row index (1-based, at most 62): a longer reference list needs another encoding.
+                if (k + 1 > 62)
+                {
+                    throw m.Error(key, "id '" + id + "' is past the 62 entries a bit mask holds");
                 }
 
                 mask |= 1L << (k + 1);

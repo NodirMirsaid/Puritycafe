@@ -38,20 +38,19 @@
       reliability: B
       sources:
         - { src: src.wpoit, locus: "кн. II (бретонцы на левом крыле)" }
-        - { src: src.bayeux, locus: "сцены битвы при Гастингсе" }
-      note: "Бретонцы в войске Вильгельма; срок и состав — [ИГРА] [проверить]"
+      note: "Бретонцы в войске Вильгельма — по Гильому из Пуатье. Ковёр из Байё бретонцев в битве не подписывает (подписаны лишь в бретонском походе ок. 1064), поэтому как источник отряда не приводится (ревью war-ext). Срок и состав — [ИГРА] [проверить]"
   review: { state: ai_draft, authored_by: "agent:W-WAR-EXT" }
 - id: wb.hiberno_norse_fleet_1066
   name_ru: "Дублинский норвежско-гэльский флот"
   name_period: "Áth Cliath"
   kind: fleet
   culture: norse_gaelic
-  faith: norse
+  faith: chr_latin
   from: "1066-01-01"
   until: "1075-12-31"
   base_county: cty.dublin
   composition: { spearmen: 4, archers: 2 }
-  hirers: { cultures: [norse_gaelic, irish, scottish_gaelic], faiths: [norse] }
+  hirers: { cultures: [norse_gaelic, irish, scottish_gaelic] }
   leader: null
   region: "Ирландское море, Дублин"
   claims:
@@ -59,5 +58,5 @@
       reliability: C
       sources:
         - { src: src.asc, locus: "s.a. 1068–1069 (рукописи D, E)" }
-      note: "Найм флотов в Ирландии засвидетельствован ASC позже стартового окна; здесь как данные с датами [ИГРА] [проверить]"
+      note: "Найм флотов в Ирландии засвидетельствован ASC позже стартового окна; здесь как данные с датами [ИГРА] [проверить]. Дублин к 1066 г. христианский (епископия ок. 1030 г.), поэтому вера отряда chr_latin, а не norse (ревью war-ext)"
   review: { state: ai_draft, authored_by: "agent:W-WAR-EXT" }

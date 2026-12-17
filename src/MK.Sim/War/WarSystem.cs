@@ -754,8 +754,8 @@ namespace MK.Sim.War
 
         /// <summary>
         /// AI peace (05 §14.8): an AI leader at ≥ 100 % enforces its goal; an AI leader at −100 % concedes; an AI leader
-        /// whose demand the enemy accepts makes peace; after 36 months a close war (|score| ≤ 20) between AI leaders ends
-        /// in a white peace when the enemy accepts it.
+        /// whose demand the enemy accepts makes peace; after 36 months a close war (|score| ≤ 20, the bound growing by the
+        /// exhaustion rate per further month) between AI leaders ends in a white peace offered by the side ahead.
         /// </summary>
         public void AiPeace(World world, WarId war)
         {
@@ -792,11 +792,19 @@ namespace MK.Sim.War
                 return;
             }
 
+            // A stalemate between AI leaders ends in a white peace: after AiWhiteAfterMonths at |score| ≤ AiWhiteMaxScore, the
+            // window then widening by the exhaustion rate each month, so a war stuck below the offer threshold (no demand is
+            // possible there) cannot last for decades (review war-ext: AI wars of 20–39 years at |score| 20…50). The side ahead
+            // offers: the side behind would refuse its own offer by the acceptance rule.
             int months = (world.Date - w.Started) / 30;
-            if (attackerAi && defenderAi && months >= _rules.AiWhiteAfterMonths && Fx.Abs(score) <= _rules.AiWhiteMaxScore
-                && WarDiplomacy.CheckOffer(world, _rules, w.Attacker, war, PeaceKind.White) == null)
+            if (attackerAi && defenderAi && months >= _rules.AiWhiteAfterMonths)
             {
-                WarDiplomacy.MakePeace(world, _balance, _rules, war, WarOutcome.White);
+                Fx window = _rules.AiWhiteMaxScore + (_rules.AiExhaustionPerMonth * (months - _rules.AiWhiteAfterMonths));
+                CharacterId ahead = score >= Fx.Zero ? w.Attacker : w.Defender;
+                if (Fx.Abs(score) <= window && WarDiplomacy.CheckOffer(world, _rules, ahead, war, PeaceKind.White) == null)
+                {
+                    WarDiplomacy.MakePeace(world, _balance, _rules, war, WarOutcome.White);
+                }
             }
         }
 

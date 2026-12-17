@@ -54,7 +54,7 @@ namespace MK.Sim.War
         /// <summary>Demand growth per hired company of the region.</summary>
         public Fx DemandPerHired { get; set; }
 
-        /// <summary>Demand cap.</summary>
+        /// <summary>Cap of the whole demand factor <c>Спрос</c> (11 §7.3: ≤ 1,5).</summary>
         public Fx DemandCap { get; set; }
 
         /// <summary>Renewal price factor.</summary>
@@ -378,6 +378,9 @@ namespace MK.Sim.War
 
         /// <summary>Years of the raid truce after a payment.</summary>
         public int DanegeldTruceYears { get; set; }
+
+        /// <summary>Years a paid danegeld is remembered for the ×1,5 escalation (≥ the truce; 11 §7.4).</summary>
+        public int DanegeldMemoryYears { get; set; } = 30;
 
         /// <summary>The AI pays when the sum is at most this share of its gold.</summary>
         public Fx DanegeldAiMaxGoldShare { get; set; }

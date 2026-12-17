@@ -127,9 +127,9 @@ public class WarExtTests
         WarExt l = Logic(x);
         Assert.Contains("no raid", l.CheckDanegeld(x.W, x.A, x.B));
         x.W.EnsureRuler(x.A).Md12 = Fx.FromInt(10);
-        Fx first = l.DanegeldCost(x.W, x.A);
+        Fx first = l.DanegeldCost(x.W, x.A, x.B);
         x.W.Wars.Ext.Danegeld.Add(new DanegeldRecord(x.A, x.B, x.W.Date.AddYears(5)));
-        Assert.Equal(first * R.Ext.DanegeldGrowth, l.DanegeldCost(x.W, x.A));
+        Assert.Equal(first * R.Ext.DanegeldGrowth, l.DanegeldCost(x.W, x.A, x.B));
     }
 
     [Fact]

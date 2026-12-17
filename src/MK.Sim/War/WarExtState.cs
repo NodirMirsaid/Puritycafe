@@ -307,7 +307,7 @@ namespace MK.Sim.War
         /// <summary>Raids in progress.</summary>
         public List<RaidRow> Raids { get; } = new List<RaidRow>();
 
-        /// <summary>Danegeld truces.</summary>
+        /// <summary>Danegelds paid, remembered for the ×1,5 escalation (<see cref="WarExtRules.DanegeldMemoryYears"/>).</summary>
         public List<DanegeldRecord> Danegeld { get; } = new List<DanegeldRecord>();
 
         /// <summary>Counties raided lately (county slot, date) for the repeat penalty.</summary>
@@ -373,6 +373,20 @@ namespace MK.Sim.War
             for (int i = 0; i < Claims.Count; i++)
             {
                 if (Claims[i].Claimant == who && Claims[i].Title == title)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>True when <paramref name="who"/> holds a strong claim on <paramref name="title"/> (05 §15.4).</summary>
+        public bool HasStrongClaim(CharacterId who, TitleId title)
+        {
+            for (int i = 0; i < Claims.Count; i++)
+            {
+                if (Claims[i].Claimant == who && Claims[i].Title == title && Claims[i].Strong)
                 {
                     return true;
                 }

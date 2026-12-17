@@ -426,9 +426,10 @@ namespace MK.Sim.War
                             return "target must be a title of the liege of sufficient rank";
                         }
 
-                        if (!e.HasClaim(attacker, target))
+                        // 05 §15.5 №6: only a strong claim overthrows the liege (a weak, pressed claim is for the claimant's own war).
+                        if (!e.HasStrongClaim(attacker, target))
                         {
-                            return "attacker has no claim on the liege's title";
+                            return "attacker has no strong claim on the liege's title";
                         }
 
                         defender = liege;
@@ -437,13 +438,25 @@ namespace MK.Sim.War
 
                 case CasusBelli.Retaliation:
                     {
+                        // A target title names the realm to punish (its holder's top liege); without one the first grievance is taken.
+                        CharacterId want = CharacterId.None;
+                        if (world.Titles.Contains(target))
+                        {
+                            CharacterId th = world.Titles.Get(target).Holder;
+                            want = WarQueries.IsLiving(world, th) ? WarQueries.TopLiege(world, th) : CharacterId.None;
+                            if (want.IsNone)
+                            {
+                                return "target title is not held";
+                            }
+                        }
+
                         for (int i = 0; i < e.Grievances.Count; i++)
                         {
                             Grievance g = e.Grievances[i];
                             if (g.Victim == attacker && g.Until > world.Date && WarQueries.IsLiving(world, g.Raider))
                             {
                                 defender = WarQueries.TopLiege(world, g.Raider);
-                                if (defender == attacker || WarQueries.InRealmOf(world, g.Raider, attacker))
+                                if (defender == attacker || WarQueries.InRealmOf(world, g.Raider, attacker) || (!want.IsNone && defender != want))
                                 {
                                     defender = CharacterId.None;
                                     continue;
@@ -453,7 +466,7 @@ namespace MK.Sim.War
                             }
                         }
 
-                        return "no grievance against a raider";
+                        return want.IsNone ? "no grievance against a raider" : "no grievance against the target's realm";
                     }
 
                 default:
@@ -570,6 +583,20 @@ namespace MK.Sim.War
             }
         }
 
+        private static bool Allied(WarExtState e, CharacterId a, CharacterId b)
+        {
+            for (int i = 0; i < e.Alliances.Count; i++)
+            {
+                AllianceRecord al = e.Alliances[i];
+                if ((al.A == a && al.B == b) || (al.A == b && al.B == a))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static int AllianceCount(WarExtState e, CharacterId who)
         {
             int n = 0;
@@ -584,7 +611,7 @@ namespace MK.Sim.War
             return n;
         }
 
-        // The independent ruler of the realm the person belongs to (self or the nearest titled parent).
+        // The independent ruler the person is close kin of (self, father or grandfather; the nearest titled one must be independent).
         private static CharacterId KinRealm(World world, CharacterId id)
         {
             CharacterId cur = id;
@@ -592,7 +619,8 @@ namespace MK.Sim.War
             {
                 if (WarQueries.IsLiving(world, cur) && world.Indexes.TitlesOf(world, cur).Length > 0)
                 {
-                    return WarQueries.TopLiege(world, cur);
+                    // 05 §15.3: only the close kin of the ruler of the realm bind it; a vassal's family binds no alliance of its liege.
+                    return world.Characters.Get(cur).Liege.IsNone ? cur : CharacterId.None;
                 }
 
                 CharacterId f = world.Characters.Get(cur).Father;
@@ -678,8 +706,10 @@ namespace MK.Sim.War
                         continue;
                     }
 
+                    // 05 §15.3: a partner allied to both leaders stays out without penalty (no war against its other ally).
                     bool bound = !world.Characters.Get(partner).Liege.IsNone || world.Wars.HasTruce(partner, enemy, world.Date)
-                        || partner == enemy || (world.Characters.Get(partner).Flags & CharacterFlags.Player) != 0;
+                        || partner == enemy || (world.Characters.Get(partner).Flags & CharacterFlags.Player) != 0
+                        || Allied(e, partner, enemy);
                     if (bound)
                     {
                         continue;

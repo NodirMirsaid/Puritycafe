@@ -72,7 +72,8 @@ namespace MK.Sim.War
                 }
             }
 
-            Fx demand = Fx.One + Fx.Min(_rules.Mercenaries.DemandCap, _rules.Mercenaries.DemandPerHired * HiredCount(world.Wars.Ext));
+            // 11 §7.3: Спрос = 1 + 0,1 × hired, and Спрос itself (not the surcharge) is capped at 1,5.
+            Fx demand = Fx.Min(_rules.Mercenaries.DemandCap, Fx.One + (_rules.Mercenaries.DemandPerHired * HiredCount(world.Wars.Ext)));
             return sum * _rules.Mercenaries.UpkeepMultiplier * demand;
         }
 
@@ -115,24 +116,23 @@ namespace MK.Sim.War
                 return "the treasury is in debt";
             }
 
+            // Hirers (content model WarbandHirers): the culture OR the faith family must be listed; empty lists admit anyone.
             ref CharacterRow ch = ref world.Characters.Get(employer);
-            if (def.HirerCultures.Count > 0 && !def.HirerCultures.Contains(ch.Culture))
+            if (def.HirerCultures.Count > 0 || def.HirerFaiths.Count > 0)
             {
-                return "the company does not serve this culture";
-            }
-
-            if (def.HirerFaiths.Count > 0)
-            {
+                bool ok = def.HirerCultures.Contains(ch.Culture);
+                // A listed faith is a family prefix (chr, norse…) or a full faith ID (chr_latin), as the content model documents.
                 string? fam = WarQueries.FaithFamily(ch.Faith);
-                bool ok = false;
+                string? faith = ch.Faith > 0 && ch.Faith <= MK.Content.Validation.ReferenceData.Faiths.Count
+                    ? MK.Content.Validation.ReferenceData.Faiths[ch.Faith - 1] : null;
                 for (int i = 0; i < def.HirerFaiths.Count; i++)
                 {
-                    ok |= def.HirerFaiths[i] == fam;
+                    ok |= def.HirerFaiths[i] == fam || def.HirerFaiths[i] == faith;
                 }
 
                 if (!ok)
                 {
-                    return "the company does not serve this faith";
+                    return "the company does not serve this culture or faith";
                 }
             }
 
@@ -464,7 +464,7 @@ namespace MK.Sim.War
             CharacterId h = WarQueries.CountyHolder(world, target);
             CharacterId victim = h.IsNone ? CharacterId.None : WarQueries.TopLiege(world, h);
             if (!victim.IsNone && WarQueries.IsLiving(world, victim) && (world.Characters.Get(victim).Flags & CharacterFlags.Player) == 0
-                && world.Rulers.Contains(victim) && DanegeldCost(world, victim) <= world.Rulers.Get(victim).Gold * _x.DanegeldAiMaxGoldShare
+                && world.Rulers.Contains(victim) && DanegeldCost(world, victim, raider) <= world.Rulers.Get(victim).Gold * _x.DanegeldAiMaxGoldShare
                 && CheckDanegeld(world, victim, raider) == null)
             {
                 Rng rng = Rng.For(world.Seed, StreamRaid, world.Date.Days.ToUlong(), victim.Packed, raider.Packed);
@@ -648,7 +648,8 @@ namespace MK.Sim.War
                 loot *= _x.RaidRepeatMultiplier;
             }
 
-            loot = Fx.Min(loot, _x.RaidCapacityPerMan * men);
+            // Ёмкость bounds the whole baggage of the raid (11 §7.4), not each county: only the room left is filled.
+            loot = Fx.Min(loot, Fx.Max(Fx.Zero, (_x.RaidCapacityPerMan * men) - r.Loot));
             ref CountyRow row = ref world.Counties.Get(c);
             row.Development = (byte)Math.Max(0, row.Development - _x.RaidDevelopmentLoss);
             row.Control = (byte)Math.Max(0, row.Control - _x.RaidControlLoss);
@@ -677,14 +678,31 @@ namespace MK.Sim.War
 
         // ---------------------------------------------------------------- danegeld (11 §7.4 «Откуп»)
 
-        /// <summary>The price of buying off raiders: <c>4 × МД12 × 1,5^(n−1)</c>, n the number of danegelds paid in the last truce period.</summary>
-        public Fx DanegeldCost(World world, CharacterId payer)
+        /// <summary>
+        /// The price of buying off <paramref name="raider"/>: <c>4 × МД12 × 1,5^(n−1)</c>, n − 1 the danegelds the payer has paid
+        /// to the raider's house (or to the raider, when houseless) within the remembered period (11 §7.4).
+        /// </summary>
+        public Fx DanegeldCost(World world, CharacterId payer, CharacterId raider)
         {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
             WarExtState e = world.Wars.Ext;
+            HouseId house = world.Characters.Contains(raider) ? world.Characters.Get(raider).House : HouseId.None;
             int n = 0;
             for (int i = 0; i < e.Danegeld.Count; i++)
             {
-                n += e.Danegeld[i].Payer == payer ? 1 : 0;
+                DanegeldRecord d = e.Danegeld[i];
+                if (d.Payer != payer)
+                {
+                    continue;
+                }
+
+                bool same = d.Raider == raider
+                    || (!house.IsNone && world.Characters.Contains(d.Raider) && world.Characters.Get(d.Raider).House == house);
+                n += same ? 1 : 0;
             }
 
             Fx cost = _x.DanegeldBase * Fx.Max(Fx.One, world.EnsureRuler(payer).Md12);
@@ -715,18 +733,20 @@ namespace MK.Sim.War
                 return "no raid of this raider is aimed at the realm";
             }
 
-            return world.EnsureRuler(payer).Gold >= DanegeldCost(world, payer) ? null : "not enough gold";
+            return world.EnsureRuler(payer).Gold >= DanegeldCost(world, payer, raider) ? null : "not enough gold";
         }
 
         /// <summary>Pays the danegeld: the raid turns back, a truce of <see cref="WarExtRules.DanegeldTruceYears"/> years begins.</summary>
         public void PayDanegeld(World world, CharacterId payer, CharacterId raider)
         {
             WarExtState e = world.Wars.Ext;
-            Fx cost = DanegeldCost(world, payer);
+            Fx cost = DanegeldCost(world, payer, raider);
             world.EnsureRuler(payer).Gold -= cost;
             world.EnsureRuler(raider).Gold += cost;
             GameDate until = world.Date.AddYears(_x.DanegeldTruceYears);
-            e.Danegeld.Add(new DanegeldRecord(payer, raider, until));
+
+            // The payment is remembered longer than the truce, so the next danegeld to the same house costs ×1,5 (11 §7.4).
+            e.Danegeld.Add(new DanegeldRecord(payer, raider, world.Date.AddYears(Math.Max(_x.DanegeldTruceYears, _x.DanegeldMemoryYears))));
             world.Wars.Truces.Add(new Truce(payer, raider, until));
             for (int i = e.Raids.Count - 1; i >= 0; i--)
             {

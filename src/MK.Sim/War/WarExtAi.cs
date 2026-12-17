@@ -113,15 +113,15 @@ namespace MK.Sim.War
 
         private void AiConsider(World world, CharacterId r, int tier)
         {
-            AttackerWars(world, r, out int total);
-            int atk = AttackerWars(world, r, out total);
+            int atk = AttackerWars(world, r, out int total);
             if (atk >= _x.AiMaxAttackerWars || total >= _x.AiMaxTotalWars || OnCooldown(world, r))
             {
                 return;
             }
 
+            // war.yaml ai_war.min_gold_months: the treasury must hold that many months of МД12 and be free of debt.
             RulerRow rr = world.EnsureRuler(r);
-            if (rr.DebtStage != DebtStage.None)
+            if (rr.DebtStage != DebtStage.None || rr.Gold < _x.AiMinGoldMonths * Fx.Max(Fx.Zero, rr.Md12))
             {
                 return;
             }
@@ -205,8 +205,11 @@ namespace MK.Sim.War
                 cb = AiOrder[k];
                 if (cb == CasusBelli.Retaliation)
                 {
+                    // The grievance must be against this neighbour: the declared defender is the raider's realm, and the score was
+                    // computed against d.
                     target = world.Characters.Get(d).PrimaryTitle;
-                    if (world.Titles.Contains(target) && WarDiplomacy.CheckDeclare(world, _rules, r, cb, target, out _) == null)
+                    if (world.Titles.Contains(target) && WarDiplomacy.CheckDeclare(world, _rules, r, cb, target, out CharacterId against) == null
+                        && against == d)
                     {
                         return true;
                     }

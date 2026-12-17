@@ -24,6 +24,14 @@ internal sealed class WarReport
     private int _minRealms = int.MaxValue;
     private int _changedTotal;
     private int _raidsStarted;
+    private readonly Dictionary<ulong, int> _openWars = new();
+    private readonly Dictionary<ulong, int> _openCb = new();
+    private string _longest = string.Empty;
+    private int _endedWars;
+    private int _longWars;
+    private int _maxWarDays;
+    private int _sumWarDays;
+    private int _lastDay;
 
     public WarReport(ulong seed, World w)
     {
@@ -67,6 +75,8 @@ internal sealed class WarReport
             WarEvent e = ev[_logPos];
             if (e.Kind == WarEventKind.Declared)
             {
+                _openWars[e.War.Packed] = e.Date.Days;
+                _openCb[e.War.Packed] = e.Value.FloorToInt();
                 declared++;
                 d[0]++;
                 int cb = e.Value.FloorToInt();
@@ -75,12 +85,26 @@ internal sealed class WarReport
                     d[cb]++;
                 }
             }
+            else if (e.Kind == WarEventKind.Peace && _openWars.TryGetValue(e.War.Packed, out int began))
+            {
+                // War length (review war-ext): endless wars show up as a long maximum or as open wars at the end.
+                _openWars.Remove(e.War.Packed);
+                if (e.Date.Days - began > _maxWarDays)
+                {
+                    _longest = " [cb " + _openCb[e.War.Packed].ToString(CultureInfo.InvariantCulture) + ", " + (e.Date.Year - ((e.Date.Days - began) / 365)).ToString(CultureInfo.InvariantCulture)
+                        + "–" + e.Date.Year.ToString(CultureInfo.InvariantCulture) + ", outcome " + e.Value.FloorToInt().ToString(CultureInfo.InvariantCulture) + "]";
+                }
+
+                WarEnded(e.Date.Days - began);
+            }
             else if (e.Kind == WarEventKind.Occupied && e.War.IsNone)
             {
                 _raidsStarted++;
                 d[9]++;
             }
         }
+
+        _lastDay = w.Date.Days;
 
         // Counties per independent realm and the changes since the last year.
         var count = new Dictionary<int, int>();
@@ -145,6 +169,14 @@ internal sealed class WarReport
             .Append(w.Wars.Ext.Alliances.Count.ToString(CultureInfo.InvariantCulture)).Append(',').Append(w.Wars.Ext.Claims.Count.ToString(CultureInfo.InvariantCulture)).Append('\n');
     }
 
+    private void WarEnded(int days)
+    {
+        _endedWars++;
+        _sumWarDays += days;
+        _maxWarDays = Math.Max(_maxWarDays, days);
+        _longWars += days > 5 * 365 ? 1 : 0;
+    }
+
     public string Summary()
     {
         var sb = new StringBuilder();
@@ -161,6 +193,16 @@ internal sealed class WarReport
             sb.Append(" | raids ").Append(d[9].ToString(CultureInfo.InvariantCulture)).Append(" | changed ").Append(d[10].ToString(CultureInfo.InvariantCulture)).Append('\n');
         }
 
+        int openMax = 0;
+        foreach (KeyValuePair<ulong, int> kv in _openWars)
+        {
+            openMax = Math.Max(openMax, _lastDay - kv.Value);
+        }
+
+        int avg = _endedWars == 0 ? 0 : _sumWarDays / _endedWars / 30;
+        sb.Append("  wars ended ").Append(_endedWars.ToString(CultureInfo.InvariantCulture)).Append(", mean length ").Append(avg.ToString(CultureInfo.InvariantCulture))
+            .Append(" mo, longest ").Append((_maxWarDays / 30).ToString(CultureInfo.InvariantCulture)).Append(" mo").Append(_longest).Append(", longer than 5 years ").Append(_longWars.ToString(CultureInfo.InvariantCulture))
+            .Append("; still open at the end ").Append(_openWars.Count.ToString(CultureInfo.InvariantCulture)).Append(" (oldest ").Append((openMax / 30).ToString(CultureInfo.InvariantCulture)).Append(" mo)\n");
         sb.Append("  min independent realms ").Append(MinRealms.ToString(CultureInfo.InvariantCulture)).Append(", largest realm share max ").Append(_maxShare.ToString(CultureInfo.InvariantCulture)).Append(" %, counties changed hands ").Append(_changedTotal.ToString(CultureInfo.InvariantCulture)).Append(", raids ").Append(_raidsStarted.ToString(CultureInfo.InvariantCulture)).Append('\n');
         return sb.ToString();
     }
