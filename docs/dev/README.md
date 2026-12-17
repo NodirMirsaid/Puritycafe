@@ -26,7 +26,7 @@ dotnet run --project tools/mk-validate -- content --pack bi-867 --update-id-snap
 dotnet run --project tools/mk-sim -c Release -- --content content --scenario bi-867 --years 10 --seeds 5 --out out/
 dotnet run --project tools/mk-sim -c Release -- --scenario bi-867 --years 50 --seeds 5 --verify --out out/50y   # демография и коридоры экономики
 dotnet run --project tools/mk-sim -c Release -- --scenario bi-1066 --years 10 --seeds 3 --verify --out out/1066
-dotnet run --project tools/mk-export/src -- --pack bi-867 --years 10 --seed 42    # снимок для docs/prototype/data/bi-867.json
+dotnet run --project tools/mk-export/src -- --pack bi-867 --years 20 --seed 42    # снимок для docs/prototype/data/bi-867.json (жизненный цикл включён; так же bi-1066)
 ```
 
 Ключи `mk-sim` спринта 3:

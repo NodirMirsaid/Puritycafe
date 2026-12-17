@@ -63,3 +63,7 @@ plc.lindisfarne,-1.80,55.67,place,Линдисфарн
 plc.sherborne,-2.52,50.95,place,Шерборн
 plc.lichfield,-1.83,52.68,place,Личфилд
 plc.repton,-1.55,52.84,place,Рептон
+# --- bi-1066 (s4/proto2): три места, которых не было в bi-867; современное положение, ~0,05° ---
+plc.london,-0.10,51.51,place,Лондон (Лундонбург)
+plc.govan,-4.30,55.85,place,Гован
+plc.ferns,-6.50,52.60,place,Фернс

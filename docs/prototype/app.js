@@ -1,5 +1,5 @@
-/* Medieval Kingdoms — прототип первых экранов (s3/proto). Ванильный JS без сборки.
-   Данные: data/bi-867.json (tools/mk-export: content/bi-867 + симуляция N лет), data/h01.json (узлы цепочки H-01,
+/* Medieval Kingdoms — прототип v2 (s4/proto2). Ванильный JS без сборки.
+   Данные: data/bi-867.json и data/bi-1066.json (tools/mk-export: content/<пакет> + симуляция N лет с жизненным циклом: рождения, смерти, наследование), data/h01.json (узлы цепочки H-01,
    09 §C.2), data/cards.json (карты Руки, 09 §B.12). Береговая линия: ../design-system/_build/bi_map.txt.
    Состояние прототипа (валюты игрока, Печати, Летопись) живёт только в памяти страницы. */
 'use strict';
@@ -80,22 +80,25 @@
 
   // ───────────────────────────────────────────── словари интерфейса
   const SKILLS = [['diplomacy', 'Слово'], ['martial', 'Меч'], ['stewardship', 'Хозяйство'], ['intrigue', 'Тень'], ['learning', 'Книга'], ['prowess', 'Удаль']];
-  const CULTURES = { anglo_saxon: 'англосаксонская', norse_danish: 'датская', norse_gaelic: 'норвежско-гэльская', pictish_gaelic: 'пиктско-гэльская', cumbric: 'кумбрийская', welsh: 'валлийская', cornish: 'корнская', irish: 'ирландская' };
-  const CULTURE_TOKEN = { anglo_saxon: '--realm-wessex', norse_danish: '--her-sable', norse_gaelic: '--her-azure', pictish_gaelic: '--realm-alba', cumbric: '--realm-mercia', welsh: '--her-gules', cornish: '--realm-east-anglia', irish: '--her-vert' };
-  const FAITHS = { chr_united: 'христианство', norse: 'северное язычество' };
+  const CULTURES = { anglo_saxon: 'англосаксонская', norse_danish: 'датская', norse_gaelic: 'норвежско-гэльская', pictish_gaelic: 'пиктско-гэльская', cumbric: 'кумбрийская', welsh: 'валлийская', cornish: 'корнская', irish: 'ирландская', norman: 'нормандская', norwegian: 'норвежская', scottish_gaelic: 'шотландско-гэльская', anglo_danish: 'англо-датская', frankish: 'франкская', danish: 'датская' };
+  const CULTURE_TOKEN = { anglo_saxon: '--realm-wessex', norse_danish: '--her-sable', norse_gaelic: '--her-azure', pictish_gaelic: '--realm-alba', cumbric: '--realm-mercia', welsh: '--her-gules', cornish: '--realm-east-anglia', irish: '--her-vert', norman: '--her-gules', norwegian: '--her-azure', scottish_gaelic: '--realm-alba', anglo_danish: '--her-sable', frankish: '--her-purpure', danish: '--her-sable' };
+  const FAITHS = { chr_united: 'христианство', norse: 'северное язычество', chr_latin: 'латинское христианство', chr_greek: 'греческое христианство' };
   const LANGS = { ang: 'др.-англ.', sga: 'др.-ирл.', owl: 'др.-валл.', wlm: 'ср.-валл.', la: 'лат.', non: 'др.-сканд.', pgl: 'пикт.', on: 'др.-сканд.' };
   const TIER_RU = { empire: 'император', kingdom: 'король' };
+  const TIER_RANK = { empire: 4, kingdom: 3, duchy: 2, county: 1, none: 0 };
   const RANK_RU = { empire: 'империя', kingdom: 'королевство', duchy: 'область', county: 'графство', barony: 'барония' };
   const HOLDING_RU = { castle: 'замок', town: 'город', temple: 'обитель', hillfort: 'городище', camp: 'стан' };
   const DENSITY_RU = { high: 'высокая', medium: 'средняя', low: 'низкая' };
   const TERRAIN_RU = { farmland: 'пашня', plains: 'равнина', hills: 'холмы', forest: 'лес', mountains: 'горы', marsh: 'болото' };
-  const FIELD_RU = { names: 'Имя', birth: 'Рождение', death: 'Смерть', father: 'Отец', mother: 'Мать', spouses: 'Брак', start_states: 'Положение на 1.1.867', existence: 'Существование', holder: 'Держатель', held_by_liege: 'Домен сеньора', center: 'Центр', dejure_parent: 'Де-юре', holder_history: 'Держатели', house: 'Дом', dynasty: 'Род', significance: 'Значимость', unorganized: 'Нет правителя' };
+  const FIELD_RU = { names: 'Имя', birth: 'Рождение', death: 'Смерть', father: 'Отец', mother: 'Мать', spouses: 'Брак', start_states: 'Положение на старте', existence: 'Существование', holder: 'Держатель', held_by_liege: 'Домен сеньора', center: 'Центр', dejure_parent: 'Де-юре', holder_history: 'Держатели', house: 'Дом', dynasty: 'Род', significance: 'Значимость', unorganized: 'Нет правителя' };
   const REL_RU = { A: 'надёжно', B: 'вероятно', C: 'предположение' };
 
   // ───────────────────────────────────────────── состояние
   const S = {
     data: null, h01: null, cards: null, mapPath: '',
-    ch: {}, cty: {}, ttl: {}, src: {}, dyn: {}, series: {}, realms: [], realmBy: {},
+    pack: 'bi-867', packs: {}, h01on: true,
+    ch: {}, cty: {}, ttl: {}, src: {}, dyn: {}, series: {}, realms: [], realmBy: {}, born: [],
+    cc: {}, rs: {}, holds: {}, died: {}, extraSp: {}, lifeCur: 0, ctlCur: 0, rcCur: 0, succ: null, prevPlayer: null, tally: null, toasts: [],
     player: null, selectedRuler: null,
     j: 0, startJ: 0, endJ: 0, monthIdx: 0, monthJ: [],
     speed: 0, autoReason: '', acc: 0, last: 0,
@@ -104,21 +107,30 @@
     hand: [], played: [],
     chronicle: [], unread: 0, eventCursor: 0,
     pending: [], decided: {}, fired: {},
-    view: null, selectedCounty: null, filter: 'all', realmTab: 'treasury',
+    view: null, selectedCounty: null, filter: 'all', realmTab: 'treasury', dynasty: null, codexFilter: 'all',
   };
 
   // ───────────────────────────────────────────── загрузка
+  const getUrl = async (url, kind) => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(url + ': ' + r.status);
+    return kind === 'text' ? r.text() : r.json();
+  };
   async function load() {
-    const get = async (url, kind) => {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(url + ': ' + r.status);
-      return kind === 'text' ? r.text() : r.json();
-    };
-    const [data, h01, cards, mapPath] = await Promise.all([
-      get('data/bi-867.json'), get('data/h01.json'), get('data/cards.json'), get('../design-system/_build/bi_map.txt', 'text'),
-    ]);
-    S.data = data; S.h01 = h01; S.cards = cards; S.mapPath = mapPath.trim();
+    const [h01, cards, mapPath] = await Promise.all([get('data/h01.json'), get('data/cards.json'), get('../design-system/_build/bi_map.txt', 'text')]);
+    S.h01 = h01; S.cards = cards; S.mapPath = mapPath.trim();
+    await loadPack('bi-867');
+  }
+  const get = getUrl;
+  /** Загружает снимок пакета (один раз) и строит индексы; игрок и время сбрасываются. */
+  async function loadPack(pack) {
+    if (!S.packs[pack]) S.packs[pack] = await get(`data/${pack}.json`);
+    const data = S.packs[pack];
+    S.pack = pack; S.data = data; S.h01on = pack === 'bi-867';
+    S.ch = {}; S.cty = {}; S.ttl = {}; S.src = {}; S.dyn = {}; S.series = {}; S.realmBy = {};
     data.characters.forEach((c) => { S.ch[c.id] = c; });
+    S.born = data.born_characters.map(adaptBorn);
+    S.born.forEach((b) => { S.ch[b.id] = b; });
     data.counties.forEach((c) => { S.cty[c.id] = c; });
     data.titles.forEach((t) => { S.ttl[t.id] = t; });
     data.sources.forEach((s) => { S.src[s.id] = s; });
@@ -130,6 +142,32 @@
     S.startJ = S.monthJ[0];
     S.endJ = S.monthJ[S.monthJ.length - 1];
     S.j = S.startJ;
+    S.player = null; S.selectedRuler = null; S.view = null; S.selectedCounty = null; S.dynasty = null;
+    resetDyn();
+    mapBuilt = false;
+  }
+  /** Рождённый в игре персонаж приводится к форме записи пакета: без утверждений и источников, помечен [ИГРА]. */
+  function adaptBorn(b) {
+    const parent = (b.father && S.ch[b.father]) || (b.mother && S.ch[b.mother]) || null;
+    return {
+      id: b.id, born: true, sex: b.sex, names: { ru: b.name_ru || 'Безымянный', regnal_ru: null, en: null, epithet: null, period: null }, codex_epithets: [],
+      birth: { edtf: b.birth, game: b.birth, rule: 'exact' }, death: b.death ? { edtf: b.death, game: b.death, rule: 'exact' } : null,
+      alive_start: false, dynasty: b.dynasty, house: b.house, culture: parent ? parent.culture : null, faith: parent ? parent.faith : null,
+      father: b.father, mother: b.mother, spouses: [], children: [], significance: null, reliability: null, is_assumption: false, category: 'game',
+      review_state: 'игра', authored_by: 'симуляция', traits: [], claims: [], sim_start: null,
+      sim: { alive: b.alive, skills: b.skills, skills_source: 'balance/demography.yaml, newborn (заглушка до RP-01)' }, note_ru: b.note_ru, unnamed: !b.name_ru,
+    };
+  }
+  /** Динамическое состояние мира: держатели графств, сюзерены, титулы, умершие. Сбрасывается в начале партии и при смене пакета. */
+  function resetDyn() {
+    S.entered = (c) => !!S.enteredSet[c.id];
+    S.cc = {}; S.rs = {}; S.holds = {}; S.died = {}; S.extraSp = {};
+    S.data.counties.forEach((c) => { S.cc[c.id] = { holder: c.holder_start, top_ruler: c.top_ruler_start, top_title: c.top_title_start }; });
+    S.data.characters.forEach((c) => {
+      const st = c.sim_start;
+      if (st) { S.rs[c.id] = { liege: st.liege, primary_title: st.primary_title, top_tier: st.top_tier }; S.holds[c.id] = new Set(st.titles); }
+    });
+    S.enteredSet = {}; S.lifeCur = 0; S.ctlCur = 0; S.rcCur = 0; S.succ = null; S.prevPlayer = null; S.tally = null; S.eventCursor = 0;
   }
 
   // ───────────────────────────────────────────── выборки
@@ -137,41 +175,71 @@
   const titleName = (id) => { if (!id) return ''; const t = S.ttl[id]; if (t) return t.name_ru; const c = S.cty[id]; return c ? countyName(c) : id; };
   const countyName = (c) => c.name_ru_period || c.name_period || c.id;
   const modernName = (c) => (c.name_ru_modern || '').replace(/\s*\(.*\)$/, '');
+  /** Высший титул персонажа и его ярус: по титулам, которые он держит сейчас (старт + переходы из журнала жизни). */
+  function primaryOf(id) {
+    const h = S.holds[id]; const rs = S.rs[id];
+    if (!h || !h.size) return null;
+    if (rs && rs.primary_title && h.has(rs.primary_title)) return rs.primary_title;
+    let best = null; let br = -1;
+    Array.from(h).sort().forEach((t) => { const r = TIER_RANK[titleRank(t)]; if (r > br) { br = r; best = t; } });
+    return best;
+  }
+  const titleRank = (t) => (S.ttl[t] ? S.ttl[t].rank : 'county');
+  const tierOf = (id) => { const p = primaryOf(id); return p ? titleRank(p) : 'none'; };
   function rankOf(c) {
-    const t = c && c.sim ? c.sim.top_tier : 'none';
+    const t = c ? tierOf(c.id) : 'none';
     return t === 'kingdom' || t === 'empire' ? 'king' : t === 'duchy' ? 'duke' : 'count';
   }
   function styleOf(c) {
-    if (!c || !c.sim || !c.sim.primary_title) return '';
-    const t = S.ttl[c.sim.primary_title];
+    const p = c ? primaryOf(c.id) : null;
+    if (!p) return '';
+    const t = S.ttl[p];
     // Стиль — только из данных титула (style_ru). У графств стиля в пакете нет, и игровой ярус («владетель графства»)
     // не подставляем: иначе мелкие короли (Осберхт, Амлаиб, Кербалл, валлийские короли) получили бы выдуманный статус.
-    const fallback = c.sim.top_tier === 'kingdom' || c.sim.top_tier === 'empire' ? TIER_RU[c.sim.top_tier] : '';
+    const tier = tierOf(c.id);
+    const fallback = tier === 'kingdom' || tier === 'empire' ? TIER_RU[tier] : '';
     const style = t && t.style_ru && t.style_ru !== '—' ? t.style_ru : fallback;
-    const name = titleName(c.sim.primary_title);
+    const name = titleName(p);
     return style ? `${style} · ${name}` : name;
   }
   function topOf(id) {
-    let c = S.ch[id];
-    let guard = 64;
-    while (c && c.sim && c.sim.liege && guard--) c = S.ch[c.sim.liege];
-    return c ? c.id : id;
+    let x = id; let guard = 64;
+    while (S.rs[x] && S.rs[x].liege && guard--) x = S.rs[x].liege;
+    return x;
   }
-  function realmColorVar(rulerId) {
-    const r = S.realmBy[rulerId];
-    if (r && r.color_token) return `var(--${r.color_token})`;
-    const key = r ? r.title : rulerId;
-    const h = fnv(key);
+  /** Цвет державы по её титулу: токен дизайн-системы или оттенок из хеша ID титула. */
+  function realmColor(titleId) {
+    const t = S.ttl[titleId];
+    if (t && t.color_token) return `var(--${t.color_token})`;
+    const h = fnv(titleId || 'none');
     return `hsl(${h % 360}, ${35 + ((h >>> 9) % 26)}%, ${46 + ((h >>> 17) % 10)}%)`;
   }
   function cultureVar(c) {
-    const top = c && c.sim ? topOf(c.id) : null;
-    const r = top && S.realmBy[top];
-    if (r && r.color_token) return `var(--${r.color_token})`;
+    const top = c && S.rs[c.id] ? topOf(c.id) : null;
+    const tt = top && primaryOf(top);
+    if (tt && S.ttl[tt] && S.ttl[tt].color_token) return `var(--${S.ttl[tt].color_token})`;
     return `var(${CULTURE_TOKEN[c && c.culture] || '--realm-wessex'})`;
   }
+  const holderOf = (c) => (S.cc[c.id] ? S.cc[c.id].holder : null);
+  const topRulerOf = (c) => (S.cc[c.id] ? S.cc[c.id].top_ruler : null);
+  const topTitleOf = (c) => (S.cc[c.id] ? S.cc[c.id].top_title : null);
+  /** Графство в державе игрока: его верховный сюзерен — игрок или держава носит тот же главный титул. */
+  function inPlayerRealm(c) {
+    if (!S.player) return false;
+    const cc = S.cc[c.id];
+    const pt = primaryOf(S.player);
+    return !!cc && (cc.top_ruler === S.player || (!!pt && cc.top_title === pt));
+  }
+  function realmInfo(id) {
+    const pt = primaryOf(id);
+    let realm = 0; let domain = 0;
+    S.data.counties.forEach((c) => { const cc = S.cc[c.id]; if (cc.holder === id) domain++; if (cc.top_ruler === id || (pt && cc.top_title === pt)) realm++; });
+    return { title: pt, name: pt ? titleName(pt) : '', realm, domain };
+  }
   const monogram = (c) => { const t = (c.names.period && c.names.period.text) || c.names.ru || '?'; return Array.from(t)[0]; };
-  function isDeadNow(c) { return c.death && c.death.game && parseDate(c.death.game) <= S.j && ['exact', 'tradition_day', 'month_mid', 'year_mid', 'approx_year', 'uncertain_year'].includes(c.death.rule); }
+  function isDeadNow(c) { return !!S.died[c.id] || !!(c.death && c.death.game && parseDate(c.death.game) <= S.j && ['exact', 'tradition_day', 'month_mid', 'year_mid', 'approx_year', 'uncertain_year'].includes(c.death.rule)); }
+  /** Родился ли персонаж к текущей дате (записи без даты рождения показываются всегда). */
+  const bornYet = (c) => !c.birth || !c.birth.game || parseDate(c.birth.game) <= S.j;
   function ageNow(c) {
     if (!c.birth || !c.birth.game) return null;
     const b = ymd(parseDate(c.birth.game));
@@ -224,12 +292,18 @@
     return v == null ? 0 : v;
   }
   function ledgerIdx() { return Math.max(1, S.monthIdx); }
-  const cur = (key) => valueAt(seriesOf(S.player), key, S.monthIdx) + (S.adj[key] || 0);
+  /** Ряд правителя; в месяц наследования у наследника ряда ещё нет — берётся ряд предшественника. */
+  function playerSeries() {
+    const s = seriesOf(S.player);
+    if ((!s || S.monthIdx < s.first) && S.prevPlayer && seriesOf(S.prevPlayer)) return seriesOf(S.prevPlayer);
+    return s;
+  }
+  const cur = (key) => valueAt(playerSeries(), key, S.monthIdx) + (S.adj[key] || 0);
   const annualIncome = (id) => valueAt(seriesOf(id), 'gross', ledgerIdx()) * 12;
-  function sealsFor(id) { const c = S.ch[id]; const king = c && c.sim && (c.sim.top_tier === 'kingdom' || c.sim.top_tier === 'empire'); return Math.max(1, Math.min(5, 2 + (king ? 1 : 0))); }
+  function sealsFor(id) { const king = tierOf(id) === 'kingdom' || tierOf(id) === 'empire'; return Math.max(1, Math.min(5, 2 + (king ? 1 : 0))); }
 
   // ───────────────────────────────────────────── маршрутизация
-  const SCREENS = ['loading', 'start', 'map', 'char', 'realm', 'cards', 'chron'];
+  const SCREENS = ['loading', 'start', 'map', 'char', 'realm', 'cards', 'chron', 'dynasty', 'codex'];
   function show(name) { SCREENS.forEach((s) => { const el = $('#screen-' + s); if (el) el.hidden = s !== name; }); }
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
@@ -242,6 +316,8 @@
       case 'realm': renderRealm(); show('realm'); break;
       case 'cards': renderCards(); show('cards'); break;
       case 'chronicle': S.unread = 0; renderChron(); show('chron'); break;
+      case 'dynasty': renderDynasty(decodeURIComponent(arg || '')); show('dynasty'); break;
+      case 'codex': renderCodex(decodeURIComponent(arg || S.player)); show('codex'); break;
       default: renderStart(); show('start');
     }
   }
@@ -253,8 +329,21 @@
     const ca = S.ch[a.ruler]; const cb = S.ch[b.ruler];
     return (tr[a.tier] - tr[b.tier]) || ((ca.significance || 'S9').localeCompare(cb.significance || 'S9')) || (b.realm_counties - a.realm_counties) || a.ruler.localeCompare(b.ruler);
   }
+  const ERAS = {
+    'bi-867': { id: 'bi-867', title: 'Эпоха северных ветров', date: '1 января 867', text: 'Великое войско в Эофорвике; Уэссекс, Мерсия, Восточная Англия.', ruler: 'ch.aethelred_i' },
+    'bi-1066': { id: 'bi-1066', title: 'Год трёх корон', date: '1 сентября 1066', text: 'Вертикальный срез пакета: короли и графы Британских островов на начало сентября 1066.', ruler: 'ch.harold_ii' },
+  };
+  function eraCard(e) {
+    const on = S.pack === e.id;
+    return `<button class="proto-era mk-sheet${on ? ' is-selected' : ''}" aria-pressed="${on}" data-era="${e.id}" id="era-${e.id.slice(3)}">
+          <span class="mk-caption">${on ? icon('check', 'mk-i--16') + ' выбрано' : 'выбрать'}</span>
+          <span class="card-title">${esc(e.title)}</span>
+          <span class="proto-era__date">${esc(e.date)}</span>
+          <span class="body" style="font-size:13px;line-height:18px">${esc(e.text)}</span>
+        </button>`;
+  }
   function renderStart() {
-    if (!S.selectedRuler) S.selectedRuler = 'ch.aethelred_i';
+    if (!S.selectedRuler || !S.ch[S.selectedRuler]) S.selectedRuler = S.realmBy[ERAS[S.pack].ruler] ? ERAS[S.pack].ruler : S.realms[0].ruler;
     const rulers = S.realms.slice().sort(rulerSort);
     const rows = rulers.map((r) => {
       const c = S.ch[r.ruler];
@@ -274,23 +363,9 @@
       </div>
       <div class="mk-ornament" style="margin:0 16px 12px"><i></i></div>
       <h2 class="heading" style="margin:0 16px 8px">Выбор эпохи</h2>
-      <div class="proto-eras">
-        <button class="proto-era mk-sheet is-selected" aria-pressed="true" id="era-867">
-          <span class="mk-caption">${icon('check', 'mk-i--16')} выбрано</span>
-          <span class="card-title">Эпоха северных ветров</span>
-          <span class="proto-era__date">1 января 867</span>
-          <span class="body" style="font-size:13px;line-height:18px">Великое войско в Эофорвике; Уэссекс, Мерсия, Восточная Англия.</span>
-        </button>
-        <button class="proto-era" disabled aria-disabled="true" id="era-1066">
-          <span class="proto-era__lock">${icon('lock', 'mk-i--20')}</span>
-          <span class="mk-caption">скоро</span>
-          <span class="card-title">Год трёх корон</span>
-          <span class="proto-era__date">1 сентября 1066</span>
-          <span class="mk-caption">Пакет данных 1066 ещё не собран</span>
-        </button>
-      </div>
+      <div class="proto-eras">${eraCard(ERAS['bi-867'])}${eraCard(ERAS['bi-1066'])}</div>
       <h2 class="heading" style="margin:20px 16px 4px">Выбор правителя</h2>
-      <p class="mk-caption" style="margin:0 16px 8px">Только реальные лица из пакета bi-867 (класс достоверности и источники — в карточке персонажа). Все записи — черновик ИИ, ждут проверки историком.</p>
+      <p class="mk-caption" style="margin:0 16px 8px">Только реальные лица из пакета ${esc(S.data.meta.pack)} (класс достоверности и источники — в Кодексе персонажа). Все записи — черновик ИИ, ждут проверки историком.</p>
       <div class="proto-rulers" role="group" aria-label="Правители">${rows}</div>
       <div class="proto-pick">
         <div class="mk-row" style="justify-content:space-between;margin-bottom:8px;flex-wrap:nowrap">
@@ -299,6 +374,11 @@
         </div>
         <button class="mk-btn mk-btn--primary mk-btn--block" id="btn-rule">${icon('seal', 'mk-btn__seal')}Править</button>
       </div>`;
+    $$('[data-era]', $('#start-body')).forEach((b) => b.addEventListener('click', async () => {
+      if (b.dataset.era === S.pack) return;
+      await loadPack(b.dataset.era);
+      renderStart();
+    }));
     $$('[data-ruler]', $('#start-body')).forEach((b) => b.addEventListener('click', () => { S.selectedRuler = b.dataset.ruler; renderStartKeepScroll(); }));
     $('#btn-rule').addEventListener('click', () => startGame(S.selectedRuler));
     $('#pick-card').addEventListener('click', () => { startGame(S.selectedRuler, true); go('#/char/' + encodeURIComponent(S.selectedRuler)); });
@@ -311,13 +391,15 @@
     S.player = rulerId;
     S.j = S.startJ; S.monthIdx = 0; S.speed = 0; S.autoReason = '';
     S.adj = { gold: 0, prestige: 0, piety: 0 };
+    S.hudKey = '';
     S.sealsMax = sealsFor(rulerId); S.seals = S.sealsMax; S.season = seasonOf(S.j);
     S.hand = S.cards.hand.map((c) => c.id); S.played = [];
     S.chronicle = []; S.unread = 0; S.eventCursor = 0; S.pending = []; S.decided = {}; S.fired = {};
-    S.view = null; S.selectedCounty = null;
-    S.h01.prehistory.forEach((p) => addChron({ j: parseDate(p.date), precision: p.precision, kind: 'history', icon: 'war', text: p.text_ru, reliability: p.reliability, sources: p.sources, note: 'Предыстория цепочки H-01' }, true));
+    S.view = null; S.selectedCounty = null; S.dynasty = null;
+    resetDyn(); recolorAll();
+    if (S.h01on) S.h01.prehistory.forEach((p) => addChron({ j: parseDate(p.date), precision: p.precision, kind: 'history', icon: 'war', text: p.text_ru, reliability: p.reliability, sources: p.sources, note: 'Предыстория цепочки H-01' }, true));
     const r = S.realmBy[rulerId];
-    addChron({ j: S.startJ, precision: 'day', kind: 'player', icon: 'seal', text: `Летопись начата: ${chName(rulerId)}, ${styleOf(S.ch[rulerId])}.`, note: `Держава: ${r ? r.realm_counties : 0} графств, сид ${S.data.meta.seed}.` }, true);
+    addChron({ j: S.startJ, precision: 'day', kind: 'player', icon: 'seal', text: `Летопись начата: ${chName(rulerId)}, ${styleOf(S.ch[rulerId])}.`, note: `Держава: ${r ? r.realm_counties : 0} графств, сид ${S.data.meta.seed}; жизненный цикл: ${S.data.meta.life.enabled ? 'включён (рождения, смерти, наследование)' : 'выключен'}.` }, true);
     S.unread = 0;
     if (!silent) go('#/map');
   }
@@ -341,6 +423,7 @@
       S.seals = Math.min(S.sealsMax + 1, S.sealsMax + Math.min(1, S.seals));
       if (S.hand.length < 5) { S.cards.hand.forEach((c) => { if (S.hand.length < 5 && !S.hand.includes(c.id)) S.hand.push(c.id); }); }
     }
+    applyLifeAndControl();
     // Исторические события из данных (смерти, браки, начала правлений).
     const evs = S.data.events;
     while (S.eventCursor < evs.length && parseDate(evs[S.eventCursor].date) <= S.j) {
@@ -351,7 +434,7 @@
       pushScroll();
     }
     // Узлы цепочки H-01.
-    S.h01.nodes.forEach((n) => {
+    if (S.h01on) S.h01.nodes.forEach((n) => {
       if (S.fired[n.id]) return;
       if (n.only_for && !n.only_for.includes(playerTitle())) return;
       const trig = parseDate(variant() === 'northumbria' && n.trigger.date_northumbria ? n.trigger.date_northumbria : n.trigger.date);
@@ -359,7 +442,7 @@
     });
     return true;
   }
-  const playerTitle = () => (S.ch[S.player] && S.ch[S.player].sim ? S.ch[S.player].sim.primary_title : null);
+  const playerTitle = () => (S.player ? primaryOf(S.player) : null);
   function variant() {
     const t = playerTitle();
     if (t === 'kgd.wessex') return 'wessex';
@@ -377,7 +460,7 @@
     S.last = ts;
     if (S.speed > 0 && S.player && !$('#screen-map').hidden && $('#overlay').hidden) {
       S.acc += dt;
-      const dayMs = S.speed === 1 ? 110 : 35;
+      const dayMs = S.speed === 1 ? 110 : S.speed === 3 ? 35 : 14;
       let changed = false;
       while (S.acc >= dayMs && S.speed > 0) { S.acc -= dayMs; if (!advanceDay()) break; changed = true; }
       if (changed) renderHud();
@@ -397,26 +480,27 @@
     const d = delta == null ? '' : `<span class="mk-currency__delta ${signCls(delta)}">${fmtSigned(delta, 1)}</span>`;
     return `<span class="mk-currency mk-currency--${kind}" title="${kind === 'gold' ? 'Золото' : kind === 'prestige' ? 'Престиж' : 'Благочестие'}"><span class="mk-currency__ico">${icon(kind)}</span><span class="mk-currency__val">${fmt(Math.floor(value))}</span>${d}</span>`;
   }
+  S.hudKey = '';
   /** HUD перестраивается целиком только при смене «структуры» (скорость, причина паузы, Печати, непрочитанное);
       каждый игровой день обновляются лишь текст валют и даты — иначе кнопки часов пересоздавались бы под пальцем. */
-  let hudKey = '';
+  
   function renderHud() {
     if (!S.player) return;
-    const s = seriesOf(S.player);
+    const s = playerSeries();
     const li = ledgerIdx();
     const top = $('#hud-top');
     if (!$('#btn-menu', top)) {
       top.innerHTML = `<button class="mk-btn mk-btn--icon" id="btn-menu" aria-label="Меню: новая партия">${icon('menu', 'mk-i--20')}</button><span class="proto-cur" id="hud-cur"></span>`;
-      $('#btn-menu').addEventListener('click', () => { setSpeed(0); S.player = null; hudKey = ''; go('#/start'); });
+      $('#btn-menu').addEventListener('click', () => { setSpeed(0); S.player = null; S.hudKey = ''; S.selectedRuler = null; go('#/start'); });
     }
     $('#hud-cur').innerHTML = `${currency('gold', cur('gold'), valueAt(s, 'net', li))}${currency('prestige', cur('prestige'), valueAt(s, 'prestige_gain', li) || null)}${currency('piety', cur('piety'), valueAt(s, 'piety_gain', li) || null)}`;
     const c = S.ch[S.player];
     const t = ymd(S.j);
     const total = S.monthJ.length - 1;
     const dateHtml = `<b>${fmtDate(S.j)}</b><span class="mk-caption">${SEASONS[Math.floor((t.m - 1) / 3)]} · месяц ${Math.min(S.monthIdx, total)} из ${total} · юлианский</span>`;
-    const key = [S.player, S.speed, S.autoReason, S.seals, S.unread > 0, isDeadNow(c), S.pending.length, S.chronicle.length].join('|');
-    if (key === hudKey && $('#hud-date')) { $('#hud-date').innerHTML = dateHtml; return; }
-    hudKey = key;
+    const key = [S.player, S.speed, S.autoReason, S.seals, S.unread > 0, isDeadNow(c), S.pending.length, S.chronicle.length, S.j >= S.endJ].join('|');
+    if (key === S.hudKey && $('#hud-date')) { $('#hud-date').innerHTML = dateHtml; return; }
+    S.hudKey = key;
     const bottom = $('#hud-bottom');
     bottom.innerHTML = `
       <div class="proto-timebar">
@@ -427,18 +511,22 @@
             <button class="mk-clock__btn mk-clock__btn--pause${S.speed === 0 ? (S.autoReason ? ' is-auto' : ' is-active') : ''}" data-speed="0" aria-label="Пауза" aria-pressed="${S.speed === 0}">${icon('pause', 'mk-i--20')}</button>
             <button class="mk-clock__btn${S.speed === 1 ? ' is-active' : ''}" data-speed="1" aria-label="Скорость 1" aria-pressed="${S.speed === 1}"><span class="mk-clock__speed">${icon('play')}</span></button>
             <button class="mk-clock__btn${S.speed === 3 ? ' is-active' : ''}" data-speed="3" aria-label="Скорость 3" aria-pressed="${S.speed === 3}"><span class="mk-clock__speed">${icon('play')}${icon('play')}${icon('play')}</span></button>
+            <button class="mk-clock__btn proto-clock-txt${S.speed === 10 ? ' is-active' : ''}" data-speed="10" aria-label="Скорость 10: год за пять секунд" aria-pressed="${S.speed === 10}">10×</button>
+            <button class="mk-clock__btn proto-clock-txt" id="btn-year" aria-label="Пропустить год">+1г</button>
           </div>
         </div>
       </div>
       ${S.autoReason ? `<span class="mk-clock__reason" style="text-align:right">${esc(S.autoReason)}</span>` : ''}
       <nav class="mk-belt proto-belt" aria-label="Разделы">
         <button class="mk-belt__btn" data-go="#/char/${esc(S.player)}">${icon('target-character')}Правитель</button>
+        <button class="mk-belt__btn" data-go="#/dynasty">${icon('emblem-people')}Род</button>
         <button class="mk-belt__btn" data-go="#/realm">${icon('prestige')}Держава</button>
         <button class="mk-belt__btn" data-go="#/cards">${icon('emblem-deed')}Карты${S.seals ? `<span class="mk-badge">${S.seals}</span>` : ''}</button>
         <button class="mk-belt__btn" data-go="#/chronicle">${icon('quill')}Летопись${S.unread ? '<span class="mk-badge mk-badge--dot"></span>' : ''}</button>
-        <button class="mk-belt__btn" id="btn-home">${icon('map')}К уделу</button>
+        <button class="mk-belt__btn" id="btn-home">${icon('map')}Удел</button>
       </nav>`;
     $$('[data-speed]', bottom).forEach((b) => b.addEventListener('click', () => setSpeed(Number(b.dataset.speed))));
+    $('#btn-year', bottom).addEventListener('click', () => jumpYear());
     $$('[data-go]', bottom).forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
     $('#btn-ruler').addEventListener('click', () => go('#/char/' + encodeURIComponent(S.player)));
     $('#btn-home').addEventListener('click', () => { S.view = null; fitView(); drawLabels(); });
@@ -451,7 +539,7 @@
     if (!box) return;
     const tiles = [];
     S.pending.forEach((id) => { const n = S.h01.nodes.find((x) => x.id === id); tiles.push(`<button class="mk-scroll mk-scroll--urgent" data-event="${esc(id)}" aria-label="Требует решения: ${esc(n.title_ru)}">${icon('seal', 'mk-i--32')}<span class="mk-scroll__tag">решить</span></button>`); });
-    const hist = S.chronicle.filter((e) => e.kind === 'history' && e.j >= S.j - 365 && e.j <= S.j && e.j >= S.startJ);
+    const hist = S.chronicle.filter((e) => (e.kind === 'history' || e.kind === 'sim') && e.j >= S.j - 365 && e.j <= S.j && e.j >= S.startJ);
     if (hist.length) tiles.push(`<button class="mk-scroll mk-scroll--important" data-go="#/chronicle" aria-label="Важно: ${esc(hist[hist.length - 1].text)}">${icon('quill', 'mk-i--32')}<span class="mk-scroll__tag">весть</span></button>`);
     const mine = S.chronicle.filter((e) => e.kind === 'player' && e.j >= S.j - 90 && e.seq > 1);
     if (mine.length) tiles.push(`<button class="mk-scroll mk-scroll--info" data-go="#/chronicle" aria-label="Сведения: ${esc(mine[mine.length - 1].text)}">${icon('check', 'mk-i--32')}</button>`);
@@ -464,6 +552,7 @@
 
   // ───────────────────────────────────────────── карта
   let mapBuilt = false;
+  let mapBound = false;
   const subpaths = () => S.mapPath.split(/(?=M)/).filter((p) => p.trim());
   function polyOf(sub) { const pts = []; sub.replace(/(-?\d+\.?\d*)[ ,](-?\d+\.?\d*)/g, (_, x, y) => { pts.push([Number(x), Number(y)]); return ''; }); return pts; }
   function inPoly(pt, poly) {
@@ -494,12 +583,20 @@
     }
     return poly;
   }
+  const cellFill = (c) => (topTitleOf(c) ? `fill:${realmColor(topTitleOf(c))};fill-opacity:.62` : 'fill:url(#hatch)');
+  /** Перекрашивает ячейки по текущему верховному сюзерену (смена держав во времени). */
+  function recolorAll() {
+    if (!mapBuilt) return;
+    $$('.proto-cell').forEach((p) => { const c = S.cty[p.dataset.county]; if (c) p.setAttribute('style', cellFill(c)); });
+    refreshCellClasses();
+  }
+  function refreshCellClasses() { $$('.proto-cell').forEach((p) => { const c = S.cty[p.dataset.county]; p.classList.toggle('is-player', !!c && inPlayerRealm(c)); p.classList.toggle('is-selected', p.dataset.county === S.selectedCounty); }); }
   function buildMap() {
     const svg = $('#map-svg');
     const subs = subpaths();
     const polys = subs.map(polyOf);
     const bbox = polys.map((p) => p.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]));
-    const dublin = S.cty['cty.dublin'].xy;
+    const dublin = (S.cty['cty.dublin'] || S.data.counties[0]).xy;
     const ie = polys.findIndex((p) => inPoly(dublin, p));
     const continent = bbox.findIndex((b) => b[2] >= 760);
     const gbD = subs.filter((_, k) => k !== ie && k !== continent).join('');
@@ -515,7 +612,7 @@
       g.list.forEach((c, i) => {
         const poly = voronoiCell(i, sites, box);
         const d = 'M' + poly.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') + 'Z';
-        const fill = c.top_ruler ? `fill:${realmColorVar(c.top_ruler)};fill-opacity:.62` : 'fill:url(#hatch)';
+        const fill = cellFill(c);
         cells += `<path class="proto-cell" data-county="${esc(c.id)}" d="${d}" style="${fill}"><title>${esc(countyName(c))}</title></path>`;
       });
       cells += '</g>';
@@ -531,12 +628,13 @@
       ${cells}
       <path d="${S.mapPath}" clip-path="url(#clip-frame)" style="fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round;pointer-events:none"/>`;
     mapBuilt = true;
-    bindMap();
+    if (!mapBound) { mapBound = true; bindMap(); }
   }
   function rect() { return $('#map').getBoundingClientRect(); }
   function fitView() {
     const r = rect();
-    const mine = S.data.counties.filter((c) => topOf(c.holder) === S.player || c.top_ruler === S.player);
+    if (!r.width || !r.height) return;
+    const mine = S.data.counties.filter((c) => inPlayerRealm(c) || holderOf(c) === S.player);
     const pts = mine.length ? mine.map((c) => c.xy) : [[540, 600]];
     let [x0, y0, x1, y1] = pts.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
     const cx = (x0 + x1) / 2; const cy = (y0 + y1) / 2;
@@ -601,7 +699,7 @@
     el.addEventListener('wheel', (e) => { e.preventDefault(); const r = rect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
     $('#zoom-in').addEventListener('click', () => { const r = rect(); zoomAt(r.width / 2, r.height / 2, 1.3); });
     $('#zoom-out').addEventListener('click', () => { const r = rect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.3); });
-    window.addEventListener('resize', () => { if (S.view && !$('#screen-map').hidden) { const r = rect(); S.view.h = S.view.w * (r.height / r.width); applyView(); drawLabels(); } });
+    window.addEventListener('resize', () => { if (S.view && !$('#screen-map').hidden && rect().width) { const r = rect(); S.view.h = S.view.w * (r.height / r.width); applyView(); drawLabels(); } });
   }
   /** Подписи: державы — капитель по центру их графств, графства — с ореолом; простое снятие наложений. */
   function drawLabels() {
@@ -619,13 +717,13 @@
     let html = '';
     // Державы
     const groups = {};
-    S.data.counties.forEach((c) => { if (!c.top_ruler) return; (groups[c.top_ruler] = groups[c.top_ruler] || []).push(c.xy); });
-    Object.keys(groups).sort().forEach((rid) => {
-      const pts = groups[rid]; const realm = S.realmBy[rid];
-      if (!realm || (pts.length < 2 && scale > 0.9)) return;
+    S.data.counties.forEach((c) => { if (!topTitleOf(c)) return; (groups[topTitleOf(c)] = groups[topTitleOf(c)] || { pts: [], ruler: topRulerOf(c) }).pts.push(c.xy); });
+    Object.keys(groups).sort().forEach((tt) => {
+      const pts = groups[tt].pts; const rid = groups[tt].ruler;
+      if (pts.length < 2 && scale > 0.9) return;
       const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length; const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
       const [sx, sy] = toScreen([cx, cy]);
-      const name = realm.tier === 'county' ? chName(rid) : realm.title_name_ru;
+      const name = S.ttl[tt] ? S.ttl[tt].name_ru : chName(rid);
       const fs = Math.max(11, Math.min(20, 13 * scale));
       const w = name.length * fs * 0.95; const hgt = fs + 4;
       if (!free(sx, sy, w, hgt)) return;
@@ -634,13 +732,13 @@
     });
     // Графства
     if (scale >= 0.7) {
-      const order = S.data.counties.slice().sort((a, b) => (Number(b.top_ruler === S.player) - Number(a.top_ruler === S.player)) || (b.development - a.development) || a.id.localeCompare(b.id));
+      const order = S.data.counties.slice().sort((a, b) => (Number(inPlayerRealm(b)) - Number(inPlayerRealm(a))) || (b.development - a.development) || a.id.localeCompare(b.id));
       order.forEach((c) => {
         const [sx, sy] = toScreen(c.xy); const name = countyName(c);
         const w = name.length * 6.6 + 14; const hgt = 16;
         if (!free(sx, sy, w, hgt)) return;
         placed.push([sx, sy, w, hgt]);
-        html += `<span class="mk-map-county${S.ttl[S.realmBy[c.top_ruler] && S.realmBy[c.top_ruler].title] && S.ttl[S.realmBy[c.top_ruler].title].capital === c.id ? ' is-capital' : ''}" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px">${esc(name)}</span>`;
+        html += `<span class="mk-map-county${S.ttl[topTitleOf(c)] && S.ttl[topTitleOf(c)].capital === c.id ? ' is-capital' : ''}" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px">${esc(name)}</span>`;
       });
     }
     box.innerHTML = html;
@@ -648,8 +746,8 @@
   function renderMap() {
     if (!mapBuilt) buildMap();
     requestAnimationFrame(() => {
-      if (!S.view) fitView(); else { const r = rect(); S.view.h = S.view.w * (r.height / r.width); applyView(); }
-      $$('.proto-cell').forEach((p) => { const c = S.cty[p.dataset.county]; p.classList.toggle('is-player', !!c && c.top_ruler === S.player); p.classList.toggle('is-selected', p.dataset.county === S.selectedCounty); });
+      if (!S.view) fitView(); else { const r = rect(); if (!r.width) return; S.view.h = S.view.w * (r.height / r.width); applyView(); }
+      recolorAll();
       drawLabels();
     });
     renderHud();
@@ -684,7 +782,7 @@
       if (ry > 0.32 || ry < 0.1 || rx < 0.1 || rx > 0.9) { v.x = c.xy[0] - v.w / 2; v.y = c.xy[1] - v.h * 0.22; applyView(); drawLabels(); }
     }
     $$('.proto-cell').forEach((p) => p.classList.toggle('is-selected', p.dataset.county === id));
-    const holder = c.holder ? S.ch[c.holder] : null;
+    const holder = holderOf(c) ? S.ch[holderOf(c)] : null;
     const a = c.assignment || {};
     const hClaim = (a.claims || [])[0];
     const holdings = (c.holdings || []).map((h) => `<span class="mk-chip"><span>${esc(HOLDING_RU[h.kind] || h.kind)} ${h.level}</span></span>`).join('');
@@ -700,7 +798,7 @@
         </div>
         ${crumbs(c)}
         ${holder ? charRow(holder.id, `${styleOf(holder)} · ${ageText(holder)}`) : `<p class="body" style="margin:8px 0">Нет держателя: ${a.unorganized ? 'правители не засвидетельствованы' : 'держатель не известен'}.</p>`}
-        ${c.holder_liege ? `<p class="mk-caption" style="margin:4px 0 0">Сеньор: ${esc(chName(c.holder_liege))}</p>` : ''}
+        ${holder && S.rs[holder.id] && S.rs[holder.id].liege ? `<p class="mk-caption" style="margin:4px 0 0">Сеньор: ${esc(chName(S.rs[holder.id].liege))}</p>` : ''}
         <div class="mk-ornament" style="margin:10px 0 4px"><i></i></div>
         <dl class="proto-kv">
           <dt>Доход в месяц</dt><dd><span class="mk-num mk-good">${fmtSigned(c.income_month || 0, 2)}</span> ${icon('gold', 'mk-i--16')}</dd>
@@ -710,10 +808,10 @@
         </dl>
         <div class="mk-meter" aria-label="Обжитость ${c.development}">
           <div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${devPct}%"></div></div>
-          <div class="mk-meter__legend"><span>Обжитость ${c.development} (на 1.1.867 — ${c.development_start})</span><span>[ИГРА]</span></div>
+          <div class="mk-meter__legend"><span>Обжитость ${c.development} (на старте — ${c.development_start}; значение — конец снимка)</span><span>[ИГРА]</span></div>
         </div>
         <div class="proto-chips" style="margin-top:8px">${holdings}</div>
-        ${hClaim ? `<div class="proto-claim" style="margin-top:8px"><div class="proto-claim__head"><span class="proto-claim__field">Держатель на 1.1.867</span>${relBadge(hClaim.reliability)}</div><div class="proto-claim__src">${srcLine(hClaim.sources)}</div>${hClaim.note ? `<p class="proto-claim__note">${esc(hClaim.note)}</p>` : ''}</div>` : ''}
+        ${hClaim ? `<div class="proto-claim" style="margin-top:8px"><div class="proto-claim__head"><span class="proto-claim__field">Держатель на ${esc(fmtDate(S.startJ))}</span>${relBadge(hClaim.reliability)}</div><div class="proto-claim__src">${srcLine(hClaim.sources)}</div>${hClaim.note ? `<p class="proto-claim__note">${esc(hClaim.note)}</p>` : ''}</div>` : ''}
         <p class="mk-caption" style="margin:6px 0 0">Центр на карте: ${esc(center)}. Ячейки — схема Вороного вокруг центров, не исторические границы.</p>
         <div class="proto-actions">
           ${holder ? `<button class="mk-btn mk-btn--secondary" data-char="${esc(holder.id)}">${icon('target-character', 'mk-i--20')}Владелец</button>` : ''}
@@ -731,7 +829,7 @@
   // ───────────────────────────────────────────── карточка персонажа (S-07)
   function header(title, back) {
     return `<header class="mk-header mk-binding">
-      <button class="mk-btn mk-btn--secondary" data-back="${esc(back || '#/map')}" style="min-width:0;padding:0 12px">${icon('back', 'mk-i--20')}К карте</button>
+      <button class="mk-btn mk-btn--secondary" data-back="${esc(back || '#/map')}" style="min-width:0;padding:0 12px">${icon('back', 'mk-i--20')}${back && back !== '#/map' ? 'Назад' : 'К карте'}</button>
       <h2 class="mk-header__title proto-header-title" style="margin:0">${esc(title)}</h2>
       <button class="mk-btn mk-btn--icon" data-back="#/map" aria-label="Закрыть">${icon('close', 'mk-i--20')}</button>
     </header>`;
@@ -757,33 +855,34 @@
     const c = S.ch[id];
     const root = $('#screen-char');
     if (!c) { root.innerHTML = header('Персонаж') + `<div class="proto-pad"><p class="body">Нет такого персонажа: ${esc(id)}</p></div>`; bindCommon(root); return; }
-    const dead = isDeadNow(c) || (c.sim ? false : !c.alive_start);
+    const dead = isDeadNow(c) || (!c.born && !c.sim && !c.alive_start);
     const dyn = c.dynasty ? S.dyn[c.dynasty] : null;
-    const titles = c.sim ? c.sim.titles : [];
+    const titles = Array.from(S.holds[c.id] || []).sort((a, b) => (TIER_RANK[titleRank(b)] - TIER_RANK[titleRank(a)]) || a.localeCompare(b));
     const fam = [];
     if (c.father) fam.push([c.father, 'отец']);
     if (c.mother) fam.push([c.mother, 'мать']);
-    c.spouses.forEach((s) => fam.push([s.id, (S.ch[s.id] && S.ch[s.id].sex === 'f' ? 'супруга' : 'супруг') + (s.reliability ? ` [${s.reliability}]` : '')]));
-    const sibs = S.data.characters.filter((o) => o.id !== c.id && ((c.father && o.father === c.father) || (c.mother && o.mother === c.mother)));
+    spousesOf(c).forEach((s) => fam.push([s.id, (S.ch[s.id] && S.ch[s.id].sex === 'f' ? 'супруга' : 'супруг') + (s.reliability ? ` [${s.reliability}]` : '')]));
+    const kids = kidsOf(c);
+    const sibs = allChars().filter((o) => o.id !== c.id && ((c.father && o.father === c.father) || (c.mother && o.mother === c.mother)));
     sibs.forEach((o) => fam.push([o.id, o.sex === 'f' ? 'сестра' : 'брат']));
-    c.children.forEach((k) => fam.push([k, S.ch[k] && S.ch[k].sex === 'f' ? 'дочь' : 'сын']));
-    const famHtml = fam.length ? fam.map(([fid, rel]) => { const f = S.ch[fid]; return charRow(fid, `${rel}${f && f.sim && f.sim.primary_title ? ' · ' + styleOf(f) : ''}${f && !isDeadNow(f) && f.alive_start ? ' · ' + ageText(f) : f && (!f.alive_start || isDeadNow(f)) ? ' · † ' + fmtEdtf(f.death && f.death.edtf) : ''}`); }).join('') : '<p class="body">Родственные связи в данных не указаны.</p>';
-    const deathNote = c.death && c.death.game && parseDate(c.death.game) <= S.j && c.sim && c.sim.alive
-      ? `<p class="mk-caption" style="margin:6px 0 0">По летописи: умер ${esc(fmtEdtf(c.death.edtf))}. Смерть и наследование в симуляции ещё не моделируются (DYN-01).</p>` : '';
-    const skills = c.sim ? `<div class="proto-skills">${SKILLS.map(([k, n]) => `<div class="proto-skill"><span class="mk-caption">${n}</span><b>${c.sim.skills[k]}</b></div>`).join('')}</div><p class="mk-caption" style="margin:6px 0 0">[ИГРА] Навыки — заглушка ${esc(c.sim.skills_source)}.</p>` : '<p class="body">Персонажа нет в мире на 1.1.867 (запись для генеалогии).</p>';
+    kids.forEach((k) => fam.push([k, S.ch[k] && S.ch[k].sex === 'f' ? 'дочь' : 'сын']));
+    const famHtml = fam.length ? fam.map(([fid, rel]) => { const f = S.ch[fid]; return charRow(fid, `${rel}${f && primaryOf(f.id) ? ' · ' + styleOf(f) : ''}${f && !isDeadNow(f) && (f.alive_start || f.born || S.entered(f)) ? ' · ' + ageText(f) : f && (!f.alive_start || isDeadNow(f)) ? ' · † ' + fmtEdtf(f.death && f.death.edtf) : ''}`); }).join('') : '<p class="body">Родственные связи в данных не указаны.</p>';
+    const deathNote = c.death && c.death.game && parseDate(c.death.game) <= S.j && c.sim && c.sim.alive && !S.died[c.id]
+      ? `<p class="mk-caption" style="margin:6px 0 0">По летописи: умер ${esc(fmtEdtf(c.death.edtf))}. В симуляции пока жив: исторические смерти не от естественных причин не моделируются, а естественная смерть бросается по таблице [ИГРА].</p>` : '';
+    const skills = c.sim ? `<div class="proto-skills">${SKILLS.map(([k, n]) => `<div class="proto-skill"><span class="mk-caption">${n}</span><b>${c.sim.skills[k]}</b></div>`).join('')}</div><p class="mk-caption" style="margin:6px 0 0">[ИГРА] Навыки — заглушка ${esc(c.sim.skills_source)}.</p>` : '<p class="body">Персонажа нет в мире на старте (запись для генеалогии).</p>';
     const traits = c.traits.length ? `<div class="proto-chips">${c.traits.map((t) => `<span class="mk-chip"><span>${esc(t.trait)}</span></span>`).join('')}</div>` : '<p class="body" style="margin:0">Нравы не заданы: основания черт (trait_basis) по источникам ещё не внесены историком. Выдумывать их нельзя.</p>';
     const gold = c.sim && c.sim.gold != null && id === S.player ? `<div class="mk-row" style="margin-top:8px">${currency('gold', cur('gold'))}${currency('prestige', cur('prestige'))}${currency('piety', cur('piety'))}</div>` : '';
     root.innerHTML = header('Персонаж', '#/map') + `
       <div class="proto-scroll"><div class="proto-pad proto-stack">
-        <div class="mk-banner mk-banner--warning">${icon('warning')}<div><b>Черновик ИИ · ${esc(c.review_state)}</b>Запись ${esc(c.authored_by || '')} ждёт проверки историком; локусы с пометкой [проверить] не сверены.</div></div>
+        ${c.born ? `<div class="mk-banner mk-banner--info">${icon('warning')}<div><b>Рождён в игре [ИГРА]</b>${esc(c.note_ru)}</div></div>` : `<div class="mk-banner mk-banner--warning">${icon('warning')}<div><b>Черновик ИИ · ${esc(c.review_state)}</b>Запись ${esc(c.authored_by || '')} ждёт проверки историком; локусы с пометкой [проверить] не сверены.</div></div>`}
         <div class="proto-hero">
           ${portrait(c, 'l', { dead, candle: id === S.player ? 0 : null, arms: dyn ? gonfanon(dyn.id, 26) : '' })}
           <div class="proto-hero__text">
             <h1 class="proto-name">${esc(chName(id))}</h1>
             ${c.names.period ? `<p class="proto-period">${esc(c.names.period.text)} <span class="mk-caption">(${esc(LANGS[c.names.period.lang] || c.names.period.lang)})</span></p>` : ''}
             <p class="body" style="margin:6px 0 0">${esc(styleOf(c) || (c.sex === 'f' ? 'без титула' : 'без титула'))}</p>
-            <p class="body" style="margin:2px 0 0">${!dead ? `${esc(ageText(c, true))} · ` : ''}${esc(fmtEdtf(c.birth.edtf))} — ${esc(c.death ? fmtEdtf(c.death.edtf) : 'неизв.')}</p>
-            <p class="mk-caption" style="margin:2px 0 0">${esc(CULTURES[c.culture] || c.culture || '')} · ${esc(FAITHS[c.faith] || c.faith || '')} · значимость ${esc(c.significance || '—')} · ${relBadge(c.reliability)}</p>
+            <p class="body" style="margin:2px 0 0">${!dead ? `${esc(ageText(c, true))} · ` : ''}${esc(fmtEdtf(c.birth.edtf))} — ${esc(c.born ? (S.died[c.id] ? fmtEdtf(c.death && c.death.edtf) : 'жив') : (c.death ? fmtEdtf(c.death.edtf) : 'неизв.'))}</p>
+            <p class="mk-caption" style="margin:2px 0 0">${esc(CULTURES[c.culture] || c.culture || '')} · ${esc(FAITHS[c.faith] || c.faith || '')}${c.born ? ' · [ИГРА]' : ` · значимость ${esc(c.significance || '—')} · ${relBadge(c.reliability)}`}</p>
             ${deathNote}
           </div>
         </div>
@@ -798,11 +897,17 @@
         ${traits}
         <h3 class="heading" style="margin:8px 0 0">Навыки</h3>
         ${skills}
+        <div class="proto-actions">
+          <button class="mk-btn mk-btn--secondary" data-go-codex="${esc(c.id)}">${icon('quill', 'mk-i--20')}Кодекс · ${c.claims.length}</button>
+          <button class="mk-btn mk-btn--secondary" data-go-dynasty="${esc(c.dynasty || '')}" ${c.dynasty ? '' : 'disabled'}>${icon('emblem-people', 'mk-i--20')}Род</button>
+        </div>
         <h3 class="heading" style="margin:8px 0 0">Источники</h3>
-        <div class="mk-sheet proto-sheetcard" style="padding:4px 16px">${claimsHtml(c.claims)}</div>
+        <div class="mk-sheet proto-sheetcard" style="padding:4px 16px">${c.claims.length ? claimsHtml(c.claims) : '<p class="body" style="margin:8px 0">Утверждений нет: персонаж рождён в игре [ИГРА], не историческое лицо.</p>'}</div>
         <p class="mk-caption">Классы: ${relBadge('A')} надёжно · ${relBadge('B')} вероятно · ${relBadge('C')} предположение. Реестр источников — content/sources.yaml.</p>
       </div></div>`;
     bindCommon(root);
+    $$('[data-go-codex]', root).forEach((b) => b.addEventListener('click', () => go('#/codex/' + encodeURIComponent(b.dataset.goCodex))));
+    $$('[data-go-dynasty]', root).forEach((b) => b.addEventListener('click', () => go('#/dynasty/' + encodeURIComponent(b.dataset.goDynasty))));
     $('.proto-scroll', root).scrollTop = 0;
   }
 
@@ -822,7 +927,7 @@
   }
   function renderRealm() {
     const root = $('#screen-realm');
-    const c = S.ch[S.player]; const s = seriesOf(S.player); const realm = S.realmBy[S.player]; const li = ledgerIdx();
+    const c = S.ch[S.player]; const s = playerSeries(); const realm = realmInfo(S.player); const li = ledgerIdx();
     const v = (k) => valueAt(s, k, li);
     const last = s && s.last ? s.last : {};
     const row = (label, x) => `<li><span>${label}</span><span class="mk-num ${signCls(x)}">${fmtSigned(x, 2)}</span></li>`;
@@ -830,8 +935,8 @@
     // 11 §6.2: доход удела = Σ доходов × (1 + k × Хозяйство) × Штраф_Предела; до штрафа = доход / множитель.
     const domainRaw = over && last.domain_limit_multiplier > 0 ? v('domain_income') / last.domain_limit_multiplier : v('domain_income');
     const domainNote = over ? `<li><span><span class="mk-term">Предел удела</span>: ${last.domain_counties} графств при пределе ${last.domain_limit}: весь доход удела × ${fmt(last.domain_limit_multiplier, 2)}</span><span class="mk-num mk-bad">${fmtSigned(-(domainRaw - v('domain_income')), 2)}</span></li>` : '';
-    const vassals = S.data.characters.filter((o) => o.sim && o.sim.liege === S.player);
-    const domain = S.data.counties.filter((o) => o.holder === S.player).sort((a, b) => b.income_month - a.income_month || a.id.localeCompare(b.id));
+    const vassals = allChars().filter((o) => S.rs[o.id] && S.rs[o.id].liege === S.player && !isDeadNow(o));
+    const domain = S.data.counties.filter((o) => holderOf(o) === S.player).sort((a, b) => b.income_month - a.income_month || a.id.localeCompare(b.id));
     const tab = S.realmTab;
     let body = '';
     if (tab === 'treasury') {
@@ -862,7 +967,7 @@
     }
     root.innerHTML = header('Держава') + `
       <div class="proto-scroll"><div class="proto-pad proto-stack">
-        <div class="proto-realm-head">${gonfanon(c.dynasty || c.id, 44)}<div style="min-width:0"><h1 class="proto-name">${esc(realm ? realm.title_name_ru : titleName(c.sim.primary_title))}</h1><p class="mk-caption" style="margin:0">${esc(styleOf(c))} · ${realm ? realm.realm_counties : 0} графств в державе, ${realm ? realm.domain_counties : 0} в уделе</p></div></div>
+        <div class="proto-realm-head">${gonfanon(c.dynasty || c.id, 44)}<div style="min-width:0"><h1 class="proto-name">${esc(realm.name)}</h1><p class="mk-caption" style="margin:0">${esc(styleOf(c))} · ${realm.realm} графств в державе, ${realm.domain} в уделе</p></div></div>
         <div class="mk-tabs" role="tablist">
           <button class="mk-tab${tab === 'treasury' ? ' is-active' : ''}" role="tab" aria-selected="${tab === 'treasury'}" data-tab="treasury">Казна</button>
           <button class="mk-tab${tab === 'vassals' ? ' is-active' : ''}" role="tab" aria-selected="${tab === 'vassals'}" data-tab="vassals">Вассалы${vassals.length ? ` · ${vassals.length}` : ''}</button>
@@ -882,8 +987,8 @@
     const c = S.ch[S.player];
     if (cd.seals > S.seals) return `Нужна ${cd.seals} Печать (есть ${S.seals}). Новые — в начале сезона.`;
     if (cardCost(cd) > cur('gold')) return `Нужно ${fmt(cardCost(cd))} золота (есть ${fmt(Math.floor(cur('gold')))}).`;
-    if (cd.requires_faith && c.faith !== cd.requires_faith) return `Нужна христианская вера (у правителя — ${FAITHS[c.faith] || c.faith}).`;
-    if (cd.target === 'county' && !S.data.counties.some((o) => o.holder === S.player)) return 'Нет графств в уделе.';
+    if (cd.requires_faith && (cd.requires_faith === 'chr_united' ? !/^chr_/.test(c.faith || '') : c.faith !== cd.requires_faith)) return `Нужна христианская вера (у правителя — ${FAITHS[c.faith] || c.faith}).`;
+    if (cd.target === 'county' && !S.data.counties.some((o) => holderOf(o) === S.player)) return 'Нет графств в уделе.';
     return '';
   }
   function cardHtml(cd, opts) {
@@ -902,6 +1007,7 @@
     </article>`;
   }
   function nextNode() {
+    if (!S.h01on) return null;
     return S.h01.nodes.find((n) => !S.decided[n.id] && (!n.only_for || n.only_for.includes(playerTitle())));
   }
   function renderCards() {
@@ -920,7 +1026,7 @@
           <span class="card-title" style="display:block">${esc(node.title_ru)}</span>
           <span class="mk-caption" style="display:block">${S.pending.includes(node.id) ? 'Требует решения — открыть' : `Придёт ${esc(fmtDate(nodeTrig))} — перейти к дате`}</span></span>
         ${icon('seal', 'mk-i--32')}
-      </button>` : `<button class="proto-tiding mk-sheet" disabled><span class="body">Вести цепочки H-01 в этом снимке решены.</span></button>`;
+      </button>` : `<button class="proto-tiding mk-sheet" disabled><span class="body">${S.h01on ? 'Вести цепочки H-01 в этом снимке решены.' : 'Для этого пакета цепочек Вестей пока нет (в 1066 их не написано).'}</span></button>`;
     root.innerHTML = header('Карты') + `
       <div class="proto-scroll"><div class="proto-pad proto-stack">
         <div class="mk-row" style="justify-content:space-between">
@@ -941,8 +1047,8 @@
     if (td && node) td.addEventListener('click', () => { if (!S.pending.includes(node.id)) fastForward(nodeTrig); if (S.pending.includes(node.id)) openEvent(node.id); });
   }
   function targetsFor(cd) {
-    if (cd.target === 'county') return S.data.counties.filter((o) => o.holder === S.player).sort((a, b) => b.income_month - a.income_month || a.id.localeCompare(b.id)).slice(0, 4).map((o) => [o.id, countyName(o)]);
-    if (cd.id === 'card.embassy') return S.realms.filter((r) => r.ruler !== S.player && r.tier !== 'county').sort(rulerSort).slice(0, 4).map((r) => [r.ruler, chName(r.ruler)]);
+    if (cd.target === 'county') return S.data.counties.filter((o) => holderOf(o) === S.player).sort((a, b) => b.income_month - a.income_month || a.id.localeCompare(b.id)).slice(0, 4).map((o) => [o.id, countyName(o)]);
+    if (cd.id === 'card.embassy') return S.realms.filter((r) => r.ruler !== S.player && r.tier !== 'county' && !S.died[r.ruler]).sort(rulerSort).slice(0, 4).map((r) => [r.ruler, chName(r.ruler)]);
     return [];
   }
   function openCard(id) {
@@ -953,7 +1059,7 @@
     const blocked = cardBlock(cd);
     const ov = $('#overlay');
     const draw = () => {
-      const gain = cd.id === 'card.taxes' && target ? 1.5 * S.cty[target].income_month * (S.ch[S.player].sim.skills.stewardship / 10) : 0;
+      const gain = cd.id === 'card.taxes' && target ? 1.5 * S.cty[target].income_month * (((S.ch[S.player].sim && S.ch[S.player].sim.skills.stewardship) || 5) / 10) : 0;
       ov.innerHTML = `<div class="proto-overlay__scroll"><div class="proto-cardview">
         ${cardHtml(cd, { lg: true })}
         <div class="mk-sheet proto-sheetcard" style="width:100%">
@@ -1068,45 +1174,280 @@
   function renderChron() {
     const root = $('#screen-chron');
     const f = S.filter;
-    const list = S.chronicle.filter((e) => e.j <= S.j && (f === 'all' || (f === 'history' ? e.kind === 'history' : e.kind === 'player'))).slice().sort((a, b) => b.j - a.j || b.seq - a.seq);
+    const list = S.chronicle.filter((e) => e.j <= S.j && (f === 'all' || (f === 'history' ? e.kind === 'history' : f === 'sim' ? e.kind === 'sim' : e.kind === 'player'))).slice().sort((a, b) => b.j - a.j || b.seq - a.seq);
     let year = null; let html = '';
     list.forEach((e) => {
       const y = ymd(e.j).y;
       if (y !== year) { year = y; html += `<div class="proto-year mk-ornament"><span class="heading">${y}</span></div>`; }
       const hist = e.kind === 'history';
-      html += `<div class="proto-entry ${hist ? 'mk-sheet' : 'proto-entry--player'}">
+      const simE = e.kind === 'sim';
+      html += `<div class="proto-entry ${hist || simE ? 'mk-sheet' : 'proto-entry--player'}${simE ? ' proto-entry--sim' : ''}">
         <span class="proto-entry__icon">${icon(e.icon || 'quill', 'mk-i--20')}</span>
         <div class="proto-entry__body">
-          <div class="proto-entry__date">${esc(fmtDate(e.j, e.precision))}${hist ? ' · история' : ' · ваша летопись'}</div>
+          <div class="proto-entry__date">${esc(fmtDate(e.j, e.precision))}${hist ? ' · история' : simE ? ' · игра [ИГРА]' : ' · ваша летопись'}</div>
           <p class="proto-entry__text">${e.who ? `<a class="mk-term" href="#/char/${encodeURIComponent(e.who)}">${esc(e.text)}</a>` : esc(e.text)}</p>
           ${e.note ? `<p class="mk-caption" style="margin:0">${esc(e.note)}</p>` : ''}
-          ${hist ? `<div class="mk-event__note" style="margin-top:4px"><span class="mk-chronicle-seal proto-seal-sm" aria-label="Печать Летописи">${icon('seal')}<b>Л</b></span><span class="proto-claim__src" style="flex:1">${srcLine(e.sources)}</span>${relBadge(e.reliability)}</div>` : ''}
+          ${hist && e.sources ? `<div class="mk-event__note" style="margin-top:4px"><span class="mk-chronicle-seal proto-seal-sm" aria-label="Печать Летописи">${icon('seal')}<b>Л</b></span><span class="proto-claim__src" style="flex:1">${srcLine(e.sources)}</span>${relBadge(e.reliability)}</div>` : ''}
         </div></div>`;
     });
     root.innerHTML = header('Летопись') + `
       <div class="proto-scroll"><div class="proto-pad">
         <div class="proto-chips" role="radiogroup" aria-label="Фильтр">
-          ${[['all', 'Все'], ['history', 'История'], ['player', 'Мои решения']].map(([k, n]) => `<button class="mk-chip${f === k ? ' is-selected' : ''}" data-filter="${k}" role="radio" aria-checked="${f === k}"><span>${n}</span></button>`).join('')}
+          ${[['all', 'Все'], ['history', 'История'], ['sim', 'Игра'], ['player', 'Мои решения']].map(([k, n]) => `<button class="mk-chip${f === k ? ' is-selected' : ''}" data-filter="${k}" role="radio" aria-checked="${f === k}"><span>${n}</span></button>`).join('')}
         </div>
-        <p class="mk-caption" style="margin:8px 0 0">История — даты и факты из записей content/bi-867 и цепочки H-01 с источниками и классом A/B/C; появляются по мере хода времени. Решения игрока — не история (09 §C.0.1).</p>
+        <p class="mk-caption" style="margin:8px 0 0">История — даты и факты из записей content/${S.data.meta.pack} и цепочки H-01 с источниками и классом A/B/C; появляются по мере хода времени. Игра — события симуляции (рождения, смерти, наследование, смена держав): не история, у них нет источников [ИГРА]. Решения игрока — тоже не история (09 §C.0.1).</p>
         ${html || '<p class="body">Пока пусто: запустите время на карте.</p>'}
       </div></div>`;
     bindCommon(root);
     $$('[data-filter]', root).forEach((b) => b.addEventListener('click', () => { S.filter = b.dataset.filter; renderChron(); }));
   }
 
+  // ───────────────────────────────────────────── жизненный цикл во времени
+  const allChars = () => S.data.characters.concat(S.born);
+  /** Дети: из записей пакета и рождённые в игре, которые уже родились. */
+  function kidsOf(c) {
+    const out = (c.children || []).filter((k) => S.ch[k] && bornYet(S.ch[k]));
+    S.born.forEach((b) => { if ((b.father === c.id || b.mother === c.id) && bornYet(b) && !out.includes(b.id)) out.push(b.id); });
+    return out;
+  }
+  /** Супруги: из записей и браки, случившиеся в игре. */
+  function spousesOf(c) {
+    const out = c.spouses.map((x) => x);
+    (S.extraSp[c.id] || []).forEach((id) => { if (!out.some((x) => x.id === id)) out.push({ id, type: 'marriage', reliability: null }); });
+    return out;
+  }
+  const isPlayerKin = (id) => { const c = S.ch[id]; const p = S.ch[S.player]; return !!(c && p && c.dynasty && c.dynasty === p.dynasty); };
+  const TIER_WORD = { empire: 'империя', kingdom: 'королевство', duchy: 'область', county: 'графство' };
+  function lifeChron(e, extra) {
+    const cl = e.claim || {};
+    addChron(Object.assign({ j: parseDate(e.date), precision: 'day', kind: e.origin === 'history' ? 'history' : 'sim',
+      icon: e.kind === 'death' ? 'candle-discord' : e.kind === 'marriage' ? 'emblem-people' : e.kind === 'succession' ? 'prestige' : 'quill',
+      text: e.text_ru, note: e.origin === 'history' ? cl.note : 'Симуляция [ИГРА]: не историческое событие.', reliability: cl.reliability, sources: cl.sources, who: e.who }, extra || {}));
+  }
+  /** Применяет к состоянию мира события жизненного цикла и смены держав, наступившие к текущему дню. */
+  function applyLifeAndControl() {
+    const d = S.data;
+    const tally = S.tally;
+    const lv = d.life_events;
+    while (S.lifeCur < lv.length && parseDate(lv[S.lifeCur].date) <= S.j) {
+      const e = lv[S.lifeCur++];
+      if (e.kind === 'death') {
+        S.died[e.who] = parseDate(e.date);
+        const ruler = tierOf(e.who) !== 'none';
+        if (ruler || isPlayerKin(e.who) || e.who === S.player) { lifeChron(e); toast(e.text_ru + (ruler ? ' — правитель' : '')); }
+        else lifeChron(e);
+        if (tally) tally.deaths++;
+        if (e.who === S.player) S.succ = { id: e.who, j: S.j, best: -1 };
+      } else if (e.kind === 'birth' || e.kind === 'arrival') {
+        S.enteredSet[e.who] = true;
+        lifeChron(e);
+        if (tally) tally.births++;
+        if (isPlayerKin(e.who) || e.kind === 'arrival') toast(e.text_ru);
+      } else if (e.kind === 'marriage') {
+        (S.extraSp[e.who] = S.extraSp[e.who] || []).push(e.other);
+        (S.extraSp[e.other] = S.extraSp[e.other] || []).push(e.who);
+        lifeChron(e);
+        if (tally) tally.marriages++;
+        if (isPlayerKin(e.who) || isPlayerKin(e.other)) toast(e.text_ru);
+      } else if (e.kind === 'succession') {
+        if (S.holds[e.who]) S.holds[e.who].delete(e.title);
+        if (e.other) (S.holds[e.other] = S.holds[e.other] || new Set()).add(e.title);
+        const big = TIER_RANK[e.title_tier] >= 2;
+        if (big) { lifeChron(e); toast(e.text_ru); }
+        if (tally && big) tally.successions++;
+        if (S.succ && S.succ.id === e.who && S.succ.j === S.j && e.other && TIER_RANK[e.title_tier] > S.succ.best) {
+          S.succ.best = TIER_RANK[e.title_tier];
+          S.prevPlayer = S.succ.id;
+          S.player = e.other;
+          S.selectedRuler = e.other;
+          S.hudKey = '';
+          addChron({ j: S.j, precision: 'day', kind: 'player', icon: 'seal', text: `Правление переходит к ${chName(e.other)}.`, note: `Вы играете за наследника: ${styleOf(S.ch[e.other])}.` });
+          setSpeed(0, `Смерть правителя: теперь ${chName(e.other)}`);
+        }
+      }
+    }
+    // Правитель умер, а наследника по журналу нет: пауза и пометка.
+    if (S.succ && S.succ.j === S.j && S.succ.best < 0 && !S.succ.warned && S.succ.id === S.player) {
+      const heirLess = !lv.some((e) => e.kind === 'succession' && e.who === S.succ.id && parseDate(e.date) === S.j && e.other);
+      if (heirLess && S.lifeCur >= lv.length || heirLess && lv[S.lifeCur] && parseDate(lv[S.lifeCur].date) > S.j) { S.succ.warned = true; setSpeed(0, 'Правитель умер, наследника нет'); }
+    }
+    const cl = d.county_changes;
+    let recolor = false;
+    while (S.ctlCur < cl.length && parseDate(cl[S.ctlCur].date) <= S.j) {
+      const c = cl[S.ctlCur++];
+      const old = S.cc[c.county];
+      const topChanged = old.top_title !== c.top_title;
+      S.cc[c.county] = { holder: c.holder, top_ruler: c.top_ruler, top_title: c.top_title };
+      if (topChanged) {
+        recolor = true;
+        const cty = S.cty[c.county];
+        const text = c.top_title ? `${countyName(cty)}: теперь в державе «${S.ttl[c.top_title] ? S.ttl[c.top_title].name_ru : chName(c.top_ruler)}»` : `${countyName(cty)}: без верховного сюзерена`;
+        addChron({ j: parseDate(c.date), precision: 'month', kind: 'sim', icon: 'map', text, note: 'Смена державы на карте (помесячный срез симуляции) [ИГРА].' });
+        if (S.tally) S.tally.recolor++;
+        const mine = (c.top_title && c.top_title === primaryOf(S.player)) || (old.top_title && old.top_title === primaryOf(S.player));
+        if (mine) toast(text);
+      }
+    }
+    const rc = d.ruler_changes;
+    while (S.rcCur < rc.length && parseDate(rc[S.rcCur].date) <= S.j) {
+      const r = rc[S.rcCur++];
+      S.rs[r.who] = { liege: r.liege, primary_title: r.primary_title, top_tier: r.top_tier };
+    }
+    if (recolor) { recolorAll(); if (!$('#screen-map').hidden) drawLabels(); }
+  }
+  /** «+1 год»: быстрая прокрутка на 365 дней; остановка — на Вести, смерти правителя или конце снимка. */
+  function jumpYear() {
+    if (!S.player) return;
+    setSpeed(0);
+    S.tally = { deaths: 0, births: 0, marriages: 0, successions: 0, recolor: 0 };
+    for (let i = 0; i < 365 && S.j < S.endJ; i++) { advanceDay(); if (S.autoReason) break; }
+    const t = S.tally; S.tally = null;
+    toast(`За год: смертей ${t.deaths}, рождений ${t.births}, браков ${t.marriages}, наследований ${t.successions}, смен державы ${t.recolor}.`);
+    renderHud();
+    if (!$('#screen-map').hidden) drawLabels();
+  }
+
+  // ───────────────────────────────────────────── «Род» — древо рода (06 §S: Род)
+  function dynastyMembers(dyn) {
+    const ids = dyn.members.slice();
+    S.born.forEach((b) => { if (b.dynasty === dyn.id) ids.push(b.id); });
+    return ids.filter((id) => S.ch[id] && bornYet(S.ch[id]));
+  }
+  function birthKey(c) { return c.birth && c.birth.game ? parseDate(c.birth.game) : 1e9; }
+  function treeNode(id, M, seen, depth) {
+    seen.add(id);
+    const c = S.ch[id];
+    const dead = isDeadNow(c);
+    const sp = spousesOf(c).filter((x) => S.ch[x.id]);
+    const kids = kidsOf(c).filter((k) => M.has(k) && !seen.has(k)).sort((a, b) => (birthKey(S.ch[a]) - birthKey(S.ch[b])) || a.localeCompare(b));
+    const own = primaryOf(id) ? styleOf(c) : '';
+    const dates = `${fmtEdtf(c.birth && c.birth.edtf)} — ${dead ? fmtEdtf(c.death && c.death.edtf) : 'жив'}`;
+    const spHtml = sp.map((x) => `<button class="proto-tsp" data-char="${esc(x.id)}" aria-label="Супруг: ${esc(chName(x.id))}">${icon('emblem-people', 'mk-i--16')}<span>${esc(chName(x.id))}</span>${x.reliability ? relBadge(x.reliability) : ''}</button>`).join('');
+    const kidsHtml = kids.map((k) => treeNode(k, M, seen, depth + 1)).join('');
+    return `<li class="proto-tnode${dead ? ' is-dead' : ''}">
+      <button class="mk-sheet proto-tcard" data-char="${esc(id)}" aria-label="${esc(chName(id))}${dead ? ', умер' : ''}">
+        ${portrait(c, 's', { dead })}
+        <span class="proto-tcard__main"><b class="proto-tcard__name">${esc(chName(id))}${c.id === S.player ? ' ★' : ''}</b>
+          <span class="proto-tcard__sub">${esc(dates)}${own ? ' · ' + esc(own) : ''}</span>
+          <span class="proto-tcard__tags">${c.born ? '<span class="proto-tag">[ИГРА] рождён в игре</span>' : relBadge(c.reliability)}${dead ? '<span class="proto-tag">†</span>' : ''}</span></span>
+      </button>
+      ${spHtml ? `<div class="proto-tsps">${spHtml}</div>` : ''}
+      ${kidsHtml ? `<ul class="proto-tree">${kidsHtml}</ul>` : ''}</li>`;
+  }
+  function renderDynasty(arg) {
+    const root = $('#screen-dynasty');
+    const me = S.ch[S.player];
+    const list = S.data.dynasties.filter((d) => dynastyMembers(d).length > 0);
+    const want = arg || S.dynasty || (me && me.dynasty) || (list[0] && list[0].id);
+    const dyn = S.dyn[want] || list[0];
+    S.dynasty = dyn ? dyn.id : null;
+    list.sort((a, b) => (Number(b.id === (me && me.dynasty)) - Number(a.id === (me && me.dynasty))) || (dynastyMembers(b).length - dynastyMembers(a).length) || a.id.localeCompare(b.id));
+    const chips = list.map((d) => `<button class="mk-chip${dyn && d.id === dyn.id ? ' is-selected' : ''}" data-dyn="${esc(d.id)}" role="radio" aria-checked="${!!dyn && d.id === dyn.id}"><span>${esc(d.name_ru)} · ${dynastyMembers(d).length}</span></button>`).join('');
+    let body = '<p class="body">В этом пакете нет родов с известными членами.</p>';
+    if (dyn) {
+      const ids = dynastyMembers(dyn); const M = new Set(ids);
+      const parentIn = (c) => (c.father && M.has(c.father) ? c.father : c.mother && M.has(c.mother) ? c.mother : null);
+      const roots = ids.filter((id) => !parentIn(S.ch[id])).sort((a, b) => (birthKey(S.ch[a]) - birthKey(S.ch[b])) || a.localeCompare(b));
+      const seen = new Set();
+      let tree = roots.map((id) => (seen.has(id) ? '' : treeNode(id, M, seen, 0))).join('');
+      ids.forEach((id) => { if (!seen.has(id)) tree += treeNode(id, M, seen, 0); });
+      const alive = ids.filter((id) => !isDeadNow(S.ch[id])).length;
+      const founder = dyn.founder && S.ch[dyn.founder] ? chName(dyn.founder) : null;
+      body = `
+        <div class="mk-row" style="flex-wrap:nowrap">${gonfanon(dyn.id, 40)}<span class="mk-col" style="gap:0;min-width:0"><b class="heading proto-wrap">${esc(dyn.name_ru)}${dyn.name_hist_ru ? ' («' + esc(dyn.name_hist_ru) + '»)' : ''}</b><span class="mk-caption">${ids.length} в древе, живых ${alive}${founder ? ' · основатель: ' + esc(founder) : ''}${dyn.founder_legendary ? ' (предание)' : ''}</span></span></div>
+        <p class="mk-caption" style="margin:0">${esc((dyn.coa && dyn.coa.note) || '')} Древо строится по полям father/mother записей пакета и по рождениям в игре; браки в игре дописываются у супругов. Тап — карточка персонажа.</p>
+        <ul class="proto-tree proto-tree--root">${tree}</ul>`;
+    }
+    root.innerHTML = header('Род') + `<div class="proto-scroll"><div class="proto-pad proto-stack">
+      <div class="proto-hscroll" role="radiogroup" aria-label="Роды">${chips}</div>
+      ${body}
+      <p class="mk-caption">† — умер к ${esc(fmtDate(S.j))}; ★ — ваш правитель; ${relBadge('A')}${relBadge('B')}${relBadge('C')} — достоверность записи персонажа; [ИГРА] — рождён в симуляции, без источников.</p>
+    </div></div>`;
+    bindCommon(root);
+    $$('[data-dyn]', root).forEach((b) => b.addEventListener('click', () => { S.dynasty = b.dataset.dyn; renderDynasty(b.dataset.dyn); }));
+  }
+
+  // ───────────────────────────────────────────── «Кодекс» — утверждения и источники персонажа
+  const CLASS_RU = { primary: 'первичный', narrative: 'повествовательный', secondary: 'научная литература', charter: 'грамота', chronicle: 'хроника', annals: 'анналы' };
+  const className = (c) => (c || '').split('/').map((x) => CLASS_RU[x] || x).join(' / ');
+  function eventClaimsFor(id) {
+    const out = [];
+    const take = (e) => { if ((e.who === id || e.with === id || e.other === id) && e.claim && e.claim.sources) out.push(e); };
+    S.data.events.forEach(take);
+    S.data.life_events.forEach((e) => { if (e.origin === 'history') take(e); });
+    return out.sort((a, b) => parseDate(a.date) - parseDate(b.date));
+  }
+  function claimCard(cl) {
+    let value = cl.value || '';
+    if (/^ch\./.test(value)) value = chName(value);
+    else if (/^(kgd|dch|cty)\./.test(value)) value = value.split(';').map((v) => titleName(v.trim().split(' ')[0])).join('; ');
+    else if (/^\[?\d{4}|^X{4}/.test(value)) value = fmtEdtf(value);
+    const srcs = (cl.sources || []).map((r) => {
+      const so = S.src[r.src];
+      const unchecked = /проверить/.test(r.locus || '');
+      return `<li class="proto-csrc"><b>${esc(so ? so.title_ru : r.src)}</b>${so && so.composed ? ` <span class="mk-caption">· ${esc(so.composed)}</span>` : ''}
+        <span class="proto-csrc__loc${unchecked ? ' is-unchecked' : ''}">${esc(r.locus || '—')}${unchecked ? ' — локус не сверен' : ''}</span>
+        ${so ? `<span class="mk-caption">тип: ${esc(className(so.class) || '—')}${so.bias_ru ? ' · ' + esc(so.bias_ru) : ''}</span>` : ''}</li>`;
+    }).join('');
+    return `<article class="mk-sheet proto-ccard">
+      <header class="proto-claim__head"><span class="proto-claim__field">${esc(FIELD_RU[cl.field] || cl.field)}${value ? ': ' + esc(value) : ''}</span>${relBadge(cl.reliability)}</header>
+      <ul class="proto-csrcs">${srcs || '<li class="mk-caption">источников нет</li>'}</ul>
+      ${cl.note ? `<p class="proto-claim__note">${esc(cl.note)}</p>` : ''}</article>`;
+  }
+  function renderCodex(id) {
+    const c = S.ch[id];
+    const root = $('#screen-codex');
+    if (!c) { root.innerHTML = header('Кодекс') + `<div class="proto-pad"><p class="body">Нет такого персонажа: ${esc(id)}</p></div>`; bindCommon(root); return; }
+    const f = S.codexFilter;
+    const cnt = { A: 0, B: 0, C: 0 };
+    c.claims.forEach((cl) => { if (cnt[cl.reliability] != null) cnt[cl.reliability]++; });
+    const evs = eventClaimsFor(id);
+    evs.forEach((e) => { if (cnt[e.claim.reliability] != null) cnt[e.claim.reliability]++; });
+    const claims = c.claims.filter((cl) => f === 'all' || cl.reliability === f);
+    const evShown = evs.filter((e) => f === 'all' || e.claim.reliability === f);
+    const srcSet = new Set();
+    c.claims.concat(evs.map((e) => e.claim)).forEach((cl) => (cl.sources || []).forEach((r) => srcSet.add(r.src)));
+    const chips = [['all', `Все · ${c.claims.length + evs.length}`], ['A', `A · ${cnt.A}`], ['B', `B · ${cnt.B}`], ['C', `C · ${cnt.C}`]]
+      .map(([k, n]) => `<button class="mk-chip${f === k ? ' is-selected' : ''}" data-cf="${k}" role="radio" aria-checked="${f === k}"><span>${n}</span></button>`).join('');
+    root.innerHTML = header('Кодекс', '#/char/' + encodeURIComponent(id)) + `<div class="proto-scroll"><div class="proto-pad proto-stack">
+      <div class="proto-hero">${portrait(c, 'm', { dead: isDeadNow(c) })}
+        <div class="proto-hero__text"><h1 class="proto-name">${esc(chName(id))}</h1>
+          <p class="body" style="margin:4px 0 0">${esc(fmtEdtf(c.birth && c.birth.edtf))} — ${esc(isDeadNow(c) ? fmtEdtf(c.death && c.death.edtf) : c.born ? 'жив' : (c.death ? fmtEdtf(c.death.edtf) : 'неизв.'))}</p>
+          <p class="mk-caption" style="margin:2px 0 0">${c.born ? '[ИГРА] рождён в игре' : `запись ${esc(c.review_state)} · ${esc(c.authored_by || '')} · ${relBadge(c.reliability)}`}</p></div></div>
+      ${c.born ? `<div class="mk-banner mk-banner--info">${icon('warning')}<div><b>Утверждений нет</b>${esc(c.note_ru)}</div></div>` : `<div class="mk-banner mk-banner--warning">${icon('warning')}<div><b>Черновик ИИ</b>Утверждения ждут проверки историком. Локус «[проверить]» — точное место в источнике не сверено, это не подтверждение.</div></div>`}
+      <div class="mk-row" style="gap:8px">
+        <span class="mk-caption">Достоверность:</span>${relBadge('A')}<span class="mk-caption">надёжно</span>${relBadge('B')}<span class="mk-caption">вероятно</span>${relBadge('C')}<span class="mk-caption">предположение</span></div>
+      <div class="proto-hscroll" role="radiogroup" aria-label="Фильтр по классу">${chips}</div>
+      <p class="mk-caption" style="margin:0">Утверждений: ${c.claims.length}; событий с утверждением: ${evs.length}; источников: ${srcSet.size}.</p>
+      <h3 class="heading" style="margin:4px 0 0">Утверждения о персонаже</h3>
+      ${claims.length ? claims.map(claimCard).join('') : '<p class="body">Нет утверждений этого класса.</p>'}
+      ${evShown.length ? `<h3 class="heading" style="margin:8px 0 0">События с датой</h3>${evShown.map((e) => `<div class="proto-cevent"><span class="mk-caption">${esc(fmtDate(parseDate(e.date)))}</span><span class="body">${esc(e.text_ru)}</span></div>${claimCard(e.claim)}`).join('')}` : ''}
+      <div class="proto-actions">
+        <button class="mk-btn mk-btn--secondary" data-back="#/char/${esc(id)}">${icon('target-character', 'mk-i--20')}Карточка</button>
+        <button class="mk-btn mk-btn--secondary" data-go-dynasty="${esc(c.dynasty || '')}" ${c.dynasty ? '' : 'disabled'}>${icon('emblem-people', 'mk-i--20')}Род</button>
+      </div>
+    </div></div>`;
+    bindCommon(root);
+    $$('[data-go-dynasty]', root).forEach((b) => b.addEventListener('click', () => go('#/dynasty/' + encodeURIComponent(b.dataset.goDynasty))));
+    $$('[data-cf]', root).forEach((b) => b.addEventListener('click', () => { S.codexFilter = b.dataset.cf; renderCodex(id); }));
+    $('.proto-scroll', root).scrollTop = 0;
+  }
+
   // ───────────────────────────────────────────── тост
   let toastTimer = 0;
+  /** Тост: до двух последних сообщений одновременно (при быстром ходе событий несколько в день). */
   function toast(text) {
     const t = $('#toast');
-    t.textContent = text; t.hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3000);
+    const now = Date.now();
+    S.toasts = S.toasts.filter((x) => now - x.t < 3500).concat([{ t: now, text }]).slice(-2);
+    t.textContent = S.toasts.map((x) => x.text).join('\n'); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; S.toasts = []; }, 3500);
   }
 
   // ───────────────────────────────────────────── запуск
   window.addEventListener('hashchange', route);
   load().then(() => {
-    window.MK_PROTO = { state: S, startGame, fastForward, openEvent, openCounty, setSpeed };
+    window.MK_PROTO = { state: S, startGame, fastForward, openEvent, openCounty, setSpeed, jumpYear, loadPack };
     route();
     requestAnimationFrame(tick);
     document.documentElement.dataset.ready = '1';

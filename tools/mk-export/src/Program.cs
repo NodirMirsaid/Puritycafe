@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using MK.Content.Loading;
 using MK.Sim.Balance;
+using MK.Sim.Life;
 using MK.Sim.Loading;
 
 namespace MK.Tools.Export;
@@ -24,6 +25,8 @@ public static class Program
           --lonlat <file>     placeholder coordinates (default: tools/mk-export/data/place-lonlat.csv)
           --seed <n>          world seed (default: 42)
           --years <n>         simulated years, 1..50 (default: 10)
+          --life <mode>       chronicle (default) | free | off | none (none: economy only, no births, deaths, succession)
+          --no-historical-deaths  switch off the «исторические смерти» option of the chronicle mode (on by default here)
           --out <file>        output JSON (default: docs/prototype/data/<pack>.json)
           -h, --help          this help
         """;
@@ -37,6 +40,7 @@ public static class Program
         string lonlat = Path.Combine("tools", "mk-export", "data", "place-lonlat.csv");
         string? outFile = null;
         var options = new ExportOptions();
+        string life = "chronicle";
         for (int i = 0; i < args.Length; i++)
         {
             string a = args[i];
@@ -64,6 +68,8 @@ public static class Program
                     case "--lonlat": lonlat = Next(); break;
                     case "--out": outFile = Next(); break;
                     case "--seed": options.Seed = ulong.Parse(Next(), CultureInfo.InvariantCulture); break;
+                    case "--life": life = Next(); break;
+                    case "--no-historical-deaths": options.HistoricalDeaths = false; break;
                     case "--years": options.Years = int.Parse(Next(), CultureInfo.InvariantCulture); break;
                     default: return Fail("unknown argument " + a);
                 }
@@ -84,6 +90,12 @@ public static class Program
             return Fail("--years must be 1..50");
         }
 
+        if (life != "chronicle" && life != "free" && life != "off" && life != "none")
+        {
+            return Fail("--life must be chronicle, free, off or none");
+        }
+
+        options.LifeMode = life;
         outFile ??= Path.Combine("docs", "prototype", "data", pack + ".json");
         LoadResult load = ContentLoader.Load(content, pack, new LoadOptions());
         if (load.HasErrors || load.Pack == null)
@@ -102,10 +114,11 @@ public static class Program
         {
             BalanceTables balance = BalanceLoader.LoadDirectory(balanceDir);
             StartRules start = BalanceLoader.LoadStartRules(balanceDir, load.Pack.Manifest.Era);
+            options.Demography = life == "none" ? null : DemographyLoader.LoadDirectory(balanceDir);
             options.MapPoints = SnapshotExporter.LoadMapPoints(lonlat);
             json = SnapshotExporter.Export(load, balance, start, options);
         }
-        catch (Exception ex) when (ex is BalanceLoadException || ex is IOException || ex is WorldLoadException || ex is InvalidOperationException || ex is FormatException)
+        catch (Exception ex) when (ex is BalanceLoadException || ex is DemographyLoadException || ex is IOException || ex is WorldLoadException || ex is InvalidOperationException || ex is FormatException)
         {
             Console.Error.WriteLine("mk-export: " + ex.Message);
             return 1;
