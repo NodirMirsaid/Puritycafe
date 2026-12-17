@@ -1,0 +1,290 @@
+# Уэльс, Альба, Стратклайд, Ирландия и северяне Дублина: светские лица, живые на 1 января 867 г.
+# Поток s4/gael-lay (12 §1.3, §1.4.2–§1.4.3, §2.0–§2.1, §2.8, §5.4).
+#
+# Правила отбора (подробно — docs/dev/s4-gael-lay.md):
+# - только лица, чьё существование и роль засвидетельствованы анналами (AU, AI, CS, AC) или ранними
+#   генеалогиями; поздние генеалогии (≥ 300 лет после событий) не используются (12 §1.3.3);
+# - «жив на 1.1.867» должно следовать из данных: действие в 867 г. или позже во взрослой роли,
+#   с рождением не позже 866 г. по канону 12 §1.4.3 (роль в году R ≤ 880 → R − 14 ≤ 866);
+#   короли, впервые появляющиеся в роли после 880 г., сюда не входят — они кандидаты в исторические рождения;
+# - класс C допустим только для S0–S1 (12 §1.3.3), поэтому неуверенные лица S2–S3 не включены, а вынесены
+#   в список кандидатов для историка в заметке потока;
+# - имя эпохи (names.period) — только личное имя; патроним — в names.en и в утверждении о имени;
+# - номера статей анналов не указаны: локус — год статьи (s.a.) по исправленной хронологии AU; все локусы
+#   помечены [проверить] — сверка с изданием Mac Airt & Mac Niocaill (1983) в сессии была невозможна.
+
+# ---------------------------------------------------------------------------------------------------------------
+# Брега: Сил Аэдо Слане (Лох-Габор и Кногба)
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.diarmait_mac_etarsceoil
+  names:
+    period: { lang: sga, text: "Diarmait" }
+    ru: "Диармайт"
+    en: "Diarmait mac Etarscéoil"
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "0868"
+  dynasty: dyn.sil_aedo_slaine
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Diarmait mac Etarscéoil"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 868 [проверить]" }
+      note: "Патроним по статье о битве при Келл-Уа-нДайгри (Киллинир); написание Etarscél / Etarscéoil — [проверить]"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 868 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 848 — король Лох-Габора не позже 868 → 868 − 20 (12 §1.4.3)"
+    - field: death
+      value: "0868"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 868 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Пал вместе с Фланном мак Конайнгом в битве при Келл-Уа-нДайгри против Аэда Финдлиаха"
+    - field: dynasty
+      value: "dyn.sil_aedo_slaine"
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+        - { src: src.nhi9, locus: "списки королей Бреги [проверить]" }
+      note: "Короли Лох-Габора (Лагоре, Южная Брега) — ветвь Уи Хернайг рода Сил Аэдо Слане (B)"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 865, 868 [проверить]" }
+      note: "Король Лох-Габора (ныне Лагоре, графство Мит) — в игровом графстве Брега. Начало правления — вероятно, после смерти Тигернаха мак Фокартай (865) [проверить]. Титула нет: отдельного графства Лох-Габор в карте 867 нет [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:gael-lay" }
+
+- id: ch.flannacan_mac_cellaig
+  names:
+    period: { lang: sga, text: "Flannacán" }
+    ru: "Фланнакан"
+    en: "Flannacán mac Cellaig"
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "0896"
+  dynasty: dyn.sil_aedo_slaine
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Flannacán mac Cellaig"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 896 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.nhi9, locus: "списки королей Бреги [проверить]" }
+      note: "Дата рождения неизвестна; игровая 848 — король Бреги с 868 (после гибели Фланна мак Конайнга) → 868 − 20 (12 §1.4.3). Рождение до 1.1.867 следует из взрослой роли в 868 г."
+    - field: death
+      value: "0896"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 896 [проверить]" }
+      note: "Король Бреги, убит северянами"
+    - field: start_states
+      value: "cty.brega"
+      reliability: B
+      sources:
+        - { src: src.nhi9, locus: "списки королей Бреги [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Преемник Фланна мак Конайнга в Бреге (868–896) по спискам королей (B). Ветвь внутри Сил Аэдо Слане и имя отца (Келлах) — [проверить]. Отец короля Бреги Маэла Финниа (†903): в пакет не включён — рождение до 1867 не доказано"
+  review: { state: ai_draft, authored_by: "agent:gael-lay" }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Восток Ирландии: воитель против северян
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.mael_ciarain_mac_ronain
+  names:
+    period: { lang: sga, text: "Máel Ciaráin" }
+    ru: "Маэл Кьярайн"
+    en: "Máel Ciaráin mac Rónáin"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0847-07-01", rule: inferred, is_assumption: true }
+  death: "0869"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Ciaráin mac Rónáin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867, 869 [проверить]" }
+      note: "Имени нет в пуле irish: засвидетельствовано анналами, поэтому historical_name_override (12 §1.5.2)"
+    - field: existence
+      value: "867"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить]" }
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "Вместе с «сыном Гайтине» (Кеннетигом, ch.cennetig_mac_gaithine) сжёг крепость Амлаиба в Клуайн-Долкайн и перебил сотню знатных северян. Действует в 867 г. во взрослой роли → жив на 1.1.867"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 867 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 847 — первое упоминание в роли (867) − 20 (12 §1.4.3)"
+    - field: death
+      value: "0869"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 [проверить]" }
+      note: "Убит северянами; в некрологе — «королевский воитель востока Ирландии» (rígnía airthir Érenn) [проверить формулировку]"
+    - field: start_states
+      value: "cty.laigin"
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 867, 869 [проверить]" }
+      note: "Род и земля не установлены. «Airthir Érenn» можно понять как «восток Ирландии» или как народ Аиртир (около Армы, Айргиалла). Игровое местонахождение — Лагин, по месту действия 867 г. (Клуайн-Долкайн) и союзу с королём Лойгиса — допущение [ИГРА]. Род (dynasty) не указан намеренно"
+  review: { state: ai_draft, authored_by: "agent:gael-lay", notes: "Поток roster-celt (спринт 3) его не включил из-за неясной принадлежности; существование и действие в 867 г. засвидетельствованы, неясно только местонахождение — оно помечено классом C" }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Север: Кенел Эогайн и Улад
+# ---------------------------------------------------------------------------------------------------------------
+
+- id: ch.murchad_mac_maele_duin
+  names:
+    period: { lang: sga, text: "Murchad" }
+    ru: "Мурхад"
+    en: "Murchad mac Máele Dúin"
+  sex: m
+  birth: { edtf: "XXXX", game: "0859-07-01", rule: inferred, is_assumption: true }
+  death: "0887"
+  dynasty: dyn.cenel_eogain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ailech
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Murchad mac Máele Dúin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 887 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.nhi9, locus: "списки королей Айлеха [проверить]" }
+      note: "Дата рождения неизвестна; игровая 859 — король Айлеха с 879 (преемник Аэда Финдлиаха) → 879 − 20 (12 §1.4.3). Взрослая роль в 879 г. даёт рождение не позже 865 даже по минимальному канону 14 лет"
+    - field: death
+      value: "0887"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 887 [проверить]" }
+      note: "Король Кенел Эогайн (Айлеха); в 887 г. королём Айлеха стал Домналл, сын Аэда Финдлиаха. Обстоятельства смерти Мурхада — [проверить]"
+    - field: dynasty
+      value: "dyn.cenel_eogain"
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+        - { src: src.nhi9, locus: "списки королей Айлеха [проверить]" }
+      note: "Отец — Маэл Дуйн; отождествление с Маэлом Дуйном, сыном Аэда Ойрдниде (тогда Мурхад — двоюродный брат Аэда Финдлиаха), не проверено, поэтому связь father не задана"
+    - field: start_states
+      value: "cty.ailech"
+      reliability: B
+      sources:
+        - { src: src.nhi9, locus: "списки королей Айлеха [проверить]" }
+      note: "Член правящего рода Айлеха; на 1.1.867 без титула. Местонахождение — земли рода (B)"
+  review: { state: ai_draft, authored_by: "agent:gael-lay" }
+
+- id: ch.ainbith_mac_aeda
+  names:
+    period: { lang: sga, text: "Ainbíth" }
+    ru: "Айнбит"
+    en: "Ainbíth mac Áeda"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0853-07-01", rule: inferred, is_assumption: true }
+  death: "0882"
+  dynasty: dyn.dal_fiatach
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ulaid
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ainbíth mac Áeda"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 882 [проверить]" }
+      note: "Имени нет в пуле irish: засвидетельствовано анналами, поэтому historical_name_override (12 §1.5.2)"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.nhi9, locus: "списки королей Улада [проверить]" }
+      note: "Дата рождения неизвестна; игровая 853 — король Улада с 873 (преемник Летлобара) → 873 − 20 (12 §1.4.3)"
+    - field: death
+      value: "0882"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 882 [проверить]" }
+      note: "Король Улада; обстоятельства смерти — [проверить]"
+    - field: dynasty
+      value: "dyn.dal_fiatach"
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+        - { src: src.nhi9, locus: "списки королей Улада [проверить]" }
+      note: "Сын Аэда из Дал Фиатах; его братья Эохокан (†883) и Айремон (†886) правили после него — кандидаты, не включены (см. заметку потока)"
+    - field: start_states
+      value: "cty.ulaid"
+      reliability: B
+      sources:
+        - { src: src.nhi9, locus: "списки королей Улада [проверить]" }
+      note: "На 1.1.867 без титула; Улад держит Летлобар из Дал нАраиде. Местонахождение — земли Дал Фиатах (Даун) в игровом графстве Улад"
+  review: { state: ai_draft, authored_by: "agent:gael-lay" }
