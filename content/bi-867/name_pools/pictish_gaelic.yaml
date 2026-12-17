@@ -260,7 +260,7 @@
   review: { state: ai_draft, authored_by: "agent:names" }
 
 - name_period: "Conall"
-  name_ru: "Конал"
+  name_ru: "Коналл"
   sex: m
   culture: pictish_gaelic
   first_attested: 785
@@ -269,7 +269,7 @@
   royal_only: false
   src:
     - { src: src.au, locus: "s.a. 807 [проверить]" }
-  note: "Конал, сын Тадга (785–789, †807); окно узкое"
+  note: "Коналл, сын Тадга (785–789, †807); окно узкое"
   review: { state: ai_draft, authored_by: "agent:names" }
 
 - name_period: "Tuathal"

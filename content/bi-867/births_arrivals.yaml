@@ -764,7 +764,7 @@
       reliability: C
       sources:
         - { src: src.cka, locus: "[проверить]" }
-      note: "Год не назван; в 878 г. Гирик — его «воспитатель и покровитель» (alumnus ordinatorque), т. е. Эохайд был юн [оценка]"
+      note: "Год не назван; в 878 г. Гирик — его «воспитатель и покровитель» (alumnus ordinatorque), т. е. Эохайд был юн [оценка]; толкование alumnus («воспитанник» или «воспитатель») в историографии спорно [проверить]"
     - field: names
       value: "Eochaid"
       reliability: B
@@ -1250,7 +1250,7 @@
       reliability: A
       sources:
         - { src: src.asc, locus: "s.a. 875" }
-      note: "Крестильное имя — Этельстан (ASC s.a. 878)"
+      note: "Крестильное имя — Этельстан (ASC s.a. 890; под 878 г. сообщено лишь о крещении, без имени)"
     - field: first_mention
       value: "0875"
       reliability: A
@@ -1731,7 +1731,7 @@
   first_mention: "0885~"
   role: scholar
   role_ru: "учёный при дворе Альфреда, позднее епископ Шерборнский"
-  clergy: { order: bishop, rite: latin, note: "При прибытии — монах и священник Сент-Дейвидса; епископ Шерборнский с 890-х [проверить]" }
+  clergy: { order: priest, rite: latin, note: "При прибытии — монах и священник Сент-Дейвидса (епископский сан до прихода не засвидетельствован); епископ Шерборнский не позднее 900 г. — смена сана по ходу игры [проверить]" }
   condition_ru: "Существует Сент-Дейвидс; Правитель Уэссекса — учёный нрав или карта «Скрипторий» (12 §2.1.9); Уэссекс существует"
   significance: { tier: S2 }
   reliability: A
@@ -2152,6 +2152,7 @@
       reliability: B
       sources:
         - { src: src.ac, locus: "s.a. 903 [проверить]" }
+      note: "Изгнание из Дублина — AU s.a. 902; запись «Анналов Камбрии» об Igmund в историографии датируют 902 или 903 г. — год сверить по изданию [проверить]"
     - field: birth
       value: "XXXX"
       reliability: C
@@ -2295,7 +2296,7 @@
 - id: ch.ragnall_ua_imair
   kind: arrival
   names:
-    period: { lang: sga, text: "Ragnall ua Ímair" }
+    period: { lang: sga, text: "Ragnall" }
     ru: "Рагналл"
     en: "Ragnall ua Ímair"
   sex: m
@@ -2346,7 +2347,7 @@
 - id: ch.sitriuc_ua_imair
   kind: arrival
   names:
-    period: { lang: sga, text: "Sitriuc ua Ímair" }
+    period: { lang: sga, text: "Sitriuc" }
     ru: "Ситрик"
     en: "Sitriuc ua Ímair"
   sex: m
