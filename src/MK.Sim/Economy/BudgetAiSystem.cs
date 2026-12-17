@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Sim.Balance;
@@ -8,19 +9,29 @@ namespace MK.Sim.Economy
 {
     /// <summary>
     /// AI budget policy (11 §12.2), run on the 1st of every month right after <see cref="EconomySystem"/> for every
-    /// ruler that is not controlled by the player. Deterministic rules, one action of each kind per month:
+    /// ruler that is not controlled by the player. The policy spends the treasury down to the reserve target
+    /// (<see cref="AiBudgetRules.ReserveMd12"/>, s4/econ-sinks): deterministic rules, one action of each kind per month:
     /// <list type="number">
     /// <item>Domain limit (ADR-S3-01): a domain over the limit gives its poorest county (never the capital) to an unnamed
     /// holder (abstract tenure); a domain under the limit takes back its richest abstract county.</item>
-    /// <item>Court (11 §6.6.4): «Достойный» by default; «Скромный» while in debt; «Блистательный» while the treasury is above
-    /// the top of the reserve corridor (11 §10.4, §3.2); never below the government minimum.</item>
+    /// <item>Court (11 §6.6.4, §12.2): «Достойный» by default; «Скромный» while in debt; «Блистательный» while the treasury
+    /// is above the «Скупость казны» threshold (11 §3.2); never below the government minimum.</item>
     /// <item>Retinue (11 §10.3): disband one regiment when its upkeep exceeds the top of the army corridor; hire one
     /// regiment when below the target share and the rank limit, and the hire leaves the reserve intact.</item>
+    /// <item>Great works (11 §5.4, §6.6.6, §12.2): a ruler of rank К+ founds the next phase of a Great work in a county
+    /// of its realm (<see cref="GreatWorks.FunderOf"/>) once the treasury is above <see cref="AiBudgetRules.GreatWorkReserveMd12"/> (the first phase) or the
+    /// reserve (later phases); while a first phase is pending, no new building is started (the treasury saves up).</item>
     /// <item>Construction (11 §12.2, §5.1, §5.3): start the building with the best payback (price / yearly gain, at most
-    /// <see cref="AiBudgetRules.MaxPaybackYears"/>) when a slot is free and either the treasury above the reserve covers
-    /// the price and all unpaid projects, or all monthly payments stay within the construction share of МД12.</item>
+    /// <see cref="AiBudgetRules.MaxPaybackYears"/>), or, when no income building qualifies, the cheapest building of a
+    /// spend-down line (<see cref="AiBudgetRules.SpendDownLines"/>), when a slot is free and either the treasury above the
+    /// reserve covers one month of all payments or all payments stay within the construction share of МД12. Projects are
+    /// paid month by month from income and the treasury above the reserve (<see cref="EconomySystem"/>), so the AI does
+    /// not hoard the full price first.</item>
+    /// <item>Great feast (11 §6.6.6, §10.3 «деяния» 5–10 %): when the treasury stays at or above the reserve after paying
+    /// it, at most once per <see cref="AiBudgetRules.FeastCooldownYears"/>.</item>
     /// </list>
-    /// Nothing happens in debt stages ≥ 1 except the court cut and disbanding. Allocation-free after warm-up.
+    /// Nothing is started in debt stages ≥ 1 except the court cut and disbanding. Gold spent here (hire, feast) is added to
+    /// <see cref="RulerRow.LastExpenses"/> and <see cref="RulerRow.LastBalance"/> (E-R9). Allocation-free after warm-up.
     /// </summary>
     public sealed class BudgetAiSystem : IMonthlySystem
     {
@@ -35,6 +46,10 @@ namespace MK.Sim.Economy
         private CountyId[] _bestAbstract = new CountyId[64];
         private Fx[] _bestAbstractIncome = new Fx[64];
         private Fx[] _hireSpend = new Fx[64];
+        private Fx[] _deedSpend = new Fx[64];
+        private Fx[] _spendCost = new Fx[64];
+        private HoldingId[] _spendHolding = new HoldingId[64];
+        private ushort[] _spendBuilding = new ushort[64];
 
         /// <summary>Creates the system reading the ledgers of <paramref name="economy"/>.</summary>
         public BudgetAiSystem(BalanceTables balance, EconomySystem economy)
@@ -48,6 +63,9 @@ namespace MK.Sim.Economy
 
         /// <summary>Gold the AI of <paramref name="ruler"/> spent on hiring regiments in the last pulse.</summary>
         public Fx HireSpend(CharacterId ruler) => ruler.Index < _hireSpend.Length && _economy.TryGetLedger(ruler, out _) ? _hireSpend[ruler.Index] : Fx.Zero;
+
+        /// <summary>Gold the AI of <paramref name="ruler"/> spent on solemn deeds (great feasts) in the last pulse.</summary>
+        public Fx DeedSpend(CharacterId ruler) => ruler.Index < _deedSpend.Length && _economy.TryGetLedger(ruler, out _) ? _deedSpend[ruler.Index] : Fx.Zero;
 
         /// <inheritdoc/>
         public void RunMonthly(World world, in TickContext ctx)
@@ -65,6 +83,8 @@ namespace MK.Sim.Economy
                 _worstDirect[i] = CountyId.None;
                 _bestAbstract[i] = CountyId.None;
                 _hireSpend[i] = Fx.Zero;
+                _deedSpend[i] = Fx.Zero;
+                _spendHolding[i] = HoldingId.None;
             }
 
             Fx price = _economy.PriceIndex;
@@ -81,7 +101,13 @@ namespace MK.Sim.Economy
                 BalanceTenure(world, id, l);
                 ChooseCourt(ref r, l);
                 ManageRetinue(ref r, l, price, id);
-                StartConstruction(world, ref r, id);
+                bool saving = FoundGreatWork(world, ref r, l, id, ctx.Date);
+                if (!saving)
+                {
+                    StartConstruction(world, ref r, id);
+                }
+
+                HoldFeast(world, ref r, l, id, ctx.Date, saving);
             }
         }
 
@@ -138,7 +164,7 @@ namespace MK.Sim.Economy
                 }
 
                 ref CharacterRow ch = ref world.Characters.Get(holder);
-                int maxLevel = Math.Min(BuildingDef.MaxLevel, _balance.Government(r.Government).MaxBuildingLevel);
+                GovernmentDef gov = _balance.Government(r.Government);
                 Fx yearFactor = EconomyMath.ControlFactor(c) * (Fx.One + (_balance.Economy.StewardshipIncomePerPoint * ch.Stewardship)) * l.DomainLimitMultiplier * 12;
                 int craft = EconomyMath.CraftQuarterLevel(world, _balance, c);
                 for (int s = 0; s < CountyRow.HoldingSlots; s++)
@@ -161,21 +187,33 @@ namespace MK.Sim.Economy
                         used += (h.GetBuilding(b) & 0xFF) > 0 ? 1 : 0;
                     }
 
+                    for (int i = 0; i < ai.SpendDownLines.Length; i++)
+                    {
+                        int line = ai.SpendDownLines[i];
+                        if (!CanRaise(h, line, gov, used, out int level))
+                        {
+                            continue;
+                        }
+
+                        // Cheapest next level first; ties keep the earlier candidate (county, holding slot, line order).
+                        Fx cost = EconomyMath.ConstructionCost(_balance, level + 1, price, c.Terrain, ch.Stewardship, craft);
+                        if (_spendHolding[k].IsNone || cost < _spendCost[k])
+                        {
+                            _spendHolding[k] = hid;
+                            _spendBuilding[k] = HoldingRow.PackBuilding(line, level + 1);
+                            _spendCost[k] = cost;
+                        }
+                    }
+
                     for (int i = 0; i < ai.BuildLines.Length; i++)
                     {
                         int line = ai.BuildLines[i];
-                        BuildingDef bd = _balance.Buildings[line];
-                        if (!bd.CanBuildIn(h.Kind))
+                        if (!CanRaise(h, line, gov, used, out int level))
                         {
                             continue;
                         }
 
                         int at = SlotOf(h, line);
-                        int level = at < 0 ? 0 : h.GetBuilding(at) & 0xFF;
-                        if (level >= maxLevel || (at < 0 && used >= _balance.Holding(h.Kind).BuildingSlots))
-                        {
-                            continue;
-                        }
 
                         // Payback as in 11 §5.3: price of the level / yearly gain of having that level (vs. no building of the line).
                         HoldingRow without = h;
@@ -288,6 +326,8 @@ namespace MK.Sim.Economy
             }
 
             r.Gold -= hire;
+            r.LastExpenses += hire;
+            r.LastBalance -= hire;
             r.SetRegiments(ai.HireRegiment, (byte)(r.GetRegiments(ai.HireRegiment) + 1));
             _hireSpend[id.Index] += hire;
         }
@@ -295,21 +335,36 @@ namespace MK.Sim.Economy
         private void StartConstruction(World world, ref RulerRow r, CharacterId id)
         {
             int k = id.Index;
-            if (r.DebtStage != DebtStage.None || _bestHolding[k].IsNone || !EconomyMath.IsDomainHolding(world, id, _bestHolding[k]))
+            if (r.DebtStage != DebtStage.None)
+            {
+                return;
+            }
+
+            // Income building first (11 §5.3 payback); a spend-down building only when no income building qualifies.
+            HoldingId holding = _bestHolding[k];
+            ushort building = _bestBuilding[k];
+            Fx cost = _bestCost[k];
+            if (holding.IsNone)
+            {
+                holding = _spendHolding[k];
+                building = _spendBuilding[k];
+                cost = _spendCost[k];
+            }
+
+            if (holding.IsNone || !EconomyMath.IsDomainHolding(world, id, holding))
             {
                 return;
             }
 
             AiBudgetRules ai = _balance.Economy.AiBudget;
             int free = -1, active = 0;
-            Fx committed = Fx.Zero, monthly = Fx.Zero;
+            Fx monthly = Fx.Zero;
             for (int s = 0; s < RulerRow.ConstructionSlots; s++)
             {
                 ConstructionSlot cs = r.GetConstruction(s);
                 if (cs.IsActive)
                 {
                     active++;
-                    committed += cs.Remaining;
                     monthly += cs.Monthly;
                 }
                 else if (free < 0)
@@ -323,21 +378,97 @@ namespace MK.Sim.Economy
                 return;
             }
 
-            Fx cost = _bestCost[k];
-            int level = _bestBuilding[k] & 0xFF;
+            int level = building & 0xFF;
             int months = EconomyMath.ConstructionMonths(_balance.Economy, level);
             Fx pay = cost / months;
             Fx md = Fx.Max(Fx.Zero, r.Md12);
             Fx reserve = ai.ReserveMd12 * md;
             Fx share = world.Characters.Get(id).Stewardship >= ai.HighStewardship ? ai.ConstructionShareHighStewardship : ai.ConstructionShare;
-            bool aboveReserve = r.Gold - committed - cost >= reserve;
-            bool withinShare = monthly + pay <= share * md && r.Gold >= committed + cost;
+
+            // Spend down to the reserve (s4/econ-sinks): the treasury above the reserve covers one month of all payments,
+            // or the payments fit the construction share of МД12 (11 §12.2). The price itself is paid month by month.
+            bool aboveReserve = r.Gold - reserve >= monthly + pay;
+            bool withinShare = monthly + pay <= share * md;
             if (!aboveReserve && !withinShare)
             {
                 return;
             }
 
-            r.SetConstruction(free, new ConstructionSlot { Holding = _bestHolding[k], Building = _bestBuilding[k], MonthsLeft = (byte)months, Monthly = pay });
+            r.SetConstruction(free, new ConstructionSlot { Holding = holding, Building = building, MonthsLeft = (byte)months, Monthly = pay });
+        }
+
+        // Founds the next phase of a Great work held by the ruler (11 §5.4, §6.6.6 «Закладка», §12.2). Returns true while
+        // a first phase is pending for lack of the 24 МД12 reserve: the ruler then starts no new building and saves up.
+        private bool FoundGreatWork(World world, ref RulerRow r, in RealmLedger l, CharacterId id, GameDate date)
+        {
+            AiBudgetRules ai = _balance.Economy.AiBudget;
+            IReadOnlyList<GreatWorkDef> defs = _balance.Economy.GreatWorks;
+            if (l.Tier < ai.GreatWorkMinTier || defs.Count == 0)
+            {
+                return false;
+            }
+
+            Fx md = Fx.Max(Fx.Zero, r.Md12);
+            int faith = world.Characters.Get(id).Faith;
+            bool saving = false;
+            int n = Math.Min(defs.Count, world.GreatWorks.Count);
+            for (int i = 0; i < n; i++)
+            {
+                ref GreatWorkRow g = ref world.GreatWorks[i];
+                GreatWorkDef def = defs[i];
+                if (g.Active || GreatWorks.IsComplete(def, g) || date.Year < def.AvailableFrom
+                    || GreatWorks.FunderOf(world, g, ai.GreatWorkMinTier) != id || !GreatWorks.FaithAllows(def, faith))
+                {
+                    continue;
+                }
+
+                Fx need = (g.PhasesDone == 0 && g.MonthsPaid == 0 ? ai.GreatWorkReserveMd12 : ai.ReserveMd12) * md;
+                if (r.DebtStage == DebtStage.None && md > Fx.Zero && r.Gold > need)
+                {
+                    g.Active = true;
+                    return false;
+                }
+
+                saving |= g.PhasesDone == 0 && g.MonthsPaid == 0;
+            }
+
+            return saving;
+        }
+
+        private void HoldFeast(World world, ref RulerRow r, in RealmLedger l, CharacterId id, GameDate date, bool savingForGreatWork)
+        {
+            AiBudgetRules ai = _balance.Economy.AiBudget;
+            Fx md = r.Md12;
+            // While a first phase of a Great work waits for its reserve (24 МД12 > the surplus threshold) the surplus feasts pause:
+            // otherwise they would hold the treasury under the reserve for good and the saving would block construction forever.
+            int cooldownDays = !savingForGreatWork && md > Fx.Zero && r.Gold > ai.SurplusFeastAboveMd12 * md ? ai.SurplusFeastCooldownMonths * 30 : ai.FeastCooldownYears * 365;
+            if (r.DebtStage != DebtStage.None || md <= Fx.Zero || (date - r.LastFeastOn) < cooldownDays
+                || r.Gold - Ceremonies.GoldCost(_balance, CeremonyKind.GreatFeast, l.Tier, md) < ai.ReserveMd12 * md)
+            {
+                return;
+            }
+
+            if (Ceremonies.Perform(world, _balance, id, CeremonyKind.GreatFeast, l.Tier, out Fx paid))
+            {
+                ref RulerRow after = ref world.Rulers.Get(id);
+                after.LastFeastOn = date;
+                after.LastExpenses += paid;
+                after.LastBalance -= paid;
+                _deedSpend[id.Index] += paid;
+            }
+        }
+
+        private bool CanRaise(in HoldingRow h, int line, GovernmentDef gov, int used, out int level)
+        {
+            BuildingDef bd = _balance.Buildings[line];
+            int at = SlotOf(h, line);
+            level = at < 0 ? 0 : h.GetBuilding(at) & 0xFF;
+            if (!bd.CanBuildIn(h.Kind))
+            {
+                return false;
+            }
+
+            return level < EconomyMath.MaxBuildingLevel(gov, bd) && !(at < 0 && used >= _balance.Holding(h.Kind).BuildingSlots);
         }
 
         private static bool HasProject(in RulerRow r, HoldingId holding)
@@ -417,6 +548,10 @@ namespace MK.Sim.Economy
             _bestAbstract = new CountyId[size];
             _bestAbstractIncome = new Fx[size];
             _hireSpend = new Fx[size];
+            _deedSpend = new Fx[size];
+            _spendCost = new Fx[size];
+            _spendHolding = new HoldingId[size];
+            _spendBuilding = new ushort[size];
         }
     }
 }

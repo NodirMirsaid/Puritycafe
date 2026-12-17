@@ -230,6 +230,89 @@ namespace MK.Sim.Economy
             return e.ConstructionCost[level - 1] * priceIndex * b.Terrain(terrain).BuildCost * discount;
         }
 
+        /// <summary>
+        /// Highest level of building line <paramref name="line"/> under government <paramref name="gov"/> (11 §5.2): the
+        /// government's <see cref="GovernmentDef.MaxBuildingLevel"/>; a government limited below level 4 may still raise a
+        /// line up to its <see cref="BuildingDef.LimitedMaxLevel"/> (tribal palisades: walls level 2).
+        /// </summary>
+        public static int MaxBuildingLevel(GovernmentDef gov, BuildingDef line)
+        {
+            if (gov is null)
+            {
+                throw new ArgumentNullException(nameof(gov));
+            }
+
+            if (line is null)
+            {
+                throw new ArgumentNullException(nameof(line));
+            }
+
+            int max = Math.Min(BuildingDef.MaxLevel, gov.MaxBuildingLevel);
+            return max > 0 && max < BuildingDef.MaxLevel ? Math.Max(max, Math.Min(BuildingDef.MaxLevel, line.LimitedMaxLevel)) : max;
+        }
+
+        /// <summary>
+        /// Demand factor of mercenary prices (11 §7.3): <c>min(1 + шаг × компаний в регионе, предел)</c>.
+        /// </summary>
+        public static Fx MercenaryDemand(MercenaryRules m, int companiesInRegion)
+        {
+            if (m is null)
+            {
+                throw new ArgumentNullException(nameof(m));
+            }
+
+            return Fx.Min(m.DemandMax, Fx.One + (m.DemandStep * Math.Max(0, companiesInRegion)));
+        }
+
+        /// <summary>
+        /// Monthly upkeep (retention) of a mercenary company (11 §7.3):
+        /// <c>Σ ставок полков × 1,6 × Индекс_цен × Спрос</c>; <paramref name="regimentRates"/> is the Σ of the retinue rates of
+        /// its regiments (<see cref="EconomyConstants.RetinueUpkeep"/>). Hook for the war stream: no AI hires companies yet.
+        /// </summary>
+        public static Fx MercenaryUpkeep(BalanceTables b, Fx regimentRates, Fx priceIndex, int companiesInRegion)
+        {
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            MercenaryRules m = b.Economy.Mercenaries;
+            return regimentRates * m.UpkeepMultiplier * priceIndex * MercenaryDemand(m, companiesInRegion);
+        }
+
+        /// <summary>One-off hire price of a company (11 §7.3): <c>3 × Содержание_мес</c>.</summary>
+        public static Fx MercenaryHireCost(BalanceTables b, Fx monthlyUpkeep)
+        {
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            return monthlyUpkeep * b.Economy.Mercenaries.HireMonths;
+        }
+
+        /// <summary>Price of renewing a contract after its term (11 §7.3: новый наём × 0,5).</summary>
+        public static Fx MercenaryRenewalCost(BalanceTables b, Fx monthlyUpkeep)
+        {
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            return MercenaryHireCost(b, monthlyUpkeep) * b.Economy.Mercenaries.RenewalShare;
+        }
+
+        /// <summary>True when a realm at <paramref name="stage"/> may hire or renew companies (11 §7.3, §8.1: not from «Долг»).</summary>
+        public static bool MercenariesAllowed(BalanceTables b, DebtStage stage)
+        {
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            return stage <= b.Economy.Mercenaries.MaxDebtStage;
+        }
+
         /// <summary>Build time of level <paramref name="level"/> in months (11 §5.1).</summary>
         public static int ConstructionMonths(EconomyConstants e, int level)
         {

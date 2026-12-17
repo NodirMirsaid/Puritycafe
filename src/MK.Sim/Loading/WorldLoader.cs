@@ -1094,6 +1094,7 @@ namespace MK.Sim.Loading
                 }
 
                 RealmSetup.SetUpTreasuries(_w, _balance, _start, _date);
+                RealmSetup.SetUpGreatWorks(_w, _balance, _r.County);
             }
 
             private static ushort IndexOf(IReadOnlyList<string> list, string? id)

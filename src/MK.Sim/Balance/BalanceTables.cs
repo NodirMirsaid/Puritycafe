@@ -283,6 +283,80 @@ namespace MK.Sim.Balance
 
         /// <summary>AI budget policy (11 §12.2).</summary>
         public AiBudgetRules AiBudget { get; set; } = new AiBudgetRules();
+
+        /// <summary>Prestige per month to the funder while a phase of a Great work is paid (11 §5.4 rule 4: +0,5).</summary>
+        public Fx GreatWorkBuildingPrestige { get; set; }
+
+        /// <summary>Great works (11 §5.4) in file order; position = row in <see cref="MK.Sim.Economy.GreatWorkTable"/>.</summary>
+        public IReadOnlyList<GreatWorkDef> GreatWorks { get; set; } = Array.Empty<GreatWorkDef>();
+
+        /// <summary>Mercenary companies' price rules (11 §7.3); no AI uses them yet.</summary>
+        public MercenaryRules Mercenaries { get; set; } = new MercenaryRules();
+    }
+
+    /// <summary>
+    /// A Great work (11 §5.4 «Великие стройки»): a historical monument in a historical county, paid phase by phase.
+    /// Only rows of the spec table are allowed (no invented monuments, 11 §16).
+    /// </summary>
+    public sealed class GreatWorkDef
+    {
+        /// <summary>Stable id (<c>white_tower</c>...).</summary>
+        public string Id { get; set; } = string.Empty;
+
+        /// <summary>Russian name as in 11 §5.4.</summary>
+        public string NameRu { get; set; } = string.Empty;
+
+        /// <summary>Content id of the county (<c>cty.london</c>); empty when the place is not on any map yet.</summary>
+        public string County { get; set; } = string.Empty;
+
+        /// <summary>Faith id prefix the funder must have (<c>chr_</c> for a cathedral or abbey); empty for any faith (a fortress).</summary>
+        public string FaithPrefix { get; set; } = string.Empty;
+
+        /// <summary>First year the work may be founded (11 §5.4 rule 2: historical foundation − 25 years, «Доступна с»).</summary>
+        public int AvailableFrom { get; set; }
+
+        /// <summary>Base price in gold for all phases (× price index).</summary>
+        public Fx Cost { get; set; }
+
+        /// <summary>Number of phases (3–5).</summary>
+        public int Phases { get; set; }
+
+        /// <summary>Years per phase (the phase price is paid evenly over them).</summary>
+        public int YearsPerPhase { get; set; }
+
+        /// <summary>Prestige per month to the county holder once complete.</summary>
+        public Fx PrestigeMonthly { get; set; }
+
+        /// <summary>Piety per month to the county holder once complete.</summary>
+        public Fx PietyMonthly { get; set; }
+
+        /// <summary>Months of one phase.</summary>
+        public int PhaseMonths => YearsPerPhase * 12;
+    }
+
+    /// <summary>Price rules of mercenary companies (11 §7.3 «Вольные дружины»).</summary>
+    public sealed class MercenaryRules
+    {
+        /// <summary>Upkeep multiplier over the retinue rates (1,6).</summary>
+        public Fx UpkeepMultiplier { get; set; }
+
+        /// <summary>Demand step per company already hired in the region (0,1).</summary>
+        public Fx DemandStep { get; set; }
+
+        /// <summary>Demand cap (1,5).</summary>
+        public Fx DemandMax { get; set; }
+
+        /// <summary>One-off hire cost in months of upkeep (3).</summary>
+        public int HireMonths { get; set; }
+
+        /// <summary>Longest contract in months (36).</summary>
+        public int MaxContractMonths { get; set; }
+
+        /// <summary>Renewal price as a share of a new hire (0,5).</summary>
+        public Fx RenewalShare { get; set; }
+
+        /// <summary>Highest debt stage at which companies may be hired (11 §7.3: not from «Долг»).</summary>
+        public DebtStage MaxDebtStage { get; set; } = DebtStage.Empty;
     }
 
     /// <summary>A ceremony of 11 §6.6.6: gold cost in МД12 of the payer, piety cost and prestige by tier.</summary>
@@ -334,8 +408,32 @@ namespace MK.Sim.Balance
         /// <summary>Maximum share of gross income spent on the retinue, by tier (11 §10.3).</summary>
         public Fx[] ArmyShareMax { get; set; } = new Fx[5];
 
-        /// <summary>Treasury in МД12 above which the AI holds a splendid court, by tier (11 §10.4, §3.2).</summary>
+        /// <summary>Treasury in МД12 above which the AI holds a splendid court, by tier (11 §3.2 «Скупость казны»: 36).</summary>
         public Fx[] SplendidAboveMd12 { get; set; } = new Fx[5];
+
+        /// <summary>
+        /// Building lines the AI builds only to spend a surplus (no modelled income: walls, barracks...), by index in
+        /// <see cref="BalanceTables.Buildings"/> (resolved after loading); considered when no income line qualifies.
+        /// </summary>
+        public int[] SpendDownLines { get; set; } = Array.Empty<int>();
+
+        /// <summary>Spend-down line ids as written in economy.yaml.</summary>
+        public string[] SpendDownLineIds { get; set; } = Array.Empty<string>();
+
+        /// <summary>Shortest interval between two great feasts of one ruler, in years.</summary>
+        public int FeastCooldownYears { get; set; }
+
+        /// <summary>Treasury in МД12 above which the AI holds great feasts more often (surplus sink, s4/econ-sinks).</summary>
+        public Fx SurplusFeastAboveMd12 { get; set; }
+
+        /// <summary>Shortest interval between two great feasts while the treasury is above <see cref="SurplusFeastAboveMd12"/>, in months.</summary>
+        public int SurplusFeastCooldownMonths { get; set; } = 3;
+
+        /// <summary>Lowest tier that founds Great works (11 §12.2: К+).</summary>
+        public TitleTier GreatWorkMinTier { get; set; } = TitleTier.Kingdom;
+
+        /// <summary>Treasury in МД12 required to found a Great work (11 §12.2: резерв &gt; 24 МД12).</summary>
+        public Fx GreatWorkReserveMd12 { get; set; }
     }
 
     /// <summary>Price index step (11 §4.7).</summary>
@@ -437,6 +535,9 @@ namespace MK.Sim.Balance
 
         /// <summary>Development growth per year per level (11 §4.6 term П).</summary>
         public Fx DevelopmentGrowthPerLevel { get; set; }
+
+        /// <summary>Highest level under a government limited below level 4 (11 §5.2: tribal walls — 2, otherwise 1).</summary>
+        public int LimitedMaxLevel { get; set; } = 1;
 
         /// <summary>True when the line can be built in <paramref name="kind"/>.</summary>
         public bool CanBuildIn(HoldingKind kind) => (BuildableMask & (1 << (int)kind)) != 0;

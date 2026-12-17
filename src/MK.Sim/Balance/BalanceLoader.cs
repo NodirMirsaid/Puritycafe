@@ -88,7 +88,31 @@ namespace MK.Sim.Balance
             }
 
             economy.AiBudget.BuildLines = lines;
+            economy.AiBudget.SpendDownLines = ResolveLines(economy.AiBudget.SpendDownLineIds, buildings, "spend_down_lines");
             return new BalanceTables(economy, holdings, terrains, buildings, governments);
+        }
+
+        private static int[] ResolveLines(string[] ids, List<BuildingDef> buildings, string key)
+        {
+            var lines = new int[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                lines[i] = -1;
+                for (int b = 0; b < buildings.Count; b++)
+                {
+                    if (string.Equals(buildings[b].Id, ids[i], StringComparison.Ordinal))
+                    {
+                        lines[i] = b;
+                    }
+                }
+
+                if (lines[i] < 0)
+                {
+                    throw new BalanceLoadException(EconomyFile + ":0: ai_budget." + key + ": unknown building '" + ids[i] + "' (not in " + BuildingsFile + ")");
+                }
+            }
+
+            return lines;
         }
 
         // ------------------------------------------------------------------ economy.yaml
@@ -283,7 +307,74 @@ namespace MK.Sim.Balance
             rules.ArmyShareTarget = TierFxArray(ai.Sub("army_share_target"));
             rules.ArmyShareMax = TierFxArray(ai.Sub("army_share_max"));
             rules.SplendidAboveMd12 = TierFxArray(ai.Sub("splendid_above_md12"));
+            rules.SpendDownLineIds = ai.Str("spend_down_lines").Split('|');
+            for (int i = 0; i < rules.SpendDownLineIds.Length; i++)
+            {
+                rules.SpendDownLineIds[i] = rules.SpendDownLineIds[i].Trim();
+            }
+
+            rules.FeastCooldownYears = ai.Int("feast_cooldown_years", 1, 100);
+            rules.SurplusFeastAboveMd12 = ai.NonNegative("surplus_feast_above_md12");
+            rules.SurplusFeastCooldownMonths = ai.Int("surplus_feast_cooldown_months", 1, 120);
+            string gwTier = ai.Str("great_work_min_tier");
+            int gwTierIndex = Array.IndexOf(TierKeys, gwTier);
+            if (gwTierIndex < 0)
+            {
+                throw ai.Error("great_work_min_tier", "unknown tier '" + gwTier + "' (count, duke, king, emperor)");
+            }
+
+            rules.GreatWorkMinTier = (TitleTier)(gwTierIndex + 1);
+            rules.GreatWorkReserveMd12 = ai.NonNegative("great_work_reserve_md12");
             ai.Done();
+
+            Map gw = root.Sub("great_works");
+            e.GreatWorkBuildingPrestige = gw.NonNegative("building_prestige_monthly");
+            var works = new List<GreatWorkDef>();
+            foreach (Map w in gw.List("works"))
+            {
+                string county = w.Str("county");
+                string faith = w.Str("faith");
+                var def = new GreatWorkDef
+                {
+                    Id = w.Str("id"),
+                    NameRu = w.Str("name_ru"),
+                    County = county == "-" ? string.Empty : county,
+                    FaithPrefix = faith == "any" ? string.Empty : faith,
+                    AvailableFrom = w.Int("available_from", 1, 9999),
+                    Cost = w.Positive("cost"),
+                    Phases = w.Int("phases", 1, 10),
+                    YearsPerPhase = w.Int("years_per_phase", 1, 100),
+                    PrestigeMonthly = w.NonNegative("prestige_monthly"),
+                    PietyMonthly = w.NonNegative("piety_monthly"),
+                };
+                w.Str("source");
+                for (int i = 0; i < works.Count; i++)
+                {
+                    if (string.Equals(works[i].Id, def.Id, StringComparison.Ordinal))
+                    {
+                        throw w.Error("id", "duplicate great work '" + def.Id + "'");
+                    }
+                }
+
+                w.Done();
+                works.Add(def);
+            }
+
+            e.GreatWorks = works;
+            gw.Done();
+
+            Map merc = root.Sub("mercenaries");
+            e.Mercenaries = new MercenaryRules
+            {
+                UpkeepMultiplier = merc.Positive("upkeep_multiplier"),
+                DemandStep = merc.NonNegative("demand_step"),
+                DemandMax = merc.Positive("demand_max"),
+                HireMonths = merc.Int("hire_months", 0, 120),
+                MaxContractMonths = merc.Int("max_contract_months", 1, 1200),
+                RenewalShare = merc.Fraction("renewal_share"),
+                MaxDebtStage = (DebtStage)merc.Int("max_debt_stage", 0, 4),
+            };
+            merc.Done();
             root.Done();
             return e;
         }
@@ -402,7 +493,7 @@ namespace MK.Sim.Balance
                 "index", "id", "holdings", "tax_applies_to",
                 "tax_flat_1", "tax_flat_2", "tax_flat_3", "tax_flat_4",
                 "tax_pct_1", "tax_pct_2", "tax_pct_3", "tax_pct_4",
-                "dev_growth_per_level", "owner", "source");
+                "dev_growth_per_level", "limited_max_level", "owner", "source");
             var list = new List<BuildingDef>();
             for (int r = 0; r < t.RowCount; r++)
             {
@@ -413,6 +504,7 @@ namespace MK.Sim.Balance
                     BuildableMask = t.KindMask(r, "holdings", HoldingKindKeys),
                     TaxMask = t.KindMask(r, "tax_applies_to", HoldingKindKeys),
                     DevelopmentGrowthPerLevel = t.NonNegative(r, "dev_growth_per_level"),
+                    LimitedMaxLevel = t.Int(r, "limited_max_level", 0, BuildingDef.MaxLevel),
                 };
                 for (int lvl = 0; lvl < BuildingDef.MaxLevel; lvl++)
                 {
