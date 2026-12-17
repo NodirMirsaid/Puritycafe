@@ -763,6 +763,12 @@ namespace MK.Content.Model
         public IReadOnlyList<AdjacencyRecord> Adjacency { get; init; } = new AdjacencyRecord[0];
 
         /// <summary>
+        /// Historical mercenary companies of the pack (<c>warbands.yaml</c>, war-ext). Validated by the loader itself; not part of
+        /// <see cref="AllRecords"/> (no ID snapshot, no entity-reference rules: they are game data about groups, not people).
+        /// </summary>
+        public IReadOnlyList<WarbandRecord> Warbands { get; init; } = new WarbandRecord[0];
+
+        /// <summary>
         /// All historical records in a fixed order (characters, dynasties, houses, titles, counties, places,
         /// assignments, births/arrivals, adjacency). Name pool entries are not ID-bearing records and are not included.
         /// </summary>

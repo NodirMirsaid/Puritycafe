@@ -15,7 +15,7 @@ from referencing import Registry, Resource
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "content")
 TYPES = {
-    "characters": "character", "dynasties": "dynasty", "houses": "house", "titles": "title",
+    "characters": "character", "dynasties": "dynasty", "houses": "house", "warbands": "warband", "titles": "title",
     "counties": "county", "places": "place", "assignments": "assignment", "pack": "pack",
     "births_arrivals": "birth_arrival", "name_pools": "name", "id_migrations": "id_migration",
     "adjacency": "adjacency",

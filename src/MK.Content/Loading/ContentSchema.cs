@@ -109,6 +109,19 @@ namespace MK.Content.Loading
             "to", "crossing", "note",
         };
 
+        /// <summary><c>warbands.yaml</c> entries (war-ext: historical mercenary companies, 05 §14.9).</summary>
+        public static readonly IReadOnlyList<string> Warband = new[]
+        {
+            "id", "name_ru", "name_period", "kind", "culture", "faith", "from", "until", "base_county", "composition", "hirers",
+            "leader", "region", "claims", "review",
+        };
+
+        /// <summary>Embedded <c>hirers</c> of a warband.</summary>
+        public static readonly IReadOnlyList<string> WarbandHirers = new[]
+        {
+            "cultures", "faiths",
+        };
+
         /// <summary>Embedded <c>claims[]</c> item.</summary>
         public static readonly IReadOnlyList<string> Claim = new[]
         {

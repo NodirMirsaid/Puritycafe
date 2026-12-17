@@ -1,0 +1,42 @@
+# Наёмные и союзные дружины пакета bi-867 (war-ext, 05 §14.9, 11 §7.3). Вожди не заданы: личные имена не выдумываем [ИГРА].
+# Сроки, состав и места найма — игровая калибровка [ИГРА]; факт прихода отряда — по источникам. Все записи — ai_draft.
+- id: wb.great_summer_army
+  name_ru: "Великое летнее войско"
+  name_period: "micel sumorlida"
+  kind: army
+  culture: norse_danish
+  faith: norse
+  from: "0871-06-01"
+  until: "0875-12-31"
+  base_county: cty.reading
+  composition: { spearmen: 3, archers: 1, light_cavalry: 1 }
+  hirers: { cultures: [norse_danish, anglo_saxon], faiths: [norse] }
+  leader: null
+  region: "Англия, долина Темзы"
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "ASC под 871 г.: летом к Рединг пришло новое большое войско. Состав и срок найма — [ИГРА]; вожди не названы здесь намеренно [проверить]"
+  review: { state: ai_draft, authored_by: "agent:W-WAR-EXT" }
+- id: wb.hiberno_norse_fleet
+  name_ru: "Дублинский норвежско-гэльский флот"
+  name_period: "Áth Cliath"
+  kind: fleet
+  culture: norse_gaelic
+  faith: norse
+  from: "0871-01-01"
+  until: "0880-12-31"
+  base_county: cty.dublin
+  composition: { spearmen: 4, archers: 2 }
+  hirers: { cultures: [norse_gaelic, irish, pictish_gaelic], faiths: [norse] }
+  leader: null
+  region: "Ирландское море, Дублин"
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 871" }
+      note: "AU 871: возвращение норвежских флотов в Дублин из Альбы. Размер и срок найма — [ИГРА]; вожди не названы здесь намеренно [проверить]"
+  review: { state: ai_draft, authored_by: "agent:W-WAR-EXT" }

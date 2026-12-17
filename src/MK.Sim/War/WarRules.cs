@@ -382,6 +382,18 @@ namespace MK.Sim.War
         /// <summary>AI bribes a commander when its gold is at least this × the bribe.</summary>
         public Fx AiBribeGoldRatio { get; set; }
 
+        /// <summary>Casus belli additions, claims, alliances, AI war declaration, raids (war-ext).</summary>
+        public WarExtRules Ext { get; set; } = new WarExtRules();
+
+        /// <summary>Mercenary hiring rules (<c>mercenaries.yaml</c>, war-ext).</summary>
+        public MercenaryRules Mercenaries { get; set; } = new MercenaryRules();
+
+        /// <summary>
+        /// AI difficulty of this run (05 §23): a run setting, not a balance value; set it before the first tick (mk-sim
+        /// <c>--difficulty</c>). The loaded default is <c>ai_war.difficulty</c>.
+        /// </summary>
+        public AiDifficulty Difficulty { get; set; } = AiDifficulty.Normal;
+
         /// <summary>Counter matrix with every factor 1.</summary>
         public static Fx[,] NeutralCounters()
         {

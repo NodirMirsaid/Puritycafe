@@ -173,6 +173,14 @@ casus_belli:                             # Право меча, 05 §15.5: це�
   subjugation_prestige: 150              # Покорение
   subjugation_size_ratio: 2              # цель меньше в 2+ раза
   subjugation_governments: tribal|nomadic
+  conquest_governments: tribal|nomadic   # Завоевание (05 §15.5 №4): обычай «Завоеватели» = племенной/кочевой уклад или норманнская культура/язычество [ИГРА]
+  conquest_cultures: norse_danish|norse_gaelic|norwegian|danish
+  conquest_faiths: norse|slavic|baltic|finnic|tengri
+  conquest_failure_prestige: 75          # [ИГРА] «+25 % Беззакония при провале» (Беззаконие не моделируется): 25 % цены престижем
+  overthrow_claim_min_tier: 2            # Свержение: сильное притязание на титул сеньора, от герцогства [оценка]
+  retaliation_years: 10                  # Возмездие: Право меча на 10 лет (11 §7.4)
+  retaliation_prestige: 0                # 05 §14.9: Право меча вне 7 основных, цена 0
+  retaliation_targets: 2                 # [ИГРА] цель войны — до 2 графств набежчика, ближайших к жертве
 
 ai:                                      # 05 §14.10, только армии
   replan_days: 10                        # пересчёт раз в 10 дней и при событиях (битва, осада)
@@ -182,3 +190,106 @@ ai:                                      # 05 §14.10, только армии
   groups: 2                              # 1–2 группы
   raise_min_share: 0.5                   # [оценка] ИИ созывает знамёна, если доступно ≥ 50 % ополчения
   bribe_gold_ratio: 3                    # [оценка] развилка осады: подкуп, если казна ≥ 3 × цены
+
+claims:                                  # 05 §15.4
+  strong_generations: 3                  # «3 поколения, затем слабое»
+  prepare_months: 27                     # «Готовить притязание»: ≈ 2 г. 3 мес. (05 §15.5)
+  prepare_gold_per_rank: 60              # [оценка] зол. × ранг титула (граф = 1 … империя = 4) × Индекс цен
+  max_pending: 3                         # [оценка] одновременно готовящихся притязаний на правителя
+  scan_months: 1                         # [ИГРА] притязания по рождению пересчитываются раз в месяц
+
+alliances:                               # 05 §15.3
+  max: 4                                 # максимум 4 союза
+  treaty_base_opinion: -25               # «Предложить союз»: база −25 (формула 05 §11.4)
+  call_min_opinion: 0                    # призыв: союзник согласен при расположении ≥ 0
+  refuse_opinion: -30                    # отказ: расположение −30
+  refuse_prestige: 100                   # отказ: престиж −100
+  refuse_opinion_years: 10               # [оценка] срок штрафа к расположению
+  marriage_defensive_only: 1             # брачный союз зовёт только в обороне; договорной — и в нападении (поручение ГД)
+
+opinion:                                 # прокси расположения (05 §11.1 в симе ещё нет): складывается из этих частей и записей-штрафов
+  same_dynasty: 20
+  allied_marriage: 15
+  same_faith_family: 5
+  other_faith_family: -15
+  same_culture: 5
+  recent_war_enemy: -20                  # перемирие после войны (5 лет)
+  ai_accept_threshold: 25                # [оценка] ИИ принимает «Предложить союз»: расположение + база (−25) ≥ 0, т. е. расположение ≥ 25
+
+league:                                  # 11 §11.5 (AS-8): Тревога соседей и оборонительные лиги
+  alarm_per_county: 4                    # за графство, взятое войной
+  alarm_per_offensive_war: 5
+  alarm_per_raid: 1
+  alarm_decay_per_year: 3
+  alarm_decay_peaceful: 5                # 10 лет без наступательных войн
+  peaceful_years: 10
+  threshold: 20                          # [оценка] с этого уровня Тревоги соседи объединяются против агрессора
+  join_chance: 0.5                       # [оценка] шанс вступления соседа в лигу при объявлении войны
+  max_members: 3
+  ai_weight: 0.5                         # [оценка] вес силы будущей лиги в оценке ИИ-агрессора
+  difficulty_scale: {soft: 0.0, normal: 0.5, cruel: 1.0}   # 05 §23: коалиции «Нет / Слабо / Да» (Мягкий / Обычный / Жестокий): множитель шанса вступления
+
+ai_war:                                  # 05 §14.10, §21.2, §23
+  enabled: 1
+  difficulty: normal                     # soft | normal | cruel — порог объявления войны (05 §23)
+  threshold: {soft: 1.6, normal: 1.3, cruel: 1.1}
+  eval_months: {count: 12, duke: 3, king: 1, emperor: 1}   # 05 §21.2: LOD «лёгкий / средний / полный»
+  temperament:                           # [ИГРА, временно] вес агрессии нрава: чёрт в симе нет (05 §5.2, §21.1) — выводится из навыков и культуры
+    base: 1.0
+    martial_per_point: 0.02              # от Воинского дела (центр 10)
+    diplomacy_per_point: -0.015          # от Дипломатии (центр 10)
+    raider_bonus: 0.15                   # язычник или норманнская культура
+    jitter: 0.15                         # устойчивая «личная» поправка ±0,15 (Rng по персонажу)
+    min: 0.6
+    max: 1.6
+  ally_weight: 0.7                       # какая доля силы союзников входит в оценку
+  min_levy: 300                          # [оценка] слабее — не нападает
+  min_gold_months: 3                     # [оценка] казна ≥ 3 мес. МД12 (и не ниже ступени «Долг»)
+  max_attacker_wars: 1                   # одна наступательная война за раз
+  max_total_wars: 2
+  cooldown_months: 18                    # [оценка] пауза после объявления войны
+  max_candidates: 6                      # [оценка] столько соседей оценивается за раз
+  limit_tolerance: 0.1                   # ПУ (11 §11.2): при графствах > ПУ × 1,1 ИИ не расширяется
+  limit_by_rank: {count: 5, duke: 14, king: 35, emperor: 80}
+  revolt:                                # хук мятежа вассала (05 §18 Крамола ещё не в симе): ИИ-вассал объявляет Независимость
+    enabled: 1
+    threshold: 0.9                       # (сила вассала + союзники) / (сила остального сеньора) × нрав ≥ порога
+    chance_per_year: 0.2                 # [оценка] шанс решиться в год при выполненном условии
+    min_tier: 1
+  prestige_min_reserve: 0                # ИИ не объявляет, если престиж < цена + этот запас
+  hire_mercenaries: 1                    # ИИ нанимает вольные дружины (11 §12.2)
+  hire_forecast_max: 1.0                 # нанимает, если силы своей стороны / силы врага ≤ 1,0 («Равно» и хуже)
+
+raids:                                   # 05 §14.9, 11 §7.4
+  enabled: 1
+  cultures: norse_danish|norse_gaelic|norwegian|danish   # обычай «Морские походы» = культура
+  pagan_faiths: norse|slavic|baltic|finnic|tengri        # язычники грабят всегда
+  custom_end_year: 1100                  # [ИГРА] обычай «Морские походы» у христиан угасает (11 §7.4: через 50 лет после книжной веры)
+  loot_months: 3                         # добыча = 3 × мес. доход графства
+  fort_factor: 0.2                       # × (1 − 0,2 × Укрепления)
+  immune_fort: 3                         # Укрепления ≥ 3 — графство неуязвимо
+  monastery_multiplier: 1.25             # Обитель
+  repeat_multiplier: 0.25                # разорено за последние 3 года
+  repeat_years: 3
+  capacity_per_man: 0.04                 # Ёмкость = 0,04 зол. × численность
+  days_per_county: 30
+  development_loss: 3                    # жертва: Обжитость −3
+  control_loss: 10                       # жертва: Контроль −10
+  victim_opinion: -30
+  victim_opinion_years: 10
+  alarm_to_raider: 1
+  prestige_per_10_percent: 1             # престиж +1 × ранг за каждые 10 % добычи от МД12
+  prestige_cap: 10
+  army_share: 0.5                        # доля доступного ополчения, идущая в набег
+  min_men: 150
+  max_targets: 3                         # графств за один поход
+  max_travel_days: 60                    # [оценка] радиус от столицы
+  muster_days: 30
+  ai_chance_per_month: 0.04              # [оценка] ИИ-набежчик: шанс начать поход в месяц (≈ 40 % в год)
+  gold_pressure: 1                       # [ИГРА] шанс ×2 при казне ниже 3 мес. МД12
+
+danegeld:                                # 11 §7.4 «Откуп»
+  base: 4                                # 4 × МД12 жертвы × 1,5^(n−1)
+  growth: 1.5
+  truce_years: 5                         # перемирие от набегов рода на 5 лет
+  ai_max_gold_share: 0.6                 # [оценка] ИИ платит, если откуп ≤ 60 % казны
