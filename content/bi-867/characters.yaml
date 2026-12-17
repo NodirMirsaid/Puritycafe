@@ -1205,7 +1205,7 @@
       reliability: A
       sources:
         - { src: src.asc, locus: "s.a. 878" }
-      note: "Форма эпохи — по ASC (Ingwær). Сагская форма «Ívarr» засвидетельствована позже и в names.period не используется (H-02)"
+      note: "Форма эпохи — по ASC (Ingwær; в рукописи A s.a. 878 — «Inwæres», род. п.: варианты написания по рукописям [проверить]). Сагская форма «Ívarr» засвидетельствована позже и в names.period не используется (H-02)"
     - field: names
       value: "Ímar"
       reliability: C

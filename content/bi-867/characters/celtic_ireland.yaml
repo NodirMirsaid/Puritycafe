@@ -10,7 +10,7 @@
 
 - id: ch.aed_oirdnide
   names:
-    period: { lang: sga, text: "Áed Oirdnide mac Néill" }
+    period: { lang: sga, text: "Áed mac Néill" }
     ru: "Аэд Ойрдниде"
     en: "Áed Oirdnide"
   sex: m
@@ -31,7 +31,7 @@
       reliability: A
       sources:
         - { src: src.au, locus: "s.a. 819 [проверить]" }
-      note: "Прозвище «Ойрдниде» («Помазанный») — в поздней традиции [проверить]"
+      note: "Форма эпохи — по AU («Áed mac Néill»). Прозвище «Ойрдниде» («Помазанный») — из поздней традиции, поэтому только в ru [проверить] (ревью: H-02)"
     - field: death
       value: "0819"
       reliability: A
@@ -68,7 +68,7 @@
       reliability: B
       sources:
         - { src: src.au, locus: "s.a. 843 [проверить]" }
-      note: "Король Миде [проверить титулование в статье AU]"
+      note: "Король Миде; в некрологе AU, возможно, «полукороль Миде» (leth-rí) [проверить титулование в статье AU]"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для генеалогии: отец Маэла Сехнайлла, дед Фланна Синны" }
 
 - id: ch.dungal_osraige
@@ -323,7 +323,7 @@
     ru: "Домналл мак Муйрекайн"
     en: "Domnall mac Muirecáin"
   sex: m
-  birth: { edtf: "XXXX", game: "0851-07-01", rule: inferred, is_assumption: true }
+  birth: { edtf: "[..0864]", game: "0851-07-01", rule: inferred, is_assumption: true }
   death: "0884"
   father: ch.muirecan
   dynasty: dyn.ui_dunlainge
@@ -346,10 +346,10 @@
       sources:
         - { src: src.au, locus: "s.a. 884 [проверить]" }
     - field: birth
-      value: "XXXX"
+      value: "[..0864]"
       reliability: B
       sources:
-        - { src: src.au, locus: "s.a. 884 [проверить]" }
+        - { src: src.au, locus: "s.a. 863, 884 [проверить]" }
       note: "Дата рождения неизвестна; не позже 864 (отец †863). Игровая 851 — король Лейнстера с 871 [проверить] → 871 − 20 (12 §1.4.3)"
     - field: death
       value: "0884"
@@ -460,7 +460,7 @@
       sources:
         - { src: src.au, locus: "s.a. 867 [проверить]" }
         - { src: src.fai, locus: "[проверить]" }
-      note: "Король Лойгиса (Лаигси, ныне Лиишь), входящего в игровое графство Осрайге. Титула нет: отдельного графства Лойгис в карте 867 нет [ИГРА]; когда он стал королём — [проверить]"
+      note: "AU s.a. 867 называет лишь «сына Гайтине» без личного имени; отождествление с Кеннетигом — по FAI и некрологу 903 г. (B). Король Лойгиса (Лаигси, ныне Лиишь), входящего в игровое графство Осрайге. Титула нет: отдельного графства Лойгис в карте 867 нет [ИГРА]; когда он стал королём — [проверить]"
   review: { state: ai_draft, authored_by: "agent:roster-celt" }
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -590,10 +590,10 @@
         - { src: src.au, locus: "s.a. 888 [проверить]" }
     - field: birth
       value: "XXXX"
-      reliability: B
+      reliability: C
       sources:
         - { src: src.au, locus: "s.a. 888 [проверить]" }
-      note: "Дата рождения неизвестна; игровая 862 — король Коннахта с 882 → 882 − 20 (12 §1.4.3). Существование до 1.1.867 выводится из этого (B)"
+      note: "Дата рождения неизвестна; игровая 862 — король Коннахта с 882 → 882 − 20 (12 §1.4.3). Рождение до 1.1.867 прямо не засвидетельствовано: при рождении в 866–867 гг. ему было бы 15–16 лет при воцарении — маловероятно, но возможно (12 §1.4.2 п. 2; ревью: класс C)"
     - field: death
       value: "0888"
       reliability: A
@@ -666,7 +666,7 @@
 
 - id: ch.suairlech
   names:
-    period: { lang: sga, text: "Suairlech ua hEochada" }
+    period: { lang: sga, text: "Suairlech" }
     ru: "Суайрлех"
     en: "Suairlech of Clonard"
   sex: m
@@ -689,7 +689,7 @@
       reliability: A
       sources:
         - { src: src.au, locus: "s.a. 870 [проверить]" }
-      note: "Форма «ua hEochada» — [проверить]"
+      note: "В некрологе AU, по-видимому, с прозвищем «ind Eidnén» [проверить по изданию]; форма «ua hEochada» из черновика удалена ревью как не подтверждённая"
     - field: birth
       value: "XXXX"
       reliability: B

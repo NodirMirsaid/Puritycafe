@@ -168,7 +168,7 @@
       sources:
         - { src: src.ac, locus: "s.a. 904 [проверить]" }
         - { src: src.byt, locus: "s.a. 904 [проверить]" }
-      note: "Убит своими людьми [проверить формулировку и год]"
+      note: "Убит; в латинском тексте AC, по-видимому, «a gentilibus» — «язычниками» (викингами) или, при чтении «a gentilibus suis», «своими людьми»: формулировку и год [проверить] (ревью)"
     - field: father
       value: "ch.rhodri_mawr"
       reliability: B
