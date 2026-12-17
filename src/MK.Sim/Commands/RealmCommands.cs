@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Sim.Balance;
+using MK.Sim.Economy;
 using MK.Sim.State;
 
 namespace MK.Sim.Commands
@@ -198,6 +199,18 @@ namespace MK.Sim.Commands
 
             world.SetTitleHolder(Title, Recipient);
             world.SetLiege(Recipient, Author);
+
+            // A county granted to a real vassal leaves abstract tenure (ADR-S3-01): the named holder replaces the unnamed one.
+            // The county is looked up by its title: county titles of synthetic worlds carry no capital.
+            if (world.Titles.Get(Title).Tier == TitleTier.County)
+            {
+                CountyId county = RealmSetup.CountyOfTitle(world, Title);
+                if (world.Counties.Contains(county))
+                {
+                    world.Counties.Get(county).Tenure = CountyTenure.Direct;
+                }
+            }
+
             ref CharacterRow rec = ref world.Characters.Get(Recipient);
             rec.Flags |= CharacterFlags.Ruler;
             TitleTier tier = world.Titles.Get(Title).Tier;

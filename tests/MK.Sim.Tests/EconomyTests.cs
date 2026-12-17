@@ -214,6 +214,7 @@ public class EconomyTests
         var (w, r) = Realm(2, 7, TitleTier.County, GameDate.FromYmd(1066, 9, 1));
         w.Rulers.Get(r).Gold = Fx.FromInt(40);
         w.Rulers.Get(r).Spearmen = 1;
+        w.Characters.Get(r).Flags |= CharacterFlags.Player; // no budget AI: the treasury only moves with the pulse
         RealmLedger l = Ledger(w, r);
         var sim = new Simulation(w, B);
         sim.CountyYearly.Clear(); // keep development fixed so every month is identical

@@ -37,9 +37,10 @@ public static class Program
           --quiet             do not print the treasury table
           -h, --help          this help
 
-        output: <out>/seed_<seed>.csv  yearly treasury & income by ruler
-                <out>/hashes.csv       world hash per seed and year
-                <out>/summary.txt      hashes per seed + treasury table of independent realms (first seed)
+        output: <out>/seed_<seed>.csv     yearly treasury & income by ruler
+                <out>/economy_<seed>.csv  yearly income/expense breakdown by ruler + check vs 11 §10.2–§10.4 corridors
+                <out>/hashes.csv          world hash per seed and year
+                <out>/summary.txt         hashes per seed + treasury table and balance check of independent realms (first seed)
         """;
 
     private static readonly string[] TierNames = { "landless", "count", "duke", "king", "emperor" };
@@ -126,6 +127,20 @@ public static class Program
             return 1;
         }
 
+        BalanceCorridors? corridors = null;
+        if (File.Exists(Path.Combine(balanceDir, BalanceCorridors.FileName)))
+        {
+            try
+            {
+                corridors = BalanceCorridors.LoadDirectory(balanceDir);
+            }
+            catch (BalanceLoadException ex)
+            {
+                Console.Error.WriteLine("mk-sim: balance: " + ex.Message);
+                return 1;
+            }
+        }
+
         Directory.CreateDirectory(outDir);
         var summary = new StringBuilder();
         var hashes = new StringBuilder("seed,year,date,hash\n");
@@ -141,7 +156,7 @@ public static class Program
             RunResult r;
             try
             {
-                r = RunSeed(load, balance, start, seed, years);
+                r = RunSeed(load, balance, start, corridors, seed, years);
             }
             catch (WorldLoadException ex)
             {
@@ -151,8 +166,8 @@ public static class Program
 
             if (verify)
             {
-                RunResult again = RunSeed(load, balance, start, seed, years);
-                if (again.FinalHash != r.FinalHash || again.Csv != r.Csv)
+                RunResult again = RunSeed(load, balance, start, corridors, seed, years);
+                if (again.FinalHash != r.FinalHash || again.Csv != r.Csv || again.EconomyCsv != r.EconomyCsv)
                 {
                     Console.Error.WriteLine("mk-sim: determinism check failed for seed " + Inv(seed));
                     mismatch = true;
@@ -160,6 +175,7 @@ public static class Program
             }
 
             File.WriteAllText(Path.Combine(outDir, "seed_" + Inv(seed) + ".csv"), r.Csv, new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(outDir, "economy_" + Inv(seed) + ".csv"), r.EconomyCsv, new UTF8Encoding(false));
             hashes.Append(Inv(seed)).Append(",day0,").Append(r.StartDate).Append(",0x").Append(Hex(r.Day0Hash)).Append('\n');
             foreach (var kv in r.YearHashes)
             {
@@ -170,11 +186,11 @@ public static class Program
             first ??= r;
         }
 
-        summary.Append('\n').Append(first!.Table);
+        summary.Append('\n').Append(first!.Table).Append(first.Check);
         File.WriteAllText(Path.Combine(outDir, "hashes.csv"), hashes.ToString(), new UTF8Encoding(false));
         File.WriteAllText(Path.Combine(outDir, "summary.txt"), summary.ToString(), new UTF8Encoding(false));
         Console.Write(quiet ? summary.ToString().Substring(0, summary.ToString().IndexOf(first.Table, StringComparison.Ordinal)) : summary.ToString());
-        Console.WriteLine("written: " + Path.Combine(outDir, "summary.txt") + ", hashes.csv, seed_*.csv");
+        Console.WriteLine("written: " + Path.Combine(outDir, "summary.txt") + ", hashes.csv, seed_*.csv, economy_*.csv");
         return mismatch ? 3 : 0;
     }
 
@@ -187,6 +203,8 @@ public static class Program
         public List<KeyValuePair<int, ulong>> YearHashes = new();
         public string Csv = string.Empty;
         public string Table = string.Empty;
+        public string EconomyCsv = string.Empty;
+        public string Check = string.Empty;
     }
 
     private struct Acc
@@ -199,7 +217,7 @@ public static class Program
         public Fx Net;
     }
 
-    private static RunResult RunSeed(LoadResult load, BalanceTables balance, StartRules start, ulong seed, int years)
+    private static RunResult RunSeed(LoadResult load, BalanceTables balance, StartRules start, BalanceCorridors? corridors, ulong seed, int years)
     {
         LoadedWorld lw = WorldLoader.Build(load, balance, start, new WorldLoadOptions { Seed = seed });
         World w = lw.World;
@@ -207,6 +225,7 @@ public static class Program
         var sim = new Simulation(w, balance);
         GameDate end = GameDate.FromYmd(w.Date.Year + years, 1, 1);
         var acc = new Acc[w.Characters.SlotCount];
+        var eco = new EconomyReport(lw, corridors, seed);
         var csv = new StringBuilder("seed,date,ruler,ruler_name,primary_title,title_name,tier,liege,independent,domain_counties,realm_counties,gold,income_12m,domain_income_12m,vassal_income_12m,paid_to_liege_12m,expenses_12m,net_12m,prestige,piety\n");
 
         // Treasury table: independent realms (no liege) in slot order, gold at each 1 January.
@@ -231,6 +250,7 @@ public static class Program
                 {
                     if (sim.Economy.TryGetLedger(id, out RealmLedger l))
                     {
+                        eco.Add(id, l, sim.BudgetAi.HireSpend(id));
                         ref Acc a = ref acc[id.Index];
                         a.Gross += l.Gross;
                         a.Domain += l.DomainIncome;
@@ -245,6 +265,7 @@ public static class Program
                 {
                     Snapshot(lw, seed, acc, csv, independents, gold, dates);
                     Array.Clear(acc);
+                    eco.CloseYear(independents);
                 }
             }
         }
@@ -254,6 +275,8 @@ public static class Program
         r.YearHashes = sim.YearHashes.ToList();
         r.Csv = csv.ToString();
         r.Table = Table(lw, seed, independents, gold, dates);
+        r.EconomyCsv = eco.Csv;
+        r.Check = eco.Summary(independents);
         return r;
     }
 

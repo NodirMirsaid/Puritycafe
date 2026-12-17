@@ -311,6 +311,12 @@ namespace MK.Sim.State
         /// </summary>
         public Fx DevelopmentProgress;
 
+        /// <summary>Tenure of the county by its title holder (ADR-S3-01): direct domain or abstract holding.</summary>
+        public CountyTenure Tenure;
+
+        /// <summary>Economic region for the era multiplier of development growth (11 §4.6).</summary>
+        public EconomicRegion Region;
+
         /// <summary>Holding in slot <paramref name="slot"/> (0..4).</summary>
         public readonly HoldingId GetHolding(int slot)
         {
@@ -357,6 +363,8 @@ namespace MK.Sim.State
             hash.Append(Garrison);
             hash.Append(FortLevel);
             hash.Append(DevelopmentProgress);
+            hash.Append((byte)Tenure);
+            hash.Append((byte)Region);
         }
     }
 

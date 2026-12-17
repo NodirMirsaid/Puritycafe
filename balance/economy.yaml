@@ -63,7 +63,7 @@ control:
 development:
   base_growth: 0.10                      # 11 §4.6: Б = 0,10 в год
   capital_multiplier: 1.10               # 11 §4.6: столица × 1,10
-  era_multipliers:                       # 11 §4.6: М_эпохи (Европа / Ближний Восток)
+  era_multipliers:                       # 11 §4.6: М_эпохи (Европа / Ближний Восток); столбец — по региону графства (R-06, start_<эра>.yaml)
     - {from: 1, to: 949, europe: 0.8, middle_east: 1.0}
     - {from: 950, to: 1249, europe: 1.4, middle_east: 0.9}
     - {from: 1250, to: 1314, europe: 1.0, middle_east: 0.8}
@@ -78,5 +78,86 @@ price_index:                             # 11 §4.7
     - {from: 1000, value: 1.10}
     - {from: 1150, value: 1.35}
     - {from: 1250, value: 1.50}
-    - {from: 1347, value: 1.70, ramp_years: 0}   # скачок при Чёрной смерти
+    - {from: 1348, value: 1.70, ramp_years: 2}   # R-07: скачок при Чёрной смерти «1348–1350» (текст 11 §4.7): 1,50 → 1,70 за 1348–1350
     - {from: 1400, value: 1.60}
+
+retinue:                                 # дружина, 11 §6.6.1, 05 §14.2
+  limit_by_rank:                         # 11 §2.3, §6.6.1: предел полков Г 2 / Гц 4 / К 7 / И 10 (+ бонусы — позже)
+    count: 2
+    duke: 4
+    king: 7
+    emperor: 10
+  hire_cost_per_regiment:                # 05 §14.2 «Наём (зол.)», × Индекс цен (11 §4.7)
+    spearmen: 60
+    heavy_infantry: 90
+    archers: 55
+    light_cavalry: 75
+    heavy_cavalry: 150
+    siege_engines: 100
+
+construction:                            # 11 §5.1: цена и время уровня, очередь
+  cost_level_1: 80                       # База 80 / 160 / 280 / 450 зол.
+  cost_level_2: 160
+  cost_level_3: 280
+  cost_level_4: 450
+  months_level_1: 12                     # время 1 / 1,5 / 2 / 3 года
+  months_level_2: 18
+  months_level_3: 24
+  months_level_4: 36
+  stewardship_discount_per_point: 0.005  # × (1 − 0,005 × Хозяйство правителя)
+  craft_quarter_discount_per_level: 0.05 # × (1 − 0,05 × ур. Посада в графстве)
+  min_cost_share: 0.60                   # минимум 60 % базы (скидки не опускают цену ниже)
+  queue: 3                               # 3 одновременные стройки на державу (05 §13.5, 11 §5.1)
+
+debt:                                    # 11 §8.1: ступени 0 / −2 / −6 / −12 × МД12
+  debt_md12: 2                           # ниже −2 МД12 — «Долг»
+  insolvency_md12: 6                     # ниже −6 МД12 — «Несостоятельность»
+  limit_md12: 12                         # ниже −12 МД12 — «Предел»
+  scale_min_gross_share: 0.10            # [оценка] масштаб ступеней = max(МД12; 10 % валового дохода/мес): при МД12 ≤ 0 ступени не схлопываются
+  md12_months: 12                        # МД12 — скользящее среднее чистого дохода за 12 месяцев (00, глоссарий)
+
+ceremonies:                              # 11 §6.6.6: торжественные деяния, цена в МД12 плательщика
+  coronation:                            # К: 6 × МД12 + 100 благочестия; И: 10 × МД12 + 200; престиж +200 × (ранг − 2)
+    gold_md12: {count: 0, duke: 0, king: 6, emperor: 10}
+    piety: {count: 0, duke: 0, king: 100, emperor: 200}
+    prestige_per_rank: 200
+    prestige_rank_offset: 2
+  royal_wedding:                         # 2 × МД12; престиж +50 × ранг
+    gold_md12: {count: 2, duke: 2, king: 2, emperor: 2}
+    piety: {count: 0, duke: 0, king: 0, emperor: 0}
+    prestige_per_rank: 50
+    prestige_rank_offset: 0
+  funeral:                               # 1 / 1,5 / 2 / 3 × МД12 по рангу усопшего, платит наследник; престиж +50 × ранг
+    gold_md12: {count: 1, duke: 1.5, king: 2, emperor: 3}
+    piety: {count: 0, duke: 0, king: 0, emperor: 0}
+    prestige_per_rank: 50
+    prestige_rank_offset: 0
+  great_feast:                           # 1,5 × МД12; престиж +30 × ранг
+    gold_md12: {count: 1.5, duke: 1.5, king: 1.5, emperor: 1.5}
+    piety: {count: 0, duke: 0, king: 0, emperor: 0}
+    prestige_per_rank: 30
+    prestige_rank_offset: 0
+
+ai_budget:                               # 11 §12.2 «Бюджетная политика ИИ» (база, без нравов — нравов в ядре ещё нет)
+  reserve_md12: 8                        # целевой резерв 8 МД12
+  construction_share: 0.40               # доля профицита на стройки 40 %
+  construction_share_high_stewardship: 0.55   # при Хозяйстве ≥ 12 — 55 %
+  high_stewardship: 12
+  max_payback_years: 55                  # [оценка] верх коридоров окупаемости 11 §5.3 («≤ 55» для Посада 4)
+  build_lines: market|craft_quarter|farms|church   # линейки с доходом; Гавань — после признака побережья у графства, Дороги — с военным ИИ
+  hire_regiment: spearmen                # [оценка] тип найма ИИ: копейщики (самый дешёвый пехотный полк, 05 §14.2)
+  army_share_target:                     # [оценка] середина коридора «Войско» 11 §10.3: Г 25–35, Гц 25–35, К 20–30, И 15–25 %
+    count: 0.30
+    duke: 0.30
+    king: 0.25
+    emperor: 0.20
+  army_share_max:                        # верх коридора «Войско» 11 §10.3: выше — ИИ распускает полк («не нанимать лишнего»)
+    count: 0.35
+    duke: 0.35
+    king: 0.30
+    emperor: 0.25
+  splendid_above_md12:                   # [оценка] верх коридора казны 11 §10.4 (Г 18, Гц 15, К 12, И 10 МД12): выше — «Блистательный двор» (11 §3.2)
+    count: 18
+    duke: 15
+    king: 12
+    emperor: 10

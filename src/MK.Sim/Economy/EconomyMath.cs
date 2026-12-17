@@ -185,6 +185,189 @@ namespace MK.Sim.Economy
             return gross * e.CourtRate[(int)pomp] * e.CourtRankMultiplier[(int)tier];
         }
 
+        /// <summary>Upkeep of one regiment of <paramref name="kind"/> (11 §6.6.1): <c>ставка × Индекс_цен × М_уклада</c>.</summary>
+        public static Fx RegimentUpkeep(BalanceTables b, RegimentKind kind, Fx priceIndex, int government)
+        {
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            return b.Economy.RetinueUpkeep[(int)kind] * priceIndex * b.Government(government).RetinueGoldMultiplier;
+        }
+
+        /// <summary>Hire cost of one regiment of <paramref name="kind"/> (05 §14.2 × Индекс цен, 11 §4.7).</summary>
+        public static Fx RegimentHireCost(BalanceTables b, RegimentKind kind, Fx priceIndex)
+        {
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            return b.Economy.RetinueHireCost[(int)kind] * priceIndex;
+        }
+
+        /// <summary>
+        /// Price of building level <paramref name="level"/> (11 §5.1):
+        /// <c>База × Индекс_цен × М_рельефа_построек × max(мин; (1 − k₁ × Хозяйство) × (1 − k₂ × ур. Посада))</c>.
+        /// The minimum (60 %) bounds the product of the two discounts.
+        /// </summary>
+        public static Fx ConstructionCost(BalanceTables b, int level, Fx priceIndex, int terrain, int stewardship, int craftQuarterLevel)
+        {
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            if (level < 1 || level > BuildingDef.MaxLevel)
+            {
+                throw new ArgumentOutOfRangeException(nameof(level));
+            }
+
+            EconomyConstants e = b.Economy;
+            Fx discount = (Fx.One - (e.ConstructionStewardshipDiscount * stewardship)) * (Fx.One - (e.ConstructionCraftQuarterDiscount * craftQuarterLevel));
+            discount = Fx.Max(e.ConstructionMinCostShare, discount);
+            return e.ConstructionCost[level - 1] * priceIndex * b.Terrain(terrain).BuildCost * discount;
+        }
+
+        /// <summary>Build time of level <paramref name="level"/> in months (11 §5.1).</summary>
+        public static int ConstructionMonths(EconomyConstants e, int level)
+        {
+            if (e is null)
+            {
+                throw new ArgumentNullException(nameof(e));
+            }
+
+            return e.ConstructionMonths[level - 1];
+        }
+
+        /// <summary>
+        /// Next МД12 (moving average of the monthly recurring net over <see cref="EconomyConstants.Md12Months"/> months):
+        /// <c>МД12 + (net − МД12) / n</c>.
+        /// </summary>
+        public static Fx NextMd12(EconomyConstants e, Fx md12, Fx monthlyNet)
+        {
+            if (e is null)
+            {
+                throw new ArgumentNullException(nameof(e));
+            }
+
+            return md12 + ((monthlyNet - md12) / e.Md12Months);
+        }
+
+        /// <summary>
+        /// Scale of the debt stages (11 §8.1 «× МД12»): <c>max(МД12; k × валовый доход/мес)</c>. The lower bound keeps the
+        /// stages meaningful for a realm whose МД12 is zero or negative [оценка].
+        /// </summary>
+        public static Fx DebtScale(EconomyConstants e, Fx md12, Fx monthlyGross)
+        {
+            if (e is null)
+            {
+                throw new ArgumentNullException(nameof(e));
+            }
+
+            return Fx.Max(md12, e.DebtScaleMinGrossShare * Fx.Max(Fx.Zero, monthlyGross));
+        }
+
+        /// <summary>Debt stage of a treasury (11 §8.1): thresholds 0 / −2 / −6 / −12 × <paramref name="scale"/>.</summary>
+        public static DebtStage DebtStageOf(EconomyConstants e, Fx gold, Fx scale)
+        {
+            if (e is null)
+            {
+                throw new ArgumentNullException(nameof(e));
+            }
+
+            if (gold >= Fx.Zero)
+            {
+                return DebtStage.None;
+            }
+
+            Fx debt = -gold;
+            if (debt > e.DebtStageLimitMd12 * scale)
+            {
+                return DebtStage.Limit;
+            }
+
+            if (debt > e.DebtStageInsolvencyMd12 * scale)
+            {
+                return DebtStage.Insolvency;
+            }
+
+            return debt > e.DebtStageDebtMd12 * scale ? DebtStage.Debt : DebtStage.Empty;
+        }
+
+        /// <summary>Order of court splendour: modest 0 &lt; proper 1 &lt; splendid 2.</summary>
+        public static int PompRank(CourtPomp pomp) => pomp == CourtPomp.Modest ? 0 : (pomp == CourtPomp.Proper ? 1 : 2);
+
+        /// <summary>
+        /// True when <paramref name="holding"/> is in the personal domain of <paramref name="ruler"/>: the county title is
+        /// held by the ruler in direct tenure and the holding has no other owner.
+        /// </summary>
+        public static bool IsDomainHolding(World world, CharacterId ruler, HoldingId holding)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (!world.Holdings.Contains(holding))
+            {
+                return false;
+            }
+
+            ref HoldingRow h = ref world.Holdings.Get(holding);
+            if (h.Kind == HoldingKind.Empty || !world.Counties.Contains(h.County))
+            {
+                return false;
+            }
+
+            ref CountyRow c = ref world.Counties.Get(h.County);
+            if (c.Tenure != CountyTenure.Direct || !world.Titles.Contains(c.Title))
+            {
+                return false;
+            }
+
+            CharacterId holder = world.Titles.Get(c.Title).Holder;
+            return holder == ruler && (h.Owner.IsNone || h.Owner == ruler);
+        }
+
+        /// <summary>Highest level of the craft quarter (<c>craft_quarter</c>) in any holding of the county; 0 without one.</summary>
+        public static int CraftQuarterLevel(World world, BalanceTables b, in CountyRow county)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            int line = b.CraftQuarterLine;
+            int best = 0;
+            for (int s = 0; s < CountyRow.HoldingSlots && line >= 0; s++)
+            {
+                HoldingId hid = county.GetHolding(s);
+                if (!world.Holdings.Contains(hid))
+                {
+                    continue;
+                }
+
+                ref HoldingRow h = ref world.Holdings.Get(hid);
+                for (int k = 0; k < HoldingRow.BuildingSlots; k++)
+                {
+                    ushort packed = h.GetBuilding(k);
+                    if ((packed & 0xFF) > 0 && (packed >> 8) == line)
+                    {
+                        best = Math.Max(best, packed & 0xFF);
+                    }
+                }
+            }
+
+            return best;
+        }
+
         /// <summary>Monthly prestige (11 §3.3): rank income plus the court bonus per rank point.</summary>
         public static Fx MonthlyPrestige(EconomyConstants e, CourtPomp pomp, TitleTier tier)
         {

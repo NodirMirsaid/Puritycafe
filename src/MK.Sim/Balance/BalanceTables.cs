@@ -36,6 +36,14 @@ namespace MK.Sim.Balance
             }
 
             Holdings = holdings;
+            CraftQuarterLine = -1;
+            for (int i = 0; i < buildings.Count; i++)
+            {
+                if (string.Equals(buildings[i].Id, "craft_quarter", StringComparison.Ordinal))
+                {
+                    CraftQuarterLine = i;
+                }
+            }
         }
 
         private readonly HoldingTypeDef?[] _holdingByKind;
@@ -76,6 +84,9 @@ namespace MK.Sim.Balance
 
         /// <summary>Government index by id (e.g. <c>feudal</c>); throws when unknown.</summary>
         public int GovernmentIndex(string id) => IndexOf(Governments, id, g => g.Id);
+
+        /// <summary>Index of the craft quarter line (<c>craft_quarter</c>, 11 §5.1: −5 % building price per level); −1 when absent.</summary>
+        public int CraftQuarterLine { get; }
 
         private static int IndexOf<T>(IReadOnlyList<T> list, string id, Func<T, string> key)
         {
@@ -201,20 +212,124 @@ namespace MK.Sim.Balance
             return prev + ((s.Value - prev) * elapsed / s.RampYears);
         }
 
-        /// <summary>Era multiplier of development growth for <paramref name="year"/> (1 when no era covers it).</summary>
-        public Fx EraGrowthAt(int year)
+        /// <summary>Era multiplier of development growth for <paramref name="year"/> in Europe (1 when no era covers it).</summary>
+        public Fx EraGrowthAt(int year) => EraGrowthAt(year, EconomicRegion.Europe);
+
+        /// <summary>
+        /// Era multiplier of development growth for <paramref name="year"/> in <paramref name="region"/> (11 §4.6:
+        /// columns «Европа» and «Ближний Восток, Сев. Африка»); 1 when no era covers the year.
+        /// </summary>
+        public Fx EraGrowthAt(int year, EconomicRegion region)
         {
             IReadOnlyList<EraGrowth> eras = EraGrowth;
             for (int i = 0; i < eras.Count; i++)
             {
                 if (eras[i].FromYear <= year && year <= eras[i].ToYear)
                 {
-                    return eras[i].Europe;
+                    return region == EconomicRegion.MiddleEast ? eras[i].MiddleEast : eras[i].Europe;
                 }
             }
 
             return Fx.One;
         }
+
+        /// <summary>Retinue regiment limit by tier (11 §2.3, §6.6.1), index = <see cref="TitleTier"/>.</summary>
+        public int[] RetinueLimit { get; set; } = new int[5];
+
+        /// <summary>Hire cost of one regiment by <see cref="RegimentKind"/> before the price index (05 §14.2).</summary>
+        public Fx[] RetinueHireCost { get; set; } = new Fx[6];
+
+        /// <summary>Base construction cost of building levels 1..4 (index 0..3), 11 §5.1.</summary>
+        public Fx[] ConstructionCost { get; set; } = new Fx[4];
+
+        /// <summary>Construction time of building levels 1..4 in months (index 0..3), 11 §5.1.</summary>
+        public int[] ConstructionMonths { get; set; } = new int[4];
+
+        /// <summary>Construction discount per point of the ruler's stewardship (11 §5.1: 0.005).</summary>
+        public Fx ConstructionStewardshipDiscount { get; set; }
+
+        /// <summary>Construction discount per level of the craft quarter in the county (11 §5.1: 0.05).</summary>
+        public Fx ConstructionCraftQuarterDiscount { get; set; }
+
+        /// <summary>Lower bound of the discount factor (11 §5.1: 60 % of the base).</summary>
+        public Fx ConstructionMinCostShare { get; set; }
+
+        /// <summary>Simultaneous construction projects per realm (11 §5.1: 3), at most <see cref="RulerRow.ConstructionSlots"/>.</summary>
+        public int ConstructionQueue { get; set; }
+
+        /// <summary>Debt stage «Долг» starts below −this × МД12 (11 §8.1: 2).</summary>
+        public Fx DebtStageDebtMd12 { get; set; }
+
+        /// <summary>Debt stage «Несостоятельность» starts below −this × МД12 (11 §8.1: 6).</summary>
+        public Fx DebtStageInsolvencyMd12 { get; set; }
+
+        /// <summary>Debt limit below −this × МД12 (11 §8.1: 12).</summary>
+        public Fx DebtStageLimitMd12 { get; set; }
+
+        /// <summary>Lower bound of the debt scale as a share of monthly gross income ([оценка]: МД12 may be ≤ 0).</summary>
+        public Fx DebtScaleMinGrossShare { get; set; }
+
+        /// <summary>Window of the МД12 moving average in months (12).</summary>
+        public int Md12Months { get; set; } = 12;
+
+        /// <summary>Ceremonies (11 §6.6.6) by <see cref="CeremonyKind"/>.</summary>
+        public CeremonyDef[] Ceremonies { get; set; } = new CeremonyDef[4];
+
+        /// <summary>AI budget policy (11 §12.2).</summary>
+        public AiBudgetRules AiBudget { get; set; } = new AiBudgetRules();
+    }
+
+    /// <summary>A ceremony of 11 §6.6.6: gold cost in МД12 of the payer, piety cost and prestige by tier.</summary>
+    public sealed class CeremonyDef
+    {
+        /// <summary>Gold cost in МД12 of the payer, index = <see cref="TitleTier"/> of the ceremony's rank.</summary>
+        public Fx[] GoldMd12 { get; set; } = new Fx[5];
+
+        /// <summary>Piety cost, index = <see cref="TitleTier"/>.</summary>
+        public Fx[] Piety { get; set; } = new Fx[5];
+
+        /// <summary>Prestige gained per rank point above <see cref="PrestigeRankOffset"/>.</summary>
+        public Fx PrestigePerRank { get; set; }
+
+        /// <summary>Rank offset of the prestige gain: <c>prestige = per_rank × (rank − offset)</c>, not below 0.</summary>
+        public int PrestigeRankOffset { get; set; }
+    }
+
+    /// <summary>AI budget policy constants (11 §12.2) and the AI's guards from 11 §10.3–§10.4.</summary>
+    public sealed class AiBudgetRules
+    {
+        /// <summary>Target reserve in МД12 (8).</summary>
+        public Fx ReserveMd12 { get; set; }
+
+        /// <summary>Share of the monthly surplus that may go to construction payments (0.40).</summary>
+        public Fx ConstructionShare { get; set; }
+
+        /// <summary>The share for a steward of at least <see cref="HighStewardship"/> (0.55).</summary>
+        public Fx ConstructionShareHighStewardship { get; set; }
+
+        /// <summary>Stewardship threshold of <see cref="ConstructionShareHighStewardship"/> (12).</summary>
+        public int HighStewardship { get; set; }
+
+        /// <summary>Longest accepted payback of a building in years (11 §5.3).</summary>
+        public Fx MaxPaybackYears { get; set; }
+
+        /// <summary>Building lines the AI considers, by index in <see cref="BalanceTables.Buildings"/> (resolved after loading).</summary>
+        public int[] BuildLines { get; set; } = Array.Empty<int>();
+
+        /// <summary>Building line ids the AI considers (as written in economy.yaml).</summary>
+        public string[] BuildLineIds { get; set; } = Array.Empty<string>();
+
+        /// <summary>Regiment type the AI hires.</summary>
+        public RegimentKind HireRegiment { get; set; }
+
+        /// <summary>Target share of gross income spent on the retinue, by tier (11 §10.3).</summary>
+        public Fx[] ArmyShareTarget { get; set; } = new Fx[5];
+
+        /// <summary>Maximum share of gross income spent on the retinue, by tier (11 §10.3).</summary>
+        public Fx[] ArmyShareMax { get; set; } = new Fx[5];
+
+        /// <summary>Treasury in МД12 above which the AI holds a splendid court, by tier (11 §10.4, §3.2).</summary>
+        public Fx[] SplendidAboveMd12 { get; set; } = new Fx[5];
     }
 
     /// <summary>Price index step (11 §4.7).</summary>
@@ -335,5 +450,11 @@ namespace MK.Sim.Balance
 
         /// <summary>Gold multiplier of retinue upkeep (tribal 0.7).</summary>
         public Fx RetinueGoldMultiplier { get; set; }
+
+        /// <summary>Lowest court splendour allowed (11 §6.6.4: chancery — «Достойный»).</summary>
+        public CourtPomp CourtMinimum { get; set; } = CourtPomp.Modest;
+
+        /// <summary>Highest building level this government may build (11 §5.2: tribal and nomadic — 1).</summary>
+        public int MaxBuildingLevel { get; set; } = BuildingDef.MaxLevel;
     }
 }
