@@ -64,6 +64,7 @@
   sex: f
   birth: "XXXX"
   death: { edtf: "[..0856]", game: "0855-07-01", rule: inferred, is_assumption: true }
+  father: ch.oslac
   spouses:
     - { id: ch.aethelwulf, type: marriage, reliability: A }
   culture: anglo_saxon
@@ -92,6 +93,12 @@
       reliability: A
       sources:
         - { src: src.asser, locus: "гл. 2" }
+    - field: father
+      value: "ch.oslac"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 2" }
+      note: "«filia Oslac, famosi pincernae Æthelwulfi regis»; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии" }
 
 - id: ch.cinaed_mac_ailpin
@@ -102,6 +109,7 @@
   sex: m
   birth: "XXXX"
   death: "0858"
+  father: ch.alpin
   dynasty: dyn.alpin
   culture: pictish_gaelic
   faith: chr_united
@@ -130,6 +138,12 @@
         - { src: src.au, locus: "s.a. 858" }
         - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
       note: "Умер во дворце Фортевиот (CKA)"
+    - field: father
+      value: "ch.alpin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 858" }
+      note: "Патроним «mac Ailpín» в некрологе AU; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии; основатель рода Альпинидов" }
 
 - id: ch.merfyn_frych
@@ -140,6 +154,7 @@
   sex: m
   birth: "XXXX"
   death: "0844"
+  mother: ch.etthil
   dynasty: dyn.merfyn
   culture: welsh
   faith: chr_united
@@ -167,6 +182,12 @@
       reliability: A
       sources:
         - { src: src.ac, locus: "s.a. 844" }
+    - field: mother
+      value: "ch.etthil"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "№ 1 [проверить номер]" }
+      note: "«Mermin map Etthil merch Cinnan» — Харлейские генеалогии ведут род по матери. Отец Гуриад — только по поздним генеалогиям (12 §1.3.3), в пакет не внесён; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии; эпоним Мервинидов" }
 
 - id: ch.niall_caille
@@ -2483,6 +2504,7 @@
   sex: m
   birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
   death: "0868"
+  father: ch.conaing_mac_flainn
   dynasty: dyn.sil_aedo_slaine
   culture: irish
   faith: chr_united
@@ -2520,6 +2542,12 @@
       sources:
         - { src: src.au, locus: "s.a. 868" }
       note: "Король Бреги"
+    - field: father
+      value: "ch.conaing_mac_flainn"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "Патроним «mac Conaing» в AU; тождество отца с королём Бреги Конайнгом мак Флайнном (†849) — по генеалогиям [B, проверить по CGH]; связь добавлена потоком s4/places-gen, класс снижен ревью"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - id: ch.cerball

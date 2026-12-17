@@ -15,6 +15,7 @@
   sex: m
   birth: "XXXX"
   death: "0862"
+  father: ch.alpin
   dynasty: dyn.alpin
   culture: pictish_gaelic
   faith: chr_united
@@ -38,7 +39,13 @@
         - { src: src.au, locus: "s.a. 862" }
         - { src: src.cka, locus: "[проверить]" }
       note: "Король пиктов (858–862), брат Кинаэда мак Айлпина; преемник — племянник Константин"
-  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для кодекса: предшественник Константина I. Отец (Альпин) в пакет не включён: данные о нём только поздние" }
+    - field: father
+      value: "ch.alpin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+      note: "Патроним «mac Ailpín» в некрологе AU; связь добавлена потоком s4/places-gen"
+  review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для кодекса: предшественник Константина I. Отец Айлпин (ch.alpin) внесён s4/places-gen только как отец по патрониму AU; поздние сведения о нём не используются" }
 
 - id: ch.domnall_mac_causantin
   names:
@@ -101,6 +108,7 @@
   sex: m
   birth: "XXXX"
   death: "[0854,0855]"
+  father: ch.cadell_powys
   dynasty: dyn.powys
   culture: welsh
   faith: chr_united
@@ -124,6 +132,12 @@
       sources:
         - { src: src.ac, locus: "s.a. 854 [проверить]" }
       note: "Последний король Поуиса из своего дома, умер в Риме; после этого Поуис — под властью Родри (B)"
+    - field: father
+      value: "ch.cadell_powys"
+      reliability: A
+      sources:
+        - { src: src.eliseg, locus: "строки 1–3 [проверить строку]" }
+      note: "«Concenn filius Cattell» — столп Элисега; связь добавлена потоком s4/places-gen"
   review: { state: ai_draft, authored_by: "agent:roster-celt", notes: "Мёртвая запись для кодекса: объясняет держание Поуиса Родри (cty.powys)" }
 
 - id: ch.merfyn_ap_rhodri

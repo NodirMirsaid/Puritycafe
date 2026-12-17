@@ -1016,3 +1016,118 @@
   edition_policy: "Локус — страница журнала"
   licence_note: "Под охраной авторского права"
   review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --- added by s4/places-gen ---
+# Места bi-867 (бурги, монастыри, лонгфорты, места битв и собраний) и мёртвые записи для генеалогии (поток s4/places-gen).
+# Только реально существующие издания и работы; выходные данные приведены по памяти агента (сеть к каталогам закрыта) —
+# историк сверяет их при переводе записей из ai_draft. Локусы на эти работы в пакете в основном «[проверить]».
+
+- id: src.hill1981
+  class: R
+  title_orig: "David Hill, An Atlas of Anglo-Saxon England (Oxford: Blackwell, 1981)"
+  title_ru: "Д. Хилл, «Атлас англосаксонской Англии» (1981)"
+  composed: "1981"
+  coverage: { region: ["Англия 700–1066"] }
+  bias_ru: "Карты походов, бургов, монастырей и мест собраний; отождествления спорных мест (Эсцесдун, Меретун, Этандун) — мнение автора на 1981 г., часть пересмотрена позднее"
+  edition_policy: "Локус — номер карты"
+  licence_note: "Под охраной авторского права; используются только факты (отождествление места)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.abels1998
+  class: S
+  title_orig: "Richard Abels, Alfred the Great: War, Kingship and Culture in Anglo-Saxon England (London: Longman, 1998)"
+  title_ru: "Р. Эйбелс, «Альфред Великий: война, королевская власть и культура в англосаксонской Англии» (1998)"
+  composed: "1998"
+  coverage: { region: ["Уэссекс 850–900"] }
+  bias_ru: "Военно-политическая биография; обсуждает отождествление мест битв 871–878 гг. и честно отмечает спорные (Эсцесдун, Меретун, Кинвит, Экгбрихтесстан)"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.blair2005
+  class: S
+  title_orig: "John Blair, The Church in Anglo-Saxon Society (Oxford: Oxford University Press, 2005)"
+  title_ru: "Дж. Блэр, «Церковь в англосаксонском обществе» (2005)"
+  composed: "2005"
+  coverage: { region: ["Англия 600–1100"] }
+  bias_ru: "Модель «минстеров»; для IX в. подчёркивает обмирщение и упадок общин, поэтому «существование монастыря в 867 г.» по нему — часто B"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.knowles_hadcock1971
+  class: R
+  title_orig: "David Knowles, R. Neville Hadcock, Medieval Religious Houses: England and Wales, 2nd ed. (London: Longman, 1971)"
+  title_ru: "Д. Ноулз, Р. Н. Хэдкок, «Средневековые религиозные дома: Англия и Уэльс» (2-е изд., 1971)"
+  composed: "1971"
+  coverage: { region: ["Англия и Уэльс 600–1540"] }
+  bias_ru: "Справочник обителей с датами основания и упадка; ранние (до 900 г.) даты часто по поздней монастырской традиции — проверять по первичным источникам"
+  edition_policy: "Локус — страница и название обители"
+  licence_note: "Под охраной авторского права; используются только факты"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.hadley_richards2016
+  class: S
+  title_orig: "D. M. Hadley, J. D. Richards et al., «The Winter Camp of the Viking Great Army, AD 872–3, Torksey, Lincolnshire», The Antiquaries Journal 96 (2016), 23–67"
+  title_ru: "Д. Хэдли, Дж. Ричардс и др., «Зимний лагерь Великого войска 872–873 гг. в Торкси (Линкольншир)» (2016)"
+  composed: "2016"
+  coverage: { region: ["Линдси, 872–873"] }
+  bias_ru: "Археологическое исследование (металлодетекторные находки, геофизика); отождествление лагеря ASC с Торкси — по находкам, площадь лагеря — реконструкция авторов"
+  edition_policy: "Локус — страница журнала"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.felix_vg
+  class: P1/P2
+  title_orig: "Felix, Vita sancti Guthlaci; ed. and trans. Bertram Colgrave, Felix's Life of Saint Guthlac (Cambridge: Cambridge University Press, 1956)"
+  title_ru: "Феликс, «Житие святого Гутлака» (VIII в.; изд. Б. Колгрейва, 1956)"
+  composed: "≈ 730–749, Восточная Англия"
+  coverage: { region: ["Фены Мерсии и Восточной Англии VIII в."] }
+  bias_ru: "Агиография, написанная для короля Эльфвальда; для 867 г. — только форма топонима и факт обители Гутлака в Кругланде"
+  edition_policy: "Локус — глава по изданию Колгрейва"
+  licence_note: "Оригинал — PD; перевод Колгрейва под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.haddan_stubbs1869
+  class: P2
+  title_orig: "A. W. Haddan, W. Stubbs (eds.), Councils and Ecclesiastical Documents relating to Great Britain and Ireland, 3 vols. (Oxford: Clarendon Press, 1869–1878)"
+  title_ru: "А. Хэддан, У. Стаббс (изд.), «Соборы и церковные документы Великобритании и Ирландии», т. I–III (1869–1878)"
+  composed: "1869"
+  coverage: { region: ["Британия до 1066 (т. I — бритты и Корнуолл; т. III — англосаксонская церковь, соборы Клофесхо)"] }
+  bias_ru: "Свод текстов XIX в.: включает и подложные документы, комментарии устарели; использовать как источник текста (например, исповедание епископа Кенстека), датировки — по новым изданиям"
+  edition_policy: "Локус — том и страница"
+  licence_note: "PD"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.redknap_lewis2007
+  class: P2
+  title_orig: "Mark Redknap, John M. Lewis, A Corpus of Early Medieval Inscribed Stones and Stone Sculpture in Wales, vol. I: Breconshire, Glamorgan, Monmouthshire, Radnorshire and geographically contiguous areas of Herefordshire and Shropshire (Cardiff: University of Wales Press, 2007)"
+  title_ru: "М. Редкнап, Дж. Льюис, «Корпус раннесредневековых надписей и скульптуры Уэльса», т. I (2007)"
+  composed: "2007"
+  coverage: { region: ["Юго-Восточный Уэльс"] }
+  bias_ru: "Научный корпус надписей с чтениями и датировками; датировки по палеографии и стилю — приблизительные (± полвека)"
+  edition_policy: "Локус — шифр памятника по корпусу (G, B, M…)"
+  licence_note: "Под охраной авторского права; используются чтения надписей (PD) и факты"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.jenkins_owen1983
+  class: S
+  title_orig: "Dafydd Jenkins, Morfydd E. Owen, «The Welsh Marginalia in the Lichfield Gospels, Part I», Cambridge Medieval Celtic Studies 5 (1983), 37–66"
+  title_ru: "Д. Дженкинс, М. Оуэн, «Валлийские маргиналии в Личфилдском Евангелии», ч. I (1983)"
+  composed: "1983"
+  coverage: { region: ["Истрад-Тиви, VIII–IX вв."] }
+  bias_ru: "Издание и разбор записей на полях Евангелия, бывшего в Лландейло-Ваур; датировка записей — по палеографии"
+  edition_policy: "Локус — страница журнала и номер записи"
+  licence_note: "Под охраной авторского права; используются факты"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.cowan_easson1976
+  class: R
+  title_orig: "Ian B. Cowan, David E. Easson, Medieval Religious Houses: Scotland, 2nd ed. (London: Longman, 1976)"
+  title_ru: "Я. Коуэн, Д. Изсон, «Средневековые религиозные дома: Шотландия» (2-е изд., 1976)"
+  composed: "1976"
+  coverage: { region: ["Шотландия 600–1560"] }
+  bias_ru: "Справочник обителей; раздел о раннегэльских (кульдейских) общинах краток и опирается на поздние сведения — для IX в. проверять по анналам"
+  edition_policy: "Локус — страница и название обители"
+  licence_note: "Под охраной авторского права; используются только факты"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }

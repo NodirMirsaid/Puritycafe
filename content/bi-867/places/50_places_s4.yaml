@@ -1,0 +1,1777 @@
+# Места пакета bi-867, кроме центров графств (поток s4/places-gen; 12 §5.1 «бурги, монастыри, лонгфорты, места битв и соборов», §5.6).
+# Каждое место засвидетельствовано источником эпохи; форма эпохи — по источнику (names[].src). Класс локализации
+# (location_reliability): A — место известно; B — отождествление общепринято, но не бесспорно; C — место не установлено.
+# lonlat — [долгота, широта] десятичными строками (читаются как Fx, без float): современная точка памятника или
+# поселения, округлённая до ≈ 0,001–0,01° (≤ 1 км), по памяти агента; GIS сверяет точку по засвидетельствованному месту
+# (12 §3.5 R9). У мест класса C точка не ставится (lonlat: null), привязка только к графству (12 §4.2.5) или ни к чему.
+# «Существование в 867 г.»: многие обители известны по Беде (VII–VIII вв.), а о IX в. источники молчат — тогда
+# утверждение existence имеет класс B или C и это сказано в note. Все записи — ai_draft (agent:places-gen).
+
+- id: plc.winchester_old_minster
+  type: monastery
+  names:
+    - { lang: ang, text: "cirice on Wintanceastre", src: src.asc, reliability: A }
+    - { lang: ru, text: "Олд-Минстер (кафедральная церковь Винчестера)", modern: true }
+  county: cty.winchester
+  location_reliability: A
+  lonlat: ["-1.3133", "51.0607"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 648" }
+        - { src: src.blair2005, locus: "[проверить страницу]" }
+      note: "Кафедральная церковь Петра и Павла, построенная при Кенвале (ASC s.a. 648); имя «Ealdmynster» — только после основания Нового минстера (901), поэтому как форма эпохи не используется; усыпальница королей Уэссекса (Этельвульф — ASC s.a. 855 [проверить])"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.wimborne
+  type: monastery
+  names:
+    - { lang: ang, text: "Winburna", src: src.asc, reliability: A }
+    - { lang: ru, text: "Уимборн", modern: true }
+  county: cty.dorchester
+  location_reliability: A
+  lonlat: ["-1.9870", "50.7990"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 718" }
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Обитель Кутбург (ASC s.a. 718); здесь погребён Этельред I (ASC s.a. 871) — место цепочки H-01"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.wareham
+  type: monastery
+  names:
+    - { lang: ang, text: "Werham", src: src.asc, reliability: A }
+    - { lang: ru, text: "Уэрем", modern: true }
+  county: cty.dorchester
+  location_reliability: A
+  lonlat: ["-2.1110", "50.6870"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+        - { src: src.asser, locus: "гл. 49" }
+      note: "Женская обитель («monasterium sanctimonialium», Ассер) и укреплённое место, занятое войском в 876 г.; бургом стал позже (Burghal Hidage)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.swanage
+  type: settlement
+  names:
+    - { lang: ang, text: "Swanawic", src: src.asc, reliability: A }
+    - { lang: ru, text: "Суонидж", modern: true }
+  county: cty.dorchester
+  location_reliability: A
+  lonlat: ["-1.9580", "50.6080"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 877" }
+      note: "У Сванавика в бурю погибли 120 кораблей датского флота (ASC s.a. 877)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.glastonbury
+  type: monastery
+  names:
+    - { lang: ang, text: "Glæstingabyrig", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Гластонбери", modern: true }
+  county: cty.somerton
+  location_reliability: A
+  lonlat: ["-2.7160", "51.1460"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "ранние грамоты Гластонбери (S 238 и др.) [проверить номера]" }
+        - { src: src.blair2005, locus: "[проверить страницу]" }
+        - { src: src.knowles_hadcock1971, locus: "Glastonbury [проверить страницу]" }
+      note: "Обитель существует с VII в. (пожалования Ине); для IX в. — упадок общины, но не прекращение (B для состояния в 867 г.)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.bath
+  type: monastery
+  names:
+    - { lang: ang, text: "Baþanceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Бат", modern: true }
+  county: cty.somerton
+  location_reliability: A
+  lonlat: ["-2.3590", "51.3810"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 577" }
+        - { src: src.sawyer1968, locus: "S 51 [проверить]" }
+      note: "Римский город; минстер с конца VII в. (грамота S 51 [проверить]); в VIII–IX вв. — под властью Мерсии"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.athelney
+  type: burh
+  names:
+    - { lang: ang, text: "Æþelingaeigg", src: src.asc, reliability: A }
+    - { lang: la, text: "Æthelingaeg", src: src.asser, reliability: A }
+    - { lang: ru, text: "Этелни", modern: true }
+  county: cty.somerton
+  location_reliability: A
+  lonlat: ["-2.9340", "51.0590"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 55, 92" }
+      note: "Остров среди болот, где Альфред в 878 г. построил укрепление («geweorc»); монастырь основан позже (Ассер, гл. 92)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.aller
+  type: settlement
+  names:
+    - { lang: ang, text: "Alor", src: src.asc, reliability: A }
+    - { lang: ru, text: "Аллер", modern: true }
+  county: cty.somerton
+  location_reliability: A
+  lonlat: ["-2.8510", "51.0460"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+      note: "Крещение Гутрума, восприемник — Альфред (ASC s.a. 878)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.wedmore
+  type: settlement
+  names:
+    - { lang: ang, text: "Weþmor", src: src.asc, reliability: A }
+    - { lang: ru, text: "Уэдмор", modern: true }
+  county: cty.somerton
+  location_reliability: A
+  lonlat: ["-2.8110", "51.2270"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+      note: "Королевская усадьба: снятие хрисмы Гутрума (ASC s.a. 878); упомянута в завещании Альфреда"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.cheddar
+  type: settlement
+  names:
+    - { lang: ang, text: "Ceodre", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Чеддар", modern: true }
+  county: cty.somerton
+  location_reliability: B
+  lonlat: ["-2.7790", "51.2760"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+        - { src: src.watts2004, locus: "Cheddar" }
+      note: "Королевская усадьба в завещании Альфреда (880-е); существование усадьбы в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.chippenham
+  type: settlement
+  names:
+    - { lang: ang, text: "Cippanhamm", src: src.asc, reliability: A }
+    - { lang: la, text: "Cippanhamm", src: src.asser, reliability: A }
+    - { lang: ru, text: "Чиппенхем", modern: true }
+  county: cty.wilton
+  location_reliability: A
+  lonlat: ["-2.1160", "51.4590"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 9" }
+        - { src: src.asc, locus: "s.a. 878" }
+      note: "Королевская усадьба («villa regia»): свадьба Этельсвит и Бургреда (853, Ассер); внезапное нападение войска в январе 878 г. (ASC)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.bedwyn
+  type: settlement
+  names:
+    - { lang: ang, text: "Bedewinde", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Бедуин", modern: true }
+  county: cty.wilton
+  location_reliability: B
+  lonlat: ["-1.5960", "51.3800"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+        - { src: src.watts2004, locus: "Bedwyn" }
+      note: "Королевская усадьба в завещании Альфреда; существование в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.malmesbury
+  type: monastery
+  names:
+    - { lang: la, text: "Maildubi urbs", src: src.bede, reliability: A }
+    - { lang: ang, text: "Mealdelmesbyrig", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Малмсбери", modern: true }
+  county: cty.wilton
+  location_reliability: A
+  lonlat: ["-2.0980", "51.5850"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE V.18" }
+        - { src: src.knowles_hadcock1971, locus: "Malmesbury [проверить страницу]" }
+      note: "Обитель Альдхельма (VII в.); состояние общины в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.edington
+  type: battle_site
+  names:
+    - { lang: ang, text: "Eþandun", src: src.asc, reliability: A }
+    - { lang: la, text: "Ethandun", src: src.asser, reliability: A }
+    - { lang: ru, text: "Эдингтон (Этандун)", modern: true }
+  county: cty.wilton
+  location_reliability: B
+  lonlat: ["-2.1060", "51.2770"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 56" }
+      note: "Победа Альфреда над Гутрумом в мае 878 г."
+    - field: lonlat
+      value: "-2.1060, 51.2770"
+      reliability: B
+      sources:
+        - { src: src.hill1981, locus: "карта походов 878 г. [проверить номер]" }
+        - { src: src.abels1998, locus: "гл. 5 [проверить страницу]" }
+      note: "Отождествление с Эдингтоном (Уилтшир) принято большинством; альтернатива — Эдингтон в Сомерсете (Полденские холмы)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.ecgbryhtesstan
+  type: council_site
+  names:
+    - { lang: ang, text: "Ecgbryhtesstan", src: src.asc, reliability: A }
+    - { lang: ru, text: "Камень Экгберхта", modern: true }
+  county: cty.wilton
+  location_reliability: C
+  lonlat: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+      note: "Место сбора ополчения Сомерсета, Уилтшира и Гэмпшира «к востоку от Селвуда» перед Этандуном (878)"
+    - field: lonlat
+      value: "null"
+      reliability: C
+      sources:
+        - { src: src.abels1998, locus: "гл. 5 [проверить страницу]" }
+        - { src: src.hill1981, locus: "[проверить номер карты]" }
+      note: "Точное место неизвестно (предлагались окрестности Кингстон-Деверилла, Пенселвуда, Бортона) — точка не ставится, привязка только к графству (12 §4.2.5)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.iglea
+  type: council_site
+  names:
+    - { lang: ang, text: "Iglea", src: src.asc, reliability: A }
+    - { lang: la, text: "Aecglea", src: src.asser, reliability: A }
+    - { lang: ru, text: "Иглеа", modern: true }
+  county: cty.wilton
+  location_reliability: C
+  lonlat: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 55" }
+      note: "Лагерь войска Альфреда на ночь перед Этандуном (878)"
+    - field: lonlat
+      value: "null"
+      reliability: C
+      sources:
+        - { src: src.abels1998, locus: "гл. 5 [проверить страницу]" }
+      note: "Место спорно (Эли-Оук у Саттон-Вени и др.) — точка не ставится"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.basing
+  type: battle_site
+  names:
+    - { lang: ang, text: "Basengas", src: src.asc, reliability: A }
+    - { lang: ru, text: "Бейзинг", modern: true }
+  county: cty.winchester
+  location_reliability: A
+  lonlat: ["-1.0450", "51.2710"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 40" }
+      note: "Поражение Этельреда I и Альфреда от датчан (871)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.hamtun
+  type: settlement
+  names:
+    - { lang: ang, text: "Hamtun", src: src.asc, reliability: A }
+    - { lang: ru, text: "Саутгемптон (Хамвик)", modern: true }
+  county: cty.winchester
+  location_reliability: A
+  lonlat: ["-1.3920", "50.9060"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 840" }
+        - { src: src.watts2004, locus: "Southampton" }
+      note: "Торговое поселение (эмпорий Хамвик); элдормен Вульфхерд разбил флот у Хамтуна (ASC s.a. 840)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.wantage
+  type: settlement
+  names:
+    - { lang: la, text: "Wanating", src: src.asser, reliability: A }
+    - { lang: ru, text: "Уонтидж", modern: true }
+  county: cty.reading
+  location_reliability: A
+  lonlat: ["-1.4260", "51.5880"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 1" }
+      note: "Королевская усадьба («villa regia»), место рождения Альфреда (849)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.abingdon
+  type: monastery
+  names:
+    - { lang: ang, text: "Abbandun", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Абингдон", modern: true }
+  county: cty.reading
+  location_reliability: A
+  lonlat: ["-1.2820", "51.6710"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Abingdon" }
+        - { src: src.knowles_hadcock1971, locus: "Abingdon [проверить страницу]" }
+        - { src: src.blair2005, locus: "[проверить страницу]" }
+      note: "Минстер с VII в. по традиции аббатства (поздняя хроника); состояние в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.englefield
+  type: battle_site
+  names:
+    - { lang: ang, text: "Englafeld", src: src.asc, reliability: A }
+    - { lang: ru, text: "Энглфилд", modern: true }
+  county: cty.reading
+  location_reliability: B
+  lonlat: ["-1.1040", "51.4440"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 35" }
+      note: "Победа элдормена Этельвульфа над датчанами (конец 870 — начало 871)"
+    - field: lonlat
+      value: "-1.1040, 51.4440"
+      reliability: B
+      sources:
+        - { src: src.hill1981, locus: "[проверить номер карты]" }
+      note: "Деревня Энглфилд отождествлена надёжно; точное поле битвы неизвестно"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.ashdown
+  type: battle_site
+  names:
+    - { lang: ang, text: "Æscesdun", src: src.asc, reliability: A }
+    - { lang: la, text: "Æscesdun", src: src.asser, reliability: A }
+    - { lang: ru, text: "Эшдаун (Эсцесдун)", modern: true }
+  county: cty.reading
+  location_reliability: C
+  lonlat: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 37–39" }
+      note: "Победа Этельреда I и Альфреда в январе 871 г.; Ассер: «mons fraxini»"
+    - field: lonlat
+      value: "null"
+      reliability: C
+      sources:
+        - { src: src.abels1998, locus: "гл. 4 [проверить страницу]" }
+        - { src: src.hill1981, locus: "[проверить номер карты]" }
+      note: "«Эсцесдун» — название Беркширских холмов в целом; точное место битвы неизвестно (12 §5.6) — точка не ставится"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.meretun
+  type: battle_site
+  names:
+    - { lang: ang, text: "Meretun", src: src.asc, reliability: A }
+    - { lang: ru, text: "Меретун", modern: true }
+  county: null
+  location_reliability: C
+  lonlat: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Битва Этельреда I и Альфреда с датчанами (871), гибель епископа Хеахмунда"
+    - field: lonlat
+      value: "null"
+      reliability: C
+      sources:
+        - { src: src.abels1998, locus: "гл. 4 [проверить страницу]" }
+      note: "Место не установлено (Мартен в Уилтшире, Мертон в Оксфордшире, Мартин в Гэмпшире и др.); графство не задано (12 §5.6: «2 или 3»)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.cynwit
+  type: battle_site
+  names:
+    - { lang: la, text: "Cynuit", src: src.asser, reliability: A }
+    - { lang: ru, text: "Кинвит", modern: true }
+  county: cty.exeter
+  location_reliability: C
+  lonlat: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 54" }
+        - { src: src.asc, locus: "s.a. 878" }
+      note: "Осада крепости Кинвит в Девоне и гибель брата Ивара и Хальфдана (878). Название даёт Ассер («ad arcem quae dicitur Cynuit»); ASC s.a. 878 места не называет («on Defenascire»), поэтому форма эпохи по ASC снята ревью [Этельвеард — проверить]"
+    - field: lonlat
+      value: "null"
+      reliability: C
+      sources:
+        - { src: src.abels1998, locus: "гл. 5 [проверить страницу]" }
+      note: "Чаще всего отождествляется с Каунтисбери (Северный Девон), но не надёжно — точка не ставится (12 §5.6)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.hingston_down
+  type: battle_site
+  names:
+    - { lang: ang, text: "Hengestdun", src: src.asc, reliability: A }
+    - { lang: ru, text: "Хингстон-Даун", modern: true }
+  county: cty.cornwall
+  location_reliability: B
+  lonlat: ["-4.2500", "50.5300"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 835 [= 838]" }
+      note: "Победа Экгберхта над датчанами и корнцами (ASC s.a. 835, по исправленной хронологии 838)"
+    - field: lonlat
+      value: "-4.2500, 50.5300"
+      reliability: B
+      sources:
+        - { src: src.hill1981, locus: "[проверить номер карты]" }
+      note: "Отождествление с Хингстон-Даун у Каллингтона (Корнуолл) общепринято; точка приблизительная"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.dinuurrin
+  type: monastery
+  names:
+    - { lang: la, text: "Dinuurrin", src: src.haddan_stubbs1869, reliability: A }
+    - { lang: ru, text: "Динуррин", modern: true }
+  county: cty.cornwall
+  location_reliability: C
+  lonlat: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.haddan_stubbs1869, locus: "т. I, исповедание епископа Кенстека [проверить страницу]" }
+      note: "Монастырь в Корнуолле, где был избран епископ Кенстек, давший исповедание архиепископу Кеолноту (833–870)"
+    - field: lonlat
+      value: "null"
+      reliability: C
+      sources:
+        - { src: src.haddan_stubbs1869, locus: "т. I [проверить страницу]" }
+      note: "Отождествление спорно (Бодмин или Геррансская округа) — точка не ставится"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.kingston
+  type: council_site
+  names:
+    - { lang: ang, text: "Cyninges tun", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Кингстон-апон-Темз", modern: true }
+  county: cty.chichester
+  location_reliability: B
+  lonlat: ["-0.3060", "51.4100"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1438 [проверить]" }
+      note: "Собор 838 г. Экгберхта и Этельвульфа с архиепископом Кеолнотом (S 1438); подлинность и место — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.christ_church_canterbury
+  type: monastery
+  names:
+    - { lang: la, text: "ecclesia sancti Saluatoris", src: src.bede, reliability: A }
+    - { lang: ang, text: "Cristes cirice", src: src.asc, reliability: B }
+    - { lang: ru, text: "Церковь Христа (Кентербери)", modern: true }
+  county: cty.canterbury
+  location_reliability: A
+  lonlat: ["1.0828", "51.2798"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE I.33" }
+        - { src: src.asc, locus: "s.a. 1011 [проверить]" }
+      note: "Кафедральная церковь архиепископов Кентерберийских; в 867 г. — кафедра Кеолнота"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.st_augustines
+  type: monastery
+  names:
+    - { lang: la, text: "monasterium beatorum apostolorum Petri et Pauli", src: src.bede, reliability: A }
+    - { lang: ru, text: "Аббатство Св. Августина (Кентербери)", modern: true }
+  county: cty.canterbury
+  location_reliability: A
+  lonlat: ["1.0874", "51.2784"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE I.33" }
+        - { src: src.knowles_hadcock1971, locus: "Canterbury, St Augustine's [проверить страницу]" }
+      note: "Обитель Петра и Павла, основанная Августином; усыпальница архиепископов и королей Кента"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.rochester
+  type: settlement
+  names:
+    - { lang: ang, text: "Hrofesceaster", src: src.asc, reliability: A }
+    - { lang: la, text: "Dorubreuis", src: src.bede, reliability: A }
+    - { lang: ru, text: "Рочестер", modern: true }
+  county: cty.canterbury
+  location_reliability: A
+  lonlat: ["0.5040", "51.3890"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 842 [проверить]" }
+        - { src: src.bede, locus: "HE II.3" }
+      note: "Кафедральный город (епископство с 604 г.); «великая резня» в Рочестере (ASC s.a. 842 [проверить год])"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.reculver
+  type: monastery
+  names:
+    - { lang: ang, text: "Raculf", src: src.asc, reliability: A }
+    - { lang: ru, text: "Реколвер", modern: true }
+  county: cty.canterbury
+  location_reliability: A
+  lonlat: ["1.2000", "51.3790"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 669" }
+        - { src: src.sawyer1968, locus: "S 38 [проверить]" }
+      note: "Минстер в римском форте; король Экгберхт Кентский дал его священнику Бассе (ASC s.a. 669); грамота Эалхмунда 784 г. в его пользу (S 38)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.sheppey
+  type: settlement
+  names:
+    - { lang: ang, text: "Sceapig", src: src.asc, reliability: A }
+    - { lang: ru, text: "Шеппи (остров)", modern: true }
+  county: cty.canterbury
+  location_reliability: A
+  lonlat: ["0.8170", "51.4210"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 832 [= 835]" }
+        - { src: src.asc, locus: "s.a. 855" }
+      note: "Остров с минстером (точка — Минстер-он-Шеппи): опустошён язычниками (ASC s.a. 832) и место первой их зимовки в Англии (855)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.thanet
+  type: settlement
+  names:
+    - { lang: ang, text: "Tenet", src: src.asc, reliability: A }
+    - { lang: ru, text: "Танет (остров)", modern: true }
+  county: cty.canterbury
+  location_reliability: A
+  lonlat: ["1.3160", "51.3310"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+        - { src: src.asc, locus: "s.a. 865" }
+      note: "Остров с минстером (точка — Минстер-ин-Танет): зимовка язычников 851 г.; в 865 г. войско стояло на Танете и разорило Восточный Кент — пролог H-01"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.sandwich
+  type: settlement
+  names:
+    - { lang: ang, text: "Sandwic", src: src.asc, reliability: A }
+    - { lang: ru, text: "Сандуич", modern: true }
+  county: cty.canterbury
+  location_reliability: A
+  lonlat: ["1.3390", "51.2740"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+      note: "Король Этельстан и элдормен Эалхере разбили флот у Сандуича (851)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.chelsea
+  type: council_site
+  names:
+    - { lang: ang, text: "Cealchyþ", src: src.asc, reliability: A }
+    - { lang: ru, text: "Челси", modern: true }
+  county: cty.london
+  location_reliability: B
+  lonlat: ["-0.1680", "51.4850"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 785 [= 787]" }
+        - { src: src.sawyer1968, locus: "синоды 787–816 [проверить номера]" }
+      note: "Место «спорного синода» 787 г. и соборов начала IX в."
+    - field: lonlat
+      value: "-0.1680, 51.4850"
+      reliability: B
+      sources:
+        - { src: src.hill1981, locus: "[проверить номер карты]" }
+      note: "Отождествление «Cealchyþ» с Челси общепринято, но не бесспорно"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.clofesho
+  type: council_site
+  names:
+    - { lang: la, text: "Clofesho", src: src.bede, reliability: A }
+    - { lang: ru, text: "Клофесхо", modern: true }
+  county: null
+  location_reliability: C
+  lonlat: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE IV.5" }
+        - { src: src.haddan_stubbs1869, locus: "т. III [проверить страницу]" }
+      note: "Место общеанглийских церковных соборов (VIII — 825 г.)"
+    - field: lonlat
+      value: "null"
+      reliability: C
+      sources:
+        - { src: src.blair2005, locus: "[проверить страницу]" }
+      note: "Место не установлено (предлагались Брикстуорт, Барроу-на-Хамбере и др.) — графство и точка не задаются"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.aclea
+  type: council_site
+  names:
+    - { lang: ang, text: "Aclea", src: src.asc, reliability: A }
+    - { lang: ru, text: "Аклеа", modern: true }
+  county: null
+  location_reliability: C
+  lonlat: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+      note: "Победа Этельвульфа и Этельбальда над войском, разорившим Кентербери и Лондон (851); также место соборов 782–805 гг."
+    - field: lonlat
+      value: "null"
+      reliability: C
+      sources:
+        - { src: src.abels1998, locus: "[проверить страницу]" }
+      note: "Место не установлено (Окли в Суррее и др.) — графство и точка не задаются"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.barking
+  type: monastery
+  names:
+    - { lang: la, text: "In Berecingum", src: src.bede, reliability: A }
+    - { lang: ru, text: "Баркинг", modern: true }
+  county: cty.essex
+  location_reliability: A
+  lonlat: ["0.0750", "51.5360"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE IV.6" }
+        - { src: src.knowles_hadcock1971, locus: "Barking [проверить страницу]" }
+      note: "Двойная обитель VII в. (Эрконвальд и Этельбург); существование в 867 г. — B (поздняя традиция о разрушении ≈ 870 г. не используется)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.medeshamstede
+  type: monastery
+  names:
+    - { lang: la, text: "Medeshamstedi", src: src.bede, reliability: A }
+    - { lang: ang, text: "Medeshamstede", src: src.asc, reliability: A }
+    - { lang: ru, text: "Медесхамстеде (Питерборо)", modern: true }
+  county: cty.leicester
+  location_reliability: A
+  lonlat: ["-0.2390", "52.5720"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE IV.6" }
+        - { src: src.asc, locus: "s.a. 654, 656 (рук. E) [проверить]" }
+      note: "Обитель VII в. в земле гирвов; существование общины в 867 г. — B (рассказ рук. E о разрушении в 870 г. — поздняя вставка)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.breedon
+  type: monastery
+  names:
+    - { lang: la, text: "Briudun", src: src.bede, reliability: A }
+    - { lang: ru, text: "Бридон-он-те-Хилл", modern: true }
+  county: cty.leicester
+  location_reliability: A
+  lonlat: ["-1.4010", "52.8060"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE V.23" }
+        - { src: src.knowles_hadcock1971, locus: "Breedon [проверить страницу]" }
+      note: "Мерсийская обитель на холме (архиепископ Татвин — её священник, Беда); существование в 867 г. — B (ревью: только Беда, как у прочих обителей по Беде)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.crowland
+  type: monastery
+  names:
+    - { lang: la, text: "Crugland", src: src.felix_vg, reliability: A }
+    - { lang: ru, text: "Кроуленд", modern: true }
+  county: cty.lincoln
+  location_reliability: A
+  lonlat: ["-0.1680", "52.6760"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.felix_vg, locus: "гл. 24 [проверить]" }
+      note: "Отшельничество св. Гутлака (†714) и община при его гробнице; существование в 867 г. — B (поздняя хроника Кроуленда не используется)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.bardney
+  type: monastery
+  names:
+    - { lang: la, text: "Beardaneu", src: src.bede, reliability: A }
+    - { lang: ru, text: "Барни", modern: true }
+  county: cty.lincoln
+  location_reliability: B
+  lonlat: ["-0.3300", "53.2200"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE III.11" }
+      note: "Обитель Линдси с мощами св. Освальда (Беда); состояние в 867 г. — B; точка приблизительная"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.torksey
+  type: longphort
+  names:
+    - { lang: ang, text: "Turcesige", src: src.asc, reliability: A }
+    - { lang: ru, text: "Торкси", modern: true }
+  county: cty.lincoln
+  location_reliability: A
+  lonlat: ["-0.7430", "53.2980"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 872 [= 872–873]" }
+        - { src: src.hadley_richards2016, locus: "с. 23–67 [проверить страницу]" }
+      note: "Зимний лагерь Великого войска 872–873 гг.; подтверждён археологически"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.cambridge
+  type: settlement
+  names:
+    - { lang: ang, text: "Grantebrycg", src: src.asc, reliability: A }
+    - { lang: ru, text: "Кембридж", modern: true }
+  county: cty.ely
+  location_reliability: A
+  lonlat: ["0.1160", "52.2110"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Гутрум, Оскетель и Анвенд стояли здесь год (875)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.haegelisdun
+  type: holy_site
+  names:
+    - { lang: la, text: "Haegelisdun", src: src.abbo, reliability: A }
+    - { lang: ru, text: "Хэгелисдун", modern: true }
+  county: cty.dunwich
+  location_reliability: C
+  lonlat: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.abbo, locus: "гл. 10 [проверить]" }
+      note: "Место мученичества короля Эдмунда (869) по Аббону"
+    - field: lonlat
+      value: "null"
+      reliability: C
+      sources:
+        - { src: src.abbo, locus: "гл. 10 [проверить]" }
+      note: "Отождествление спорно (Хоксне — поздняя традиция; Хеллесдон; Брэдфилд-Сент-Клэр) — точка не ставится"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.winchcombe
+  type: monastery
+  names:
+    - { lang: ang, text: "Wincelcumb", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Уинчкомб", modern: true }
+  county: cty.worcester
+  location_reliability: A
+  lonlat: ["-1.9640", "51.9530"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 167 [проверить]" }
+        - { src: src.knowles_hadcock1971, locus: "Winchcombe [проверить страницу]" }
+      note: "Королевская обитель Кенвульфа Мерсийского (освящена 811 г. [проверить])"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.gloucester
+  type: settlement
+  names:
+    - { lang: ang, text: "Gleawanceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Глостер", modern: true }
+  county: cty.worcester
+  location_reliability: A
+  lonlat: ["-2.2460", "51.8650"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 577" }
+        - { src: src.aethelweard, locus: "кн. IV, 877 [проверить]" }
+      note: "Римский город с минстером св. Петра (VII в.); по Этельвеарду, войско стояло здесь в 877 г. [проверить]"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.evesham
+  type: monastery
+  names:
+    - { lang: ang, text: "Eofeshamm", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Ившем", modern: true }
+  county: cty.worcester
+  location_reliability: A
+  lonlat: ["-1.9460", "52.0920"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Evesham" }
+        - { src: src.knowles_hadcock1971, locus: "Evesham [проверить страницу]" }
+      note: "Обитель епископа Экгвине (≈ 700); ранние грамоты сомнительны — существование в 867 г. B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.deerhurst
+  type: monastery
+  names:
+    - { lang: ang, text: "Deorhyrst", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Дирхерст", modern: true }
+  county: cty.worcester
+  location_reliability: A
+  lonlat: ["-2.1880", "51.9680"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1187 [проверить]" }
+        - { src: src.blair2005, locus: "[проверить страницу]" }
+      note: "Минстер Хвикке: завещание элдормена Этельрика (804) в его пользу"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.jarrow
+  type: monastery
+  names:
+    - { lang: la, text: "In Gyruum", src: src.bede, reliability: A }
+    - { lang: ru, text: "Джарроу", modern: true }
+  county: cty.bamburgh
+  location_reliability: A
+  lonlat: ["-1.4710", "54.9800"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE V.24" }
+        - { src: src.knowles_hadcock1971, locus: "Jarrow [проверить страницу]" }
+      note: "Обитель Павла (вместе с Уирмутом — монастырь Беды); набег 794 г. [проверить]; состояние в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.wearmouth
+  type: monastery
+  names:
+    - { lang: la, text: "Uiuraemuda", src: src.bede, reliability: A }
+    - { lang: ru, text: "Монкуирмут", modern: true }
+  county: cty.bamburgh
+  location_reliability: A
+  lonlat: ["-1.3750", "54.9130"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE V.24" }
+      note: "Обитель Петра; состояние в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.hexham
+  type: monastery
+  names:
+    - { lang: la, text: "Hagustaldensis ecclesia", src: src.bede, reliability: A }
+    - { lang: ru, text: "Хексем", modern: true }
+  county: cty.bamburgh
+  location_reliability: A
+  lonlat: ["-2.1020", "54.9710"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE V.20" }
+        - { src: src.symeon, locus: "HR [проверить]" }
+      note: "Обитель Вилфрида и кафедра (до ≈ 821 г., затем епископская линия обрывается [проверить]); состояние в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.tynemouth
+  type: monastery
+  names:
+    - { lang: ang, text: "Tinanmuþa", src: src.asc, reliability: B }
+    - { lang: ru, text: "Тайнмут", modern: true }
+  county: cty.bamburgh
+  location_reliability: A
+  lonlat: ["-1.4180", "55.0180"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 792, рук. D/E [проверить]" }
+      note: "Минстер, где погребён король Осред (792); состояние в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.norham
+  type: monastery
+  names:
+    - { lang: ang, text: "Ubbanford", src: src.hsc, reliability: B }
+    - { lang: ru, text: "Норем", modern: true }
+  county: cty.bamburgh
+  location_reliability: A
+  lonlat: ["-2.1650", "55.7210"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hsc, locus: "§ 9 [проверить]" }
+        - { src: src.symeon, locus: "Libellus II [проверить]" }
+      note: "Епископ Экгред перенёс сюда церковь и мощи короля Кеолвульфа (≈ 830); владение общины св. Кутберта"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.coldingham
+  type: monastery
+  names:
+    - { lang: la, text: "Coludi urbs", src: src.bede, reliability: A }
+    - { lang: ru, text: "Колдингем (Сент-Эббс-Хед)", modern: true }
+  county: cty.lothian
+  location_reliability: B
+  lonlat: ["-2.1400", "55.9150"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE IV.19, IV.25" }
+      note: "Двойная обитель Эббы (VII в.), сгоревшая при Беде; существование в 867 г. — B (рассказ о монахинях 870 г. — поздний, не используется)"
+    - field: lonlat
+      value: "-2.1400, 55.9150"
+      reliability: B
+      sources:
+        - { src: src.cowan_easson1976, locus: "Coldingham [проверить страницу]" }
+      note: "«Coludi urbs» отождествляется с Кирк-Хилл на мысе Сент-Эббс-Хед"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.melrose
+  type: monastery
+  names:
+    - { lang: la, text: "Mailros", src: src.bede, reliability: A }
+    - { lang: ru, text: "Олд-Мелроз", modern: true }
+  county: cty.lothian
+  location_reliability: A
+  lonlat: ["-2.6600", "55.5970"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE IV.27, V.12" }
+        - { src: src.cowan_easson1976, locus: "Old Melrose [проверить страницу]" }
+      note: "Обитель Эаты и Кутберта (VII в.); состояние в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.bangor_fawr
+  type: monastery
+  names:
+    - { lang: la, text: "Bancor", src: src.ac, reliability: B }
+    - { lang: ru, text: "Бангор (Гвинед)", modern: true }
+  county: cty.gwynedd
+  location_reliability: A
+  lonlat: ["-4.1290", "53.2270"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 584 [проверить]" }
+        - { src: src.owen_morgan2007, locus: "Bangor" }
+      note: "Обитель св. Дейниола (AC: «dispositio Danielis Bancorum»); кафедра Гвинеда [проверить]"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.degannwy
+  type: settlement
+  names:
+    - { lang: la, text: "arx Decantorum", src: src.ac, reliability: A }
+    - { lang: ru, text: "Дегануи", modern: true }
+  county: cty.gwynedd
+  location_reliability: A
+  lonlat: ["-3.8260", "53.2980"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 822" }
+      note: "Крепость Гвинеда, разрушенная саксами в 822 г. (AC: «arx Decantorum ab Saxonibus destruitur»). О восстановлении до 867 г. источники молчат: место существует, но состояние крепости на 1.1.867 — B (ревью: класс снижен с A)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.llanilltud
+  type: monastery
+  names:
+    - { lang: owl, text: "Lann Iltut", src: src.llandaff, reliability: B }
+    - { lang: ru, text: "Ллантуит-Майор (Ллан-Иллтуд)", modern: true }
+  county: cty.glywysing
+  location_reliability: A
+  lonlat: ["-3.4860", "51.4090"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.redknap_lewis2007, locus: "Llantwit Major [проверить шифры]" }
+        - { src: src.llandaff, locus: "[проверить]" }
+      note: "Обитель св. Иллтуда; крест Хоуэлта (Хивела ап Риса) IX в. и другие надписи"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.llancarfan
+  type: monastery
+  names:
+    - { lang: owl, text: "Nant Carban", src: src.llandaff, reliability: B }
+    - { lang: ru, text: "Лланкарван", modern: true }
+  county: cty.glywysing
+  location_reliability: A
+  lonlat: ["-3.3380", "51.4180"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+        - { src: src.davies1982, locus: "[проверить страницу]" }
+      note: "Обитель св. Кадога; ранние грамоты Лландава с её клиром — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.llandeilo
+  type: monastery
+  names:
+    - { lang: owl, text: "Lann Teliau", src: src.jenkins_owen1983, reliability: A }
+    - { lang: ru, text: "Лландейло-Ваур", modern: true }
+  county: cty.seisyllwg
+  location_reliability: A
+  lonlat: ["-3.9930", "51.8840"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.jenkins_owen1983, locus: "с. 37–66 [проверить номер записи]" }
+      note: "Обитель св. Тейло в Истрад-Тиви: записи IX в. на полях Евангелия (позднее Личфилдского), хранившегося «на алтаре Тейло»"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.eliseg_pillar
+  type: holy_site
+  names:
+    - { lang: ru, text: "Столп Элисега", modern: true }
+  county: cty.powys
+  location_reliability: A
+  lonlat: ["-3.1880", "52.9910"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.eliseg, locus: "[проверить строку]" }
+      note: "Крест-столп, поставленный Кингеном ап Каделлом в честь прадеда Элисега (первая половина IX в.); название эпохи не засвидетельствовано (period_name_missing)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.dollar
+  type: battle_site
+  names:
+    - { lang: sga, text: "Dolair", src: src.cka, reliability: A }
+    - { lang: ru, text: "Доллар", modern: true }
+  county: cty.fife
+  location_reliability: B
+  lonlat: ["-3.6730", "56.1620"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.cka, locus: "Causantín mac Cináeda [проверить]" }
+      note: "Битва Константина I с северянами (≈ 875)"
+    - field: lonlat
+      value: "-3.6730, 56.1620"
+      reliability: B
+      sources:
+        - { src: src.anderson1922, locus: "т. I [проверить страницу]" }
+        - { src: src.woolf2007, locus: "гл. 3 [проверить]" }
+      note: "Отождествление «Dolair» с Долларом (Клакманнаншир) — B (12 §5.6)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.dunblane
+  type: monastery
+  names:
+    - { lang: sga, text: "Dubblain", src: src.cka, reliability: A }
+    - { lang: ru, text: "Данблейн", modern: true }
+  county: cty.forteviot
+  location_reliability: A
+  lonlat: ["-3.9650", "56.1890"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
+      note: "Бритты сожгли Данблейн в правление Кинаэда мак Айлпина (CKA)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.abernethy
+  type: monastery
+  names:
+    - { lang: la, text: "Apurnethige", src: src.mo_anderson1973, reliability: B }
+    - { lang: ru, text: "Абернети", modern: true }
+  county: cty.forteviot
+  location_reliability: A
+  lonlat: ["-3.3130", "56.3320"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.mo_anderson1973, locus: "пиктские списки королей [проверить страницу]" }
+        - { src: src.cowan_easson1976, locus: "Abernethy [проверить страницу]" }
+      note: "Церковь, основание которой пиктские списки приписывают королю Нехтану; существование в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.dundurn
+  type: settlement
+  names:
+    - { lang: sga, text: "Dún Duirn", src: src.au, reliability: A }
+    - { lang: ru, text: "Дандерн", modern: true }
+  county: cty.forteviot
+  location_reliability: A
+  lonlat: ["-4.0660", "56.3830"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 683" }
+        - { src: src.cka, locus: "Giric [проверить]" }
+      note: "Крепость Фортриу: осада 683 г. (AU); по CKA, здесь умер король Гирик (889) [проверить]"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.dunnottar
+  type: settlement
+  names:
+    - { lang: sga, text: "Dún Foither", src: src.au, reliability: A }
+    - { lang: ru, text: "Даннотар", modern: true }
+  county: cty.circinn
+  location_reliability: A
+  lonlat: ["-2.1970", "56.9460"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 681" }
+        - { src: src.cka, locus: "Domnall mac Causantín [проверить]" }
+      note: "Крепость на скале: осада 681 г. (AU); здесь убит Домналл мак Константин (900) [проверить по CKA]"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.dunollie
+  type: settlement
+  names:
+    - { lang: sga, text: "Dún Ollaigh", src: src.au, reliability: A }
+    - { lang: ru, text: "Данолли", modern: true }
+  county: cty.argyll
+  location_reliability: A
+  lonlat: ["-5.4860", "56.4250"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 686, 698, 701 [проверить]" }
+      note: "Крепость Кенел Лоарн (VII–VIII вв.); состояние в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.lismore_alba
+  type: monastery
+  names:
+    - { lang: sga, text: "Les Mór", src: src.au, reliability: B }
+    - { lang: ru, text: "Лисмор (Аргайл)", modern: true }
+  county: cty.argyll
+  location_reliability: B
+  lonlat: ["-5.4910", "56.5220"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 592 [проверить]" }
+        - { src: src.watson1926, locus: "[проверить страницу]" }
+      note: "Обитель св. Молуага; состояние в 867 г. — B; точка приблизительная"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.applecross
+  type: monastery
+  names:
+    - { lang: sga, text: "Apor Crosan", src: src.au, reliability: A }
+    - { lang: ru, text: "Апплкросс", modern: true }
+  county: cty.moray
+  location_reliability: A
+  lonlat: ["-5.8100", "57.4330"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 673, 722 [проверить]" }
+      note: "Обитель Маэл Рубы (основана 673 г.); состояние в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.clonmacnoise
+  type: monastery
+  names:
+    - { lang: sga, text: "Cluain moccu Nóis", src: src.au, reliability: A }
+    - { lang: ru, text: "Клонмакнойс", modern: true }
+  county: cty.mide
+  location_reliability: A
+  lonlat: ["-7.9870", "53.3270"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 544 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Cluain moccu Nóis" }
+      note: "Обитель св. Киарана, главная церковь Миде; усыпальница королей Кланн Холмайн"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.clonard
+  type: monastery
+  names:
+    - { lang: sga, text: "Cluain Iraird", src: src.au, reliability: A }
+    - { lang: ru, text: "Клонард", modern: true }
+  county: cty.mide
+  location_reliability: A
+  lonlat: ["-6.9640", "53.4510"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 549 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Cluain Iraird" }
+      note: "Обитель св. Финниана"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.kells
+  type: monastery
+  names:
+    - { lang: sga, text: "Cenannas", src: src.au, reliability: A }
+    - { lang: ru, text: "Келс", modern: true }
+  county: cty.mide
+  location_reliability: A
+  lonlat: ["-6.8790", "53.7270"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 804, 807" }
+        - { src: src.herbert1988, locus: "[проверить страницу]" }
+      note: "Новая обитель общины Колумбы (с 807 г.); с Ионой связан спор о местопребывании аббата Ферадаха на 1.1.867 (RV-12 celt)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.tailtiu
+  type: council_site
+  names:
+    - { lang: sga, text: "Tailtiu", src: src.au, reliability: A }
+    - { lang: ru, text: "Телтаун (Тайльтиу)", modern: true }
+  county: cty.mide
+  location_reliability: B
+  lonlat: ["-6.7860", "53.6960"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 811, 827 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Tailtiu" }
+      note: "Место королевского собрания-ярмарки (óenach Tailten) Уи Нейллов"
+    - field: lonlat
+      value: "-6.7860, 53.6960"
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "s.v. Tailtiu" }
+      note: "Отождествление с Телтауном общепринято; точка приблизительная"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.tara
+  type: council_site
+  names:
+    - { lang: sga, text: "Temair", src: src.au, reliability: A }
+    - { lang: ru, text: "Тара", modern: true }
+  county: cty.brega
+  location_reliability: A
+  lonlat: ["-6.6110", "53.5800"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 780 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить страницу]" }
+      note: "Символический центр верховной власти («король Тары»); местом постоянной резиденции в IX в. не была"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.slane
+  type: monastery
+  names:
+    - { lang: sga, text: "Sláine", src: src.au, reliability: A }
+    - { lang: ru, text: "Слейн", modern: true }
+  county: cty.brega
+  location_reliability: A
+  lonlat: ["-6.5460", "53.7160"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 833 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Sláine" }
+      note: "Обитель на холме Слейн в Бреге"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.duleek
+  type: monastery
+  names:
+    - { lang: sga, text: "Daimliacc", src: src.au, reliability: A }
+    - { lang: ru, text: "Дулик", modern: true }
+  county: cty.brega
+  location_reliability: A
+  lonlat: ["-6.4190", "53.6550"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить год]" }
+        - { src: src.hogan1910, locus: "s.v. Daimliacc" }
+      note: "Обитель св. Киана в Бреге"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.lusk
+  type: monastery
+  names:
+    - { lang: sga, text: "Lusca", src: src.au, reliability: A }
+    - { lang: ru, text: "Ласк", modern: true }
+  county: cty.brega
+  location_reliability: A
+  lonlat: ["-6.1660", "53.5260"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 827 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Lusca" }
+      note: "Обитель в Бреге, сожжённая северянами (827)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.monasterboice
+  type: monastery
+  names:
+    - { lang: sga, text: "Mainistir Buiti", src: src.au, reliability: A }
+    - { lang: ru, text: "Монастербойс", modern: true }
+  county: cty.brega
+  location_reliability: A
+  lonlat: ["-6.4170", "53.7770"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить год]" }
+        - { src: src.hogan1910, locus: "s.v. Mainistir Buiti" }
+      note: "Обитель св. Буйте"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.killineer
+  type: battle_site
+  names:
+    - { lang: sga, text: "Cell Ua nDaigri", src: src.au, reliability: A }
+    - { lang: ru, text: "Киллинир", modern: true }
+  county: cty.brega
+  location_reliability: B
+  lonlat: ["-6.3700", "53.7300"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "Победа Аэда Финдлиаха над Фланном мак Конайнгом и северянами (868) — H-02"
+    - field: lonlat
+      value: "-6.3700, 53.7300"
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "s.v. Cell Ua nDaigri" }
+        - { src: src.nhi9, locus: "[проверить карту]" }
+      note: "Отождествление с таунлендом Киллинир у Дроэды — B; точка приблизительная"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.kildare
+  type: monastery
+  names:
+    - { lang: sga, text: "Cell Dara", src: src.au, reliability: A }
+    - { lang: ru, text: "Килдэр", modern: true }
+  county: cty.laigin
+  location_reliability: A
+  lonlat: ["-6.9140", "53.1580"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 639 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Cell Dara" }
+      note: "Обитель св. Бригиты, главная церковь Лейнстера"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.glendalough
+  type: monastery
+  names:
+    - { lang: sga, text: "Glenn Dá Locha", src: src.au, reliability: A }
+    - { lang: ru, text: "Глендалох", modern: true }
+  county: cty.laigin
+  location_reliability: A
+  lonlat: ["-6.3270", "53.0110"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 618 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Glenn Dá Locha" }
+      note: "Обитель св. Кевина (Коэмгена)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.ferns
+  type: monastery
+  names:
+    - { lang: sga, text: "Ferna", src: src.au, reliability: A }
+    - { lang: ru, text: "Фернс", modern: true }
+  county: cty.laigin
+  location_reliability: A
+  lonlat: ["-6.4990", "52.5900"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить год]" }
+        - { src: src.hogan1910, locus: "s.v. Ferna" }
+      note: "Обитель св. Маэдока, главная церковь Уи Хеннселайг"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.cell_ausaili
+  type: monastery
+  names:
+    - { lang: sga, text: "Cell Ausaili", src: src.au, reliability: A }
+    - { lang: ru, text: "Киллаши", modern: true }
+  county: cty.laigin
+  location_reliability: B
+  lonlat: ["-6.6500", "53.2000"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить год]" }
+        - { src: src.hogan1910, locus: "s.v. Cell Ausaili" }
+      note: "Церковь св. Аусайле (Секундина) у Нааса"
+    - field: lonlat
+      value: "-6.6500, 53.2000"
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "s.v. Cell Ausaili" }
+      note: "Отождествление с Киллаши — общепринято; точка приблизительная"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.finglas
+  type: monastery
+  names:
+    - { lang: sga, text: "Finnglas", src: src.au, reliability: A }
+    - { lang: ru, text: "Финглас", modern: true }
+  county: cty.dublin
+  location_reliability: A
+  lonlat: ["-6.2980", "53.3890"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить год]" }
+        - { src: src.hogan1910, locus: "s.v. Finnglas" }
+      note: "Обитель «céli Dé» к северу от Дуйблинна"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.tallaght
+  type: monastery
+  names:
+    - { lang: sga, text: "Tamlachta", src: src.au, reliability: A }
+    - { lang: ru, text: "Таллахт", modern: true }
+  county: cty.dublin
+  location_reliability: A
+  lonlat: ["-6.3740", "53.2880"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 792 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Tamlachta" }
+      note: "Обитель Маэл Руайна (†792), центр движения «céli Dé»"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.clondalkin
+  type: longphort
+  names:
+    - { lang: sga, text: "Cluain Dolcáin", src: src.au, reliability: A }
+    - { lang: ru, text: "Клондолкин", modern: true }
+  county: cty.dublin
+  location_reliability: A
+  lonlat: ["-6.3940", "53.3200"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867" }
+      note: "Укрепление (dún) Амлаиба в Клуайн-Долкайн, сожжённое в 867 г. Кеннетигом мак Гайтине и Маэлом Кьяраном (AU) — событие первого года игры"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.bangor_ulaid
+  type: monastery
+  names:
+    - { lang: sga, text: "Bennchor", src: src.au, reliability: A }
+    - { lang: ru, text: "Бангор (Улад)", modern: true }
+  county: cty.ulaid
+  location_reliability: A
+  lonlat: ["-5.6680", "54.6600"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 558 [проверить]" }
+        - { src: src.au, locus: "s.a. 824 [проверить]" }
+      note: "Обитель св. Комгалла; разграблена северянами (824)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.movilla
+  type: monastery
+  names:
+    - { lang: sga, text: "Mag Bile", src: src.au, reliability: A }
+    - { lang: ru, text: "Мовилла", modern: true }
+  county: cty.ulaid
+  location_reliability: A
+  lonlat: ["-5.6760", "54.6000"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 579 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Mag Bile" }
+      note: "Обитель св. Финниана в Уладе"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.louth
+  type: monastery
+  names:
+    - { lang: sga, text: "Lugmad", src: src.au, reliability: A }
+    - { lang: ru, text: "Лаут", modern: true }
+  county: cty.airgialla
+  location_reliability: A
+  lonlat: ["-6.5410", "53.9560"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить год]" }
+        - { src: src.hogan1910, locus: "s.v. Lugmad" }
+      note: "Обитель св. Мохты"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.linn_duachaill
+  type: longphort
+  names:
+    - { lang: sga, text: "Linn Duachaill", src: src.au, reliability: A }
+    - { lang: ru, text: "Аннагассан (Линн-Дуахайлл)", modern: true }
+  county: cty.airgialla
+  location_reliability: B
+  lonlat: ["-6.3410", "53.8830"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 841, 842" }
+      note: "Лонгфорт северян (841) — второй после Дуйблинна; из него ходили на Армаг. Место засвидетельствовано (A); занят ли лонгфорт на 1.1.867, источники не говорят — для игры это не утверждается (ревью)"
+    - field: lonlat
+      value: "-6.3410, 53.8830"
+      reliability: B
+      sources:
+        - { src: src.downham2007, locus: "[проверить страницу]" }
+        - { src: src.hogan1910, locus: "s.v. Linn Duachaill" }
+      note: "Отождествление с Аннагассаном (устье Глайда) общепринято; точка приблизительная"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.derry
+  type: monastery
+  names:
+    - { lang: sga, text: "Daire Calgaig", src: src.au, reliability: A }
+    - { lang: ru, text: "Дерри", modern: true }
+  county: cty.ailech
+  location_reliability: A
+  lonlat: ["-7.3200", "54.9950"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 546 [проверить]" }
+        - { src: src.herbert1988, locus: "[проверить страницу]" }
+      note: "Обитель общины Колумбы в земле Кенел Эогайн"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.emly
+  type: monastery
+  names:
+    - { lang: sga, text: "Imblech Ibair", src: src.au, reliability: A }
+    - { lang: ru, text: "Эмли", modern: true }
+  county: cty.cashel
+  location_reliability: A
+  lonlat: ["-8.3510", "52.4630"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить год]" }
+        - { src: src.hogan1910, locus: "s.v. Imblech Ibair" }
+      note: "Обитель св. Айльбе, главная церковь Мунстера наряду с Кашелом"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.lismore_mumu
+  type: monastery
+  names:
+    - { lang: sga, text: "Les Mór", src: src.au, reliability: A }
+    - { lang: ru, text: "Лисмор (Мунстер)", modern: true }
+  county: cty.cashel
+  location_reliability: A
+  lonlat: ["-7.9310", "52.1370"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 638 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Les Mór" }
+      note: "Обитель св. Мо-Хуту (†637/638)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.cork
+  type: monastery
+  names:
+    - { lang: sga, text: "Corcach", src: src.au, reliability: A }
+    - { lang: ru, text: "Корк", modern: true }
+  county: cty.cashel
+  location_reliability: A
+  lonlat: ["-8.4810", "51.8950"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить год]" }
+        - { src: src.hogan1910, locus: "s.v. Corcach" }
+      note: "Обитель св. Финбарра; набеги северян в 820-х гг. [проверить]"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.terryglass
+  type: monastery
+  names:
+    - { lang: sga, text: "Tír Dá Glas", src: src.au, reliability: A }
+    - { lang: ru, text: "Терригласс", modern: true }
+  county: cty.cashel
+  location_reliability: A
+  lonlat: ["-8.1990", "53.0530"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 549 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Tír Dá Glas" }
+      note: "Обитель св. Колума мокку Кримтайнн"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.aghaboe
+  type: monastery
+  names:
+    - { lang: sga, text: "Achad Bó", src: src.au, reliability: A }
+    - { lang: ru, text: "Агабо", modern: true }
+  county: cty.osraige
+  location_reliability: A
+  lonlat: ["-7.5120", "52.9210"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 600 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Achad Bó" }
+      note: "Обитель св. Каннеха, главная церковь Осрайге"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: plc.clonfert
+  type: monastery
+  names:
+    - { lang: sga, text: "Cluain Ferta Brénainn", src: src.au, reliability: A }
+    - { lang: ru, text: "Клонферт", modern: true }
+  county: cty.connacht
+  location_reliability: A
+  lonlat: ["-8.0590", "53.2400"]
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 577 [проверить]" }
+        - { src: src.hogan1910, locus: "s.v. Cluain Ferta Brénainn" }
+      note: "Обитель св. Брендана"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
