@@ -1061,7 +1061,7 @@
   composed: "1973"
   coverage: { region: ["Кент VII–XI вв."] }
   bias_ru: "Издание по «Textus Roffensis» (XII в.); формуляр части грамот необычен, Кэмпбелл оценивает подлинность по каждой"
-  edition_policy: "Локус — номер грамоты в издании (№ 26 = S 339)"
+  edition_policy: "Локус — номер грамоты в издании и номер S (номер S 339 в издании — [проверить])"
   licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
   review: { state: ai_draft, authored_by: "agent:en-lay" }
 
