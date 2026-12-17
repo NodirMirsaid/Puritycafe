@@ -1,0 +1,9 @@
+# Постройки v0: только экономические эффекты (налог, рост Обжитости), 11 §5.1. index = линия в HoldingRow.BuildingN.
+# Значения уровня не накапливаются: ур. N даёт tax_flat_N и tax_pct_N (проверено таблицей окупаемости 11 §5.3).
+index,id,holdings,tax_applies_to,tax_flat_1,tax_flat_2,tax_flat_3,tax_flat_4,tax_pct_1,tax_pct_2,tax_pct_3,tax_pct_4,dev_growth_per_level,owner,source
+0,market,town,town,0.25,0.40,0.60,0.90,0.08,0.08,0.08,0.08,0,economy_designer,11 §5.1 Торг
+1,craft_quarter,town,town,0.25,0.35,0.50,0.70,0.05,0.05,0.05,0.05,0,economy_designer,11 §5.1 Ремесленный посад
+2,farms,any,any,0.15,0.20,0.30,0.40,0,0,0,0,0.15,economy_designer,11 §5.1 Пашни и мельницы; §4.6
+3,church,temple|town,temple,0,0,0,0,0.10,0.10,0.10,0.10,0,economy_designer,11 §5.1 Храм (налог обители +10 %)
+4,roads,any,none,0,0,0,0,0,0,0,0,0.05,economy_designer,11 §5.1 Дороги и колодцы; §4.6
+5,harbor,town,town,0.2,0.2,0.2,0.2,0,0,0,0,0,economy_designer,11 §5.1 Гавань (плоско на всех уровнях: ур. 2–4 в 11 не заданы)

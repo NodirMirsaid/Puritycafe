@@ -1,0 +1,164 @@
+# Персонажи образца. Источник фактов — таблица 12 §2.1.1 и пример 12 §4.2.2.
+# Мать (ch.osburh), супруга Этельреда (ch.wulfthryth) и муж Этельсвит (ch.burgred) в образец не включены,
+# поэтому поля mother/spouses опущены (ссылка на отсутствующую запись — ошибка LOAD-008).
+
+- id: ch.aethelwulf
+  names:
+    period: { lang: ang, text: "Æþelwulf" }
+    ru: "Этельвульф"
+    en: "Æthelwulf"
+  sex: m
+  birth: "XXXX"
+  death: "0858"
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  reliability: A
+  category: historical
+  claims:
+    - field: death
+      value: "0858"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "[проверить]" }
+      note: "Год смерти — по 12 §2.1.1 («сын Этельвульфа (†858)») и 12 §4.2.4 (holder_history)"
+  review: { state: ai_draft, authored_by: "agent:A-CORE", notes: "Мёртвая запись для генеалогии (12 §2.0)" }
+
+- id: ch.aethelred_i
+  names:
+    period: { lang: ang, text: "Æþelræd" }
+    ru: "Этельред"
+    regnal_ru: "Этельред I"
+    en: "Æthelred I"
+  sex: m
+  birth: { edtf: "0847~", rule: approx_year, is_assumption: true }
+  death: { edtf: "0871", game: "0871-04-23", rule: tradition_day, is_assumption: true }
+  father: ch.aethelwulf
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      titles: [ { title: kgd.wessex, from: "0865" } ]
+      liege: null
+      court: ch.aethelred_i
+  significance: { tier: S0, score: 78, manual_override: false }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelræd"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866–871" }
+    - field: birth
+      value: "0847~"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "[проверить]" }
+      note: "Год рождения приблизителен (12 §2.1.1: 847~ (C))"
+    - field: death
+      value: "0871"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 41 [проверить]" }
+      note: "Хроника: «после Пасхи»; 23 апреля — день поминовения по поздней традиции"
+    - field: father
+      value: ch.aethelwulf
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "[проверить]" }
+    - field: start_states
+      value: "kgd.wessex с 0865"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866–871" }
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }
+
+- id: ch.alfred
+  names:
+    period: { lang: ang, text: "Ælfred" }
+    ru: "Альфред"
+    en: "Alfred"
+  codex_epithets: [ "Великий" ]   # позднее прозвище, только в кодексе (12 §1.5.6, §2.1.1)
+  sex: m
+  birth: "0849"
+  death: "0899-10-26"
+  father: ch.aethelwulf
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: true, court: ch.aethelred_i }
+  significance: { tier: S0 }
+  reliability: A
+  category: historical
+  claims:
+    - field: names
+      value: "Ælfred"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "[проверить]" }
+    - field: birth
+      value: "0849"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "[проверить]" }
+      note: "Род. в Ванейтинге (Уонтидж) — 12 §2.1.1"
+    - field: death
+      value: "0899-10-26"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "[проверить]" }
+      note: "Дата из 12 §2.1.1; источник в таблице не указан — требуется сверка"
+    - field: father
+      value: ch.aethelwulf
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }
+
+- id: ch.aethelswith
+  names:
+    period: { lang: ang, text: "Æþelswiþ" }
+    ru: "Этельсвит"
+  sex: f
+  birth: "0838~"
+  death: "0888"
+  father: ch.aethelwulf
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: true }
+  significance: { tier: S1 }
+  reliability: A
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelswiþ"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853" }
+    - field: birth
+      value: "0838~"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "[проверить]" }
+    - field: death
+      value: "0888"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 888" }
+      note: "Умерла в Павии"
+  review: { state: ai_draft, authored_by: "agent:A-CORE", notes: "Королева Мерсии; муж ch.burgred не включён в образец" }

@@ -1,0 +1,42 @@
+# Значения «дня 0» для эры 867, которых нет в исторических данных (content/). Формат описан в balance/README.md.
+# Все числа — игровые [оценка]. Обжитость — временная замена таблицы dev_start_867.csv (11 §4.4, §13.6):
+# её заменит таблица, порядок которой утверждает историк, а числа — экономист (план спринта 2, п. 12).
+schema: mk.balance.start/1
+owner: economy_designer
+status: draft
+era: "867"
+
+county:
+  control: 100                          # Контроль на старте: оседлые державы, без недавних завоеваний [оценка]
+  development_by_density:               # 11 §4.4: «Типичная Франция/Германия 867 — 8–12», «Скандинавия — 4–8»
+    high: 8                             # низинная Англия и Пиктландия (12 §3.5 R2 «высокая»)
+    medium: 5                           # Уэльс, Ирландия, нагорья Шотландии (12 §3.5 R2 «средняя»)
+    low: 3
+  development_overrides:                # 11 §4.4: ключевые графства с числом на 867 г.
+    - { county: cty.london, development: 10, source: "11 §4.4 Лондон 867" }
+    - { county: cty.york, development: 12, source: "11 §4.4 Йорк 867" }
+    - { county: cty.dublin, development: 10, source: "11 §4.4 Дублин 867" }
+  terrain_aliases:                      # content/ (12, ReferenceData) → balance/terrain.csv (11 §4.3)
+    - { content: farmland, balance: floodplain }   # «Пойма / пашня»
+
+character:                              # Навыков и здоровья в content/ пока нет (trait_basis → RP-01)
+  skill: 5                              # все шесть навыков; Хозяйство 5 → Предел удела 3 (+1 король)
+  health: 5
+  fertility: 50
+
+realm:
+  government_default: feudal            # 11 §4.2: Англия — феодальный уклад
+  government_by_faith:
+    - { faith: norse, government: tribal, source: "11 §4.2: Скандинавия 867 — Племенной" }
+  treasury_months:                      # 11 §10.4: казна в МД12 — середина коридора (Г 6–18, Гц 6–15, К 4–12, И 3–10)
+    count: 12
+    duke: 10
+    king: 8
+    emperor: 6
+  retinue_share: 0.25                   # 11 §10.3: войско 20–35 % валового дохода
+  retinue_regiment: spearmen
+  retinue_limit:                        # 11 §6.6.1: предел полков Г 2 / Гц 4 / К 7 / И 10
+    count: 2
+    duke: 4
+    king: 7
+    emperor: 10

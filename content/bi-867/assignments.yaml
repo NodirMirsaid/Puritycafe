@@ -1,0 +1,882 @@
+# Назначения графств на 1 января 867 г. (эра 867 из pack.yaml), 12 §5.2 и §4.2.6.
+# holder — известный держатель; held_by_liege — держатель неизвестен, графство — домен сюзерена (12 §2.8 п. 1);
+# unorganized — правители не засвидетельствованы (CR-MAP-02). holdings — игровые слоты [ИГРА] (11 §4.1), до таблицы dev_start_867.
+
+- county: cty.winchester
+  holder: ch.aethelred_i
+  liege: null
+  dejure_duchy: dch.wessex_core
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple, temple ]
+  claims:
+    - field: holder
+      value: ch.aethelred_i
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "Король Уэссекса с 865/866; Винчестер — главный королевский центр (кафедра, усыпальница) [B как «столица»]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.wilton
+  held_by_liege: true
+  liege: ch.aethelred_i
+  dejure_duchy: dch.wessex_core
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.aethelred_i
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "Элдормен Уилтшира на 1.1.867 в пакет не включён (Вульфхер — [проверить], 12 §2.1.1); домен короля по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.dorchester
+  held_by_liege: true
+  liege: ch.aethelred_i
+  dejure_duchy: dch.wessex_west
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.aethelred_i
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "Домен короля по 12 §2.8; кафедра в Шерборне (Эалхстан †867)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.somerton
+  held_by_liege: true
+  liege: ch.aethelred_i
+  dejure_duchy: dch.wessex_west
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.aethelred_i
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "Домен короля по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.exeter
+  held_by_liege: true
+  liege: ch.aethelred_i
+  dejure_duchy: dch.wessex_west
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.aethelred_i
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "Элдормен Девона на 1.1.867 не установлен (Одда — только с 878, [проверить]); домен короля по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.cornwall
+  holder: ch.dungarth
+  liege: ch.aethelred_i
+  dejure_duchy: dch.wessex_west
+  culture: cornish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  border_decision: bd.867.wsx.cornwall
+  claims:
+    - field: holder
+      value: ch.dungarth
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 875" }
+      note: "Дунгарт — «король Керниу» (AC s.a. 875: утонул); на 1.1.867 жив; верховенство Уэссекса — B (битва при Хингстон-Дауне 838)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.reading
+  holder: ch.aethelwulf_brk
+  liege: ch.aethelred_i
+  dejure_duchy: dch.wessex_core
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  border_decision: bd.867.wsx_mer.berks
+  claims:
+    - field: holder
+      value: ch.aethelwulf_brk
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860, 871" }
+      note: "Этельвульф — элдормен Беркшира (ASC s.a. 860: «mid Bearrucscire»; s.a. 871 — победа при Энглфилде, гибель у Рединга)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.chichester
+  held_by_liege: true
+  liege: ch.aethelred_i
+  dejure_duchy: dch.east_kingdom
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.aethelred_i
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "Домен короля по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.canterbury
+  held_by_liege: true
+  liege: ch.aethelred_i
+  dejure_duchy: dch.east_kingdom
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.aethelred_i
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "Домен короля; церковное владение архиепископа Кеолнота — в модели владений (temple) [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.essex
+  held_by_liege: true
+  liege: ch.aethelred_i
+  dejure_duchy: dch.east_kingdom
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  border_decision: bd.867.wsx.essex
+  claims:
+    - field: held_by_liege
+      value: ch.aethelred_i
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 823" }
+      note: "Эссекс подчинён Уэссексу с 825 (ASC s.a. 823 = 825); статус на 867 — B (12 §3.4.4)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.london
+  held_by_liege: true
+  liege: ch.burgred
+  dejure_duchy: dch.mercia_south
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, town, temple ]
+  border_decision: bd.867.wsx_mer.london
+  claims:
+    - field: held_by_liege
+      value: ch.burgred
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 872" }
+      note: "Лондон мерсийский: в 872 г. после зимовки войска в Лундене «мерсийцы заключили мир» (ASC s.a. 872); монеты Бургреда (12 §2.9 E3)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.leicester
+  held_by_liege: true
+  liege: ch.burgred
+  dejure_duchy: dch.mercia_core
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.burgred
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 853, 874" }
+      note: "Домен короля Мерсии по 12 §2.8; мидлендские шайры сложились в X в. (12 §3.5 R4, B)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.tamworth
+  holder: ch.burgred
+  liege: null
+  dejure_duchy: dch.mercia_core
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.burgred
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853, 874" }
+      note: "Бургред — король Мерсии 852–874; Тамуэрт — королевский центр (B)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.worcester
+  held_by_liege: true
+  liege: ch.burgred
+  dejure_duchy: dch.mercia_west
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.burgred
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 853, 874" }
+      note: "Домен короля Мерсии; епископ Эалххун (12 §2.1.2)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.hereford
+  held_by_liege: true
+  liege: ch.burgred
+  dejure_duchy: dch.mercia_west
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.burgred
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 853, 874" }
+      note: "Домен короля Мерсии по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.chester
+  held_by_liege: true
+  liege: ch.burgred
+  dejure_duchy: dch.mercia_west
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.burgred
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 853, 874" }
+      note: "Домен короля Мерсии по 12 §2.8; граница с Гвинедом"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.lincoln
+  held_by_liege: true
+  liege: ch.burgred
+  dejure_duchy: dch.mercia_north
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.burgred
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 853, 874" }
+      note: "Домен короля Мерсии по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.nottingham
+  held_by_liege: true
+  liege: ch.burgred
+  dejure_duchy: dch.mercia_north
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.burgred
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+      note: "Домен короля Мерсии; осада Ноттингема Бургредом, Этельредом и Альфредом в 868 г. (ASC s.a. 868)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.thetford
+  holder: ch.edmund_ea
+  liege: null
+  dejure_duchy: dch.east_anglia
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.edmund_ea
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Эдмунд — король Восточной Англии (ASC s.a. 870 = 869); Тетфорд как центр — B"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.dunwich
+  held_by_liege: true
+  liege: ch.edmund_ea
+  dejure_duchy: dch.east_anglia
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.edmund_ea
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Домен короля Восточной Англии по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.ely
+  held_by_liege: true
+  liege: ch.edmund_ea
+  dejure_duchy: dch.east_anglia
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.edmund_ea
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Домен короля Восточной Англии по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.york
+  holder: ch.imar
+  liege: null
+  dejure_duchy: dch.deira
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, town, temple ]
+  claims:
+    - field: holder
+      value: ch.imar
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+        - { src: src.symeon, locus: "Historia regum s.a. 867 [проверить]" }
+      note: "Войско взяло Йорк в День всех святых (1.11.866; день — по Historia regum, B); город в руках войска на 1.1.867 (A). Держатель — вождь войска Ивар/Имар (тождество — C, 12 §1.4.4)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.ripon
+  holder: ch.aelle
+  liege: null
+  dejure_duchy: dch.deira
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.aelle
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Элла — король Нортумбрии (ASC s.a. 867); раздел королевства между Эллой и Осберхтом не засвидетельствован — игровое решение 12 §5.2.1 [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.bamburgh
+  holder: ch.osberht
+  liege: null
+  dejure_duchy: dch.bernicia
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.osberht
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Осберхт низложен до прихода войска (ASC s.a. 867), но в 867 г. выступил вместе с Эллой; удержание им Берниции — реконструкция [C] (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.carlisle
+  held_by_liege: true
+  liege: ch.osberht
+  dejure_duchy: dch.bernicia
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  border_decision: bd.867.nb.carlisle
+  claims:
+    - field: held_by_liege
+      value: ch.osberht
+      reliability: C
+      sources:
+        - { src: src.hsc, locus: "§ 5 [проверить]" }
+      note: "Нортумбрийский Карлайл (12 §3.4.4 bd.867.nb.carlisle, B); домен Осберхта — C"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.lothian
+  held_by_liege: true
+  liege: ch.osberht
+  dejure_duchy: dch.bernicia
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  border_decision: bd.867.nb.lothian
+  claims:
+    - field: held_by_liege
+      value: ch.osberht
+      reliability: C
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Лотиан нортумбрийский (12 §3.4.4 bd.867.nb.lothian, B); домен Осберхта — C"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.whithorn
+  held_by_liege: true
+  liege: ch.osberht
+  dejure_duchy: dch.bernicia
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  border_decision: bd.867.galloway
+  claims:
+    - field: held_by_liege
+      value: ch.osberht
+      reliability: C
+      sources:
+        - { src: src.hbc1986, locus: "епископы Уитхорна [проверить]" }
+      note: "Список нортумбрийских епископов Уитхорна обрывается в 830-х [B]; контроль Нортумбрии слабый — C (12 §3.4.4)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.gwynedd
+  holder: ch.rhodri_mawr
+  liege: null
+  dejure_duchy: dch.gwynedd
+  culture: welsh
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.rhodri_mawr
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 844, 878" }
+      note: "Родри ап Мервин — король Гвинеда с 844 (смерть отца, AC s.a. 844)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.powys
+  holder: ch.rhodri_mawr
+  liege: null
+  dejure_duchy: dch.gwynedd
+  culture: welsh
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.rhodri_mawr
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 854 [проверить]" }
+        - { src: src.ce2013, locus: "[проверить]" }
+      note: "Последний король Поуиса Кинген умер в Риме (AC s.a. 854/855); после этого Поуис под властью Родри — B"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.seisyllwg
+  holder: ch.gwgon
+  liege: null
+  dejure_duchy: dch.deheubarth
+  culture: welsh
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.gwgon
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 871 [проверить]" }
+      note: "Гвгон — «король Кередигиона», утонул 871/872 (AC); на 1.1.867 жив (12 §2.9 E4)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.dyfed
+  holder: ch.hyfaidd
+  liege: null
+  dejure_duchy: dch.deheubarth
+  culture: welsh
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.hyfaidd
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 79–80 [проверить]" }
+        - { src: src.ac, locus: "s.a. 893 [проверить]" }
+      note: "Хивайдд ап Бледри — король Диведа (Ассер); правление на 1.1.867 — B"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.brycheiniog
+  holder: ch.elise_brych
+  liege: null
+  dejure_duchy: dch.glywysing
+  culture: welsh
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.elise_brych
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Элисе ап Тудур известен как король Брихейниога в 880-е (Ассер); его правление уже в 867 г. — допущение [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.glywysing
+  holder: ch.hywel_ap_rhys
+  liege: null
+  dejure_duchy: dch.glywysing
+  culture: welsh
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.hywel_ap_rhys
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Хивел ап Рис — король Глиуисинга в 880-е (Ассер); правление уже в 867 г. — допущение [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.gwent
+  holder: ch.brochfael_gwent
+  liege: null
+  dejure_duchy: dch.glywysing
+  culture: welsh
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.brochfael_gwent
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+        - { src: src.llandaff, locus: "[проверить]" }
+      note: "Брохвайл и Фернвайл, сыновья Мейрига, — короли Гвента в 880-е (Ассер); соправитель ch.ffernfael_gwent; правление уже в 867 г. — допущение [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.forteviot
+  holder: ch.causantin_i
+  liege: null
+  dejure_duchy: dch.pictland_south
+  culture: pictish_gaelic
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.causantin_i
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862, 876" }
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Константин мак Кинаэда — король пиктов с 862 (после смерти Домналла мак Айлпина, AU s.a. 862)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.fife
+  held_by_liege: true
+  liege: ch.causantin_i
+  dejure_duchy: dch.pictland_south
+  culture: pictish_gaelic
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.causantin_i
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 876" }
+      note: "Домен короля пиктов по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.circinn
+  held_by_liege: true
+  liege: ch.causantin_i
+  dejure_duchy: dch.pictland_south
+  culture: pictish_gaelic
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.causantin_i
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 876" }
+      note: "Домен короля пиктов по 12 §2.8; центр графства выбирает историк по археологии"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.atholl
+  held_by_liege: true
+  liege: ch.causantin_i
+  dejure_duchy: dch.pictland_north
+  culture: pictish_gaelic
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.causantin_i
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 876" }
+      note: "Домен короля пиктов по 12 §2.8"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.moray
+  held_by_liege: true
+  liege: ch.causantin_i
+  dejure_duchy: dch.pictland_north
+  culture: pictish_gaelic
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  border_decision: bd.867.fortriu
+  claims:
+    - field: held_by_liege
+      value: ch.causantin_i
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 876" }
+      note: "Домен короля пиктов; власть на севере слабая (B); отождествление с Фортриу — по src.woolf2007 (B)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.argyll
+  held_by_liege: true
+  liege: ch.causantin_i
+  dejure_duchy: dch.pictland_north
+  culture: pictish_gaelic
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.causantin_i
+      reliability: C
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Власть короля пиктов над Аргайлом в 867 г. номинальна [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.dumbarton
+  holder: ch.artgal
+  liege: null
+  dejure_duchy: dch.strathclyde
+  culture: cumbric
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.artgal
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Артгал — «король бриттов Страт-Клуада» (AU s.a. 872, убит по наущению Константина)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.orkney
+  unorganized: true
+  liege: null
+  dejure_duchy: dch.isles
+  culture: norwegian
+  faith: norse
+  holdings: [ castle, town, temple ]
+  border_decision: bd.867.orkney
+  claims:
+    - field: unorganized
+      reliability: C
+      sources:
+        - { src: src.orkn, locus: "гл. 4 [проверить]" }
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "Правители на 867 не названы; ярлство — по «Саге об оркнейцах» (C), основание ≈ 870–890-е (CR-MAP-02)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.hebrides
+  unorganized: true
+  liege: null
+  dejure_duchy: dch.isles
+  culture: norse_gaelic
+  faith: chr_united
+  holdings: [ castle, temple, temple ]
+  border_decision: bd.867.isles
+  claims:
+    - field: unorganized
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 825 [проверить]" }
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "Скандинавское заселение IX в. [B]; правители на 867 не названы (CR-MAP-02); монастырь Ионы существует [A]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.ailech
+  holder: ch.aed_findliath
+  liege: null
+  dejure_duchy: dch.tuaiscert
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.aed_findliath
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862, 879" }
+      note: "Аэд Финдлиах — король Айлеха и верховный король (с 862, AU)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.ulaid
+  holder: ch.lethlobar
+  liege: null
+  dejure_duchy: dch.tuaiscert
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.lethlobar
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873" }
+      note: "Летлобар мак Лойнгсиг — король Дал нАраиде, король Улада (AU s.a. 873 [проверить])"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.airgialla
+  held_by_liege: true
+  liege: ch.aed_findliath
+  dejure_duchy: dch.tuaiscert
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, temple, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.aed_findliath
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 879" }
+      note: "Домен Аэда Финдлиаха [B] (12 §5.2.4); церковное владение аббата Армы (Фетгна)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.brega
+  holder: ch.flann_mac_conaing
+  liege: null
+  dejure_duchy: dch.mide
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.flann_mac_conaing
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "Фланн мак Конайнг — король Бреги, погиб при Келл-Уа-нДайгри в 868 (AU)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.mide
+  holder: ch.donnchad_mide
+  liege: null
+  dejure_duchy: dch.mide
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.donnchad_mide
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить]" }
+      note: "Доннхад мак Аэдакайн — король Миде; убит Фланном Синной в 877 [B, [проверить]]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.dublin
+  holder: ch.amlaib
+  liege: null
+  dejure_duchy: dch.laigin
+  culture: norse_gaelic
+  faith: norse
+  holdings: [ castle, town, town ]
+  claims:
+    - field: holder
+      value: ch.amlaib
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 863, 871" }
+      note: "Амлаиб — король северян Дублина (AU); соправитель Имар (ch.imar) на 1.1.867 в Англии"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.laigin
+  holder: ch.dunlaing
+  liege: null
+  dejure_duchy: dch.laigin
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.dunlaing
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 [проверить]" }
+      note: "Дунлайнг мак Муйрикайн — король Лейнстера, ум. 869 [B, [проверить]]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.osraige
+  holder: ch.cerball
+  liege: null
+  dejure_duchy: dch.laigin
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.cerball
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888" }
+      note: "Кербалл мак Дунлайнге — король Осрайге (842–888)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.cashel
+  holder: ch.cenn_faelad
+  liege: null
+  dejure_duchy: dch.mumu
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.cenn_faelad
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Кенн Фаэлад уа Мугтигирн — король Кашела, ум. 872 (AU) [ветвь Эоганахты — [проверить]]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.iarmumu
+  held_by_liege: true
+  liege: ch.cenn_faelad
+  dejure_duchy: dch.mumu
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: held_by_liege
+      value: ch.cenn_faelad
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Домен короля Кашела по 12 §5.2.4 [B]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- county: cty.connacht
+  holder: ch.conchobar_connacht
+  liege: null
+  dejure_duchy: dch.connachta
+  culture: irish
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.conchobar_connacht
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 882" }
+      note: "Конхобар мак Тайдг Мойр — король Коннахта, ум. 882 (AU)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }

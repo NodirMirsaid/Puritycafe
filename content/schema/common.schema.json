@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/common.schema.json",
+  "title": "Общие определения (claim, review, даты, имена)",
+  "description": "Общие типы для всех схем исторических данных (12 §4.2). Авторитетная проверка — загрузчик MK.Content; схемы — для редакторов и CI.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)+$",
+      "description": "Стабильный ID: префикс.имя_в_snake_case (ch., dyn., house., bar./cty./dch./kgd./emp., plc., src.)"
+    },
+    "reliability": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "Класс достоверности (12 §1.9.2)"
+    },
+    "edtf": {
+      "type": "string",
+      "pattern": "^(XXXX|[0-9]{1,4}(-[0-9]{1,2}(-[0-9]{1,2})?)?|[0-9]{1,4}[~?%]|(c\\.|ca\\.|circa) ?[0-9]{1,4}|[0-9]{2,3}X{1,2}|\\[[0-9]{1,4}(-[0-9]{1,2}(-[0-9]{1,2})?)?\\.\\.([0-9]{1,4}(-[0-9]{1,2}(-[0-9]{1,2})?)?)?\\]|\\[\\.\\.[0-9]{1,4}(-[0-9]{1,2}(-[0-9]{1,2})?)?\\]|\\[[0-9]{1,4}(-[0-9]{1,2}(-[0-9]{1,2})?)?(,[0-9]{1,4}(-[0-9]{1,2}(-[0-9]{1,2})?)?)+\\]|([0-9]{1,4}(-[0-9]{1,2}(-[0-9]{1,2})?)?|\\.\\.)/([0-9]{1,4}(-[0-9]{1,2}(-[0-9]{1,2})?)?|\\.\\.))$",
+      "description": "EDTF-подобная дата (12 §1.4.1): 0849, 0847~, 0849?, 0871-04, 0899-10-26, [0845..0848], 866/867, [0866,0867], 08XX, [..0871], [0871..], XXXX, c.848"
+    },
+    "game_date": {
+      "type": "string",
+      "pattern": "^[0-9]{1,4}-[0-9]{1,2}-[0-9]{1,2}$",
+      "description": "Игровая дата YYYY-MM-DD, юлианский календарь"
+    },
+    "date_rule": {
+      "enum": [
+        "exact",
+        "month_mid",
+        "year_mid",
+        "approx_year",
+        "uncertain_year",
+        "interval_mid",
+        "inferred",
+        "tradition_day",
+        "manual"
+      ]
+    },
+    "hist_date": {
+      "description": "Историческая дата: строка EDTF (игровая дата по правилу по умолчанию) или объект",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/edtf"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "edtf": {
+              "$ref": "#/$defs/edtf"
+            },
+            "game": {
+              "$ref": "#/$defs/game_date"
+            },
+            "rule": {
+              "$ref": "#/$defs/date_rule"
+            },
+            "is_assumption": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "edtf"
+          ]
+        }
+      ]
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "ai_draft",
+            "draft",
+            "researched",
+            "cross_checked",
+            "consultant_reviewed",
+            "signed",
+            "locked",
+            "disputed"
+          ],
+          "description": "ai_draft — запись создана ИИ-агентом, требует проверки историком"
+        },
+        "authored_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "researcher": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cross_checker": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "consultant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "historian": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "description": "Состояние вычитки (12 §4.3.1) + расширение MK: ai_draft"
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "type": "string",
+          "pattern": "^src\\.[a-z0-9_]+$"
+        },
+        "locus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "original_text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "src",
+        "locus"
+      ]
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "claim.schema.json#/$defs/claim"
+      }
+    },
+    "localized_text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lang": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "lang",
+        "text"
+      ]
+    },
+    "place_name": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lang": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "from": {
+          "$ref": "#/$defs/edtf"
+        },
+        "to": {
+          "$ref": "#/$defs/edtf"
+        },
+        "src": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reliability": {
+          "$ref": "#/$defs/reliability"
+        },
+        "modern": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lang",
+        "text"
+      ]
+    },
+    "lonlat": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[долгота, широта] в десятичных градусах; читается как fixed-point, не как float"
+    }
+  }
+}

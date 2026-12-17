@@ -1,0 +1,591 @@
+# Де-юре-титулы пакета bi-867 (12 §5.3): 1 империя (игровая), 10 королевств, 22 герцогства. Ранг — игровая модель;
+# style_ru — историческое титулование держателя. Существующие титулы держатся по start_states персонажей.
+# Герцогства-группировки (game_construct: true) в 867 г. не существуют как держания; исторические области без единого держателя — exists: false.
+
+- id: emp.bretwalda
+  rank: empire
+  names_by_era:
+    "867": { ru: "Бретвальда (Британия)", period: { lang: ang, text: "Bretwalda" } }
+  style_ru: "—"
+  exists: { "867": false }
+  dejure_parent: { "867": null }
+  game_construct: true
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 829 [проверить]" }
+      note: "Термин хроники (Экгберхт — восьмой «bretwalda») [B]; титул — игровая конструкция [ИГРА], в 867 г. не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.wessex
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Уэссекс", period: { lang: ang, text: "Westseaxe" } }
+  style_ru: "король"
+  exists: { "867": true }
+  dejure_parent: { "867": emp.bretwalda }
+  capital: cty.winchester
+  holder_history:
+    - { holder: ch.aethelwulf, from: "0839", to: "0858", reliability: A }
+    - { holder: ch.aethelred_i, from: "0865", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.aethelred_i
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855, 866" }
+        - { src: src.asser, locus: "гл. 21" }
+      note: "Неполная история: Этельбальд (855/858–860) и Этельберхт (860–865) в пакет не включены. ASC s.a. 866 = осень 865 г."
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.mercia
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Мерсия", period: { lang: ang, text: "Mierce" } }
+  style_ru: "король"
+  exists: { "867": true }
+  dejure_parent: { "867": emp.bretwalda }
+  capital: cty.tamworth
+  holder_history:
+    - { holder: ch.burgred, from: "0852", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.burgred
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 852 [проверить], 853, 874" }
+      note: "Бургред — король Мерсии 852–874"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.east_anglia
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Восточная Англия", period: { lang: ang, text: "Eastengle" } }
+  style_ru: "король"
+  exists: { "867": true }
+  dejure_parent: { "867": emp.bretwalda }
+  capital: cty.thetford
+  holder_history:
+    - { holder: ch.edmund_ea, from: "0855~", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.edmund_ea
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+        - { src: src.keynes_lapidge1983, locus: "[проверить]" }
+      note: "Начало правления ≈ 855 — по монетам и поздней традиции (B)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.northumbria
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Нортумбрия", period: { lang: ang, text: "Norþhymbre" } }
+  style_ru: "король"
+  exists: { "867": true }
+  dejure_parent: { "867": emp.bretwalda }
+  capital: cty.york
+  holder_history:
+    - { holder: ch.aelle, from: "[0862..0866]", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.aelle
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+        - { src: src.symeon, locus: "Historia regum [проверить]" }
+      note: "ASC: народ низложил Осберхта и принял короля Эллу «не королевского рода»; год низложения — [проверить]. Осберхт в игре держит Берниция-графство как соперник [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.england
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Англия" }
+  style_ru: "король"
+  exists: { "867": false }
+  dejure_parent: { "867": emp.bretwalda }
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: A
+      sources:
+        - { src: src.stenton1971, locus: "[проверить]" }
+      note: "В 867 г. не существует; объединение — при Этельстане (927) [A]; создание в игре — деяние [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.picts
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Королевство пиктов", period: { lang: sga, text: "Cruithentuath" } }
+  style_ru: "король"
+  exists: { "867": true }
+  dejure_parent: { "867": emp.bretwalda }
+  capital: cty.forteviot
+  holder_history:
+    - { holder: ch.causantin_i, from: "0862", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.causantin_i
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862, 876" }
+        - { src: src.cka, locus: "[проверить]" }
+      note: "AU: «rí Cruithentuathi» [проверить форму]; название «Альба» — с ≈ 900 (B)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.strathclyde
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Алт-Клут", period: { lang: sga, text: "Ail Cluaithe" } }
+  style_ru: "король"
+  exists: { "867": true }
+  dejure_parent: { "867": emp.bretwalda }
+  capital: cty.dumbarton
+  holder_history:
+    - { holder: ch.artgal, reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.artgal
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "AU s.a. 872: Артгал, король бриттов Страт-Клуада; начало правления неизвестно"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.cymru
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Кимру" }
+  style_ru: "король"
+  exists: { "867": false }
+  dejure_parent: { "867": emp.bretwalda }
+  capital: cty.gwynedd
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: A
+      sources:
+        - { src: src.davies1982, locus: "[проверить]" }
+      note: "Игровая конструкция [ИГРА]: единого королевства Уэльса в 867 г. нет"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.eriu
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Эриу", period: { lang: sga, text: "Ériu" } }
+  style_ru: "верховный король"
+  exists: { "867": true }
+  dejure_parent: { "867": emp.bretwalda }
+  capital: cty.ailech
+  holder_history:
+    - { holder: ch.aed_findliath, from: "0862", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.aed_findliath
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862, 879" }
+      note: "Верховная власть оспаривалась; подчинение провинций — номинальное (B)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: kgd.isles
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Острова", period: { lang: sga, text: "Innse Gall" } }
+  style_ru: "король островов"
+  exists: { "867": false }
+  dejure_parent: { "867": emp.bretwalda }
+  capital: cty.hebrides
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: A
+      sources:
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "Королевство Островов засвидетельствовано с X в. [A]; в 867 г. не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.wessex_core
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Ядро Уэссекса" }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.wessex }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.wessex_west
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Западный Уэссекс" }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.wessex }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.east_kingdom
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Восточное королевство" }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.wessex }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.mercia_core
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Ядро Мерсии" }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.mercia }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.mercia_south
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Лунденвик" }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.mercia }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.mercia_west
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Западная Мерсия" }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.mercia }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.mercia_north
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Северная Мерсия" }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.mercia }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.east_anglia
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Восточные англы", period: { lang: ang, text: "Eastengle" } }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.east_anglia }
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Историческая область; на 1.1.867 единого держателя на уровне герцогства нет — графства держат разные правители или домен короля"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.deira
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Дейра", period: { lang: ang, text: "Dere" } }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.northumbria }
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Историческая область; на 1.1.867 единого держателя на уровне герцогства нет — графства держат разные правители или домен короля"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.bernicia
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Берниция", period: { lang: ang, text: "Beornice" } }
+  style_ru: "элдормен"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.northumbria }
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Историческая область; на 1.1.867 единого держателя на уровне герцогства нет — графства держат разные правители или домен короля"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.gwynedd
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Гвинед", period: { lang: owl, text: "Guined" } }
+  style_ru: "король"
+  exists: { "867": true }
+  dejure_parent: { "867": kgd.cymru }
+  capital: cty.gwynedd
+  holder_history:
+    - { holder: ch.rhodri_mawr, from: "0844", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.rhodri_mawr
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 844, 878" }
+      note: "Родри — король Гвинеда с 844 (смерть Мервина Фриха, AC s.a. 844); ранг «герцогство» — игровая модель, в UI «король» (12 §5.3)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.deheubarth
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Юг Уэльса" }
+  style_ru: "король"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.cymru }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.glywysing
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Юго-Восток Уэльса" }
+  style_ru: "король"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.cymru }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.pictland_south
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Южная Пиктландия" }
+  style_ru: "мормэр"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.picts }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.pictland_north
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Северная Пиктландия" }
+  style_ru: "мормэр"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.picts }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.strathclyde
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Стратклайд", period: { lang: sga, text: "Srath Cluade" } }
+  style_ru: "король"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.strathclyde }
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Историческая область; на 1.1.867 единого держателя на уровне герцогства нет — графства держат разные правители или домен короля"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.isles
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Острова" }
+  style_ru: "король"
+  exists: { "867": false }
+  dejure_parent: { "867": kgd.isles }
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Игровая группировка графств [ИГРА] (12 §5.3); в 867 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.tuaiscert
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Север", period: { lang: sga, text: "In Tuaiscert" } }
+  style_ru: "король (rí)"
+  exists: { "867": true }
+  dejure_parent: { "867": kgd.eriu }
+  capital: cty.ailech
+  holder_history:
+    - { holder: ch.aed_findliath, from: "0862", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.aed_findliath
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862, 879" }
+      note: "Аэд Финдлиах — король Айлеха (северных Уи Нейлл); ранг — игровая модель"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.mide
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Миде", period: { lang: sga, text: "Mide" } }
+  style_ru: "король (rí)"
+  exists: { "867": true }
+  dejure_parent: { "867": kgd.eriu }
+  capital: cty.mide
+  holder_history:
+    - { holder: ch.donnchad_mide, from: "0864", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.donnchad_mide
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 864, 877 [проверить]" }
+      note: "Доннхад мак Аэдакайн — король Миде после ослепления Лоркана (864) [проверить]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.laigin
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Лагин", period: { lang: sga, text: "Laigin" } }
+  style_ru: "король (rí)"
+  exists: { "867": true }
+  dejure_parent: { "867": kgd.eriu }
+  capital: cty.laigin
+  holder_history:
+    - { holder: ch.dunlaing, reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.dunlaing
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 [проверить]" }
+        - { src: src.nhi9, locus: "[проверить]" }
+      note: "Дунлайнг мак Муйрикайн — король Лейнстера; начало правления — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.mumu
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Муму", period: { lang: sga, text: "Mumu" } }
+  style_ru: "король (rí)"
+  exists: { "867": true }
+  dejure_parent: { "867": kgd.eriu }
+  capital: cty.cashel
+  holder_history:
+    - { holder: ch.cenn_faelad, reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.cenn_faelad
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Кенн Фаэлад — король Кашела (Мунстера); начало правления — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dch.connachta
+  rank: duchy
+  names_by_era:
+    "867": { ru: "Коннахта", period: { lang: sga, text: "Connachta" } }
+  style_ru: "король (rí)"
+  exists: { "867": true }
+  dejure_parent: { "867": kgd.eriu }
+  capital: cty.connacht
+  holder_history:
+    - { holder: ch.conchobar_connacht, from: "0833", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.conchobar_connacht
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 833 [проверить], 882" }
+      note: "Конхобар мак Тайдг Мойр — король Коннахта 833–882"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }

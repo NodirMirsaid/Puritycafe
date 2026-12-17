@@ -1,0 +1,866 @@
+using System;
+using System.Collections.Generic;
+using MK.Content.Loading;
+using MK.Content.Model;
+using MK.Content.Validation;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Core.Hashing;
+using MK.Sim.Balance;
+using MK.Sim.Economy;
+using MK.Sim.State;
+
+namespace MK.Sim.Loading
+{
+    /// <summary>Thrown when a content pack cannot become a day-0 world (blocking validation errors, HIST-001, broken links).</summary>
+    public sealed class WorldLoadException : Exception
+    {
+        /// <summary>Creates the exception.</summary>
+        public WorldLoadException(string message, ValidationReport? report = null)
+            : base(message)
+        {
+            Report = report;
+        }
+
+        /// <summary>Validation report of the pack, when the failure came from validation.</summary>
+        public ValidationReport? Report { get; }
+    }
+
+    /// <summary>Options of <see cref="WorldLoader"/>.</summary>
+    public sealed class WorldLoadOptions
+    {
+        /// <summary>World seed (first argument of every <see cref="Rng"/>).</summary>
+        public ulong Seed { get; set; } = 42;
+
+        /// <summary>Validator options (reference lists); defaults to <see cref="HistoryValidatorOptions"/> defaults.</summary>
+        public HistoryValidatorOptions? Validation { get; set; }
+
+        /// <summary>Check <see cref="WorldInvariants"/> on the built world and fail on any violation (default on).</summary>
+        public bool CheckInvariants { get; set; } = true;
+    }
+
+    /// <summary>
+    /// A day-0 world built from a content pack, with the mapping between content IDs and entity handles. The
+    /// mapping and the display names are not part of the simulation state (not hashed).
+    /// </summary>
+    public sealed class LoadedWorld
+    {
+        private readonly Dictionary<string, CharacterId> _characters = new Dictionary<string, CharacterId>(StringComparer.Ordinal);
+        private readonly Dictionary<string, TitleId> _titles = new Dictionary<string, TitleId>(StringComparer.Ordinal);
+        private readonly Dictionary<string, CountyId> _counties = new Dictionary<string, CountyId>(StringComparer.Ordinal);
+        private readonly Dictionary<string, DynastyId> _dynasties = new Dictionary<string, DynastyId>(StringComparer.Ordinal);
+        private readonly Dictionary<string, HouseId> _houses = new Dictionary<string, HouseId>(StringComparer.Ordinal);
+        private readonly List<string> _characterIds = new List<string>();
+        private readonly List<string> _characterNames = new List<string>();
+        private readonly List<string> _titleIds = new List<string>();
+        private readonly List<string> _titleNames = new List<string>();
+
+        internal LoadedWorld(World world, PackManifest manifest, ValidationReport report)
+        {
+            World = world;
+            Manifest = manifest;
+            Report = report;
+        }
+
+        /// <summary>The world at the pack start date.</summary>
+        public World World { get; }
+
+        /// <summary>Pack manifest.</summary>
+        public PackManifest Manifest { get; }
+
+        /// <summary>Validation report of the pack (no blocking errors, warnings possible).</summary>
+        public ValidationReport Report { get; }
+
+        /// <summary>Character records of the pack that are not in the day-0 world (historical births and arrivals, 12 §1.5.3–1.5.4).</summary>
+        public int DeferredCharacters { get; internal set; }
+
+        /// <summary>Implicit main houses created for dynasty members without an explicit house (technical rows, no persons).</summary>
+        public int ImplicitHouses { get; internal set; }
+
+        /// <summary>Character handle of a content ID (none when absent).</summary>
+        public CharacterId Character(string id) => _characters.TryGetValue(id, out CharacterId c) ? c : CharacterId.None;
+
+        /// <summary>Title handle of a content ID, including county titles (<c>cty.*</c>).</summary>
+        public TitleId Title(string id) => _titles.TryGetValue(id, out TitleId t) ? t : TitleId.None;
+
+        /// <summary>County handle of a content ID.</summary>
+        public CountyId County(string id) => _counties.TryGetValue(id, out CountyId c) ? c : CountyId.None;
+
+        /// <summary>Dynasty handle of a content ID.</summary>
+        public DynastyId Dynasty(string id) => _dynasties.TryGetValue(id, out DynastyId d) ? d : DynastyId.None;
+
+        /// <summary>House handle of a content ID.</summary>
+        public HouseId House(string id) => _houses.TryGetValue(id, out HouseId h) ? h : HouseId.None;
+
+        /// <summary>Content ID of a character handle.</summary>
+        public string ContentId(CharacterId id) => id.Index < _characterIds.Count ? _characterIds[id.Index] : string.Empty;
+
+        /// <summary>Content ID of a title handle.</summary>
+        public string ContentId(TitleId id) => id.Index < _titleIds.Count ? _titleIds[id.Index] : string.Empty;
+
+        /// <summary>Russian display name of a character.</summary>
+        public string Name(CharacterId id) => id.Index < _characterNames.Count ? _characterNames[id.Index] : string.Empty;
+
+        /// <summary>Russian display name of a title in the pack era.</summary>
+        public string Name(TitleId id) => id.Index < _titleNames.Count ? _titleNames[id.Index] : string.Empty;
+
+        internal void AddCharacter(string id, string name, CharacterId handle)
+        {
+            _characters.Add(id, handle);
+            Put(_characterIds, handle.Index, id);
+            Put(_characterNames, handle.Index, name);
+        }
+
+        internal void AddTitle(string id, string name, TitleId handle)
+        {
+            _titles.Add(id, handle);
+            Put(_titleIds, handle.Index, id);
+            Put(_titleNames, handle.Index, name);
+        }
+
+        internal void AddCounty(string id, CountyId handle) => _counties.Add(id, handle);
+
+        internal void AddDynasty(string id, DynastyId handle) => _dynasties.Add(id, handle);
+
+        internal void AddHouse(string id, HouseId handle) => _houses.Add(id, handle);
+
+        private static void Put(List<string> list, int index, string value)
+        {
+            while (list.Count <= index)
+            {
+                list.Add(string.Empty);
+            }
+
+            list[index] = value;
+        }
+    }
+
+    /// <summary>
+    /// Day-0 loader (SIM-16): content pack (<see cref="ContentPack"/>, checked by <see cref="HistoryValidator"/>)
+    /// → <see cref="World"/> at the pack start date. Refuses packs with blocking validation errors and packs
+    /// with generated characters (HIST-001, VAL-C18). Every character in the world is a historical record
+    /// (<see cref="CharacterFlags.Historical"/>); historical births and arrivals are deferred to play.
+    /// Values the content does not carry (development, skills, treasury, retinue) come from <see cref="StartRules"/>.
+    /// Entities are created in content order (files sorted by name, records in file order), so the world and
+    /// its hash depend only on the content, the balance tables and the seed.
+    /// </summary>
+    public static class WorldLoader
+    {
+        /// <summary>Loads <paramref name="packName"/> from <paramref name="contentRoot"/>, validates it and builds the world.</summary>
+        public static LoadedWorld Load(string contentRoot, string packName, BalanceTables balance, StartRules start, WorldLoadOptions? options = null)
+            => Build(ContentLoader.Load(contentRoot, packName, new LoadOptions()), balance, start, options);
+
+        /// <summary>Validates a load result and builds the world.</summary>
+        public static LoadedWorld Build(LoadResult load, BalanceTables balance, StartRules start, WorldLoadOptions? options = null)
+        {
+            if (load is null)
+            {
+                throw new ArgumentNullException(nameof(load));
+            }
+
+            options ??= new WorldLoadOptions();
+            ValidationReport report = HistoryValidator.Validate(load, options.Validation);
+            if (load.Pack == null)
+            {
+                throw new WorldLoadException("Content pack could not be loaded:\n" + report.ToText(includeWarnings: false), report);
+            }
+
+            return Build(load.Pack, report, balance, start, options);
+        }
+
+        /// <summary>Validates an in-memory pack against <paramref name="sources"/> and builds the world.</summary>
+        public static LoadedWorld Build(ContentPack pack, SourceRegistry sources, BalanceTables balance, StartRules start, WorldLoadOptions? options = null)
+        {
+            if (pack is null)
+            {
+                throw new ArgumentNullException(nameof(pack));
+            }
+
+            options ??= new WorldLoadOptions();
+            ValidationReport report = HistoryValidator.Validate(pack, sources, options.Validation);
+            return Build(pack, report, balance, start, options);
+        }
+
+        private static LoadedWorld Build(ContentPack pack, ValidationReport report, BalanceTables balance, StartRules start, WorldLoadOptions options)
+        {
+            if (balance is null)
+            {
+                throw new ArgumentNullException(nameof(balance));
+            }
+
+            if (start is null)
+            {
+                throw new ArgumentNullException(nameof(start));
+            }
+
+            if (report.HasBlocking)
+            {
+                throw new WorldLoadException(
+                    "Pack '" + pack.Manifest.Id + "' has " + report.BlockingCount + " blocking validation error(s); refusing to build a world.\n"
+                    + report.ToText(includeWarnings: false),
+                    report);
+            }
+
+            // HIST-001: no generated characters on day 0, independent of which validator rules ran.
+            foreach (CharacterRecord c in pack.Characters)
+            {
+                if (c.Category == CharacterCategory.Generated)
+                {
+                    throw new WorldLoadException("HIST-001: character " + c.Id + " has category 'generated'; day-0 worlds may contain historical persons only", report);
+                }
+            }
+
+            string era = pack.Manifest.Era;
+            if (!string.Equals(start.Era, era, StringComparison.Ordinal))
+            {
+                throw new WorldLoadException("Start rules are for era '" + start.Era + "', pack '" + pack.Manifest.Id + "' is era '" + era + "'", report);
+            }
+
+            var builder = new Builder(pack, report, balance, start, options);
+            return builder.Run();
+        }
+
+        private sealed class Builder
+        {
+            private readonly ContentPack _pack;
+            private readonly BalanceTables _balance;
+            private readonly StartRules _start;
+            private readonly WorldLoadOptions _options;
+            private readonly string _era;
+            private readonly GameDate _date;
+            private readonly World _w;
+            private readonly LoadedWorld _r;
+            private readonly Dictionary<string, AssignmentRecord> _assignmentByCounty = new Dictionary<string, AssignmentRecord>(StringComparer.Ordinal);
+            private readonly Dictionary<string, HouseId> _mainHouseOfDynasty = new Dictionary<string, HouseId>(StringComparer.Ordinal);
+            private readonly List<List<TitleId>> _heldBySlot = new List<List<TitleId>>();
+
+            public Builder(ContentPack pack, ValidationReport report, BalanceTables balance, StartRules start, WorldLoadOptions options)
+            {
+                _pack = pack;
+                _balance = balance;
+                _start = start;
+                _options = options;
+                _era = pack.Manifest.Era;
+                _date = pack.Manifest.StartDate;
+                _w = new World(options.Seed, _date);
+                _r = new LoadedWorld(_w, pack.Manifest, report);
+            }
+
+            public LoadedWorld Run()
+            {
+                foreach (AssignmentRecord a in _pack.Assignments)
+                {
+                    if (string.Equals(a.Era, _era, StringComparison.Ordinal))
+                    {
+                        _assignmentByCounty[a.County] = a;
+                    }
+                }
+
+                CreateDynastiesAndHouses();
+                CreateCharacters();
+                CreateTitles();
+                CreateCounties();
+                AssignHolders();
+                LinkCharacters();
+                FinishDynasties();
+                _w.RebuildIndexes();
+                SetUpRealms();
+
+                if (_options.CheckInvariants)
+                {
+                    List<InvariantViolation> v = WorldInvariants.Check(_w);
+                    if (v.Count > 0)
+                    {
+                        throw new WorldLoadException("Day-0 world of '" + _pack.Manifest.Id + "' breaks invariants: " + v[0] + (v.Count > 1 ? " (+" + (v.Count - 1) + " more)" : string.Empty), _r.Report);
+                    }
+                }
+
+                return _r;
+            }
+
+            private static ulong Key(string id) => Fnv1a64.Hash(id);
+
+            private WorldLoadException Fail(IHistoricalRecord record, string message)
+                => new WorldLoadException(record.Origin + ": " + record.Id + ": " + message, _r.Report);
+
+            private void CreateDynastiesAndHouses()
+            {
+                foreach (DynastyRecord d in _pack.Dynasties)
+                {
+                    _r.AddDynasty(d.Id, _w.Dynasties.Create(new DynastyRow { ContentKey = Key(d.Id) }));
+                }
+
+                foreach (HouseRecord h in _pack.Houses)
+                {
+                    DynastyId dyn = _r.Dynasty(h.Dynasty);
+                    if (dyn.IsNone)
+                    {
+                        throw Fail(h, "unknown dynasty " + h.Dynasty);
+                    }
+
+                    _r.AddHouse(h.Id, _w.Houses.Create(new HouseRow { ContentKey = Key(h.Id), Dynasty = dyn }));
+                }
+            }
+
+            // The world model attaches characters to houses only; members of a dynasty without an explicit house
+            // go to one technical main house per dynasty (no person is created, 07 §5.2.3).
+            private HouseId HouseOf(CharacterRecord c)
+            {
+                if (c.House != null)
+                {
+                    HouseId h = _r.House(c.House);
+                    if (h.IsNone)
+                    {
+                        throw Fail(c, "unknown house " + c.House);
+                    }
+
+                    return h;
+                }
+
+                if (c.Dynasty == null)
+                {
+                    return HouseId.None;
+                }
+
+                if (_mainHouseOfDynasty.TryGetValue(c.Dynasty, out HouseId main))
+                {
+                    return main;
+                }
+
+                DynastyId dyn = _r.Dynasty(c.Dynasty);
+                if (dyn.IsNone)
+                {
+                    throw Fail(c, "unknown dynasty " + c.Dynasty);
+                }
+
+                main = _w.Houses.Create(new HouseRow { ContentKey = Key(c.Dynasty + "#main"), Dynasty = dyn });
+                _mainHouseOfDynasty.Add(c.Dynasty, main);
+                _r.ImplicitHouses++;
+                return main;
+            }
+
+            private CharacterStartState? StateOf(CharacterRecord c)
+            {
+                foreach (CharacterStartState s in c.StartStates)
+                {
+                    if (string.Equals(s.Era, _era, StringComparison.Ordinal))
+                    {
+                        return s;
+                    }
+                }
+
+                return null;
+            }
+
+            private void CreateCharacters()
+            {
+                byte skill = (byte)_start.CharacterSkill;
+                foreach (CharacterRecord c in _pack.Characters)
+                {
+                    CharacterStartState? s = StateOf(c);
+                    if (c.Category == CharacterCategory.HistoricalBirth || c.Category == CharacterCategory.HistoricalArrival || s == null)
+                    {
+                        // Not present on day 0: enters the world during play (12 §1.5.3–1.5.4).
+                        _r.DeferredCharacters++;
+                        continue;
+                    }
+
+                    // Living characters need a game birth date (VAL-M GameBirthPresent). Dead genealogy records may
+                    // have an unknown birth (XXXX): they keep default(GameDate) as "unknown".
+                    if (c.Birth.Game == null && s.Alive)
+                    {
+                        throw Fail(c, "no game birth date (VAL-M rule GameBirthPresent)");
+                    }
+
+                    var row = new CharacterRow
+                    {
+                        ContentKey = Key(c.Id),
+                        Birth = c.Birth.Game ?? default(GameDate),
+                        Flags = CharacterFlags.Historical | (c.Sex == Sex.Female ? CharacterFlags.Female : CharacterFlags.None),
+                        House = HouseOf(c),
+                        Faith = IndexOf(ReferenceData.Faiths, c.Faith),
+                        Culture = IndexOf(ReferenceData.Cultures, c.Culture),
+                        Diplomacy = skill,
+                        Martial = skill,
+                        Stewardship = skill,
+                        Intrigue = skill,
+                        Learning = skill,
+                        Prowess = skill,
+                    };
+
+                    if (s.Alive)
+                    {
+                        row.Health = Fx16.FromInt(_start.CharacterHealth);
+                        row.Fertility = (byte)_start.CharacterFertility;
+                    }
+                    else
+                    {
+                        GameDate? death = c.Death?.Game;
+                        if (death == null || death.Value > _date)
+                        {
+                            throw Fail(c, "dead on " + _date + " without a game death date before the start");
+                        }
+
+                        row.Flags |= CharacterFlags.Dead;
+                        row.Death = death.Value;
+                    }
+
+                    CharacterId id = _w.Characters.Create(row);
+                    _r.AddCharacter(c.Id, c.Names.Ru, id);
+                }
+            }
+
+            private static TitleTier Tier(TitleRank rank)
+            {
+                switch (rank)
+                {
+                    case TitleRank.County: return TitleTier.County;
+                    case TitleRank.Duchy: return TitleTier.Duchy;
+                    case TitleRank.Kingdom: return TitleTier.Kingdom;
+                    case TitleRank.Empire: return TitleTier.Empire;
+                    default: return TitleTier.None;
+                }
+            }
+
+            private string? EraValue(IReadOnlyList<EraValue<string?>> values)
+            {
+                foreach (EraValue<string?> v in values)
+                {
+                    if (string.Equals(v.Era, _era, StringComparison.Ordinal))
+                    {
+                        return v.Value;
+                    }
+                }
+
+                return null;
+            }
+
+            private void CreateTitles()
+            {
+                foreach (TitleRecord t in _pack.Titles)
+                {
+                    TitleTier tier = Tier(t.Rank);
+                    if (tier == TitleTier.None)
+                    {
+                        throw Fail(t, "rank " + t.Rank + " is not supported by the simulation (baronies are abstract, 05 §10.1)");
+                    }
+
+                    string name = t.Id;
+                    foreach (EraName n in t.NamesByEra)
+                    {
+                        if (string.Equals(n.Era, _era, StringComparison.Ordinal))
+                        {
+                            name = n.Ru;
+                        }
+                    }
+
+                    TitleId id = _w.Titles.Create(new TitleRow
+                    {
+                        ContentKey = Key(t.Id),
+                        Tier = tier,
+                        Flags = t.GameConstruct ? TitleFlags.GameConstruct : TitleFlags.None,
+                    });
+                    _r.AddTitle(t.Id, name, id);
+                }
+
+                foreach (TitleRecord t in _pack.Titles)
+                {
+                    string? parent = EraValue(t.DejureParent);
+                    if (parent != null)
+                    {
+                        TitleId p = _r.Title(parent);
+                        if (p.IsNone)
+                        {
+                            throw Fail(t, "unknown de jure parent " + parent);
+                        }
+
+                        _w.Titles.Get(_r.Title(t.Id)).DejureParent = p;
+                    }
+                }
+            }
+
+            private void CreateCounties()
+            {
+                foreach (CountyRecord c in _pack.Counties)
+                {
+                    string? parent = EraValue(c.DejureParent);
+                    TitleId parentTitle = parent == null ? TitleId.None : _r.Title(parent);
+                    if (parent != null && parentTitle.IsNone)
+                    {
+                        throw Fail(c, "unknown de jure parent " + parent);
+                    }
+
+                    string name = c.Id;
+                    foreach (PlaceName n in c.Names)
+                    {
+                        if (string.Equals(n.Lang, "ru", StringComparison.Ordinal))
+                        {
+                            name = n.Text;
+                            break;
+                        }
+                    }
+
+                    TitleId title = _w.Titles.Create(new TitleRow { ContentKey = Key(c.Id), Tier = TitleTier.County, DejureParent = parentTitle });
+                    _r.AddTitle(c.Id, name, title);
+
+                    if (c.Terrain == null)
+                    {
+                        throw Fail(c, "no terrain");
+                    }
+
+                    int terrain;
+                    try
+                    {
+                        terrain = _balance.TerrainIndex(_start.BalanceTerrain(c.Terrain));
+                    }
+                    catch (KeyNotFoundException)
+                    {
+                        throw Fail(c, "terrain '" + c.Terrain + "' has no row in balance/terrain.csv and no alias in " + BalanceLoader.StartFile(_era));
+                    }
+
+                    int dev = _start.DevelopmentOverride(c.Id) ?? _start.DevelopmentFor(c.DensityClass ?? "medium");
+                    dev = Math.Min(dev, Math.Min(100, _balance.Terrain(terrain).DevelopmentLimit));
+
+                    _assignmentByCounty.TryGetValue(c.Id, out AssignmentRecord? a);
+                    var row = new CountyRow
+                    {
+                        ContentKey = Key(c.Id),
+                        Title = title,
+                        Terrain = (byte)terrain,
+                        Development = (byte)dev,
+                        Control = (byte)_start.CountyControl,
+                        Faith = IndexOf(ReferenceData.Faiths, a?.Faith),
+                        Culture = IndexOf(ReferenceData.Cultures, a?.Culture),
+                    };
+                    CountyId county = _w.Counties.Create(row);
+                    _r.AddCounty(c.Id, county);
+                    _w.Titles.Get(title).Capital = county;
+
+                    if (a != null)
+                    {
+                        if (a.Holdings.Count > CountyRow.HoldingSlots)
+                        {
+                            throw Fail(a, "more than " + CountyRow.HoldingSlots + " holdings");
+                        }
+
+                        for (int i = 0; i < a.Holdings.Count; i++)
+                        {
+                            HoldingId h = _w.Holdings.Create(new HoldingRow { County = county, Kind = Kind(a.Holdings[i]), Level = 1 });
+                            _w.Counties.Get(county).SetHolding(i, h);
+                        }
+                    }
+                }
+
+                // Capitals of higher titles (needs the counties).
+                foreach (TitleRecord t in _pack.Titles)
+                {
+                    if (t.Capital != null)
+                    {
+                        CountyId cap = _r.County(t.Capital);
+                        if (cap.IsNone)
+                        {
+                            throw Fail(t, "unknown capital " + t.Capital);
+                        }
+
+                        _w.Titles.Get(_r.Title(t.Id)).Capital = cap;
+                    }
+                }
+            }
+
+            private static HoldingKind Kind(HoldingType t)
+            {
+                switch (t)
+                {
+                    case HoldingType.Castle: return HoldingKind.Castle;
+                    case HoldingType.Town: return HoldingKind.Town;
+                    default: return HoldingKind.Temple;
+                }
+            }
+
+            private CharacterId Live(string? id)
+            {
+                if (id == null)
+                {
+                    return CharacterId.None;
+                }
+
+                CharacterId c = _r.Character(id);
+                return !c.IsNone && _w.Characters.Get(c).IsAlive ? c : CharacterId.None;
+            }
+
+            private List<TitleId> Held(CharacterId c)
+            {
+                while (_heldBySlot.Count <= c.Index)
+                {
+                    _heldBySlot.Add(new List<TitleId>());
+                }
+
+                return _heldBySlot[c.Index];
+            }
+
+            private void Grant(IHistoricalRecord record, TitleId title, CharacterId holder)
+            {
+                ref TitleRow t = ref _w.Titles.Get(title);
+                if (!t.Holder.IsNone && t.Holder != holder)
+                {
+                    throw Fail(record, "title " + _r.ContentId(title) + " is held by both " + _r.ContentId(t.Holder) + " and " + _r.ContentId(holder));
+                }
+
+                if (t.Holder.IsNone)
+                {
+                    t.Holder = holder;
+                    Held(holder).Add(title);
+                }
+            }
+
+            private void AssignHolders()
+            {
+                // Titles above county rank: the start state of the holder (12 §4.2.2 start_states.titles).
+                foreach (CharacterRecord c in _pack.Characters)
+                {
+                    CharacterId id = _r.Character(c.Id);
+                    CharacterStartState? s = StateOf(c);
+                    if (id.IsNone || s == null || !s.Alive)
+                    {
+                        continue;
+                    }
+
+                    foreach (TitleHolding th in s.Titles)
+                    {
+                        TitleId t = _r.Title(th.Title);
+                        if (t.IsNone)
+                        {
+                            throw Fail(c, "unknown title " + th.Title);
+                        }
+
+                        Grant(c, t, id);
+                    }
+                }
+
+                // County titles: assignments (12 §4.2.6). held_by_liege → the liege holds the county in its domain.
+                foreach (CountyRecord county in _pack.Counties)
+                {
+                    if (!_assignmentByCounty.TryGetValue(county.Id, out AssignmentRecord? a) || a.Unorganized)
+                    {
+                        continue;
+                    }
+
+                    string? holderId = a.HeldByLiege ? a.Liege : a.Holder;
+                    CharacterId holder = Live(holderId);
+                    if (holder.IsNone)
+                    {
+                        throw Fail(a, "holder " + (holderId ?? "(none)") + " is not a living character on " + _date);
+                    }
+
+                    Grant(a, _r.Title(county.Id), holder);
+                }
+            }
+
+            private void LinkCharacters()
+            {
+                foreach (CharacterRecord c in _pack.Characters)
+                {
+                    CharacterId id = _r.Character(c.Id);
+                    if (id.IsNone)
+                    {
+                        continue;
+                    }
+
+                    CharacterStartState s = StateOf(c)!;
+                    ref CharacterRow row = ref _w.Characters.Get(id);
+                    row.Father = c.Father == null ? CharacterId.None : _r.Character(c.Father);
+                    row.Mother = c.Mother == null ? CharacterId.None : _r.Character(c.Mother);
+                    row.RealFather = row.Father;
+                    if (!row.IsAlive)
+                    {
+                        continue;
+                    }
+
+                    row.PrimarySpouse = CurrentSpouse(c);
+                    row.Court = Live(s.Court);
+                    row.Location = s.Location == null ? CountyId.None : _r.County(s.Location);
+
+                    CharacterId liege = Live(s.Liege);
+                    List<TitleId> held = Held(id);
+                    if (liege.IsNone && s.Liege == null)
+                    {
+                        // A county holder without a liege in its start state follows the assignment (12 §4.2.6).
+                        foreach (TitleId t in held)
+                        {
+                            if (_w.Titles.Get(t).Tier == TitleTier.County
+                                && _assignmentByCounty.TryGetValue(_r.ContentId(t), out AssignmentRecord? a)
+                                && !a.HeldByLiege)
+                            {
+                                liege = Live(a.Liege);
+                                if (!liege.IsNone)
+                                {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    row.Liege = liege == id ? CharacterId.None : liege;
+
+                    TitleId primary = TitleId.None;
+                    TitleTier best = TitleTier.None;
+                    foreach (TitleId t in held)
+                    {
+                        TitleTier tier = _w.Titles.Get(t).Tier;
+                        if (tier > best)
+                        {
+                            best = tier;
+                            primary = t;
+                        }
+                    }
+
+                    row.PrimaryTitle = primary;
+                    if (!primary.IsNone)
+                    {
+                        row.Flags |= CharacterFlags.Ruler;
+                    }
+                }
+            }
+
+            // First listed spouse who is alive on day 0 in a marriage that has begun and not ended by then.
+            private CharacterId CurrentSpouse(CharacterRecord c)
+            {
+                foreach (SpouseLink link in c.Spouses)
+                {
+                    CharacterId s = Live(link.Id);
+                    if (s.IsNone)
+                    {
+                        continue;
+                    }
+
+                    GameDate? from = link.From?.DefaultGameDate;
+                    GameDate? to = link.To?.DefaultGameDate;
+                    if ((from == null || from.Value <= _date) && (to == null || to.Value > _date))
+                    {
+                        return s;
+                    }
+                }
+
+                return CharacterId.None;
+            }
+
+            private void FinishDynasties()
+            {
+                var bestTier = new Dictionary<int, TitleTier>();
+                foreach (DynastyRecord d in _pack.Dynasties)
+                {
+                    ref DynastyRow row = ref _w.Dynasties.Get(_r.Dynasty(d.Id));
+                    row.Founder = d.Founder == null ? CharacterId.None : _r.Character(d.Founder);
+                }
+
+                foreach (HouseRecord h in _pack.Houses)
+                {
+                    ref HouseRow row = ref _w.Houses.Get(_r.House(h.Id));
+                    row.Founder = h.Founder == null ? CharacterId.None : _r.Character(h.Founder);
+                }
+
+                // Members alive and the head: the living member with the highest title, first in content order.
+                foreach (CharacterRecord c in _pack.Characters)
+                {
+                    CharacterId id = _r.Character(c.Id);
+                    if (id.IsNone || !_w.Characters.Get(id).IsAlive)
+                    {
+                        continue;
+                    }
+
+                    HouseId house = _w.Characters.Get(id).House;
+                    if (house.IsNone)
+                    {
+                        continue;
+                    }
+
+                    DynastyId dyn = _w.Houses.Get(house).Dynasty;
+                    ref DynastyRow d = ref _w.Dynasties.Get(dyn);
+                    d.MemberCountAlive++;
+                    TitleId primary = _w.Characters.Get(id).PrimaryTitle;
+                    TitleTier tier = primary.IsNone ? TitleTier.None : _w.Titles.Get(primary).Tier;
+                    if (d.Head.IsNone || tier > bestTier[dyn.Index])
+                    {
+                        d.Head = id;
+                        bestTier[dyn.Index] = tier;
+                    }
+
+                    ref HouseRow h = ref _w.Houses.Get(house);
+                    if (h.Head.IsNone)
+                    {
+                        h.Head = id;
+                    }
+                }
+            }
+
+            private void SetUpRealms()
+            {
+                EconomySystem.EnsureRulers(_w);
+                foreach (CharacterId id in _w.Rulers)
+                {
+                    ref RulerRow r = ref _w.Rulers.Get(id);
+                    ref CharacterRow c = ref _w.Characters.Get(id);
+                    string faith = c.Faith == 0 ? string.Empty : ReferenceData.Faiths[c.Faith - 1];
+                    try
+                    {
+                        r.Government = (byte)_balance.GovernmentIndex(_start.GovernmentFor(faith));
+                    }
+                    catch (KeyNotFoundException ex)
+                    {
+                        throw new WorldLoadException(BalanceLoader.StartFile(_era) + ": " + ex.Message, _r.Report);
+                    }
+                }
+
+                // Starting retinue: a share of the day-0 gross income (rounded to whole regiments), capped by the tier limit (11 §10.3, §6.6.1).
+                var economy = new EconomySystem(_balance);
+                economy.Compute(_w, _date);
+                Fx price = _balance.Economy.PriceIndexAt(_date.Year);
+                Fx perRegiment = _balance.Economy.RetinueUpkeep[(int)_start.RetinueRegiment] * price;
+                foreach (CharacterId id in _w.Rulers)
+                {
+                    if (!economy.TryGetLedger(id, out RealmLedger l))
+                    {
+                        continue;
+                    }
+
+                    ref RulerRow r = ref _w.Rulers.Get(id);
+                    Fx cost = perRegiment * _balance.Government(r.Government).RetinueGoldMultiplier;
+                    int n = cost > Fx.Zero ? (l.Gross * _start.RetinueShare / cost).RoundToInt() : 0;
+                    n = Math.Max(0, Math.Min(n, _start.RetinueLimit[(int)l.Tier]));
+                    r.SetRegiments(_start.RetinueRegiment, (byte)n);
+                }
+
+                // Starting treasury: months of day-0 net income (МД12 proxy, 11 §10.4).
+                economy.Compute(_w, _date);
+                foreach (CharacterId id in _w.Rulers)
+                {
+                    if (!economy.TryGetLedger(id, out RealmLedger l))
+                    {
+                        continue;
+                    }
+
+                    Fx net = l.Net;
+                    _w.Rulers.Get(id).Gold = net > Fx.Zero ? net * _start.TreasuryMonths[(int)l.Tier] : Fx.Zero;
+                }
+            }
+
+            private static ushort IndexOf(IReadOnlyList<string> list, string? id)
+            {
+                if (id == null)
+                {
+                    return 0;
+                }
+
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (string.Equals(list[i], id, StringComparison.Ordinal))
+                    {
+                        return (ushort)(i + 1);
+                    }
+                }
+
+                return 0;
+            }
+        }
+    }
+}

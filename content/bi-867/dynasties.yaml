@@ -1,0 +1,356 @@
+# Династии и рода пакета bi-867 (12 §5.4). name_type: historiographic — термин историков; contemporary — родовое название эпохи;
+# conventional — условный «род короля N» (родство членов не доказано, происхождение не утверждается). Гербы — игровые знаки [ИГРА].
+
+- id: dyn.wessex
+  name_ru: "Уэссекский дом"
+  name_hist_ru: "Сердикинги"
+  name_type: historiographic
+  founder: null
+  founder_legendary: true
+  leit_names: [ "Эдуард", "Эдмунд", "Этельред", "Эдгар", "Этельвульф" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855" }
+        - { src: src.asser, locus: "гл. 1" }
+      note: "Название «Сердикинги» — историографическое; основатель Кердик легендарен (C)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.mercia_burgred
+  name_ru: "род Бургреда"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853, 874" }
+      note: "Условный род: родство Бургреда с прежними королями Мерсии не установлено («B-ветвь» — гипотеза, C)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.northumbria_osberht
+  name_ru: "род Осберхта"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Условный род: происхождение Осберхта неизвестно"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.northumbria_aelle
+  name_ru: "род Эллы"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Условный род: ASC называет Эллу «не королевского рода»"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.east_anglia_edmund
+  name_ru: "род Эдмунда"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Условный род: поздние генеалогии Эдмунда — C, не используются"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.uimair
+  name_ru: "Уи Имар"
+  name_type: historiographic
+  founder: ch.imar
+  founder_legendary: false
+  leit_names: [ "Ивар", "Олав", "Ситрик", "Гудрёд" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873" }
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "Историографический термин для Ивара (Имара) и его потомков; тождество Ивара и Имара — C (12 §1.4.4); происхождение «от Рагнара» не принимается"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.alpin
+  name_ru: "Альпиниды"
+  name_hist_ru: "мак Альпины"
+  name_type: historiographic
+  founder: ch.cinaed_mac_ailpin
+  founder_legendary: false
+  leit_names: [ "Константин", "Аэд", "Домналл", "Маэл Колуим" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 858, 862, 876" }
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Название историографическое; основатель — Кинаэд мак Айлпин (A)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.alt_clut
+  name_ru: "династия Алт-Клута"
+  name_type: historiographic
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Думнагуал", "Артгал", "Рун", "Эохайд" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+        - { src: src.harl_gen, locus: "[проверить]" }
+      note: "Генеалогия — по Харлейским генеалогиям (B); основатель неизвестен (C)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.merfyn
+  name_ru: "Мервиниды"
+  name_hist_ru: "дом Мервина Фриха"
+  name_type: historiographic
+  founder: ch.merfyn_frych
+  founder_legendary: false
+  leit_names: [ "Родри", "Анарауд", "Каделл", "Хивел" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 844, 878" }
+        - { src: src.harl_gen, locus: "[проверить]" }
+      note: "Основатель — Мервин Фрих (†844, A)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.seisyllwg
+  name_ru: "дом Сейсиллуга"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Мейриг", "Гвгон" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 871 [проверить]" }
+        - { src: src.ce2013, locus: "[проверить]" }
+      note: "Условный род; эпоним Сейсилл (B) в пакет не включён"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.dyfed
+  name_ru: "дом Диведа"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 79–80 [проверить]" }
+        - { src: src.harl_gen, locus: "[проверить]" }
+      note: "Условный род; основатель (C) не указывается"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.brycheiniog
+  name_ru: "дом Брихейниога"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Условный род"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.glywysing
+  name_ru: "дом Глиуисинга"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+        - { src: src.llandaff, locus: "[проверить]" }
+      note: "Условный род"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.gwent
+  name_ru: "дом Гвента"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+        - { src: src.llandaff, locus: "[проверить]" }
+      note: "Условный род; сыновья Мейрига (Брохвайл, Фернвайл)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.cornwall
+  name_ru: "корнский королевский дом"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 875" }
+      note: "Условный род; из членов известен только Дунгарт"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.cenel_eogain
+  name_ru: "Кенел Эогайн"
+  name_type: contemporary
+  founder: null
+  founder_legendary: true
+  leit_names: [ "Аэд", "Ниалл", "Домналл", "Мурхертах" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 846, 879" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Родовое название эпохи; эпоним Эоган мак Нейлл — легендарен (C)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.clann_cholmain
+  name_ru: "Кланн Холмайн"
+  name_type: contemporary
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Маэл Сехнайлл", "Фланн", "Доннхад", "Конхобар" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Родовое название эпохи; эпоним Колман (C) в пакет не включён"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.sil_aedo_slaine
+  name_ru: "Сил Аэдо Слане"
+  name_type: contemporary
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Конайнг", "Фланн", "Конгалах" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Эпоним Аэд Слане (VII в., A) в пакет не включён"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.osraige
+  name_ru: "правящий дом Осрайге"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Кербалл", "Дунлайнг", "Диармайт" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888" }
+      note: "Условный род"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.eoganachta
+  name_ru: "Эоганахта"
+  name_type: contemporary
+  founder: null
+  founder_legendary: true
+  leit_names: [ "Кенн Фаэлад", "Фейдлимид" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Эпоним Эоган Мор легендарен (C); ветвь Кенна Фаэлада — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.ui_dunlainge
+  name_ru: "Уи Дунлайнге"
+  name_type: contemporary
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Муйреган", "Дунлайнг", "Келлах" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Эпоним Дунлайнге (C) в пакет не включён"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.ui_briuin
+  name_ru: "Уи Бриуйн"
+  name_type: contemporary
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Тайдг", "Конхобар", "Аэд" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 882" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Эпоним Бриан (C) в пакет не включён"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: dyn.dal_naraidi
+  name_ru: "Дал нАраиде"
+  name_type: contemporary
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Летлобар", "Лойнгсех" ]
+  coa: { attested: false, note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 873 [проверить]" }
+      note: "Родовое название эпохи"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }

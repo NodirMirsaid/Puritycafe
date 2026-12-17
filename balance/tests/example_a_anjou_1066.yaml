@@ -1,0 +1,49 @@
+# Тест-вектор ECO-02: пример А из 11 §6.8 (вход → ожидаемый месячный доход, допуск ±2 %).
+# Входы, которых нет в примере (Контроль 100 %, уклад, Ряд сеньора), — допущения вектора [оценка], см. balance/README.md.
+schema: mk.balance.testvector/1
+id: example_a_anjou_1066
+owner: economy_designer
+status: ai_draft            # проверяет ведущий системный дизайнер (ECO-02: автор — экономист)
+source: "11 §6.8, пример А (Жоффруа III Бородатый, граф Анжу, сентябрь 1066)"
+date: 1066-09-01            # Индекс цен 1,10 (11 §4.7)
+tolerance: 0.02
+
+rulers:
+  - key: liege              # сеньор (Филипп I в примере): только получатель налога, его доход не проверяется
+    titles: [kingdom]
+    stewardship: 0
+    tax_level: balance      # Ряд «Равновесие», 20 %
+  - key: geoffrey_iii
+    liege: liege
+    stewardship: 7          # «Хоз 7»
+    court: proper           # «Достойный»
+    retinue: {spearmen: 1, archers: 1}
+
+counties:
+  - key: angers
+    holder: geoffrey_iii
+    terrain: plains
+    development: 15
+    control: 100
+    holdings:
+      - {kind: castle}
+      - {kind: town, buildings: {market: 1}}   # «Торг 1»
+      - {kind: temple}
+  - key: saumur
+    holder: geoffrey_iii
+    terrain: plains
+    development: 12
+    control: 100
+    holdings:
+      - {kind: castle}
+      - {kind: temple}
+
+# value — что проверяет тест; spec — число из 11 §6.8, если оно отличается (расхождение описано в note и в README).
+expect:
+  - {line: county_income, county: angers, value: 2.64, spec: 2.73, note: "в примере +8 % Торга применены ко всему графству (2,0 × 1,15 × 1,08); по 11 §6.1 и §5.1 процент Торга — только к налогу города: 0,69 + (1,15 × 1,08 + 0,25) + 0,46 = 2,64"}
+  - {line: county_income, county: saumur, value: 1.12}
+  - {line: domain_income, ruler: geoffrey_iii, value: 4.03, spec: 4.12, note: "следствие строки Анжера: (2,64 + 1,12) × 1,07"}
+  - {line: paid_to_liege, ruler: geoffrey_iii, value: 0.82}
+  - {line: retinue, ruler: geoffrey_iii, value: 1.21}
+  - {line: court, ruler: geoffrey_iii, value: 0.10}
+  - {line: net, ruler: geoffrey_iii, value: 1.91, spec: 2.0, note: "следствие строки Анжера; в примере «≈ +2,0»"}

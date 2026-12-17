@@ -1,0 +1,480 @@
+using MK.Core;
+using MK.Core.Entities;
+using MK.Core.Hashing;
+
+namespace MK.Sim.State
+{
+    /// <summary>
+    /// Hot part of a character (07 §5.2.1). Cold data (relations, secrets, extra spouses, children index)
+    /// lives in side tables that are not part of Sprint 1.
+    /// </summary>
+    public struct CharacterRow : IHashableRow
+    {
+        /// <summary>FNV-1a 64 of the content id (e.g. <c>ch.alfred</c>); 0 for generated characters.</summary>
+        public ulong ContentKey;
+
+        /// <summary>Birth date.</summary>
+        public GameDate Birth;
+
+        /// <summary>Death date; meaningful only with <see cref="CharacterFlags.Dead"/>.</summary>
+        public GameDate Death;
+
+        /// <summary>Bit flags.</summary>
+        public CharacterFlags Flags;
+
+        /// <summary>House (branch); <see cref="HouseId.None"/> for lowborn.</summary>
+        public HouseId House;
+
+        /// <summary>Legal father.</summary>
+        public CharacterId Father;
+
+        /// <summary>Mother.</summary>
+        public CharacterId Mother;
+
+        /// <summary>Biological father (differs from <see cref="Father"/> for the "bastard" secret).</summary>
+        public CharacterId RealFather;
+
+        /// <summary>Primary spouse; others go to a side table.</summary>
+        public CharacterId PrimarySpouse;
+
+        /// <summary>Liege (сеньор).</summary>
+        public CharacterId Liege;
+
+        /// <summary>Court the character lives at.</summary>
+        public CharacterId Court;
+
+        /// <summary>Primary title.</summary>
+        public TitleId PrimaryTitle;
+
+        /// <summary>Current location.</summary>
+        public CountyId Location;
+
+        /// <summary>Faith definition index.</summary>
+        public ushort Faith;
+
+        /// <summary>Culture definition index.</summary>
+        public ushort Culture;
+
+        /// <summary>Name index.</summary>
+        public ushort Name;
+
+        /// <summary>Nickname index (0 = none).</summary>
+        public ushort Nickname;
+
+        /// <summary>Skill: diplomacy, 0..30.</summary>
+        public byte Diplomacy;
+
+        /// <summary>Skill: martial, 0..30.</summary>
+        public byte Martial;
+
+        /// <summary>Skill: stewardship, 0..30.</summary>
+        public byte Stewardship;
+
+        /// <summary>Skill: intrigue, 0..30.</summary>
+        public byte Intrigue;
+
+        /// <summary>Skill: learning, 0..30.</summary>
+        public byte Learning;
+
+        /// <summary>Skill: prowess, 0..30.</summary>
+        public byte Prowess;
+
+        /// <summary>Health, 0..10.</summary>
+        public Fx16 Health;
+
+        /// <summary>Fertility, 0..100 %.</summary>
+        public byte Fertility;
+
+        /// <summary>Stress (Смятение), 0..300.</summary>
+        public short Stress;
+
+        /// <summary>Trait bits 0..63.</summary>
+        public ulong TraitsLo;
+
+        /// <summary>Trait bits 64..127.</summary>
+        public ulong TraitsHi;
+
+        /// <summary>AI level of detail: 0 full, 1 medium, 2 light, 3 dormant.</summary>
+        public byte AiLod;
+
+        /// <summary>Index into the gene table.</summary>
+        public uint Dna;
+
+        /// <summary>True unless <see cref="CharacterFlags.Dead"/> is set.</summary>
+        public readonly bool IsAlive => (Flags & CharacterFlags.Dead) == 0;
+
+        /// <summary>True when <see cref="CharacterFlags.Female"/> is set.</summary>
+        public readonly bool IsFemale => (Flags & CharacterFlags.Female) != 0;
+
+        /// <inheritdoc/>
+        public readonly void AppendTo(XxHash64 hash)
+        {
+            hash.Append(ContentKey);
+            hash.Append(Birth);
+            hash.Append(Death);
+            hash.Append((uint)Flags);
+            hash.Append(House.Packed);
+            hash.Append(Father.Packed);
+            hash.Append(Mother.Packed);
+            hash.Append(RealFather.Packed);
+            hash.Append(PrimarySpouse.Packed);
+            hash.Append(Liege.Packed);
+            hash.Append(Court.Packed);
+            hash.Append(PrimaryTitle.Packed);
+            hash.Append(Location.Packed);
+            hash.Append(Faith);
+            hash.Append(Culture);
+            hash.Append(Name);
+            hash.Append(Nickname);
+            hash.Append(Diplomacy);
+            hash.Append(Martial);
+            hash.Append(Stewardship);
+            hash.Append(Intrigue);
+            hash.Append(Learning);
+            hash.Append(Prowess);
+            hash.Append(Health);
+            hash.Append(Fertility);
+            hash.Append(unchecked((ushort)Stress));
+            hash.Append(TraitsLo);
+            hash.Append(TraitsHi);
+            hash.Append(AiLod);
+            hash.Append(Dna);
+        }
+    }
+
+    /// <summary>Dynasty (07 §5.2.3).</summary>
+    public struct DynastyRow : IHashableRow
+    {
+        /// <summary>FNV-1a 64 of the content id; 0 for dynasties created in play.</summary>
+        public ulong ContentKey;
+
+        /// <summary>Name index.</summary>
+        public ushort Name;
+
+        /// <summary>Founder; may be none (legendary founder, 12 §2).</summary>
+        public CharacterId Founder;
+
+        /// <summary>Current head.</summary>
+        public CharacterId Head;
+
+        /// <summary>Renown (Слава рода).</summary>
+        public Fx Renown;
+
+        /// <summary>Legacy bits: 7 lines × 4 levels.</summary>
+        public uint Legacy;
+
+        /// <summary>Cached number of living members.</summary>
+        public int MemberCountAlive;
+
+        /// <inheritdoc/>
+        public readonly void AppendTo(XxHash64 hash)
+        {
+            hash.Append(ContentKey);
+            hash.Append(Name);
+            hash.Append(Founder.Packed);
+            hash.Append(Head.Packed);
+            hash.Append(Renown);
+            hash.Append(Legacy);
+            hash.Append(MemberCountAlive);
+        }
+    }
+
+    /// <summary>House (branch of a dynasty, 07 §5.2.3).</summary>
+    public struct HouseRow : IHashableRow
+    {
+        /// <summary>FNV-1a 64 of the content id.</summary>
+        public ulong ContentKey;
+
+        /// <summary>Name index.</summary>
+        public ushort Name;
+
+        /// <summary>Parent dynasty (required for a live house).</summary>
+        public DynastyId Dynasty;
+
+        /// <summary>Founder.</summary>
+        public CharacterId Founder;
+
+        /// <summary>Current head.</summary>
+        public CharacterId Head;
+
+        /// <inheritdoc/>
+        public readonly void AppendTo(XxHash64 hash)
+        {
+            hash.Append(ContentKey);
+            hash.Append(Name);
+            hash.Append(Dynasty.Packed);
+            hash.Append(Founder.Packed);
+            hash.Append(Head.Packed);
+        }
+    }
+
+    /// <summary>Landed title (07 §5.2.4). Holder history is a side table (not in Sprint 1).</summary>
+    public struct TitleRow : IHashableRow
+    {
+        /// <summary>FNV-1a 64 of the content id.</summary>
+        public ulong ContentKey;
+
+        /// <summary>Tier.</summary>
+        public TitleTier Tier;
+
+        /// <summary>De jure parent; none for top-level titles.</summary>
+        public TitleId DejureParent;
+
+        /// <summary>Holder; none when vacant.</summary>
+        public CharacterId Holder;
+
+        /// <summary>Capital county.</summary>
+        public CountyId Capital;
+
+        /// <summary>Succession law definition index.</summary>
+        public byte SuccessionLaw;
+
+        /// <summary>Gender law definition index.</summary>
+        public byte GenderLaw;
+
+        /// <summary>Crown authority level.</summary>
+        public byte CrownAuthority;
+
+        /// <summary>Bit flags.</summary>
+        public TitleFlags Flags;
+
+        /// <summary>Name index.</summary>
+        public ushort Name;
+
+        /// <inheritdoc/>
+        public readonly void AppendTo(XxHash64 hash)
+        {
+            hash.Append(ContentKey);
+            hash.Append((byte)Tier);
+            hash.Append(DejureParent.Packed);
+            hash.Append(Holder.Packed);
+            hash.Append(Capital.Packed);
+            hash.Append(SuccessionLaw);
+            hash.Append(GenderLaw);
+            hash.Append(CrownAuthority);
+            hash.Append((ushort)Flags);
+            hash.Append(Name);
+        }
+    }
+
+    /// <summary>County (07 §5.2.5). Holdings are referenced by up to five fixed slots.</summary>
+    public struct CountyRow : IHashableRow
+    {
+        /// <summary>Number of holding slots.</summary>
+        public const int HoldingSlots = 5;
+
+        /// <summary>FNV-1a 64 of the content id.</summary>
+        public ulong ContentKey;
+
+        /// <summary>County-tier title of this county.</summary>
+        public TitleId Title;
+
+        /// <summary>Terrain definition index.</summary>
+        public byte Terrain;
+
+        /// <summary>Development (обжитость), 0..100.</summary>
+        public byte Development;
+
+        /// <summary>Control, 0..100.</summary>
+        public byte Control;
+
+        /// <summary>Faith definition index.</summary>
+        public ushort Faith;
+
+        /// <summary>Culture definition index.</summary>
+        public ushort Culture;
+
+        /// <summary>Holding slot 0.</summary>
+        public HoldingId Holding0;
+
+        /// <summary>Holding slot 1.</summary>
+        public HoldingId Holding1;
+
+        /// <summary>Holding slot 2.</summary>
+        public HoldingId Holding2;
+
+        /// <summary>Holding slot 3.</summary>
+        public HoldingId Holding3;
+
+        /// <summary>Holding slot 4.</summary>
+        public HoldingId Holding4;
+
+        /// <summary>Garrison size.</summary>
+        public int Garrison;
+
+        /// <summary>Fort level.</summary>
+        public byte FortLevel;
+
+        /// <summary>
+        /// Fractional development growth accumulated by the yearly development system (11 §4.6), in [0, 1).
+        /// Whole points move into <see cref="Development"/>.
+        /// </summary>
+        public Fx DevelopmentProgress;
+
+        /// <summary>Holding in slot <paramref name="slot"/> (0..4).</summary>
+        public readonly HoldingId GetHolding(int slot)
+        {
+            switch (slot)
+            {
+                case 0: return Holding0;
+                case 1: return Holding1;
+                case 2: return Holding2;
+                case 3: return Holding3;
+                case 4: return Holding4;
+                default: throw new System.ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
+
+        /// <summary>Sets the holding in slot <paramref name="slot"/> (0..4).</summary>
+        public void SetHolding(int slot, HoldingId id)
+        {
+            switch (slot)
+            {
+                case 0: Holding0 = id; break;
+                case 1: Holding1 = id; break;
+                case 2: Holding2 = id; break;
+                case 3: Holding3 = id; break;
+                case 4: Holding4 = id; break;
+                default: throw new System.ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
+
+        /// <inheritdoc/>
+        public readonly void AppendTo(XxHash64 hash)
+        {
+            hash.Append(ContentKey);
+            hash.Append(Title.Packed);
+            hash.Append(Terrain);
+            hash.Append(Development);
+            hash.Append(Control);
+            hash.Append(Faith);
+            hash.Append(Culture);
+            hash.Append(Holding0.Packed);
+            hash.Append(Holding1.Packed);
+            hash.Append(Holding2.Packed);
+            hash.Append(Holding3.Packed);
+            hash.Append(Holding4.Packed);
+            hash.Append(Garrison);
+            hash.Append(FortLevel);
+            hash.Append(DevelopmentProgress);
+        }
+    }
+
+    /// <summary>
+    /// Holding inside a county (07 §5.2.5). Up to <see cref="BuildingSlots"/> buildings, each packed as
+    /// <c>(line &lt;&lt; 8) | level</c> where <c>line</c> is the row index in <c>balance/buildings.csv</c>
+    /// and level 0 means an empty slot. Construction progress comes with ECO-06.
+    /// </summary>
+    public struct HoldingRow : IHashableRow
+    {
+        /// <summary>Number of building slots (11 §4.1: at most 4).</summary>
+        public const int BuildingSlots = 4;
+
+        /// <summary>Owning county (back reference of <see cref="CountyRow.GetHolding"/>).</summary>
+        public CountyId County;
+
+        /// <summary>Type.</summary>
+        public HoldingKind Kind;
+
+        /// <summary>Level.</summary>
+        public byte Level;
+
+        /// <summary>Owner for towns and temples; none means the county holder.</summary>
+        public CharacterId Owner;
+
+        /// <summary>Building slot 0 (packed line/level).</summary>
+        public ushort Building0;
+
+        /// <summary>Building slot 1 (packed line/level).</summary>
+        public ushort Building1;
+
+        /// <summary>Building slot 2 (packed line/level).</summary>
+        public ushort Building2;
+
+        /// <summary>Building slot 3 (packed line/level).</summary>
+        public ushort Building3;
+
+        /// <summary>Packs a building line index and level into a slot value.</summary>
+        public static ushort PackBuilding(int line, int level)
+        {
+            if (line < 0 || line > byte.MaxValue || level < 0 || level > byte.MaxValue)
+            {
+                throw new System.ArgumentOutOfRangeException(nameof(line), "line and level must fit in a byte");
+            }
+
+            return (ushort)((line << 8) | level);
+        }
+
+        /// <summary>Packed building in slot <paramref name="slot"/> (0..3).</summary>
+        public readonly ushort GetBuilding(int slot)
+        {
+            switch (slot)
+            {
+                case 0: return Building0;
+                case 1: return Building1;
+                case 2: return Building2;
+                case 3: return Building3;
+                default: throw new System.ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
+
+        /// <summary>Sets the packed building in slot <paramref name="slot"/> (0..3).</summary>
+        public void SetBuilding(int slot, ushort packed)
+        {
+            switch (slot)
+            {
+                case 0: Building0 = packed; break;
+                case 1: Building1 = packed; break;
+                case 2: Building2 = packed; break;
+                case 3: Building3 = packed; break;
+                default: throw new System.ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
+
+        /// <inheritdoc/>
+        public readonly void AppendTo(XxHash64 hash)
+        {
+            hash.Append(County.Packed);
+            hash.Append((byte)Kind);
+            hash.Append(Level);
+            hash.Append(Owner.Packed);
+            hash.Append(Building0);
+            hash.Append(Building1);
+            hash.Append(Building2);
+            hash.Append(Building3);
+        }
+    }
+
+    /// <summary>Army (07 §5.2.9). Sprint 1 stub: regiments, path and supply logic come later.</summary>
+    public struct ArmyRow : IHashableRow
+    {
+        /// <summary>Owner (required for a live army).</summary>
+        public CharacterId Owner;
+
+        /// <summary>Commander; none means no commander.</summary>
+        public CharacterId Commander;
+
+        /// <summary>Current county.</summary>
+        public CountyId Location;
+
+        /// <summary>State.</summary>
+        public ArmyState State;
+
+        /// <summary>Total men (sum over regiments; regiments are a later side table).</summary>
+        public int Men;
+
+        /// <summary>Supply, 0..1.</summary>
+        public Fx16 Supply;
+
+        /// <inheritdoc/>
+        public readonly void AppendTo(XxHash64 hash)
+        {
+            hash.Append(Owner.Packed);
+            hash.Append(Commander.Packed);
+            hash.Append(Location.Packed);
+            hash.Append((byte)State);
+            hash.Append(Men);
+            hash.Append(Supply);
+        }
+    }
+}

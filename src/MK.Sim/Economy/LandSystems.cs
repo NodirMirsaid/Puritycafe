@@ -1,0 +1,130 @@
+using System;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim.Balance;
+using MK.Sim.State;
+
+namespace MK.Sim.Economy
+{
+    /// <summary>
+    /// Monthly control recovery of a county (11 §3.1, 05 §13.1: +1 %/month up to 100 %). The remoteness
+    /// cap (11 §11.3) and the treasurer bonus come later.
+    /// </summary>
+    public sealed class ControlGrowthSystem : ICountyMonthlySystem
+    {
+        /// <inheritdoc/>
+        public string Name => "control_growth";
+
+        /// <inheritdoc/>
+        public void Run(World world, CountyId county, in TickContext ctx)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            EconomyConstants e = ctx.Balance.Economy;
+            ref CountyRow c = ref world.Counties.Get(county);
+            if (c.Control < e.ControlMax)
+            {
+                c.Control = (byte)Math.Min(e.ControlMax, c.Control + e.ControlMonthlyGrowth);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Yearly development growth of a county (11 §4.6), run in the county's yearly bucket:
+    /// <c>Δ = (Б + П) × [столица × k] × М_рельефа × М_эпохи × (1 − Обжитость / Предел_рельефа)</c>.
+    /// The treasurer (К) and spreading (Р, needs adjacency) terms and the losses come later; the era
+    /// multiplier uses the European column until counties carry a region. Fractional growth accumulates in
+    /// <see cref="CountyRow.DevelopmentProgress"/>.
+    /// </summary>
+    public sealed class DevelopmentGrowthSystem : ICountyYearlySystem
+    {
+        /// <inheritdoc/>
+        public string Name => "development_growth";
+
+        /// <inheritdoc/>
+        public void Run(World world, CountyId county, in TickContext ctx)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            BalanceTables b = ctx.Balance;
+            EconomyConstants e = b.Economy;
+            ref CountyRow c = ref world.Counties.Get(county);
+            TerrainDef terrain = b.Terrain(c.Terrain);
+            int limit = Math.Min(terrain.DevelopmentLimit, 100);
+            if (c.Development >= limit)
+            {
+                c.DevelopmentProgress = Fx.Zero;
+                return;
+            }
+
+            Fx sum = e.DevelopmentBaseGrowth + BuildingGrowth(world, b, c);
+            if (IsCapital(world, county, c))
+            {
+                sum *= e.DevelopmentCapitalMultiplier;
+            }
+
+            Fx room = Fx.One - Fx.FromRatio(c.Development, limit);
+            Fx delta = sum * terrain.DevelopmentGrowth * e.EraGrowthAt(ctx.Date.Year) * room;
+            Fx progress = c.DevelopmentProgress + delta;
+            int whole = progress.FloorToInt();
+            int dev = Math.Min(limit, c.Development + whole);
+            c.Development = (byte)dev;
+            c.DevelopmentProgress = dev >= limit ? Fx.Zero : progress - whole;
+        }
+
+        private static Fx BuildingGrowth(World world, BalanceTables b, in CountyRow c)
+        {
+            Fx sum = Fx.Zero;
+            for (int s = 0; s < CountyRow.HoldingSlots; s++)
+            {
+                HoldingId hid = c.GetHolding(s);
+                if (!world.Holdings.Contains(hid))
+                {
+                    continue;
+                }
+
+                ref HoldingRow h = ref world.Holdings.Get(hid);
+                for (int k = 0; k < HoldingRow.BuildingSlots; k++)
+                {
+                    ushort packed = h.GetBuilding(k);
+                    int level = packed & 0xFF;
+                    if (level > 0)
+                    {
+                        sum += b.Buildings[packed >> 8].DevelopmentGrowthPerLevel * level;
+                    }
+                }
+            }
+
+            return sum;
+        }
+
+        // Capital: the capital county of the holder's primary title, or the county of a count whose primary title is this county.
+        private static bool IsCapital(World world, CountyId county, in CountyRow c)
+        {
+            if (!world.Titles.Contains(c.Title))
+            {
+                return false;
+            }
+
+            CharacterId holder = world.Titles.Get(c.Title).Holder;
+            if (!world.Characters.Contains(holder))
+            {
+                return false;
+            }
+
+            TitleId primary = world.Characters.Get(holder).PrimaryTitle;
+            if (primary == c.Title)
+            {
+                return true;
+            }
+
+            return world.Titles.Contains(primary) && world.Titles.Get(primary).Capital == county;
+        }
+    }
+}

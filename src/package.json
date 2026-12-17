@@ -1,0 +1,7 @@
+{
+  "name": "com.medievalkingdoms.core",
+  "version": "0.1.0",
+  "displayName": "Medieval Kingdoms Core (MK.Core, MK.Content, MK.Sim)",
+  "description": "Engine-independent simulation core: pure C#, noEngineReferences asmdefs. Built and tested with dotnet (MedievalKingdoms.sln); see unity/README.md.",
+  "unity": "6000.0"
+}

@@ -1,0 +1,286 @@
+using System;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Core.Hashing;
+
+namespace MK.Sim.State
+{
+    /// <summary>
+    /// Ruler data (07 §5.2.2 <c>RulerData</c>): realm treasury and the realm-level settings that the
+    /// economy needs. Exists for title holders (created on demand by <see cref="World.EnsureRuler"/>) and
+    /// survives the loss of all titles (a landless ruler keeps the gold).
+    /// </summary>
+    public struct RulerRow : IHashableRow
+    {
+        /// <summary>Gold (казна державы).</summary>
+        public Fx Gold;
+
+        /// <summary>Current prestige.</summary>
+        public Fx Prestige;
+
+        /// <summary>Current piety.</summary>
+        public Fx Piety;
+
+        /// <summary>Government (уклад): row index in <c>balance/governments.csv</c>; 0 is feudal.</summary>
+        public byte Government;
+
+        /// <summary>Vassal contract of this ruler's realm (Ряд).</summary>
+        public VassalContract TaxLevel;
+
+        /// <summary>True after the first change of <see cref="TaxLevel"/> (enables the cooldown).</summary>
+        public bool TaxLevelChanged;
+
+        /// <summary>Date of the last change of <see cref="TaxLevel"/>; meaningful with <see cref="TaxLevelChanged"/>.</summary>
+        public GameDate TaxLevelChangedOn;
+
+        /// <summary>Court splendour.</summary>
+        public CourtPomp Court;
+
+        /// <summary>Retinue regiments: spearmen.</summary>
+        public byte Spearmen;
+
+        /// <summary>Retinue regiments: heavy infantry.</summary>
+        public byte HeavyInfantry;
+
+        /// <summary>Retinue regiments: archers.</summary>
+        public byte Archers;
+
+        /// <summary>Retinue regiments: light cavalry.</summary>
+        public byte LightCavalry;
+
+        /// <summary>Retinue regiments: heavy cavalry.</summary>
+        public byte HeavyCavalry;
+
+        /// <summary>Retinue regiments: siege engines.</summary>
+        public byte SiegeEngines;
+
+        /// <summary>Levy currently raised (men); pays upkeep 11 §6.6.2 while non-zero.</summary>
+        public int RaisedLevy;
+
+        /// <summary>Last monthly domain income (after stewardship and domain-limit penalty).</summary>
+        public Fx LastDomainIncome;
+
+        /// <summary>Last monthly income from vassals.</summary>
+        public Fx LastVassalIncome;
+
+        /// <summary>Last monthly payment to the liege.</summary>
+        public Fx LastPaidToLiege;
+
+        /// <summary>Last monthly expenses (retinue, raised levy, court).</summary>
+        public Fx LastExpenses;
+
+        /// <summary>Last monthly balance (net change of <see cref="Gold"/>).</summary>
+        public Fx LastBalance;
+
+        /// <summary>Number of regiments of <paramref name="kind"/>.</summary>
+        public readonly int GetRegiments(RegimentKind kind)
+        {
+            switch (kind)
+            {
+                case RegimentKind.Spearmen: return Spearmen;
+                case RegimentKind.HeavyInfantry: return HeavyInfantry;
+                case RegimentKind.Archers: return Archers;
+                case RegimentKind.LightCavalry: return LightCavalry;
+                case RegimentKind.HeavyCavalry: return HeavyCavalry;
+                case RegimentKind.SiegeEngines: return SiegeEngines;
+                default: throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+        }
+
+        /// <summary>Sets the number of regiments of <paramref name="kind"/>.</summary>
+        public void SetRegiments(RegimentKind kind, byte count)
+        {
+            switch (kind)
+            {
+                case RegimentKind.Spearmen: Spearmen = count; break;
+                case RegimentKind.HeavyInfantry: HeavyInfantry = count; break;
+                case RegimentKind.Archers: Archers = count; break;
+                case RegimentKind.LightCavalry: LightCavalry = count; break;
+                case RegimentKind.HeavyCavalry: HeavyCavalry = count; break;
+                case RegimentKind.SiegeEngines: SiegeEngines = count; break;
+                default: throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+        }
+
+        /// <inheritdoc/>
+        public readonly void AppendTo(XxHash64 hash)
+        {
+            hash.Append(Gold);
+            hash.Append(Prestige);
+            hash.Append(Piety);
+            hash.Append(Government);
+            hash.Append((byte)TaxLevel);
+            hash.Append(TaxLevelChanged);
+            hash.Append(TaxLevelChangedOn);
+            hash.Append((byte)Court);
+            hash.Append(Spearmen);
+            hash.Append(HeavyInfantry);
+            hash.Append(Archers);
+            hash.Append(LightCavalry);
+            hash.Append(HeavyCavalry);
+            hash.Append(SiegeEngines);
+            hash.Append(RaisedLevy);
+            hash.Append(LastDomainIncome);
+            hash.Append(LastVassalIncome);
+            hash.Append(LastPaidToLiege);
+            hash.Append(LastExpenses);
+            hash.Append(LastBalance);
+        }
+    }
+
+    /// <summary>
+    /// Side table <see cref="CharacterId"/> → <see cref="RulerRow"/> (07 §4.2 <c>SideTable</c>), stored
+    /// densely by character slot index. Each entry remembers the full handle (index + generation) of its
+    /// owner, so an entry whose character slot was reused is detected as stale. Enumeration is in slot
+    /// order and does not allocate.
+    /// </summary>
+    public sealed class RulerTable
+    {
+        private CharacterId[] _owners;
+        private RulerRow[] _rows;
+        private int _count;
+
+        /// <summary>Creates an empty table.</summary>
+        public RulerTable(int initialCapacity = 16)
+        {
+            _owners = new CharacterId[Math.Max(1, initialCapacity)];
+            _rows = new RulerRow[_owners.Length];
+        }
+
+        /// <summary>Number of entries.</summary>
+        public int Count => _count;
+
+        /// <summary>Upper bound (exclusive) of slot indexes that may hold an entry.</summary>
+        public int Capacity => _owners.Length;
+
+        /// <summary>True when <paramref name="owner"/> has an entry (same index and generation).</summary>
+        public bool Contains(CharacterId owner)
+            => !owner.IsNone && owner.Index < _owners.Length && _owners[owner.Index] == owner;
+
+        /// <summary>Owner stored at slot <paramref name="index"/> (<see cref="CharacterId.None"/> when empty).</summary>
+        public CharacterId OwnerAt(int index) => index < _owners.Length ? _owners[index] : CharacterId.None;
+
+        /// <summary>Row stored at slot <paramref name="index"/> (no owner check).</summary>
+        public ref RulerRow RowAt(int index) => ref _rows[index];
+
+        /// <summary>Reference to the entry of <paramref name="owner"/>; throws when absent.</summary>
+        public ref RulerRow Get(CharacterId owner)
+        {
+            if (!Contains(owner))
+            {
+                throw new StaleEntityIdException("No ruler entry for " + owner);
+            }
+
+            return ref _rows[owner.Index];
+        }
+
+        /// <summary>
+        /// Adds an entry with <paramref name="row"/> for <paramref name="owner"/>. Throws when the slot is
+        /// taken by another (possibly stale) owner: stale entries must be removed explicitly.
+        /// </summary>
+        public void Add(CharacterId owner, RulerRow row)
+        {
+            if (owner.IsNone)
+            {
+                throw new ArgumentException("owner is none", nameof(owner));
+            }
+
+            EnsureCapacity(owner.Index + 1);
+            if (!_owners[owner.Index].IsNone)
+            {
+                throw new InvalidOperationException("Ruler slot " + owner.Index + " is taken by " + _owners[owner.Index]);
+            }
+
+            _owners[owner.Index] = owner;
+            _rows[owner.Index] = row;
+            _count++;
+        }
+
+        /// <summary>Removes the entry at slot <paramref name="index"/> whatever its owner; false when empty.</summary>
+        public bool RemoveAt(int index)
+        {
+            if (index >= _owners.Length || _owners[index].IsNone)
+            {
+                return false;
+            }
+
+            _owners[index] = CharacterId.None;
+            _rows[index] = default;
+            _count--;
+            return true;
+        }
+
+        /// <summary>Removes the entry of <paramref name="owner"/>; false when absent.</summary>
+        public bool Remove(CharacterId owner) => Contains(owner) && RemoveAt(owner.Index);
+
+        /// <summary>Appends the table to a state hash: entry count, then (index, owner, row) in slot order.</summary>
+        public void AppendTo(XxHash64 hash)
+        {
+            if (hash is null)
+            {
+                throw new ArgumentNullException(nameof(hash));
+            }
+
+            hash.Append(_count);
+            for (int i = 0; i < _owners.Length; i++)
+            {
+                if (!_owners[i].IsNone)
+                {
+                    hash.Append(i);
+                    hash.Append(_owners[i].Packed);
+                    _rows[i].AppendTo(hash);
+                }
+            }
+        }
+
+        /// <summary>Allocation-free enumeration of owners in ascending slot order.</summary>
+        public Enumerator GetEnumerator() => new Enumerator(this);
+
+        private void EnsureCapacity(int size)
+        {
+            if (size <= _owners.Length)
+            {
+                return;
+            }
+
+            int n = _owners.Length;
+            while (n < size)
+            {
+                n *= 2;
+            }
+
+            Array.Resize(ref _owners, n);
+            Array.Resize(ref _rows, n);
+        }
+
+        /// <summary>Enumerator over owners in slot order.</summary>
+        public struct Enumerator
+        {
+            private readonly RulerTable _table;
+            private int _index;
+
+            internal Enumerator(RulerTable table)
+            {
+                _table = table;
+                _index = -1;
+            }
+
+            /// <summary>Current owner.</summary>
+            public CharacterId Current => _table._owners[_index];
+
+            /// <summary>Advances to the next entry.</summary>
+            public bool MoveNext()
+            {
+                while (++_index < _table._owners.Length)
+                {
+                    if (!_table._owners[_index].IsNone)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+    }
+}

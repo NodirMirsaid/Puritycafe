@@ -1,0 +1,333 @@
+using System;
+using System.Collections.Generic;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim.Balance;
+using MK.Sim.State;
+
+namespace MK.Sim.Economy
+{
+    /// <summary>One ruler's monthly economy (11 §6.7 "Казна" lines).</summary>
+    public struct RealmLedger
+    {
+        /// <summary>The ruler.</summary>
+        public CharacterId Ruler;
+
+        /// <summary>Highest title tier.</summary>
+        public TitleTier Tier;
+
+        /// <summary>Number of counties in the domain (county titles held).</summary>
+        public int DomainCounties;
+
+        /// <summary>Domain limit.</summary>
+        public int DomainLimit;
+
+        /// <summary>Σ county income (holdings owned × control) before stewardship.</summary>
+        public Fx DomainRaw;
+
+        /// <summary>Domain-limit multiplier.</summary>
+        public Fx DomainLimitMultiplier;
+
+        /// <summary>Domain income (11 §6.2).</summary>
+        public Fx DomainIncome;
+
+        /// <summary>Income from direct vassals (11 §6.3).</summary>
+        public Fx VassalIncome;
+
+        /// <summary>Gross income: domain + vassals.</summary>
+        public Fx Gross;
+
+        /// <summary>Paid to the liege.</summary>
+        public Fx PaidToLiege;
+
+        /// <summary>Retinue upkeep.</summary>
+        public Fx RetinueUpkeep;
+
+        /// <summary>Raised levy upkeep.</summary>
+        public Fx LevyUpkeep;
+
+        /// <summary>Court upkeep.</summary>
+        public Fx CourtUpkeep;
+
+        /// <summary>Prestige gained this month.</summary>
+        public Fx PrestigeGain;
+
+        /// <summary>Piety gained this month.</summary>
+        public Fx PietyGain;
+
+        /// <summary>Total expenses.</summary>
+        public readonly Fx Expenses => RetinueUpkeep + LevyUpkeep + CourtUpkeep;
+
+        /// <summary>Net change of gold in peace: gross − liege − retinue − court (11 §6.8 "Сальдо мира").</summary>
+        public readonly Fx NetPeace => Gross - PaidToLiege - RetinueUpkeep - CourtUpkeep;
+
+        /// <summary>Net change of gold: gross − liege − all expenses.</summary>
+        public readonly Fx Net => Gross - PaidToLiege - Expenses;
+    }
+
+    /// <summary>
+    /// Monthly realm economy, run on the 1st of every month (07 §4.3 step 5, 11 §2.1): county and domain
+    /// income, vassal shares bottom-up through the liege tree, retinue / raised levy / court expenses,
+    /// treasury accumulation, prestige and piety. Results depend only on the state at the start of the
+    /// pulse (everything is computed first, then applied), so the order of rulers does not matter.
+    /// Scratch buffers are reused between months.
+    /// </summary>
+    public sealed class EconomySystem : IMonthlySystem
+    {
+        private readonly BalanceTables _balance;
+        private RealmLedger[] _ledgers = new RealmLedger[64];
+        private bool[] _has = new bool[64];
+        private int[] _depth = new int[64];
+        private readonly List<int> _actors = new List<int>();
+        private readonly List<int> _order = new List<int>();
+
+        /// <summary>Creates the system.</summary>
+        public EconomySystem(BalanceTables balance)
+        {
+            _balance = balance ?? throw new ArgumentNullException(nameof(balance));
+        }
+
+        /// <inheritdoc/>
+        public string Name => "economy";
+
+        /// <inheritdoc/>
+        public void RunMonthly(World world, in TickContext ctx)
+        {
+            Compute(world, ctx.Date);
+            Apply(world);
+        }
+
+        /// <summary>Ledger of <paramref name="ruler"/> from the last <see cref="Compute"/>; false when it has none.</summary>
+        public bool TryGetLedger(CharacterId ruler, out RealmLedger ledger)
+        {
+            if (ruler.Index < _has.Length && _has[ruler.Index] && _ledgers[ruler.Index].Ruler == ruler)
+            {
+                ledger = _ledgers[ruler.Index];
+                return true;
+            }
+
+            ledger = default;
+            return false;
+        }
+
+        /// <summary>
+        /// Makes sure every live title holder and every live liege above one has a ruler entry
+        /// (<see cref="World.EnsureRuler"/>), in title slot order.
+        /// </summary>
+        public static void EnsureRulers(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            int bound = world.Characters.Count;
+            foreach (TitleId t in world.Titles)
+            {
+                CharacterId c = world.Titles.Get(t).Holder;
+                int steps = 0;
+                while (world.Characters.Contains(c) && world.Characters.Get(c).IsAlive && steps++ <= bound)
+                {
+                    if (world.Rulers.Contains(c))
+                    {
+                        // Lieges above an existing ruler were ensured when it was created or will be by its own titles.
+                        c = world.Characters.Get(c).Liege;
+                        continue;
+                    }
+
+                    world.EnsureRuler(c);
+                    c = world.Characters.Get(c).Liege;
+                }
+            }
+        }
+
+        /// <summary>Computes all ledgers for the pulse on <paramref name="date"/> without changing the world (except creating missing ruler entries).</summary>
+        public void Compute(World world, GameDate date)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            EnsureRulers(world);
+            EconomyConstants e = _balance.Economy;
+            Fx priceIndex = e.PriceIndexAt(date.Year);
+            int n = Math.Max(world.Characters.SlotCount, world.Rulers.Capacity);
+            Grow(n);
+            Array.Clear(_ledgers, 0, _ledgers.Length);
+            Array.Clear(_has, 0, _has.Length);
+            Array.Clear(_depth, 0, _depth.Length);
+
+            // 1. Economic actors: live characters with a ruler entry.
+            foreach (CharacterId r in world.Rulers)
+            {
+                if (world.Characters.Contains(r) && world.Characters.Get(r).IsAlive)
+                {
+                    _has[r.Index] = true;
+                    _ledgers[r.Index].Ruler = r;
+                }
+            }
+
+            // 2. Counties: holdings' tax × control goes to the holding owner (or the county holder).
+            foreach (CountyId cid in world.Counties)
+            {
+                ref CountyRow c = ref world.Counties.Get(cid);
+                if (!world.Titles.Contains(c.Title))
+                {
+                    continue;
+                }
+
+                CharacterId holder = world.Titles.Get(c.Title).Holder;
+                if (IsActor(holder))
+                {
+                    _ledgers[holder.Index].DomainCounties++;
+                }
+
+                Fx control = EconomyMath.ControlFactor(c);
+                for (int s = 0; s < CountyRow.HoldingSlots; s++)
+                {
+                    HoldingId hid = c.GetHolding(s);
+                    if (!world.Holdings.Contains(hid))
+                    {
+                        continue;
+                    }
+
+                    ref HoldingRow h = ref world.Holdings.Get(hid);
+                    if (h.Kind == HoldingKind.Empty)
+                    {
+                        continue;
+                    }
+
+                    CharacterId owner = h.Owner.IsNone ? holder : h.Owner;
+                    if (!IsActor(owner))
+                    {
+                        continue;
+                    }
+
+                    _ledgers[owner.Index].DomainRaw += EconomyMath.HoldingTax(_balance, h, c) * control;
+                    _ledgers[owner.Index].PietyGain += _balance.Holding(h.Kind).PietyToOwner;
+                }
+            }
+
+            // 3. Domain income, depth in the liege tree.
+            _actors.Clear();
+            int maxDepth = 0;
+            int bound = world.Characters.Count;
+            foreach (CharacterId r in world.Rulers)
+            {
+                if (!IsActor(r))
+                {
+                    continue;
+                }
+
+                ref RealmLedger l = ref _ledgers[r.Index];
+                ref CharacterRow ch = ref world.Characters.Get(r);
+                l.Tier = world.TopTier(r);
+                l.DomainLimit = EconomyMath.DomainLimit(e, ch.Stewardship, l.Tier);
+                l.DomainLimitMultiplier = EconomyMath.DomainLimitMultiplier(e, l.DomainCounties, l.DomainLimit);
+                l.DomainIncome = EconomyMath.DomainIncome(e, l.DomainRaw, ch.Stewardship, l.DomainLimitMultiplier);
+
+                int depth = 0;
+                CharacterId up = ch.Liege;
+                while (IsActor(up) && depth <= bound)
+                {
+                    depth++;
+                    up = world.Characters.Get(up).Liege;
+                }
+
+                _depth[r.Index] = depth;
+                maxDepth = Math.Max(maxDepth, depth);
+                _actors.Add(r.Index);
+            }
+
+            // 4. Bottom-up: vassals (deeper) first, so a liege's gross includes its vassals' shares. Order: depth
+            //    descending, then slot ascending (a total order; bucket pass instead of a comparison sort, which
+            //    would allocate a delegate every month).
+            _order.Clear();
+            for (int d = maxDepth; d >= 0; d--)
+            {
+                for (int i = 0; i < _actors.Count; i++)
+                {
+                    if (_depth[_actors[i]] == d)
+                    {
+                        _order.Add(_actors[i]);
+                    }
+                }
+            }
+
+            for (int i = 0; i < _order.Count; i++)
+            {
+                int idx = _order[i];
+                ref RealmLedger l = ref _ledgers[idx];
+                l.Gross = l.DomainIncome + l.VassalIncome;
+                CharacterId liege = world.Characters.Get(l.Ruler).Liege;
+                if (IsActor(liege) && liege != l.Ruler)
+                {
+                    Fx share = EconomyMath.VassalShare(_balance, l.Gross, world.Rulers.Get(liege));
+                    l.PaidToLiege = share;
+                    _ledgers[liege.Index].VassalIncome += share;
+                }
+            }
+
+            // 5. Expenses and prestige.
+            for (int i = 0; i < _order.Count; i++)
+            {
+                ref RealmLedger l = ref _ledgers[_order[i]];
+                ref RulerRow r = ref world.Rulers.Get(l.Ruler);
+                l.RetinueUpkeep = EconomyMath.RetinueUpkeep(_balance, r, priceIndex);
+                l.LevyUpkeep = EconomyMath.LevyUpkeep(e, r.RaisedLevy, priceIndex);
+                l.CourtUpkeep = EconomyMath.CourtUpkeep(e, l.Gross, r.Court, l.Tier);
+                l.PrestigeGain = EconomyMath.MonthlyPrestige(e, r.Court, l.Tier);
+            }
+        }
+
+        /// <summary>Applies the ledgers of the last <see cref="Compute"/> to the treasuries, in slot order.</summary>
+        public void Apply(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            foreach (CharacterId id in world.Rulers)
+            {
+                if (!IsActor(id) || _ledgers[id.Index].Ruler != id)
+                {
+                    continue;
+                }
+
+                ref RealmLedger l = ref _ledgers[id.Index];
+                ref RulerRow r = ref world.Rulers.Get(id);
+                Fx net = l.Net;
+                r.Gold += net;
+                r.Prestige += l.PrestigeGain;
+                r.Piety += l.PietyGain;
+                r.LastDomainIncome = l.DomainIncome;
+                r.LastVassalIncome = l.VassalIncome;
+                r.LastPaidToLiege = l.PaidToLiege;
+                r.LastExpenses = l.Expenses;
+                r.LastBalance = net;
+            }
+        }
+
+        private bool IsActor(CharacterId id) => !id.IsNone && id.Index < _has.Length && _has[id.Index] && _ledgers[id.Index].Ruler == id;
+
+        private void Grow(int n)
+        {
+            if (n <= _ledgers.Length)
+            {
+                return;
+            }
+
+            int size = _ledgers.Length;
+            while (size < n)
+            {
+                size *= 2;
+            }
+
+            _ledgers = new RealmLedger[size];
+            _has = new bool[size];
+            _depth = new int[size];
+        }
+    }
+}

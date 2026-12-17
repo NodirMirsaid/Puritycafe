@@ -1,0 +1,14 @@
+# Дома пакета bi-867. Отдельные дома заведены только там, где ветвь рода засвидетельствована;
+# у остальных персонажей задан только род (dynasty), дом пустой (12 §5.4).
+- id: house.wessex
+  dynasty: dyn.wessex
+  name_ru: "Уэссекский дом"
+  founder: null
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855 (генеалогия Этельвульфа)" }
+        - { src: src.asser, locus: "гл. 1" }
+      note: "Генеалогия Этельвульфа в ASC s.a. 855 (858) и у Ассера; основатель (Кердик) легендарен"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }

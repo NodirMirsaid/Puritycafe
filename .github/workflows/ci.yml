@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore MedievalKingdoms.sln
+
+      - name: Build (Debug, overflow checks on)
+        run: dotnet build MedievalKingdoms.sln --no-restore -c Debug
+
+      - name: Test (Debug)
+        run: dotnet test MedievalKingdoms.sln --no-build -c Debug --logger "trx;LogFileName=test-results.trx"
+
+      - name: Validate content (mk-validate, bi-867)
+        run: dotnet run --project tools/mk-validate --no-build -c Debug -- content --pack bi-867 --errors-only
+
+      - name: Golden tests (synthetic + bi-867 seed 42, 10 years)
+        run: dotnet test tests/MK.Sim.Tests --no-build -c Debug --filter "FullyQualifiedName~GoldenTests"
+
+      - name: Build (Release)
+        run: dotnet build MedievalKingdoms.sln --no-restore -c Release
+
+      - name: Test (Release)
+        run: dotnet test MedievalKingdoms.sln --no-build -c Release
+
+      - name: mk-sim smoke (bi-867, 10 years, 5 seeds, determinism check)
+        run: |
+          dotnet run --project tools/mk-sim --no-build -c Release -- --scenario bi-867 --years 10 --seeds 5 --out out/mk-sim --verify --quiet
+          golden=$(sed -n 's/^final: 0x//p' tests/MK.Sim.Tests/Golden/bi867_seed42_10y.txt)
+          actual=$(sed -n 's/^42,877,0877-01-01,0x//p' out/mk-sim/hashes.csv)
+          echo "golden=$golden mk-sim=$actual"
+          test -n "$golden" && test "$golden" = "$actual"
+
+      - name: Format check
+        run: dotnet format MedievalKingdoms.sln --verify-no-changes --no-restore
+
+      - name: Upload mk-sim output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mk-sim-bi-867
+          path: out/mk-sim
+          if-no-files-found: ignore
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/*.trx"
+          if-no-files-found: ignore

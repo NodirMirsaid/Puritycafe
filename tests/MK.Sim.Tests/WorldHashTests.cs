@@ -1,0 +1,123 @@
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim;
+using MK.Sim.State;
+
+namespace MK.Sim.Tests;
+
+public class WorldHashTests
+{
+    [Fact]
+    public void SameConstruction_SameHash()
+    {
+        Assert.Equal(WorldFixture.Build().World.ComputeHash(), WorldFixture.Build().World.ComputeHash());
+    }
+
+    [Fact]
+    public void HashIsPure()
+    {
+        var (w, _) = WorldFixture.Build();
+        Assert.Equal(w.ComputeHash(), w.ComputeHash());
+    }
+
+    [Fact]
+    public void EmptyWorld_GoldenHash()
+    {
+        // Pinned: a change here means the hash layout changed; bump World.HashLayoutVersion and update.
+        var w = new World(0, GameDate.FromYmd(867, 1, 1));
+        Assert.Equal(EmptyGolden, w.ComputeHash());
+    }
+
+    [Fact]
+    public void FixtureWorld_GoldenHash()
+    {
+        Assert.Equal(FixtureGolden, WorldFixture.Build().World.ComputeHash());
+    }
+
+    // Layout v2 (Sprint 2): ruler side table, CountyRow.DevelopmentProgress, HoldingRow buildings.
+    private const ulong EmptyGolden = 16099141594728775205UL;
+    private const ulong FixtureGolden = 12978418435178898320UL;
+
+    [Fact]
+    public void SeedAndDate_AffectHash()
+    {
+        ulong h = WorldFixture.Build(42).World.ComputeHash();
+        Assert.NotEqual(h, WorldFixture.Build(43).World.ComputeHash());
+        var (w, _) = WorldFixture.Build(42);
+        w.Date = w.Date.AddDays(1);
+        Assert.NotEqual(h, w.ComputeHash());
+    }
+
+    [Fact]
+    public void EveryFieldChangeChangesHash()
+    {
+        var mutations = new List<Action<World, WorldFixture.Handles>>
+        {
+            (w, h) => w.Characters.Get(h.Brother).Stress = 1,
+            (w, h) => w.Characters.Get(h.Brother).Health = w.Characters.Get(h.Brother).Health + Fx16.Epsilon,
+            (w, h) => w.Characters.Get(h.Brother).TraitsHi = 1UL << 63,
+            (w, h) => w.Characters.Get(h.Brother).Dna = 7,
+            (w, h) => w.Characters.Get(h.Brother).Flags |= CharacterFlags.Prisoner,
+            (w, h) => w.Characters.Get(h.Brother).Mother = h.Vassal,
+            (w, h) => w.Dynasties.Get(h.Dynasty).Renown = Fx.FromRaw(w.Dynasties.Get(h.Dynasty).Renown.Raw + 1),
+            (w, h) => w.Houses.Get(h.House).Founder = h.King,
+            (w, h) => w.Titles.Get(h.Kingdom).CrownAuthority = 2,
+            (w, h) => w.Counties.Get(h.B).Garrison = 5,
+            (w, h) => w.Holdings.Get(h.CastleA).Level = 2,
+            (w, h) => w.Armies.Get(h.Army).Men = 801,
+            (w, h) => w.Armies.Get(h.Army).State = ArmyState.Marching,
+            (w, h) => w.Counties.Get(h.A).DevelopmentProgress = Fx.FromRatio(1, 3),
+            (w, h) => w.Holdings.Get(h.CastleA).Building2 = HoldingRow.PackBuilding(2, 1),
+            (w, h) => w.EnsureRuler(h.King),
+            (w, h) => w.EnsureRuler(h.King).Gold = Fx.FromInt(5),
+            (w, h) => w.EnsureRuler(h.King).TaxLevel = VassalContract.Treasury,
+            (w, h) => w.EnsureRuler(h.King).HeavyCavalry = 1,
+            (w, h) => w.EnsureRuler(h.Vassal),
+        };
+
+        ulong baseline = WorldFixture.Build().World.ComputeHash();
+        var seen = new HashSet<ulong> { baseline };
+        foreach (var m in mutations)
+        {
+            var (w, h) = WorldFixture.Build();
+            m(w, h);
+            ulong x = w.ComputeHash();
+            Assert.NotEqual(baseline, x);
+            Assert.True(seen.Add(x), "two mutations collided");
+        }
+    }
+
+    [Fact]
+    public void DeleteThenRecreate_ChangesHashThroughGeneration()
+    {
+        var (w1, _) = WorldFixture.Build();
+        var (w2, _) = WorldFixture.Build();
+        CharacterId x = w2.Characters.Create(new CharacterRow { Birth = GameDate.FromYmd(860, 1, 1) });
+        w2.Characters.Delete(x);
+        CharacterId y = w1.Characters.Create(new CharacterRow { Birth = GameDate.FromYmd(860, 1, 1) });
+        w1.Characters.Delete(y);
+        Assert.Equal(w1.ComputeHash(), w2.ComputeHash());
+
+        // Same visible rows, different allocator history => different hash (generation differs).
+        w1.Characters.Create(new CharacterRow { Birth = GameDate.FromYmd(860, 1, 1) });
+        var (w3, _) = WorldFixture.Build();
+        w3.Characters.Create(new CharacterRow { Birth = GameDate.FromYmd(860, 1, 1) });
+        Assert.NotEqual(w1.ComputeHash(), w3.ComputeHash());
+    }
+
+    [Fact]
+    public void FreeListOrder_IsPartOfHash()
+    {
+        var (w1, h1) = WorldFixture.Build();
+        var (w2, h2) = WorldFixture.Build();
+        w1.Armies.Delete(h1.Army);
+        w2.Armies.Delete(h2.Army);
+        CountyId c1a = w1.Counties.Create(new CountyRow()), c1b = w1.Counties.Create(new CountyRow());
+        CountyId c2a = w2.Counties.Create(new CountyRow()), c2b = w2.Counties.Create(new CountyRow());
+        w1.Counties.Delete(c1a);
+        w1.Counties.Delete(c1b);
+        w2.Counties.Delete(c2b);
+        w2.Counties.Delete(c2a);
+        Assert.NotEqual(w1.ComputeHash(), w2.ComputeHash());
+    }
+}

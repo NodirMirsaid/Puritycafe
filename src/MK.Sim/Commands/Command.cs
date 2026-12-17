@@ -1,0 +1,237 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim.Balance;
+
+namespace MK.Sim.Commands
+{
+    /// <summary>Command type tag (stable: it is written to journals).</summary>
+    public enum CommandType : byte
+    {
+        /// <summary>Change the realm's vassal contract (Ряд, 05 §11.2).</summary>
+        SetTaxLevel = 1,
+
+        /// <summary>Grant a title to a vassal or courtier (05 §11.3).</summary>
+        GrantTitle = 2,
+    }
+
+    /// <summary>Outcome of a command.</summary>
+    public enum CommandStatus : byte
+    {
+        /// <summary>Validated and applied.</summary>
+        Applied = 0,
+
+        /// <summary>Rejected by validation; the world is unchanged.</summary>
+        Rejected = 1,
+    }
+
+    /// <summary>
+    /// Immutable record of intent (07 §4.2, §4.5): type, arguments, author, execution date and sequence
+    /// number. Every state change requested by a player, the AI or a bot goes through a command: it is
+    /// validated against the world on its execution day (the target may have died) and then applied.
+    /// Commands are ordered by (execution date, author, sequence) and journaled, so a journal replays to the
+    /// same world hash.
+    /// </summary>
+    public abstract class Command
+    {
+        /// <summary>Creates a command.</summary>
+        protected Command(CharacterId author)
+        {
+            Author = author;
+        }
+
+        /// <summary>Who issued the command.</summary>
+        public CharacterId Author { get; }
+
+        /// <summary>Execution day (assigned by <see cref="Simulation.Submit"/>: the next day).</summary>
+        public GameDate ExecuteOn { get; internal set; }
+
+        /// <summary>Global submission sequence number (assigned by <see cref="Simulation.Submit"/>).</summary>
+        public long Seq { get; internal set; }
+
+        /// <summary>Type tag.</summary>
+        public abstract CommandType Type { get; }
+
+        /// <summary>Returns null when the command can be applied, otherwise the rejection reason (English, for logs).</summary>
+        public abstract string? Validate(World world, BalanceTables balance);
+
+        /// <summary>Applies a validated command.</summary>
+        public abstract void Apply(World world, BalanceTables balance);
+
+        /// <summary>Arguments as <c>key=value</c> pairs in a fixed order (journal encoding).</summary>
+        protected abstract void WriteArgs(List<KeyValuePair<string, string>> args);
+
+        /// <summary>
+        /// One-line journal encoding:
+        /// <c>&lt;date&gt; &lt;seq&gt; &lt;author&gt; &lt;Type&gt; key=value ...</c> (handles as packed decimal).
+        /// </summary>
+        public string Encode()
+        {
+            var args = new List<KeyValuePair<string, string>>();
+            WriteArgs(args);
+            var sb = new StringBuilder();
+            sb.Append(ExecuteOn.ToString()).Append(' ')
+              .Append(Seq.ToString(CultureInfo.InvariantCulture)).Append(' ')
+              .Append(Author.Packed.ToString(CultureInfo.InvariantCulture)).Append(' ')
+              .Append(Type.ToString());
+            foreach (KeyValuePair<string, string> a in args)
+            {
+                sb.Append(' ').Append(a.Key).Append('=').Append(a.Value);
+            }
+
+            return sb.ToString();
+        }
+
+        /// <summary>Parses a line produced by <see cref="Encode"/>.</summary>
+        public static Command Decode(string line)
+        {
+            if (line is null)
+            {
+                throw new ArgumentNullException(nameof(line));
+            }
+
+            string[] parts = line.Trim().Split(' ');
+            if (parts.Length < 4)
+            {
+                throw new FormatException("Command line too short: " + line);
+            }
+
+            GameDate date = GameDate.Parse(parts[0]);
+            long seq = long.Parse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture);
+            var author = CharacterId.FromPacked(ulong.Parse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture));
+            var args = new Dictionary<string, string>(StringComparer.Ordinal);
+            for (int i = 4; i < parts.Length; i++)
+            {
+                int eq = parts[i].IndexOf('=');
+                if (eq <= 0)
+                {
+                    throw new FormatException("Bad argument '" + parts[i] + "' in: " + line);
+                }
+
+                args[parts[i].Substring(0, eq)] = parts[i].Substring(eq + 1);
+            }
+
+            Command cmd;
+            switch (parts[3])
+            {
+                case nameof(CommandType.SetTaxLevel):
+                    cmd = new SetTaxLevelCommand(author, ParseEnum<State.VassalContract>(Arg(args, "level", line)));
+                    break;
+                case nameof(CommandType.GrantTitle):
+                    cmd = new GrantTitleCommand(
+                        author,
+                        TitleId.FromPacked(ParseULong(Arg(args, "title", line))),
+                        CharacterId.FromPacked(ParseULong(Arg(args, "recipient", line))));
+                    break;
+                default:
+                    throw new FormatException("Unknown command type '" + parts[3] + "'");
+            }
+
+            cmd.ExecuteOn = date;
+            cmd.Seq = seq;
+            return cmd;
+        }
+
+        /// <summary>Total order used by the command phase: execution date, author, sequence.</summary>
+        public static int CompareOrder(Command a, Command b)
+        {
+            if (a is null || b is null)
+            {
+                throw new ArgumentNullException(a is null ? nameof(a) : nameof(b));
+            }
+
+            int c = a.ExecuteOn.CompareTo(b.ExecuteOn);
+            if (c != 0)
+            {
+                return c;
+            }
+
+            c = a.Author.CompareTo(b.Author);
+            return c != 0 ? c : a.Seq.CompareTo(b.Seq);
+        }
+
+        /// <summary>Formats a handle for <see cref="WriteArgs"/>.</summary>
+        protected static string H(ulong packed) => packed.ToString(CultureInfo.InvariantCulture);
+
+        private static string Arg(Dictionary<string, string> args, string key, string line)
+            => args.TryGetValue(key, out string? v) ? v : throw new FormatException("Missing argument '" + key + "' in: " + line);
+
+        private static ulong ParseULong(string s) => ulong.Parse(s, NumberStyles.None, CultureInfo.InvariantCulture);
+
+        private static T ParseEnum<T>(string s)
+            where T : struct
+            => Enum.TryParse(s, false, out T v) && Enum.IsDefined(typeof(T), v) ? v : throw new FormatException("Bad value '" + s + "' for " + typeof(T).Name);
+    }
+
+    /// <summary>One journal record: the command and how it ended.</summary>
+    public sealed class JournalEntry
+    {
+        /// <summary>Creates a record.</summary>
+        public JournalEntry(Command command, CommandStatus status, string? reason)
+        {
+            Command = command;
+            Status = status;
+            Reason = reason;
+        }
+
+        /// <summary>The command.</summary>
+        public Command Command { get; }
+
+        /// <summary>Outcome.</summary>
+        public CommandStatus Status { get; }
+
+        /// <summary>Rejection reason, null when applied.</summary>
+        public string? Reason { get; }
+    }
+
+    /// <summary>
+    /// Journal of executed commands in execution order (07 §4.5, SIM-06). The text form is one
+    /// <see cref="Command.Encode"/> line per command; outcomes are not stored because replay recomputes them.
+    /// </summary>
+    public sealed class CommandJournal
+    {
+        private readonly List<JournalEntry> _entries = new List<JournalEntry>();
+
+        /// <summary>Entries in execution order.</summary>
+        public IReadOnlyList<JournalEntry> Entries => _entries;
+
+        /// <summary>Appends an entry.</summary>
+        public void Add(JournalEntry entry) => _entries.Add(entry ?? throw new ArgumentNullException(nameof(entry)));
+
+        /// <summary>Text form: one encoded command per line.</summary>
+        public string ToText()
+        {
+            var sb = new StringBuilder();
+            foreach (JournalEntry e in _entries)
+            {
+                sb.Append(e.Command.Encode()).Append('\n');
+            }
+
+            return sb.ToString();
+        }
+
+        /// <summary>Parses the text form back into commands (with their execution dates and sequence numbers).</summary>
+        public static List<Command> Parse(string text)
+        {
+            if (text is null)
+            {
+                throw new ArgumentNullException(nameof(text));
+            }
+
+            var list = new List<Command>();
+            foreach (string raw in text.Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.Length > 0 && line[0] != '#')
+                {
+                    list.Add(Command.Decode(line));
+                }
+            }
+
+            return list;
+        }
+    }
+}

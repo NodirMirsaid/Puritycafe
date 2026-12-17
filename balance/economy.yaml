@@ -1,0 +1,82 @@
+# Глобальные константы экономики v0 (ECO-01). Источник чисел — 11 §19 и указанные разделы.
+# Все числа — стартовые значения [оценка] для симуляционного баланса; правки только PR с меткой balance-change.
+# Формат описан в balance/README.md. Доли и проценты записываются долями (0.20 = 20 %).
+schema: mk.balance.economy/1
+owner: lead_systems_designer
+status: draft
+
+taxes:
+  development_tax_per_point: 0.01        # 11 §6.1, §19: Обжитость → налог +1 % за пункт
+
+domain:
+  stewardship_income_per_point: 0.01     # 11 §6.2: × (1 + 0,01 × Хозяйство)
+  limit_base: 3                          # 05 §10.3: Предел удела = 3 + ⌊Хоз/10⌋
+  limit_stewardship_divisor: 10
+  limit_base_max: 8                      # 05 §10.3: максимум 8
+  limit_rank_bonus:                      # 11 §2.3: +1 король, +2 император
+    count: 0
+    duke: 0
+    king: 1
+    emperor: 2
+  limit_absolute_max: 10                 # 11 §2.3: максимум 10
+  penalty_per_excess_county: 0.15        # 11 §6.2: 1 − 0,15 × лишние графства
+  penalty_floor: 0.25                    # 11 §6.2: не ниже 0,25
+
+vassal_contract:
+  change_prestige_cost: 200              # 05 §11.2: смена Ряда — 200 престижа
+  change_cooldown_years: 5               # 05 §11.2: не чаще раза в 5 лет
+
+expenses:
+  levy_upkeep_per_man: 0.002             # 11 §6.6.2, §19: × Индекс цен, только в сборе
+  retinue_upkeep_per_regiment:           # 11 §6.6.1 (05 §14.2): зол./мес за полк 100 чел., × Индекс цен × М_уклада
+    spearmen: 0.6
+    heavy_infantry: 0.9
+    archers: 0.5
+    light_cavalry: 0.8
+    heavy_cavalry: 1.8
+    siege_engines: 1.0
+  court_rate:                            # 11 §6.6.4: Пышность, доля валового дохода
+    proper: 0.05
+    modest: 0.02
+    splendid: 0.10
+  court_rank_multiplier:                 # 11 §6.6.4: М_ранга
+    count: 0.5
+    duke: 1.0
+    king: 1.5
+    emperor: 2.0
+
+prestige:
+  monthly_by_rank:                       # 11 §3.3: Г +0,5 / Гц +1 / К +2 / И +3
+    count: 0.5
+    duke: 1
+    king: 2
+    emperor: 3
+  court_bonus_per_rank:                  # 11 §3.3, §6.6.4: Пышность × ранг (Г=1 … И=4)
+    proper: 0.5
+    modest: 0
+    splendid: 1.5
+
+control:
+  monthly_growth: 1                      # 11 §3.1: Контроль +1 %/мес
+  max: 100
+
+development:
+  base_growth: 0.10                      # 11 §4.6: Б = 0,10 в год
+  capital_multiplier: 1.10               # 11 §4.6: столица × 1,10
+  era_multipliers:                       # 11 §4.6: М_эпохи (Европа / Ближний Восток)
+    - {from: 1, to: 949, europe: 0.8, middle_east: 1.0}
+    - {from: 950, to: 1249, europe: 1.4, middle_east: 0.9}
+    - {from: 1250, to: 1314, europe: 1.0, middle_east: 0.8}
+    - {from: 1315, to: 1346, europe: 0.5, middle_east: 0.8}
+    - {from: 1347, to: 1351, europe: 0, middle_east: 0}       # мор: рост останавливается, потери — §4.6.1 (позже)
+    - {from: 1352, to: 9999, europe: 1.2, middle_east: 0.9}
+
+price_index:                             # 11 §4.7
+  ramp_years: 10                         # переход между ступенями линейно за 10 лет (от года начала ступени)
+  steps:
+    - {from: 1, value: 1.00}
+    - {from: 1000, value: 1.10}
+    - {from: 1150, value: 1.35}
+    - {from: 1250, value: 1.50}
+    - {from: 1347, value: 1.70, ramp_years: 0}   # скачок при Чёрной смерти
+    - {from: 1400, value: 1.60}

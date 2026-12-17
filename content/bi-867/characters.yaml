@@ -1,0 +1,2728 @@
+# Персонажи пакета bi-867 на 1 января 867 г. (12 §2.1). Только реальные лица; мёртвые записи — для генеалогии (12 §2.0).
+# Неизвестные даты рождения (XXXX) получают игровую дату по 12 §1.4.3: rule: inferred, is_assumption: true.
+# Исторические рождения и пришельцы (12 §2.1.9) в этот файл не входят. Все записи — ai_draft (агент A-DATA).
+
+- id: ch.aethelwulf
+  names:
+    period: { lang: ang, text: "Æþelwulf" }
+    ru: "Этельвульф"
+    en: "Æthelwulf"
+  sex: m
+  birth: "XXXX"
+  death: "0858"
+  spouses:
+    - { id: ch.osburh, type: marriage, reliability: A }
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelwulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855" }
+      note: "Дата рождения неизвестна; запись мёртвая (12 §2.0)"
+    - field: death
+      value: "0858"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855 [проверить годовой сдвиг]" }
+        - { src: src.asser, locus: "гл. 16 [проверить]" }
+      note: "Умер в 858 г. (день 13 января — поздняя традиция, не используется)"
+    - field: spouses
+      value: "ch.osburh"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 2" }
+      note: "Осбурга — мать Альфреда (Ассер)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии (12 §2.0)" }
+
+- id: ch.osburh
+  names:
+    period: { lang: ang, text: "Osburh" }
+    ru: "Осбурга"
+    en: "Osburh"
+  sex: f
+  birth: "XXXX"
+  death: { edtf: "[..0856]", game: "0855-07-01", rule: inferred, is_assumption: true }
+  spouses:
+    - { id: ch.aethelwulf, type: marriage, reliability: A }
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Osburh"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 2" }
+      note: "Мать Альфреда, дочь виночерпия Ослака (Ассер)"
+    - field: death
+      value: "[..0856]"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 2 [проверить]" }
+      note: "Год смерти неизвестен; умерла, вероятно, до брака Этельвульфа с Юдифью (856) — допущение [C]"
+    - field: spouses
+      value: "ch.aethelwulf"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 2" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии" }
+
+- id: ch.cinaed_mac_ailpin
+  names:
+    period: { lang: sga, text: "Cináed mac Ailpín" }
+    ru: "Кинаэд мак Айлпин"
+    en: "Cináed mac Ailpín"
+  sex: m
+  birth: "XXXX"
+  death: "0858"
+  dynasty: dyn.alpin
+  culture: pictish_gaelic
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cináed mac Ailpín"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 858" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 858" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "0858"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 858" }
+        - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
+      note: "Умер во дворце Фортевиот (CKA)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии; основатель рода Альпинидов" }
+
+- id: ch.merfyn_frych
+  names:
+    period: { lang: owl, text: "Mermin" }
+    ru: "Мервин Фрих"
+    en: "Merfyn Frych"
+  sex: m
+  birth: "XXXX"
+  death: "0844"
+  dynasty: dyn.merfyn
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Mermin"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 844" }
+      note: "Форма «Mermin» по AC [проверить написание по изданию]"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 844" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "0844"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 844" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии; эпоним Мервинидов" }
+
+- id: ch.niall_caille
+  names:
+    period: { lang: sga, text: "Niall Caille" }
+    ru: "Ниалл Кайлле"
+    en: "Niall Caille"
+  sex: m
+  birth: "XXXX"
+  death: "0846"
+  dynasty: dyn.cenel_eogain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Niall mac Áeda"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 846" }
+      note: "Прозвище «Кайлле» — по месту гибели (утонул в реке Каллан)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 846" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "0846"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 846" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии" }
+
+- id: ch.mael_sechnaill
+  names:
+    period: { lang: sga, text: "Máel Sechnaill mac Máele Ruanaid" }
+    ru: "Маэл Сехнайлл мак Маэл Руанайд"
+    en: "Máel Sechnaill mac Máele Ruanaid"
+  sex: m
+  birth: "XXXX"
+  death: "0862"
+  dynasty: dyn.clann_cholmain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Sechnaill mac Máele Ruanaid"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+      note: "Дата рождения неизвестна"
+    - field: death
+      value: "0862"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+      note: "Верховный король; день смерти в пакете не используется"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Мёртвая запись для генеалогии (отец Фланна Синны)" }
+
+- id: ch.aethelred_i
+  names:
+    period: { lang: ang, text: "Æþelræd" }
+    ru: "Этельред"
+    regnal_ru: "Этельред I"
+    en: "Æthelred I"
+  sex: m
+  birth: { edtf: "0847~", rule: approx_year, is_assumption: true }
+  death: { edtf: "0871", game: "0871-04-23", rule: tradition_day, is_assumption: true }
+  father: ch.aethelwulf
+  mother: ch.osburh
+  spouses:
+    - { id: ch.wulfthryth, type: marriage, reliability: B }
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      titles: [ { title: kgd.wessex, from: "0865" } ]
+      liege: null
+      court: ch.aethelred_i
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelræd"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+    - field: birth
+      value: "0847~"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 1–2 [проверить]" }
+      note: "Год рождения приблизителен (12 §2.1.1)"
+    - field: death
+      value: "0871"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 41 [проверить]" }
+      note: "Хроника: «после Пасхи»; 23 апреля — день по поздней традиции"
+    - field: father
+      value: "ch.aethelwulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+        - { src: src.asser, locus: "гл. 21 [проверить]" }
+    - field: mother
+      value: "ch.osburh"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 2 [проверить]" }
+      note: "Ассер называет Осбургу матерью Альфреда; для старших сыновей — общепринятое допущение (B)"
+    - field: spouses
+      value: "ch.wulfthryth"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+      note: "«Wulfthryth regina» в списке свидетелей грамоты 868 г.; жена Этельреда — вероятно (B)"
+    - field: start_states
+      value: "kgd.wessex с 0865"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "ASC s.a. 866 = осень 865 г."
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.wulfthryth
+  names:
+    period: { lang: ang, text: "Wulfþryþ" }
+    ru: "Вульфтрит"
+    en: "Wulfthryth"
+  sex: f
+  birth: { edtf: "XXXX", game: "0842-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.aethelred_i, type: marriage, reliability: B }
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: null
+      court: ch.aethelred_i
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wulfþryþ"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+      note: "«Wulfthryth regina» — свидетельница грамоты 868 г."
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 25 лет на старте (12 §1.4.3)"
+    - field: spouses
+      value: "ch.aethelred_i"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+      note: "Брак выводится из титула regina при короле Этельреде (B)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.alfred
+  names:
+    period: { lang: ang, text: "Ælfred" }
+    ru: "Альфред"
+    en: "Alfred"
+  codex_epithets: [ "Великий" ]   # позднее прозвище, только кодекс (12 §1.5.6)
+  sex: m
+  birth: "0849"
+  death: "0899-10-26"
+  father: ch.aethelwulf
+  mother: ch.osburh
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: null
+      court: ch.aethelred_i
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ælfred"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 1" }
+    - field: birth
+      value: "0849"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 1" }
+      note: "Родился в королевской усадьбе Ванейтинг (Уонтидж)"
+    - field: death
+      value: "0899-10-26"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 901 [проверить]" }
+      note: "Хроника: «за шесть ночей до Дня всех святых»; год по исправленной хронологии — 899"
+    - field: father
+      value: "ch.aethelwulf"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 1" }
+    - field: mother
+      value: "ch.osburh"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 2" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Брак с Эалсвит (868) не задан на старте — событие симуляции" }
+
+- id: ch.aethelswith
+  names:
+    period: { lang: ang, text: "Æþelswiþ" }
+    ru: "Этельсвит"
+    en: "Æthelswith"
+  sex: f
+  birth: { edtf: "0838~", rule: approx_year, is_assumption: true }
+  death: "0888"
+  father: ch.aethelwulf
+  mother: ch.osburh
+  spouses:
+    - { id: ch.burgred, type: marriage, from: "0853", reliability: A }
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.tamworth
+      liege: null
+      court: ch.burgred
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelswiþ"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853, 888" }
+    - field: birth
+      value: "0838~"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 853" }
+      note: "Год рождения — допущение по году брака (853) [C]"
+    - field: death
+      value: "0888"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 888" }
+      note: "Умерла в Павии по пути в Рим"
+    - field: father
+      value: "ch.aethelwulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853" }
+        - { src: src.asser, locus: "гл. 9 [проверить]" }
+    - field: mother
+      value: "ch.osburh"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 2 [проверить]" }
+      note: "Мать прямо не названа; Осбурга — общепринятое допущение (B)"
+    - field: spouses
+      value: "ch.burgred"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853" }
+        - { src: src.asser, locus: "гл. 9 [проверить]" }
+      note: "Свадьба после Пасхи 853 г. в Чиппенхеме"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.dungarth
+  names:
+    period: { lang: owl, text: "Dumnarth" }
+    ru: "Дунгарт"
+    en: "Dungarth"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0875"
+  dynasty: dyn.cornwall
+  culture: cornish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.cornwall
+      liege: ch.aethelred_i
+      court: ch.dungarth
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dumnarth"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 875" }
+      note: "AC: «Dumnarth rex Cerniu… mersus est» [проверить форму имени по изданию]; связь с камнем «Doniert» — B"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 875" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте (12 §1.4.3)"
+    - field: death
+      value: "0875"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 875" }
+      note: "Утонул"
+    - field: start_states
+      value: "cty.cornwall; сюзерен ch.aethelred_i"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 875" }
+        - { src: src.asc, locus: "s.a. 838 [проверить]" }
+      note: "Король Керниу (A); верховенство Уэссекса после Хингстон-Дауна (838) — B"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.ceolnoth
+  names:
+    period: { lang: ang, text: "Ceolnoþ" }
+    ru: "Кеолнот"
+    en: "Ceolnoth"
+  sex: m
+  birth: { edtf: "XXXX", game: "0813-07-01", rule: inferred, is_assumption: true }
+  death: "0870"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.canterbury
+      liege: null
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ceolnoþ"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 833 [проверить], 870" }
+      note: "Архиепископ Кентерберийский 833–870"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "архиепископы Кентербери [проверить]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (833) − 20 лет (12 §1.4.3)"
+    - field: death
+      value: "0870"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.ealhstan
+  names:
+    period: { lang: ang, text: "Ealhstan" }
+    ru: "Эалхстан"
+    en: "Ealhstan"
+  sex: m
+  birth: { edtf: "XXXX", game: "0797-07-01", rule: inferred, is_assumption: true }
+  death: "0867"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dorchester
+      liege: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ealhstan"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Епископ Шерборнский"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Дата рождения неизвестна; игровая — начало епископства (≈ 817, «держал кафедру 50 лет») − 20 лет"
+    - field: death
+      value: "0867"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "День в году неизвестен; дата в игре — по правилу 12 §1.4.1"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.ealhferth
+  names:
+    period: { lang: ang, text: "Ealhferþ" }
+    ru: "Эалхферт"
+    en: "Ealhferth"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "[0871..0877]"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ealhferþ"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Винчестера [проверить]" }
+      note: "Епископ Винчестерский"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Винчестера [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 35 лет на старте (епископ, 12 §1.4.3)"
+    - field: death
+      value: "[0871..0877]"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Винчестера [проверить]" }
+      note: "Интервал по списку епископов [проверить]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.aethelwulf_brk
+  names:
+    period: { lang: ang, text: "Æþelwulf" }
+    ru: "Этельвульф"
+    en: "Æthelwulf of Berkshire"
+  sex: m
+  birth: { edtf: "XXXX", game: "0840-07-01", rule: inferred, is_assumption: true }
+  death: "[0870,0871]"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.reading
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelwulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860, 871" }
+      note: "Элдормен Беркшира; мерсийское происхождение — по Этельвеарду (B)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860" }
+      note: "Дата рождения неизвестна; игровая — первое упоминание (860) − 20 лет"
+    - field: death
+      value: "[0870,0871]"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Погиб у Рединга (зима 870/871)"
+    - field: start_states
+      value: "cty.reading; сюзерен ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860, 871" }
+      note: "Элдормен Беркшира при короле Уэссекса"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.burgred
+  names:
+    period: { lang: ang, text: "Burgred" }
+    ru: "Бургред"
+    en: "Burgred"
+  sex: m
+  birth: { edtf: "XXXX", game: "0820-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[0874..]", game: "0875-07-01", rule: inferred, is_assumption: true }
+  spouses:
+    - { id: ch.aethelswith, type: marriage, from: "0853", reliability: A }
+  dynasty: dyn.mercia_burgred
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.tamworth
+      titles: [ { title: kgd.mercia, from: "0852" } ]
+      liege: null
+      court: ch.burgred
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Burgred"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853, 868, 874" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853" }
+      note: "Дата рождения неизвестна; игровая — 820 по 12 §2.1.2 [ДОП]"
+    - field: death
+      value: "[0874..]"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+      note: "Изгнан войском в 874 г., умер в Риме, похоронен в церкви Св. Марии английской «школы»; год смерти неизвестен"
+    - field: spouses
+      value: "ch.aethelswith"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853" }
+    - field: start_states
+      value: "kgd.mercia с 0852"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 852 [проверить], 874" }
+      note: "Правил 22 года до изгнания в 874 г."
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.aethelred_mucel
+  names:
+    period: { lang: ang, text: "Æþelred Mucel" }
+    ru: "Этельред Мукел"
+    en: "Æthelred Mucel"
+  sex: m
+  birth: { edtf: "XXXX", game: "0834-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[0868..]", game: "0870-07-01", rule: inferred, is_assumption: true }
+  spouses:
+    - { id: ch.eadburh_m, type: marriage, reliability: A }
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      liege: ch.burgred
+      court: ch.burgred
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelred Mucel"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+      note: "Элдормен гайни (Gaini)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+      note: "Дата рождения неизвестна; игровая — рождение дочери (≈ 852) − 18 лет"
+    - field: death
+      value: "[0868..]"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+      note: "Жив в 868 г. (брак дочери); дата смерти неизвестна"
+    - field: spouses
+      value: "ch.eadburh_m"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+    - field: start_states
+      value: "сюзерен ch.burgred"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+      note: "Мерсийский элдормен; область гайни не локализована надёжно — графство не назначено"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.eadburh_m
+  names:
+    period: { lang: ang, text: "Eadburh" }
+    ru: "Эадбург"
+    en: "Eadburh"
+  sex: f
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.aethelred_mucel, type: marriage, reliability: A }
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      liege: null
+      court: ch.aethelred_mucel
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadburh"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+      note: "Из королевского рода Мерсии; Ассер видел её «много лет» до её смерти"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+      note: "Дата рождения неизвестна; игровая — рождение дочери (≈ 852) − 20 лет"
+    - field: spouses
+      value: "ch.aethelred_mucel"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.ealhswith
+  names:
+    period: { lang: ang, text: "Ealhswiþ" }
+    ru: "Эалсвит"
+    en: "Ealhswith"
+  sex: f
+  birth: { edtf: "0852~", rule: approx_year, is_assumption: true }
+  death: "0902-12-05"
+  father: ch.aethelred_mucel
+  mother: ch.eadburh_m
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      liege: null
+      court: ch.aethelred_mucel
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ealhswiþ"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 902 [проверить]" }
+      note: "Имя — по ASC; Ассер имени жены Альфреда не называет"
+    - field: birth
+      value: "0852~"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+      note: "Год рождения — допущение по году брака (868) [C]"
+    - field: death
+      value: "0902-12-05"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 902 [проверить]" }
+      note: "Год — ASC; день 5 декабря — по поздним обитуариям (B)"
+    - field: father
+      value: "ch.aethelred_mucel"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+    - field: mother
+      value: "ch.eadburh_m"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Брак с Альфредом (868) — событие симуляции, на старте не задан" }
+
+- id: ch.ealhhun
+  names:
+    period: { lang: ang, text: "Ealhhun" }
+    ru: "Эалххун"
+    en: "Ealhhun"
+  sex: m
+  birth: { edtf: "XXXX", game: "0825-07-01", rule: inferred, is_assumption: true }
+  death: "0872"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.worcester
+      liege: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ealhhun"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Вустера [проверить]" }
+      note: "Епископ Вустерский (845–872)"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Вустера [проверить]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (845) − 20 лет"
+    - field: death
+      value: "0872"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "епископы Вустера [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.osberht
+  names:
+    period: { lang: ang, text: "Osbryht" }
+    ru: "Осберхт"
+    en: "Osberht"
+  sex: m
+  birth: { edtf: "XXXX", game: "0829-07-01", rule: inferred, is_assumption: true }
+  death: "0867-03-21"
+  dynasty: dyn.northumbria_osberht
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.bamburgh
+      liege: null
+      court: ch.osberht
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Osbryht"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.symeon, locus: "Historia regum [проверить]" }
+      note: "Дата рождения неизвестна; игровая — начало правления (≈ 849) − 20 лет"
+    - field: death
+      value: "0867-03-21"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+        - { src: src.symeon, locus: "Historia regum s.a. 867 [проверить]" }
+      note: "Год — A (ASC); день 21 марта — по Симеону (B)"
+    - field: start_states
+      value: "cty.bamburgh"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Низложен до прихода войска, в 867 г. выступил вместе с Эллой; удержание Берниции — реконструкция [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.aelle
+  names:
+    period: { lang: ang, text: "Ælle" }
+    ru: "Элла"
+    en: "Ælle"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0867-03-21"
+  dynasty: dyn.northumbria_aelle
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.york
+      titles: [ { title: kgd.northumbria, from: "[0862..0866]" } ]
+      liege: null
+      court: ch.aelle
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ælle"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "«Не королевского рода» (ASC); сюжет о казни Рагнара — сага (C), только кодекс"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте (держатель титула)"
+    - field: death
+      value: "0867-03-21"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+        - { src: src.symeon, locus: "Historia regum s.a. 867 [проверить]" }
+      note: "Погиб при штурме Йорка вместе с Осберхтом"
+    - field: start_states
+      value: "kgd.northumbria; cty.ripon"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Король Нортумбрии (A); держание Рипона при занятом войском Йорке — реконструкция [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.wulfhere_york
+  names:
+    period: { lang: ang, text: "Wulfhere" }
+    ru: "Вульфхер"
+    en: "Wulfhere"
+  sex: m
+  birth: { edtf: "XXXX", game: "0834-07-01", rule: inferred, is_assumption: true }
+  death: "[0892,0900]"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.york
+      liege: null
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wulfhere"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 892 [проверить]" }
+        - { src: src.symeon, locus: "Historia regum [проверить]" }
+      note: "Архиепископ Йоркский (854–892/900)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "архиепископы Йорка [проверить]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (854) − 20 лет"
+    - field: death
+      value: "[0892,0900]"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum [проверить]" }
+      note: "892 или 900 — по разным спискам"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.eardwulf
+  names:
+    period: { lang: ang, text: "Eardwulf" }
+    ru: "Эардвульф"
+    en: "Eardwulf"
+  sex: m
+  birth: { edtf: "XXXX", game: "0834-07-01", rule: inferred, is_assumption: true }
+  death: "0899"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.bamburgh
+      liege: null
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eardwulf"
+      reliability: A
+      sources:
+        - { src: src.hsc, locus: "§ 20 [проверить]" }
+      note: "Епископ Линдисфарнский (854–899)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.hsc, locus: "§ 20 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — посвящение (854) − 20 лет"
+    - field: death
+      value: "0899"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Libellus de exordio [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.edmund_ea
+  names:
+    period: { lang: ang, text: "Eadmund" }
+    ru: "Эдмунд"
+    en: "Edmund"
+  sex: m
+  birth: { edtf: "0841~", rule: approx_year, is_assumption: true }
+  death: { edtf: "0869", game: "0869-11-20", rule: tradition_day, is_assumption: true }
+  dynasty: dyn.east_anglia_edmund
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.thetford
+      titles: [ { title: kgd.east_anglia, from: "0855~" } ]
+      liege: null
+      court: ch.edmund_ea
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadmund"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Почитание как мученика — агиография (src.abbo, C), только кодекс"
+    - field: birth
+      value: "0841~"
+      reliability: C
+      sources:
+        - { src: src.abbo, locus: "[проверить]" }
+      note: "Год рождения — поздняя традиция [C]"
+    - field: death
+      value: "0869"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "ASC s.a. 870 = 869 г.; день 20 ноября — традиция культа (B)"
+    - field: start_states
+      value: "kgd.east_anglia с ≈ 855"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+        - { src: src.keynes_lapidge1983, locus: "[проверить]" }
+      note: "Начало правления — по монетам (B)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.imar
+  names:
+    period: { lang: non, text: "Ívarr" }
+    ru: "Ивар"
+    en: "Ímar / Ivar"
+  sex: m
+  birth: { edtf: "[0820..0840]", rule: interval_mid, is_assumption: true }
+  death: "0873"
+  dynasty: dyn.uimair
+  culture: norse_danish
+  faith: norse
+  start_states:
+    "867":
+      alive: true
+      location: cty.york
+      liege: null
+      court: ch.imar
+  significance: { tier: S0 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ingwær"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.au, locus: "s.a. 863, 873" }
+      note: "ASC: Ingwær; AU: Ímar. Тождество — одно лицо (C), 12 §1.4.4"
+    - field: birth
+      value: "[0820..0840]"
+      reliability: C
+      sources:
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "Интервал — допущение [ДОП]"
+    - field: death
+      value: "0873"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 873" }
+      note: "AU: «Ímar, король северян всей Ирландии и Британии, окончил жизнь» (для Имара — A)"
+    - field: start_states
+      value: "cty.york"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+        - { src: src.symeon, locus: "Historia regum s.a. 867 [проверить]" }
+      note: "Войско взяло Йорк 1.11.866; предводительство Ивара — по поздним источникам и Аббону (B)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "«Сын Рагнара» — сага (C), в симуляции не используется" }
+
+- id: ch.halfdan
+  names:
+    period: { lang: non, text: "Hálfdan" }
+    ru: "Хальфдан"
+    en: "Halfdan"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0877"
+  dynasty: dyn.uimair
+  culture: norse_danish
+  faith: norse
+  start_states:
+    "867":
+      alive: true
+      location: cty.york
+      liege: null
+      court: ch.imar
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Healfdene"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871, 875, 876" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "0877"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить]" }
+      note: "Отождествление с «Альбанном», убитым у Страйнгфорд-Лох в 877 г. — C"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Брат Ивара (ASC s.a. 878, B) — родство без общего отца в пакете не моделируется" }
+
+- id: ch.ubba
+  names:
+    period: { lang: ang, text: "Ubba" }
+    ru: "Убба"
+    en: "Ubba"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0878"
+  culture: norse_danish
+  faith: norse
+  start_states:
+    "867":
+      alive: true
+      location: cty.york
+      liege: null
+      court: ch.imar
+  significance: { tier: S2 }
+  reliability: C
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Ubba"
+      reliability: C
+      sources:
+        - { src: src.abbo, locus: "[проверить]" }
+      note: "Имя — у Аббона и позднее; ASC s.a. 878 называет лишь «брата Ивара и Хальфдана»"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.abbo, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "0878"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+      note: "Брат Ивара и Хальфдана убит в Девоне (Синвит); тождество с Уббой — C"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.amlaib
+  names:
+    period: { lang: sga, text: "Amlaíb" }
+    ru: "Амлаиб"
+    en: "Amlaíb (Olaf)"
+  sex: m
+  birth: { edtf: "XXXX", game: "0830-07-01", rule: inferred, is_assumption: true }
+  death: "[0871..0875]"
+  culture: norse_gaelic
+  faith: norse
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+      court: ch.amlaib
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Amlaíb"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 853, 863, 871" }
+      note: "AU s.a. 853: сын короля Лайтлинда прибыл в Ирландию"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 853" }
+      note: "Дата рождения неизвестна; игровая — рождение сына Карлуса (≈ 848) − 18 лет"
+    - field: death
+      value: "[0871..0875]"
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 871" }
+        - { src: src.downham2007, locus: "[проверить]" }
+      note: "После ухода в Лохланн (871) не упоминается; гибель в Шотландии ≈ 874 — по CKA (C)"
+    - field: start_states
+      value: "cty.dublin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 863, 867, 871" }
+      note: "Один из «трёх королей северян» Дублина"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.auisle
+  names:
+    period: { lang: sga, text: "Auisle" }
+    ru: "Ауисле"
+    en: "Auisle"
+  sex: m
+  birth: { edtf: "XXXX", game: "0843-07-01", rule: inferred, is_assumption: true }
+  death: "0867"
+  culture: norse_gaelic
+  faith: norse
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+      court: ch.amlaib
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Auisle"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 863, 867" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 863" }
+      note: "Дата рождения неизвестна; игровая — первое упоминание (863) − 20 лет"
+    - field: death
+      value: "0867"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 867" }
+      note: "Убит родичами («братоубийство»); брат Амлаиба — по FAI (C)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.carlus
+  names:
+    period: { lang: sga, text: "Carlus mac Amlaíb" }
+    ru: "Карлус"
+    en: "Carlus mac Amlaíb"
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "0868"
+  father: ch.amlaib
+  culture: norse_gaelic
+  faith: norse
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+      court: ch.amlaib
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Carlus"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "Дата рождения неизвестна; игровая — гибель в бою (868) − 20 лет"
+    - field: death
+      value: "0868"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "Погиб при Келл-Уа-нДайгри (Киллинир)"
+    - field: father
+      value: "ch.amlaib"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "«Карлус, сын Амлаиба»"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.causantin_i
+  names:
+    period: { lang: sga, text: "Causantín mac Cináeda" }
+    ru: "Константин"
+    regnal_ru: "Константин I"
+    en: "Constantine I"
+  sex: m
+  birth: { edtf: "[..0845]", game: "0835-07-01", rule: inferred, is_assumption: true }
+  death: "[0876,0877]"
+  father: ch.cinaed_mac_ailpin
+  dynasty: dyn.alpin
+  culture: pictish_gaelic
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.forteviot
+      titles: [ { title: kgd.picts, from: "0862" } ]
+      liege: null
+      court: ch.causantin_i
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Causantín mac Cináeda"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 876" }
+    - field: birth
+      value: "[..0845]"
+      reliability: C
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Не позже ≈ 845; игровая 835 — [ДОП] 12 §2.1.6"
+    - field: death
+      value: "[0876,0877]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 876" }
+        - { src: src.cka, locus: "[проверить]" }
+      note: "AU — 876, CKA — 877 [проверить]"
+    - field: father
+      value: "ch.cinaed_mac_ailpin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 876" }
+    - field: start_states
+      value: "kgd.picts с 0862"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Наследовал дяде Домналлу мак Айлпину (†862)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.aed_mac_cinaeda
+  names:
+    period: { lang: sga, text: "Áed mac Cináeda" }
+    ru: "Аэд"
+    en: "Áed mac Cináeda"
+  sex: m
+  birth: { edtf: "XXXX", game: "0840-07-01", rule: inferred, is_assumption: true }
+  death: "0878"
+  father: ch.cinaed_mac_ailpin
+  dynasty: dyn.alpin
+  culture: pictish_gaelic
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.forteviot
+      liege: null
+      court: ch.causantin_i
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Áed mac Cináeda"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 878" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 878" }
+      note: "Дата рождения неизвестна; игровая 840 — до смерти отца (858), младше брата"
+    - field: death
+      value: "0878"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 878" }
+      note: "Убит своими сотоварищами"
+    - field: father
+      value: "ch.cinaed_mac_ailpin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 878" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.mael_muire
+  names:
+    period: { lang: sga, text: "Máel Muire ingen Cináeda" }
+    ru: "Маэл Муйре"
+    en: "Máel Muire ingen Cináeda"
+  sex: f
+  birth: { edtf: "XXXX", game: "0842-07-01", rule: inferred, is_assumption: true }
+  death: "0913"
+  father: ch.cinaed_mac_ailpin
+  spouses:
+    - { id: ch.aed_findliath, type: marriage, reliability: B }
+  dynasty: dyn.alpin
+  culture: pictish_gaelic
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ailech
+      liege: null
+      court: ch.aed_findliath
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Muire"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 913" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 913" }
+      note: "Дата рождения неизвестна; игровая — 25 лет на старте (супруга)"
+    - field: death
+      value: "0913"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 913" }
+    - field: father
+      value: "ch.cinaed_mac_ailpin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 913" }
+      note: "«Дочь Кинаэда мак Айлпина»"
+    - field: spouses
+      value: "ch.aed_findliath"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 913 [проверить]" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Браки с Аэдом Финдлиахом и затем с Фланном Синной — по «Баншенхас» (B); на 1.1.867 брак с Аэдом — допущение"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.dau_cinaed_rhun
+  names:
+    ru: "Дочь Кинаэда"
+    en: "daughter of Cináed"
+  sex: f
+  birth: { edtf: "XXXX", game: "0845-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.cinaed_mac_ailpin
+  spouses:
+    - { id: ch.rhun, type: marriage, reliability: B }
+  dynasty: dyn.alpin
+  culture: pictish_gaelic
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dumbarton
+      liege: null
+      court: ch.artgal
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical_unnamed
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "Eochaid [проверить]" }
+      note: "Имя не сохранилось; мать Эохайда, сына Руна (CKA)"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 22 года на старте (до смерти отца в 858)"
+    - field: father
+      value: "ch.cinaed_mac_ailpin"
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+    - field: spouses
+      value: "ch.rhun"
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+      note: "Жена Руна — по CKA (Эохайд — сын Руна и дочери Кинаэда)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.artgal
+  names:
+    period: { lang: sga, text: "Artgal" }
+    ru: "Артгал"
+    en: "Artgal"
+  sex: m
+  birth: { edtf: "XXXX", game: "0825-07-01", rule: inferred, is_assumption: true }
+  death: "0872"
+  dynasty: dyn.alt_clut
+  culture: cumbric
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dumbarton
+      titles: [ { title: kgd.strathclyde } ]
+      liege: null
+      court: ch.artgal
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Artgal"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Валл. Arthgal map Dumnagual — Харлейские генеалогии [проверить]"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Дата рождения неизвестна; игровая — рождение сына Руна (≈ 845) − 20 лет"
+    - field: death
+      value: "0872"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Убит по наущению Константина мак Кинаэда"
+    - field: start_states
+      value: "kgd.strathclyde"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870, 872" }
+      note: "Король бриттов Страт-Клуада; осада Дамбартона 870–871 [A]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.rhun
+  names:
+    period: { lang: owl, text: "Run map Arthgal" }
+    ru: "Рун"
+    en: "Rhun map Artgal"
+  sex: m
+  birth: { edtf: "XXXX", game: "0845-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[0872..0880]", rule: interval_mid, is_assumption: true }
+  father: ch.artgal
+  spouses:
+    - { id: ch.dau_cinaed_rhun, type: marriage, reliability: B }
+  dynasty: dyn.alt_clut
+  culture: cumbric
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dumbarton
+      liege: null
+      court: ch.artgal
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Run"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 22 года на старте (женат, сын Эохайд — 860–870-е)"
+    - field: death
+      value: "[0872..0880]"
+      reliability: C
+      sources:
+        - { src: src.ce2013, locus: "[проверить]" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Интервал — допущение [C]"
+    - field: father
+      value: "ch.artgal"
+      reliability: B
+      sources:
+        - { src: src.harl_gen, locus: "[проверить]" }
+      note: "«Run map Arthgal» — Харлейские генеалогии"
+    - field: spouses
+      value: "ch.dau_cinaed_rhun"
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.rhodri_mawr
+  names:
+    period: { lang: owl, text: "Rotri" }
+    ru: "Родри"
+    regnal_ru: "Родри Великий"
+    en: "Rhodri the Great"
+  sex: m
+  birth: { edtf: "0820~", rule: approx_year, is_assumption: true }
+  death: "0878"
+  father: ch.merfyn_frych
+  spouses:
+    - { id: ch.angharad, type: marriage, reliability: B }
+  dynasty: dyn.merfyn
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.gwynedd
+      titles: [ { title: dch.gwynedd, from: "0844" } ]
+      liege: null
+      court: ch.rhodri_mawr
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rotri"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 878" }
+      note: "Прозвище «Маур» (Великий) — позднее, только кодекс"
+    - field: birth
+      value: "0820~"
+      reliability: C
+      sources:
+        - { src: src.ac, locus: "s.a. 844" }
+      note: "Год рождения — допущение [C]"
+    - field: death
+      value: "0878"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 878" }
+      note: "«Родри и сын его Гуриад убиты саксами»"
+    - field: father
+      value: "ch.merfyn_frych"
+      reliability: A
+      sources:
+        - { src: src.harl_gen, locus: "[проверить]" }
+        - { src: src.ac, locus: "s.a. 844" }
+    - field: spouses
+      value: "ch.angharad"
+      reliability: B
+      sources:
+        - { src: src.ce2013, locus: "[проверить]" }
+      note: "Ангарад ферх Мейриг — по поздним генеалогиям (B)"
+    - field: start_states
+      value: "dch.gwynedd с 0844; cty.powys"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 844, 854 [проверить]" }
+      note: "Гвинед — с 844 [A]; власть над Поуисом после 855 — B"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.angharad
+  names:
+    period: { lang: wlm, text: "Angharad ferch Meurig" }
+    ru: "Ангарад"
+    en: "Angharad ferch Meurig"
+  sex: f
+  birth: { edtf: "XXXX", game: "0842-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.rhodri_mawr, type: marriage, reliability: B }
+  dynasty: dyn.seisyllwg
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.gwynedd
+      liege: null
+      court: ch.rhodri_mawr
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Angharad"
+      reliability: B
+      sources:
+        - { src: src.ce2013, locus: "[проверить]" }
+      note: "Сестра Гвгона; через неё права на Сейсиллуг"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ce2013, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 25 лет на старте (супруга)"
+    - field: spouses
+      value: "ch.rhodri_mawr"
+      reliability: B
+      sources:
+        - { src: src.ce2013, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.anarawd
+  names:
+    period: { lang: owl, text: "Anaraut" }
+    ru: "Анарауд"
+    en: "Anarawd ap Rhodri"
+  sex: m
+  birth: { edtf: "XXXX", game: "0850-07-01", rule: inferred, is_assumption: true }
+  death: "0916"
+  father: ch.rhodri_mawr
+  dynasty: dyn.merfyn
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.gwynedd
+      liege: null
+      court: ch.rhodri_mawr
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Anaraut"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 916" }
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 916" }
+      note: "Дата рождения неизвестна; игровая 850 — [ДОП] 12 §2.1.7"
+    - field: death
+      value: "0916"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 916" }
+    - field: father
+      value: "ch.rhodri_mawr"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.cadell_ap_rhodri
+  names:
+    period: { lang: owl, text: "Catell" }
+    ru: "Каделл"
+    en: "Cadell ap Rhodri"
+  sex: m
+  birth: { edtf: "XXXX", game: "0852-07-01", rule: inferred, is_assumption: true }
+  death: "[0909,0910]"
+  father: ch.rhodri_mawr
+  dynasty: dyn.merfyn
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.gwynedd
+      liege: null
+      court: ch.rhodri_mawr
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Catell"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 909 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 909 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 852 — [ДОП] 12 §2.1.7"
+    - field: death
+      value: "[0909,0910]"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 909 [проверить]" }
+    - field: father
+      value: "ch.rhodri_mawr"
+      reliability: A
+      sources:
+        - { src: src.harl_gen, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.gwriad
+  names:
+    period: { lang: owl, text: "Guriat" }
+    ru: "Гуриад"
+    en: "Gwriad ap Rhodri"
+  sex: m
+  birth: { edtf: "XXXX", game: "0858-07-01", rule: inferred, is_assumption: true }
+  death: "0878"
+  father: ch.rhodri_mawr
+  dynasty: dyn.merfyn
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.gwynedd
+      liege: null
+      court: ch.rhodri_mawr
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Guriat"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 878" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 878" }
+      note: "Дата рождения неизвестна; игровая — гибель в бою (878) − 20 лет"
+    - field: death
+      value: "0878"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 878" }
+      note: "Убит вместе с отцом"
+    - field: father
+      value: "ch.rhodri_mawr"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 878" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.gwgon
+  names:
+    period: { lang: owl, text: "Gurcon" }
+    ru: "Гвгон"
+    en: "Gwgon ap Meurig"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "[0871,0872]"
+  dynasty: dyn.seisyllwg
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.seisyllwg
+      liege: null
+      court: ch.gwgon
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Gurcon"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 871 [проверить]" }
+      note: "«Gurcon rex Ceretiaun» [проверить форму]"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 871 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "[0871,0872]"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 871 [проверить]" }
+      note: "Утонул"
+    - field: start_states
+      value: "cty.seisyllwg"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 871 [проверить]" }
+      note: "Король Кередигиона"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.hyfaidd
+  names:
+    period: { lang: la, text: "Hemeid" }
+    ru: "Хивайдд"
+    en: "Hyfaidd ap Bleddri"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "[0892,0893]"
+  dynasty: dyn.dyfed
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.dyfed
+      liege: null
+      court: ch.hyfaidd
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hemeid"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79–80 [проверить]" }
+      note: "Ассер жалуется на его притеснения Сент-Дейвидса"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "[0892,0893]"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 893 [проверить]" }
+    - field: start_states
+      value: "cty.dyfed"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 79–80 [проверить]" }
+      note: "Король Диведа; начало правления до 867 — B"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.elise_brych
+  names:
+    period: { lang: la, text: "Helised" }
+    ru: "Элисе"
+    en: "Elise ap Tewdwr"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  dynasty: dyn.brycheiniog
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brycheiniog
+      liege: null
+      court: ch.elise_brych
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Helised"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "«Helised filius Teudubr, rex Brecheniauc»"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: start_states
+      value: "cty.brycheiniog"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Король Брихейниога в 880-е; правление на 1.1.867 — допущение [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.hywel_ap_rhys
+  names:
+    period: { lang: la, text: "Houil" }
+    ru: "Хивел ап Рис"
+    en: "Hywel ap Rhys"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0886"
+  dynasty: dyn.glywysing
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.glywysing
+      liege: null
+      court: ch.hywel_ap_rhys
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Houil"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "«Houil filius Ris, rex Gleguising»; крест в Ллантуит-Майоре (B)"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "0886"
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 886 [проверить]" }
+      note: "Умер в Риме [проверить]"
+    - field: start_states
+      value: "cty.glywysing"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Король Глиуисинга в 880-е; правление на 1.1.867 — допущение [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.brochfael_gwent
+  names:
+    period: { lang: la, text: "Brochmail" }
+    ru: "Брохвайл"
+    en: "Brochfael ap Meurig"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  dynasty: dyn.gwent
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.gwent
+      liege: null
+      court: ch.brochfael_gwent
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Brochmail"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "«Brochmail et Fernmail filii Mouric, reges Guent»"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: start_states
+      value: "cty.gwent (соправитель ch.ffernfael_gwent)"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+        - { src: src.llandaff, locus: "[проверить]" }
+      note: "Король Гвента в 880-е; правление на 1.1.867 — допущение [C]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.ffernfael_gwent
+  names:
+    period: { lang: la, text: "Fernmail" }
+    ru: "Фернвайл"
+    en: "Ffernfael ap Meurig"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  dynasty: dyn.gwent
+  culture: welsh
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.gwent
+      liege: null
+      court: ch.brochfael_gwent
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Fernmail"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Брат Брохвайла (сыновья Мейрига); отец в пакет не включён"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Соправитель Гвента; в модели одного держателя графства — при дворе брата [ИГРА]" }
+
+- id: ch.aed_findliath
+  names:
+    period: { lang: sga, text: "Áed Findliath mac Néill" }
+    ru: "Аэд Финдлиах"
+    en: "Áed Findliath"
+  sex: m
+  birth: { edtf: "XXXX", game: "0825-07-01", rule: inferred, is_assumption: true }
+  death: "0879-11-20"
+  father: ch.niall_caille
+  spouses:
+    - { id: ch.mael_muire, type: marriage, reliability: B }
+  dynasty: dyn.cenel_eogain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ailech
+      titles: [ { title: kgd.eriu, from: "0862" }, { title: dch.tuaiscert, from: "0862" } ]
+      liege: null
+      court: ch.aed_findliath
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Áed Findliath"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879" }
+      note: "«Финдлиах» («седовласый») — прозвище эпохи"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879" }
+      note: "Дата рождения неизвестна; игровая 825 — [ДОП] 12 §2.1.8"
+    - field: death
+      value: "0879-11-20"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879" }
+      note: "Умер в Друим-Инасклайнн"
+    - field: father
+      value: "ch.niall_caille"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879" }
+    - field: spouses
+      value: "ch.mael_muire"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 913 [проверить]" }
+      note: "Брак — по «Баншенхас» (B)"
+    - field: start_states
+      value: "kgd.eriu, dch.tuaiscert с 0862"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 862" }
+      note: "Король Айлеха и верховный король после смерти Маэла Сехнайлла (862)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.flann_sinna
+  names:
+    period: { lang: sga, text: "Flann Sinna mac Máele Sechnaill" }
+    ru: "Фланн Синна"
+    en: "Flann Sinna"
+  sex: m
+  birth: "[0847,0848]"
+  death: "0916-05-25"
+  father: ch.mael_sechnaill
+  dynasty: dyn.clann_cholmain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      liege: null
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Flann mac Máele Sechnaill"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 916" }
+      note: "Прозвище «Синна» — [проверить] по AU"
+    - field: birth
+      value: "[0847,0848]"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 916 [проверить]" }
+      note: "Год рождения выводится из возраста при смерти [проверить]"
+    - field: death
+      value: "0916-05-25"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 916" }
+    - field: father
+      value: "ch.mael_sechnaill"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 916" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.donnchad_mide
+  names:
+    period: { lang: sga, text: "Donnchad mac Áedacáin" }
+    ru: "Доннхад"
+    en: "Donnchad mac Áedacáin"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0877"
+  dynasty: dyn.clann_cholmain
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.mide
+      titles: [ { title: dch.mide, from: "0864" } ]
+      liege: null
+      court: ch.donnchad_mide
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Donnchad mac Áedacáin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "0877"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 877 [проверить]" }
+      note: "Убит Фланном Синной [проверить]"
+    - field: start_states
+      value: "dch.mide с 0864"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 864 [проверить]" }
+      note: "Король Миде после ослепления Лоркана мак Катайл (864) [проверить]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.flann_mac_conaing
+  names:
+    period: { lang: sga, text: "Flann mac Conaing" }
+    ru: "Фланн мак Конайнг"
+    en: "Flann mac Conaing"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0868"
+  dynasty: dyn.sil_aedo_slaine
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.brega
+      liege: null
+      court: ch.flann_mac_conaing
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Flann mac Conaing"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "0868"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "Погиб в битве при Келл-Уа-нДайгри против Аэда Финдлиаха"
+    - field: start_states
+      value: "cty.brega"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+      note: "Король Бреги"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.cerball
+  names:
+    period: { lang: sga, text: "Cerball mac Dúnlainge" }
+    ru: "Кербалл"
+    en: "Cerball mac Dúnlainge"
+  sex: m
+  birth: { edtf: "XXXX", game: "0822-07-01", rule: inferred, is_assumption: true }
+  death: "0888"
+  dynasty: dyn.osraige
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.osraige
+      liege: null
+      court: ch.cerball
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cerball mac Dúnlainge"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888" }
+      note: "Дата рождения неизвестна; игровая — начало правления (842) − 20 лет"
+    - field: death
+      value: "0888"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888" }
+    - field: start_states
+      value: "cty.osraige"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888" }
+        - { src: src.fai, locus: "[проверить]" }
+      note: "Король Осрайге 842–888; детали «Фрагментарных анналов» — C"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.cenn_faelad
+  names:
+    period: { lang: sga, text: "Cenn Fáelad ua Mugthigirn" }
+    ru: "Кенн Фаэлад"
+    en: "Cenn Fáelad ua Mugthigirn"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0872"
+  dynasty: dyn.eoganachta
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.cashel
+      titles: [ { title: dch.mumu } ]
+      liege: null
+      court: ch.cenn_faelad
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cenn Fáelad"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "0872"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+    - field: start_states
+      value: "dch.mumu; cty.cashel"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+        - { src: src.ai, locus: "[проверить]" }
+      note: "Король Кашела; ветвь Эоганахты — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.dunlaing
+  names:
+    period: { lang: sga, text: "Dúnlaing mac Muiricáin" }
+    ru: "Дунлайнг"
+    en: "Dúnlaing mac Muiricáin"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0869"
+  dynasty: dyn.ui_dunlainge
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.laigin
+      titles: [ { title: dch.laigin } ]
+      liege: null
+      court: ch.dunlaing
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Dúnlaing mac Muiricáin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "0869"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 [проверить]" }
+        - { src: src.nhi9, locus: "[проверить]" }
+    - field: start_states
+      value: "dch.laigin; cty.laigin"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 869 [проверить]" }
+      note: "Король Лейнстера [проверить начало правления]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.conchobar_connacht
+  names:
+    period: { lang: sga, text: "Conchobar mac Taidg Móir" }
+    ru: "Конхобар"
+    en: "Conchobar mac Taidg Móir"
+  sex: m
+  birth: { edtf: "XXXX", game: "0813-07-01", rule: inferred, is_assumption: true }
+  death: "0882"
+  dynasty: dyn.ui_briuin
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.connacht
+      titles: [ { title: dch.connachta, from: "0833" } ]
+      liege: null
+      court: ch.conchobar_connacht
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Conchobar mac Taidg"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 882" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 882" }
+      note: "Дата рождения неизвестна; игровая — начало правления (833) − 20 лет"
+    - field: death
+      value: "0882"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 882" }
+    - field: start_states
+      value: "dch.connachta с 0833"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 882" }
+      note: "Король Коннахта 833–882"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.lethlobar
+  names:
+    period: { lang: sga, text: "Lethlobar mac Loingsig" }
+    ru: "Летлобар"
+    en: "Lethlobar mac Loingsig"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "0873"
+  dynasty: dyn.dal_naraidi
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.ulaid
+      liege: null
+      court: ch.lethlobar
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Lethlobar mac Loingsig"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте"
+    - field: death
+      value: "0873"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 [проверить]" }
+    - field: start_states
+      value: "cty.ulaid"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873 [проверить]" }
+      note: "Король Дал нАраиде и Улада [проверить]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: ch.fethgna
+  names:
+    period: { lang: sga, text: "Fethgna" }
+    ru: "Фетгна"
+    en: "Fethgna"
+  sex: m
+  birth: { edtf: "XXXX", game: "0832-07-01", rule: inferred, is_assumption: true }
+  death: "0874"
+  culture: irish
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.airgialla
+      liege: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Fethgna"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 874" }
+      note: "Аббат (коарб Патрика) Армы"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 874" }
+      note: "Дата рождения неизвестна; игровая — начало аббатства (852) − 20 лет [проверить год]"
+    - field: death
+      value: "0874"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 874" }
+        - { src: src.nhi9, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
