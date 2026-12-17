@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/birth_arrival.schema.json",
+  "title": "Исторические рождения и пришельцы (births_arrivals.yaml)",
+  "description": "Реальные лица, которых нет на карте в день 0 (12 §1.5.3–1.5.4, §4.1; 09 §C.0.3). kind: birth — ребёнок исторических родителей, рождается в игре в окне birth_window; kind: arrival — лицо без отслеживаемых родителей, появляется в год первого упоминания в роли из источника. ID — в общем пространстве ch.* с characters.yaml.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/birth_arrival"
+  },
+  "$defs": {
+    "birth_arrival": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ch\\.[a-z0-9_.-]+$"
+        },
+        "kind": {
+          "enum": [
+            "birth",
+            "arrival"
+          ]
+        },
+        "names": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "period": {
+              "$ref": "common.schema.json#/$defs/localized_text"
+            },
+            "ru": {
+              "type": "string"
+            },
+            "regnal_ru": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "en": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "epithet": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "ru"
+          ]
+        },
+        "codex_epithets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "historical_name_override": {
+          "type": "boolean",
+          "description": "Имя засвидетельствовано, но отсутствует в пуле культуры (VAL-C17)"
+        },
+        "sex": {
+          "enum": [
+            "m",
+            "f"
+          ]
+        },
+        "birth_window": {
+          "$ref": "common.schema.json#/$defs/hist_date",
+          "description": "Только birth: окно исторического рождения (EDTF; игровая дата — день рождения в игре, не раньше даты старта + 1 месяц, 12 §1.4.2)"
+        },
+        "birth": {
+          "$ref": "common.schema.json#/$defs/hist_date",
+          "description": "Только arrival: дата рождения, \"XXXX\" если неизвестна (VAL-C23)"
+        },
+        "death": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/hist_date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "father": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ch\\.[a-z0-9_.-]+$",
+          "description": "Отец: characters.yaml или births_arrivals.yaml; для birth обязателен"
+        },
+        "mother": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ch\\.[a-z0-9_.-]+$",
+          "description": "Мать: characters.yaml или births_arrivals.yaml; для birth обязательна"
+        },
+        "house": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^house\\.[a-z0-9_.-]+$"
+        },
+        "dynasty": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^dyn\\.[a-z0-9_.-]+$"
+        },
+        "culture": {
+          "type": "string"
+        },
+        "faith": {
+          "type": "string"
+        },
+        "first_mention": {
+          "$ref": "common.schema.json#/$defs/edtf",
+          "description": "Только arrival: год первого упоминания в источниках"
+        },
+        "appears": {
+          "$ref": "common.schema.json#/$defs/edtf",
+          "description": "Только arrival: появление в игре раньше первого упоминания (пришёл с войском), не позже first_mention"
+        },
+        "role": {
+          "enum": [
+            "ruler",
+            "war_leader",
+            "noble",
+            "thegn",
+            "bishop",
+            "abbot",
+            "cleric",
+            "scholar",
+            "consort"
+          ],
+          "description": "Только arrival: роль из источника (12 §1.5.4)"
+        },
+        "role_ru": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Только arrival: роль словами источника"
+        },
+        "arrives_with": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Только arrival: войско или свита, с которой лицо пришло исторически (событие цепочки)",
+          "properties": {
+            "host_ru": {
+              "type": "string"
+            },
+            "chain": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Z]+-[0-9]+$"
+            },
+            "companions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^ch\\.[a-z0-9_.-]+$"
+              }
+            }
+          },
+          "required": [
+            "host_ru"
+          ]
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^cty\\.[a-z0-9_.-]+$",
+          "description": "Графство первого упоминания или рождения"
+        },
+        "condition_ru": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Условие из 12 §2.1.9 словами (для дизайнеров; игровое правило — в коде)"
+        },
+        "clergy": {
+          "$ref": "common.schema.json#/$defs/clergy"
+        },
+        "significance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tier": {
+              "enum": [
+                "S0",
+                "S1",
+                "S2",
+                "S3"
+              ]
+            },
+            "score": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "manual_override": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "tier"
+          ]
+        },
+        "trait_basis": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "trait": {
+                "type": "string"
+              },
+              "depth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "src": {
+                "type": "string"
+              },
+              "locus": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "trait",
+              "src",
+              "locus"
+            ]
+          }
+        },
+        "reliability": {
+          "$ref": "common.schema.json#/$defs/reliability"
+        },
+        "is_assumption": {
+          "type": "boolean"
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "names",
+        "sex",
+        "culture",
+        "faith",
+        "reliability",
+        "claims",
+        "review"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "birth"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "birth_window",
+              "father",
+              "mother"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "birth"
+                  ]
+                },
+                {
+                  "required": [
+                    "first_mention"
+                  ]
+                },
+                {
+                  "required": [
+                    "appears"
+                  ]
+                },
+                {
+                  "required": [
+                    "role"
+                  ]
+                },
+                {
+                  "required": [
+                    "role_ru"
+                  ]
+                },
+                {
+                  "required": [
+                    "arrives_with"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "arrival"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "birth",
+              "first_mention",
+              "role"
+            ],
+            "not": {
+              "required": [
+                "birth_window"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

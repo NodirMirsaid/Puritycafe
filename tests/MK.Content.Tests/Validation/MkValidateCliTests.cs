@@ -77,4 +77,39 @@ public class MkValidateCliTests
         Assert.Single(report.WithCode("VAL-C18"));
         Assert.True(report.HasBlocking);
     }
+
+    [Fact]
+    public void UpdateIdSnapshot_WritesTheSnapshot()
+    {
+        using var content = new TempContent();
+        content.Write("pack/characters.yaml", GeneratedCharacter);
+        Run(content.Root, "--pack", "pack", "--update-id-snapshot");
+        string path = Path.Combine(content.Root, "pack", ".ids-snapshot");
+        Assert.True(File.Exists(path));
+        string[] ids = File.ReadAllLines(path).Where(l => l.Length > 0 && l[0] != '#').ToArray();
+        Assert.Equal(new[] { "ch.nobody" }, ids);
+    }
+
+    [Fact]
+    public void UpdateIdSnapshot_IsRefusedWhileIdsAreMissing()
+    {
+        using var content = new TempContent();
+        content.Write("pack/characters.yaml", GeneratedCharacter);
+        const string Snapshot = "# old\ncty.gone\nch.nobody\n";
+        content.Write("pack/.ids-snapshot", Snapshot);
+        Assert.Equal(1, Run(content.Root, "--pack", "pack", "--update-id-snapshot", "--rule", "VAL-P01"));
+        Assert.Equal(Snapshot, File.ReadAllText(Path.Combine(content.Root, "pack", ".ids-snapshot")));
+
+        content.Write("pack/id_migrations.yaml", "- from: cty.gone\n  note_ru: \"Удалено: графство вне карты\"\n");
+        Run(content.Root, "--pack", "pack", "--update-id-snapshot", "--rule", "VAL-P01"); // other blocking errors still exit 1
+        Assert.DoesNotContain("cty.gone", File.ReadAllText(Path.Combine(content.Root, "pack", ".ids-snapshot")));
+    }
+
+    [Fact]
+    public void Bi867_HasAnIdSnapshot_AndNoIdLoss()
+    {
+        Assert.True(File.Exists(Path.Combine(TestPaths.ContentRoot, "bi-867", ".ids-snapshot")));
+        ValidationReport report = HistoryValidator.Validate(MK.Content.Loading.ContentLoader.Load(TestPaths.ContentRoot, "bi-867"));
+        Assert.Empty(report.WithCode("VAL-P01"));
+    }
 }

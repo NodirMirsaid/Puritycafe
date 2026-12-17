@@ -104,6 +104,16 @@ namespace MK.Content.Model
 
         /// <summary>Alternative values for the codex.</summary>
         public IReadOnlyList<ClaimAlternative> Alternatives { get; init; } = new ClaimAlternative[0];
+
+        /// <summary>
+        /// Explicit assumption flag of the claimed value (R-12, 12 §4.2.1): null when absent. A class C claim
+        /// is an assumption by itself, so the flag is only needed for B-class reconstructions; an explicit
+        /// <c>false</c> on class C or <c>true</c> on class A contradicts the class (VAL-C15).
+        /// </summary>
+        public bool? IsAssumption { get; init; }
+
+        /// <summary>Whether the codex shows the value as an assumption: the explicit flag, else class C.</summary>
+        public bool EffectiveIsAssumption => IsAssumption ?? Reliability == Reliability.C;
     }
 
     /// <summary>Review metadata of a record (12 §4.2.2 <c>review</c>).</summary>

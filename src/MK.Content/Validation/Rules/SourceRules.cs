@@ -89,14 +89,23 @@ namespace MK.Content.Validation.Rules
                     }
                 }
 
-                if (r is CharacterRecord c)
+                IReadOnlyList<TraitBasis> traits = r is CharacterRecord c ? c.TraitBasis : r is BirthArrivalRecord b ? b.TraitBasis : new TraitBasis[0];
+                foreach (TraitBasis t in traits)
                 {
-                    foreach (TraitBasis t in c.TraitBasis)
+                    if (t.Locus.Trim().Length == 0)
                     {
-                        if (t.Locus.Trim().Length == 0)
-                        {
-                            ctx.Error(r, "trait_basis", "locus of '" + t.Src + "' is empty");
-                        }
+                        ctx.Error(r, "trait_basis", "locus of '" + t.Src + "' is empty");
+                    }
+                }
+            }
+
+            foreach (NameRecord n in ctx.Pack.NamePools)
+            {
+                foreach (SourceRef s in n.Src)
+                {
+                    if (s.Locus.Trim().Length == 0)
+                    {
+                        ctx.Report(DiagnosticSeverity.Error, n, "src", "locus of '" + s.Src + "' is empty");
                     }
                 }
             }

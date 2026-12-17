@@ -36,6 +36,14 @@ internal sealed class ValidationFixture
 
     public List<AssignmentRecord> Assignments { get; } = new();
 
+    public List<BirthArrivalRecord> BirthsArrivals { get; } = new();
+
+    public List<NameRecord> NamePools { get; } = new();
+
+    public IdSnapshot? IdSnapshot { get; set; }
+
+    public List<IdMigration> IdMigrations { get; } = new();
+
     public static ReviewInfo Draft => new() { State = ReviewState.AiDraft, AuthoredBy = "agent:test" };
 
     public static HistDate D(string edtf) => HistDate.FromEdtf(EdtfParser.Parse(edtf));
@@ -236,6 +244,10 @@ internal sealed class ValidationFixture
         Counties = Counties.ToArray(),
         Places = Places.ToArray(),
         Assignments = Assignments.ToArray(),
+        BirthsArrivals = BirthsArrivals.ToArray(),
+        NamePools = NamePools.ToArray(),
+        IdSnapshot = IdSnapshot,
+        IdMigrations = IdMigrations.ToArray(),
     };
 
     public ValidationReport Run(HistoryValidatorOptions? options = null) => HistoryValidator.Validate(Build(), new SourceRegistry(Sources.ToArray()), options);

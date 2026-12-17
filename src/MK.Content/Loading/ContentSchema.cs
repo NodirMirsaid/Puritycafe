@@ -26,9 +26,9 @@ namespace MK.Content.Loading
         /// <summary><c>characters.yaml</c> entries.</summary>
         public static readonly IReadOnlyList<string> Character = new[]
         {
-            "id", "wikidata_qid", "names", "codex_epithets", "sex", "birth", "death", "father", "mother", "spouses", "house",
-            "dynasty", "culture", "faith", "start_states", "significance", "trait_basis", "reliability", "is_assumption",
-            "category", "claims", "review",
+            "id", "wikidata_qid", "names", "codex_epithets", "historical_name_override", "sex", "birth", "death", "father", "mother",
+            "spouses", "house", "dynasty", "culture", "faith", "start_states", "significance", "trait_basis", "clergy", "reliability",
+            "is_assumption", "category", "claims", "review",
         };
 
         /// <summary><c>dynasties.yaml</c> entries.</summary>
@@ -70,10 +70,31 @@ namespace MK.Content.Loading
             "border_decision", "claims", "review",
         };
 
+        /// <summary><c>births_arrivals.yaml</c> entries (12 §1.5.3–1.5.4).</summary>
+        public static readonly IReadOnlyList<string> BirthArrival = new[]
+        {
+            "id", "kind", "names", "codex_epithets", "historical_name_override", "sex", "birth_window", "birth", "death", "father",
+            "mother", "house", "dynasty", "culture", "faith", "first_mention", "appears", "role", "role_ru", "arrives_with", "location",
+            "condition_ru", "clergy", "significance", "trait_basis", "reliability", "is_assumption", "claims", "review",
+        };
+
+        /// <summary><c>name_pools.yaml</c> / <c>name_pools/*.yaml</c> entries (12 §1.5.1).</summary>
+        public static readonly IReadOnlyList<string> Name = new[]
+        {
+            "name_period", "name_ru", "sex", "culture", "first_attested", "last_attested", "frequency_band", "royal_only", "src",
+            "note", "review",
+        };
+
+        /// <summary><c>id_migrations.yaml</c> entries (VAL-P01).</summary>
+        public static readonly IReadOnlyList<string> IdMigration = new[]
+        {
+            "from", "to", "since", "note_ru",
+        };
+
         /// <summary>Embedded <c>claims[]</c> item.</summary>
         public static readonly IReadOnlyList<string> Claim = new[]
         {
-            "field", "value", "reliability", "sources", "note", "alternatives",
+            "field", "value", "reliability", "is_assumption", "sources", "note", "alternatives",
         };
 
         /// <summary>Embedded <c>review</c>.</summary>

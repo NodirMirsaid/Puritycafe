@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using MK.Content.Loading;
+using MK.Content.Model;
 using MK.Content.Validation;
 
 namespace MK.Tools.Validate;
@@ -21,6 +22,10 @@ public static class Program
           --errors-only       print blocking errors only (summary still lists every rule)
           --rule <code>       run only this rule (repeatable), e.g. --rule VAL-C04
           --list-rules        print the rule catalogue and exit
+          --update-id-snapshot
+                              after validation, rewrite <pack>/.ids-snapshot with the pack's current IDs
+                              (VAL-P01). Refused while VAL-P01 or VAL-M01 report errors: declare removed
+                              or renamed IDs in id_migrations.yaml first
           -h, --help          this help
 
         exit code: 0 = no blocking errors, 1 = blocking errors, 2 = usage error
@@ -34,6 +39,7 @@ public static class Program
         var rules = new List<string>();
         bool strict = false;
         bool errorsOnly = false;
+        bool updateSnapshot = false;
         for (int i = 0; i < args.Length; i++)
         {
             string a = args[i];
@@ -72,6 +78,9 @@ public static class Program
                 case "--errors-only":
                     errorsOnly = true;
                     break;
+                case "--update-id-snapshot":
+                    updateSnapshot = true;
+                    break;
                 default:
                     if (a.StartsWith("-", StringComparison.Ordinal))
                     {
@@ -102,13 +111,47 @@ public static class Program
         foreach (string pack in packs)
         {
             var options = new HistoryValidatorOptions { OnlyRules = rules };
-            ValidationReport report = HistoryValidator.LoadAndValidate(root, pack, new LoadOptions { AllowAiDraft = !strict }, options);
+            LoadResult load = ContentLoader.Load(root, pack, new LoadOptions { AllowAiDraft = !strict });
+            ValidationReport report = HistoryValidator.Validate(load, options);
             Console.Write(report.ToText(includeWarnings: !errorsOnly));
             blocking |= report.HasBlocking;
             Console.WriteLine(report.HasBlocking ? "RESULT: FAIL (" + pack + ")" : "RESULT: OK (" + pack + ")");
+            if (updateSnapshot)
+            {
+                blocking |= !UpdateSnapshot(Path.Combine(root, pack), load.Pack, report);
+            }
         }
 
         return blocking ? 1 : 0;
+    }
+
+    /// <summary>Rewrites the VAL-P01 snapshot unless ID errors would be frozen into it; false when refused.</summary>
+    private static bool UpdateSnapshot(string packDir, ContentPack? pack, ValidationReport report)
+    {
+        if (pack == null)
+        {
+            Console.Error.WriteLine("mk-validate: no pack loaded, snapshot not written");
+            return false;
+        }
+
+        int idErrors = 0;
+        foreach (string code in new[] { "VAL-P01", "VAL-M01", LoadCodes.DuplicateId, LoadCodes.BadId })
+        {
+            foreach (var d in report.WithCode(code))
+            {
+                idErrors += d.Severity == DiagnosticSeverity.Error ? 1 : 0;
+            }
+        }
+
+        if (idErrors > 0)
+        {
+            Console.Error.WriteLine("mk-validate: " + idErrors + " ID error(s) (VAL-P01/VAL-M01/LOAD-006/LOAD-007); snapshot not written. Declare removed or renamed IDs in id_migrations.yaml first.");
+            return false;
+        }
+
+        string path = IdSnapshots.Write(packDir, pack);
+        Console.WriteLine("ID snapshot written: " + path + " (" + pack.StableIds().Count + " IDs)");
+        return true;
     }
 
     private static int Fail(string message)

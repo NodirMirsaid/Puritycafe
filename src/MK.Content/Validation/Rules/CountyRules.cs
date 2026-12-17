@@ -259,6 +259,23 @@ namespace MK.Content.Validation.Rules
                 CheckCultureFaith(ctx, c, c.Culture, c.Faith);
             }
 
+            foreach (BirthArrivalRecord b in ctx.Pack.BirthsArrivals)
+            {
+                CheckCultureFaith(ctx, b, b.Culture, b.Faith);
+                if (b.Culture == null || b.Faith == null)
+                {
+                    ctx.Error(b, b.Culture == null ? "culture" : "faith", "a historical birth or arrival needs culture and faith (12 §1.5.4: region, culture and faith gate the arrival)");
+                }
+            }
+
+            foreach (NameRecord n in ctx.Pack.NamePools)
+            {
+                if (n.Culture.Length != 0 && !ctx.IsKnownCulture(n.Culture))
+                {
+                    ctx.Report(DiagnosticSeverity.Error, n, "culture", "unknown culture '" + n.Culture + "'");
+                }
+            }
+
             foreach (AssignmentRecord a in ctx.Pack.Assignments)
             {
                 CheckCultureFaith(ctx, a, a.Culture, a.Faith);

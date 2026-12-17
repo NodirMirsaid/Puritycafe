@@ -84,8 +84,14 @@ namespace MK.Content.Loading
         /// <summary>Pack manifest file name.</summary>
         public const string ManifestFile = "pack.yaml";
 
+        /// <summary>ID snapshot of the previous accepted version inside a pack directory (VAL-P01).</summary>
+        public const string IdSnapshotFile = ".ids-snapshot";
+
         /// <summary>Entity file stems: <c>&lt;stem&gt;.yaml</c> and/or <c>&lt;stem&gt;/*.yaml</c>.</summary>
-        public static readonly IReadOnlyList<string> EntityFiles = new[] { "characters", "dynasties", "houses", "titles", "counties", "places", "assignments" };
+        public static readonly IReadOnlyList<string> EntityFiles = new[]
+        {
+            "characters", "dynasties", "houses", "titles", "counties", "places", "assignments", "births_arrivals", "name_pools", "id_migrations",
+        };
 
         /// <summary>Loads <c>sources.yaml</c> from <paramref name="contentRoot"/> and the pack <paramref name="packName"/>.</summary>
         public static LoadResult Load(string contentRoot, string packName, LoadOptions? options = null)
@@ -177,6 +183,10 @@ namespace MK.Content.Loading
                 Counties = ReadEntityFiles(packDir, "counties", root, bag, reader.ReadCounty),
                 Places = ReadEntityFiles(packDir, "places", root, bag, reader.ReadPlace),
                 Assignments = ReadEntityFiles(packDir, "assignments", root, bag, reader.ReadAssignment),
+                BirthsArrivals = ReadEntityFiles(packDir, "births_arrivals", root, bag, reader.ReadBirthArrival),
+                NamePools = ReadEntityFiles(packDir, "name_pools", root, bag, RecordReader.ReadName),
+                IdMigrations = ReadEntityFiles(packDir, "id_migrations", root, bag, RecordReader.ReadIdMigration),
+                IdSnapshot = IdSnapshots.Read(Path.Combine(packDir, IdSnapshotFile), Display(Path.Combine(packDir, IdSnapshotFile), root), bag),
             };
 
             PackValidator.Validate(pack, sources, bag, options);
