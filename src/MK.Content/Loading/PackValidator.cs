@@ -117,7 +117,7 @@ namespace MK.Content.Loading
                 var seen = new Dictionary<string, IHistoricalRecord>(StringComparer.Ordinal);
                 foreach (IHistoricalRecord r in _pack.AllRecords())
                 {
-                    if (r is AssignmentRecord)
+                    if (r is AssignmentRecord || r is AdjacencyRecord)
                     {
                         continue;
                     }
@@ -656,6 +656,7 @@ namespace MK.Content.Loading
                     case CountyRecord _: return ContentSchema.County;
                     case PlaceRecord _: return ContentSchema.Place;
                     case BirthArrivalRecord _: return ContentSchema.BirthArrival;
+                    case AdjacencyRecord _: return ContentSchema.Adjacency;
                     default: return ContentSchema.Assignment;
                 }
             }

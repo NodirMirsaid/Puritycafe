@@ -299,6 +299,7 @@ namespace MK.Sim.Loading
                 CreateCharacters();
                 CreateTitles();
                 CreateCounties();
+                _w.Adjacency = AdjacencyLoader.Build(_pack, _r);
                 AssignHolders();
                 LinkCharacters();
                 FinishDynasties();

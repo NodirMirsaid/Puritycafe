@@ -91,6 +91,24 @@ namespace MK.Content.Loading
             "from", "to", "since", "note_ru",
         };
 
+        /// <summary><c>adjacency.yaml</c> entries (one per county).</summary>
+        public static readonly IReadOnlyList<string> Adjacency = new[]
+        {
+            "county", "land", "sea", "claims", "review",
+        };
+
+        /// <summary>Embedded <c>land[]</c> item of an adjacency entry.</summary>
+        public static readonly IReadOnlyList<string> AdjacencyLand = new[]
+        {
+            "to", "cost", "road", "river", "note",
+        };
+
+        /// <summary>Embedded <c>sea[]</c> item of an adjacency entry.</summary>
+        public static readonly IReadOnlyList<string> AdjacencySea = new[]
+        {
+            "to", "crossing", "note",
+        };
+
         /// <summary>Embedded <c>claims[]</c> item.</summary>
         public static readonly IReadOnlyList<string> Claim = new[]
         {

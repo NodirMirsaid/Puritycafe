@@ -90,7 +90,7 @@ namespace MK.Content.Loading
         /// <summary>Entity file stems: <c>&lt;stem&gt;.yaml</c> and/or <c>&lt;stem&gt;/*.yaml</c>.</summary>
         public static readonly IReadOnlyList<string> EntityFiles = new[]
         {
-            "characters", "dynasties", "houses", "titles", "counties", "places", "assignments", "births_arrivals", "name_pools", "id_migrations",
+            "characters", "dynasties", "houses", "titles", "counties", "places", "assignments", "births_arrivals", "name_pools", "id_migrations", "adjacency",
         };
 
         /// <summary>Loads <c>sources.yaml</c> from <paramref name="contentRoot"/> and the pack <paramref name="packName"/>.</summary>
@@ -186,6 +186,7 @@ namespace MK.Content.Loading
                 BirthsArrivals = ReadEntityFiles(packDir, "births_arrivals", root, bag, reader.ReadBirthArrival),
                 NamePools = ReadEntityFiles(packDir, "name_pools", root, bag, RecordReader.ReadName),
                 IdMigrations = ReadEntityFiles(packDir, "id_migrations", root, bag, RecordReader.ReadIdMigration),
+                Adjacency = ReadEntityFiles(packDir, "adjacency", root, bag, RecordReader.ReadAdjacency),
                 IdSnapshot = IdSnapshots.Read(Path.Combine(packDir, IdSnapshotFile), Display(Path.Combine(packDir, IdSnapshotFile), root), bag),
             };
 

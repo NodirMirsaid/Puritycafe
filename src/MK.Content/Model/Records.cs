@@ -759,9 +759,12 @@ namespace MK.Content.Model
         /// <summary>Declared ID changes (<c>id_migrations.yaml</c>, VAL-P01).</summary>
         public IReadOnlyList<IdMigration> IdMigrations { get; init; } = new IdMigration[0];
 
+        /// <summary>County adjacency for movement and war (<c>adjacency.yaml</c>), one record per county in file order.</summary>
+        public IReadOnlyList<AdjacencyRecord> Adjacency { get; init; } = new AdjacencyRecord[0];
+
         /// <summary>
         /// All historical records in a fixed order (characters, dynasties, houses, titles, counties, places,
-        /// assignments, births/arrivals). Name pool entries are not ID-bearing records and are not included.
+        /// assignments, births/arrivals, adjacency). Name pool entries are not ID-bearing records and are not included.
         /// </summary>
         public IEnumerable<IHistoricalRecord> AllRecords()
         {
@@ -804,10 +807,15 @@ namespace MK.Content.Model
             {
                 yield return r;
             }
+
+            foreach (var r in Adjacency)
+            {
+                yield return r;
+            }
         }
 
         /// <summary>
-        /// Stable entity IDs of the pack (everything except synthetic assignment IDs) in ordinal order:
+        /// Stable entity IDs of the pack (everything except synthetic assignment and adjacency IDs) in ordinal order:
         /// the content of the VAL-P01 snapshot.
         /// </summary>
         public IReadOnlyList<string> StableIds()
@@ -815,7 +823,7 @@ namespace MK.Content.Model
             var ids = new List<string>();
             foreach (IHistoricalRecord r in AllRecords())
             {
-                if (!(r is AssignmentRecord) && r.Id.Length != 0)
+                if (!(r is AssignmentRecord) && !(r is AdjacencyRecord) && r.Id.Length != 0)
                 {
                     ids.Add(r.Id);
                 }

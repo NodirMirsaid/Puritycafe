@@ -52,7 +52,7 @@ public class HistoryValidatorRuleTests
         IReadOnlyList<ValidationRule> rules = HistoryValidator.CreateRules();
         Assert.True(rules.Count >= 25);
         Assert.Equal(rules.Count, rules.Select(r => r.Code).Distinct().Count());
-        Assert.All(rules, r => Assert.Matches(@"^VAL-[CTPSWM]\d\d$", r.Code));
+        Assert.All(rules, r => Assert.Matches(@"^VAL-[CTPSWMGN]\d\d$", r.Code));
     }
 
     [Fact]
