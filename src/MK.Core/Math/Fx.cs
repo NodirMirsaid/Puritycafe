@@ -273,21 +273,41 @@ namespace MK.Core
             return result;
         }
 
-        /// <summary>Largest integer ≤ value.</summary>
-        public int FloorToInt() => (int)(Raw >> FractionBits);
+        /// <summary>Largest integer ≤ value. Always representable: the result lies in [-2^31, 2^31 - 1].</summary>
+        public int FloorToInt() => ToInt32(Raw >> FractionBits);
 
-        /// <summary>Smallest integer ≥ value.</summary>
-        public int CeilToInt() => (int)((Raw >> FractionBits) + ((Raw & (OneRaw - 1)) != 0 ? 1 : 0));
+        /// <summary>
+        /// Smallest integer ≥ value. Values above <c>2^31 - 1</c> (i.e. in (2^31 - 1, 2^31)) have no
+        /// <see cref="int"/> result: checked builds (<c>DEBUG</c>/<c>MK_CHECKED</c>) throw
+        /// <see cref="OverflowException"/>, other builds wrap deterministically to <see cref="int.MinValue"/>.
+        /// </summary>
+        public int CeilToInt() => ToInt32((Raw >> FractionBits) + ((Raw & (OneRaw - 1)) != 0 ? 1 : 0));
 
-        /// <summary>Integer part, truncated toward zero.</summary>
-        public int TruncateToInt() => Raw >= 0 ? (int)(Raw >> FractionBits) : -(int)(FixedMath.Magnitude(Raw) >> FractionBits);
+        /// <summary>Integer part, truncated toward zero. Always representable.</summary>
+        public int TruncateToInt() => ToInt32(Raw >= 0 ? (long)(Raw >> FractionBits) : -(long)(FixedMath.Magnitude(Raw) >> FractionBits));
 
-        /// <summary>Nearest integer, ties away from zero.</summary>
+        /// <summary>
+        /// Nearest integer, ties away from zero. Values ≥ <c>2^31 - 0.5</c> round to <c>2^31</c>, which has
+        /// no <see cref="int"/> result: checked builds (<c>DEBUG</c>/<c>MK_CHECKED</c>) throw
+        /// <see cref="OverflowException"/>, other builds wrap deterministically to <see cref="int.MinValue"/>.
+        /// </summary>
         public int RoundToInt()
         {
             ulong mag = FixedMath.Magnitude(Raw);
             long rounded = (long)((mag + (ulong)(OneRaw / 2)) >> FractionBits);
-            return (int)(Raw < 0 ? -rounded : rounded);
+            return ToInt32(Raw < 0 ? -rounded : rounded);
+        }
+
+        /// <summary>Narrowing used by the integer conversions: checked under DEBUG/MK_CHECKED, wrapping otherwise.</summary>
+        private static int ToInt32(long value)
+        {
+#if DEBUG || MK_CHECKED
+            if (value < int.MinValue || value > int.MaxValue)
+            {
+                throw new OverflowException("Fx: integer result " + value.ToString(CultureInfo.InvariantCulture) + " does not fit in Int32");
+            }
+#endif
+            return unchecked((int)value);
         }
 
         /// <summary>Largest whole value ≤ this value, as <see cref="Fx"/>.</summary>

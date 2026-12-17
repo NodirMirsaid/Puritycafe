@@ -6,6 +6,10 @@ namespace MK.Sim.Tests;
 /// <summary>
 /// Source scan standing in for the LOC001/LOC003-style Roslyn analyzers until they exist (08 SIM-08):
 /// forbidden APIs must not appear in code under src/ (comments and string literals are ignored).
+/// A second scan (R-09) covers the simulation core (MK.Core, MK.Sim): no enumeration of
+/// <c>Dictionary</c>/<c>HashSet</c> (foreach, <c>.Keys</c>, <c>.Values</c>, order-sensitive LINQ) and no
+/// sort without an explicit comparer (<c>List.Sort()</c>, one-argument <c>Array.Sort</c>,
+/// <c>OrderBy</c>/<c>ThenBy</c> without a comparer argument).
 /// </summary>
 public class DeterminismGuardTests
 {
@@ -121,6 +125,238 @@ public class DeterminismGuardTests
         }
 
         return sb.ToString();
+    }
+
+    /// <summary>Projects whose code is part of the deterministic simulation (07 §4.4 rules 4 and 6).</summary>
+    private static readonly string[] SimCoreProjects = { "MK.Core", "MK.Sim" };
+
+    /// <summary>Hash-ordered collection types (enumeration order is unspecified across runtimes).</summary>
+    private static readonly Regex HashType = new(@"^(?:Dictionary|HashSet|IDictionary|IReadOnlyDictionary|ISet|IReadOnlySet|ConcurrentDictionary)\s*<");
+
+    private static readonly Regex HashInitializer = new(@"^\s*new\s+(?:Dictionary|HashSet|ConcurrentDictionary)\s*<");
+
+    /// <summary>
+    /// A declaration of a field, property, local or parameter: <c>Type Name</c> followed by one of
+    /// <c>= ; , ) =&gt; {</c>. Generic arguments may nest one level deep.
+    /// </summary>
+    private static readonly Regex Declaration = new(@"(?<type>\b[A-Za-z_][\w.]*(?:\s*<(?:[^<>;(){}=]|<[^<>;(){}=]*>)*>)?(?:\[\])?\??)\s+(?<name>@?[A-Za-z_]\w*)\s*(?<after>==|=>|[=;,){])");
+
+    /// <summary>Words that can precede an identifier without declaring it.</summary>
+    private static readonly HashSet<string> NotATypeWords = new(StringComparer.Ordinal)
+    {
+        "in", "is", "as", "return", "new", "out", "ref", "else", "case", "await", "throw", "yield", "goto", "using", "when", "and", "or", "not", "where", "select", "from", "orderby", "on", "equals", "by", "into", "let",
+    };
+
+    /// <summary>LINQ operators whose result depends on the enumeration order.</summary>
+    private const string OrderSensitiveLinq = "Select|SelectMany|Where|ToList|ToArray|First|FirstOrDefault|Last|LastOrDefault|Single|SingleOrDefault|Aggregate|Take|TakeWhile|Skip|SkipWhile|ElementAt|ElementAtOrDefault|GetEnumerator|CopyTo|Zip|Concat|Distinct|Reverse|ToDictionary|ToLookup|GroupBy";
+
+    private static readonly Regex SortCall = new(@"(?:\.(?<op>Sort|OrderBy|OrderByDescending|ThenBy|ThenByDescending)|\bArray\.(?<op>Sort))\s*\(");
+
+    /// <summary>
+    /// Declarations in <paramref name="code"/> in source order: position, name and whether the declared
+    /// type (or, for <c>var</c>, the initializer) is a hash-ordered collection.
+    /// </summary>
+    internal static List<(int Index, string Name, bool IsHash)> Declarations(string code)
+    {
+        var list = new List<(int Index, string Name, bool IsHash)>();
+        foreach (Match m in Declaration.Matches(code))
+        {
+            string type = m.Groups["type"].Value;
+            string after = m.Groups["after"].Value;
+            if (NotATypeWords.Contains(type) || after == "==")
+            {
+                continue;
+            }
+
+            bool isHash = type == "var"
+                ? after == "=" && HashInitializer.IsMatch(code.Substring(m.Index + m.Length))
+                : HashType.IsMatch(type);
+            list.Add((m.Index, m.Groups["name"].Value.TrimStart('@'), isHash));
+        }
+
+        return list;
+    }
+
+    /// <summary>
+    /// True when the declaration of <paramref name="name"/> that is in scope at <paramref name="index"/>
+    /// (approximated as the nearest preceding one, or the first one in the file for members declared
+    /// below their use) is a hash-ordered collection.
+    /// </summary>
+    private static bool IsHashAt(List<(int Index, string Name, bool IsHash)> declarations, string name, int index)
+    {
+        (int Index, string Name, bool IsHash)? nearest = null;
+        (int Index, string Name, bool IsHash)? first = null;
+        foreach (var d in declarations)
+        {
+            if (d.Name != name)
+            {
+                continue;
+            }
+
+            first ??= d;
+            if (d.Index < index)
+            {
+                nearest = d;
+            }
+        }
+
+        return (nearest ?? first)?.IsHash == true;
+    }
+
+    /// <summary>
+    /// Unordered enumerations and sorts without an explicit comparer in already stripped code.
+    /// Returns (line, rule) pairs, line numbers 1-based.
+    /// </summary>
+    internal static List<(int Line, string Rule)> OrderingHits(string code)
+    {
+        var hits = new List<(int Line, string Rule)>();
+        List<(int Index, string Name, bool IsHash)> declarations = Declarations(code);
+        var names = declarations.Where(d => d.IsHash).Select(d => d.Name).Distinct().OrderBy(n => n, StringComparer.Ordinal).ToList();
+        if (names.Count != 0)
+        {
+            string receiver = @"(?<![\w.])(?:this\s*\.\s*)?(?<recv>" + string.Join("|", names.Select(Regex.Escape)) + @")\b";
+            var patterns = new (string Rule, Regex Pattern)[]
+            {
+                ("foreach over Dictionary/HashSet", new Regex(@"\bforeach\s*\([^;{}]*?\bin\s+" + receiver + @"\s*(?:\)|\.\s*(?:Keys|Values)\b)")),
+                ("Dictionary .Keys/.Values", new Regex(receiver + @"\s*\.\s*(?:Keys|Values)\b")),
+                ("order-sensitive LINQ over Dictionary/HashSet", new Regex(receiver + @"\s*\.\s*(?:" + OrderSensitiveLinq + @")\s*[(<]")),
+            };
+            foreach (var (rule, pattern) in patterns)
+            {
+                foreach (Match m in pattern.Matches(code))
+                {
+                    Group recv = m.Groups["recv"];
+                    if (IsHashAt(declarations, recv.Value, recv.Index))
+                    {
+                        hits.Add((LineOf(code, m.Index), rule));
+                    }
+                }
+            }
+        }
+
+        foreach (Match m in SortCall.Matches(code))
+        {
+            string op = m.Groups["op"].Value;
+            bool isArraySort = m.Value.StartsWith("Array", StringComparison.Ordinal);
+            int args = TopLevelArgumentCount(code, m.Index + m.Length);
+            bool missingComparer = op == "Sort" ? (isArraySort ? args == 1 : args == 0) : args == 1;
+            if (missingComparer)
+            {
+                hits.Add((LineOf(code, m.Index), op + " without an explicit comparer"));
+            }
+        }
+
+        return hits.Distinct().OrderBy(h => h.Line).ThenBy(h => h.Rule, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
+    /// Number of top-level arguments of a call whose '(' ends just before <paramref name="start"/>.
+    /// Angle brackets are not tracked (they are ambiguous with comparisons); generic arguments with
+    /// commas inside a sort call are rare enough to accept the miscount.
+    /// </summary>
+    private static int TopLevelArgumentCount(string code, int start)
+    {
+        int depth = 0;
+        int commas = 0;
+        bool any = false;
+        for (int i = start; i < code.Length; i++)
+        {
+            char c = code[i];
+            if (c == '(' || c == '[' || c == '{')
+            {
+                depth++;
+            }
+            else if (c == ')' || c == ']' || c == '}')
+            {
+                if (c == ')' && depth == 0)
+                {
+                    return any ? commas + 1 : 0;
+                }
+
+                depth--;
+            }
+            else if (c == ',' && depth == 0)
+            {
+                commas++;
+            }
+
+            if (!char.IsWhiteSpace(c))
+            {
+                any = true;
+            }
+        }
+
+        return any ? commas + 1 : 0;
+    }
+
+    private static int LineOf(string code, int index)
+    {
+        int line = 1;
+        for (int i = 0; i < index; i++)
+        {
+            if (code[i] == '\n')
+            {
+                line++;
+            }
+        }
+
+        return line;
+    }
+
+    [Fact]
+    public void SimCoreHasNoUnorderedEnumerationOrComparerlessSort()
+    {
+        string src = Path.Combine(RepoRoot(), "src");
+        var hits = new List<string>();
+        int scanned = 0;
+        foreach (string project in SimCoreProjects)
+        {
+            var files = Directory.GetFiles(Path.Combine(src, project), "*.cs", SearchOption.AllDirectories)
+                .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+                .OrderBy(f => f, StringComparer.Ordinal);
+            foreach (string file in files)
+            {
+                scanned++;
+                string code = StripCommentsAndStrings(File.ReadAllText(file));
+                string[] lines = code.Split('\n');
+                foreach (var (line, rule) in OrderingHits(code))
+                {
+                    hits.Add(Path.GetRelativePath(src, file) + ":" + line + " [" + rule + "] " + lines[line - 1].Trim());
+                }
+            }
+        }
+
+        Assert.True(scanned > 10, "too few files scanned");
+        Assert.True(hits.Count == 0, "Unordered enumeration / comparer-less sort in MK.Core or MK.Sim (07 §4.4 rules 4 and 6):\n" + string.Join("\n", hits));
+    }
+
+    [Theory]
+    [InlineData("var d = new Dictionary<string, int>(); foreach (var kv in d) { }", true)]
+    [InlineData("private readonly Dictionary<string, List<int>> _map = new(); void F() { foreach (string k in _map.Keys) { } }", true)]
+    [InlineData("IReadOnlyDictionary<int, Fx> table; void F() { var v = table.Values; }", true)]
+    [InlineData("HashSet<CountyId> seen = new HashSet<CountyId>(); var l = seen.ToList();", true)]
+    [InlineData("void F(Dictionary<string, string> args) { foreach (var a in this.args) { } }", true)]
+    [InlineData("var d = new Dictionary<string, int>(); if (d.TryGetValue(\"a\", out int v)) { } d[\"b\"] = 1;", false)]
+    [InlineData("var d = new Dictionary<string, int>(); bool any = d.ContainsKey(k); int n = d.Count;", false)]
+    [InlineData("var list = new List<int>(); foreach (int x in list) { }", false)]
+    [InlineData("SortedDictionary<int, int> s; foreach (var kv in s) { }", false)]
+    [InlineData("var d = new Dictionary<string, int>(); foreach (var x in dx) { }", false)]
+    [InlineData("void A() { var args = new List<int>(); foreach (int a in args) { } } void B() { var args = new Dictionary<string, string>(); args[k] = v; }", false)]
+    [InlineData("void A() { var args = new Dictionary<string, string>(); } void B(List<int> args) { foreach (int a in args) { } }", false)]
+    [InlineData("void A() { var args = new List<int>(); } void B() { var args = new HashSet<int>(); foreach (int a in args) { } }", true)]
+    [InlineData("foreach (var kv in _byId) { } private readonly Dictionary<string, X> _byId = new();", true)]
+    [InlineData("_today.Sort();", true)]
+    [InlineData("_today.Sort(Command.CompareOrder);", false)]
+    [InlineData("list.Sort((a, b) => a.Id.CompareTo(b.Id));", false)]
+    [InlineData("Array.Sort(keys);", true)]
+    [InlineData("Array.Sort(keys, StringComparer.Ordinal);", false)]
+    [InlineData("var o = xs.OrderBy(x => x.Name);", true)]
+    [InlineData("var o = xs.OrderBy(x => x.Name, StringComparer.Ordinal);", false)]
+    [InlineData("var o = xs.OrderBy(x => Key(x, y), Cmp).ThenBy(x => x.Id);", true)]
+    [InlineData("var o = xs.OrderBy(x => x.A > 0 ? 1 : 0, Comparer<int>.Default);", false)]
+    public void OrderingScanner_SelfTest(string code, bool expectHit)
+    {
+        Assert.Equal(expectHit, OrderingHits(StripCommentsAndStrings(code)).Count != 0);
     }
 
     [Fact]
