@@ -52,8 +52,12 @@ internal sealed class EconomyReport
         _year[ruler.Index] = t;
     }
 
-    /// <summary>Closes the year that ended on the current date (1 January).</summary>
-    public void CloseYear(List<CharacterId> independents)
+    /// <summary>
+    /// Closes the year that ended on the current date (1 January). <paramref name="realms"/> are the primary titles
+    /// of the day-0 independent realms; the summary follows each title's current holder (the life cycle can
+    /// change holders and reuse character slots, so the summary history is keyed by title, not by character).
+    /// </summary>
+    public void CloseYear(List<TitleId> realms)
     {
         World w = _lw.World;
         int year = w.Date.Year - 1;
@@ -125,14 +129,25 @@ internal sealed class EconomyReport
                 .Append(F(v.SavingsFlag)).Append(',').Append(F(v.TreasuryFlag)).Append('\n');
         }
 
+        var byRealm = new Dictionary<int, Row>();
+        foreach (TitleId t in realms)
+        {
+            CharacterId holder = w.Titles.Get(t).Holder;
+            if (!holder.IsNone && rows.TryGetValue(holder.Index, out Row hr))
+            {
+                hr.Holder = holder;
+                byRealm[t.Index] = hr;
+            }
+        }
+
         _years.Add(year);
-        _history.Add(rows);
+        _history.Add(byRealm);
         _accumulation.Add(sumMd > Fx.Zero ? sumGold / sumMd : Fx.Zero);
         _year.Clear();
     }
 
-    /// <summary>Text section of summary.txt for the independent realms.</summary>
-    public string Summary(List<CharacterId> independents)
+    /// <summary>Text section of summary.txt for the day-0 independent realms (by primary title).</summary>
+    public string Summary(List<TitleId> realms)
     {
         var sb = new StringBuilder();
         if (_years.Count == 0)
@@ -147,15 +162,15 @@ internal sealed class EconomyReport
         {
             sb.Append("\nyear ").Append(Inv(_years[k])).Append('\n');
             sb.Append("realm".PadRight(36)).Append(" rk  bn   gross  dom%  vas%  army%  crt%  bld%  sav%  tr_MD12  stage  flags(g d v a c b s t)\n");
-            foreach (CharacterId id in independents)
+            foreach (TitleId t in realms)
             {
-                if (!_history[k].TryGetValue(id.Index, out Row r))
+                if (!_history[k].TryGetValue(t.Index, out Row r))
                 {
                     continue;
                 }
 
                 BalanceVerdict v = r.Verdict;
-                sb.Append(Label(id).PadRight(36)).Append(' ')
+                sb.Append(Label(t, r.Holder).PadRight(36)).Append(' ')
                     .Append(Ranks[(int)r.Tier].PadRight(3)).Append(' ').Append(Ranks[(int)v.BenchRank].PadRight(3))
                     .Append(v.GrossMonthly.ToString(2).PadLeft(7))
                     .Append(P(v.DomainShare).PadLeft(6)).Append(P(v.VassalShare).PadLeft(6)).Append(P(v.ArmyShare).PadLeft(7))
@@ -182,12 +197,12 @@ internal sealed class EconomyReport
         }
 
         sb.Append('\n');
-        foreach (CharacterId id in independents)
+        foreach (TitleId t in realms)
         {
-            sb.Append(Label(id).PadRight(36));
+            sb.Append(Label(t, CharacterId.None).PadRight(36));
             foreach (int k in cols)
             {
-                sb.Append((_history[k].TryGetValue(id.Index, out Row r) ? r.Verdict.TreasuryMd12.ToString(1) : "-").PadLeft(7));
+                sb.Append((_history[k].TryGetValue(t.Index, out Row r) ? r.Verdict.TreasuryMd12.ToString(1) : "-").PadLeft(7));
             }
 
             sb.Append('\n');
@@ -206,9 +221,9 @@ internal sealed class EconomyReport
             int debt = 0;
             for (int k = 0; k < _years.Count; k++)
             {
-                foreach (CharacterId id in independents)
+                foreach (TitleId t in realms)
                 {
-                    if (_history[k].TryGetValue(id.Index, out Row r) && (int)r.Verdict.BenchRank == rank)
+                    if (_history[k].TryGetValue(t.Index, out Row r) && (int)r.Verdict.BenchRank == rank)
                     {
                         gross.Add(r.Verdict.GrossMonthly);
                         tr.Add(r.Verdict.TreasuryMd12);
@@ -246,9 +261,14 @@ internal sealed class EconomyReport
         return sb.ToString();
     }
 
-    private string Label(CharacterId id)
+    private string Label(TitleId realm, CharacterId holder)
     {
-        string label = _lw.Name(_lw.World.Characters.Get(id).PrimaryTitle) + " — " + _lw.Name(id);
+        if (holder.IsNone)
+        {
+            holder = _lw.World.Titles.Get(realm).Holder;
+        }
+
+        string label = _lw.Name(realm) + (holder.IsNone ? string.Empty : " — " + _lw.Name(holder));
         return label.Length > 35 ? label.Substring(0, 35) : label;
     }
 
@@ -274,6 +294,7 @@ internal sealed class EconomyReport
 
     private struct Row
     {
+        public CharacterId Holder;
         public TitleTier Tier;
         public RealmPeriodTotals Totals;
         public BalanceVerdict Verdict;

@@ -5,6 +5,7 @@ using MK.Core.Entities;
 using MK.Sim.Balance;
 using MK.Sim.Commands;
 using MK.Sim.Economy;
+using MK.Sim.Life;
 using MK.Sim.Time;
 
 namespace MK.Sim
@@ -59,18 +60,43 @@ namespace MK.Sim
         /// growth, county development growth, realm economy, AI budget policy. Rebuilds the world indexes once.
         /// </summary>
         public Simulation(World world, BalanceTables balance)
+            : this(world, balance, null)
+        {
+        }
+
+        /// <summary>
+        /// Creates a simulation with the life cycle (DYN-01) when <paramref name="life"/> is given: the
+        /// <see cref="LifeSystem"/> runs as the monthly character system (death, conception), as the first daily
+        /// system (births, historical calendar) and as the first yearly system (interim marriages). Without it
+        /// the character hook stays the empty <see cref="CharacterLifecycleSystem"/> (economy-only runs, tests).
+        /// </summary>
+        public Simulation(World world, BalanceTables balance, LifeSettings? life)
         {
             World = world ?? throw new ArgumentNullException(nameof(world));
             Balance = balance ?? throw new ArgumentNullException(nameof(balance));
             World.RebuildIndexes();
             Economy = new EconomySystem(balance);
             BudgetAi = new BudgetAiSystem(balance, Economy);
-            CharacterMonthly.Add(new CharacterLifecycleSystem());
+            if (life != null)
+            {
+                Life = new LifeSystem(world, life, balance);
+                CharacterMonthly.Add(Life);
+                Daily.Add(Life);
+                Yearly.Add(Life);
+            }
+            else
+            {
+                CharacterMonthly.Add(new CharacterLifecycleSystem());
+            }
+
             CountyMonthly.Add(new ControlGrowthSystem());
             CountyYearly.Add(new DevelopmentGrowthSystem());
             Monthly.Add(Economy);
             Monthly.Add(BudgetAi);
         }
+
+        /// <summary>The life cycle (null for an economy-only simulation).</summary>
+        public LifeSystem? Life { get; }
 
         /// <summary>The simulated world.</summary>
         public World World { get; }

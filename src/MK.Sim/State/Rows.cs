@@ -55,7 +55,7 @@ namespace MK.Sim.State
         /// <summary>Culture definition index.</summary>
         public ushort Culture;
 
-        /// <summary>Name index.</summary>
+        /// <summary>Given name: 1-based index into <see cref="World.Names"/> (0 = no usable given name, e.g. an unnamed historical person).</summary>
         public ushort Name;
 
         /// <summary>Nickname index (0 = none).</summary>

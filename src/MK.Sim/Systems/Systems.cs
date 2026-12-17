@@ -86,9 +86,9 @@ namespace MK.Sim
     }
 
     /// <summary>
-    /// Hook for character aging, health and natural death (DYN-01, 05 §5.6). Not part of Sprint 2: the
-    /// hook is registered in the pipeline so that the bucket schedule is exercised and the system can be
-    /// filled in without touching the tick. Age is never ticked (07 §4.3): it is derived from the birth date.
+    /// Empty character hook of an economy-only simulation (no <see cref="Life.LifeSettings"/>): keeps the bucket
+    /// schedule exercised. The life cycle itself is <see cref="Life.LifeSystem"/> (DYN-01). Age is never ticked
+    /// (07 §4.3): it is derived from the birth date.
     /// </summary>
     public sealed class CharacterLifecycleSystem : ICharacterMonthlySystem
     {
@@ -98,7 +98,7 @@ namespace MK.Sim
         /// <inheritdoc/>
         public void Run(World world, CharacterId character, in TickContext ctx)
         {
-            // v0: intentionally empty (aging & natural death come with DYN-01).
+            // Intentionally empty: see LifeSystem.
         }
     }
 }

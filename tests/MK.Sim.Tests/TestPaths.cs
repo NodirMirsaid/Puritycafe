@@ -1,4 +1,5 @@
 using MK.Sim.Balance;
+using MK.Sim.Life;
 
 namespace MK.Sim.Tests;
 
@@ -7,6 +8,7 @@ internal static class TestPaths
 {
     private static readonly Lazy<BalanceTables> LazyBalance = new(() => BalanceLoader.LoadDirectory(BalanceDir));
     private static readonly Lazy<StartRules> LazyStart867 = new(() => BalanceLoader.LoadStartRules(BalanceDir, "867"));
+    private static readonly Lazy<DemographyTables> LazyDemography = new(() => DemographyLoader.LoadDirectory(BalanceDir));
 
     internal static string RepoRoot
     {
@@ -31,4 +33,7 @@ internal static class TestPaths
     internal static string GoldenDir => Path.Combine(RepoRoot, "tests", "MK.Sim.Tests", "Golden");
 
     internal static BalanceTables Balance => LazyBalance.Value;
+
+    /// <summary>balance/demography.yaml (DYN-01).</summary>
+    internal static DemographyTables Demography => LazyDemography.Value;
 }

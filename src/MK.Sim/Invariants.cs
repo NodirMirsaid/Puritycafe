@@ -65,12 +65,25 @@ namespace MK.Sim
 
         /// <summary>A holding has a building that does not fit (bad level, more buildings than slots).</summary>
         public const string Building = "INV-BUILDING";
+
+        /// <summary>Marriage is not mutual: a living character's spouse is dead or married to someone else (DYN-01).</summary>
+        public const string Spouse = "INV-SPOUSE";
+
+        /// <summary>Something is still tied to a dead character: a living character's liege or court, a holding or army owner, an army commander, a ruler entry (the death was not processed, DYN-01).</summary>
+        public const string DeadLink = "INV-DEADLINK";
+
+        /// <summary>A pregnancy is inconsistent: mother dead or male, father dangling, due before conception (DYN-01).</summary>
+        public const string Pregnancy = "INV-PREGNANCY";
+
+        /// <summary>A dynasty's living member count or the head of a dynasty or house is wrong (DYN-01).</summary>
+        public const string Dynasty = "INV-DYNASTY";
     }
 
     /// <summary>
     /// Debug invariant checks of 07 §16.2 (dangling IDs, titles, de jure tree, liege chain, county ↔ holding
     /// links, ranges, population, ruler entries, building slots, consistency of the derived indexes with the
-    /// tables). Iteration is in slot order, so the report is deterministic.
+    /// tables) and of the life cycle (mutual marriages, no living character tied to a dead lord, pregnancies,
+    /// dynasty counters and heads). Iteration is in slot order, so the report is deterministic.
     /// </summary>
     public static class WorldInvariants
     {
@@ -94,7 +107,129 @@ namespace MK.Sim
             CheckArmies(world, v);
             CheckRulers(world, v);
             CheckIndexes(world, v);
+            CheckLife(world, v);
             return v;
+        }
+
+        // DYN-01: mutual marriages, no living character tied to a dead lord, pregnancies, dynasty counters and heads.
+        private static void CheckLife(World w, List<InvariantViolation> v)
+        {
+            var chars = w.Characters;
+            var living = new int[w.Dynasties.SlotCount];
+            foreach (CharacterId id in chars)
+            {
+                ref CharacterRow c = ref chars.Get(id);
+                if (c.Name > w.Names.Count)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.Range, id.ToString(), "name index " + c.Name + " beyond the name table (" + w.Names.Count + ")"));
+                }
+
+                if (!c.IsAlive)
+                {
+                    continue;
+                }
+
+                string e = id.ToString();
+                if (!c.PrimarySpouse.IsNone && chars.Contains(c.PrimarySpouse))
+                {
+                    ref CharacterRow s = ref chars.Get(c.PrimarySpouse);
+                    if (!s.IsAlive || s.PrimarySpouse != id)
+                    {
+                        v.Add(new InvariantViolation(InvariantCodes.Spouse, e, "spouse " + c.PrimarySpouse + (s.IsAlive ? " is married to " + s.PrimarySpouse : " is dead")));
+                    }
+                }
+
+                if (chars.Contains(c.Liege) && !chars.Get(c.Liege).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, e, "liege " + c.Liege + " is dead"));
+                }
+
+                if (chars.Contains(c.Court) && !chars.Get(c.Court).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, e, "court " + c.Court + " is dead"));
+                }
+
+                if (w.Houses.Contains(c.House) && w.Dynasties.Contains(w.Houses.Get(c.House).Dynasty))
+                {
+                    living[w.Houses.Get(c.House).Dynasty.Index]++;
+                }
+            }
+
+            for (int i = 0; i < w.Pregnancies.Count; i++)
+            {
+                PregnancyRow p = w.Pregnancies[i];
+                string e = "Pregnancy#" + i;
+                if (!chars.Contains(p.Mother) || !chars.Get(p.Mother).IsAlive || !chars.Get(p.Mother).IsFemale)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.Pregnancy, e, "mother " + p.Mother + " is not a living woman"));
+                }
+
+                if (!p.Father.IsNone && !chars.Contains(p.Father))
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.Dangling, e, "father -> " + p.Father + " is dangling"));
+                }
+
+                if (p.Due <= p.Conceived)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.Pregnancy, e, "due " + p.Due + " not after conception " + p.Conceived));
+                }
+            }
+
+            foreach (DynastyId id in w.Dynasties)
+            {
+                ref DynastyRow d = ref w.Dynasties.Get(id);
+                if (d.MemberCountAlive != living[id.Index])
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.Dynasty, id.ToString(), "living members " + d.MemberCountAlive + ", counted " + living[id.Index]));
+                }
+
+                if (chars.Contains(d.Head) && !chars.Get(d.Head).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.Dynasty, id.ToString(), "head " + d.Head + " is dead"));
+                }
+            }
+
+            foreach (HouseId id in w.Houses)
+            {
+                ref HouseRow h = ref w.Houses.Get(id);
+                if (chars.Contains(h.Head) && !chars.Get(h.Head).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.Dynasty, id.ToString(), "head " + h.Head + " is dead"));
+                }
+            }
+
+            // Nothing a death hands over may stay with the dead: holdings, armies (owner and commander), treasuries.
+            foreach (HoldingId id in w.Holdings)
+            {
+                CharacterId owner = w.Holdings.Get(id).Owner;
+                if (chars.Contains(owner) && !chars.Get(owner).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, id.ToString(), "owner " + owner + " is dead"));
+                }
+            }
+
+            foreach (ArmyId id in w.Armies)
+            {
+                ref ArmyRow a = ref w.Armies.Get(id);
+                if (chars.Contains(a.Owner) && !chars.Get(a.Owner).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, id.ToString(), "owner " + a.Owner + " is dead"));
+                }
+
+                if (chars.Contains(a.Commander) && !chars.Get(a.Commander).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, id.ToString(), "commander " + a.Commander + " is dead"));
+                }
+            }
+
+            for (int i = 0; i < w.Rulers.Capacity; i++)
+            {
+                CharacterId owner = w.Rulers.OwnerAt(i);
+                if (chars.Contains(owner) && !chars.Get(owner).IsAlive)
+                {
+                    v.Add(new InvariantViolation(InvariantCodes.DeadLink, "Ruler#" + i, "owner " + owner + " is dead"));
+                }
+            }
         }
 
         private static void CheckRulers(World w, List<InvariantViolation> v)
