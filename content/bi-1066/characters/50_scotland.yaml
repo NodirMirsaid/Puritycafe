@@ -1,0 +1,335 @@
+# Альба (Шотландия) на 1 сентября 1066 г. (12 §2.2.4). Все записи — ai_draft (агент bi1066).
+# Не включён епископ Фотад II (роль в 1066 г. не подтверждена).
+
+- id: ch.malcolm_iii
+  names:
+    period: { lang: sga, text: "Máel Coluim mac Donnchada" }
+    ru: "Малькольм"
+    regnal_ru: "Малькольм III"
+    en: "Malcolm III"
+  codex_epithets: [ "Канмор" ]
+  sex: m
+  birth: { edtf: "1031~", rule: approx_year, is_assumption: true }
+  death: "1093-11-13"
+  father: ch.duncan_i
+  spouses:
+    - { id: ch.ingibjorg, type: marriage, reliability: B }
+  dynasty: dyn.dunkeld
+  culture: scottish_gaelic
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.forteviot
+      titles: [ { title: kgd.picts, from: "1058-03" } ]
+      liege: null
+      court: ch.malcolm_iii
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Coluim mac Donnchada"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1093" }
+    - field: birth
+      value: "1031~"
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Оценка (12 §2.2.4)"
+    - field: death
+      value: "1093-11-13"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1093" }
+        - { src: src.au, locus: "s.a. 1093" }
+      note: "Погиб при Олнике"
+    - field: father
+      value: "ch.duncan_i"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1093" }
+        - { src: src.anderson1922, locus: "т. II [проверить стр.]" }
+    - field: spouses
+      value: "ch.ingibjorg"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+      note: "Сага: Малькольм женился на Ингибьёрг, «матери ярлов» [B]"
+    - field: start_states
+      value: "король Альбы с 1058"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1058" }
+        - { src: src.anderson1922, locus: "т. II [проверить стр.]" }
+      note: "Убил Лулаха 17.03.1058; резиденция — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.ingibjorg
+  names:
+    period: { lang: non, text: "Ingibjörg Finnsdóttir" }
+    ru: "Ингибьёрг"
+    en: "Ingibiorg Finnsdottir"
+  sex: f
+  birth: { edtf: "XXXX", game: "1018-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  spouses:
+    - { id: ch.thorfinn, type: marriage, reliability: C }
+    - { id: ch.malcolm_iii, type: marriage, reliability: B }
+  culture: norwegian
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.forteviot
+      liege: null
+      court: ch.malcolm_iii
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Ingibjörg"
+      reliability: A
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+      note: "Дата рождения неизвестна; игровая — рождение старшего сына Пауля (≈ 1036) − 18 [ДОП]"
+    - field: spouses
+      value: "ch.thorfinn"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+    - field: spouses
+      value: "ch.malcolm_iii"
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+    - field: start_states
+      value: "жена Малькольма III"
+      reliability: C
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Жива ли она на 1.9.1066 — не установлено (к ≈ 1070 Малькольм женат на Маргарите) [C]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.duncan_ii
+  names:
+    period: { lang: sga, text: "Donnchad mac Maíl Choluim" }
+    ru: "Дункан"
+    regnal_ru: "Дункан II"
+    en: "Duncan II"
+  sex: m
+  birth: { edtf: "1060~", rule: approx_year, is_assumption: true }
+  death: "1094-11-12"
+  father: ch.malcolm_iii
+  mother: ch.ingibjorg
+  dynasty: dyn.dunkeld
+  culture: scottish_gaelic
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.forteviot
+      liege: null
+      court: ch.malcolm_iii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Donnchad mac Maíl Choluim"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1094" }
+    - field: birth
+      value: "1060~"
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+    - field: death
+      value: "1094-11-12"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1094" }
+        - { src: src.asc, locus: "s.a. 1094 [проверить]" }
+    - field: father
+      value: "ch.malcolm_iii"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1094" }
+    - field: mother
+      value: "ch.ingibjorg"
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+    - field: start_states
+      value: "сын короля"
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Заложник у Вильгельма с 1072 г.; на 1066 — при дворе отца [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.domnall_mmc
+  names:
+    period: { lang: sga, text: "Domnall mac Maíl Choluim" }
+    ru: "Домналл"
+    en: "Domnall mac Maíl Choluim"
+  sex: m
+  birth: { edtf: "XXXX", game: "1062-07-01", rule: inferred, is_assumption: true }
+  death: "1085"
+  father: ch.malcolm_iii
+  dynasty: dyn.dunkeld
+  culture: scottish_gaelic
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.forteviot
+      liege: null
+      court: ch.malcolm_iii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Domnall mac Maíl Choluim"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+      note: "Дата рождения неизвестна; игровая 1062 [ДОП]; мать не установлена (вероятно, Ингибьёрг — в пакет не внесено)"
+    - field: death
+      value: "1085"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+    - field: father
+      value: "ch.malcolm_iii"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+    - field: start_states
+      value: "сын короля"
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Родился до 1066 г. — B; при дворе отца [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.domnall_ban
+  names:
+    period: { lang: sga, text: "Domnall Bán mac Donnchada" }
+    ru: "Дональд Бан"
+    regnal_ru: "Дональд III"
+    en: "Donald III"
+  sex: m
+  birth: { edtf: "1033~", rule: approx_year, is_assumption: true }
+  death: "XXXX"
+  father: ch.duncan_i
+  dynasty: dyn.dunkeld
+  culture: scottish_gaelic
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.forteviot
+      liege: null
+      court: ch.malcolm_iii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Domnall Bán"
+      reliability: A
+      sources:
+        - { src: src.anderson1922, locus: "т. II [проверить стр.]" }
+    - field: birth
+      value: "1033~"
+      reliability: C
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+    - field: father
+      value: "ch.duncan_i"
+      reliability: A
+      sources:
+        - { src: src.anderson1922, locus: "т. II [проверить стр.]" }
+    - field: start_states
+      value: "брат короля"
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Король в 1093–1097 гг.; на 1066 — при дворе брата [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.mael_snechtai
+  names:
+    period: { lang: sga, text: "Máel Snechtai mac Lulaig" }
+    ru: "Маэл Снехтай"
+    en: "Máel Snechtai"
+  sex: m
+  birth: { edtf: "XXXX", game: "1050-07-01", rule: inferred, is_assumption: true }
+  death: "1085"
+  father: ch.lulach
+  dynasty: dyn.moray
+  culture: scottish_gaelic
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.moray
+      liege: null
+      court: ch.mael_snechtai
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Máel Snechtai mac Lulaig"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+      note: "Дата рождения неизвестна; игровая 1050 [ДОП] (отец Лулах убит в 1058 г.)"
+    - field: death
+      value: "1085"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+      note: "«король Морея» в некрологе AU"
+    - field: father
+      value: "ch.lulach"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+    - field: start_states
+      value: "правитель Морея (держит cty.moray)"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1085" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Время начала правления в Морее не установлено; держание на 1066 — B (border decision в assignments)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
