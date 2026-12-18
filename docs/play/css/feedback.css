@@ -65,3 +65,9 @@
 .fb-item--question .fb-st { color: var(--accent-warning, #9a5b00); font-weight: 700; }
 .fb-item__text { white-space: pre-wrap; }
 .fb-item__reply { margin-top: 4px; padding: 6px 8px; border-left: 3px solid var(--metal-brass, #9a7b3f); background: rgba(154, 123, 63, .1); font-size: 14px; }
+
+/* uat-fix: пока открыт лист, окно или ролевая страница, «Метка» уезжает к краю и не закрывает начало строк
+   (видна полоска 22 px с точкой; тап по ней работает как прежде) */
+body.has-overlay .fb-btn { transform: translateX(-24px); opacity: .8; min-height: 56px; }
+body.has-overlay .fb-btn .fb-btn__txt, body.has-overlay .fb-btn .fb-btn__env { visibility: hidden; }
+body.has-overlay .fb-btn .fb-btn__dot { transform: translateX(12px); }

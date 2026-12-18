@@ -747,3 +747,5 @@ body.has-rp .toasts { top: calc(253px + env(safe-area-inset-top)); }
 .rp-deedsec__who { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font: 700 17px/22px var(--font-display); color: var(--ink); letter-spacing: 0.02em; }
 .rp-deedsec__who small { font: italic 400 12px/16px var(--font-narrative); color: var(--ink-muted); letter-spacing: 0; }
 .rp-book__page > .rp-rulerpage__name, .rp-book__page > .rp-rulerpage__reign { text-align: center; }
+/* uat-fix: вкладки действий переносятся, а не уходят за край («Замысл…», «Душа» без подсказки о прокрутке) */
+.rp-sheet .rp-tabs { flex-wrap: wrap; overflow-x: visible; }

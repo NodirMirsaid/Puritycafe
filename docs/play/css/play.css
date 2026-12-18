@@ -259,3 +259,48 @@ small { font-size: 12px; }
 /* play/fix AC-P-31: у недоступной красной кнопки фон прозрачный, а причина («Войско уже в поле», «Перевес слишком мал»)
    оставалась светлой — 1,16:1 на пергаменте. Причина недоступности — чернилами */
 .mk-btn[disabled] .mk-btn__reason, .mk-btn.is-disabled .mk-btn__reason { color: var(--ink-muted); opacity: 1; }
+
+/* ── uat-fix: приказы видны сразу, низ экрана помещается на 360–390 px ───────────────────────────────── */
+/* Тосты — поверх листа (8) и окна (9), ниже подтверждения (20): итог приказа и «Приказ не исполнен» всегда видны */
+.toasts { z-index: 15; }
+.toast { gap: 8px; justify-content: space-between; }
+.toast__t { flex: 1 1 auto; }
+.toast__n { font-weight: 700; color: var(--rubric); }
+.toast .toast__btn { flex: none; margin: 0; min-height: 44px; padding: 6px 10px; white-space: nowrap; }
+/* приказ отдан, а время стоит: кнопка пуска зовёт */
+#btn-play.is-calling { animation: callplay 1.1s ease-in-out infinite; box-shadow: inset 0 0 0 2px var(--accent-primary); }
+@keyframes callplay { 50% { background: rgba(168,50,31,.22); } }
+/* состояние стройки в слоте: «заказано · работы с 1 февраля, готово …» — спокойно; «стоит: …» — красным */
+.slot--build small.muted { font-size: 10.5px; line-height: 12px; }
+.slot--build.is-stalled { border-color: var(--accent-primary); }
+/* нижняя полоса: пояс и часы в одну строку на 390 px без выхода за край (было 30 px за экраном) */
+.dock__row { gap: 4px; min-width: 0; }
+.belt { min-width: 0; gap: 0; }
+.belt .mk-belt__btn { min-width: 44px; width: auto; flex: 1 1 0; padding-inline: 0; }
+.clock { padding: 2px; gap: 0; }
+@media (max-width: 380px) {
+  /* на 360 px пятерым кнопкам пояса и трём часам вместе тесно: часы — своей строкой над поясом справа */
+  .dock__row { flex-wrap: wrap; justify-content: flex-end; }
+  .belt { flex: 1 1 100%; order: 2; }
+  .clock { order: 1; }
+}
+/* HUD с ролевым слоем: медальон · имя · дата в одной строке, свеча — только под медальоном (не перечёркивает дату) */
+body.has-rp .hud { grid-template-columns: auto minmax(0, 1fr) auto; }
+body.has-rp .hud__who { min-height: 44px; }
+.hud .hud__me { min-width: 44px; min-height: 44px; justify-self: start; }
+/* «Что построить»: кнопки одной ширины, название и выгоды занимают остальное; недоступное заметно бледнее */
+.opt > div:first-child { flex: 1 1 auto; min-width: 0; }
+.opt .mk-btn { flex: 0 0 104px; width: 104px; min-width: 104px; }
+.sheet .mk-btn:disabled { opacity: .55; filter: grayscale(.6); box-shadow: none; }
+/* настройки: на кнопке — что сейчас, подпись — что это переключатель */
+.seg__b { display: inline-flex; flex-direction: column; align-items: center; }
+.seg__b small { font: 400 10px/12px var(--font-ui); opacity: .85; }
+/* низкий экран (телефон боком): лист выше, HUD компактнее */
+@media (max-height: 480px) {
+  .hud__stats, .hud__circle { display: none !important; }
+  .sheet { max-height: 94%; }
+  .alerts, body.has-rp .alerts { top: calc(70px + env(safe-area-inset-top)); }
+  .toasts, body.has-rp .toasts { top: calc(70px + env(safe-area-inset-top)); }
+}
+/* открыт лист или окно: тосты — над ним, на месте HUD (он всё равно под затемнением), а не поверх слота, который они описывают */
+body.has-overlay #toasts { top: calc(8px + env(safe-area-inset-top)); }
