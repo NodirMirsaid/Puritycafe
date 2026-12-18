@@ -73,14 +73,14 @@
   site: plc.london_867
   county: cty.london
   goods: trade
-  reliability: A
+  reliability: B
   state: declining
   names: [ { lang: ru, text: "Торг Лунденвика" } ]
   claims:
     - field: existence
-      reliability: A
+      reliability: B
       sources: [ { src: src.bede, locus: "II.3" } ]
-      note: "Беда: Лондон — «торжище многих народов»; к 860-м вик приходит в упадок [B]"
+      note: "Беда (731 г., о 604 г.): Лондон — «торжище многих народов» [A для VII–VIII вв.]; для 867 г. — B: к 860-м вик приходит в упадок (археология), к 886 г. жизнь уходит в римские стены (Лунденбург) (ревизия: было A)"
   review: { state: ai_draft, authored_by: "agent:map-baker" }
 
 # ------------------------------------------------------------------ соль

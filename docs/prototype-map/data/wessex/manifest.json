@@ -57,61 +57,61 @@
  },
  "counts": {
   "hills": 8275,
-  "trees": 10556,
+  "trees": 10561,
   "reeds": 4354,
   "rivers": 1337,
   "sites": 97,
   "eco": 15,
   "routes": 29,
   "counties": 29,
-  "fields": 1782,
-  "hamlets": 454,
+  "fields": 1741,
+  "hamlets": 441,
   "labels": 75
  },
  "files": {
   "base_autumn.webp": {
-   "bytes": 412818,
-   "sha256": "33e9340c82ae4bc9594487c2dceb7cf1da3ee5deb6222b76f0dda19ebb6ba9d5"
+   "bytes": 412524,
+   "sha256": "c39b505669ea568f2d0c4097dd2bbe8c12a471eb9860910423dfc31fd29934f0"
   },
   "base_spring.webp": {
-   "bytes": 401180,
-   "sha256": "d3f7ef4afd71ad76d5302a2cdd4e5d379c9a5c1ce98e48ae1c11366c176bba68"
+   "bytes": 401274,
+   "sha256": "78cab509765cf7956b0e75ca202dd2431df487961fecb17f6a264201888f8b9c"
   },
   "base_summer.webp": {
-   "bytes": 403160,
-   "sha256": "2ae2ad9b6ea9c3be0375b84e0f1ad8b654e3824e782007e5c3166c280d177381"
+   "bytes": 402772,
+   "sha256": "030f516d79d049cf48513e8f933eef726200a477e671366a9c4562d80ea0faed"
   },
   "base_summer_low.webp": {
-   "bytes": 17888,
-   "sha256": "d65c3e85deeeaa06e67f03db45e570e025ebdbebbd987bcf27b91fdba7e1c664"
+   "bytes": 17886,
+   "sha256": "65157d355dc408feab2e3dea33f25895218bb46732c51a8f8033c897146cc733"
   },
   "base_winter.webp": {
-   "bytes": 388420,
-   "sha256": "d12bd389208718489408472e0cf8191fb35a404e484442b041f85276c99140ed"
+   "bytes": 388448,
+   "sha256": "5f570667774708d053235cebccb0ba91fdf6c7808f4cedd910770048988bc656"
   },
   "coast_sdf.png": {
-   "bytes": 199640,
-   "sha256": "17abedb35271a348de51236f32a4179690d4179afe4c5d8c83c523744a871fd4"
+   "bytes": 199716,
+   "sha256": "5dfbd7e83c7fd56f7c16583ad2c5f1cf8667062e2d174a919de7390592db32d3"
   },
   "counties_id.png": {
-   "bytes": 28771,
-   "sha256": "19c47572b901d1f8eb4d3fe38216cf106009c8a73a89aae04bf8125022066ba3"
+   "bytes": 26591,
+   "sha256": "2a968dc7167fc16d1659a27492cddc8aee0ed681cb43e8668607ffa7680efc6c"
   },
   "fields.json": {
-   "bytes": 107787,
-   "sha256": "030156360e2e47662c1ecf11f9ca6c876e8ce77ad7c34c0be697630effff2a2c"
+   "bytes": 105175,
+   "sha256": "57ce94a49f5e43062bd02f9172782709ece6d323d4f2000b74b9e80455c09e9f"
   },
   "heightmap16.png": {
-   "bytes": 2679458,
-   "sha256": "309c7f754c5fedf8f81db5b9c8785e0d4beecaea416bc9b80ae099d5bcc57cff"
+   "bytes": 2679471,
+   "sha256": "673885edff993135da9a7e50f22822da5e4f768bbb6a20819eece5e7d104c9a4"
   },
   "hillshade.png": {
-   "bytes": 862700,
-   "sha256": "c9cb3710f82b58f9ab8de1ca5a2eae373ebab51582b1827827534744bc7b3ca6"
+   "bytes": 862718,
+   "sha256": "3a48b8f3281d0611d32fe16d7221854cbb01ca87f8b8808c79abceae308999e8"
   },
   "labels.json": {
-   "bytes": 61781,
-   "sha256": "2eab39f07ecd6a4db7524cb98788c86a0d4504a1fbdf930402f8744741f1d673"
+   "bytes": 61804,
+   "sha256": "f0a8638e470a3123f9b5654705c208f434cbf3e4a7eea43f8a255f823816ed76"
   },
   "relief.json": {
    "bytes": 849283,
@@ -126,27 +126,28 @@
    "sha256": "4e8b0948b51dfcb48b163c9ec8c1069acc5b6327a06d49969697acb394e4a152"
   },
   "shires.json": {
-   "bytes": 1564099,
-   "sha256": "d90596fd8634f9cbdb94daa548e911f0f19b5e956208484928801e4092f432e3"
+   "bytes": 1565337,
+   "sha256": "0e890c60a58e5a5cfc546f2f2f6459e10ebd712d3c8277025d7937e52ff97690"
   },
   "sites.json": {
-   "bytes": 23606,
-   "sha256": "28f220b6b6e5da141a38bbba5b3a7726749b7fa3f0cd31956ae9781788e50a66"
+   "bytes": 23602,
+   "sha256": "16231f1ef9b30a03d4086286aa55c689f37abb196369290d560750c18a0ec3c3"
   },
   "vegetation.json": {
-   "bytes": 464346,
-   "sha256": "9fe53c166a7e06386b009b60ab5de6f72aa9c0f11acf1262288626a17818dcec"
+   "bytes": 464496,
+   "sha256": "ef56ed6d398bc2a4dd38665bcb1b8dad2bea5d6b80b3c995bf5442f6fb8ac71b"
   },
   "water.json": {
-   "bytes": 4882602,
-   "sha256": "bcbf915340104ed07feb7a72d8478a5960d79db1f0a481043aacc4b780348147"
+   "bytes": 4888566,
+   "sha256": "b1a8ce5c52cce944b55f71f0a7709f914f006948467b7a1c8283415f7e9db993"
   },
   "watermask.png": {
-   "bytes": 36771,
-   "sha256": "6f541625f2f5ee686741a89a7a4ebf5952b8a91e975f92279e45918e337f284c"
+   "bytes": 36825,
+   "sha256": "89f6d5c8b7cbbdafd60205e2712fb3a03de01084c481066663f71e4318f69640"
   }
  },
  "licences": "LICENSES/attribution.md",
  "attribution": "Рельеф: Mapzen/Tilezen terrain tiles — SRTM, GMTED2010 © USGS; ETOPO1 © NOAA; EU-DEM © Copernicus (EU); UK terrain © Environment Agency 2015. Made with Natural Earth. Графства: ONS, OGL v3.0; contains OS data © Crown copyright and database right. Pleiades, CC BY 3.0.",
- "generator": "tools/map-baker (python3 tools/map-baker/bake.py bake)"
+ "generator": "tools/map-baker (python3 tools/map-baker/bake.py bake)",
+ "sources_lock_sha256": "dea6be93938a4949f2d5c429f1246c3745a124746f490fd803e4ad6407ff2157"
 }

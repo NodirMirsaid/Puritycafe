@@ -18,9 +18,13 @@ from .vector import lakes_geometry, land_geometry, rasterize
 
 # ------------------------------------------------------------------ море и берег
 
-def sea_mask(dem: np.ndarray, edits: list[dict], polygon_mask) -> tuple[np.ndarray, dict]:
+def sea_mask(dem: np.ndarray, edits: list[dict], polygon_mask, line_mask=None) -> tuple[np.ndarray, dict]:
     """Маска моря на мастер-сетке. Берег Natural Earth уточняется по DEM в полосе ±3 км,
-    затем применяются исторические правки (coast_edits.yaml). Возвращает (sea, маски правок)."""
+    затем применяются исторические правки (coast_edits.yaml). Возвращает (sea, маски правок).
+
+    Виды правок: `sea_below_m` (море ниже порога в полигоне), `channel` + `channel_width_km` (протока по
+    известной трассе — пролив Уонтсам, Суэйл: на сетке 200 м узкая протока по одному DEM не открывается),
+    `land_above_m` (суша выше порога в полигоне — берег, отступивший после IX в.)."""
     step = FRAME.step_km
     land_ne = rasterize(land_geometry(), 1, scale=2).astype(bool)
     sea_ne = ~land_ne
@@ -38,15 +42,21 @@ def sea_mask(dem: np.ndarray, edits: list[dict], polygon_mask) -> tuple[np.ndarr
         thr = e.get("sea_below_m")
         if thr is not None:
             cand |= m & (dem < thr)
+        if e.get("channel_uv") is not None and line_mask is not None:
+            cand |= line_mask(e["channel_uv"], float(e.get("channel_width_km", 0.5)))
         extra[e["id"]] = m
     lab, _ = ndimage.label(cand)
     keep = np.unique(lab[core])
     keep = keep[keep > 0]
     sea = np.isin(lab, keep)
-    # Обратные правки: «суша», если правка требует (не используется в срезе, оставлено для общности).
+    # Обратные правки: «суша», если правка требует (Реколвер: берег отступил после IX в.).
     for e in edits:
         if e.get("land_above_m") is not None:
             sea &= ~(extra[e["id"]] & (dem >= e["land_above_m"]))
+    # Протоки — море безусловно (после обратных правок: протока важнее «суши» соседнего полигона).
+    for e in edits:
+        if e.get("channel_uv") is not None and line_mask is not None:
+            sea |= line_mask(e["channel_uv"], float(e.get("channel_width_km", 0.5)))
     # Озёра Natural Earth — не море, но вода.
     lakes = rasterize(lakes_geometry(), 1, scale=2).astype(bool) & ~sea
     return sea, {"lakes": lakes, "edit_masks": extra}

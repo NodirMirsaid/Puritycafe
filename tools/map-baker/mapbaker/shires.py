@@ -48,17 +48,23 @@ def build():
     hist: dict[int, str] = {}
     key = cfg["key_district"]
     over = cfg.get("district_override", {})
+    def _match(name: str, table: dict):
+        # Имена районов сами содержат запятые («Bristol, City and County of CB», «Peterborough, City of MB»),
+        # поэтому ключ ищется и среди частей списка, и как подстрока полного имени записи — иначе такие ключи
+        # молча не срабатывали (ревизия: Бристоль уходил в Сомерсет, Сок Питерборо — в Линкольншир).
+        members = [m.strip() for m in name.split(",")]
+        for k, val in table.items():
+            if k in members or ("," in k and k in name):
+                return val
+        return None
+
     for i, rc in enumerate(recs):
-        members = [m.strip() for m in rc["name"].split(",")]
-        for m in members:
-            if m in over:
-                hist[i] = over[m]
-                break
-        else:
-            for m in members:
-                if m in key:
-                    hist[i] = key[m]
-                    break
+        h = _match(rc["name"], over) or _match(rc["name"], key)
+        if h:
+            hist[i] = h
+    unmatched = [k for k in list(over) + list(key) if not any(_match(rc["name"], {k: 1}) for rc in recs)]
+    if unmatched:
+        raise SystemExit("MAP-B03 ключи config/shires_867.yaml не найдены в слое 1961 г.: " + ", ".join(unmatched))
     # Оставшиеся (городские графства, части) — графство соседа с самой длинной общей границей.
     pending = [i for i in range(len(recs)) if i not in hist]
     for _ in range(10):

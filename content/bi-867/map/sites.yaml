@@ -70,10 +70,13 @@
     claims: [ { field: lonlat, reliability: A, sources: [ { src: src.davies1982, locus: "[проверить]" } ] } ] }
 - { place: plc.mynyw, kind: minster, rank: 2, level: 2, state: active, lonlat: ["-5.2690","51.8820"],
     claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asser, locus: "гл. 79" } ] } ] }
-- { place: plc.llangorse, kind: royal_vill, rank: 2, level: 1, state: active, lonlat: ["-3.2650","51.9310"],
-    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.redknap_lewis2007, locus: "[проверить]" } ], note: "Кранног в озере Ллан-Горс (дендродаты конца IX в., археология [A])" } ] }
+- { place: plc.llangorse, kind: royal_vill, rank: 2, level: 1, state: not_yet, lonlat: ["-3.2650","51.9310"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.redknap_lewis2007, locus: "[проверить]" } ], note: "Кранног в озере Ллан-Горс (дендродаты конца IX в., археология [A])" },
+              { field: state, reliability: B, sources: [ { src: src.redknap_lewis2007, locus: "[проверить]" }, { src: src.asc, locus: "s.a. 916" } ], note: "Ревизия: брёвна краннога срублены ок. 889–893 гг. (дендрохронология), разрушен в 916 г. (хроника: Brecenanmere) — на 1.1.867 его ещё нет; знак появляется событием игры. Где был двор королей Брихейниога в 867 г. — неизвестно; якорь графства (anchorOf) остаётся в этой точке [ИГРА]" } ] }
 - { place: plc.llandaf, kind: minster, rank: 2, level: 2, state: active, lonlat: ["-3.2180","51.4960"],
     claims: [ { field: lonlat, reliability: A, sources: [ { src: src.llandaff, locus: "[проверить]" } ] } ] }
+- { place: plc.degannwy, kind: ruin, rank: 4, level: 1, state: ruin,
+    claims: [ { field: state, reliability: B, sources: [ { src: src.ac, locus: "s.a. 822" } ], note: "Ревизия: «крепость Деганнви разрушена саксами» (Анналы Камбрии, 822); восстановление до 867 г. не засвидетельствовано — руина [B]" } ] }
 - { place: plc.dublin, kind: camp, rank: 2, level: 2, state: active, lonlat: ["-6.2720","53.3430"],
     claims: [ { field: lonlat, reliability: B, sources: [ { src: src.au, locus: "841" } ], note: "Лонгфорт у Дуб-Линн; точное место стана 841 г. спорно [B]" } ] }
 - { place: plc.knowth, kind: royal_vill, rank: 2, level: 1, state: active, lonlat: ["-6.4920","53.7010"],

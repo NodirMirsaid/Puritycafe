@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """CLI пекаря карты среза «Уэссекс, 867».
 
-    python3 tools/map-baker/bake.py fetch      # B1: скачать исходники в tools/map-baker/cache (нужна сеть)
+    python3 tools/map-baker/bake.py fetch      # B1: скачать исходники в tools/map-baker/cache (нужна сеть) и сверить с fetch.lock.json
+    python3 tools/map-baker/bake.py fetch --update-lock   # то же, но переписать замок (после смены ревизий)
     python3 tools/map-baker/bake.py validate   # проверка контента content/bi-867/map/*.yaml
     python3 tools/map-baker/bake.py bake       # B2–B9: собрать пакет docs/prototype-map/data/wessex (офлайн)
     python3 tools/map-baker/bake.py atlas      # B10: атлас спрайтов из docs/play/map/glyphs.js (headless Chrome)
@@ -22,7 +23,7 @@ def main(argv):
         return 2
     if cmd == "fetch":
         from mapbaker import fetch
-        fetch.run()
+        fetch.run(update_lock="--update-lock" in argv)
     if cmd in ("validate", "all"):
         from mapbaker import validate
         if validate.run() != 0:

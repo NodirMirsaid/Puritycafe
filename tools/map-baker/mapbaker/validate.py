@@ -6,7 +6,11 @@
   MAP-V04 неизвестный класс достоверности (A | B | C | game);
   MAP-V05 координаты: не десятичные строки/числа или вне кадра среза (+ запас 60 км);
   MAP-V06 объект без claims (места с собственной точкой, пути, покров, правки берега, экономика);
-  MAP-V07 неизвестный kind;      MAP-V08 полигон < 3 точек.
+  MAP-V07 неизвестный kind;      MAP-V08 полигон < 3 точек;
+  MAP-V09 анахронизм на 1.1.867: бург (kind burh, в т. ч. по типу места) или поле битвы, засвидетельствованной
+          после 867 г., нарисованы без state: not_yet / ruin и без claim на поле state;
+  MAP-V10 класс A/B у утверждения, опирающегося только на Domesday (1086): для 867 г. это класс C;
+  MAP-V11 правка берега: код не вида Cnn[a-z], повтор кода, неполная пара island_at / mainland_at.
 Предупреждения: «[проверить]» в локусе (счётчик), класс C у существования — только подсчёт для отчёта.
 """
 from __future__ import annotations
@@ -24,6 +28,10 @@ LC_KINDS = {"forest", "marsh", "moor", "heath", "down", "floodplain"}
 ECO_KINDS = {"saltern", "lead_mine", "iron_works", "tin_works", "watermill", "fishery", "quarry", "mint", "market",
              "pasture", "woodland_use"}
 NUM = re.compile(r"^-?\d+(\.\d+)?$")
+COAST_CODE = re.compile(r"^C\d\d[a-z]?$")
+YEAR = re.compile(r"s\.a\.\s*(\d{3,4})(?:\s*\[=\s*(\d{3,4})\])?")
+START_YEAR = 867
+LATE_ONLY = {"src.domesday"}  # источники, которые для 867 г. дают не выше класса C
 MARGIN_KM = 60.0
 
 
@@ -56,6 +64,30 @@ def _claims(rep, where, claims, srcs, required=True):
                 rep.check_marks += 1
         if not c.get("sources") and r != "game":
             rep.err("MAP-V06", where, "claim без sources")
+
+
+def _late_only(rep, where, claims, top_rel=None):
+    """MAP-V10: утверждение только по Domesday не может быть A/B для 867 г."""
+    for c in claims or []:
+        srcs = {x.get("src") for x in c.get("sources") or []}
+        if srcs and srcs <= LATE_ONLY and c.get("reliability") in ("A", "B"):
+            rep.err("MAP-V10", where, f"claim {c.get('field')} класса {c.get('reliability')} только по Domesday")
+    if top_rel in ("A", "B") and claims:
+        srcs = {x.get("src") for c in claims for x in c.get("sources") or []}
+        if srcs and srcs <= LATE_ONLY:
+            rep.err("MAP-V10", where, f"reliability {top_rel} только по Domesday")
+
+
+def _first_year(place) -> int | None:
+    """Самый ранний год «s.a.» в claims существования места (с поправкой «[= год]»)."""
+    years = []
+    for c in place.get("claims") or []:
+        if c.get("field") != "existence":
+            continue
+        for x in c.get("sources") or []:
+            for m in YEAR.finditer(str(x.get("locus", ""))):
+                years.append(int(m.group(2) or m.group(1)))
+    return min(years) if years else None
 
 
 def _names(rep, where, names, srcs):
@@ -113,6 +145,24 @@ def check() -> Report:
             _claims(rep, w, s.get("claims"), srcs)
         elif s.get("claims"):
             _claims(rep, w, s.get("claims"), srcs, required=False)
+        _late_only(rep, w, s.get("claims"))
+
+    # MAP-V09: анахронизмы на старте (все места пакета, которые пекарь нарисует)
+    over = {s.get("place"): s for s in C.map_file("sites")}
+    for pid, p in places.items():
+        o = over.get(pid, {})
+        if not (o.get("lonlat") or p.get("lonlat")):
+            continue
+        kind = o.get("kind") or {"burh": "burh", "battle_site": "battle_site"}.get(p.get("type"))
+        state = o.get("state", "active")
+        has_state_claim = any(c.get("field") == "state" for c in o.get("claims") or [])
+        if state in ("not_yet", "ruin") or has_state_claim:
+            continue
+        if kind == "burh":
+            rep.err("MAP-V09", f"sites:{pid}", "бург на 1.1.867 (бурги Альфреда — 880-е–910-е) без state и claim")
+        y = _first_year(p)
+        if kind == "battle_site" and y is not None and y > START_YEAR:
+            rep.err("MAP-V09", f"sites:{pid}", f"битва {y} г. нарисована на старте 867 г. (нужно state: not_yet)")
 
     for r in C.map_file("routes"):
         w = f"routes:{r.get('id')}"
@@ -130,10 +180,29 @@ def check() -> Report:
         _names(rep, w, r.get("names"), srcs)
         _claims(rep, w, r.get("claims"), srcs, required=r.get("kind") != "track")
 
+    codes: set[str] = set()
     for name, kinds in (("landcover", LC_KINDS), ("coast_edits", None)):
         for it in C.map_file(name):
             w = f"{name}:{it.get('id')}"
             uid(w, it.get("id"))
+            if name == "coast_edits":
+                code = str(it.get("code", ""))
+                if not COAST_CODE.match(code):
+                    rep.err("MAP-V11", w, f"код {code!r}")
+                elif code in codes:
+                    rep.err("MAP-V11", w, f"повтор кода {code}")
+                codes.add(code)
+                if bool(it.get("island_at")) != bool(it.get("mainland_at")):
+                    rep.err("MAP-V11", w, "island_at без mainland_at (или наоборот)")
+                for key in ("island_at", "mainland_at"):
+                    if it.get(key):
+                        _pt(rep, w, it[key])
+                if it.get("channel"):
+                    if len(it["channel"]) < 2:
+                        rep.err("MAP-V08", w, "протока < 2 точек")
+                    for p in it["channel"]:
+                        _pt(rep, w, p)
+            _late_only(rep, w, it.get("claims"), it.get("reliability"))
             if kinds and it.get("kind") not in kinds:
                 rep.err("MAP-V07", w, f"kind {it.get('kind')!r}")
             if it.get("reliability") not in REL:
@@ -172,6 +241,7 @@ def check() -> Report:
         if e.get("reliability") not in REL:
             rep.err("MAP-V04", w, f"reliability {e.get('reliability')!r}")
         _claims(rep, w, e.get("claims"), srcs)
+        _late_only(rep, w, e.get("claims"), e.get("reliability"))
     return rep
 
 

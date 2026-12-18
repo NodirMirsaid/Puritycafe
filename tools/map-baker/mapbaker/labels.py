@@ -20,6 +20,20 @@ _VOW = set("aeiouyæ")
 _TRADITION = {
     "Cent": "Кент", "Temese": "Темза", "Sæfern": "Северн", "Lundenwic": "Лунденвик",
 }
+# Бриттские (валлийские, корнские) имена не передаются по правилам древнеанглийского: передача — по таблице
+# графств 12 §5.2 (Gwynedd → Гвинед, Brycheiniog → Брихейниог и т. д.), иначе выходило «Брикхеиниог»,
+# а часть имён оставалась латиницей.
+BRYTHONIC = {
+    "Gwynedd": "Гвинед", "Powys": "Поуис", "Seisyllwg": "Сейсиллуг", "Dyfed": "Дивед",
+    "Brycheiniog": "Брихейниог", "Glywysing": "Глиуисинг", "Gwent": "Гвент", "Cerniu": "Керниу",
+}
+
+
+def translit_period(text: str) -> str:
+    """Форма эпохи → русская передача: бриттские имена — по таблице, остальные — по правилам для древнеанглийского."""
+    if text in BRYTHONIC:
+        return BRYTHONIC[text]
+    return translit_ang(text)
 
 
 def _strip_marks(s: str) -> str:

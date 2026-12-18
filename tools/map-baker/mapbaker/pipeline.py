@@ -59,8 +59,56 @@ def _log(t0, msg):
     print(f"[{time.time() - t0:6.1f} с] {msg}", flush=True)
 
 
+def _report_site_placement(sites, counties, cid, sea4):
+    """Сверка слоёв (предупреждения): точка места в море по маске пакета; графство места (контент) ≠ графство
+    под точкой (полигоны 1961 г.). Места вне полигонов среза (Ирландия) на графство не проверяются."""
+    ids = [c["id"] for c in counties]
+    known = set(ids)
+    for s in sites:
+        r, c = int(s["v"] / STEP4), int(s["u"] / STEP4)
+        if not (0 <= r < sea4.shape[0] and 0 <= c < sea4.shape[1]):
+            continue
+        if sea4[r, c]:
+            print(f"  ! место в море (маска 400 м): {s['id']}")
+        k = int(cid[r, c]) - 1
+        got = ids[k] if k >= 0 else None
+        if s.get("county") and got and s["county"] != got:
+            note = "" if s["county"] in known else " (графства нет в config/shires_867.yaml)"
+            print(f"  ! {s['id']}: графство в контенте {s['county']}, под точкой {got}{note}")
+
+
+def _lock_digest() -> str:
+    from .fetch import LOCK
+    return sha256_file(LOCK)
+
+
+def _check_islands(sea, edits):
+    """Острова, которые обязаны быть островами в 867 г. (12 §3.3.2: Танет — C03, Шеппи — C25): точка
+    `island_at` правки не должна быть связана по суше с точкой `mainland_at`. Ошибка останавливает пекаря —
+    иначе грубая сетка тихо «сухопутит» пролив."""
+    bad = []
+    # Проверка на мастер-сетке (200 м) и на сетке пакета (400 м: watermask.png, по которой рисует рендерер).
+    for step, m in ((STEP, sea), (STEP4, _down2(sea.astype(np.float32)) > 0.5)):
+        lab, _ = ndimage.label(~m)
+        for e in edits:
+            if not (e.get("island_at") and e.get("mainland_at")):
+                continue
+            ids = []
+            for p in (e["island_at"], e["mainland_at"]):
+                u, v = C.lonlat_list_to_uv([p])[0]
+                ids.append(int(lab[int(v / step), int(u / step)]))
+            if ids[0] == 0 or ids[1] == 0:
+                bad.append(f"{e['id']} ({step * 1000:.0f} м): контрольная точка попала в море")
+            elif ids[0] == ids[1]:
+                bad.append(f"{e['id']} ({step * 1000:.0f} м): остров связан с большой землёй")
+    if bad:
+        raise SystemExit("MAP-B01 острова 867 г.: " + "; ".join(bad))
+
+
 def run():
     t0 = time.time()
+    from .fetch import verify_cache
+    verify_cache(strict=True)  # MAP-B02: пакет печётся только из кэша, совпавшего с fetch.lock.json
     os.makedirs(OUT, exist_ok=True)
     pmask = C.polygon_mask_factory(STEP, 2)
 
@@ -72,9 +120,12 @@ def run():
     edits = C.map_file("coast_edits")
     for e in edits:
         e["polygon_uv"] = C.lonlat_list_to_uv(e["polygon"])
-    sea, extra = H.sea_mask(dem, edits, pmask)
+        if e.get("channel"):
+            e["channel_uv"] = C.lonlat_list_to_uv(e["channel"])
+    sea, extra = H.sea_mask(dem, edits, pmask, C.line_mask_factory(STEP, 2))
     for e in edits:
         e["_mask"] = extra["edit_masks"][e["id"]]
+    _check_islands(sea, edits)
     lakes = extra["lakes"]
     # Ямы DEM на суше (артефакты плиток: карьеры, водохранилища с отрицательными отметками) — заполняются
     # ближайшей нормальной отметкой суши, иначе светотень даёт «кляксы».
@@ -202,6 +253,7 @@ def run():
     Image.fromarray(np.clip(128 + sdf4 * 8.0, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "coast_sdf.png"), optimize=True)
     cid = county_id_raster(counties, dem4.shape, STEP4, sea4)
     Image.fromarray(cid).save(os.path.join(OUT, "counties_id.png"), optimize=True)
+    _report_site_placement(sites, counties, cid, sea4)
     for n in ("heightmap16.png", "hillshade.png", "watermask.png", "coast_sdf.png", "counties_id.png"):
         files[n] = os.path.join(OUT, n)
 
@@ -261,6 +313,8 @@ def run():
                         "UK terrain © Environment Agency 2015. Made with Natural Earth. Графства: ONS, OGL v3.0; contains OS data "
                         "© Crown copyright and database right. Pleiades, CC BY 3.0."),
         "generator": "tools/map-baker (python3 tools/map-baker/bake.py bake)",
+        # отпечаток исходников: SHA-256 замка tools/map-baker/fetch.lock.json (ревизии и хэши всех 481 файла кэша)
+        "sources_lock_sha256": _lock_digest(),
     }
     write_json(os.path.join(OUT, "manifest.json"), manifest, compact=False)
     total = sum(v["bytes"] for v in manifest["files"].values())
@@ -282,6 +336,15 @@ def county_id_raster(counties, shape, step, sea):
             for h in p.interiors:
                 d.polygon([(x / step, y / step) for x, y in h.coords], fill=0)
     a = np.asarray(img).copy()
+    # Суша без графства у края полигона 1961 г. (берег, возвращённый правками IX в. — Реколвер; приливная
+    # Темза, вырезанная из слоя BFC, — Челси) получает ближайшее графство в пределах 2 км: иначе касание
+    # такой суши «проваливается» мимо шира.
+    gap = (a == 0) & ~sea
+    if gap.any():
+        dist, idx = ndimage.distance_transform_edt(a == 0, return_indices=True)
+        near = a[tuple(idx)]
+        fill = gap & (dist * step <= 2.0)
+        a[fill] = near[fill]
     a[sea] = 0
     return a
 
@@ -305,7 +368,7 @@ def shires_json(counties, edges, realms):
         unit = (meta.get("unit") or {}).get("867", "")
         period = unit.split(" (")[0] if unit else None
         out.append({
-            "id": c["id"], "realm": c["realm"], "unit": period, "unit_ru": L.translit_ang(period) if period and not period.startswith(("Gwynedd", "Powys", "Seisyllwg", "Cerniu")) else period,
+            "id": c["id"], "realm": c["realm"], "unit": period, "unit_ru": L.translit_period(period) if period else period,
             "rel_unit": c["unit"], "rel_boundary": c["boundary"], "polys": _rings(c["geom"]),
         })
     return {
@@ -351,7 +414,7 @@ def build_labels(counties, realms, rivers, lc_items, per_item, sites, sea):
         else:
             pos = [(cx, cy)]
         for txt, (x, y) in zip(parts, pos):
-            ru = L.translit_ang(txt) if not txt.startswith(("Gwynedd", "Powys", "Seisyllwg", "Cerniu")) else txt
+            ru = L.translit_period(txt)
             out.append({"id": f"lbl.{c['id']}.{txt}", "kind": "county", "text": ru, "period": txt, "auto": True,
                         "at": [round(x, 2), round(y, 2)], "lod": [1, 2], "prio": 80, "county": c["id"]})
     # реки
