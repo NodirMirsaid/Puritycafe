@@ -931,7 +931,9 @@ namespace MK.Sim.Roleplay
 
             if (!ownChronicle && d.Historical && d.Episode)
             {
-                string text = o.AsHistory ? d.TitleRu + ": " + o.LabelRu : d.TitleRu + ": " + o.LabelRu;
+                // Летопись говорит прозой (18 §11.4): «Этельред решил: «Назвать Альфреда „вторым“ перед витаном»» — как в исходе Вести.
+                string text = Rp.NameOf(w, owner) + (w.Characters.Contains(owner) && w.Characters.Get(owner).IsFemale ? " решила: «" : " решил: «")
+                    + o.LabelRu.Replace("«", "„").Replace("»", "“") + "»";
                 w.RpLog.Annal(w.Date, owner, CharacterId.None, text, o.AsHistory, !o.AsHistory && HasHistoryOption(d), 2, d.Key, Rp.ReignNo(w));
             }
         }

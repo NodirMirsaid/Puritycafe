@@ -323,6 +323,34 @@ namespace MK.Sim.Roleplay
             return m.Valence >= 0 ? "в " + year + " ты сделал ему добро" : "в " + year + " ты его обидел";
         }
 
+        /// <summary>
+        /// Text of a memory with the reason of a free memory read from its source «Весть» (<c>reason_ru</c>, the holder's own words):
+        /// «в 867 — «Брат назвал меня вторым при троне»». View text only, never hashed.
+        /// </summary>
+        public static string MemoryText(World w, MemoryRow m)
+        {
+            string? reason = FreeReason(w, m);
+            return reason == null ? MemoryText(m) : "в " + m.Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture) + " — «" + reason + "»";
+        }
+
+        /// <summary>The <c>reason_ru</c> of a free memory's source term (null for catalogue memories or when the source is gone).</summary>
+        public static string? FreeReason(World w, MemoryRow m)
+        {
+            if (w is null || m is null || m.Kind != MemoryRow.FreeKind || m.SrcEvent == 0)
+            {
+                return null;
+            }
+
+            MK.Sim.Events.EventDef? d = w.EventCatalog.Find(m.SrcEvent);
+            if (d == null || m.SrcOption >= d.Options.Count || m.SrcTerm >= d.Options[m.SrcOption].Effects.Count)
+            {
+                return null;
+            }
+
+            string? r = d.Options[m.SrcOption].Effects[m.SrcTerm].Str("reason_ru");
+            return string.IsNullOrWhiteSpace(r) ? null : r.Trim().TrimEnd('.');
+        }
+
         // ------------------------------------------------------------------ discord, integrity, experience (18 §3.3, §4)
 
         /// <summary>Discord level 0..3 of a stress value.</summary>

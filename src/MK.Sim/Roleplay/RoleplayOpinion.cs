@@ -219,7 +219,7 @@ namespace MK.Sim.Roleplay
                     }
 
                     left -= v;
-                    into.Add(new OpinionReason(7, v, "Помнит: " + Rp.MemoryText(mem[i]), mem[i]));
+                    into.Add(new OpinionReason(7, v, "Помнит: " + Rp.MemoryText(w, mem[i]), mem[i]));
                 }
             }
 

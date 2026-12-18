@@ -274,12 +274,12 @@ namespace MK.Sim.Roleplay
             inner.Integrity = 50;
             if (old.IsNone)
             {
-                w.RpLog.Annal(w.Date, now, now, "Начало летописи: правит " + Rp.NameOf(w, now), false, false, 1, 0, reign.Number);
+                w.RpLog.Annal(w.Date, now, now, Rp.NameOf(w, now) + (w.Characters.Get(now).IsFemale ? " открыла" : " открыл") + " летопись рода", false, false, 1, 0, reign.Number);
                 return;
             }
 
             Inherit(w, old, now);
-            w.RpLog.Annal(w.Date, now, now, "Правление " + Rp.NameOf(w, now) + " началось", false, false, 3, 0, reign.Number);
+            w.RpLog.Annal(w.Date, now, now, Rp.NameOf(w, now) + (w.Characters.Get(now).IsFemale ? " приняла" : " принял") + " власть над родом", false, false, 3, 0, reign.Number);
             w.RpLog.Toast(w.Date, "who_now", "Кто вы теперь: " + Rp.NameOf(w, now), now);
         }
 

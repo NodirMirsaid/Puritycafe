@@ -458,7 +458,7 @@ namespace MK.Play
             Emit(step, "death", o =>
             {
                 o.Prop("title", "Смерть правителя").Prop("role", "правитель").Prop("who", H(dead.Packed)).Prop("whoName", Name(dead))
-                    .Prop("text", Name(dead) + (female ? " скончалась" : " скончался") + " в возрасте " + Ru.Years(age) + ". Власть наследует " + Name(heir) + ".")
+                    .Prop("text", Name(dead) + (female ? " скончалась" : " скончался") + " в возрасте " + Ru.YearsGen(age) + ". Власть наследует " + Name(heir) + ".")
                     .Prop("heir", H(heir.Packed)).Prop("heirName", Name(heir)).Prop("age", age).Prop("counties", counties)
                     .Prop("gold", World.Rulers.Contains(heir) ? World.Rulers.Get(heir).Gold : Fx.Zero, 0)
                     .Prop("wars", CountWars(heir)).Prop("handover", true);

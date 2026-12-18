@@ -106,7 +106,7 @@ export async function openCharacter(rp, id) {
     toYou = section('Что он думает о вас'.replace('он', p.sex === 'f' ? 'она' : 'он'),
       h('ul', { class: 'rp-reasons' }, top.map((r) => h('li', { class: r.memory ? 'is-memory' : '' },
         r.memory && r.memory.date ? h('span', { class: 'rp-reasons__year' }, String(r.memory.date).slice(1, 4)) : h('span', { class: 'rp-reasons__dot' }),
-        h('span', { class: 'rp-reasons__t' }, (r.textRu || '').replace(/^Помнит: в \d+ /, 'Помнит: ')), h('b', { class: r.v > 0 ? 'mk-good' : 'mk-bad' }, signed(r.v))))),
+        h('span', { class: 'rp-reasons__t' }, (r.textRu || '').replace(/^Помнит: в \d+ (— )?/, 'Помнит: ')), h('b', { class: r.v > 0 ? 'mk-good' : 'mk-bad' }, signed(r.v))))),
       h('button', { class: 'rp-link rp-link--more', type: 'button', onclick: (e) => openOpinion(api, p.id, rp.playerId(), e.currentTarget) }, 'Все причины и Зарубки →'));
   }
   const wants = !self && (c.wants || c.occasion) ? h('div', { class: 'rp-wants' },

@@ -4,8 +4,8 @@ import { h, mk, icon, portrait, traitMedal, stone, pushLayer, head } from './cor
 
 const ROM = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
 const roman = (n) => ROM.reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
-// «В этот год …»: заглавную букву не трогаем — строка Летописи обычно начинается с имени.
-const sentence = (t) => (/^В этот год/.test(t) ? t : 'В этот год ' + t);
+// «В этот год …»: строка с имени остаётся с заглавной, прочие (lowerFirst от хоста: «Король не встал…») — со строчной.
+const sentence = (t, lower) => (/^В этот год/.test(t) ? t : 'В этот год ' + (lower ? t.charAt(0).toLowerCase() + t.slice(1) : t));
 
 function annalsPage(q) {
   const page = h('div', { class: 'rp-book__page rp-annals' });
@@ -13,7 +13,7 @@ function annalsPage(q) {
     const block = h('section', { class: 'rp-year' },
       h('h3', { class: 'rp-year__n' }, h('span', { class: 'rp-year__rom' }, roman(y.year)), h('span', { class: 'rp-year__ar' }, String(y.year))));
     y.lines.forEach((l, i) => {
-      const text = i === 0 ? sentence(l.textRu) : l.textRu;
+      const text = i === 0 ? sentence(l.textRu, l.lowerFirst) : l.textRu;
       block.append(h('div', { class: `rp-entry${l.asHistory === true ? ' is-as' : l.asHistory === false ? ' is-else' : ''}` },
         i === 0 ? mk.illum(text, { style: 'wessex', year: y.year, lines: 2, animate: false, cls: 'rp-entry__text' }) : h('p', { class: 'rp-entry__text' }, text),
         l.marginRu ? h('aside', { class: 'rp-entry__margin' }, h('b', {}, l.marginRu), l.noteRu ? h('small', {}, l.noteRu) : null) :

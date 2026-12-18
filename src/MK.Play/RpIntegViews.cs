@@ -479,8 +479,35 @@ namespace MK.Play
             return level >= 3 ? 1000 : RpMath.Clamp((stress - level * 100) * 10, 0, 1000);
         }
 
-        /// <summary>The reply of the main actor (18 §11.1): by the situation and the actor's opinion — [ИГРА] lines.</summary>
-        private string ReplyRu(string? situation, int opinion, bool female)
+        // Opening lines of the main actor by his deepest trait (18 §11.1, situation «ask»): [ИГРА] game lines, no person is quoted.
+        // Two per trait, warm and cold; the plain court line is the fallback.
+        private static readonly Dictionary<string, (string Warm, string Cold)> TraitOpening = new Dictionary<string, (string, string)>(StringComparer.Ordinal)
+        {
+            ["tr.bold"] = ("Государь, дело не терпит робости — выслушай.", "Скажу прямо, государь, я не из пугливых."),
+            ["tr.timid"] = ("Прости, государь, что тревожу… но больше не к кому.", "Я бы не пришёл, государь, если бы мог промолчать."),
+            ["tr.openhanded"] = ("Государь, я не за себя прошу — за людей.", "Я своё отдал, государь. Теперь твоё слово."),
+            ["tr.miserly"] = ("Государь, тут счёт, и счёт немалый.", "Дело денежное, государь, а серебро любит тишину."),
+            ["tr.meek"] = ("Если позволишь, государь, одно слово.", "Не гневайся, государь, я коротко."),
+            ["tr.irascible"] = ("Государь, кровь кипит — выслушай, пока не поздно!", "Довольно ждать, государь. Решай."),
+            ["tr.straight"] = ("Скажу как есть, государь, ты знаешь, я не лукавлю.", "Правду, государь, хоть она тебе и не по сердцу."),
+            ["tr.sly"] = ("Государь, есть дело — с глазу на глаз.", "Ты ведь хочешь знать, что говорят за твоей спиной, государь?"),
+            ["tr.industrious"] = ("Государь, я уже всё обдумал — нужен лишь твой ответ.", "Работа стоит, государь, пока ты молчишь."),
+            ["tr.idle"] = ("Государь, дело пустяшное, но решать тебе.", "Меня послали, государь, — я и пришёл."),
+            ["tr.clement"] = ("Государь, тут нужна милость — и твоя рука.", "Пожалей людей, государь, если не меня."),
+            ["tr.pitiless"] = ("Государь, тут надо рубить, а не гладить.", "Мягкость здесь не поможет, государь."),
+            ["tr.modest"] = ("Я человек малый, государь, но дело большое.", "Не обо мне речь, государь."),
+            ["tr.haughty"] = ("Государь, моему роду есть что сказать.", "Я не привык просить, государь. Но выслушай."),
+            ["tr.devout"] = ("Мир тебе, государь. Я пришёл по делу Божьему и людскому.", "Подумай о душе, государь, прежде чем ответить."),
+            ["tr.doubter"] = ("Государь, я спрошу то, что другие боятся спросить.", "Не всё так, как говорят, государь."),
+            ["tr.sociable"] = ("Государь! Весь зал уже знает — теперь узнай и ты.", "Все шепчутся, государь, а скажу один я."),
+            ["tr.solitary"] = ("Государь, я пришёл один и скажу коротко.", "Мне бы не стоять здесь, государь, но дело зовёт."),
+        };
+
+        /// <summary>
+        /// The reply of the main actor (18 §11.1): by the situation, the actor's deepest trait and his opinion — [ИГРА] lines.
+        /// The plain «ask» line is coloured by the trait so two Вести in a row do not open with the same words.
+        /// </summary>
+        private string ReplyRu(string? situation, int opinion, bool female, CharacterId actor = default)
         {
             bool warm = opinion > 10, cold = opinion < -10;
             switch (situation)
@@ -496,8 +523,41 @@ namespace MK.Play
                 case "threat":
                     return cold ? "Подумай, прежде чем отвечать." : "Беда у порога, государь. Что прикажешь?";
                 default:
+                    string? trait = DeepestTraitId(actor);
+                    if (trait != null && TraitOpening.TryGetValue(trait, out (string Warm, string Cold) line))
+                    {
+                        return cold ? line.Cold : line.Warm;
+                    }
+
                     return warm ? "Государь, я пришёл к тебе с делом — выслушай." : cold ? "Ответь мне прямо, государь." : "Государь, дело ждёт твоего слова.";
             }
+        }
+
+        /// <summary>Catalogue id of the deepest trait of <paramref name="c"/> (first slot on a tie); null without personality.</summary>
+        private string? DeepestTraitId(CharacterId c)
+        {
+            if (c.IsNone)
+            {
+                return null;
+            }
+
+            PersonalityRow? p = World.Roleplay.PersonalityOf(c);
+            if (p == null)
+            {
+                return null;
+            }
+
+            int best = -1, depth = 0;
+            for (int s = 0; s < 3; s++)
+            {
+                if (p.Trait[s] != PersonalityRow.NoTrait && p.Depth(s) > depth)
+                {
+                    best = s;
+                    depth = p.Depth(s);
+                }
+            }
+
+            return best < 0 ? null : World.RpContent.Traits.IdOf(p.Trait[best]);
         }
 
         private string OutcomeReplyRu(EventOptionDef opt, int opinion)

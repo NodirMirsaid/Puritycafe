@@ -20,7 +20,9 @@ export const dateRu = (iso) => { const m = /^(\d{3,4})-(\d\d)-(\d\d)/.exec(iso |
 // Источники Вестей: читаемое имя вместо ID (content/sources.yaml)
 const SOURCES = { 'src.asc': '«Англосаксонская хроника»', 'src.asser': 'Ассер, «Жизнь короля Альфреда»', 'src.burghal_hidage': 'Бургальная роспись', 'src.hill_rumble1996': 'Hill & Rumble 1996' };
 const srcRu = (s) => String(s).replace(/src\.[a-z0-9_]+/g, (id) => SOURCES[id] || id);
-const ageRu = (f) => (f.alive ? num(f.age) + ' лет' : f.age > 0 && f.age < 120 ? '† в ' + num(f.age) + ' лет' : '†');
+// «год / года / лет» и родительный после «в»: «в 61 год», «в 22 года».
+const yrs = (n) => { const a = Math.abs(n) % 100, b = a % 10; return num(n) + (a > 10 && a < 20 ? ' лет' : b === 1 ? ' год' : b >= 2 && b <= 4 ? ' года' : ' лет'); };
+const ageRu = (f) => (f.alive ? yrs(f.age) : f.age > 0 && f.age < 120 ? '† в ' + yrs(f.age) : '†');
 
 export const AUTO_KINDS = [
   ['АП1', 'event', 'Весть ждёт решения', true], ['АП2', 'war_declared', 'Нам объявили войну'], ['АП3', null, 'Крамола (пока не моделируется)'],
@@ -233,7 +235,7 @@ export const SHEETS = {
     if (q.player) acts.push(btn('Сваха: женить наследника', 'open', { sheet: 'matchmaker', target: '' }, ''));
     if (acts.length) body += section('Дела', acts.join(''));
     if (q.titles && q.titles.length) body += section('Титулы', '<ul class="list">' + q.titles.map((t) => `<li>${t.tier === 1 ? link(t.name, 'county', t.id) : esc(t.name)}</li>`).join('') + '</ul>');
-    return { title: q.name + (q.player ? ' (вы)' : ''), sub: (q.title || '') + (q.alive ? ' · ' + q.age + ' лет' : ''), face: portrait(q, 72, q.alive ? 'calm' : 'grief'), body };
+    return { title: q.name + (q.player ? ' (вы)' : ''), sub: (q.title || '') + (q.alive ? ' · ' + yrs(q.age) : ''), face: portrait(q, 72, q.alive ? 'calm' : 'grief'), body };
   },
 
   async court() {
@@ -485,12 +487,17 @@ export const WINDOWS = {
     if (!e.handover) return WINDOWS.generic(e);
     const acc = await S.host.query('accession', {}).catch(() => null);
     const heir = await S.host.query('character', {});
-    const html = acc && !acc.error ? `<dl class="kv">${row('Правил', num(acc.years) + ' лет')}${row('Наследник', esc(acc.newRulerName) + ', ' + num(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}</dl>${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
+    const html = acc && !acc.error ? `<dl class="kv">${row('Правил', yrs(acc.years))}${row('Наследник', esc(acc.newRulerName) + ', ' + yrs(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}</dl>${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
     const el = win('Смерть правителя · ' + (e.date || ''), e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html, actions: btn('Продолжить правление: ' + (e.heirName || heir.name), S.rp ? 'rp-succeed' : 'win-close', { target: e.heir || '', auto: 1 }, 'primary') }, 'bad');
     el.insertAdjacentHTML('afterbegin', '');
     const face = document.createElement('div');
     face.style.cssText = 'display:flex;gap:12px;align-items:center;margin:6px 0';
-    face.innerHTML = medallion(heir, 72) + `<div><b style="font:700 18px/22px var(--font-display)">${esc(heir.name)}</b><br><small>${esc(heir.title || '')}, ${num(heir.age)} лет</small></div>`;
+    // Окно смерти говорит об ушедшем: его портрет (траурный), годы — и стрелка к тому, кто примет власть.
+    const dead = e.who ? await S.host.query('character', { id: e.who }).catch(() => null) : null;
+    face.innerHTML = dead && !dead.error
+      ? medallion(dead, 72) + `<div style="flex:1"><b style="font:700 18px/22px var(--font-display)">${esc(dead.name)} †</b><br><small>${esc(dead.born ? dead.born + '–' : '')}${esc(String((e.date || '').match(/\d{3,4}$/) || ''))}</small></div>`
+        + `<div style="text-align:center;font-size:12px;line-height:14px">→<br>${medallion(heir, 44)}<br><small>${esc(heir.name)}</small></div>`
+      : medallion(heir, 72) + `<div><b style="font:700 18px/22px var(--font-display)">${esc(heir.name)}</b><br><small>${esc(heir.title || '')}, ${yrs(heir.age)}</small></div>`;
     el.querySelector('.win__title').after(face);
     return el;
   },

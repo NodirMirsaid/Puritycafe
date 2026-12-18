@@ -1065,7 +1065,7 @@ namespace MK.Play
                 .Prop("kickerRu", kicker).Prop("daysLeft", Math.Max(0, inst.Expires.Days - w.Date.Days)).Prop("defaultOption", d.DefaultOption).Prop("situation", d.Situation);
             if (actors.Count > 0 && !string.IsNullOrEmpty(d.Situation))
             {
-                o.Prop("replyRu", ReplyRu(d.Situation, mainOpinion, mainFemale)).Prop("replyKindRu", "игровая реплика");
+                o.Prop("replyRu", ReplyRu(d.Situation, mainOpinion, mainFemale, actors[0].Who)).Prop("replyKindRu", "игровая реплика");
             }
 
             o.Key("actors").Arr();
@@ -1232,11 +1232,13 @@ namespace MK.Play
                 string text;
                 if (m.Holder == pre)
                 {
-                    text = Name(pre) + " помнил: " + StripYear(Rp.MemoryText(m));
+                    text = Name(pre) + " помнил: " + StripYear(Rp.MemoryText(w, m));
                 }
                 else
                 {
-                    text = MemoryToYouRu(m, Name(pre));
+                    // Своя Зарубка из Вести — словами самого правителя («Брат назвал меня вторым при троне»).
+                    string? own = Rp.FreeReason(w, m);
+                    text = own != null ? "«" + own + "»" : MemoryToYouRu(m, Name(pre));
                 }
 
                 o.Obj().Prop("dateRu", m.Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)).Prop("textRu", text).Prop("valence", (int)m.Valence).End();
@@ -1357,7 +1359,7 @@ namespace MK.Play
 
             int sp = t.IndexOf(' ', 2);
             return sp > 2 && int.TryParse(t.AsSpan(2, sp - 2), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _)
-                ? t.Substring(sp + 1)
+                ? (t.Substring(sp + 1).StartsWith("— ", StringComparison.Ordinal) ? t.Substring(sp + 3) : t.Substring(sp + 1))
                 : t;
         }
 
@@ -1453,9 +1455,8 @@ namespace MK.Play
         private void RpAnnals(JsonOut o, int from, int to)
         {
             List<AnnalLine> lines = World.RpLog.Annals;
-            o.Obj().Key("years").Arr();
-            int year = int.MinValue;
-            for (int i = lines.Count - 1; i >= 0; i--)
+            var shown = new List<AnnalLine>();
+            for (int i = 0; i < lines.Count; i++)
             {
                 AnnalLine l = lines[i];
                 if (l.Date.Year < from || l.Date.Year > to)
@@ -1470,27 +1471,56 @@ namespace MK.Play
                     continue;
                 }
 
-                if (l.Date.Year != year)
-                {
-                    if (year != int.MinValue)
-                    {
-                        o.End().End();
-                    }
-
-                    year = l.Date.Year;
-                    o.Obj().Prop("year", year).Key("lines").Arr();
-                }
-
-                o.Obj().Prop("textRu", l.TextRu).Prop("asHistory", l.AsHistory).Prop("marginRu", l.AsHistory ? "как было" : l.Differs ? "иначе, чем было" : null)
-                    .Prop("weight", l.Weight).Prop("ruler", H(l.Ruler.Packed)).Prop("date", l.Date.ToString()).End();
+                shown.Add(l);
             }
 
-            if (year != int.MinValue)
+            // Имена людей: строка, что начинается с имени, остаётся с заглавной после «В этот год …», прочие — со строчной.
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (CharacterId c in World.Characters)
             {
+                string n = Name(c);
+                int sp = n.IndexOf(' ');
+                names.Add(sp > 0 ? n.Substring(0, sp) : n);
+            }
+
+            // Годы — от последнего к первому; внутри года — по порядку дней, как пишет летописец.
+            o.Obj().Key("years").Arr();
+            int end = shown.Count;
+            while (end > 0)
+            {
+                int year = shown[end - 1].Date.Year;
+                int begin = end - 1;
+                while (begin > 0 && shown[begin - 1].Date.Year == year)
+                {
+                    begin--;
+                }
+
+                o.Obj().Prop("year", year).Key("lines").Arr();
+                for (int i = begin; i < end; i++)
+                {
+                    AnnalLine l = shown[i];
+                    string first = FirstWord(l.TextRu);
+                    o.Obj().Prop("textRu", l.TextRu).Prop("asHistory", l.AsHistory).Prop("marginRu", l.AsHistory ? "как было" : l.Differs ? "иначе, чем было" : null)
+                        .Prop("weight", l.Weight).Prop("ruler", H(l.Ruler.Packed)).Prop("date", l.Date.ToString())
+                        .Prop("lowerFirst", first.Length > 0 && !names.Contains(first)).End();
+                }
+
                 o.End().End();
+                end = begin;
             }
 
             o.End().End();
+        }
+
+        private static string FirstWord(string t)
+        {
+            int n = 0;
+            while (n < t.Length && (char.IsLetter(t[n]) || t[n] == '-'))
+            {
+                n++;
+            }
+
+            return t.Substring(0, n);
         }
 
         private void RpRulerPage(JsonOut o, CharacterId ruler)
