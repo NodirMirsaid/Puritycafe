@@ -1,3 +1,4 @@
+// УСТАРЕЛО: снимки превью первой сборки из временного каталога (см. _build/README.md).
 const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path');
 const P='/tmp/claude-0/s/824993430776/scratchpad/ds/project'; const R='/tmp/claude-0/s/824993430776/scratchpad/dsbuild/render';
 const only=process.argv.slice(2); const theme=process.env.THEME||'base';

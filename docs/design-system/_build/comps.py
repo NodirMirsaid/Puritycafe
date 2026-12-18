@@ -1,4 +1,5 @@
 import os, sys, json
+# УСТАРЕЛО: используется только build.py (см. _build/README.md); пути — временные каталоги первой сборки.
 sys.path.insert(0, '/tmp/claude-0/s/824993430776/scratchpad/dsbuild')
 OUT = '/tmp/claude-0/s/824993430776/scratchpad/ds/project/components'
 MAP = open('/tmp/claude-0/s/824993430776/scratchpad/dsbuild/bi_map.txt').read()

@@ -1,32 +1,42 @@
-<!-- @dsCard group="Действия" height=250 -->
+<!-- @dsCard group="Действия" height=560 -->
 <!doctype html>
 <html lang="ru">
 <head><meta charset="utf-8"><title>Button — превью</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../../tokens.css">
-<link rel="stylesheet" href="../bundle.css"></head>
-<body style="margin:0">
-<div class="mk-stage mk-sheet">
+<link rel="stylesheet" href="../bundle.css">
+</head>
+<body style="margin:0;background:var(--bg-binding)">
+<div class="mk-stage mk-vellum" style="min-height:0;box-shadow:none">
  <div class="mk-col">
   <div class="mk-row">
    <button class="mk-btn mk-btn--primary"><i class="mk-i mk-i--seal mk-btn__seal" aria-hidden="true"></i>Созвать знамёна</button>
-   <button class="mk-btn mk-btn--secondary">Предложить брак</button>
+   <button class="mk-btn mk-btn--gilded">Предложить брак</button>
+   <button class="mk-btn mk-btn--secondary">Летопись</button>
    <button class="mk-btn mk-btn--tertiary">Почему такой шанс</button>
    <button class="mk-btn mk-btn--danger">Отречься</button>
    <button class="mk-btn mk-btn--secondary mk-btn--icon" aria-label="Закрыть"><i class="mk-i mk-i--close" aria-hidden="true"></i></button>
   </div>
   <div class="mk-row">
    <button class="mk-btn mk-btn--primary is-pressed"><i class="mk-i mk-i--seal mk-btn__seal" aria-hidden="true"></i>Нажато</button>
-   <button class="mk-btn mk-btn--secondary is-focus">Фокус</button>
+   <button class="mk-btn mk-btn--gilded is-focus">Фокус</button>
    <div><button class="mk-btn mk-btn--secondary" disabled><i class="mk-i mk-i--lock mk-i--20" aria-hidden="true"></i>Объявить войну</button><span class="mk-btn__reason">Нужно 150 престижа (есть 90)</span></div>
+  </div>
+  <div class="mk-col" style="max-width:340px">
+   <button class="mk-btn mk-btn--gilded mk-btn--sealed mk-btn--block"><span class="mk-seal" aria-hidden="true">I</span>Скрепить договор печатью</button>
   </div>
  </div>
 </div>
 <div class="mk-stage mk-binding" style="min-height:0">
  <div class="mk-row">
   <button class="mk-btn mk-btn--primary"><i class="mk-i mk-i--seal mk-btn__seal" aria-hidden="true"></i>Начать правление</button>
-  <button class="mk-btn mk-btn--secondary">Летопись</button>
+  <button class="mk-btn mk-btn--gilded">Летопись</button>
+  <button class="mk-btn mk-btn--secondary">Держава</button>
   <button class="mk-btn mk-btn--tertiary">Подробнее</button>
   <button class="mk-btn mk-btn--danger">Отступить</button>
+ </div>
+ <div class="mk-col" style="width:100%;max-width:340px">
+  <button class="mk-btn mk-btn--gilded mk-btn--sealed mk-btn--block"><span class="mk-seal" aria-hidden="true">Л</span>Скрепить грамоту</button>
  </div>
 </div>
 </body>

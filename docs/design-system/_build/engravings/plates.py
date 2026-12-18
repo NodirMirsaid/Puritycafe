@@ -18,4 +18,12 @@ PLATES = {
     'tail-quill': ('ornaments', 'tail_quill'),
     'tail-longship': ('ornaments', 'tail_longship'),
     'tail-vine': ('ornaments', 'tail_vine'),
+    'vg-tiding': ('vignettes', 'tiding'),
+    'vg-deed': ('vignettes', 'deed'),
+    'vg-plot': ('vignettes', 'plot'),
+    'vg-council': ('vignettes', 'council'),
+    'vg-martial': ('vignettes', 'martial'),
+    'vg-people': ('vignettes', 'people'),
+    'vg-legacy': ('vignettes', 'legacy'),
+    'vg-omen': ('vignettes', 'omen'),
 }
