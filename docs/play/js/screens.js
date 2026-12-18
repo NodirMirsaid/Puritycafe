@@ -371,7 +371,7 @@ export const SHEETS = {
     let body = section('Когда останавливать время', '<table class="tbl tbl--set">' + AUTO_KINDS.filter(([, k]) => k).map(([, k, n, locked]) => `<tr><td>${esc(n)}</td><td>${seg(k, locked)}</td></tr>`).join('') + '</table><p class="note">Весть, которая ждёт решения, и смерть правителя всегда останавливают время: без вашего решения оно не идёт.</p>');
     let manual = null;
     try { manual = JSON.parse(localStorage.getItem('mk.play.save.manual.v1') || 'null'); } catch (e) { manual = null; }
-    body += section('Партия', `<p class="note">Уэссекс, 867 · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Игра сама сохраняется на каждой паузе.</p>`
+    body += section('Партия', `<p class="note">Уэссекс, 867 · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Игра сама сохраняется: на каждой паузе, после каждого приказа и раз в полминуты, пока идёт время.</p>`
       + btn('Сохранить сейчас', 'save', {}, 'primary', manual && manual.date ? 'ваше сохранение сейчас — ' + dateRu(manual.date) : 'запомнить этот день, чтобы потом к нему вернуться')
       + btn(manual && manual.date ? 'Вернуться к ' + dateRu(manual.date) : 'Вернуться к сохранению', 'load', {}, '', manual ? 'всё, что было после, пропадёт' : 'сначала «Сохранить сейчас»', !manual)
       + btn('Новая игра', 'new-game', {}, 'danger')

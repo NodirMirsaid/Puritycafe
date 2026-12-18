@@ -140,7 +140,7 @@ async function bootRp() {
     // иначе лист правителя после «Поклясться» пишет «Цель жизни не названа». Решение Вести — своим чередом.
     const host = {
       query: (v, a) => S.host.query(v, a), forecast: (k, a) => S.host.forecast(k, a),
-      async submit(cmd) { const r = await S.host.submit(cmd); if (r && r.status === 'queued' && !NO_STEP.has(cmd.kind)) await applyNow(); return r; },
+      async submit(cmd) { const r = await S.host.submit(cmd); if (r && r.status === 'queued') { S.orders = (S.orders || 0) + 1; if (!NO_STEP.has(cmd.kind)) await applyNow(); if (!S.running) autosave(false); } return r; },
     };
     const rp = await createRp({ host, mode: 'live', plateFor, toastSink: (t, tone) => toast(t, tone) });
     if (!rp.available) return;
@@ -266,6 +266,7 @@ function applyState(st) {
   }
   if (st.paused) setRunning(false);
   if ((st.events || []).some((e) => e.kind === 'year')) autosave(true);
+  else if (S.running) autosave(false); // пока часы идут — не чаще раза в 30 с
   const now = performance.now();
   if (now - S.adviceAt > (S.running ? 1500 : 600)) refreshAdvice(false);
   if (S.sheet && now - S.sheetAt > 1200 && !S.sheet.noRefresh) refreshSheet();
@@ -610,7 +611,9 @@ export async function submit(cmd, okText, opt = {}) {
   try {
     const r = await S.host.submit(cmd);
     if (r.status === 'rejected') { toast(r.reason || 'Сейчас нельзя', 'bad'); return false; }
+    S.orders = (S.orders || 0) + 1;
     const st = NO_STEP.has(cmd.kind) ? null : await applyNow();
+    if (!S.running) autosave(false); // приказ при стоящих часах сохраняется сразу (V-01)
     if (refusalOf(st)) return false; // красный тост «Приказ не исполнен: …» уже показан
     if (!st) S.sheetAt = 0; // часы идут: лист обновится на ближайшем тике
     const willRun = S.running || S.resumeAfter;
@@ -841,12 +844,22 @@ export function confirm2(text, yes = 'Да', no = 'Отмена') {
 }
 function startError(e) { $('#start-status').textContent = 'Ошибка: ' + e.message; console.error(e); }
 
-async function autosave(force) {
-  if (!S.st || !S.host) return;
+// Автосохранение (UAT V-01): «Игра сама сохраняется на каждой паузе» — так и есть. Пока часы идут, пишем не чаще
+// раза в 30 с; как только часы встали (пауза игрока, Весть, приказ при стоящих часах) — пишем всегда, если день или
+// журнал приказов сменились с прошлой записи. Записи идут по очереди, чтобы старая не легла поверх новой.
+let saveChain = Promise.resolve();
+let savedMark = '';
+function autosave(force) {
+  if (!S.st || !S.host) return saveChain;
   const now = performance.now();
-  if (!force && now - S.lastSave < 20000) return;
+  if (!force && S.running && now - S.lastSave < 30000) return saveChain;
+  const mark = S.st.date + '|' + (S.orders || 0);
+  if (!force && mark === savedMark) return saveChain;
   S.lastSave = now;
-  try { localStorage.setItem(SAVE_KEY, await S.host.save()); } catch (e) { /* квота/приватный режим — не мешаем игре */ }
+  saveChain = saveChain.then(async () => {
+    try { localStorage.setItem(SAVE_KEY, await S.host.save()); savedMark = mark; } catch (e) { /* квота/приватный режим — не мешаем игре */ }
+  });
+  return saveChain;
 }
 S.autosave = autosave;
 S.applyState = applyState;
@@ -929,6 +942,7 @@ function bindUi() {
     else if (e.code === 'Escape') { if (S.order) exitOrder(); else if (S.sheet) closeSheet(); }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(true); });
+  window.addEventListener('pagehide', () => { autosave(true); });
   requestAnimationFrame(frame);
 }
 
