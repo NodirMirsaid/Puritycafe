@@ -277,7 +277,7 @@ class Fill:
 class Plate:
     THRESH = (0.10, 0.42, 0.70)
 
-    def __init__(self, w, h, phone_w=390, title='', desc='', light=(1.0, 0.9), spacing=None, seed=1):
+    def __init__(self, w, h, phone_w=390, title='', desc='', light=(1.0, 0.9), spacing=None, seed=1, great=False):
         self.w, self.h = w, h
         self.k = w / phone_w                     # единиц мастера на 1 px телефона
         self.items = []
@@ -289,6 +289,7 @@ class Plate:
         self.hw = [0.52 * self.k, 0.68 * self.k, 0.86 * self.k]
         self.ow = [1.2 * self.k, 1.5 * self.k, 1.9 * self.k]
         self.washes = []
+        self.great = great                      # лист Великого момента: можно золото (≤ 2 предмета)
         self.ambient = None                     # общий световой режим: (x, y) → добавка к тону
         self.halo = 1.4 * self.k                # белый зазор у контура переднего плана, px телефона
 
@@ -309,6 +310,24 @@ class Plate:
         if rings and isinstance(rings[0][0], (int, float)):
             rings = [rings]
         self.washes.append((rings, pigment, opacity, seed, spread))
+
+    def _ruled_washes(self):
+        """Правила раскраски README: прозрачность 25–45 %; золото — только на листах
+        Великих моментов и не больше двух предметов; не больше трёх пигментов
+        (остаются самые крупные по площади, золото — в счёт трёх)."""
+        out, gold = [], 0
+        for rings, pig, op, seed, spread in self.washes:
+            if pig == 'gold':
+                if not self.great or gold >= 2:
+                    continue
+                gold += 1
+            out.append((rings, pig, round(clamp(op, 0.25, 0.45), 2), seed, spread))
+        area = {}
+        for rings, pig, *_ in out:
+            area[pig] = area.get(pig, 0) + sum(abs(polyarea(r)) for r in rings)
+        rest = sorted((p for p in area if p != 'gold'), key=lambda p: -area[p])
+        keep = set(rest[:2] + ['gold']) if 'gold' in area else set(rest[:3])
+        return [w for w in out if w[1] in keep]
 
     # ─── построение ───
     def _tone(self, s, x, y):
@@ -599,9 +618,10 @@ class Plate:
                  + PIG_CSS +
                  '</style>')
         # раскраска — отдельный слой, видим только по #wash
-        if self.washes:
+        washes = self._ruled_washes()
+        if washes:
             o.append('<g id="wash" class="L w">')
-            for rings, pig, op, seed, spread in self.washes:
+            for rings, pig, op, seed, spread in washes:
                 d = ''
                 for ring in rings:
                     rr = jitter(ring, spread * self.k * 0.5, seed)
@@ -648,6 +668,9 @@ def frange(a, b, s):
     while x <= b:
         yield x
         x += s
+
+def polyarea(r):
+    return 0.5 * sum(r[i][0] * r[(i + 1) % len(r)][1] - r[(i + 1) % len(r)][0] * r[i][1] for i in range(len(r)))
 
 def polylen(p):
     return sum(dist(a, b) for a, b in zip(p, p[1:]))

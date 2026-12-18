@@ -34,8 +34,8 @@ def plate():
         figure(P, x, yf - H * 0.02, H, f=1, seated=True, cloak=True, beard=True, seed=50 + i, depth=clamp(z * 0.5), tone=0.33,
                arm_f=(40, 80), cloak_wash='verdigris' if i == 2 else None)
     # престол и король справа
-    throne(P, 1230, 860, 330, 560, f=-1, tone=0.42)
-    figure(P, 1225, 848, 600, f=-1, seated=True, robe=True, crown='band', cloak=True, beard=True, arm_f=(60, 100), arm_b=(30, 70),
+    throne(P, 1230, 860, 330, 560, f=-1, tone=0.34)
+    figure(P, 1225, 848, 600, f=-1, seated=True, robe=True, crown='band', cloak=True, beard=True, arm_f=(30, 62), arm_b=(30, 70), staff='plain',
            seed=90, tone=0.3, cloak_wash='vermilion', sword=False)
     # епископ с крюкообразным посохом
     figure(P, 860, 820, 470, f=1, robe=True, tonsure=True, beard=True, cloak=True, staff='crook', arm_f=(40, 0), seed=91, tone=0.28,

@@ -11,4 +11,8 @@ PLATES = {
     'frontispiece-867': ('frontispiece', 'plate'),
     'map-cartouche': ('cartouche', 'plate'),
     'map-compass-rose': ('cartouche', 'rose'),
+    'tail-knot': ('tailpieces', 'knot'),
+    'tail-quill': ('tailpieces', 'quill'),
+    'tail-longship': ('tailpieces', 'longship'),
+    'tail-vine': ('tailpieces', 'vine'),
 }

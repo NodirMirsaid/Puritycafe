@@ -77,7 +77,7 @@ def birds(P, pts, s=10):
 
 # ───────────────────────── вода и земля ─────────────────────────
 
-def water(P, y0, y1, x0=0, x1=None, top=0.18, bot=0.42, refl=(), amp=1.6, wl=90, seed=3):
+def water(P, y0, y1, x0=0, x1=None, top=0.18, bot=0.42, refl=(), amp=1.6, wl=90, seed=3, spacing=None):
     """Горизонтальная рябь; refl — [(x0, x1, y, сила)] тёмные отражения."""
     x1 = P.w if x1 is None else x1
     r = random.Random(seed)
@@ -94,7 +94,7 @@ def water(P, y0, y1, x0=0, x1=None, top=0.18, bot=0.42, refl=(), amp=1.6, wl=90,
         t -= 0.22 * max(0, math.sin(x / 37 + math.sin(y / 13) * 2.4 + y / 5.0))
         return t
     return P.shape(rect(x0 - 4, y0, x1 - x0 + 8, y1 - y0), tone=tone, hatch=('wave', amp, wl), relief=0,
-                   outline=0, layers=2, seed=seed, gap=0, cross=-4)
+                   outline=0, layers=2, seed=seed, gap=0, cross=-4, spacing=spacing)
 
 def ground(P, top, y1, tone=0.3, relief=0.2, hatch=None, outline=1.0, depth=0.0, rough=(0.04, 30), layers=3, **kw):
     """Земля под линией top (ломаная слева направо) до y1."""
@@ -206,16 +206,20 @@ def ship(P, x, y, L, d=1, tilt=0.0, shields=True, mast='furled', depth=0.0, seed
         P.stroke(T([(mtop[0], mtop[1] + 0.02 * L), (-0.25 * L, -0.08 * L)]), 0.45, depth=depth)
         if mast == 'sail':
             yard_y = -0.38 * L; sw = 0.215 * L; sh = 0.25 * L
-            sail = [(mx - sw, yard_y), (mx + sw, yard_y), (mx + sw * 1.2, yard_y + sh * 0.5), (mx + sw * 1.06, yard_y + sh * 0.97),
-                    (mx + sw * 0.5, yard_y + sh * 1.1), (mx, yard_y + sh * 1.16), (mx - sw * 0.5, yard_y + sh * 1.1), (mx - sw * 1.06, yard_y + sh * 0.97),
-                    (mx - sw * 1.2, yard_y + sh * 0.5)]
+            sail = [(mx - sw, yard_y), (mx + sw, yard_y), (mx + sw * 1.07, yard_y + sh * 0.5), (mx + sw * 1.05, yard_y + sh),
+                    (mx + sw * 0.5, yard_y + sh * 1.07), (mx, yard_y + sh * 1.1), (mx - sw * 0.5, yard_y + sh * 1.07), (mx - sw * 1.05, yard_y + sh),
+                    (mx - sw * 1.07, yard_y + sh * 0.5)]
             sail = smooth(sail, True, 6)
-            g = [(mx - sw * 1.0, yard_y), (mx - sw * 1.1, yard_y + sh * 0.5), (mx - sw * 1.02, yard_y + sh)]
-            P.shape(T(sail), tone=lambda X, Y: sail_tone + 0.0, hatch=('follow', T(smooth(g, False, 5)), None), cross=-25, relief=0.4, depth=depth,
-                    lit=T([(mx - sw * 0.9, yard_y + sh * 0.2)])[0])
-            # швы полотнищ — вертикали по выпуклости
+            # штрих — дугами по пузу паруса (полотнище выгнуто ветром)
+            g = [(mx - sw * 1.1, yard_y + sh * 0.02), (mx, yard_y + sh * 0.16), (mx + sw * 1.1, yard_y + sh * 0.02)]
+            P.shape(T(sail), tone=sail_tone, hatch=('follow', T(smooth(g, False, 5)), None), cross=-30, relief=0.35, depth=depth,
+                    lit=T([(mx - sw * 0.5, yard_y + sh * 0.4)])[0])
+            # швы полотнищ — вертикали, слегка расходящиеся книзу
             for kk in (-0.5, 0.0, 0.5):
-                P.stroke(T(smooth([(mx + sw * kk, yard_y + 4), (mx + sw * kk * 1.12, yard_y + sh * 0.5), (mx + sw * kk * 1.02, yard_y + sh * (1.06 - abs(kk) * 0.1))], False, 5)), 0.45, depth=depth)
+                P.stroke(T(smooth([(mx + sw * kk, yard_y + 4), (mx + sw * kk * 1.05, yard_y + sh * 0.5), (mx + sw * kk * 1.02, yard_y + sh * (1.08 - abs(kk) * 0.04))], False, 5)), 0.45, depth=depth)
+            # шкоты от нижних углов к бортам
+            for sg in (-1, 1):
+                P.stroke(T([(mx + sg * sw * 1.05, yard_y + sh), (mx + sg * 0.3 * L, -0.075 * L)]), 0.45, depth=depth)
             if wash:
                 P.wash(T(sail), wash, 0.3, seed)
             P.shape(T(ribbon([(mx - sw * 1.08, yard_y), (mx + sw * 1.08, yard_y)], 0.012 * L)), tone=0.45, hatch=('angle', 0, 0), relief=0.2, depth=depth, outline=0.9)
@@ -232,7 +236,9 @@ def ship(P, x, y, L, d=1, tilt=0.0, shields=True, mast='furled', depth=0.0, seed
         cx = lerp(-0.3, 0.3, (k + 0.5) / crew) * L + r.uniform(-0.02, 0.02) * L
         hy = -0.085 * L - r.uniform(0.0, 0.01) * L
         hr = 0.016 * L
-        P.stroke(T([(cx + r.uniform(-0.03, 0.03) * L, -0.07 * L), (cx + r.uniform(-0.08, 0.08) * L, -0.26 * L)]), 0.7, depth=depth)
+        sa, sb = r.uniform(-0.03, 0.03), r.uniform(-0.08, 0.08)
+        if mast != 'sail':   # под парусом копья не торчат сквозь полотнище
+            P.stroke(T([(cx + sa * L, -0.07 * L), (cx + sb * L, -0.26 * L)]), 0.7, depth=depth)
         P.shape(T(ell(cx, hy - hr * 0.2, hr * 1.1, hr * 0.85)), tone=0.35, hatch=('angle', 60, 0), relief=0.4, depth=depth, outline=0.8)
         P.shape(T(ell(cx, hy - hr * 0.9, hr * 1.25, hr * 0.95, 0, 20, 180, 360)), tone=0.6, hatch=('angle', 80, 0), relief=0.3, depth=depth, outline=0.8)
     # корпус: штрих вдоль ширстрека, тень нахлёста под каждым поясом
@@ -482,7 +488,6 @@ def figure(P, x, y, H, f=1, helm=None, shield=None, spear=None, cloak=True, mail
         br = 0.035 * H
         P.shape([ell(bc[0], bc[1], br, br, 0, 24), ell(bc[0], bc[1], br * 0.55, br * 0.55, 0, 24)], tone=0.25, hatch=('arcs', bc[0] - br * 0.3, bc[1] - br * 0.3, 1.0), relief=0.4, depth=dp, outline=1.0)
         P.stroke([U(0.0, sh_y + 0.0), U(0.13, sh_y + 0.13)], 1.0, depth=dp)
-        P.wash(ell(bc[0], bc[1], br * 1.1, br * 1.1, 0, 16), 'gold', 0.55, seed + 3, 0.4)
     if moustache:
         P.stroke([U(hx + 0.06, hy + 0.035), U(hx + 0.02, hy + 0.05), U(hx - 0.01, hy + 0.09)], 1.3, 0.6, depth=dp)
     # передняя рука и то, что в ней
@@ -1157,7 +1162,6 @@ def king(P, x, y, H, f=1, hold='spear', depth=0.0, tone=0.3, cloak_wash=None, se
     br = 0.028 * H
     P.shape([ell(bc[0], bc[1], br, br, 0, 24), ell(bc[0], bc[1], br * 0.55, br * 0.55, 0, 20)], tone=0.25, hatch=('arcs', bc[0] - br * 0.3, bc[1] - br * 0.3, 1.0),
             relief=0.4, depth=dp, outline=1.0)
-    P.wash(ell(bc[0], bc[1], br, br, 0, 16), 'gold', 0.6, seed + 2, 0.4)
     if hold == 'spear':
         sx = 0.2
         P.stroke(U([(sx, 0.0), (sx, -1.18)]), 1.5, 1.3, depth=dp)

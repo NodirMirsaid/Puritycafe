@@ -1,5 +1,5 @@
 """Картуш карты (5:3): табличка с загнутыми свитком концами, лента, роза ветров.
-Текст названия и легенды кладётся поверх в HTML (не мельче 13 px)."""
+Текст названия и легенды кладётся поверх в HTML (название ≥ 13 px, лента ≥ 11 px)."""
 import math
 from engrave import Plate, smooth, ell, rect, ribbon, clamp, lerp
 from motifs import banderole, compass_rose
