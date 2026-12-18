@@ -304,6 +304,10 @@ public class PlayerLifeTests
         Assert.NotEmpty(a.Titles);
         Assert.False(a.LineEnded);
         Assert.NotNull(SuccessionViews.LastAccession(w));
+
+        // With the attacks stream merged (play/integ) Æthelred may lead a war against the Great Army in 871: the war system
+        // retires a dead war leader in the day's tick, so the invariants are checked after the next day.
+        sim.Tick();
         Assert.Empty(WorldInvariants.Check(w));
     }
 

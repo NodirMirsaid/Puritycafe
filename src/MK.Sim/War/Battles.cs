@@ -303,6 +303,11 @@ namespace MK.Sim.War
                 }
             }
 
+            // «Перевес в битве» from a Весть (play/sim-life battle_edge, e.g. «Ударить сейчас» at Ashdown): the owner is the
+            // top liege of the side's lead; the edge is consumed by the battle that used it.
+            attackerAdvantage += EdgeOf(world, attacker);
+            defenderAdvantage += EdgeOf(world, defender);
+
             WarExtState e = world.Wars.Ext;
             if (e.Raids.Count == 0)
             {
@@ -322,6 +327,37 @@ namespace MK.Sim.War
             if (river && Rivers.IsBlockingSide(world, defender))
             {
                 defenderAdvantage += rules.Attacks.BlockAdvantage;
+            }
+        }
+
+        /// <summary>Active battle edge of the side's top liege (0 when none; 17 §6.2 battle_edge).</summary>
+        public static int EdgeOf(World world, BattleSide side)
+        {
+            if (world is null || side is null || side.Lead.IsNone || world.Events.Edges.Count == 0)
+            {
+                return 0;
+            }
+
+            CharacterId top = WarQueries.TopLiege(world, side.Lead);
+            return world.Events.BattleEdge(top, world.Date);
+        }
+
+        /// <summary>Consumes the battle edges of both sides' top lieges once a battle is over.</summary>
+        public static void ConsumeEdges(World world, BattleSide a, BattleSide b)
+        {
+            if (world is null || world.Events.Edges.Count == 0)
+            {
+                return;
+            }
+
+            if (a != null && !a.Lead.IsNone)
+            {
+                world.Events.ConsumeBattleEdge(WarQueries.TopLiege(world, a.Lead));
+            }
+
+            if (b != null && !b.Lead.IsNone)
+            {
+                world.Events.ConsumeBattleEdge(WarQueries.TopLiege(world, b.Lead));
             }
         }
 
@@ -383,6 +419,7 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
             }
 
+            ConsumeEdges(world, a, d);
             WarSide defenderSide = WarQueries.Opposite(attackerSide);
             BattleSide winner = attackerWon ? a : d;
             BattleSide loser = attackerWon ? d : a;

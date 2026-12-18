@@ -250,7 +250,13 @@ namespace MK.Sim.Events
         /// <summary>Consumes the battle edges of <paramref name="owner"/> (the battle system calls it when the edge was used).</summary>
         public void ConsumeBattleEdge(CharacterId owner)
         {
-            Edges.RemoveAll(e => e.Owner == owner);
+            for (int i = Edges.Count - 1; i >= 0; i--)
+            {
+                if (Edges[i].Owner == owner)
+                {
+                    Edges.RemoveAt(i);
+                }
+            }
         }
 
         /// <summary>Appends the state in a fixed order (tag 15 of <see cref="World.ComputeHash"/>).</summary>

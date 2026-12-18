@@ -6,26 +6,17 @@ using MK.Sim.State;
 namespace MK.Play
 {
     /// <summary>
-    /// The player's flag follows the main heir (17 §7.1, closes L-08/L-09 of sprint-3): a late daily system that, after
-    /// the day's deaths and successions, moves <see cref="CharacterFlags.Player"/> from a dead player character to the
-    /// main recipient of its succession (the <see cref="LifeEventKind.Succession"/> entry), else to the new holder of its
-    /// primary title. It runs inside the tick, so a journal replay repeats it on the same day (deterministic, hashed
-    /// through the character flags). With no living successor the game is over («Конец рода»).
+    /// Follows the player's flag for the host (17 §7.1). The hand-over itself is done by the simulation
+    /// (<see cref="PlayerControl"/>, play/sim-life: the flag passes to the main heir of the house or dynasty inside the tick,
+    /// so a journal replay repeats it); this tracker only reads the world after each day and remembers the previous player
+    /// character and the day of the last hand-over for the S16 screen. It changes nothing and is not a simulation system.
     /// </summary>
-    internal sealed class PlayerSuccession : IDailySystem
+    internal sealed class PlayerSuccession
     {
-        private readonly Simulation _sim;
-        private TitleId _primary;
-        private int _logCursor;
-
-        public PlayerSuccession(Simulation sim, CharacterId player)
+        public PlayerSuccession(CharacterId player)
         {
-            _sim = sim;
             Player = player;
-            _primary = sim.World.Characters.Get(player).PrimaryTitle;
         }
-
-        public string Name => "play.player_succession";
 
         /// <summary>The player's current character.</summary>
         public CharacterId Player { get; private set; }
@@ -36,58 +27,35 @@ namespace MK.Play
         /// <summary>Day of the last handover (0 when none).</summary>
         public int HandoverDay { get; private set; }
 
-        /// <summary>No living successor.</summary>
+        /// <summary>No living successor («Конец рода»).</summary>
         public bool GameOver { get; private set; }
 
-        public void RunDaily(World world, in TickContext ctx)
+        /// <summary>Reads the world after a day.</summary>
+        public void Update(World world)
         {
-            LifeLog? log = _sim.Life?.Log;
-            CharacterId heir = CharacterId.None;
-            if (log != null)
-            {
-                for (; _logCursor < log.Events.Count; _logCursor++)
-                {
-                    LifeEvent e = log.Events[_logCursor];
-                    if (e.Kind == LifeEventKind.Succession && e.Subject == Player)
-                    {
-                        heir = e.Other;
-                    }
-                }
-            }
-
-            if (GameOver || !world.Characters.Contains(Player))
+            if (GameOver)
             {
                 return;
             }
 
-            ref CharacterRow row = ref world.Characters.Get(Player);
-            if (row.IsAlive)
+            if (world.Characters.Contains(Player) && world.Characters.Get(Player).IsAlive && (world.Characters.Get(Player).Flags & CharacterFlags.Player) != 0)
             {
-                if (!row.PrimaryTitle.IsNone)
-                {
-                    _primary = row.PrimaryTitle;
-                }
-
                 return;
             }
 
-            if (!LifeRules.IsLiving(world, heir) && world.Titles.Contains(_primary))
+            CharacterId now = PlayerControl.Current(world);
+            if (now.IsNone)
             {
-                heir = world.Titles.Get(_primary).Holder;
-            }
-
-            if (!LifeRules.IsLiving(world, heir))
-            {
-                GameOver = true;
+                GameOver = PlayerControl.IsLineEnded(world) || !world.Characters.Contains(Player) || !world.Characters.Get(Player).IsAlive;
                 return;
             }
 
-            row.Flags &= ~CharacterFlags.Player;
-            world.Characters.Get(heir).Flags |= CharacterFlags.Player;
-            Previous = Player;
-            Player = heir;
-            HandoverDay = world.Date.Days;
-            _primary = world.Characters.Get(heir).PrimaryTitle;
+            if (now != Player)
+            {
+                Previous = Player;
+                Player = now;
+                HandoverDay = world.Date.Days;
+            }
         }
     }
 }

@@ -101,6 +101,11 @@ namespace MK.Sim
             if (balance.War != null)
             {
                 Warfare = new MK.Sim.War.WarSystem(balance, Life?.Log);
+
+                // Burh U of play/sim-build for the sieges and raids of play/sim-attacks (fractional U, at least the integer
+                // fort level of the war core); a delegate, not state, so it is not hashed.
+                MK.Sim.War.WarRules warRules = balance.War;
+                World.Wars.FortU = (w, c) => Fx.Max(MK.Sim.Works.Fortifications.CountyU(w, balance, c), Fx.FromInt(MK.Sim.War.WarQueries.FortLevel(w, warRules, c)));
                 World.Wars.ChronicleMode = life != null && life.Options.Mode == MK.Sim.Life.HistoryMode.Chronicle;
                 Daily.Add(Warfare);
                 LateDaily.Add(Warfare.Cleanup);

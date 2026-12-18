@@ -133,15 +133,14 @@ namespace MK.Play
                 throw new InvalidDataException("player character " + options.Player + " is not in the pack");
             }
 
-            lw.World.Characters.Get(player).Flags |= CharacterFlags.Player;
+            PlayerControl.SetPlayer(lw.World, player);
             var lifeOptions = new LifeOptions
             {
                 Mode = options.Mode == "free" ? HistoryMode.Free : HistoryMode.Chronicle,
                 HistoricalDeaths = options.Mode != "free",
             };
             var sim = new Simulation(lw.World, balance, new LifeSettings(demography, lifeOptions, lw.Life));
-            var handover = new PlayerSuccession(sim, player);
-            sim.LateDaily.Add(handover);
+            var handover = new PlayerSuccession(player);
             var s = new Session(options, lw, sim, balance, handover);
             s.IndexContent(load);
             s._yearGold = lw.World.Rulers.Contains(player) ? lw.World.Rulers.Get(player).Gold : Fx.Zero;
@@ -212,6 +211,7 @@ namespace MK.Play
         private void TickOne(StepEvents step)
         {
             Sim.Tick();
+            _handover.Update(World);
             Collect(step);
         }
 
