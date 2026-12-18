@@ -44,6 +44,8 @@ public class WorldHashTests
     //   WarState with WarExtState (tag 12, after the Great works).
     //   Golden change (integ/war): EmptyWorld 13755000799064106142 (Sprint 4 v6) / 3056881276736394307 (war-ext v6)
     //   -> 12357851602046464988; FixtureWorld 6397484398412946576 / 5962562235998783119 -> 10154216457016725826.
+    // Layout v8 (play/sim-life): the «Вести» state, reigns and county modifiers (tag 15) after the wars (tag 12):
+    //   EmptyWorld -> 11738359812756283939; FixtureWorld -> 11395812186118878989.
     //   Scenario goldens: synthetic final 0x184270538992EA6B -> 0x310C56E762E5AB0B; bi-867 seed 42 day 0
     //   0x4A3BA846BCCA4332 -> 0x8A2590B503A16D14, final 0x4255FB53947AD1E3 -> 0x57EF046A37A198F0 (docs/dev/integ-war.md).
     // Layout v8 (play/sim-build): Works state (tag 13, after the war state): construction projects with deposit and

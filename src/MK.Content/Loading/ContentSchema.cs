@@ -122,6 +122,12 @@ namespace MK.Content.Loading
             "id", "county", "place", "type", "start", "name_ru", "tags", "burh_hides", "great_work", "start_buildings", "claims", "review",
         };
 
+        /// <summary><c>events.yaml</c> entries («Вести» of the playable prototype, 17 §6.2).</summary>
+        public static readonly IReadOnlyList<string> Event = new[]
+        {
+            "id", "kind", "title_ru", "text_ru", "trigger", "expires_days", "default_option", "options", "claims", "review",
+        };
+
         /// <summary>Embedded <c>hirers</c> of a warband.</summary>
         public static readonly IReadOnlyList<string> WarbandHirers = new[]
         {

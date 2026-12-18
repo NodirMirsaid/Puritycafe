@@ -40,6 +40,21 @@ namespace MK.Sim.Life
 
         /// <summary>A «человек времени» (09 §C.0.3) arrived at a court as a spouse: <see cref="LifeEvent.Subject"/> the newcomer, <see cref="LifeEvent.Other"/> the future spouse.</summary>
         TimePerson = 9,
+
+        /// <summary>
+        /// The player's flag passed to the main heir (17 §7.1, closes L-09): <see cref="LifeEvent.Subject"/> the dead player
+        /// character, <see cref="LifeEvent.Other"/> the new one, <see cref="LifeEvent.Title"/> the primary title received.
+        /// </summary>
+        PlayerHandover = 10,
+
+        /// <summary>
+        /// The player's house has no heir (17 §7.1 «Конец рода»): <see cref="LifeEvent.Subject"/> the dead player character, who keeps
+        /// the player flag; <see cref="LifeEvent.Other"/> who took the titles (none when they became vacant).
+        /// </summary>
+        LineEnded = 11,
+
+        /// <summary>A marriage made by a ruler's command «Женить» (45, 17 §6.1): <see cref="LifeEvent.Subject"/> husband, <see cref="LifeEvent.Other"/> wife.</summary>
+        ArrangedMarriage = 12,
     }
 
     /// <summary>One life-cycle event: date, kind, subject, other party and title (for transfers).</summary>

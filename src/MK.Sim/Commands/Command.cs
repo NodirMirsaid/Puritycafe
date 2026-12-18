@@ -93,6 +93,11 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="SetRaidIntentCommand"/> (16 §2.2.2).</summary>
         SetRaidIntent = 44,
+        /// <summary><see cref="MarryCommand"/> «Женить» (17 §6.1).</summary>
+        Marry = 45,
+
+        /// <summary><see cref="ChooseEventOptionCommand"/> «Выбрать вариант Вести» (17 §6.1).</summary>
+        ChooseEventOption = 48,
     }
 
     /// <summary>Outcome of a command.</summary>
@@ -206,6 +211,7 @@ namespace MK.Sim.Commands
                 default:
                     cmd = WarCommandCodec.Decode(author, parts[3], args, line)
                         ?? WorksCommandCodec.Decode(author, parts[3], args, line)
+                        ?? LifeCommandCodec.Decode(author, parts[3], args, line)
                         ?? throw new FormatException("Unknown command type '" + parts[3] + "'");
                     break;
             }

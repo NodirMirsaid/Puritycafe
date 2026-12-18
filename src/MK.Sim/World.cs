@@ -102,6 +102,30 @@ namespace MK.Sim
 
         private MK.Sim.Works.SiteCatalog _sites = MK.Sim.Works.SiteCatalog.Empty;
 
+        /// <summary>
+        /// «Вести» of the player, their timed county modifiers, battle edges and the reigns of the player's line (17 §6.2, §7.1;
+        /// play/sim-life; hashed, tag 15).
+        /// </summary>
+        public MK.Sim.Events.EventState Events { get; } = new MK.Sim.Events.EventState();
+
+        /// <summary>
+        /// The «Вести» of the pack compiled for play and its coastal counties (static content set by the loader). Not hashed: it never
+        /// changes during play; <see cref="MK.Sim.Events.EventCatalog.Checksum"/> identifies it.
+        /// </summary>
+        public MK.Sim.Events.EventCatalog EventCatalog
+        {
+            get => _eventCatalog;
+            set => _eventCatalog = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        private MK.Sim.Events.EventCatalog _eventCatalog = MK.Sim.Events.EventCatalog.Empty;
+
+        /// <summary>
+        /// Journal sink of the life cycle (set by <see cref="Simulation"/> when it runs the life cycle) so that commands can record
+        /// arranged marriages and the like; not hashed (a by-product, like <see cref="MK.Sim.Life.LifeLog"/> itself).
+        /// </summary>
+        public MK.Sim.Life.LifeLog? LifeLog { get; set; }
+
         /// <summary>Derived reverse indexes (not hashed).</summary>
         public WorldIndexes Indexes { get; } = new WorldIndexes();
 
@@ -241,7 +265,8 @@ namespace MK.Sim
         /// then the ruler side table (tag 8, <see cref="RulerTable.AppendTo"/>), the name table (tag 9,
         /// <see cref="NameTable.AppendTo"/>), the pregnancies (tag 10, <see cref="PregnancyTable.AppendTo"/>), the Great
         /// works (tag 11, <see cref="MK.Sim.Economy.GreatWorkTable.AppendTo"/>), the war state with its war-ext part
-        /// (tag 12, <see cref="WarState.AppendTo"/>) and the construction state (tag 13, <see cref="MK.Sim.Works.WorksState.AppendTo"/>).
+        /// (tag 12, <see cref="WarState.AppendTo"/>) the construction state (tag 13, <see cref="MK.Sim.Works.WorksState.AppendTo"/>) and the «Вести» with the player's line
+        /// (tag 15, <see cref="MK.Sim.Events.EventState.AppendTo"/>; tag 14 is unused).
         /// Derived indexes are excluded.
         /// For each table: a tag, the slot count, every slot's generation and liveness, the row of every live
         /// slot (<see cref="IHashableRow.AppendTo"/>), and the free list (it determines future handles).
@@ -272,6 +297,8 @@ namespace MK.Sim
             Wars.AppendTo(hash);
             hash.Append((byte)13);
             Works.AppendTo(hash);
+            hash.Append((byte)15);
+            Events.AppendTo(hash);
             return hash.Finish();
         }
 

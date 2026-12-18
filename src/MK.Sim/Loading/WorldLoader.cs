@@ -309,6 +309,7 @@ namespace MK.Sim.Loading
                 Life.SuccessionLoader.AssignDayZero(_w, _balance.Succession); // DYN-02: laws by realm culture
                 PrepareLife();
                 SetUpWarbands();
+                SetUpEvents();
 
                 if (_options.CheckInvariants)
                 {
@@ -568,6 +569,38 @@ namespace MK.Sim.Loading
                 }
 
                 MK.Sim.War.WarExt.InitMarket(_w, _balance.War, defs);
+            }
+
+            // «Вести» of the pack (17 §6.2, play/sim-life) and its coastal counties (condition coastal_county), static content.
+            private void SetUpEvents()
+            {
+                string era = _pack.Manifest.Era;
+                var coastal = new List<CountyId>();
+                foreach (CountyRecord c in _pack.Counties)
+                {
+                    bool coast = false;
+                    bool found = false;
+                    foreach (EraValue<bool> v in c.Coast)
+                    {
+                        if (string.Equals(v.Era, era, StringComparison.Ordinal))
+                        {
+                            coast = v.Value;
+                            found = true;
+                        }
+                        else if (!found)
+                        {
+                            coast |= v.Value;
+                        }
+                    }
+
+                    CountyId id = _r.County(c.Id);
+                    if (coast && !id.IsNone)
+                    {
+                        coastal.Add(id);
+                    }
+                }
+
+                _w.EventCatalog = MK.Sim.Events.EventCatalog.Compile(_pack.Events, id => _r.Title(id), id => _r.County(id), coastal);
             }
 
             private void PrepareLife()

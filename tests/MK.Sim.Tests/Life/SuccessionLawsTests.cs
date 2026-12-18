@@ -186,8 +186,9 @@ public class SuccessionLawsTests
         Assert.Equal((byte)SuccessionLaw.Seniority, Find("kgd.eriu").SuccessionLaw);
         Assert.Equal((byte)GenderLaw.MaleOnly, Find("kgd.eriu").GenderLaw);
         Assert.Equal((byte)SuccessionLaw.Seniority, Find("kgd.picts").SuccessionLaw);
-        Assert.Equal((byte)SuccessionLaw.Partition, Find("kgd.wessex").SuccessionLaw);
-        Assert.Equal((byte)GenderLaw.MalePreference, Find("kgd.wessex").GenderLaw);
+        // Wessex 867: the by_title override of balance/succession.yaml (seniority within the house, Æthelred I → Alfred).
+        Assert.Equal((byte)SuccessionLaw.EldestAdultOfHouse, Find("kgd.wessex").SuccessionLaw);
+        Assert.Equal((byte)GenderLaw.MaleOnly, Find("kgd.wessex").GenderLaw);
     }
 
     /// <summary>

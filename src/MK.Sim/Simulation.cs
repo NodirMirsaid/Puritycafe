@@ -81,6 +81,7 @@ namespace MK.Sim
             if (life != null)
             {
                 Life = new LifeSystem(world, life, balance);
+                World.LifeLog = Life.Log;
                 CharacterMonthly.Add(Life);
                 Daily.Add(Life);
                 Yearly.Add(Life);
@@ -104,7 +105,14 @@ namespace MK.Sim
                 Daily.Add(Warfare);
                 LateDaily.Add(Warfare.Cleanup);
             }
+
+            // «Вести» of the player (17 §6.2, play/sim-life): monthly checks after the economy, expiry late in the day.
+            Monthly.Add(Events);
+            LateDaily.Add(Events);
         }
+
+        /// <summary>The «Вести» engine (in <see cref="Monthly"/> and <see cref="LateDaily"/>); idle without a player character.</summary>
+        public MK.Sim.Events.EventsSystem Events { get; } = new MK.Sim.Events.EventsSystem();
 
         /// <summary>The war system (05 §14; null when the balance has no war.yaml), in <see cref="Daily"/> with its cleanup in <see cref="LateDaily"/>.</summary>
         public MK.Sim.War.WarSystem? Warfare { get; }
