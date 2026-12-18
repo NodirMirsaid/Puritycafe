@@ -7,7 +7,9 @@ import { portrait, medallion, plateFor, BADGE_ICON, remember } from './art.js';
 import { SHEETS, WINDOWS, AUTO_KINDS } from './screens.js';
 
 const PACK = 'bi-867';
-const SPEEDS = [0, 1.0, 0.5, 0.2, 0.1, 0.05]; // сек на день (17 §3.2)
+// сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
+// давали 4–5 лет по 17 §10; скорость 5 — по-прежнему 20 дней в секунду.
+export const SPEEDS = [0, 2.0, 1.0, 0.6, 0.25, 0.05];
 const MAX_BATCH = 30;
 const SAVE_KEY = 'mk.play.save.v2';
 const SET_KEY = 'mk.play.settings.v2';
@@ -100,7 +102,9 @@ async function setup(r, fresh) {
 // После «Продолжить»: открытые Вести, несыгранные битвы и свитки снова на столе (их «увиденность» хранит хост).
 async function resumePending() {
   const [ev, bt, of] = await Promise.all([S.host.query('events', {}), S.host.query('battles', {}), S.host.query('offers', {})]);
-  for (const e of ev || []) pushWindow({ kind: 'event', mode: 'pause', instance: e.instance, title: e.titleRu });
+  S.answered = S.answered || new Set();
+  const queued = new Set(S.windows.filter((w) => w.kind === 'event').map((w) => w.instance));
+  for (const e of ev || []) if (!S.answered.has(e.instance) && !queued.has(e.instance) && !(S.winOpen && S.winCur && S.winCur.instance === e.instance)) pushWindow({ kind: 'event', mode: 'pause', instance: e.instance, title: e.titleRu });
   for (const b of (bt || []).filter((x) => !x.played)) pushWindow({ kind: 'battle_start', mode: 'pause', battle: b.id, title: 'Битва — ' + b.place });
   for (const o of of || []) pushWindow({ kind: 'offer', mode: 'pause', war: o.war, from: o.from, title: 'Свиток: ' + o.fromName, text: o.fromName + ' предлагает мир. Ответ до ' + o.expires + '.' });
 }
@@ -167,7 +171,7 @@ function applyState(st) {
   if (st.paused) setRunning(false);
   if ((st.events || []).some((e) => e.kind === 'year')) autosave(true);
   const now = performance.now();
-  if (now - S.adviceAt > (S.running ? 2500 : 600)) refreshAdvice(false);
+  if (now - S.adviceAt > (S.running ? 1500 : 600)) refreshAdvice(false);
   if (S.sheet && now - S.sheetAt > 1200 && !S.sheet.noRefresh) refreshSheet();
   renderBadges();
 }
@@ -258,11 +262,21 @@ async function refreshAdvice(force) {
   $('#advice-text').textContent = top.textRu;
   $('#advice-whytext').textContent = (top.whyRu || []).join('\n') || 'Совет следует из положения дел: ' + (top.textRu || '');
   $('#advice-why').hidden = !(top.whyRu && top.whyRu.length);
+  $('#advice-x').hidden = !!top.sticky;
   box.hidden = false;
 }
 
+const SEAT_BY_ID = ['Envoy', 'Marshal', 'Treasurer', 'Spymaster', 'Chaplain'];
+const SEAT_TASK = { Treasurer: 'Develop', Marshal: 'Defend', Spymaster: 'Watch', Chaplain: 'Church', Envoy: '' };
 async function doAdvice(a) {
   if (!a) return;
+  // play/fix: совет пересчитывается перед «Сделать» — мир мог уйти вперёд (тупики «уже строят», «не ваш удел»)
+  try {
+    const fresh = await S.host.query('advice', { paused: !S.running });
+    const same = (fresh || []).find((x) => x.id === a.id);
+    if (!same) { toast('Совет устарел — вот следующий', 'info'); S.adviceTop = null; await refreshAdvice(true); return; }
+    a = same;
+  } catch (e) { /* остаёмся со старым советом */ }
   const k = a.targetKind, id = a.targetId;
   switch (a.screen) {
     case 'S1': setRunning(true); return;
@@ -273,11 +287,14 @@ async function doAdvice(a) {
       if (k === 'county') return openSheet('county', countyKey(id), 'hold');
       return openSheet('armies', '');
     case 'S6':
-      if (k === 'seat') return openSheet('realm', 'council', null, { seat: 'Treasurer', task: 'Develop' });
+      if (k === 'seat') { const seat = SEAT_BY_ID[Number(id)] || 'Treasurer'; return openSheet('realm', 'council', null, { seat, task: SEAT_TASK[seat] }); }
       if (a.id === 'A-09') return openSheet('realm', 'titles');
       return openSheet('realm', 'treasury');
     case 'S7': return k === 'army' ? openSheet('army', id) : openSheet('armies', '');
-    case 'S8': return openSheet('armies', '');
+    case 'S8': {
+      const w = k === 'war' ? String(id) : ((S.st.map.wars || []).find((x) => x.mine) || {}).id;
+      return w ? openSheet('war', w) : openSheet('armies', '');
+    }
     case 'S9': return openSheet('ifidie', '');
     case 'S11': return openSheet('siege', countyKey(id));
     case 'S12': {
@@ -286,6 +303,7 @@ async function doAdvice(a) {
     }
     case 'S14': return ACT.pending();
     case 'S15': return openSheet('matchmaker', k === 'character' ? id : '');
+    case 'S2': return openSheet('county', countyKey(id), 'hold');
     default: return openSheet('county', countyKey(id) || S.st.map.counties.find((c) => c.domain).id);
   }
 }
@@ -552,7 +570,7 @@ export const ACT = {
     if (ok) closeWindow();
   },
   async autobattle(d) { await submit({ kind: 'set_auto_battle', on: d.on === '1' }, d.on === '1' ? 'Битвы ведёт воевода' : 'Битвы — по вашему слову'); refreshSheet(); },
-  async choose(d) { const ok = await submit({ kind: 'choose_event_option', instance: Number(d.instance), option: Number(d.option) }, 'Решение записано'); if (ok) closeWindow(); },
+  async choose(d) { const ok = await submit({ kind: 'choose_event_option', instance: Number(d.instance), option: Number(d.option) }, 'Решение записано'); if (ok) { (S.answered = S.answered || new Set()).add(Number(d.instance)); closeWindow(); } },
   async auto(d) {
     if (d.k === 'ap14') { S.ui.ap14 = d.m; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); refreshSheet(); return; }
     const s = await S.host.configure({ [d.k]: d.m });

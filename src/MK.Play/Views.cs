@@ -50,7 +50,11 @@ namespace MK.Play
                     _view.PendingDecisions = PendingDecisions();
                     return Dto(Advice.For(w, Balance, Player, _view, _advice));
                 case "advice_dismiss":
-                    _view.Dismiss(args.Str("id") ?? string.Empty, w.Date);
+                    {
+                        string id = args.Str("id") ?? string.Empty;
+                        _view.DismissUntil(id, w.Date.AddDays(_advice.DismissDays(id)));
+                    }
+
                     return "{\"ok\":true}";
                 case "advice_done":
                     _view.MarkDone(args.Str("id") ?? string.Empty);

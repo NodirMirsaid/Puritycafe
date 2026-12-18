@@ -379,7 +379,7 @@ export const WINDOWS = {
         effects: (o.badges || []).map((b) => ({ icon: BADGE_ICON[b.icon] || 'quill', value: b.textRu, good: !/^[−-]/.test(b.textRu) })),
         chance: o.hintRu || null,
       })),
-      onChoose: async (o, i) => { const ok = await submit({ kind: 'choose_event_option', instance: ev.instance, option: i }, 'Решение записано: ' + o.label); if (ok) closeWindow(); },
+      onChoose: async (o, i) => { const ok = await submit({ kind: 'choose_event_option', instance: ev.instance, option: i }, 'Решение записано: ' + o.label); if (ok) { (S.answered = S.answered || new Set()).add(ev.instance); closeWindow(); } },
       open: true,
     });
     const def = card.querySelectorAll('.mk-option')[ev.defaultOption || 0];

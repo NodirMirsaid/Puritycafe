@@ -55,6 +55,9 @@ namespace MK.Sim.Views
 
         /// <summary>Pre-filled building line (−1 when none).</summary>
         public int Line { get; set; } = -1;
+
+        /// <summary>The standing floor of «Совет» (play/fix): it cannot be dismissed, so the plate is never empty.</summary>
+        public bool Sticky { get; set; }
     }
 
     /// <summary>Forecast of a construction (S4; <c>Forecasts.build_quote</c>).</summary>

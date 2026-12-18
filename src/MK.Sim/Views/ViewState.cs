@@ -24,6 +24,9 @@ namespace MK.Sim.Views
         /// <summary>Hides advice <paramref name="id"/> until <paramref name="today"/> + <paramref name="years"/> years (rule 4: 2 years).</summary>
         public void Dismiss(string id, GameDate today, int years = 2) => _dismissed[id] = today.AddYears(years);
 
+        /// <summary>Hides advice <paramref name="id"/> until <paramref name="until"/> (per-entry dismissal, play/fix).</summary>
+        public void DismissUntil(string id, GameDate until) => _dismissed[id] = until;
+
         /// <summary>True while advice <paramref name="id"/> is dismissed.</summary>
         public bool IsDismissed(string id, GameDate today) => _dismissed.TryGetValue(id, out GameDate until) && today < until;
 

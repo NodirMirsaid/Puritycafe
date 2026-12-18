@@ -162,4 +162,35 @@ public class ViewsTests
         Assert.True(full.Garrison >= half.Garrison);
         Assert.True(full.FieldLevyAfter <= half.FieldLevyAfter);
     }
+
+    /// <summary>
+    /// play/fix (AC-P-22): on bi-867 with the clock running, «Совет» is never empty over the first three years, even when the
+    /// player dismisses every advice it shows; standing opportunities come back after their <c>dismiss_months</c>.
+    /// </summary>
+    [Fact]
+    public void Advice_IsNeverEmpty_WhileTheClockRuns_EvenWhenDismissed()
+    {
+        MK.Sim.Loading.LoadedWorld lw = WorldLoaderTests.LoadBi867(867);
+        var sim = new Simulation(lw.World, TestPaths.Balance, new MK.Sim.Life.LifeSettings(TestPaths.Demography, new MK.Sim.Life.LifeOptions(), lw.Life));
+        World w = sim.World;
+        CharacterId player = MK.Sim.War.WarQueries.TopLiege(w, MK.Sim.War.WarQueries.CountyHolder(w, MK.Sim.War.Rivers.Resolve(w, "cty.winchester")));
+        var state = new ViewState { Paused = false };
+        int samples = 0, empty = 0;
+        for (int d = 0; d < 365 * 3; d += 15)
+        {
+            sim.AdvanceTo(GameDate.FromYmd(867, 1, 1).AddDays(d + 1));
+            var list = Advice.For(w, TestPaths.Balance, player, state, Catalog);
+            samples++;
+            empty += list.Count == 0 ? 1 : 0;
+            if (list.Count > 0 && d % 60 == 0)
+            {
+                state.DismissUntil(list[0].Id, w.Date.AddDays(Catalog.DismissDays(list[0].Id)));
+            }
+        }
+
+        Assert.Equal(0, empty);
+        Assert.True(samples > 50);
+        Assert.Equal(90, Catalog.DismissDays("O-08"));
+        Assert.Equal(Catalog.DismissYears * 365, Catalog.DismissDays("A-01"));
+    }
 }

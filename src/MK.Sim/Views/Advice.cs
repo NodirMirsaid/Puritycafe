@@ -53,6 +53,12 @@ namespace MK.Sim.Views
 
         /// <summary>Screen of «Сделать».</summary>
         public string Screen { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Months a dismissal («×») hides this advice; 0 = the catalogue's <see cref="AdviceCatalog.DismissYears"/> (play/fix: the
+        /// standing opportunities come back sooner, so «Совет» is never empty for long).
+        /// </summary>
+        public int DismissMonths { get; set; }
     }
 
     /// <summary>The advice catalogue (17 §5.3), data-driven: the rules are named here, the texts live in the data file.</summary>
@@ -106,6 +112,7 @@ namespace MK.Sim.Views
                     Text = a.Str("text"),
                     Why = a.Has("why") ? a.Str("why") : string.Empty,
                     Screen = a.Str("screen"),
+                    DismissMonths = a.Has("dismiss_months") ? a.Int("dismiss_months", 1, 120) : 0,
                 };
                 string cls = a.Str("class");
                 e.Class = cls switch
@@ -134,6 +141,20 @@ namespace MK.Sim.Views
             root.Done();
             return cat;
         }
+
+        /// <summary>Days a dismissal of <paramref name="id"/> lasts (per-entry months, else the catalogue's years).</summary>
+        public int DismissDays(string id)
+        {
+            for (int i = 0; i < Entries.Count; i++)
+            {
+                if (string.Equals(Entries[i].Id, id, StringComparison.Ordinal) && Entries[i].DismissMonths > 0)
+                {
+                    return Entries[i].DismissMonths * 30;
+                }
+            }
+
+            return DismissYears * 365;
+        }
     }
 
     /// <summary>
@@ -147,7 +168,8 @@ namespace MK.Sim.Views
         {
             "start_paused", "free_slot", "build_started_paused", "treasurer_idle", "heir_unmarried", "pending_decision", "war_no_army",
             "army_idle", "over_domain_limit", "enemy_near", "raid_spotted", "siege_fork", "war_losing", "levy_overdue", "ruler_ill",
-            "best_investment", "innovation_new",
+            "best_investment", "innovation_new", "save_for_build", "council_empty", "council_idle", "child_unmarried", "ruler_unmarried",
+            "build_running", "steady",
         };
 
         /// <summary>Most advice returned.</summary>
@@ -170,12 +192,13 @@ namespace MK.Sim.Views
             for (int i = 0; i < catalog.Entries.Count; i++)
             {
                 AdviceEntry e = catalog.Entries[i];
-                if (state.IsDismissed(e.Id, world.Date) || (e.Class == AdviceClass.First && state.IsDone(e.Id)))
+                bool sticky = e.Rule == "steady";
+                if ((!sticky && state.IsDismissed(e.Id, world.Date)) || (e.Class == AdviceClass.First && state.IsDone(e.Id)))
                 {
                     continue;
                 }
 
-                var v = new AdviceView { Id = e.Id, Priority = (int)e.Class, Screen = e.Screen };
+                var v = new AdviceView { Id = e.Id, Priority = (int)e.Class, Screen = e.Screen, Sticky = sticky };
                 var values = new Dictionary<string, string>(StringComparer.Ordinal);
                 if (Evaluate(world, b, player, state, e.Rule, v, values))
                 {
@@ -315,14 +338,16 @@ namespace MK.Sim.Views
 
                 case "enemy_near":
                 {
-                    CountyId threatened = Threatened(world, player);
-                    if (threatened.IsNone)
+                    // play/fix: never into the county the enemy already holds — a free county next to it where walls can be
+                    // started now (no dead end at «Не ваш удел», «уже строят» or an empty purse).
+                    HoldingId walls = ThreatenedWalls(world, b, player);
+                    if (walls.IsNone)
                     {
                         return false;
                     }
 
-                    values["county"] = Sheets.TitleName(world, world.Counties.Get(threatened).Title);
-                    Target(v, "county", threatened.Packed);
+                    values["county"] = Sheets.TitleName(world, world.Counties.Get(world.Holdings.Get(walls).County).Title);
+                    Target(v, "holding", walls.Packed);
                     v.Line = b.Works.WallsLine;
                     return true;
                 }
@@ -351,7 +376,17 @@ namespace MK.Sim.Views
 
                     return false;
                 case "war_losing":
-                    return Losing(world, player);
+                {
+                    WarId lost = Losing(world, player);
+                    if (lost.IsNone)
+                    {
+                        return false;
+                    }
+
+                    Target(v, "war", lost.Packed);
+                    return true;
+                }
+
                 case "levy_overdue":
                     foreach (ArmyId a in world.Armies)
                     {
@@ -368,10 +403,118 @@ namespace MK.Sim.Views
                     return world.Characters.Get(player).Health.ToFx() < Fx.FromInt(3);
                 case "innovation_new":
                     return Alerts.FreshInnovations(world, player) > 0;
+                case "save_for_build":
+                {
+                    // play/fix (AC-P-22): the best investment exists but the treasury is short — say when it will be affordable.
+                    if (!Sheets.BestInvestment(world, b, player, out HoldingId hid, out int line)
+                        || Construction.CheckBuild(world, b, player, hid, line, out BuildQuote q) != BuildRefusal.NoGold)
+                    {
+                        return false;
+                    }
+
+                    ref HoldingRow h = ref world.Holdings.Get(hid);
+                    Fx short_ = q.Price - row.Gold;
+                    Fx net = row.LastBalance;
+                    values["line"] = Forecasts.LevelName(b, line, q.Level);
+                    values["county"] = Sheets.TitleName(world, world.Counties.Get(h.County).Title);
+                    values["price"] = q.Price.RoundToInt().ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    values["months"] = net > Fx.Zero ? Math.Max(1, (short_ / net).CeilToInt()).ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
+                    Target(v, "holding", hid.Packed);
+                    return true;
+                }
+
+                case "council_empty":
+                    for (int k = 0; k < SeatOrder.Length; k++)
+                    {
+                        if (!Works.Council.SeatValid(world, b, player, row.GetSeat(SeatOrder[k])))
+                        {
+                            values["seat"] = SeatRu[k];
+                            Target(v, "seat", (ulong)SeatOrder[k]);
+                            return true;
+                        }
+                    }
+
+                    return false;
+                case "council_idle":
+                    for (int k = 0; k < SeatOrder.Length; k++)
+                    {
+                        CouncilSeat seat = row.GetSeat(SeatOrder[k]);
+                        if (SeatOrder[k] != CouncilSeatKind.Treasurer && SeatTask[k] != CouncilTask.None
+                            && Works.Council.SeatValid(world, b, player, seat) && seat.Task == CouncilTask.None)
+                        {
+                            values["seat"] = SeatRu[k];
+                            values["task"] = TaskRu[k];
+                            Target(v, "seat", (ulong)SeatOrder[k]);
+                            return true;
+                        }
+                    }
+
+                    return false;
+                case "child_unmarried":
+                {
+                    // Not only the first lesson (A-05): every child of age without a spouse keeps the line alive (play/fix).
+                    CharacterId child = Heir(world, player);
+                    if (child.IsNone)
+                    {
+                        return false;
+                    }
+
+                    values["heir"] = Sheets.CharacterName(world, child);
+                    Target(v, "character", child.Packed);
+                    return true;
+                }
+
+                case "ruler_unmarried":
+                {
+                    ref CharacterRow me = ref world.Characters.Get(player);
+                    if (!me.PrimarySpouse.IsNone || world.Date.YearsSince(me.Birth) < 16 || world.Date.YearsSince(me.Birth) > 60)
+                    {
+                        return false;
+                    }
+
+                    Target(v, "character", player.Packed);
+                    return true;
+                }
+
+                case "build_running":
+                {
+                    // The nearest own construction to finish (a standing note while the clock runs).
+                    int best = -1;
+                    var list = world.Works.Projects;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        if (Construction.PayerOf(world, list[i]) == player && (best < 0 || list[i].MonthsLeft < list[best].MonthsLeft
+                            || (list[i].MonthsLeft == list[best].MonthsLeft && list[i].Id < list[best].Id)))
+                        {
+                            best = i;
+                        }
+                    }
+
+                    if (best < 0 || !world.Counties.Contains(list[best].County))
+                    {
+                        return false;
+                    }
+
+                    values["county"] = Sheets.TitleName(world, world.Counties.Get(list[best].County).Title);
+                    values["months"] = list[best].MonthsLeft.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    Target(v, "county", list[best].County.Packed);
+                    return true;
+                }
+
+                case "steady":
+                    values["delta"] = (row.LastBalance >= Fx.Zero ? "+" : "−") + Fx.Abs(row.LastBalance).ToString(1).Replace('.', ',');
+                    Target(v, "county", capital.Packed);
+                    return true;
                 default:
                     return false;
             }
         }
+
+        // Council seats in the order «Совет» names them, with the task a seat is advised to take (play/fix).
+        private static readonly CouncilSeatKind[] SeatOrder = { CouncilSeatKind.Treasurer, CouncilSeatKind.Marshal, CouncilSeatKind.Spymaster, CouncilSeatKind.Chaplain, CouncilSeatKind.Envoy };
+        private static readonly string[] SeatRu = { "Казначея", "Воеводы", "Дозорного", "Духовника", "Посланника" };
+        private static readonly CouncilTask[] SeatTask = { CouncilTask.Develop, CouncilTask.Defend, CouncilTask.Watch, CouncilTask.Church, CouncilTask.None };
+        private static readonly string[] TaskRu = { "обустраивать графство", "укрепить рубеж", "нести дозор", "ладить с церковью", string.Empty };
 
         private static void Target(AdviceView v, string kind, ulong id)
         {
@@ -422,39 +565,62 @@ namespace MK.Sim.Views
             return false;
         }
 
-        // A realm county with an enemy army in it or next to it (A-10; one step stands for «≤ 3 переходах» in the prototype).
-        private static CountyId Threatened(World world, CharacterId player)
+        // A realm county next to an enemy army (A-10; one step stands for «≤ 3 переходах» in the prototype), free of enemies and
+        // not besieged, with a holding of the player where the walls can be started now; the first by county index.
+        private static HoldingId ThreatenedWalls(World world, BalanceTables b, CharacterId player)
         {
+            HoldingId best = HoldingId.None;
+            int bestIndex = int.MaxValue;
             foreach (ArmyId a in world.Armies)
             {
                 ref ArmyRow army = ref world.Armies.Get(a);
-                if (!world.Counties.Contains(army.Location) || !Alerts.AreEnemies(world, army.Owner, player))
+                if (!world.Counties.Contains(army.Location) || !Alerts.AreEnemies(world, army.Owner, player) || army.Location.Index >= world.Adjacency.SlotCount)
                 {
                     continue;
                 }
 
-                if (Alerts.InRealm(world, player, army.Location))
+                foreach (MK.Sim.Map.CountyLink link in world.Adjacency.Neighbours(army.Location))
                 {
-                    return army.Location;
-                }
-
-                if (army.Location.Index < world.Adjacency.SlotCount)
-                {
-                    foreach (MK.Sim.Map.CountyLink link in world.Adjacency.Neighbours(army.Location))
+                    CountyId c = link.To;
+                    if (!world.Counties.Contains(c) || c.Index >= bestIndex || !Alerts.InRealm(world, player, c) || EnemyIn(world, player, c)
+                        || !world.Wars.PeekCounty(c.Index).Besieger.IsNone)
                     {
-                        if (world.Counties.Contains(link.To) && Alerts.InRealm(world, player, link.To))
+                        continue;
+                    }
+
+                    ref CountyRow row = ref world.Counties.Get(c);
+                    for (int s = 0; s < CountyRow.HoldingSlots; s++)
+                    {
+                        HoldingId hid = row.GetHolding(s);
+                        if (world.Holdings.Contains(hid) && Construction.CheckBuild(world, b, player, hid, b.Works.WallsLine, out _) == BuildRefusal.None)
                         {
-                            return link.To;
+                            best = hid;
+                            bestIndex = c.Index;
+                            break;
                         }
                     }
                 }
             }
 
-            return CountyId.None;
+            return best;
         }
 
-        // At war for 3 months or more with the enemy side ahead in battle and goal score (A-13).
-        private static bool Losing(World world, CharacterId player)
+        private static bool EnemyIn(World world, CharacterId player, CountyId c)
+        {
+            foreach (ArmyId a in world.Armies)
+            {
+                ref ArmyRow army = ref world.Armies.Get(a);
+                if (army.Location == c && Alerts.AreEnemies(world, army.Owner, player))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // At war for 3 months or more with the enemy side ahead in battle and goal score (A-13): that war, else none.
+        private static WarId Losing(World world, CharacterId player)
         {
             foreach (WarId id in world.Wars.Wars)
             {
@@ -470,11 +636,11 @@ namespace MK.Sim.Views
                 Fx theirs = attacker ? w.DefenderBattleScore + w.DefenderHold : w.AttackerBattleScore + w.AttackerHold;
                 if (theirs > mine)
                 {
-                    return true;
+                    return id;
                 }
             }
 
-            return false;
+            return WarId.None;
         }
     }
 }
