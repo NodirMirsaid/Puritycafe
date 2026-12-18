@@ -1,0 +1,91 @@
+{
+ "note": "Эталон для порта генетики портрета на C#: см. README PortraitGen, раздел «ДНК». Пересчитать: node tools/portraits/test_portrait.mjs --vectors",
+ "hash32": [
+  [
+   "",
+   2166136261
+  ],
+  [
+   "a",
+   3826002220
+  ],
+  [
+   "ch.alfred",
+   2294642096
+  ],
+  [
+   "dna:ch.alfred",
+   976485451
+  ],
+  [
+   "Æþelræd",
+   4148987320
+  ]
+ ],
+ "mulberry32": [
+  [
+   0,
+   [
+    1144304738,
+    1416247,
+    958946056,
+    627933444,
+    2007157716
+   ]
+  ],
+  [
+   1,
+   [
+    2693262067,
+    11749833,
+    2265367787,
+    4213581821,
+    4159151403
+   ]
+  ],
+  [
+   3735928559,
+   [
+    4043151706,
+    1147597007,
+    3315858022,
+    1538288752,
+    2042435954
+   ]
+  ]
+ ],
+ "dnaFromId": [
+  {
+   "id": "ch.alfred",
+   "culture": "anglo_saxon",
+   "family": null,
+   "dna": "65a1f1258deb0fff8e3e8861982c197a"
+  },
+  {
+   "id": "ch.imar",
+   "culture": "norse_danish",
+   "family": "dyn.uimair",
+   "dna": "603556f4ca5ab19d7727fe62a0097dac"
+  },
+  {
+   "id": "ch.rhodri_mawr",
+   "culture": "welsh",
+   "family": "dyn.merfyn",
+   "dna": "2e677ccc6c8c00509b89077b6f2c333b"
+  },
+  {
+   "id": "x",
+   "culture": "irish",
+   "family": null,
+   "dna": "ba5eeecfe29813bbd03f3f748e2d5cb8"
+  }
+ ],
+ "inheritDNA": [
+  {
+   "id": "ch.aethelflaed",
+   "father": "d7e3b55f3a1a33b1d1808148c42edf70",
+   "mother": "0022a6ce307eb1c549ee41584ff81689",
+   "child": "0022a65f3a1ab1b1d2804148c42e1689"
+  }
+ ]
+}

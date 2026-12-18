@@ -31,9 +31,10 @@ export function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function gauss(r) { var u = r() || 1e-9, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+// Приближённо нормальное N(0,1) по Ирвину — Холлу (4 равномерных): только + − × — побитово одинаково в JS и C# (double IEEE 754).
+function gauss(r) { return (r() + r() + r() + r() - 2) * 1.7320508075688772; }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-function byte(v) { return clamp(Math.round(v), 0, 255); }
+function byte(v) { return clamp(Math.floor(v + 0.5), 0, 255); } // в C#: Math.Floor(v + 0.5), не Math.Round (банковское)
 function lerp(a, b, t) { return a + (b - a) * t; }
 function pick(r, weights) { // weights: [[value, w], ...]
   var s = 0, i; for (i = 0; i < weights.length; i++) s += weights[i][1];
@@ -119,7 +120,7 @@ export function inheritDNA(childId, father, mother, o) {
       var gk = GENES[i].kind, d = r();
       if (gk === 'idx') v = (v + (d < 0.5 ? 255 : 1)) % 256;
       else if (gk === 'pack') v = (v & 3) | (clamp((v >> 2) + (d < 0.5 ? -4 : 4), 0, 63) << 2);
-      else v = byte(v + Math.round((d * 2 - 1) * 20));
+      else v = byte(v + Math.floor((d * 2 - 1) * 20 + 0.5));
     }
     out.push(v);
   }
@@ -679,7 +680,7 @@ export function render(dna, o) {
     }
   }
   if (bd && bd !== 'none') {
-    var droop = bd === 'moustache' ? (p.grp === 'frank' ? 4 : 4.5) : 2;
+    var droop = bd === 'moustache' ? 3.2 : 2;
     mousD = 'M' + P([mLc[0] - 3, mouthY + droop]) + 'C' + P([mLc[0] - 2, mouthY - 3]) + ' ' + P([midX - 3, noseY + 1]) + ' ' + P([midX + 1.5, noseY + 3.5]) +
       'C' + P([midX + 5, noseY + 1]) + ' ' + P([mRc[0] + 1, mouthY - 3]) + ' ' + P([mRc[0] + 2, mouthY + droop * 0.8]) +
       'C' + P([mRc[0] - 1, mouthY - 0.5]) + ' ' + P([midX + 4, mouthY - 2.2]) + ' ' + P([midX + 1.5, mouthY - 1.5]) + 'C' + P([midX - 2, mouthY - 2.2]) + ' ' + P([mLc[0] + 1, mouthY - 0.5]) + ' ' + P([mLc[0] - 3, mouthY + droop]) + 'Z';

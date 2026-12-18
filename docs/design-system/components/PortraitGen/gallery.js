@@ -64,43 +64,43 @@ export function buildGallery(root, opt) {
   opt = opt || {};
   var only = opt.only;
   function want(k) { return !only || only === k; }
-  var row;
+  var row, S = opt.size || 'm';
   if (want('cast')) {
     row = section(root, 'cast', 'Уэссекс, 1 января 867', 'Реальные люди пакета bi-867. Облик процедурный (ДНК из id и родителей) — сходства с историческим лицом не утверждается. * — год рождения — допущение пакета (`is_assumption`).');
-    WESSEX_867.forEach(function (id) { if (byId[id]) row.appendChild(card(byId[id], 867, opt.size || 'm')); });
+    WESSEX_867.forEach(function (id) { if (byId[id]) row.appendChild(card(byId[id], 867, S)); });
   }
   if (want('family')) {
     row = section(root, 'family', 'Родство: дети Этельвульфа и Осбурги (867)', 'Этельвульф (ум. 858) и Осбурга (ум. ≈ 856) — мёртвые записи для генеалогии; их дети наследуют гены 50/50 с мутацией 5 %.');
     // годы рождения родителей неизвестны — возраст на портрете условный [ИГРА]
-    row.appendChild(card(byId['ch.aethelwulf'], 855, 'm', { age: 55 }, 'отец · король, ум. 858'));
-    row.appendChild(card(byId['ch.osburh'], 855, 'm', { age: 38, married: true, dead: false }, 'мать · ум. до 856'));
-    ['ch.aethelswith', 'ch.aethelred_i', 'ch.alfred'].forEach(function (id) { row.appendChild(card(byId[id], 867, 'm')); });
+    row.appendChild(card(byId['ch.aethelwulf'], 855, S, { age: 55 }, 'отец · король, ум. 858'));
+    row.appendChild(card(byId['ch.osburh'], 855, S, { age: 38, married: true, dead: false }, 'мать · ум. до 856'));
+    ['ch.aethelswith', 'ch.aethelred_i', 'ch.alfred'].forEach(function (id) { row.appendChild(card(byId[id], 867, S)); });
     row = section(root, 'family2', 'Родство: Альфред, Эалсвит и их дети (886)', 'Брак 868 г. (Ассер, гл. 29). Дети — исторические рождения пакета; годы рождения приблизительны.');
-    row.appendChild(card(byId['ch.alfred'], 886, 'm', { rank: 'king' }, 'король · 37 лет'));
-    row.appendChild(card(byId['ch.ealhswith'], 886, 'm', {}, 'жена короля · 34 года*')); // «королевой» её не звали (Ассер, гл. 13)
-    ['ch.aethelflaed', 'ch.edward_elder', 'ch.aethelgifu', 'ch.aelfthryth', 'ch.aethelweard_a'].forEach(function (id) { if (byId[id]) row.appendChild(card(byId[id], 886, 'm')); });
+    row.appendChild(card(byId['ch.alfred'], 886, S, { rank: 'king' }, 'король · 37 лет'));
+    row.appendChild(card(byId['ch.ealhswith'], 886, S, {}, 'жена короля · 34 года*')); // «королевой» её не звали (Ассер, гл. 13)
+    ['ch.aethelflaed', 'ch.edward_elder', 'ch.aethelgifu', 'ch.aelfthryth', 'ch.aethelweard_a'].forEach(function (id) { if (byId[id]) row.appendChild(card(byId[id], 886, S)); });
   }
   if (want('emotions')) {
     row = section(root, 'emotions', 'Эмоции событий (Альфред, 878)', 'Брови, веки, рот и румянец; слёзы — только у скорби.');
-    MK.EMOTIONS.forEach(function (e) { row.appendChild(card(byId['ch.alfred'], 878, 'm', { emotion: e }, MK.EMO_RU[e])); });
+    MK.EMOTIONS.forEach(function (e) { row.appendChild(card(byId['ch.alfred'], 878, S, { emotion: e, rank: 'king' }, MK.EMO_RU[e])); });
   }
   if (want('ageing')) {
     row = section(root, 'ageing', 'Старение: Альфред 867–899 и посмертно', 'Седина, залысины и морщины — по возрасту и гену; после смерти — сепия.');
     [[867, ''], [871, 'король с 871'], [878, 'Этандун'], [886, 'Лондон'], [899, 'последний год'], [900, 'посмертно']].forEach(function (y) {
       var c = byId['ch.alfred'], ex = y[0] >= 871 ? { rank: 'king' } : {};
-      row.appendChild(card(c, y[0], 'm', ex, y[0] + (y[1] ? ' · ' + y[1] : '')));
+      row.appendChild(card(c, y[0], S, ex, y[0] + (y[1] ? ' · ' + y[1] : '')));
     });
   }
   if (want('costume')) {
     row = section(root, 'costume', 'Наборы костюма 867 [ИГРА — образцы, не исторические лица]', 'Англосаксы, даны, ирландцы, валлийцы, франки; духовенство с римской тонзурой, без митр; женщины в покрывалах, девушки с открытыми волосами; дети.');
-    [['anglo_saxon', 'm', 34, 'thegn', 'англосакс, тэн'], ['anglo_saxon', 'f', 30, 'noblewoman', 'англосаксонка, замужем'], ['norse_danish', 'm', 30, 'chieftain', 'дан, вождь', { emotion: 'cunning' }], ['norse_danish', 'f', 26, 'noblewoman', 'данка, фибулы-«черепахи»'],
-      ['irish', 'm', 40, 'king', 'ирландский король'], ['irish', 'm', 45, 'monk', 'ирландский монах'], ['welsh', 'm', 36, 'noble', 'валлиец'], ['welsh', 'f', 16, 'princess', 'валлийка, не замужем'],
-      ['frankish', 'm', 44, 'king', 'франкский король'], ['frankish', 'f', 38, 'queen', 'франкская королева'], ['anglo_saxon', 'm', 50, 'priest', 'англосаксонский священник'], ['anglo_saxon', 'f', 55, 'abbess', 'аббатиса'],
-      ['anglo_saxon', 'm', 7, 'prince', 'мальчик'], ['anglo_saxon', 'f', 1, 'princess', 'младенец'], ['anglo_saxon', 'm', 28, 'ealdorman', 'в шлеме, со шрамом', { helmet: true, scar: true, emotion: 'anger' }], ['norse_gaelic', 'm', 40, 'chieftain', 'норвежско-гэльский вождь']
+    [['anglo_saxon', S, 34, 'thegn', 'англосакс, тэн'], ['anglo_saxon', 'f', 30, 'noblewoman', 'англосаксонка, замужем'], ['norse_danish', S, 30, 'chieftain', 'дан, вождь', { emotion: 'cunning' }], ['norse_danish', 'f', 26, 'noblewoman', 'данка, фибулы-«черепахи»'],
+      ['irish', S, 40, 'king', 'ирландский король'], ['irish', S, 45, 'monk', 'ирландский монах'], ['welsh', S, 36, 'noble', 'валлиец'], ['welsh', 'f', 16, 'princess', 'валлийка, не замужем'],
+      ['frankish', S, 44, 'king', 'франкский король'], ['frankish', 'f', 38, 'queen', 'франкская королева'], ['anglo_saxon', S, 50, 'priest', 'англосаксонский священник'], ['anglo_saxon', 'f', 55, 'abbess', 'аббатиса'],
+      ['anglo_saxon', S, 7, 'prince', 'мальчик'], ['anglo_saxon', 'f', 1, 'princess', 'младенец'], ['anglo_saxon', S, 28, 'ealdorman', 'в шлеме, со шрамом', { helmet: true, scar: true, emotion: 'anger' }], ['norse_gaelic', S, 40, 'chieftain', 'норвежско-гэльский вождь']
     ].forEach(function (s, k) {
       var c = { id: 'sample.' + s[0] + '.' + k, ru: s[4], en: 'sample', sex: s[1], born: 867 - s[2], culture: s[0], rank: s[3], marriedFrom: s[1] === 'f' && s[2] >= 18 ? 0 : null };
       DNA[c.id] = MK.dnaFromId(c.id, { culture: c.culture });
-      row.appendChild(card(c, 867, 'm', s[5] || {}, RANK_RU[s[3]] + ' · ' + s[2] + '\u00a0' + plural(s[2])));
+      row.appendChild(card(c, 867, S, s[5] || {}, RANK_RU[s[3]] + ' · ' + s[2] + '\u00a0' + plural(s[2])));
     });
   }
   if (want('sizes')) {
