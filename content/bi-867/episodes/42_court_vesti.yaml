@@ -220,8 +220,8 @@
 
 - id: ev.c_ordeal
   kind: court
-  title_ru: "Испытание железом"
-  text_ru: "Свободного обвиняют в краже коня. Свидетелей нет, и он требует испытания: пронести раскалённое железо, а через три дня показать руку священнику. {a} готов освятить железо. Вы верите в Божий суд?"
+  title_ru: "Испытание котлом"
+  text_ru: "Свободного обвиняют в краже коня. Свидетелей нет, и он требует испытания: достать камень из кипящего котла, а через три дня показать руку священнику. {a} готов освятить воду. Вы верите в Божий суд?"
   actors:
     - { key: a, role: cleric }
   trigger:
@@ -252,7 +252,7 @@
       effects:
         - { kind: discord, amount: -5 }
         - { kind: county_modifier, county: scope, modifier: control, amount: -2, months: 12 }
-  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; испытание (ордалия) — правовая практика англосаксов" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; испытание котлом (ceac) знают уже законы Ине; раскалённое железо в английских законах — лишь с X в. (Этельстан), поэтому взят котёл" }
 
 - id: ev.c_thief_at_court
   kind: court
@@ -497,7 +497,7 @@
       effects:
         - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "Король обращался со мной как с сыном, когда я был заложником" }
     - id: b
-      label_ru: "Позволить написать домой"
+      label_ru: "Позволить послать весть домой"
       hint_ru: "Малая милость"
       seals: [{ trait: tr.meek, mode: in }]
       effects:

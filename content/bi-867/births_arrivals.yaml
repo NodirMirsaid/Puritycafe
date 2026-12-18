@@ -2458,8 +2458,9 @@
     - field: existence
       reliability: A
       sources:
-        - { src: src.asc, locus: "s.a. 894 [проверить]" }
-      note: "Хроника: элдормен Этельнот ходил из Уэссекса к войску в Йорке"
+        - { src: src.asc, locus: "s.a. 893" }
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+      note: "Хроника: элдормены Этельред, Этельхельм и Этельнот собирают войско против данов у Баттингтона (893); поход Этельнота к войску в Йорке (894) — только у Этельвеарда"
     - field: first_mention
       value: "0878"
       reliability: B
