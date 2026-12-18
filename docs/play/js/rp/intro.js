@@ -23,7 +23,8 @@ export async function openIntro(rp, { onDone } = {}) {
   let close;
   const page = h('article', { class: 'rp-page rp-intro mk-binding', 'data-screen': 'S23-start', 'aria-label': 'Ваш правитель' },
     h('div', { class: 'rp-intro__scroll' },
-      h('p', { class: 'rp-intro__kicker' }, 'Уэссекс · весна 867'),
+      // время года — по дате партии (HUD), а не постоянное: партия начинается 1 января
+      h('p', { class: 'rp-intro__kicker' }, ['Уэссекс', ((document.getElementById('hud-season') || {}).textContent || '').split(' · ')[0], '867'].filter(Boolean).join(' · ').replace(/ · 867$/, ' 867')),
       h('h1', { class: 'rp-intro__title mk-gilt' }, 'Ваш правитель'),
       h('div', { class: 'rp-intro__hero' },
         h('div', { class: 'rp-intro__frame' }, portrait(p, { size: 'xl' })),

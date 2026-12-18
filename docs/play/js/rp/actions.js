@@ -40,10 +40,20 @@ export async function openActions(rp, target, { focus, self = false } = {}) {
       icon(GROUP_ICON[g.id] || 'seal', 'mk-i--16'), g.labelRu)));
     const g = groups[active];
     if (!g) { list.replaceChildren(h('p', { class: 'rp-note' }, 'С этим человеком у вас пока нет дел: он далеко от двора')); return; }
-    list.replaceChildren(...g.actions.filter((a) => a.available || showOff).map((a) => actionRow(a, forecasts[a.action])),
+    // пустая вкладка не должна выглядеть сломанной: одна строка «почему пусто» (UAT F9)
+    const none = !g.actions.some((a) => a.available) && !showOff ? h('p', { class: 'rp-note' }, 'Сейчас доступных дел нет. Отметьте «Показать недоступные» — там написано, почему.') : null;
+    list.replaceChildren(...(none ? [none] : []), ...g.actions.filter((a) => a.available || showOff || a.action === 'matchmake').map((a) => actionRow(a, forecasts[a.action])),
       h('label', { class: 'rp-showoff' }, h('input', { type: 'checkbox', checked: showOff, onchange: (e) => { showOff = e.target.checked; render(); } }), 'Показать недоступные'));
   };
   const actionRow = (a, f) => {
+    // Сватовство делается через «Сваху» (лист игры), а не здесь: строка ведёт туда, а не стоит запертой (UAT F7)
+    if (a.action === 'matchmake' && !a.available) {
+      const go = h('button', { class: 'rp-act', type: 'button' },
+        h('span', { class: 'rp-act__top' }, h('b', { class: 'rp-act__name' }, a.labelRu), icon('seal', 'mk-i--16')),
+        h('span', { class: 'rp-act__meta' }, h('span', { class: 'rp-act__why' }, 'Через Сваху: подберёт пару и скажет, согласятся ли')));
+      go.addEventListener('click', () => { close(); document.dispatchEvent(new CustomEvent('rp:open-sheet', { detail: { sheet: 'matchmaker', target } })); });
+      return go;
+    }
     const row = h('button', { class: `rp-act${a.available ? '' : ' is-off'}`, type: 'button', disabled: !a.available },
       h('span', { class: 'rp-act__top' }, h('b', { class: 'rp-act__name' }, a.labelRu), a.available ? verdictPill(f) : h('span', { class: 'rp-verdict is-off' }, icon('lock', 'mk-i--16'))),
       h('span', { class: 'rp-act__meta' },

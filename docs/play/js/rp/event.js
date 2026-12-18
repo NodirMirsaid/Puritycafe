@@ -18,7 +18,8 @@ function candleCost(o, candle) {
   if (!o.candle) return null;
   const from = candlePos(o.candle.from, o.candle.burnFrom), to = candlePos(o.candle.to, o.candle.burnTo);
   const worse = to > from;
-  const word = !worse ? (to < from ? 'свече легче' : 'свеча не дрогнет') : (o.candle.to > o.candle.from ? 'свеча прогорит до нового яруса' : 'свеча прогорит');
+  // «свеча» — совесть правителя; слово-метафора плюс простое пояснение (UAT CX-08)
+  const word = !worse ? (to < from ? 'свече легче: совести спокойнее' : 'свеча не дрогнет: совесть спокойна') : (o.candle.to > o.candle.from ? 'свеча прогорит до нового яруса: тяжело ранит совесть' : 'свеча прогорит: ранит совесть');
   return h('span', { class: `rp-opt__candle ${worse ? 'is-worse' : 'is-better'}` }, icon('candle-discord', 'mk-i--16'), word);
 }
 
@@ -121,7 +122,7 @@ export async function openEvent(rp, instance, { onDone } = {}) {
       h('span', {}, 'Историческая Весть. ' + e.sources.join('; '))) : null,
     opts,
     (e.hidden || []).length ? h('p', { class: 'rp-event__hidden' }, icon('info', 'mk-i--16'), e.hidden.map((x) => x.countRu).join(' · ')) : null,
-    h('p', { class: 'rp-event__help' }, 'Долгое нажатие на варианте — свеча и кто запомнит'),
+    h('p', { class: 'rp-event__help' }, 'Свеча — совесть правителя: поступок по нраву её бережёт, против нрава — гасит. Долгое нажатие на варианте — кто запомнит выбор.'),
     after);
   close = pushLayer(h('div', { class: 'rp-event-wrap' }, page), { kind: 'window', name: 'event' });
   mk.illuminate(page);
