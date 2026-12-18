@@ -484,6 +484,14 @@ namespace MK.Content.Loading
                             Err(RoleplayCodes.CourtNamesNoOne, "a court «Весть» states no history: no option may be as_history (09 C.0.1)");
                         }
 
+                        foreach (EventActor a in e.Actors)
+                        {
+                            if (a.Character != null)
+                            {
+                                Err(RoleplayCodes.CourtNamesNoOne, "a court «Весть» names no person: actor '" + a.Key + "' is fixed to '" + a.Character + "'; resolve it by role (09 C.0.1)");
+                            }
+                        }
+
                         foreach (EventTerm term in AllTerms(e))
                         {
                             foreach (KeyValuePair<string, string> kv in term.Args)
