@@ -117,6 +117,29 @@ namespace MK.Play
 
         private static readonly KeyValuePair<string, string>[] Reasons =
         {
+            new KeyValuePair<string, string>("AlreadyMarried", "Уже в браке"),
+            new KeyValuePair<string, string>("NotAdult", "Нет 16 лет"),
+            new KeyValuePair<string, string>("Kin", "Близкая родня — венчать нельзя"),
+            new KeyValuePair<string, string>("Refused", "Откажут"),
+            new KeyValuePair<string, string>("Expired", "Срок ответа вышел"),
+            new KeyValuePair<string, string>("NotOwner", "Это не ваша Весть"),
+            new KeyValuePair<string, string>("BadOption", "Нет такого варианта"),
+            new KeyValuePair<string, string>("NotRuler", "Только правитель может это сделать"),
+            new KeyValuePair<string, string>("a block needs a bridge or a burh", "Заслон держат у моста или бурга"),
+            new KeyValuePair<string, string>("no navigable river here", "Здесь нет судоходной реки"),
+            new KeyValuePair<string, string>("no raiders threaten the realm", "Набега на край нет"),
+            new KeyValuePair<string, string>("no such offer", "Предложения уже нет"),
+            new KeyValuePair<string, string>("not a raid army", "Это не набег"),
+            new KeyValuePair<string, string>("not an own army", "Это не наше войско"),
+            new KeyValuePair<string, string>("peace is bought only from the Great Army", "Мир покупают только у Великого войска"),
+            new KeyValuePair<string, string>("the army already blocks the river", "Заслон уже стоит"),
+            new KeyValuePair<string, string>("the army is on the march", "Войско в походе"),
+            new KeyValuePair<string, string>("the county is not in the realm", "Графство не наше"),
+            new KeyValuePair<string, string>("the host refuses the silver", "Войско не берёт серебро"),
+            new KeyValuePair<string, string>("the levy of this county is already raised", "Фирд края уже поднят"),
+            new KeyValuePair<string, string>("the war is over", "Война окончена"),
+            new KeyValuePair<string, string>("too early to talk", "Говорить о мире рано"),
+            new KeyValuePair<string, string>("too few men to block a river", "Мало людей для заслона"),
             new KeyValuePair<string, string>("not at war", "Знамёна созывают только на войне"),
             new KeyValuePair<string, string>("armies are already in the field", "Войско уже в поле"),
             new KeyValuePair<string, string>("no men to raise", "Некого созывать: ополчение исчерпано"),
@@ -175,7 +198,10 @@ namespace MK.Play
                 }
             }
 
-            return "Сейчас нельзя";
+            string code = reason!;
+            int colon = code.IndexOf(':');
+            string t = MK.Sim.Views.Forecasts.RefusalText(colon > 0 ? code.Substring(0, colon) : code);
+            return t.Length > 0 ? t : "Сейчас нельзя";
         }
     }
 }

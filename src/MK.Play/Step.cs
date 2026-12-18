@@ -16,7 +16,13 @@ namespace MK.Play
     {
         private readonly Dictionary<string, string> _modes = new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            { "event", "pause" },          // АП1 (нельзя выключить)
             { "war_declared", "pause" },   // АП2
+            { "battle_start", "pause" },   // АП5
+            { "offer", "pause" },          // АП8
+            { "built", "toast" },          // АП10
+            { "raid_rumor", "toast" },     // АП13 «Слух»
+            { "ruler_ill", "pause" },
             { "death", "pause" },          // АП4
             { "battle", "pause" },         // АП6
             { "peace", "pause" },          // АП8 (мир заключён)
@@ -32,7 +38,7 @@ namespace MK.Play
             { "command", "toast" },
         };
 
-        private static readonly string[] Locked = { "death_ruler" };
+        private static readonly string[] Locked = { "death_ruler", "event" };
 
         public string Mode(string kind) => _modes.TryGetValue(kind, out string? m) ? m : "toast";
 
@@ -171,6 +177,7 @@ namespace MK.Play
             CollectLife(step);
             CollectHandover(step);
             CollectState(step);
+            CollectStreams(step);
             if (w.Date.Day == 1 && w.Date.Month == 1)
             {
                 YearSummary(step);
@@ -550,22 +557,9 @@ namespace MK.Play
                 }
 
                 bool enemy = !WarQueries.EnemyWar(w, Player, a.Owner).IsNone;
-                int raid = RaidIndex(id);
-                if (raid >= 0)
+                if (RaidIndex(id) >= 0)
                 {
-                    RaidRow r = w.Wars.Ext.Raids[raid];
-                    if (r.Phase == RaidPhase.Out && MyCounty(r.Target) && _raidAlerted.Add(id.Packed))
-                    {
-                        string place = CountyName(r.Target);
-                        int men = a.Men;
-                        CharacterId raider = r.Raider;
-                        ulong pid = id.Packed;
-                        string key = CountyKey(r.Target);
-                        int eta = EtaDays(id);
-                        Emit(step, "raid", o => o.Prop("title", "Замечены: набег на " + place).Prop("text", "Ватага " + Name(raider) + " (" + Ru.Men(men) + ") идёт грабить " + place + ", будет через ≈ " + Ru.Days(eta) + ".")
-                            .Prop("army", H(pid)).Prop("county", key).Prop("raider", H(raider.Packed)));
-                    }
-
+                    // Raids are announced by the alert ladder (CollectLadder, 16 §2.6.1).
                     continue;
                 }
 
@@ -691,6 +685,11 @@ namespace MK.Play
             WriteMap(o);
             o.Key("alerts");
             WriteAlerts(o);
+            o.Key("threats");
+            WriteThreats(o);
+            o.Key("works");
+            WriteWorks(o);
+            o.Prop("pending", PendingDecisions());
             o.End();
             return o.ToString();
         }

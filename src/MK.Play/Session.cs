@@ -143,6 +143,7 @@ namespace MK.Play
             var handover = new PlayerSuccession(player);
             var s = new Session(options, lw, sim, balance, handover);
             s.IndexContent(load);
+            s.AttachViews(balanceRoot);
             s._yearGold = lw.World.Rulers.Contains(player) ? lw.World.Rulers.Get(player).Gold : Fx.Zero;
             s.AddChronicle(lw.World.Date, "start", "Начало правления: " + s.Name(player) + ", " + s.TitleName(lw.World.Characters.Get(player).PrimaryTitle) + ".", CountyId.None);
             return s;
@@ -247,6 +248,8 @@ namespace MK.Play
 
             _journal.Add(new JournalLine(World.Date.Days, commandJson));
             Sim.Submit(cmd);
+            _view.NoteCommand(cmd.Type);
+            NoteLesson(cmd);
             return o.Obj().Prop("status", "queued").Prop("executeOn", cmd.ExecuteOn.ToString()).Prop("kind", cmd.Type.ToString()).End().ToString();
         }
 
@@ -264,6 +267,13 @@ namespace MK.Play
             foreach (JournalLine j in _journal)
             {
                 o.Obj().Prop("day", j.Day).Key("cmd").Raw(j.Json).End();
+            }
+
+            o.End();
+            o.Key("dismissed").Arr();
+            foreach (KeyValuePair<string, GameDate> d in _view.Dismissed())
+            {
+                o.Obj().Prop("id", d.Key).Prop("until", d.Value.Days).End();
             }
 
             o.End();
@@ -317,6 +327,15 @@ namespace MK.Play
             }
 
             s._replaying = false;
+            JsonValue dismissed = v["dismissed"];
+            if (dismissed.Kind == JsonKind.Array)
+            {
+                foreach (JsonValue d in dismissed.Items)
+                {
+                    s._view.Dismiss(d.Str("id") ?? string.Empty, new GameDate(d.Int("until")), 0);
+                }
+            }
+
             hashMatches = Hex(s.World.ComputeHash()) == v.Str("hash");
             return s;
         }

@@ -37,7 +37,8 @@ namespace MK.Play
                 case "raid": QRaid(o, ArmyId.FromPacked(ParseH(args.Str("id")))); break;
                 case "siege": QSiege(o, County(args.Str("id"))); break;
                 case "settings": return _settings.ToJson();
-                default: o.Obj().Prop("error", "unknown view " + view).End(); break;
+                default:
+                    return QueryViews(view, args) ?? "{\"error\":\"unknown view " + view + "\"}";
             }
 
             return o.ToString();
@@ -56,7 +57,8 @@ namespace MK.Play
                 case "battle": FBattle(o, ArmyId.FromPacked(ParseH(args.Str("army"))), ArmyId.FromPacked(ParseH(args.Str("target")))); break;
                 case "siege": QSiege(o, County(args.Str("county"))); break;
                 case "danegeld": FDanegeld(o, CharacterId.FromPacked(ParseH(args.Str("raider")))); break;
-                default: o.Obj().Prop("error", "unknown forecast " + kind).End(); break;
+                default:
+                    return ForecastViews(kind, args) ?? "{\"error\":\"unknown forecast " + kind + "\"}";
             }
 
             return o.ToString();
@@ -70,7 +72,7 @@ namespace MK.Play
             o.Key("counties").Arr();
             foreach (CountyId c in w.Counties)
             {
-                o.Obj().Prop("id", CountyKey(c)).Prop("name", CountyName(c)).Prop("terrain", Ru.Terrain(Balance.Terrain(w.Counties.Get(c).Terrain).Id));
+                o.Obj().Prop("id", CountyKey(c)).Prop("packed", H(c.Packed)).Prop("name", CountyName(c)).Prop("terrain", Ru.Terrain(Balance.Terrain(w.Counties.Get(c).Terrain).Id));
                 o.Key("adj").Arr();
                 ReadOnlySpan<MK.Sim.Map.CountyLink> links = w.Adjacency.Neighbours(c);
                 for (int i = 0; i < links.Length; i++)

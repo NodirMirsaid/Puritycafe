@@ -18,6 +18,9 @@ namespace MK.Play
         {
             "set_tax_level", "grant_title", "declare_war", "raise_army", "move_army", "siege_decision", "offer_peace", "disband_army",
             "prepare_claim", "propose_alliance", "hire_mercenary", "start_raid", "pay_danegeld",
+            "start_construction", "cancel_construction", "found_holding", "set_burh_hides", "plan_construction", "set_build_automation",
+            "raise_local_levy", "respond_peace", "block_river", "battle_card", "set_auto_battle", "prisoner_decision", "set_raid_intent",
+            "marry", "appoint_council", "set_council_task", "choose_event_option",
         };
 
         public static Command? Map(Session s, JsonValue v, out string? error)
@@ -94,11 +97,68 @@ namespace MK.Play
 
                 case "pay_danegeld":
                     return new PayDanegeldCommand(me, Ch(v.Str("raider")));
+                case "start_construction":
+                    return new StartConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"));
+                case "cancel_construction":
+                    return new CancelConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"));
+                case "found_holding":
+                    {
+                        CountyId c = s.County(v.Str("county"));
+                        return c.IsNone || !Enum(v.Str("type"), out HoldingKind hk, ref error) ? Fail(ref error, "county or type") : new FoundHoldingCommand(me, c, v.Str("place") ?? string.Empty, hk);
+                    }
+
+                case "set_burh_hides":
+                    return new SetBurhHidesCommand(me, Hold(v.Str("holding")), v.Int("hides"));
+                case "plan_construction":
+                    return new PlanConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"), v.Bool("remove"));
+                case "set_build_automation":
+                    return new SetBuildAutomationCommand(me, s.County(v.Str("county")), v.Bool("on"));
+                case "raise_local_levy":
+                    {
+                        CountyId c = s.County(v.Str("county"));
+                        return c.IsNone ? Fail(ref error, "county") : new RaiseLocalLevyCommand(me, c);
+                    }
+
+                case "respond_peace":
+                    return new RespondPeaceCommand(me, Ch(v.Str("from")), WarId.FromPacked(Session.ParseH(v.Str("war"))), v.Bool("accept"));
+                case "block_river":
+                    return new BlockRiverCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), v.Bool("on", true));
+                case "battle_card":
+                    return new BattleCardCommand(me, v.Int("battle"), v.Int("phase"), v.Str("card") ?? "auto");
+                case "set_auto_battle":
+                    return new SetAutoBattleCommand(me, v.Bool("on"));
+                case "prisoner_decision":
+                    return Enum(v.Str("action"), out PrisonerAction pa, ref error) ? new PrisonerDecisionCommand(me, Ch(v.Str("prisoner")), pa) : null;
+                case "set_raid_intent":
+                    return Enum(v.Str("intent"), out RaidIntent ri, ref error) ? new SetRaidIntentCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), ri) : null;
+                case "marry":
+                    {
+                        CharacterId a = Ch(v.Str("a"));
+                        CharacterId b = Ch(v.Str("b"));
+                        return a.IsNone || b.IsNone ? Fail(ref error, "couple") : new MarryCommand(me, a, b);
+                    }
+
+                case "appoint_council":
+                    return Enum(v.Str("seat"), out CouncilSeatKind seat, ref error) ? new AppointCouncilCommand(me, seat, Ch(v.Str("character"))) : null;
+                case "set_council_task":
+                    {
+                        if (!Enum(v.Str("seat"), out CouncilSeatKind seat2, ref error) || !Enum(v.Str("task"), out CouncilTask task, ref error))
+                        {
+                            return null;
+                        }
+
+                        return new SetCouncilTaskCommand(me, seat2, task, s.County(v.Str("county")));
+                    }
+
+                case "choose_event_option":
+                    return new ChooseEventOptionCommand(me, v.Int("instance"), v.Int("option"));
                 default:
                     error = "unknown command kind '" + kind + "'";
                     return null;
             }
         }
+
+        private static HoldingId Hold(string? s) => HoldingId.FromPacked(Session.ParseH(s));
 
         private static CharacterId Ch(string? s) => CharacterId.FromPacked(Session.ParseH(s));
 
