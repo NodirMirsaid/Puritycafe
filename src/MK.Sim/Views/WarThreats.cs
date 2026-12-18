@@ -142,7 +142,7 @@ namespace MK.Sim.Views
         /// <summary>Current phase.</summary>
         public BattlePhase Phase { get; }
 
-        /// <summary>Last day of the phase (no card — «Держать строй» by default).</summary>
+        /// <summary>Last day of the phase (a player who has not chosen by then plays no card; «auto» lets the AI choose).</summary>
         public GameDate PhaseEnds { get; }
 
         /// <summary>The viewer attacks.</summary>

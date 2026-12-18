@@ -249,6 +249,21 @@ namespace MK.Sim.War
                 Battles.Advantages(world, _rules, b.War, b.County, _sa, _sd, defenderSide, false, out int aAdv, out int dAdv);
                 Battles.AttackModifiers(world, _rules, b.War, b.County, _sa, _sd, false, ref aAdv, ref dAdv);
                 int phase = (int)b.Phase;
+
+                // A side with no manual player (the AI, or a player on «Автобой»), and every side once «auto» was played,
+                // plays the best card of its hand; a manual player who did not choose plays none.
+                sbyte c0 = b.Card(true, phase);
+                if (c0 == AutoCard || (c0 == NoCard && (rush || !HasManualPlayer(world, _sa))))
+                {
+                    b.SetCard(true, phase, AiCard(world, b, true, phase));
+                }
+
+                sbyte c1 = b.Card(false, phase);
+                if (c1 == AutoCard || (c1 == NoCard && (rush || !HasManualPlayer(world, _sd))))
+                {
+                    b.SetCard(false, phase, AiCard(world, b, false, phase));
+                }
+
                 sbyte ca = b.Card(true, phase);
                 sbyte cd = b.Card(false, phase);
                 Fx pa = WarMath.Power(_rules, _sa.Units, _sd.Units, _sa.KnightProwess);
@@ -295,6 +310,26 @@ namespace MK.Sim.War
                     return false;
                 }
             }
+        }
+
+        // The card of the hand with the highest value now (ties: the first in catalogue order); none when the hand is empty.
+        private sbyte AiCard(World world, in PhasedBattleRow b, bool attacker, int phase)
+        {
+            Span<int> hand = stackalloc int[8];
+            int n = Hand(world, b.Id, phase, attacker, hand);
+            sbyte best = NoCard;
+            int bestValue = int.MinValue;
+            for (int k = 0; k < n; k++)
+            {
+                int v = CardValue(world, b, attacker, phase, (sbyte)hand[k]);
+                if (v > bestValue)
+                {
+                    bestValue = v;
+                    best = (sbyte)hand[k];
+                }
+            }
+
+            return best;
         }
 
         private void Finish(World world, in PhasedBattleRow b, int aAdv, int dAdv, Fx pa, Fx pd, Fx chance, bool attackerWon, List<CharacterId> deaths, Fx extra)

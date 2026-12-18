@@ -206,6 +206,7 @@ public class AttackTests
         (WarWorld x, ArmyId raid) = RaidAtA2();
         x.W.Characters.Get(x.A).Flags |= CharacterFlags.Player;
         Logic(x).RaidDaily(x.W);
+        x.W.Characters.Get(x.B).Flags &= ~CharacterFlags.Player; // the raider fights as the AI
         ArmyId mine = x.Army(x.A, x.A2, 1200);
         var deaths = new List<CharacterId>();
 
@@ -235,10 +236,19 @@ public class AttackTests
         Assert.True(WarThreats.Battles(x.W, x.A)[0].Played);
         Assert.NotNull(play.Validate(x.W, TestPaths.Balance));
 
+        bool aAttacks = pending[0].Attacker;
         for (int d = 0; d < 30 && x.W.Wars.Ext.Attack.Battles.Count > 0; d++)
         {
             x.W.Date = x.W.Date.AddDays(1);
             Logic(x).PhasedDaily(x.W, deaths);
+            if (x.W.Wars.Ext.Attack.Battles.Count > 0 && x.W.Wars.Ext.Attack.Battles[0].Phase == BattlePhase.Melee)
+            {
+                // The clash was scored: the AI side played the best card of its own hand, the player the chosen one.
+                PhasedBattleRow b = x.W.Wars.Ext.Attack.Battles[0];
+                Assert.True(b.Card(!aAttacks, 0) >= 0);
+                Assert.Equal(hand[0].Index, b.Card(aAttacks, 0));
+                Assert.Equal(WarExt.NoCard, b.Card(aAttacks, 1));
+            }
         }
 
         Assert.Empty(x.W.Wars.Ext.Attack.Battles);
