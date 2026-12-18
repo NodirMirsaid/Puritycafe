@@ -2394,3 +2394,83 @@
         - { src: src.au, locus: "s.a. 917" }
       note: "Год рождения неизвестен; игровая дата = первое упоминание в роли (917) − 20 лет (12 §1.4.3)"
   review: { state: ai_draft, authored_by: "agent:names" }
+
+# ================================================================ rp/history: элдормены 878 г. (агент rp-history)
+
+- id: ch.odda_devon
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Odda" }
+    ru: "Одда"
+    en: "Odda, ealdorman of Devon"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0878"
+  role: noble
+  role_ru: "элдормен Девона"
+  condition_ru: "Уэссекс держит Девон (Дефнаскир); появляется к 878 г."
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+      note: "Этельвеард называет элдормена Девона Оддой как вождя обороны у Кинвита (878); хроника и Ассер (гл. 54) описывают ту же осаду, но имени не дают"
+    - field: first_mention
+      value: "0878"
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+        - { src: src.asser, locus: "гл. 54" }
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в должности (878) − 30 лет (держатель должности, 12 §1.4.3), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Добавлен для эпизода Кинвита (878) и Нити «Господин и человек»" }
+
+- id: ch.aethelnoth_som
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Æþelnoð" }
+    ru: "Этельнот"
+    en: "Æthelnoth, ealdorman of Somerset"
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  first_mention: "0878"
+  role: noble
+  role_ru: "элдормен Сомерсета"
+  condition_ru: "Уэссекс держит Сомерсет (Сумортун); появляется к 878 г."
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 893" }
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+      note: "Хроника: элдормены Этельред, Этельхельм и Этельнот собирают войско против данов у Баттингтона (893); поход Этельнота к войску в Йорке (894) — только у Этельвеарда"
+    - field: first_mention
+      value: "0878"
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+      note: "Этельвеард: элдормен Сомерсета Этельнот с малым отрядом держался в лесу рядом с королём в зиму 878 г."
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание в должности (878) − 30 лет (12 §1.4.3), [оценка]"
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Добавлен для эпизодов зимы на Этелни (878) и Нити «Господин и человек»" }

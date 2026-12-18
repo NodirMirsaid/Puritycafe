@@ -769,6 +769,25 @@ namespace MK.Content.Model
         public IReadOnlyList<WarbandRecord> Warbands { get; init; } = new WarbandRecord[0];
 
         /// <summary>
+        /// «Вести» of the playable prototype (<c>events.yaml</c>, 17 §6.2, play/sim-life). Validated by the loader itself like
+        /// <see cref="Warbands"/>; not part of <see cref="AllRecords"/>.
+        /// </summary>
+        public IReadOnlyList<EventRecord> Events { get; init; } = new EventRecord[0];
+
+        /// <summary>
+        /// Role-play episodes (<c>episodes.yaml</c> / <c>episodes/*.yaml</c>, rp/history): historical personal episodes and court-life
+        /// «Вести» in the events format with actors, chains, seals and the role-play vocabulary. Validated by the loader; not compiled
+        /// by the simulation until it runs the role-play terms (docs/dev/rp-history.md).
+        /// </summary>
+        public IReadOnlyList<EventRecord> Episodes { get; init; } = new EventRecord[0];
+
+        /// <summary>Trait catalogue of <c>personality.yaml</c> (<c>tr.*</c>, rp/history).</summary>
+        public IReadOnlyList<TraitRecord> Traits { get; init; } = new TraitRecord[0];
+
+        /// <summary>Personalities of historical persons (<c>personality.yaml</c>, <c>pers.*</c>, rp/history).</summary>
+        public IReadOnlyList<PersonalityRecord> Personalities { get; init; } = new PersonalityRecord[0];
+
+        /// <summary>
         /// All historical records in a fixed order (characters, dynasties, houses, titles, counties, places,
         /// assignments, births/arrivals, adjacency). Name pool entries are not ID-bearing records and are not included.
         /// </summary>

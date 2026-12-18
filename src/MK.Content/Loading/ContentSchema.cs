@@ -116,6 +116,37 @@ namespace MK.Content.Loading
             "leader", "region", "claims", "review",
         };
 
+        /// <summary><c>events.yaml</c> entries («Вести» of the playable prototype, 17 §6.2).</summary>
+        public static readonly IReadOnlyList<string> Event = new[]
+        {
+            "id", "kind", "title_ru", "text_ru", "trigger", "expires_days", "default_option", "options", "actors", "chain", "chain_step",
+            "replaces", "legend", "category", "shape", "situation", "war_ok", "trait_affinity", "claims", "review",
+        };
+
+        /// <summary>Embedded <c>options[]</c> item of a «Весть».</summary>
+        public static readonly IReadOnlyList<string> EventOption = new[]
+        {
+            "id", "label_ru", "hint_ru", "effects", "seals", "only_trait", "as_history", "tags", "size", "inner_ru",
+        };
+
+        /// <summary>Embedded <c>actors[]</c> item of an episode (rp/history).</summary>
+        public static readonly IReadOnlyList<string> EventActor = new[]
+        {
+            "key", "character", "role", "trait", "not_trait", "sex", "min_age", "max_age", "thread", "min_opinion", "max_opinion",
+        };
+
+        /// <summary>Trait catalogue entries of <c>personality.yaml</c> (<c>tr.*</c>).</summary>
+        public static readonly IReadOnlyList<string> Trait = new[]
+        {
+            "id", "kind", "name_ru", "pair", "levels_ru", "desc_ru", "stage", "ref_mapping", "review",
+        };
+
+        /// <summary>Personality entries of <c>personality.yaml</c> (<c>pers.*</c>).</summary>
+        public static readonly IReadOnlyList<string> Personality = new[]
+        {
+            "id", "character", "traits", "extra", "trait_basis_ru", "interpretation_ru", "historical_vow_ru", "historical_vow", "relations", "claims", "review",
+        };
+
         /// <summary>Embedded <c>hirers</c> of a warband.</summary>
         public static readonly IReadOnlyList<string> WarbandHirers = new[]
         {

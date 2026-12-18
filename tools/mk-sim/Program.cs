@@ -25,7 +25,7 @@ namespace MK.Tools.Sim;
 /// summary with world hashes per seed. Output is a pure function of (content, balance, scenario, options, years,
 /// seeds): no timestamps, no host data.
 /// Exit codes: 0 — ok; 1 — content refused or run failed; 2 — usage error; 3 — determinism check failed (--verify);
-/// 4 — demography out of the sanity corridor (--require-sane).
+/// 4 — demography out of the sanity corridor (--require-sane); 5 — invariant violation or crash (--check-invariants).
 /// </summary>
 public static class Program
 {
@@ -48,6 +48,12 @@ public static class Program
                               by Ívarr); writes war_<seed>.csv (events) and battles_<seed>.csv
           --difficulty <d>    AI war threshold: soft (1.6) | normal (1.3, default) | cruel (1.1) (05 §23)
           --no-ai-wars        switch the AI war declarations of war-ext off (raids and claims stay)
+          --check-invariants  check the world invariants every 1 January; the first violations and any crash
+                              (with its date) go to the summary; exit 5 when one is found
+          --player <ch.id>    give the player flag to this character on day 0 (17 §7.1: the flag passes to the
+                              main heir on death; the AI matchmaker and budget skip the player)
+          --autoplay          with --player: a deterministic bot plays the player's choices through the command
+                              bus (chooses the first option of every Весть, marries the unmarried heir)
           --quiet             do not print the treasury table
           -h, --help          this help
 
@@ -79,6 +85,9 @@ public static class Program
         string? warScript = null;
         string? difficulty = null;
         bool noAiWars = false;
+        bool checkInvariants = false;
+        string? player = null;
+        bool autoplay = false;
         for (int i = 0; i < args.Length; i++)
         {
             string a = args[i];
@@ -114,6 +123,9 @@ public static class Program
                     case "--quiet": quiet = true; break;
                     case "--difficulty": difficulty = Next(); break;
                     case "--no-ai-wars": noAiWars = true; break;
+                    case "--check-invariants": checkInvariants = true; break;
+                    case "--player": player = Next(); break;
+                    case "--autoplay": autoplay = true; break;
                     case "--war-script": warScript = Next(); break;
                     default: return Fail("unknown argument " + a);
                 }
@@ -214,7 +226,7 @@ public static class Program
             return Fail("--war-script needs war.yaml in the balance directory");
         }
 
-        var cfg = new RunConfig(balance, start, corridors, demography, lifeOptions, years, warScript);
+        var cfg = new RunConfig(balance, start, corridors, demography, lifeOptions, years, warScript, checkInvariants, player, autoplay);
 
         Directory.CreateDirectory(outDir);
         var summary = new StringBuilder();
@@ -225,6 +237,8 @@ public static class Program
         var demoSummary = new StringBuilder();
         var warSummary = new StringBuilder();
         bool insane = false;
+        var invSummary = new StringBuilder();
+        bool invFailed = false;
         summary.Append("mk-sim v0: scenario ").Append(pack).Append(", years ").Append(Inv(years)).Append(", seeds ").Append(Inv(seeds))
             .Append(" (base ").Append(Inv(seedBase)).Append("), life ").Append(lifeMode).Append(historicalDeaths ? " + historical deaths" : string.Empty).Append("\n\n");
         summary.Append("seed  day0_hash           final_hash          final_date\n");
@@ -277,6 +291,8 @@ public static class Program
             demo.Append(r.Demography);
             decades.Append(r.Decades);
             demoSummary.Append(r.DemographySummary);
+            invSummary.Append(r.InvariantReport);
+            invFailed |= r.InvariantsFailed;
             insane |= !r.Sane;
             first ??= r;
             allSeeds.Add(r);
@@ -285,6 +301,11 @@ public static class Program
         if (demography != null)
         {
             summary.Append("\nDemography (living: day 0 → min / max → final; dynasties alive: day 0 → final):\n").Append(demoSummary);
+        }
+
+        if (checkInvariants || player != null)
+        {
+            summary.Append("\nInvariants and the player's line (--check-invariants / --player):\n").Append(invSummary);
         }
 
         summary.Append(CrossSeedEconomy(allSeeds, seedBase));
@@ -312,6 +333,12 @@ public static class Program
         if (mismatch)
         {
             return 3;
+        }
+
+        if (invFailed)
+        {
+            Console.Error.WriteLine("mk-sim: invariant violation or crash (see summary.txt)");
+            return 5;
         }
 
         if (requireSane && insane)
@@ -434,7 +461,7 @@ public static class Program
         return sb.ToString();
     }
 
-    private sealed record RunConfig(BalanceTables Balance, StartRules Start, BalanceCorridors? Corridors, DemographyTables? Demography, LifeOptions? LifeOptions, int Years, string? WarScript);
+    private sealed record RunConfig(BalanceTables Balance, StartRules Start, BalanceCorridors? Corridors, DemographyTables? Demography, LifeOptions? LifeOptions, int Years, string? WarScript, bool CheckInvariants, string? Player, bool Autoplay);
 
     private sealed class RunResult
     {
@@ -460,6 +487,8 @@ public static class Program
         public string WarExtCsv = string.Empty;
         public string WarExtSummary = string.Empty;
         public int MaxSharePct;
+        public string InvariantReport = string.Empty;
+        public bool InvariantsFailed;
     }
 
     private struct Acc
@@ -479,6 +508,20 @@ public static class Program
         var r = new RunResult { Day0Hash = w.ComputeHash(), StartDate = w.Date };
         LifeSettings? life = cfg.Demography == null ? null : new LifeSettings(cfg.Demography, cfg.LifeOptions, lw.Life);
         var sim = new Simulation(w, cfg.Balance, life);
+        if (cfg.Player != null)
+        {
+            CharacterId pc = lw.Character(cfg.Player);
+            if (pc.IsNone || !w.Characters.Get(pc).IsAlive)
+            {
+                throw new WorldLoadException("--player: no living character '" + cfg.Player + "' on day 0");
+            }
+
+            PlayerControl.SetPlayer(w, pc);
+        }
+
+        var inv = new InvariantWatch(lw, cfg.CheckInvariants);
+        var bot = cfg.Autoplay ? new AutoPlayer(sim) : null;
+        MK.Sim.Views.Chronicle? chronicle = cfg.Player != null ? MK.Sim.Views.Chronicle.Attach(sim, new MK.Sim.Views.ViewNamer(w, id => lw.Name(id), id => lw.Name(id))) : null;
         if (cfg.WarScript != null)
         {
             WarScripts.Submit(lw, sim, cfg.WarScript);
@@ -503,9 +546,20 @@ public static class Program
         var gold = new List<string[]>();
         var dates = new List<string>();
         Snapshot(lw, seed, acc, csv, realms, gold, dates);
-        while (w.Date < end)
+        while (w.Date < end && !inv.Crashed)
         {
-            sim.Tick();
+            bot?.BeforeTick();
+            if (!inv.Tick(sim))
+            {
+                break;
+            }
+
+            bot?.AfterTick();
+            if (w.Date.Day == 1 && w.Date.Month == 1)
+            {
+                inv.Year(w);
+            }
+
             if (w.Date.Day == 1)
             {
                 if (acc.Length < w.Characters.SlotCount)
@@ -539,6 +593,20 @@ public static class Program
             }
         }
 
+        r.InvariantReport = inv.Report(w, bot);
+        if (chronicle != null)
+        {
+            var ch = new StringBuilder();
+            ch.Append("  chronicle: ").Append(chronicle.Entries.Count.ToString(CultureInfo.InvariantCulture)).Append(" entries, ")
+                .Append(chronicle.Years.Count.ToString(CultureInfo.InvariantCulture)).Append(" year cards\n");
+            for (int i = Math.Max(0, chronicle.Years.Count - 3); i < chronicle.Years.Count; i++)
+            {
+                ch.Append("    ").Append(MK.Sim.Views.Chronicle.Format(chronicle.Years[i])).Append('\n');
+            }
+
+            r.InvariantReport += ch.ToString();
+        }
+        r.InvariantsFailed = inv.Failed;
         r.FinalHash = w.ComputeHash();
         r.EndDate = w.Date;
         r.YearHashes = sim.YearHashes.ToList();

@@ -1,0 +1,391 @@
+# «Вести» играбельного прототипа «Уэссекс 867» (17 §6.2, поток play/sim-life).
+# Формат — content/schema/event.schema.json; белые списки условий и эффектов — MK.Content.Model.EventVocabulary.
+# Исторические узлы (kind: historical) — только реальные люди, места и события; каждый факт текста подкреплён claims
+# с источником из sources.yaml. Тексты — оригинальные пересказы на русском (≤ 60 слов), не переводы и не цитаты.
+# Выбор игрока, варианты и все числа эффектов — [ИГРА]. Системные Вести (kind: system) целиком [ИГРА].
+# Вести срабатывают только для персонажа игрока (флаг Player); без игрока движок молчит.
+
+# ------------------------------------------------------------------ исторические узлы H-01 (14 §1.5, 15)
+
+- id: ev.h_eoforwic_867
+  kind: historical
+  title_ru: "Вести из Эофорвика"
+  text_ru: "Гонец с севера: великое войско данов переправилось через Хамбер и взяло Эофорвик. Нортумбрийские короли Осберт и Элла, забыв распрю, вместе ударили на город и оба пали в его стенах. Север открыт для данов. Чем ответит Уэссекс?"
+  trigger:
+    from: "0867-04-01"
+    until: "0867-12-31"
+    once: true
+    conditions:
+      - { kind: player_holds, title: kgd.wessex }
+  expires_days: 45
+  default_option: c
+  options:
+    - id: a
+      label_ru: "Укрепить берега"
+      hint_ru: "Гарнизон столицы крепче — осада дольше, набег злее теряет время"
+      effects:
+        - { kind: gold, amount: -40 }
+        - { kind: garrison, county: capital, amount: 120 }
+    - id: b
+      label_ru: "Послать дары Бургреду"
+      hint_ru: "Мерсия следующая на пути данов; друг в Мерсии пригодится"
+      effects:
+        - { kind: gold, amount: -30 }
+        - { kind: opinion, of: ch.burgred, amount: 20, years: 10 }
+    - id: c
+      label_ru: "Это беда Нортумбрии"
+      hint_ru: "Серебро цело, но и союзника не прибавится"
+      effects:
+        - { kind: prestige, amount: 5 }
+  claims:
+    - field: text_ru
+      value: "867: войско из Восточной Англии уходит за Хамбер к Йорку; Осберт и Элла, примирившись, штурмуют город и гибнут"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+        - { src: src.asser, locus: "гл. 21, 27" }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Текст — оригинальный пересказ; выбор игрока и эффекты — [ИГРА]" }
+
+- id: ev.h_burgred_call_868
+  kind: historical
+  title_ru: "Призыв Бургреда"
+  text_ru: "Даны встали на зимовку в Снотенгахаме, в самом сердце Мерсии. Король Бургред и его советники шлют гонцов: пусть король западных саксов и его брат Альфред приведут войско. Бургред женат на сестре короля, Мерсия — родня и сосед. Но поход уведёт фирд далеко от дома."
+  trigger:
+    from: "0868-01-01"
+    until: "0868-10-31"
+    once: true
+    conditions:
+      - { kind: player_holds, title: kgd.wessex }
+      - { kind: alive, character: ch.burgred }
+  expires_days: 45
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Вести войско к Ноттингему"
+      hint_ru: "Встать в войну Бургреда на его стороне; престиж и дружба Мерсии"
+      effects:
+        - { kind: join_war, ally: ch.burgred }
+        - { kind: prestige, amount: 40 }
+        - { kind: opinion, of: ch.burgred, amount: 30, years: 15 }
+        - { kind: gold, amount: -20 }
+    - id: b
+      label_ru: "Послать серебро вместо войска"
+      hint_ru: "Фирд остаётся дома; Мерсия поблагодарит, но сдержанно"
+      effects:
+        - { kind: gold, amount: -60 }
+        - { kind: opinion, of: ch.burgred, amount: 15, years: 10 }
+    - id: c
+      label_ru: "Отказать"
+      hint_ru: "Своя земля дороже; Бургред запомнит отказ"
+      effects:
+        - { kind: opinion, of: ch.burgred, amount: -25, years: 10 }
+        - { kind: prestige, amount: -20 }
+  claims:
+    - field: text_ru
+      value: "868: войско в Мерсии у Ноттингема на зимовке; Бургред и его советники просят Этельреда и Альфреда о помощи; те идут с войском к Ноттингему"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+        - { src: src.asser, locus: "гл. 30" }
+    - field: text_ru
+      value: "Бургред женат на Этельсвит, сестре Этельреда и Альфреда"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 9" }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Текст — оригинальный пересказ; выбор игрока и эффекты — [ИГРА]" }
+
+- id: ev.h_mercian_wedding_868
+  kind: historical
+  title_ru: "Свадьба в Мерсии"
+  text_ru: "Альфред просит руки Эалсвит, дочери элдормена Этельреда, прозванного Мукелом, из народа гайнов. Её мать Эадбурх — из королевского рода Мерсии. Брак свяжет два дома крепче договора. Играть свадьбу в Мерсии, как ждёт родня невесты, или скромно дома?"
+  trigger:
+    from: "0868-01-01"
+    until: "0869-12-31"
+    once: true
+    conditions:
+      - { kind: player_holds, title: kgd.wessex }
+      - { kind: in_player_house, character: ch.alfred }
+      - { kind: unmarried, character: ch.alfred }
+      - { kind: unmarried, character: ch.ealhswith }
+      - { kind: adult, character: ch.ealhswith }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Пир в Мерсии"
+      hint_ru: "Дорого, зато родня невесты и Бургред станут ближе"
+      effects:
+        - { kind: marry, a: ch.alfred, b: ch.ealhswith }
+        - { kind: gold, amount: -40 }
+        - { kind: opinion, of: ch.aethelred_mucel, amount: 25, years: 20 }
+        - { kind: opinion, of: ch.burgred, amount: 10, years: 10 }
+    - id: b
+      label_ru: "Скромный обряд дома"
+      hint_ru: "Брак тот же, серебро цело, почёта меньше"
+      effects:
+        - { kind: marry, a: ch.alfred, b: ch.ealhswith }
+        - { kind: gold, amount: -10 }
+        - { kind: opinion, of: ch.aethelred_mucel, amount: 10, years: 10 }
+    - id: c
+      label_ru: "Отложить сватовство"
+      hint_ru: "Альфред остаётся холост; невесту можно найти через Сваху"
+      effects:
+        - { kind: opinion, of: ch.aethelred_mucel, amount: -10, years: 5 }
+  claims:
+    - field: text_ru
+      value: "868: Альфред женится в Мерсии на дочери Этельреда Мукела, элдормена гайнов; мать невесты Эадбурх — из королевского рода Мерсии"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+    - field: text_ru
+      value: "Имя жены — Эалсвит"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 902 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Текст — оригинальный пересказ; «пир или обряд дома» — выбор [ИГРА]" }
+
+- id: ev.h_ashdown_871
+  kind: historical
+  title_ru: "Дождаться конца мессы"
+  text_ru: "Эшдаун, утро. Даны стоят на гребне двумя отрядами. Король молится в шатре и клянётся не выйти, пока священник не окончит мессу. Альфред видит: ещё немного — и враг ударит первым. Ждать конца мессы или позволить брату вести людей вверх по склону сейчас?"
+  trigger:
+    from: "0870-12-01"
+    until: "0871-12-31"
+    once: true
+    conditions:
+      - { kind: player_holds, title: kgd.wessex }
+      - { kind: heathen_threat }
+      - { kind: alive, character: ch.alfred }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Дождаться конца мессы"
+      hint_ru: "Благочестие короля ободрит войско в ближайшей битве"
+      effects:
+        - { kind: piety, amount: 30 }
+        - { kind: prestige, amount: 20 }
+        - { kind: battle_edge, amount: 1, days: 60 }
+    - id: b
+      label_ru: "Ударить сейчас"
+      hint_ru: "Натиск Альфреда: перевес в ближайшей битве и слава брату"
+      effects:
+        - { kind: battle_edge, amount: 2, days: 30 }
+        - { kind: prestige, amount: 40 }
+        - { kind: opinion, of: ch.alfred, amount: 15, years: 10 }
+  claims:
+    - field: text_ru
+      value: "871, Эшдаун: даны двумя отрядами; Этельред остаётся в шатре на мессе и не выходит до её конца; Альфред первым ведёт людей на врага вверх по склону"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 37–38" }
+        - { src: src.asc, locus: "s.a. 871" }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Текст — оригинальный пересказ; выбор игрока и «перевес» — [ИГРА]" }
+
+# ------------------------------------------------------------------ системные Вести [ИГРА]
+
+- id: ev.s_sails_at_coast
+  kind: system
+  title_ru: "Паруса у берега"
+  text_ru: "Рыбаки видели у мыса чужие паруса — три, а может, пять. Ушли на рассвете, но такие корабли возвращаются. Береговые деревни просят дозоров и людей в бург."
+  trigger:
+    from: "0867-06-01"
+    chance_pct: 4
+    cooldown_years: 4
+    conditions:
+      - { kind: coastal_county }
+  expires_days: 45
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Выставить дозоры"
+      hint_ru: "Гарнизон графства +100, люди спокойнее"
+      effects:
+        - { kind: gold, amount: -25 }
+        - { kind: garrison, county: scope, amount: 100 }
+        - { kind: county_modifier, county: scope, modifier: control, amount: 1, months: 6 }
+    - id: b
+      label_ru: "Беречь серебро"
+      hint_ru: "Деревни ропщут: Контроль графства падает"
+      effects:
+        - { kind: county_modifier, county: scope, modifier: control, amount: -2, months: 4 }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Системная Весть, текст и числа — [ИГРА]" }
+
+- id: ev.s_levy_wants_home
+  kind: system
+  title_ru: "Ополчение просится домой"
+  text_ru: "Фирд стоит в поле третий месяц. Хлеб не убран, жёны одни. Тэны говорят прямо: ещё немного — и люди уйдут сами, с приказом или без."
+  trigger:
+    cooldown_years: 1
+    conditions:
+      - { kind: levy_in_field, days: 90 }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Распустить фирд"
+      hint_ru: "Войско расходится по домам; содержание падает"
+      effects:
+        - { kind: command, command: disband_army }
+    - id: b
+      label_ru: "Удержать серебром"
+      hint_ru: "Плата держит людей в строю"
+      effects:
+        - { kind: gold, amount: -40 }
+        - { kind: prestige, amount: 5 }
+    - id: c
+      label_ru: "Удержать приказом"
+      hint_ru: "Бесплатно, но в столице зреет недовольство"
+      effects:
+        - { kind: county_modifier, county: capital, modifier: control, amount: -3, months: 6 }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Системная Весть, текст и числа — [ИГРА]" }
+
+- id: ev.s_breach_in_wall
+  kind: system
+  title_ru: "Пролом в стене"
+  text_ru: "Под тараном осыпался кусок вала. Пролом узок, за ним защитники спешно ставят заслон из телег. Штурмовать сейчас — кровь, но быстро; ждать — заслон станет стеной."
+  trigger:
+    cooldown_years: 1
+    conditions:
+      - { kind: besieging, min_progress_pct: 50 }
+  expires_days: 15
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Штурм через пролом"
+      hint_ru: "Осада решится сразу, потери выше"
+      effects:
+        - { kind: command, command: siege_assault }
+        - { kind: prestige, amount: 10 }
+    - id: b
+      label_ru: "Ждать сдачи"
+      hint_ru: "Медленнее, но люди целы"
+      effects:
+        - { kind: command, command: siege_wait }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Системная Весть, текст и числа — [ИГРА]" }
+
+- id: ev.s_commander_talks
+  kind: system
+  title_ru: "Комендант готов говорить"
+  text_ru: "Ночью со стены спустили человека: комендант откроет ворота, если ему заплатят и отпустят с семьёй. Может быть ловушка. А может быть, конец осады."
+  trigger:
+    chance_pct: 50
+    cooldown_years: 1
+    conditions:
+      - { kind: besieging, min_progress_pct: 30 }
+      - { kind: treasury_at_least, amount: 40 }
+  expires_days: 15
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Заплатить коменданту"
+      hint_ru: "Подкуп на развилке осады: серебро вместо крови"
+      effects:
+        - { kind: command, command: siege_bribe }
+    - id: b
+      label_ru: "Отказать"
+      hint_ru: "Взять крепость честно"
+      effects:
+        - { kind: prestige, amount: 5 }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Системная Весть, текст и числа — [ИГРА]" }
+
+- id: ev.s_host_wants_silver
+  kind: system
+  title_ru: "Войско просит серебра"
+  text_ru: "Вожди набега прислали человека: уйдут, если получат серебро. Не получат — будут жечь дальше, деревню за деревней. Платить — значит кормить их следующий приход."
+  trigger:
+    cooldown_years: 1
+    conditions:
+      - { kind: raid_on_realm }
+  expires_days: 15
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Заплатить откуп"
+      hint_ru: "Набег уходит, перемирие на годы; следующий откуп дороже"
+      effects:
+        - { kind: command, command: pay_danegeld }
+    - id: b
+      label_ru: "Ни пенни"
+      hint_ru: "Почёт сохранён; набег продолжится, пока его не перехватят"
+      effects:
+        - { kind: prestige, amount: 15 }
+        - { kind: opinion, amount: -20, years: 5 }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Системная Весть, текст и числа — [ИГРА]" }
+
+- id: ev.s_land_awakens
+  kind: system
+  title_ru: "Земля оживает"
+  text_ru: "В лучшем графстве держания растут: распахивают пустоши, ставят новые дворы. Старосты просят льготы для пришлых — или уже прикидывают, сколько с них взять."
+  trigger:
+    chance_pct: 3
+    cooldown_years: 6
+    conditions:
+      - { kind: at_peace }
+      - { kind: thriving_county, min_development: 10 }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Дать льготу поселенцам"
+      hint_ru: "Обжитость графства растёт быстрее год"
+      effects:
+        - { kind: gold, amount: -30 }
+        - { kind: county_modifier, county: scope, modifier: development, amount: 3, months: 12 }
+    - id: b
+      label_ru: "Обложить новой податью"
+      hint_ru: "Серебро сейчас; Контроль графства просядет"
+      effects:
+        - { kind: gold, amount: 30 }
+        - { kind: county_modifier, county: scope, modifier: control, amount: -2, months: 6 }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Системная Весть, текст и числа — [ИГРА]" }
+
+- id: ev.s_master_wants_pay
+  kind: system
+  title_ru: "Мастер просит плату вперёд"
+  text_ru: "Старший каменщик стройки пришёл к казначею: камень подорожал, люди ждут денег. Заплатить вперёд — работа пойдёт веселее. Отказать — он дождётся срока, но запомнит."
+  trigger:
+    chance_pct: 6
+    cooldown_years: 3
+    conditions:
+      - { kind: building }
+  expires_days: 45
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Заплатить вперёд"
+      hint_ru: "Столица растёт быстрее год"
+      effects:
+        - { kind: gold, amount: -25 }
+        - { kind: county_modifier, county: capital, modifier: development, amount: 2, months: 12 }
+    - id: b
+      label_ru: "Пусть ждёт срока"
+      hint_ru: "Серебро цело; слух о скупости короля"
+      effects:
+        - { kind: prestige, amount: -5 }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Системная Весть, текст и числа — [ИГРА]" }
+
+- id: ev.s_ruler_ailing
+  kind: system
+  title_ru: "Хворь правителя"
+  text_ru: "Король просыпается в поту, рука слабеет. Лекари спорят, священники молятся. Двор шепчется о наследнике — пора ли открыть, кто примет корону?"
+  trigger:
+    chance_pct: 8
+    cooldown_years: 3
+    conditions:
+      - { kind: ruler_frail, health_at_most: 3, age_at_least: 58 }
+  expires_days: 45
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Позвать лекаря"
+      hint_ru: "Здоровье +1; лекарь берёт серебром"
+      effects:
+        - { kind: gold, amount: -20 }
+        - { kind: health, amount: 1 }
+    - id: b
+      label_ru: "Молиться и поститься"
+      hint_ru: "Благочестие; хворь остаётся — проверьте «Если я умру»"
+      effects:
+        - { kind: piety, amount: 20 }
+  review: { state: ai_draft, authored_by: "agent:play/sim-life", notes: "Системная Весть, текст и числа — [ИГРА]" }
