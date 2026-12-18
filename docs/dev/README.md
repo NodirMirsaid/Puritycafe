@@ -78,6 +78,7 @@ CI (`.github/workflows/ci.yml`) выполняет шаги в таком пор
 | `tools/mk-sim` | Headless-стенд (net8.0): сценарий из пакета (`bi-867`, `bi-1066`), N лет, M сидов → CSV, хеши, демография и проверка коридоров экономики, см. `docs/dev/sprint-3-demo.md`, `docs/dev/sprint-4-demo.md` |
 | `tools/mk-export` | JSON-снимок пакета после N лет с жизненным циклом (`mk.export.snapshot/2`: `life_events`, `born_characters`, `county_changes`, `ruler_changes`) для веб-прототипа; `src/` — CLI, `tests/` — тесты детерминизма и формы, `data/place-lonlat.csv` — временные координаты |
 | `docs/prototype` | Статический прототип на JS по дизайн-системе: данные из `mk-export`, проверка `check.js` (Playwright), скриншоты, см. `docs/prototype/README.md` |
+| `tools/map-baker` | Пекарь карты среза «Уэссекс, 867» (Python 3): кэш высот/берегов/графств → пакет `docs/prototype-map/data/wessex/`, атлас и предпросмотры; рендерер карты — `docs/play/map/`, см. `docs/dev/map-baker.md` |
 | `tools/testvectors` | Эталонный генератор тест-векторов `Fx` на Python (точная арифметика) |
 | `tools/codegen` | Генератор `EntityIds.cs` |
 | `tools/schema` | Проверка YAML по JSON Schema (`validate_content.py`) |
