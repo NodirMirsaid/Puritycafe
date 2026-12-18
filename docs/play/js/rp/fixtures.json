@@ -1,0 +1,4767 @@
+{
+ "meta": {
+  "pack": "bi-867",
+  "date": "0867-03-15",
+  "dateRu": "15 марта 867",
+  "player": "8589934593",
+  "heirAfter": "8589934594",
+  "generatedBy": "tools/rp-ui/build_fixtures.py",
+  "contract": "docs/game-spec/18-rolevoy-otygrysh-igrabelnyi-srez.md §18.5–§18.8",
+  "noteRu": "Нравы, обоснования, интерпретации и тексты исторических Вестей — из данных bi-867 (review: ai_draft). Расположение, Зарубки, замыслы, тайны и Летопись — пример одной партии [ИГРА]."
+ },
+ "views": {
+  "rp.character": {
+   "8589934593": {
+    "person": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    },
+    "self": true,
+    "traits": [
+     {
+      "id": "tr.devout",
+      "name": "Ревностный",
+      "depth": 2,
+      "depthRu": "Ревностный",
+      "depthWordRu": "Нрав",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "source",
+      "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 37–38 [B]",
+      "noteRu": "При Эшдауне не вышел из шатра до конца мессы",
+      "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+      "grownInPlay": false,
+      "innerInRu": "Бог даст победу тому, кто не оставил Его.",
+      "innerAgainstRu": "Уйти от алтаря до конца службы?.."
+     },
+     {
+      "id": "tr.bold",
+      "name": "Храбрый",
+      "depth": 1,
+      "depthRu": "Не робкого десятка",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Год девяти битв 871 г. — король в поле, не за стенами (Англосаксонская хроника, s.a. 871; Ассер, гл. 35–41, класс A)",
+      "noteRu": "Год девяти битв 871 г. — король в поле, не за стенами",
+      "descRu": "Идёт навстречу опасности; бегство с поля ранит его сильнее раны",
+      "grownInPlay": false,
+      "innerInRu": "Если не я — кто встанет первым?",
+      "innerAgainstRu": "Отсидеться за валом, пока другие бьются?"
+     },
+     {
+      "id": "tr.straight",
+      "name": "Прямодушный",
+      "depth": 1,
+      "depthRu": "Честный",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Держал уговор с братом о наследии детей (грамоты (список Сойера), S 1507 (завещание Альфреда); Кейнс и Лапидж, с. 173–178 [проверить], класс B)",
+      "noteRu": "Держал уговор с братом о наследии детей",
+      "descRu": "Говорит, что думает, и держит слово; ложь мучает его",
+      "grownInPlay": false,
+      "innerInRu": "Слово, данное брату, — не пустое.",
+      "innerAgainstRu": "Сказать полуправду — и помнить её всю жизнь."
+     }
+    ],
+    "education": {
+     "id": "tr.edu_sword",
+     "level": 2,
+     "nameRu": "Учение меча",
+     "levelRu": "Выучка",
+     "noteRu": "По умениям: источники о его учении молчат [ИГРА]"
+    },
+    "extra": [],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "health": 4,
+    "candle": {
+     "level": 0,
+     "labelRu": "Спокоен",
+     "burnPermille": 180,
+     "cracks": 0
+    },
+    "integrity": {
+     "value": 62,
+     "level": "whole",
+     "labelRu": "Цельный"
+    },
+    "vow": null,
+    "skills": {
+     "diplomacy": 8,
+     "martial": 11,
+     "stewardship": 7,
+     "intrigue": 5,
+     "learning": 6
+    },
+    "heir": {
+     "id": "8589934594",
+     "key": "ch.alfred",
+     "name": "Альфред",
+     "portrait": "ch.alfred",
+     "age": 18,
+     "rankRu": "Этелинг, второй после короля",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "prince"
+    },
+    "bonds": [
+     {
+      "with": {
+       "id": "8589934594",
+       "key": "ch.alfred",
+       "name": "Альфред",
+       "portrait": "ch.alfred",
+       "age": 18,
+       "rankRu": "Этелинг, второй после короля",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "prince"
+      },
+      "bond": "kin",
+      "arc": "brothers",
+      "labelRu": "Кровная нить · братья",
+      "warmth": "warm",
+      "warmthRu": "Тепло",
+      "opinion": 70,
+      "step": 1,
+      "steps": 3,
+      "sinceRu": "с детства",
+      "nextRu": "не раньше весны 868"
+     },
+     {
+      "with": {
+       "id": "8589934601",
+       "key": "ch.wulfthryth",
+       "name": "Вульфтрит",
+       "portrait": "ch.wulfthryth",
+       "age": 25,
+       "rankRu": "Королева",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      },
+      "bond": "marriage",
+      "arc": "marriage",
+      "labelRu": "Лад в браке",
+      "warmth": "even",
+      "warmthRu": "Ровно",
+      "opinion": 38,
+      "sinceRu": "с 866?"
+     },
+     {
+      "with": {
+       "id": "8589934650",
+       "key": "ch.aethelwulf_brk",
+       "name": "Этельвульф",
+       "portrait": "ch.aethelwulf_brk",
+       "age": 27,
+       "rankRu": "Элдормен Беркшира",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "ealdorman"
+      },
+      "bond": "friend",
+      "arc": "sworn",
+      "labelRu": "Сближение — замысел идёт",
+      "warmth": "warm",
+      "warmthRu": "Тепло",
+      "opinion": 67
+     },
+     {
+      "with": {
+       "id": "8589934651",
+       "key": "ch.wulfhere_wil",
+       "name": "Вульфхер",
+       "portrait": "ch.wulfhere_wil",
+       "age": 30,
+       "rankRu": "Элдормен Уилтшира",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "ealdorman"
+      },
+      "bond": "rival",
+      "arc": "rivals",
+      "labelRu": "Холодок — ещё не Соперник",
+      "warmth": "cold",
+      "warmthRu": "Холодно",
+      "opinion": -28,
+      "step": 1,
+      "steps": 3
+     }
+    ],
+    "wants": null,
+    "occasion": null,
+    "opinionOfPlayer": null,
+    "family": [
+     {
+      "roleRu": "жена",
+      "person": {
+       "id": "8589934601",
+       "key": "ch.wulfthryth",
+       "name": "Вульфтрит",
+       "portrait": "ch.wulfthryth",
+       "age": 25,
+       "rankRu": "Королева",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      }
+     },
+     {
+      "roleRu": "брат и наследник",
+      "person": {
+       "id": "8589934594",
+       "key": "ch.alfred",
+       "name": "Альфред",
+       "portrait": "ch.alfred",
+       "age": 18,
+       "rankRu": "Этелинг, второй после короля",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "prince"
+      }
+     },
+     {
+      "roleRu": "сестра",
+      "person": {
+       "id": "8589934596",
+       "key": "ch.aethelswith",
+       "name": "Этельсвит",
+       "portrait": "ch.aethelswith",
+       "age": 29,
+       "rankRu": "Королева мерсийцев",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      }
+     }
+    ],
+    "actionsSelf": [
+     {
+      "action": "trait.devout",
+      "labelRu": "Всенощная",
+      "trait": "tr.devout"
+     },
+     {
+      "action": "trait.bold",
+      "labelRu": "Ловы на вепря",
+      "trait": "tr.bold"
+     },
+     {
+      "action": "trait.straight",
+      "labelRu": "Сказать в лицо",
+      "trait": "tr.straight"
+     }
+    ],
+    "interpretationRu": "Нравы — интерпретация составителей по Ассеру и хронике; отношение к брату реконструировано по завещанию Альфреда, написанному много лет спустя одной стороной уговора.",
+    "traitBasisRu": "Ассер рисует Этельреда благочестивым до упрямства: в утро Эшдауна он молится, пока брат ведёт людей в бой. Хроника показывает короля, который весь 871 год воюет сам. Завещание Альфреда сохраняет память о договоре братьев — уговоре, который Этельред, по всему, соблюдал."
+   },
+   "8589934594": {
+    "person": {
+     "id": "8589934594",
+     "key": "ch.alfred",
+     "name": "Альфред",
+     "portrait": "ch.alfred",
+     "age": 18,
+     "rankRu": "Этелинг, второй после короля",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "prince"
+    },
+    "self": false,
+    "traits": [
+     {
+      "id": "tr.devout",
+      "name": "Ревностный",
+      "depth": 2,
+      "depthRu": "Ревностный",
+      "depthWordRu": "Нрав",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "source",
+      "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 74, 76, 88; Пратт, гл. 5 [проверить] [B]",
+      "noteRu": "Ежедневные часы, псалмы, молитвы о болезни",
+      "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+      "grownInPlay": false,
+      "innerInRu": "Бог даст победу тому, кто не оставил Его.",
+      "innerAgainstRu": "Уйти от алтаря до конца службы?.."
+     },
+     {
+      "id": "tr.industrious",
+      "name": "Усердный",
+      "depth": 3,
+      "depthRu": "Неутомимый",
+      "depthWordRu": "Страсть",
+      "valued": false,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "source",
+      "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 76, 91, 99–106; предисловие Альфреда к «Пастырскому правилу», предисловие [B]",
+      "noteRu": "Правит, строит, учит и переводит сквозь боль",
+      "descRu": "Берётся за дело сам и доводит его; праздность ему тягостна",
+      "grownInPlay": false,
+      "innerInRu": "Дело не ждёт, и я не стану ждать.",
+      "innerAgainstRu": "Бросить начатое на полдороге?"
+     },
+     {
+      "id": "tr.bold",
+      "name": "Храбрый",
+      "depth": 2,
+      "depthRu": "Храбрый",
+      "depthWordRu": "Нрав",
+      "valued": true,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "source",
+      "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 38; Англосаксонская хроника, s.a. 875 [B]",
+      "noteRu": "Ведёт людей вверх по склону при Эшдауне; морской бой 875 г.",
+      "descRu": "Идёт навстречу опасности; бегство с поля ранит его сильнее раны",
+      "grownInPlay": false,
+      "innerInRu": "Если не я — кто встанет первым?",
+      "innerAgainstRu": "Отсидеться за валом, пока другие бьются?"
+     }
+    ],
+    "education": {
+     "id": "tr.edu_word",
+     "level": 1,
+     "nameRu": "Учение слова",
+     "levelRu": "Начатки",
+     "noteRu": "Грамоте выучится позже: книжное учение придёт с 887 г. (Ассер)"
+    },
+    "extra": [
+     {
+      "id": "tr.huntsman",
+      "nameRu": "Ловчий",
+      "noteRu": "Страстный охотник с юности; сам наставляет сокольничих и псарей (Ассер, гл. 22, 76)"
+     }
+    ],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "candle": {
+     "level": 0,
+     "labelRu": "Спокоен",
+     "burnPermille": 120,
+     "cracks": 0
+    },
+    "integrity": {
+     "value": 55,
+     "level": "ordinary",
+     "labelRu": "Обычный"
+    },
+    "vow": null,
+    "skills": {
+     "diplomacy": 9,
+     "martial": 10,
+     "stewardship": 9,
+     "intrigue": 6,
+     "learning": 8
+    },
+    "bonds": [
+     {
+      "with": {
+       "id": "8589934593",
+       "key": "ch.aethelred_i",
+       "name": "Этельред I",
+       "portrait": "ch.aethelred_i",
+       "age": 20,
+       "rankRu": "Король западных саксов",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "king"
+      },
+      "bond": "kin",
+      "arc": "brothers",
+      "labelRu": "Кровная нить · братья",
+      "warmth": "warm",
+      "warmthRu": "Тепло",
+      "opinion": null,
+      "step": 1,
+      "steps": 3
+     }
+    ],
+    "wants": {
+     "textRu": "Хочет быть рядом с королём в каждом походе",
+     "action": "task"
+    },
+    "occasion": null,
+    "opinionOfPlayer": {
+     "total": 70,
+     "zone": "devoted",
+     "zoneRu": "Предан",
+     "top": [
+      {
+       "textRu": "Помнит: в 867 ты назвал его вторым при троне перед витаном",
+       "v": 16,
+       "memory": {
+        "kind": "mem.secundarius",
+        "date": "0867-04-02",
+        "classRu": "вечная"
+       }
+      },
+      {
+       "textRu": "Ценят при дворе: Храбрый, Ревностный",
+       "v": 10
+      },
+      {
+       "textRu": "Одна вера",
+       "v": 10
+      }
+     ]
+    },
+    "family": [
+     {
+      "roleRu": "брат и король",
+      "person": {
+       "id": "8589934593",
+       "key": "ch.aethelred_i",
+       "name": "Этельред I",
+       "portrait": "ch.aethelred_i",
+       "age": 20,
+       "rankRu": "Король западных саксов",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "king"
+      }
+     },
+     {
+      "roleRu": "сестра",
+      "person": {
+       "id": "8589934596",
+       "key": "ch.aethelswith",
+       "name": "Этельсвит",
+       "portrait": "ch.aethelswith",
+       "age": 29,
+       "rankRu": "Королева мерсийцев",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      }
+     }
+    ],
+    "generated": false,
+    "interpretationRu": "Нравы — интерпретация составителей. Источник — панегирик Ассера при жизни короля и собственное предисловие Альфреда; образ «книжного короля-страдальца» мог быть частью придворной идеологии (Пратт), а подлинность Ассера оспаривал Смит (тезис отвергнут большинством).",
+    "traitBasisRu": "Ассер описывает короля, который слушает службы днём и ночью, носит с собой молитвенник и псалмы, молится о болезни, чтобы обуздать себя. Он же — неутомимый правитель: строит, учит детей знати, наставляет мастеров, судит, а с 887 г. сам переводит. При Эшдауне Альфред ведёт войско в атаку, не дождавшись брата."
+   },
+   "8589934622": {
+    "person": {
+     "id": "8589934622",
+     "key": "ch.burgred",
+     "name": "Бургред",
+     "portrait": "ch.burgred",
+     "age": 47,
+     "rankRu": "Король мерсийцев",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    },
+    "self": false,
+    "traits": [
+     {
+      "id": "tr.devout",
+      "name": "Ревностный",
+      "depth": 1,
+      "depthRu": "Набожный",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Ушёл в Рим и похоронен в церкви Святой Марии при английской школе (Англосаксонская хроника, s.a. 874; Ассер, гл. 46, класс A)",
+      "noteRu": "Ушёл в Рим и похоронен в церкви Святой Марии при английской школе",
+      "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.timid",
+      "name": "Робкий",
+      "depth": 1,
+      "depthRu": "Осмотрительный",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Мир с данами в 868 и 872 гг.; бегство 874 г. — или трезвый расчёт (Англосаксонская хроника, s.a. 868, 872, 874; Кейнс, [проверить], класс B)",
+      "noteRu": "Мир с данами в 868 и 872 гг.; бегство 874 г. — или трезвый расчёт",
+      "descRu": "Бережёт себя и людей; личная схватка для него мука",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.openhanded",
+      "name": "Щедрый",
+      "depth": 1,
+      "depthRu": "Нескупой",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Многочисленные пожалования церкви Вустера (грамоты (список Сойера), S 206–215 [проверить], класс B)",
+      "noteRu": "Многочисленные пожалования церкви Вустера",
+      "descRu": "Дарит кольца и земли; скупой отказ даётся ему тяжело",
+      "grownInPlay": false
+     }
+    ],
+    "education": null,
+    "extra": [],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "candle": null,
+    "integrity": null,
+    "vow": null,
+    "skills": {
+     "diplomacy": 9,
+     "martial": 6,
+     "stewardship": 10,
+     "intrigue": 5,
+     "learning": 7
+    },
+    "bonds": [
+     {
+      "with": {
+       "id": "8589934596",
+       "key": "ch.aethelswith",
+       "name": "Этельсвит",
+       "portrait": "ch.aethelswith",
+       "age": 29,
+       "rankRu": "Королева мерсийцев",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      },
+      "bond": "marriage",
+      "arc": "marriage",
+      "labelRu": "Лад в браке",
+      "warmth": "warm",
+      "warmthRu": "Тепло"
+     }
+    ],
+    "wants": {
+     "textRu": "Хочет, чтобы Уэссекс пришёл на зов, если даны двинутся на Мерсию",
+     "action": "ask_help"
+    },
+    "occasion": null,
+    "opinionOfPlayer": {
+     "total": 29,
+     "zone": "warm",
+     "zoneRu": "Расположен",
+     "top": [
+      {
+       "textRu": "Ценят при дворе: Храбрый, Ревностный",
+       "v": 10
+      },
+      {
+       "textRu": "Одна вера",
+       "v": 10
+      },
+      {
+       "textRu": "Общий нрав: Ревностный",
+       "v": 8
+      }
+     ]
+    },
+    "family": [
+     {
+      "roleRu": "жена — ваша сестра",
+      "person": {
+       "id": "8589934596",
+       "key": "ch.aethelswith",
+       "name": "Этельсвит",
+       "portrait": "ch.aethelswith",
+       "age": 29,
+       "rankRu": "Королева мерсийцев",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      }
+     }
+    ],
+    "generated": false,
+    "interpretationRu": "Нравы — интерпретация составителей; «робость» — одно из прочтений: мир с данами мог быть единственным разумным выбором ослабленной Мерсии.",
+    "traitBasisRu": "Король Мерсии зовёт шуринов на помощь, но у Ноттингема мирится с данами без битвы, в 872 г. снова покупает мир, а в 874 г. оставляет королевство и уходит в Рим, где и умирает. Его грамоты щедры к церкви."
+   },
+   "8589934651": {
+    "person": {
+     "id": "8589934651",
+     "key": "ch.wulfhere_wil",
+     "name": "Вульфхер",
+     "portrait": "ch.wulfhere_wil",
+     "age": 30,
+     "rankRu": "Элдормен Уилтшира",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "ealdorman"
+    },
+    "self": false,
+    "traits": [
+     {
+      "id": "tr.sly",
+      "name": "Лукавый",
+      "depth": 1,
+      "depthRu": "Себе на уме",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "shadow",
+      "auraRu": "В глазах церкви — порок",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Ушёл от господина вопреки клятве (грамоты (список Сойера), S 362; Кейнс, [проверить], класс B)",
+      "noteRu": "Ушёл от господина вопреки клятве",
+      "descRu": "Слово для него — ход в игре; открытость кажется глупостью",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.timid",
+      "name": "Робкий",
+      "depth": 1,
+      "depthRu": "Осмотрительный",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Или — расчёт, что Уэссекс погиб (грамоты (список Сойера), S 362, класс C)",
+      "noteRu": "Или — расчёт, что Уэссекс погиб",
+      "descRu": "Бережёт себя и людей; личная схватка для него мука",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.haughty",
+      "name": "Надменный",
+      "depth": 1,
+      "depthRu": "Гордый",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "shadow",
+      "auraRu": "В глазах церкви — порок",
+      "basis": "role",
+      "basisRu": "Источники молчат о его нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Помнит свою кровь и сан; уступка унижает его",
+      "grownInPlay": false
+     }
+    ],
+    "education": null,
+    "extra": [],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "candle": null,
+    "integrity": null,
+    "vow": null,
+    "skills": {
+     "diplomacy": 7,
+     "martial": 8,
+     "stewardship": 9,
+     "intrigue": 11,
+     "learning": 4
+    },
+    "bonds": [
+     {
+      "with": {
+       "id": "8589935201",
+       "key": null,
+       "name": "Осрик",
+       "portrait": null,
+       "age": 34,
+       "rankRu": "Тэн, рив королевского удела",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "thegn"
+      },
+      "bond": "friend",
+      "arc": "sworn",
+      "labelRu": "Друг",
+      "warmth": "warm",
+      "warmthRu": "Тепло"
+     }
+    ],
+    "wants": {
+     "textRu": "Хочет места в Думе — того, что отдано Этельвульфу",
+     "action": "appoint"
+    },
+    "occasion": {
+     "action": "trait.straight",
+     "textRu": "Он помнит суд 867 года и молчит. Прямодушный может сказать ему всё в лицо.",
+     "target": "8589934651"
+    },
+    "opinionOfPlayer": {
+     "total": -28,
+     "zone": "cold",
+     "zoneRu": "Неприязнь",
+     "top": [
+      {
+       "textRu": "Помнит: в 867 ты рассудил против него",
+       "v": -16,
+       "memory": {
+        "kind": "mem.judged_against",
+        "date": "0867-06-11",
+        "classRu": "долгая"
+       }
+      },
+      {
+       "textRu": "Ценят при дворе: Храбрый, Ревностный",
+       "v": 10
+      },
+      {
+       "textRu": "Одна вера",
+       "v": 10
+      }
+     ]
+    },
+    "family": [],
+    "generated": false,
+    "interpretationRu": "Нравы — интерпретация составителей; мотив ухода неизвестен — страх, расчёт или договор с данами.",
+    "traitBasisRu": "Грамота Эдуарда (901 г.) рассказывает, что элдормен Вульфхер без позволения оставил своего господина короля Альфреда и свою страну, нарушив клятву, и потому лишился земель. Уход, по всей вероятности, пришёлся на зиму 878 г.",
+    "noteRu": "Элдормен Уилтшира. Его нрав и судьба в источниках — по грамоте 901 г. о конфискации земель (S 362)."
+   },
+   "8589934650": {
+    "person": {
+     "id": "8589934650",
+     "key": "ch.aethelwulf_brk",
+     "name": "Этельвульф",
+     "portrait": "ch.aethelwulf_brk",
+     "age": 27,
+     "rankRu": "Элдормен Беркшира",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "ealdorman"
+    },
+    "self": false,
+    "traits": [
+     {
+      "id": "tr.bold",
+      "name": "Храбрый",
+      "depth": 2,
+      "depthRu": "Храбрый",
+      "depthWordRu": "Нрав",
+      "valued": true,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Победа при Энглфилде и гибель при Рединге через четыре дня (Англосаксонская хроника, s.a. 871; Ассер, гл. 35–36, класс A)",
+      "noteRu": "Победа при Энглфилде и гибель при Рединге через четыре дня",
+      "descRu": "Идёт навстречу опасности; бегство с поля ранит его сильнее раны",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.straight",
+      "name": "Прямодушный",
+      "depth": 1,
+      "depthRu": "Честный",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "role",
+      "basisRu": "Источники молчат о его нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Говорит, что думает, и держит слово; ложь мучает его",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.devout",
+      "name": "Ревностный",
+      "depth": 1,
+      "depthRu": "Набожный",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "role",
+      "basisRu": "Источники молчат о его нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+      "grownInPlay": false
+     }
+    ],
+    "education": null,
+    "extra": [],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "candle": null,
+    "integrity": null,
+    "vow": null,
+    "skills": {
+     "diplomacy": 7,
+     "martial": 13,
+     "stewardship": 8,
+     "intrigue": 4,
+     "learning": 5
+    },
+    "bonds": [],
+    "wants": {
+     "textRu": "Хочет водить фирд Беркшира сам, без чужих приказов",
+     "action": "task"
+    },
+    "occasion": null,
+    "opinionOfPlayer": {
+     "total": 67,
+     "zone": "devoted",
+     "zoneRu": "Предан",
+     "top": [
+      {
+       "textRu": "Общий нрав: Храбрый, Прямодушный, Ревностный",
+       "v": 24
+      },
+      {
+       "textRu": "Помнит: в 867 ты призвал его в Думу",
+       "v": 16,
+       "memory": {
+        "kind": "mem.council_seat",
+        "date": "0867-05-01",
+        "classRu": "долгая"
+       }
+      },
+      {
+       "textRu": "Место в Думе",
+       "v": 15
+      }
+     ]
+    },
+    "family": [],
+    "generated": false,
+    "interpretationRu": "Нравы — интерпретация составителей.",
+    "traitBasisRu": "Элдормен Беркшира разбил отряд данов при Энглфилде, а через несколько дней пал у Рединга. Этельвеард добавляет, что тело его тайно увезли в Мерсию, в Нортвортиг (Дерби); историки выводят отсюда, что элдормен был мерсийцем родом. Остальное — по роли [ИГРА]."
+   },
+   "8589934601": {
+    "person": {
+     "id": "8589934601",
+     "key": "ch.wulfthryth",
+     "name": "Вульфтрит",
+     "portrait": "ch.wulfthryth",
+     "age": 25,
+     "rankRu": "Королева",
+     "alive": true,
+     "sex": "f",
+     "culture": "anglo_saxon",
+     "rank": "queen"
+    },
+    "self": false,
+    "traits": [
+     {
+      "id": "tr.devout",
+      "name": "Ревностный",
+      "depth": 1,
+      "depthRu": "Набожный",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "role",
+      "basisRu": "Источники молчат о её нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.modest",
+      "name": "Смиренный",
+      "depth": 1,
+      "depthRu": "Скромный",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "role",
+      "basisRu": "Источники молчат о её нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Не ищет почестей и принимает упрёк; похвальба ему чужда",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.meek",
+      "name": "Кроткий",
+      "depth": 1,
+      "depthRu": "Сдержанный",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "role",
+      "basisRu": "Источники молчат о её нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Отвечает тихо и не помнит зла долго",
+      "grownInPlay": false
+     }
+    ],
+    "education": null,
+    "extra": [],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "candle": null,
+    "integrity": null,
+    "vow": null,
+    "skills": {
+     "diplomacy": 7,
+     "martial": 2,
+     "stewardship": 9,
+     "intrigue": 5,
+     "learning": 6
+    },
+    "bonds": [],
+    "wants": {
+     "textRu": "Хочет сына",
+     "action": null
+    },
+    "occasion": null,
+    "opinionOfPlayer": {
+     "total": 38,
+     "zone": "warm",
+     "zoneRu": "Расположен",
+     "top": [
+      {
+       "textRu": "Ценят при дворе: Храбрый, Ревностный",
+       "v": 10
+      },
+      {
+       "textRu": "Одна вера",
+       "v": 10
+      },
+      {
+       "textRu": "Супруг",
+       "v": 10
+      }
+     ]
+    },
+    "family": [],
+    "generated": false,
+    "noteRu": "Известна по одной грамоте 868 г., где названа «regina» (S 340) [B]; о её нраве источники молчат.",
+    "interpretationRu": "Источники молчат о её нраве. Все три нрава заданы игрой по роли и мерилу культуры."
+   },
+   "8589934640": {
+    "person": {
+     "id": "8589934640",
+     "key": "ch.heahmund",
+     "name": "Хеахмунд",
+     "portrait": "ch.heahmund",
+     "age": 35,
+     "rankRu": "Епископ Шерборна",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "bishop"
+    },
+    "self": false,
+    "traits": [
+     {
+      "id": "tr.bold",
+      "name": "Храбрый",
+      "depth": 2,
+      "depthRu": "Храбрый",
+      "depthWordRu": "Нрав",
+      "valued": true,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Епископ пал в битве при Меретуне (Англосаксонская хроника, s.a. 871, класс A)",
+      "noteRu": "Епископ пал в битве при Меретуне",
+      "descRu": "Идёт навстречу опасности; бегство с поля ранит его сильнее раны",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.devout",
+      "name": "Ревностный",
+      "depth": 1,
+      "depthRu": "Набожный",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "role",
+      "basisRu": "Источники молчат о его нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.straight",
+      "name": "Прямодушный",
+      "depth": 1,
+      "depthRu": "Честный",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "role",
+      "basisRu": "Источники молчат о его нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Говорит, что думает, и держит слово; ложь мучает его",
+      "grownInPlay": false
+     }
+    ],
+    "education": null,
+    "extra": [],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "candle": null,
+    "integrity": null,
+    "vow": null,
+    "skills": {
+     "diplomacy": 8,
+     "martial": 9,
+     "stewardship": 7,
+     "intrigue": 4,
+     "learning": 11
+    },
+    "bonds": [],
+    "wants": {
+     "textRu": "Хочет, чтобы король стоял за Шерборн, как стоял его предшественник",
+     "action": "gift"
+    },
+    "occasion": null,
+    "opinionOfPlayer": {
+     "total": 57,
+     "zone": "devoted",
+     "zoneRu": "Предан",
+     "top": [
+      {
+       "textRu": "Общий нрав: Храбрый, Ревностный, Прямодушный",
+       "v": 24
+      },
+      {
+       "textRu": "Одна вера",
+       "v": 10
+      },
+      {
+       "textRu": "Ценят при дворе: Храбрый, Ревностный",
+       "v": 10
+      }
+     ]
+    },
+    "family": [],
+    "generated": false,
+    "interpretationRu": "Нравы — интерпретация составителей.",
+    "traitBasisRu": "Епископ Шерборна, преемник Эалхстана, убит в битве при Меретуне в 871 г. — он стоял в строю с королём. Остальное — по роли [ИГРА]."
+   },
+   "8589934596": {
+    "person": {
+     "id": "8589934596",
+     "key": "ch.aethelswith",
+     "name": "Этельсвит",
+     "portrait": "ch.aethelswith",
+     "age": 29,
+     "rankRu": "Королева мерсийцев",
+     "alive": true,
+     "sex": "f",
+     "culture": "anglo_saxon",
+     "rank": "queen"
+    },
+    "self": false,
+    "traits": [
+     {
+      "id": "tr.devout",
+      "name": "Ревностный",
+      "depth": 1,
+      "depthRu": "Набожный",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Умерла в Павии, по общему прочтению — на пути в Рим (Англосаксонская хроника, s.a. 888, класс B)",
+      "noteRu": "Умерла в Павии, по общему прочтению — на пути в Рим",
+      "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.openhanded",
+      "name": "Щедрый",
+      "depth": 1,
+      "depthRu": "Нескупой",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Жалует землю своему тэну (868) (грамоты (список Сойера), S 1201 [проверить], класс B)",
+      "noteRu": "Жалует землю своему тэну (868)",
+      "descRu": "Дарит кольца и земли; скупой отказ даётся ему тяжело",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.meek",
+      "name": "Кроткий",
+      "depth": 1,
+      "depthRu": "Сдержанный",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "role",
+      "basisRu": "Источники молчат о её нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Отвечает тихо и не помнит зла долго",
+      "grownInPlay": false
+     }
+    ],
+    "education": null,
+    "extra": [],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "candle": null,
+    "integrity": null,
+    "vow": null,
+    "skills": {
+     "diplomacy": 9,
+     "martial": 2,
+     "stewardship": 8,
+     "intrigue": 5,
+     "learning": 7
+    },
+    "bonds": [],
+    "wants": {
+     "textRu": "Хочет мира между мужем и братьями",
+     "action": null
+    },
+    "occasion": null,
+    "opinionOfPlayer": {
+     "total": 44,
+     "zone": "warm",
+     "zoneRu": "Расположен",
+     "top": [
+      {
+       "textRu": "Ценят при дворе: Храбрый, Ревностный",
+       "v": 10
+      },
+      {
+       "textRu": "Одна вера",
+       "v": 10
+      },
+      {
+       "textRu": "Сестра",
+       "v": 10
+      }
+     ]
+    },
+    "family": [],
+    "generated": false,
+    "interpretationRu": "Нравы — интерпретация составителей по хронике и одной грамоте.",
+    "traitBasisRu": "Сестра Этельреда и Альфреда, королева Мерсии с 853 г. Смерть в Павии, на дороге в Рим, обычно читают как паломничество — отсюда благочестие; грамота 868 г., где она сама жалует землю тэну, — о щедрости и самостоятельности королевы. Кротость — по роли [ИГРА]."
+   },
+   "8589935201": {
+    "person": {
+     "id": "8589935201",
+     "key": null,
+     "name": "Осрик",
+     "portrait": null,
+     "age": 34,
+     "rankRu": "Тэн, рив королевского удела",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "thegn"
+    },
+    "self": false,
+    "traits": [
+     {
+      "id": "tr.sociable",
+      "name": "Общительный",
+      "depth": 1,
+      "depthRu": "Приветливый",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "game",
+      "basisRu": "Человек этой партии: нрав выпал при рождении, источников о нём нет",
+      "noteRu": null,
+      "descRu": "Силён среди людей; одиночество его гнетёт",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.sly",
+      "name": "Лукавый",
+      "depth": 2,
+      "depthRu": "Лукавый",
+      "depthWordRu": "Нрав",
+      "valued": false,
+      "scorned": false,
+      "aura": "shadow",
+      "auraRu": "В глазах церкви — порок",
+      "basis": "game",
+      "basisRu": "Человек этой партии: нрав выпал при рождении, источников о нём нет",
+      "noteRu": null,
+      "descRu": "Слово для него — ход в игре; открытость кажется глупостью",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.miserly",
+      "name": "Скупой",
+      "depth": 1,
+      "depthRu": "Бережливый",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": true,
+      "aura": "shadow",
+      "auraRu": "В глазах церкви — порок",
+      "basis": "game",
+      "basisRu": "Человек этой партии: нрав выпал при рождении, источников о нём нет",
+      "noteRu": null,
+      "descRu": "Считает каждую монету; дары вырывают у него с кровью",
+      "grownInPlay": false
+     }
+    ],
+    "education": null,
+    "extra": [],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "candle": null,
+    "integrity": null,
+    "vow": null,
+    "skills": {
+     "diplomacy": 9,
+     "martial": 5,
+     "stewardship": 12,
+     "intrigue": 10,
+     "learning": 4
+    },
+    "bonds": [],
+    "wants": {
+     "textRu": "Хочет держать ключи от кладовых удела и дальше",
+     "action": null
+    },
+    "occasion": null,
+    "opinionOfPlayer": {
+     "total": 25,
+     "zone": "warm",
+     "zoneRu": "Расположен",
+     "top": [
+      {
+       "textRu": "Ценят при дворе: Храбрый, Ревностный",
+       "v": 10
+      },
+      {
+       "textRu": "Одна вера",
+       "v": 10
+      },
+      {
+       "textRu": "Противный нрав: Лукавый — Прямодушный",
+       "v": -8
+      }
+     ]
+    },
+    "family": [],
+    "generated": true,
+    "noteRu": "Человек этой партии: имя — из пула англосаксонских имён пакета, в источниках его нет.",
+    "interpretationRu": "Человек игры: ни имени, ни нрава источники не дают."
+   },
+   "8589934700": {
+    "person": {
+     "id": "8589934700",
+     "key": "ch.imar",
+     "name": "Ивар",
+     "portrait": "ch.imar",
+     "age": 37,
+     "rankRu": "Вождь великого войска",
+     "alive": true,
+     "sex": "m",
+     "culture": "norse_danish",
+     "rank": "chieftain"
+    },
+    "self": false,
+    "traits": [
+     {
+      "id": "tr.pitiless",
+      "name": "Безжалостный",
+      "depth": 1,
+      "depthRu": "Суровый",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "source",
+      "basisRu": "Интерпретация составителей по источнику: Аббон, «Страсти святого Эдмунда», гл. 5–10 [проверить] [C]",
+      "noteRu": "Житие Эдмунда (Аббон) — образ жестокого язычника",
+      "descRu": "Не прощает и не жалеет; пощада кажется ему слабостью",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.bold",
+      "name": "Храбрый",
+      "depth": 1,
+      "depthRu": "Не робкого десятка",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Вождь великого войска; «король северян всей Ирландии и Британии» (Анналы Ольстера, s.a. 873; Даунхем, гл. 1 [проверить], класс B)",
+      "noteRu": "Вождь великого войска; «король северян всей Ирландии и Британии»",
+      "descRu": "Идёт навстречу опасности; бегство с поля ранит его сильнее раны",
+      "grownInPlay": false
+     },
+     {
+      "id": "tr.haughty",
+      "name": "Надменный",
+      "depth": 1,
+      "depthRu": "Гордый",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "shadow",
+      "auraRu": "В глазах церкви — порок",
+      "basis": "role",
+      "basisRu": "Источники молчат о его нраве. Нрав задан игрой",
+      "noteRu": null,
+      "descRu": "Помнит свою кровь и сан; уступка унижает его",
+      "grownInPlay": false
+     }
+    ],
+    "education": null,
+    "extra": [],
+    "coping": [],
+    "ailment": false,
+    "healthRu": "Здоров",
+    "candle": null,
+    "integrity": null,
+    "vow": null,
+    "skills": {
+     "diplomacy": 8,
+     "martial": 15,
+     "stewardship": 7,
+     "intrigue": 10,
+     "learning": 3
+    },
+    "bonds": [],
+    "wants": {
+     "textRu": "Хочет серебра — или земли, которую можно пахать",
+     "action": null
+    },
+    "occasion": null,
+    "opinionOfPlayer": {
+     "total": -32,
+     "zone": "cold",
+     "zoneRu": "Неприязнь",
+     "top": [
+      {
+       "textRu": "Враг в войне",
+       "v": -25
+      },
+      {
+       "textRu": "Иная вера",
+       "v": -20
+      },
+      {
+       "textRu": "Общий нрав: Храбрый",
+       "v": 8
+      }
+     ]
+    },
+    "family": [],
+    "generated": false,
+    "interpretationRu": "Нравы — интерпретация составителей; житие Аббона — агиография, его образ злодея — литературный приём (класс C).",
+    "traitBasisRu": "Ирландские анналы зовут Имара королём северян всей Ирландии и Британии (умер 873 г.). Отождествление с Иваром из английских источников принято многими, но не всеми. Жестокость — из жития Эдмунда, написанного век спустя."
+   },
+   "8589934594@871": {
+    "person": {
+     "id": "8589934594",
+     "key": "ch.alfred",
+     "name": "Альфред",
+     "portrait": "ch.alfred",
+     "age": 22,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    },
+    "self": true,
+    "traits": [
+     {
+      "id": "tr.devout",
+      "name": "Ревностный",
+      "depth": 2,
+      "depthRu": "Ревностный",
+      "depthWordRu": "Нрав",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "source",
+      "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 74, 76, 88; Пратт, гл. 5 [проверить] [B]",
+      "noteRu": "Ежедневные часы, псалмы, молитвы о болезни",
+      "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+      "grownInPlay": false,
+      "innerInRu": "Бог даст победу тому, кто не оставил Его.",
+      "innerAgainstRu": "Уйти от алтаря до конца службы?.."
+     },
+     {
+      "id": "tr.industrious",
+      "name": "Усердный",
+      "depth": 3,
+      "depthRu": "Неутомимый",
+      "depthWordRu": "Страсть",
+      "valued": false,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "source",
+      "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 76, 91, 99–106; предисловие Альфреда к «Пастырскому правилу», предисловие [B]",
+      "noteRu": "Правит, строит, учит и переводит сквозь боль",
+      "descRu": "Берётся за дело сам и доводит его; праздность ему тягостна",
+      "grownInPlay": false,
+      "innerInRu": "Дело не ждёт, и я не стану ждать.",
+      "innerAgainstRu": "Бросить начатое на полдороге?"
+     },
+     {
+      "id": "tr.bold",
+      "name": "Храбрый",
+      "depth": 2,
+      "depthRu": "Храбрый",
+      "depthWordRu": "Нрав",
+      "valued": true,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "source",
+      "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 38; Англосаксонская хроника, s.a. 875 [B]",
+      "noteRu": "Ведёт людей вверх по склону при Эшдауне; морской бой 875 г.",
+      "descRu": "Идёт навстречу опасности; бегство с поля ранит его сильнее раны",
+      "grownInPlay": false,
+      "innerInRu": "Если не я — кто встанет первым?",
+      "innerAgainstRu": "Отсидеться за валом, пока другие бьются?"
+     }
+    ],
+    "education": {
+     "id": "tr.edu_word",
+     "level": 1,
+     "nameRu": "Учение слова",
+     "levelRu": "Начатки",
+     "noteRu": "Грамоте выучится позже: книжное учение придёт с 887 г. (Ассер)"
+    },
+    "extra": [
+     {
+      "id": "tr.hidden_ailment",
+      "nameRu": "Тайный недуг",
+      "noteRu": "С 868 г.: приступ на свадебном пиру, боль без имени (Ассер, гл. 74)"
+     },
+     {
+      "id": "tr.huntsman",
+      "nameRu": "Ловчий",
+      "noteRu": "Страстный охотник с юности (Ассер, гл. 22, 76)"
+     }
+    ],
+    "coping": [],
+    "ailment": true,
+    "healthRu": "Здоров",
+    "candle": {
+     "level": 1,
+     "labelRu": "Тяжело на душе",
+     "burnPermille": 420,
+     "cracks": 0
+    },
+    "integrity": {
+     "value": 50,
+     "level": "ordinary",
+     "labelRu": "Обычный"
+    },
+    "vow": null,
+    "skills": {
+     "diplomacy": 9,
+     "martial": 10,
+     "stewardship": 9,
+     "intrigue": 6,
+     "learning": 8
+    },
+    "bonds": [
+     {
+      "with": {
+       "id": "8589934610",
+       "key": "ch.ealhswith",
+       "name": "Эалсвит",
+       "portrait": "ch.ealhswith",
+       "age": 19,
+       "rankRu": "Королева, жена Альфреда",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      },
+      "bond": "marriage",
+      "arc": "marriage",
+      "labelRu": "Лад в браке",
+      "warmth": "warm",
+      "warmthRu": "Тепло",
+      "opinion": 46
+     },
+     {
+      "with": {
+       "id": "8589934660",
+       "key": "ch.aethelwold_aetheling",
+       "name": "Этельвольд",
+       "portrait": "ch.aethelwold_aetheling",
+       "age": 2,
+       "rankRu": "Сын Этельреда I",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "prince"
+      },
+      "bond": "kin",
+      "arc": "dispossessed",
+      "labelRu": "Кровная нить · «Обделённые»",
+      "warmth": "even",
+      "warmthRu": "Ровно",
+      "opinion": 12
+     }
+    ],
+    "wants": null,
+    "occasion": null,
+    "opinionOfPlayer": null,
+    "family": [
+     {
+      "roleRu": "брат и король",
+      "person": {
+       "id": "8589934593",
+       "key": "ch.aethelred_i",
+       "name": "Этельред I",
+       "portrait": "ch.aethelred_i",
+       "age": 20,
+       "rankRu": "Король западных саксов",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "king"
+      }
+     },
+     {
+      "roleRu": "сестра",
+      "person": {
+       "id": "8589934596",
+       "key": "ch.aethelswith",
+       "name": "Этельсвит",
+       "portrait": "ch.aethelswith",
+       "age": 29,
+       "rankRu": "Королева мерсийцев",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      }
+     }
+    ],
+    "generated": false,
+    "interpretationRu": "Нравы — интерпретация составителей. Источник — панегирик Ассера при жизни короля и собственное предисловие Альфреда; образ «книжного короля-страдальца» мог быть частью придворной идеологии (Пратт), а подлинность Ассера оспаривал Смит (тезис отвергнут большинством).",
+    "traitBasisRu": "Ассер описывает короля, который слушает службы днём и ночью, носит с собой молитвенник и псалмы, молится о болезни, чтобы обуздать себя. Он же — неутомимый правитель: строит, учит детей знати, наставляет мастеров, судит, а с 887 г. сам переводит. При Эшдауне Альфред ведёт войско в атаку, не дождавшись брата.",
+    "heir": null,
+    "actionsSelf": [
+     {
+      "action": "trait.devout",
+      "labelRu": "Всенощная",
+      "trait": "tr.devout"
+     },
+     {
+      "action": "trait.industrious",
+      "labelRu": "Объезд удела",
+      "trait": "tr.industrious"
+     },
+     {
+      "action": "trait.bold",
+      "labelRu": "Ловы на вепря",
+      "trait": "tr.bold"
+     }
+    ]
+   }
+  },
+  "rp.opinion": {
+   "8589934594>8589934593": {
+    "total": 70,
+    "zone": "devoted",
+    "zoneRu": "Предан",
+    "reasons": [
+     {
+      "textRu": "Помнит: в 867 ты назвал его вторым при троне перед витаном",
+      "v": 16,
+      "memory": {
+       "kind": "mem.secundarius",
+       "date": "0867-04-02",
+       "classRu": "вечная"
+      }
+     },
+     {
+      "textRu": "Ценят при дворе: Храбрый, Ревностный",
+      "v": 10
+     },
+     {
+      "textRu": "Одна вера",
+      "v": 10
+     },
+     {
+      "textRu": "Брат",
+      "v": 10
+     },
+     {
+      "textRu": "Общий нрав: Ревностный",
+      "v": 8
+     },
+     {
+      "textRu": "Общий нрав: Храбрый",
+      "v": 8
+     },
+     {
+      "textRu": "Нить: Кровная нить",
+      "v": 8
+     }
+    ],
+    "memories": {
+     "shown": 1,
+     "more": 0,
+     "moreV": 0
+    },
+    "otherV": 0,
+    "a": {
+     "id": "8589934594",
+     "key": "ch.alfred",
+     "name": "Альфред",
+     "portrait": "ch.alfred",
+     "age": 18,
+     "rankRu": "Этелинг, второй после короля",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "prince"
+    },
+    "b": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    }
+   },
+   "8589934622>8589934593": {
+    "total": 29,
+    "zone": "warm",
+    "zoneRu": "Расположен",
+    "reasons": [
+     {
+      "textRu": "Ценят при дворе: Храбрый, Ревностный",
+      "v": 10
+     },
+     {
+      "textRu": "Одна вера",
+      "v": 10
+     },
+     {
+      "textRu": "Общий нрав: Ревностный",
+      "v": 8
+     },
+     {
+      "textRu": "Противный нрав: Робкий — Храбрый",
+      "v": -8
+     },
+     {
+      "textRu": "Свояк",
+      "v": 5
+     },
+     {
+      "textRu": "Нить: Кровная нить",
+      "v": 4
+     }
+    ],
+    "memories": {
+     "shown": 0,
+     "more": 0,
+     "moreV": 0
+    },
+    "otherV": 0,
+    "a": {
+     "id": "8589934622",
+     "key": "ch.burgred",
+     "name": "Бургред",
+     "portrait": "ch.burgred",
+     "age": 47,
+     "rankRu": "Король мерсийцев",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    },
+    "b": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    }
+   },
+   "8589934651>8589934593": {
+    "total": -28,
+    "zone": "cold",
+    "zoneRu": "Неприязнь",
+    "reasons": [
+     {
+      "textRu": "Помнит: в 867 ты рассудил против него",
+      "v": -16,
+      "memory": {
+       "kind": "mem.judged_against",
+       "date": "0867-06-11",
+       "classRu": "долгая"
+      }
+     },
+     {
+      "textRu": "Ценят при дворе: Храбрый, Ревностный",
+      "v": 10
+     },
+     {
+      "textRu": "Одна вера",
+      "v": 10
+     },
+     {
+      "textRu": "Противный нрав: Лукавый — Прямодушный",
+      "v": -8
+     },
+     {
+      "textRu": "Противный нрав: Робкий — Храбрый",
+      "v": -8
+     },
+     {
+      "textRu": "Новый правитель",
+      "v": -8
+     },
+     {
+      "textRu": "Помнит: в 867 ты обошёл его, призвав в Думу другого",
+      "v": -8,
+      "memory": {
+       "kind": "mem.passed_over",
+       "date": "0867-05-01",
+       "classRu": "долгая"
+      }
+     }
+    ],
+    "memories": {
+     "shown": 2,
+     "more": 0,
+     "moreV": 0
+    },
+    "otherV": 0,
+    "a": {
+     "id": "8589934651",
+     "key": "ch.wulfhere_wil",
+     "name": "Вульфхер",
+     "portrait": "ch.wulfhere_wil",
+     "age": 30,
+     "rankRu": "Элдормен Уилтшира",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "ealdorman"
+    },
+    "b": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    }
+   },
+   "8589934650>8589934593": {
+    "total": 67,
+    "zone": "devoted",
+    "zoneRu": "Предан",
+    "reasons": [
+     {
+      "textRu": "Общий нрав: Храбрый, Прямодушный, Ревностный",
+      "v": 24
+     },
+     {
+      "textRu": "Помнит: в 867 ты призвал его в Думу",
+      "v": 16,
+      "memory": {
+       "kind": "mem.council_seat",
+       "date": "0867-05-01",
+       "classRu": "долгая"
+      }
+     },
+     {
+      "textRu": "Место в Думе",
+      "v": 15
+     },
+     {
+      "textRu": "Ценят при дворе: Храбрый, Ревностный",
+      "v": 10
+     },
+     {
+      "textRu": "Одна вера",
+      "v": 10
+     },
+     {
+      "textRu": "Новый правитель",
+      "v": -8
+     }
+    ],
+    "memories": {
+     "shown": 1,
+     "more": 0,
+     "moreV": 0
+    },
+    "otherV": 0,
+    "a": {
+     "id": "8589934650",
+     "key": "ch.aethelwulf_brk",
+     "name": "Этельвульф",
+     "portrait": "ch.aethelwulf_brk",
+     "age": 27,
+     "rankRu": "Элдормен Беркшира",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "ealdorman"
+    },
+    "b": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    }
+   },
+   "8589934601>8589934593": {
+    "total": 38,
+    "zone": "warm",
+    "zoneRu": "Расположен",
+    "reasons": [
+     {
+      "textRu": "Ценят при дворе: Храбрый, Ревностный",
+      "v": 10
+     },
+     {
+      "textRu": "Одна вера",
+      "v": 10
+     },
+     {
+      "textRu": "Супруг",
+      "v": 10
+     },
+     {
+      "textRu": "Общий нрав: Ревностный",
+      "v": 8
+     },
+     {
+      "textRu": "Нить: Лад в браке",
+      "v": 0
+     }
+    ],
+    "memories": {
+     "shown": 0,
+     "more": 0,
+     "moreV": 0
+    },
+    "otherV": 0,
+    "a": {
+     "id": "8589934601",
+     "key": "ch.wulfthryth",
+     "name": "Вульфтрит",
+     "portrait": "ch.wulfthryth",
+     "age": 25,
+     "rankRu": "Королева",
+     "alive": true,
+     "sex": "f",
+     "culture": "anglo_saxon",
+     "rank": "queen"
+    },
+    "b": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    }
+   },
+   "8589934640>8589934593": {
+    "total": 57,
+    "zone": "devoted",
+    "zoneRu": "Предан",
+    "reasons": [
+     {
+      "textRu": "Общий нрав: Храбрый, Ревностный, Прямодушный",
+      "v": 24
+     },
+     {
+      "textRu": "Одна вера",
+      "v": 10
+     },
+     {
+      "textRu": "Ценят при дворе: Храбрый, Ревностный",
+      "v": 10
+     },
+     {
+      "textRu": "Помнит: в 867 ты почтил память епископа Эалхстана вкладом в Шерборн",
+      "v": 8,
+      "memory": {
+       "kind": "mem.endowed_church",
+       "date": "0867-03-20",
+       "classRu": "долгая"
+      }
+     },
+     {
+      "textRu": "Добродетели короля в глазах клира",
+      "v": 5
+     }
+    ],
+    "memories": {
+     "shown": 1,
+     "more": 0,
+     "moreV": 0
+    },
+    "otherV": 0,
+    "a": {
+     "id": "8589934640",
+     "key": "ch.heahmund",
+     "name": "Хеахмунд",
+     "portrait": "ch.heahmund",
+     "age": 35,
+     "rankRu": "Епископ Шерборна",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "bishop"
+    },
+    "b": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    }
+   },
+   "8589934596>8589934593": {
+    "total": 44,
+    "zone": "warm",
+    "zoneRu": "Расположен",
+    "reasons": [
+     {
+      "textRu": "Ценят при дворе: Храбрый, Ревностный",
+      "v": 10
+     },
+     {
+      "textRu": "Одна вера",
+      "v": 10
+     },
+     {
+      "textRu": "Сестра",
+      "v": 10
+     },
+     {
+      "textRu": "Общий нрав: Ревностный",
+      "v": 8
+     },
+     {
+      "textRu": "Нить: Кровная нить",
+      "v": 6
+     }
+    ],
+    "memories": {
+     "shown": 0,
+     "more": 0,
+     "moreV": 0
+    },
+    "otherV": 0,
+    "a": {
+     "id": "8589934596",
+     "key": "ch.aethelswith",
+     "name": "Этельсвит",
+     "portrait": "ch.aethelswith",
+     "age": 29,
+     "rankRu": "Королева мерсийцев",
+     "alive": true,
+     "sex": "f",
+     "culture": "anglo_saxon",
+     "rank": "queen"
+    },
+    "b": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    }
+   },
+   "8589935201>8589934593": {
+    "total": 25,
+    "zone": "warm",
+    "zoneRu": "Расположен",
+    "reasons": [
+     {
+      "textRu": "Ценят при дворе: Храбрый, Ревностный",
+      "v": 10
+     },
+     {
+      "textRu": "Одна вера",
+      "v": 10
+     },
+     {
+      "textRu": "Противный нрав: Лукавый — Прямодушный",
+      "v": -8
+     },
+     {
+      "textRu": "Помнит: в 867 ты дал ему поручение",
+      "v": 8,
+      "memory": {
+       "kind": "mem.entrusted",
+       "date": "0867-07-01",
+       "classRu": "долгая"
+      }
+     },
+     {
+      "textRu": "Служит при дворе",
+      "v": 5
+     }
+    ],
+    "memories": {
+     "shown": 1,
+     "more": 0,
+     "moreV": 0
+    },
+    "otherV": 0,
+    "a": {
+     "id": "8589935201",
+     "key": null,
+     "name": "Осрик",
+     "portrait": null,
+     "age": 34,
+     "rankRu": "Тэн, рив королевского удела",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "thegn"
+    },
+    "b": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    }
+   },
+   "8589934700>8589934593": {
+    "total": -32,
+    "zone": "cold",
+    "zoneRu": "Неприязнь",
+    "reasons": [
+     {
+      "textRu": "Враг в войне",
+      "v": -25
+     },
+     {
+      "textRu": "Иная вера",
+      "v": -20
+     },
+     {
+      "textRu": "Общий нрав: Храбрый",
+      "v": 8
+     },
+     {
+      "textRu": "Мерило северян: Храбрый",
+      "v": 5
+     }
+    ],
+    "memories": {
+     "shown": 0,
+     "more": 0,
+     "moreV": 0
+    },
+    "otherV": 0,
+    "a": {
+     "id": "8589934700",
+     "key": "ch.imar",
+     "name": "Ивар",
+     "portrait": "ch.imar",
+     "age": 37,
+     "rankRu": "Вождь великого войска",
+     "alive": true,
+     "sex": "m",
+     "culture": "norse_danish",
+     "rank": "chieftain"
+    },
+    "b": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 20,
+     "rankRu": "Король западных саксов",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    }
+   }
+  },
+  "rp.interactions": {
+   "8589934651": {
+    "groups": [
+     {
+      "id": "friendship",
+      "labelRu": "Дружба",
+      "actions": [
+       {
+        "action": "gift",
+        "labelRu": "Дар",
+        "available": true,
+        "costRu": "10–100 золота",
+        "cooldownRu": "раз в год",
+        "needsArg": "gift_amount",
+        "verdict": "free"
+       },
+       {
+        "action": "praise",
+        "labelRu": "Похвала",
+        "available": true,
+        "cooldownRu": "раз в год",
+        "verdict": "free"
+       },
+       {
+        "action": "confide",
+        "labelRu": "Открыть душу",
+        "available": false,
+        "whyRu": "Только с другом"
+       }
+      ]
+     },
+     {
+      "id": "power",
+      "labelRu": "Власть",
+      "actions": [
+       {
+        "action": "task",
+        "labelRu": "Поручение",
+        "available": true,
+        "costRu": "15 золота",
+        "cooldownRu": "раз в год на вид",
+        "needsArg": "task_kind",
+        "verdict": "unlikely"
+       },
+       {
+        "action": "appoint",
+        "labelRu": "Призвать в Думу",
+        "available": true,
+        "verdict": "yes"
+       },
+       {
+        "action": "oath",
+        "labelRu": "Призвать к клятве",
+        "available": false,
+        "whyRu": "Отказ: расположение ниже −20"
+       },
+       {
+        "action": "rebuke",
+        "labelRu": "Упрёк",
+        "available": true,
+        "cooldownRu": "раз в год",
+        "verdict": "free"
+       }
+      ]
+     },
+     {
+      "id": "peace",
+      "labelRu": "Мир",
+      "actions": [
+       {
+        "action": "reconcile",
+        "labelRu": "Примирение",
+        "available": true,
+        "costRu": "25 престижа",
+        "cooldownRu": "раз в 5 лет",
+        "verdict": "no"
+       }
+      ]
+     },
+     {
+      "id": "secret",
+      "labelRu": "Тайное",
+      "actions": [
+       {
+        "action": "sch.find_secret",
+        "labelRu": "Сыскать тайну",
+        "available": false,
+        "whyRu": "Замысел уже идёт: «Сыскать тайну»"
+       },
+       {
+        "action": "sch.undermine",
+        "labelRu": "Подорвать доверие",
+        "available": true,
+        "mark": {
+         "trait": "tr.straight",
+         "traitRu": "Прямодушный",
+         "mode": "against",
+         "cracks": 1,
+         "relief": false,
+         "innerRu": "Прямодушный в вас: «Сказать полуправду — и помнить её всю жизнь.»"
+        },
+        "verdict": "scheme"
+       }
+      ]
+     },
+     {
+      "id": "trait",
+      "labelRu": "По нраву",
+      "actions": [
+       {
+        "action": "trait.straight",
+        "labelRu": "Сказать в лицо",
+        "available": true,
+        "trait": "tr.straight",
+        "mark": {
+         "trait": "tr.straight",
+         "traitRu": "Прямодушный",
+         "mode": "in",
+         "cracks": 0,
+         "relief": true,
+         "innerRu": "Прямодушный в вас: «Слово, данное брату, — не пустое.»"
+        },
+        "verdict": "sure"
+       }
+      ]
+     }
+    ]
+   },
+   "8589934622": {
+    "groups": [
+     {
+      "id": "friendship",
+      "labelRu": "Дружба",
+      "actions": [
+       {
+        "action": "gift",
+        "labelRu": "Дар",
+        "available": true,
+        "costRu": "10–100 золота",
+        "cooldownRu": "раз в год",
+        "needsArg": "gift_amount",
+        "verdict": "free"
+       },
+       {
+        "action": "praise",
+        "labelRu": "Похвала",
+        "available": false,
+        "whyRu": "Только придворному, вассалу или родичу при дворе"
+       },
+       {
+        "action": "confide",
+        "labelRu": "Открыть душу",
+        "available": false,
+        "whyRu": "Только с другом"
+       }
+      ]
+     },
+     {
+      "id": "family",
+      "labelRu": "Семья",
+      "actions": [
+       {
+        "action": "matchmake",
+        "labelRu": "Сватовство",
+        "available": true,
+        "costRu": "по свахе",
+        "verdict": "yes"
+       }
+      ]
+     },
+     {
+      "id": "peace",
+      "labelRu": "Мир",
+      "actions": [
+       {
+        "action": "ask_help",
+        "labelRu": "Просить серебра",
+        "available": true,
+        "verdict": "yes"
+       },
+       {
+        "action": "ask_help_army",
+        "labelRu": "Просить войска",
+        "available": true,
+        "verdict": "no"
+       },
+       {
+        "action": "reconcile",
+        "labelRu": "Примирение",
+        "available": false,
+        "whyRu": "Обиды на вас он не держит"
+       }
+      ]
+     },
+     {
+      "id": "secret",
+      "labelRu": "Тайное",
+      "actions": [
+       {
+        "action": "sch.sway",
+        "labelRu": "Склонить",
+        "available": true,
+        "verdict": "scheme"
+       }
+      ]
+     }
+    ]
+   },
+   "8589934594": {
+    "groups": [
+     {
+      "id": "friendship",
+      "labelRu": "Дружба",
+      "actions": [
+       {
+        "action": "gift",
+        "labelRu": "Дар",
+        "available": true,
+        "costRu": "10–100 золота",
+        "cooldownRu": "раз в год",
+        "needsArg": "gift_amount",
+        "verdict": "free"
+       },
+       {
+        "action": "praise",
+        "labelRu": "Похвала",
+        "available": true,
+        "cooldownRu": "раз в год",
+        "verdict": "free"
+       },
+       {
+        "action": "confide",
+        "labelRu": "Открыть душу",
+        "available": false,
+        "whyRu": "Только с другом: Кровная нить — ещё не дружба"
+       }
+      ]
+     },
+     {
+      "id": "family",
+      "labelRu": "Семья",
+      "actions": [
+       {
+        "action": "matchmake",
+        "labelRu": "Сватовство",
+        "available": true,
+        "costRu": "по свахе",
+        "verdict": "yes"
+       }
+      ]
+     },
+     {
+      "id": "power",
+      "labelRu": "Власть",
+      "actions": [
+       {
+        "action": "task",
+        "labelRu": "Поручение",
+        "available": true,
+        "costRu": "15 золота",
+        "cooldownRu": "раз в год на вид",
+        "needsArg": "task_kind",
+        "verdict": "yes"
+       },
+       {
+        "action": "oath",
+        "labelRu": "Призвать к клятве",
+        "available": true,
+        "verdict": "yes"
+       },
+       {
+        "action": "banish",
+        "labelRu": "Удалить от двора",
+        "available": true,
+        "costRu": "50 престижа",
+        "verdict": "free"
+       }
+      ]
+     },
+     {
+      "id": "trait",
+      "labelRu": "По нраву",
+      "actions": [
+       {
+        "action": "trait.bold",
+        "labelRu": "Ловы на вепря",
+        "available": true,
+        "trait": "tr.bold",
+        "mark": {
+         "trait": "tr.bold",
+         "traitRu": "Храбрый",
+         "mode": "in",
+         "cracks": 0,
+         "relief": true,
+         "innerRu": "Храбрый в вас: «Если не я — кто встанет первым?»"
+        },
+        "verdict": "sure"
+       },
+       {
+        "action": "trait.straight",
+        "labelRu": "Сказать в лицо",
+        "available": false,
+        "whyRu": "Только тому, кто держит на вас обиду",
+        "trait": "tr.straight"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "rp.bonds": {
+   "8589934593": {
+    "bonds": [
+     {
+      "with": {
+       "id": "8589934594",
+       "key": "ch.alfred",
+       "name": "Альфред",
+       "portrait": "ch.alfred",
+       "age": 18,
+       "rankRu": "Этелинг, второй после короля",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "prince"
+      },
+      "bond": "kin",
+      "arc": "brothers",
+      "labelRu": "Кровная нить · братья",
+      "warmth": "warm",
+      "warmthRu": "Тепло",
+      "opinion": 70,
+      "step": 1,
+      "steps": 3,
+      "sinceRu": "с детства",
+      "nextRu": "не раньше весны 868"
+     },
+     {
+      "with": {
+       "id": "8589934601",
+       "key": "ch.wulfthryth",
+       "name": "Вульфтрит",
+       "portrait": "ch.wulfthryth",
+       "age": 25,
+       "rankRu": "Королева",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      },
+      "bond": "marriage",
+      "arc": "marriage",
+      "labelRu": "Лад в браке",
+      "warmth": "even",
+      "warmthRu": "Ровно",
+      "opinion": 38,
+      "sinceRu": "с 866?"
+     },
+     {
+      "with": {
+       "id": "8589934650",
+       "key": "ch.aethelwulf_brk",
+       "name": "Этельвульф",
+       "portrait": "ch.aethelwulf_brk",
+       "age": 27,
+       "rankRu": "Элдормен Беркшира",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "ealdorman"
+      },
+      "bond": "friend",
+      "arc": "sworn",
+      "labelRu": "Сближение — замысел идёт",
+      "warmth": "warm",
+      "warmthRu": "Тепло",
+      "opinion": 67
+     },
+     {
+      "with": {
+       "id": "8589934651",
+       "key": "ch.wulfhere_wil",
+       "name": "Вульфхер",
+       "portrait": "ch.wulfhere_wil",
+       "age": 30,
+       "rankRu": "Элдормен Уилтшира",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "ealdorman"
+      },
+      "bond": "rival",
+      "arc": "rivals",
+      "labelRu": "Холодок — ещё не Соперник",
+      "warmth": "cold",
+      "warmthRu": "Холодно",
+      "opinion": -28,
+      "step": 1,
+      "steps": 3
+     },
+     {
+      "with": {
+       "id": "8589934622",
+       "key": "ch.burgred",
+       "name": "Бургред",
+       "portrait": "ch.burgred",
+       "age": 47,
+       "rankRu": "Король мерсийцев",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "king"
+      },
+      "bond": "kin",
+      "arc": "inlaws",
+      "labelRu": "Кровная нить · свояки",
+      "warmth": "even",
+      "warmthRu": "Ровно",
+      "opinion": 29,
+      "sinceRu": "с 853"
+     },
+     {
+      "with": {
+       "id": "8589934596",
+       "key": "ch.aethelswith",
+       "name": "Этельсвит",
+       "portrait": "ch.aethelswith",
+       "age": 29,
+       "rankRu": "Королева мерсийцев",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      },
+      "bond": "kin",
+      "arc": "kin",
+      "labelRu": "Кровная нить · сестра",
+      "warmth": "even",
+      "warmthRu": "Ровно",
+      "opinion": 44
+     },
+     {
+      "with": {
+       "id": "8589934640",
+       "key": "ch.heahmund",
+       "name": "Хеахмунд",
+       "portrait": "ch.heahmund",
+       "age": 35,
+       "rankRu": "Епископ Шерборна",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "bishop"
+      },
+      "bond": "patron",
+      "arc": "patron",
+      "labelRu": "Покровитель · епископ",
+      "warmth": "warm",
+      "warmthRu": "Тепло",
+      "opinion": 57
+     }
+    ]
+   },
+   "8589934594": {
+    "bonds": [
+     {
+      "with": {
+       "id": "8589934593",
+       "key": "ch.aethelred_i",
+       "name": "Этельред I",
+       "portrait": "ch.aethelred_i",
+       "age": 20,
+       "rankRu": "Король западных саксов",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "king"
+      },
+      "bond": "kin",
+      "arc": "brothers",
+      "labelRu": "Кровная нить · братья",
+      "warmth": "warm",
+      "warmthRu": "Тепло",
+      "opinion": null,
+      "step": 1,
+      "steps": 3
+     }
+    ]
+   },
+   "8589934622": {
+    "bonds": [
+     {
+      "with": {
+       "id": "8589934596",
+       "key": "ch.aethelswith",
+       "name": "Этельсвит",
+       "portrait": "ch.aethelswith",
+       "age": 29,
+       "rankRu": "Королева мерсийцев",
+       "alive": true,
+       "sex": "f",
+       "culture": "anglo_saxon",
+       "rank": "queen"
+      },
+      "bond": "marriage",
+      "arc": "marriage",
+      "labelRu": "Лад в браке",
+      "warmth": "warm",
+      "warmthRu": "Тепло"
+     }
+    ]
+   },
+   "8589934651": {
+    "bonds": [
+     {
+      "with": {
+       "id": "8589935201",
+       "key": null,
+       "name": "Осрик",
+       "portrait": null,
+       "age": 34,
+       "rankRu": "Тэн, рив королевского удела",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "thegn"
+      },
+      "bond": "friend",
+      "arc": "sworn",
+      "labelRu": "Друг",
+      "warmth": "warm",
+      "warmthRu": "Тепло"
+     }
+    ]
+   },
+   "8589934650": {
+    "bonds": [
+     {
+      "with": {
+       "id": "8589934640",
+       "key": "ch.heahmund",
+       "name": "Хеахмунд",
+       "portrait": "ch.heahmund",
+       "age": 35,
+       "rankRu": "Епископ Шерборна",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "bishop"
+      },
+      "bond": "friend",
+      "arc": "sworn",
+      "labelRu": "Друг",
+      "warmth": "warm",
+      "warmthRu": "Тепло"
+     }
+    ]
+   },
+   "8589934601": {
+    "bonds": []
+   },
+   "8589934640": {
+    "bonds": []
+   },
+   "8589935201": {
+    "bonds": []
+   },
+   "8589934700": {
+    "bonds": []
+   },
+   "8589934596": {
+    "bonds": []
+   }
+  },
+  "rp.schemes": {
+   "mine": [
+    {
+     "id": 4,
+     "scheme": "sch.befriend",
+     "labelRu": "Сблизиться",
+     "kind": "personal",
+     "target": {
+      "id": "8589934650",
+      "key": "ch.aethelwulf_brk",
+      "name": "Этельвульф",
+      "portrait": "ch.aethelwulf_brk",
+      "age": 27,
+      "rankRu": "Элдормен Беркшира",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "ealdorman"
+     },
+     "third": null,
+     "chancePct": 72,
+     "riskPct": null,
+     "monthsLeft": 3,
+     "months": 6,
+     "decision": false,
+     "skillRu": "Слово 8 · общие нравы ×3",
+     "onSuccessRu": "Нить «Друг»: +40 к расположению, свеча легче"
+    },
+    {
+     "id": 5,
+     "scheme": "sch.find_secret",
+     "labelRu": "Сыскать тайну",
+     "kind": "hostile",
+     "target": {
+      "id": "8589934651",
+      "key": "ch.wulfhere_wil",
+      "name": "Вульфхер",
+      "portrait": "ch.wulfhere_wil",
+      "age": 30,
+      "rankRu": "Элдормен Уилтшира",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "ealdorman"
+     },
+     "third": null,
+     "chancePct": 41,
+     "riskPct": 31,
+     "monthsLeft": 3,
+     "months": 6,
+     "decision": true,
+     "skillRu": "Тень 5 против Тени 11",
+     "mark": {
+      "trait": "tr.straight",
+      "traitRu": "Прямодушный",
+      "mode": "against",
+      "cracks": 1,
+      "relief": false,
+      "innerRu": "Прямодушный в вас: «Рыться в чужих сундуках? Не так меня учили.»"
+     },
+     "onSuccessRu": "Одна из его тайн — ваша (если она есть)",
+     "onFailRu": "Раскроется — он запомнит навсегда (−3)",
+     "choices": [
+      {
+       "choice": "hasten",
+       "labelRu": "Ускорить",
+       "effRu": "−3 мес., риск +15"
+      },
+      {
+       "choice": "wait",
+       "labelRu": "Выждать",
+       "effRu": "всё как есть"
+      },
+      {
+       "choice": "lie_low",
+       "labelRu": "Затаиться",
+       "effRu": "+3 мес., риск −15"
+      },
+      {
+       "choice": "abandon",
+       "labelRu": "Бросить",
+       "effRu": "без последствий"
+      }
+     ]
+    }
+   ],
+   "against": [
+    {
+     "id": 9,
+     "scheme": "sch.undermine",
+     "labelRu": "Подорвать доверие",
+     "ownerKnown": false,
+     "owner": null,
+     "suspect": {
+      "id": "8589934651",
+      "key": "ch.wulfhere_wil",
+      "name": "Вульфхер",
+      "portrait": "ch.wulfhere_wil",
+      "age": 30,
+      "rankRu": "Элдормен Уилтшира",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "ealdorman"
+     },
+     "whyRu": "Соглядатай слышал: о вас худо говорят при дворе Бургреда",
+     "strengthRu": "набирает силу",
+     "progressPct": 40,
+     "targetRu": "Цель — ваше доброе имя у Бургреда"
+    }
+   ]
+  },
+  "rp.secrets": {
+   "secrets": [
+    {
+     "id": 7,
+     "about": {
+      "id": "8589935201",
+      "key": null,
+      "name": "Осрик",
+      "portrait": null,
+      "age": 34,
+      "rankRu": "Тэн, рив королевского удела",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "thegn"
+     },
+     "secret": "embezzlement",
+     "labelRu": "Казнокрадство",
+     "severity": "medium",
+     "severityRu": "средняя",
+     "decided": false,
+     "inYourAnnalsRu": "в летописи этой партии",
+     "howRu": "Узнали, когда король сверял счёт удела",
+     "choices": [
+      {
+       "choice": "hold",
+       "labelRu": "Держать в руке",
+       "effRu": "Услуга над Осриком",
+       "mark": {
+        "trait": "tr.straight",
+        "traitRu": "Прямодушный",
+        "mode": "against",
+        "cracks": 1,
+        "relief": false,
+        "innerRu": "Прямодушный в вас: «Держать человека его грехом — та же ложь, только долгая.»"
+       }
+      },
+      {
+       "choice": "reveal",
+       "labelRu": "Разгласить",
+       "effRu": "Снять с места без пени",
+       "mark": {
+        "trait": "tr.straight",
+        "traitRu": "Прямодушный",
+        "mode": "in",
+        "cracks": 0,
+        "relief": true,
+        "innerRu": "Прямодушный в вас: «Пусть все знают — так честнее.»"
+       }
+      },
+      {
+       "choice": "keep",
+       "labelRu": "Сохранить",
+       "effRu": "Он будет благодарен (+2)"
+      }
+     ]
+    }
+   ],
+   "hooks": [],
+   "hooksOverMe": []
+  },
+  "rp.event": {
+   "3": {
+    "instance": 3,
+    "eventId": "ev.p_secundarius_867",
+    "historical": true,
+    "titleRu": "Второй после короля",
+    "textRu": "Вашему брату Альфреду восемнадцать. Сыновей, способных держать щит, у вас нет и долго не будет, а даны уже в Эофорвике. Витан ждёт слова: кем будет Альфред при вашем троне? Ассер потом назовёт его «вторым» при короле — тем, кто правит рядом и наследует, если король падёт. Но имя, произнесённое перед витаном, назад не возьмёшь.",
+    "kickerRu": "Весть · Уэссекс · весна 867",
+    "plate": "pl-867-05-witan",
+    "plateAltRu": "Гравюра: король и витан в зале",
+    "daysLeft": 58,
+    "defaultOption": 0,
+    "actors": [
+     {
+      "key": "a",
+      "person": {
+       "id": "8589934594",
+       "key": "ch.alfred",
+       "name": "Альфред",
+       "portrait": "ch.alfred",
+       "age": 18,
+       "rankRu": "Этелинг, второй после короля",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "prince"
+      },
+      "labelRu": "брат · 18 лет",
+      "opinion": 70,
+      "zoneRu": "Предан",
+      "topRu": "Брат и одна вера"
+     }
+    ],
+    "replyRu": "Даны уже в Эофорвике. Скажи витану, кто я при тебе.",
+    "replyKindRu": "игровая реплика",
+    "situation": "ask",
+    "options": [
+     {
+      "index": 0,
+      "labelRu": "Назвать Альфреда «вторым» перед витаном",
+      "hintRu": "Брат будет рядом во всём — и наследует, если вы падёте",
+      "badges": [
+       {
+        "icon": "target-character",
+        "textRu": "Нить с братом теплее",
+        "good": true
+       },
+       {
+        "icon": "prestige",
+        "textRu": "витан увидит наследника",
+        "good": true
+       }
+      ],
+      "marks": [
+       {
+        "trait": "tr.straight",
+        "traitRu": "Прямодушный",
+        "mode": "in",
+        "cracks": 0,
+        "relief": true,
+        "innerRu": "Прямодушный в вас: «Брат стоит рядом в каждой битве. Пусть все это знают.»"
+       }
+      ],
+      "candle": {
+       "from": 0,
+       "to": 0,
+       "burnFrom": 180,
+       "burnTo": 130
+      },
+      "remembers": [
+       {
+        "person": {
+         "id": "8589934594",
+         "key": "ch.alfred",
+         "name": "Альфред",
+         "portrait": "ch.alfred",
+         "age": 18,
+         "rankRu": "Этелинг, второй после короля",
+         "alive": true,
+         "sex": "m",
+         "culture": "anglo_saxon",
+         "rank": "prince"
+        },
+        "valence": 2,
+        "classRu": "навсегда",
+        "textRu": "Брат назвал меня вторым при троне перед витаном"
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "labelRu": "Дать ему отряд и поручения, но не имя",
+      "hintRu": "Брат при деле, а наследие — открытый вопрос",
+      "badges": [
+       {
+        "icon": "prestige",
+        "textRu": "+10 престижа",
+        "good": true
+       },
+       {
+        "icon": "target-character",
+        "textRu": "Нить с братом прохладнее",
+        "good": false
+       }
+      ],
+      "marks": [
+       {
+        "trait": "tr.straight",
+        "traitRu": "Прямодушный",
+        "mode": "against",
+        "cracks": 1,
+        "relief": false,
+        "innerRu": "Прямодушный в вас: «Дать дело, а имя придержать — это та же полуправда.»"
+       }
+      ],
+      "candle": {
+       "from": 0,
+       "to": 0,
+       "burnFrom": 180,
+       "burnTo": 340
+      }
+     },
+     {
+      "index": 2,
+      "labelRu": "Беречь наследие для своих сыновей",
+      "hintRu": "Кровь ваша — но их ещё нет или они в колыбели, а враг у ворот",
+      "badges": [
+       {
+        "icon": "target-character",
+        "textRu": "Нить с братом холодеет",
+        "good": false
+       }
+      ],
+      "marks": [
+       {
+        "trait": "tr.straight",
+        "traitRu": "Прямодушный",
+        "mode": "against",
+        "cracks": 2,
+        "relief": false,
+        "innerRu": "Прямодушный в вас: «Слово брату — и взять его назад?»"
+       }
+      ],
+      "candle": {
+       "from": 0,
+       "to": 1,
+       "burnFrom": 180,
+       "burnTo": 80
+      },
+      "remembers": [
+       {
+        "person": {
+         "id": "8589934594",
+         "key": "ch.alfred",
+         "name": "Альфред",
+         "portrait": "ch.alfred",
+         "age": 18,
+         "rankRu": "Этелинг, второй после короля",
+         "alive": true,
+         "sex": "m",
+         "culture": "anglo_saxon",
+         "rank": "prince"
+        },
+        "valence": -2,
+        "classRu": "надолго",
+        "textRu": "Брат отказал мне в месте при троне, когда даны стояли у Эофорвика"
+       }
+      ]
+     }
+    ],
+    "hidden": [],
+    "sources": [
+     "Ассер, гл. 29, 38, 42 [A]",
+     "Ассер, гл. 1: Альфред родился в 849 г. [A]"
+    ],
+    "after": {
+     "0": {
+      "replyRu": "Я буду рядом, брат. В каждой битве — рядом.",
+      "replyKind": "thank",
+      "asHistory": true,
+      "historyRu": "Как было: Ассер называет Альфреда «вторым» (secundarius) при короле-брате. Сама сцена перед витаном — игровая.",
+      "annalsRu": "Король поставил Альфреда вторым после себя.",
+      "vowRu": "Веха Зарока «Согласие с братом»: брат назван вторым при троне"
+     },
+     "1": {
+      "replyRu": "Дело так дело. Но витан запомнит, что имени ты не сказал.",
+      "replyKind": "grudge",
+      "asHistory": false,
+      "historyRu": "Иначе, чем было: по Ассеру, Альфред был «вторым» при брате.",
+      "annalsRu": "Король дал Альфреду отряд и поручения, но не назвал его вторым."
+     },
+     "2": {
+      "replyRu": "Сыновья, которых ещё нет? Пусть так. Но меч свой я понесу сам.",
+      "replyKind": "grudge",
+      "asHistory": false,
+      "historyRu": "Иначе, чем было: по Ассеру, Альфред был «вторым» при брате.",
+      "annalsRu": "Король не назвал брата вторым и сберёг наследие для будущих сыновей."
+     }
+    }
+   },
+   "5": {
+    "instance": 5,
+    "eventId": "ev.c_feast_hall",
+    "historical": false,
+    "titleRu": "Пир в зале",
+    "textRu": "Зимний вечер, зал полон: тэны, гости, певец с арфой. Чаша идёт по кругу, и все ждут, когда её поднимет король. Тэн Осрик громче всех требует песни о битвах. Сегодня вы можете быть душой пира — или уйти к себе, едва пригубив.",
+    "kickerRu": "Весть двора · Винчестер · зима 867",
+    "plate": "pl-867-07-feast",
+    "plateAltRu": "Гравюра: пир в зале",
+    "daysLeft": 18,
+    "defaultOption": 0,
+    "actors": [
+     {
+      "key": "a",
+      "person": {
+       "id": "8589935201",
+       "key": null,
+       "name": "Осрик",
+       "portrait": null,
+       "age": 34,
+       "rankRu": "Тэн, рив королевского удела",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "thegn"
+      },
+      "labelRu": "тэн · рив удела",
+      "opinion": 25,
+      "zoneRu": "Расположен",
+      "topRu": "Помнит поручение"
+     }
+    ],
+    "replyRu": "Государь, пусть певец споёт про Эллендун! Кто поднимет чашу первым?",
+    "replyKindRu": "игровая реплика",
+    "situation": "greet",
+    "options": [
+     {
+      "index": 0,
+      "labelRu": "Поднять чашу и пировать до рассвета",
+      "hintRu": "Дружина любит щедрого господина",
+      "badges": [
+       {
+        "icon": "gold",
+        "textRu": "−15",
+        "good": false
+       },
+       {
+        "icon": "target-character",
+        "textRu": "Осрик +10",
+        "good": true
+       }
+      ],
+      "marks": []
+     },
+     {
+      "index": 1,
+      "labelRu": "Пригубить для вида и уйти к себе",
+      "hintRu": "Тишина дороже; кто-то обидится",
+      "badges": [
+       {
+        "icon": "target-character",
+        "textRu": "Осрик −5",
+        "good": false
+       }
+      ],
+      "marks": []
+     },
+     {
+      "index": 2,
+      "labelRu": "Раздать кольца лучшим прямо за столом",
+      "hintRu": "Кольцедаритель — старое имя для короля",
+      "badges": [
+       {
+        "icon": "gold",
+        "textRu": "−40",
+        "good": false
+       },
+       {
+        "icon": "prestige",
+        "textRu": "+20",
+        "good": true
+       }
+      ],
+      "marks": [],
+      "remembers": [
+       {
+        "person": {
+         "id": "8589935201",
+         "key": null,
+         "name": "Осрик",
+         "portrait": null,
+         "age": 34,
+         "rankRu": "Тэн, рив королевского удела",
+         "alive": true,
+         "sex": "m",
+         "culture": "anglo_saxon",
+         "rank": "thegn"
+        },
+        "valence": 1,
+        "classRu": "надолго",
+        "textRu": "На зимнем пиру король дал мне кольцо из своих рук"
+       }
+      ]
+     },
+     {
+      "index": 3,
+      "labelRu": "Выйти на борьбу с лучшим из тэнов",
+      "hintRu": "Только для храбрых: король — первый среди своих",
+      "onlyTraitRu": "только для Храброго",
+      "badges": [
+       {
+        "icon": "prestige",
+        "textRu": "+15",
+        "good": true
+       },
+       {
+        "icon": "target-character",
+        "textRu": "Осрик +10",
+        "good": true
+       }
+      ],
+      "marks": [
+       {
+        "trait": "tr.bold",
+        "traitRu": "Храбрый",
+        "mode": "in",
+        "cracks": 0,
+        "relief": true,
+        "innerRu": "Храбрый в вас: «Кто из вас положит короля на лопатки?»"
+       }
+      ],
+      "candle": {
+       "from": 0,
+       "to": 0,
+       "burnFrom": 180,
+       "burnTo": 130
+      }
+     }
+    ],
+    "hidden": [
+     {
+      "countRu": "Есть ещё 1 вариант для другого нрава"
+     }
+    ],
+    "sources": [],
+    "after": {
+     "3": {
+      "replyRu": "Ха! Король — первый среди своих, и спина у меня это помнит!",
+      "replyKind": "thank",
+      "asHistory": null,
+      "annalsRu": null
+     }
+    }
+   }
+  },
+  "rp.vow_offer": {
+   "8589934593": {
+    "offers": [
+     {
+      "id": "vow.brothers_accord",
+      "nameRu": "Согласие с братом",
+      "chronicle": true,
+      "whyRu": "Так было: уговор братьев о наследии (завещание Альфреда, S 1507 [A]); Альфред — «второй» при короле (Ассер, гл. 29, 38 [A])",
+      "historicalRu": "Сохранить согласие с братом и отцовское наследие нераздельным",
+      "traitRu": "Прямодушный",
+      "milestones": [
+       "Брат назван наследником или «вторым» при троне",
+       "Уговор о детях при витане",
+       "Ни одно графство удела не уходит из дома, пока жив брат",
+       "Кровная нить с братом не остынет до смерти одного из вас"
+      ],
+      "rewardRu": "Престиж +250, Цельность растёт; брат запомнит навсегда: «держал слово брату»",
+      "failRu": "Отказ: свеча прогорит сильно, Цельность потускнеет"
+     },
+     {
+      "id": "vow.shield_of_land",
+      "nameRu": "Щит земли",
+      "chronicle": false,
+      "whyRu": "По положению: язычники в Эофорвике, Нортумбрия пала",
+      "traitRu": "Храбрый",
+      "milestones": [
+       "Три года не отдать столицы",
+       "Победа в битве, где войско вёл король или наследник",
+       "Два бурга с крепкой оградой",
+       "Пять лет мира без дани — или враг ушёл из державы"
+      ],
+      "rewardRu": "Престиж +300; вассалы запомнят навсегда: «отстоял землю»",
+      "failRu": "Отказ: свеча прогорит сильно, Цельность потускнеет"
+     },
+     {
+      "id": "vow.bookman",
+      "nameRu": "Вернуть книжность",
+      "chronicle": false,
+      "whyRu": "По нраву: Ревностный",
+      "traitRu": "Ревностный",
+      "milestones": [
+       "Учёный муж при дворе",
+       "Школа при дворе",
+       "Книга для епископов",
+       "Трое элдорменов учатся письму"
+      ],
+      "rewardRu": "Благочестие +200, Книга +1; епископы запомнят: «дал книги»",
+      "failRu": "Отказ: свеча прогорит сильно, Цельность потускнеет"
+     }
+    ],
+    "cooldownRu": null,
+    "abandonRu": "Отказаться потом можно: свеча прогорит сильно, Цельность потускнеет, новый Зарок — через пять лет"
+   },
+   "8589934594": {
+    "offers": [
+     {
+      "id": "vow.wessex_letters",
+      "nameRu": "Отстоять Уэссекс и вернуть книжность",
+      "chronicle": true,
+      "whyRu": "Так было: война с войском (Англосаксонская хроника, 871–896 [A]) и программа переводов (предисловие к «Пастырскому правилу» [A])",
+      "historicalRu": "Отстоять Уэссекс и вернуть королевству грамотность",
+      "traitRu": "Усердный",
+      "milestones": [
+       "Три года не отдать столицы",
+       "Победа в битве, где войско вёл король",
+       "Учёный муж при дворе",
+       "Книга для епископов",
+       "Свод законов"
+      ],
+      "rewardRu": "Как «Щит земли» и «Вернуть книжность» вместе, ×1,2",
+      "failRu": "Отказ: свеча прогорит сильно, Цельность потускнеет"
+     },
+     {
+      "id": "vow.shield_of_land",
+      "nameRu": "Щит земли",
+      "chronicle": false,
+      "whyRu": "По положению: язычники в Эофорвике, Нортумбрия пала",
+      "traitRu": "Храбрый",
+      "milestones": [
+       "Три года не отдать столицы",
+       "Победа в битве, где войско вёл король или наследник",
+       "Два бурга с крепкой оградой",
+       "Пять лет мира без дани — или враг ушёл из державы"
+      ],
+      "rewardRu": "Престиж +300; вассалы запомнят навсегда: «отстоял землю»",
+      "failRu": "Отказ: свеча прогорит сильно, Цельность потускнеет"
+     },
+     {
+      "id": "vow.peace_of_soul",
+      "nameRu": "Покой души",
+      "chronicle": false,
+      "whyRu": "По душе: на сердце тяжело после смерти брата",
+      "traitRu": "Ревностный",
+      "milestones": [
+       "Свеча снова горит ровно",
+       "Исповедь",
+       "Дар обители"
+      ],
+      "rewardRu": "Отдушина уйдёт; Цельность +10",
+      "failRu": "Отказ: свеча прогорит"
+     }
+    ],
+    "cooldownRu": null,
+    "abandonRu": "Отказаться потом можно: свеча прогорит сильно, Цельность потускнеет, новый Зарок — через пять лет"
+   }
+  },
+  "rp.who_now": {
+   "person": {
+    "id": "8589934594",
+    "key": "ch.alfred",
+    "name": "Альфред",
+    "portrait": "ch.alfred",
+    "age": 22,
+    "rankRu": "Король западных саксов",
+    "alive": true,
+    "sex": "m",
+    "culture": "anglo_saxon",
+    "rank": "king"
+   },
+   "traits": [
+    {
+     "id": "tr.devout",
+     "name": "Ревностный",
+     "depth": 2,
+     "depthRu": "Ревностный",
+     "depthWordRu": "Нрав",
+     "valued": true,
+     "scorned": false,
+     "aura": "halo",
+     "auraRu": "В глазах церкви — добродетель",
+     "basis": "source",
+     "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 74, 76, 88; Пратт, гл. 5 [проверить] [B]",
+     "noteRu": "Ежедневные часы, псалмы, молитвы о болезни",
+     "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+     "grownInPlay": false,
+     "innerInRu": "Бог даст победу тому, кто не оставил Его.",
+     "innerAgainstRu": "Уйти от алтаря до конца службы?.."
+    },
+    {
+     "id": "tr.industrious",
+     "name": "Усердный",
+     "depth": 3,
+     "depthRu": "Неутомимый",
+     "depthWordRu": "Страсть",
+     "valued": false,
+     "scorned": false,
+     "aura": "halo",
+     "auraRu": "В глазах церкви — добродетель",
+     "basis": "source",
+     "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 76, 91, 99–106; предисловие Альфреда к «Пастырскому правилу», предисловие [B]",
+     "noteRu": "Правит, строит, учит и переводит сквозь боль",
+     "descRu": "Берётся за дело сам и доводит его; праздность ему тягостна",
+     "grownInPlay": false,
+     "innerInRu": "Дело не ждёт, и я не стану ждать.",
+     "innerAgainstRu": "Бросить начатое на полдороге?"
+    },
+    {
+     "id": "tr.bold",
+     "name": "Храбрый",
+     "depth": 2,
+     "depthRu": "Храбрый",
+     "depthWordRu": "Нрав",
+     "valued": true,
+     "scorned": false,
+     "aura": "none",
+     "auraRu": "Церковь не судит этот нрав",
+     "basis": "source",
+     "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 38; Англосаксонская хроника, s.a. 875 [B]",
+     "noteRu": "Ведёт людей вверх по склону при Эшдауне; морской бой 875 г.",
+     "descRu": "Идёт навстречу опасности; бегство с поля ранит его сильнее раны",
+     "grownInPlay": false,
+     "innerInRu": "Если не я — кто встанет первым?",
+     "innerAgainstRu": "Отсидеться за валом, пока другие бьются?"
+    }
+   ],
+   "interpretationRu": "Нравы — интерпретация составителей. Источник — панегирик Ассера при жизни короля и собственное предисловие Альфреда; образ «книжного короля-страдальца» мог быть частью придворной идеологии (Пратт), а подлинность Ассера оспаривал Смит (тезис отвергнут большинством).",
+   "extra": [
+    {
+     "id": "tr.hidden_ailment",
+     "nameRu": "Тайный недуг",
+     "noteRu": "С 868 г.: приступ на свадебном пиру, боль без имени (Ассер, гл. 74)"
+    },
+    {
+     "id": "tr.huntsman",
+     "nameRu": "Ловчий",
+     "noteRu": "Страстный охотник с юности (Ассер, гл. 22, 76)"
+    }
+   ],
+   "candle": {
+    "level": 1,
+    "labelRu": "Тяжело на душе",
+    "burnPermille": 420,
+    "cracks": 0
+   },
+   "integrity": {
+    "value": 50,
+    "level": "ordinary",
+    "labelRu": "Обычный"
+   },
+   "ailment": true,
+   "skills": {
+    "diplomacy": 10,
+    "martial": 13,
+    "stewardship": 10,
+    "intrigue": 6,
+    "learning": 9
+   },
+   "predecessor": {
+    "id": "8589934593",
+    "key": "ch.aethelred_i",
+    "name": "Этельред I",
+    "portrait": "ch.aethelred_i",
+    "age": 24,
+    "rankRu": "Король западных саксов",
+    "alive": false,
+    "sex": "m",
+    "culture": "anglo_saxon",
+    "rank": "king"
+   },
+   "reign": 2,
+   "dateRu": "после Пасхи 871",
+   "remember": [
+    {
+     "textRu": "Брат назвал меня вторым при троне перед витаном",
+     "dateRu": "867",
+     "valence": 2
+    },
+    {
+     "textRu": "Брат оставил пир и молился у моего ложа в день свадьбы",
+     "dateRu": "868",
+     "valence": 2
+    },
+    {
+     "textRu": "Умирая, брат вручил мне королевство",
+     "dateRu": "871",
+     "valence": 3
+    }
+   ],
+   "lastWordsRu": "Сыновья мои малы. Держи королевство, брат, и не обидь их.",
+   "near": [
+    {
+     "person": {
+      "id": "8589934610",
+      "key": "ch.ealhswith",
+      "name": "Эалсвит",
+      "portrait": "ch.ealhswith",
+      "age": 19,
+      "rankRu": "Королева, жена Альфреда",
+      "alive": true,
+      "sex": "f",
+      "culture": "anglo_saxon",
+      "rank": "queen"
+     },
+     "labelRu": "жена · Лад в браке",
+     "warmthRu": "Тепло"
+    },
+    {
+     "person": {
+      "id": "8589934660",
+      "key": "ch.aethelwold_aetheling",
+      "name": "Этельвольд",
+      "portrait": "ch.aethelwold_aetheling",
+      "age": 2,
+      "rankRu": "Сын Этельреда I",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "prince"
+     },
+     "labelRu": "сын брата · «Обделённые»",
+     "warmthRu": "Ровно"
+    },
+    {
+     "person": {
+      "id": "8589934596",
+      "key": "ch.aethelswith",
+      "name": "Этельсвит",
+      "portrait": "ch.aethelswith",
+      "age": 33,
+      "rankRu": "Королева мерсийцев",
+      "alive": true,
+      "sex": "f",
+      "culture": "anglo_saxon",
+      "rank": "queen"
+     },
+     "labelRu": "сестра",
+     "warmthRu": "Тепло"
+    },
+    {
+     "person": {
+      "id": "8589934622",
+      "key": "ch.burgred",
+      "name": "Бургред",
+      "portrait": "ch.burgred",
+      "age": 51,
+      "rankRu": "Король мерсийцев",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "king"
+     },
+     "labelRu": "свояк",
+     "warmthRu": "Ровно"
+    }
+   ],
+   "court": {
+    "devoted": 6,
+    "neutral": 11,
+    "hostile": 2,
+    "memoryRu": "В память об Этельреде: +10",
+    "memoryCount": 8,
+    "shadowRu": "Тень брата: −10",
+    "shadowCount": 1
+   },
+   "inherited": {
+    "memories": 14,
+    "bonds": 3
+   },
+   "vowOffer": true
+  },
+  "rp.annals": {
+   "years": [
+    {
+     "year": 867,
+     "lines": [
+      {
+       "textRu": "В этот год войско данов взяло Эофорвик, и оба нортумбрийских короля пали у его стен.",
+       "asHistory": true,
+       "marginRu": "как было",
+       "noteRu": "Англосаксонская хроника, 867 [A]",
+       "weight": 4
+      },
+      {
+       "textRu": "Король поставил Альфреда вторым после себя перед витаном.",
+       "asHistory": true,
+       "marginRu": "как было",
+       "noteRu": "Ассер называет Альфреда «вторым» при короле (гл. 29, 38) [A]; сцена перед витаном — игровая",
+       "weight": 5
+      },
+      {
+       "textRu": "Король рассудил тяжбу людей Вульфхера против него, и элдормен не простил.",
+       "asHistory": null,
+       "marginRu": null,
+       "noteRu": "Летопись этой партии",
+       "weight": 3
+      }
+     ]
+    },
+    {
+     "year": 868,
+     "lines": [
+      {
+       "textRu": "В этот год Альфред взял в жёны Эалсвит, дочь элдормена гайни.",
+       "asHistory": true,
+       "marginRu": "как было",
+       "noteRu": "Ассер, гл. 29 [A]",
+       "weight": 4
+      },
+      {
+       "textRu": "Король повёл фирд к Снотенгахаму на помощь Бургреду, но битвы не было.",
+       "asHistory": true,
+       "marginRu": "как было",
+       "noteRu": "Англосаксонская хроника, 868 [A]",
+       "weight": 4
+      },
+      {
+       "textRu": "На свадебном пиру Альфреда скрутила боль без имени, и король оставил пир, чтобы молиться у ложа брата.",
+       "asHistory": null,
+       "marginRu": null,
+       "noteRu": "Приступ — по Ассеру (гл. 74); поступок короля — выбор этой партии",
+       "weight": 5
+      }
+     ]
+    },
+    {
+     "year": 869,
+     "lines": [
+      {
+       "textRu": "В этот год у короля родился сын, и нарекли его Этельвольд.",
+       "asHistory": null,
+       "marginRu": null,
+       "noteRu": "Год рождения в пакете — допущение",
+       "weight": 4
+      },
+      {
+       "textRu": "Тэн Осрик утаил серебро из кладовых удела, и король узнал об этом, но промолчал.",
+       "asHistory": null,
+       "marginRu": null,
+       "noteRu": "Летопись этой партии; Осрик — человек игры",
+       "weight": 3
+      }
+     ]
+    },
+    {
+     "year": 870,
+     "lines": [
+      {
+       "textRu": "В этот год войско зимовало в Тетфорде, и король восточных англов Эадмунд пал от его рук.",
+       "asHistory": true,
+       "marginRu": "как было",
+       "noteRu": "Англосаксонская хроника, 870 [A]",
+       "weight": 4
+      },
+      {
+       "textRu": "Король и элдормен Этельвульф поклялись в дружбе на мощах.",
+       "asHistory": false,
+       "marginRu": "иначе, чем было",
+       "noteRu": "На деле: о дружбе короля и элдормена источники молчат",
+       "weight": 3
+      }
+     ]
+    },
+    {
+     "year": 871,
+     "lines": [
+      {
+       "textRu": "В этот год даны пришли в Рэдинг. Этельвульф разбил их при Энглфилде и через четыре дня пал у вала.",
+       "asHistory": true,
+       "marginRu": "как было",
+       "noteRu": "Англосаксонская хроника, 871; Ассер, гл. 35–36 [A]",
+       "weight": 5
+      },
+      {
+       "textRu": "При Эшдауне король не встал от мессы, пока не кончилась служба, а Альфред повёл людей вверх по склону.",
+       "asHistory": true,
+       "marginRu": "как было",
+       "noteRu": "Ассер, гл. 37–38 [A как рассказ Ассера]",
+       "weight": 5
+      },
+      {
+       "textRu": "После Пасхи король Этельред умер, и Альфред, его брат, принял королевство.",
+       "asHistory": true,
+       "marginRu": "как было",
+       "noteRu": "Англосаксонская хроника, 871 [A]",
+       "weight": 5
+      }
+     ]
+    }
+   ]
+  },
+  "rp.ruler_page": {
+   "8589934593": {
+    "person": {
+     "id": "8589934593",
+     "key": "ch.aethelred_i",
+     "name": "Этельред I",
+     "portrait": "ch.aethelred_i",
+     "age": 24,
+     "rankRu": "Король западных саксов",
+     "alive": false,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "king"
+    },
+    "nameLineRu": "Этельред, сын Этельвульфа",
+    "reignRu": "на престоле 865–871 · в этой летописи с 867",
+    "yearsRu": "6 зим",
+    "bynameRu": null,
+    "traits": [
+     {
+      "id": "tr.devout",
+      "name": "Ревностный",
+      "depth": 2,
+      "depthRu": "Ревностный",
+      "depthWordRu": "Нрав",
+      "valued": true,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "source",
+      "basisRu": "Интерпретация составителей по источнику: Ассер, гл. 37–38 [B]",
+      "noteRu": "При Эшдауне не вышел из шатра до конца мессы",
+      "descRu": "Мерит поступки верой; нарушить обет для него — рана",
+      "grownInPlay": false,
+      "innerInRu": "Бог даст победу тому, кто не оставил Его.",
+      "innerAgainstRu": "Уйти от алтаря до конца службы?.."
+     },
+     {
+      "id": "tr.bold",
+      "name": "Храбрый",
+      "depth": 1,
+      "depthRu": "Не робкого десятка",
+      "depthWordRu": "Склонность",
+      "valued": true,
+      "scorned": false,
+      "aura": "none",
+      "auraRu": "Церковь не судит этот нрав",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Год девяти битв 871 г. — король в поле, не за стенами (Англосаксонская хроника, s.a. 871; Ассер, гл. 35–41, класс A)",
+      "noteRu": "Год девяти битв 871 г. — король в поле, не за стенами",
+      "descRu": "Идёт навстречу опасности; бегство с поля ранит его сильнее раны",
+      "grownInPlay": false,
+      "innerInRu": "Если не я — кто встанет первым?",
+      "innerAgainstRu": "Отсидеться за валом, пока другие бьются?"
+     },
+     {
+      "id": "tr.straight",
+      "name": "Прямодушный",
+      "depth": 1,
+      "depthRu": "Честный",
+      "depthWordRu": "Склонность",
+      "valued": false,
+      "scorned": false,
+      "aura": "halo",
+      "auraRu": "В глазах церкви — добродетель",
+      "basis": "inference",
+      "basisRu": "Интерпретация составителей по делам: Держал уговор с братом о наследии детей (грамоты (список Сойера), S 1507 (завещание Альфреда); Кейнс и Лапидж, с. 173–178 [проверить], класс B)",
+      "noteRu": "Держал уговор с братом о наследии детей",
+      "descRu": "Говорит, что думает, и держит слово; ложь мучает его",
+      "grownInPlay": false,
+      "innerInRu": "Слово, данное брату, — не пустое.",
+      "innerAgainstRu": "Сказать полуправду — и помнить её всю жизнь."
+     }
+    ],
+    "integrity": {
+     "value": 71,
+     "level": "whole",
+     "labelRu": "Цельный"
+    },
+    "vow": {
+     "id": "vow.brothers_accord",
+     "nameRu": "Согласие с братом",
+     "state": "done",
+     "stateRu": "исполнен",
+     "done": 4,
+     "of": 4
+    },
+    "deeds": [
+     {
+      "textRu": "Назвал брата вторым при троне перед витаном",
+      "dateRu": "867",
+      "asHistory": true
+     },
+     {
+      "textRu": "Оставил свадебный пир, чтобы молиться у ложа брата",
+      "dateRu": "868",
+      "asHistory": null
+     },
+     {
+      "textRu": "При Эшдауне не встал от мессы до конца службы",
+      "dateRu": "871",
+      "asHistory": true
+     }
+    ],
+    "lastWordsRu": "Сыновья мои малы. Держи королевство, брат, и не обидь их.",
+    "lastWordsKind": "игровая реплика",
+    "saidRu": {
+     "person": {
+      "id": "8589934594",
+      "key": "ch.alfred",
+      "name": "Альфред",
+      "portrait": "ch.alfred",
+      "age": 22,
+      "rankRu": "Этелинг, второй после короля",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "prince"
+     },
+     "textRu": "Он назвал меня вторым, когда мог ждать сыновей. Такое не забывают.",
+     "kindRu": "игровая реплика"
+    },
+    "diffRu": "Правил, как было, в 4 из 5 развилок"
+   }
+  },
+  "rp.memorable_deeds": {
+   "8589934593": {
+    "deeds": [
+     {
+      "textRu": "Назвал брата вторым при троне перед витаном",
+      "dateRu": "867",
+      "asHistory": true
+     },
+     {
+      "textRu": "Оставил свадебный пир, чтобы молиться у ложа брата",
+      "dateRu": "868",
+      "asHistory": null
+     },
+     {
+      "textRu": "При Эшдауне не встал от мессы до конца службы",
+      "dateRu": "871",
+      "asHistory": true
+     }
+    ]
+   },
+   "8589934594": {
+    "deeds": []
+   }
+  },
+  "rp.court_circle": {
+   "limit": 7,
+   "circle": [
+    {
+     "person": {
+      "id": "8589934594",
+      "key": "ch.alfred",
+      "name": "Альфред",
+      "portrait": "ch.alfred",
+      "age": 18,
+      "rankRu": "Этелинг, второй после короля",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "prince"
+     },
+     "tagRu": "Брат, второй при троне",
+     "opinion": 70,
+     "zone": "devoted",
+     "lastSeenRu": "вчера",
+     "newFace": false
+    },
+    {
+     "person": {
+      "id": "8589934601",
+      "key": "ch.wulfthryth",
+      "name": "Вульфтрит",
+      "portrait": "ch.wulfthryth",
+      "age": 25,
+      "rankRu": "Королева",
+      "alive": true,
+      "sex": "f",
+      "culture": "anglo_saxon",
+      "rank": "queen"
+     },
+     "tagRu": "Королева",
+     "opinion": 38,
+     "zone": "warm",
+     "lastSeenRu": "сегодня",
+     "newFace": false
+    },
+    {
+     "person": {
+      "id": "8589934640",
+      "key": "ch.heahmund",
+      "name": "Хеахмунд",
+      "portrait": "ch.heahmund",
+      "age": 35,
+      "rankRu": "Епископ Шерборна",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "bishop"
+     },
+     "tagRu": "Новый епископ Шерборна",
+     "opinion": 57,
+     "zone": "devoted",
+     "lastSeenRu": "на Пасху",
+     "newFace": false
+    },
+    {
+     "person": {
+      "id": "8589934650",
+      "key": "ch.aethelwulf_brk",
+      "name": "Этельвульф",
+      "portrait": "ch.aethelwulf_brk",
+      "age": 27,
+      "rankRu": "Элдормен Беркшира",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "ealdorman"
+     },
+     "tagRu": "Верный меч Беркшира",
+     "opinion": 67,
+     "zone": "devoted",
+     "lastSeenRu": "весной",
+     "newFace": false
+    },
+    {
+     "person": {
+      "id": "8589934651",
+      "key": "ch.wulfhere_wil",
+      "name": "Вульфхер",
+      "portrait": "ch.wulfhere_wil",
+      "age": 30,
+      "rankRu": "Элдормен Уилтшира",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "ealdorman"
+     },
+     "tagRu": "Обойдён и помнит",
+     "opinion": -28,
+     "zone": "cold",
+     "lastSeenRu": "на суде",
+     "newFace": false,
+     "plots": true
+    },
+    {
+     "person": {
+      "id": "8589934622",
+      "key": "ch.burgred",
+      "name": "Бургред",
+      "portrait": "ch.burgred",
+      "age": 47,
+      "rankRu": "Король мерсийцев",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "king"
+     },
+     "tagRu": "Свояк из Мерсии",
+     "opinion": 29,
+     "zone": "warm",
+     "lastSeenRu": "письмом",
+     "newFace": false
+    },
+    {
+     "person": {
+      "id": "8589935201",
+      "key": null,
+      "name": "Осрик",
+      "portrait": null,
+      "age": 34,
+      "rankRu": "Тэн, рив королевского удела",
+      "alive": true,
+      "sex": "m",
+      "culture": "anglo_saxon",
+      "rank": "thegn"
+     },
+     "tagRu": "Рив удела, душа пира",
+     "opinion": 25,
+     "zone": "warm",
+     "lastSeenRu": "вчера",
+     "newFace": true
+    }
+   ]
+  },
+  "rp.occasion": {
+   "8589934651": {
+    "action": "trait.straight",
+    "textRu": "Он помнит суд 867 года и молчит. Прямодушный может сказать ему всё в лицо.",
+    "target": "8589934651"
+   }
+  }
+ },
+ "forecast": {
+  "interaction": {
+   "reconcile|8589934651": {
+    "verdict": "no",
+    "verdictRu": "Нет",
+    "chancePct": 0,
+    "score": -29,
+    "reasons": [
+     {
+      "textRu": "Основа: примирение",
+      "v": -10
+     },
+     {
+      "textRu": "Расположение −28 → −14",
+      "v": -14
+     },
+     {
+      "textRu": "Надменный: уступить — унизиться",
+      "v": -10
+     },
+     {
+      "textRu": "Ваша Цельность: «Цельный»",
+      "v": 5
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {
+     "prestige": 25
+    },
+    "onSuccessRu": "Снимется: «в 867 ты рассудил против него»",
+    "onFailRu": "Отказ. Надменному — ещё одна обида",
+    "hook": {
+     "available": false,
+     "textRu": "Услуги над ним у вас нет. Тайна поможет: замысел «Сыскать тайну» идёт"
+    }
+   },
+   "task|8589934651": {
+    "verdict": "unlikely",
+    "verdictRu": "Вряд ли",
+    "chancePct": 52,
+    "score": 1,
+    "reasons": [
+     {
+      "textRu": "Основа: поручение",
+      "v": 10
+     },
+     {
+      "textRu": "Расположение −28 → −14",
+      "v": -14
+     },
+     {
+      "textRu": "Ваша Цельность: «Цельный»",
+      "v": 5
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {
+     "gold": 15
+    },
+    "onSuccessRu": "Сыск: с шансом 33 % раскроет тайну при дворе; он запомнит поручение (+1)",
+    "onFailRu": "Откажет при всех — двор увидит"
+   },
+   "appoint|8589934651": {
+    "verdict": "yes",
+    "verdictRu": "Да",
+    "chancePct": 100,
+    "score": 20,
+    "reasons": [
+     {
+      "textRu": "Место в Думе — честь",
+      "v": 15
+     },
+     {
+      "textRu": "Хочет этого сам",
+      "v": 20
+     },
+     {
+      "textRu": "Расположение −28 → −14",
+      "v": -14
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Вульфхер запомнит: «призвал в Думу» (+2). Этельвульф уступит место — и запомнит (−2)",
+    "onFailRu": "—",
+    "remembers": [
+     {
+      "person": {
+       "id": "8589934651",
+       "key": "ch.wulfhere_wil",
+       "name": "Вульфхер",
+       "portrait": "ch.wulfhere_wil",
+       "age": 30,
+       "rankRu": "Элдормен Уилтшира",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "ealdorman"
+      },
+      "valence": 2,
+      "textRu": "призвал меня в Думу"
+     },
+     {
+      "person": {
+       "id": "8589934650",
+       "key": "ch.aethelwulf_brk",
+       "name": "Этельвульф",
+       "portrait": "ch.aethelwulf_brk",
+       "age": 27,
+       "rankRu": "Элдормен Беркшира",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "ealdorman"
+      },
+      "valence": -2,
+      "textRu": "удалил меня из Думы"
+     }
+    ]
+   },
+   "trait.straight|8589934651": {
+    "verdict": "sure",
+    "verdictRu": "Без броска",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Он не Прямодушный и не Кроткий",
+      "v": 0
+     }
+    ],
+    "marks": [
+     {
+      "trait": "tr.straight",
+      "traitRu": "Прямодушный",
+      "mode": "in",
+      "cracks": 0,
+      "relief": true,
+      "innerRu": "Прямодушный в вас: «Пусть услышит от меня, а не от слуг.»"
+     }
+    ],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 150
+    },
+    "cost": {},
+    "onSuccessRu": "Правда сказана. Обида не снимется: Вульфхер станет вашим Соперником",
+    "onFailRu": "—",
+    "remembers": [
+     {
+      "person": {
+       "id": "8589934651",
+       "key": "ch.wulfhere_wil",
+       "name": "Вульфхер",
+       "portrait": "ch.wulfhere_wil",
+       "age": 30,
+       "rankRu": "Элдормен Уилтшира",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "ealdorman"
+      },
+      "valence": -1,
+      "textRu": "король сказал мне всё в лицо при людях"
+     }
+    ]
+   },
+   "sch.undermine|8589934651": {
+    "verdict": "unlikely",
+    "verdictRu": "Вряд ли",
+    "chancePct": 47,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Ваша Тень 5 против его Тени 11",
+      "v": -18
+     },
+     {
+      "textRu": "Друг при дворе цели: нет",
+      "v": 0
+     }
+    ],
+    "marks": [
+     {
+      "trait": "tr.straight",
+      "traitRu": "Прямодушный",
+      "mode": "against",
+      "cracks": 1,
+      "relief": false,
+      "innerRu": "Прямодушный в вас: «Сказать полуправду — и помнить её всю жизнь.»"
+     }
+    ],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 330
+    },
+    "cost": {},
+    "onSuccessRu": "Бургред услышит худое о Вульфхере",
+    "onFailRu": "Раскроется: риск 26 %"
+   },
+   "gift|8589934651": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Дар принимают без согласия",
+      "v": 0
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {
+     "gold": 25
+    },
+    "onSuccessRu": "Он запомнит дар: +1 на пять лет",
+    "onFailRu": "—"
+   },
+   "gift|8589934622": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Дар принимают без согласия",
+      "v": 0
+     },
+     {
+      "textRu": "Щедрый ценит дар",
+      "v": 0
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {
+     "gold": 50
+    },
+    "onSuccessRu": "Он запомнит щедрый дар: +2 на пять лет",
+    "onFailRu": "—"
+   },
+   "ask_help|8589934622": {
+    "verdict": "yes",
+    "verdictRu": "Да",
+    "chancePct": 100,
+    "score": 24,
+    "reasons": [
+     {
+      "textRu": "Основа: просьба о серебре",
+      "v": -10
+     },
+     {
+      "textRu": "Расположение +29 → +14",
+      "v": 14
+     },
+     {
+      "textRu": "Щедрый",
+      "v": 15
+     },
+     {
+      "textRu": "Ваша Цельность: «Цельный»",
+      "v": 5
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Серебро придёт. У Бургреда появится Услуга над вами",
+    "onFailRu": "Вы запомните отказ"
+   },
+   "ask_help_army|8589934622": {
+    "verdict": "no",
+    "verdictRu": "Нет",
+    "chancePct": 0,
+    "score": -16,
+    "reasons": [
+     {
+      "textRu": "Основа: просьба о войске",
+      "v": -20
+     },
+     {
+      "textRu": "Расположение +29 → +14",
+      "v": 14
+     },
+     {
+      "textRu": "Робкий: войско — не серебро",
+      "v": -15
+     },
+     {
+      "textRu": "Ваша Цельность: «Цельный»",
+      "v": 5
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "—",
+    "onFailRu": "Отказ. Вы запомните: «отказал в помощи»"
+   },
+   "task|8589934594": {
+    "verdict": "yes",
+    "verdictRu": "Да",
+    "chancePct": 100,
+    "score": 52,
+    "reasons": [
+     {
+      "textRu": "Расположение +70 → +35",
+      "v": 35
+     },
+     {
+      "textRu": "Основа: поручение",
+      "v": 10
+     },
+     {
+      "textRu": "Усердный",
+      "v": 10
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {
+     "gold": 15
+    },
+    "onSuccessRu": "Объезд удела: Контроль +5 на год; Альфред запомнит поручение (+1)",
+    "onFailRu": "—"
+   },
+   "praise|8589934651": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Похвала при Думе — без согласия",
+      "v": 0
+     },
+     {
+      "textRu": "Надменный рад признанию",
+      "v": 0
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Он запомнит похвалу: +1 на три года",
+    "onFailRu": "—"
+   },
+   "rebuke|8589934651": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Упрёк — слово короля",
+      "v": 0
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Он запомнит упрёк: −2 на три года; Тень его не уймётся",
+    "onFailRu": "—",
+    "remembers": [
+     {
+      "person": {
+       "id": "8589934651",
+       "key": "ch.wulfhere_wil",
+       "name": "Вульфхер",
+       "portrait": "ch.wulfhere_wil",
+       "age": 30,
+       "rankRu": "Элдормен Уилтшира",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "ealdorman"
+      },
+      "valence": -2,
+      "textRu": "король упрекнул меня при всех"
+     }
+    ]
+   },
+   "matchmake|8589934622": {
+    "verdict": "yes",
+    "verdictRu": "Да",
+    "chancePct": 100,
+    "score": 31,
+    "reasons": [
+     {
+      "textRu": "Основа: сватовство",
+      "v": 0
+     },
+     {
+      "textRu": "Расположение +29 → +14",
+      "v": 14
+     },
+     {
+      "textRu": "Брак Этельсвит скрепил союз",
+      "v": 17
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Откроется сваха: кого сватать и за кого",
+    "onFailRu": "—"
+   },
+   "praise|8589934594": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Похвала брату — без согласия",
+      "v": 0
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Альфред запомнит похвалу: +1 на три года",
+    "onFailRu": "—"
+   },
+   "matchmake|8589934594": {
+    "verdict": "yes",
+    "verdictRu": "Да",
+    "chancePct": 100,
+    "score": 45,
+    "reasons": [
+     {
+      "textRu": "Расположение +70 → +35",
+      "v": 35
+     },
+     {
+      "textRu": "Брату пора жениться",
+      "v": 10
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Откроется сваха: невеста для Альфреда",
+    "onFailRu": "—"
+   },
+   "oath|8589934594": {
+    "verdict": "yes",
+    "verdictRu": "Да",
+    "chancePct": 100,
+    "score": 40,
+    "reasons": [
+     {
+      "textRu": "Основа: клятва",
+      "v": -5
+     },
+     {
+      "textRu": "Расположение +70 → +35",
+      "v": 35
+     },
+     {
+      "textRu": "Ревностный: клятва — святое",
+      "v": 10
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Альфред принесёт клятву: Узда над ним, пока он верен",
+    "onFailRu": "—"
+   },
+   "banish|8589934594": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Удалить можно любого",
+      "v": 0
+     }
+    ],
+    "marks": [
+     {
+      "trait": "tr.straight",
+      "traitRu": "Прямодушный",
+      "mode": "against",
+      "cracks": 1,
+      "relief": false,
+      "innerRu": "Прямодушный в вас: «Брат не заслужил этого.»"
+     }
+    ],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 420
+    },
+    "cost": {
+     "prestige": 50
+    },
+    "onSuccessRu": "Альфред уйдёт от двора и запомнит навсегда (−40)",
+    "onFailRu": "—",
+    "remembers": [
+     {
+      "person": {
+       "id": "8589934594",
+       "key": "ch.alfred",
+       "name": "Альфред",
+       "portrait": "ch.alfred",
+       "age": 18,
+       "rankRu": "Этелинг, второй после короля",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "prince"
+      },
+      "valence": -40,
+      "textRu": "брат прогнал меня от двора"
+     }
+    ]
+   },
+   "trait.bold|8589934594": {
+    "verdict": "sure",
+    "verdictRu": "Без броска",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Ловы — ваш отдых",
+      "v": 0
+     }
+    ],
+    "marks": [
+     {
+      "trait": "tr.bold",
+      "traitRu": "Храбрый",
+      "mode": "in",
+      "cracks": 0,
+      "relief": true,
+      "innerRu": "Храбрый в вас: «Если не я — кто встанет первым?»"
+     }
+    ],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 30
+    },
+    "cost": {},
+    "onSuccessRu": "Свеча оправится; Альфред запомнит: «бились бок о бок» (+2). 10 % — лёгкая рана",
+    "onFailRu": "—",
+    "remembers": [
+     {
+      "person": {
+       "id": "8589934594",
+       "key": "ch.alfred",
+       "name": "Альфред",
+       "portrait": "ch.alfred",
+       "age": 18,
+       "rankRu": "Этелинг, второй после короля",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "prince"
+      },
+      "valence": 2,
+      "textRu": "мы с братом взяли вепря у Кеннета"
+     }
+    ]
+   }
+  }
+ },
+ "vows": {
+  "vow.brothers_accord": {
+   "id": "vow.brothers_accord",
+   "nameRu": "Согласие с братом",
+   "chronicle": true,
+   "whyRu": "Так было: уговор братьев о наследии (завещание Альфреда, S 1507 [A]); Альфред — «второй» при короле (Ассер, гл. 29, 38 [A])",
+   "historicalRu": "Сохранить согласие с братом и отцовское наследие нераздельным",
+   "traitRu": "Прямодушный",
+   "milestones": [
+    "Брат назван наследником или «вторым» при троне",
+    "Уговор о детях при витане",
+    "Ни одно графство удела не уходит из дома, пока жив брат",
+    "Кровная нить с братом не остынет до смерти одного из вас"
+   ],
+   "rewardRu": "Престиж +250, Цельность растёт; брат запомнит навсегда: «держал слово брату»",
+   "failRu": "Отказ: свеча прогорит сильно, Цельность потускнеет"
+  },
+  "vow.shield_of_land": {
+   "id": "vow.shield_of_land",
+   "nameRu": "Щит земли",
+   "chronicle": false,
+   "whyRu": "По положению: язычники в Эофорвике, Нортумбрия пала",
+   "traitRu": "Храбрый",
+   "milestones": [
+    "Три года не отдать столицы",
+    "Победа в битве, где войско вёл король или наследник",
+    "Два бурга с крепкой оградой",
+    "Пять лет мира без дани — или враг ушёл из державы"
+   ],
+   "rewardRu": "Престиж +300; вассалы запомнят навсегда: «отстоял землю»",
+   "failRu": "Отказ: свеча прогорит сильно, Цельность потускнеет"
+  },
+  "vow.bookman": {
+   "id": "vow.bookman",
+   "nameRu": "Вернуть книжность",
+   "chronicle": false,
+   "whyRu": "По нраву: Ревностный",
+   "traitRu": "Ревностный",
+   "milestones": [
+    "Учёный муж при дворе",
+    "Школа при дворе",
+    "Книга для епископов",
+    "Трое элдорменов учатся письму"
+   ],
+   "rewardRu": "Благочестие +200, Книга +1; епископы запомнят: «дал книги»",
+   "failRu": "Отказ: свеча прогорит сильно, Цельность потускнеет"
+  },
+  "vow.wessex_letters": {
+   "id": "vow.wessex_letters",
+   "nameRu": "Отстоять Уэссекс и вернуть книжность",
+   "chronicle": true,
+   "whyRu": "Так было: война с войском (Англосаксонская хроника, 871–896 [A]) и программа переводов (предисловие к «Пастырскому правилу» [A])",
+   "historicalRu": "Отстоять Уэссекс и вернуть королевству грамотность",
+   "traitRu": "Усердный",
+   "milestones": [
+    "Три года не отдать столицы",
+    "Победа в битве, где войско вёл король",
+    "Учёный муж при дворе",
+    "Книга для епископов",
+    "Свод законов"
+   ],
+   "rewardRu": "Как «Щит земли» и «Вернуть книжность» вместе, ×1,2",
+   "failRu": "Отказ: свеча прогорит сильно, Цельность потускнеет"
+  },
+  "vow.peace_of_soul": {
+   "id": "vow.peace_of_soul",
+   "nameRu": "Покой души",
+   "chronicle": false,
+   "whyRu": "По душе: на сердце тяжело после смерти брата",
+   "traitRu": "Ревностный",
+   "milestones": [
+    "Свеча снова горит ровно",
+    "Исповедь",
+    "Дар обители"
+   ],
+   "rewardRu": "Отдушина уйдёт; Цельность +10",
+   "failRu": "Отказ: свеча прогорит"
+  }
+ }
+}

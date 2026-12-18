@@ -286,6 +286,7 @@ export const SHEETS = {
     const wrap = document.createElement('div');
     const y = S.years[0];
     if (y) wrap.insertAdjacentHTML('beforeend', `<section class="year"><h3 class="sec__title">${esc(y.title)}</h3><dl class="kv">${row('Казна', num(y.gold) + ' <small>' + signed(y.goldDelta) + ' за год</small>')}${row('Графств в уделе', num(y.counties))}${row('В державе', num(y.realm))}${row('Обжитость', num(y.development))}${row('Войско', num(y.army))}</dl></section>`);
+    if (S.rp) wrap.insertAdjacentHTML('beforeend', '<button class="mk-btn mk-btn--primary mk-btn--block rp-bookbtn" data-act="rp-annals"><i class="mk-i mk-i--quill mk-i--16"></i> Летопись рода: анналы, правители, памятные дела</button>');
     wrap.insertAdjacentHTML('beforeend', `<div class="chips"><button class="chip${all === 'all' ? '' : ' is-on'}" data-act="open" data-sheet="chronicle" data-target="">Наш род</button><button class="chip${all === 'all' ? ' is-on' : ''}" data-act="open" data-sheet="chronicle" data-target="all">Все земли</button></div>`);
     const entries = (q.entries || []).slice(0, 60);
     if (entries.length) {
@@ -360,7 +361,7 @@ export const WINDOWS = {
     return win('Начало правления · ' + e.date, 'Уэссекс, 867 год', {
       plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи данов у берега' },
       text: 'Великое войско данов осенью 866 года взяло Эофорвик, и Нортумбрия в смятении. Этельред I второй год правит Уэссексом; его брат Альфред — наследник. Время стоит, пока вы не пустите часы. Тап по графству — владения и стройки; тап по знамени — приказы войску; «Совет» внизу подскажет следующий шаг.',
-      actions: btn('Взять бразды правления', 'win-close', { auto: 1 }, 'primary'),
+      actions: btn('Взять бразды правления', S.rp ? 'rp-intro' : 'win-close', { auto: 1 }, 'primary'),
     });
   },
 
@@ -485,7 +486,7 @@ export const WINDOWS = {
     const acc = await S.host.query('accession', {}).catch(() => null);
     const heir = await S.host.query('character', {});
     const html = acc && !acc.error ? `<dl class="kv">${row('Правил', num(acc.years) + ' лет')}${row('Наследник', esc(acc.newRulerName) + ', ' + num(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}</dl>${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
-    const el = win('Смерть правителя · ' + (e.date || ''), e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html, actions: btn('Продолжить правление: ' + (e.heirName || heir.name), 'win-close', {}, 'primary') }, 'bad');
+    const el = win('Смерть правителя · ' + (e.date || ''), e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html, actions: btn('Продолжить правление: ' + (e.heirName || heir.name), S.rp ? 'rp-succeed' : 'win-close', { target: e.heir || '', auto: 1 }, 'primary') }, 'bad');
     el.insertAdjacentHTML('afterbegin', '');
     const face = document.createElement('div');
     face.style.cssText = 'display:flex;gap:12px;align-items:center;margin:6px 0';

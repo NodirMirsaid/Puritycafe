@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../design-system/components/bundle.css">
 <link rel="stylesheet" href="../design-system/components/PortraitGen/portrait-gen.css">
 <link rel="stylesheet" href="css/play.css">
+<link rel="stylesheet" href="css/rp.css">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -39,6 +40,7 @@
   <div id="map" class="map" aria-label="Карта Британии"></div>
 
   <header id="hud" class="hud mk-vellum">
+    <button id="hud-me" class="rp-hudme hud__me" data-act="rp-me" aria-label="Лист правителя" hidden></button>
     <button id="hud-who" class="hud__who" data-act="open" data-sheet="character" data-target="" aria-label="Правитель">
       <span id="hud-face" class="hud__face"></span>
       <span class="hud__name"><b id="hud-name"></b><small id="hud-title"></small></span>
@@ -50,6 +52,7 @@
       <button class="hstat" data-act="open" data-sheet="character" data-target=""><i class="mk-i mk-i--prestige"></i><span class="hstat__l">Престиж · благочест.</span><span id="hud-prestige" class="hstat__v"></span></button>
     </div>
   </header>
+  <nav id="hud-circle" class="rp-circle hud__circle" aria-label="Круг короля" hidden></nav>
   <nav id="alerts" class="alerts" aria-label="Тревоги" hidden></nav>
   <div id="hint" class="hint" hidden></div>
   <div id="toasts" class="toasts" aria-live="polite"></div>
