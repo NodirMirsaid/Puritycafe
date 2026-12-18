@@ -1,0 +1,1228 @@
+using System;
+using System.Collections.Generic;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim;
+using MK.Sim.Commands;
+using MK.Sim.Events;
+using MK.Sim.Roleplay;
+using MK.Sim.State;
+
+namespace MK.Play
+{
+    /// <summary>
+    /// Role-play sheets (18 §18.6–§18.8): <c>rp.*</c> views, the <c>interaction</c> and <c>act_cost</c> forecasts and the
+    /// <c>rpEvents</c>/<c>rpToasts</c> parts of <c>Advance</c>. Pure reads outside the world hash. Discord numbers appear only
+    /// in <c>debug</c> (host setting <c>debug</c>).
+    /// </summary>
+    public sealed partial class Session
+    {
+        private static readonly string[] GroupIds = { "friendship", "family", "power", "peace", "secret", "trait", "self" };
+        private static readonly string[] GroupRu = { "Дружба", "Семья", "Власть", "Мир", "Тайное", "По нраву", "Душа" };
+        private static readonly string[] Seasons = { "зимой", "зимой", "весной", "весной", "весной", "летом", "летом", "летом", "осенью", "осенью", "осенью", "зимой" };
+        private readonly Dictionary<ulong, string> _charKeys = new Dictionary<ulong, string>();
+        private bool _rpDebug;
+        private int _rpToastCursor;
+        private int _rpEventCursor;
+
+        private bool RpOff(JsonOut o)
+        {
+            if (World.RoleplayEnabled)
+            {
+                return false;
+            }
+
+            o.Obj().Prop("error", "roleplay off").End();
+            return true;
+        }
+
+        private static CharacterId Pid(string? s) => CharacterId.FromPacked(ParseH(s));
+
+        private void RpQuery(JsonOut o, string view, JsonValue args)
+        {
+            if (RpOff(o))
+            {
+                return;
+            }
+
+            CharacterId ruler = Player;
+            switch (view)
+            {
+                case "rp.character": RpCharacter(o, string.IsNullOrEmpty(args.Str("id")) ? ruler : Pid(args.Str("id"))); break;
+                case "rp.opinion": RpOpinion(o, Pid(args.Str("a")), string.IsNullOrEmpty(args.Str("b")) ? ruler : Pid(args.Str("b"))); break;
+                case "rp.act_cost": RpActCost(o, args); break;
+                case "rp.interactions": RpInteractions(o, Pid(args.Str("target"))); break;
+                case "rp.bonds": RpBonds(o, string.IsNullOrEmpty(args.Str("id")) ? ruler : Pid(args.Str("id"))); break;
+                case "rp.schemes": RpSchemes(o); break;
+                case "rp.secrets": RpSecrets(o); break;
+                case "rp.event": RpEvent(o, args.Int("instance", -1)); break;
+                case "rp.vow_offer": RpVowOffer(o); break;
+                case "rp.who_now": RpWhoNow(o); break;
+                case "rp.annals": RpAnnals(o, args.Int("from", 0), args.Int("to", 9999)); break;
+                case "rp.ruler_page": RpRulerPage(o, string.IsNullOrEmpty(args.Str("ruler")) ? ruler : Pid(args.Str("ruler"))); break;
+                case "rp.memorable_deeds": o.Obj(); Deeds(o, string.IsNullOrEmpty(args.Str("character")) ? ruler : Pid(args.Str("character")), 3); o.End(); break;
+                case "rp.occasion": RpOccasion(o, Pid(args.Str("target"))); break;
+                case "rp.court_circle": RpCourtCircle(o); break;
+                case "rp.director_debug": RpDirectorDebug(o); break;
+                default: o.Obj().Prop("error", "unknown view " + view).End(); break;
+            }
+        }
+
+        private bool Known(JsonOut o, CharacterId c)
+        {
+            if (!c.IsNone && World.Characters.Contains(c))
+            {
+                return true;
+            }
+
+            o.Obj().Prop("error", "no such person").End();
+            return false;
+        }
+
+        // ------------------------------------------------------------------ common parts (§18.6)
+
+        private void Person(JsonOut o, CharacterId c)
+        {
+            World w = World;
+            if (c.IsNone || !w.Characters.Contains(c))
+            {
+                o.Null();
+                return;
+            }
+
+            ref CharacterRow r = ref w.Characters.Get(c);
+            string? key = _charKeys.TryGetValue(c.Packed, out string? k) ? k : null;
+            string rank = r.PrimaryTitle.IsNone ? (Rp.Clergy(w, c) ? "Клирик" : "Придворный") : TitleName(r.PrimaryTitle);
+            o.Obj().Prop("id", H(c.Packed)).Prop("key", key).Prop("name", Name(c)).Prop("portrait", key)
+                .Prop("age", Rp.Age(w, c)).Prop("rankRu", rank).Prop("alive", r.IsAlive).End();
+        }
+
+        private void PersonProp(JsonOut o, string name, CharacterId c)
+        {
+            o.Key(name);
+            Person(o, c);
+        }
+
+        private void Trait(JsonOut o, CharacterId c, PersonalityRow p, int slot)
+        {
+            World w = World;
+            TraitCatalog cat = w.RpContent.Traits;
+            int t = p.Trait[slot];
+            int depth = p.Depth(slot);
+            CharacterId ruler = Player;
+            ushort faith = w.Characters.Contains(ruler) ? w.Characters.Get(ruler).Faith : (ushort)0;
+            ushort culture = w.Characters.Contains(ruler) ? w.Characters.Get(ruler).Culture : (ushort)0;
+            int measure = cat.FaithMeasure(t, faith) + cat.CultureMeasure(t, culture);
+            string basis = p.Basis[slot] == (byte)RpBasis.Source ? "source" : p.Basis[slot] == (byte)RpBasis.Inference ? "inference" : p.Basis[slot] == (byte)RpBasis.Role ? "role" : "play";
+            o.Obj().Prop("id", cat.IdOf(t)).Prop("name", cat.NameOf(t)).Prop("depth", depth)
+                .Prop("depthRu", cat.DepthLabel(t, depth)).Prop("valued", measure > 0).Prop("aura", measure > 0 ? "halo" : measure < 0 ? "shadow" : "none")
+                .Prop("basis", basis).Prop("basisRu", BasisRu(c, cat.IdOf(t), basis)).Prop("grownInPlay", basis == "play").End();
+        }
+
+        private string BasisRu(CharacterId c, string trait, string basis)
+        {
+            PersonalityDef? def = World.RpContent.Find(c.IsNone ? 0UL : KeyOf(c));
+            if (def != null && def.TraitSources.TryGetValue(trait, out string? src))
+            {
+                return "Интерпретация составителей по источнику: " + src;
+            }
+
+            switch (basis)
+            {
+                case "source": return "Интерпретация составителей по источнику";
+                case "inference": return "Интерпретация составителей по делам";
+                case "role": return "[ИГРА] По роли и обычаю";
+                default: return "Сложилось в игре";
+            }
+        }
+
+        private ulong KeyOf(CharacterId c) => World.Characters.Contains(c) ? World.Characters.Get(c).ContentKey : 0UL;
+
+        private void Candle(JsonOut o, string name, int stress)
+        {
+            int level = Rp.StressLevel(stress);
+            int lo = level * 100;
+            int burn = level >= 3 ? 1000 : RpMath.Clamp((stress - lo) * 10, 0, 1000);
+            o.Key(name).Obj().Prop("level", level).Prop("labelRu", Rp.StressLabelRu[level]).Prop("burnPermille", burn).Prop("cracks", level).End();
+        }
+
+        private void Mark(JsonOut o, CostMark m)
+        {
+            o.Obj().Prop("trait", World.RpContent.Traits.IdOf(m.Trait)).Prop("mode", m.Against ? "against" : "in").Prop("cracks", m.Cracks)
+                .Prop("relief", m.Relief).Prop("innerRu", m.InnerRu).End();
+        }
+
+        private void Debug(JsonOut o, CharacterId c, int stressDelta, int integrityDelta)
+        {
+            if (!_rpDebug)
+            {
+                return;
+            }
+
+            InnerRow? inner = World.Roleplay.InnerOf(c);
+            o.Key("debug").Obj().Prop("stress", inner?.Stress ?? 0).Prop("stressDelta", stressDelta).Prop("integrityDelta", integrityDelta).End();
+        }
+
+        private static string BondWarmthRu(int tension) => tension >= 60 ? "Горячо" : tension >= 20 ? "Тепло" : tension > -20 ? "Ровно" : tension > -60 ? "Холодно" : "Лёд";
+
+        private static string ArcWord(int arc)
+        {
+            IReadOnlyList<string> all = MK.Content.Model.ThreadArcs.All;
+            return arc >= 0 && arc < all.Count ? all[arc] : string.Empty;
+        }
+
+        private string DateRu(GameDate d) => Ru.Date(d);
+
+        // ------------------------------------------------------------------ rp.character (S9R)
+
+        private void RpCharacter(JsonOut o, CharacterId c)
+        {
+            if (!Known(o, c))
+            {
+                return;
+            }
+
+            World w = World;
+            ref CharacterRow r = ref w.Characters.Get(c);
+            PersonalityRow? p = w.Roleplay.PersonalityOf(c);
+            InnerRow? inner = w.Roleplay.InnerOf(c);
+            TraitCatalog cat = w.RpContent.Traits;
+            o.Obj();
+            PersonProp(o, "person", c);
+            o.Key("traits").Arr();
+            if (p != null)
+            {
+                for (int s = 0; s < 3; s++)
+                {
+                    if (p.Trait[s] != PersonalityRow.NoTrait)
+                    {
+                        Trait(o, c, p, s);
+                    }
+                }
+            }
+
+            o.End();
+            if (p != null && p.Edu != 0xFF)
+            {
+                int focus = p.Edu & 0xF;
+                int level = (p.Edu >> 4) & 0x3;
+                if (focus < Education.Focuses.Length)
+                {
+                    o.Key("education").Obj().Prop("id", "tr.edu_" + Education.Focuses[focus]).Prop("level", level + 1)
+                        .Prop("nameRu", Education.LevelRu[Math.Min(level, 3)] + ": " + Education.FocusRu[focus]).End();
+                }
+            }
+
+            o.Key("extra").Arr();
+            IReadOnlyList<MK.Content.Model.TraitRecord> all = cat.All;
+            var coping = new List<string>();
+            for (int bit = 0; bit < all.Count && bit < 128; bit++)
+            {
+                if (!Rp.HasBit(w, c, bit))
+                {
+                    continue;
+                }
+
+                if (cat.CopingBit(bit) >= 0)
+                {
+                    coping.Add(all[bit].Id);
+                    continue;
+                }
+
+                if (cat.IndexOf(all[bit].Id) >= 0 || all[bit].Id.StartsWith("tr.edu_", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                o.Obj().Prop("id", all[bit].Id).Prop("nameRu", all[bit].NameRu).Prop("noteRu", all[bit].DescRu).End();
+            }
+
+            o.End();
+            o.Key("coping").Arr();
+            foreach (string s in coping)
+            {
+                o.Str(s);
+            }
+
+            o.End();
+            o.Prop("ailment", inner?.Ailment ?? false);
+            Candle(o, "candle", inner?.Stress ?? 0);
+            int integ = inner?.Integrity ?? 50;
+            o.Key("integrity").Obj().Prop("value", integ).Prop("level", Rp.IntegrityLevel(integ)).Prop("labelRu", Rp.IntegrityLabelRu(integ)).End();
+            o.Prop("bynameRu", Discord.BynameRu(w, c));
+            VowRow? vr = w.Roleplay.VowOf(c);
+            VowDef? vd = vr != null ? VowCatalog.Find(vr.Vow) : null;
+            if (vr != null && vd != null)
+            {
+                o.Key("vow").Obj().Prop("id", "vow." + vd.Id).Prop("nameRu", vd.NameRu).Prop("chronicle", IsHistoricalVow(c, vd))
+                    .Prop("state", vr.State.ToString().ToLowerInvariant());
+                o.Key("milestones").Arr();
+                for (int i = 0; i < vd.MilestonesRu.Length; i++)
+                {
+                    o.Obj().Prop("step", i + 1).Prop("textRu", vd.MilestonesRu[i]).Prop("done", (vr.Milestones & (1 << i)) != 0).End();
+                }
+
+                o.End().End();
+            }
+            else
+            {
+                o.Key("vow").Null();
+            }
+
+            o.Key("skills").Obj().Prop("diplomacy", r.Diplomacy).Prop("martial", r.Martial).Prop("stewardship", r.Stewardship)
+                .Prop("intrigue", r.Intrigue).Prop("learning", r.Learning).End();
+            o.Key("bonds").Arr();
+            foreach (BondRow b in w.Roleplay.Bonds)
+            {
+                if (b.A == c || b.B == c)
+                {
+                    o.Obj();
+                    PersonProp(o, "with", b.Other(c));
+                    o.Prop("bond", Rp.BondWords[b.Kind]).Prop("arc", ArcWord(b.Arc)).Prop("labelRu", Rp.BondNameRu[b.Kind]).Prop("warmthRu", BondWarmthRu(b.Tension)).End();
+                }
+            }
+
+            o.End();
+            WantsAndOccasion(o, c);
+            if (c != Player && Rp.Living(w, Player))
+            {
+                var reasons = new List<OpinionReason>();
+                int total = RoleplayOpinion.Explain(w, c, Player, reasons);
+                reasons.Sort((a, b) => Math.Abs(b.Amount).CompareTo(Math.Abs(a.Amount)) != 0 ? Math.Abs(b.Amount).CompareTo(Math.Abs(a.Amount)) : string.CompareOrdinal(a.TextRu, b.TextRu));
+                o.Key("opinionOfPlayer").Obj().Prop("total", total).Prop("zone", RoleplayOpinion.Zone(total));
+                o.Key("top").Arr();
+                for (int i = 0; i < reasons.Count && i < 3; i++)
+                {
+                    o.Obj().Prop("textRu", reasons[i].TextRu).Prop("v", reasons[i].Amount).End();
+                }
+
+                o.End().End();
+            }
+
+            PersonalityDef? def = w.RpContent.Find(r.ContentKey);
+            o.Prop("interpretationRu", def != null && def.InterpretationRu.Length > 0 ? def.InterpretationRu : "Нравы — интерпретация составителей");
+            Debug(o, c, 0, 0);
+            o.End();
+        }
+
+        private bool IsHistoricalVow(CharacterId c, VowDef v)
+        {
+            PersonalityDef? def = World.RpContent.Find(KeyOf(c));
+            return def?.HistoricalVow != null && (def.HistoricalVow == v.Id || def.HistoricalVow == "vow." + v.Id);
+        }
+
+        private void WantsAndOccasion(JsonOut o, CharacterId c)
+        {
+            World w = World;
+            string? want = null;
+            string? action = null;
+            foreach (PetitionRow pr in w.Roleplay.Petitions)
+            {
+                if (pr.Who == c && pr.Until >= w.Date)
+                {
+                    want = "Ждёт ответа на просьбу";
+                    action = "ask_help";
+                }
+            }
+
+            if (want == null && Rp.Living(w, c) && Rp.Adult(w, c))
+            {
+                int[] axes = Rp.Axes(w, c);
+                if (axes[MK.Sim.Roleplay.TraitCatalog.Greed] >= 40)
+                {
+                    want = "Хочет больше власти и земли";
+                    action = "task";
+                }
+                else if (axes[MK.Sim.Roleplay.TraitCatalog.Zeal] >= 40)
+                {
+                    want = "Хочет щедрот для церкви";
+                    action = "gift";
+                }
+                else if (axes[MK.Sim.Roleplay.TraitCatalog.Sociability] >= 40)
+                {
+                    want = "Ищет внимания и застолья";
+                    action = "praise";
+                }
+            }
+
+            if (want == null)
+            {
+                o.Key("wants").Null();
+            }
+            else
+            {
+                o.Key("wants").Obj().Prop("textRu", want).Prop("action", action).End();
+            }
+
+            o.Key("occasion");
+            Occasion(o, c);
+        }
+
+        // ------------------------------------------------------------------ rp.opinion (S25)
+
+        private void RpOpinion(JsonOut o, CharacterId a, CharacterId b)
+        {
+            if (!Known(o, a) || !Known(o, b))
+            {
+                return;
+            }
+
+            World w = World;
+            var reasons = new List<OpinionReason>();
+            int total = RoleplayOpinion.Explain(w, a, b, reasons);
+            reasons.Sort((x, y) => Math.Abs(y.Amount).CompareTo(Math.Abs(x.Amount)) != 0 ? Math.Abs(y.Amount).CompareTo(Math.Abs(x.Amount)) : string.CompareOrdinal(x.TextRu, y.TextRu));
+            o.Obj().Prop("total", total).Prop("zone", RoleplayOpinion.Zone(total));
+            o.Key("reasons").Arr();
+            int shownMem = 0, moreMem = 0, other = 0;
+            foreach (OpinionReason r in reasons)
+            {
+                if (r.Memory != null)
+                {
+                    if (shownMem >= 3)
+                    {
+                        moreMem++;
+                        other += r.Amount;
+                        continue;
+                    }
+
+                    shownMem++;
+                }
+
+                o.Obj().Prop("textRu", r.TextRu).Prop("v", r.Amount);
+                if (r.Memory != null)
+                {
+                    MemoryRow m = r.Memory;
+                    string kind = m.Kind < MemoryKinds.All.Length ? MemoryKinds.All[m.Kind].Id : "free";
+                    o.Key("memory").Obj().Prop("kind", kind).Prop("date", m.Date.ToString())
+                        .Prop("classRu", m.Class == MemoryClass.Eternal ? "навсегда" : m.Class == MemoryClass.Long ? "надолго" : "ненадолго").End();
+                }
+
+                o.End();
+            }
+
+            o.End();
+            o.Key("memories").Obj().Prop("shown", shownMem).Prop("more", moreMem).End();
+            o.Prop("otherV", other);
+            o.End();
+        }
+
+        // ------------------------------------------------------------------ rp.act_cost and forecasts
+
+        private void RpActCost(JsonOut o, JsonValue args)
+        {
+            World w = World;
+            CharacterId me = Player;
+            CostResult cost;
+            JsonValue cmd = args["command"];
+            if (!cmd.IsNull)
+            {
+                Command? c = CommandMapper.Map(this, cmd, out string? error);
+                if (c == null)
+                {
+                    o.Obj().Prop("error", error ?? "bad command").End();
+                    return;
+                }
+
+                if (c is InteractCommand ic)
+                {
+                    InteractionForecast f = Interactions.Forecast(w, me, Interactions.Find(ic.Action), ic.Target, ic.Arg, ic.Hook);
+                    cost = f.Cost;
+                }
+                else
+                {
+                    cost = ActCost.ForTags(w, me, ActTags.Of(c, w), false, ActCost.DeedKind.Command);
+                }
+            }
+            else
+            {
+                int inst = args.Int("instance", -1);
+                int i = w.Events.IndexOf(inst);
+                EventDef? d = i >= 0 ? w.EventCatalog.Find(w.Events.Active[i].Def) : null;
+                int opt = args.Int("option", -1);
+                if (d == null || opt < 0 || opt >= d.Options.Count)
+                {
+                    o.Obj().Prop("error", "no such option").End();
+                    return;
+                }
+
+                cost = ActCost.ForOption(w, me, d, opt);
+            }
+
+            CostJson(o, me, cost);
+        }
+
+        private void CostJson(JsonOut o, CharacterId me, CostResult cost)
+        {
+            InnerRow? inner = World.Roleplay.InnerOf(me);
+            int stress = inner?.Stress ?? 0;
+            o.Obj();
+            o.Key("marks").Arr();
+            foreach (CostMark m in cost.Marks)
+            {
+                Mark(o, m);
+            }
+
+            o.End();
+            o.Prop("summaryRu", cost.Summary == "against" ? "против нрава" : cost.Summary == "in" ? "в нраве" : cost.Summary == "mixed" ? "и в нраве, и против" : "нрав молчит");
+            int to = Math.Max(0, stress + cost.Stress);
+            o.Key("candle").Obj().Prop("from", Rp.StressLevel(stress)).Prop("to", Rp.StressLevel(to))
+                .Prop("burnPermille", Rp.StressLevel(to) >= 3 ? 1000 : RpMath.Clamp((to - Rp.StressLevel(to) * 100) * 10, 0, 1000)).End();
+            o.Prop("integrityRu", cost.Integrity < 0 ? "камень потускнеет" : cost.Integrity > 0 ? "камень посветлеет" : "камень не изменится");
+            Debug(o, me, cost.Stress, cost.Integrity);
+            o.End();
+        }
+
+        private void FInteraction(JsonOut o, JsonValue args)
+        {
+            if (RpOff(o))
+            {
+                return;
+            }
+
+            World w = World;
+            InteractionDef? d = Interactions.Find(args.Str("action") ?? string.Empty);
+            InteractionForecast f = Interactions.Forecast(w, Player, d, Pid(args.Str("target")), args.Int("arg", 0), Pid(args.Str("hook")));
+            o.Obj().Prop("action", args.Str("action")).Prop("verdict", f.Verdict).Prop("score", f.Score).Prop("chancePct", f.ChancePermille / 10)
+                .Prop("gold", f.Gold).Prop("prestige", f.Prestige).Prop("blocked", f.Blocked).Prop("blockedRu", f.Blocked == null ? null : RpReasonRu(f.Blocked));
+            o.Key("reasons").Arr();
+            foreach (KeyValuePair<string, int> r in f.Reasons)
+            {
+                o.Obj().Prop("textRu", r.Key).Prop("v", r.Value).End();
+            }
+
+            o.End();
+            o.Key("marks").Arr();
+            foreach (CostMark m in f.Cost.Marks)
+            {
+                Mark(o, m);
+            }
+
+            o.End();
+            o.Prop("onSuccessRu", f.OnSuccessRu).Prop("onFailRu", f.OnFailRu);
+            Debug(o, Player, f.Cost.Stress, f.Cost.Integrity);
+            o.End();
+        }
+
+        // ------------------------------------------------------------------ rp.interactions (S19)
+
+        private void RpInteractions(JsonOut o, CharacterId target)
+        {
+            World w = World;
+            CharacterId me = Player;
+            o.Obj().Key("groups").Arr();
+            for (int g = 0; g < GroupIds.Length; g++)
+            {
+                bool any = false;
+                foreach (InteractionDef d in Interactions.All)
+                {
+                    if (d.Group != GroupIds[g])
+                    {
+                        continue;
+                    }
+
+                    if (d.Trait != null && Rp.Depth(w, me, d.Trait) == 0)
+                    {
+                        continue;
+                    }
+
+                    if (!any)
+                    {
+                        o.Obj().Prop("id", GroupIds[g]).Prop("labelRu", GroupRu[g]).Key("actions").Arr();
+                        any = true;
+                    }
+
+                    int arg = d.Id == "gift" ? 25 : d.Id == "coping" ? FirstCoping(me) : 0;
+                    string? why = Interactions.Check(w, me, d, target, arg);
+                    int gold = Interactions.GoldOf(w, d, target, arg);
+                    o.Obj().Prop("action", d.Id).Prop("labelRu", d.LabelRu).Prop("available", why == null)
+                        .Prop("costRu", d.Id == "gift" ? "10–100 золота" : gold > 0 ? gold + " золота" : d.Prestige > 0 ? d.Prestige + " престижа" : null)
+                        .Prop("self", d.Self || d.Id == "feast" || d.Id == "coping");
+                    if (why != null)
+                    {
+                        o.Prop("whyRu", RpReasonRu(why));
+                    }
+
+                    if (d.Id == "gift")
+                    {
+                        o.Prop("needsArg", "gift_amount");
+                    }
+                    else if (d.Id == "task")
+                    {
+                        o.Prop("needsArg", "task_kind");
+                    }
+                    else if (d.Id == "ask_help")
+                    {
+                        o.Prop("needsArg", "help_kind");
+                    }
+
+                    o.End();
+                }
+
+                if (any)
+                {
+                    o.End().End();
+                }
+            }
+
+            o.End().End();
+        }
+
+        private int FirstCoping(CharacterId c)
+        {
+            InnerRow? inner = World.Roleplay.InnerOf(c);
+            for (int i = 0; inner != null && i < 8; i++)
+            {
+                if ((inner.Coping & (1 << i)) != 0)
+                {
+                    return i;
+                }
+            }
+
+            return 0;
+        }
+
+        /// <summary>Russian reason of an <c>rp.*</c> code.</summary>
+        internal static string RpReasonRu(string code)
+        {
+            string c = code;
+            int colon = c.IndexOf(':');
+            if (colon >= 0)
+            {
+                c = c.Substring(0, colon);
+            }
+
+            switch (c)
+            {
+                case "rp.off": return "Ролевой отыгрыш выключен";
+                case "rp.unknown_kind": return "Нет такого действия";
+                case "rp.target_invalid": return "Не к тому человеку";
+                case "rp.cooldown": return "Ещё рано: недавно уже было";
+                case "rp.no_gold": return "Не хватает золота";
+                case "rp.no_prestige": return "Не хватает престижа";
+                case "rp.locked": return "Не в вашем нраве или делается иначе";
+                case "rp.vow_not_offered": return "Этот Зарок вам не предложен";
+                case "rp.vow_active": return "Зарок уже принят";
+                case "rp.vow_cooldown": return "После отречения новый Зарок — не скоро";
+                case "rp.no_vow": return "Зарока нет";
+                case "rp.scheme_slot_busy": return "Такой замысел уже идёт";
+                case "rp.not_owner": return "Это не ваш замысел";
+                case "rp.no_decision_pending": return "Решать пока нечего";
+                case "rp.not_known": return "Эта тайна вам неизвестна";
+                case "rp.already_decided": return "Решение уже принято";
+                case "rp.not_child_of_house": return "Это не дитя вашего дома";
+                case "rp.age": return "Уже взрослый";
+                case "rp.no_hook": return "Нет ни Узды, ни Услуги";
+                case "rp.hook_cooldown": return "Узду недавно уже натягивали";
+                case "rp.purpose_forbidden": return "Так её не употребить";
+                default: return "Сейчас нельзя";
+            }
+        }
+
+        // ------------------------------------------------------------------ rp.bonds (S20)
+
+        private void RpBonds(JsonOut o, CharacterId c)
+        {
+            if (!Known(o, c))
+            {
+                return;
+            }
+
+            World w = World;
+            o.Obj().Key("bonds").Arr();
+            foreach (BondRow b in w.Roleplay.Bonds)
+            {
+                if (b.A != c && b.B != c)
+                {
+                    continue;
+                }
+
+                o.Obj();
+                PersonProp(o, "with", b.Other(c));
+                o.Prop("bond", Rp.BondWords[b.Kind]).Prop("arc", ArcWord(b.Arc)).Prop("step", b.Step).Prop("steps", Math.Max(4, b.Step))
+                    .Prop("warmthRu", BondWarmthRu(b.Tension)).Prop("tension", b.Tension)
+                    .Prop("nextRu", b.NextNodeFrom.Days > w.Date.Days ? "не раньше " + b.NextNodeFrom.Year.ToString(System.Globalization.CultureInfo.InvariantCulture) + " г." : null)
+                    .Prop("sinceRu", "с " + b.Since.Year).End();
+            }
+
+            o.End().End();
+        }
+
+        // ------------------------------------------------------------------ rp.schemes, rp.secrets (S21)
+
+        private void RpSchemes(JsonOut o)
+        {
+            World w = World;
+            CharacterId me = Player;
+            o.Obj().Key("mine").Arr();
+            foreach (SchemeRow s in w.Roleplay.Schemes)
+            {
+                if (s.Owner != me)
+                {
+                    continue;
+                }
+
+                o.Obj().Prop("id", s.Id).Prop("scheme", "sch." + SchemeKinds.All[s.Kind]).Prop("nameRu", SchemeKinds.NameRu[s.Kind]);
+                PersonProp(o, "target", s.Target);
+                PersonProp(o, "third", s.Third);
+                o.Prop("chancePct", SchemeSystem.Chance(w, s)).Prop("riskPct", s.Risk).Prop("monthsLeft", Math.Max(0, s.Months - s.Elapsed)).Prop("decision", s.Midpoint == 1).End();
+            }
+
+            o.End();
+            o.Key("against").Arr();
+            foreach (SchemeRow s in w.Roleplay.Schemes)
+            {
+                if (s.Target != me || !SchemeKinds.IsHostile(s.Kind))
+                {
+                    continue;
+                }
+
+                bool known = KnowsOfScheme(s, me);
+                if (!known && s.Elapsed * 2 < s.Months)
+                {
+                    continue;
+                }
+
+                o.Obj().Prop("id", s.Id).Prop("scheme", "sch." + SchemeKinds.All[s.Kind]).Prop("ownerKnown", known);
+                PersonProp(o, "owner", known ? s.Owner : CharacterId.None);
+                o.Prop("strengthRu", s.Elapsed * 3 >= s.Months * 2 ? "близок к цели" : s.Elapsed * 3 >= s.Months ? "набирает силу" : "едва начат").End();
+            }
+
+            o.End().End();
+        }
+
+        private bool KnowsOfScheme(SchemeRow s, CharacterId me)
+        {
+            foreach (SecretRow sec in World.Roleplay.Secrets)
+            {
+                if (sec.About == s.Owner && sec.Kind == SecretKinds.Plot && sec.IsKnownBy(me))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void RpSecrets(JsonOut o)
+        {
+            World w = World;
+            CharacterId me = Player;
+            o.Obj().Key("secrets").Arr();
+            foreach (SecretRow s in w.Roleplay.Secrets)
+            {
+                if (!s.IsKnownBy(me) || s.Revealed)
+                {
+                    continue;
+                }
+
+                o.Obj().Prop("id", s.Id);
+                PersonProp(o, "about", s.About);
+                o.Prop("secret", SecretKinds.All[s.Kind]).Prop("labelRu", SecretKinds.NameRu[s.Kind])
+                    .Prop("severity", s.Severity >= 3 ? "heavy" : s.Severity >= 2 ? "middle" : "light").Prop("decided", s.Decision != 0)
+                    .Prop("inYourAnnalsRu", s.About == me ? "в вашей летописи" : null).End();
+            }
+
+            o.End();
+            o.Key("hooks").Arr();
+            foreach (HookRow h in w.Roleplay.Hooks)
+            {
+                if (h.Holder == me)
+                {
+                    o.Obj();
+                    PersonProp(o, "over", h.Over);
+                    o.Prop("strong", h.Strong).Prop("labelRu", h.Strong ? "Узда" : "Услуга").Prop("cooldownRu", h.CooldownUntil > w.Date ? "до " + h.CooldownUntil.Year : null).End();
+                }
+            }
+
+            o.End();
+            o.Key("hooksOverMe").Arr();
+            foreach (HookRow h in w.Roleplay.Hooks)
+            {
+                if (h.Over == me)
+                {
+                    o.Obj();
+                    PersonProp(o, "holder", h.Holder);
+                    o.Prop("strong", h.Strong).Prop("labelRu", h.Strong ? "Узда" : "Услуга").End();
+                }
+            }
+
+            o.End().End();
+        }
+
+        // ------------------------------------------------------------------ rp.event (S13R)
+
+        private void RpEvent(JsonOut o, int instance)
+        {
+            World w = World;
+            int i = w.Events.IndexOf(instance);
+            if (i < 0)
+            {
+                o.Obj().Prop("error", "no open event").End();
+                return;
+            }
+
+            EventInstance inst = w.Events.Active[i];
+            EventDef? d = w.EventCatalog.Find(inst.Def);
+            if (d == null)
+            {
+                o.Obj().Prop("error", "no such event").End();
+                return;
+            }
+
+            CharacterId me = inst.Owner;
+            CharacterId[] actors = RpEvents.ActorsOf(w, instance);
+            o.Obj().Prop("instance", instance).Prop("eventId", d.Id).Prop("historical", d.Historical).Prop("titleRu", d.TitleRu).Prop("textRu", d.TextRu)
+                .Prop("daysLeft", Math.Max(0, inst.Expires.Days - w.Date.Days)).Prop("defaultOption", d.DefaultOption).Prop("situation", d.Situation);
+            o.Key("actors").Arr();
+            foreach (ActorSpec a in d.Actors)
+            {
+                CharacterId c = a.Slot >= 0 && a.Slot < actors.Length ? actors[a.Slot] : CharacterId.None;
+                if (c.IsNone)
+                {
+                    continue;
+                }
+
+                o.Obj().Prop("key", ((char)('a' + a.Slot)).ToString());
+                PersonProp(o, "person", c);
+                o.Prop("labelRu", a.Role).Prop("opinion", RoleplayOpinion.Total(w, c, me)).End();
+            }
+
+            o.End();
+            o.Key("options").Arr();
+            int hidden = 0;
+            for (int k = 0; k < d.Options.Count; k++)
+            {
+                EventOptionDef opt = d.Options[k];
+                if (!ActCost.IsOpen(w, me, opt))
+                {
+                    hidden++;
+                    continue;
+                }
+
+                CostResult cost = ActCost.ForOption(w, me, d, k);
+                o.Obj().Prop("index", k).Prop("labelRu", opt.LabelRu).Prop("hintRu", opt.HintRu);
+                o.Key("marks").Arr();
+                foreach (CostMark m in cost.Marks)
+                {
+                    Mark(o, m);
+                }
+
+                o.End();
+                o.End();
+            }
+
+            o.End();
+            o.Key("hidden").Arr();
+            if (hidden > 0)
+            {
+                o.Obj().Prop("countRu", "Есть ещё " + hidden + " " + (hidden == 1 ? "вариант" : "варианта") + " для другого нрава").End();
+            }
+
+            o.End();
+            o.Key("sources").Arr();
+            foreach (string s in d.Sources)
+            {
+                o.Str(s);
+            }
+
+            o.End();
+            Debug(o, me, 0, 0);
+            o.End();
+        }
+
+        // ------------------------------------------------------------------ rp.vow_offer (S23), rp.who_now (S22)
+
+        private void RpVowOffer(JsonOut o)
+        {
+            World w = World;
+            CharacterId me = Player;
+            o.Obj().Key("offers").Arr();
+            foreach ((VowDef v, bool chronicle) in VowSystem.Offer(w, me))
+            {
+                o.Obj().Prop("id", "vow." + v.Id).Prop("nameRu", v.NameRu).Prop("chronicle", chronicle);
+                PersonalityDef? def = w.RpContent.Find(KeyOf(me));
+                o.Prop("whyRu", chronicle ? "Так было: " + (def?.HistoricalVowRu ?? v.NameRu) : "По вашему нраву");
+                o.Key("milestones").Arr();
+                foreach (string m in v.MilestonesRu)
+                {
+                    o.Str(m);
+                }
+
+                o.End();
+                o.Prop("rewardRu", v.RewardRu).Prop("failRu", v.FailRu).End();
+            }
+
+            o.End();
+            VowRow? row = w.Roleplay.VowOf(me);
+            o.Prop("cooldownRu", row != null && row.CooldownUntil > w.Date ? "не раньше " + row.CooldownUntil.Year : null);
+            o.Prop("active", row != null && row.State == VowState.Active);
+            o.End();
+        }
+
+        private void RpWhoNow(JsonOut o)
+        {
+            World w = World;
+            CharacterId me = Player;
+            RpReign reign = w.Roleplay.Reign;
+            o.Obj();
+            PersonProp(o, "person", me);
+            o.Key("traits").Arr();
+            PersonalityRow? p = w.Roleplay.PersonalityOf(me);
+            for (int s = 0; p != null && s < 3; s++)
+            {
+                if (p.Trait[s] != PersonalityRow.NoTrait)
+                {
+                    Trait(o, me, p, s);
+                }
+            }
+
+            o.End();
+            PersonalityDef? def = w.RpContent.Find(KeyOf(me));
+            o.Prop("interpretationRu", def?.InterpretationRu ?? "Нравы — интерпретация составителей");
+            PersonProp(o, "predecessor", reign.Predecessor);
+            o.Key("court").Arr();
+            int inheritedMem = 0;
+            foreach (MemoryRow m in w.Roleplay.Memories)
+            {
+                if (m.Subject == me && m.Inherited)
+                {
+                    inheritedMem++;
+                }
+            }
+
+            int n = 0;
+            if (!reign.Predecessor.IsNone)
+            {
+                foreach (CharacterId c in RpCircle.Of(w, me).All())
+                {
+                    if (n >= 7)
+                    {
+                        break;
+                    }
+
+                    int sum = 0;
+                    foreach (MemoryRow m in w.Roleplay.Memories)
+                    {
+                        if (m.Holder == c && m.Subject == me && m.Inherited)
+                        {
+                            sum += m.Valence;
+                        }
+                    }
+
+                    if (sum != 0)
+                    {
+                        o.Obj();
+                        PersonProp(o, "person", c);
+                        o.Prop("memoryOfPredecessorRu", "Помнит прежнего: " + (sum > 0 ? "+" : "−") + Math.Abs(sum)).End();
+                        n++;
+                    }
+                }
+            }
+
+            o.End();
+            int bonds = 0;
+            foreach (BondRow b in w.Roleplay.Bonds)
+            {
+                if (b.A == me || b.B == me)
+                {
+                    bonds++;
+                }
+            }
+
+            o.Key("inherited").Obj().Prop("memories", inheritedMem).Prop("bonds", bonds).End();
+            VowRow? vr = w.Roleplay.VowOf(me);
+            o.Prop("vowOffer", !reign.VowChosen && (vr == null || vr.State != VowState.Active) && VowSystem.Offer(w, me).Count > 0).Prop("reign", reign.Number);
+            o.End();
+        }
+
+        // ------------------------------------------------------------------ rp.annals, rp.ruler_page, deeds (S24)
+
+        private void RpAnnals(JsonOut o, int from, int to)
+        {
+            List<AnnalLine> lines = World.RpLog.Annals;
+            o.Obj().Key("years").Arr();
+            int year = int.MinValue;
+            for (int i = lines.Count - 1; i >= 0; i--)
+            {
+                AnnalLine l = lines[i];
+                if (l.Date.Year < from || l.Date.Year > to)
+                {
+                    continue;
+                }
+
+                if (l.Date.Year != year)
+                {
+                    if (year != int.MinValue)
+                    {
+                        o.End().End();
+                    }
+
+                    year = l.Date.Year;
+                    o.Obj().Prop("year", year).Key("lines").Arr();
+                }
+
+                o.Obj().Prop("textRu", l.TextRu).Prop("asHistory", l.AsHistory).Prop("marginRu", l.AsHistory ? "как было" : l.Differs ? "иначе, чем было" : null)
+                    .Prop("weight", l.Weight).Prop("ruler", H(l.Ruler.Packed)).Prop("date", l.Date.ToString()).End();
+            }
+
+            if (year != int.MinValue)
+            {
+                o.End().End();
+            }
+
+            o.End().End();
+        }
+
+        private void RpRulerPage(JsonOut o, CharacterId ruler)
+        {
+            if (!Known(o, ruler))
+            {
+                return;
+            }
+
+            World w = World;
+            int first = int.MaxValue, last = int.MinValue, asHist = 0, forks = 0;
+            foreach (AnnalLine l in w.RpLog.Annals)
+            {
+                if (l.Ruler != ruler)
+                {
+                    continue;
+                }
+
+                first = Math.Min(first, l.Date.Year);
+                last = Math.Max(last, l.Date.Year);
+                if (l.Event != 0)
+                {
+                    forks++;
+                    if (l.AsHistory)
+                    {
+                        asHist++;
+                    }
+                }
+            }
+
+            o.Obj();
+            PersonProp(o, "person", ruler);
+            o.Prop("reignRu", first == int.MaxValue ? null : first + "–" + (Rp.Living(w, ruler) && ruler == Player ? "…" : last.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+                .Prop("bynameRu", Discord.BynameRu(w, ruler));
+            o.Key("traits").Arr();
+            PersonalityRow? p = w.Roleplay.PersonalityOf(ruler);
+            for (int s = 0; p != null && s < 3; s++)
+            {
+                if (p.Trait[s] != PersonalityRow.NoTrait)
+                {
+                    Trait(o, ruler, p, s);
+                }
+            }
+
+            o.End();
+            VowRow? vr = w.Roleplay.VowOf(ruler);
+            VowDef? vd = vr != null ? VowCatalog.Find(vr.Vow) : null;
+            if (vd != null)
+            {
+                o.Key("vow").Obj().Prop("id", "vow." + vd.Id).Prop("state", vr!.State.ToString().ToLowerInvariant()).End();
+            }
+            else
+            {
+                o.Key("vow").Null();
+            }
+
+            Deeds(o, ruler, 5);
+            o.Prop("diffRu", forks > 0 ? "Правил, как было, в " + asHist + " из " + forks + " развилок" : null);
+            o.End();
+        }
+
+        private void Deeds(JsonOut o, CharacterId c, int max)
+        {
+            List<AnnalLine> lines = World.RpLog.Annals;
+            var best = new List<AnnalLine>();
+            foreach (AnnalLine l in lines)
+            {
+                if (l.Person == c || l.Ruler == c && l.Person.IsNone)
+                {
+                    best.Add(l);
+                }
+            }
+
+            best.Sort((a, b) => a.Weight != b.Weight ? b.Weight.CompareTo(a.Weight) : a.Date.Days.CompareTo(b.Date.Days));
+            o.Key("deeds").Arr();
+            for (int i = 0; i < best.Count && i < max; i++)
+            {
+                o.Obj().Prop("textRu", best[i].TextRu).Prop("dateRu", best[i].Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)).Prop("asHistory", best[i].AsHistory).End();
+            }
+
+            o.End();
+        }
+
+        // ------------------------------------------------------------------ rp.occasion, rp.court_circle
+
+        private void RpOccasion(JsonOut o, CharacterId target)
+        {
+            if (!Known(o, target))
+            {
+                return;
+            }
+
+            Occasion(o, target);
+        }
+
+        private void Occasion(JsonOut o, CharacterId c)
+        {
+            World w = World;
+            CharacterId me = Player;
+            if (c == me || !Rp.Living(w, c) || !Rp.Living(w, me))
+            {
+                o.Obj().End();
+                return;
+            }
+
+            string? action = null;
+            string? text = null;
+            if (Interactions.Check(w, me, Interactions.Find("reconcile"), c, 0) == null)
+            {
+                action = "reconcile";
+                text = "Он помнит обиду. Примириться?";
+            }
+            else if (Interactions.Check(w, me, Interactions.Find("wergild"), c, 0) == null)
+            {
+                action = "wergild";
+                text = "Между вами кровь. Заплатить виру?";
+            }
+            else if (Interactions.Check(w, me, Interactions.Find("confide"), c, 0) == null && (w.Roleplay.InnerOf(me)?.Stress ?? 0) >= 100)
+            {
+                action = "confide";
+                text = "На душе тяжело. Открыться другу?";
+            }
+
+            if (action == null)
+            {
+                o.Obj().End();
+                return;
+            }
+
+            o.Obj().Prop("action", action).Prop("textRu", text).Prop("target", H(c.Packed)).End();
+        }
+
+        private void RpCourtCircle(JsonOut o)
+        {
+            World w = World;
+            CharacterId me = Player;
+            var circle = new List<KeyValuePair<int, CharacterId>>();
+            foreach (CharacterId c in RpCircle.Of(w, me).All())
+            {
+                if (!Rp.Adult(w, c))
+                {
+                    continue;
+                }
+
+                int score = Math.Abs(RoleplayOpinion.Total(w, c, me));
+                BondRow? b = Rp.AnyBond(w, me, c);
+                if (b != null)
+                {
+                    score += 100;
+                }
+
+                circle.Add(new KeyValuePair<int, CharacterId>(score, c));
+            }
+
+            circle.Sort((a, b) => a.Key != b.Key ? b.Key.CompareTo(a.Key) : a.Value.CompareTo(b.Value));
+            o.Obj().Key("circle").Arr();
+            for (int i = 0; i < circle.Count && i < 7; i++)
+            {
+                CharacterId c = circle[i].Value;
+                BondRow? b = Rp.AnyBond(w, me, c);
+                string tag = b != null ? Rp.BondNameRu[b.Kind] : RoleplayOpinion.Zone(RoleplayOpinion.Total(w, c, me)) switch
+                {
+                    "hostile" => "Недруг",
+                    "cold" => "Холоден",
+                    "close" => "Предан",
+                    "warm" => "Расположен",
+                    _ => "При дворе",
+                };
+                GameDate seen = default;
+                foreach (KeyValuePair<CharacterId, GameDate> kv in w.Roleplay.Director.LastMainActors)
+                {
+                    if (kv.Key == c && kv.Value > seen)
+                    {
+                        seen = kv.Value;
+                    }
+                }
+
+                o.Obj();
+                PersonProp(o, "person", c);
+                o.Prop("tagRu", tag).Prop("lastSeenRu", seen.Days > 0 ? Seasons[seen.Month - 1] + " " + seen.Year : null)
+                    .Prop("newFace", w.Characters.Get(c).Birth.AddYears(16).Days >= w.Date.Days - 365).End();
+            }
+
+            o.End().Prop("limit", 7).End();
+        }
+
+        private void RpDirectorDebug(JsonOut o)
+        {
+            if (!_rpDebug)
+            {
+                o.Obj().Prop("error", "debug off").End();
+                return;
+            }
+
+            World w = World;
+            List<DirectorCandidate> list = CourtEventDirector.Eligible(w, Balance, Player, w.Wars.Wars.Count > 0);
+            o.Obj().Key("eligible").Arr();
+            foreach (DirectorCandidate c in list)
+            {
+                o.Obj().Prop("eventId", c.Def.Id).Prop("weight", (c.Weight / 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + "." + (c.Weight % 100).ToString("00", System.Globalization.CultureInfo.InvariantCulture));
+                o.Key("why").Arr();
+                foreach (string s in c.Why)
+                {
+                    o.Str(s);
+                }
+
+                o.End().End();
+            }
+
+            o.End().Prop("silentMonths", w.Roleplay.Director.Silent).End();
+        }
+
+        // ------------------------------------------------------------------ Advance: rpEvents, rpToasts (§18.8)
+
+        private void WriteRp(JsonOut o)
+        {
+            World w = World;
+            o.Key("rpEvents").Arr();
+            List<int> evs = w.RpLog.RpEvents;
+            for (; _rpEventCursor < evs.Count; _rpEventCursor++)
+            {
+                int id = evs[_rpEventCursor];
+                int i = w.Events.IndexOf(id);
+                if (i < 0 || _replaying)
+                {
+                    continue;
+                }
+
+                EventDef? d = w.EventCatalog.Find(w.Events.Active[i].Def);
+                if (d == null || w.Events.Active[i].Owner != Player)
+                {
+                    continue;
+                }
+
+                o.Obj().Prop("instance", id).Prop("eventId", d.Id).Prop("titleRu", d.TitleRu).Prop("autopause", d.Breaking ? "AP15" : "AP14").End();
+            }
+
+            o.End();
+            o.Key("rpToasts").Arr();
+            List<RpToast> toasts = w.RpLog.Toasts;
+            for (; _rpToastCursor < toasts.Count; _rpToastCursor++)
+            {
+                RpToast t = toasts[_rpToastCursor];
+                if (_replaying)
+                {
+                    continue;
+                }
+
+                o.Obj().Prop("kind", t.Kind).Prop("textRu", t.TextRu).Prop("person", t.Person.IsNone ? null : H(t.Person.Packed)).Prop("occasion", t.Occasion).End();
+            }
+
+            o.End();
+        }
+    }
+}

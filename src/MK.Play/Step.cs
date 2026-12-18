@@ -667,7 +667,7 @@ namespace MK.Play
             _yearStartChronicle = Chronicle.Count;
         }
 
-        private string StepJson(StepEvents step, int done)
+        private string StepJson(StepEvents step, int done, bool drainRp = true)
         {
             var o = new JsonOut();
             o.Obj().Prop("ok", true).Prop("days", done).Prop("date", World.Date.ToString()).Prop("dateText", Ru.Date(World.Date))
@@ -691,11 +691,21 @@ namespace MK.Play
             o.Key("works");
             WriteWorks(o);
             o.Prop("pending", PendingDecisions());
+            if (World.RoleplayEnabled && drainRp)
+            {
+                WriteRp(o);
+            }
+            else
+            {
+                o.Key("rpEvents").Arr().End();
+                o.Key("rpToasts").Arr().End();
+            }
+
             o.End();
             return o.ToString();
         }
 
         /// <summary>The state JSON without advancing (after Init, Load and Submit).</summary>
-        public string State() => StepJson(new StepEvents(), 0);
+        public string State() => StepJson(new StepEvents(), 0, false);
     }
 }

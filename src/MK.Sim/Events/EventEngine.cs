@@ -69,12 +69,24 @@ namespace MK.Sim.Events
                     continue;
                 }
 
+                if (d.DefKind == EventDefKind.Court)
+                {
+                    // Court «Вести» come only from the director of the role-play layer (18 §8.5).
+                    continue;
+                }
+
                 if (!IsDue(world, d, player, date))
                 {
                     continue;
                 }
 
-                if (!Conditions(world, balance, d, player, date, out EventScope scope))
+                CharacterId[] actors = NoActors;
+                if (world.RoleplayEnabled && d.Actors.Count > 0 && !MK.Sim.Roleplay.RpEvents.Bind(world, d, player, null, out actors))
+                {
+                    continue;
+                }
+
+                if (!Conditions(world, balance, d, player, date, actors, out EventScope scope))
                 {
                     continue;
                 }
@@ -88,7 +100,7 @@ namespace MK.Sim.Events
                     }
                 }
 
-                Fire(world, d, player, date, scope);
+                Fire(world, d, player, date, scope, actors);
                 if (!d.Historical)
                 {
                     s.LastSystemFired = date;
@@ -115,12 +127,17 @@ namespace MK.Sim.Events
                     // The owner died (the heir does not inherit a «Весть» of another ruler) or the content changed: close silently.
                     s.Active.RemoveAt(i);
                     s.History.Add(new EventRecordRow { Id = inst.Id, Def = inst.Def, Owner = inst.Owner, Fired = inst.Fired, Resolved = date, Option = 0, Expired = true, Skipped = 0xFF, County = inst.County });
+                    if (world.RoleplayEnabled)
+                    {
+                        MK.Sim.Roleplay.RpEvents.Closed(world, inst.Id);
+                    }
+
                     continue;
                 }
 
                 if (inst.Expires < date)
                 {
-                    Resolve(world, balance, i, d.DefaultOption, true);
+                    Resolve(world, balance, i, DefaultOpen(world, d, inst.Owner), true);
                     continue;
                 }
 
@@ -136,6 +153,30 @@ namespace MK.Sim.Events
             {
                 s.Edges.RemoveAll(e => e.Until < date);
             }
+        }
+
+        /// <summary>The default option, or the first option open to the owner when the default is closed (<c>only_trait</c>).</summary>
+        public static int DefaultOpen(World world, EventDef d, CharacterId owner)
+        {
+            if (world is null || d is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(d));
+            }
+
+            if (MK.Sim.Roleplay.ActCost.IsOpen(world, owner, d.Options[d.DefaultOption]))
+            {
+                return d.DefaultOption;
+            }
+
+            for (int i = 0; i < d.Options.Count; i++)
+            {
+                if (MK.Sim.Roleplay.ActCost.IsOpen(world, owner, d.Options[i]))
+                {
+                    return i;
+                }
+            }
+
+            return d.DefaultOption;
         }
 
         /// <summary>True when the window, once and cooldown rules let <paramref name="d"/> fire now (conditions not tested).</summary>
@@ -180,7 +221,10 @@ namespace MK.Sim.Events
         }
 
         /// <summary>Opens an instance of <paramref name="d"/> for <paramref name="owner"/> (also used by tests and the host's debug).</summary>
-        public static int Fire(World world, EventDef d, CharacterId owner, GameDate date, EventScope scope)
+        public static int Fire(World world, EventDef d, CharacterId owner, GameDate date, EventScope scope) => Fire(world, d, owner, date, scope, NoActors);
+
+        /// <summary>Opens an instance with bound actors a…e (18 §14.5; kept in the role-play state when it is on).</summary>
+        public static int Fire(World world, EventDef d, CharacterId owner, GameDate date, EventScope scope, CharacterId[] actors)
         {
             if (world is null || d is null)
             {
@@ -200,6 +244,11 @@ namespace MK.Sim.Events
                 Other = scope.Other,
                 Army = scope.Army,
             });
+            if (world.RoleplayEnabled && (d.Actors.Count > 0 || d.Chain != 0))
+            {
+                MK.Sim.Roleplay.RpEvents.Bound(world, id, d, actors ?? NoActors);
+            }
+
             return id;
         }
 
@@ -219,13 +268,28 @@ namespace MK.Sim.Events
             s.Active.RemoveAt(index);
             EventDef d = world.EventCatalog.Find(inst.Def) ?? throw new InvalidOperationException("unknown event " + inst.Def.ToString(System.Globalization.CultureInfo.InvariantCulture));
             EventOptionDef o = d.Options[option];
-            byte skipped = 0;
-            for (int i = 0; i < o.Effects.Count && i < 8; i++)
+            CharacterId[] actors = NoActors;
+            if (world.RoleplayEnabled)
             {
-                if (!ApplyEffect(world, balance, d, inst, o.Effects[i]))
+                actors = MK.Sim.Roleplay.RpEvents.ActorsOf(world, inst.Id);
+                if (LifeRules.IsLiving(world, inst.Owner))
+                {
+                    MK.Sim.Roleplay.RpEvents.BeforeEffects(world, d, option, inst.Owner);
+                }
+            }
+
+            byte skipped = 0;
+            for (int i = 0; i < o.Effects.Count; i++)
+            {
+                if (!ApplyEffect(world, balance, d, option, i, inst, actors, o.Effects[i]) && i < 8)
                 {
                     skipped |= (byte)(1 << i);
                 }
+            }
+
+            if (world.RoleplayEnabled)
+            {
+                MK.Sim.Roleplay.RpEvents.Closed(world, inst.Id);
             }
 
             s.History.Add(new EventRecordRow
@@ -249,6 +313,10 @@ namespace MK.Sim.Events
         /// something (coast, siege, levy, raid, threat, thriving county).
         /// </summary>
         public static bool Conditions(World world, BalanceTables balance, EventDef d, CharacterId player, GameDate date, out EventScope scope)
+            => Conditions(world, balance, d, player, date, NoActors, out scope);
+
+        /// <summary>Tests all conditions with bound actors (role-play conditions read them).</summary>
+        public static bool Conditions(World world, BalanceTables balance, EventDef d, CharacterId player, GameDate date, CharacterId[] actors, out EventScope scope)
         {
             if (world is null || d is null)
             {
@@ -258,7 +326,7 @@ namespace MK.Sim.Events
             scope = default;
             foreach (EventTermDef c in d.Conditions)
             {
-                if (!Condition(world, balance, d, c, player, date, ref scope))
+                if (!Condition(world, balance, d, c, player, date, actors, ref scope))
                 {
                     return false;
                 }
@@ -267,7 +335,9 @@ namespace MK.Sim.Events
             return true;
         }
 
-        private static bool Condition(World world, BalanceTables balance, EventDef d, EventTermDef c, CharacterId player, GameDate date, ref EventScope scope)
+        private static readonly CharacterId[] NoActors = new CharacterId[5];
+
+        private static bool Condition(World world, BalanceTables balance, EventDef d, EventTermDef c, CharacterId player, GameDate date, CharacterId[] actors, ref EventScope scope)
         {
             ref CharacterRow p = ref world.Characters.Get(player);
             switch (c.Kind)
@@ -331,7 +401,8 @@ namespace MK.Sim.Events
                 case "thriving_county":
                     return Thriving(world, player, c.A, ref scope);
                 default:
-                    return false; // unknown kinds never pass validation; be safe
+                    // Role-play words (18 §18.4.2) when the layer is on; an unknown word never passes.
+                    return world.RoleplayEnabled && (MK.Sim.Roleplay.RpEvents.Condition(world, c, player, actors) ?? false);
             }
         }
 
@@ -556,7 +627,7 @@ namespace MK.Sim.Events
             }
         }
 
-        private static bool ApplyEffect(World world, BalanceTables balance, EventDef d, in EventInstance inst, EventTermDef t)
+        private static bool ApplyEffect(World world, BalanceTables balance, EventDef d, int option, int term, in EventInstance inst, CharacterId[] actors, EventTermDef t)
         {
             CharacterId owner = inst.Owner;
             if (!LifeRules.IsLiving(world, owner))
@@ -578,6 +649,11 @@ namespace MK.Sim.Events
                 case "opinion":
                 {
                     CharacterId of = t.Character != 0 ? ByKey(world, t.Character) : inst.Other;
+                    if (t.Character == 0 && world.RoleplayEnabled && t.Str("of") != null)
+                    {
+                        of = MK.Sim.Roleplay.RpEvents.Resolve(world, t.Ref("of"), owner, actors);
+                    }
+
                     if (of.IsNone || of == owner || !LifeRules.IsLiving(world, of))
                     {
                         return false;
@@ -680,7 +756,7 @@ namespace MK.Sim.Events
                     world.Events.Edges.Add(new BattleEdgeRow { Owner = owner, Amount = t.A, Until = world.Date.AddDays(Math.Max(1, t.B)) });
                     return true;
                 default:
-                    return false;
+                    return world.RoleplayEnabled && (MK.Sim.Roleplay.RpEvents.Effect(world, d, option, term, owner, actors, t) ?? false);
             }
         }
 
@@ -736,7 +812,7 @@ namespace MK.Sim.Events
 
         // «Призыв» of an ally (17 §6.2 №3): the player joins the side of a war the ally leads (the first by war handle), when not in
         // it already and not bound by a truce with the other leader.
-        private static bool JoinWar(World world, BalanceTables balance, CharacterId owner, CharacterId ally)
+        internal static bool JoinWar(World world, BalanceTables balance, CharacterId owner, CharacterId ally)
         {
             if (ally.IsNone || ally == owner || balance.War == null)
             {

@@ -26,9 +26,10 @@ namespace MK.Sim
         /// Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes. v10 (play/integ) joins the
         /// stream layouts: construction (play/sim-build v8, tag 13), attacks (play/sim-attacks v9: raids, local levies, phased
         /// battles, offers, river blocks and the Great Army in <c>WarExtState.Attack</c>, siege stores and breaches in
-        /// <c>CountyWarRow</c>) and the «Вести» with the player's line (play/sim-life v8, tag 15).
+        /// <c>CountyWarRow</c>) and the «Вести» with the player's line (play/sim-life v8, tag 15). v11 (rp/integ) adds the
+        /// role-play state of rp/sim (tag 16, written only when <see cref="RoleplayEnabled"/>).
         /// </summary>
-        public const int HashLayoutVersion = 10;
+        public const int HashLayoutVersion = 11;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -125,6 +126,28 @@ namespace MK.Sim
         /// arranged marriages and the like; not hashed (a by-product, like <see cref="MK.Sim.Life.LifeLog"/> itself).
         /// </summary>
         public MK.Sim.Life.LifeLog? LifeLog { get; set; }
+
+        /// <summary>
+        /// Whether the role-play layer (doc 18, <c>MK.Sim.Roleplay</c>) runs in this world: set by the loader when the pack has
+        /// personalities (bi-867). When false every role-play system is silent, opinion falls back to the war-ext proxy and the
+        /// hash has no tag 16.
+        /// </summary>
+        public bool RoleplayEnabled { get; set; }
+
+        /// <summary>The role-play state (hashed, tag 16, only when <see cref="RoleplayEnabled"/>).</summary>
+        public MK.Sim.Roleplay.RoleplayState Roleplay { get; } = new MK.Sim.Roleplay.RoleplayState();
+
+        /// <summary>Static role-play content (trait catalogue, personalities of the pack); not hashed, <see cref="MK.Sim.Roleplay.RoleplayContent.Checksum"/>.</summary>
+        public MK.Sim.Roleplay.RoleplayContent RpContent
+        {
+            get => _rpContent;
+            set => _rpContent = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        private MK.Sim.Roleplay.RoleplayContent _rpContent = MK.Sim.Roleplay.RoleplayContent.Empty;
+
+        /// <summary>By-product of the role-play layer: chronicle lines, toasts and metrics (not hashed; rebuilt by journal replay).</summary>
+        public MK.Sim.Roleplay.RpLog RpLog { get; } = new MK.Sim.Roleplay.RpLog();
 
         /// <summary>Derived reverse indexes (not hashed).</summary>
         public WorldIndexes Indexes { get; } = new WorldIndexes();
@@ -265,8 +288,9 @@ namespace MK.Sim
         /// then the ruler side table (tag 8, <see cref="RulerTable.AppendTo"/>), the name table (tag 9,
         /// <see cref="NameTable.AppendTo"/>), the pregnancies (tag 10, <see cref="PregnancyTable.AppendTo"/>), the Great
         /// works (tag 11, <see cref="MK.Sim.Economy.GreatWorkTable.AppendTo"/>), the war state with its war-ext part
-        /// (tag 12, <see cref="WarState.AppendTo"/>) the construction state (tag 13, <see cref="MK.Sim.Works.WorksState.AppendTo"/>) and the «Вести» with the player's line
-        /// (tag 15, <see cref="MK.Sim.Events.EventState.AppendTo"/>; tag 14 is unused).
+        /// (tag 12, <see cref="WarState.AppendTo"/>), the construction state (tag 13, <see cref="MK.Sim.Works.WorksState.AppendTo"/>),
+        /// the «Вести» with the player's line (tag 15, <see cref="MK.Sim.Events.EventState.AppendTo"/>; tag 14 is unused) and, when
+        /// <see cref="RoleplayEnabled"/>, the role-play state (tag 16, <see cref="MK.Sim.Roleplay.RoleplayState.AppendTo"/>).
         /// Derived indexes are excluded.
         /// For each table: a tag, the slot count, every slot's generation and liveness, the row of every live
         /// slot (<see cref="IHashableRow.AppendTo"/>), and the free list (it determines future handles).
@@ -299,6 +323,12 @@ namespace MK.Sim
             Works.AppendTo(hash);
             hash.Append((byte)15);
             Events.AppendTo(hash);
+            if (RoleplayEnabled)
+            {
+                hash.Append((byte)16);
+                Roleplay.AppendTo(hash);
+            }
+
             return hash.Finish();
         }
 

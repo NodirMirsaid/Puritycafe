@@ -98,6 +98,33 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="ChooseEventOptionCommand"/> «Выбрать вариант Вести» (17 §6.1).</summary>
         ChooseEventOption = 48,
+
+        /// <summary>Choose a «Зарок» (doc 18 §14.6).</summary>
+        ChooseVow = 49,
+
+        /// <summary>Abandon the «Зарок».</summary>
+        AbandonVow = 50,
+
+        /// <summary>A personal action (§6).</summary>
+        Interact = 51,
+
+        /// <summary>Start a scheme (§7).</summary>
+        StartScheme = 52,
+
+        /// <summary>Midpoint decision of a scheme.</summary>
+        SchemeDecision = 53,
+
+        /// <summary>Decision about a known secret.</summary>
+        SecretDecision = 54,
+
+        /// <summary>Set a child's guardian (§9.2).</summary>
+        SetGuardian = 55,
+
+        /// <summary>Set a child's education focus.</summary>
+        SetEducationFocus = 56,
+
+        /// <summary>Use a «Узда» or «Услуга» (§7.4).</summary>
+        UseHook = 57,
     }
 
     /// <summary>Outcome of a command.</summary>
@@ -212,6 +239,7 @@ namespace MK.Sim.Commands
                     cmd = WarCommandCodec.Decode(author, parts[3], args, line)
                         ?? WorksCommandCodec.Decode(author, parts[3], args, line)
                         ?? LifeCommandCodec.Decode(author, parts[3], args, line)
+                        ?? MK.Sim.Roleplay.RoleplayCommandCodec.Decode(author, parts[3], args, line)
                         ?? throw new FormatException("Unknown command type '" + parts[3] + "'");
                     break;
             }

@@ -15,7 +15,8 @@ namespace MK.Play
     {
         /// <summary>
         /// Answers a sheet query: <c>static</c>, <c>county</c>, <c>army</c>, <c>path</c>, <c>war</c>, <c>character</c>,
-        /// <c>treasury</c>, <c>realm</c>, <c>chronicle</c>, <c>raid</c>, <c>siege</c>, <c>settings</c>. Unknown views return
+        /// <c>treasury</c>, <c>realm</c>, <c>chronicle</c>, <c>raid</c>, <c>siege</c>, <c>settings</c> and the role-play views
+        /// <c>rp.*</c> (18 §18.7). Unknown views return
         /// <c>{"error":...}</c>.
         /// </summary>
         public string Query(string view, string argsJson)
@@ -38,6 +39,12 @@ namespace MK.Play
                 case "siege": QSiege(o, County(args.Str("id"))); break;
                 case "settings": return _settings.ToJson();
                 default:
+                    if (view.StartsWith("rp.", StringComparison.Ordinal))
+                    {
+                        RpQuery(o, view, args);
+                        break;
+                    }
+
                     return QueryViews(view, args) ?? "{\"error\":\"unknown view " + view + "\"}";
             }
 
@@ -46,7 +53,7 @@ namespace MK.Play
 
         /// <summary>
         /// Forecasts (17 §9.2): <c>battle</c> {army, target} — chance of our army against an enemy army; <c>siege</c> {county}
-        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider.
+        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider; <c>interaction</c> and <c>act_cost</c> (18 §18.7).
         /// </summary>
         public string Forecast(string kind, string argsJson)
         {
@@ -57,6 +64,14 @@ namespace MK.Play
                 case "battle": FBattle(o, ArmyId.FromPacked(ParseH(args.Str("army"))), ArmyId.FromPacked(ParseH(args.Str("target")))); break;
                 case "siege": QSiege(o, County(args.Str("county"))); break;
                 case "danegeld": FDanegeld(o, CharacterId.FromPacked(ParseH(args.Str("raider")))); break;
+                case "interaction": FInteraction(o, args); break;
+                case "act_cost":
+                    if (!RpOff(o))
+                    {
+                        RpActCost(o, args);
+                    }
+
+                    break;
                 default:
                     return ForecastViews(kind, args) ?? "{\"error\":\"unknown forecast " + kind + "\"}";
             }

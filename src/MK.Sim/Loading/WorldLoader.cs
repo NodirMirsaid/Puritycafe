@@ -39,6 +39,12 @@ namespace MK.Sim.Loading
 
         /// <summary>Check <see cref="WorldInvariants"/> on the built world and fail on any violation (default on).</summary>
         public bool CheckInvariants { get; set; } = true;
+
+        /// <summary>
+        /// Role-play layer (doc 18): null — on when the pack has personalities (bi-867); false — off (the world and its hash are as
+        /// before the layer, episodes are not compiled); true — on.
+        /// </summary>
+        public bool? Roleplay { get; set; }
     }
 
     /// <summary>
@@ -600,7 +606,14 @@ namespace MK.Sim.Loading
                     }
                 }
 
-                _w.EventCatalog = MK.Sim.Events.EventCatalog.Compile(_pack.Events, id => _r.Title(id), id => _r.County(id), coastal);
+                bool rp = _options.Roleplay ?? (_pack.Personalities.Count > 0 && _pack.Traits.Count > 0);
+                _w.EventCatalog = rp
+                    ? MK.Sim.Events.EventCatalog.Compile(_pack.Events, _pack.Episodes, id => _r.Title(id), id => _r.County(id), coastal)
+                    : MK.Sim.Events.EventCatalog.Compile(_pack.Events, id => _r.Title(id), id => _r.County(id), coastal);
+                if (rp)
+                {
+                    MK.Sim.Roleplay.RoleplaySetup.Enable(_w, MK.Sim.Roleplay.RoleplayContent.Compile(_pack.Traits, _pack.Personalities));
+                }
             }
 
             private void PrepareLife()

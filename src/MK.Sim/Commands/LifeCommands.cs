@@ -114,6 +114,11 @@ namespace MK.Sim.Commands
                 return "BadOption: no option " + Option.ToString(CultureInfo.InvariantCulture);
             }
 
+            if (!MK.Sim.Roleplay.ActCost.IsOpen(world, Author, d.Options[Option]))
+            {
+                return "rp.locked: the option belongs to another nature";
+            }
+
             return null;
         }
 

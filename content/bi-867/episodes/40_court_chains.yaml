@@ -1,0 +1,1173 @@
+# Вести быта двора [ИГРА] (поток rp/history, 09 C.0.1 «системная Весть — быт эпохи»): шаблонные ситуации, типичные для
+# Англии IX–X вв. Они НЕ называют ни одного человека и не утверждают фактов: действующие лица {a}…{e} — реальные члены двора
+# игрока, которых выбирает движок по роли, нраву, Нити и расположению; если подходящего нет, Весть не приходит.
+# Подстановки {a}, {player} стоят только в именительном падеже (движок не склоняет имена).
+# Цепочки (chn.*) — дуги Нитей (09 A.5.1); в цепочке ключ действующего лица сохраняет человека, выбранного на первом шаге,
+# а фильтры шага должны выполняться для него — иначе шаг не приходит (правило для симуляции, docs/dev/rp-history.md).
+# Числа эффектов — стартовые [ИГРА], коридоры 09 B.7.
+
+# ---------------------------------------------------------------- chn.court_feast — «Пир в зале» (3 шага)
+
+- id: ev.c_feast_hall
+  kind: court
+  category: court
+  shape: feast
+  situation: greet
+  trait_affinity: [tr.sociable, tr.solitary, tr.openhanded]
+  title_ru: "Пир в зале"
+  text_ru: "Зимний вечер, зал полон: тэны, гости, певец с арфой. Чаша идёт по кругу, и все ждут, когда её поднимет король. {a} громче всех требует песни о битвах. Сегодня вы можете быть душой пира — или уйти к себе, едва пригубив."
+  chain: chn.court_feast
+  chain_step: 1
+  actors:
+    - { key: a, role: thegn, min_age: 16 }
+  trigger:
+    chance_pct: 6
+    cooldown_years: 3
+    conditions:
+      - { kind: season, season: winter }
+      - { kind: at_peace }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Поднять чашу и пировать до рассвета"
+      hint_ru: "Дружина любит щедрого господина"
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.solitary, mode: against }]
+      tags: [social]
+      effects:
+        - { kind: gold, amount: -15 }
+        - { kind: discord, amount: -15 }
+        - { kind: opinion, of: a, amount: 10, years: 3 }
+    - id: b
+      label_ru: "Пригубить для вида и уйти к себе"
+      hint_ru: "Тишина дороже; кто-то обидится"
+      seals: [{ trait: tr.solitary, mode: in }, { trait: tr.sociable, mode: against }]
+      tags: [solitude]
+      effects:
+        - { kind: discord, amount: -10 }
+        - { kind: opinion, of: a, amount: -5, years: 2 }
+    - id: c
+      label_ru: "Раздать кольца лучшим прямо за столом"
+      hint_ru: "Кольцедаритель — старое имя для короля"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
+      effects:
+        - { kind: gold, amount: -40 }
+        - { kind: prestige, amount: 20 }
+        - { kind: memory, holder: a, subject: player, valence: 1, class: long, reason_ru: "На зимнем пиру король дал мне кольцо из своих рук" }
+    - id: d
+      label_ru: "Выйти на борьбу с лучшим из тэнов"
+      hint_ru: "Только для храбрых: король — первый среди своих"
+      only_trait: tr.bold
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.timid, mode: against }]
+      tags: [war.fight, social]
+      inner_ru: "Кто из вас положит короля на лопатки?"
+      effects:
+        - { kind: prestige, amount: 15 }
+        - { kind: opinion, of: a, amount: 10, years: 3 }
+        - { kind: health, amount: -3 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА] быт эпохи; никто не назван" }
+
+- id: ev.c_feast_quarrel
+  kind: court
+  category: court
+  shape: quarrel
+  situation: grudge
+  trait_affinity: [tr.bold, tr.meek, tr.pitiless]
+  title_ru: "Хмельная ссора"
+  text_ru: "Пир затянулся. {a} и {b} схватились за слова, потом — за ножи: один припомнил другому, кто бежал из строя в прошлом году. Зал затих. Кровь, пролитая в королевском доме, — тяжкая вина. Все смотрят на вас."
+  chain: chn.court_feast
+  chain_step: 2
+  actors:
+    - { key: a, role: thegn, min_age: 16 }
+    - { key: b, role: thegn, trait: tr.irascible, min_age: 16 }
+  trigger:
+    chance_pct: 40
+    cooldown_years: 3
+    conditions:
+      - { kind: chose, event: ev.c_feast_hall, option: a }
+  expires_days: 7
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Встать между ними и отнять ножи"
+      hint_ru: "Мир в доме — дело хозяина"
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.meek, mode: in }]
+      tags: [war.fight, forgive]
+      effects:
+        - { kind: prestige, amount: 10 }
+        - { kind: opinion, of: a, amount: 5, years: 3 }
+        - { kind: opinion, of: b, amount: 5, years: 3 }
+    - id: b
+      label_ru: "Пусть решат во дворе, по обычаю"
+      hint_ru: "Обычай воинов; кто-то не встанет"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
+      effects:
+        - { kind: memory, holder: a, subject: b, valence: -3, class: eternal, reason_ru: "Он попрекнул меня бегством при всём зале" }
+        - { kind: thread, with: b, arc: rivals, tension: -10 }
+        - { kind: discord, amount: 10 }
+    - id: c
+      label_ru: "Высмеять обоих — и налить ещё"
+      hint_ru: "Смех гасит ссору, если повезёт"
+      seals: [{ trait: tr.sociable, mode: in }]
+      tags: [social]
+      effects:
+        - { kind: discord, amount: -5 }
+        - { kind: memory, holder: b, subject: player, valence: -1, class: short, reason_ru: "Король смеялся надо мной" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_feast_morning
+  kind: court
+  category: court
+  shape: judge
+  situation: ask
+  trait_affinity: [tr.straight, tr.meek, tr.sly]
+  title_ru: "Наутро"
+  text_ru: "Утро после пира. Голова тяжела, в зале пахнет пролитым пивом. {a} ждёт у дверей: вчера у него на глазах кто-то оскорбил его род, и он просит у короля суда — пока в нём не проснулась месть."
+  chain: chn.court_feast
+  chain_step: 3
+  actors:
+    - { key: a, role: thegn, min_age: 16 }
+  trigger:
+    chance_pct: 50
+    cooldown_years: 3
+    conditions:
+      - { kind: fired, event: ev.c_feast_quarrel }
+  expires_days: 10
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Назначить виру за обиду"
+      hint_ru: "Закон вместо крови"
+      seals: [{ trait: tr.straight, mode: in }]
+      tags: [truth]
+      effects:
+        - { kind: gold, amount: -10 }
+        - { kind: opinion, of: a, amount: 10, years: 5 }
+    - id: b
+      label_ru: "Сказать: что было на пиру — осталось на пиру"
+      hint_ru: "Забудется — если он умеет забывать"
+      seals: [{ trait: tr.meek, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [forgive, deceive]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -1, class: long, reason_ru: "Король не дал мне суда за обиду" }
+    - id: c
+      label_ru: "Дать ему поручение подальше от двора"
+      hint_ru: "С глаз долой — гнев остынет"
+      seals: [{ trait: tr.sly, mode: in }]
+      tags: [deceive]
+      effects:
+        - { kind: discord, amount: -5 }
+        - { kind: opinion, of: a, amount: -5, years: 2 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+# ---------------------------------------------------------------- chn.court_tutor — «Наставник и ученик» (4 шага, 09 A.5.1)
+
+- id: ev.c_tutor_choice
+  kind: court
+  category: family
+  shape: choose_between
+  situation: counsel
+  trait_affinity: [tr.devout, tr.industrious, tr.bold]
+  title_ru: "Наставник для наследника"
+  text_ru: "{a} подрос: пора учить его не только сидеть в седле. При дворе есть {b} — книжник, что учит грамоте и псалмам, и {c} — старый воин, видевший много битв. Чьим учеником станет наследник?"
+  chain: chn.court_tutor
+  chain_step: 1
+  actors:
+    - { key: a, role: heir, min_age: 7, max_age: 12 }
+    - { key: b, role: cleric, min_age: 20 }
+    - { key: c, role: thegn, min_age: 30 }
+  trigger:
+    chance_pct: 10
+    once: true
+    conditions:
+      - { kind: at_peace }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Отдать его книжнику"
+      hint_ru: "Грамота, закон, Писание"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [faith.devout, duty]
+      effects:
+        - { kind: thread, with: b, arc: mentor, tension: 15 }
+        - { kind: memory, holder: b, subject: player, valence: 1, class: long, reason_ru: "Король доверил мне наследника" }
+    - id: b
+      label_ru: "Отдать его старому воину"
+      hint_ru: "Меч и щит, строй и дружина"
+      seals: [{ trait: tr.bold, mode: in }]
+      tags: [war.fight]
+      effects:
+        - { kind: thread, with: c, arc: mentor, tension: 15 }
+        - { kind: memory, holder: c, subject: player, valence: 1, class: long, reason_ru: "Король доверил мне наследника" }
+    - id: c
+      label_ru: "Учить его самому"
+      hint_ru: "Отец лучше знает сына — если найдёт время"
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
+      tags: [duty]
+      effects:
+        - { kind: thread, with: a, arc: mentor, tension: 20 }
+        - { kind: discord, amount: 10 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_tutor_first_lesson
+  kind: court
+  category: family
+  shape: trial
+  situation: counsel
+  trait_affinity: [tr.pitiless, tr.meek, tr.industrious]
+  title_ru: "Первый урок"
+  text_ru: "Наставник жалуется: {a} убежал с урока на конюшню и третий день не открывает книги. Мальчик стоит перед вами, упрямо глядя в пол. Как поступит отец?"
+  chain: chn.court_tutor
+  chain_step: 2
+  actors:
+    - { key: a, role: heir, min_age: 7, max_age: 14 }
+  trigger:
+    chance_pct: 30
+    once: true
+    conditions:
+      - { kind: fired, event: ev.c_tutor_choice }
+  expires_days: 20
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Высечь — учение горько, плод сладок"
+      hint_ru: "Он запомнит урок — и розгу"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -1, class: long, reason_ru: "Отец высек меня за конюшню" }
+        - { kind: trait_xp, trait: tr.pitiless, amount: 5 }
+    - id: b
+      label_ru: "Сесть рядом и прочесть с ним страницу"
+      hint_ru: "Пример сильнее розги"
+      seals: [{ trait: tr.meek, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [forgive, duty]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "Отец сам читал со мной, когда я убежал с урока" }
+        - { kind: discord, amount: 5 }
+    - id: c
+      label_ru: "Пусть сбегает: король из книжника не выйдет"
+      hint_ru: "Наставник обидится"
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [faith.lax]
+      effects:
+        - { kind: opinion, of: a, amount: 10, years: 5 }
+        - { kind: piety, amount: -10 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_tutor_trial
+  kind: court
+  category: family
+  shape: trial
+  situation: ask
+  trait_affinity: [tr.straight, tr.bold, tr.timid]
+  title_ru: "Испытание наследника"
+  text_ru: "{a} просит доверить ему настоящее дело: рассудить тяжбу двух свободных о меже или повести дозор вдоль границы. Он ещё молод. Ошибка ударит по его имени — и по вашему."
+  chain: chn.court_tutor
+  chain_step: 3
+  actors:
+    - { key: a, role: heir, min_age: 13, max_age: 18 }
+  trigger:
+    chance_pct: 15
+    once: true
+    conditions:
+      - { kind: fired, event: ev.c_tutor_first_lesson }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Пусть судит тяжбу при вас"
+      hint_ru: "Суд учит мудрости"
+      seals: [{ trait: tr.straight, mode: in }]
+      tags: [truth]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: 1, class: long, reason_ru: "Отец позволил мне судить" }
+        - { kind: prestige, amount: 5 }
+    - id: b
+      label_ru: "Пусть ведёт дозор"
+      hint_ru: "Риск — школа воина"
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.timid, mode: against }]
+      tags: [war.fight]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: 2, class: long, reason_ru: "Отец доверил мне дозор" }
+        - { kind: discord, amount: 10 }
+    - id: c
+      label_ru: "Рано. Пусть ждёт"
+      hint_ru: "Безопасно; сын заскучает"
+      seals: [{ trait: tr.timid, mode: in }]
+      tags: [war.avoid]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -1, class: short, reason_ru: "Отец не верит в меня" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_tutor_graduation
+  kind: court
+  category: family
+  shape: ask
+  situation: thank
+  trait_affinity: [tr.openhanded, tr.miserly]
+  title_ru: "Ученик вырос"
+  text_ru: "{a} стал взрослым. Наставник приходит в последний раз: ученику больше нечему у него учиться. Старик просит одного — милости на старость, клочок земли у церкви. Наследник смотрит, как отец благодарит тех, кто ему служил."
+  chain: chn.court_tutor
+  chain_step: 4
+  actors:
+    - { key: a, role: heir, min_age: 16 }
+  trigger:
+    chance_pct: 20
+    once: true
+    conditions:
+      - { kind: fired, event: ev.c_tutor_trial }
+      - { kind: age_at_least, who: a, years: 16 }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Дать наставнику землю"
+      hint_ru: "Наследник запомнит щедрость"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
+      effects:
+        - { kind: gold, amount: -25 }
+        - { kind: memory, holder: a, subject: player, valence: 1, class: eternal, reason_ru: "Отец щедро отблагодарил моего наставника" }
+    - id: b
+      label_ru: "Поблагодарить словом: служба — долг"
+      hint_ru: "Казна цела; урок — другой"
+      seals: [{ trait: tr.miserly, mode: in }]
+      tags: [refuse.ask]
+      effects:
+        - { kind: trait_xp, trait: tr.miserly, amount: 5 }
+        - { kind: memory, holder: a, subject: player, valence: -1, class: long, reason_ru: "Отец не отблагодарил старого наставника" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+# ---------------------------------------------------------------- chn.court_rival — «Соперник при дворе» (3 шага)
+
+- id: ev.c_rival_boast
+  kind: court
+  category: court
+  shape: quarrel
+  situation: grudge
+  trait_affinity: [tr.straight, tr.meek, tr.bold]
+  title_ru: "Похвальба"
+  text_ru: "{a} хвалится при всём зале, что его род старше вашего и что в последнем походе он один удержал брод, пока король медлил. Тэны переглядываются. Смолчать — значит согласиться."
+  chain: chn.court_rival
+  chain_step: 1
+  actors:
+    - { key: a, role: ealdorman, trait: tr.haughty, min_age: 18 }
+  trigger:
+    chance_pct: 4
+    cooldown_years: 10
+    conditions:
+      - { kind: opinion_below, of: a, amount: 0 }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Ответить при всех, кто удержал брод на самом деле"
+      hint_ru: "Правда — острый нож"
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.meek, mode: against }]
+      tags: [truth, punish]
+      effects:
+        - { kind: thread, with: a, arc: rivals, tension: -20 }
+        - { kind: prestige, amount: 15 }
+    - id: b
+      label_ru: "Промолчать и улыбнуться"
+      hint_ru: "Пусть хвалится; мудрый помнит"
+      seals: [{ trait: tr.meek, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [forgive, humble]
+      effects:
+        - { kind: prestige, amount: -10 }
+        - { kind: discord, amount: 10 }
+    - id: c
+      label_ru: "Вызвать его на спор: кто первым убьёт вепря на охоте"
+      hint_ru: "Дело вместо слов"
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.irascible, mode: in }]
+      tags: [war.fight, punish]
+      effects:
+        - { kind: thread, with: a, arc: rivals, tension: -10 }
+        - { kind: health, amount: -5 }
+        - { kind: prestige, amount: 10 }
+    - id: d
+      label_ru: "Похвалить его при всех: пусть слава будет его"
+      hint_ru: "Только для смиренных: чужая похвальба не задевает"
+      only_trait: tr.modest
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [humble]
+      inner_ru: "Брод удержали. Неважно, чьё имя споют."
+      effects:
+        - { kind: prestige, amount: -10 }
+        - { kind: opinion, of: a, amount: 15, years: 5 }
+        - { kind: memory, holder: a, subject: player, valence: 1, class: long, reason_ru: "Король уступил мне славу при всех" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_rival_whispers
+  kind: court
+  category: court
+  shape: secret
+  situation: counsel
+  trait_affinity: [tr.sly, tr.straight, tr.bold]
+  title_ru: "Шёпот за спиной"
+  text_ru: "{b} приносит весть: {a} шлёт гонцов к соседям и ищет друзей среди элдорменов. Прямой измены нет — пока. {b} готов слушать и дальше, если король прикажет. Или спросить его самого?"
+  chain: chn.court_rival
+  chain_step: 2
+  actors:
+    - { key: a, role: ealdorman, min_age: 18 }
+    - { key: b, role: courtier, trait: tr.sly }
+  trigger:
+    chance_pct: 20
+    cooldown_years: 10
+    conditions:
+      - { kind: fired, event: ev.c_rival_boast }
+      - { kind: thread, with: a, arc: rivals, max_tension: 0 }
+  expires_days: 20
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Пусть слушает дальше"
+      hint_ru: "Знание — рычаг"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [deceive]
+      effects:
+        - { kind: secret, about: a, secret: plot, known_by: player }
+        - { kind: hook, holder: player, over: a, strength: weak, reason_ru: "Его письма соседям" }
+    - id: b
+      label_ru: "Позвать соперника и спросить в лицо"
+      hint_ru: "Открытый вопрос — открытый ответ"
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.bold, mode: in }]
+      tags: [truth, war.fight]
+      effects:
+        - { kind: thread, with: a, arc: rivals, tension: 10 }
+        - { kind: memory, holder: b, subject: player, valence: -1, class: short, reason_ru: "Король не захотел моих услуг" }
+    - id: c
+      label_ru: "Пригрозить всем, кто шлёт гонцов к соседям"
+      hint_ru: "Страх — тоже ответ"
+      seals: [{ trait: tr.irascible, mode: in }, { trait: tr.meek, mode: against }]
+      tags: [punish]
+      effects:
+        - { kind: prestige, amount: 10 }
+        - { kind: opinion, of: a, amount: -20, years: 10 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_rival_end
+  kind: court
+  category: court
+  shape: quarrel
+  situation: grudge
+  trait_affinity: [tr.clement, tr.meek, tr.pitiless]
+  title_ru: "Развязка"
+  text_ru: "Соперничество зашло далеко: {a} уже не скрывает неприязни, его люди ссорятся с вашими на торгу. Витан ждёт, что король положит этому конец — так или иначе."
+  chain: chn.court_rival
+  chain_step: 3
+  actors:
+    - { key: a, role: ealdorman, min_age: 18 }
+  trigger:
+    chance_pct: 15
+    cooldown_years: 10
+    conditions:
+      - { kind: fired, event: ev.c_rival_whispers }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Протянуть руку: мир и общая чаша"
+      hint_ru: "Побеждённый соперник — опасен, примирённый — полезен"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.meek, mode: in }]
+      tags: [mercy, forgive]
+      effects:
+        - { kind: thread, with: a, arc: rivals, tension: 40 }
+        - { kind: memory, holder: a, subject: player, valence: 2, class: long, reason_ru: "Король первым протянул мне руку" }
+    - id: b
+      label_ru: "Лишить его должности перед витаном"
+      hint_ru: "Порядок восстановлен; враг затаился"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -3, class: eternal, reason_ru: "Король опозорил меня перед витаном" }
+        - { kind: prestige, amount: 25 }
+    - id: c
+      label_ru: "Отослать его послом за море"
+      hint_ru: "Почётная ссылка"
+      seals: [{ trait: tr.sly, mode: in }]
+      tags: [deceive]
+      effects:
+        - { kind: leave_court, who: a }
+        - { kind: discord, amount: -10 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+# ---------------------------------------------------------------- chn.court_marriage — «Брак» (3 шага, 09 A.5.1)
+
+- id: ev.c_marriage_cold
+  kind: court
+  category: family
+  shape: quarrel
+  situation: grudge
+  trait_affinity: [tr.sociable, tr.openhanded, tr.solitary]
+  title_ru: "Холод в покоях"
+  text_ru: "Брак заключён ради союза, и это видно: {a} молчит за столом, вы — тоже. Служанки шепчутся. Союз держится на клятвах родичей, а не на сердцах. С чего начать — или не начинать вовсе?"
+  chain: chn.court_marriage
+  chain_step: 1
+  actors:
+    - { key: a, role: spouse }
+  trigger:
+    chance_pct: 8
+    once: true
+    conditions:
+      - { kind: opinion_below, of: a, amount: 20 }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Пригласить на прогулку верхом, без свиты"
+      hint_ru: "Первый шаг навстречу"
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.solitary, mode: against }]
+      tags: [social]
+      effects:
+        - { kind: thread, with: a, arc: marriage, tension: 15 }
+        - { kind: discord, amount: -5 }
+    - id: b
+      label_ru: "Подарить украшение из королевской казны"
+      hint_ru: "Дар говорит, когда слова не идут"
+      seals: [{ trait: tr.openhanded, mode: in }]
+      tags: [give.gift]
+      effects:
+        - { kind: gold, amount: -20 }
+        - { kind: thread, with: a, arc: marriage, tension: 10 }
+    - id: c
+      label_ru: "Брак — договор, не песня"
+      hint_ru: "Холодно, но честно"
+      seals: [{ trait: tr.solitary, mode: in }, { trait: tr.sociable, mode: against }]
+      tags: [solitude]
+      effects:
+        - { kind: thread, with: a, arc: marriage, tension: -10 }
+    - id: d
+      label_ru: "Сказать прямо, что гложет вас обоих"
+      hint_ru: "Только для прямодушных: правда больнее, но честнее"
+      only_trait: tr.straight
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.sly, mode: against }]
+      tags: [truth]
+      inner_ru: "Молчать дальше — значит лгать каждый день."
+      effects:
+        - { kind: thread, with: a, arc: marriage, tension: 15 }
+        - { kind: discord, amount: -5 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_marriage_trouble
+  kind: court
+  category: family
+  shape: grief
+  situation: grief
+  trait_affinity: [tr.clement, tr.industrious, tr.devout]
+  title_ru: "Общая беда"
+  text_ru: "Ребёнок слёг в горячке, лекари разводят руками. {a} не отходит от постели третью ночь. Дела ждут короля в зале: послы, жалобы, счёт податей. Где будет ваше место этой ночью?"
+  chain: chn.court_marriage
+  chain_step: 2
+  actors:
+    - { key: a, role: spouse }
+    - { key: b, role: child, max_age: 10 }
+  trigger:
+    chance_pct: 10
+    once: true
+    conditions:
+      - { kind: fired, event: ev.c_marriage_cold }
+  expires_days: 10
+  default_option: a
+  options:
+    - id: a
+      label_ru: "У постели ребёнка, рядом с супругом"
+      hint_ru: "Дела подождут"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.industrious, mode: against }]
+      tags: [mercy, ease]
+      effects:
+        - { kind: thread, with: a, arc: marriage, tension: 25 }
+        - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "В ночь, когда наш ребёнок горел в лихорадке, мы были вместе" }
+    - id: b
+      label_ru: "В зале: королевство не ждёт"
+      hint_ru: "Долг правителя"
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [duty, cruel]
+      effects:
+        - { kind: prestige, amount: 10 }
+        - { kind: memory, holder: a, subject: player, valence: -2, class: eternal, reason_ru: "Наш ребёнок горел, а король считал подати" }
+    - id: c
+      label_ru: "В церкви, на коленях до утра"
+      hint_ru: "Молитва за обоих"
+      seals: [{ trait: tr.devout, mode: in }]
+      tags: [faith.devout]
+      effects:
+        - { kind: piety, amount: 20 }
+        - { kind: thread, with: a, arc: marriage, tension: 10 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА] Исход болезни решает симуляция" }
+
+- id: ev.c_marriage_turn
+  kind: court
+  category: family
+  shape: ask
+  situation: ask
+  trait_affinity: [tr.modest, tr.haughty]
+  title_ru: "Согласие или отчуждение"
+  text_ru: "Годы брака сложились в одно: {a} или стал вам опорой, или чужим человеком под одной крышей. Сегодня {a} впервые сам просит о деле — доверить ему надзор за королевскими поместьями."
+  chain: chn.court_marriage
+  chain_step: 3
+  actors:
+    - { key: a, role: spouse }
+  trigger:
+    chance_pct: 10
+    once: true
+    conditions:
+      - { kind: fired, event: ev.c_marriage_trouble }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Доверить поместья"
+      hint_ru: "Совместное правление дома"
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [humble]
+      effects:
+        - { kind: thread, with: a, arc: marriage, tension: 20 }
+        - { kind: county_modifier, county: capital, modifier: development, amount: 3, months: 60 }
+    - id: b
+      label_ru: "Отказать: хозяйство — дело ривов"
+      hint_ru: "Порядок прежний; супруг отдалится"
+      seals: [{ trait: tr.haughty, mode: in }]
+      tags: [pride]
+      effects:
+        - { kind: thread, with: a, arc: marriage, tension: -20 }
+        - { kind: memory, holder: a, subject: player, valence: -1, class: long, reason_ru: "Король не доверил мне даже поместий" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+# ---------------------------------------------------------------- chn.court_church — «Правитель и церковь» (3 шага)
+
+- id: ev.c_church_tithe
+  kind: court
+  category: church
+  shape: ask
+  situation: ask
+  trait_affinity: [tr.devout, tr.haughty, tr.sly]
+  title_ru: "Корм с церковных земель"
+  text_ru: "{a} пришёл с жалобой: королевские ривы берут с церковных земель, освобождённых грамотой, корм для королевских людей и коней. Он требует вернуть и впредь не трогать. Казна и без того пуста."
+  chain: chn.court_church
+  chain_step: 1
+  actors:
+    - { key: a, role: bishop }
+  trigger:
+    chance_pct: 4
+    cooldown_years: 15
+    conditions:
+      - { kind: at_peace }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Вернуть церкви своё"
+      hint_ru: "Мир с епископом"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [faith.devout, give.gift]
+      effects:
+        - { kind: gold, amount: -30 }
+        - { kind: thread, with: a, arc: church, tension: 20 }
+    - id: b
+      label_ru: "Отказать: королевство защищает и церковь"
+      hint_ru: "Ривы довольны, епископ — нет"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [pride, faith.lax]
+      effects:
+        - { kind: gold, amount: 20 }
+        - { kind: thread, with: a, arc: church, tension: -25 }
+    - id: c
+      label_ru: "Вернуть половину и дать грамоту на впредь"
+      hint_ru: "Торг с Богом — тоже торг"
+      seals: [{ trait: tr.sly, mode: in }]
+      tags: [deceive]
+      effects:
+        - { kind: gold, amount: -10 }
+        - { kind: thread, with: a, arc: church, tension: 5 }
+    - id: d
+      label_ru: "Спросить, где в Писании сказано о корме"
+      hint_ru: "Только для сомневающихся: епископ запомнит вопрос"
+      only_trait: tr.doubter
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [faith.lax]
+      inner_ru: "Покажи мне строку — и я отдам корм."
+      effects:
+        - { kind: piety, amount: -10 }
+        - { kind: opinion, of: a, amount: -10, years: 5 }
+        - { kind: gold, amount: 15 }
+  claims:
+    - field: text_ru
+      value: "Обязанность кормить короля и его людей (feorm) и освобождения от неё в грамотах IX в. — обычная практика"
+      reliability: B
+      sources:
+        - { src: src.abels1998, locus: "гл. 1 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА] быт эпохи; в тексте не утверждается факт о конкретном лице" }
+
+- id: ev.c_church_threat
+  kind: court
+  category: church
+  shape: threat
+  situation: threat
+  trait_affinity: [tr.modest, tr.haughty, tr.sly]
+  title_ru: "Угроза епископа"
+  text_ru: "{a} не отступил. Теперь он говорит при клириках, что король, отнимающий у Бога, рискует не получить причастия, пока не покается. В народе уже шепчутся."
+  chain: chn.court_church
+  chain_step: 2
+  actors:
+    - { key: a, role: bishop }
+  trigger:
+    chance_pct: 30
+    cooldown_years: 15
+    conditions:
+      - { kind: chose, event: ev.c_church_tithe, option: b }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Покаяться и вернуть отнятое"
+      hint_ru: "Смирение короля"
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against, weight: big }]
+      tags: [humble]
+      effects:
+        - { kind: gold, amount: -40 }
+        - { kind: piety, amount: 30 }
+        - { kind: thread, with: a, arc: church, tension: 30 }
+    - id: b
+      label_ru: "Стоять на своём"
+      hint_ru: "Король не склоняется перед угрозой"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.devout, mode: against, weight: big }]
+      tags: [pride, faith.lax]
+      effects:
+        - { kind: piety, amount: -40 }
+        - { kind: prestige, amount: 20 }
+        - { kind: thread, with: a, arc: church, tension: -30 }
+    - id: c
+      label_ru: "Искать заступничества у архиепископа"
+      hint_ru: "Пусть церковь судит церковь"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [deceive]
+      effects:
+        - { kind: gold, amount: -20 }
+        - { kind: piety, amount: -5 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_church_end
+  kind: court
+  category: church
+  shape: trial
+  situation: threat
+  trait_affinity: [tr.bold, tr.devout]
+  title_ru: "Пасхальная месса"
+  text_ru: "Пасха. Весь двор в церкви. {a} служит мессу, и все ждут: подаст ли он королю причастие? Спор тянется уже год, и от этой минуты зависит, что скажут о короле в каждом приходе."
+  chain: chn.court_church
+  chain_step: 3
+  actors:
+    - { key: a, role: bishop }
+  trigger:
+    chance_pct: 50
+    cooldown_years: 15
+    conditions:
+      - { kind: chose, event: ev.c_church_threat, option: b }
+      - { kind: season, season: spring }
+  expires_days: 7
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Подойти к алтарю, как ни в чём не бывало"
+      hint_ru: "Пусть решает епископ — при всех"
+      seals: [{ trait: tr.bold, mode: in }]
+      tags: [war.fight]
+      effects:
+        - { kind: piety, amount: -10 }
+        - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король пришёл к алтарю, не покаявшись" }
+    - id: b
+      label_ru: "Пасть на колени перед всеми и уступить"
+      hint_ru: "Смирение у алтаря — сильный знак"
+      seals: [{ trait: tr.devout, mode: in, weight: big }, { trait: tr.haughty, mode: against }]
+      tags: [faith.devout, humble]
+      effects:
+        - { kind: piety, amount: 50 }
+        - { kind: thread, with: a, arc: church, tension: 40 }
+        - { kind: prestige, amount: -15 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+# ---------------------------------------------------------------- chn.court_ward — «Воспитанник» (3 шага)
+
+- id: ev.c_ward_arrives
+  kind: court
+  category: family
+  shape: choose_between
+  situation: greet
+  trait_affinity: [tr.clement, tr.sociable, tr.sly]
+  title_ru: "Чужой сын у очага"
+  text_ru: "{b} отдаёт вам на воспитание сына; мальчика зовут {a}. Таков обычай: мальчик будет расти при дворе, учиться служить и станет вам вернее родного. Но двор и так тесен, а ваш наследник ревнив."
+  chain: chn.court_ward
+  chain_step: 1
+  actors:
+    - { key: a, role: ward, max_age: 12 }
+    - { key: b, role: vassal }
+  trigger:
+    chance_pct: 6
+    once: true
+    conditions:
+      - { kind: at_peace }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Принять как родного"
+      hint_ru: "Узы воспитания крепче клятвы"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.sociable, mode: in }]
+      tags: [mercy, social]
+      effects:
+        - { kind: thread, with: a, arc: mentor, tension: 20 }
+        - { kind: opinion, of: b, amount: 20, years: 15 }
+    - id: b
+      label_ru: "Принять — и держать как залог верности отца"
+      hint_ru: "Рычаг над вассалом"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [deceive]
+      effects:
+        - { kind: hook, holder: player, over: b, strength: weak, reason_ru: "Его сын растёт при моём дворе" }
+        - { kind: thread, with: a, arc: mentor, tension: -5 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА] Воспитание чужих детей при дворе — обычай эпохи" }
+
+- id: ev.c_ward_fight
+  kind: court
+  category: family
+  shape: judge
+  situation: grudge
+  trait_affinity: [tr.haughty, tr.straight, tr.meek]
+  title_ru: "Драка во дворе"
+  text_ru: "Воспитанник {a} и ваш сын {b} подрались до крови. Каждый говорит, что начал другой. Отец воспитанника узнает обо всём в тот же день."
+  chain: chn.court_ward
+  chain_step: 2
+  actors:
+    - { key: a, role: ward, max_age: 16 }
+    - { key: b, role: child, max_age: 16 }
+  trigger:
+    chance_pct: 15
+    once: true
+    conditions:
+      - { kind: fired, event: ev.c_ward_arrives }
+  expires_days: 10
+  default_option: c
+  options:
+    - id: a
+      label_ru: "Наказать воспитанника"
+      hint_ru: "Своя кровь ближе"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [pride, deceive]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -2, class: eternal, reason_ru: "Меня наказали за драку с королевичем, не разобравшись" }
+    - id: b
+      label_ru: "Наказать сына"
+      hint_ru: "Гость под защитой хозяина"
+      seals: [{ trait: tr.straight, mode: in }]
+      tags: [truth]
+      effects:
+        - { kind: memory, holder: b, subject: player, valence: -1, class: long, reason_ru: "Отец встал на сторону чужого" }
+        - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "Король защитил меня, как родного" }
+    - id: c
+      label_ru: "Наказать обоих и заставить мириться"
+      hint_ru: "Пусть станут братьями"
+      seals: [{ trait: tr.meek, mode: in }]
+      tags: [forgive]
+      effects:
+        - { kind: memory, holder: a, subject: b, valence: 1, class: long, reason_ru: "Нас наказали вместе, и мы помирились" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_ward_grown
+  kind: court
+  category: family
+  shape: ask
+  situation: farewell
+  trait_affinity: [tr.openhanded, tr.haughty, tr.bold]
+  title_ru: "Воспитанник вырос"
+  text_ru: "{a} вырос при вашем дворе. Отец зовёт его домой, а сам он просит позволения остаться в вашей дружине. Отказать — обидеть юношу; согласиться — обидеть отца."
+  chain: chn.court_ward
+  chain_step: 3
+  actors:
+    - { key: a, role: ward, min_age: 16 }
+  trigger:
+    chance_pct: 20
+    once: true
+    conditions:
+      - { kind: fired, event: ev.c_ward_fight }
+      - { kind: age_at_least, who: a, years: 16 }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Отпустить к отцу с дарами"
+      hint_ru: "Друг при чужом дворе"
+      seals: [{ trait: tr.openhanded, mode: in }]
+      tags: [give.gift]
+      effects:
+        - { kind: gold, amount: -15 }
+        - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "Король отпустил меня домой с дарами, как сына" }
+    - id: b
+      label_ru: "Оставить в дружине"
+      hint_ru: "Верный меч, обиженный отец"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.bold, mode: in }]
+      tags: [pride, war.fight]
+      effects:
+        - { kind: thread, with: a, arc: sworn, tension: 20 }
+        - { kind: prestige, amount: 10 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+# ---------------------------------------------------------------- chn.court_sworn — «Побратимство» (3 шага, 09 A.5.1)
+
+- id: ev.c_sworn_night
+  kind: court
+  category: court
+  shape: secret
+  situation: counsel
+  trait_affinity: [tr.straight, tr.sociable, tr.solitary]
+  title_ru: "Ночной разговор"
+  text_ru: "Не спится. У очага сидит {a} — один из немногих, с кем вы говорите без титулов. Он спрашивает, правда ли король ничего не боится. Можно отшутиться — или сказать правду."
+  chain: chn.court_sworn
+  chain_step: 1
+  actors:
+    - { key: a, role: friend, min_age: 16, min_opinion: 20 }
+  trigger:
+    chance_pct: 5
+    cooldown_years: 20
+    conditions:
+      - { kind: discord_at_least, amount: 40 }
+  expires_days: 15
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Сказать правду о своих страхах"
+      hint_ru: "Доверие — дорогой дар"
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [truth, humble]
+      effects:
+        - { kind: discord, amount: -25 }
+        - { kind: thread, with: a, arc: sworn, tension: 20 }
+        - { kind: secret, about: player, secret: cowardice, known_by: a }
+    - id: b
+      label_ru: "Отшутиться и налить ему"
+      hint_ru: "Король есть король"
+      seals: [{ trait: tr.sociable, mode: in }]
+      tags: [social]
+      effects:
+        - { kind: discord, amount: -10 }
+    - id: c
+      label_ru: "Отослать его спать"
+      hint_ru: "Одиночество — королевская доля"
+      seals: [{ trait: tr.solitary, mode: in }, { trait: tr.sociable, mode: against }]
+      tags: [solitude]
+      effects:
+        - { kind: discord, amount: 5 }
+        - { kind: opinion, of: a, amount: -5, years: 2 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_sworn_danger
+  kind: court
+  category: court
+  shape: grief
+  situation: grief
+  trait_affinity: [tr.clement, tr.openhanded, tr.industrious]
+  title_ru: "Вепрь у ручья"
+  text_ru: "На охоте раненый вепрь бросился на вас из кустов. {a} встал между вами и зверем и получил клык в бедро. Теперь он лежит в лихорадке. Лекарь говорит: ногу, может, придётся отнять."
+  chain: chn.court_sworn
+  chain_step: 2
+  actors:
+    - { key: a, role: friend, min_age: 16 }
+  trigger:
+    chance_pct: 15
+    once: true
+    conditions:
+      - { kind: chose, event: ev.c_sworn_night, option: a }
+      - { kind: season, season: autumn }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Сидеть у его постели"
+      hint_ru: "Долг перед тем, кто закрыл собой"
+      seals: [{ trait: tr.clement, mode: in }]
+      tags: [mercy]
+      effects:
+        - { kind: thread, with: a, arc: sworn, tension: 25 }
+        - { kind: memory, holder: a, subject: player, valence: 3, class: eternal, reason_ru: "Король не отходил от меня, когда я лежал в лихорадке" }
+    - id: b
+      label_ru: "Дать ему землю и золото — и вернуться к делам"
+      hint_ru: "Щедро, но издалека"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [give.gift, duty]
+      effects:
+        - { kind: gold, amount: -40 }
+        - { kind: thread, with: a, arc: sworn, tension: 10 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА] Исход раны решает симуляция" }
+
+- id: ev.c_sworn_oath
+  kind: court
+  category: court
+  shape: trial
+  situation: accept
+  trait_affinity: [tr.straight, tr.sociable, tr.haughty]
+  title_ru: "Клятва на мече"
+  text_ru: "{a} поправился. Перед всем двором он просит позволения принести клятву: жить и умереть рядом с вами. В ответ вы можете дать свою — братскую. Такие клятвы не берут назад."
+  chain: chn.court_sworn
+  chain_step: 3
+  actors:
+    - { key: a, role: friend, min_age: 16 }
+  trigger:
+    chance_pct: 30
+    once: true
+    conditions:
+      - { kind: fired, event: ev.c_sworn_danger }
+      - { kind: thread, with: a, arc: sworn, min_tension: 30 }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Принести ответную клятву"
+      hint_ru: "Наперсник на всю жизнь; его смерть станет вашей раной"
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.sociable, mode: in }]
+      tags: [truth, social]
+      effects:
+        - { kind: thread, with: a, arc: sworn, tension: 30 }
+        - { kind: chronicle, text_ru: "Король принёс братскую клятву тому, кто спас его на охоте", weight: 2 }
+    - id: b
+      label_ru: "Принять его клятву, своей не давать"
+      hint_ru: "Король — над всеми"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      tags: [pride]
+      effects:
+        - { kind: thread, with: a, arc: liegeman, tension: 20 }
+        - { kind: memory, holder: a, subject: player, valence: -1, class: long, reason_ru: "Король не ответил мне клятвой на клятву" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+# ---------------------------------------------------------------- chn.court_secret — «Тайна» (3 шага)
+
+- id: ev.c_secret_rumour
+  kind: court
+  category: court
+  shape: secret
+  situation: counsel
+  trait_affinity: [tr.clement, tr.meek, tr.sly]
+  title_ru: "Слух из кухни"
+  text_ru: "Служанка, краснея, рассказывает вашему управителю: {a} по ночам уходит из дома к чужой жене. Управитель пришёл к вам: слух уже ползёт по двору. Знать — значит решать."
+  chain: chn.court_secret
+  chain_step: 1
+  actors:
+    - { key: a, role: courtier, min_age: 18 }
+  trigger:
+    chance_pct: 3
+    cooldown_years: 12
+    conditions:
+      - { kind: at_peace }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Запретить болтать и забыть"
+      hint_ru: "Чужой грех — не королевское дело"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.meek, mode: in }]
+      tags: [mercy, forgive]
+      effects:
+        - { kind: discord, amount: -5 }
+    - id: b
+      label_ru: "Запомнить — пригодится"
+      hint_ru: "Рычаг в рукаве"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [deceive]
+      effects:
+        - { kind: secret, about: a, secret: affair, known_by: player }
+        - { kind: hook, holder: player, over: a, strength: weak, reason_ru: "Я знаю, куда он ходит ночами" }
+    - id: c
+      label_ru: "Передать епископу — пусть наложит покаяние"
+      hint_ru: "Грех — дело церкви"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [faith.devout, cruel]
+      effects:
+        - { kind: piety, amount: 15 }
+        - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король выдал мой грех епископу" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_secret_plea
+  kind: court
+  category: court
+  shape: secret
+  situation: ask
+  trait_affinity: [tr.clement, tr.sly]
+  title_ru: "Просьба виноватого"
+  text_ru: "{a} знает, что вы знаете. Он приходит один, без свиты, и просит молчания. Взамен обещает служить, как никто, — и намекает, что сам слышал кое-что о людях при дворе."
+  chain: chn.court_secret
+  chain_step: 2
+  actors:
+    - { key: a, role: courtier, min_age: 18 }
+  trigger:
+    chance_pct: 25
+    cooldown_years: 12
+    conditions:
+      - { kind: chose, event: ev.c_secret_rumour, option: b }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Обещать молчание бескорыстно"
+      hint_ru: "Милость рождает верность — иногда"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.sly, mode: against }]
+      tags: [mercy, truth]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: 3, class: eternal, reason_ru: "Король сохранил мою тайну и ничего не попросил" }
+    - id: b
+      label_ru: "Принять его службу — и его слухи"
+      hint_ru: "Свой человек в шёпоте двора"
+      seals: [{ trait: tr.sly, mode: in }]
+      tags: [deceive]
+      effects:
+        - { kind: hook, holder: player, over: a, strength: strong, reason_ru: "Он служит мне ушами — за моё молчание" }
+        - { kind: integrity, amount: -3 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_secret_out
+  kind: court
+  category: court
+  shape: judge
+  situation: grief
+  trait_affinity: [tr.straight, tr.clement, tr.pitiless]
+  title_ru: "Тайна раскрыта"
+  text_ru: "Обманутый муж узнал всё и требует суда: {a} опозорил его дом. Двор ждёт, что скажет король, — а кто-то уже шепчет, что король знал давно."
+  chain: chn.court_secret
+  chain_step: 3
+  actors:
+    - { key: a, role: courtier, min_age: 18 }
+  trigger:
+    chance_pct: 15
+    cooldown_years: 12
+    conditions:
+      - { kind: fired, event: ev.c_secret_plea }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Назначить виру обманутому мужу"
+      hint_ru: "Закон: возмещение по чину"
+      seals: [{ trait: tr.straight, mode: in }]
+      tags: [truth]
+      effects:
+        - { kind: gold, amount: -10 }
+        - { kind: opinion, of: a, amount: -10, years: 5 }
+    - id: b
+      label_ru: "Заступиться за своего человека"
+      hint_ru: "Верность за верность"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [mercy, deceive]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "Король заступился за меня, когда все отвернулись" }
+        - { kind: prestige, amount: -15 }
+    - id: c
+      label_ru: "Изгнать виновного от двора"
+      hint_ru: "Чистый двор, обиженный слуга"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.devout, mode: in }]
+      tags: [cruel, faith.devout]
+      effects:
+        - { kind: leave_court, who: a }
+        - { kind: piety, amount: 10 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
