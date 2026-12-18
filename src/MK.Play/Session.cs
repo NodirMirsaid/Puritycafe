@@ -167,7 +167,27 @@ namespace MK.Play
             }
 
             string n = Loaded.Name(id);
-            return n.Length > 0 ? n : "безымянный";
+            return n.Length > 0 ? n : FallbackName(id);
+        }
+
+        // Пулы имён пакета кончаются около 1100 года, и у позже рождённых имени в мире нет. Хост показывает имя из этого
+        // списка по номеру слота. Это только подпись: в мир и в хеш оно не попадает [ИГРА].
+        private static readonly string[] FallbackMale =
+        {
+            "Эдгар", "Эдуард", "Эдмунд", "Альфред", "Освальд", "Годвин", "Гарольд", "Леофрик", "Вульфстан", "Эдвин",
+            "Ательстан", "Сигеберт", "Эльфрик", "Бритнот", "Оффа", "Кенред", "Эдви", "Этельвард", "Вигхард", "Осрик",
+        };
+
+        private static readonly string[] FallbackFemale =
+        {
+            "Эдит", "Годгифу", "Эльфгифу", "Этельфледа", "Эадгифу", "Вульфрун", "Эльфлед", "Леофгифу", "Эльфрида", "Хильда",
+        };
+
+        private string FallbackName(CharacterId id)
+        {
+            bool female = (World.Characters.Get(id).Flags & CharacterFlags.Female) != 0;
+            string[] pool = female ? FallbackFemale : FallbackMale;
+            return pool[(int)((uint)id.Index % (uint)pool.Length)];
         }
 
         /// <summary>Display name of a title.</summary>
