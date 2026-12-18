@@ -1,3 +1,4 @@
+using MK.Sim.Life;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Core.Hashing;
@@ -283,6 +284,21 @@ public class AttackTests
         Logic(y).FightRaid(y.W, 0, y.A2, deaths);
         Assert.Empty(y.W.Wars.Ext.Attack.Battles);
         Assert.Single(y.W.Wars.Log.Battles);
+    }
+
+    [Fact]
+    public void BuyPeace_WithADeadLeader_IsRefused_AndGivesNoRulerEntryBack()
+    {
+        // play/fix (mk-sim 50 y, seed 46: INV-DEADLINK): the defender died this month, the war is not cleaned yet.
+        var x = WarWorld.Build();
+        x.W.EnsureRuler(x.A).Gold = Fx.FromInt(5000);
+        WarId war = WarDiplomacy.Declare(x.W, TestPaths.Balance, R, x.B, CasusBelli.GreatHost, x.TA1, x.A);
+        x.W.Date = x.W.Date.AddDays(400);
+        WarExt ext = Logic(x);
+        LifeRules.Kill(x.W, x.A, x.W.Date, LifeEventKind.Death, null);
+        x.W.Rulers.Remove(x.A);
+        Assert.Equal("a war leader is dead", ext.CheckBuyPeace(x.W, x.A, war));
+        Assert.False(x.W.Rulers.Contains(x.A));
     }
 
     [Fact]

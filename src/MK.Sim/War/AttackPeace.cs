@@ -82,6 +82,13 @@ namespace MK.Sim.War
                 return "peace is bought only from the Great Army by the defender";
             }
 
+            // play/fix (INV-DEADLINK, mk-sim seed 46): a war whose leader died this month lives until the war pass
+            // ends it; EnsureRuler below would give the dead leader a ruler entry again.
+            if (!MK.Sim.Life.LifeRules.IsLiving(world, author) || !MK.Sim.Life.LifeRules.IsLiving(world, w.Attacker))
+            {
+                return "a war leader is dead";
+            }
+
             int months = (world.Date - w.Started) / 30;
             if (months < Atk.BuyPeaceMinMonths && WarDiplomacy.ScoreFor(world, _rules, war, WarSide.Attacker) <= Fx.Zero)
             {
