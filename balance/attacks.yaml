@@ -119,7 +119,7 @@ great_host:                              # 16 §2.8: ИИ Великого во�
   chronicle_only: 1                      # исторические узлы действуют только в «Летописи»
   leader_dynasty: dyn.uimair             # вожди войска — род Ивара (ASC 878 [B]: Ивар и Хальфдан — братья)
   composition: {spearmen: 1600, heavy_infantry: 600, archers: 400, light_cavalry: 400, heavy_cavalry: 0, siege_engines: 0}   # ≈ 3 000 [оценка; историки спорят о численности, B/C]
-  replenish_per_month: 0.05              # [оценка] пополнение вне войны
+  replenish_per_month: 0.09              # [оценка] пополнение вне войны; play/fix: ×1,8 — «великое летнее войско» (ASC 871 [A]) приходит к весне
   node_weight: 3                         # Ценность цели × 3 в окне узла; к 1 линейно за 2 года вне окна
   node_window_years: 2
   reach_days: 90                         # [оценка] радиус выбора державы-цели от стана

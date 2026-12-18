@@ -38,6 +38,14 @@ public class AttackTests
 
     private static RaidRow Raid(WarWorld x) => x.W.Wars.Ext.Raids[0];
 
+    // Ages the raid past the «Слух» days (V-07): from then on it can be «Замечены» by distance.
+    private static void PastRumor(WarWorld x)
+    {
+        RaidRow r = x.W.Wars.Ext.Raids[0];
+        r.Began = r.Began.AddDays(-Atk.RumorDays);
+        x.W.Wars.Ext.Raids[0] = r;
+    }
+
     private static void Day(WarWorld x)
     {
         x.W.Date = x.W.Date.AddDays(1);
@@ -155,6 +163,12 @@ public class AttackTests
 
         x.W.Armies.Get(army).Location = x.B1;
         Day(x);
+
+        // V-07 (play/fix): a raid next to the realm is still a «Слух» for its first days.
+        Assert.True(Atk.RumorDays > 0);
+        Assert.Equal(AlertStage.Rumor, Raid(x).Stage);
+        PastRumor(x);
+        Day(x);
         Assert.Equal(AlertStage.Spotted, Raid(x).Stage);
         Assert.Equal(1, Count(x, WarEventKind.RaidSpotted));
         alerts = WarThreats.Alerts(x.W, x.A);
@@ -183,6 +197,7 @@ public class AttackTests
         x.W.Armies.Get(army).Location = x.B1;
         var cmd = new RaiseLocalLevyCommand(x.A, x.A2);
         Assert.NotNull(cmd.Validate(x.W, TestPaths.Balance)); // not spotted yet
+        PastRumor(x);
         Logic(x).RaidDaily(x.W);
         Assert.Equal(AlertStage.Spotted, Raid(x).Stage);
 

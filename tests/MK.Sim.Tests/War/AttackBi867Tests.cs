@@ -86,6 +86,32 @@ public class AttackBi867Tests
         Assert.Contains(w.Wars.Log.Events, e => e.Kind == WarEventKind.HostTarget);
     }
 
+    /// <summary>
+    /// play/fix (V-12): the British kingdoms (welsh, cornish, cumbric rulers) start with the tribal government, so Wessex can
+    /// «Покорить» Гвент without a 27-month claim; English rulers stay feudal.
+    /// </summary>
+    [Fact]
+    public void BritishKingdoms_StartTribal_EnglishFeudal()
+    {
+        Simulation sim = Sim(867, out World w);
+        Assert.NotNull(sim);
+        int welsh = MK.Content.Validation.ReferenceData.Cultures.ToList().IndexOf("welsh") + 1;
+        Assert.True(welsh > 0);
+        int seen = 0;
+        foreach (CharacterId r in w.Rulers)
+        {
+            if (w.Characters.Get(r).Culture == welsh && w.Characters.Get(r).IsAlive)
+            {
+                Assert.Equal("tribal", TestPaths.Balance.Government(w.Rulers.Get(r).Government).Id);
+                seen++;
+            }
+        }
+
+        Assert.True(seen > 0, "welsh rulers");
+        CharacterId wessex = WarQueries.TopLiege(w, WarQueries.CountyHolder(w, Rivers.Resolve(w, "cty.winchester")));
+        Assert.Equal("feudal", TestPaths.Balance.Government(w.Rulers.Get(wessex).Government).Id);
+    }
+
     [Fact]
     public void GreatArmy_IsOffOutsideTheChronicle()
     {

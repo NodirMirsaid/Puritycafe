@@ -303,9 +303,6 @@ namespace MK.Sim.War
 
         // play/fix [ИГРА] (ASC 876 [A]: the host swore peace and broke it): in the Chronicle a war truce does not hold against
         // the realm whose camp of the chronicle begins this year; peace bought with silver (Danegeld, «Мир с войском») still does.
-        /// <summary>dbg</summary>
-        public static readonly List<string> Dbg = new List<string>();
-
         private bool CampBreaksTruce(World world, CharacterId leader, CharacterId realm)
         {
             if (!world.Wars.ChronicleMode)
@@ -366,7 +363,6 @@ namespace MK.Sim.War
             for (int i = 0; i < _leaders.Count; i++)
             {
                 CharacterId t = _leaders[i];
-                Dbg.Add(world.Date + " cand " + t.Packed + " truce=" + world.Wars.HasTruce(leader, t, world.Date) + " breaks=" + CampBreaksTruce(world, leader, t));
                 if (t == leader || WarQueries.InRealmOf(world, t, leader) || (world.Wars.HasTruce(leader, t, world.Date) && !CampBreaksTruce(world, leader, t)))
                 {
                     continue;
@@ -403,7 +399,6 @@ namespace MK.Sim.War
                 Rng rng = Rng.For(world.Seed, StreamHost, world.Date.Days.ToUlong(), t.Packed);
                 Fx jitter = Fx.FromRatio(9, 10) + (rng.NextFx01() * Fx.FromRatio(2, 10));
                 Fx value = loot * odds * weight * jitter;
-                Dbg.Add("   loot=" + loot + " odds=" + odds + " w=" + weight + " v=" + value);
                 if (DiscountedRealm(world, leader, t))
                 {
                     // A realm that bought peace three times is worth half for the discount years ([ИГРА]).

@@ -128,7 +128,9 @@ namespace MK.Sim.War
                 v += Atk.AcceptNoTarget;
             }
 
-            if (world.Date.Month < Atk.SeasonFrom || world.Date.Month > Atk.SeasonUntil)
+            // play/fix [ИГРА]: a host that came late in the season winters in its camp (Рединг, зима 870/871, ASC 871 [A])
+            // instead of taking peace in its first winter month; the winter bonus needs four months of war.
+            if ((world.Date.Month < Atk.SeasonFrom || world.Date.Month > Atk.SeasonUntil) && world.Date - w.Started >= 120)
             {
                 v += Atk.AcceptWinter;
             }

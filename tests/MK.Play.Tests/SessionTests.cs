@@ -76,14 +76,13 @@ public class SessionTests
     [Fact]
     public void DeclareRaiseMoveSaveLoadKeepsHash()
     {
-        // 867: Wessex has no lawful war at the start (05 §15.5); the road is a claim (27 months), then a war by claim.
+        // 867 (play/fix, V-12): the Welsh kingdoms are tribal, so Wessex can «Покорить» Гвент at once — no 27-month claim.
         Session s = NewGame();
-        Assert.Equal(string.Empty, FirstDeclarable(s, out _));
-        Assert.Contains("queued", s.Submit("{\"kind\":\"prepare_claim\",\"title\":\"cty.gwent\"}"));
-        AdvanceThrough(s, 30 * 28 + 2);
-        string target = FirstDeclarable(s, out string cb);
-        Assert.Equal("cty.gwent", target);
-        Assert.Equal("Claim", cb);
+        Assert.NotEqual(string.Empty, FirstDeclarable(s, out _));
+        Match gwent = Regex.Match(s.Query("county", "{\"id\":\"cty.gwent\"}"), "\\{\"cb\":\"(\\w+)\",\"cbName\":\"[^\"]*\",\"target\":\"([^\"]+)\",\"targetName\":\"[^\"]*\",\"ok\":true");
+        Assert.True(gwent.Success, "no war on Gwent at the start");
+        string cb = gwent.Groups[1].Value;
+        string target = gwent.Groups[2].Value;
         string d = s.Submit("{\"kind\":\"declare_war\",\"cb\":\"" + cb + "\",\"target\":\"" + target + "\"}");
         Assert.Contains("queued", d);
         s.Advance(1);
