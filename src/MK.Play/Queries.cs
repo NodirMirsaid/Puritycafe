@@ -610,7 +610,8 @@ namespace MK.Play
                 key = string.Empty;
             }
 
-            string culture = c.Culture < MK.Content.Validation.ReferenceData.Cultures.Count ? MK.Content.Validation.ReferenceData.Cultures[c.Culture] : string.Empty;
+            // Culture is 1-based in the world (0 = none): WorldLoader stores index + 1.
+            string culture = c.Culture >= 1 && c.Culture <= MK.Content.Validation.ReferenceData.Cultures.Count ? MK.Content.Validation.ReferenceData.Cultures[c.Culture - 1] : string.Empty;
             o.Prop("key", key.Length > 0 ? key : null).Prop("culture", culture).Prop("house", c.House.IsNone ? null : H(c.House.Packed))
                 .Prop("father", c.Father.IsNone ? null : H(c.Father.Packed)).Prop("mother", c.Mother.IsNone ? null : H(c.Mother.Packed))
                 .Prop("married", !c.PrimarySpouse.IsNone).Prop("ruler", World.Rulers.Contains(id));

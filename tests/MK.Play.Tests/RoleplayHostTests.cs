@@ -85,3 +85,44 @@ public class RoleplayHostTests
         Assert.Equal(Field(s.State(), "hash"), Field(t.State(), "hash"));
     }
 }
+
+/// <summary>The role-play voice of rp/integ: memories in their own words, annals in prose and in date order inside a year.</summary>
+public class RoleplayVoiceTests
+{
+    [Fact]
+    public void MemoriesSpeakInTheirOwnWordsAndAnnalsReadInOrder()
+    {
+        Session s = SessionTests.NewGame();
+        // «Второй после короля» opens at once; the first option names Alfred «вторым» and Alfred remembers it in his own words.
+        s.Advance(60);
+        string open = s.Query("events", "{}");
+        Match first = Regex.Match(open, "\"instance\":(\\d+),\"eventId\":\"ev\\.p_secundarius_867\"");
+        Assert.True(first.Success, "the opening Весть is open");
+        Assert.Contains("queued", s.Submit("{\"kind\":\"choose_event_option\",\"instance\":" + first.Groups[1].Value + ",\"option\":0}"));
+        s.Advance(30);
+        Assert.Contains("\"culture\":\"anglo_saxon\"", s.Query("rp.court_circle", "{}"));
+
+        string circle = s.Query("rp.court_circle", "{}");
+        bool quoted = false;
+        foreach (Match m in Regex.Matches(circle, "\"id\":\"([^\"]+)\""))
+        {
+            string op = s.Query("rp.opinion", "{\"a\":\"" + m.Groups[1].Value + "\"}");
+            quoted |= Regex.IsMatch(op, "\"textRu\":\"Помнит: в \\d+ — «");
+        }
+
+        Assert.True(quoted, "a memory from a Весть is told by its reason_ru");
+
+        string annals = s.Query("rp.annals", "{}");
+        Assert.DoesNotContain("Второй после короля:", annals);
+        Assert.Contains("\"lowerFirst\":", annals);
+        foreach (Match y in Regex.Matches(annals, "\"lines\":\\[(.*?)\\]\\}"))
+        {
+            string last = string.Empty;
+            foreach (Match d in Regex.Matches(y.Groups[1].Value, "\"date\":\"([^\"]+)\""))
+            {
+                Assert.True(string.CompareOrdinal(last, d.Groups[1].Value) <= 0, "lines of a year go in date order: " + last + " then " + d.Groups[1].Value);
+                last = d.Groups[1].Value;
+            }
+        }
+    }
+}
