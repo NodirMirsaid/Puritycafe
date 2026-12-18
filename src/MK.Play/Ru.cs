@@ -167,6 +167,11 @@ namespace MK.Play
                 return string.Empty;
             }
 
+            if (reason!.StartsWith("rp.", StringComparison.Ordinal))
+            {
+                return Session.RpReasonRu(reason);
+            }
+
             for (int i = 0; i < Reasons.Length; i++)
             {
                 if (reason!.StartsWith(Reasons[i].Key, StringComparison.Ordinal))

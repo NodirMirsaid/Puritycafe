@@ -239,15 +239,15 @@ namespace MK.Sim.Roleplay
             SchemeRow? s = SchemeSystem.Find(world, Scheme);
             if (s == null || s.Owner != Author)
             {
-                return "rp.target_invalid: no own scheme " + N(Scheme);
+                return "rp.not_owner: no own scheme " + N(Scheme);
             }
 
             if (Choice < SchemeSystem.Hasten || Choice > SchemeSystem.Abandon)
             {
-                return "rp.target_invalid: bad choice";
+                return "rp.no_decision_pending: bad choice";
             }
 
-            return s.Midpoint == 1 || Choice == SchemeSystem.Abandon ? null : "rp.cooldown: no decision is due";
+            return s.Midpoint == 1 || Choice == SchemeSystem.Abandon ? null : "rp.no_decision_pending: no decision is due";
         }
 
         /// <inheritdoc/>
@@ -294,15 +294,15 @@ namespace MK.Sim.Roleplay
             SecretRow? s = Secrets.Find(world, Secret);
             if (s == null || !s.IsKnownBy(Author) || s.Revealed)
             {
-                return "rp.target_invalid: the secret is not known to the author";
+                return "rp.not_known: the secret is not known to the author";
             }
 
             if (s.Decision != 0)
             {
-                return "rp.cooldown: already decided";
+                return "rp.already_decided: already decided";
             }
 
-            return Choice < Secrets.Hold || Choice > Secrets.Keep ? "rp.target_invalid: bad choice" : null;
+            return Choice < Secrets.Hold || Choice > Secrets.Keep ? "rp.not_known: bad choice" : null;
         }
 
         /// <inheritdoc/>
@@ -393,7 +393,7 @@ namespace MK.Sim.Roleplay
 
         /// <inheritdoc/>
         protected override string? Check(World world, BalanceTables balance)
-            => RoleplayCommandRules.CheckChild(world, Author, Child) ?? (Array.IndexOf(Education.Focuses, Focus) < 0 ? "rp.target_invalid: unknown focus" : null);
+            => RoleplayCommandRules.CheckChild(world, Author, Child) ?? (Array.IndexOf(Education.Focuses, Focus) < 0 ? "rp.unknown_kind: unknown focus" : null);
 
         /// <inheritdoc/>
         public override void Apply(World world, BalanceTables balance) => Education.SetFocus(world, Child, Array.IndexOf(Education.Focuses, Focus));
@@ -441,12 +441,23 @@ namespace MK.Sim.Roleplay
         {
             if (Array.IndexOf(Purposes, Purpose) < 0)
             {
-                return "rp.unknown_kind: unknown purpose";
+                return "rp.purpose_forbidden: unknown purpose";
             }
 
-            if (!Rp.Living(world, Over) || Secrets.Usable(world, Author, Over) == null)
+            HookRow? hook = Rp.Living(world, Over) ? world.Roleplay.HookOf(Author, Over) : null;
+            if (hook == null)
             {
-                return "rp.no_hook: no usable hook over " + Id(Over);
+                return "rp.no_hook: no hook over " + Id(Over);
+            }
+
+            if (Secrets.Usable(world, Author, Over) == null)
+            {
+                return "rp.hook_cooldown: the hook was used recently";
+            }
+
+            if (!hook.Strong && (Purpose == "marry" || Purpose == "yield_claim"))
+            {
+                return "rp.purpose_forbidden: a favour is not enough for this";
             }
 
             switch (Purpose)
@@ -456,19 +467,19 @@ namespace MK.Sim.Roleplay
                     CharacterId spouse = CharacterId.FromPacked(Arg);
                     if (!Rp.Living(world, spouse))
                     {
-                        return "rp.target_invalid: no such spouse";
+                        return "rp.purpose_forbidden: no such spouse";
                     }
 
                     string? why = MarriageRules.CheckCouple(world, Over, spouse);
-                    return why == null ? null : "rp.target_invalid: " + why;
+                    return why == null ? null : "rp.purpose_forbidden: " + why;
                 }
 
                 case "join_war":
-                    return HasWar(world) ? null : "rp.target_invalid: no war to join";
+                    return HasWar(world) ? null : "rp.purpose_forbidden: no war to join";
                 case "leave_plot":
-                    return PlotOf(world) == null ? "rp.target_invalid: no plot against the author" : null;
+                    return PlotOf(world) == null ? "rp.purpose_forbidden: no plot against the author" : null;
                 case "yield_claim":
-                    return ClaimIndex(world) < 0 ? "rp.target_invalid: no claim on the author's titles" : null;
+                    return ClaimIndex(world) < 0 ? "rp.purpose_forbidden: no claim on the author's titles" : null;
                 default:
                     return null;
             }
@@ -584,15 +595,20 @@ namespace MK.Sim.Roleplay
         /// <summary>A child of the author's house under 16 (the author is the parent or the head ruling the house).</summary>
         public static string? CheckChild(World w, CharacterId author, CharacterId child)
         {
-            if (!Rp.Living(w, child) || Rp.Age(w, child) >= 16)
+            if (!Rp.Living(w, child))
             {
-                return "rp.target_invalid: not a child";
+                return "rp.not_child_of_house: no such child";
+            }
+
+            if (Rp.Age(w, child) >= 16)
+            {
+                return "rp.age: already of age";
             }
 
             ref CharacterRow c = ref w.Characters.Get(child);
             ref CharacterRow a = ref w.Characters.Get(author);
             bool own = c.Father == author || c.Mother == author || (!a.House.IsNone && c.House == a.House && (a.Flags & CharacterFlags.Ruler) != 0);
-            return own ? null : "rp.target_invalid: the child is not of the author's house";
+            return own ? null : "rp.not_child_of_house: the child is not of the author's house";
         }
     }
 
