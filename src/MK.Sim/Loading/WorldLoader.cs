@@ -397,6 +397,26 @@ namespace MK.Sim.Loading
                 return null;
             }
 
+            /// <summary>Rng stream of the start skill spread (play/fix, AC-P-11: candidates must differ).</summary>
+            public const ulong StreamSkill = 0x53544152_534B494CUL;
+
+            /// <summary>
+            /// [ИГРА] play/fix: the content carries no skills yet (RP-01), so each start character gets
+            /// base ± spread in diplomacy, stewardship, intrigue and learning, drawn from Rng(seed, StreamSkill, key(id), skill) — no clocks, no order dependence.
+            /// </summary>
+            private byte Skill(byte basis, string id, int which)
+            {
+                int spread = _start.CharacterSkillSpread;
+                if (spread <= 0)
+                {
+                    return basis;
+                }
+
+                var rng = Rng.For(_w.Seed, StreamSkill, Key(id), (ulong)which);
+                int v = basis + rng.NextInt(-spread, spread + 1);
+                return (byte)(v < 0 ? 0 : v);
+            }
+
             private void CreateCharacters()
             {
                 byte skill = (byte)_start.CharacterSkill;
@@ -427,11 +447,11 @@ namespace MK.Sim.Loading
                         House = HouseOf(c),
                         Faith = IndexOf(ReferenceData.Faiths, c.Faith),
                         Culture = IndexOf(ReferenceData.Cultures, c.Culture),
-                        Diplomacy = skill,
-                        Martial = skill,
-                        Stewardship = skill,
-                        Intrigue = skill,
-                        Learning = skill,
+                        Diplomacy = Skill(skill, c.Id, 0),
+                        Martial = skill, // martial and prowess stay equal: the war balance (AC-P-32) is tuned on them
+                        Stewardship = Skill(skill, c.Id, 2),
+                        Intrigue = Skill(skill, c.Id, 3),
+                        Learning = Skill(skill, c.Id, 4),
                         Prowess = skill,
                     };
 

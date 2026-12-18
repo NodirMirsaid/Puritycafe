@@ -34,6 +34,9 @@ namespace MK.Sim.Balance
         /// <summary>Placeholder value of all six skills until the content carries skills (trait_basis, RP-01).</summary>
         public int CharacterSkill { get; set; }
 
+        /// <summary>play/fix [ИГРА]: half-width of the per-character skill spread around <see cref="CharacterSkill"/> (0 = all equal).</summary>
+        public int CharacterSkillSpread { get; set; }
+
         /// <summary>Placeholder health of a living character, 0..10.</summary>
         public int CharacterHealth { get; set; }
 
@@ -235,6 +238,7 @@ namespace MK.Sim.Balance
 
             Map character = root.Sub("character");
             r.CharacterSkill = character.Int("skill", 0, 30);
+            r.CharacterSkillSpread = character.Has("skill_spread") ? character.Int("skill_spread", 0, 10) : 0;
             r.CharacterHealth = character.Int("health", 0, 10);
             r.CharacterFertility = character.Int("fertility", 0, 100);
             character.Done();

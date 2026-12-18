@@ -87,6 +87,34 @@ public class AttackBi867Tests
     }
 
     /// <summary>
+    /// play/fix (AC-P-11): start characters no longer all carry «умение 5» — the four peaceful skills spread ±3 around the
+    /// start value, by Rng(seed, character, skill); martial and prowess stay equal; the same seed gives the same skills.
+    /// </summary>
+    [Fact]
+    public void StartSkills_Spread_Deterministically()
+    {
+        Sim(867, out World a);
+        Sim(867, out World b);
+        Sim(868, out World c);
+        var stewardship = new System.Collections.Generic.SortedSet<int>();
+        int differs = 0;
+        foreach (CharacterId id in a.Characters)
+        {
+            ref CharacterRow x = ref a.Characters.Get(id);
+            stewardship.Add(x.Stewardship);
+            Assert.InRange(x.Stewardship, 2, 8);
+            Assert.Equal(5, x.Martial);
+            Assert.Equal(5, x.Prowess);
+            Assert.Equal(x.Stewardship, b.Characters.Get(id).Stewardship);
+            Assert.Equal(x.Diplomacy, b.Characters.Get(id).Diplomacy);
+            differs += c.Characters.Contains(id) && c.Characters.Get(id).Stewardship != x.Stewardship ? 1 : 0;
+        }
+
+        Assert.True(stewardship.Count >= 5, "stewardship values: " + string.Join(",", stewardship));
+        Assert.True(differs > 0, "another seed draws other skills");
+    }
+
+    /// <summary>
     /// play/fix (V-12): the British kingdoms (welsh, cornish, cumbric rulers) start with the tribal government, so Wessex can
     /// «Покорить» Гвент without a 27-month claim; English rulers stay feudal.
     /// </summary>
