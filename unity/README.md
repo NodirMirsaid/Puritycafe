@@ -11,6 +11,8 @@
 | `MK.Core` | `src/MK.Core/MK.Core.asmdef` | — | `true` |
 | `MK.Content` | `src/MK.Content/MK.Content.asmdef` | `MK.Core`, `YamlDotNet.dll` | `true` |
 | `MK.Sim` | `src/MK.Sim/MK.Sim.asmdef` | `MK.Core`, `MK.Content`, `YamlDotNet.dll` | `true` |
+| `MK.Play` | `src/MK.Play/MK.Play.asmdef` | `MK.Core`, `MK.Content`, `MK.Sim`, `YamlDotNet.dll` | `true` |
+| `MK.Web` | `src/MK.Web/MK.Web.asmdef` | `MK.Play`; только для браузера (WASM), в Unity не компилируется: `defineConstraints: MK_WEB_HOST` | `true` |
 
 - **`noEngineReferences: true`** запрещает сборкам ссылаться на `UnityEngine` и `UnityEditor`. Попытка использовать API движка в ядре — ошибка компиляции в Unity. В `dotnet` то же правило проверяет тест `DeterminismGuardTests` (07 ADR-02).
 - **`.asmdef` лежат рядом с `.csproj`.** `dotnet build` игнорирует `.asmdef`, а Unity не компилирует `.csproj` и `Directory.Build.props` (импортирует их как обычные файлы). Выход сборки `dotnet` пишется в `artifacts/` (`UseArtifactsOutput`). Поэтому в `src/` нет `bin/` и `obj/`, которые Unity импортировала бы как ассеты.
