@@ -1533,10 +1533,207 @@ P0 — эпизоды E1, E2, E3, E5, E6, E8–E11, E14, E21 (11 штук, вс�
 | Бит | Код | Что | Открывается |
 |---|---|---|---|
 | 18 | `rp_core` | Нравы, печати и трещины, Разлад, Цельность, Зарок, окно разговора, Летопись рода | Старт (всегда открыт) |
-| 19 | `rp_actions` | Лист S19 и личные действия | После первой ответов на 2 Вести с актёрами или на 15-й минуте (что раньше) |
+| 19 | `rp_actions` | Лист S19 и личные действия | После ответов на 2 Вести с актёрами или на 15-й минуте (что раньше) |
 | 20 | `rp_court` | Режиссёр Вестей двора | Старт (в окне погружения — темп §8.5) |
 | 21 | `rp_family` | Воспитатель, фокус, Вести воспитания | Первый ребёнок дома ≥ 6 лет или воцарение второго правителя |
 | 15 | `intrigue` (есть в `15`) | Замыслы S21, Тайны, Узда и Услуга | **Раньше, чем в `15`:** первый раскрытый замысел ИИ, первая найденная Тайна или второй правитель |
 
 Автоуправление (`15` §3.2) для закрытых ролевых систем: до `rp_family` воспитатель назначается автоматически лучшим кандидатом с объяснением в Летописи; до `intrigue` ИИ не запускает враждебных замыслов против игрока.
+
+---
+
+## 14. Архитектура: `MK.Sim.Roleplay`, движок Вестей, API хоста
+
+### 14.1. Модуль и файлы
+
+| Путь | Что |
+|---|---|
+| `src/MK.Sim/Roleplay/RoleplayState.cs` | Корень состояния (тег хеша 16) и все таблицы §14.2 |
+| `src/MK.Sim/Roleplay/TraitCatalog.cs` | Скомпилированный каталог нравов из `personality.yaml`: пары, мерила веры и культуры (§3.4), теги «в нраве / против» (§3.2), веса ИИ (§3.7). Статическое содержимое, не в хеше, с `Checksum` |
+| `src/MK.Sim/Roleplay/ActTags.cs` | Теги поступков, разметка команд шины (§3.6), расчёт цены поступка `ActCost` |
+| `src/MK.Sim/Roleplay/StressSystem.cs` | Разлад, Надрыв, Отдушины, Цельность, перелом характера |
+| `src/MK.Sim/Roleplay/VowSystem.cs` | Зароки и вехи (условия — словарь Вестей) |
+| `src/MK.Sim/Roleplay/MemoryTable.cs` | Зарубки: добавление с бюджетом, затухание, наследование |
+| `src/MK.Sim/Roleplay/BondTable.cs` | Нити и Натяжение, дуги |
+| `src/MK.Sim/Roleplay/RoleplayOpinion.cs` | `Explain(world, a, b)` — расположение с причинами (§5.1) |
+| `src/MK.Sim/Roleplay/Interactions.cs` | Личные действия, прогноз согласия (§6) |
+| `src/MK.Sim/Roleplay/SchemeSystem.cs`, `Secrets.cs`, `Hooks.cs` | §7 |
+| `src/MK.Sim/Roleplay/CourtEventDirector.cs` | Режиссёр Вестей двора (§8.5), связывание актёров |
+| `src/MK.Sim/Roleplay/Education.cs` | Детский нрав, веса, совершеннолетие (§9) |
+| `src/MK.Sim/Roleplay/RoleplayAi.cs` | Личные ходы ИИ, профили, `NegotiationTraits` (§10) |
+| `src/MK.Sim/Commands/RoleplayCommands.cs` | Команды 49–57 (§14.6) и кодек |
+| `src/MK.Sim/Views/RoleplayViews.cs`, `Views/Annals.cs`, `Views/Replies.cs` | Виды §14.7, Летопись рода §11.4, реплики §11.1 |
+| `src/MK.Content/…` | Читатели `personality.yaml`, `episodes.yaml` — поток `rp/history`; `replies.yaml` — новый читатель |
+| `tools/mk-sim/RpBot.cs` | Бот `--rp-bot` и метрики AC-RP (§14.9) |
+
+Модуль включается флагом мира `RoleplayEnabled` (true для пакета bi-867). При false все системы молчат, `WarExt.Opinion` работает по-старому, хеш не содержит тега 16 — старые голдены не ломаются.
+
+### 14.2. Таблицы состояния (в хеше, тег 16)
+
+Все таблицы — списки структур, отсортированные по указанному ключу; запись в хеш — в этом порядке. Строки ссылаются на персонажей `CharacterId` (упакован `Packed`), на содержимое — ключом FNV-1a 64 от id.
+
+| Таблица | Строка и поля | Ключ сортировки | Размер [оценка] |
+|---|---|---|---|
+| `Personality` | `Char`; `Trait[3]` (ushort, индекс каталога, 0xFFFF — нет); `Exp[3]` (byte 0–40); `Child` (byte: детский нрав); `Edu` (byte: фокус × 4 + уровень); `Basis[3]` (byte); `Against10y[3]` (ushort); `Detail` (byte: полный / упрощённый) | `Char` | ≤ 2 000 |
+| `Inner` | `Char`; `Stress` (short 0–300); `Integrity` (byte 0–100); `BreakLevelSeen` (byte, биты 1/2/3); `LastBreak[3]` (GameDate); `Coping` (ushort, битовая маска 8 Отдушин); `Ailment` (bool); `Byname` (ushort, индекс пула или 0) | `Char` | ≤ 400 |
+| `Vows` | `Char`; `Vow` (ulong ключ); `Taken` (GameDate); `Milestones` (byte, битовая маска); `State` (byte: идёт / исполнен / отказ / судьба); `CooldownUntil` (GameDate) | `Char` | ≤ 400 |
+| `Memories` | `Holder`, `Subject`, `Kind` (ushort; 0xFFFF — свободный текст), `Valence` (sbyte), `Date`, `Class`, `Inherit`, `County`, `Inherited` (bool), `SrcEvent` (ulong), `SrcOption` (byte), `SrcTerm` (byte) | (`Holder`, `Subject`, `Date`, `Kind`, `SrcEvent`) | ≤ 64 × 400 = 25 600 |
+| `Bonds` | `A`, `B` (A < B по Packed), `Kind` (byte), `Tension` (short), `Start` (short — к нему дрейф), `Since` (GameDate), `ArcStep` (byte), `NextNodeFrom`, `NextNodeUntil` (GameDate) | (`A`, `B`, `Kind`) | ≤ 3 000 |
+| `Schemes` | `Id` (int), `Owner`, `Target`, `Third`, `Kind` (byte), `Started`, `Months` (byte), `Elapsed` (byte), `Power`, `Defence`, `Risk` (short), `Midpoint` (bool), `Members` (до 3 CharacterId) | `Id` | ≤ 200 |
+| `Secrets` | `Id`, `About`, `Kind` (byte), `Severity` (byte), `Created` (GameDate), `KnownBy` (до 4 CharacterId, по Packed), `Revealed` (bool) | `Id` | ≤ 300 |
+| `Hooks` | `Holder`, `Over`, `Strong` (bool), `From` (GameDate), `CooldownUntil`, `SrcSecret` (int) | (`Holder`, `Over`) | ≤ 300 |
+| `Cooldowns` | `Actor`, `Target` (может быть пустым), `What` (ushort: вид действия, тег, Весть-просьба), `Until` | (`Actor`, `Target`, `What`) | ≤ 5 000 |
+| `CourtSeen` | `Template` (ulong), `Reign` (ushort), `Last` (GameDate) | `Template` | ≤ 120 |
+| `Director` | `LastCourtEvent` (GameDate), `LastCategory` (byte), `LastMainActors` (до 8 пар CharacterId+GameDate), `Silent` (int), `ChainWindows` (до 16 строк: цепочка, узел, от, до) | — | 1 |
+| `ChildWeights` | `Char`; `Weight[18]` (short); `EduPoints` (byte); `Guardian`; `Focus` (byte) | `Char` | ≤ 60 |
+| `Reign` | `Number` (ushort), `Ruler`, `Start` (GameDate), `MemoryOfPredecessor` — флаг выдан | — | 1 |
+
+**Версия раскладки хеша:** v9 (`play/sim-life` — v8). Сериализация каждой строки — `AppendTo(XxHash64)` в порядке полей таблицы. Голдены `bi867_seed42_10y` и `synthetic_seed42_10y` пересчитываются с записью в `CHANGELOG` баланса.
+
+### 14.3. Системы и порядок в дне
+
+Порядок в `Simulation.Step` (после систем `play/sim-life`, до видов):
+
+| № | Система | Когда | Что делает |
+|---|---|---|---|
+| R1 | `DetailLevels` | 1 января и при смене правителя | Пересчёт множества «Полного» уровня (§1.1): сортировка по CharacterId, отсечка по бюджету 400 с приоритетом: дом → двор → Дума → вассалы → соседи → вожди → епископы |
+| R2 | `StressSystem.Monthly` | 1-го числа | Естественное снятие, долг, Наперсник, Лад; проверка порогов → `ev.rp_breakdown_*`; Отпустило; Недуг-приступ (бросок `RPSEIZE`) |
+| R3 | `MemoryTable.Yearly` | 1 января | Удаление Зарубок со значением < 1; дрейф Натяжения Нитей; дрейф Цельности к 50 |
+| R4 | `VowSystem.Monthly` | 1-го числа | Проверка условий вех (словарь условий); `ev.rp_vow_milestone` |
+| R5 | `SchemeSystem.Monthly` | 1-го числа | Ход замыслов, броски раскрытия `RPSCHM`, точка решения, исход |
+| R6 | `Education.Daily` | Ежедневно, только дни рождения детей дома | Детский нрав (3), Вести воспитания (8/11/14), совершеннолетие (16) |
+| R7 | `RoleplayAi.Daily` | Ежедневно, персонажи с `1 + Index % 28 == день` | Личные ходы ИИ (§10.2), просьбы к игроку с лимитами |
+| R8 | `CourtEventDirector.Monthly` | 1-го числа, после R2–R5 | Режиссёр (§8.5) → `EventEngine.Fire(def, actors)` |
+| R9 | `Succession hook` | При смене правителя игрока (событие `play/sim-life`) | Наследование Зарубок, «Память двора», Цельность 50, закрытие замыслов, номер правления +1, `ev.rp_*` смены роли |
+
+Все списки, по которым идёт цикл, — отсортированные таблицы или списки персонажей по CharacterId; `Dictionary` для перечисления не используется.
+
+**Бюджет времени** [оценка]: месячный тик ролевого слоя ≤ 2 мс в WASM на референсном телефоне (400 персонажей, 25 600 Зарубок); год автоигры целиком (365 дней) — ≤ 120 мс сверх нынешнего.
+
+### 14.4. Расположение: единый источник
+
+`RoleplayOpinion.Explain(World w, CharacterId a, CharacterId b, List<OpinionReason> into)` — чистая функция, возвращает сумму и заполняет причины (`Kind`, `Amount`, `MemoryRef?`, `TextKey`). `WarExt.Opinion(w, a, b)` при `RoleplayEnabled` возвращает `Explain(...)`.Total; эффекты Вестей `opinion` (временные модификаторы `play/sim-life`) входят причиной № 9. Таким образом ИИ войны, союзов, браков (Сваха `play/sim-life`) и ролевого слоя видит **одно** число, а игрок — его разбор.
+
+### 14.5. Расширение движка Вестей
+
+Движок `play/sim-life` (`EventCatalog`, `EventEngine`, команда 48) **расширяется**, а не заменяется.
+
+**Новые поля Вести** (в `episodes.yaml` — уже у `rp/history`; в `events.yaml` и каталоге двора — добавить в схему):
+
+| Поле | Тип | Смысл |
+|---|---|---|
+| `actors` | список | Ключ, `character` или `role` + фильтры (`trait`, `not_trait`, `sex`, `min_age`, `max_age`, `thread`, `min_opinion`, `max_opinion`) — уже у `rp/history` |
+| `category` | `family` / `court` / `church` / `land` / `war` / `self` | Для режиссёра (§8.5 п. 4) |
+| `trait_affinity` | список `tr.*` | Множитель веса режиссёра по нравам правителя |
+| `war_ok` | bool | Допуск в войну |
+| `season`, `place` | слово | `spring…winter`; `coast`, `domain`, `march` |
+| `variants` | список `{when, title_ru, text_ru}` | Варианты текста (§8.1 п. 5) |
+| `situation` | слово §11.1 | Какая реплика у главного актёра |
+| `chain`, `chain_step`, `next_after_days`, `continue_on` | — | Цепочки (§8.4) |
+| У варианта: `tags` | список тегов §3.6, 0–3 | Цена в Разладе и Цельности, опыт нрава |
+| У варианта: `size` | `minor` / `major` | Одна или две трещины |
+| У варианта: `seals` | как у `rp/history` | Явная печать **перекрывает** результат тегов для названного нрава |
+| У варианта: `only_trait`, `only_skill` (`{skill, min}`), `only_culture` | — | Закрытые варианты (§3.6, `09` A.7) |
+| У варианта: `chronicle` | `{text_ru, weight}` | Строка Летописи |
+
+**Словарь.** Условия и эффекты ролевого слоя, которые `rp/history` описал в `RoleplayConditions` / `RoleplayEffects`, переходят из «только в эпизодах» в общий белый список и **исполняются** движком. Добавляются:
+
+| Вид | Тип | Аргументы | Смысл |
+|---|---|---|---|
+| `memory` | эффект | + `kind` (`mem.*`), + `witness` (`tr.*`, ≤ 4 свидетеля) | Зарубка из каталога §5.2 (текст из каталога) или свободная (`reason_ru`) |
+| `bond_tension` | эффект | `with`, `amount` | Изменить Натяжение существующей Нити |
+| `trait_weight` | эффект | `who` (ребёнок), `trait`, `amount` | Вес взрослого нрава (§9.2) |
+| `edu_points` | эффект | `who`, `amount` | Очки образования |
+| `start_scheme` | эффект | `kind`, `target`, `owner` | Запустить замысел (Весть «Проверить» → «Сыскать тайну») |
+| `reveal_secret` | эффект | `about`, `to` | Тайна становится известна |
+| `use_hook` / `grant_hook` | эффект | `holder`, `over`, `strength` | Рычаг |
+| `stress_set_floor` | эффект | `amount` | Для Надрыва: Разлад = порог − 50 |
+| `coping` | эффект | `trait` (`tr.cope_*`) | Отдушина |
+| `byname` | эффект | — | Прозвище по глубочайшему нраву |
+| `has_bond` | условие | `with`, `kind` | Есть Нить |
+| `has_secret` | условие | `about`, `known_by` | — |
+| `scheme_against_player` | условие | — | ИИ ведёт замысел против правителя |
+| `child_age` | условие | `min`, `max` | Есть ребёнок дома в возрасте |
+| `has_coping`, `has_vow`, `vow_milestone` | условие | — | — |
+| `in_reign_years_at_most` | условие | `years` | Первые годы правления |
+| `place` | условие | `coast` / `domain` / `march` | Где правитель |
+
+**Связывание актёров** хранится в экземпляре: `EventInstance` получает поле `Actors` — до 5 `CharacterId` в порядке ключей `a…e` (входит в хеш). Текст и реплики подставляются видом по этим id.
+
+**Цена варианта.** Вычисляется **при применении** (команда 48 или истечение срока) по нравам выбирающего на этот день:
+
+```
+для каждого нрава T правителя (в порядке слотов):
+  если явная печать варианта называет T → её режим и вес
+  иначе если тег варианта ∈ «в нраве»(T) → In
+  иначе если тег варианта ∈ «против нрава»(T) → Against (major, если size: major)
+Разлад += Σ Against: (major ? 35 : 20) × М(глубина T) − Σ In: (глубина 3 ? 10 : 5)
+Цельность += 3 × |In| − 4 × |Against|;  E(T) += 1 (In; +2 если вариант дороже других) / −2 (Against)
+```
+
+Вид `act_cost` (§14.7) считает то же для показа до выбора. Итог показа и применения совпадает (AC-RP-03).
+
+### 14.6. Команды 49–57
+
+Все команды — в журнале, детерминированы, отклонение — код причины (`Rejected`, как в `17` §9.2). Отказ ИИ в личном действии — **исход** (Applied), а не отклонение.
+
+| № | Команда | Поля | Проверки → коды отклонения | Результат |
+|---|---|---|---|---|
+| 49 | `ChooseVow` | `vow` (ulong) | `rp.vow_not_offered`, `rp.vow_active`, `rp.vow_cooldown` | Зарок, вехи с нуля; строка Летописи |
+| 50 | `AbandonVow` | — | `rp.no_vow` | Штраф §4.4, откат 5 лет |
+| 51 | `Interact` | `kind` (byte), `target`, `arg` (int: сумма дара, вид поручения, нрав для наставления), `useHook` (int или −1) | `rp.unknown_kind`, `rp.target_invalid`, `rp.cooldown`, `rp.no_gold`, `rp.no_prestige`, `rp.locked` (флаг 19) | Исход по формуле согласия (бросок `RPACC`), Зарубки, Разлад, Летопись |
+| 52 | `StartScheme` | `kind`, `target`, `third` | `rp.scheme_slot_busy`, `rp.target_invalid`, `rp.locked` (флаг 15) | Строка в `Schemes` |
+| 53 | `SchemeDecision` | `scheme`, `choice` (ускорить / выждать / затаиться / бросить) | `rp.not_owner`, `rp.no_decision_pending` | — |
+| 54 | `SecretDecision` | `secret`, `choice` (держать / разгласить / сохранить) | `rp.not_known`, `rp.already_decided` | Узда / Услуга / эффекты §7.3 |
+| 55 | `SetGuardian` | `child`, `guardian` | `rp.not_child_of_house`, `rp.age`, `rp.cooldown`, `rp.guardian_refused` — **нет**: отказ воспитателя — исход | Нить «Наставник» |
+| 56 | `SetEducationFocus` | `child`, `focus` | `rp.not_child_of_house`, `rp.age` | Фокус; после 11 — половина очков |
+| 57 | `UseHook` | `hook`, `purpose` (брак / клятва / в войну / выйти из сговора / отдать притязание), `arg` | `rp.no_hook`, `rp.hook_cooldown`, `rp.purpose_forbidden` | Принуждение или +50; Зарубка `mem.blackmailed` |
+
+Команды 45 `Marry`, 46 `AppointCouncil`, 48 `ChooseEventOption` и команды войны получают **теги** (§3.6) — без изменения формата: теги вычисляются из типа и полей команды в `ActTags.Of(command, world)`.
+
+### 14.7. Виды и API хоста
+
+**Виды** (`MK.Sim.Views`, только чтение, вне хеша):
+
+| Вид | Аргументы | Выход (JSON, главное) |
+|---|---|---|
+| `rp.character` | `id` | Портрет-ключ, имя, возраст, чин; 3 нрава {id, имя, глубина, подпись, нимб/тень, «ценят при дворе», basis, строка интерпретации}; образование; Отдушины; Недуг; Разлад {значение, подпись, до порога}; Цельность {значение, уровень}; Зарок {id, вехи[]}; навыки; ≤ 4 Нити; «Чего хочет» (§10.4); расположение к игроку {итог, топ-3 причины} |
+| `rp.opinion` | `a`, `b` | Итог, зона, топ-5 причин {текст, число}, Зарубки поштучно ≤ 3 + «ещё N», «прочее» |
+| `rp.act_cost` | команда (JSON) **или** `event`, `option` | Список меток {нрав, режим, число}, итог Разлада, Цельность, опыт; строка «в нраве / против нрава» |
+| `rp.interactions` | `target` | Группы и действия: доступно / причина недоступности; цена, откат |
+| `rp.interaction_forecast` | `kind`, `target`, `arg` | Оценка, «Да / Вряд ли (≈ N %) / Нет», 3 причины, метка нрава, исход при успехе и отказе |
+| `rp.bonds` | `id` | Нити {с кем, вид, Натяжение, дуга, шаг, следующий узел «не раньше…»} — для S20 |
+| `rp.schemes` | — | Свои замыслы {шанс, риск, осталось}; известные замыслы против игрока |
+| `rp.secrets` | — | Известные Тайны и рычаги |
+| `rp.event` | `instance` | Актёры с портретами и полосами расположения, текст (вариант по `when`), реплика, варианты с метками и закрытыми вариантами («Есть ещё 1 вариант для другого нрава») |
+| `rp.vow_offer` | — | 3 Зарока с вехами и печатью «Летопись» |
+| `rp.who_now` | — | Данные S22 |
+| `rp.annals` | `from`, `to` | Строки Летописи по годам с метками «как было / иначе» |
+| `rp.ruler_page` | `ruler` | Страница правителя §11.4 |
+| `rp.memorable_deeds` | `character` | Три дела |
+| `rp.director_debug` | — | Множество E и веса (только отладка) |
+
+**`SimHost`** (`17` §9.2) — без новых методов: `Query(view, args)` получает виды выше; `Submit` — команды 49–57; `Forecast` — новые `kind`: `act_cost`, `interaction`; `Advance` в `StepResult` добавляет `rpEvents` (новые ролевые Вести) и `rpToasts` (вехи, Зарубки ≥ |2| о правителе — «Бургред запомнит это»).
+
+Пример ответа `Forecast("interaction", {kind:"reconcile", target: <Бургред>})`:
+
+```json
+{ "verdict": "unlikely", "chancePct": 58, "score": 3,
+  "reasons": [ {"text":"Расположение +22 → +11","v":11},
+               {"text":"Кроткий","v":15},
+               {"text":"Помнит: в 868 ты отказал ему в помощи","v":-14} ],
+  "marks": [ {"trait":"tr.haughty","mode":"against","stress":15} ],
+  "cost": {"prestige":25}, "onSuccess":"Снимется: «отказал в помощи» (−2)", "onFail":"Разлад +10" }
+```
+
+### 14.8. Детерминизм и тесты
+
+- Потоки `Rng`: `RPTRAIT`, `RPSTART`, `RPEDU`, `RPADULT`, `RPACC`, `RPSCHM`, `RPGATE`, `RPPICK`, `RPBIND`, `RPBRK`, `RPSEIZE`, `RPAI` — ключ и счётчик указаны в разделах.
+- Все множители — целые дроби (`× 13 / 10`) или `Fx`; деление с округлением к нулю, порядок операций зафиксирован в коде и тестах.
+- Тексты (реплики, варианты текста) **не влияют** на состояние: выбор строки — в виде.
+- **Тесты** (`tests/MK.Sim.Tests/Roleplay/`): цена варианта = прогноз (по 200 случайным парам); бюджет Зарубок и затухание; наследование Зарубок; запрет повторов режиссёра на 30 лет автоигры (5 сидов); связывание актёров без «один человек — две роли»; команды 49–57 и коды отклонения; хеш: перестановка вставок не меняет хеш; сохранение = повтор журнала с совпадением хеша по дням; `WarExt.Opinion` = `Explain().Total`.
+
+### 14.9. Бот `mk-sim --rp-bot`
+
+Режимы выбора варианта: `in_trait` (всегда в нраве, если есть), `against` (всегда против), `history` (`as_history`), `random` (`Rng`). Бот раз в 3 месяца делает одно личное действие из «Совета» A-RP. Отчёт — метрики AC-RP (§16) в JSON и текстом, плюс Летопись рода целиком. Длинные прогоны: 30 мин реального темпа = 5 лет игры [оценка по `17` §3.2] и 60 лет для повторов.
 
