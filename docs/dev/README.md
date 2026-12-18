@@ -82,7 +82,7 @@ CI (`.github/workflows/ci.yml`) выполняет шаги в таком пор
 | `tools/schema` | Проверка YAML по JSON Schema (`validate_content.py`) |
 | `content/` | YAML-данные (пакеты `bi-867`, `bi-1066`, образец `_sample`; в пакете также `births_arrivals.yaml`, `name_pools/`, `id_migrations.yaml`, `.ids-snapshot`), JSON Schema, реестр источников |
 | `balance/` | Таблицы баланса (`economy.yaml`, CSV), коридоры `corridors.yaml`, демография `demography.yaml` (схема `/2`), законы наследования `succession.yaml`, война `war.yaml`, наёмники `mercenaries.yaml` и значения дня 0 `start_867.yaml`, `start_1066.yaml`, см. `balance/README.md` |
-| `docs/dev/` | Заметки разработчиков: `sprint-1-2-demo.md`, `review-sprint-1-2.md`, заметки потоков спринта 3 `s3-*.md`, итог `sprint-3-demo.md`, заметки потоков спринта 4 `s4-*.md`, итог `sprint-4-demo.md`, заметки потоков войны `w-war-core.md`, `w-war-ext.md`, `w-adjacency.md` и их слияние `integ-war.md`, ADR в `adr/` |
+| `docs/dev/` | Заметки разработчиков: `sprint-1-2-demo.md`, `review-sprint-1-2.md`, заметки потоков спринта 3 `s3-*.md`, итог `sprint-3-demo.md`, заметки потоков спринта 4 `s4-*.md`, итог `sprint-4-demo.md`, заметки потоков войны `w-war-core.md`, `w-war-ext.md`, `w-adjacency.md` и их слияние `integ-war.md`, заметка потока прототипа `play-sim-life.md`, ADR в `adr/` |
 | `unity/` | Оболочка Unity 6: `src/` подключается как локальный UPM-пакет, сборки — через `.asmdef` с `noEngineReferences: true`. См. `unity/README.md` |
 
 Общие настройки задаются в `Directory.Build.props`.
@@ -254,7 +254,7 @@ var sim = new Simulation(lw.World, balance);
 | Тест | Сценарий | Эталон |
 |---|---|---|
 | `GoldenTests` | Синтетический мир, сид 42, 10 лет, скрипт команд | `tests/MK.Sim.Tests/Golden/synthetic_seed42_10y.txt` |
-| `Bi867GoldenTests` | `content/bi-867` + `balance/`, сид 42, 10 лет (867–877), без команд, с жизненным циклом (режим «Летопись») | `tests/MK.Sim.Tests/Golden/bi867_seed42_10y.txt` (день 0 `0x8A2590B503A16D14`, финал `0x57EF046A37A198F0` после слияния войны `integ/war`: раскладка хеша v7, ИИ-войны, наёмники и набеги, `docs/dev/integ-war.md`; до него — `0x4A3BA846BCCA4332` / `0x4255FB53947AD1E3`, спринт 4) |
+| `Bi867GoldenTests` | `content/bi-867` + `balance/`, сид 42, 10 лет (867–877), без команд, с жизненным циклом (режим «Летопись») | `tests/MK.Sim.Tests/Golden/bi867_seed42_10y.txt` (день 0 `0x10BA30171296DE16`, финал `0xF4228466A7FC5873` после `play/sim-life`: раскладка хеша v8, закон Уэссекса, `docs/dev/play-sim-life.md`; до него — `0x8A2590B503A16D14` / `0x57EF046A37A198F0` после слияния войны `integ/war`: раскладка хеша v7, ИИ-войны, наёмники и набеги, `docs/dev/integ-war.md`; до него — `0x4A3BA846BCCA4332` / `0x4255FB53947AD1E3`, спринт 4) |
 
 Эталон `bi-867` содержит хеш дня 0, хеш на каждое 1 января и финальный хеш. Его меняет любая правка `content/bi-867`, `balance/*`, загрузчика или систем симуляции. Так и задумано: golden ловит непреднамеренные изменения правил (SIM-07).
 
