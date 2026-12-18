@@ -33,6 +33,7 @@ namespace MK.Sim.Life
             }
 
             world.Characters.Get(id).Flags |= CharacterFlags.Player;
+            world.Events.ReignFrom = world.Date;
         }
 
         /// <summary>The living player character with the lowest slot (none when there is no player or the line ended).</summary>
@@ -104,10 +105,45 @@ namespace MK.Sim.Life
         }
 
         /// <summary>
-        /// Called by <see cref="Succession.OnDeath"/> after the titles moved: when the dead was the player, the flag passes to the
-        /// main heir (<see cref="LifeEventKind.PlayerHandover"/>), else the dead keeps it (<see cref="LifeEventKind.LineEnded"/>).
+        /// The character who carries the player's flag after <paramref name="dead"/> by <paramref name="plan"/> (17 §7.1): the main
+        /// heir when the line continues by the law (<see cref="ContinuesLine"/>); otherwise — the realm escheated, was elected away or
+        /// the dead held nothing — the best living member of the dead's house, then of the dynasty (<see cref="LifeRules.BestMember"/>:
+        /// highest tier, then the eldest, then the slot), so «Конец рода» comes only when the house and the dynasty are extinct
+        /// [ИГРА: «игра кончается, только если в доме не осталось наследника»]. None when nobody is left.
         /// </summary>
-        internal static void HandOver(World world, CharacterId dead, SuccessionPlan plan, GameDate date, LifeLog? log)
+        public static CharacterId Successor(World world, CharacterId dead, SuccessionPlan plan)
+        {
+            if (world is null || plan is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(plan));
+            }
+
+            if (ContinuesLine(world, plan))
+            {
+                return plan.Main;
+            }
+
+            HouseId house = world.Characters.Get(dead).House;
+            if (house.IsNone || !world.Houses.Contains(house))
+            {
+                return CharacterId.None;
+            }
+
+            CharacterId best = LifeRules.BestMember(world, DynastyId.None, house);
+            if (best.IsNone || best == dead)
+            {
+                best = LifeRules.BestMember(world, world.Houses.Get(house).Dynasty, HouseId.None);
+            }
+
+            return best == dead ? CharacterId.None : best;
+        }
+
+        /// <summary>
+        /// Called by <see cref="Succession.OnDeath"/> after the titles moved: when the dead was the player, the flag passes to
+        /// <see cref="Successor"/> (<see cref="LifeEventKind.PlayerHandover"/>), else the dead keeps it
+        /// (<see cref="LifeEventKind.LineEnded"/>).
+        /// </summary>
+        internal static void HandOver(World world, CharacterId dead, SuccessionPlan plan, GameDate date, LifeLog? log, MK.Sim.Events.ReignRow reign)
         {
             ref CharacterRow d = ref world.Characters.Get(dead);
             if ((d.Flags & CharacterFlags.Player) == 0)
@@ -115,16 +151,64 @@ namespace MK.Sim.Life
                 return;
             }
 
-            if (!ContinuesLine(world, plan))
+            CharacterId next = Successor(world, dead, plan);
+            bool ended = next.IsNone || !LifeRules.IsLiving(world, next);
+            reign.Successor = ended ? CharacterId.None : next;
+            world.Events.Reigns.Add(reign);
+            if (ended)
             {
                 log?.Add(new LifeEvent(date, LifeEventKind.LineEnded, dead, plan.Main, plan.Primary));
                 return;
             }
 
             d.Flags &= ~CharacterFlags.Player;
-            ref CharacterRow h = ref world.Characters.Get(plan.Main);
+            ref CharacterRow h = ref world.Characters.Get(next);
             h.Flags |= CharacterFlags.Player;
-            log?.Add(new LifeEvent(date, LifeEventKind.PlayerHandover, dead, plan.Main, h.PrimaryTitle));
+            world.Events.ReignFrom = date;
+            log?.Add(new LifeEvent(date, LifeEventKind.PlayerHandover, dead, next, h.PrimaryTitle));
+        }
+
+        /// <summary>
+        /// The reign record of <paramref name="dead"/> taken before the succession moves anything (S16 «итог правления»: years,
+        /// counties of the realm, prestige, treasury); an empty row for a character who is not the player.
+        /// </summary>
+        internal static MK.Sim.Events.ReignRow ReignAtDeath(World world, CharacterId dead, GameDate date)
+        {
+            if ((world.Characters.Get(dead).Flags & CharacterFlags.Player) == 0)
+            {
+                return default;
+            }
+
+            var r = new MK.Sim.Events.ReignRow { Ruler = dead, From = world.Events.ReignFrom, To = date, Counties = RealmCounties(world, dead) };
+            if (world.Rulers.Contains(dead))
+            {
+                ref MK.Sim.State.RulerRow rr = ref world.Rulers.Get(dead);
+                r.Prestige = rr.Prestige.FloorToInt();
+                r.Gold = rr.Gold.FloorToInt();
+            }
+
+            return r;
+        }
+
+        /// <summary>Counties whose holder is <paramref name="ruler"/> or has it at the top of the liege chain.</summary>
+        public static int RealmCounties(World world, CharacterId ruler)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            int n = 0;
+            foreach (CountyId c in world.Counties)
+            {
+                CharacterId h = MK.Sim.War.WarQueries.CountyHolder(world, c);
+                if (!h.IsNone && (h == ruler || MK.Sim.War.WarQueries.TopLiege(world, h) == ruler))
+                {
+                    n++;
+                }
+            }
+
+            return n;
         }
     }
 }

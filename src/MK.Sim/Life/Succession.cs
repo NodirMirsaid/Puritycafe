@@ -198,6 +198,7 @@ namespace MK.Sim.Life
                 throw new ArgumentNullException(nameof(world));
             }
 
+            MK.Sim.Events.ReignRow reign = PlayerControl.ReignAtDeath(world, dead, date);
             bool titled = world.Indexes.TitlesOf(world, dead).Length > 0;
             SuccessionPlan plan = titled || world.Rulers.Contains(dead) ? Preview(world, dead, economy?.Succession) : new SuccessionPlan(dead);
             List<CharacterId> heirs = plan.Heirs;
@@ -356,7 +357,7 @@ namespace MK.Sim.Life
             }
 
             // 17 §7.1: the player's flag follows the main heir (after the primary titles are settled).
-            PlayerControl.HandOver(world, dead, plan, date, log);
+            PlayerControl.HandOver(world, dead, plan, date, log, reign);
         }
 
         // The heirs of the plan by its law and gender law.

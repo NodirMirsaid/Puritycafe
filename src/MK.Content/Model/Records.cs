@@ -769,6 +769,12 @@ namespace MK.Content.Model
         public IReadOnlyList<WarbandRecord> Warbands { get; init; } = new WarbandRecord[0];
 
         /// <summary>
+        /// «Вести» of the playable prototype (<c>events.yaml</c>, 17 §6.2, play/sim-life). Validated by the loader itself like
+        /// <see cref="Warbands"/>; not part of <see cref="AllRecords"/>.
+        /// </summary>
+        public IReadOnlyList<EventRecord> Events { get; init; } = new EventRecord[0];
+
+        /// <summary>
         /// All historical records in a fixed order (characters, dynasties, houses, titles, counties, places,
         /// assignments, births/arrivals, adjacency). Name pool entries are not ID-bearing records and are not included.
         /// </summary>

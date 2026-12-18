@@ -76,6 +76,41 @@ namespace MK.Sim.Life
         Vacant = 6,
     }
 
+    /// <summary>
+    /// Terms of the AI consent to an arranged marriage (command 45 «Женить», 17 §6.1: «ИИ по мнению; прогноз в Свахе»), all
+    /// [ИГРА]: the decider of the other side accepts when <c>расположение + base + per_rank × (ранг автора − ранг решающего) +
+    /// min(prestige_cap, престиж / prestige_per) + heir_penalty (если это его главный наследник) + other_faith ≥ accept_at</c>.
+    /// </summary>
+    public sealed class MarriageTerms
+    {
+        /// <summary>Base of the sum (a marriage into a royal house is welcome).</summary>
+        public int Base { get; set; } = 10;
+
+        /// <summary>Per tier the author's house stands above the decider's.</summary>
+        public int PerRank { get; set; } = 10;
+
+        /// <summary>Prestige per point of consent.</summary>
+        public int PrestigePer { get; set; } = 100;
+
+        /// <summary>Cap of the prestige part.</summary>
+        public int PrestigeCap { get; set; } = 20;
+
+        /// <summary>When the other is the decider's main heir.</summary>
+        public int HeirPenalty { get; set; } = -30;
+
+        /// <summary>When the two are of different faith families.</summary>
+        public int OtherFaith { get; set; } = -50;
+
+        /// <summary>Threshold of consent.</summary>
+        public int AcceptAt { get; set; }
+
+        /// <summary>Opinion of the decider about the author after the wedding.</summary>
+        public int BondOpinion { get; set; } = 15;
+
+        /// <summary>Years of the bond opinion.</summary>
+        public int BondYears { get; set; } = 10;
+    }
+
     /// <summary>The law and gender law of one culture (or the default) with the basis in the spec.</summary>
     public sealed class SuccessionRule
     {
@@ -120,6 +155,9 @@ namespace MK.Sim.Life
 
         /// <summary>The great vassals elect a successor when nobody else can take the titles [ИГРА].</summary>
         public bool VassalElection { get; set; } = true;
+
+        /// <summary>Terms of the AI consent to «Женить» (command 45, section <c>marriage</c>; defaults when absent).</summary>
+        public MarriageTerms Marriage { get; set; } = new MarriageTerms();
 
         /// <summary>Built-in defaults: every title «Раздел» with male preference, election on.</summary>
         public static SuccessionTables Defaults { get; } = new SuccessionTables();
@@ -259,6 +297,23 @@ namespace MK.Sim.Life
             StrictYamlNode fallback = root.Sub("fallback");
             t.VassalElection = fallback.Bool("vassal_election");
             fallback.Done();
+            if (root.Has("marriage"))
+            {
+                StrictYamlNode m = root.Sub("marriage");
+                t.Marriage = new MarriageTerms
+                {
+                    Base = m.Int("base", -200, 200),
+                    PerRank = m.Int("per_rank", 0, 100),
+                    PrestigePer = m.Int("prestige_per", 1, 100000),
+                    PrestigeCap = m.Int("prestige_cap", 0, 200),
+                    HeirPenalty = m.Int("heir_penalty", -200, 0),
+                    OtherFaith = m.Int("other_faith", -200, 0),
+                    AcceptAt = m.Int("accept_at", -200, 200),
+                    BondOpinion = m.Int("bond_opinion", 0, 200),
+                    BondYears = m.Int("bond_years", 0, 100),
+                };
+                m.Done();
+            }
             root.Done();
             return t;
         }
