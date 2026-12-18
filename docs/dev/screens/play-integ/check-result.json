@@ -1,0 +1,368 @@
+{
+  "steps": [
+    "S0: один старт «Уэссекс, 867» (K-05)",
+    "S1: карта из запечённых слоёв, HUD с подписями, «Совет»"
+  ],
+  "actions": {
+    "build": true,
+    "burh_forecast": true,
+    "council": true,
+    "grant_title": true,
+    "local_levy": true,
+    "raise_army": true,
+    "raid_response": true,
+    "marry": true,
+    "move": true,
+    "attack": true,
+    "declare_war": true,
+    "siege": true,
+    "save_continue": true,
+    "long_run_200y": true,
+    "succession": true,
+    "long_save_continue": true
+  },
+  "windows": {
+    "event": 4,
+    "war_declared": 1,
+    "enemy_near": 4,
+    "offer": 2,
+    "raid": 1,
+    "peace": 2,
+    "battle_start": 18,
+    "battle": 6,
+    "siege_fork": 1,
+    "year": 1
+  },
+  "errors": [],
+  "shots": [
+    "01-s0-start.jpg",
+    "02-s1-intro.jpg",
+    "03-s1-map-hud-advice.jpg",
+    "04-s2-county-holdings.jpg",
+    "05-s3-holding.jpg",
+    "06-s4-confirm-build.jpg",
+    "07-s1-map-scaffold.jpg",
+    "08-s5-burh.jpg",
+    "09-s6-council.jpg",
+    "10-s6-titles-grant.jpg",
+    "11-s1-map-vassal-shade.jpg",
+    "12-s15-matchmaker.jpg",
+    "13-s9-character.jpg",
+    "14-s2-how-to-attack.jpg",
+    "15-sheet-armies.jpg",
+    "16-window-event.jpg",
+    "17-window-war_declared.jpg",
+    "18-window-enemy_near.jpg",
+    "19-sheet-armies-war.jpg",
+    "20-window-offer.jpg",
+    "21-window-raid.jpg",
+    "22-s7-army.jpg",
+    "23-s1-order-path.jpg",
+    "24-window-peace.jpg",
+    "25-window-battle_start.jpg",
+    "26-window-battle.jpg",
+    "27-s1-map-siege-ring.jpg",
+    "28-s11-siege.jpg",
+    "29-s17-chronicle.jpg",
+    "30-s18-settings-autopauses.jpg",
+    "31-s16-if-i-die.jpg",
+    "32-s1-advice-why.jpg",
+    "33-window-siege_fork.jpg",
+    "34-window-year.jpg",
+    "35-s0-continue.jpg",
+    "36-s1-after-continue.jpg",
+    "37-long-window-event.jpg",
+    "38-long-window-year.jpg",
+    "39-long-window-war_declared.jpg",
+    "40-long-window-enemy_near.jpg",
+    "41-long-window-battle_start.jpg",
+    "42-long-window-battle.jpg",
+    "43-long-window-offer.jpg",
+    "44-long-window-peace.jpg",
+    "45-long-900.jpg",
+    "46-long-window-death.jpg",
+    "47-long-1000.jpg",
+    "48-long-1100.jpg",
+    "49-long-1200.jpg",
+    "50-long-1300.jpg",
+    "51-long-1400.jpg",
+    "52-long-end.jpg"
+  ],
+  "save": {
+    "saved": {
+      "hash": "0xE834A7D5BCCC0553",
+      "date": "0874-01-01",
+      "saveHash": "0xE834A7D5BCCC0553"
+    },
+    "loaded": {
+      "hash": "0xE834A7D5BCCC0553",
+      "date": "0874-01-01",
+      "ok": true
+    }
+  },
+  "long": {
+    "from": 874,
+    "end": {
+      "date": "1453-01-01",
+      "gameOver": false,
+      "stats": {
+        "advances": 2377,
+        "days": 211480,
+        "ms": 263593.69999999995,
+        "maxMs": 657.4
+      },
+      "kinds": {
+        "event": 214,
+        "year": 579,
+        "war_declared": 5,
+        "enemy_near": 10,
+        "battle_start": 6,
+        "battle": 6,
+        "offer": 5,
+        "peace": 6,
+        "death": 55
+      },
+      "errors": []
+    },
+    "marks": [
+      {
+        "year": 874,
+        "ruler": "Этельред",
+        "title": "Уэссекс",
+        "gold": 512,
+        "counties": 11,
+        "wars": 0,
+        "sec": 1
+      },
+      {
+        "year": 875,
+        "ruler": "Этельред",
+        "title": "Уэссекс",
+        "gold": 620,
+        "counties": 11,
+        "wars": 0,
+        "sec": 3
+      },
+      {
+        "year": 900,
+        "ruler": "Этельред",
+        "title": "Уэссекс",
+        "gold": 2992,
+        "counties": 11,
+        "wars": 0,
+        "sec": 64
+      },
+      {
+        "year": 925,
+        "ruler": "Этельсвит",
+        "title": "—",
+        "gold": 0,
+        "counties": 0,
+        "wars": 0,
+        "sec": 112
+      },
+      {
+        "year": 950,
+        "ruler": "Эльфтрит",
+        "title": "—",
+        "gold": 0,
+        "counties": 0,
+        "wars": 0,
+        "sec": 155
+      },
+      {
+        "year": 975,
+        "ruler": "Вульфрик",
+        "title": "—",
+        "gold": 0,
+        "counties": 0,
+        "wars": 0,
+        "sec": 200
+      },
+      {
+        "year": 1000,
+        "ruler": "Эдмунд",
+        "title": "—",
+        "gold": 0,
+        "counties": 0,
+        "wars": 0,
+        "sec": 243
+      },
+      {
+        "year": 1025,
+        "ruler": "Эдит",
+        "title": "—",
+        "gold": 0,
+        "counties": 0,
+        "wars": 0,
+        "sec": 288
+      },
+      {
+        "year": 1050,
+        "ruler": "Рикат",
+        "title": "Уэссекс",
+        "gold": 7456,
+        "counties": 11,
+        "wars": 0,
+        "sec": 334
+      },
+      {
+        "year": 1075,
+        "ruler": "Леофвине",
+        "title": "Уэссекс",
+        "gold": 14777,
+        "counties": 10,
+        "wars": 0,
+        "sec": 384
+      },
+      {
+        "year": 1100,
+        "ruler": "Эльфрик",
+        "title": "Уэссекс",
+        "gold": 22077,
+        "counties": 10,
+        "wars": 0,
+        "sec": 433
+      },
+      {
+        "year": 1125,
+        "ruler": "Рикат",
+        "title": "Уэссекс",
+        "gold": 29399,
+        "counties": 10,
+        "wars": 0,
+        "sec": 482
+      },
+      {
+        "year": 1150,
+        "ruler": "Рикат",
+        "title": "Уэссекс",
+        "gold": 36880,
+        "counties": 10,
+        "wars": 0,
+        "sec": 536
+      },
+      {
+        "year": 1175,
+        "ruler": "Эльфрик",
+        "title": "Уэссекс",
+        "gold": 44204,
+        "counties": 10,
+        "wars": 0,
+        "sec": 590
+      },
+      {
+        "year": 1200,
+        "ruler": "Рикат",
+        "title": "Уэссекс",
+        "gold": 51603,
+        "counties": 10,
+        "wars": 0,
+        "sec": 642
+      },
+      {
+        "year": 1225,
+        "ruler": "Эдвин",
+        "title": "Уэссекс",
+        "gold": 59079,
+        "counties": 10,
+        "wars": 0,
+        "sec": 690
+      },
+      {
+        "year": 1250,
+        "ruler": "безымянный",
+        "title": "Уэссекс",
+        "gold": 66506,
+        "counties": 10,
+        "wars": 0,
+        "sec": 739
+      },
+      {
+        "year": 1275,
+        "ruler": "безымянный",
+        "title": "Уэссекс",
+        "gold": 73770,
+        "counties": 10,
+        "wars": 0,
+        "sec": 798
+      },
+      {
+        "year": 1300,
+        "ruler": "Келлах",
+        "title": "Уэссекс",
+        "gold": 81068,
+        "counties": 10,
+        "wars": 0,
+        "sec": 850
+      },
+      {
+        "year": 1325,
+        "ruler": "безымянный",
+        "title": "Уэссекс",
+        "gold": 89864,
+        "counties": 10,
+        "wars": 0,
+        "sec": 900
+      },
+      {
+        "year": 1350,
+        "ruler": "безымянный",
+        "title": "Уэссекс",
+        "gold": 100142,
+        "counties": 11,
+        "wars": 0,
+        "sec": 949
+      },
+      {
+        "year": 1375,
+        "ruler": "безымянный",
+        "title": "Уэссекс",
+        "gold": 109121,
+        "counties": 11,
+        "wars": 0,
+        "sec": 999
+      },
+      {
+        "year": 1400,
+        "ruler": "безымянный",
+        "title": "Уэссекс",
+        "gold": 117548,
+        "counties": 13,
+        "wars": 0,
+        "sec": 1051
+      },
+      {
+        "year": 1425,
+        "ruler": "безымянный",
+        "title": "Уэссекс",
+        "gold": 144905,
+        "counties": 19,
+        "wars": 0,
+        "sec": 1104
+      },
+      {
+        "year": 1450,
+        "ruler": "безымянный",
+        "title": "Уэссекс",
+        "gold": 150591,
+        "counties": 19,
+        "wars": 0,
+        "sec": 1154
+      }
+    ],
+    "sec": 1160,
+    "weddings": 373
+  },
+  "windowsAll": {
+    "event": 214,
+    "year": 579,
+    "war_declared": 5,
+    "enemy_near": 10,
+    "battle_start": 6,
+    "battle": 6,
+    "offer": 5,
+    "peace": 6,
+    "death": 55
+  }
+}
