@@ -72,7 +72,11 @@ public class WorldHashTests
     //   Scenario goldens: synthetic final 0xE9B08D5AAC1A8499 -> 0x18F215D2AE3C309F; bi-867 seed 42 day 0
     //   0x10BA30171296DE16 -> 0x8182CFD4D7031711, final 0xF4228466A7FC5873 -> 0xD54D87BA4A2914C3 (docs/dev/rp-sim.md).
     // Layout v11 (rp/integ): play/integ v10 + the role-play state of rp/sim (tag 16 after the «Вести», only when the layer
-    //   is on). Golden change: see docs/dev/rp-integ.md.
+    //   is on). Golden change: EmptyWorld 7438998098854193035 (play/integ v10) / 12055657282150035361 (rp/sim v9)
+    //   -> 5013357391711368708; FixtureWorld 5357398237056292489 / 3772098360370710394 -> 12881393142868476589.
+    //   Scenario goldens: synthetic final 0x6143DD2D490FD4DE / 0x18F215D2AE3C309F -> 0x489FC836534CE8C4; bi-867 seed 42
+    //   day 0 0x1912AAEF25C5B2CB / 0x8182CFD4D7031711 -> 0xE8EF265226C97154, final 0x3C2DB5F0DA6D8B6A / 0xD54D87BA4A2914C3
+    //   -> 0x872D00E6623606EB (docs/dev/rp-integ.md).
     private const ulong EmptyGolden = 5013357391711368708UL;
     private const ulong FixtureGolden = 12881393142868476589UL;
 

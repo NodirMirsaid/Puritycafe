@@ -1059,7 +1059,7 @@ namespace MK.Play
             int mainOpinion = actors.Count > 0 ? RoleplayOpinion.Total(w, actors[0].Who, me) : 0;
             bool mainFemale = actors.Count > 0 && (w.Characters.Get(actors[0].Who).Flags & CharacterFlags.Female) != 0;
             string where = inst.County.IsNone || !w.Counties.Contains(inst.County) ? "Уэссекс" : CountyName(inst.County);
-            string kicker = (d.Historical ? "Весть" : "Весть двора") + " · " + where + " · " + Seasons[w.Date.Month - 1] + " " + w.Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            string kicker = (d.DefKind == EventDefKind.Court ? "Весть двора" : d.Historical ? "Весть" : "Весть края") + " · " + where + " · " + Seasons[w.Date.Month - 1] + " " + w.Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 + (inst.Expires.Days > w.Date.Days ? " · ответ за " + (inst.Expires.Days - w.Date.Days) + " дн." : string.Empty);
             o.Obj().Prop("instance", instance).Prop("eventId", d.Id).Prop("historical", d.Historical).Prop("titleRu", Fill(d.TitleRu, actors, Name)).Prop("textRu", Fill(d.TextRu, actors, Name))
                 .Prop("kickerRu", kicker).Prop("daysLeft", Math.Max(0, inst.Expires.Days - w.Date.Days)).Prop("defaultOption", d.DefaultOption).Prop("situation", d.Situation);
