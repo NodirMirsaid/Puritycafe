@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using MK.Core;
+using MK.Sim.War;
+
+namespace MK.Play
+{
+    /// <summary>Russian wording for the play shell: dates, numbers, enum names and command refusals.</summary>
+    internal static class Ru
+    {
+        private static readonly string[] MonthsGen =
+        {
+            "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря",
+        };
+
+        private static readonly string[] Seasons = { "зима", "зима", "весна", "весна", "весна", "лето", "лето", "лето", "осень", "осень", "осень", "зима" };
+
+        /// <summary>«12 марта 868».</summary>
+        public static string Date(GameDate d) => d.Day.ToString(CultureInfo.InvariantCulture) + " " + MonthsGen[d.Month - 1] + " " + d.Year.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>Season name of a month.</summary>
+        public static string Season(GameDate d) => Seasons[d.Month - 1];
+
+        /// <summary>Season key for the map tint.</summary>
+        public static string SeasonKey(GameDate d)
+        {
+            int m = d.Month;
+            return m == 12 || m <= 2 ? "winter" : m <= 5 ? "spring" : m <= 8 ? "summer" : "autumn";
+        }
+
+        public static string Int(int v) => v.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>Plural: 1 день, 2 дня, 5 дней.</summary>
+        public static string Plural(int n, string one, string few, string many)
+        {
+            int a = Math.Abs(n) % 100;
+            int b = a % 10;
+            string w = a > 10 && a < 20 ? many : b == 1 ? one : b >= 2 && b <= 4 ? few : many;
+            return Int(n) + " " + w;
+        }
+
+        public static string Days(int n) => Plural(n, "день", "дня", "дней");
+
+        public static string Men(int n) => Plural(n, "воин", "воина", "воинов");
+
+        public static string Years(int n) => Plural(n, "год", "года", "лет");
+
+        public static string Cb(CasusBelli cb)
+        {
+            switch (cb)
+            {
+                case CasusBelli.Claim: return "по притязанию";
+                case CasusBelli.DeJure: return "собирание земель";
+                case CasusBelli.HolyWar: return "священная война";
+                case CasusBelli.Conquest: return "завоевание";
+                case CasusBelli.Independence: return "за независимость";
+                case CasusBelli.Overthrow: return "свержение";
+                case CasusBelli.Subjugation: return "покорение";
+                case CasusBelli.Retaliation: return "возмездие";
+                default: return "война";
+            }
+        }
+
+        public static string Outcome(WarOutcome o)
+        {
+            switch (o)
+            {
+                case WarOutcome.AttackerWon: return "победа нападавших";
+                case WarOutcome.DefenderWon: return "победа обороны";
+                case WarOutcome.White: return "белый мир";
+                default: return "война угасла";
+            }
+        }
+
+        public static string Forecast(Forecast f)
+        {
+            switch (f)
+            {
+                case MK.Sim.War.Forecast.Rout: return "Разгром";
+                case MK.Sim.War.Forecast.Defeat: return "Поражение";
+                case MK.Sim.War.Forecast.Even: return "Равно";
+                case MK.Sim.War.Forecast.Victory: return "Победа";
+                default: return "Уверенная победа";
+            }
+        }
+
+        public static string ArmyState(MK.Sim.State.ArmyState s)
+        {
+            switch (s)
+            {
+                case MK.Sim.State.ArmyState.Idle: return "стоит";
+                case MK.Sim.State.ArmyState.Marching: return "в походе";
+                case MK.Sim.State.ArmyState.Sieging: return "осаждает";
+                case MK.Sim.State.ArmyState.Fighting: return "в бою";
+                case MK.Sim.State.ArmyState.Retreating: return "отступает";
+                case MK.Sim.State.ArmyState.Mustering: return "собирается";
+                default: return "—";
+            }
+        }
+
+        public static string Terrain(string id)
+        {
+            switch (id)
+            {
+                case "plains": return "равнина";
+                case "floodplain": return "пойма";
+                case "hills": return "холмы";
+                case "forest": return "лес";
+                case "mountains": return "горы";
+                case "marsh": return "болото";
+                case "steppe": return "степь";
+                case "desert": return "пустошь";
+                default: return id;
+            }
+        }
+
+        private static readonly KeyValuePair<string, string>[] Reasons =
+        {
+            new KeyValuePair<string, string>("not at war", "Знамёна созывают только на войне"),
+            new KeyValuePair<string, string>("armies are already in the field", "Войско уже в поле"),
+            new KeyValuePair<string, string>("no men to raise", "Некого созывать: ополчение исчерпано"),
+            new KeyValuePair<string, string>("the army is still mustering", "Войско ещё собирается"),
+            new KeyValuePair<string, string>("the army is retreating", "Войско отступает и не слушает приказов"),
+            new KeyValuePair<string, string>("county is unreachable", "Туда нет пути"),
+            new KeyValuePair<string, string>("county is not hostile", "Это графство не вражеское — осаждать нечего"),
+            new KeyValuePair<string, string>("target army does not exist", "Этой армии больше нет"),
+            new KeyValuePair<string, string>("target army is not an enemy", "Это не враг"),
+            new KeyValuePair<string, string>("the army is in battle", "Войско в бою"),
+            new KeyValuePair<string, string>("truce with the defender", "Перемирие с этим правителем ещё действует"),
+            new KeyValuePair<string, string>("already at war with the defender", "Война с ним уже идёт"),
+            new KeyValuePair<string, string>("the enemy refuses", "Враг отказывается"),
+            new KeyValuePair<string, string>("war score below", "Перевес слишком мал для требования"),
+            new KeyValuePair<string, string>("not enough gold", "Не хватает золота"),
+            new KeyValuePair<string, string>("not enough prestige", "Не хватает престижа"),
+            new KeyValuePair<string, string>("an assault needs", "Для штурма мало людей"),
+            new KeyValuePair<string, string>("the siege is not at its fork", "Осада не у развилки"),
+            new KeyValuePair<string, string>("cannot grant the primary title", "Главный титул не жалуют"),
+            new KeyValuePair<string, string>("author is dead", "Правитель мёртв"),
+            new KeyValuePair<string, string>("the realms do not border", "Державы не граничат"),
+            new KeyValuePair<string, string>("target realm is not small enough", "Цель недостаточно мала для покорения"),
+            new KeyValuePair<string, string>("contract", "Ряд меняли недавно"),
+            new KeyValuePair<string, string>("attacker has no claim", "Нет притязания: его готовят ≈ 27 месяцев"),
+            new KeyValuePair<string, string>("the attacker's customs do not allow conquest", "Обычаи не позволяют завоевать без притязания"),
+            new KeyValuePair<string, string>("attacker holds no duchy or higher de jure title", "Нет де-юре титула над этим графством"),
+            new KeyValuePair<string, string>("no county of the duchy is held by a ruler of another faith", "Здесь нет иноверцев"),
+            new KeyValuePair<string, string>("target government cannot be subjugated", "Эту державу нельзя покорить"),
+            new KeyValuePair<string, string>("subjugation needs the same faith", "Покорять можно только единоверцев"),
+            new KeyValuePair<string, string>("no grievance", "Нет обиды для возмездия"),
+            new KeyValuePair<string, string>("target must be", "Не та цель"),
+            new KeyValuePair<string, string>("claim already exists", "Притязание уже есть"),
+            new KeyValuePair<string, string>("claim is already being pressed", "Притязание уже готовится"),
+            new KeyValuePair<string, string>("too many claims", "Слишком много притязаний готовится разом"),
+            new KeyValuePair<string, string>("no claim is needed", "Притязание не нужно"),
+            new KeyValuePair<string, string>("a vassal cannot declare", "Вассал не объявляет такую войну"),
+            new KeyValuePair<string, string>("no siege at the county", "Здесь нет осады"),
+            new KeyValuePair<string, string>("author does not lead the siege", "Осаду ведёт не наше войско"),
+            new KeyValuePair<string, string>("author does not lead a side", "Мир заключает только глава стороны"),
+            new KeyValuePair<string, string>("the enemy player decides", "Решает другой игрок"),
+        };
+
+        /// <summary>Russian refusal for an engine reason (English, for logs); unknown reasons get a generic line.</summary>
+        public static string Reason(string? reason)
+        {
+            if (string.IsNullOrEmpty(reason))
+            {
+                return string.Empty;
+            }
+
+            for (int i = 0; i < Reasons.Length; i++)
+            {
+                if (reason!.StartsWith(Reasons[i].Key, StringComparison.Ordinal))
+                {
+                    return Reasons[i].Value;
+                }
+            }
+
+            return "Сейчас нельзя";
+        }
+    }
+}

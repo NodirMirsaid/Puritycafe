@@ -1,0 +1,144 @@
+using System.Text.RegularExpressions;
+using MK.Play;
+
+namespace MK.Play.Tests;
+
+/// <summary>The play host (17 §9.2) headless: start, advance, commands, save and load, long runs.</summary>
+public class SessionTests
+{
+    internal static string RepoRoot
+    {
+        get
+        {
+            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "MedievalKingdoms.sln")))
+            {
+                dir = dir.Parent;
+            }
+
+            return dir?.FullName ?? throw new InvalidOperationException("MedievalKingdoms.sln not found");
+        }
+    }
+
+    internal static Session NewGame(ulong seed = 867, string mode = "chronicle") =>
+        Session.Create(Path.Combine(RepoRoot, "content"), Path.Combine(RepoRoot, "balance"), new GameOptions { Seed = seed, Mode = mode });
+
+    private static string Field(string json, string key)
+    {
+        Match m = Regex.Match(json, "\"" + key + "\":(\"[^\"]*\"|[^,}\\]]+)");
+        return m.Success ? m.Groups[1].Value.Trim('"') : string.Empty;
+    }
+
+    [Fact]
+    public void StartsAsAethelredAndAdvances()
+    {
+        Session s = NewGame();
+        string state = s.State();
+        Assert.Contains("\"date\":\"0867-01-01\"", state);
+        Assert.Contains("\"realm\":\"kgd.wessex\"", state);
+        string step = s.Advance(31);
+        Assert.Equal("0867-02-01", Field(step, "date"));
+        Assert.Contains("\"counties\":[", step);
+        string stat = s.Query("static", "{}");
+        Assert.Contains("cty.winchester", stat);
+    }
+
+    [Fact]
+    public void SameSeedSameHashAcrossBatchSizes()
+    {
+        Session a = NewGame();
+        Session b = NewGame();
+        for (int i = 0; i < 400; i++)
+        {
+            a.Advance(1);
+        }
+
+        int left = 400;
+        while (left > 0)
+        {
+            string r = b.Advance(left);
+            left -= int.Parse(Field(r, "days"));
+        }
+
+        Assert.Equal(Field(a.State(), "hash"), Field(b.State(), "hash"));
+    }
+
+    [Fact]
+    public void UnknownCommandIsRejectedInRussian()
+    {
+        Session s = NewGame();
+        string r = s.Submit("{\"kind\":\"fly\"}");
+        Assert.Contains("\"status\":\"rejected\"", r);
+        string raise = s.Submit("{\"kind\":\"raise_army\"}");
+        Assert.Contains("Знамёна созывают только на войне", raise);
+    }
+
+    [Fact]
+    public void DeclareRaiseMoveSaveLoadKeepsHash()
+    {
+        // 867: Wessex has no lawful war at the start (05 §15.5); the road is a claim (27 months), then a war by claim.
+        Session s = NewGame();
+        Assert.Equal(string.Empty, FirstDeclarable(s, out _));
+        Assert.Contains("queued", s.Submit("{\"kind\":\"prepare_claim\",\"title\":\"cty.gwent\"}"));
+        AdvanceThrough(s, 30 * 28 + 2);
+        string target = FirstDeclarable(s, out string cb);
+        Assert.Equal("cty.gwent", target);
+        Assert.Equal("Claim", cb);
+        string d = s.Submit("{\"kind\":\"declare_war\",\"cb\":\"" + cb + "\",\"target\":\"" + target + "\"}");
+        Assert.Contains("queued", d);
+        s.Advance(1);
+        string raise = s.Submit("{\"kind\":\"raise_army\"}");
+        Assert.Contains("queued", raise);
+        AdvanceThrough(s, 70);
+        string state = s.State();
+        Match army = Regex.Match(state, "\\{\"id\":\"(\\d+)\",\"owner\":\"" + Field(state, "player") + "\"");
+        Assert.True(army.Success, "no army of the player after the muster");
+        string move = s.Submit("{\"kind\":\"move_army\",\"army\":\"" + army.Groups[1].Value + "\",\"order\":\"Siege\",\"county\":\"cty.gwent\"}");
+        Assert.Contains("queued", move);
+        AdvanceThrough(s, 40);
+        string save = s.Save();
+        string hash = Field(s.State(), "hash");
+        Session loaded = Session.Load(Path.Combine(RepoRoot, "content"), Path.Combine(RepoRoot, "balance"), save, out bool ok);
+        Assert.True(ok, "replayed hash differs");
+        Assert.Equal(hash, Field(loaded.State(), "hash"));
+    }
+
+    internal static void AdvanceThrough(Session s, int days)
+    {
+        while (days > 0)
+        {
+            string r = s.Advance(days);
+            days -= Math.Max(1, int.Parse(Field(r, "days")));
+        }
+    }
+
+    internal static string FirstDeclarable(Session s, out string cb)
+    {
+        cb = string.Empty;
+        foreach (Match m in Regex.Matches(s.Query("static", "{}"), "\\{\"id\":\"(cty\\.[a-z_0-9]+)\""))
+        {
+            string county = s.Query("county", "{\"id\":\"" + m.Groups[1].Value + "\"}");
+            Match ok = Regex.Match(county, "\\{\"cb\":\"(\\w+)\",\"cbName\":\"[^\"]*\",\"target\":\"([^\"]+)\",\"targetName\":\"[^\"]*\",\"ok\":true");
+            if (ok.Success)
+            {
+                cb = ok.Groups[1].Value;
+                return ok.Groups[2].Value;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    [Fact]
+    public void FiftyYearsRunAndQueriesStayValid()
+    {
+        Session s = NewGame(868);
+        AdvanceThrough(s, 365 * 50 + 13);
+        string state = s.State();
+        Assert.StartsWith("0917", Field(state, "date"));
+        Assert.Contains("\"hud\":{\"name\":", state);
+        Assert.Contains("\"entries\":[", s.Query("chronicle", "{}"));
+        Assert.Contains("\"skills\":[", s.Query("character", "{}"));
+        Assert.Contains("\"gold\":", s.Query("treasury", "{}"));
+    }
+}

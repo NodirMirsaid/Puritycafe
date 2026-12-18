@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Play host (17 §9.2): one game session around MK.Sim for the browser shell (MK.Web) and tests.
+    netstandard2.1 like the simulation (no JS interop here, no reflection: JSON is written and read by hand).
+  -->
+  <PropertyGroup>
+    <RootNamespace>MK.Play</RootNamespace>
+    <AssemblyName>MK.Play</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MK.Core/MK.Core.csproj" />
+    <ProjectReference Include="../MK.Content/MK.Content.csproj" />
+    <ProjectReference Include="../MK.Sim/MK.Sim.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MK.Web" />
+    <InternalsVisibleTo Include="MK.Play.Tests" />
+  </ItemGroup>
+</Project>

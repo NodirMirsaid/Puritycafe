@@ -1,0 +1,796 @@
+using System;
+using System.Collections.Generic;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim;
+using MK.Sim.Economy;
+using MK.Sim.Life;
+using MK.Sim.State;
+using MK.Sim.War;
+
+namespace MK.Play
+{
+    /// <summary>Sheets of the play shell (17 §9.2 Query and Forecast): pure reads of the world.</summary>
+    public sealed partial class Session
+    {
+        /// <summary>
+        /// Answers a sheet query: <c>static</c>, <c>county</c>, <c>army</c>, <c>path</c>, <c>war</c>, <c>character</c>,
+        /// <c>treasury</c>, <c>realm</c>, <c>chronicle</c>, <c>raid</c>, <c>siege</c>, <c>settings</c>. Unknown views return
+        /// <c>{"error":...}</c>.
+        /// </summary>
+        public string Query(string view, string argsJson)
+        {
+            JsonValue args = string.IsNullOrWhiteSpace(argsJson) ? JsonValue.Parse("{}") : JsonValue.Parse(argsJson);
+            var o = new JsonOut();
+            switch (view)
+            {
+                case "static": QStatic(o); break;
+                case "state": return State();
+                case "county": QCounty(o, County(args.Str("id"))); break;
+                case "army": QArmy(o, ArmyId.FromPacked(ParseH(args.Str("id")))); break;
+                case "path": QPath(o, ArmyId.FromPacked(ParseH(args.Str("army"))), County(args.Str("county"))); break;
+                case "war": QWar(o, WarId.FromPacked(ParseH(args.Str("id")))); break;
+                case "character": QCharacter(o, string.IsNullOrEmpty(args.Str("id")) ? Player : CharacterId.FromPacked(ParseH(args.Str("id")))); break;
+                case "treasury": QTreasury(o); break;
+                case "realm": QRealm(o); break;
+                case "chronicle": QChronicle(o, args.Bool("all")); break;
+                case "raid": QRaid(o, ArmyId.FromPacked(ParseH(args.Str("id")))); break;
+                case "siege": QSiege(o, County(args.Str("id"))); break;
+                case "settings": return _settings.ToJson();
+                default: o.Obj().Prop("error", "unknown view " + view).End(); break;
+            }
+
+            return o.ToString();
+        }
+
+        /// <summary>
+        /// Forecasts (17 §9.2): <c>battle</c> {army, target} — chance of our army against an enemy army; <c>siege</c> {county}
+        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider.
+        /// </summary>
+        public string Forecast(string kind, string argsJson)
+        {
+            JsonValue args = string.IsNullOrWhiteSpace(argsJson) ? JsonValue.Parse("{}") : JsonValue.Parse(argsJson);
+            var o = new JsonOut();
+            switch (kind)
+            {
+                case "battle": FBattle(o, ArmyId.FromPacked(ParseH(args.Str("army"))), ArmyId.FromPacked(ParseH(args.Str("target")))); break;
+                case "siege": QSiege(o, County(args.Str("county"))); break;
+                case "danegeld": FDanegeld(o, CharacterId.FromPacked(ParseH(args.Str("raider")))); break;
+                default: o.Obj().Prop("error", "unknown forecast " + kind).End(); break;
+            }
+
+            return o.ToString();
+        }
+
+        private void QStatic(JsonOut o)
+        {
+            World w = World;
+            o.Obj().Prop("pack", Options.Pack).Prop("era", Era).Prop("seed", H(Options.Seed)).Prop("player", H(Player.Packed))
+                .Prop("start", w.Date.ToString()).Prop("hashLayout", World.HashLayoutVersion);
+            o.Key("counties").Arr();
+            foreach (CountyId c in w.Counties)
+            {
+                o.Obj().Prop("id", CountyKey(c)).Prop("name", CountyName(c)).Prop("terrain", Ru.Terrain(Balance.Terrain(w.Counties.Get(c).Terrain).Id));
+                o.Key("adj").Arr();
+                ReadOnlySpan<MK.Sim.Map.CountyLink> links = w.Adjacency.Neighbours(c);
+                for (int i = 0; i < links.Length; i++)
+                {
+                    o.Obj().Prop("to", CountyKey(links[i].To)).Prop("sea", links[i].Kind != MK.Sim.Map.LinkKind.Land).Prop("river", links[i].IsRiverCrossing).Prop("days", links[i].TravelDays, 0).End();
+                }
+
+                o.End();
+                o.End();
+            }
+
+            o.End();
+            o.Key("realms").Obj();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (CountyId c in w.Counties)
+            {
+                CharacterId holder = WarQueries.CountyHolder(w, c);
+                string key = RealmKey(holder);
+                if (key.Length > 0 && seen.Add(key))
+                {
+                    o.Prop(key, RealmName(holder));
+                }
+            }
+
+            o.End();
+            o.End();
+        }
+
+        private void QCounty(JsonOut o, CountyId c)
+        {
+            World w = World;
+            if (!w.Counties.Contains(c))
+            {
+                o.Obj().Prop("error", "no county").End();
+                return;
+            }
+
+            ref CountyRow row = ref w.Counties.Get(c);
+            CharacterId holder = WarQueries.CountyHolder(w, c);
+            CountyWarRow cw = w.Wars.PeekCounty(c.Index);
+            o.Obj().Prop("id", CountyKey(c)).Prop("name", CountyName(c)).Prop("terrain", Ru.Terrain(Balance.Terrain(row.Terrain).Id))
+                .Prop("holder", H(holder.Packed)).Prop("holderName", Name(holder)).Prop("realm", RealmKey(holder)).Prop("realmName", RealmName(holder))
+                .Prop("mine", InMyRealm(holder)).Prop("domain", holder == Player)
+                .Prop("development", row.Development).Prop("devProgress", row.DevelopmentProgress, 2).Prop("control", row.Control)
+                .Prop("income", EconomyMath.CountyIncome(w, Balance, c), 2);
+            if (Rules != null)
+            {
+                o.Prop("fort", WarQueries.FortLevel(w, Rules, c)).Prop("garrison", WarQueries.Garrison(w, Rules, c))
+                    .Prop("levy", WarMath.CountyLevy(w, Balance, Rules, c), 0)
+                    .Prop("supply", WarMath.SupplyLimit(Balance, Rules, row, w.Date.Month), 0);
+            }
+
+            o.Key("holdings").Arr();
+            for (int s = 0; s < CountyRow.HoldingSlots; s++)
+            {
+                HoldingId h = row.GetHolding(s);
+                if (!w.Holdings.Contains(h))
+                {
+                    continue;
+                }
+
+                HoldingRow hr = w.Holdings.Get(h);
+                o.Obj().Prop("kind", HoldingName(hr.Kind)).Prop("level", hr.Level).Prop("tax", EconomyMath.HoldingTax(Balance, hr, row), 2).End();
+            }
+
+            o.End();
+            if (!cw.Occupier.IsNone)
+            {
+                o.Prop("occupier", Name(cw.Occupier));
+            }
+
+            if (!cw.SiegeWar.IsNone && !cw.Besieger.IsNone)
+            {
+                o.Key("siege").Obj().Prop("by", Name(cw.Besieger)).Prop("progress", cw.SiegeProgress, 2).Prop("mine", cw.Besieger == Player).Prop("fork", cw.ForkReached && !cw.ForkResolved).End();
+            }
+
+            o.Key("armies").Arr();
+            foreach (ArmyId id in w.Armies)
+            {
+                ArmyRow a = w.Armies.Get(id);
+                if (a.Location == c)
+                {
+                    o.Obj().Prop("id", H(id.Packed)).Prop("owner", Name(a.Owner)).Prop("men", a.Men).Prop("rel", Relation(a.Owner)).End();
+                }
+            }
+
+            o.End();
+
+            // «Как напасть?»: the wars the player may declare for this county (05 §15.5 checks of the war core).
+            o.Key("declare").Arr();
+            if (Rules != null && !InMyRealm(holder) && !holder.IsNone && w.Characters.Contains(Player))
+            {
+                var tried = new HashSet<ulong>();
+                TryDeclare(o, tried, CasusBelli.DeJure, row.Title);
+                TitleId duchy = w.Titles.Get(row.Title).DejureParent;
+                if (!duchy.IsNone)
+                {
+                    TryDeclare(o, tried, CasusBelli.HolyWar, duchy);
+                }
+
+                CharacterId top = WarQueries.TopLiege(w, holder);
+                TitleId topTitle = w.Characters.Get(top).PrimaryTitle;
+                if (!topTitle.IsNone)
+                {
+                    TryDeclare(o, tried, CasusBelli.Subjugation, topTitle);
+                }
+
+                TryDeclare(o, tried, CasusBelli.Claim, row.Title);
+                TryDeclare(o, tried, CasusBelli.Conquest, row.Title);
+                TryDeclare(o, tried, CasusBelli.Retaliation, row.Title);
+            }
+
+            o.End();
+
+            // «Готовить притязание» (05 §15.4): the road to a war by claim.
+            if (Rules != null && !InMyRealm(holder) && !holder.IsNone)
+            {
+                WarExt ext = WarExt.Of(w, Balance, Rules);
+                string? why = ext.CheckPrepareClaim(w, Player, row.Title);
+                o.Key("claim").Obj().Prop("title", Loaded.ContentId(row.Title)).Prop("ok", why == null).Prop("reason", why == null ? string.Empty : Ru.Reason(why))
+                    .Prop("months", Rules.Ext.ClaimPrepareMonths).Prop("cost", Rules.Ext.ClaimPrepareGoldPerRank, 0);
+                foreach (ClaimPrep p in w.Wars.Ext.Prep)
+                {
+                    if (p.Claimant == Player && p.Title == row.Title)
+                    {
+                        o.Prop("readyOn", Ru.Date(p.Ready)).Prop("daysLeft", Math.Max(0, p.Ready.Days - w.Date.Days));
+                    }
+                }
+
+                o.Prop("has", w.Wars.Ext.HasClaim(Player, row.Title)).End();
+            }
+            o.End();
+        }
+
+        private void TryDeclare(JsonOut o, HashSet<ulong> tried, CasusBelli cb, TitleId target)
+        {
+            ulong key = ((ulong)cb << 56) ^ target.Packed;
+            if (!tried.Add(key))
+            {
+                return;
+            }
+
+            string? why = WarDiplomacy.CheckDeclare(World, Rules!, Player, cb, target, out CharacterId defender);
+            o.Obj().Prop("cb", cb.ToString()).Prop("cbName", Ru.Cb(cb)).Prop("target", Loaded.ContentId(target)).Prop("targetName", TitleName(target))
+                .Prop("ok", why == null).Prop("reason", why == null ? string.Empty : Ru.Reason(why)).Prop("detail", why ?? string.Empty);
+            if (why == null)
+            {
+                o.Prop("defender", Name(defender)).Prop("prestigeCost", WarDiplomacy.PrestigeCost(World, Rules!, cb, target), 0).Prop("pietyCost", WarDiplomacy.PietyCost(Rules!, cb), 0);
+            }
+
+            o.End();
+        }
+
+        private static string HoldingName(HoldingKind k)
+        {
+            switch (k)
+            {
+                case HoldingKind.Castle: return "Усадьба";
+                case HoldingKind.Town: return "Торг";
+                case HoldingKind.Temple: return "Обитель";
+                case HoldingKind.Hillfort: return "Городище";
+                case HoldingKind.Camp: return "Стан";
+                default: return "Пустошь";
+            }
+        }
+
+        private void QArmy(JsonOut o, ArmyId id)
+        {
+            World w = World;
+            if (!w.Armies.Contains(id))
+            {
+                o.Obj().Prop("error", "no army").End();
+                return;
+            }
+
+            ArmyRow a = w.Armies.Get(id);
+            o.Obj().Prop("id", H(id.Packed)).Prop("owner", H(a.Owner.Packed)).Prop("ownerName", Name(a.Owner)).Prop("rel", Relation(a.Owner))
+                .Prop("men", a.Men).Prop("levy", a.LevyMen).Prop("spearmen", a.Spearmen).Prop("heavyInfantry", a.HeavyInfantry).Prop("archers", a.Archers)
+                .Prop("lightCavalry", a.LightCavalry).Prop("heavyCavalry", a.HeavyCavalry).Prop("siegeEngines", a.SiegeEngines)
+                .Prop("commander", Name(a.Commander)).Prop("martial", w.Characters.Contains(a.Commander) ? w.Characters.Get(a.Commander).Martial : 0)
+                .Prop("loc", CountyKey(a.Location)).Prop("locName", CountyName(a.Location)).Prop("state", Ru.ArmyState(a.State)).Prop("order", a.Order.ToString())
+                .Prop("supply", a.Supply.ToString(2)).Prop("raid", RaidIndex(id) >= 0);
+            if (a.State == ArmyState.Mustering)
+            {
+                o.Prop("readyIn", Math.Max(0, a.ReadyOn.Days - w.Date.Days));
+            }
+
+            if (Rules != null)
+            {
+                Fx limit = WarMath.SupplyLimit(Balance, Rules, w.Counties.Get(a.Location), w.Date.Month);
+                o.Prop("supplyLimit", limit, 0).Prop("supplyColor", SupplyColor(TotalMenIn(a.Location, a.Owner), limit));
+            }
+
+            CountyId dest = Destination(a);
+            if (!dest.IsNone)
+            {
+                o.Prop("dest", CountyKey(dest)).Prop("destName", CountyName(dest)).Prop("eta", EtaDays(id));
+            }
+
+            // Targets for «Атаковать»: enemy armies, with the forecast.
+            o.Key("enemies").Arr();
+            if (a.Owner == Player && Rules != null)
+            {
+                foreach (ArmyId e in w.Armies)
+                {
+                    ArmyRow ea = w.Armies.Get(e);
+                    if (WarQueries.EnemyWar(w, Player, ea.Owner).IsNone)
+                    {
+                        continue;
+                    }
+
+                    Fx chance = BattleChance(a, ea);
+                    PathTo(a.Location, ea.Location, out Fx d);
+                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", ea.Men).Prop("loc", CountyKey(ea.Location)).Prop("locName", CountyName(ea.Location))
+                        .Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance))).Prop("days", d == Fx.MaxValue ? -1 : d.RoundToInt()).End();
+                }
+            }
+
+            o.End();
+
+            // Targets for «Осадить»: hostile counties reachable.
+            o.Key("siegeTargets").Arr();
+            if (a.Owner == Player && Rules != null)
+            {
+                var pf = new Pathfinder();
+                pf.Run(w.Adjacency, Rules.Travel, a.Location);
+                foreach (CountyId c in w.Counties)
+                {
+                    if (WarQueries.HostileWar(w, Player, c, out _).IsNone || (!pf.Reachable(c) && c != a.Location))
+                    {
+                        continue;
+                    }
+
+                    o.Obj().Prop("id", CountyKey(c)).Prop("name", CountyName(c)).Prop("days", c == a.Location ? 0 : pf.Distance(c).RoundToInt())
+                        .Prop("fort", WarQueries.FortLevel(w, Rules, c)).Prop("garrison", WarQueries.Garrison(w, Rules, c)).End();
+                }
+            }
+
+            o.End();
+            o.End();
+        }
+
+        private static string SupplyColor(int men, Fx limit)
+        {
+            Fx m = Fx.FromInt(men);
+            return m <= limit ? "green" : m <= limit * Fx.FromRatio(3, 2) ? "yellow" : "red";
+        }
+
+        private void QPath(JsonOut o, ArmyId id, CountyId to)
+        {
+            World w = World;
+            if (!w.Armies.Contains(id) || !w.Counties.Contains(to) || Rules == null)
+            {
+                o.Obj().Prop("ok", false).Prop("reason", "Нет пути").End();
+                return;
+            }
+
+            ArmyRow a = w.Armies.Get(id);
+            CountyId from = a.NextCounty.IsNone ? a.Location : a.NextCounty;
+            List<CountyId> path = PathTo(from, to, out Fx days);
+            bool ok = days != Fx.MaxValue;
+            o.Obj().Prop("ok", ok).Prop("days", ok ? days.RoundToInt() : -1).Prop("to", CountyKey(to)).Prop("toName", CountyName(to))
+                .Prop("hostile", !WarQueries.HostileWar(w, Player, to, out _).IsNone);
+            if (!ok)
+            {
+                o.Prop("reason", "Туда нет пути");
+            }
+
+            o.Key("path").Arr();
+            if (ok)
+            {
+                foreach (CountyId c in path)
+                {
+                    Fx limit = WarMath.SupplyLimit(Balance, Rules, w.Counties.Get(c), w.Date.Month);
+                    o.Obj().Prop("id", CountyKey(c)).Prop("supply", SupplyColor(a.Men, limit)).Prop("limit", limit, 0).End();
+                }
+            }
+
+            o.End();
+
+            // Enemy armies at the destination: the forecast of the battle there.
+            o.Key("enemies").Arr();
+            foreach (ArmyId e in w.Armies)
+            {
+                ArmyRow ea = w.Armies.Get(e);
+                if (ea.Location == to && !WarQueries.EnemyWar(w, Player, ea.Owner).IsNone)
+                {
+                    Fx chance = BattleChance(a, ea);
+                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", ea.Men).Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance))).End();
+                }
+            }
+
+            o.End();
+            o.End();
+        }
+
+        /// <summary>
+        /// Forecast of a battle between two armies (05 §14.6 without terrain and river): power with counters, commander
+        /// advantage, win chance of <paramref name="ours"/>.
+        /// </summary>
+        internal Fx BattleChance(in ArmyRow ours, in ArmyRow theirs)
+        {
+            WarRules rules = Rules!;
+            Span<int> a = stackalloc int[UnitClass.Count];
+            Span<int> b = stackalloc int[UnitClass.Count];
+            Battles.UnitsOf(ours, a);
+            Battles.UnitsOf(theirs, b);
+            int ma = World.Characters.Contains(ours.Commander) ? World.Characters.Get(ours.Commander).Martial : 0;
+            int mb = World.Characters.Contains(theirs.Commander) ? World.Characters.Get(theirs.Commander).Martial : 0;
+            Fx pa = WarMath.Power(rules, a, b, 0);
+            Fx pb = WarMath.Power(rules, b, a, 0);
+            return WarMath.WinChance(WarMath.Ratio(rules, pa, WarMath.CommanderAdvantage(rules, ma, mb), pb, WarMath.CommanderAdvantage(rules, mb, ma)));
+        }
+
+        private void FBattle(JsonOut o, ArmyId ours, ArmyId theirs)
+        {
+            if (!World.Armies.Contains(ours) || !World.Armies.Contains(theirs) || Rules == null)
+            {
+                o.Obj().Prop("error", "no army").End();
+                return;
+            }
+
+            ArmyRow a = World.Armies.Get(ours);
+            ArmyRow b = World.Armies.Get(theirs);
+            Fx c = BattleChance(a, b);
+            o.Obj().Prop("chance", (c * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(c)))
+                .Prop("ourMen", a.Men).Prop("theirMen", b.Men).End();
+        }
+
+        private void QWar(JsonOut o, WarId id)
+        {
+            World w = World;
+            if (!w.Wars.Wars.Contains(id) || Rules == null)
+            {
+                o.Obj().Prop("error", "no war").End();
+                return;
+            }
+
+            WarRow row = w.Wars.Wars.Get(id);
+            WarSide side = WarQueries.SideOf(w, id, Player);
+            WarSide view = side == WarSide.None ? WarSide.Attacker : side;
+            ScoreParts mine = WarDiplomacy.Parts(w, Rules, id, view);
+            ScoreParts theirs = WarDiplomacy.Parts(w, Rules, id, WarQueries.Opposite(view));
+            o.Obj().Prop("id", H(id.Packed)).Prop("attacker", Name(row.Attacker)).Prop("defender", Name(row.Defender))
+                .Prop("cb", Ru.Cb(row.CasusBelli)).Prop("target", TitleName(row.Target)).Prop("started", Ru.Date(row.Started))
+                .Prop("months", (w.Date - row.Started) / 30).Prop("side", side.ToString()).Prop("lead", row.Attacker == Player || row.Defender == Player)
+                .Prop("score", WarDiplomacy.ScoreFor(w, Rules, id, view), 0)
+                .Prop("scoreOffer", Rules.ScoreOffer, 0).Prop("scoreEnforce", Rules.ScoreEnforce, 0);
+            o.Key("parts").Arr();
+            Part(o, "Битвы", mine.Battles, theirs.Battles);
+            Part(o, "Цели войны", mine.Targets, theirs.Targets);
+            Part(o, "Прочие графства", mine.Others, theirs.Others);
+            Part(o, "Удержание цели", mine.Hold, theirs.Hold);
+            Part(o, "Пленники", mine.Prisoners, theirs.Prisoners);
+            o.End();
+            o.Key("occupied").Arr();
+            foreach (CountyId c in w.Counties)
+            {
+                CountyWarRow cw = w.Wars.PeekCounty(c.Index);
+                if (cw.OccupiedIn == id && !cw.Occupier.IsNone)
+                {
+                    o.Obj().Prop("id", CountyKey(c)).Prop("name", CountyName(c)).Prop("by", Name(cw.Occupier)).Prop("ours", WarQueries.SideOf(w, id, cw.Occupier) == view).End();
+                }
+            }
+
+            o.End();
+            o.Key("armies").Arr();
+            foreach (ArmyId a in w.Armies)
+            {
+                ArmyRow ar = w.Armies.Get(a);
+                WarSide s = w.Wars.DirectSide(id, ar.Owner);
+                if (s != WarSide.None)
+                {
+                    o.Obj().Prop("id", H(a.Packed)).Prop("owner", Name(ar.Owner)).Prop("men", ar.Men).Prop("ours", s == view).Prop("loc", CountyName(ar.Location)).End();
+                }
+            }
+
+            o.End();
+            o.Key("peace").Arr();
+            if (row.Attacker == Player || row.Defender == Player)
+            {
+                PeaceOption(o, id, PeaceKind.Demand, side == WarSide.Attacker ? "Победа: требовать цель войны" : "Победа: враг признаёт поражение");
+                PeaceOption(o, id, PeaceKind.White, "Белый мир: разойтись без условий");
+                PeaceOption(o, id, PeaceKind.Concede, "Повинная: уступить врагу");
+            }
+
+            o.End();
+
+            // «Мир с войском» (откуп): danegeld to a raider we are at war with, when war-ext allows it.
+            CharacterId enemy = side == WarSide.Attacker ? row.Defender : row.Attacker;
+            if (side != WarSide.None)
+            {
+                FDanegeldProp(o, enemy);
+            }
+
+            o.End();
+        }
+
+        private void Part(JsonOut o, string name, Fx ours, Fx theirs)
+        {
+            o.Obj().Prop("name", name).Prop("ours", ours, 1).Prop("theirs", theirs, 1).End();
+        }
+
+        private void PeaceOption(JsonOut o, WarId war, PeaceKind kind, string text)
+        {
+            string? why = WarDiplomacy.CheckOffer(World, Rules!, Player, war, kind);
+            o.Obj().Prop("kind", kind.ToString()).Prop("text", text).Prop("ok", why == null).Prop("reason", why == null ? string.Empty : Ru.Reason(why)).End();
+        }
+
+        private void FDanegeldProp(JsonOut o, CharacterId raider)
+        {
+            if (Rules == null || !World.Characters.Contains(raider))
+            {
+                return;
+            }
+
+            WarExt ext = WarExt.Of(World, Balance, Rules);
+            string? why = ext.CheckDanegeld(World, Player, raider);
+            o.Key("danegeld").Obj().Prop("raider", H(raider.Packed)).Prop("raiderName", Name(raider)).Prop("cost", ext.DanegeldCost(World, Player, raider), 0)
+                .Prop("ok", why == null).Prop("reason", why == null ? string.Empty : Ru.Reason(why)).Prop("truceYears", Rules.Ext.DanegeldTruceYears).End();
+        }
+
+        private void FDanegeld(JsonOut o, CharacterId raider)
+        {
+            o.Obj();
+            FDanegeldProp(o, raider);
+            o.End();
+        }
+
+        private void QRaid(JsonOut o, ArmyId id)
+        {
+            World w = World;
+            int i = RaidIndex(id);
+            if (i < 0 || Rules == null)
+            {
+                o.Obj().Prop("error", "no raid").End();
+                return;
+            }
+
+            RaidRow r = w.Wars.Ext.Raids[i];
+            ArmyRow a = w.Armies.Get(id);
+            int eta = EtaDays(id);
+            o.Obj().Prop("army", H(id.Packed)).Prop("raider", H(r.Raider.Packed)).Prop("raiderName", Name(r.Raider)).Prop("men", a.Men)
+                .Prop("target", CountyKey(r.Target)).Prop("targetName", CountyName(r.Target)).Prop("loc", CountyKey(a.Location)).Prop("locName", CountyName(a.Location))
+                .Prop("eta", eta).Prop("loot", r.Loot, 0).Prop("phase", r.Phase == RaidPhase.Out ? "out" : "home");
+
+            // Answers (≤ 4, 16 §2.6): intercept with an army in the field (will we make it?), raise the banners, buy them off.
+            o.Key("answers").Arr();
+            foreach (ArmyId mine in w.Armies)
+            {
+                ArmyRow m = w.Armies.Get(mine);
+                if (m.Owner != Player || m.State == ArmyState.Mustering)
+                {
+                    continue;
+                }
+
+                PathTo(m.NextCounty.IsNone ? m.Location : m.NextCounty, r.Target, out Fx d);
+                int days = d == Fx.MaxValue ? -1 : d.RoundToInt();
+                Fx chance = BattleChance(m, a);
+                o.Obj().Prop("kind", "intercept").Prop("army", H(mine.Packed)).Prop("text", "Перехватить войском из " + CountyName(m.Location))
+                    .Prop("days", days).Prop("inTime", days >= 0 && days <= eta).Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance))).End();
+            }
+
+            string? raiseWhy = new MK.Sim.Commands.RaiseArmyCommand(Player).Validate(w, Balance);
+            o.Obj().Prop("kind", "raise").Prop("text", "Созвать знамёна").Prop("ok", raiseWhy == null).Prop("reason", raiseWhy == null ? "Сбор 30–60 дней — к этому набегу не успеть" : Ru.Reason(raiseWhy)).End();
+            o.End();
+            FDanegeldProp(o, r.Raider);
+            o.End();
+        }
+
+        private void QSiege(JsonOut o, CountyId c)
+        {
+            World w = World;
+            if (!w.Counties.Contains(c) || Rules == null)
+            {
+                o.Obj().Prop("error", "no county").End();
+                return;
+            }
+
+            CountyWarRow cw = w.Wars.PeekCounty(c.Index);
+            int fort = WarQueries.FortLevel(w, Rules, c);
+            int garrison = WarQueries.Garrison(w, Rules, c);
+            o.Obj().Prop("county", CountyKey(c)).Prop("name", CountyName(c)).Prop("fort", fort).Prop("garrison", garrison)
+                .Prop("progress", cw.SiegeProgress, 2).Prop("fork", cw.ForkReached && !cw.ForkResolved).Prop("mine", cw.Besieger == Player)
+                .Prop("besieger", Name(cw.Besieger));
+            if (!cw.SiegeWar.IsNone)
+            {
+                WarSide side = w.Wars.DirectSide(cw.SiegeWar, cw.Besieger);
+                int men = Sieges.Besiegers(w, cw.SiegeWar, side, c, out bool engines, out _, out int martial);
+                Fx total = WarMath.SiegeDays(Rules, Math.Max(1, fort), Math.Max(1, men), engines, martial);
+                int left = ((Fx.One - cw.SiegeProgress) * total).RoundToInt();
+                o.Prop("men", men).Prop("daysLeft", left).Prop("fallsOn", Ru.Date(w.Date.AddDays(Math.Max(0, left))));
+                Fx bribe = WarMath.BribeCost(Rules, fort, w.Counties.Get(c).Development);
+                o.Key("choices").Arr();
+                Choice(o, c, SiegeChoice.Assault, "Штурм", "Город падёт сразу; потери 20–35 % осаждающих");
+                Choice(o, c, SiegeChoice.Wait, "Ждать", "Осада идёт своим ходом, падёт ≈ " + Ru.Date(w.Date.AddDays(Math.Max(0, left))));
+                Choice(o, c, SiegeChoice.Bribe, "Подкупить коменданта", "Цена " + bribe.ToString(0) + " зол., удача ≈ " + (Rules.BribeChance * 100).RoundToInt().ToString(System.Globalization.CultureInfo.InvariantCulture) + " %");
+                o.End();
+            }
+
+            o.End();
+        }
+
+        private void Choice(JsonOut o, CountyId c, SiegeChoice choice, string name, string text)
+        {
+            string? why = Sieges.CheckDecision(World, Rules!, Player, c, choice);
+            o.Obj().Prop("choice", choice.ToString()).Prop("name", name).Prop("text", text).Prop("ok", why == null).Prop("reason", why == null ? string.Empty : Ru.Reason(why)).End();
+        }
+
+        private void QCharacter(JsonOut o, CharacterId id)
+        {
+            World w = World;
+            if (!w.Characters.Contains(id))
+            {
+                o.Obj().Prop("error", "no character").End();
+                return;
+            }
+
+            CharacterRow c = w.Characters.Get(id);
+            bool alive = c.IsAlive;
+            int age = alive ? LifeRules.Age(c, w.Date) : c.Death.YearsSince(c.Birth);
+            o.Obj().Prop("id", H(id.Packed)).Prop("name", Name(id)).Prop("female", (c.Flags & CharacterFlags.Female) != 0).Prop("alive", alive)
+                .Prop("age", age).Prop("born", c.Birth.Year).Prop("title", TitleName(c.PrimaryTitle)).Prop("player", id == Player)
+                .Prop("health", c.Health.ToString(2)).Prop("realm", RealmKey(id))
+                .Prop("liege", c.Liege.IsNone ? null : H(c.Liege.Packed)).Prop("liegeName", c.Liege.IsNone ? null : Name(c.Liege))
+                .Prop("prisoner", (c.Flags & CharacterFlags.Prisoner) != 0).Prop("clergy", (c.Flags & CharacterFlags.Clergy) != 0);
+            if (!alive)
+            {
+                o.Prop("died", Ru.Date(c.Death));
+            }
+
+            o.Key("skills").Arr();
+            Skill(o, "Дипломатия", c.Diplomacy);
+            Skill(o, "Военное дело", c.Martial);
+            Skill(o, "Хозяйство", c.Stewardship);
+            Skill(o, "Интриги", c.Intrigue);
+            Skill(o, "Учёность", c.Learning);
+            o.End();
+            o.Key("family").Arr();
+            Rel(o, "Отец", c.Father);
+            Rel(o, "Мать", c.Mother);
+            Rel(o, (c.Flags & CharacterFlags.Female) != 0 ? "Муж" : "Жена", c.PrimarySpouse);
+            var kids = new List<CharacterId>();
+            foreach (CharacterId k in w.Characters)
+            {
+                CharacterRow kr = w.Characters.Get(k);
+                if (kr.Father == id || kr.Mother == id)
+                {
+                    kids.Add(k);
+                }
+            }
+
+            LifeRules.SortByAge(w, kids);
+            foreach (CharacterId k in kids)
+            {
+                Rel(o, (w.Characters.Get(k).Flags & CharacterFlags.Female) != 0 ? "Дочь" : "Сын", k);
+            }
+
+            o.End();
+            o.Key("titles").Arr();
+            ReadOnlySpan<TitleId> titles = w.Indexes.TitlesOf(w, id);
+            for (int i = 0; i < titles.Length; i++)
+            {
+                o.Obj().Prop("id", Loaded.ContentId(titles[i])).Prop("name", TitleName(titles[i])).Prop("tier", (int)w.Titles.Get(titles[i]).Tier).End();
+            }
+
+            o.End();
+            if (alive && titles.Length > 0)
+            {
+                SuccessionPlan plan = MK.Sim.Life.Succession.Preview(w, id);
+                o.Key("heir").Obj().Prop("id", plan.Main.IsNone ? null : H(plan.Main.Packed)).Prop("name", Name(plan.Main)).Prop("titles", plan.Titles.Count).End();
+            }
+
+            o.End();
+        }
+
+        private static void Skill(JsonOut o, string name, int value) => o.Obj().Prop("name", name).Prop("value", value).End();
+
+        private void Rel(JsonOut o, string role, CharacterId id)
+        {
+            if (id.IsNone || !World.Characters.Contains(id))
+            {
+                return;
+            }
+
+            CharacterRow r = World.Characters.Get(id);
+            o.Obj().Prop("role", role).Prop("id", H(id.Packed)).Prop("name", Name(id)).Prop("alive", r.IsAlive)
+                .Prop("age", r.IsAlive ? LifeRules.Age(r, World.Date) : r.Death.YearsSince(r.Birth)).End();
+        }
+
+        private void QTreasury(JsonOut o)
+        {
+            World w = World;
+            RulerRow r = w.Rulers.Contains(Player) ? w.Rulers.Get(Player) : default;
+            o.Obj().Prop("gold", r.Gold, 0).Prop("prestige", r.Prestige, 0).Prop("piety", r.Piety, 0).Prop("md12", r.Md12, 1)
+                .Prop("contract", r.TaxLevel.ToString()).Prop("debt", r.DebtStage.ToString());
+            if (Sim.Economy.TryGetLedger(Player, out RealmLedger l))
+            {
+                o.Key("income").Arr();
+                Line(o, "Своё графства (удел)", l.DomainIncome);
+                Line(o, "Вассалы", l.VassalIncome);
+                Line(o, "Держания без хозяина", l.AbstractIncome);
+                o.End();
+                o.Key("expenses").Arr();
+                Line(o, "Дружина", l.RetinueUpkeep);
+                Line(o, "Ополчение в поле", l.LevyUpkeep);
+                Line(o, "Двор", l.CourtUpkeep);
+                Line(o, "Стройки", l.ConstructionSpend + l.GreatWorkSpend);
+                Line(o, "Сюзерену", l.PaidToLiege);
+                o.End();
+                o.Prop("gross", l.Gross, 1).Prop("net", l.NetWithWar, 1).Prop("war", l.War.Net, 1)
+                    .Prop("domainCounties", l.DomainCounties).Prop("domainLimit", l.DomainLimit);
+            }
+
+            if (Rules != null)
+            {
+                int maa = 0;
+                for (int k = 0; k < UnitClass.Count - 1; k++)
+                {
+                    maa += Mobilization.MenAtArmsAvailable(Rules, r, (RegimentKind)k);
+                }
+
+                o.Prop("levyAvailable", Mobilization.AvailableLevy(w, Balance, Rules, Player)).Prop("menAtArms", maa)
+                    .Prop("fullStrength", Mobilization.FullStrength(w, Balance, Rules, Player));
+                string? why = new MK.Sim.Commands.RaiseArmyCommand(Player).Validate(w, Balance);
+                o.Prop("canRaise", why == null).Prop("raiseReason", why == null ? string.Empty : Ru.Reason(why));
+            }
+
+            o.End();
+        }
+
+        private static void Line(JsonOut o, string name, Fx v) => o.Obj().Prop("name", name).Prop("value", v, 1).End();
+
+        private void QRealm(JsonOut o)
+        {
+            World w = World;
+            o.Obj().Prop("ruler", Name(Player)).Prop("realm", RealmName(Player)).Prop("counties", WarDiplomacy.RealmCounties(w, Player)).Prop("domain", DomainCount(Player));
+            o.Key("titles").Arr();
+            ReadOnlySpan<TitleId> titles = w.Indexes.TitlesOf(w, Player);
+            TitleId primary = w.Characters.Get(Player).PrimaryTitle;
+            var grantable = new List<TitleId>();
+            for (int i = 0; i < titles.Length; i++)
+            {
+                TitleRow t = w.Titles.Get(titles[i]);
+                o.Obj().Prop("id", Loaded.ContentId(titles[i])).Prop("name", TitleName(titles[i])).Prop("tier", (int)t.Tier).Prop("primary", titles[i] == primary).End();
+                if (titles[i] != primary && t.Tier < w.TopTier(Player))
+                {
+                    grantable.Add(titles[i]);
+                }
+            }
+
+            o.End();
+            var people = new List<CharacterId>();
+            foreach (CharacterId c in w.Characters)
+            {
+                CharacterRow cr = w.Characters.Get(c);
+                if (c != Player && cr.IsAlive && (cr.Liege == Player || cr.Court == Player) && (cr.Flags & CharacterFlags.Clergy) == 0 && LifeRules.Age(cr, w.Date) >= 16)
+                {
+                    people.Add(c);
+                }
+            }
+
+            o.Key("vassals").Arr();
+            foreach (CharacterId c in people)
+            {
+                CharacterRow cr = w.Characters.Get(c);
+                if (cr.Liege == Player && !cr.PrimaryTitle.IsNone)
+                {
+                    o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("title", TitleName(cr.PrimaryTitle)).Prop("counties", DomainCount(c)).End();
+                }
+            }
+
+            o.End();
+            o.Key("grants").Arr();
+            foreach (TitleId t in grantable)
+            {
+                o.Obj().Prop("title", Loaded.ContentId(t)).Prop("titleName", TitleName(t));
+                o.Key("to").Arr();
+                int n = 0;
+                foreach (CharacterId c in people)
+                {
+                    if (n >= 6)
+                    {
+                        break;
+                    }
+
+                    string? why = new MK.Sim.Commands.GrantTitleCommand(Player, t, c).Validate(w, Balance);
+                    if (why == null)
+                    {
+                        CharacterRow cr = w.Characters.Get(c);
+                        o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("age", LifeRules.Age(cr, w.Date)).Prop("stewardship", cr.Stewardship).Prop("landed", !cr.PrimaryTitle.IsNone).End();
+                        n++;
+                    }
+                }
+
+                o.End();
+                o.End();
+            }
+
+            o.End();
+            o.End();
+        }
+
+        private void QChronicle(JsonOut o, bool all)
+        {
+            o.Obj().Key("entries").Arr();
+            int shown = 0;
+            for (int i = Chronicle.Count - 1; i >= 0 && shown < 200; i--)
+            {
+                ChronicleEntry e = Chronicle[i];
+                if (!all && !e.Mine)
+                {
+                    continue;
+                }
+
+                o.Obj().Prop("date", Ru.Date(new GameDate(e.Day))).Prop("year", new GameDate(e.Day).Year).Prop("kind", e.Kind).Prop("text", e.Text).Prop("county", e.County).Prop("mine", e.Mine).End();
+                shown++;
+            }
+
+            o.End().End();
+        }
+    }
+}
