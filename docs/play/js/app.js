@@ -38,7 +38,7 @@ window.MK = S;
 // ── Запуск ─────────────────────────────────────────────────────────────────
 // play/fix (AC-P-26): Service Worker кеширует рантайм, данные и карту по номеру сборки
 async function registerCache() {
-  if (!('serviceWorker' in navigator) || new URLSearchParams(location.search).has('nosw')) return;
+  if (window.top !== window || !('serviceWorker' in navigator) || new URLSearchParams(location.search).has('nosw')) return;
   try {
     const r = await fetch('data/version.json', { cache: 'no-store' });
     const v = r.ok ? (await r.json()).v : 'dev';
