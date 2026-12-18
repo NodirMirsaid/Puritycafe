@@ -48,8 +48,13 @@ public class WorldHashTests
     //   EmptyWorld -> 11738359812756283939; FixtureWorld -> 11395812186118878989.
     //   Scenario goldens: synthetic final 0x184270538992EA6B -> 0x310C56E762E5AB0B; bi-867 seed 42 day 0
     //   0x4A3BA846BCCA4332 -> 0x8A2590B503A16D14, final 0x4255FB53947AD1E3 -> 0x57EF046A37A198F0 (docs/dev/integ-war.md).
-    private const ulong EmptyGolden = 11738359812756283939UL;
-    private const ulong FixtureGolden = 11395812186118878989UL;
+    // Layout v9 (rp/sim, doc 18): the role-play state (tag 16) after the «Вести» when the layer is on; the version itself
+    //   enters the hash, so worlds without the layer change too:
+    //   EmptyWorld 11738359812756283939 -> 12055657282150035361; FixtureWorld 11395812186118878989 -> 3772098360370710394.
+    //   Scenario goldens: synthetic final 0xE9B08D5AAC1A8499 -> 0x18F215D2AE3C309F; bi-867 seed 42 day 0
+    //   0x10BA30171296DE16 -> 0x8182CFD4D7031711, final 0xF4228466A7FC5873 -> 0xD54D87BA4A2914C3 (docs/dev/rp-sim.md).
+    private const ulong EmptyGolden = 12055657282150035361UL;
+    private const ulong FixtureGolden = 3772098360370710394UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

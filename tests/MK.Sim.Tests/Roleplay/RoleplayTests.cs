@@ -242,20 +242,26 @@ public class RoleplayTests
     public void BindingNeverGivesOnePersonTwoRoles()
     {
         var (lw, sim) = NewSim();
-        Days(sim, 365 * 6);
         World w = lw.World;
-        Assert.NotEmpty(w.Roleplay.Bindings);
-        foreach (BindingRow b in w.Roleplay.Bindings)
+        int seenBindings = 0;
+        for (int day = 0; day < 365 * 6; day++)
         {
-            var seen = new HashSet<CharacterId>();
-            foreach (CharacterId c in b.Actors)
+            sim.Tick();
+            foreach (BindingRow b in w.Roleplay.Bindings)
             {
-                if (!c.IsNone)
+                seenBindings++;
+                var seen = new HashSet<CharacterId>();
+                foreach (CharacterId c in b.Actors)
                 {
-                    Assert.True(seen.Add(c), "one person in two roles of instance " + b.Instance);
+                    if (!c.IsNone)
+                    {
+                        Assert.True(seen.Add(c), "one person in two roles of instance " + b.Instance);
+                    }
                 }
             }
         }
+
+        Assert.True(seenBindings > 0);
     }
 
     [Fact]
