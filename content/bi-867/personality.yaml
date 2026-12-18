@@ -491,3 +491,341 @@
       sources:
         - { src: src.sawyer1968, locus: "S 1507" }
   review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+# ================================================================ личности: Мерсия
+
+- id: pers.burgred
+  character: ch.burgred
+  traits:
+    - { trait: tr.devout, depth: 1, basis: inference, note_ru: "Ушёл в Рим и похоронен в церкви Святой Марии при английской школе" }
+    - { trait: tr.timid, depth: 1, basis: inference, note_ru: "Мир с данами в 868 и 872 гг.; бегство 874 г. — или трезвый расчёт" }
+    - { trait: tr.openhanded, depth: 1, basis: inference, note_ru: "Многочисленные пожалования церкви Вустера" }
+  trait_basis_ru: "Король Мерсии зовёт шуринов на помощь, но у Ноттингема мирится с данами без битвы, в 872 г. снова покупает мир, а в 874 г. оставляет королевство и уходит в Рим, где и умирает. Его грамоты щедры к церкви."
+  interpretation_ru: "Нравы — интерпретация составителей; «робость» — одно из прочтений: мир с данами мог быть единственным разумным выбором ослабленной Мерсии."
+  relations:
+    - { with: ch.aethelswith, arc: marriage, tension: 20, from: "0867", basis_ru: "Жена, сестра королей Уэссекса" }
+    - { with: ch.aethelred_i, arc: allies, tension: 20, from: "0868", basis_ru: "Просит помощи у Ноттингема и получает её" }
+    - { with: ch.ceolwulf_ii, arc: rivals, tension: -40, from: "0874", basis_ru: "Даны отдают его королевство Кеолвульфу" }
+  claims:
+    - field: traits.tr.devout
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+        - { src: src.asser, locus: "гл. 46" }
+    - field: traits.tr.timid
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 868, 872, 874" }
+        - { src: src.keynes1998, locus: "[проверить]" }
+    - field: traits.tr.openhanded
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 206–215 [проверить]" }
+    - field: relations.ch.aethelswith
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853" }
+    - field: relations.ch.aethelred_i
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+        - { src: src.asser, locus: "гл. 30" }
+    - field: relations.ch.ceolwulf_ii
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+      note: "Соперничество — вывод: хроника не говорит об их встрече"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.ceolwulf_ii
+  character: ch.ceolwulf_ii
+  traits:
+    - { trait: tr.sly, depth: 1, basis: inference, note_ru: "Клянётся данам — и чеканит общую монету с Альфредом" }
+    - { trait: tr.industrious, depth: 1, basis: inference, note_ru: "Грамоты с мерсийскими епископами; монетная реформа" }
+    - { trait: tr.haughty, depth: 1, basis: role }
+  trait_basis_ru: "Западносаксонская хроника презрительно зовёт его «неразумным королевским тэном», посаженным данами. Но его грамоты подписывают мерсийские епископы, а монеты одного типа с монетами Альфреда говорят о союзе с Уэссексом за спиной войска."
+  interpretation_ru: "Нравы — интерпретация составителей; отзыв хроники пристрастен (Кейнс), союз с Альфредом реконструирован по нумизматике (класс B)."
+  relations:
+    - { with: ch.alfred, arc: allies, tension: 0, from: "0874", basis_ru: "Совместные типы монет Альфреда и Кеолвульфа" }
+    - { with: ch.burgred, arc: rivals, tension: -40, from: "0874", basis_ru: "Занял престол изгнанного Бургреда" }
+  claims:
+    - field: traits.tr.sly
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 874, 877" }
+        - { src: src.blackburn_dumville1998, locus: "Blackburn, Keynes [проверить]" }
+    - field: traits.tr.industrious
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 215, 216 [проверить]" }
+        - { src: src.keynes1998, locus: "[проверить]" }
+    - field: relations.ch.alfred
+      reliability: B
+      sources:
+        - { src: src.blackburn_dumville1998, locus: "[проверить]" }
+    - field: relations.ch.burgred
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.aethelred_lord
+  character: ch.aethelred_lord
+  traits:
+    - { trait: tr.pitiless, depth: 1, basis: source, note_ru: "Ассер: валлийские короли искали защиты Альфреда от его насилия" }
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Баттингтон (893)" }
+    - { trait: tr.straight, depth: 1, basis: inference, note_ru: "Верен Альфреду и его дому до конца" }
+  trait_basis_ru: "Ассер пишет, что правители юго-восточного Уэльса подчинились Альфреду, спасаясь от тиранства Этельреда и мерсийцев. Хроника показывает его в поле в 893 г. и верным союзником Альфреда: король доверил ему Лондон и выдал за него дочь."
+  interpretation_ru: "Нравы — интерпретация составителей; «тиранство» — слово валлийца Ассера о мерсийце."
+  relations:
+    - { with: ch.alfred, arc: liegeman, tension: 30, from: "0883", basis_ru: "Правит Мерсией под верховенством Альфреда" }
+    - { with: ch.aethelflaed, arc: marriage, tension: 20, from: "0886", basis_ru: "Жена, дочь Альфреда" }
+    - { with: ch.waerferth, arc: allies, tension: 30, from: "0889", basis_ru: "Вместе с Этельфлед укрепляет Вустер ради епископа и церкви" }
+  claims:
+    - field: traits.tr.pitiless
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 80" }
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 893" }
+    - field: traits.tr.straight
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 886, 893" }
+        - { src: src.asser, locus: "гл. 83" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80, 83" }
+    - field: relations.ch.aethelflaed
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75" }
+    - field: relations.ch.waerferth
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 223 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+# ================================================================ личности: вожди войска
+
+- id: pers.imar
+  character: ch.imar
+  traits:
+    - { trait: tr.pitiless, depth: 1, basis: source, note_ru: "Житие Эдмунда (Аббон) — образ жестокого язычника" }
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Вождь великого войска; «король северян всей Ирландии и Британии»" }
+    - { trait: tr.haughty, depth: 1, basis: role }
+  trait_basis_ru: "Ирландские анналы зовут Имара королём северян всей Ирландии и Британии (умер 873 г.). Отождествление с Иваром из английских источников принято многими, но не всеми. Жестокость — из жития Эдмунда, написанного век спустя."
+  interpretation_ru: "Нравы — интерпретация составителей; житие Аббона — агиография, его образ злодея — литературный приём (класс C)."
+  relations:
+    - { with: ch.halfdan, arc: brothers, tension: 20, from: "0867", basis_ru: "Хроника называет Ивара и Хальфдана братьями" }
+  claims:
+    - field: traits.tr.pitiless
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.abbo, locus: "гл. 5–10 [проверить]" }
+    - field: traits.tr.bold
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 873" }
+        - { src: src.downham2007, locus: "гл. 1 [проверить]" }
+      note: "Отождествление Имара анналов с Иваром английских источников — реконструкция (Даунем, Вулф)"
+    - field: relations.ch.halfdan
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.halfdan
+  character: ch.halfdan
+  traits:
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Король войска при Эшдауне; походы на пиктов и бриттов" }
+    - { trait: tr.industrious, depth: 1, basis: inference, note_ru: "Делит землю Нортумбрии: войско пашет и кормится" }
+    - { trait: tr.haughty, depth: 1, basis: role }
+  trait_basis_ru: "Один из двух королей войска при Эшдауне; в 876 г., по хронике, разделил земли нортумбрийцев, и его люди стали пахать. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей по скупым строкам хроники."
+  relations:
+    - { with: ch.imar, arc: brothers, tension: 20, from: "0867", basis_ru: "Брат Ивара по хронике" }
+    - { with: ch.ubba, arc: brothers, tension: 20, from: "0867", basis_ru: "Хроника называет вождя, павшего в Девоне, братом Ивара и Хальфдана" }
+  claims:
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871, 875" }
+    - field: traits.tr.industrious
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+    - field: relations.ch.imar
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+    - field: relations.ch.ubba
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+      note: "Хроника не называет имени брата; имя Убба — из жития Эдмунда и поздних текстов"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.ubba
+  character: ch.ubba
+  traits:
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Высадка в Девоне с 23 кораблями" }
+    - { trait: tr.pitiless, depth: 1, basis: role }
+    - { trait: tr.irascible, depth: 1, basis: role }
+  trait_basis_ru: "Хроника сообщает лишь, что брат Ивара и Хальфдана пришёл в Девон с 23 кораблями и пал там с сотнями своих. Имя Убба дают житие Эдмунда и поздние тексты; отождествление — допущение. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей; само имя этого вождя засвидетельствовано поздно (класс B/C)."
+  relations:
+    - { with: ch.halfdan, arc: brothers, tension: 20, from: "0867", basis_ru: "Брат Хальфдана по хронике (имя — по поздним текстам)" }
+  claims:
+    - field: traits.tr.bold
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 54" }
+    - field: relations.ch.halfdan
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.abbo, locus: "гл. 5 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.bagsecg
+  character: ch.bagsecg
+  traits:
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Ведёт отряд королей при Эшдауне и гибнет" }
+    - { trait: tr.haughty, depth: 1, basis: role }
+    - { trait: tr.irascible, depth: 1, basis: role }
+  trait_basis_ru: "Известен лишь как один из двух королей войска, павший при Эшдауне. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей без личных свидетельств, кроме гибели в бою."
+  relations:
+    - { with: ch.halfdan, arc: allies, tension: 10, from: "0870", basis_ru: "Два короля войска при Эшдауне" }
+  claims:
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 37–39" }
+    - field: relations.ch.halfdan
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.guthrum
+  character: ch.guthrum
+  traits:
+    - { trait: tr.sly, depth: 1, basis: inference, note_ru: "Уэрхем 876: клятва и ночной уход" }
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Удар на Киппенхам в Двенадцатую ночь" }
+    - { trait: tr.haughty, depth: 1, basis: role }
+  extra:
+    - { trait: tr.neophyte, from: "0878", note_ru: "Крещён в Аллере, имя Этельстан" }
+  trait_basis_ru: "Вождь войска 875–878 гг.: клятвы в Уэрхеме нарушены ночным уходом, Киппенхам взят внезапно посреди зимы. После Эдингтона принимает крещение с Альфредом-восприемником и правит Восточной Англией, чеканя монету под христианским именем."
+  interpretation_ru: "Нравы — интерпретация составителей; хроника приписывает вероломство войску, а не лично Гутруму."
+  relations:
+    - { with: ch.alfred, arc: godparent, tension: 10, from: "0878", basis_ru: "Крестник Альфреда" }
+    - { with: ch.oscetel, arc: allies, tension: 10, from: "0875", basis_ru: "Три короля войска из Кембриджа" }
+    - { with: ch.anwend, arc: allies, tension: 10, from: "0875", basis_ru: "Три короля войска из Кембриджа" }
+  claims:
+    - field: traits.tr.sly
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+        - { src: src.asser, locus: "гл. 49" }
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+    - field: extra.tr.neophyte
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878, 890" }
+        - { src: src.asser, locus: "гл. 56" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878, 890" }
+    - field: relations.ch.oscetel
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+    - field: relations.ch.anwend
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.oscetel
+  character: ch.oscetel
+  traits:
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Один из трёх королей войска (875)" }
+    - { trait: tr.haughty, depth: 1, basis: role }
+    - { trait: tr.sly, depth: 1, basis: role }
+  trait_basis_ru: "Известен лишь по одной строке хроники как один из трёх королей, ушедших с войском из Рептона в Кембридж. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей."
+  relations:
+    - { with: ch.guthrum, arc: allies, tension: 10, from: "0875", basis_ru: "Три короля войска" }
+  claims:
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+    - field: relations.ch.guthrum
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.anwend
+  character: ch.anwend
+  traits:
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Один из трёх королей войска (875)" }
+    - { trait: tr.irascible, depth: 1, basis: role }
+    - { trait: tr.openhanded, depth: 1, basis: role }
+  trait_basis_ru: "Известен лишь по одной строке хроники как один из трёх королей войска. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей."
+  relations:
+    - { with: ch.guthrum, arc: allies, tension: 10, from: "0875", basis_ru: "Три короля войска" }
+  claims:
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+    - field: relations.ch.guthrum
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.haesten
+  character: ch.haesten
+  traits:
+    - { trait: tr.sly, depth: 2, basis: source, note_ru: "Клятвы и заложники 893 г. — и новый набег" }
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Годы походов от Франкии до Северна" }
+    - { trait: tr.haughty, depth: 1, basis: role }
+  trait_basis_ru: "Хроника 893 г. рассказывает, как Хестен дал Альфреду клятвы и заложников, его сыновей крестили — и он тут же снова пошёл в набег. Франкские рассказы о хитром Гастинге — поздняя легенда и в основание не взяты."
+  interpretation_ru: "Нравы — интерпретация составителей; хроника — голос его врага."
+  relations:
+    - { with: ch.alfred, arc: rivals, tension: -30, from: "0892", basis_ru: "Противник 892–896 гг.; Альфред — крёстный его сына" }
+    - { with: ch.aethelred_lord, arc: rivals, tension: -30, from: "0893", basis_ru: "Этельред Мерсийский — крёстный другого сына Хестена" }
+  claims:
+    - field: traits.tr.sly
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 893" }
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 892–896" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 893" }
+    - field: relations.ch.aethelred_lord
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 893" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
