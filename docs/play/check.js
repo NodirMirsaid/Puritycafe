@@ -168,6 +168,11 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   act('build_seen_gold_drop', gold1 < gold0);
   act('build_seen_slot_status', /0\/\d+ мес\./.test(seen.slot) && /ждёт 1 \S+/.test(seen.slot) && /готово 1 \S+ \d+/.test(seen.line) && !/waiting|none/i.test(seen.slot + seen.line));
   act('build_seen_paused_hint', !!pausedHint && seen.calling);
+  // занятое владение: у линии, которой здесь не построить, — своя причина, а не цена «на потом» (UAT BUILD-09)
+  act('build_busy_rows_honest', await ev(() => [...document.querySelectorAll('#sheet-body .opt')].filter((o) => /Стрельбища/.test(o.textContent)).every((o) => !/зол\./.test(o.textContent))));
+  // приказ при стоящих часах сразу записан в автосохранение (UAT V-01: после перезагрузки — тот же день)
+  await page.waitForTimeout(400);
+  act('autosave_on_paused_order', await ev(() => { try { return JSON.parse(localStorage.getItem('mk.play.save.v2')).date === MK.st.date; } catch (e) { return false; } }));
   await closeSheet();
   await ev(() => MK.setRunning(true)); await page.waitForTimeout(1500); await ev(() => MK.setRunning(false));
   await settle();

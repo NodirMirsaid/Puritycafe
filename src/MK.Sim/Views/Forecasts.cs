@@ -48,6 +48,40 @@ namespace MK.Sim.Views
             ["BadTarget"] = "Неверная цель",
         };
 
+        /// <summary>«Здесь так не строят» с причиной (UAT BUILD-09): не тот род владения, не та эпоха или предел на державу.</summary>
+        private static string NotEligibleRu(World world, BalanceTables b, CharacterId ruler, HoldingId holding, int line)
+        {
+            if (line < 0 || line >= b.Buildings.Count)
+            {
+                return RefusalText("NotEligible");
+            }
+
+            BuildingDef bd = b.Buildings[line];
+            HoldingKind kind = world.Holdings.Get(holding).Kind;
+            if (!bd.CanBuildIn(kind))
+            {
+                var kinds = new List<string>();
+                foreach (HoldingKind k in BuildKinds)
+                {
+                    if (bd.CanBuildIn(k))
+                    {
+                        kinds.Add(KindRu(k));
+                    }
+                }
+
+                return kinds.Count > 0 ? "Здесь так не строят — строят во владениях: " + string.Join(", ", kinds) : RefusalText("NotEligible");
+            }
+
+            if (line == b.Works.MintLine && Construction.MintsOf(world, b, ruler) >= b.Works.MintMaxPerRealm)
+            {
+                return "Монетных дворов в державе — не больше " + b.Works.MintMaxPerRealm.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            return "В эту эпоху такого ещё не строят";
+        }
+
+        private static readonly HoldingKind[] BuildKinds = { HoldingKind.Castle, HoldingKind.Town, HoldingKind.Temple, HoldingKind.Hillfort };
+
         /// <summary>One-line Russian text of a refusal code.</summary>
         public static string RefusalText(string? code) => code != null && RefusalRu.TryGetValue(code, out string? t) ? t : string.Empty;
 
@@ -75,6 +109,23 @@ namespace MK.Sim.Views
 
             ref HoldingRow h = ref world.Holdings.Get(holding);
             Fill(v, q, r);
+            if (r == BuildRefusal.AlreadyBuilding)
+            {
+                // UAT BUILD-09: «Здесь уже строят» — общая причина владения; если сама линия здесь не строится,
+                // игрок видит её собственный отказ, а не цену, будто её можно заказать потом.
+                BuildRefusal own = Construction.CheckTarget(world, b, ruler, holding, line, true);
+                if (own != BuildRefusal.None && own != BuildRefusal.NoGold && own != BuildRefusal.QueueFull && own != BuildRefusal.EnemyInCounty)
+                {
+                    v.Refusal = Construction.Code(own) ?? v.Refusal;
+                    v.RefusalRu = RefusalText(v.Refusal);
+                }
+            }
+
+            if (v.Refusal == "NotEligible")
+            {
+                v.RefusalRu = NotEligibleRu(world, b, ruler, holding, line);
+            }
+
             v.NameRu = LevelName(b, line, q.Level);
             for (int lv = Math.Max(1, q.Level); lv <= BuildingDef.MaxLevel && v.LockRu.Length == 0; lv++)
             {

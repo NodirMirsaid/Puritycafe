@@ -144,10 +144,11 @@ export const SHEETS = {
     let body = holdingBlock(h, true, true);
     // во владении идёт стройка: одна строка объяснения вместо «Здесь уже строят» у каждого варианта
     const busy = (h.slots || []).some((s) => s.monthsTotal > 0);
-    const busyRu = busy && (h.options || []).find((o) => !o.allowed) ? (h.options || []).find((o) => !o.allowed).refusalRu : null;
+    // своя причина линии (не тот род владения, не та эпоха) приходит от хоста вместо «Здесь уже строят» (BUILD-09)
+    const waitsBusy = (o) => busy && !o.allowed && o.refusal === 'AlreadyBuilding';
     if (busy) body += '<p class="note">Здесь уже строят. Следующую стройку в этом владении можно заказать, когда закончится нынешняя.</p>';
     body += section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => `<div class="opt"><div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
-      <div class="opt__sub">${o.allowed || (busy && o.refusalRu === busyRu) ? `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}` : esc(o.refusalRu || 'Сейчас нельзя')}</div></div>
+      <div class="opt__sub">${o.allowed || waitsBusy(o) ? `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}` : esc(o.refusalRu || 'Сейчас нельзя')}</div></div>
       ${btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`).join('') || '<p class="note">Строить нечего.</p>');
     const locks = (h.options || []).filter((o) => o.lockRu);
     if (locks.length) body += section('Закрыто до новшеств', locks.map((o) => `<div class="opt"><div><div class="opt__name"><span class="lock"><i class="mk-i mk-i--lock"></i>${esc(o.lockRu.split(':')[0])}</span></div><div class="opt__sub">${esc(o.lockRu.split(':').slice(1).join(':').trim())}</div></div>${btn('Закрыто', 'build', { holding: id, line: o.line }, '', '', true)}</div>`).join(''));
