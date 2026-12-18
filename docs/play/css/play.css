@@ -42,7 +42,7 @@ small { font-size: 12px; }
 .hud__when { text-align: right; display: flex; flex-direction: column; }
 .hud__when b { font: 600 15px/18px var(--font-display); color: var(--rubric); white-space: nowrap; }
 .hud__when small { font: 400 12px/15px var(--font-ui); color: var(--ink-muted); }
-.hud__stats { grid-column: 1 / -1; display: grid; grid-template-columns: 1.25fr 1.1fr .8fr .9fr; gap: 4px; }
+.hud__stats { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
 .hstat { display: grid; grid-template-columns: 18px 1fr; column-gap: 4px; align-items: center; min-height: 40px; padding: 2px 5px; background: rgba(138,98,32,.08);
   border: 0; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(138,98,32,.35); text-align: left; cursor: pointer; }
 .hstat .mk-i { grid-row: span 2; width: 18px; height: 18px; color: var(--pigment-gold-shadow); }
@@ -122,9 +122,10 @@ small { font-size: 12px; }
 .tbl td, .tbl th { padding: 4px 4px; border-bottom: 1px dotted rgba(138,98,32,.4); text-align: right; } .tbl td:first-child, .tbl th:first-child { text-align: left; }
 .lnk { background: none; border: 0; padding: 0; color: var(--ink-link); text-decoration: underline; text-decoration-color: rgba(59,42,28,.35); cursor: pointer; font: inherit; text-align: left; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sheet .mk-btn, .window .mk-btn { margin-top: 6px; }
+.sheet .mk-btn, .window .mk-btn { margin-top: 6px; height: auto; min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
 .btn__label { display: flex; flex-direction: column; align-items: center; }
 .mk-btn__reason { font: 400 11px/14px var(--font-ui); opacity: .85; }
+.mk-btn--primary .mk-btn__reason, .mk-btn--danger .mk-btn__reason { color: var(--on-primary); opacity: .82; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
 .dot--green { background: #4E7A3A; } .dot--yellow { background: #B8862B; } .dot--red { background: #A8321F; }
 .why { margin-top: 8px; font: 400 13px/18px var(--font-ui); } .why summary { cursor: pointer; color: var(--ink-muted); }

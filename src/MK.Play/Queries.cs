@@ -694,7 +694,7 @@ namespace MK.Play
             if (Sim.Economy.TryGetLedger(Player, out RealmLedger l))
             {
                 o.Key("income").Arr();
-                Line(o, "Своё графства (удел)", l.DomainIncome);
+                Line(o, "Свои графства (удел)", l.DomainIncome);
                 Line(o, "Вассалы", l.VassalIncome);
                 Line(o, "Держания без хозяина", l.AbstractIncome);
                 o.End();

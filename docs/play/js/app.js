@@ -189,9 +189,9 @@ async function renderHud() {
   $('#hud-name').textContent = h.name || '—';
   $('#hud-title').textContent = h.title ? 'правитель: ' + h.title : '';
   $('#hud-gold').innerHTML = num(h.gold) + ' <small class="' + (h.goldDelta < 0 ? 'bad' : 'good') + '">' + signed(h.goldDelta) + '/мес</small>';
-  $('#hud-army').innerHTML = h.armyMustering ? short(h.armyRaised - h.armyMustering) + ' <small>+' + short(h.armyMustering) + ' сбор</small>' : short(h.armyRaised) + ' <small>из ' + short(h.armyTotal) + '</small>';
-  $('#hud-prestige').textContent = num(h.prestige);
-  $('#hud-piety').textContent = num(h.piety);
+  $('#hud-army').textContent = short(h.armyMustering ? h.armyRaised - h.armyMustering : h.armyRaised);
+  $('#hud-army-l').textContent = h.armyMustering ? 'Войско · сбор +' + short(h.armyMustering) : 'Войско из ' + short(h.armyTotal);
+  $('#hud-prestige').innerHTML = num(h.prestige) + ' <small class="muted">· ' + num(h.piety) + '</small>';
   $('#hud').classList.toggle('is-war', !!h.atWar);
   const year = Number((st.date || '').slice(0, 4)) || 0;
   if (S.rulerId !== st.player || year !== S.rulerYear) {
@@ -297,6 +297,7 @@ export function toast(text, tone = 'info', ev = null) {
   else if (ev && ev.kind === 'raid_rumor' && ev.army) { el.dataset.act = 'raid'; el.dataset.army = ev.army; }
   else if (ev && ev.county) { el.dataset.act = 'open'; el.dataset.sheet = 'county'; el.dataset.target = ev.county; }
   else if (ev && ev.army) { el.dataset.act = 'open'; el.dataset.sheet = 'army'; el.dataset.target = ev.army; }
+  for (const old of box.children) if (old.textContent === text) old.remove();
   box.prepend(el);
   while (box.children.length > 2) box.lastChild.remove();
   setTimeout(() => el.remove(), 4200);
@@ -340,16 +341,24 @@ async function showWindow() {
   box.scrollTop = 0;
   $('#scrim').hidden = false;
   mk.illuminate(box).catch(() => {});
-  if (S.autoplay) setTimeout(() => autoResolve(e), 30);
+  S.winCount = (S.winCount || 0) + 1;
+  S.winKinds = S.winKinds || {};
+  S.winKinds[e.kind] = (S.winKinds[e.kind] || 0) + 1;
+  if (S.autoplay) {
+    // проверка снимает первый лист каждого вида, затем окно решается само
+    if (S.shotHold && S.winKinds[e.kind] === 1) S.waitShot = e.kind;
+    else setTimeout(() => autoResolve(e), 0);
+  }
 }
 
 export function closeWindow() { showWindow(); }
 
 // Автоигра для долгой проверки: решение по умолчанию (Весть), бой — воеводе, остальное — «Дальше».
+S.resolveNow = () => { S.waitShot = null; return autoResolve(S.winCur); };
 async function autoResolve(e) {
-  if (!S.winOpen || S.winCur !== e) return;
+  if (!S.winOpen || S.winCur !== e || (S.st && S.st.gameOver)) return;
   const box = $('#window');
-  const pick = box.querySelector('[data-auto]') || box.querySelector('.mk-option:not([disabled])') || box.querySelector('[data-act="win-close"]') || box.querySelector('.mk-btn--primary');
+  const pick = box.querySelector('[data-auto]:not([disabled])') || box.querySelector('.mk-option:not([disabled])') || box.querySelector('.mk-btn--primary:not([disabled])') || box.querySelector('[data-act="win-close"]');
   if (pick) pick.click(); else closeWindow();
 }
 
@@ -518,7 +527,7 @@ export const ACT = {
   },
   async 'cancel-build'(d) { if (!confirm2('Остановить стройку? Задаток не вернётся.')) return; await submit({ kind: 'cancel_construction', holding: d.holding }, 'Стройка остановлена'); refreshSheet(); },
   async autobuild(d) { await submit({ kind: 'set_build_automation', county: d.county, on: d.on === '1' }, d.on === '1' ? 'Управляющий строит сам' : 'Стройки — по вашему слову'); refreshSheet(); },
-  async burh(d) { await openWindow({ kind: 'burh', holding: d.holding, name: d.name }); },
+  async burh(d) { await openWindow({ kind: 'burh', holding: d.holding, name: d.name, burh: d.burh }); },
   async 'burh-go'(d) { const v = Number($('#burh-hides').value); if (await submit({ kind: 'set_burh_hides', holding: d.holding, hides: v }, 'Роспись бурга утверждена: ' + num(v) + ' гайд')) { closeWindow(); refreshSheet(); } },
   async appoint(d) {
     const sel = $('#seat-' + d.seat); if (!sel || !sel.value) return;

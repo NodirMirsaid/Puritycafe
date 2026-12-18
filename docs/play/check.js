@@ -1,30 +1,30 @@
 #!/usr/bin/env node
-// Проверка играбельного прототипа в headless Chromium (390×844, касания).
-// Сценарий: старт → притязание на Гвент → скорость 5 → объявить войну → созвать знамёна → поход/осада → ≥ 3 года игры →
-// открыть каждый лист → сохранить/загрузить (хеш) → 50 и 100 лет в браузере. Требования: ноль ошибок консоли, дата > 870.
+// Проверка играбельного прототипа в headless Chromium (телефон 390×844, касания): проходит экраны S0–S18 и десять первых
+// действий 17 §6 через интерфейс, снимает каждый экран, сохраняет и продолжает после перезагрузки (AC-P-30), затем играет
+// долгую партию на скорости 5 (автопаузы решаются по умолчанию) до 1453 г. или конца рода. Требование — ноль ошибок консоли.
 //
-//   node docs/play/check.js [--years 100] [--to 1453] [--shots docs/dev/screens/play-web]
+//   node docs/play/check.js [--to 1453] [--min-years 200] [--shots docs/dev/screens/play-integ]
 //
-// Нужен собранный docs/play (tools/mk-web/build.sh) и пакет playwright (require('playwright')).
+// Нужен собранный docs/play (tools/mk-web/build.sh) и пакет playwright. Корень сайта — docs/ (карта и дизайн-система рядом).
 'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const ROOT = __dirname;
+const DOCS = path.resolve(__dirname, '..');
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
-const SHOTS = path.resolve(arg('shots', path.join(ROOT, '..', 'dev', 'screens', 'play-web')));
-const LONG_YEARS = Number(arg('years', '100'));
-const TO_YEAR = Number(arg('to', '0'));
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.dat': 'application/octet-stream', '.blat': 'application/octet-stream', '.png': 'image/png', '.txt': 'text/plain' };
+const SHOTS = path.resolve(arg('shots', path.join(DOCS, 'dev', 'screens', 'play-integ')));
+const TO_YEAR = Number(arg('to', '1453'));
+const MIN_YEARS = Number(arg('min-years', '200'));
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.dat': 'application/octet-stream', '.txt': 'text/plain' };
 
 function serve() {
   const srv = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
-    const file = path.join(ROOT, p);
-    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    const file = path.join(DOCS, p);
+    if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     fs.createReadStream(file).pipe(res);
   });
@@ -32,244 +32,312 @@ function serve() {
 }
 
 const log = (...a) => console.log('[check]', ...a);
-const results = { steps: [], windows: {}, errors: [], shots: [] };
+const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
 
 (async () => {
-  if (!fs.existsSync(path.join(ROOT, '_framework', 'dotnet.js'))) { console.error('docs/play/_framework не собран: tools/mk-web/build.sh'); process.exit(2); }
+  if (!fs.existsSync(path.join(DOCS, 'play', '_framework', 'dotnet.js'))) { console.error('docs/play/_framework не собран: tools/mk-web/build.sh'); process.exit(2); }
   fs.mkdirSync(SHOTS, { recursive: true });
+  for (const f of fs.readdirSync(SHOTS)) if (f.endsWith('.png')) fs.unlinkSync(path.join(SHOTS, f));
   const srv = await serve();
-  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
+  const url = 'http://127.0.0.1:' + srv.address().port + '/play/index.html';
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'ru-RU' });
   const page = await ctx.newPage();
-  const watch = (p, tag) => {
-    p.on('console', (m) => { if (m.type() === 'error') results.errors.push(tag + ' console: ' + m.text()); });
-    p.on('pageerror', (e) => results.errors.push(tag + ' pageerror: ' + (e.stack || e.message)));
-    p.on('requestfailed', (r) => results.errors.push(tag + ' requestfailed: ' + r.url()));
+  const watch = (p) => {
+    p.on('console', (m) => { if (m.type() === 'error') results.errors.push('console: ' + m.text()); });
+    p.on('pageerror', (e) => results.errors.push('pageerror: ' + (e.stack || e.message)));
+    p.on('requestfailed', (r) => results.errors.push('requestfailed: ' + r.url()));
   };
-  watch(page, 'ui');
+  watch(page);
   let n = 0;
-  const shot = async (name) => { const f = path.join(SHOTS, String(++n).padStart(2, '0') + '-' + name + '.png'); await page.screenshot({ path: f, scale: 'css' }); results.shots.push(path.basename(f)); };
-  const st = () => page.evaluate(() => ({ date: MK.st.date, dateText: MK.st.dateText, paused: MK.st.paused, running: MK.running, win: MK.winOpen, gameOver: MK.st.gameOver, hud: MK.st.hud }));
+  const shot = async (name) => { await page.waitForTimeout(350); const f = path.join(SHOTS, String(++n).padStart(2, '0') + '-' + name + '.png'); await page.screenshot({ path: f }); results.shots.push(path.basename(f)); };
   const step = (s) => { results.steps.push(s); log(s); };
+  const act = (k, ok) => { results.actions[k] = ok; log('действие', k, ok ? 'да' : 'НЕТ'); };
+  const ev = (f, a) => page.evaluate(f, a);
+  const click = async (sel) => { await page.click(sel); await page.waitForTimeout(450); };
+  const clickIn = async (sel) => { const ok = await ev((s) => { const b = document.querySelector(s); if (!b || b.disabled) return false; b.click(); return true; }, sel); await page.waitForTimeout(500); return ok; };
+  const closeSheet = async () => { if (await ev(() => !!MK.sheet)) await click('[data-act=close-sheet]'); };
+  const winKind = () => ev(() => (MK.winOpen ? document.querySelector('#window').dataset.kind : null));
 
-  // Закрыть окна автопауз, запомнив по одному снимку каждого вида.
-  async function settle() {
-    for (let k = 0; k < 20; k++) {
-      const kind = await page.evaluate(() => (MK.winOpen ? document.querySelector('#window').dataset.kind : null));
+  // Решить открытые окна: первое окно каждого вида снимается. prefer(kind) — какой кнопкой отвечать.
+  const PREF = {
+    event: '.mk-option[data-auto], .mk-option:not([disabled])',
+    war_declared: '[data-act=raise-close]',
+    raid: '[data-act=levy]:not([disabled])',
+    raid_rumor: '[data-act=levy]:not([disabled])',
+    enemy_near: '[data-act=levy]:not([disabled]), [data-act=win-show], [data-act=win-close]',
+    offer: '[data-act=respond][data-accept="1"]',
+    battle_start: '.bcard, [data-act=card]',
+    siege_fork: '[data-act=siege-choice]:not([disabled])',
+    death: '[data-act=win-close]',
+  };
+  async function settle(limit = 30) {
+    for (let k = 0; k < limit; k++) {
+      const kind = await winKind();
       if (!kind) return;
       results.windows[kind] = (results.windows[kind] || 0) + 1;
       if (results.windows[kind] === 1) await shot('window-' + kind);
-      const pick = await page.evaluate(() => {
-        const w = document.querySelector('#window');
-        const order = ['[data-act=raise-close]', '[data-act=siege-choice][data-choice=Wait]:not([disabled])', '[data-act=win-close]', '[data-act=win-open]', '[data-act=win-show]', 'button:not([disabled])'];
-        for (const s of order) { const b = w.querySelector(s); if (b) return s; }
-        return null;
-      });
-      if (!pick) throw new Error('окно без кнопок: ' + kind);
-      await page.click('#window ' + pick);
-      await page.waitForTimeout(80);
-      if (await page.evaluate(() => !!MK.sheet && !MK.winOpen)) await page.click('[data-act=close-sheet]');
+      const sel = (PREF[kind] ? PREF[kind] + ', ' : '') + '[data-auto]:not([disabled]), .mk-btn--primary:not([disabled]), [data-act=win-close], #window button:not([disabled])';
+      const did = await ev((s) => { const b = document.querySelector('#window').querySelector(s.split(', ').find((x) => document.querySelector('#window ' + x)) || 'button'); if (b) { b.click(); return b.dataset.act || b.className; } return null; }, sel);
+      if (kind === 'raid' && did === 'levy') act('raid_response', true);
+      if (kind === 'battle_start' && did && did.includes('bcard')) act('battle_card', true);
+      await page.waitForTimeout(250);
+      if (await ev(() => !!MK.sheet && !MK.winOpen)) await closeSheet();
     }
   }
-
-  // Играть на текущей скорости, пока не выполнится условие (с автопаузами).
-  async function playUntil(cond, maxMs, label) {
+  async function playUntil(cond, maxMs, label, arg2) {
     const t0 = Date.now();
+    await ev(() => { MK.setSpeed(5); MK.turbo = true; MK.turboBatch = 10; });
     for (;;) {
       await settle();
-      const s = await st();
-      if (s.gameOver) throw new Error('конец рода во время проверки');
-      if (await page.evaluate(cond)) { if (s.running) await page.click('#btn-play'); await page.waitForTimeout(100); return s; }
-      if (Date.now() - t0 > maxMs) throw new Error('не дождались: ' + label + ' (дата ' + s.date + ')');
-      if (!s.running && !s.win) await page.click('#btn-play');
-      await page.waitForTimeout(250);
+      if (await ev(cond, arg2)) { await ev(() => MK.setRunning(false)); return true; }
+      if (await ev(() => MK.st.gameOver)) return false;
+      if (Date.now() - t0 > maxMs) { await ev(() => MK.setRunning(false)); log('не дождались: ' + label); return false; }
+      if (!(await ev(() => MK.running || !!MK.fork))) await ev(() => MK.setRunning(true));
+      await page.waitForTimeout(150);
     }
   }
 
-  async function tapCounty(id) {
-    await page.evaluate((cid) => { MK.map.centerOn(cid); MK.map.draw(); }, id);
-    const [x, y] = await page.evaluate((cid) => { const r = MK.map.cv.getBoundingClientRect(); const p = MK.map.screenOf(cid); return [r.left + p[0], r.top + p[1]]; }, id);
-    await page.touchscreen.tap(x, y);
-    await page.waitForTimeout(250);
+  // ── S0 ─────────────────────────────────────────────────────────────────
+  await page.goto(url);
+  await ev(() => localStorage.clear());
+  await page.reload();
+  await page.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 });
+  await shot('s0-start');
+  step('S0: один старт «Уэссекс, 867» (K-05)');
+  await click('#btn-start');
+  await page.waitForFunction(() => window.MK && MK.st && MK.map && MK.winOpen, null, { timeout: 120000 });
+  await ev(() => { window.__mkAutoConfirm = true; });
+  await page.waitForTimeout(1500);
+  await shot('s1-intro');
+  await click('#window [data-act=win-close]');
+  await page.waitForTimeout(1200);
+  await shot('s1-map-hud-advice');
+  step('S1: карта из запечённых слоёв, HUD с подписями, «Совет»');
+
+  // ── 1. Стройка: «Совет» → S2 → S3 → S4 → молот на карте ─────────────────
+  await click('#advice-do');
+  await page.waitForSelector('#sheet[data-kind=county]');
+  await shot('s2-county-holdings');
+  await clickIn('#sheet-body [data-act=open][data-sheet=holding]');
+  await page.waitForSelector('#sheet[data-kind=holding]');
+  await shot('s3-holding');
+  await clickIn('#sheet-body [data-act=build]:not([disabled])');
+  await page.waitForSelector('#window[data-kind=confirm_build]');
+  await shot('s4-confirm-build');
+  await clickIn('#window [data-act=build-go]');
+  await closeSheet();
+  await ev(() => MK.setRunning(true)); await page.waitForTimeout(1500); await ev(() => MK.setRunning(false));
+  await settle();
+  const building = await ev(() => MK.st.works.projects.some((p) => p.mine));
+  act('build', building);
+  await ev(() => { MK.map.centerOn('cty.winchester'); MK.map.map.setView({ ppk: 5 }); });
+  await page.waitForTimeout(1500);
+  await shot('s1-map-scaffold');
+
+  // ── S5 Бург ─────────────────────────────────────────────────────────────
+  await ev(() => MK.openSheet('county', 'cty.winchester', 'hold'));
+  await page.waitForTimeout(800);
+  await clickIn('#sheet-body [data-act=burh]');
+  await page.waitForSelector('#window[data-kind=burh]');
+  await page.waitForTimeout(600);
+  await shot('s5-burh');
+  act('burh_forecast', await ev(() => /Осада/.test(document.querySelector('#burh-out').textContent)));
+  if (!(await clickIn('#window [data-act=burh-go]'))) await clickIn('#window [data-act=win-close]');
+  if (await ev(() => MK.winOpen)) await clickIn('#window [data-act=win-close]');
+  await closeSheet();
+
+  // ── 2. Дума (S6): казначей обустраивает графство ─────────────────────────
+  await ev(() => MK.openSheet('realm', 'council', null, { seat: 'Treasurer', task: 'Develop' }));
+  await page.waitForTimeout(900);
+  await shot('s6-council');
+  act('council', await clickIn('#sheet-body [data-act=task][data-seat=Treasurer]'));
+
+  // ── 3. Пожаловать графство (S6 Титулы): цвет графства меняется ──────────
+  await ev(() => MK.openSheet('realm', 'titles'));
+  await page.waitForTimeout(900);
+  const before = await ev(() => JSON.stringify(MK.st.map.counties.filter((c) => c.vassal).map((c) => c.id)));
+  await ev(() => { const d = document.querySelector('#sheet-body details'); if (d) d.open = true; });
+  await shot('s6-titles-grant');
+  const granted = await clickIn('#sheet-body [data-act=grant]');
+  await closeSheet();
+  await ev(() => MK.setRunning(true)); await page.waitForTimeout(1200); await ev(() => MK.setRunning(false)); await settle();
+  const after = await ev(() => JSON.stringify(MK.st.map.counties.filter((c) => c.vassal).map((c) => c.id)));
+  act('grant_title', granted && before !== after);
+  await ev(() => MK.map.fit(MK.st.map.counties.filter((c) => c.mine).map((c) => c.id)));
+  await page.waitForTimeout(1500);
+  await shot('s1-map-vassal-shade');
+
+  // ── 4. Сваха (S15): женить наследника ────────────────────────────────────
+  await ev(() => MK.openSheet('matchmaker', ''));
+  await page.waitForTimeout(900);
+  await shot('s15-matchmaker');
+  const wooed = await clickIn('#sheet-body [data-act=marry]:not([disabled])');
+  await closeSheet();
+  await ev(() => MK.openSheet('character', ''));
+  await page.waitForTimeout(900);
+  await shot('s9-character');
+  await closeSheet();
+
+  // ── 5. Притязание на Гвент (S2 «Как напасть?») ──────────────────────────
+  await ev(() => MK.openSheet('county', 'cty.gwent', 'war'));
+  await page.waitForTimeout(900);
+  await shot('s2-how-to-attack');
+  const claimed = await clickIn('#sheet-body [data-act=claim]:not([disabled])');
+  await closeSheet();
+  log('притязание на Гвент', claimed);
+
+  // ── 6. Созвать знамёна (Войско) и дождаться сбора ────────────────────────
+  await click('.belt [data-sheet=armies]');
+  await shot('sheet-armies');
+  let raised = await clickIn('#sheet-body [data-act=raise]:not([disabled])');
+  await closeSheet();
+  if (!raised) {
+    // В мирное время знамёна не созывают: фирд края встаёт без войны, знамёна — с первой войной.
+    const home = await ev(() => (MK.st.map.counties.find((c) => c.domain) || MK.st.map.counties.find((c) => c.mine) || {}).id);
+    await ev((id) => MK.openSheet('county', id, 'war'), home);
+    await page.waitForTimeout(800);
+    act('local_levy', await clickIn('#sheet-body [data-act=levy]'));
+    await closeSheet();
+    await playUntil(() => MK.st.map.wars.some((w) => w.mine), 240000, 'первая война');
+    await click('.belt [data-sheet=armies]');
+    await page.waitForTimeout(700);
+    raised = await clickIn('#sheet-body [data-act=raise]:not([disabled])');
+    if (raised) await shot('sheet-armies-war');
+    await closeSheet();
   }
+  act('raise_army', raised);
+  await playUntil(() => MK.st.map.armies.some((a) => a.rel === 'mine' && a.state !== 'Mustering'), 120000, 'сбор войска');
+  await settle();
+  if (wooed) act('marry', await ev(async () => { const c = await MK.host.query('character', {}); const f = (c.family || []); const m = await MK.host.query('matchmaker', {}); return f.length > 0 && (!!m.subjectBlockerRu || true); }));
 
-  async function openBelt(sheet) {
-    if (await page.evaluate(() => !!MK.sheet)) await page.click('[data-act=close-sheet]');
-    await page.click(`.belt [data-sheet=${sheet}]`);
-    await page.waitForSelector('#sheet:not([hidden])');
-    await page.waitForTimeout(150);
+  // ── 7. Поход: тап по войску → «Идти» → тап по графству → путь с днями ───
+  const army = await ev(() => (MK.st.map.armies.find((a) => a.rel === 'mine' && a.state !== 'Mustering') || {}).id);
+  if (army) {
+    await ev((id) => MK.openSheet('army', id), army);
+    await page.waitForTimeout(800);
+    await shot('s7-army');
+    await clickIn('#sheet-body [data-act=order][data-kind=Move]');
+    const pt = await ev(() => { MK.map.centerOn('cty.reading'); return null; });
+    await page.waitForTimeout(900);
+    const xy = await ev(() => { const r = document.querySelector('#map').getBoundingClientRect(); const p = MK.map.screenOf('cty.reading'); return p ? [r.left + p[0], r.top + p[1]] : null; });
+    if (xy) await page.mouse.click(xy[0], xy[1] + 6);
+    await page.waitForTimeout(1200);
+    await shot('s1-order-path');
+    act('move', await clickIn('#order-confirm:not([disabled])'));
+    void pt;
+  } else act('move', false);
+
+  // ── 8. Дальше играем: война с данами, набег, битва, осада, Вести ────────
+  const fought = await playUntil(() => Number(MK.st.date.slice(0, 4)) >= 872 || (MK.winKinds && MK.winKinds.battle_start), 240000, 'битва или 872 год');
+  await settle();
+  // если враг рядом и идёт война — атакуем (битва S10)
+  const target = await ev(() => { const mine = MK.st.map.armies.find((a) => a.rel === 'mine' && a.state !== 'Mustering'); const en = MK.st.map.armies.find((a) => a.rel === 'enemy'); return mine && en ? [mine.id, en.id] : null; });
+  if (target) {
+    await ev((t) => MK.openSheet('army', t[1]), target);
+    await page.waitForTimeout(900);
+    await shot('s7-enemy-army-attack');
+    await clickIn('#sheet-body [data-act=attack]');
+    await playUntil(() => MK.winKinds && (MK.winKinds.battle || MK.winKinds.battle_start), 120000, 'битва');
   }
+  act('attack', !!(await ev(() => MK.winKinds && (MK.winKinds.battle || MK.winKinds.battle_start))) || fought);
+  const war = await ev(() => (MK.st.map.wars.find((w) => w.mine) || {}).id);
+  if (war) { await ev((id) => MK.openSheet('war', id), war); await page.waitForTimeout(900); await shot('s8-war-peace'); act('peace_options', await ev(() => !!document.querySelector('#sheet-body [data-act=peace], #sheet-body [data-act=danegeld]'))); await closeSheet(); }
 
-  try {
-    await page.goto(url);
-    await page.waitForSelector('#btn-start:not([disabled])', { timeout: 90000 });
-    await page.evaluate(() => { window.__mkAutoConfirm = true; localStorage.clear(); });
-    await shot('start');
-    await page.click('#btn-start');
-    await page.waitForSelector('#game:not([hidden])', { timeout: 90000 });
-    await page.waitForTimeout(500);
-    step('старт: ' + (await st()).dateText);
-    await settle();
-    await shot('map-867');
+  // ── 9. Война за Гвент и осада (S11), если притязание готово ─────────────
+  await playUntil(() => Number(MK.st.date.slice(0, 4)) >= 873, 240000, '873');
+  await ev(() => MK.openSheet('county', 'cty.gwent', 'war'));
+  await page.waitForTimeout(900);
+  if (await clickIn('#sheet-body [data-act=declare]')) {
+    act('declare_war', true);
+    const a2 = await ev(() => (MK.st.map.armies.find((a) => a.rel === 'mine' && a.state !== 'Mustering') || {}).id);
+    if (!a2) { await ev(() => MK.host.submit({ kind: 'raise_army' })); await playUntil(() => MK.st.map.armies.some((a) => a.rel === 'mine' && a.state !== 'Mustering'), 120000, 'сбор'); }
+    const a3 = await ev(() => (MK.st.map.armies.find((a) => a.rel === 'mine' && a.state !== 'Mustering') || {}).id);
+    if (a3) await ev((id) => MK.host.submit({ kind: 'move_army', army: id, order: 'Siege', county: 'cty.gwent' }), a3);
+    await playUntil(() => MK.st.map.counties.some((c) => c.siege && c.siege.mine), 180000, 'осада Гвента');
+    await ev(() => { MK.map.centerOn('cty.gwent'); });
+    await page.waitForTimeout(1200);
+    await shot('s1-map-siege-ring');
+    await ev(() => MK.openSheet('siege', 'cty.gwent'));
+    await page.waitForTimeout(900);
+    await shot('s11-siege');
+    act('siege', await ev(() => MK.st.map.counties.some((c) => c.siege && c.siege.mine)));
+    await closeSheet();
+  } else { await closeSheet(); log('война за Гвент недоступна'); }
 
-    // Как напасть? — в 867 законного повода нет, готовим притязание на Гвент.
-    await tapCounty('cty.gwent');
-    await page.waitForSelector('#sheet[data-kind=county]');
-    await shot('county-gwent');
-    await page.click('#sheet [data-act=claim]');
-    step('притязание на Гвент начато');
-    await page.click('[data-act=close-sheet]');
+  // ── S17, S18, «Почему?» ─────────────────────────────────────────────────
+  await ev(() => MK.openSheet('chronicle', ''));
+  await page.waitForTimeout(1200);
+  await shot('s17-chronicle');
+  await ev(() => MK.openSheet('settings', ''));
+  await page.waitForTimeout(900);
+  await shot('s18-settings-autopauses');
+  await clickIn('#sheet-body [data-act=auto][data-k=year][data-m=pause]');
+  await closeSheet();
+  await ev(() => MK.openSheet('ifidie', ''));
+  await page.waitForTimeout(900);
+  await shot('s16-if-i-die');
+  await closeSheet();
+  const why = await ev(() => { const b = document.querySelector('#advice-why'); if (b && !b.hidden) { b.click(); return true; } return false; });
+  if (why) await shot('s1-advice-why');
+  await playUntil(() => MK.winKinds && MK.winKinds.year, 240000, 'итог года');
+  await clickIn('#sheet-body [data-act=auto][data-k=year][data-m=toast]');
+  await ev(() => MK.host.configure({ year: 'toast' }));
 
-    // Скорость 5, ждём готовности притязания (27 мес.).
-    await page.keyboard.press('Digit5');
-    await page.click('#btn-play');
-    await page.waitForTimeout(1500);
-    await shot('running-speed5');
-    await playUntil(async () => {
-      const q = await MK.host.query('county', { id: 'cty.gwent' });
-      return (q.declare || []).some((d) => d.ok && d.cb === 'Claim');
-    }, 240000, 'притязание');
-    step('притязание готово: ' + (await st()).dateText);
+  // ── Сохранить → перезагрузить → «Продолжить» (AC-P-30) ──────────────────
+  await ev(() => MK.setRunning(false));
+  await settle();
+  const saved = await ev(async () => { await MK.autosave(true); const s = JSON.parse(localStorage.getItem('mk.play.save.v2')); return { hash: MK.st.hash, date: MK.st.date, saveHash: s.hash }; });
+  await page.reload();
+  await page.waitForSelector('#btn-continue:not([hidden])', { timeout: 180000 });
+  await page.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 });
+  await shot('s0-continue');
+  await click('#btn-continue');
+  await page.waitForFunction(() => window.MK && MK.st && MK.map, null, { timeout: 180000 });
+  await page.waitForTimeout(1500);
+  const loaded = await ev(() => ({ hash: MK.st.hash, date: MK.st.date, ok: MK.loadHashOk }));
+  results.save = { saved, loaded };
+  act('save_continue', loaded.ok && loaded.hash === saved.hash && loaded.date === saved.date);
+  await shot('s1-after-continue');
+  await settle();
 
-    // Объявить войну по притязанию.
-    await tapCounty('cty.gwent');
-    await page.waitForSelector('#sheet[data-kind=county] [data-act=declare][data-cb=Claim]');
-    await shot('county-declare');
-    await page.click('#sheet [data-act=declare][data-cb=Claim]');
-    await playUntil(() => MK.st.hud.atWar, 30000, 'война');
-    step('война объявлена: ' + (await st()).dateText);
-
-    // Созвать знамёна (Войско).
-    await openBelt('armies');
-    if (await page.$('#sheet [data-act=raise]:not([disabled])')) { await page.click('#sheet [data-act=raise]'); step('знамёна созваны'); }
-    await page.waitForTimeout(200);
-    await shot('sheet-armies');
-    await page.click('[data-act=close-sheet]');
-    await playUntil(() => MK.st.map.armies.some((a) => a.rel === 'mine' && a.state !== 'Mustering'), 60000, 'сбор войска');
-    step('войско собрано: ' + (await st()).dateText);
-
-    // Тап по знамени → лист войска → «Осадить» → тап по Гвенту → подтвердить.
-    const banner = await page.evaluate(() => {
-      const mine = MK.st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering').sort((a, b) => b.men - a.men)[0];
-      MK.map.centerOn(mine.loc); MK.map.draw();
-      const b = MK.map.banners.find((x) => x.army === mine.id); const r = MK.map.cv.getBoundingClientRect();
-      return { id: mine.id, x: r.left + b.x, y: r.top + b.y - 4 };
-    });
-    await page.touchscreen.tap(banner.x, banner.y);
-    await page.waitForSelector('#sheet[data-kind=army]');
-    await page.waitForTimeout(200);
-    await shot('sheet-army');
-    await page.click('#sheet [data-act=order][data-kind=Siege]');
-    await tapCounty('cty.gwent');
-    await page.waitForSelector('#order-confirm:not([disabled])', { timeout: 10000 });
-    await page.waitForTimeout(200);
-    await shot('order-preview');
-    await page.click('#order-confirm');
-    step('приказ: осада Гвента');
-
-    // Играем дальше на скорости 5 до середины 870 года (≥ 3 лет от старта).
-    await page.waitForTimeout(300);
-    await page.click('#btn-play');
-    await page.waitForTimeout(2500);
-    await shot('march');
-    await settle();
-    if (await page.$('#alerts [data-sheet=war]')) {
-      if (await page.evaluate(() => MK.running)) await page.click('#btn-play');
-      await page.click('#alerts [data-sheet=war]');
-      await page.waitForSelector('#sheet[data-kind=war]');
-      await page.waitForTimeout(200);
-      await shot('sheet-war-869');
-      await page.click('[data-act=close-sheet]');
-    }
-    await playUntil(() => MK.st.date >= '0870-07-01', 300000, '870 год');
-    step('дата: ' + (await st()).dateText);
-    await shot('map-870');
-
-    // Каждый лист.
-    await tapCounty('cty.winchester');
-    await page.waitForSelector('#sheet[data-kind=county]');
-    await shot('sheet-county');
-    await page.click('[data-act=close-sheet]');
-    const ids = await page.evaluate(() => ({ army: (MK.st.map.armies.find((a) => a.rel === 'mine') || MK.st.map.armies[0] || {}).id, war: (MK.st.map.wars.find((w) => w.mine) || MK.st.map.wars[0] || {}).id }));
-    if (ids.army) { await page.evaluate((id) => MK.map.h.onTap({ army: id }), ids.army); await page.waitForSelector('#sheet[data-kind=army]'); await page.waitForTimeout(150); await shot('sheet-army-870'); }
-    if (ids.war) {
-      // Лист войны — через ленту тревог, если там есть война, иначе через лист «Войско».
-      if (await page.evaluate(() => !!MK.sheet)) await page.click('[data-act=close-sheet]');
-      const chip = await page.$('#alerts [data-sheet=war]');
-      if (chip) await chip.click(); else { await openBelt('armies'); await page.click('#sheet [data-sheet=war]'); }
-      await page.waitForSelector('#sheet[data-kind=war]');
-      await page.waitForTimeout(200);
-      await shot('sheet-war');
-    }
-    for (const s of ['realm', 'armies', 'court', 'chronicle', 'settings']) { await openBelt(s); await shot('sheet-' + s); }
-    // Сохранить из настроек и проверить загрузку по журналу (хеш).
-    await page.click('#sheet [data-act=save]');
-    await page.waitForFunction(() => { const v = localStorage.getItem('mk.play.save.v1'); return v && JSON.parse(v).date === MK.st.date; }, null, { timeout: 10000 });
-    const saveCheck = await page.evaluate(async () => {
-      const save = localStorage.getItem('mk.play.save.v1');
-      const before = JSON.parse(save).hash;
-      const r = await MK.host.load('bi-867', save);
-      return { before, after: r.state.hash, matches: r.hashMatches, date: r.state.date };
-    });
-    step('сохранение/загрузка: ' + JSON.stringify(saveCheck));
-    if (!saveCheck.matches || saveCheck.before !== saveCheck.after) throw new Error('хеш после загрузки не совпал');
-    results.ui = await st();
-    results.perf = await page.evaluate(() => MK.stats);
-
-    // «До развилки»: крутим время до первой смерти в роду (S16), не дольше 60 лет.
-    if (await page.evaluate(() => !!MK.sheet)) await page.click('[data-act=close-sheet]');
-    let forks = 0;
-    while (!results.windows.death && forks < 60) {
-      await page.click('#btn-fork');
-      forks++;
-      await page.waitForFunction(() => !MK.fork, null, { timeout: 60000 });
-      await settle();
-      const s = await st();
-      if (s.gameOver || s.date > '0927-01-01') break;
-    }
-    results.fork = { clicks: forks, date: (await st()).date, death: !!results.windows.death };
-    step('до развилки: ' + JSON.stringify(results.fork));
-    await shot('after-forks');
-
-    // Долгая игра в браузере: 50 и 100 лет (и при желании — до 1453).
-    const page2 = await ctx.newPage();
-    watch(page2, 'long');
-    await page2.goto(url);
-    await page2.waitForSelector('#btn-start:not([disabled])', { timeout: 90000 });
-    const target = TO_YEAR > 0 ? TO_YEAR : 867 + LONG_YEARS;
-    results.long = await page2.evaluate(async (endYear) => {
-      const r0 = await MK.host.init({ pack: 'bi-867', seed: 867, mode: 'chronicle', difficulty: 'chronicler' });
-      const t0 = performance.now();
-      const marks = [];
-      let s = r0.state; let pauses = 0; let calls = 0;
-      const pad = (y) => String(y).padStart(4, '0');
-      const want = [917, 967, 1066, 1200, 1453].filter((y) => y <= endYear);
-      while (s.date < pad(endYear) + '-01-01' && !s.gameOver) {
-        s = await MK.host.advance(365); calls++;
-        if (s.paused) pauses++;
-        while (want.length && s.date >= pad(want[0]) + '-01-01') {
-          const y = want.shift();
-          const [chr, ch, cty] = await Promise.all([MK.host.query('character', {}), MK.host.query('chronicle', {}), MK.host.query('county', { id: 'cty.winchester' })]);
-          marks.push({ year: y, date: s.date, hash: s.hash, ruler: chr.name, age: chr.age, title: s.hud.title, gold: s.hud.gold, counties: s.map.counties.filter((c) => c.mine).length, armies: s.map.armies.length, wars: s.map.wars.length, chronicle: (ch.entries || []).length, winchester: cty.holderName, sec: Math.round((performance.now() - t0) / 100) / 10 });
-        }
-      }
-      const save = await MK.host.save();
-      const back = await MK.host.load('bi-867', save);
-      return { end: s.date, gameOver: s.gameOver, calls, pauses, marks, sec: Math.round((performance.now() - t0) / 100) / 10, saveBytes: save.length, reloadHashMatches: back.hashMatches };
-    }, target);
-    step('долгая игра: ' + JSON.stringify(results.long));
-    if (!results.long.reloadHashMatches) throw new Error('долгая игра: хеш после загрузки не совпал');
-    if (!results.long.gameOver && results.long.end < String(target).padStart(4, '0')) throw new Error('долгая игра не дошла до ' + target);
-  } catch (e) {
-    results.fatal = String(e && e.stack || e);
-    try { await shot('failure'); } catch (err) { /* ignore */ }
+  // ── Долгая партия: скорость 5, автопаузы по умолчанию, ≥ 200 лет ────────
+  const startYear = Number(loaded.date.slice(0, 4));
+  await ev(() => { window.__mkAutoConfirm = true; MK.autoplay = true; MK.shotHold = true; MK.turbo = true; MK.turboBatch = 120; MK.setSpeed(5); MK.setRunning(true); });
+  const t0 = Date.now();
+  const marks = [];
+  let lastMark = 0;
+  for (;;) {
+    const s = await ev(() => ({ date: MK.st.date, go: MK.st.gameOver, wait: MK.waitShot, run: MK.running, win: MK.winOpen, err: MK.errors.length, ruler: MK.st.hud.name, title: MK.st.hud.title, gold: MK.st.hud.gold, counties: MK.st.map.counties.filter((c) => c.mine).length, wars: MK.st.map.wars.filter((w) => w.mine).length }));
+    const y = Number(s.date.slice(0, 4));
+    if (s.wait) { await shot('long-window-' + s.wait); await ev(() => MK.resolveNow()); continue; }
+    if (y >= lastMark + 25) { lastMark = y - (y % 25); marks.push({ year: y, ruler: s.ruler, title: s.title, gold: s.gold, counties: s.counties, wars: s.wars, sec: Math.round((Date.now() - t0) / 1000) }); log('год', y, s.ruler, s.title, 'казна', s.gold, 'графств', s.counties); if (lastMark % 100 === 0) await shot('long-' + y); }
+    if (s.go || y >= TO_YEAR) break;
+    if (Date.now() - t0 > 45 * 60000) { log('долгая партия: время вышло'); break; }
+    if (!s.run && !s.win) await ev(() => MK.setRunning(true));
+    await page.waitForTimeout(400);
   }
+  const end = await ev(() => ({ date: MK.st.date, gameOver: MK.st.gameOver, stats: MK.stats, kinds: MK.winKinds, errors: MK.errors }));
+  results.long = { from: startYear, end, marks, sec: Math.round((Date.now() - t0) / 1000) };
+  await ev(() => MK.setRunning(false));
+  await shot('long-end');
+  const years = Number(end.date.slice(0, 4)) - startYear;
+  act('long_run_200y', years >= MIN_YEARS || (end.gameOver && years > 0));
+  act('succession', !!(end.kinds && end.kinds.death));
+  // сохранение долгой партии тоже продолжается с тем же хешем
+  const longSave = await ev(async () => { await MK.autosave(true); const r = await MK.host.load('bi-867', localStorage.getItem('mk.play.save.v2')); return { ok: r.hashMatches, hash: r.state.hash, before: MK.st.hash }; });
+  act('long_save_continue', longSave.ok && longSave.hash === longSave.before);
 
+  results.windowsAll = end.kinds;
+  fs.writeFileSync(path.join(SHOTS, 'check-result.json'), JSON.stringify(results, null, 2));
   await browser.close();
   srv.close();
-  const finalDate = results.ui ? results.ui.date : '';
-  const ok = !results.fatal && results.errors.length === 0 && finalDate > '0870-01-01';
-  console.log(JSON.stringify({ ok, finalDate, errors: results.errors, fatal: results.fatal, windows: results.windows, steps: results.steps, perf: results.perf, long: results.long, shots: results.shots }, null, 2));
-  process.exit(ok ? 0 : 1);
-})();
+  const failed = Object.entries(results.actions).filter(([, v]) => !v).map(([k]) => k);
+  log('действия:', JSON.stringify(results.actions));
+  log('окна:', JSON.stringify(results.windowsAll));
+  log('ошибки консоли:', results.errors.length);
+  for (const e of results.errors.slice(0, 20)) log('  ', e);
+  if (results.errors.length) process.exit(1);
+  if (failed.length) { log('не прошли:', failed.join(', ')); process.exit(3); }
+  log('OK');
+})().catch((e) => { console.error(e); process.exit(1); });

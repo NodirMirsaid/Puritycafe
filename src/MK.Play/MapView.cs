@@ -367,7 +367,7 @@ namespace MK.Play
                         list.Add(new Alert(1, "raise", "orange", "Войско не собрано", "Война с " + Name(enemy) + ": созовите знамёна", "levy", H(id.Packed), 0));
                     }
 
-                    list.Add(new Alert(score >= Rules.ScoreOffer ? 3 : 2, "war", score >= Rules.ScoreOffer ? "green" : "orange", "Война", "С " + Name(enemy) + ": перевес " + score.ToString(0) + " %", "war", H(id.Packed), score.RoundToInt()));
+                    list.Add(new Alert(score >= Rules.ScoreOffer ? 3 : 2, "war", score >= Rules.ScoreOffer ? "green" : "orange", "Война", "Враг — " + Name(enemy) + ", перевес " + score.ToString(0) + " %", "war", H(id.Packed), score.RoundToInt()));
                 }
 
                 foreach (ArmyId id in w.Armies)
