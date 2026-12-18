@@ -10,7 +10,7 @@ function consequences(o) {
   const row = h('span', { class: 'rp-opt__cons' });
   for (const b of o.badges || []) row.append(h('span', { class: b.good ? 'mk-good' : 'mk-bad' }, icon(b.icon || 'seal', 'mk-i--16'), b.textRu));
   for (const r of o.remembers || []) row.append(h('span', { class: `rp-opt__mem ${r.valence > 0 ? 'mk-good' : 'mk-bad'}` }, portrait(r.person, { size: 'xs', round: true, cls: 'rp-portrait--tiny' }),
-    `${r.person.name} запомнит ${r.valence > 0 ? '▲' : '▼'}`));
+    `${r.person.name} запомнит`));
   return row;
 }
 
@@ -98,7 +98,7 @@ export async function openEvent(rp, instance, { onDone } = {}) {
       (o.marks || []).length ? h('div', { class: 'rp-after__marks' }, o.marks.map((m) => h('span', { class: m.mode === 'in' ? 'mk-good' : 'mk-bad' },
         markSeal(m, { size: 22 }), m.mode === 'in' ? `${m.traitRu}: верность себе — свече легче` : `${m.traitRu}: трещина — свеча прогорела`))) : null,
       out && out.asHistory != null ? h('div', { class: `rp-after__hist ${out.asHistory ? 'is-as' : 'is-else'}` },
-        h('span', { class: 'rp-margin' }, out.asHistory ? 'как было' : 'иначе, чем было'), h('p', {}, out.historyRu)) : null,
+        h('span', { class: 'rp-margin' }, out.asHistory ? 'как было' : 'иначе, чем было'), h('p', {}, out.historyRu.replace(/^(Как было|Иначе, чем было):\s*/, ''))) : null,
       out && out.annalsRu ? h('div', { class: 'rp-after__annals' }, h('span', { class: 'rp-after__k' }, 'В Летопись рода'),
         mk.illum('В этот год ' + out.annalsRu.charAt(0).toLowerCase() + out.annalsRu.slice(1), { style: 'wessex', lines: 2, animate: false })) : null,
       h('button', { class: 'mk-btn mk-btn--primary mk-btn--block', type: 'button', onclick: () => { close(); if (onDone) onDone(i); } }, 'Дальше'));

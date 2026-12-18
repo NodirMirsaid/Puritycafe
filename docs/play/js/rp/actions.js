@@ -39,6 +39,7 @@ export async function openActions(rp, target, { focus, self = false } = {}) {
     tabs.replaceChildren(...groups.map((g, i) => h('button', { class: `mk-tab${i === active ? ' is-active' : ''}`, role: 'tab', type: 'button', onclick: () => { active = i; render(); } },
       icon(GROUP_ICON[g.id] || 'seal', 'mk-i--16'), g.labelRu)));
     const g = groups[active];
+    if (!g) { list.replaceChildren(h('p', { class: 'rp-note' }, 'С этим человеком у вас пока нет дел: он далеко от двора')); return; }
     list.replaceChildren(...g.actions.filter((a) => a.available || showOff).map((a) => actionRow(a, forecasts[a.action])),
       h('label', { class: 'rp-showoff' }, h('input', { type: 'checkbox', checked: showOff, onchange: (e) => { showOff = e.target.checked; render(); } }), 'Показать недоступные'));
   };
@@ -59,10 +60,11 @@ export async function openActions(rp, target, { focus, self = false } = {}) {
   const sheet = h('section', { class: 'rp-sheet mk-vellum', 'data-screen': 'S19', 'aria-label': 'Действия: ' + p.name },
     h('span', { class: 'mk-bottomsheet__handle' }),
     h('header', { class: 'rp-acthead' }, portrait(p, { size: 's', round: true }),
-      h('div', { class: 'rp-acthead__t' }, h('h2', {}, 'Действия: ', p.name), h('p', {}, p.rankRu)),
-      c.opinionOfPlayer ? opinionBadge(c.opinionOfPlayer.total, { zone: c.opinionOfPlayer.zone, onTap: (el) => openOpinion(api, p.id, me.person.id, el) }) : null,
+      h('div', { class: 'rp-acthead__t' }, h('span', { class: 'rp-acthead__k' }, 'Действия'), h('h2', {}, p.name), h('p', {}, p.rankRu)),
       h('button', { class: 'rp-head__close', type: 'button', 'aria-label': 'Закрыть', onclick: () => close() }, icon('close'))),
-    h('div', { class: 'rp-acthead__traits' }, (c.traits || []).map((t) => h('span', { class: 'rp-chip' }, traitMedal(t, { size: 20 }), t.depthRu))),
+    h('div', { class: 'rp-acthead__traits' },
+      c.opinionOfPlayer ? opinionBadge(c.opinionOfPlayer.total, { zone: c.opinionOfPlayer.zone, onTap: (el) => openOpinion(api, p.id, me.person.id, el) }) : null,
+      (c.traits || []).map((t) => h('span', { class: 'rp-chip' }, traitMedal(t, { size: 20 }), t.depthRu))),
     tabs, h('div', { class: 'rp-sheet__body' }, list));
   render();
   close = pushLayer(sheet, { kind: 'sheet', name: 'actions' });

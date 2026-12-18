@@ -80,7 +80,7 @@ export async function openCharacter(rp, id) {
     c.extra && c.extra.length ? h('div', { class: 'rp-extra' }, c.extra.map((x) => h('span', { class: 'rp-chip', title: x.noteRu || '' }, x.nameRu))) : null);
 
   const skills = h('div', { class: 'rp-skills' }, SKILLS.filter(([k]) => c.skills && c.skills[k] != null).map(([k, n]) => h('div', { class: 'rp-skill' }, h('b', {}, c.skills[k]), h('small', {}, n))));
-  const edu = c.education ? h('p', { class: 'rp-edu' }, icon('quill', 'mk-i--16'), h('span', {}, `${c.education.levelRu}: ${c.education.nameRu.replace(/^Учение /, '').replace(/^Книжное учение$/, 'книга')}`), c.education.noteRu ? h('small', {}, c.education.noteRu) : null) : null;
+  const edu = c.education ? h('p', { class: 'rp-edu' }, icon('quill', 'mk-i--16'), h('span', {}, h('b', {}, c.education.nameRu), ' · ' + c.education.levelRu.toLowerCase()), c.education.noteRu ? h('small', {}, c.education.noteRu) : null) : null;
 
   let vowBlock = null;
   if (self) {

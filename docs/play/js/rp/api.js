@@ -73,7 +73,11 @@ export class FixtureApi {
       case 'rp.ruler_page': return clone(V['rp.ruler_page'][args.ruler || this.ruler]) || { error: 'no page' };
       case 'rp.memorable_deeds': return clone(V['rp.memorable_deeds'][args.character]) || { deeds: [] };
       case 'rp.occasion': return clone(V['rp.occasion'][args.target]) || {};
-      case 'rp.court_circle': return clone(V['rp.court_circle']);
+      case 'rp.court_circle': {
+        const q = clone(V['rp.court_circle']);
+        if (this.state.succeeded) q.circle = q.circle.filter((c) => c.person.id !== this.d.meta.heirAfter);
+        return q;
+      }
       default: return { error: 'unknown view ' + view };
     }
   }
@@ -105,7 +109,6 @@ export class FixtureApi {
         const who = this.state.succeeded ? this.d.meta.heirAfter + '@871' : this.ruler;
         if (this.state.vow[who]) return { status: 'rejected', reason: 'Зарок уже дан', detail: 'rp.vow_active' };
         this.state.vow[who] = cmd.vow;
-        this.emit({ rpToasts: [{ kind: 'vow', textRu: 'Зарок дан: «' + this.d.vows[cmd.vow].nameRu + '»' }] });
         return ok('ChooseVow');
       }
       case 'abandon_vow': {

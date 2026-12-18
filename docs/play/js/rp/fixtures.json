@@ -2972,7 +2972,7 @@
        "rank": "prince"
       },
       "labelRu": "брат · 18 лет",
-      "opinion": 54,
+      "opinion": 70,
       "zoneRu": "Предан",
       "topRu": "Брат и одна вера"
      }
@@ -4408,6 +4408,231 @@
     },
     "onSuccessRu": "Объезд удела: Контроль +5 на год; Альфред запомнит поручение (+1)",
     "onFailRu": "—"
+   },
+   "praise|8589934651": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Похвала при Думе — без согласия",
+      "v": 0
+     },
+     {
+      "textRu": "Надменный рад признанию",
+      "v": 0
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Он запомнит похвалу: +1 на три года",
+    "onFailRu": "—"
+   },
+   "rebuke|8589934651": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Упрёк — слово короля",
+      "v": 0
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Он запомнит упрёк: −2 на три года; Тень его не уймётся",
+    "onFailRu": "—",
+    "remembers": [
+     {
+      "person": {
+       "id": "8589934651",
+       "key": "ch.wulfhere_wil",
+       "name": "Вульфхер",
+       "portrait": "ch.wulfhere_wil",
+       "age": 30,
+       "rankRu": "Элдормен Уилтшира",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "ealdorman"
+      },
+      "valence": -2,
+      "textRu": "король упрекнул меня при всех"
+     }
+    ]
+   },
+   "matchmake|8589934622": {
+    "verdict": "yes",
+    "verdictRu": "Да",
+    "chancePct": 100,
+    "score": 31,
+    "reasons": [
+     {
+      "textRu": "Основа: сватовство",
+      "v": 0
+     },
+     {
+      "textRu": "Расположение +29 → +14",
+      "v": 14
+     },
+     {
+      "textRu": "Брак Этельсвит скрепил союз",
+      "v": 17
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Откроется сваха: кого сватать и за кого",
+    "onFailRu": "—"
+   },
+   "praise|8589934594": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Похвала брату — без согласия",
+      "v": 0
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Альфред запомнит похвалу: +1 на три года",
+    "onFailRu": "—"
+   },
+   "matchmake|8589934594": {
+    "verdict": "yes",
+    "verdictRu": "Да",
+    "chancePct": 100,
+    "score": 45,
+    "reasons": [
+     {
+      "textRu": "Расположение +70 → +35",
+      "v": 35
+     },
+     {
+      "textRu": "Брату пора жениться",
+      "v": 10
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Откроется сваха: невеста для Альфреда",
+    "onFailRu": "—"
+   },
+   "oath|8589934594": {
+    "verdict": "yes",
+    "verdictRu": "Да",
+    "chancePct": 100,
+    "score": 40,
+    "reasons": [
+     {
+      "textRu": "Основа: клятва",
+      "v": -5
+     },
+     {
+      "textRu": "Расположение +70 → +35",
+      "v": 35
+     },
+     {
+      "textRu": "Ревностный: клятва — святое",
+      "v": 10
+     }
+    ],
+    "marks": [],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 180
+    },
+    "cost": {},
+    "onSuccessRu": "Альфред принесёт клятву: Узда над ним, пока он верен",
+    "onFailRu": "—"
+   },
+   "banish|8589934594": {
+    "verdict": "free",
+    "verdictRu": "Согласия не нужно",
+    "chancePct": null,
+    "score": null,
+    "reasons": [
+     {
+      "textRu": "Удалить можно любого",
+      "v": 0
+     }
+    ],
+    "marks": [
+     {
+      "trait": "tr.straight",
+      "traitRu": "Прямодушный",
+      "mode": "against",
+      "cracks": 1,
+      "relief": false,
+      "innerRu": "Прямодушный в вас: «Брат не заслужил этого.»"
+     }
+    ],
+    "candle": {
+     "from": 0,
+     "to": 0,
+     "burnFrom": 180,
+     "burnTo": 420
+    },
+    "cost": {
+     "prestige": 50
+    },
+    "onSuccessRu": "Альфред уйдёт от двора и запомнит навсегда (−40)",
+    "onFailRu": "—",
+    "remembers": [
+     {
+      "person": {
+       "id": "8589934594",
+       "key": "ch.alfred",
+       "name": "Альфред",
+       "portrait": "ch.alfred",
+       "age": 18,
+       "rankRu": "Этелинг, второй после короля",
+       "alive": true,
+       "sex": "m",
+       "culture": "anglo_saxon",
+       "rank": "prince"
+      },
+      "valence": -40,
+      "textRu": "брат прогнал меня от двора"
+     }
+    ]
    },
    "trait.bold|8589934594": {
     "verdict": "sure",

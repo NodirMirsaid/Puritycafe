@@ -54,7 +54,8 @@ export async function openWeb(rp, id) {
     svg.append(path);
     if (label) {
       const t = document.createElementNS(ns, 'text');
-      t.setAttribute('x', cx.toFixed(1)); t.setAttribute('y', (cy - 4).toFixed(1)); t.setAttribute('class', 'rp-web__elabel'); t.textContent = label;
+      const lx = A.x + (B.x - A.x) * 0.38, ly = A.y + (B.y - A.y) * 0.38;
+      t.setAttribute('x', lx.toFixed(1)); t.setAttribute('y', (ly - 7).toFixed(1)); t.setAttribute('class', 'rp-web__elabel'); t.textContent = label;
       svg.append(t);
     }
   };

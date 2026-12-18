@@ -52,7 +52,9 @@ const log = (...a) => console.log('[check-rp]', ...a);
   page.on('response', (r) => { if (r.status() >= 400) errors.push('http ' + r.status() + ': ' + r.url()); });
 
   let n = 0;
-  const settle = () => page.waitForTimeout(450);
+  // Буквицы золотятся ~1,2 с (--duration-gilding): окна с буквицей ждём дольше.
+  const settle = () => page.evaluate(() => !!document.querySelector('.rp-layer:not(.is-closing) .mk-illum[data-animate]:not([data-animate="off"]), .rp-layer:not(.is-closing) .mk-illum:not([data-animate])'))
+    .then((illum) => page.waitForTimeout(illum ? 1700 : 500));
   const shot = async (name) => {
     await settle();
     await page.evaluate(() => document.fonts.ready);
@@ -62,10 +64,10 @@ const log = (...a) => console.log('[check-rp]', ...a);
     log('shot', path.basename(f));
   };
   const step = (s) => { steps.push(s); log(s); };
-  const top = (sel) => page.locator('.rp-layer').last().locator(sel).first();
+  const top = (sel) => page.locator('.rp-layer:not(.is-closing)').last().locator(sel).first();
   const scroll = async (sel, to) => {
     await page.evaluate(([s, t]) => {
-      const layers = document.querySelectorAll('.rp-layer'); const L = layers[layers.length - 1];
+      const layers = document.querySelectorAll('.rp-layer:not(.is-closing)'); const L = layers[layers.length - 1];
       const el = L.querySelector(s) || L; el.scrollTop = t === 'end' ? el.scrollHeight : t;
     }, [sel, to]);
   };
