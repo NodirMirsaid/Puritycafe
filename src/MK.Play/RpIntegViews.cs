@@ -76,6 +76,42 @@ namespace MK.Play
         }
 
         /// <summary>Zone words of the screens (core.js ZONE_RU): enemy, cold, neutral, warm, devoted.</summary>
+        /// <summary>
+        /// «Расположение с причиной» wherever a person appears in a list (18 §5.1, §13): <c>op</c>, <c>opZone</c> and the main reason
+        /// <c>opWhy</c> of <paramref name="who"/> towards the player; nothing without the role-play layer.
+        /// </summary>
+        internal void OpinionProps(JsonOut o, CharacterId who)
+        {
+            World w = World;
+            if (!w.RoleplayEnabled || who.IsNone || who == Player || !w.Characters.Contains(who) || !w.Characters.Contains(Player))
+            {
+                return;
+            }
+
+            var reasons = new List<OpinionReason>();
+            int total = RoleplayOpinion.Explain(w, who, Player, reasons);
+            string? why = null;
+            int best = 0;
+            foreach (OpinionReason r in reasons)
+            {
+                int a = Math.Abs(r.Amount);
+                if (a > best || (a == best && a > 0 && why != null && string.CompareOrdinal(r.TextRu, why) < 0))
+                {
+                    best = a;
+                    why = r.TextRu;
+                }
+            }
+
+            if (why != null && why.StartsWith("Помнит: в ", StringComparison.Ordinal))
+            {
+                int sp = why.IndexOf(' ', 10);
+                string rest = sp > 0 ? why.Substring(sp + 1) : why;
+                why = "помнит: " + (rest.StartsWith("— ", StringComparison.Ordinal) ? rest.Substring(2) : rest);
+            }
+
+            o.Prop("op", total).Prop("opZone", ZoneUi(total)).Prop("opZoneRu", ZoneUiRu(total)).Prop("opWhy", why);
+        }
+
         internal static string ZoneUi(int total) => total <= -51 ? "enemy" : total <= -11 ? "cold" : total <= 10 ? "neutral" : total <= 50 ? "warm" : "devoted";
 
         internal static string ZoneUiRu(int total) => total <= -51 ? "Враг" : total <= -11 ? "Неприязнь" : total <= 10 ? "Ровно" : total <= 50 ? "Расположен" : "Предан";

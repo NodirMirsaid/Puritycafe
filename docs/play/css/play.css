@@ -158,6 +158,9 @@ small { font-size: 12px; }
 .skill b { display: block; font: 700 18px/22px var(--font-display); color: var(--ink); } .skill small { font: 400 10.5px/13px var(--font-ui); color: var(--ink-muted); }
 .seat { padding: 8px 0; border-bottom: 1px dotted rgba(138,98,32,.4); }
 .seat__head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.seat__op { margin: 4px 0 2px; }
+.opwhy { color: var(--ink-muted); font-style: italic; }
+.list .rp-op { margin-top: 4px; }
 .seat select { font: 400 14px/18px var(--font-ui); padding: 6px; border-radius: 3px; border: 1px solid rgba(138,98,32,.5); background: var(--bg-sheet); width: 100%; margin-top: 4px; }
 .slider { width: 100%; accent-color: #B2472F; margin: 8px 0; }
 

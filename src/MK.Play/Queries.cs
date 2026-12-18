@@ -778,7 +778,9 @@ namespace MK.Play
                 CharacterRow cr = w.Characters.Get(c);
                 if (cr.Liege == Player && !cr.PrimaryTitle.IsNone)
                 {
-                    o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("title", TitleName(cr.PrimaryTitle)).Prop("counties", DomainCount(c)).End();
+                    o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("title", TitleName(cr.PrimaryTitle)).Prop("counties", DomainCount(c));
+                    OpinionProps(o, c);
+                    o.End();
                 }
             }
 
@@ -800,7 +802,9 @@ namespace MK.Play
                     if (why == null)
                     {
                         CharacterRow cr = w.Characters.Get(c);
-                        o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("age", LifeRules.Age(cr, w.Date)).Prop("stewardship", cr.Stewardship).Prop("landed", !cr.PrimaryTitle.IsNone).End();
+                        o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("age", LifeRules.Age(cr, w.Date)).Prop("stewardship", cr.Stewardship).Prop("landed", !cr.PrimaryTitle.IsNone);
+                        OpinionProps(o, c);
+                        o.End();
                         n++;
                     }
                 }

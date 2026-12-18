@@ -22,6 +22,11 @@ const SOURCES = { 'src.asc': '«Англосаксонская хроника»'
 const srcRu = (s) => String(s).replace(/src\.[a-z0-9_]+/g, (id) => SOURCES[id] || id);
 // «год / года / лет» и родительный после «в»: «в 61 год», «в 22 года».
 const yrs = (n) => { const a = Math.abs(n) % 100, b = a % 10; return num(n) + (a > 10 && a < 20 ? ' лет' : b === 1 ? ' год' : b >= 2 && b <= 4 ? ' года' : ' лет'); };
+// Расположение к вам с главной причиной (18 §13): значок как на листе персонажа и строка «почему».
+const OPZ = { enemy: 'is-down', cold: 'is-down', neutral: 'is-flat', warm: 'is-up', devoted: 'is-up' };
+const opHtml = (x, why = true) => (x && x.op != null
+  ? `<span class="rp-op rp-op--${esc(x.opZone)}"><i class="rp-op__arrow ${OPZ[x.opZone] || 'is-flat'}" aria-hidden="true"></i><b>${signed(x.op)}</b><span class="rp-op__zone">${esc(x.opZoneRu || '')}</span></span>${why && x.opWhy ? ` <small class="opwhy">${esc(x.opWhy)}</small>` : ''}`
+  : '');
 const ageRu = (f) => (f.alive ? yrs(f.age) : f.age > 0 && f.age < 120 ? '† в ' + yrs(f.age) : '†');
 
 export const AUTO_KINDS = [
@@ -121,8 +126,8 @@ export const SHEETS = {
     } else if (tab === 'titles') {
       const q = await S.host.query('realm', {});
       body += `<dl class="kv">${row('Правитель', link(q.ruler, 'character', S.st.player))}${row('Графств', num(q.counties) + ' <small>(в уделе ' + num(q.domain) + ')</small>')}</dl>`;
-      if (q.vassals && q.vassals.length) body += section('Вассалы', '<ul class="list">' + q.vassals.map((v) => `<li>${link(v.name, 'character', v.id)} <small>${esc(v.title)} · графств ${v.counties}</small></li>`).join('') + '</ul>');
-      if (q.grants && q.grants.length) body += section('Пожаловать графство', '<p class="note">Пожалованное графство уходит вассалу: удел меньше, ропот тише, на карте — его оттенок.</p>' + q.grants.slice(0, 6).map((g) => `<details class="why"><summary>${esc(g.titleName)}</summary>${g.to.slice(0, 4).map((r) => btn('Пожаловать: ' + r.name + ', ' + r.age, 'grant', { title: g.title, to: r.id }, '', (r.landed ? 'уже с землёй' : 'безземельный') + ' · хозяйство ' + r.stewardship)).join('')}</details>`).join(''));
+      if (q.vassals && q.vassals.length) body += section('Вассалы', '<ul class="list">' + q.vassals.map((v) => `<li>${link(v.name, 'character', v.id)} <small>${esc(v.title)} · графств ${v.counties}</small>${v.op != null ? '<br>' + opHtml(v) : ''}</li>`).join('') + '</ul>');
+      if (q.grants && q.grants.length) body += section('Пожаловать графство', '<p class="note">Пожалованное графство уходит вассалу: удел меньше, ропот тише, на карте — его оттенок.</p>' + q.grants.slice(0, 6).map((g) => `<details class="why"><summary>${esc(g.titleName)}</summary>${g.to.slice(0, 4).map((r) => btn('Пожаловать: ' + r.name + ', ' + r.age, 'grant', { title: g.title, to: r.id }, '', (r.landed ? 'уже с землёй' : 'безземельный') + ' · хозяйство ' + r.stewardship + (r.op != null ? ' · к вам ' + signed(r.op) + ' ' + (r.opZoneRu || '').toLowerCase() : ''))).join('')}</details>`).join(''));
     } else if (tab === 'council') {
       const c = await S.host.query('council', {});
       const pre = (cur && cur.prefill) || {};
@@ -132,7 +137,7 @@ export const SHEETS = {
         const cands = (c.candidates || []).filter((x) => !x.seat || x.seat === seat);
         const skillKey = { Treasurer: 'stewardship', Marshal: 'martial', Envoy: 'diplomacy', Spymaster: 'intrigue', Chaplain: 'learning' }[seat];
         cands.sort((a, b) => b[skillKey] - a[skillKey]);
-        body += `<div class="seat"><div class="seat__head"><b>${ru}</b><small>${sv.memberRu ? esc(sv.memberRu) + ' · умение ' + num(sv.skill) : 'место пусто'}</small></div>
+        body += `<div class="seat"><div class="seat__head"><b>${ru}</b><small>${sv.memberRu ? esc(sv.memberRu) + ' · умение ' + num(sv.skill) : 'место пусто'}</small></div>${sv.member && c.opinions && c.opinions[sv.member] && c.opinions[sv.member].op != null ? `<p class="seat__op">${opHtml(c.opinions[sv.member])}</p>` : ''}
           <p class="note">${esc(sv.taskRu || '')}${sv.effectRu && sv.effectRu !== sv.taskRu ? ' — ' + esc(sv.effectRu) : ''}</p>
           <select id="seat-${seat}">${cands.slice(0, 12).map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)}, ${x.age} — ${x[skillKey]}</option>`).join('')}</select>
           ${btn('Назначить', 'appoint', { seat })}`;
