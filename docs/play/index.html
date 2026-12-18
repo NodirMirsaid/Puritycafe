@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2B2118">
+<title>Medieval Kingdoms — Уэссекс 867</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/components/bundle.css">
+<link rel="stylesheet" href="css/play.css">
+<script src="ds/components/initial.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body class="mk-binding">
+
+<!-- S0 Старт -->
+<main id="start" class="start">
+  <div class="start__card mk-sheet">
+    <p class="start__kicker">Medieval Kingdoms</p>
+    <h1 class="start__title">Уэссекс, 867</h1>
+    <p class="mk-illum start__text" data-style="insular" data-lines="3">Этельред I, король западных саксов. С севера идёт Великое войско данов; на западе — валлийские княжества, за Темзой — Мерсия. Удержите род и землю — до 1453 года, если хватит наследников.</p>
+    <fieldset class="opt"><legend>Ход истории</legend>
+      <label class="opt__row"><input type="radio" name="mode" value="chronicle" checked><span><b>Летопись</b><small>исторические смерти и рождения случаются в свой срок</small></span></label>
+      <label class="opt__row"><input type="radio" name="mode" value="free"><span><b>Вольная история</b><small>судьбы решают кости</small></span></label>
+    </fieldset>
+    <fieldset class="opt"><legend>Соседи</legend>
+      <label class="opt__row"><input type="radio" name="diff" value="chronicler" checked><span><b>Летописец</b><small>соседи осторожны</small></span></label>
+      <label class="opt__row"><input type="radio" name="diff" value="warlord"><span><b>Военачальник</b><small>соседи жадны до земли</small></span></label>
+    </fieldset>
+    <button id="btn-start" class="mk-btn mk-btn--primary mk-btn--block" data-act="start" disabled>Начать правление</button>
+    <button id="btn-continue" class="mk-btn mk-btn--secondary mk-btn--block" data-act="continue" hidden>Продолжить летопись</button>
+    <p id="start-status" class="start__status" role="status">Загрузка…</p>
+  </div>
+</main>
+
+<!-- S1 Карта и HUD -->
+<div id="game" class="game" hidden>
+  <header id="hud" class="hud mk-binding">
+    <div class="hud__row">
+      <button id="hud-who" class="hud__who" data-act="belt" data-sheet="court"></button>
+      <div class="hud__when"><span id="hud-date" class="hud__date"></span><span id="hud-season" class="hud__season"></span></div>
+    </div>
+    <div class="hud__row hud__stats">
+      <button class="stat" data-act="belt" data-sheet="realm" aria-label="Казна"><span class="mk-i mk-i--gold mk-i--20"></span><span id="hud-gold" class="stat__v"></span></button>
+      <button class="stat" data-act="belt" data-sheet="armies" aria-label="Войско"><span class="mk-i mk-i--war mk-i--20"></span><span id="hud-army" class="stat__v"></span></button>
+      <button class="stat" data-act="belt" data-sheet="court" aria-label="Престиж"><span class="mk-i mk-i--prestige mk-i--20"></span><span id="hud-prestige" class="stat__v"></span></button>
+      <div class="stat" aria-label="Признание"><span class="mk-i mk-i--seal mk-i--20"></span><span id="hud-recog" class="stat__v"></span></div>
+    </div>
+  </header>
+  <nav id="alerts" class="alerts" hidden></nav>
+  <div id="advice" class="advice"><span class="mk-i mk-i--quill mk-i--16"></span><span id="advice-text"></span></div>
+
+  <canvas id="map" class="map" aria-label="Карта"></canvas>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <div id="orderbar" class="orderbar mk-sheet" hidden>
+    <p id="order-text"></p>
+    <div class="grid2">
+      <button id="order-confirm" class="mk-btn mk-btn--primary" data-act="order-confirm" disabled>Подтвердить</button>
+      <button class="mk-btn mk-btn--secondary" data-act="order-cancel">Отмена</button>
+    </div>
+  </div>
+
+  <div class="dock">
+    <nav class="mk-belt belt" aria-label="Пояс">
+      <button class="mk-belt__btn" data-act="belt" data-sheet="realm"><span class="mk-i mk-i--seal"></span>Держава</button>
+      <button class="mk-belt__btn" data-act="belt" data-sheet="armies"><span class="mk-i mk-i--war"></span>Войско</button>
+      <button class="mk-belt__btn" data-act="belt" data-sheet="court"><span class="mk-i mk-i--target-character"></span>Двор</button>
+      <button class="mk-belt__btn" data-act="belt" data-sheet="chronicle"><span class="mk-i mk-i--quill"></span>Летопись</button>
+      <button class="mk-belt__btn" data-act="belt" data-sheet="settings" aria-label="Настройки"><span class="mk-i mk-i--menu"></span>Ещё</button>
+    </nav>
+    <div class="clockbox">
+      <div id="clock" class="mk-clock">
+        <button id="btn-play" class="mk-clock__btn mk-clock__btn--pause" data-act="play"></button>
+        <button id="btn-speed" class="mk-clock__btn" data-act="speed"></button>
+        <button id="btn-fork" class="mk-clock__btn mk-clock__btn--skip" data-act="fork" aria-label="До развилки"><span class="mk-i mk-i--skip"></span></button>
+      </div>
+      <span id="clock-reason" class="mk-clock__reason"></span>
+    </div>
+  </div>
+  <button class="fitbtn mk-btn mk-btn--icon" data-act="fit" aria-label="Показать свою державу"><span class="mk-i mk-i--map"></span></button>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <section id="sheet" class="sheet mk-sheet mk-bottomsheet" hidden>
+    <span class="mk-bottomsheet__handle"></span>
+    <div class="mk-bottomsheet__head sheet__head">
+      <div><h2 id="sheet-title" class="sheet__title"></h2><p id="sheet-sub" class="sheet__sub"></p></div>
+      <button class="mk-btn mk-btn--icon" data-act="close-sheet" aria-label="Закрыть"><span class="mk-i mk-i--close"></span></button>
+    </div>
+    <div id="sheet-body" class="sheet__body"></div>
+  </section>
+  <section id="window" class="window mk-sheet" role="dialog" aria-modal="true" hidden></section>
+</div>
+</body>
+</html>

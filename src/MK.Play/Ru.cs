@@ -69,7 +69,7 @@ namespace MK.Play
                 case WarOutcome.AttackerWon: return "победа нападавших";
                 case WarOutcome.DefenderWon: return "победа обороны";
                 case WarOutcome.White: return "белый мир";
-                default: return "война угасла";
+                default: return "война потеряла смысл — вождь пал, попал в плен или сменился";
             }
         }
 

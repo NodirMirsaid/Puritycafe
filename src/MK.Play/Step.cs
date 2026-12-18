@@ -209,7 +209,7 @@ namespace MK.Play
                 CharacterId loser = r.AttackerWon ? r.DefenderLead : r.AttackerLead;
                 string place = CountyName(r.County);
                 bool mine = mineA || mineD;
-                AddChronicle(r.Date, "battle", "Битва у " + place + ": " + Name(winner) + " разбил " + Name(loser) + ". Потери: " + Ru.Int(r.AttackerWon ? r.DefenderLosses : r.AttackerLosses) + " у побеждённых, " + Ru.Int(r.AttackerWon ? r.AttackerLosses : r.DefenderLosses) + " у победителей.", r.County, mine);
+                AddChronicle(r.Date, "battle", "Битва — " + place + ": " + Name(winner) + " разбил " + Name(loser) + ". Потери: " + Ru.Int(r.AttackerWon ? r.DefenderLosses : r.AttackerLosses) + " у побеждённых, " + Ru.Int(r.AttackerWon ? r.AttackerLosses : r.DefenderLosses) + " у победителей.", r.County, mine);
                 if (!mine)
                 {
                     continue;
@@ -228,7 +228,7 @@ namespace MK.Play
                 string county = CountyKey(r.County);
                 Emit(step, "battle", o =>
                 {
-                    o.Prop("title", won ? "Победа у " + place : "Поражение у " + place)
+                    o.Prop("title", won ? "Победа — " + place : "Поражение — " + place)
                         .Prop("text", (won ? "Наше войско одолело " : "Наше войско разбито: ") + Name(enemy) + ". Сражение длилось " + Ru.Days(r.Days) + ".")
                         .Prop("won", won).Prop("county", county).Prop("enemy", Name(enemy))
                         .Prop("ourMen", ourMen).Prop("theirMen", theirMen).Prop("ourLoss", ourLoss).Prop("theirLoss", theirLoss)
@@ -318,7 +318,7 @@ namespace MK.Play
                     case WarEventKind.Peace:
                         {
                             var outcome = (WarOutcome)e.Value.FloorToInt();
-                            AddChronicle(e.Date, "peace", "Мир между " + Name(e.A) + " и " + Name(e.B) + ": " + Ru.Outcome(outcome) + ".", CountyId.None, mineA || mineB);
+                            AddChronicle(e.Date, "peace", "Мир: " + Name(e.A) + " и " + Name(e.B) + " — " + Ru.Outcome(outcome) + ".", CountyId.None, mineA || mineB);
                             if (mineA || mineB)
                             {
                                 bool weAttacked = mineA;
