@@ -148,6 +148,16 @@ class Player {
     await this.page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     if (decision) this.decisions.push({ t: Date.now() - this.t0, date: this.dateIso, what });
     await sleep(450);
+    // play/fix: подтверждение — окно-рукопись в игре (не системный confirm): прочитать и нажать «Да»
+    const ok = await this.page.$('.mk-confirm [data-ok]');
+    if (ok) {
+      const msg = await this.page.$eval('.mk-confirm .win__text', (e) => e.textContent).catch(() => '');
+      this.dialogs.push(msg); this.inGameConfirms = (this.inGameConfirms || 0) + 1;
+      await sleep(600 * THINK);
+      const b = await ok.boundingBox();
+      if (b) await this.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+      await sleep(450);
+    }
     return true;
   }
   async tap(sel, what, decision = true) {
@@ -762,7 +772,10 @@ async function session(browser, url, seed, opts = {}) {
       let parts = '';
       if (s.sheet === 'realm') { parts = (await P.text('#sheet-body')).split('\n').slice(0, 12).join(' / '); await P.shot('s6-treasury-breakdown'); }
       P.facts.longPressGold = what + (parts ? ': ' + parts.slice(0, 200) : '');
-      P.mark('AC-P-17', false, 'долгое нажатие на казну: ' + what + ' (обычный тап — тот же лист); разложение «≤ 5 слагаемых» по долгому нажатию есть только у «Совета»');
+      const bd = await P.find('#breakdown');
+      const bdText = bd ? (await P.text('#breakdown')).replace(/\s+/g, ' ').slice(0, 200) : '';
+      if (bd) await P.shot('hud-longpress-breakdown');
+      P.mark('AC-P-17', !!bd, bd ? 'долгое нажатие на казну — разложение: ' + bdText : 'долгое нажатие на казну: ' + what + ' (обычный тап — тот же лист)');
       await P.closeSheet();
     }],
     [3, 'court', async () => {
@@ -888,7 +901,7 @@ async function session(browser, url, seed, opts = {}) {
       await peaceFlow(P, P.wantPeace ? 'мир' : '');
       P.wantPeace = false;
     }],
-    [12.5, 'gwent', async () => {
+    [8.5, 'gwent', async () => {
       // «Как напасть?» на валлийского соседа (V-12): притязание, потом — война и осада, если сами не дошли до осады
       if (!(await tapCountyOnMap(P, 'cty.gwent', 'карта: Гвент'))) { P.note('Гвент не найден на карте'); return; }
       await sleep(800);
@@ -968,6 +981,7 @@ async function session(browser, url, seed, opts = {}) {
       continue;
     }
     // тревога набега в ленте — тапаем (S12), если окна ещё не было
+    if (!P.done['V-07'] && s.threats.some((t) => t.stage === 'Rumor')) P.mark('V-07', true, 'ступень «Слух»: ' + s.threats.filter((t) => t.stage === 'Rumor').map((t) => t.stageRu + ' → ' + t.target).join(', '));
     const fresh = s.threats.find((t) => !answered.has(t.army));
     if (fresh) {
       answered.add(fresh.army);
@@ -1050,7 +1064,7 @@ async function session(browser, url, seed, opts = {}) {
 
 // Снимки опорных точек 17 §10 — по первому появлению на карте
 async function refShots(P, s) {
-  const st = await P.ev(() => { const m = MK.st.map; return { siege: m.counties.filter((c) => c.siege).map((c) => ({ id: c.id, mine: c.siege.mine })), burnt: m.counties.filter((c) => c.burnt && c.mine).map((c) => c.id), mine: m.armies.filter((a) => a.rel === 'mine').length, scaffold: (MK.st.works.projects || []).filter((p) => p.mine).length, wars: m.wars.filter((w) => w.mine).length }; });
+  const st = await P.ev(() => { const m = MK.st.map; return { siege: m.counties.filter((c) => c.siege).map((c) => ({ id: c.id, mine: c.siege.mine })), burnt: m.counties.filter((c) => (c.burnt || c.pillage || c.ashes) && c.mine).map((c) => c.id), mine: m.armies.filter((a) => a.rel === 'mine').length, scaffold: (MK.st.works.projects || []).filter((p) => p.mine).length, wars: m.wars.filter((w) => w.mine).length }; });
   if (st.scaffold && !P.done.shotScaffold) { P.done.shotScaffold = { ok: true }; await P.shot('map-scaffold'); P.mark('AC-P-03', P.min() <= 5, 'стройка начата на ' + P.min().toFixed(1) + ' мин., молот на карте — снимок'); P.mark('V-02', true, 'леса и молот на карте — снимок'); }
   if (st.mine && !P.done.shotArmy) { P.done.shotArmy = { ok: true }; await P.shot('map-army'); P.mark('AC-P-05-map', true, 'наше знамя на карте'); }
   if (st.wars && !P.done.shotWar) { P.done.shotWar = { ok: true }; await P.shot('map-war'); }
@@ -1175,7 +1189,15 @@ async function longRun(P) {
   const page = P.page;
   // S18: «Итог года», «Стройка», «Рождение», «Войско собрано» — вестью, а не паузой (так играл бы человек на долгой дистанции)
   await P.tap('.belt [data-sheet=settings]', 'пояс: Ещё'); await sleep(900);
-  for (const k of ['year', 'built', 'birth', 'mustered', 'enemy_near', 'occupied', 'command', 'peace']) await P.tap(`#sheet-body [data-act=auto][data-k=${k}][data-m=toast]`, 'S18: ' + k + ' → весть', false);
+  for (const k of ['year', 'built', 'birth', 'mustered', 'enemy_near', 'occupied', 'command', 'peace']) {
+    // play/fix: одна кнопка на строку, тап переключает «Пауза → Весть → Нет»
+    for (let i = 0; i < 3; i++) {
+      const label = await P.text(`#sheet-body [data-act=auto][data-k=${k}]`);
+      if (!label || /Весть/.test(label)) break;
+      await P.tap(`#sheet-body [data-act=auto][data-k=${k}]`, 'S18: ' + k + ' → весть', false);
+      await sleep(400);
+    }
+  }
   await sleep(500);
   await P.shot('s18-long-settings');
   await P.closeSheet();

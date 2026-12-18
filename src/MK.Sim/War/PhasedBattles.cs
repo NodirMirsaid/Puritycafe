@@ -234,6 +234,37 @@ namespace MK.Sim.War
             Battles.AddKnights(world, _rules, _sd);
         }
 
+        /// <summary>
+        /// The attacker's chance in phased battle <paramref name="id"/> now, before this phase's cards (a read-only view for the
+        /// battle window, play/fix: the same number the result will quote); a negative value when the battle is unknown.
+        /// </summary>
+        public Fx PhasedChance(World world, int id)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            int i = world.Wars.Ext.Attack.BattleIndex(id);
+            if (i < 0)
+            {
+                return -Fx.One;
+            }
+
+            PhasedBattleRow b = world.Wars.Ext.Attack.Battles[i];
+            Sides(world, id);
+            if (_sa.Men <= 0 || _sd.Men <= 0)
+            {
+                return -Fx.One;
+            }
+
+            Battles.Advantages(world, _rules, b.War, b.County, _sa, _sd, WarQueries.Opposite(b.AttackerSide), false, out int aAdv, out int dAdv);
+            Battles.AttackModifiers(world, _rules, b.War, b.County, _sa, _sd, false, ref aAdv, ref dAdv);
+            Fx pa = WarMath.Power(_rules, _sa.Units, _sd.Units, _sa.KnightProwess);
+            Fx pd = WarMath.Power(_rules, _sd.Units, _sa.Units, _sd.KnightProwess);
+            return WarMath.WinChance(WarMath.Ratio(_rules, pa, aAdv, pd, dAdv));
+        }
+
         // Scores the current phase; true when the battle is over. `rush`: score every remaining phase now (autobattle).
         private bool Advance(World world, ref PhasedBattleRow b, List<CharacterId> deaths, bool rush)
         {

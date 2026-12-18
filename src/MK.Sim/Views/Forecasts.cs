@@ -76,6 +76,18 @@ namespace MK.Sim.Views
             ref HoldingRow h = ref world.Holdings.Get(holding);
             Fill(v, q, r);
             v.NameRu = LevelName(b, line, q.Level);
+            for (int lv = Math.Max(1, q.Level); lv <= BuildingDef.MaxLevel && v.LockRu.Length == 0; lv++)
+            {
+                LevelSlice? slice = b.Works.Level(line, lv);
+                if (slice != null && slice.RequiresInnovation >= 0 && slice.RequiresInnovation < b.Works.Innovations.Defs.Count
+                    && !Construction.Knows(world, b, ruler, slice.RequiresInnovation))
+                {
+                    InnovationDef d = b.Works.Innovations.Defs[slice.RequiresInnovation];
+                    v.LockRu = LevelName(b, line, lv) + ": нужно новшество «" + d.NameRu + "»"
+                        + (d.ExpectedYear > 0 ? ", ожидается ≈ " + (d.ExpectedYear / 10 * 10).ToString(System.Globalization.CultureInfo.InvariantCulture) + "-е" : string.Empty);
+                }
+            }
+
             if (r == BuildRefusal.NeedInnovation)
             {
                 v.Refusal = Construction.Reason(world, b, r, holding, line) ?? v.Refusal;
@@ -216,7 +228,13 @@ namespace MK.Sim.Views
         }
 
         /// <summary>Burh sheet of <paramref name="holding"/> (S5); with <paramref name="hides"/> ≥ 0 the slider position is previewed.</summary>
-        public static BurhView Burh(World world, BalanceTables b, HoldingId holding, int hides)
+        public static BurhView Burh(World world, BalanceTables b, HoldingId holding, int hides) => Burh(world, b, holding, hides, false);
+
+        /// <summary>
+        /// <see cref="Burh(World, BalanceTables, HoldingId, int)"/>; with <paramref name="assumeWalls"/> a holding without burh walls is
+        /// previewed as if the rampart and palisade were built (V-05, play/fix: «5 → 14 → 57» instead of «5 → 5»).
+        /// </summary>
+        public static BurhView Burh(World world, BalanceTables b, HoldingId holding, int hides, bool assumeWalls)
         {
             if (world is null || b is null)
             {
@@ -224,6 +242,20 @@ namespace MK.Sim.Views
             }
 
             HoldingRow h = world.Holdings.Get(holding);
+            if (assumeWalls && !Construction.HasBurh(world, b, h) && b.Works.WallsLine >= 0)
+            {
+                int at = Construction.SlotOf(h, b.Works.WallsLine);
+                for (int s = 0; at < 0 && s < HoldingRow.BuildingSlots; s++)
+                {
+                    at = (h.GetBuilding(s) & 0xFF) == 0 ? s : -1;
+                }
+
+                if (at >= 0)
+                {
+                    h.SetBuilding(at, HoldingRow.PackBuilding(b.Works.WallsLine, 2));
+                }
+            }
+
             if (hides >= 0)
             {
                 h.BurhHides = (ushort)Math.Min(hides, Construction.BurhHidesOf(world, b, h));

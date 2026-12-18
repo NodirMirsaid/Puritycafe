@@ -63,6 +63,12 @@ namespace MK.Sim.Views
     /// <summary>Forecast of a construction (S4; <c>Forecasts.build_quote</c>).</summary>
     public sealed class BuildQuoteView
     {
+        /// <summary>
+        /// The first higher level of this line locked behind an innovation the ruler lacks, with its expected decade (V-04,
+        /// play/fix: «Ур. 2 …: нужно новшество «…», ≈ 880-е»); empty when none.
+        /// </summary>
+        public string LockRu { get; set; } = string.Empty;
+
         /// <summary>True when the command would be accepted now.</summary>
         public bool Allowed { get; set; }
 

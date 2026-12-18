@@ -286,7 +286,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await ev(() => MK.openSheet('settings', ''));
   await page.waitForTimeout(900);
   await shot('s18-settings-autopauses');
-  await clickIn('#sheet-body [data-act=auto][data-k=year][data-m=pause]');
+  for (let i = 0; i < 3 && !(await ev(() => /Пауза/.test((document.querySelector('#sheet-body [data-act=auto][data-k=year]') || {}).textContent || ''))); i++) await clickIn('#sheet-body [data-act=auto][data-k=year]');
   await closeSheet();
   await ev(() => MK.openSheet('ifidie', ''));
   await page.waitForTimeout(900);
@@ -295,7 +295,6 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   const why = await ev(() => { const b = document.querySelector('#advice-why'); if (b && !b.hidden) { b.click(); return true; } return false; });
   if (why) await shot('s1-advice-why');
   await playUntil(() => MK.winKinds && MK.winKinds.year, 240000, 'итог года');
-  await clickIn('#sheet-body [data-act=auto][data-k=year][data-m=toast]');
   await ev(() => MK.host.configure({ year: 'toast' }));
 
   // ── Сохранить → перезагрузить → «Продолжить» (AC-P-30) ──────────────────

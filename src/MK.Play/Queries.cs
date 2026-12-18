@@ -239,6 +239,20 @@ namespace MK.Play
             }
         }
 
+        private bool InPhasedBattle(ArmyId id)
+        {
+            var list = World.Wars.Ext.Attack.BattleArmies;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].Army == id)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void QArmy(JsonOut o, ArmyId id)
         {
             World w = World;
@@ -259,6 +273,21 @@ namespace MK.Play
             {
                 o.Prop("readyIn", Math.Max(0, a.ReadyOn.Days - w.Date.Days));
             }
+            else if (a.LevyMen > 0 && a.Owner == Player)
+            {
+                // V-17 (play/fix): the levy's term in the field — 60 days, then the thanes grumble (A-14).
+                o.Prop("levyDays", Math.Max(0, w.Date.Days - a.ReadyOn.Days)).Prop("levyTerm", 60);
+            }
+
+            for (int bi = 0; bi < w.Wars.Ext.Attack.Blocks.Count; bi++)
+            {
+                if (w.Wars.Ext.Attack.Blocks[bi].Army == id)
+                {
+                    o.Prop("blocking", true);
+                }
+            }
+
+            o.Prop("inBattle", a.State == ArmyState.Fighting || InPhasedBattle(id));
 
             if (Rules != null)
             {
@@ -768,10 +797,14 @@ namespace MK.Play
             }
 
             o.End();
+            // play/fix: the capital goes last and is marked — granting it away moves the court and its works out of reach.
+            CountyId capital = MK.Sim.Economy.RealmSetup.CapitalOf(w, Player);
+            TitleId capitalTitle = w.Counties.Contains(capital) ? w.Counties.Get(capital).Title : TitleId.None;
+            grantable.Sort((x, y) => (x == capitalTitle).CompareTo(y == capitalTitle) != 0 ? (x == capitalTitle).CompareTo(y == capitalTitle) : x.CompareTo(y));
             o.Key("grants").Arr();
             foreach (TitleId t in grantable)
             {
-                o.Obj().Prop("title", Loaded.ContentId(t)).Prop("titleName", TitleName(t));
+                o.Obj().Prop("title", Loaded.ContentId(t)).Prop("titleName", TitleName(t)).Prop("capital", t == capitalTitle);
                 o.Key("to").Arr();
                 int n = 0;
                 foreach (CharacterId c in people)

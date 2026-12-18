@@ -120,7 +120,7 @@ export class MapView {
     // сезон: акварель «перетекает» (А-13)
     if (st.season && st.season !== this.season) { this.season = st.season; this.map.setSeason(st.season); }
     // подпалины набегов: главное место графства
-    const burnt = new Set(m.counties.filter((c) => c.burnt).map((c) => c.id));
+    const burnt = new Set(m.counties.filter((c) => c.burnt || c.pillage).map((c) => c.id));
     for (const s of this.pack.sites) {
       if (s.rank > 3 || s.merge) continue;
       const was = this.burnt.has(s.county), now = burnt.has(s.county);
@@ -247,6 +247,46 @@ export class MapView {
       if (c.siege.fork) { g.globalAlpha = 0.4 + 0.4 * Math.sin(sec * 5); g.lineWidth = 2; g.beginPath(); g.arc(p[0], p[1] - 8, r + 6, 0, Math.PI * 2); g.stroke(); }
       g.restore();
       this.towerGlyph(g, p[0], p[1] - 8);
+    }
+
+    // play/fix K-04/V-16: дым над грабежом, гарь первый год, пепелище потом; V-06 стрелка Обжитости; V-11 знак перекрытой реки
+    for (const c of st.map.counties) {
+      if (!(c.pillage || c.burnt || c.ashes || c.devUp || c.blocked)) continue;
+      const p = S(c.id); if (!p) continue;
+      if (c.pillage || c.burnt || c.ashes) {
+        g.save();
+        // пятно гари под местом
+        g.globalAlpha = c.ashes ? 0.35 : 0.55;
+        g.fillStyle = c.ashes ? '#6E655A' : '#2B2118';
+        g.beginPath(); g.ellipse(p[0], p[1] + 4, 20, 9, 0, 0, Math.PI * 2); g.fill();
+        // клубы дыма: живой грабёж — гуще и выше
+        const n = c.pillage ? 5 : c.burnt ? 3 : 0;
+        for (let i = 0; i < n; i++) {
+          const t = (sec * 0.35 + i / n) % 1;
+          g.globalAlpha = (1 - t) * (c.pillage ? 0.7 : 0.4);
+          g.fillStyle = i % 2 ? '#4A423A' : '#6B625A';
+          g.beginPath(); g.arc(p[0] + Math.sin(t * 6 + i) * 6, p[1] - 6 - t * (c.pillage ? 46 : 28), 5 + t * 9, 0, Math.PI * 2); g.fill();
+        }
+        if (c.pillage) { g.globalAlpha = 0.85; g.fillStyle = '#C2402F'; g.beginPath(); g.moveTo(p[0] - 6, p[1]); g.quadraticCurveTo(p[0], p[1] - 14 - Math.sin(sec * 9) * 3, p[0] + 6, p[1]); g.fill(); }
+        g.restore();
+        if (ppk >= 2 || c.pillage) this.tag(g, p[0], p[1] + 22, c.pillage ? 'грабят' : c.burnt ? 'гарь' : 'пепелище', c.pillage ? CINNABAR : '#3B2A1C', true);
+      }
+      if (c.devUp) {
+        g.save(); g.translate(p[0] - 24, p[1] - 4);
+        g.fillStyle = '#3E6B2E'; g.strokeStyle = 'rgba(242,231,203,0.9)'; g.lineWidth = 2;
+        const bob = Math.sin(sec * 2) * 2;
+        g.beginPath(); g.moveTo(0, -16 + bob); g.lineTo(8, -4 + bob); g.lineTo(3, -4 + bob); g.lineTo(3, 8 + bob); g.lineTo(-3, 8 + bob); g.lineTo(-3, -4 + bob); g.lineTo(-8, -4 + bob); g.closePath();
+        g.stroke(); g.fill(); g.restore();
+        if (ppk >= 2) this.tag(g, p[0] - 24, p[1] + 16, 'Обжитость ↑', '#3E6B2E', true);
+      }
+      if (c.blocked) {
+        g.save(); g.translate(p[0] + 22, p[1] + 14);
+        g.strokeStyle = 'rgba(242,231,203,0.9)'; g.lineWidth = 6; g.beginPath(); g.moveTo(-14, 0); g.lineTo(14, 0); g.stroke();
+        g.strokeStyle = CINNABAR; g.lineWidth = 3; g.beginPath(); g.moveTo(-14, 0); g.lineTo(14, 0); g.stroke();
+        for (const x of [-9, 0, 9]) { g.beginPath(); g.moveTo(x, -6); g.lineTo(x, 6); g.stroke(); }
+        g.restore();
+        this.tag(g, p[0] + 22, p[1] + 30, 'река перекрыта', CINNABAR, true);
+      }
     }
 
     // набеги: ладья у места, пунктир к цели, подпись ступени тревоги

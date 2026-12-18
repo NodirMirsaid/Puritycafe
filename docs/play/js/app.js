@@ -44,7 +44,8 @@ async function main() {
   const status = $('#start-status');
   try {
     const boot = await S.host.boot();
-    status.textContent = 'Летопись готова (' + boot.bootMs + ' мс).';
+    status.textContent = 'Летопись готова.';
+    S.bootMs = boot.bootMs;
     $('#btn-start').disabled = false;
     $('#btn-continue').hidden = !localStorage.getItem(SAVE_KEY);
   } catch (e) {
@@ -524,13 +525,13 @@ export const ACT = {
   async levy(d) { if (d.close) closeWindow(); if (await submit({ kind: 'raise_local_levy', county: d.county }, 'Фирд края поднят')) refreshSheet(); },
   async claim(d) { if (await submit({ kind: 'prepare_claim', title: d.title }, 'Писцы готовят притязание')) refreshSheet(); },
   async declare(d) {
-    if (!confirm2('Объявить войну? Отступить без потерь будет нельзя.')) return;
+    if (!(await confirm2('Объявить войну? Отступить без потерь будет нельзя.'))) return;
     if (await submit({ kind: 'declare_war', cb: d.cb, target: d.target }, 'Война объявлена — созовите знамёна')) closeSheet();
   },
   order(d) { enterOrder(d.army, d.kind); },
   async 'siege-at'(d) { if (await submit({ kind: 'move_army', army: d.army, order: 'Siege', county: d.county }, 'Войско выступило на осаду')) closeSheet(); },
   async attack(d) { if (d.close) closeWindow(); if (await submit({ kind: 'move_army', army: d.army, order: 'Attack', target: d.target }, 'Войско идёт в атаку')) closeSheet(); },
-  async disband(d) { if (!confirm2('Распустить войско по домам?')) return; if (await submit({ kind: 'disband_army', army: d.army }, 'Войско распущено')) closeSheet(); },
+  async disband(d) { if (!(await confirm2('Распустить войско по домам?'))) return; if (await submit({ kind: 'disband_army', army: d.army }, 'Войско распущено')) closeSheet(); },
   async river(d) { await submit({ kind: 'block_river', army: d.army, on: d.on === '1' }, d.on === '1' ? 'Войско перекрывает реку' : 'Река открыта'); refreshSheet(); },
   async 'siege-choice'(d) { if (d.close) closeWindow(); await submit({ kind: 'siege_decision', county: d.county, choice: d.choice }, 'Решение принято'); refreshSheet(); },
   async peace(d) { if (d.close) closeWindow(); await submit({ kind: 'offer_peace', war: d.war, peace: d.kind }, 'Послы отправлены'); refreshSheet(); },
@@ -546,7 +547,7 @@ export const ACT = {
   async 'found-go'(d) {
     if (await submit({ kind: 'found_holding', county: d.county, place: d.place, type: d.type }, 'Закладка нового владения')) { closeWindow(); refreshSheet(); }
   },
-  async 'cancel-build'(d) { if (!confirm2('Остановить стройку? Задаток не вернётся.')) return; await submit({ kind: 'cancel_construction', holding: d.holding }, 'Стройка остановлена'); refreshSheet(); },
+  async 'cancel-build'(d) { if (!(await confirm2('Остановить стройку? Задаток не вернётся.'))) return; await submit({ kind: 'cancel_construction', holding: d.holding }, 'Стройка остановлена'); refreshSheet(); },
   async autobuild(d) { await submit({ kind: 'set_build_automation', county: d.county, on: d.on === '1' }, d.on === '1' ? 'Управляющий строит сам' : 'Стройки — по вашему слову'); refreshSheet(); },
   async burh(d) { await openWindow({ kind: 'burh', holding: d.holding, name: d.name, burh: d.burh }); },
   async 'burh-go'(d) { const v = Number($('#burh-hides').value); if (await submit({ kind: 'set_burh_hides', holding: d.holding, hides: v }, 'Роспись бурга утверждена: ' + num(v) + ' гайд')) { closeWindow(); refreshSheet(); } },
@@ -562,7 +563,7 @@ export const ACT = {
   async marry(d) {
     const f = await S.host.forecast('marriage', { a: d.a, b: d.b });
     const verdict = f && f.blocker ? (f.blockerRu || f.blocker) : f && f.accepts ? 'согласятся' : 'откажут';
-    if (!confirm2('Предложить брак? Ответ: ' + verdict + '.')) return;
+    if (!(await confirm2('Предложить брак? Ответ: ' + verdict + '.'))) return;
     if (await submit({ kind: 'marry', a: d.a, b: d.b }, 'Сваты отправлены')) refreshSheet();
   },
   async card(d) {
@@ -579,11 +580,12 @@ export const ACT = {
   },
   async save() { await autosave(true); toast('Сохранено: ' + S.st.dateText, 'good'); },
   async load() { closeSheet(); await continueSaved(); },
-  'new-game'() { if (S.st && !S.st.gameOver && !confirm2('Начать заново? Текущая партия останется в сохранении до первого автосохранения.')) return; location.reload(); },
+  async 'new-game'() { if (S.st && !S.st.gameOver && !(await confirm2('Начать заново? Текущая партия останется в сохранении до первого автосохранения.'))) return; location.reload(); },
   'order-cancel'() { exitOrder(); },
   async 'order-confirm'() { await confirmOrder(); },
   play() { if (S.fork) { S.fork = null; setRunning(false); return; } setRunning(!S.running); },
-  speed() { setSpeed(S.speed >= 5 ? 1 : S.speed + 1); if (!S.running) setRunning(true); },
+  speed() { if (S.speedLong) { S.speedLong = false; return; } setSpeed(S.speed >= 5 ? 1 : S.speed + 1); if (!S.running) setRunning(true); },
+  'speed-pick'(d) { closePicker(); setSpeed(Number(d.n)); if (!S.running) setRunning(true); },
   fork() { if (S.fork) { S.fork = null; setRunning(false); return; } S.fork = { days: 0, limit: 730 }; S.running = false; renderClock(); },
   fit() { const mine = S.st.map.counties.filter((c) => c.mine).map((c) => c.id); S.map.fit(mine); },
   start() { startNew().catch(startError); },
@@ -591,7 +593,20 @@ export const ACT = {
   'go-on'() { closeWindow(); if (S.wasRunning) { S.wasRunning = false; } },
 };
 
-export function confirm2(text) { return window.__mkAutoConfirm ? true : window.confirm(text); }
+// play/fix: подтверждение — окно-рукопись в стиле игры, а не системный confirm() (обещание true/false)
+export function confirm2(text, yes = 'Да', no = 'Отмена') {
+  if (window.__mkAutoConfirm) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const box = document.createElement('div');
+    box.className = 'mk-confirm';
+    box.innerHTML = `<article class="win mk-vellum" role="dialog" aria-modal="true"><div class="win__kicker">Подтвердите</div><p class="win__text">${esc(text)}</p><div class="win__actions"><button class="mk-btn mk-btn--secondary mk-btn--block" data-no>${esc(no)}</button><button class="mk-btn mk-btn--primary mk-btn--block" data-ok>${esc(yes)}</button></div></article>`;
+    const done = (v) => { box.remove(); resolve(v); };
+    box.querySelector('[data-ok]').addEventListener('click', (e) => { e.stopPropagation(); done(true); });
+    box.querySelector('[data-no]').addEventListener('click', (e) => { e.stopPropagation(); done(false); });
+    box.addEventListener('click', (e) => { if (e.target === box) done(false); });
+    document.body.append(box);
+  });
+}
 function startError(e) { $('#start-status').textContent = 'Ошибка: ' + e.message; console.error(e); }
 
 async function autosave(force) {
@@ -608,7 +623,56 @@ S.setSpeed = setSpeed;
 S.openSheet = openSheet;
 S.openWindow = openWindow;
 
+// play/fix: долгое нажатие на часы — выбор скорости из пяти (17 §3.2)
+const SPEED_RU = ['', '1 с/день', '1 мес./30 с', '1 мес./18 с', '1 мес./8 с', '20 дн./с'];
+function openPicker() {
+  closePicker();
+  const box = document.createElement('div');
+  box.id = 'speedpick'; box.className = 'speedpick mk-vellum'; box.setAttribute('role', 'menu');
+  box.innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-act="speed-pick" data-n="${n}" class="${n === S.speed ? 'is-on' : ''}" aria-label="Скорость ${n}">×${n}<small>${SPEED_RU[n]}</small></button>`).join('');
+  $('#game').append(box);
+  setTimeout(() => document.addEventListener('pointerdown', outside, { once: true }), 0);
+  function outside(e) { if (!e.target.closest('#speedpick')) closePicker(); else document.addEventListener('pointerdown', outside, { once: true }); }
+}
+function closePicker() { const b = $('#speedpick'); if (b) b.remove(); }
+
+// play/fix (AC-P-17): долгое нажатие на число HUD — разложение ≤ 5 слагаемых; тап по-прежнему открывает лист
+async function showBreakdown(kind) {
+  closeBreakdown();
+  let title = '', rows = [];
+  if (kind === 'gold') {
+    const t = await S.host.query('treasury', {});
+    title = 'Казна: ' + num(t.gold) + ' зол., ' + signed(t.net || 0) + ' в месяц';
+    const lines = [...(t.income || []).map((l) => [l.name, l.value]), ...(t.expenses || []).filter((l) => l.value).map((l) => [l.name, -l.value])];
+    lines.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    rows = lines.slice(0, 5).map(([n, v]) => `<tr><td>${esc(n)}</td><td class="${v < 0 ? 'bad' : 'good'}">${signed(v)}</td></tr>`);
+  } else if (kind === 'army') {
+    const h = S.st.hud;
+    title = 'Войско: под знамёнами ' + num(h.armyRaised) + ' из ' + num(h.armyTotal);
+    rows = [['Готово к бою', h.armyReady], ['Сходится (сбор)', h.armyMustering], ['Можно созвать ещё', Math.max(0, h.armyTotal - h.armyRaised)]].map(([n, v]) => `<tr><td>${n}</td><td>${num(v)}</td></tr>`);
+  } else {
+    const h = S.st.hud;
+    title = 'Престиж ' + num(h.prestige) + ' · благочестие ' + num(h.piety);
+    rows = ['<tr><td>Престиж растёт от побед, свадеб и стройки</td><td></td></tr>', '<tr><td>Благочестие — от обителей и духовника</td><td></td></tr>'];
+  }
+  const box = document.createElement('div');
+  box.id = 'breakdown'; box.className = 'breakdown mk-vellum';
+  box.innerHTML = `<h4>${esc(title)}</h4><table class="tbl">${rows.join('')}</table>`;
+  $('#game').append(box);
+  setTimeout(() => document.addEventListener('pointerdown', closeBreakdown, { once: true }), 0);
+}
+function closeBreakdown() { const b = $('#breakdown'); if (b) b.remove(); }
+function longPress(el, fn) {
+  let t = 0;
+  el.addEventListener('pointerdown', () => { t = setTimeout(() => { t = 0; el.dataset.long = '1'; fn(); }, 550); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) el.addEventListener(ev, () => { if (t) clearTimeout(t); t = 0; });
+  el.addEventListener('click', (e) => { if (el.dataset.long) { delete el.dataset.long; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
 function bindUi() {
+  longPress($('#btn-speed'), () => { S.speedLong = true; openPicker(); });
+  document.querySelectorAll('.hstat').forEach((el, i) => longPress(el, () => showBreakdown(['gold', 'army', 'prestige'][i])));
   document.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;

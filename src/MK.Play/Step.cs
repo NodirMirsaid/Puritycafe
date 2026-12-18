@@ -236,7 +236,7 @@ namespace MK.Play
                 Emit(step, "battle", o =>
                 {
                     o.Prop("title", won ? "Победа — " + place : "Поражение — " + place)
-                        .Prop("text", (won ? "Наше войско одолело " : "Наше войско разбито: ") + Name(enemy) + ". Сражение длилось " + Ru.Days(r.Days) + ".")
+                        .Prop("text", (won ? "Наше войско одолело " : "Наше войско разбито: ") + Name(enemy) + (r.Days > 1 ? ". Сражение длилось " + Ru.Days(r.Days) + "." : ". Всё решилось за один день."))
                         .Prop("won", won).Prop("county", county).Prop("enemy", Name(enemy))
                         .Prop("ourMen", ourMen).Prop("theirMen", theirMen).Prop("ourLoss", ourLoss).Prop("theirLoss", theirLoss)
                         .Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance)))

@@ -195,3 +195,55 @@ small { font-size: 12px; }
 .seg__b.is-on { background: var(--accent-primary); color: var(--on-primary); }
 .seg__b:disabled { opacity: .55; }
 .tbl--set td { vertical-align: middle; } .tbl--set td:first-child { font-size: 13px; }
+
+/* ── play/fix: цели касания ≥ 44 pt и контраст ≥ 4,5:1 (AC-P-31, плейтест 1) ───────────────────── */
+.belt .mk-belt__btn { min-width: 44px; height: 52px; font-size: 10px; }
+.dock__row { gap: 4px; }
+.clock .mk-clock__btn { min-width: 44px; width: 44px; height: 52px; }
+.advice__acts .mk-btn--primary, .advice__acts .mk-btn--tertiary { min-height: 44px; }
+.advice__x { min-width: 44px; min-height: 44px; }
+.hstat { min-height: 44px; }
+.tab { min-height: 44px; padding: 12px 12px; }
+.lnk { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.list li { padding: 0; }
+.kv .lnk { min-height: 44px; }
+.chip { min-height: 44px; min-width: 44px; padding: 10px 12px; }
+.seg__b { min-height: 44px; min-width: 52px; padding: 10px 8px; font-size: 13px; }
+.slider { height: 44px; }
+.seat select, .sheet select { min-height: 44px; }
+.why summary { min-height: 44px; display: flex; align-items: center; }
+.alert { min-height: 44px; min-width: 44px; }
+.toast { min-height: 44px; display: flex; align-items: center; }
+.fitbtn { width: 44px; height: 44px; }
+.opt .mk-btn, .person .mk-btn { min-height: 44px; }
+.sheet__head .mk-btn--icon, .window .mk-btn--icon { min-width: 44px; min-height: 44px; }
+.bcard { min-height: 64px; }
+/* подписи под кнопками: на алых — светлые, на «опасных» (без заливки) — цветом кнопки; фон задан сплошным цветом */
+.mk-btn--primary { background-color: var(--accent-primary); }
+.mk-btn--danger .mk-btn__reason { color: inherit; opacity: 1; }
+.mk-btn--primary .mk-btn__reason { opacity: 1; }
+.sheet .mk-btn--gilded, .window .mk-btn--gilded { background-color: #EDE0C2; color: var(--ink); }
+.mk-btn__reason { opacity: 1; }
+.verdict--ok { background: #3E6B2E; } .verdict--no { background: #9A2A1F; }
+.phase span { color: var(--ink); }
+.slot--empty small, .hstat__l { color: var(--ink-muted); }
+
+/* ── play/fix: подтверждение-рукопись вместо системного confirm() ── */
+.mk-confirm { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(43,33,24,.45); padding: 16px; }
+.mk-confirm .win { max-width: 380px; width: 100%; }
+.mk-confirm .win__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ── play/fix: выбор скорости из пяти (долгое нажатие) ── */
+.speedpick { position: absolute; z-index: 12; right: 6px; bottom: calc(66px + env(safe-area-inset-bottom)); display: flex; gap: 4px; padding: 6px; border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(43,33,24,.45), inset 0 0 0 1px var(--pigment-gold-shadow); }
+.speedpick button { min-width: 48px; min-height: 48px; border: 0; border-radius: 3px; background: rgba(138,98,32,.1); font: 700 15px/18px var(--font-display); color: var(--ink); cursor: pointer; }
+.speedpick button.is-on { background: var(--accent-primary); color: var(--on-primary); }
+.speedpick small { display: block; font: 500 10px/12px var(--font-ui); color: inherit; }
+
+/* ── play/fix: разложение числа по долгому нажатию (AC-P-17) ── */
+.breakdown { position: absolute; z-index: 12; left: 8px; right: 8px; top: calc(126px + env(safe-area-inset-top)); padding: 10px 12px; border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(43,33,24,.45), inset 0 0 0 1px var(--pigment-gold-shadow); font: 400 14px/19px var(--font-ui); }
+.breakdown h4 { margin: 0 0 4px; font: 600 14px/18px var(--font-display); color: var(--rubric); }
+.lock { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-muted); }
+.lock .mk-i { width: 14px; height: 14px; }
+.hourglass { font-variant-numeric: tabular-nums; }

@@ -236,6 +236,27 @@ namespace MK.Play
                     o.Key("siege").Obj().Prop("p", cw.SiegeProgress, 2).Prop("fork", cw.ForkReached && !cw.ForkResolved).Prop("mine", cw.Besieger == Player).Prop("by", RealmKey(cw.Besieger)).End();
                 }
 
+                // V-06 (play/fix): the county the Treasurer develops shows a rising arrow of «Обжитость».
+                if (w.Rulers.Contains(Player))
+                {
+                    CouncilSeat t = w.Rulers.Get(Player).Treasurer;
+                    if (t.Task == CouncilTask.Develop && t.Target == c && !t.Member.IsNone)
+                    {
+                        o.Prop("devUp", true);
+                    }
+                }
+
+                // V-11: a river blocked by an army standing here.
+                List<MK.Sim.War.RiverBlockRow> blocks = w.Wars.Ext.Attack.Blocks;
+                for (int bi = 0; bi < blocks.Count; bi++)
+                {
+                    if (blocks[bi].County == c)
+                    {
+                        o.Prop("blocked", true);
+                        break;
+                    }
+                }
+
                 if (burnt.TryGetValue(c.Index, out int stage))
                 {
                     o.Prop("burnt", stage >= 2).Prop("ashes", stage == 1).Prop("pillage", stage == 3);

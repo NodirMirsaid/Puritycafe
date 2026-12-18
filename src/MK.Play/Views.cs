@@ -117,7 +117,7 @@ namespace MK.Play
                 case "burh":
                     {
                         HoldingId h = HoldingId.FromPacked(ParseH(args.Str("holding")));
-                        return w.Holdings.Contains(h) ? Dto(Forecasts.Burh(w, Balance, h, args.Int("hides"))) : Err("no holding");
+                        return w.Holdings.Contains(h) ? Dto(Forecasts.Burh(w, Balance, h, args.Int("hides"), args.Bool("assumeWalls"))) : Err("no holding");
                     }
 
                 case "battle2":
@@ -282,6 +282,12 @@ namespace MK.Play
                 {
                     PhasedBattleRow row = w.Wars.Ext.Attack.Battles[i];
                     o.Prop("p0", row.P0, 2).Prop("p1", row.P1, 2);
+                    Fx ca = Sim.Warfare != null ? Sim.Warfare.Ext(w).PhasedChance(w, b.Id) : -Fx.One;
+                    if (ca >= Fx.Zero)
+                    {
+                        Fx ours = b.Attacker ? ca : Fx.One - ca;
+                        o.Prop("chance", (ours * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(ours)));
+                    }
                 }
 
                 o.End();
