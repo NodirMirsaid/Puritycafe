@@ -521,6 +521,7 @@ public static class Program
 
         var inv = new InvariantWatch(lw, cfg.CheckInvariants);
         var bot = cfg.Autoplay ? new AutoPlayer(sim) : null;
+        MK.Sim.Views.Chronicle? chronicle = cfg.Player != null ? MK.Sim.Views.Chronicle.Attach(sim, new MK.Sim.Views.ViewNamer(w, id => lw.Name(id), id => lw.Name(id))) : null;
         if (cfg.WarScript != null)
         {
             WarScripts.Submit(lw, sim, cfg.WarScript);
@@ -593,6 +594,18 @@ public static class Program
         }
 
         r.InvariantReport = inv.Report(w, bot);
+        if (chronicle != null)
+        {
+            var ch = new StringBuilder();
+            ch.Append("  chronicle: ").Append(chronicle.Entries.Count.ToString(CultureInfo.InvariantCulture)).Append(" entries, ")
+                .Append(chronicle.Years.Count.ToString(CultureInfo.InvariantCulture)).Append(" year cards\n");
+            for (int i = Math.Max(0, chronicle.Years.Count - 3); i < chronicle.Years.Count; i++)
+            {
+                ch.Append("    ").Append(MK.Sim.Views.Chronicle.Format(chronicle.Years[i])).Append('\n');
+            }
+
+            r.InvariantReport += ch.ToString();
+        }
         r.InvariantsFailed = inv.Failed;
         r.FinalHash = w.ComputeHash();
         r.EndDate = w.Date;

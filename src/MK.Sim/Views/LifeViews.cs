@@ -43,7 +43,13 @@ namespace MK.Sim.Views
             }
 
             string s = CharacterName?.Invoke(id) ?? string.Empty;
-            return s.Length > 0 ? s : World.Names[World.Characters.Get(id).Name];
+            if (s.Length == 0)
+            {
+                s = World.Names[World.Characters.Get(id).Name];
+            }
+
+            // A character born without a name (the name pools of the content end before the long-run horizon).
+            return s.Length > 0 ? s : "безымянный №" + id.Index.ToString(CultureInfo.InvariantCulture);
         }
 
         /// <summary>Name of a title.</summary>
