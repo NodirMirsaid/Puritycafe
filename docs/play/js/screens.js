@@ -367,10 +367,12 @@ export const SHEETS = {
       const ru = { pause: 'Пауза', toast: 'Весть', off: 'Нет' };
       // на кнопке — то, что сейчас; тап меняет по кругу (подпись под словом говорит, что это переключатель)
       const ruNow = { pause: 'Остановить время', toast: 'Только сообщить', off: 'Молчать' };
-      return `<button class="seg__b is-on" data-act="auto" data-k="${k}" data-m="${next}"${locked ? ' disabled' : ''} aria-label="${esc(ruNow[cur] || cur)}: сменить">${esc(ruNow[cur] || cur)}<small>${locked ? 'всегда' : 'сменить'}</small></button>`;
+      return `<button class="seg__b is-on seg__b--${esc(cur)}" data-act="auto" data-k="${k}" data-m="${next}"${locked ? ' disabled' : ''} aria-label="${esc(ruNow[cur] || cur)}: сменить">${esc(ruNow[cur] || cur)}<small>${locked ? 'всегда' : 'сменить'}</small></button>`;
     };
     // игроку — без служебных номеров АП и без строк «пока не моделируется»
-    let body = section('Когда останавливать время', '<table class="tbl tbl--set">' + AUTO_KINDS.filter(([, k]) => k).map(([, k, n, locked]) => `<tr><td>${esc(n)}</td><td>${seg(k, locked)}</td></tr>`).join('') + '</table><p class="note">Весть, которая ждёт решения, и смерть правителя всегда останавливают время: без вашего решения оно не идёт.</p>');
+    const resume = S.ui.resume === 'stop' ? 'stop' : 'go';
+    const resumeBtn = `<button class="seg__b is-on seg__b--${resume === 'go' ? 'toast' : 'pause'}" data-act="auto" data-k="resume" data-m="${resume === 'go' ? 'stop' : 'go'}">${resume === 'go' ? 'Идёт дальше' : 'Стоит, пока не пустите'}<small>сменить</small></button>`;
+    let body = section('Когда останавливать время', '<table class="tbl tbl--set">' + `<tr><td><b>После окна автопаузы время</b><br><small class="muted">если часы шли, когда пришла весть</small></td><td>${resumeBtn}</td></tr>` + AUTO_KINDS.filter(([, k]) => k).map(([, k, n, locked]) => `<tr><td>${esc(n)}</td><td>${seg(k, locked)}</td></tr>`).join('') + '</table><p class="note">Весть, которая ждёт решения, и смерть правителя всегда останавливают время: без вашего решения оно не идёт.</p>');
     let manual = null;
     try { manual = JSON.parse(localStorage.getItem('mk.play.save.manual.v1') || 'null'); } catch (e) { manual = null; }
     body += section('Партия', `<p class="note">Уэссекс, 867 · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Игра сама сохраняется: на каждой паузе, после каждого приказа и раз в полминуты, пока идёт время.</p>`

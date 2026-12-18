@@ -88,7 +88,6 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   const sitesById = new Map(pack.sites.map((s) => [s.id, s]));
   const countyById = new Map(pack.counties.map((c) => [c.id, c]));
   const lanes = new Map(pack.routes.filter((r) => r.kind === 'sea_lane').map((r) => [r.id, laneOf(r.pts)]));
-  const birds = Array.from({ length: 5 }, (_, i) => ({ x: rng(70 + i)(), y: rng(90 + i)(), s: 0.6 + 0.2 * (i % 3), ph: i * 0.37 }));
   const listeners = new Set();
   let raf = 0, settleTimer = 0, alive = true;
 
@@ -979,7 +978,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       blit(g, `ship.${sh.kind}.${fr}`, V.x(u), V.y(v) + bob, gs * 0.95, 1, dir);
     }
     if (!reduced && S.ppk >= 3) smoke(g, V, sec, gs);
-    if (!reduced && S.ppk >= 2.5) drawBirds(g, sec);
+    // птицы убраны: стая висела в экранных координатах посреди экрана, не на карте (метка владельца)
     for (const a of S.armies) army(g, V, a, sec, gs);
     inkIn(g, V, t);
     g.restore();
@@ -1005,21 +1004,6 @@ export function createMapRenderer(canvas, pack, opts = {}) {
         g.beginPath(); g.arc(px, py, (1 + ph * 2.6) * gs * 0.5, 0, 7);
         g.strokeStyle = burnt ? `rgba(40,30,24,${(0.55 * (1 - ph)).toFixed(2)})` : `rgba(90,80,70,${(0.32 * (1 - ph)).toFixed(2)})`;
         g.lineWidth = 0.6 * S.dpr; g.stroke();
-      }
-    }
-    g.restore();
-  }
-
-  function drawBirds(g, sec) {
-    g.save(); g.strokeStyle = 'rgba(59,42,28,0.7)'; g.lineWidth = 0.9 * S.dpr; g.lineCap = 'round';
-    for (const b of birds) {
-      const x = ((b.x + sec * 0.008 * b.s) % 1.2 - 0.1) * canvas.width;
-      const y = (b.y * 0.8 + 0.1) * canvas.height + Math.sin(sec * 0.5 + b.ph * 7) * 10 * S.dpr;
-      const f = Math.sin(sec * 7 * b.s + b.ph * 13) * 2.2 * S.dpr, s = 4.5 * S.dpr * b.s;
-      for (let j = 0; j < 3; j++) {
-        const xx = x - j * 9 * S.dpr, yy = y + j * 5 * S.dpr * (j % 2 ? 1 : -0.4);
-        g.beginPath(); g.moveTo(xx - s, yy - f); g.quadraticCurveTo(xx - s * 0.4, yy - s * 0.3, xx, yy);
-        g.quadraticCurveTo(xx + s * 0.4, yy - s * 0.3, xx + s, yy - f); g.stroke();
       }
     }
     g.restore();

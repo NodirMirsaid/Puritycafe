@@ -124,7 +124,9 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   step('S0: один старт «Уэссекс, 867» (K-05)');
   await click('#btn-start');
   await page.waitForFunction(() => window.MK && MK.st && MK.map && MK.winOpen, null, { timeout: 120000 });
-  await ev(() => { window.__mkAutoConfirm = true; });
+  // проверка ведёт партию шагами «довести до … и остановиться»: после окна автопаузы часы не пускаем сами
+  // (у игрока по умолчанию время идёт дальше — настройка «После окна автопаузы»)
+  await ev(() => { window.__mkAutoConfirm = true; MK.ui.resume = 'stop'; });
   await page.waitForTimeout(1500);
   await shot('s1-intro');
   if (await ev(() => !!document.querySelector('#window [data-act=rp-intro]'))) {

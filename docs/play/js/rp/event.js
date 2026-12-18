@@ -103,9 +103,18 @@ export async function openEvent(rp, instance, { onDone } = {}) {
       opinionBadge(actor.opinion, { onTap: (el) => openOpinion(api, actor.person.id, me.person.id, el) }))) : null;
 
   const choose = async (o, i, btn) => {
-    if (e.chosen != null) return;
-    const r = await api.submit({ kind: 'choose_event_option', instance: e.instance, option: i });
-    if (r.status === 'rejected') { rp.toast(r.reason || 'Нельзя', 'bad'); return; }
+    if (e.chosen != null || e.choosing) return;
+    // сразу видно, что выбор принят: ответ подсвечен, остальные заперты, пока летопись пишет
+    e.choosing = true;
+    const all = [...opts.querySelectorAll('.rp-opt')];
+    const mine = all.find((b) => Number(b.dataset.index) === i);
+    for (const b of all) b.disabled = true;
+    if (mine) { mine.classList.add('is-pending'); mine.setAttribute('aria-busy', 'true'); }
+    const undo = () => { e.choosing = false; for (const b of all) b.disabled = false; if (mine) { mine.classList.remove('is-pending'); mine.removeAttribute('aria-busy'); } };
+    let r;
+    try { r = await api.submit({ kind: 'choose_event_option', instance: e.instance, option: i }); } catch (err) { undo(); rp.toast('Летопись не ответила — попробуйте ещё раз', 'bad'); return; }
+    if (r.status === 'rejected') { undo(); rp.toast(r.reason || 'Нельзя', 'bad'); return; }
+    e.choosing = false; if (mine) { mine.classList.remove('is-pending'); mine.removeAttribute('aria-busy'); }
     e.chosen = i;
     const q = await api.query('rp.event', { instance: e.instance });
     showAfter(o, i, q.outcome || null);

@@ -59,6 +59,9 @@ async function main() {
   $('#frontis').append(mk.plate('frontispiece-867', { format: 'frontis', alt: 'Фронтиспис: Уэссекс, 867 год', settle: true }));
   mk.illuminate($('#start'));
   S.host = new Host();
+  // Ответ летописи дольше 300 мс — показываем «Летописец пишет…»; убираем сразу, как пришёл
+  { let t = null; const el = $('#busy');
+    S.host.onBusy = (n) => { if (!el) return; if (n > 0) { if (!t && el.hidden) t = setTimeout(() => { t = null; if (S.host.busy > 0) el.hidden = false; }, 300); } else { clearTimeout(t); t = null; el.hidden = true; } }; }
   const status = $('#start-status');
   try {
     const boot = await S.host.boot();
@@ -345,6 +348,9 @@ function renderClock() {
   play.innerHTML = S.running || S.fork ? '<i class="mk-i mk-i--pause"></i>' : '<i class="mk-i mk-i--play"></i>';
   play.setAttribute('aria-label', S.running ? 'Пауза' : 'Пуск');
   play.classList.toggle('is-active', S.running && !S.fork);
+  // лист закрывает часы внизу: в шапке листа — та же кнопка пуска/паузы
+  const sp = $('#sheet-play');
+  if (sp) { sp.innerHTML = play.innerHTML; sp.setAttribute('aria-label', play.getAttribute('aria-label')); sp.classList.toggle('is-active', S.running && !S.fork); }
   // приказ отдан, а время стоит — кнопка пуска мягко пульсирует, пока её не нажмут
   play.classList.toggle('is-calling', !S.running && !S.fork && !!S.callPlay);
   if (S.running) S.callPlay = false;
@@ -455,7 +461,14 @@ function fatal(e) {
 }
 
 // ── Окна (автопаузы, Вести, битва, набег, смерть) ─────────────────────────────
+const MERGE_KINDS = new Set(['enemy_near', 'raid_rumor', 'mustered', 'built', 'occupied']);
 export function pushWindow(e) {
+  // одна и та же тревога (враг у границы — по каждому отряду) не должна останавливать время окном за окном:
+  // первое окно, остальные — вестью сверху (тап по ней открывает то же место)
+  if (MERGE_KINDS.has(e.kind) && ((S.winOpen && S.winCur && S.winCur.kind === e.kind) || S.windows.some((w) => w.kind === e.kind))) {
+    toast(e.title + (e.text ? ': ' + e.text : ''), 'info', e);
+    return;
+  }
   S.windows.push(e);
   if (!S.winOpen) showWindow();
 }
@@ -468,8 +481,12 @@ async function showWindow() {
     S.winOpen = false; box.hidden = true; box.innerHTML = ''; $('#scrim').hidden = !S.sheet;
     syncOverlay();
     S.tapGuard = performance.now(); // палец ещё над тем местом, где была кнопка окна: не жмём то, что под ним
-    // окно, открытое самим игроком (подтверждение стройки, бург), не останавливает время насовсем
-    if (S.resumeAfter) { S.resumeAfter = false; setRunning(true); } else refreshAdvice(false);
+    // окно, открытое самим игроком (подтверждение стройки, бург), не останавливает время насовсем;
+    // автопауза тоже: если часы шли, когда пришла весть, после последнего окна они идут дальше (настройка «После окна»),
+    // кроме случаев, когда игрок сам взялся за дело — «Показать» на карте или открытый лист
+    const resume = S.resumeAfter || (S.wasRunning && S.ui.resume !== 'stop' && !S.holdAfterWin && !S.sheet && !S.rpOpen);
+    S.resumeAfter = false; S.wasRunning = false; S.holdAfterWin = false;
+    if (resume) setRunning(true); else refreshAdvice(false);
     return;
   }
   S.winOpen = true;
@@ -735,7 +752,7 @@ export const ACT = {
   'win-close'() { closeWindow(); },
   'battle-open'(d) { pushWindow({ kind: 'battle_start', mode: 'pause', battle: Number(d.battle), title: d.title || 'Битва' }); },
   async 'win-open'(d) { closeWindow(); await openSheet(d.sheet, d.target || '', d.tab || null); },
-  'win-show'(d) { closeWindow(); if (d.county) { S.map.centerOn(d.county); S.map.select(d.county); } },
+  'win-show'(d) { S.holdAfterWin = true; closeWindow(); if (d.county) { S.map.centerOn(d.county); S.map.select(d.county); } },
   async raid(d) { await openWindow({ kind: 'raid', army: d.army, title: 'Набег' }); },
   async pending() {
     await resumePending();
@@ -803,6 +820,7 @@ export const ACT = {
   async autobattle(d) { await submit({ kind: 'set_auto_battle', on: d.on === '1' }, d.on === '1' ? 'Битвы ведёт воевода' : 'Битвы — по вашему слову'); refreshSheet(); },
   async choose(d) { const ok = await submit({ kind: 'choose_event_option', instance: Number(d.instance), option: Number(d.option) }, 'Решение записано'); if (ok) { (S.answered = S.answered || new Set()).add(Number(d.instance)); closeWindow(); } },
   async auto(d) {
+    if (d.k === 'resume') { S.ui.resume = d.m; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); refreshSheet(); return; }
     if (d.k === 'ap14') { S.ui.ap14 = d.m; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); refreshSheet(); return; }
     const s = await S.host.configure({ [d.k]: d.m });
     localStorage.setItem(SET_KEY, JSON.stringify(s));
@@ -827,14 +845,14 @@ export const ACT = {
   'order-cancel'() { exitOrder(); },
   async 'order-confirm'() { await confirmOrder(); },
   'play-on'(d, el) { const t = el && el.closest('.toast'); if (t) t.remove(); if (S.fork) return; setRunning(true); },
-  play() { if (S.fork) { S.fork = null; setRunning(false); return; } setRunning(!S.running); },
+  play() { S.wasRunning = false; S.holdAfterWin = false; if (S.fork) { S.fork = null; setRunning(false); return; } setRunning(!S.running); },
   speed() { if (S.speedLong) { S.speedLong = false; return; } setSpeed(S.speed >= 5 ? 1 : S.speed + 1); if (!S.running) setRunning(true); },
   'speed-pick'(d) { closePicker(); setSpeed(Number(d.n)); if (!S.running) setRunning(true); },
   fork() { if (S.fork) { S.fork = null; setRunning(false); return; } S.fork = { days: 0, limit: 730 }; S.running = false; renderClock(); },
   fit() { const mine = S.st.map.counties.filter((c) => c.mine).map((c) => c.id); S.map.fit(mine); },
   start() { startNew().catch(startError); },
   continue() { continueSaved().catch(startError); },
-  'go-on'() { closeWindow(); if (S.wasRunning) { S.wasRunning = false; } },
+  'go-on'() { closeWindow(); },
 };
 
 // play/fix: подтверждение — окно-рукопись в стиле игры, а не системный confirm() (обещание true/false)

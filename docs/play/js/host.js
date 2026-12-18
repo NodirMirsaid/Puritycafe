@@ -18,12 +18,19 @@ export class Host {
     this.worker.onerror = (e) => { for (const p of this.pending.values()) p.reject(new Error(e.message || 'worker error')); this.pending.clear(); };
   }
 
+  // onBusy(n) — сколько запросов к летописи сейчас в пути: интерфейс показывает «Летописец пишет…», если ответ задерживается
   call(op, args) {
-    return new Promise((resolve, reject) => {
+    const p = new Promise((resolve, reject) => {
       const id = ++this.seq;
-      this.pending.set(id, { resolve, reject });
+      this.pending.set(id, { resolve, reject, op });
       this.worker.postMessage({ id, op, args });
     });
+    if (op !== 'advance' && this.onBusy) {
+      this.busy = (this.busy || 0) + 1; this.onBusy(this.busy);
+      const done = () => { this.busy--; this.onBusy(this.busy); };
+      p.then(done, done);
+    }
+    return p;
   }
 
   boot() { return this.call('boot'); }

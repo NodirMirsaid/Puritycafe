@@ -57,6 +57,7 @@
   <nav id="alerts" class="alerts" aria-label="Тревоги" hidden></nav>
   <div id="hint" class="hint" hidden></div>
   <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="busy" class="busy" role="status" aria-live="polite" hidden><i class="busy__quill" aria-hidden="true"></i><span>Летописец пишет…</span></div>
 
   <div class="dock">
     <section id="advice" class="advice mk-vellum" aria-label="Совет" hidden>
@@ -101,6 +102,7 @@
     <span class="mk-bottomsheet__handle"></span>
     <div class="mk-bottomsheet__head sheet__head">
       <div class="sheet__heading"><span id="sheet-face" class="sheet__face"></span><div><h2 id="sheet-title" class="mk-bottomsheet__title"></h2><p id="sheet-sub" class="mk-bottomsheet__sub"></p></div></div>
+      <button id="sheet-play" class="mk-btn mk-btn--icon sheet__play" data-act="play" aria-label="Пуск"><i class="mk-i mk-i--play"></i></button>
       <button class="mk-btn mk-btn--icon" data-act="close-sheet" aria-label="Закрыть"><i class="mk-i mk-i--close"></i></button>
     </div>
     <nav id="sheet-tabs" class="tabs" hidden></nav>

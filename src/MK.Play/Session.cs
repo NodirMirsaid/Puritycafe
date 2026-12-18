@@ -230,8 +230,17 @@ namespace MK.Play
             return StepJson(step, done);
         }
 
+        private int _ticked;
+
         private void TickOne(StepEvents step)
         {
+            // «Сначала осмотритесь» (A-01) — совет первых минут: как только часы прожили хоть пару дней (не один день
+            // приказа на паузе), он больше не всплывает на каждой паузе посреди войны
+            if (++_ticked > 1)
+            {
+                _view.MarkDone("A-01");
+            }
+
             Sim.Tick();
             _handover.Update(World);
             Collect(step);
