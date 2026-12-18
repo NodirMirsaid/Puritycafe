@@ -53,6 +53,36 @@ function previewPop(o, anchor) {
     o.hintRu ? h('p', { class: 'rp-tip__desc' }, o.hintRu) : null), { wide: true });
 }
 
+// Реплики персонажей в Вестях придуманы игрой, а не взяты из хроник: тихая пометка, а не ярлык (UAT CX-11).
+const REPLY_KIND = 'слова придуманы для игры';
+// Служебные пометки составителей («[проверить]», «[ИГРА]») игроку не показываются (UAT CX-11).
+const cleanSource = (src) => String(src || '').replace(/\s*\[[^\]]*\]/g, '').trim();
+const answersRu = (n) => (n === 1 ? 'один ответ' : n >= 2 && n <= 4 ? ['', '', 'два', 'три', 'четыре'][n] + ' ответа' : n + ' ответов');
+
+// Первая Весть: что значат свеча, нрав, Цельность и печати на вариантах. Дальше — по кнопке «Что это?» (UAT CX-08).
+const HELP_KEY = 'mk.rp.help.v1';
+function explainer() {
+  let seen = false;
+  try { seen = !!localStorage.getItem(HELP_KEY); localStorage.setItem(HELP_KEY, '1'); } catch (err) { /* приватный режим */ }
+  const body = h('div', { class: 'rp-explain__body', hidden: seen },
+    h('p', {}, h('b', {}, 'Нрав'), ' — характер правителя (Ревностный, Честный, Гневливый…). Он виден на печатях вариантов.'),
+    h('p', {}, h('b', {}, 'В нраве'), ' — поступок по характеру: совесть спокойна. ', h('b', {}, 'Против нрава'), ' — поступок через силу: совесть ранена (×2 — ранена вдвойне).'),
+    h('p', {}, h('b', {}, 'Свеча'), ' — совесть правителя. Против нрава она прогорает; когда прогорит до конца яруса, приходит Надрыв: правитель срывается и обретает дурную привычку.'),
+    h('p', {}, h('b', {}, 'Цельность'), ' — верность себе: растёт от поступков по нраву, тускнеет от поступков против нрава и от брошенного Зарока.'),
+    h('p', {}, h('b', {}, '«… запомнит»'), ' — этот человек не забудет вашего решения: оно изменит его отношение к вам.'),
+    h('p', {}, 'Долгое нажатие на варианте — подробности: свеча после выбора и кто что запомнит.'));
+  const btn = h('button', { class: 'rp-explain__btn', type: 'button', 'aria-expanded': String(!seen) }, icon('info', 'mk-i--16'), 'Что значат свеча, нрав и печати?');
+  btn.addEventListener('click', () => { body.hidden = !body.hidden; btn.setAttribute('aria-expanded', String(!body.hidden)); });
+  return h('div', { class: 'rp-explain rp-event__help' }, btn, body);
+}
+
+function watchCue(page, opts, cue) {
+  const first = opts.querySelector('.rp-opt');
+  if (!first || typeof IntersectionObserver === 'undefined') return;
+  const io = new IntersectionObserver((ents) => { for (const en of ents) cue.hidden = en.isIntersecting || page.classList.contains('is-decided'); }, { root: page, threshold: 0.6 });
+  io.observe(first);
+}
+
 /** Открыть Весть по номеру экземпляра; onDone — после «Дальше». */
 export async function openEvent(rp, instance, { onDone } = {}) {
   const api = rp.api;
@@ -67,7 +97,7 @@ export async function openEvent(rp, instance, { onDone } = {}) {
   const cast = actor ? h('div', { class: 'rp-cast' },
     h('div', { class: 'rp-cast__who is-you' }, portrait(me.person, { size: 's', onTap: () => rp.openCharacter('') }),
       h('b', {}, me.person.name), h('small', {}, 'вы')),
-    e.replyRu ? h('div', { class: 'rp-cast__reply' }, h('p', { class: 'rp-reply' }, '«' + e.replyRu + '»'), h('small', { class: 'rp-reply__kind' }, e.replyKindRu || 'игровая реплика')) : h('div', { class: 'rp-cast__gap', 'aria-hidden': 'true' }),
+    e.replyRu ? h('div', { class: 'rp-cast__reply' }, h('p', { class: 'rp-reply' }, '«' + e.replyRu + '»'), h('small', { class: 'rp-reply__kind' }, REPLY_KIND)) : h('div', { class: 'rp-cast__gap', 'aria-hidden': 'true' }),
     h('div', { class: 'rp-cast__who' }, portrait(actor.person, { size: 's', facing: 'left', onTap: () => rp.openCharacter(actor.person.id) }),
       h('b', {}, actor.person.name), h('small', {}, actor.labelRu || actor.person.rankRu || ''),
       opinionBadge(actor.opinion, { onTap: (el) => openOpinion(api, actor.person.id, me.person.id, el) }))) : null;
@@ -93,7 +123,7 @@ export async function openEvent(rp, instance, { onDone } = {}) {
     after.hidden = false;
     after.replaceChildren(...[
       out && out.replyRu && actor ? h('div', { class: 'rp-after__reply' }, portrait(actor.person, { size: 'xs', round: true }),
-        h('p', {}, h('b', {}, actor.person.name + ': '), '«' + out.replyRu + '»', h('small', {}, ' игровая реплика'))) : null,
+        h('p', {}, h('b', {}, actor.person.name + ': '), '«' + out.replyRu + '»', h('small', { class: 'rp-reply__kind' }, ' ' + REPLY_KIND))) : null,
       ...(o.remembers || []).map((m) => h('div', { class: `rp-after__mem ${m.valence > 0 ? 'is-good' : 'is-bad'}` },
         icon('target-character', 'mk-i--16'),
         h('p', {}, h('b', {}, `${m.person.name} запомнит это`), h('span', {}, ` ${m.classRu || ''} · ${signed(m.valence)}`), h('br'), h('q', {}, m.textRu)))),
@@ -109,6 +139,10 @@ export async function openEvent(rp, instance, { onDone } = {}) {
   }
 
   (e.options || []).forEach((o, i) => opts.append(optionEl(o, i, choose)));
+  const nOpts = (e.options || []).length;
+  // UAT CX-12: варианты ниже текста — внизу окна кнопка-подсказка «↓ N ответа», пока они не видны
+  const cue = h('button', { class: 'rp-event__cue', type: 'button', hidden: true, onclick: () => opts.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
+    '↓ ' + answersRu(nOpts) + ' ниже');
   const plate = e.plate ? { id: e.plate, alt: e.plateAltRu } : rp.plateFor ? rp.plateFor(e.titleRu, e.textRu) : null;
   const page = h('article', { class: `rp-event mk-vellum mk-frame mk-frame--r2-wessex${e.historical ? ' is-historical' : ''}`, 'data-screen': 'S13R', 'aria-label': 'Весть. ' + e.titleRu },
     plate ? mk.plate(plate.id, { alt: plate.alt || e.titleRu, cls: 'rp-event__plate' }) : null,
@@ -119,13 +153,15 @@ export async function openEvent(rp, instance, { onDone } = {}) {
     mk.illum(e.textRu, { style: 'wessex', year: e.year || 867, lines: 3, cls: 'rp-event__text' }),
     e.historical && e.sources && e.sources.length ? h('p', { class: 'rp-event__note' },
       h('span', { class: 'mk-chronicle-seal', 'aria-label': 'Печать Летописи' }, icon('seal'), h('b', { 'aria-hidden': 'true' }, 'Л')),
-      h('span', {}, 'Историческая Весть. ' + e.sources.join('; '))) : null,
+      h('span', {}, 'Историческая Весть. ' + e.sources.map(cleanSource).filter(Boolean).join('; '))) : null,
+    explainer(),
     opts,
     (e.hidden || []).length ? h('p', { class: 'rp-event__hidden' }, icon('info', 'mk-i--16'), e.hidden.map((x) => x.countRu).join(' · ')) : null,
-    h('p', { class: 'rp-event__help' }, 'Свеча — совесть правителя: поступок по нраву её бережёт, против нрава — гасит. Долгое нажатие на варианте — кто запомнит выбор.'),
-    after);
+    after,
+    cue);
   close = pushLayer(h('div', { class: 'rp-event-wrap' }, page), { kind: 'window', name: 'event' });
   mk.illuminate(page);
+  watchCue(page, opts, cue);
   if (e.chosen != null) showAfter((e.options || []).find((o, k) => (o.index ?? k) === e.chosen) || {}, e.chosen, e.outcome);
   return page;
 }

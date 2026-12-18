@@ -29,8 +29,9 @@ export function traitRow(t) {
       h('span', { class: 'rp-trait__sub' }, t.depthRu && t.depthRu !== t.name ? t.name + ' · ' : '', (t.depthWordRu || '').toLowerCase())),
     h('span', { class: 'rp-trait__side' }, pips(t.depth || 1),
       h('span', { class: 'rp-trait__tags' },
-        t.aura === 'halo' ? h('span', { class: 'rp-tag rp-tag--halo' }, 'нимб') : t.aura === 'shadow' ? h('span', { class: 'rp-tag rp-tag--shadow' }, 'тень') : null,
-        t.valued ? h('span', { class: 'rp-tag rp-tag--valued' }, 'чтут') : null)));
+        // понятные слова вместо «нимб / тень / чтут» (UAT CX-08); подробности — долгим нажатием на нрав
+        t.aura === 'halo' ? h('span', { class: 'rp-tag rp-tag--halo' }, 'добродетель') : t.aura === 'shadow' ? h('span', { class: 'rp-tag rp-tag--shadow' }, 'порок') : null,
+        t.valued ? h('span', { class: 'rp-tag rp-tag--valued' }, 'в чести') : null)));
   onLong(row, (el) => traitTip(t, el));
   return row;
 }
@@ -63,8 +64,10 @@ export async function openCharacter(rp, id) {
 
   const facts = h('div', { class: 'rp-hero__facts' },
     h('p', { class: 'rp-hero__age' }, years(p.age), ' · ', c.healthRu || 'здоров', c.ailment ? h('span', { class: 'rp-tag rp-tag--ill' }, 'недуг') : null),
-    c.integrity ? h('div', { class: 'rp-hero__line' }, stone(c.integrity, { size: 22 }), h('span', {}, 'Цельность: ', h('b', {}, c.integrity.labelRu))) : null,
-    c.candle ? h('div', { class: 'rp-hero__candle' }, h('span', { class: 'rp-hero__lbl' }, 'Свеча души: ', h('b', {}, c.candle.labelRu)), candleMeter(c.candle, { compact: true })) : null,
+    c.integrity ? h('div', { class: 'rp-hero__line' }, stone(c.integrity, { size: 22 }), h('span', {}, 'Цельность: ', h('b', {}, c.integrity.labelRu),
+      h('small', { class: 'rp-gloss' }, ' — верность своему нраву: растёт от поступков по нраву'))) : null,
+    c.candle ? h('div', { class: 'rp-hero__candle' }, h('span', { class: 'rp-hero__lbl' }, 'Свеча души: ', h('b', {}, c.candle.labelRu),
+      h('small', { class: 'rp-gloss' }, ' — совесть: гаснет от поступков против нрава')), candleMeter(c.candle, { compact: true })) : null,
     c.heir ? h('p', { class: 'rp-hero__line' }, 'Наследник: ', h('button', { class: 'rp-link', type: 'button', onclick: () => rp.openCharacter(c.heir.id) }, c.heir.name)) : null,
     !self && c.opinionOfPlayer ? h('div', { class: 'rp-hero__op' }, h('span', { class: 'rp-hero__lbl' }, 'К вам'),
       opinionBadge(c.opinionOfPlayer.total, { zone: c.opinionOfPlayer.zone, big: true, onTap: (el) => openOpinion(api, p.id, rp.playerId(), el) })) : null);

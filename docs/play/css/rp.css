@@ -749,3 +749,20 @@ body.has-rp .toasts { top: calc(253px + env(safe-area-inset-top)); }
 .rp-book__page > .rp-rulerpage__name, .rp-book__page > .rp-rulerpage__reign { text-align: center; }
 /* uat-fix: вкладки действий переносятся, а не уходят за край («Замысл…», «Душа» без подсказки о прокрутке) */
 .rp-sheet .rp-tabs { flex-wrap: wrap; overflow-x: visible; }
+
+/* UAT CX-08/CX-12: пояснение «свеча, нрав, печати» и подсказка «↓ ответы ниже»; гравюра ниже на коротких экранах */
+.rp-explain { margin: 12px 0 0; text-align: left; }
+.rp-explain__btn { display: flex; align-items: center; gap: 6px; min-height: 44px; width: 100%; padding: 6px 10px; border: 1px dashed var(--ink-muted); border-radius: 8px;
+  background: rgba(255, 250, 235, 0.55); font: 600 13px/17px var(--font-ui); color: var(--ink, #2b1d12); cursor: pointer; }
+.rp-explain__body { margin-top: 6px; padding: 8px 10px; border-left: 3px solid var(--rubric); background: rgba(255, 250, 235, 0.6); font: 400 13px/18px var(--font-ui); color: var(--ink, #2b1d12); }
+.rp-explain__body p { margin: 0 0 6px; }
+.rp-explain__body p:last-child { margin-bottom: 0; color: var(--ink-muted); }
+.rp-event__cue { position: sticky; bottom: 0; display: block; width: calc(100% + 32px); margin: 8px -16px -16px; min-height: 44px; border: 0; border-top: 1px solid rgba(0, 0, 0, 0.12);
+  background: linear-gradient(to bottom, rgba(244, 233, 208, 0.75), rgba(244, 233, 208, 0.98) 40%); font: 700 14px/20px var(--font-ui); color: var(--rubric); cursor: pointer; z-index: 2; }
+.rp-event__cue[hidden] { display: none; }
+.rp-gloss { font: 400 11.5px/15px var(--font-ui); color: var(--ink-muted); }
+.rp-reply__kind { text-transform: none; letter-spacing: 0; font-style: italic; }
+/* Гравюра — рамка 16:9 с картинками внутри (position: absolute): высоту задаём рамке, иначе под картинкой пустая полоса */
+.rp-event__plate.mk-engraving { aspect-ratio: auto; height: min(176px, 15vh); }
+.rp-event__plate.mk-engraving > img { max-height: none; }
+.rp-after__reply .rp-reply__kind { text-transform: none; letter-spacing: 0; font-style: italic; }
