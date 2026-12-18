@@ -1,7 +1,7 @@
 /* Буквицы «Живой летописи» — маленький помощник без зависимостей.
  *
  *   <p class="mk-illum" data-style="insular">Великая армия…</p>
- *   <p class="mk-illum" data-lines="4" data-culture="norman">…</p>
+ *   <p class="mk-illum" data-lines="4" data-culture="norman">…</p>   (2 — малая буквица записи Летописи)
  *   <p class="mk-illum mk-illum--incipit" data-style="romanesque">…</p>
  *   <script src="components/initial.js"></script>   — разметит все .mk-illum на странице
  *
@@ -103,7 +103,7 @@
     var style = p.dataset.style || (p.dataset.culture ? api.styleFor(p.dataset.culture, year) : 'insular');
     p.dataset.style = style;
     var variant = p.dataset.variant || STYLES[style];
-    var lines = incipit ? 6 : Math.min(5, Math.max(3, +(p.dataset.lines || 3)));
+    var lines = incipit ? 6 : Math.min(5, Math.max(2, +(p.dataset.lines || 3)));
     var t = firstText(p); if (!t) return;
     var m = /^(\s*)([«„"]?)(\S)([^\s,.;:!?»"]*)/.exec(t.nodeValue);
     if (!m || !/\p{L}/u.test(m[3])) { p.classList.add('mk-illum--plain'); return; }   // цифра, тире — без буквицы

@@ -1,0 +1,105 @@
+<!-- @dsCard group="Narrative" height=2100 width=900 -->
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Ornament — превью набора орнаментов</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<style>
+ .or-page { max-width: 860px; margin: 0 auto; padding: 18px 12px 28px; display: grid; gap: 22px; }
+ .or-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+ .or-frame { min-height: 108px; display: grid; align-content: center; gap: 4px; padding: 8px; background: var(--bg-sheet); }
+ .or-frame b { font: 600 15px/20px var(--font-display); color: var(--ink); }
+ .or-frame span { font: 400 13px/18px var(--font-narrative); color: var(--ink-muted); }
+ .or-row { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
+ .or-cell { display: grid; justify-items: center; gap: 6px; }
+ .or-cell > .mk-caption { text-align: center; }
+ .or-sheet { padding: 16px; display: grid; gap: 14px; }
+ .or-sheet p { margin: 0; font: 400 15px/22px var(--font-narrative); color: var(--ink); }
+ .or-h { margin: 0; }
+ .or-cardrow { display: flex; gap: 10px; flex-wrap: wrap; }
+ .or-cardrow .mk-card { position: relative; }
+ table.or-budget { border-collapse: collapse; width: 100%; font: 400 13px/18px var(--font-ui); color: var(--ink); }
+ table.or-budget th, table.or-budget td { text-align: left; padding: 5px 6px; border-bottom: 1px solid rgba(138, 98, 32, 0.35); vertical-align: top; }
+ table.or-budget th { font: 600 12px/16px var(--font-ui); color: var(--ink-muted); }
+</style>
+</head>
+<body style="margin:0;background:var(--bg-binding)">
+<div class="mk-binding or-page">
+ <header class="mk-header mk-header--gilt"><h1 class="mk-header__name mk-gilt">Набор орнаментов</h1><p class="mk-header__sub">рамы, каймы, рубрики, картуш, ленты, печати — оригинальные рисунки в духе островных, винчестерских, северных и византийских рукописей</p></header>
+
+ <h2 class="mk-rubric or-h">Рамы Р3 — тяжёлые (4 балла, одна на экран)</h2>
+ <div class="or-grid">
+  <div class="mk-frame mk-frame--r3-insular or-frame"><b>Островная плетёнка</b><span>.mk-frame--r3-insular · четырёхцветная плетёнка, узловой квадрат в углу</span></div>
+  <div class="mk-frame mk-frame--r3-wessex or-frame"><b>Винчестерский аканф</b><span>.mk-frame--r3-wessex · листва между золотыми брусками, розетки в углах</span></div>
+  <div class="mk-frame mk-frame--r3-norse or-frame"><b>Северная лента</b><span>.mk-frame--r3-norse · сурик и вайда, змей в лентах, свернувшийся зверь в углу</span></div>
+  <div class="mk-frame mk-frame--r3-byzantine or-frame"><b>Византийская перегородчатая</b><span>.mk-frame--r3-byzantine · сердечки в ячейках, жемчуг, крест в углу</span></div>
+ </div>
+
+ <h2 class="mk-rubric mk-rubric--alt or-h">Рамы Р2 — средние (2 балла) и Р1 (1 балл)</h2>
+ <div class="or-grid">
+  <div class="mk-frame mk-frame--r2-insular or-frame"><b>Р2 · островная</b><span>Весть, диалог</span></div>
+  <div class="mk-frame mk-frame--r2-wessex or-frame"><b>Р2 · Уэссекс</b><span>Весть англов</span></div>
+  <div class="mk-frame mk-frame--r2-norse or-frame"><b>Р2 · северная</b><span>Весть данов</span></div>
+  <div class="mk-frame mk-frame--r2-byzantine or-frame"><b>Р2 · византийская</b><span>Рим, Константинополь</span></div>
+  <div class="mk-frame mk-frame--r1 or-frame"><b>Р1 · двойная золотая нить</b><span>Совет на карте, летопись, свиток</span></div>
+ </div>
+
+ <h2 class="mk-rubric or-h">Линейки, кайма, рубрики</h2>
+ <div class="mk-vellum or-sheet">
+  <hr class="mk-rule" aria-hidden="true">
+  <hr class="mk-rule mk-rule--leaf" aria-hidden="true">
+  <hr class="mk-rule mk-rule--double" aria-hidden="true">
+  <hr class="mk-band" aria-hidden="true">
+  <h3 class="mk-rubric">Рубрика с капитулумом</h3>
+  <h3 class="mk-rubric mk-rubric--alt">Рубрика, второй знак абзаца</h3>
+  <p>Так кончается повесть о походе к Снотенгахаму<span class="mk-endmark" aria-hidden="true"></span></p>
+  <p><span class="mk-manicule" aria-hidden="true"></span> Маникула указывает на важную оговорку на полях<span class="mk-endmark mk-endmark--dots" aria-hidden="true"></span></p>
+ </div>
+
+ <h2 class="mk-rubric mk-rubric--alt or-h">Картуш, ленты, печати, роза ветров</h2>
+ <div class="or-row">
+  <div class="or-cell"><span class="mk-cartouche">Мерсия</span><span class="mk-caption">.mk-cartouche</span></div>
+  <div class="or-cell"><span class="mk-cartouche mk-cartouche--stack"><b>12 марта 868</b><small>весна</small></span><span class="mk-caption">--stack</span></div>
+  <div class="or-cell"><span class="mk-ribbon">Уэссекс</span><span class="mk-caption">.mk-ribbon</span></div>
+  <div class="or-cell"><span class="mk-ribbon mk-ribbon--vellum">Ивар Бескостный</span><span class="mk-caption">--vellum</span></div>
+ </div>
+ <div class="or-row">
+  <div class="or-cell"><span class="mk-seal mk-seal--lg">I</span><span class="mk-caption">--lg</span></div>
+  <div class="or-cell"><span class="mk-seal">II</span><span class="mk-caption">киноварь</span></div>
+  <div class="or-cell"><span class="mk-seal mk-seal--green" aria-hidden="true"><i class="mk-i mk-i--emblem-people"></i></span><span class="mk-caption">--green</span></div>
+  <div class="or-cell"><span class="mk-seal mk-seal--brown mk-seal--sm">III</span><span class="mk-caption">--brown --sm</span></div>
+  <div class="or-cell"><span class="mk-seal is-broken">IV</span><span class="mk-caption">.is-broken</span></div>
+  <div class="or-cell"><span class="mk-compass" aria-hidden="true"></span><span class="mk-caption">.mk-compass</span></div>
+ </div>
+
+ <h2 class="mk-rubric or-h">Тиснёная рамка карты и гравированные виньетки типов</h2>
+ <div class="or-cardrow" id="cards"></div>
+
+ <h2 class="mk-rubric mk-rubric--alt or-h">Бюджет орнамента</h2>
+ <div class="mk-vellum or-sheet">
+  <table class="or-budget">
+   <thead><tr><th>Элемент</th><th>Баллы</th><th>Где</th></tr></thead>
+   <tbody>
+    <tr><td>Рама Р3 (полная кайма), инципит, фронтиспис</td><td>4</td><td>Великий момент, стартовый экран; на виде не больше одного тяжёлого элемента</td></tr>
+    <tr><td>Рама Р2 (угловые накладки + двойная линия)</td><td>2</td><td>Весть, диалог</td></tr>
+    <tr><td>Рама Р1 (двойная золотая нить)</td><td>1</td><td>Совет, летопись, свиток</td></tr>
+    <tr><td>Плита события, картуш</td><td>2</td><td>Весть, момент, глава летописи</td></tr>
+    <tr><td>Буквица 5 / 4 / 3 строки / рубрика</td><td>3 / 2 / 1 / 0</td><td>малая буквица в 2 строки в повторяющихся записях считается один раз</td></tr>
+    <tr><td>Печать, концовка, лента</td><td>1</td><td>варианты ответа, подпись, имя</td></tr>
+   </tbody>
+  </table>
+  <p>Телефон — не больше 6 баллов на вид, планшет — 8. Повторяющиеся строки (карты в Руке, записи летописи, варианты-печати) считаются один раз. В теме «контраст» каждая рама опускается на уровень.</p>
+ </div>
+</div>
+<script>
+ const T = [['tiding','Т','Весть'],['deed','Д','Деяние'],['plot','К','Козни'],['council','С','Совет'],['martial','Р','Рать'],['people','Л','Люди'],['legacy','Н','Наследие'],['omen','З','Знамение']];
+ const box = document.getElementById('cards');
+ for (const [t, l, name] of T) {
+  const a = document.createElement('article'); a.className = 'mk-card mk-card--' + t + ' mk-card--common'; a.setAttribute('aria-label', 'Виньетка: ' + name);
+  a.innerHTML = '<header class="mk-card__head"><span class="mk-card__emblem"><i class="mk-i mk-i--emblem-' + t + '" aria-hidden="true"></i><b></b></span></header><h3 class="mk-card__title"></h3><div class="mk-card__art"><i class="mk-i mk-i--emblem-' + t + '" aria-hidden="true"></i></div>';
+  a.querySelector('b').textContent = l; a.querySelector('h3').textContent = name; box.append(a);
+ }
+</script>
+</body>
+</html>

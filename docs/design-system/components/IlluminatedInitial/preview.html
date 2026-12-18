@@ -1,15 +1,15 @@
 <!-- @dsCard group="Narrative" height=2780 width=820 -->
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><title>IlluminatedInitial — превью</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IlluminatedInitial — превью</title>
 <link rel="stylesheet" href="../../tokens.css">
 <link rel="stylesheet" href="../bundle.css">
 <style>
  body { margin: 0; background: var(--bg-binding); }
- .ii { max-width: 788px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+ .ii { max-width: 788px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
  .ii h2 { margin: 0; color: var(--ink-light); font: 700 22px/28px var(--font-display); letter-spacing: .02em; }
  .ii h2 + p { margin: -8px 0 0; color: var(--ink-light-muted); font: 400 13px/18px var(--font-ui); }
- .ii-phones { display: grid; grid-template-columns: repeat(2, 358px); gap: 16px 24px; justify-content: center; }
+ .ii-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 358px)); gap: 16px 24px; justify-content: center; }
  .ii-card { width: 358px; box-sizing: border-box; padding: 16px; border-radius: var(--radius-lg);
    box-shadow: inset 0 0 0 1px var(--metal-brass), inset 0 0 0 4px var(--bg-sheet), inset 0 0 0 5px var(--pigment-gold-shadow), inset 0 0 50px rgba(120, 84, 30, .16); }
  .ii-card > h3 { margin: 0 0 2px; font: 700 15px/18px var(--font-display); color: var(--rubric); letter-spacing: .02em; }

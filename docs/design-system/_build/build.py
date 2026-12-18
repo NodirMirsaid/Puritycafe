@@ -1,4 +1,9 @@
 import os, sys, shutil
+# УСТАРЕЛО. Генератор первой версии превью и README (defs1–4.py + comps.py) из временного
+# рабочего каталога. С манускриптной редакции превью и README правятся вручную, а bundle.css
+# собирает genbundle.py — запуск этого файла перезаписал бы их. См. _build/README.md.
+if os.environ.get('MK_LEGACY_BUILD') != '1':
+    sys.exit('build.py устарел и перезапишет превью; bundle.css собирается: python3 _build/genbundle.py')
 sys.path.insert(0, '/tmp/claude-0/s/824993430776/scratchpad/dsbuild')
 import comps
 for m in ("defs1", "defs2", "defs3", "defs4"): __import__(m)
