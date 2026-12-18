@@ -1,0 +1,21 @@
+/* PortraitGen — обёртка процедурного портрета (SVG из portrait.js). Значения — только токены tokens.css. */
+.mk-pgen { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-1); margin: 0; }
+.mk-pgen__img { display: block; width: var(--_pg-w, 128px); aspect-ratio: 4 / 5; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+.mk-pgen__img > svg { display: block; width: 100%; height: 100%; }
+.mk-pgen--xs { --_pg-w: 64px; }
+.mk-pgen--s { --_pg-w: 96px; }
+.mk-pgen--m { --_pg-w: 128px; }
+.mk-pgen--l { --_pg-w: 200px; }
+.mk-pgen--xl { --_pg-w: 320px; }
+/* Подпись: имя капителью (как подписи карты), ниже — роль и возраст. */
+.mk-pgen__name { font: 500 14px/17px var(--font-display); letter-spacing: 0.02em; color: var(--_fg, var(--ink)); text-align: center; max-width: calc(var(--_pg-w, 128px) + 24px); }
+.mk-pgen__role { font: 400 11px/14px var(--font-ui); color: var(--_fg-muted, var(--ink-muted)); text-align: center; max-width: calc(var(--_pg-w, 128px) + 24px); }
+.mk-pgen__role b { font-weight: 600; color: var(--_fg, var(--ink)); }
+/* Плейсхолдер до рендера (06 §14.7): силуэт цвета рода, не пустота. */
+.mk-pgen__img:empty { background: radial-gradient(45% 38% at 50% 42%, var(--_pg-house, var(--metal-brass)) 98%, transparent 100%) no-repeat, var(--bg-binding-alt);
+  border-radius: 50% 50% var(--radius-sm) var(--radius-sm) / 38% 38% var(--radius-sm) var(--radius-sm); opacity: 0.6; }
+/* Рисование пером при первом показе; «Уменьшить движение» — без анимации. */
+@media (prefers-reduced-motion: no-preference) {
+  .mk-pgen--ink .mk-pgen__img > svg { animation: mk-pgen-ink 0.7s ease-out both; }
+}
+@keyframes mk-pgen-ink { from { opacity: 0; filter: sepia(1) contrast(0.6) blur(1px); } to { opacity: 1; filter: none; } }
