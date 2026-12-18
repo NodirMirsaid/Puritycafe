@@ -124,6 +124,7 @@
       as_history: true
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
       tags: [humble]
+      inner_ru: "Мерсийцу — его город. Верность дороже стен."
       effects:
         - { kind: thread, with: ch.aethelred_lord, arc: liegeman, tension: 20 }
         - { kind: memory, holder: ch.aethelred_lord, subject: player, valence: 2, class: eternal, reason_ru: "Король доверил мне Лондон" }
@@ -133,6 +134,7 @@
       hint_ru: "Темза — ваша; Мерсия — обижена"
       seals: [{ trait: tr.haughty, mode: in }]
       tags: [pride]
+      inner_ru: "Темза моя, и город мой."
       effects:
         - { kind: prestige, amount: 30 }
         - { kind: memory, holder: ch.aethelred_lord, subject: player, valence: -2, class: long, reason_ru: "Король не доверил мне Лондона, хоть город мерсийский" }
@@ -141,6 +143,7 @@
       hint_ru: "Дорого и долго"
       seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
       tags: [duty]
+      inner_ru: "Сам подниму эти стены."
       effects:
         - { kind: gold, amount: -60 }
         - { kind: county_modifier, county: scope, modifier: development, amount: 5, months: 60 }
@@ -1230,6 +1233,7 @@
       as_history: true
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.devout, mode: in }]
       tags: [mercy, faith.devout]
+      inner_ru: "Пусть уйдёт сам. Кровь родича не смыть."
       effects:
         - { kind: thread, with: ch.aethelwold_aetheling, arc: rivals, tension: -10 }
         - { kind: chronicle, text_ru: "Этельвольд ночью бежал из Уимборна к данам Нортумбрии", weight: 3 }
@@ -1238,6 +1242,7 @@
       hint_ru: "Кровь у могилы дяди"
       seals: [{ trait: tr.bold, mode: in }, { trait: tr.devout, mode: against, weight: big }]
       tags: [war.fight, faith.lax]
+      inner_ru: "Он поднял меч на короля. Возьмём Уимборн."
       effects:
         - { kind: command, command: siege_assault }
         - { kind: piety, amount: -30 }
@@ -1247,6 +1252,7 @@
       hint_ru: "Мир в роду — или слабость короля"
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.meek, mode: in }]
       tags: [give.gift, forgive]
+      inner_ru: "Дам ему землю. Мир в роду дороже."
       effects:
         - { kind: gold, amount: -50 }
         - { kind: thread, with: ch.aethelwold_aetheling, arc: rivals, tension: 25 }
@@ -1306,7 +1312,7 @@
         - { kind: gold, amount: -30 }
         - { kind: prestige, amount: 5 }
     - id: d
-      label_ru: "Отслужить мессу по брату"
+      label_ru: "Отслужить мессу по Этельвольду"
       hint_ru: "Распря рода окончена; суд — за Богом"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.irascible, mode: against }]
       tags: [faith.devout, forgive]

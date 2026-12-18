@@ -100,6 +100,29 @@ public class RoleplayContractTests
         Assert.NotEmpty(e.Claims);
     }
 
+    [Theory]
+    [InlineData("ev.p_secundarius_867")]
+    [InlineData("ev.p_nottingham_peace_868")]
+    [InlineData("ev.p_wedding_feast_868")]
+    [InlineData("ev.p_ashdown_mass_871")]
+    [InlineData("ev.p_swinbeorg_871")]
+    [InlineData("ev.p_holy_ring_876")]
+    [InlineData("ev.p_chippenham_878")]
+    [InlineData("ev.p_athelney_winter_878")]
+    [InlineData("ev.p_aller_font_878")]
+    [InlineData("ev.p_london_886")]
+    [InlineData("ev.p_wimborne_899")]
+    [InlineData("ev.p_holme_902")]
+    public void P0Episodes_SpeakInTheRulersVoice_OnEveryOption(string id)
+    {
+        EventRecord e = Pack.Episodes.Single(x => x.Id == id);
+        Assert.All(e.Options, o =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(o.InnerRu));
+            Assert.NotEmpty(o.Tags);
+        });
+    }
+
     [Fact]
     public void HistoricalVows_AreWordsOfTheCatalogue()
     {

@@ -82,6 +82,7 @@
       as_history: true
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against }]
       tags: [truth, humble]
+      inner_ru: "Брат стоит рядом в каждой битве. Пусть все это знают."
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: 15 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "Брат назвал меня вторым при троне перед витаном" }
@@ -90,6 +91,7 @@
       hint_ru: "Брат при деле, а наследие — открытый вопрос"
       seals: [{ trait: tr.sly, mode: in }]
       tags: [deceive]
+      inner_ru: "Дело ему дам, а имя пусть подождёт."
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: -5 }
         - { kind: prestige, amount: 10 }
@@ -98,6 +100,7 @@
       hint_ru: "Кровь ваша — но их ещё нет или они в колыбели, а враг у ворот"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.straight, mode: against, weight: big }]
       tags: [pride, deceive]
+      inner_ru: "Сыновья мои малы, но они — моя кровь."
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: -25 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: -2, class: long, reason_ru: "Брат отказал мне в месте при троне, когда даны стояли у Эофорвика" }
@@ -135,6 +138,7 @@
       as_history: true
       seals: [{ trait: tr.meek, mode: in }, { trait: tr.irascible, mode: against }]
       tags: [forgive]
+      inner_ru: "Союзник решил. Спорить с ним — терять его."
       effects:
         - { kind: opinion, of: ch.burgred, amount: 10, years: 10 }
         - { kind: memory, holder: ch.burgred, subject: player, valence: 1, class: long, reason_ru: "Король западных саксов пришёл на зов и не упрекнул меня за мир" }
@@ -143,6 +147,7 @@
       hint_ru: "Правда, сказанная вслух, — и обида союзника"
       seals: [{ trait: tr.irascible, mode: in }, { trait: tr.straight, mode: in }]
       tags: [punish, truth]
+      inner_ru: "Скажу как есть, пусть и при всех."
       effects:
         - { kind: prestige, amount: 15 }
         - { kind: opinion, of: ch.burgred, amount: -20, years: 10 }
@@ -152,6 +157,7 @@
       hint_ru: "Слава — или могилы у чужих стен"
       seals: [{ trait: tr.bold, mode: in, weight: big }, { trait: tr.timid, mode: against }]
       tags: [war.fight]
+      inner_ru: "Стены высоки, но мы пришли не стоять под ними."
       effects:
         - { kind: prestige, amount: 30 }
         - { kind: gold, amount: -40 }
@@ -184,6 +190,7 @@
       hint_ru: "Пир окончен; брат запомнит, кто был рядом"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.sociable, mode: against }]
       tags: [faith.devout, solitude]
+      inner_ru: "Брату нужна молитва, а не пир."
       effects:
         - { kind: piety, amount: 15 }
         - { kind: thread, with: ch.alfred, arc: brothers, tension: 10 }
@@ -193,6 +200,7 @@
       hint_ru: "Мерсийцы довольны; брат — один со своей болью"
       seals: [{ trait: tr.sociable, mode: in }, { trait: tr.clement, mode: against }]
       tags: [social, cruel]
+      inner_ru: "Гости не должны видеть, как дрогнул наш дом."
       effects:
         - { kind: opinion, of: ch.aethelred_mucel, amount: 15, years: 10 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: -1, class: long, reason_ru: "В мою худшую ночь брат пировал" }
@@ -201,6 +209,7 @@
       hint_ru: "Подозрение падёт на кого-то из гостей"
       seals: [{ trait: tr.irascible, mode: in }, { trait: tr.doubter, mode: against }]
       tags: [punish, faith.devout]
+      inner_ru: "Кто-то навёл на брата порчу. Я найду его."
       effects:
         - { kind: opinion, of: ch.aethelred_mucel, amount: -15, years: 10 }
         - { kind: discord, amount: 15 }
@@ -340,6 +349,7 @@
       as_history: true
       seals: [{ trait: tr.devout, mode: in, weight: big }]
       tags: [faith.devout]
+      inner_ru: "Бог прежде людей. Месса ещё не кончилась."
       effects:
         - { kind: piety, amount: 30 }
         - { kind: battle_edge, amount: 1, days: 30 }
@@ -349,6 +359,7 @@
       hint_ru: "Король в первом ряду; обет нарушен"
       seals: [{ trait: tr.bold, mode: in }, { trait: tr.devout, mode: against, weight: big }]
       tags: [war.fight, faith.lax]
+      inner_ru: "Враг не ждёт аминя. Иду."
       effects:
         - { kind: battle_edge, amount: 2, days: 30 }
         - { kind: prestige, amount: 30 }
@@ -358,6 +369,7 @@
       hint_ru: "Вера и дело — каждому своё"
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against }]
       tags: [truth, humble]
+      inner_ru: "Я молюсь, брат бьётся — каждому своё."
       effects:
         - { kind: battle_edge, amount: 2, days: 20 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "При Эшдауне брат доверил мне начать битву" }
@@ -444,6 +456,7 @@
       as_history: true
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.sly, mode: against }]
       tags: [truth]
+      inner_ru: "Что обещано брату, то будет исполнено."
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: 20 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "У Свинбеорга мы с братом поклялись беречь детей друг друга" }
@@ -453,6 +466,7 @@
       hint_ru: "Брат может согласиться — или затаить обиду"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
       tags: [pride]
+      inner_ru: "Корона — моему роду. Пусть поклянётся."
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: -20 }
         - { kind: hook, holder: player, over: ch.alfred, strength: weak, reason_ru: "Клятва у Свинбеорга о короне для моих сыновей" }
@@ -461,6 +475,7 @@
       hint_ru: "Ничья вина — и ничья забота"
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.industrious, mode: against }]
       tags: [humble, ease]
+      inner_ru: "Пусть решат мудрые, не я один."
       effects:
         - { kind: prestige, amount: -10 }
         - { kind: discord, amount: -5 }

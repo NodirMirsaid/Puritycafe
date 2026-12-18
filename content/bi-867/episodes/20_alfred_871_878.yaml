@@ -253,6 +253,7 @@
       as_history: true
       seals: [{ trait: tr.sly, mode: in }, { trait: tr.devout, mode: against }]
       tags: [deceive, faith.lax]
+      inner_ru: "Своё святое они не предадут так легко."
       effects:
         - { kind: prestige, amount: 20 }
         - { kind: chronicle, text_ru: "В Уэрхеме даны поклялись королю на своём святом кольце", weight: 2 }
@@ -261,6 +262,7 @@
       hint_ru: "Бог свидетель; язычнику мощи — не святыня"
       seals: [{ trait: tr.devout, mode: in }]
       tags: [faith.devout]
+      inner_ru: "Пусть клянутся перед нашим Богом."
       effects:
         - { kind: piety, amount: 25 }
     - id: c
@@ -268,6 +270,7 @@
       hint_ru: "Меньше слов, больше залога"
       seals: [{ trait: tr.doubter, mode: in }, { trait: tr.straight, mode: against }]
       tags: [faith.lax, deceive]
+      inner_ru: "Слова у них дёшевы. Возьму людей."
       effects:
         - { kind: prestige, amount: 10 }
         - { kind: hook, holder: player, over: ch.guthrum, strength: weak, reason_ru: "Заложники Уэрхема" }
@@ -401,6 +404,7 @@
       as_history: true
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
       tags: [humble]
+      inner_ru: "Король жив — значит, жив и Уэссекс."
       effects:
         - { kind: prestige, amount: -40 }
         - { kind: discord, amount: 30 }
@@ -410,6 +414,7 @@
       hint_ru: "Слава — и, верно, смерть"
       seals: [{ trait: tr.bold, mode: in, weight: big }, { trait: tr.timid, mode: against }]
       tags: [war.fight]
+      inner_ru: "Лучше пасть здесь, чем бежать в болота."
       effects:
         - { kind: prestige, amount: 50 }
         - { kind: health, amount: -40 }
@@ -418,6 +423,7 @@
       hint_ru: "Жизнь и корона данника"
       seals: [{ trait: tr.timid, mode: in }, { trait: tr.haughty, mode: against, weight: big }]
       tags: [war.avoid, humble]
+      inner_ru: "Жить данником — но жить."
       effects:
         - { kind: prestige, amount: -80 }
         - { kind: integrity, amount: -10 }
@@ -507,6 +513,7 @@
       as_history: true
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
       tags: [cruel]
+      inner_ru: "Голод не спрашивает, чья это деревня."
       effects:
         - { kind: gold, amount: 30 }
         - { kind: county_modifier, county: scope, modifier: control, amount: -5, months: 24 }
@@ -515,6 +522,7 @@
       hint_ru: "Голодно, но люди Сомерсета запомнят"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.pitiless, mode: against }]
       tags: [mercy]
+      inner_ru: "Свои — не добыча, даже в голод."
       effects:
         - { kind: county_modifier, county: scope, modifier: control, amount: 5, months: 24 }
         - { kind: health, amount: -10 }
@@ -523,6 +531,7 @@
       hint_ru: "Медленно и наверняка"
       seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
       tags: [duty]
+      inner_ru: "Медленно. Но этот остров станет крепостью."
       effects:
         - { kind: thread, with: ch.aethelnoth_som, arc: sworn, tension: 20 }
         - { kind: memory, holder: ch.aethelnoth_som, subject: player, valence: 2, class: eternal, reason_ru: "Мы строили Этелни вместе, когда у короля не было ничего" }
@@ -774,6 +783,7 @@
       as_history: true
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.clement, mode: in }]
       tags: [faith.devout, mercy]
+      inner_ru: "Пусть Бог сделает из врага сына."
       effects:
         - { kind: thread, with: ch.guthrum, arc: godparent, tension: 25 }
         - { kind: add_trait, who: ch.guthrum, trait: tr.neophyte }
@@ -783,6 +793,7 @@
       hint_ru: "Честь сохранена, близости нет"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.clement, mode: against }]
       tags: [pride, cruel]
+      inner_ru: "Окрестят и без меня. Довольно ему чести."
       effects:
         - { kind: add_trait, who: ch.guthrum, trait: tr.neophyte }
         - { kind: thread, with: ch.guthrum, arc: godparent, tension: -10 }
