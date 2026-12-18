@@ -17,6 +17,8 @@ namespace MK.Sim.War
         /// <summary>RNG stream of siege decisions.</summary>
         public const ulong StreamSiege = 0x57415253_49454745UL; // "WARSIEGE"
 
+        private static readonly Fx ProgressSnap = Fx.FromRatio(1, 100000);
+
         /// <summary>
         /// True when the army besieges its location today: a siege order at that county, not on a step, not busy.
         /// </summary>
@@ -121,6 +123,11 @@ namespace MK.Sim.War
 
             Fx before = cw.SiegeProgress;
             cw.SiegeProgress = days <= Fx.One ? Fx.One : Fx.Min(Fx.One, cw.SiegeProgress + (Fx.One / days));
+            if (Fx.One - cw.SiegeProgress < ProgressSnap)
+            {
+                // Fixed-point steps of 1/days fall a few raw units short of 1: N days of 1/N take N days, not N + 1.
+                cw.SiegeProgress = Fx.One;
+            }
             if (u > Fx.Zero)
             {
                 CheckBreach(world, rules, war, county, before, engines);
