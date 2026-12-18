@@ -11,6 +11,79 @@ namespace MK.Content.Model
 
         /// <summary>A system «Весть» (<c>system</c>): a game situation, invented text marked [ИГРА].</summary>
         System,
+
+        /// <summary>
+        /// A court-life «Весть» (<c>court</c>, 09 C.0.1 «быт эпохи», rp/history): a generic situation [ИГРА] whose actors are real
+        /// court members resolved by role, trait and relation; it names no person and states no fact. Only in <c>episodes</c>.
+        /// </summary>
+        Court,
+    }
+
+    /// <summary>How an option relates to a «нрав» (09 A.7): in the trait (gold seal) or against it (crack).</summary>
+    public enum SealMode
+    {
+        /// <summary>In the trait: −Разлад, +Цельность, +опыт нрава.</summary>
+        In,
+
+        /// <summary>Against the trait: +Разлад × depth, −Цельность.</summary>
+        Against,
+    }
+
+    /// <summary>A trait seal of an option (09 A.7): trait, mode and weight (small: an ordinary choice; big: a fateful one).</summary>
+    public sealed record EventSeal
+    {
+        /// <summary>Trait ID (<c>tr.*</c>, kind personality).</summary>
+        public string Trait { get; init; } = string.Empty;
+
+        /// <summary>Mode.</summary>
+        public SealMode Mode { get; init; }
+
+        /// <summary>A fateful choice (+35 instead of +20 Разлад against the trait, 09 A.2.1).</summary>
+        public bool Big { get; init; }
+    }
+
+    /// <summary>
+    /// An actor of a role-play «Весть» (rp/history): a key used in texts as <c>{key}</c> and in terms, resolved by the engine either to
+    /// a fixed real person (<see cref="Character"/>) or to a real member of the player's court by <see cref="Role"/> and filters.
+    /// If no person fits, the «Весть» does not fire.
+    /// </summary>
+    public sealed record EventActor
+    {
+        /// <summary>Key (<c>a</c>…<c>e</c>).</summary>
+        public string Key { get; init; } = string.Empty;
+
+        /// <summary>A fixed person (<c>ch.*</c>), historical episodes only.</summary>
+        public string? Character { get; init; }
+
+        /// <summary>Role in the court (<see cref="EventVocabulary.Roles"/>).</summary>
+        public string? Role { get; init; }
+
+        /// <summary>Required trait.</summary>
+        public string? Trait { get; init; }
+
+        /// <summary>Excluded trait.</summary>
+        public string? NotTrait { get; init; }
+
+        /// <summary>Sex <c>m</c>/<c>f</c>.</summary>
+        public string? Sex { get; init; }
+
+        /// <summary>Minimum age, years.</summary>
+        public int? MinAge { get; init; }
+
+        /// <summary>Maximum age, years.</summary>
+        public int? MaxAge { get; init; }
+
+        /// <summary>The actor must share a «Нить» of this arc with the player.</summary>
+        public string? Thread { get; init; }
+
+        /// <summary>Minimum opinion of the player.</summary>
+        public int? MinOpinion { get; init; }
+
+        /// <summary>Maximum opinion of the player.</summary>
+        public int? MaxOpinion { get; init; }
+
+        /// <summary>Line in the file.</summary>
+        public int Line { get; init; }
     }
 
     /// <summary>
@@ -65,9 +138,18 @@ namespace MK.Content.Model
         public IReadOnlyList<EventTerm> Conditions { get; init; } = new EventTerm[0];
     }
 
-    /// <summary>One option of a «Весть»: a button text, an optional one-line hint and 1–4 whitelisted effects.</summary>
+    /// <summary>One option of a «Весть»: a button text, an optional one-line hint, 1–4 whitelisted effects and (role-play) seals.</summary>
     public sealed record EventOptionRecord
     {
+        /// <summary>Trait seals (09 A.7): in-trait / against-trait marks (episodes only).</summary>
+        public IReadOnlyList<EventSeal> Seals { get; init; } = new EventSeal[0];
+
+        /// <summary>Option shown only to a player with this trait (09 A.7 «Только по нраву»), episodes only.</summary>
+        public string? OnlyTrait { get; init; }
+
+        /// <summary>The historical choice («как было», 09 C.0.2 п. 6), marked only after the choice.</summary>
+        public bool AsHistory { get; init; }
+
         /// <summary>Option key inside the event (<c>a</c>, <c>b</c>, <c>c</c>).</summary>
         public string Id { get; init; } = string.Empty;
 
@@ -91,6 +173,9 @@ namespace MK.Content.Model
         /// <summary>Maximum words in <see cref="TextRu"/> (17 §6.2).</summary>
         public const int MaxWords = 60;
 
+        /// <summary>Maximum words in <see cref="TextRu"/> of a role-play episode (rp/history).</summary>
+        public const int MaxWordsEpisode = 80;
+
         /// <summary>Stable ID <c>ev.&lt;name&gt;</c>.</summary>
         public string Id { get; init; } = string.Empty;
 
@@ -112,8 +197,23 @@ namespace MK.Content.Model
         /// <summary>Option applied when the window closes unanswered.</summary>
         public string DefaultOption { get; init; } = string.Empty;
 
-        /// <summary>Options (2–3).</summary>
+        /// <summary>Options (2–3; 2–4 in episodes).</summary>
         public IReadOnlyList<EventOptionRecord> Options { get; init; } = new EventOptionRecord[0];
+
+        /// <summary>Actors (episodes only).</summary>
+        public IReadOnlyList<EventActor> Actors { get; init; } = new EventActor[0];
+
+        /// <summary>Chain the episode belongs to (<c>chn.*</c>), optional.</summary>
+        public string? Chain { get; init; }
+
+        /// <summary>Step in the chain (1 = opening node).</summary>
+        public int? ChainStep { get; init; }
+
+        /// <summary>A «Весть» of <c>events.yaml</c> this episode supersedes once the simulation runs episodes.</summary>
+        public string? Replaces { get; init; }
+
+        /// <summary>The text retells a legend (class C claim, the text says so, 09 C.0.2 п. 2).</summary>
+        public bool Legend { get; init; }
 
         /// <inheritdoc/>
         public IReadOnlyList<Claim> Claims { get; init; } = new Claim[0];
@@ -142,6 +242,21 @@ namespace MK.Content.Model
 
         /// <summary>One word of a closed list given with the argument.</summary>
         Choice,
+
+        /// <summary><c>player</c>, an actor key of the «Весть» or a character of the pack (episodes).</summary>
+        Actor,
+
+        /// <summary>A trait of the catalogue (<c>tr.*</c>, <c>personality.yaml</c>).</summary>
+        Trait,
+
+        /// <summary>Free Russian text (reason of a memory, a chronicle line), 1–200 characters.</summary>
+        Text,
+
+        /// <summary>A «Весть» ID of the pack (events or episodes).</summary>
+        EventRef,
+
+        /// <summary>An option key <c>a</c>…<c>d</c>.</summary>
+        OptionKey,
     }
 
     /// <summary>One argument of a whitelisted term: name, type, required, allowed words for <see cref="EventArgType.Choice"/>.</summary>
@@ -179,6 +294,19 @@ namespace MK.Content.Model
         private static readonly string[] CountyModifiers = { "control", "development" };
         private static readonly string[] Cbs = { "holy_war", "de_jure", "subjugation", "retaliation" };
         private static readonly string[] Peaces = { "white", "concede" };
+
+        private static readonly string[] Seasons = { "spring", "summer", "autumn", "winter" };
+        private static readonly string[] MemoryClasses = { "eternal", "long", "short" };
+        private static readonly string[] HookStrengths = { "weak", "strong" };
+        private static readonly string[] Secrets = { "affair", "plot", "cowardice", "oathbreak", "theft", "heresy", "debt", "violence" };
+        private static readonly string[] Vows = { "historical", "crown_by_right", "shield_of_land", "builder", "lawgiver", "bookman", "pilgrim", "revenge", "great_marriage", "kin_unity", "sword_glory" };
+
+        /// <summary>Court roles an actor may be resolved by (rp/history; the engine picks a real person of the player's court).</summary>
+        public static readonly IReadOnlyList<string> Roles = new[]
+        {
+            "spouse", "heir", "child", "sibling", "parent", "kin", "bishop", "cleric", "ealdorman", "thegn", "courtier", "friend", "rival",
+            "mentor", "ward", "guest", "vassal",
+        };
 
         /// <summary>Condition kinds with their arguments.</summary>
         public static readonly IReadOnlyDictionary<string, EventArgSpec[]> Conditions = new Dictionary<string, EventArgSpec[]>(System.StringComparer.Ordinal)
@@ -222,5 +350,84 @@ namespace MK.Content.Model
             ["command"] = new[] { new EventArgSpec("command", EventArgType.Choice, true, Commands) },
             ["battle_edge"] = new[] { new EventArgSpec("amount", EventArgType.Int, true), new EventArgSpec("days", EventArgType.Int, true) },
         };
+
+        /// <summary>
+        /// Role-play condition kinds (rp/history). Allowed only in <c>episodes</c> until the simulation runs them; listed for the sim
+        /// stream in <c>docs/dev/rp-history.md</c>.
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, EventArgSpec[]> RoleplayConditions = new Dictionary<string, EventArgSpec[]>(System.StringComparer.Ordinal)
+        {
+            ["player_is"] = new[] { new EventArgSpec("character", EventArgType.Character, true) },
+            ["dead"] = new[] { new EventArgSpec("character", EventArgType.Character, true) },
+            ["married"] = new[] { new EventArgSpec("character", EventArgType.Character, true) },
+            ["has_trait"] = new[] { new EventArgSpec("who", EventArgType.Actor, true), new EventArgSpec("trait", EventArgType.Trait, true), new EventArgSpec("min_depth", EventArgType.Int, false) },
+            ["lacks_trait"] = new[] { new EventArgSpec("who", EventArgType.Actor, true), new EventArgSpec("trait", EventArgType.Trait, true) },
+            ["discord_at_least"] = new[] { new EventArgSpec("amount", EventArgType.Int, true) },
+            ["discord_below"] = new[] { new EventArgSpec("amount", EventArgType.Int, true) },
+            ["integrity_at_least"] = new[] { new EventArgSpec("amount", EventArgType.Int, true) },
+            ["integrity_below"] = new[] { new EventArgSpec("amount", EventArgType.Int, true) },
+            ["season"] = new[] { new EventArgSpec("season", EventArgType.Choice, true, Seasons) },
+            ["thread"] = new[]
+            {
+                new EventArgSpec("with", EventArgType.Actor, true), new EventArgSpec("arc", EventArgType.Choice, true, ToArray(ThreadArcs.All)),
+                new EventArgSpec("min_tension", EventArgType.Int, false), new EventArgSpec("max_tension", EventArgType.Int, false),
+            },
+            ["memory_of"] = new[]
+            {
+                new EventArgSpec("holder", EventArgType.Actor, true), new EventArgSpec("subject", EventArgType.Actor, true),
+                new EventArgSpec("min_valence", EventArgType.Int, false), new EventArgSpec("max_valence", EventArgType.Int, false),
+            },
+            ["opinion_at_least"] = new[] { new EventArgSpec("of", EventArgType.Actor, true), new EventArgSpec("amount", EventArgType.Int, true) },
+            ["opinion_below"] = new[] { new EventArgSpec("of", EventArgType.Actor, true), new EventArgSpec("amount", EventArgType.Int, true) },
+            ["chose"] = new[] { new EventArgSpec("event", EventArgType.EventRef, true), new EventArgSpec("option", EventArgType.OptionKey, true) },
+            ["fired"] = new[] { new EventArgSpec("event", EventArgType.EventRef, true) },
+            ["reign_days_at_most"] = new[] { new EventArgSpec("days", EventArgType.Int, true) },
+            ["age_at_least"] = new[] { new EventArgSpec("who", EventArgType.Actor, true), new EventArgSpec("years", EventArgType.Int, true) },
+        };
+
+        /// <summary>Role-play effect kinds (rp/history), episodes only (see <see cref="RoleplayConditions"/>).</summary>
+        public static readonly IReadOnlyDictionary<string, EventArgSpec[]> RoleplayEffects = new Dictionary<string, EventArgSpec[]>(System.StringComparer.Ordinal)
+        {
+            ["discord"] = new[] { new EventArgSpec("amount", EventArgType.Int, true), new EventArgSpec("who", EventArgType.Actor, false) },
+            ["integrity"] = new[] { new EventArgSpec("amount", EventArgType.Int, true) },
+            ["memory"] = new[]
+            {
+                new EventArgSpec("holder", EventArgType.Actor, true), new EventArgSpec("subject", EventArgType.Actor, false),
+                new EventArgSpec("valence", EventArgType.Int, true), new EventArgSpec("class", EventArgType.Choice, true, MemoryClasses),
+                new EventArgSpec("reason_ru", EventArgType.Text, true),
+            },
+            ["thread"] = new[]
+            {
+                new EventArgSpec("with", EventArgType.Actor, true), new EventArgSpec("arc", EventArgType.Choice, true, ToArray(ThreadArcs.All)),
+                new EventArgSpec("tension", EventArgType.Int, true),
+            },
+            ["add_trait"] = new[] { new EventArgSpec("who", EventArgType.Actor, true), new EventArgSpec("trait", EventArgType.Trait, true) },
+            ["remove_trait"] = new[] { new EventArgSpec("who", EventArgType.Actor, true), new EventArgSpec("trait", EventArgType.Trait, true) },
+            ["trait_xp"] = new[] { new EventArgSpec("trait", EventArgType.Trait, true), new EventArgSpec("amount", EventArgType.Int, true) },
+            ["hook"] = new[]
+            {
+                new EventArgSpec("holder", EventArgType.Actor, true), new EventArgSpec("over", EventArgType.Actor, true),
+                new EventArgSpec("strength", EventArgType.Choice, true, HookStrengths), new EventArgSpec("reason_ru", EventArgType.Text, true),
+            },
+            ["secret"] = new[]
+            {
+                new EventArgSpec("about", EventArgType.Actor, true), new EventArgSpec("secret", EventArgType.Choice, true, Secrets),
+                new EventArgSpec("known_by", EventArgType.Actor, true),
+            },
+            ["chronicle"] = new[] { new EventArgSpec("text_ru", EventArgType.Text, true), new EventArgSpec("weight", EventArgType.Int, true) },
+            ["vow"] = new[] { new EventArgSpec("vow", EventArgType.Choice, true, Vows) },
+            ["leave_court"] = new[] { new EventArgSpec("who", EventArgType.Actor, true) },
+        };
+
+        private static string[] ToArray(IReadOnlyList<string> list)
+        {
+            var a = new string[list.Count];
+            for (int i = 0; i < a.Length; i++)
+            {
+                a[i] = list[i];
+            }
+
+            return a;
+        }
     }
 }
