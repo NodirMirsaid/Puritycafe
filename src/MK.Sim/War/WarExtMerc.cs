@@ -434,6 +434,26 @@ namespace MK.Sim.War
             return null;
         }
 
+        // Raiders sail when their home has a sea link or lies on a navigable river (16 §2.2.3).
+        private bool Seafaring(World world, CountyId home)
+        {
+            if (world.Adjacency == null || !world.Counties.Contains(home))
+            {
+                return false;
+            }
+
+            ReadOnlySpan<MK.Sim.Map.CountyLink> links = world.Adjacency.Neighbours(home);
+            for (int i = 0; i < links.Length; i++)
+            {
+                if (links[i].Kind == MK.Sim.Map.LinkKind.Sea)
+                {
+                    return true;
+                }
+            }
+
+            return OnRiver(world, home) || IsMouth(world, home);
+        }
+
         private int RaidMen(World world, CharacterId raider)
             => (_x.RaidArmyShare * Mobilization.AvailableLevy(world, Bal, _rules, raider)).FloorToInt();
 
@@ -458,7 +478,21 @@ namespace MK.Sim.War
             ArmyAi.Order(ref row, ArmyOrder.Move, target, ArmyId.None);
             ArmyId id = world.Armies.Create(row);
             Mobilization.SyncRaisedLevy(world, raider);
-            e.Raids.Add(new RaidRow { Army = id, Raider = raider, Target = target, Home = cap, Phase = RaidPhase.Out, Began = world.Date });
+            bool ships = Seafaring(world, cap);
+            e.Raids.Add(new RaidRow
+            {
+                Army = id,
+                Raider = raider,
+                Target = target,
+                Home = cap,
+                Phase = RaidPhase.Out,
+                Began = world.Date,
+                Intent = ChooseIntent(world, raider, target),
+                Ships = ships,
+                ShipCounty = ships ? cap : CountyId.None,
+            });
+            CharacterId hv = WarQueries.CountyHolder(world, target);
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.RaidStarted, WarId.None, target, raider, hv.IsNone ? CharacterId.None : WarQueries.TopLiege(world, hv), Fx.FromInt(row.Men)));
 
             // An AI victim may buy the raiders off at the news of the raid (11 §7.4): half the time, when it is cheap enough.
             CharacterId h = WarQueries.CountyHolder(world, target);
@@ -553,129 +587,6 @@ namespace MK.Sim.War
             return best;
         }
 
-        /// <summary>Daily step of raids: pillage on arrival, go home with the loot, deliver it.</summary>
-        public void RaidDaily(World world)
-        {
-            WarExtState e = world.Wars.Ext;
-            for (int i = e.Raids.Count - 1; i >= 0; i--)
-            {
-                RaidRow r = e.Raids[i];
-                if (!world.Armies.Contains(r.Army) || !WarQueries.IsLiving(world, r.Raider))
-                {
-                    e.Raids.RemoveAt(i);
-                    continue;
-                }
-
-                ref ArmyRow a = ref world.Armies.Get(r.Army);
-                if (a.State == ArmyState.Mustering || !a.NextCounty.IsNone || world.Date < a.BusyUntil)
-                {
-                    continue;
-                }
-
-                if (r.Phase == RaidPhase.Out && a.Location == r.Target)
-                {
-                    r.Loot += Pillage(world, r, a.Men);
-                    r.Done++;
-                    CountyId next = r.Done < _x.RaidMaxTargets && r.Loot < _x.RaidCapacityPerMan * a.Men ? NextTarget(world, r, a.Location) : CountyId.None;
-                    a.BusyUntil = world.Date.AddDays(_x.RaidDaysPerCounty);
-                    if (next.IsNone)
-                    {
-                        r.Phase = RaidPhase.Home;
-                        ArmyAi.Order(ref a, ArmyOrder.Move, r.Home, ArmyId.None);
-                    }
-                    else
-                    {
-                        r.Target = next;
-                        ArmyAi.Order(ref a, ArmyOrder.Move, next, ArmyId.None);
-                    }
-
-                    a.State = ArmyState.Idle;
-                    e.Raids[i] = r;
-                }
-                else if (r.Phase == RaidPhase.Home && a.Location == r.Home)
-                {
-                    Deliver(world, r);
-                    Mobilization.Disband(world, r.Army);
-                    e.Raids.RemoveAt(i);
-                }
-                else if (a.Order == ArmyOrder.None)
-                {
-                    ArmyAi.Order(ref a, ArmyOrder.Move, r.Phase == RaidPhase.Out ? r.Target : r.Home, ArmyId.None);
-                }
-            }
-        }
-
-        private CountyId NextTarget(World world, in RaidRow r, CountyId from)
-        {
-            _pf.Run(world.Adjacency, _rules.Travel, from);
-            CountyId best = CountyId.None;
-            Fx bestD = Fx.MaxValue;
-            foreach (CountyId c in world.Counties)
-            {
-                CharacterId h = WarQueries.CountyHolder(world, c);
-                if (h.IsNone || c == from || WarQueries.InRealmOf(world, h, r.Raider) || !_pf.Reachable(c) || _pf.Distance(c) > _x.RaidMaxTravelDays / 2
-                    || WarQueries.FortLevel(world, _rules, c) >= _x.RaidImmuneFort || world.Wars.HasTruce(r.Raider, WarQueries.TopLiege(world, h), world.Date))
-                {
-                    continue;
-                }
-
-                if (_pf.Distance(c) < bestD)
-                {
-                    bestD = _pf.Distance(c);
-                    best = c;
-                }
-            }
-
-            return best;
-        }
-
-        // Loot of one county (11 §7.4): income × months × (1 − 0,2 × fort), a repeat raid pays a quarter, capped by the army's capacity.
-        private Fx Pillage(World world, in RaidRow r, int men)
-        {
-            WarExtState e = world.Wars.Ext;
-            CountyId c = r.Target;
-            Fx income = EconomyMath.CountyIncome(world, Bal, c);
-            int fort = WarQueries.FortLevel(world, _rules, c);
-            Fx loot = income * _x.RaidLootMonths * Fx.Max(Fx.Zero, Fx.One - (_x.RaidFortFactor * fort));
-            bool repeat = false;
-            for (int i = 0; i < e.RaidedLately.Count; i++)
-            {
-                repeat |= e.RaidedLately[i].Value == c.Index;
-            }
-
-            if (repeat)
-            {
-                loot *= _x.RaidRepeatMultiplier;
-            }
-
-            // Ёмкость bounds the whole baggage of the raid (11 §7.4), not each county: only the room left is filled.
-            loot = Fx.Min(loot, Fx.Max(Fx.Zero, (_x.RaidCapacityPerMan * men) - r.Loot));
-            ref CountyRow row = ref world.Counties.Get(c);
-            row.Development = (byte)Math.Max(0, row.Development - _x.RaidDevelopmentLoss);
-            row.Control = (byte)Math.Max(0, row.Control - _x.RaidControlLoss);
-            e.RaidedLately.Add(new OpinionMod(r.Raider, CharacterId.None, c.Index, world.Date.AddYears(_x.RaidRepeatYears)));
-            CharacterId victim = WarQueries.TopLiege(world, WarQueries.CountyHolder(world, c));
-            if (!victim.IsNone && WarQueries.IsLiving(world, victim))
-            {
-                e.Opinions.Add(new OpinionMod(victim, r.Raider, _x.RaidVictimOpinion, world.Date.AddYears(_x.RaidVictimOpinionYears)));
-                e.Grievances.Add(new Grievance(victim, r.Raider, world.Date.AddYears(_x.RetaliationYears)));
-            }
-
-            AddAlarm(world, r.Raider, _x.AlarmPerRaid);
-            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Occupied, WarId.None, c, r.Raider, victim, loot));
-            return loot;
-        }
-
-        private void Deliver(World world, in RaidRow r)
-        {
-            Treasury.Earn(world, r.Raider, GoldFlow.RaidLoot, r.Loot);
-            ref RulerRow rr = ref world.EnsureRuler(r.Raider);
-            Fx md = Fx.Max(Fx.One, rr.Md12);
-            int tens = (r.Loot / md * 10).FloorToInt();
-            Fx prestige = Fx.Min(_x.RaidPrestigeCap, _x.RaidPrestigePer10 * tens * TierOf(world, r.Raider));
-            rr.Prestige += prestige;
-        }
-
         // ---------------------------------------------------------------- danegeld (11 §7.4 «Откуп»)
 
         /// <summary>
@@ -711,7 +622,8 @@ namespace MK.Sim.War
                 cost *= _x.DanegeldGrowth;
             }
 
-            return cost;
+            // 16 §2.4.1: the price follows the price index of the year.
+            return cost * PriceIndex(world);
         }
 
         /// <summary>Checks a danegeld: the payer's realm is the target of a raid of <paramref name="raider"/>. Null when valid.</summary>
@@ -747,6 +659,7 @@ namespace MK.Sim.War
             // The payment is remembered longer than the truce, so the next danegeld to the same house costs ×1,5 (11 §7.4).
             e.Danegeld.Add(new DanegeldRecord(payer, raider, world.Date.AddYears(Math.Max(_x.DanegeldTruceYears, _x.DanegeldMemoryYears))));
             world.Wars.Truces.Add(new Truce(payer, raider, until));
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Danegeld, WarId.None, CountyId.None, payer, raider, cost));
             for (int i = e.Raids.Count - 1; i >= 0; i--)
             {
                 RaidRow r = e.Raids[i];

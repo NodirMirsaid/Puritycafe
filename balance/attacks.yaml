@@ -1,0 +1,146 @@
+schema: mk.balance.attacks/1
+owner: war_designer
+status: draft
+# Нападения среза «Уэссекс 867» (16 §2, поток play/sim-attacks): набег как армия на карте, лестница тревоги, фирд края,
+# реки и заслоны, битва по фазам с картами, откуп и «Мир с войском», осада с U, пленники, ИИ Великого войска.
+# Числа с пометкой [оценка] ждут стенда; [ИГРА] — игровая условность. Тексты карт — оригинальные.
+
+raids:                                   # 16 §2.2.1–§2.2.4
+  pack_days: 3                           # «Собирает обоз»: уход из графства грабежа не раньше 3 дней (D16-05)
+  flee_loss: 0.5                         # бегство без обоза: −50 % добычи этого графства
+  scatter_penalty: 2                     # застигнутый «Грабит»/«Собирает обоз» набег: −2 Преимущества («рассеяны по округе») [ИГРА]
+  winner_loot_share: 0.5                 # разбитый набег теряет обоз, победитель забирает 50 %
+  burh_protection: 0.85                  # М_защиты: соседний свой бург (U ≥ 2) — «под защитой бурга»; сам бург режет добычу только через U
+  burh_protection_u: 2
+  monastery_per_level: 0.05              # М_обители = 1,25 (war.yaml raids.monastery_multiplier) + 0,05 × ур. Церкви
+  captives_min_tier: 2                   # ИИ выбирает «Полон», если в графстве держатель ранга герцога и выше
+  seek_land_from_year: 874               # «Поиск земли» — даны войска после ≥ 8 лет похода (16 §2.8; раздел 875–876, ASC 876 [A])
+  threat_max_chance: 0.55                # ИИ набега собирает обоз, видя армию с прогнозом для себя ≤ «Равно» в ≤ 1 переходе
+  burnt_years: 1                         # «гарь» на карте год, затем «пепелище» 2 года (16 §1.10)
+  ashes_years: 2
+  intents:                               # 16 §2.2.2: добыча, скорость, полон, Обжитость, Контроль сверх базы, дни грабежа, стройки стоят, «присмотрено»
+    plunder:   {loot: 1.0, speed: 1.0, captives: 0.10, development: 3, control: 0,  days: 30, stall_days: 90,  eyed_years: 0}
+    captives:  {loot: 0.6, speed: 0.7, captives: 0.25, development: 3, control: 0,  days: 30, stall_days: 90,  eyed_years: 0}
+    ravage:    {loot: 0.5, speed: 1.0, captives: 0.10, development: 6, control: 20, days: 30, stall_days: 180, eyed_years: 0}
+    seek_land: {loot: 0.5, speed: 1.0, captives: 0.05, development: 2, control: 0,  days: 45, stall_days: 90,  eyed_years: 3}
+
+alert:                                   # 16 §2.6.1: Слух → Замечены → Грабят
+  rumor_transitions: 3
+  spotted_transitions: 1
+
+local_levy:                              # 16 §2.2.5 «Поднять фирд края»
+  days_min: 7
+  days_max: 15
+  levy_term_days: 60
+  ai_min_ratio: 1.0                      # [оценка] ИИ поднимает фирд края, если его людей ≥ людей набега
+
+river:                                   # 16 §2.2.3
+  speed: 1.5                             # корабли по реке ×1,5 (13 §4.5)
+  walk_speed: 0.7                        # отрезанные от кораблей идут пешком ×0,7
+  block_min_men: 300
+  block_adv: 4                           # заслон «у моста и вала»: +4 Преимущества при атаке с воды
+  abandon_days: 30
+  abandon_prestige: 25                   # Свиток «Брошенные корабли»: престиж заслону +25
+  permanent_block_u: 2.5                 # бург с Полнотой ≥ 0,5 (U ≥ 2,5) и мост — река закрыта без армии
+  # Судоходные рёбра на сетке графств пакета bi-867 [ИГРА: графство — укрупнение; верхние точки — проверить по 12 §3.5, Q16-02].
+  reaches:
+    - {river: "Темза", a: cty.london, b: cty.reading}              # Темза до Уоллингфорда; Рединг — стан 870–871 (ASC 871 [A])
+    - {river: "Ли", a: cty.london, b: cty.essex}                   # Ли: заслон 895 (ASC 896 [A])
+    - {river: "Трент", a: cty.lincoln, b: cty.nottingham}          # Торксей 872–873 (ASC 873 [A])
+    - {river: "Трент", a: cty.nottingham, b: cty.tamworth}         # Рептон 873–874 (ASC 874 [A])
+    - {river: "Уз и Хамбер", a: cty.york, b: cty.lincoln}
+    - {river: "Эйвон", a: cty.somerton, b: cty.worcester}
+    - {river: "Северн", a: cty.worcester, b: cty.hereford}
+    - {river: "Уз (Великий)", a: cty.ely, b: cty.thetford}
+  mouths: cty.london|cty.essex|cty.lincoln|cty.york|cty.somerton|cty.exeter|cty.dorchester|cty.canterbury|cty.ely
+  bridges: cty.reading|cty.london|cty.nottingham   # [ИГРА] мосты до линейки «Дороги ≥ 2» потока стройки
+
+battle:                                  # 16 §2.7: фазы во времени, рука из 3 карт или «Автобой»
+  phase_weights: {clash: 0.25, melee: 0.6, pursuit: 0.15}
+  clash_days: 3
+  melee_min_days: 3                      # Сеча = 3 + ⌊6 × (1 − |p − 0,5| × 2)⌋ дней
+  melee_spread_days: 6
+  pursuit_days: 2
+  retreat_losses: 0.10                   # «Отступить» в Сече: +10 % потерь сейчас, без потерь Преследования
+  hand_size: 3
+  cards:                                 # карта даёт −2…+4 Преимущества в своей фазе; условия — по составу и месту [ИГРА]
+    - {id: shield_wall, name_ru: "Стена щитов", hint_ru: "Пешие сомкнули щиты", phases: clash|melee, cond: infantry, threshold: 0.6, value: 3, fail: -1}
+    - {id: horse_charge, name_ru: "Удар конницы", hint_ru: "Всадники бьют во фланг", phases: clash, cond: cavalry, threshold: 0.15, value: 4, fail: -2}
+    - {id: arrow_rain, name_ru: "Ливень стрел", hint_ru: "Стрелки бьют до сшибки", phases: clash, cond: archers, threshold: 0.1, value: 2, fail: 0}
+    - {id: slope, name_ru: "Склон за нами", hint_ru: "Держим высоту или лес", phases: clash|melee, cond: terrain, threshold: 0, value: 3, fail: 0}
+    - {id: feigned_flight, name_ru: "Ложное бегство", hint_ru: "Нужен опытный полководец", phases: melee, cond: martial, threshold: 12, value: 4, fail: -2}
+    - {id: hold_line, name_ru: "Держать строй", hint_ru: "Надёжно, без риска", phases: clash|melee|pursuit, cond: none, threshold: 0, value: 2, fail: 2}
+    - {id: champion, name_ru: "Поединок витязей", hint_ru: "Лучший витязь выходит вперёд", phases: melee, cond: knights, threshold: 0, value: 1, fail: 0}
+    - {id: run_down, name_ru: "Гнать до леса", hint_ru: "Лёгкая конница добивает бегущих", phases: pursuit, cond: light_cavalry, threshold: 0.1, value: 3, fail: 1}
+    - {id: rally, name_ru: "Собрать бегущих", hint_ru: "Сохранить людей", phases: pursuit, cond: none, threshold: 0, value: 2, fail: 2}
+
+peace:                                   # 16 §2.4
+  danegeld_break_chance_month: 0.02      # «Ненадёжный мир»: шанс нарушить откуп 2 %/мес [ИГРА]
+  buy_peace:                             # «Мир с войском» = 4 × МД12 × (1 + max(0, Перевес врага)/50) × 1,5^(n−1) × Индекс цен
+    base: 4
+    score_divisor: 50
+    growth: 1.5
+    min_months: 3
+    truce_years: 5
+    accept:                              # [оценка] ИИ войска: 15 × min(5, цена/МД12) − 0,5 × свой Перевес − 15 [сильнее] + 20 [нет графств цели] + 10 [зима близко] + 10 [≥ 24 мес.] − 30 ≥ 0
+      per_md12: 15
+      md12_cap: 5
+      score_weight: 0.5
+      stronger: 15
+      no_target: 20
+      winter: 10
+      long_war: 10
+      base: -30
+  offer_days: 30                         # Свиток ИИ игроку (мир, «Войско просит серебра») ждёт ответа 30 дней
+  offer_cooldown_months: 6
+
+siege:                                   # 16 §2.3.2–§2.3.3
+  min_u: 0.5                             # Дни_до_падения = 45 × max(U, 0,5) × √(1000 / max(N, 500)) × (1 − 0,25 × машины) × (1 − 0,01 × Меч)
+  occupy_days: 5                         # U = 0: занятие за 5 дней присутствия (13 §4.7)
+  supply_base: 60                        # Припасы = 60 + 30 × U + 0,5 × Обжитость; −1 в день; при 0 прогресс ×2
+  supply_per_u: 30
+  supply_per_development: 0.5
+  starve_factor: 2
+  breach_checks: 0.5|0.8            # Пролом: проверки на 50 % и 80 %
+  breach_chance: 0.30
+  breach_engines: 0.20
+  breach_garrison_loss: 0.20
+  assault_adv_per_u: 2                   # Штурм: у обороны +2 × U
+  fork_min_u: 1                          # Развилка — при U ≥ 1, раз на 50 % прогресса
+  camp_u: 1                              # стан войска даёт U = 1 («вал стана», 16 §2.2.6)
+
+prisoners:                               # 16 §2.4.4
+  release_opinion: 20
+  release_opinion_years: 10
+
+great_host:                              # 16 §2.8: ИИ Великого войска
+  enabled: 1
+  chronicle_only: 1                      # исторические узлы действуют только в «Летописи»
+  leader_dynasty: dyn.uimair             # вожди войска — род Ивара (ASC 878 [B]: Ивар и Хальфдан — братья)
+  composition: {spearmen: 1600, heavy_infantry: 600, archers: 400, light_cavalry: 400, heavy_cavalry: 0, siege_engines: 0}   # ≈ 3 000 [оценка; историки спорят о численности, B/C]
+  replenish_per_month: 0.05              # [оценка] пополнение вне войны
+  node_weight: 3                         # Ценность цели × 3 в окне узла; к 1 линейно за 2 года вне окна
+  node_window_years: 2
+  reach_days: 90                         # [оценка] радиус выбора державы-цели от стана
+  forage_chance: 0.5                     # [оценка] шанс отряда-фуражира в месяц сезона
+  forage_share: 0.25
+  forage_min_men: 300                    # отряды 300–1 000 (16 §2.8)
+  forage_max_men: 1000
+  forage_reach_days: 20
+  season_from: 3                         # сезон март–октябрь; с ноября — зимний стан
+  season_until: 10
+  peaces_before_discount: 3              # после 3 миров с одной державой её Ценность ×0,5 на 10 лет
+  discount_years: 10
+  nodes:                                 # 14 §1.4 на сетке графств пакета: стан → графство (Торксей — Линкольн, Рептон — Тамуэрт, Уэрем — Дорчестер, Чиппенхем — Уилтон, Сиренсестер — Вустер)
+    - {from: 867, until: 867, county: cty.york, name_ru: "Эофорвик"}          # ASC 867 [A]
+    - {from: 868, until: 868, county: cty.nottingham, name_ru: "Снотингахам"}  # ASC 868 [A]
+    - {from: 869, until: 870, county: cty.thetford, name_ru: "Тетфорд"}       # ASC 870 (зима 869/870) [A]
+    - {from: 870, until: 871, county: cty.reading, name_ru: "Рединг"}         # ASC 871 [A]
+    - {from: 871, until: 872, county: cty.london, name_ru: "Лунден"}          # ASC 872 [A]
+    - {from: 872, until: 873, county: cty.lincoln, name_ru: "Торксей"}        # ASC 873 [A]
+    - {from: 873, until: 874, county: cty.tamworth, name_ru: "Рептон"}        # ASC 874 [A]
+    - {from: 876, until: 876, county: cty.dorchester, name_ru: "Уэрем"}       # ASC 876 [A]
+    - {from: 877, until: 877, county: cty.exeter, name_ru: "Эксетер"}         # ASC 877 [A]
+    - {from: 878, until: 878, county: cty.wilton, name_ru: "Чиппенхем"}       # ASC 878 [A]
+    - {from: 879, until: 879, county: cty.worcester, name_ru: "Сиренсестер"}  # ASC 879 [A]
+    - {from: 880, until: 880, county: cty.thetford, name_ru: "Восточная Англия"} # ASC 880 [A]

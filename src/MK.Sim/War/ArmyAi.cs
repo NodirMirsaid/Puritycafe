@@ -59,7 +59,7 @@ namespace MK.Sim.War
             _own.Clear();
             foreach (ArmyId id in world.Armies)
             {
-                if (world.Armies.Get(id).Owner == owner && !world.Wars.Ext.IsRaidArmy(id))
+                if (world.Armies.Get(id).Owner == owner && !world.Wars.Ext.IsAutonomous(id))
                 {
                     _own.Add(id);
                 }

@@ -601,7 +601,7 @@ namespace MK.Sim.War
             var drop = new List<ArmyId>();
             foreach (ArmyId a in world.Armies)
             {
-                if (!world.Wars.IsAtWar(world.Armies.Get(a).Owner) && !world.Wars.Ext.IsRaidArmy(a))
+                if (!world.Wars.IsAtWar(world.Armies.Get(a).Owner) && !world.Wars.Ext.IsAutonomous(a))
                 {
                     drop.Add(a);
                 }
@@ -795,6 +795,10 @@ namespace MK.Sim.War
         {
             switch (w.CasusBelli)
             {
+                case CasusBelli.GreatHost:
+                    // The Great Army takes tribute, not land (16 §2.8).
+                    world.Wars.Logic?.HostTribute(world, w);
+                    return;
                 case CasusBelli.Independence:
                     world.SetLiege(w.Attacker, CharacterId.None);
                     return;

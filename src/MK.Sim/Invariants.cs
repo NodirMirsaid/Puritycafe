@@ -574,7 +574,7 @@ namespace MK.Sim
             for (int i = 0; i < w.Wars.Prisoners.Count; i++)
             {
                 MK.Sim.War.PrisonerRecord p = w.Wars.Prisoners[i];
-                if (!w.Wars.Wars.Contains(p.War) || !IsLive(w, p.Prisoner) || (w.Characters.Get(p.Prisoner).Flags & CharacterFlags.Prisoner) == 0)
+                if ((!p.War.IsNone && !w.Wars.Wars.Contains(p.War)) || !IsLive(w, p.Prisoner) || (w.Characters.Get(p.Prisoner).Flags & CharacterFlags.Prisoner) == 0)
                 {
                     v.Add(new InvariantViolation(InvariantCodes.War, p.Prisoner.ToString(), "stale prisoner record of " + p.War));
                 }

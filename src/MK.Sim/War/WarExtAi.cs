@@ -76,7 +76,7 @@ namespace MK.Sim.War
             for (int i = 0; i < _scratchA.Count; i++)
             {
                 CharacterId r = _scratchA[i];
-                if (!WarQueries.IsLiving(world, r) || (world.Characters.Get(r).Flags & CharacterFlags.Player) != 0)
+                if (!WarQueries.IsLiving(world, r) || (world.Characters.Get(r).Flags & CharacterFlags.Player) != 0 || IsHostLeader(world, r))
                 {
                     continue;
                 }

@@ -67,7 +67,7 @@ namespace MK.Sim.War
             }
 
             bool active = world.Wars.Wars.Count > 0 || world.Armies.Count > 0;
-            if (world.Wars.Ext.Raids.Count > 0)
+            if (WarExt.HasDailyWork(world))
             {
                 Ext(world).Daily(world);
             }
@@ -78,6 +78,11 @@ namespace MK.Sim.War
                 RunAi(world);
                 March(world);
                 FightBattles(world);
+                if (world.Wars.Ext.Attack.Battles.Count > 0)
+                {
+                    Ext(world).PhasedDaily(world, _deaths);
+                }
+
                 RunSieges(world);
                 ApplyDeaths(world);
             }
@@ -96,7 +101,7 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(nameof(world));
             }
 
-            if (world.Wars.Ext.Companies.Count > 0 || world.Wars.Ext.Raids.Count > 0)
+            if (world.Wars.Ext.Companies.Count > 0 || world.Wars.Ext.Raids.Count > 0 || !world.Wars.Ext.Attack.IsEmpty)
             {
                 Ext(world).Clean(world);
             }
@@ -264,6 +269,13 @@ namespace MK.Sim.War
                 // fractional link times (roads −10 %, 05 §14.5) add up instead of rounding every step up to whole days.
                 a.NextCounty = next;
                 a.StepDays = Pathfinder.LinkDays(_rules.Travel, link);
+                if (world.Wars.Ext.Raids.Count > 0)
+                {
+                    Fx days = Ext(world).StepDays(world, id, a.Location, next, a.StepDays, link.Kind == LinkKind.Sea);
+                    a = ref world.Armies.Get(id);
+                    a.StepDays = days;
+                }
+
                 a.StepRiver = link.IsRiverCrossing;
                 if (a.State != ArmyState.Retreating)
                 {
@@ -476,11 +488,19 @@ namespace MK.Sim.War
                     WarId war = WarQueries.EnemyWar(world, a.Owner, b.Owner);
                     if (war.IsNone)
                     {
+                        // A raid meets an army of the realm it plunders (16 §2.2.1: raids are interceptable).
+                        if (world.Wars.Ext.Raids.Count > 0 && AttackQueries.RaidPair(world, _armies[i], _armies[j], out int raid, out _))
+                        {
+                            _fought[a.Location.Index] = true;
+                            Ext(world).FightRaid(world, raid, a.Location, _deaths);
+                            break;
+                        }
+
                         continue;
                     }
 
                     _fought[a.Location.Index] = true;
-                    Battles.Fight(world, _balance, _rules, war, a.Location, _deaths);
+                    Ext(world).FightWar(world, war, a.Location, _deaths);
                     break;
                 }
             }
@@ -860,7 +880,7 @@ namespace MK.Sim.War
             for (int i = world.Wars.Prisoners.Count - 1; i >= 0; i--)
             {
                 PrisonerRecord pr = world.Wars.Prisoners[i];
-                bool keep = world.Wars.Wars.Contains(pr.War) && WarQueries.IsLiving(world, pr.Prisoner) && WarQueries.IsLiving(world, pr.Captor);
+                bool keep = (pr.War.IsNone || world.Wars.Wars.Contains(pr.War)) && WarQueries.IsLiving(world, pr.Prisoner) && WarQueries.IsLiving(world, pr.Captor);
                 if (!keep)
                 {
                     if (world.Characters.Contains(pr.Prisoner))
@@ -885,7 +905,7 @@ namespace MK.Sim.War
                 ArmyId id = _armies[i];
                 ref ArmyRow a = ref world.Armies.Get(id);
                 bool valid = WarQueries.IsLiving(world, a.Owner) && world.Indexes.TitlesOf(world, a.Owner).Length > 0
-                    && (world.Wars.IsAtWar(a.Owner) || world.Wars.Ext.IsRaidArmy(id)) && world.Counties.Contains(a.Location) && a.Men > 0;
+                    && (world.Wars.IsAtWar(a.Owner) || world.Wars.Ext.IsAutonomous(id)) && world.Counties.Contains(a.Location) && a.Men > 0;
                 if (!valid)
                 {
                     Mobilization.Disband(world, id);
