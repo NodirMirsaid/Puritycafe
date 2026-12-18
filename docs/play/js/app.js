@@ -498,7 +498,7 @@ async function showWindow() {
   box.dataset.kind = e.kind;
   box.hidden = false;
   box.scrollTop = 0;
-  S.tapGuard = performance.now(); // второй тап двойного касания не должен попасть в только что открытое окно
+  if (e.user) S.tapGuard = performance.now(); // второй тап двойного касания не должен попасть в только что открытое им окно
   $('#scrim').hidden = false;
   mk.illuminate(box).catch(() => {});
   countWindow(e);
@@ -912,7 +912,8 @@ function bindUi() {
     if (!f) return;
     e.preventDefault();
     // двойное касание: второй тап в течение 350 мс после открытия/закрытия окна — не по новой кнопке под пальцем
-    if (S.tapGuard && performance.now() - S.tapGuard < 350 && (el.closest('#window') || el.closest('#sheet'))) return;
+    // (только настоящие касания: программный click() автоигры и проверок не задерживается)
+    if (e.isTrusted && S.tapGuard && performance.now() - S.tapGuard < 350 && (el.closest('#window') || el.closest('#sheet'))) return;
     el.dataset.busy = '1';
     try { await f({ ...el.dataset }, el); } catch (err) { fatal(err); } finally { delete el.dataset.busy; }
   });
