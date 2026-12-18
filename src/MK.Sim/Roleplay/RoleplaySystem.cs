@@ -337,7 +337,7 @@ namespace MK.Sim.Roleplay
             s.Reign.MemoryOfPredecessor = true;
 
             // Schemes of the dead close; secrets he knew pass as knowledge; hooks do not.
-            s.Schemes.RemoveAll(x => x.Owner == old);
+            s.Schemes.RemoveAll(x => x.Owner == old || x.Target == old);
             foreach (SecretRow sec in s.Secrets)
             {
                 if (sec.IsKnownBy(old))
