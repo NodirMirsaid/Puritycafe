@@ -18,6 +18,7 @@
     "S24: страница правителя",
     "S22: «Теперь вы — Альфред»",
     "S23: Зарок нового правителя",
+    "S24: памятные дела двух правлений",
     "игра: «Начать правление» → «Ваш правитель»"
   ],
   "shots": [
@@ -61,10 +62,11 @@
     "38-who-now-court.png",
     "39-vow-alfred.png",
     "40-sheet-alfred-ruler.png",
-    "41-hud-alfred.png",
-    "42-game-intro.png",
-    "43-game-hud.png",
-    "44-game-sheet.png"
+    "41-annals-deeds-871.png",
+    "42-hud-alfred.png",
+    "43-game-intro.png",
+    "44-game-hud.png",
+    "45-game-sheet.png"
   ],
   "errors": []
 }

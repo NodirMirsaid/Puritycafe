@@ -240,6 +240,11 @@ const log = (...a) => console.log('[check-rp]', ...a);
     await expect('[data-screen="S9R"] .rp-vowcard');
     await shot('sheet-alfred-ruler');
     await closeAll();
+    await rp(() => window.RP.openAnnals({ tab: 'deeds' }));
+    await expect('.rp-deedsec');
+    step('S24: памятные дела двух правлений');
+    await shot('annals-deeds-871');
+    await closeAll();
     await shot('hud-alfred');
   } catch (e) {
     errors.push('step failed: ' + (e.stack || e.message));

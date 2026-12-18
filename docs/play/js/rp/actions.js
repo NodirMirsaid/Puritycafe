@@ -51,7 +51,7 @@ export async function openActions(rp, target, { focus, self = false } = {}) {
         a.cooldownRu ? h('span', {}, icon('hourglass', 'mk-i--16'), a.cooldownRu) : null,
         !a.available ? h('span', { class: 'rp-act__why' }, a.whyRu) : null),
       a.available && f && f.reasons && f.reasons.length && f.verdict !== 'free' ? h('span', { class: 'rp-act__reasons' },
-        f.reasons.slice(0, 3).map((r) => h('span', { class: r.v > 0 ? 'mk-good' : r.v < 0 ? 'mk-bad' : '' }, r.textRu + (r.v ? ' ' + signed(r.v) : '')))) : null,
+        f.reasons.slice(0, 3).map((r) => h('span', { class: r.v > 0 ? 'mk-good' : r.v < 0 ? 'mk-bad' : '' }, r.textRu + (r.v && !/[+−-]\d+$/.test(r.textRu) ? ' ' + signed(r.v) : '')))) : null,
       (a.mark || (f && f.marks && f.marks[0])) ? h('span', { class: 'rp-act__mark' }, markSeal(a.mark || f.marks[0], { size: 24 }),
         h('i', {}, (a.mark || f.marks[0]).innerRu)) : null);
     if (a.available) row.addEventListener('click', () => openConfirm(rp, { a, f, c, me, target }));

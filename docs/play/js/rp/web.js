@@ -95,7 +95,7 @@ export async function openWeb(rp, id) {
     const items = list.filter((n) => flt === 'all' || cat(n) === flt).sort((a, b) => Math.abs(b.opinion ?? b.bond?.opinion ?? 0) - Math.abs(a.opinion ?? a.bond?.opinion ?? 0) || (a.p.id < b.p.id ? -1 : 1));
     rows.replaceChildren(...items.map((n) => h('li', {}, h('button', { class: 'rp-bond', type: 'button', onclick: () => rp.openCharacter(n.p.id) },
       portrait(n.p, { size: 'xs', round: true }),
-      h('span', { class: 'rp-bond__text' }, h('b', {}, n.p.name), h('small', {}, n.bond ? n.bond.labelRu : n.tag || n.p.rankRu)),
+      h('span', { class: 'rp-bond__text' }, h('b', {}, n.p.name), h('small', {}, n.bond ? n.bond.labelRu : n.p.rankRu)),
       n.bond ? warmthTag(n.bond.warmth, n.bond.warmthRu) : n.tag ? h('span', { class: 'rp-bond__tag' }, n.tag) : null,
       (n.opinion ?? n.bond?.opinion) != null ? h('span', { class: `rp-bond__op ${(n.opinion ?? n.bond.opinion) > 10 ? 'mk-good' : (n.opinion ?? n.bond.opinion) < -10 ? 'mk-bad' : ''}` }, signed(n.opinion ?? n.bond.opinion)) : null))));
     if (!items.length) rows.append(h('li', { class: 'rp-note' }, 'Никого'));

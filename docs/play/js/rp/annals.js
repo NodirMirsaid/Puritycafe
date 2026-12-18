@@ -46,6 +46,21 @@ function rulerPage(q, rp) {
 export async function openAnnals(rp, { tab = 'annals' } = {}) {
   const api = rp.api;
   const [annals, page] = await Promise.all([api.query('rp.annals', {}), api.query('rp.ruler_page', {})]);
+  // Памятные дела: по одному развороту на правителя рода — прежние и нынешний (18 §11.4)
+  const me = await api.query('rp.character', {});
+  const rulers = [];
+  if (page && page.person) rulers.push(page.person);
+  if (me && me.person && !rulers.some((r) => r.id === me.person.id)) rulers.push(me.person);
+  const deeds = await Promise.all(rulers.map((r) => api.query('rp.memorable_deeds', { character: (r.id || '').split('@')[0] })));
+  const deedsPage = h('div', { class: 'rp-book__page' }, h('h3', { class: 'rp-rulerpage__name' }, 'Памятные дела рода'),
+    h('p', { class: 'rp-rulerpage__reign' }, 'Три дела каждого правителя — то, что род запомнит'),
+    ...rulers.map((r, i) => h('section', { class: 'rp-deedsec' },
+      h('h4', { class: 'rp-deedsec__who' }, portrait(r, { size: 'xs', round: true }), h('span', {}, r.name), r.alive === false ? h('small', {}, '†') : h('small', {}, 'правит')),
+      (deeds[i] && deeds[i].deeds && deeds[i].deeds.length) ? h('ol', { class: 'rp-deeds rp-deeds--big' }, deeds[i].deeds.map((d) => h('li', {},
+        h('span', { class: 'rp-deeds__y' }, d.dateRu), h('span', { class: 'rp-deeds__t' }, d.textRu),
+        d.asHistory === true ? h('span', { class: 'rp-deeds__m is-as' }, 'как было') : d.asHistory === false ? h('span', { class: 'rp-deeds__m is-else' }, 'иначе') : h('span', { class: 'rp-deeds__m' }, 'по выбору'))))
+        : h('p', { class: 'rp-note' }, 'Страница ещё пуста: дела впишут, когда правление окончится'))),
+    mk.plate('tail-knot', { format: 'tail' }));
   let close;
   const body = h('div', { class: 'rp-book__body' });
   const tabs = h('div', { class: 'mk-tabs rp-tabs rp-book__tabs', role: 'tablist' });
@@ -55,9 +70,7 @@ export async function openAnnals(rp, { tab = 'annals' } = {}) {
     tabs.replaceChildren(...TABS.map(([id, t]) => h('button', { class: `mk-tab${id === k ? ' is-active' : ''}`, type: 'button', role: 'tab', onclick: () => show(id) }, t)));
     if (k === 'annals') body.replaceChildren(annalsPage(annals));
     else if (k === 'rulers') body.replaceChildren(page && !page.error ? rulerPage(page, rp) : h('p', { class: 'rp-note' }, 'Страница правителя появится, когда его правление окончится'));
-    else body.replaceChildren(h('div', { class: 'rp-book__page' }, h('h3', { class: 'rp-rulerpage__name' }, 'Памятные дела рода'),
-      h('ol', { class: 'rp-deeds rp-deeds--big' }, ((page && page.deeds) || []).map((d) => h('li', {}, h('span', { class: 'rp-deeds__y' }, d.dateRu),
-        h('span', { class: 'rp-deeds__t' }, (page.person ? page.person.name + ': ' : '') + d.textRu.charAt(0).toLowerCase() + d.textRu.slice(1)))))));
+    else body.replaceChildren(deedsPage);
     mk.illuminate(body);
     body.scrollTop = 0;
   };
