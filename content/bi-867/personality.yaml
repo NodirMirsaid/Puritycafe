@@ -829,3 +829,392 @@
       sources:
         - { src: src.asc, locus: "s.a. 893" }
   review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+# ================================================================ личности: церковь и учёные
+
+- id: pers.ealhstan
+  character: ch.ealhstan
+  traits:
+    - { trait: tr.bold, depth: 2, basis: source, note_ru: "Епископ ведёт войско на данов у Паррета (845)" }
+    - { trait: tr.sly, depth: 1, basis: inference, note_ru: "Многие считали его зачинщиком заговора против Этельвульфа (856)" }
+    - { trait: tr.haughty, depth: 1, basis: inference, note_ru: "Полвека на кафедре, вершитель дел королевства" }
+  trait_basis_ru: "Хроника показывает епископа Шерборна во главе войска против данов; Ассер передаёт слух, что именно он с элдорменом Эанвульфом задумал лишить Этельвульфа трона в пользу сына. Он держал кафедру полвека и умер в 867 г."
+  interpretation_ru: "Нравы — интерпретация составителей; Ассер сам оговаривает, что передаёт молву."
+  relations:
+    - { with: ch.aethelred_i, arc: church, tension: 0, from: "0867", basis_ru: "Старейший епископ королевства при молодом короле" }
+    - { with: ch.eanwulf_som, arc: allies, tension: 30, from: "0867", basis_ru: "Сражались вместе у Паррета; названы вместе как зачинщики заговора 856 г." }
+  claims:
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 845" }
+    - field: traits.tr.sly
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 12" }
+    - field: traits.tr.haughty
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+        - { src: src.asser, locus: "гл. 12, 28" }
+    - field: relations.ch.aethelred_i
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+    - field: relations.ch.eanwulf_som
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 845" }
+        - { src: src.asser, locus: "гл. 12" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.heahmund
+  character: ch.heahmund
+  traits:
+    - { trait: tr.bold, depth: 2, basis: inference, note_ru: "Епископ пал в битве при Меретуне" }
+    - { trait: tr.devout, depth: 1, basis: role }
+    - { trait: tr.straight, depth: 1, basis: role }
+  trait_basis_ru: "Епископ Шерборна, преемник Эалхстана, убит в битве при Меретуне в 871 г. — он стоял в строю с королём. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей."
+  relations:
+    - { with: ch.aethelred_i, arc: church, tension: 20, from: "0871", basis_ru: "Епископ в войске короля" }
+  claims:
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: relations.ch.aethelred_i
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.aethelred_abp
+  character: ch.aethelred_abp
+  traits:
+    - { trait: tr.straight, depth: 1, basis: inference, note_ru: "Жалуется папе на посягательства на земли Кентербери" }
+    - { trait: tr.devout, depth: 1, basis: role }
+    - { trait: tr.haughty, depth: 1, basis: role }
+  trait_basis_ru: "Письмо папы Иоанна VIII ободряет архиепископа стоять против короля, который, по его жалобе, ущемляет права Кентербери. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей; мы знаем лишь ответ папы, не саму жалобу."
+  relations:
+    - { with: ch.alfred, arc: church, tension: -20, from: "0877", basis_ru: "Спор о правах церкви Кентербери" }
+  claims:
+    - field: traits.tr.straight
+      reliability: B
+      sources:
+        - { src: src.cs1981, locus: "№ 1–2 [проверить]" }
+        - { src: src.keynes_lapidge1983, locus: "с. 184–185 [проверить]" }
+    - field: relations.ch.alfred
+      reliability: B
+      sources:
+        - { src: src.cs1981, locus: "№ 1–2 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.denewulf
+  character: ch.denewulf
+  traits:
+    - { trait: tr.industrious, depth: 1, basis: role }
+    - { trait: tr.modest, depth: 1, basis: role }
+    - { trait: tr.devout, depth: 1, basis: role }
+  trait_basis_ru: "[ИГРА] Епископ Винчестера с 878/879 г. Поздняя легенда (Вильгельм Мальмсберийский, XII в.) делает его свинопасом, приютившим короля в болотах, — это предание класса C, нравы на нём не основаны и выбраны по роли."
+  interpretation_ru: "Нравы — интерпретация составителей без личных свидетельств."
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Winchester [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.waerferth
+  character: ch.waerferth
+  traits:
+    - { trait: tr.industrious, depth: 2, basis: source, note_ru: "Переводит «Диалоги» Григория по слову короля" }
+    - { trait: tr.devout, depth: 1, basis: inference }
+    - { trait: tr.modest, depth: 1, basis: role }
+  extra:
+    - { trait: tr.edu_book, level: 3, note_ru: "Знаток Писания по Ассеру" }
+    - { trait: tr.bookman, note_ru: "Первый из переводчиков Альфредова круга" }
+  trait_basis_ru: "Ассер называет епископа Вустера сведущим в Писании и пишет, что по повелению короля тот перевёл на английский «Диалоги» Григория — умно и изящно. Скромность — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей по Ассеру."
+  relations:
+    - { with: ch.alfred, arc: patron, tension: 30, from: "0880", basis_ru: "Переводчик по повелению короля" }
+    - { with: ch.aethelred_lord, arc: allies, tension: 30, from: "0889", basis_ru: "Правители Мерсии укрепляют Вустер ради церкви" }
+  claims:
+    - field: traits.tr.industrious
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: traits.tr.devout
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: extra.tr.edu_book
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: extra.tr.bookman
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: relations.ch.aethelred_lord
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 223 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.plegmund
+  character: ch.plegmund
+  traits:
+    - { trait: tr.industrious, depth: 1, basis: inference, note_ru: "Помощник короля в переводах; архиепископ с 890 г." }
+    - { trait: tr.devout, depth: 1, basis: inference }
+    - { trait: tr.solitary, depth: 1, basis: inference, note_ru: "По поздней традиции жил отшельником (класс C)" }
+  extra:
+    - { trait: tr.edu_book, level: 3, note_ru: "Альфред называет его среди своих наставников" }
+  trait_basis_ru: "Ассер называет мерсийца Плегмунда учёным мужем, призванным к королю; Альфред в предисловии к «Пастырскому правилу» благодарит «моего архиепископа Плегмунда». Нелюдимость — из поздней традиции об отшельнике, это допущение."
+  interpretation_ru: "Нравы — интерпретация составителей; предание об отшельничестве — поздняя традиция (класс C)."
+  relations:
+    - { with: ch.alfred, arc: mentor, tension: 30, from: "0885", basis_ru: "Альфред учится у него, переводя Григория" }
+  claims:
+    - field: traits.tr.industrious
+      reliability: A
+      sources:
+        - { src: src.alfred_cp, locus: "предисловие" }
+    - field: traits.tr.devout
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: traits.tr.solitary
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.odnb, locus: "Plegmund [проверить]" }
+    - field: extra.tr.edu_book
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+        - { src: src.alfred_cp, locus: "предисловие" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.alfred_cp, locus: "предисловие" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.asser
+  character: ch.asser
+  traits:
+    - { trait: tr.devout, depth: 1, basis: source, note_ru: "Монах обители святого Давида" }
+    - { trait: tr.industrious, depth: 2, basis: inference, note_ru: "Читает королю, выписывает отрывки, пишет его жизнь" }
+    - { trait: tr.straight, depth: 1, basis: inference, note_ru: "Не оставит свою общину без её согласия" }
+  extra:
+    - { trait: tr.edu_book, level: 4, note_ru: "Учёный, ставший епископом Шерборна" }
+    - { trait: tr.fever, from: "0885", until: "0886", note_ru: "Лихорадка в Винчестере больше года" }
+  trait_basis_ru: "Валлиец, монах святого Давида. На предложение короля остаться при дворе он отвечает, что не может бросить свою общину без её совета, и соглашается делить год пополам. Затем больше года лежит в лихорадке в Винчестере. Он читает королю книги и составляет для него сборник выписок."
+  interpretation_ru: "Нравы — интерпретация составителей по рассказу самого Ассера о себе."
+  relations:
+    - { with: ch.alfred, arc: mentor, tension: 40, from: "0885", basis_ru: "Наставник короля в латыни" }
+  claims:
+    - field: traits.tr.devout
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79" }
+    - field: traits.tr.industrious
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 81, 88–89" }
+    - field: traits.tr.straight
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 79" }
+    - field: extra.tr.edu_book
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77–79" }
+        - { src: src.keynes_lapidge1983, locus: "введение [проверить]" }
+    - field: extra.tr.fever
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79, 88–89" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.grimbald
+  character: ch.grimbald
+  traits:
+    - { trait: tr.devout, depth: 1, basis: source, note_ru: "Ассер: почтенный муж, превосходный певчий" }
+    - { trait: tr.industrious, depth: 1, basis: inference, note_ru: "Помогает королю переводить" }
+    - { trait: tr.modest, depth: 1, basis: role }
+  extra:
+    - { trait: tr.edu_book, level: 3, note_ru: "Учёный из Сен-Бертена" }
+  trait_basis_ru: "Ассер называет Гримбальда почтенным мужем, превосходным певчим, сведущим в Писании; Альфред благодарит «моего мессу-священника Гримбальда» за помощь в переводе. Письмо архиепископа Реймса отпускает его к королю."
+  interpretation_ru: "Нравы — интерпретация составителей."
+  relations:
+    - { with: ch.alfred, arc: mentor, tension: 30, from: "0887", basis_ru: "Один из наставников короля в переводе" }
+  claims:
+    - field: traits.tr.devout
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 78" }
+    - field: traits.tr.industrious
+      reliability: A
+      sources:
+        - { src: src.alfred_cp, locus: "предисловие" }
+    - field: extra.tr.edu_book
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 78" }
+        - { src: src.cs1981, locus: "№ 4 [проверить]" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.alfred_cp, locus: "предисловие" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.john_old_saxon
+  character: ch.john_old_saxon
+  traits:
+    - { trait: tr.bold, depth: 2, basis: source, note_ru: "Отбился от убийц в церкви Этелни" }
+    - { trait: tr.devout, depth: 1, basis: inference }
+    - { trait: tr.industrious, depth: 1, basis: inference, note_ru: "Помогает королю переводить; аббат Этелни" }
+  extra:
+    - { trait: tr.edu_book, level: 3, note_ru: "Учёный из Старой Саксонии" }
+  trait_basis_ru: "Ассер рассказывает, как двое монахов-галлов подослали убийц к аббату Этелни Иоанну, когда тот молился ночью; он, муж смелый и знавший ратное дело, отбивался, пока не сбежались братья. Альфред благодарит его за помощь в переводе."
+  interpretation_ru: "Нравы — интерпретация составителей по Ассеру."
+  relations:
+    - { with: ch.alfred, arc: mentor, tension: 30, from: "0887", basis_ru: "Один из наставников короля в переводе" }
+  claims:
+    - field: traits.tr.bold
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 97" }
+    - field: traits.tr.devout
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 94" }
+    - field: traits.tr.industrious
+      reliability: A
+      sources:
+        - { src: src.alfred_cp, locus: "предисловие" }
+    - field: extra.tr.edu_book
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 78, 94" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.alfred_cp, locus: "предисловие" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+# ================================================================ личности: элдормены Уэссекса
+
+- id: pers.aethelwulf_brk
+  character: ch.aethelwulf_brk
+  traits:
+    - { trait: tr.bold, depth: 2, basis: inference, note_ru: "Победа при Энглфилде и гибель при Рединге через четыре дня" }
+    - { trait: tr.straight, depth: 1, basis: role }
+    - { trait: tr.devout, depth: 1, basis: role }
+  trait_basis_ru: "Элдормен Беркшира разбил отряд данов при Энглфилде, а через несколько дней пал у Рединга. Этельвеард добавляет, что тело его тайно увезли в Мерсию, в Нортвортиг: элдормен был мерсийцем родом. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей."
+  relations:
+    - { with: ch.aethelred_i, arc: liegeman, tension: 30, from: "0867", basis_ru: "Элдормен короля, командир в походе 870–871 гг." }
+  claims:
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 35–36" }
+    - field: relations.ch.aethelred_i
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.aethelweard, locus: "кн. IV, гл. 2 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.wulfhere_wil
+  character: ch.wulfhere_wil
+  traits:
+    - { trait: tr.sly, depth: 1, basis: inference, note_ru: "Ушёл от господина вопреки клятве" }
+    - { trait: tr.timid, depth: 1, basis: inference, note_ru: "Или — расчёт, что Уэссекс погиб" }
+    - { trait: tr.haughty, depth: 1, basis: role }
+  extra:
+    - { trait: tr.oathbreaker, from: "0878", note_ru: "Земли конфискованы за уход от короля" }
+  trait_basis_ru: "Грамота Эдуарда (901 г.) рассказывает, что элдормен Вульфхер без позволения оставил своего господина короля Альфреда и свою страну, нарушив клятву, и потому лишился земель. Уход, по всей вероятности, пришёлся на зиму 878 г."
+  interpretation_ru: "Нравы — интерпретация составителей; мотив ухода неизвестен — страх, расчёт или договор с данами."
+  relations:
+    - { with: ch.alfred, arc: dispossessed, tension: -60, from: "0878", basis_ru: "Конфискация земель за измену" }
+  claims:
+    - field: traits.tr.sly
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 362" }
+        - { src: src.keynes1998, locus: "[проверить]" }
+    - field: traits.tr.timid
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.sawyer1968, locus: "S 362" }
+      note: "Мотив — допущение"
+    - field: extra.tr.oathbreaker
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 362" }
+      note: "Грамота ретроспективна (901 г.); дата ухода 878 г. — вывод историков"
+    - field: relations.ch.alfred
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 362" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.odda_devon
+  character: ch.odda_devon
+  traits:
+    - { trait: tr.bold, depth: 2, basis: inference, note_ru: "Вылазка на рассвете из осаждённой крепости" }
+    - { trait: tr.sly, depth: 1, basis: inference, note_ru: "Ударил первым, пока враг ждал жажды осаждённых" }
+    - { trait: tr.industrious, depth: 1, basis: role }
+  trait_basis_ru: "Ассер пишет, что королевские тэны, запертые без воды в крепости Кинвит, решили не ждать смерти, а ударить на рассвете — и разбили войско, взяв знамя Ворона. Этельвеард называет их вождём элдормена Девона Одду."
+  interpretation_ru: "Нравы — интерпретация составителей; имя вождя даёт лишь Этельвеард (класс B)."
+  relations:
+    - { with: ch.alfred, arc: liegeman, tension: 40, from: "0878", basis_ru: "Держит Девон за короля в худшую зиму" }
+  claims:
+    - field: traits.tr.bold
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 54" }
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+    - field: traits.tr.sly
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 54" }
+    - field: relations.ch.alfred
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.aethelnoth_som
+  character: ch.aethelnoth_som
+  traits:
+    - { trait: tr.straight, depth: 2, basis: inference, note_ru: "Верен королю в лесах Сомерсета" }
+    - { trait: tr.industrious, depth: 1, basis: role }
+    - { trait: tr.bold, depth: 1, basis: role }
+  trait_basis_ru: "Этельвеард пишет, что зимой 878 г. элдормен Сомерсета Этельнот с малым отрядом держался в лесу рядом с королём. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей по одной фразе Этельвеарда."
+  relations:
+    - { with: ch.alfred, arc: liegeman, tension: 50, from: "0878", basis_ru: "С королём в лесах и болотах Сомерсета" }
+  claims:
+    - field: traits.tr.straight
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+    - field: relations.ch.alfred
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
