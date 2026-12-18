@@ -1,0 +1,1185 @@
+# Ролевые эпизоды (rp/history): Альфред после Эдингтона, 878–899, и мятеж Этельвольда (899, игрок — Эдуард).
+# Двор книжников, законы, болезнь, семья, крестники, корабли. Правила и пометки — см. 10_aethelred_867_871.yaml.
+
+- id: ev.p_boundary_treaty
+  kind: historical
+  title_ru: "Граница по Ли и Уотлинг-стрит"
+  text_ru: "Вы и ваш крестник Гутрум со знатью Восточной Англии договариваетесь о мире. Граница пойдёт вверх по Темзе, по Ли до её истока, прямо к Бедфорду и вверх по Узу до Уотлинг-стрит. Осталось главное: во что ценить жизнь англичанина и жизнь дана, если кровь прольётся?"
+  trigger:
+    from: "0879-01-01"
+    until: "0890-06-30"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.guthrum }
+      - { kind: fired, event: ev.p_aller_font_878 }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Одна цена крови для дана и англичанина"
+      hint_ru: "Мир между равными держится дольше"
+      as_history: true
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: thread, with: ch.guthrum, arc: godparent, tension: 15 }
+        - { kind: chronicle, text_ru: "Король и Гутрум установили границу и равную цену крови", weight: 2 }
+    - id: b
+      label_ru: "Кровь англичанина — дороже"
+      hint_ru: "Гордость народа; граница станет натянутой"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.straight, mode: against }]
+      effects:
+        - { kind: prestige, amount: 25 }
+        - { kind: thread, with: ch.guthrum, arc: godparent, tension: -20 }
+    - id: c
+      label_ru: "Торговать лишь через заложников"
+      hint_ru: "Осторожность против доверия"
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.sociable, mode: against }]
+      effects:
+        - { kind: hook, holder: player, over: ch.guthrum, strength: weak, reason_ru: "Заложники за торговлю через границу" }
+        - { kind: gold, amount: -10 }
+  claims:
+    - field: text_ru
+      value: "Договор Альфреда и Гутрума: граница по Темзе, Ли до истока, к Бедфорду, по Узу до Уотлинг-стрит; англичанин и дан оцениваются одинаково — в 8 полумарок золота"
+      reliability: A
+      sources:
+        - { src: src.alfred_guthrum, locus: "пролог, гл. 1–2" }
+        - { src: src.keynes_lapidge1983, locus: "с. 171–172 [проверить]" }
+      note: "Дата договора — между 878 и 890 гг., чаще около 886 г. (класс B)"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_guthrum_dies_890
+  kind: historical
+  title_ru: "Смерть крестника"
+  text_ru: "Из Восточной Англии весть: умер король Гутрум, крещённый Этельстаном, ваш крестник. Двенадцать лет он жил на своей земле и правил ею. Его люди не знают, кому теперь держать слово, данное в Ведморе. Вы помните его в купели — и помните Киппенхам."
+  trigger:
+    from: "0885-01-01"
+    until: "0891-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: dead, character: ch.guthrum }
+      - { kind: fired, event: ev.p_aller_font_878 }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Заказать мессы за душу крестника"
+      hint_ru: "Узы купели сильнее смерти"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.clement, mode: in }]
+      effects:
+        - { kind: piety, amount: 25 }
+        - { kind: discord, amount: 10 }
+    - id: b
+      label_ru: "Послать к его людям напомнить о договоре"
+      hint_ru: "Мир держится словом и вестниками"
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.straight, mode: in }]
+      effects:
+        - { kind: prestige, amount: 15 }
+        - { kind: gold, amount: -15 }
+    - id: c
+      label_ru: "Готовиться к войне: без вождя они слабы"
+      hint_ru: "Случай — но договор есть договор"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.straight, mode: against, weight: big }]
+      effects:
+        - { kind: command, command: raise_army }
+        - { kind: integrity, amount: -5 }
+  claims:
+    - field: text_ru
+      value: "890: умер северный король Гутрум, крестильное имя Этельстан, крестник Альфреда; жил в Восточной Англии и первым поселился там"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 890" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_london_886
+  kind: historical
+  title_ru: "Лондон"
+  text_ru: "Вы заняли Лундене. Все англичане, что не в плену у данов, признали вас королём. Старый римский город в запустении, стены надо поднимать заново. Кому его доверить? Этельред, правитель мерсийцев, — ваш верный человек; Лондон издавна мерсийский. Но тот, кто держит Лондон, держит Темзу."
+  trigger:
+    from: "0886-01-01"
+    until: "0887-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.aethelred_lord }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Доверить Лондон Этельреду Мерсийскому"
+      hint_ru: "Мерсийцы гордятся; верность крепнет"
+      as_history: true
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: thread, with: ch.aethelred_lord, arc: liegeman, tension: 20 }
+        - { kind: memory, holder: ch.aethelred_lord, subject: player, valence: 2, class: eternal, reason_ru: "Король доверил мне Лондон" }
+        - { kind: chronicle, text_ru: "Король занял Лондон и доверил его элдормену Этельреду", weight: 2 }
+    - id: b
+      label_ru: "Поставить своего рива и держать город за собой"
+      hint_ru: "Темза — ваша; Мерсия — обижена"
+      seals: [{ trait: tr.haughty, mode: in }]
+      effects:
+        - { kind: prestige, amount: 30 }
+        - { kind: memory, holder: ch.aethelred_lord, subject: player, valence: -2, class: long, reason_ru: "Король не доверил мне Лондона, хоть город мерсийский" }
+    - id: c
+      label_ru: "Самому поднимать стены и звать людей"
+      hint_ru: "Дорого и долго"
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
+      effects:
+        - { kind: gold, amount: -60 }
+        - { kind: county_modifier, county: scope, modifier: development, amount: 5, months: 60 }
+  claims:
+    - field: text_ru
+      value: "886: Альфред занял Лондон; все англичане, кроме бывших в плену у данов, подчинились ему; он поручил город элдормену Этельреду"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 886" }
+        - { src: src.asser, locus: "гл. 83" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_aethelflaed_wedding
+  kind: historical
+  title_ru: "Дочь — Мерсии"
+  text_ru: "Ваша старшая дочь Этельфлед достигла брачного возраста. Правитель мерсийцев Этельред просит её руки. Брак свяжет Мерсию с вашим домом крепче любой клятвы. Но Этельред вдвое старше, и Мерсия — не Уэссекс: дочь уедет навсегда."
+  trigger:
+    from: "0884-01-01"
+    until: "0890-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: unmarried, character: ch.aethelflaed }
+      - { kind: adult, character: ch.aethelflaed }
+      - { kind: alive, character: ch.aethelred_lord }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Отдать Этельфлед за Этельреда"
+      hint_ru: "Две земли — один дом"
+      as_history: true
+      seals: [{ trait: tr.sly, mode: in }]
+      effects:
+        - { kind: marry, a: ch.aethelflaed, b: ch.aethelred_lord }
+        - { kind: thread, with: ch.aethelred_lord, arc: liegeman, tension: 25 }
+    - id: b
+      label_ru: "Сначала спросить дочь"
+      hint_ru: "Её согласие — её сила в чужой земле"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: marry, a: ch.aethelflaed, b: ch.aethelred_lord }
+        - { kind: memory, holder: ch.aethelflaed, subject: player, valence: 2, class: eternal, reason_ru: "Отец спросил меня, прежде чем отдать в Мерсию" }
+    - id: c
+      label_ru: "Ждать жениха королевской крови из-за моря"
+      hint_ru: "Почёт — и обида Мерсии"
+      seals: [{ trait: tr.haughty, mode: in }]
+      effects:
+        - { kind: prestige, amount: 20 }
+        - { kind: opinion, of: ch.aethelred_lord, amount: -30, years: 10 }
+  claims:
+    - field: text_ru
+      value: "Этельфлед, первенец Альфреда, по достижении брачного возраста выдана за Этельреда, элдормена мерсийцев"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75" }
+    - field: text_ru
+      value: "Дата брака — около 886–887 гг.; разница в возрасте — по оценке дат рождения"
+      reliability: B
+      sources:
+        - { src: src.wainwright1959, locus: "с. 53–55 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Вариант «спросить дочь» — выбор игрока [ИГРА], не утверждение об обычае" }
+
+- id: ev.p_asser_dean_885
+  kind: historical
+  title_ru: "Встреча в Дине"
+  text_ru: "В королевском поместье Дин, в Сассексе, перед вами валлийский монах Ассер из обители святого Давида. Вы просите его остаться при дворе и отдать вам всё своё учение. Он отвечает, что не может оставить общину, которая его вырастила, без её совета. Как вы примете отказ учёного человека?"
+  chain: chn.scholars
+  chain_step: 1
+  trigger:
+    from: "0884-01-01"
+    until: "0887-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.asser }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Согласиться на полгода при дворе и полгода дома"
+      hint_ru: "Наставник — наполовину, но по доброй воле"
+      as_history: true
+      seals: [{ trait: tr.meek, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: thread, with: ch.asser, arc: mentor, tension: 20 }
+        - { kind: memory, holder: ch.asser, subject: player, valence: 2, class: eternal, reason_ru: "Король уважил мою общину и не стал держать меня силой" }
+    - id: b
+      label_ru: "Настаивать: король просит не дважды"
+      hint_ru: "Учёный при дворе — и холодок между вами"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.meek, mode: against }]
+      effects:
+        - { kind: thread, with: ch.asser, arc: mentor, tension: -10 }
+        - { kind: memory, holder: ch.asser, subject: player, valence: -1, class: long, reason_ru: "Король требовал, а не просил" }
+    - id: c
+      label_ru: "Одарить его обители — пусть сами отпустят"
+      hint_ru: "Монастыри в дар; связь на годы"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      effects:
+        - { kind: gold, amount: -50 }
+        - { kind: thread, with: ch.asser, arc: mentor, tension: 30 }
+  claims:
+    - field: text_ru
+      value: "Ассер приглашён к королю, встреча в поместье Дин (Сассекс); король просит его остаться; Ассер просит времени посоветоваться со своими; соглашается делить год"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79" }
+    - field: options
+      value: "c: позднее король отдал Ассеру монастыри Конгрсбери и Банвелл"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 81" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_asser_fever
+  kind: historical
+  title_ru: "Лихорадка в Винчестере"
+  text_ru: "Ассер обещал вернуться через полгода — но не вернулся. Слухи доходят: он слёг в Винчестере, и лихорадка не отпускает его уже год. Ваши письма с вопросами о задержке лежат у его постели. Ждать или искать других учителей?"
+  chain: chn.scholars
+  chain_step: 2
+  trigger:
+    from: "0885-01-01"
+    until: "0888-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: fired, event: ev.p_asser_dean_885 }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Писать и ждать его"
+      hint_ru: "Верность учителю"
+      as_history: true
+      seals: [{ trait: tr.meek, mode: in }, { trait: tr.irascible, mode: against }]
+      effects:
+        - { kind: thread, with: ch.asser, arc: mentor, tension: 15 }
+        - { kind: discord, amount: 5 }
+    - id: b
+      label_ru: "Послать лекарей и дары"
+      hint_ru: "Забота короля дорога больному"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.clement, mode: in }]
+      effects:
+        - { kind: gold, amount: -20 }
+        - { kind: memory, holder: ch.asser, subject: player, valence: 2, class: eternal, reason_ru: "Король прислал мне лекарей, когда я лежал в лихорадке" }
+    - id: c
+      label_ru: "Не ждать: звать других учёных"
+      hint_ru: "Дело не ждёт; учитель обидится"
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.meek, mode: against }]
+      effects:
+        - { kind: trait_xp, trait: tr.industrious, amount: 10 }
+        - { kind: memory, holder: ch.asser, subject: player, valence: -1, class: short, reason_ru: "Король не стал ждать меня" }
+  claims:
+    - field: text_ru
+      value: "Ассер, обещав вернуться через полгода, заболел в Винчестере лихорадкой, длившейся 12 месяцев и неделю; король писал, спрашивая о задержке"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_mercian_scholars
+  kind: historical
+  title_ru: "Учёные из Мерсии"
+  text_ru: "В Уэссексе почти не осталось тех, кто понимает латынь. Из Мерсии к вам пришли учёные мужи: епископ Верферт, Плегмунд и двое священников. Вы можете держать их при себе днём и ночью, чтобы читали вслух, пока у вас есть хоть час, — или поручить им книги, а свои часы оставить войне."
+  chain: chn.scholars
+  chain_step: 3
+  trigger:
+    from: "0880-01-01"
+    until: "0890-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.waerferth }
+      - { kind: alive, character: ch.plegmund }
+      - { kind: fired, event: ev.p_asser_dean_885 }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Пусть читают вслух днём и ночью"
+      hint_ru: "Король учится сам, сквозь боль и дела"
+      as_history: true
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
+      effects:
+        - { kind: trait_xp, trait: tr.industrious, amount: 15 }
+        - { kind: thread, with: ch.plegmund, arc: mentor, tension: 20 }
+    - id: b
+      label_ru: "Поручить Верферту перевести «Диалоги» Григория"
+      hint_ru: "Первая английская книга вашего двора"
+      seals: [{ trait: tr.devout, mode: in }]
+      effects:
+        - { kind: thread, with: ch.waerferth, arc: patron, tension: 25 }
+        - { kind: piety, amount: 20 }
+    - id: c
+      label_ru: "Дать им земли и не отнимать своих часов у войны"
+      hint_ru: "Учёность — дело клира"
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.industrious, mode: against }]
+      effects:
+        - { kind: gold, amount: -30 }
+        - { kind: prestige, amount: 10 }
+  claims:
+    - field: text_ru
+      value: "Король призвал из Мерсии Верферта, епископа Вустера, Плегмунда, священников Этельстана и Вервульфа; они читали ему днём и ночью"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: options
+      value: "b: Верферт по повелению короля перевёл «Диалоги» Григория Великого"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Порядок прибытия учёных (Мерсия раньше Ассера) у Ассера; цепочка допускает любой порядок" }
+
+- id: ev.p_frankish_scholars
+  kind: historical
+  title_ru: "Гримбальд и Иоанн"
+  text_ru: "Своих учителей мало. За морем, в обители Сен-Бертен, живёт священник Гримбальд, превосходный певчий и знаток Писания; в Старой Саксонии — монах Иоанн, острый умом. Чтобы получить Гримбальда, нужно просить архиепископа Реймса — с посольством и дарами. Звать ли чужеземцев к английскому двору?"
+  chain: chn.scholars
+  chain_step: 4
+  trigger:
+    from: "0885-01-01"
+    until: "0890-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: fired, event: ev.p_mercian_scholars }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Послать посольство с дарами в Реймс и Саксонию"
+      hint_ru: "Учёность стоит серебра"
+      as_history: true
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.industrious, mode: in }]
+      effects:
+        - { kind: gold, amount: -50 }
+        - { kind: chronicle, text_ru: "Король пригласил из-за моря Гримбальда и Иоанна", weight: 1 }
+    - id: b
+      label_ru: "Обойтись своими: чужие учат по-чужому"
+      hint_ru: "Казна цела, книг меньше"
+      seals: [{ trait: tr.miserly, mode: in }, { trait: tr.haughty, mode: in }]
+      effects:
+        - { kind: gold, amount: 10 }
+        - { kind: prestige, amount: -5 }
+  claims:
+    - field: text_ru
+      value: "Король пригласил из Галлии Гримбальда, священника и монаха, превосходного певчего, и Иоанна, священника и монаха из Старой Саксонии"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 78" }
+    - field: text_ru
+      value: "Письмо архиепископа Реймса Фулька Альфреду отпускает Гримбальда"
+      reliability: A
+      sources:
+        - { src: src.cs1981, locus: "№ 4 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_martinmas_887
+  kind: historical
+  title_ru: "День святого Мартина"
+  text_ru: "Вы с Ассером беседуете в покоях; он читает вам отрывок, и вы просите записать его в книжечку, что носите за пазухой, — среди псалмов и молитв. Места нет. Ассер предлагает завести новую тетрадь. В тот же день, сам того не ожидая, вы начинаете читать по-латыни — и переводить."
+  chain: chn.scholars
+  chain_step: 5
+  trigger:
+    from: "0887-11-01"
+    until: "0889-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: fired, event: ev.p_asser_dean_885 }
+      - { kind: alive, character: ch.asser }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Завести новую тетрадь и читать самому"
+      hint_ru: "Король-книжник"
+      as_history: true
+      seals: [{ trait: tr.industrious, mode: in, weight: big }, { trait: tr.idle, mode: against }]
+      effects:
+        - { kind: add_trait, who: player, trait: tr.bookman }
+        - { kind: thread, with: ch.asser, arc: mentor, tension: 20 }
+        - { kind: chronicle, text_ru: "В день святого Мартина король начал читать и переводить с латыни", weight: 3 }
+    - id: b
+      label_ru: "Пусть читают клирики, а король слушает"
+      hint_ru: "Меньше трудов, меньше книг"
+      seals: [{ trait: tr.idle, mode: in }, { trait: tr.industrious, mode: against }]
+      effects:
+        - { kind: discord, amount: -10 }
+        - { kind: prestige, amount: -5 }
+  claims:
+    - field: text_ru
+      value: "887, день святого Мартина: Ассер читает королю отрывок; тот просит записать его в книжечку с псалмами и молитвами; места нет — начинают новую тетрадь; в тот же день король начал читать по-латыни и переводить"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 87–89" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_pastoral_care
+  kind: historical
+  title_ru: "Книга и указка"
+  text_ru: "Ваш перевод «Пастырского правила» готов. В предисловии вы вспоминаете, как мало к югу от Хамбера осталось людей, понимающих службу. Теперь каждая кафедра получит книгу и при ней указку ценой в пятьдесят манкусов. А свободнорождённых юношей, у кого есть средства, надо учить читать по-английски. С чего начать?"
+  trigger:
+    from: "0889-01-01"
+    until: "0899-10-25"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: has_trait, who: player, trait: tr.bookman }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Разослать книгу с драгоценной указкой каждому епископу"
+      hint_ru: "Дорого; память о короле в каждой кафедре"
+      as_history: true
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.devout, mode: in }]
+      effects:
+        - { kind: gold, amount: -60 }
+        - { kind: piety, amount: 30 }
+        - { kind: vow, vow: bookman }
+    - id: b
+      label_ru: "Сначала школа для свободнорождённых юношей"
+      hint_ru: "Грамотные люди нужнее дорогих книг"
+      seals: [{ trait: tr.industrious, mode: in }]
+      effects:
+        - { kind: gold, amount: -40 }
+        - { kind: county_modifier, county: capital, modifier: development, amount: 5, months: 120 }
+    - id: c
+      label_ru: "Учить только клир — и только латыни"
+      hint_ru: "Старый порядок; книги на родном языке подождут"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.industrious, mode: against }]
+      effects:
+        - { kind: piety, amount: 10 }
+        - { kind: discord, amount: 10 }
+  claims:
+    - field: text_ru
+      value: "Предисловие Альфреда к «Пастырскому правилу»: упадок учёности (мало кто к югу от Хамбера понимал службу); по книге с указкой (æstel) в 50 манкусов каждой кафедре; свободнорождённых юношей учить читать по-английски"
+      reliability: A
+      sources:
+        - { src: src.alfred_cp, locus: "предисловие" }
+        - { src: src.keynes_lapidge1983, locus: "с. 124–126 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Сетования предисловия — риторика; степень упадка учёности спорна (Пратт)" }
+
+- id: ev.p_domboc
+  kind: historical
+  title_ru: "Книга законов"
+  text_ru: "Перед вами законы предков: Ине Уэссекского, Оффы Мерсийского, Этельберхта Кентского. Витан ждёт: король хочет новый свод. Можно собрать из старого то, что нравится, отвергнуть остальное с советом мудрых и не дерзнуть прибавить много своего — ведь неизвестно, понравится ли новое тем, кто придёт после."
+  trigger:
+    from: "0885-01-01"
+    until: "0899-10-25"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: at_peace }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Отобрать из старых законов с советом витана, своего — мало"
+      hint_ru: "Законник, который не ставит себя выше отцов"
+      as_history: true
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.straight, mode: in }]
+      effects:
+        - { kind: vow, vow: lawgiver }
+        - { kind: prestige, amount: 30 }
+        - { kind: chronicle, text_ru: "Король составил книгу законов из законов предков", weight: 3 }
+    - id: b
+      label_ru: "Писать новые законы от своего имени"
+      hint_ru: "Ваш закон — ваша воля"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      effects:
+        - { kind: prestige, amount: 50 }
+        - { kind: discord, amount: 10 }
+    - id: c
+      label_ru: "Начать свод с закона Моисея и заповеди Христа"
+      hint_ru: "Закон земной — под законом небесным"
+      seals: [{ trait: tr.devout, mode: in }]
+      effects:
+        - { kind: piety, amount: 40 }
+  claims:
+    - field: text_ru
+      value: "Пролог к законам Альфреда: король собрал законы предков, что ему нравились, отверг другие с советом своих советников, не дерзнул записать много своего; использованы законы Ине, Оффы и Этельберхта"
+      reliability: A
+      sources:
+        - { src: src.alfred_laws, locus: "введение, гл. 49.9" }
+    - field: options
+      value: "c: пролог открывается законом Моисея и апостольским посланием"
+      reliability: A
+      sources:
+        - { src: src.alfred_laws, locus: "введение, гл. 1–49" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Варианты a и c оба отражают состав свода; «как было» отмечен a" }
+
+- id: ev.p_unlettered_judges
+  kind: historical
+  title_ru: "Неграмотные судьи"
+  text_ru: "Вы снова разбираете жалобу на приговор. Судил {a}, человек старый и не знающий грамоты, — и судил, по всему, неправедно. Король может велеть ему: или учись мудрости, или оставь должность. Говорят, иные старики после такого слова садятся за азбуку вместе с сыновьями."
+  actors:
+    - { key: a, role: ealdorman, min_age: 40 }
+  trigger:
+    from: "0880-01-01"
+    until: "0899-10-25"
+    chance_pct: 20
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Учись или оставь должность"
+      hint_ru: "Строго — но суд станет праведнее"
+      as_history: true
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.straight, mode: in }]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -1, class: long, reason_ru: "Король при всех назвал меня неучем" }
+        - { kind: county_modifier, county: capital, modifier: control, amount: 5, months: 60 }
+    - id: b
+      label_ru: "Оставить старика в покое"
+      hint_ru: "Милость к заслуженному; неправда останется"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.straight, mode: against }]
+      effects:
+        - { kind: opinion, of: a, amount: 20, years: 10 }
+        - { kind: discord, amount: 10 }
+    - id: c
+      label_ru: "Снять его немедля"
+      hint_ru: "Гнев короля — урок для прочих"
+      seals: [{ trait: tr.irascible, mode: in }, { trait: tr.clement, mode: against }]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -3, class: eternal, reason_ru: "Король отнял у меня должность в гневе" }
+        - { kind: prestige, amount: 15 }
+  claims:
+    - field: text_ru
+      value: "Король разбирал приговоры элдорменов и ривов; неграмотным велел учиться мудрости или оставить должность; многие старики стали учиться грамоте"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 106" }
+      note: "Конкретный судья не назван: действующее лицо — реальный элдормен двора, выбранный движком"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_horn_lantern
+  kind: historical
+  title_ru: "Свечи и роговой фонарь"
+  text_ru: "Вы обещали Богу половину своих дней и ночей — но как измерить время, если солнце скрыто тучами? Капеллан предлагает свечи из воска равного веса: шесть свечей на сутки, каждая горит четыре часа. Сквозняк в церкви гасит пламя — надо обернуть свечу в фонарь из тонкого рога."
+  trigger:
+    from: "0880-01-01"
+    until: "0899-10-25"
+    once: true
+    chance_pct: 30
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: has_trait, who: player, trait: tr.devout }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Мерить день свечами и держать обет"
+      hint_ru: "Порядок в каждом часе"
+      as_history: true
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.industrious, mode: in }]
+      effects:
+        - { kind: piety, amount: 30 }
+        - { kind: trait_xp, trait: tr.devout, amount: 10 }
+    - id: b
+      label_ru: "Довериться колоколу и не мерить себя так строго"
+      hint_ru: "Время для охоты и пира"
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.devout, mode: against }]
+      effects:
+        - { kind: discord, amount: -15 }
+        - { kind: piety, amount: -10 }
+  claims:
+    - field: text_ru
+      value: "Король велел сделать свечи из 72 пеннивейтов воска на шесть свечей, по 12 дюймов, горевших сутки; от сквозняков — фонарь из дерева и тонкого рога"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 103–104" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_half_to_god
+  kind: historical
+  title_ru: "Половина — Богу"
+  text_ru: "Ривы принесли подсчёт годового дохода. Вы задумали разделить всё надвое. Одна половина — миру: воинам и тэнам, мастерам и чужеземцам при дворе. Другая — Богу: бедным, двум новым обителям, школе, церквам Уэссекса и Мерсии. Но бурги и корабли тоже стоят серебра."
+  trigger:
+    from: "0880-01-01"
+    until: "0899-10-25"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: treasury_at_least, amount: 100 }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Разделить надвое — половину Богу"
+      hint_ru: "Обет, а не расчёт"
+      as_history: true
+      seals: [{ trait: tr.devout, mode: in, weight: big }, { trait: tr.openhanded, mode: in }]
+      effects:
+        - { kind: gold, amount: -80 }
+        - { kind: piety, amount: 60 }
+    - id: b
+      label_ru: "Сначала стены и корабли, Богу — что останется"
+      hint_ru: "Земная защита прежде небесной"
+      seals: [{ trait: tr.miserly, mode: in }, { trait: tr.devout, mode: against }]
+      effects:
+        - { kind: county_modifier, county: capital, modifier: control, amount: 5, months: 60 }
+        - { kind: piety, amount: -15 }
+  claims:
+    - field: text_ru
+      value: "Король делил доход на две половины; первую — воинам и тэнам, мастерам, чужеземцам; вторую — бедным, двум монастырям, школе, церквам Уэссекса и Мерсии"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 99–102" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_athelney_plot
+  kind: historical
+  title_ru: "Убийцы в церкви Этелни"
+  text_ru: "Ночью в церкви Этелни двое наёмников напали на аббата Иоанна, пока он молился один. Аббат, сведущий в ратном деле, отбивался, пока не сбежались монахи. Наёмников подослали священник и дьякон из галлов — братья той же обители, затаившие на аббата злобу. Их привели к вам. Каким будет суд короля?"
+  trigger:
+    from: "0888-01-01"
+    until: "0899-10-25"
+    once: true
+    chance_pct: 30
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.john_old_saxon }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Казнить зачинщиков и наёмников"
+      hint_ru: "Кровь в церкви не прощают"
+      as_history: true
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against, weight: big }]
+      effects:
+        - { kind: memory, holder: ch.john_old_saxon, subject: player, valence: 2, class: eternal, reason_ru: "Король покарал тех, кто хотел моей смерти" }
+        - { kind: prestige, amount: 20 }
+    - id: b
+      label_ru: "Изгнать их за море"
+      hint_ru: "Милость — и живые враги аббата"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.pitiless, mode: against }]
+      effects:
+        - { kind: piety, amount: 15 }
+        - { kind: memory, holder: ch.john_old_saxon, subject: player, valence: -1, class: long, reason_ru: "Король отпустил моих убийц живыми" }
+    - id: c
+      label_ru: "Отдать их на суд епископов"
+      hint_ru: "Церковь судит своих"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.meek, mode: in }]
+      effects:
+        - { kind: piety, amount: 25 }
+        - { kind: thread, with: ch.john_old_saxon, arc: patron, tension: 10 }
+  claims:
+    - field: text_ru
+      value: "В обители Этелни священник и дьякон галльского происхождения подослали двух рабов убить аббата Иоанна в церкви ночью; Иоанн, умевший сражаться, отбивался, пока не прибежали монахи; виновные схвачены и преданы мучениям и позорной смерти"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 94–97" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_shaftesbury
+  kind: historical
+  title_ru: "Обитель для дочери"
+  text_ru: "Ваша дочь Этельгифу хочет посвятить себя Богу. У восточных ворот Шафтсбери можно поставить женскую обитель и дать ей земли, а дочь сделать аббатисой. Знатные дома ждали её руки для своих сыновей. Что решит отец?"
+  trigger:
+    from: "0885-01-01"
+    until: "0899-10-25"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.aethelgifu }
+      - { kind: adult, character: ch.aethelgifu }
+      - { kind: unmarried, character: ch.aethelgifu }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Основать обитель в Шафтсбери; дочь — аббатиса"
+      hint_ru: "Дар Богу — и дочь, оставшаяся рядом"
+      as_history: true
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.openhanded, mode: in }]
+      effects:
+        - { kind: gold, amount: -60 }
+        - { kind: piety, amount: 50 }
+        - { kind: memory, holder: ch.aethelgifu, subject: player, valence: 3, class: eternal, reason_ru: "Отец построил для меня обитель" }
+    - id: b
+      label_ru: "Выдать её замуж ради союза"
+      hint_ru: "Союз с домом знати — и разбитое сердце"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.devout, mode: against, weight: big }]
+      effects:
+        - { kind: prestige, amount: 20 }
+        - { kind: memory, holder: ch.aethelgifu, subject: player, valence: -3, class: eternal, reason_ru: "Отец не пустил меня к Богу" }
+  claims:
+    - field: text_ru
+      value: "Король основал женскую обитель у восточных ворот Шафтсбери, поставил аббатисой дочь Этельгифу и дал обители земли"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 98" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_mothers_book
+  kind: historical
+  title_ru: "Книга матери"
+  text_ru: "Эдуард и Эльфтрит растут при дворе, учат псалмы и саксонские книги, особенно стихи. Вы вспоминаете, как мать однажды показала вам и братьям книгу саксонских песен и обещала её тому, кто первым выучит; вы выучили её с голоса учителя — и получили книгу. Ассер расскажет это так; когда умерла мать и сколько вам было лет, учёные спорят."
+  trigger:
+    from: "0882-01-01"
+    until: "0895-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.edward_elder }
+      - { kind: alive, character: ch.aelfthryth }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Пообещать книгу тому из детей, кто первым выучит"
+      hint_ru: "Материнская игра в новом поколении"
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.openhanded, mode: in }]
+      effects:
+        - { kind: memory, holder: ch.edward_elder, subject: player, valence: 2, class: eternal, reason_ru: "Отец обещал мне книгу, как когда-то ему — его мать" }
+        - { kind: discord, amount: -15 }
+    - id: b
+      label_ru: "Каждый вечер читать стихи вслух всем домом"
+      hint_ru: "Дом, где поют на родном языке"
+      seals: [{ trait: tr.sociable, mode: in }]
+      effects:
+        - { kind: discord, amount: -20 }
+        - { kind: trait_xp, trait: tr.sociable, amount: 10 }
+    - id: c
+      label_ru: "Только псалмы: песни — забава"
+      hint_ru: "Строгость веры"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.sociable, mode: against }]
+      effects:
+        - { kind: piety, amount: 15 }
+        - { kind: memory, holder: ch.edward_elder, subject: player, valence: -1, class: short, reason_ru: "Отец отнял у нас песни" }
+  claims:
+    - field: text_ru
+      value: "Эдуард и Эльфтрит воспитывались при дворе, учили псалмы, саксонские книги и особенно саксонские стихи"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75" }
+    - field: text_ru
+      value: "Мать показала сыновьям книгу саксонских стихов и обещала её тому, кто первым выучит; Альфред выучил с голоса учителя"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 23" }
+        - { src: src.keynes_lapidge1983, locus: "прим. 48 к гл. 23 [проверить]" }
+      note: "Проблема датировки: Осбурх, по-видимому, умерла до 856 г.; эпизод либо из раннего детства, либо Ассер смешал рассказ (Кейнс и Лапидж)"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_falconers
+  kind: historical
+  title_ru: "Сокольничие и псари"
+  text_ru: "Лето, двор в разъездах. Вы с юности любите охоту, и теперь сами учите сокольничих, ловчих и псарей — так же, как ювелиров и мастеров при дворе. Но учёные ждут вас за книгами, а ривы — с жалобами. Как провести этот месяц?"
+  trigger:
+    from: "0872-05-01"
+    until: "0899-10-25"
+    chance_pct: 15
+    cooldown_years: 6
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: season, season: summer }
+      - { kind: at_peace }
+  expires_days: 30
+  default_option: c
+  options:
+    - id: a
+      label_ru: "На охоту — и самому учить ловчих"
+      hint_ru: "Отдых и выучка дружины"
+      only_trait: tr.bold
+      seals: [{ trait: tr.bold, mode: in }]
+      effects:
+        - { kind: discord, amount: -30 }
+        - { kind: health, amount: 5 }
+    - id: b
+      label_ru: "Остаться с мастерами и учёными"
+      hint_ru: "Дело не ждёт"
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
+      effects:
+        - { kind: trait_xp, trait: tr.industrious, amount: 10 }
+        - { kind: discord, amount: 5 }
+    - id: c
+      label_ru: "Отпустить двор отдыхать, а самому разбирать жалобы"
+      hint_ru: "Скучно и праведно"
+      seals: [{ trait: tr.straight, mode: in }]
+      effects:
+        - { kind: county_modifier, county: capital, modifier: control, amount: 3, months: 24 }
+  claims:
+    - field: text_ru
+      value: "Альфред — страстный охотник с юности; учил ювелиров, мастеров, сокольничих, ловчих и псарей"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 22, 76" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Повторяемый эпизод (раз в 6 лет); вариант a — только для Храброго, как пример «Только по нраву»" }
+
+- id: ev.p_haesten_family_893
+  kind: historical
+  title_ru: "Жена и сыновья Хестена"
+  text_ru: "Пока Хестен был в набеге, ваши люди взяли его лагерь у Бенфлита — с добычей, жёнами и детьми. К вам привели жену Хестена и двух его сыновей. Мальчики крещены: одного вы сами держали у купели, другого — Этельред Мерсийский. А их отец уже нарушил клятвы, данные при их крещении."
+  trigger:
+    from: "0892-06-01"
+    until: "0896-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.haesten }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Вернуть их Хестену: крестник — не заложник"
+      hint_ru: "Милость, о которой будут петь, — и враг на свободе"
+      as_history: true
+      seals: [{ trait: tr.clement, mode: in, weight: big }, { trait: tr.devout, mode: in }]
+      effects:
+        - { kind: memory, holder: ch.haesten, subject: player, valence: 2, class: eternal, reason_ru: "Король вернул мне жену и сыновей" }
+        - { kind: piety, amount: 30 }
+        - { kind: chronicle, text_ru: "Король вернул Хестену жену и сыновей ради крестника", weight: 3 }
+    - id: b
+      label_ru: "Держать их заложниками за мир"
+      hint_ru: "Рычаг над вождём, что не держит слова"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.clement, mode: against }]
+      effects:
+        - { kind: hook, holder: player, over: ch.haesten, strength: strong, reason_ru: "Его жена и сыновья у меня" }
+        - { kind: memory, holder: ch.haesten, subject: player, valence: -2, class: eternal, reason_ru: "Король держит мою семью" }
+    - id: c
+      label_ru: "Покарать за нарушенную клятву"
+      hint_ru: "Жестокий урок; священники ужаснутся"
+      seals: [{ trait: tr.pitiless, mode: in, weight: big }, { trait: tr.devout, mode: against, weight: big }]
+      effects:
+        - { kind: prestige, amount: 20 }
+        - { kind: piety, amount: -50 }
+        - { kind: memory, holder: ch.haesten, subject: player, valence: -3, class: eternal, reason_ru: "Король убил мою семью" }
+  claims:
+    - field: text_ru
+      value: "893: англичане взяли укрепление у Бенфлита, добро, женщин и детей; жену и двух сыновей Хестена привели к королю; он вернул их, так как один был его крестником, другой — элдормена Этельреда; крестили их ещё до Бенфлита, когда Хестен дал клятвы и заложников"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 893" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_long_ships_896
+  kind: historical
+  title_ru: "Корабли по своей мысли"
+  text_ru: "Корабли данов с южного берега грабят Уэссекс. Мастера ждут вашего слова: строить по-фризски, как строят все, или по-новому — почти вдвое длиннее, у иных по шестьдесят вёсел, быстрее, устойчивее и выше. Так ещё никто не строил; так видится вам самому."
+  trigger:
+    from: "0895-06-01"
+    until: "0899-10-25"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: coastal_county }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Строить по своей мысли"
+      hint_ru: "Дорого и ново; море покажет"
+      as_history: true
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.modest, mode: against }]
+      effects:
+        - { kind: gold, amount: -100 }
+        - { kind: garrison, county: scope, amount: 150 }
+        - { kind: chronicle, text_ru: "Король велел строить длинные корабли по своему замыслу", weight: 2 }
+    - id: b
+      label_ru: "Строить как фризы — проверенно"
+      hint_ru: "Дешевле и надёжнее"
+      seals: [{ trait: tr.modest, mode: in }]
+      effects:
+        - { kind: gold, amount: -60 }
+        - { kind: garrison, county: scope, amount: 100 }
+    - id: c
+      label_ru: "Держать берег бургами, не морем"
+      hint_ru: "Серебро в казне"
+      seals: [{ trait: tr.timid, mode: in }, { trait: tr.bold, mode: against }]
+      effects:
+        - { kind: garrison, county: capital, amount: 80 }
+  claims:
+    - field: text_ru
+      value: "896: Альфред велел строить длинные корабли против кораблей данов — почти вдвое длиннее, у иных 60 вёсел и больше, быстрее, устойчивее, выше; ни по фризскому, ни по датскому образцу, а как ему казалось полезнее"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 896" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Хроника тут же рассказывает, как новые корабли сели на мель в первом бою — последствие [ИГРА] на усмотрение симуляции" }
+
+- id: ev.p_alfred_will
+  kind: historical
+  title_ru: "Завещание"
+  text_ru: "Вы пишете завещание. Сыновья брата выросли, и до вас доходят слова, что вы обделили их. На собрании в Лангандене вы велели прочесть завещание отца, и витан признал ваше право. Теперь решать, сколько земли получат Этельхельм и Этельвольд, а сколько — ваши дети."
+  trigger:
+    from: "0880-01-01"
+    until: "0888-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.aethelwold_aetheling }
+      - { kind: adult, character: ch.aethelwold_aetheling }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Следовать отцовской воле и решению витана"
+      hint_ru: "Закон на вашей стороне; обида — на их"
+      as_history: true
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.openhanded, mode: against }]
+      effects:
+        - { kind: thread, with: ch.aethelwold_aetheling, arc: dispossessed, tension: -10 }
+        - { kind: memory, holder: ch.aethelwold_aetheling, subject: player, valence: -1, class: eternal, reason_ru: "Дядя отдал нам лишь то, что велел закон" }
+    - id: b
+      label_ru: "Дать племянникам больше, чем велит закон"
+      hint_ru: "Мир в роду ценой земель сыновей"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.clement, mode: in }]
+      effects:
+        - { kind: thread, with: ch.aethelwold_aetheling, arc: dispossessed, tension: 30 }
+        - { kind: memory, holder: ch.aethelwold_aetheling, subject: player, valence: 2, class: eternal, reason_ru: "Дядя был щедрее закона" }
+        - { kind: memory, holder: ch.edward_elder, subject: player, valence: -1, class: long, reason_ru: "Отец отдал часть моего наследства двоюродным братьям" }
+    - id: c
+      label_ru: "Всё своим детям"
+      hint_ru: "Сыновья брата запомнят навсегда"
+      seals: [{ trait: tr.miserly, mode: in }, { trait: tr.straight, mode: against, weight: big }]
+      effects:
+        - { kind: thread, with: ch.aethelwold_aetheling, arc: dispossessed, tension: -40 }
+        - { kind: memory, holder: ch.aethelwold_aetheling, subject: player, valence: -3, class: eternal, reason_ru: "Дядя нарушил уговор Свинбеорга" }
+  claims:
+    - field: text_ru
+      value: "Завещание Альфреда: спор о наследстве; на собрании в Лангандене прочитано завещание короля Этельвульфа, витан подтвердил право Альфреда; земли распределены между его детьми, сыновьями брата и родичами"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+        - { src: src.keynes_lapidge1983, locus: "с. 173–178 [проверить]" }
+      note: "Дата завещания — между 872 и 888 гг. (обычно 879–888); недовольство племянников — вывод из оправдательного тона завещания"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_aethelswith_pavia_888
+  kind: historical
+  title_ru: "Смерть в Павии"
+  text_ru: "С посольством, что везло в Рим дары вашего народа, отправилась и ваша сестра Этельсвит, вдова Бургреда. Весть пришла раньше посольства: она умерла в пути и похоронена в Павии, далеко от Мерсии и от Уэссекса. Вы последний из детей вашего отца."
+  trigger:
+    from: "0888-01-01"
+    until: "0889-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: dead, character: ch.aethelswith }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Оставить её покоиться в Павии; раздать милостыню за её душу"
+      hint_ru: "Путь паломницы завершён"
+      as_history: true
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.openhanded, mode: in }]
+      effects:
+        - { kind: gold, amount: -20 }
+        - { kind: piety, amount: 25 }
+        - { kind: discord, amount: 15 }
+    - id: b
+      label_ru: "Послать людей перевезти её домой"
+      hint_ru: "Долгий и дорогой путь"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.sociable, mode: in }]
+      effects:
+        - { kind: gold, amount: -60 }
+        - { kind: prestige, amount: 15 }
+        - { kind: discord, amount: 5 }
+  claims:
+    - field: text_ru
+      value: "888: элдормен Беокка повёз в Рим дары западных саксов и короля Альфреда; королева Этельсвит, сестра короля, умерла в пути и похоронена в Павии"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 888" }
+    - field: text_ru
+      value: "Все братья Альфреда умерли раньше (858–871)"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 858, 860, 866, 871" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_cross_from_rome
+  kind: historical
+  title_ru: "Частица Креста"
+  text_ru: "Из Рима вернулись ваши люди. Папа Марин по вашей просьбе освободил от податей английский квартал в Риме и прислал вам дар — частицу древа Креста Господня. Народ ждёт у ворот. Святыня может пройти по улицам в торжественном шествии — или лечь в королевскую молельню."
+  trigger:
+    from: "0883-01-01"
+    until: "0886-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Торжественное шествие через город"
+      hint_ru: "Народ увидит святыню своими глазами"
+      as_history: true
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.sociable, mode: in }]
+      effects:
+        - { kind: piety, amount: 40 }
+        - { kind: prestige, amount: 20 }
+    - id: b
+      label_ru: "Хранить в молельне для тихой молитвы"
+      hint_ru: "Святыня — не зрелище"
+      seals: [{ trait: tr.solitary, mode: in }, { trait: tr.modest, mode: in }]
+      effects:
+        - { kind: piety, amount: 30 }
+        - { kind: discord, amount: -20 }
+  claims:
+    - field: text_ru
+      value: "Папа Марин освободил английскую школу в Риме от податей по просьбе Альфреда и прислал ему частицу Креста"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 885 [проверить: 883 в части списков]" }
+        - { src: src.asser, locus: "гл. 71" }
+      note: "Шествие или молельня — выбор [ИГРА]; где хранилась святыня, неизвестно — «как было» помечено условно для a (B)"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_new_archbishop_890
+  kind: historical
+  title_ru: "Новый архиепископ"
+  text_ru: "Архиепископ Этельред умер, и Кентербери без пастыря уже второй год. Ваш наставник Плегмунд, мерсиец, учёный и строгий к себе, — первый, кого вы назовёте. Но кентские клирики хотят своего, а знать Уэссекса — западного сакса."
+  trigger:
+    from: "0888-06-01"
+    until: "0891-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: dead, character: ch.aethelred_abp }
+      - { kind: alive, character: ch.plegmund }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Поставить Плегмунда"
+      hint_ru: "Учитель на первой кафедре королевства"
+      as_history: true
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.straight, mode: in }]
+      effects:
+        - { kind: thread, with: ch.plegmund, arc: mentor, tension: 20 }
+        - { kind: memory, holder: ch.plegmund, subject: player, valence: 2, class: eternal, reason_ru: "Король поставил меня архиепископом" }
+    - id: b
+      label_ru: "Уступить кентским клирикам"
+      hint_ru: "Кент доволен; учитель задет"
+      seals: [{ trait: tr.meek, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: piety, amount: 10 }
+        - { kind: memory, holder: ch.plegmund, subject: player, valence: -1, class: short, reason_ru: "Король не отстоял меня перед Кентом" }
+  claims:
+    - field: text_ru
+      value: "888: умер архиепископ Этельред; 890: архиепископом избран Плегмунд"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 888, 890" }
+    - field: text_ru
+      value: "Плегмунд — мерсиец, учёный, призванный ко двору; Альфред называет его своим архиепископом и наставником"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+        - { src: src.alfred_cp, locus: "предисловие" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Позиции кентских клириков и знати — обобщённая ситуация [ИГРА], никто не назван" }
+
+- id: ev.p_pain_returns
+  kind: historical
+  title_ru: "Боль возвращается"
+  text_ru: "Утром боль пришла снова — та, что впервые свалила вас на свадебном пиру. Иногда она отпускает на недели, иногда не даёт ни часа покоя. Ассер напишет, что вы терпели её с двадцатого года жизни и до сорок пятого. Сегодня ждут послы, судьи и учёные."
+  trigger:
+    from: "0869-01-01"
+    until: "0899-10-25"
+    chance_pct: 10
+    cooldown_years: 4
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: has_trait, who: player, trait: tr.hidden_ailment }
+  expires_days: 20
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Принять всех, превозмогая боль"
+      hint_ru: "Дело не ждёт; тело ответит"
+      as_history: true
+      seals: [{ trait: tr.industrious, mode: in, weight: big }, { trait: tr.idle, mode: against }]
+      effects:
+        - { kind: health, amount: -10 }
+        - { kind: prestige, amount: 15 }
+        - { kind: discord, amount: 15 }
+    - id: b
+      label_ru: "Затвориться и молиться"
+      hint_ru: "Молитва — его старое лекарство"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.industrious, mode: against }]
+      effects:
+        - { kind: piety, amount: 20 }
+        - { kind: discord, amount: -15 }
+    - id: c
+      label_ru: "Передать дела сыну на этот сезон"
+      hint_ru: "Наследник учится править"
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: memory, holder: ch.edward_elder, subject: player, valence: 1, class: long, reason_ru: "Отец доверил мне двор, когда его свалила болезнь" }
+        - { kind: health, amount: 5 }
+  claims:
+    - field: text_ru
+      value: "Недуг, поразивший Альфреда на свадебном пиру, мучил его с 20-го до 45-го года; порой не давал ни часа покоя"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 74" }
+      note: "Возраст «до 45-го» — время написания Ассера (893); дальнейшее неизвестно"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_wimborne_899
+  kind: historical
+  title_ru: "Жить или умереть в Уимборне"
+  text_ru: "Отец умер, и вы — король. Двоюродный брат Этельвольд без позволения захватил Уимборн, где лежит его отец, и Твинхем. Ворота заперты, и он объявил, что там будет жить или умрёт. Вы стоите с фирдом в Бэдбери, в нескольких милях. Штурмовать город, где покоится прежний король?"
+  trigger:
+    from: "0899-10-26"
+    until: "0900-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.edward_elder }
+      - { kind: alive, character: ch.aethelwold_aetheling }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Стоять у Бэдбери и ждать"
+      hint_ru: "Он может уйти — и уйдёт к данам"
+      as_history: true
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.devout, mode: in }]
+      effects:
+        - { kind: thread, with: ch.aethelwold_aetheling, arc: rivals, tension: -10 }
+        - { kind: chronicle, text_ru: "Этельвольд ночью бежал из Уимборна к данам Нортумбрии", weight: 3 }
+    - id: b
+      label_ru: "Штурмовать Уимборн"
+      hint_ru: "Кровь у могилы дяди"
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.devout, mode: against, weight: big }]
+      effects:
+        - { kind: command, command: siege_assault }
+        - { kind: piety, amount: -30 }
+        - { kind: memory, holder: ch.aethelwold_aetheling, subject: player, valence: -3, class: eternal, reason_ru: "Он пролил кровь у могилы моего отца" }
+    - id: c
+      label_ru: "Предложить ему земли за мир"
+      hint_ru: "Мир в роду — или слабость короля"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.meek, mode: in }]
+      effects:
+        - { kind: gold, amount: -50 }
+        - { kind: thread, with: ch.aethelwold_aetheling, arc: rivals, tension: 25 }
+        - { kind: prestige, amount: -20 }
+  claims:
+    - field: text_ru
+      value: "899/900: Этельвольд, сын брата Альфреда, без позволения короля и витана захватил Уимборн и Твинхем; король Эдуард с войском стал у Бэдбери; Этельвольд запер ворота, сказав, что будет жить или умрёт там, но ночью бежал к войску в Нортумбрию; женщину, уведённую им из монастыря, схватили"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 900 [899]" }
+    - field: text_ru
+      value: "Этельред I похоронен в Уимборне"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
