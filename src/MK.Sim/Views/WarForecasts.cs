@@ -1,0 +1,445 @@
+using System;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim.Balance;
+using MK.Sim.State;
+using MK.Sim.War;
+
+namespace MK.Sim.Views
+{
+    /// <summary>Battle forecast (05 §14.6, 16 §2.5): the battle formula without the random factor.</summary>
+    public readonly struct BattleForecastView
+    {
+        /// <summary>Creates a forecast.</summary>
+        public BattleForecastView(Fx chance, int ownMen, int enemyMen, int ownAdvantage, int enemyAdvantage, bool raid)
+        {
+            Chance = chance;
+            Band = WarMath.ForecastOf(chance);
+            OwnMen = ownMen;
+            EnemyMen = enemyMen;
+            OwnAdvantage = ownAdvantage;
+            EnemyAdvantage = enemyAdvantage;
+            Raid = raid;
+        }
+
+        /// <summary>Win chance of the attacking side.</summary>
+        public Fx Chance { get; }
+
+        /// <summary>Band of the chance.</summary>
+        public Forecast Band { get; }
+
+        /// <summary>Men of the attacking side.</summary>
+        public int OwnMen { get; }
+
+        /// <summary>Men of the defending side.</summary>
+        public int EnemyMen { get; }
+
+        /// <summary>Advantage of the attacking side.</summary>
+        public int OwnAdvantage { get; }
+
+        /// <summary>Advantage of the defending side.</summary>
+        public int EnemyAdvantage { get; }
+
+        /// <summary>True when the enemy is a raid (no war needed).</summary>
+        public bool Raid { get; }
+
+        /// <summary>The band in words.</summary>
+        public string LabelRu => WarForecasts.BandRu(Band);
+    }
+
+    /// <summary>Siege forecast (16 §2.6): days left, stores, breach, and the three ways of the fork.</summary>
+    public readonly struct SiegeForecastView
+    {
+        /// <summary>Creates a forecast.</summary>
+        public SiegeForecastView(CountyId county, Fx fortU, Fx progress, int daysLeft, int supplies, bool breach, int garrison, int besiegers, Fx assaultChance, bool assaultAllowed, Fx bribeCost, bool atFork)
+        {
+            County = county;
+            FortU = fortU;
+            Progress = progress;
+            DaysLeft = daysLeft;
+            Supplies = supplies;
+            Breach = breach;
+            Garrison = garrison;
+            Besiegers = besiegers;
+            AssaultChance = assaultChance;
+            AssaultAllowed = assaultAllowed;
+            BribeCost = bribeCost;
+            AtFork = atFork;
+        }
+
+        /// <summary>The county.</summary>
+        public CountyId County { get; }
+
+        /// <summary>Strength U of the walls (the burh of the construction stream when wired, else the fort level).</summary>
+        public Fx FortU { get; }
+
+        /// <summary>Progress 0…1.</summary>
+        public Fx Progress { get; }
+
+        /// <summary>«Ждать»: days until the walls fall at the current pace (stores counted).</summary>
+        public int DaysLeft { get; }
+
+        /// <summary>Days of stores left (0 — «голод», the siege goes twice as fast).</summary>
+        public int Supplies { get; }
+
+        /// <summary>A breach is open.</summary>
+        public bool Breach { get; }
+
+        /// <summary>The garrison left after breaches.</summary>
+        public int Garrison { get; }
+
+        /// <summary>Men of the besiegers.</summary>
+        public int Besiegers { get; }
+
+        /// <summary>«Штурм»: chance of the assault.</summary>
+        public Fx AssaultChance { get; }
+
+        /// <summary>The assault is allowed (garrison × ratio men).</summary>
+        public bool AssaultAllowed { get; }
+
+        /// <summary>«Переговоры»: the price of the gate.</summary>
+        public Fx BribeCost { get; }
+
+        /// <summary>The siege waits for the besieger's decision (command 23).</summary>
+        public bool AtFork { get; }
+    }
+
+    /// <summary>«Успеете / не успеете» (16 §2.6.1): the local levy against a raid on the way to a county.</summary>
+    public readonly struct RaidEtaView
+    {
+        /// <summary>Creates a forecast.</summary>
+        public RaidEtaView(ArmyId raid, CountyId target, int raidArrives, int raidLeaves, int levyMen, int levyDays, int raidMen)
+        {
+            Raid = raid;
+            Target = target;
+            RaidArrives = raidArrives;
+            RaidLeaves = raidLeaves;
+            LevyMen = levyMen;
+            LevyDays = levyDays;
+            RaidMen = raidMen;
+        }
+
+        /// <summary>The raid army.</summary>
+        public ArmyId Raid { get; }
+
+        /// <summary>The county it heads for (or pillages).</summary>
+        public CountyId Target { get; }
+
+        /// <summary>Days until the raid reaches the county (0 when there).</summary>
+        public int RaidArrives { get; }
+
+        /// <summary>Days until the raid leaves the county with its loot.</summary>
+        public int RaidLeaves { get; }
+
+        /// <summary>Men of a local levy raised there now (command 37).</summary>
+        public int LevyMen { get; }
+
+        /// <summary>Days for that levy to gather.</summary>
+        public int LevyDays { get; }
+
+        /// <summary>Men of the raid.</summary>
+        public int RaidMen { get; }
+
+        /// <summary>The levy gathers before the raid leaves.</summary>
+        public bool InTime => LevyMen > 0 && LevyDays <= RaidLeaves;
+
+        /// <summary>The levy gathers before the raid comes.</summary>
+        public bool BeforeArrival => LevyMen > 0 && LevyDays <= RaidArrives;
+
+        /// <summary>The verdict in words.</summary>
+        public string LabelRu => !InTime ? "не успеете" : BeforeArrival ? "успеете встретить" : "успеете застать за грабежом";
+    }
+
+    /// <summary>A peace price (16 §2.4): «Мир с войском» or the danegeld, with the will of the other side and the risk.</summary>
+    public readonly struct PeaceQuoteView
+    {
+        /// <summary>Creates a quote.</summary>
+        public PeaceQuoteView(OfferKind kind, Fx price, Fx will, bool affordable, int truceYears, Fx keepChance)
+        {
+            Kind = kind;
+            Price = price;
+            Will = will;
+            Affordable = affordable;
+            TruceYears = truceYears;
+            KeepChance = keepChance;
+        }
+
+        /// <summary>Buy peace in a war, or a danegeld to raiders.</summary>
+        public OfferKind Kind { get; }
+
+        /// <summary>The price.</summary>
+        public Fx Price { get; }
+
+        /// <summary>Will of the other side (≥ 0 — accepts; the danegeld is always taken).</summary>
+        public Fx Will { get; }
+
+        /// <summary>The payer has the gold.</summary>
+        public bool Affordable { get; }
+
+        /// <summary>Years of the truce bought.</summary>
+        public int TruceYears { get; }
+
+        /// <summary>Chance the truce is kept to its end («Ненадёжный мир»).</summary>
+        public Fx KeepChance { get; }
+
+        /// <summary>The other side accepts.</summary>
+        public bool Accepts => Will >= Fx.Zero;
+    }
+
+    /// <summary>
+    /// Read-only forecasts of the attack stream (16 §2): pure functions of the world; they never change state that is
+    /// hashed (the war logic's scratch buffers are not world state).
+    /// </summary>
+    public static class WarForecasts
+    {
+        /// <summary>The band in words (05 §14.6).</summary>
+        public static string BandRu(Forecast band) => band switch
+        {
+            Forecast.SureVictory => "верная победа",
+            Forecast.Victory => "скорее победа",
+            Forecast.Even => "на равных",
+            Forecast.Defeat => "скорее поражение",
+            _ => "разгром",
+        };
+
+        /// <summary>
+        /// Forecast of <paramref name="attacker"/> attacking <paramref name="target"/> where it stands: in a war, both sides'
+        /// armies there; against a raid, the raider's armies there. Null when the two do not fight.
+        /// </summary>
+        public static BattleForecastView? Battle(World world, BalanceTables balance, ArmyId attacker, ArmyId target)
+        {
+            WarRules rules = Rules(world, balance);
+            if (!world.Armies.Contains(attacker) || !world.Armies.Contains(target))
+            {
+                return null;
+            }
+
+            ArmyRow a = world.Armies.Get(attacker);
+            ArmyRow t = world.Armies.Get(target);
+            var mine = new BattleSide();
+            var theirs = new BattleSide();
+            CountyId at = t.Location;
+            WarId war = WarId.None;
+            WarSide defSide = WarSide.Defender;
+            bool raid = AttackQueries.RaidPair(world, attacker, target, out int ri, out ArmyId _);
+            if (raid)
+            {
+                RaidRow r = world.Wars.Ext.Raids[ri];
+                foreach (ArmyId id in world.Armies)
+                {
+                    ArmyRow b = world.Armies.Get(id);
+                    if (!Battles.CanFight(world, b))
+                    {
+                        continue;
+                    }
+
+                    int k = world.Wars.Ext.RaidIndex(id);
+                    bool raider = k >= 0 && world.Wars.Ext.Raids[k].Raider == r.Raider;
+                    bool attackerIsRaid = world.Wars.Ext.RaidIndex(attacker) >= 0;
+                    if (id == attacker || (b.Location == a.Location && b.Owner == a.Owner && attackerIsRaid == raider))
+                    {
+                        Battles.AddArmy(world, mine, id);
+                    }
+                    else if (b.Location == at && (attackerIsRaid ? AttackQueries.RaidHostile(world, r, b) : raider))
+                    {
+                        Battles.AddArmy(world, theirs, id);
+                    }
+                }
+
+                Battles.AddKnights(world, rules, mine);
+                Battles.AddKnights(world, rules, theirs);
+            }
+            else
+            {
+                war = WarQueries.EnemyWar(world, a.Owner, t.Owner);
+                if (war.IsNone)
+                {
+                    return null;
+                }
+
+                WarSide side = world.Wars.DirectSide(war, a.Owner);
+                defSide = WarQueries.Opposite(side);
+                Battles.Gather(world, rules, war, side, a.Location, true, mine);
+                Battles.Gather(world, rules, war, defSide, at, true, theirs);
+            }
+
+            if (mine.Men <= 0 || theirs.Men <= 0)
+            {
+                return new BattleForecastView(mine.Men > 0 ? Fx.One : Fx.Zero, mine.Men, theirs.Men, 0, 0, raid);
+            }
+
+            Battles.Advantages(world, rules, war, at, mine, theirs, defSide, false, out int aa, out int da);
+            Battles.AttackModifiers(world, rules, war, at, mine, theirs, false, ref aa, ref da);
+            return new BattleForecastView(Battles.Chance(rules, mine, theirs, aa, da), mine.Men, theirs.Men, aa, da, raid);
+        }
+
+        /// <summary>Forecast of the siege of <paramref name="county"/>; null when nobody besieges it.</summary>
+        public static SiegeForecastView? Siege(World world, BalanceTables balance, CountyId county)
+        {
+            WarRules rules = Rules(world, balance);
+            if (!world.Counties.Contains(county))
+            {
+                return null;
+            }
+
+            CountyWarRow cw = world.Wars.PeekCounty(county.Index);
+            if (cw.SiegeWar.IsNone || !world.Wars.Wars.Contains(cw.SiegeWar) || !world.Characters.Contains(cw.Besieger))
+            {
+                return null;
+            }
+
+            WarSide side = world.Wars.DirectSide(cw.SiegeWar, cw.Besieger);
+            int men = Sieges.Besiegers(world, cw.SiegeWar, side, county, out bool engines, out CharacterId _, out int martial);
+            Fx u = AttackQueries.FortU(world, rules, county);
+            AttackRules ar = rules.Attacks;
+            int left;
+            if (u <= Fx.Zero)
+            {
+                left = Math.Max(0, (Fx.FromInt(Math.Max(1, ar.OccupyDays)) * (Fx.One - cw.SiegeProgress)).CeilToInt());
+            }
+            else
+            {
+                // Days at the full pace while the stores last, then at the starving pace (× StarveFactor).
+                Fx days = Sieges.SiegeDaysU(rules, u, Math.Max(1, men), engines, martial);
+                Fx rest = Fx.One - cw.SiegeProgress;
+                Fx full = days * rest;
+                if (full <= Fx.FromInt(cw.Supplies))
+                {
+                    left = full.CeilToInt();
+                }
+                else
+                {
+                    Fx done = cw.Supplies > 0 ? Fx.FromInt(cw.Supplies) / days : Fx.Zero;
+                    left = cw.Supplies + ((rest - done) * days / ar.StarveFactor).CeilToInt();
+                }
+            }
+
+            int garrison = Sieges.EffectiveGarrison(world, rules, county);
+            Fx bribe = WarMath.BribeCost(rules, WarQueries.FortLevel(world, rules, county), world.Counties.Get(county).Development);
+            return new SiegeForecastView(county, u, cw.SiegeProgress, Math.Max(0, left), cw.Supplies, cw.Breach, garrison, men,
+                Sieges.AssaultChance(world, rules, county, men), Fx.FromInt(men) >= rules.AssaultRatio * garrison, bribe, cw.ForkReached && !cw.ForkResolved);
+        }
+
+        /// <summary>
+        /// «Успеете / не успеете»: can <paramref name="ruler"/> gather a local levy at the raid's county before the raid
+        /// leaves it? Null when <paramref name="raid"/> is not a raid.
+        /// </summary>
+        public static RaidEtaView? RaidEta(World world, BalanceTables balance, CharacterId ruler, ArmyId raid)
+        {
+            WarRules rules = Rules(world, balance);
+            int i = world.Wars.Ext.RaidIndex(raid);
+            if (i < 0 || !world.Armies.Contains(raid))
+            {
+                return null;
+            }
+
+            RaidRow r = world.Wars.Ext.Raids[i];
+            ArmyRow a = world.Armies.Get(raid);
+            AttackRules ar = rules.Attacks;
+            int arrives;
+            int leaves;
+            switch (r.Phase)
+            {
+                case RaidPhase.Pillaging:
+                    arrives = 0;
+                    leaves = Math.Max(0, r.PillageDays - r.PillageDone) + ar.PackDays;
+                    break;
+                case RaidPhase.Packing:
+                    arrives = 0;
+                    leaves = Math.Max(0, r.Until.Days - world.Date.Days);
+                    break;
+                case RaidPhase.Out:
+                    arrives = TravelDays(world, rules, a.Location, r.Target, a);
+                    leaves = arrives == int.MaxValue ? int.MaxValue : arrives + Math.Max(1, ar.Intent(r.Intent).Days) + ar.PackDays;
+                    break;
+                default:
+                    return new RaidEtaView(raid, r.Target, int.MaxValue, 0, 0, 0, a.Men);
+            }
+
+            WarExt ext = WarExt.Of(world, balance, rules);
+            int men = 0;
+            int levyDays = 0;
+            CharacterId h = WarQueries.CountyHolder(world, r.Target);
+            if (!h.IsNone && WarQueries.TopLiege(world, h) == ruler)
+            {
+                men = ext.LocalLevyMen(world, ruler, r.Target, out levyDays);
+            }
+
+            return new RaidEtaView(raid, r.Target, arrives, leaves, men, levyDays, a.Men);
+        }
+
+        /// <summary>«Мир с войском» (16 §2.4): the price for <paramref name="payer"/> in <paramref name="war"/> and the host's will.</summary>
+        public static PeaceQuoteView? BuyPeace(World world, BalanceTables balance, CharacterId payer, WarId war)
+        {
+            WarRules rules = Rules(world, balance);
+            if (!world.Wars.Wars.Contains(war) || !world.Characters.Contains(payer))
+            {
+                return null;
+            }
+
+            WarExt ext = WarExt.Of(world, balance, rules);
+            Fx price = ext.BuyPeaceCost(world, payer, war);
+            Fx will = ext.BuyPeaceWill(world, war, price);
+            bool gold = world.Rulers.Contains(payer) && world.Rulers.Get(payer).Gold >= price;
+            int years = rules.Attacks.BuyPeaceTruceYears;
+            return new PeaceQuoteView(OfferKind.Peace, price, will, gold, years, KeepChance(rules.Attacks.BreakChancePerMonth, years));
+        }
+
+        /// <summary>The danegeld <paramref name="payer"/> would pay <paramref name="raider"/> (command 30), with the risk it is broken.</summary>
+        public static PeaceQuoteView Danegeld(World world, BalanceTables balance, CharacterId payer, CharacterId raider)
+        {
+            WarRules rules = Rules(world, balance);
+            WarExt ext = WarExt.Of(world, balance, rules);
+            Fx price = ext.DanegeldCost(world, payer, raider);
+            bool gold = world.Rulers.Contains(payer) && world.Rulers.Get(payer).Gold >= price;
+            int years = rules.Ext.DanegeldTruceYears;
+            return new PeaceQuoteView(OfferKind.Danegeld, price, Fx.One, gold, years, KeepChance(rules.Attacks.BreakChancePerMonth, years));
+        }
+
+        // (1 − p)^(12 × years).
+        private static Fx KeepChance(Fx perMonth, int years)
+        {
+            Fx keep = Fx.One;
+            Fx stay = Fx.One - perMonth;
+            for (int m = 0; m < years * 12; m++)
+            {
+                keep *= stay;
+            }
+
+            return keep;
+        }
+
+        private static int TravelDays(World world, WarRules rules, CountyId from, CountyId to, in ArmyRow a)
+        {
+            if (from == to)
+            {
+                return 0;
+            }
+
+            if (world.Adjacency == null)
+            {
+                return int.MaxValue;
+            }
+
+            var pf = new Pathfinder();
+            pf.Run(world.Adjacency, rules.Travel, from);
+            if (!pf.Reachable(to))
+            {
+                return int.MaxValue;
+            }
+
+            Fx d = pf.Distance(to) - a.StepProgress;
+            return Math.Max(0, d.CeilToInt());
+        }
+
+        internal static WarRules Rules(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            return balance.War ?? throw new InvalidOperationException("no war rules in the balance tables");
+        }
+    }
+}

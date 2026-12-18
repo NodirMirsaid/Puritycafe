@@ -329,6 +329,27 @@ namespace MK.Sim.War
             return CardHolds(world, b, s, attacker, c) ? c.Value * (c.Condition == CardCondition.Knights ? Math.Max(1, Math.Min(3, s.Knights.Count)) : 1) : c.Fail;
         }
 
+        /// <summary>
+        /// Read-only preview for the hand view (16 §2.5.2): the advantage <paramref name="card"/> would give the side in
+        /// <paramref name="phase"/> of the battle as it stands now; 0 when the battle is gone.
+        /// </summary>
+        public int CardPreview(World world, int battleId, bool attacker, int phase, sbyte card)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            int i = world.Wars.Ext.Attack.BattleIndex(battleId);
+            if (i < 0)
+            {
+                return 0;
+            }
+
+            Sides(world, battleId);
+            return CardValue(world, world.Wars.Ext.Attack.Battles[i], attacker, phase, card);
+        }
+
         private bool CardHolds(World world, in PhasedBattleRow b, BattleSide s, bool attacker, BattleCardDef c)
         {
             int men = Math.Max(1, s.Men);
