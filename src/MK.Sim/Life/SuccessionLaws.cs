@@ -23,6 +23,13 @@ namespace MK.Sim.Life
 
         /// <summary>«Лествица» (старший в роду): the eldest member of the dynasty by the gender law takes everything.</summary>
         Seniority = 2,
+
+        /// <summary>
+        /// «Старший этелинг» [ИГРА — название и формула] (14 §1.6, 17 §7.1): the eldest adult member of the house of the dead
+        /// admitted by the gender law takes everything; with no adult in the house, the family order of «Раздел» names one heir
+        /// (a minor son). Wessex 867: after Æthelred I the crown goes to his brother Alfred while the king's sons are minors.
+        /// </summary>
+        EldestAdultOfHouse = 3,
     }
 
     /// <summary>Gender law of a title (05 §9.2), stored in <see cref="TitleRow.GenderLaw"/>; 0 is «Предпочтение мужчин».</summary>
@@ -69,6 +76,41 @@ namespace MK.Sim.Life
         Vacant = 6,
     }
 
+    /// <summary>
+    /// Terms of the AI consent to an arranged marriage (command 45 «Женить», 17 §6.1: «ИИ по мнению; прогноз в Свахе»), all
+    /// [ИГРА]: the decider of the other side accepts when <c>расположение + base + per_rank × (ранг автора − ранг решающего) +
+    /// min(prestige_cap, престиж / prestige_per) + heir_penalty (если это его главный наследник) + other_faith ≥ accept_at</c>.
+    /// </summary>
+    public sealed class MarriageTerms
+    {
+        /// <summary>Base of the sum (a marriage into a royal house is welcome).</summary>
+        public int Base { get; set; } = 10;
+
+        /// <summary>Per tier the author's house stands above the decider's.</summary>
+        public int PerRank { get; set; } = 10;
+
+        /// <summary>Prestige per point of consent.</summary>
+        public int PrestigePer { get; set; } = 100;
+
+        /// <summary>Cap of the prestige part.</summary>
+        public int PrestigeCap { get; set; } = 20;
+
+        /// <summary>When the other is the decider's main heir.</summary>
+        public int HeirPenalty { get; set; } = -30;
+
+        /// <summary>When the two are of different faith families.</summary>
+        public int OtherFaith { get; set; } = -50;
+
+        /// <summary>Threshold of consent.</summary>
+        public int AcceptAt { get; set; }
+
+        /// <summary>Opinion of the decider about the author after the wedding.</summary>
+        public int BondOpinion { get; set; } = 15;
+
+        /// <summary>Years of the bond opinion.</summary>
+        public int BondYears { get; set; } = 10;
+    }
+
     /// <summary>The law and gender law of one culture (or the default) with the basis in the spec.</summary>
     public sealed class SuccessionRule
     {
@@ -105,12 +147,17 @@ namespace MK.Sim.Life
     {
         private readonly List<string> _cultures = new List<string>();
         private readonly List<SuccessionRule> _rules = new List<SuccessionRule>();
+        private readonly List<string> _titles = new List<string>();
+        private readonly List<SuccessionRule> _titleRules = new List<SuccessionRule>();
 
         /// <summary>Rule of the titles whose realm culture has no row (05 §9.1: «Раздел» for most cultures of 867).</summary>
         public SuccessionRule Default { get; set; } = new SuccessionRule(SuccessionLaw.Partition, GenderLaw.MalePreference);
 
         /// <summary>The great vassals elect a successor when nobody else can take the titles [ИГРА].</summary>
         public bool VassalElection { get; set; } = true;
+
+        /// <summary>Terms of the AI consent to «Женить» (command 45, section <c>marriage</c>; defaults when absent).</summary>
+        public MarriageTerms Marriage { get; set; } = new MarriageTerms();
 
         /// <summary>Built-in defaults: every title «Раздел» with male preference, election on.</summary>
         public static SuccessionTables Defaults { get; } = new SuccessionTables();
@@ -130,6 +177,42 @@ namespace MK.Sim.Life
 
             _cultures.Add(culture);
             _rules.Add(rule);
+        }
+
+        /// <summary>Number of per-title overrides (<c>by_title</c>).</summary>
+        public int TitleOverrideCount => _titles.Count;
+
+        /// <summary>Sets the rule of one title by its content ID (<c>by_title</c>: wins over the culture of the realm).</summary>
+        public void SetTitle(string titleId, SuccessionRule rule)
+        {
+            int i = _titles.IndexOf(titleId);
+            if (i >= 0)
+            {
+                _titleRules[i] = rule;
+                return;
+            }
+
+            _titles.Add(titleId);
+            _titleRules.Add(rule);
+        }
+
+        /// <summary>The override of a title by its content key (FNV-1a 64 of the ID); null when none.</summary>
+        public SuccessionRule? ForTitleKey(ulong contentKey)
+        {
+            if (contentKey == 0)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < _titles.Count; i++)
+            {
+                if (MK.Core.Hashing.Fnv1a64.Hash(_titles[i]) == contentKey)
+                {
+                    return _titleRules[i];
+                }
+            }
+
+            return null;
         }
 
         /// <summary>Rule for the culture index of the world (1-based position in <see cref="ReferenceData.Cultures"/>; 0 = unknown).</summary>
@@ -200,9 +283,37 @@ namespace MK.Sim.Life
             }
 
             cultures.Done();
+            if (root.Has("by_title"))
+            {
+                StrictYamlNode titles = root.Sub("by_title");
+                foreach (string id in titles.Keys())
+                {
+                    t.SetTitle(id, Rule(titles.Sub(id)));
+                }
+
+                titles.Done();
+            }
+
             StrictYamlNode fallback = root.Sub("fallback");
             t.VassalElection = fallback.Bool("vassal_election");
             fallback.Done();
+            if (root.Has("marriage"))
+            {
+                StrictYamlNode m = root.Sub("marriage");
+                t.Marriage = new MarriageTerms
+                {
+                    Base = m.Int("base", -200, 200),
+                    PerRank = m.Int("per_rank", 0, 100),
+                    PrestigePer = m.Int("prestige_per", 1, 100000),
+                    PrestigeCap = m.Int("prestige_cap", 0, 200),
+                    HeirPenalty = m.Int("heir_penalty", -200, 0),
+                    OtherFaith = m.Int("other_faith", -200, 0),
+                    AcceptAt = m.Int("accept_at", -200, 200),
+                    BondOpinion = m.Int("bond_opinion", 0, 200),
+                    BondYears = m.Int("bond_years", 0, 100),
+                };
+                m.Done();
+            }
             root.Done();
             return t;
         }
@@ -226,8 +337,8 @@ namespace MK.Sim.Life
 
             foreach (TitleId id in world.Titles)
             {
-                SuccessionRule rule = tables.ForCulture(RealmCulture(world, id));
                 ref TitleRow t = ref world.Titles.Get(id);
+                SuccessionRule rule = tables.ForTitleKey(t.ContentKey) ?? tables.ForCulture(RealmCulture(world, id));
                 t.SuccessionLaw = (byte)rule.Law;
                 t.GenderLaw = (byte)rule.Gender;
             }
@@ -258,7 +369,8 @@ namespace MK.Sim.Life
                 case "partition": law = SuccessionLaw.Partition; break;
                 case "primogeniture": law = SuccessionLaw.Primogeniture; break;
                 case "seniority": law = SuccessionLaw.Seniority; break;
-                default: throw n.Error("law", "expected partition, primogeniture or seniority");
+                case "eldest_adult_of_house": law = SuccessionLaw.EldestAdultOfHouse; break;
+                default: throw n.Error("law", "expected partition, primogeniture, seniority or eldest_adult_of_house");
             }
 
             GenderLaw gender;

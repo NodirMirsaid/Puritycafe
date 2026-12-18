@@ -47,7 +47,8 @@ export function loadMapFonts(base = new URL('../../design-system/fonts/', import
 }
 
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
-const ZOOM_MIN = 0.9, ZOOM_MAX = 40;
+const ZOOM_MAX = 40;
+let ZOOM_MIN = 0.9; // play/fix K-02: на узком экране можно отдалить до всего листа (Ирландия целиком)
 
 function makeCanvas(w, h) {
   const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c;
@@ -120,6 +121,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   function panBy(dx, dy) { S.cx -= dx / S.ppk; S.cy -= dy / S.ppk; clampView(); changed(true); }
   function zoomAt(f, x, y) {
     const { w, h } = size();
+    ZOOM_MIN = Math.min(0.9, Math.min(w / pack.W, h / pack.H) * 0.98);
     const u = S.cx + (x - w / 2) / S.ppk, v = S.cy + (y - h / 2) / S.ppk;
     S.ppk = clamp(S.ppk * f, ZOOM_MIN, ZOOM_MAX);
     S.cx = u - (x - w / 2) / S.ppk; S.cy = v - (y - h / 2) / S.ppk; clampView(); changed(true);
@@ -517,6 +519,8 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const pad = 4;
     for (const h of pack.hills) {
       if (h.lod > z || h.u < V.u0 - pad || h.u > V.u1 + pad || h.v < V.v0 - pad || h.v > V.v1 + pad) continue;
+      // play/fix K-02: низины Англии без «гор» — мелкие холмы ниже 120 м, большие ниже 200 м и гряды ниже 150 м не рисуем (Мидлендс — 100–200 м)
+      if (h.h != null && ((h.k === 'hill_s' && h.h < 120) || (h.k === 'hill_l' && h.h < 200) || (h.k === 'ridge' && h.h < 150))) continue;
       const x = V.x(h.u), y = V.y(h.v);
       if (inHole(x, y)) continue;
       items.push([h.v, 0, h, x, y]);

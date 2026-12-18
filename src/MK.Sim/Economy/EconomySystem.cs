@@ -4,6 +4,7 @@ using MK.Core;
 using MK.Core.Entities;
 using MK.Sim.Balance;
 using MK.Sim.State;
+using MK.Sim.Works;
 
 namespace MK.Sim.Economy
 {
@@ -64,6 +65,15 @@ namespace MK.Sim.Economy
         /// <summary>Court upkeep.</summary>
         public Fx CourtUpkeep;
 
+        /// <summary>Upkeep of the burh garrisons of the domain (16 §1.4.1.1: 0,002 gold a man a month; reported with the levy).</summary>
+        public Fx BurhUpkeep;
+
+        /// <summary>Domain income bonus (fraction) of the mints (16 §1.4.3) and the Treasurer's «Собирать подати» (17 §8).</summary>
+        public Fx DomainBonus;
+
+        /// <summary>Mints counted for <see cref="DomainBonus"/> (at most <see cref="Works.WorksRules.MintMaxPerRealm"/>).</summary>
+        public int Mints;
+
         /// <summary>Construction payments of this month (11 §6.7: price spread evenly over the build time).</summary>
         public Fx ConstructionSpend;
 
@@ -77,12 +87,6 @@ namespace MK.Sim.Economy
         public Fx PietyGain;
 
         /// <summary>
-        /// Construction slots paid this month (bit <c>1 &lt;&lt; slot</c>). An unpaid project waits and does not advance
-        /// (AI payment floor, 11 §12.2; debt stage «Долг», 11 §8.1).
-        /// </summary>
-        public byte PaidSlots;
-
-        /// <summary>
         /// Gold moved by the war systems since the previous pulse (mercenaries, danegeld, loot, ransom, bribes, transport,
         /// claims; integ/war). Already applied to the treasury by <see cref="Treasury"/>: not part of <see cref="Net"/>,
         /// <see cref="Expenses"/> or <see cref="RecurringNet"/> (МД12 stays the peace-time recurring net).
@@ -90,19 +94,19 @@ namespace MK.Sim.Economy
         public WarFlows War;
 
         /// <summary>Total expenses (retinue, raised levy, court, construction, Great works).</summary>
-        public readonly Fx Expenses => RetinueUpkeep + LevyUpkeep + CourtUpkeep + ConstructionSpend + GreatWorkSpend;
+        public readonly Fx Expenses => RetinueUpkeep + LevyUpkeep + BurhUpkeep + CourtUpkeep + ConstructionSpend + GreatWorkSpend;
 
         /// <summary>Recurring net used for МД12: gross − liege − retinue − levy − court (construction and Great works are investment).</summary>
-        public readonly Fx RecurringNet => Gross - PaidToLiege - RetinueUpkeep - LevyUpkeep - CourtUpkeep;
+        public readonly Fx RecurringNet => Gross - PaidToLiege - RetinueUpkeep - LevyUpkeep - BurhUpkeep - CourtUpkeep;
 
         /// <summary>Net change of gold in peace: gross − liege − retinue − court (11 §6.8 "Сальдо мира").</summary>
-        public readonly Fx NetPeace => Gross - PaidToLiege - RetinueUpkeep - CourtUpkeep;
+        public readonly Fx NetPeace => Gross - PaidToLiege - RetinueUpkeep - BurhUpkeep - CourtUpkeep;
 
         /// <summary>Net change of gold applied by the pulse: gross − liege − all expenses.</summary>
         public readonly Fx Net => Gross - PaidToLiege - Expenses;
 
         /// <summary>Net change of gold over the month: the pulse <see cref="Net"/> plus the war flows booked since the previous pulse.</summary>
-        public readonly Fx NetWithWar => Net + War.Net;
+        public readonly Fx NetWithWar => Net + War.Net + War.Construction;
     }
 
     /// <summary>
@@ -120,6 +124,8 @@ namespace MK.Sim.Economy
         private int[] _depth = new int[64];
         private Fx[] _available = new Fx[64];
         private bool[] _greatWorkPaid = Array.Empty<bool>();
+        private StallReason[] _projectStall = new StallReason[32];
+        private CharacterId[] _projectPayer = new CharacterId[32];
         private readonly List<int> _actors = new List<int>();
         private readonly List<int> _order = new List<int>();
         private GameDate _date;
@@ -270,8 +276,19 @@ namespace MK.Sim.Economy
                         continue;
                     }
 
-                    _ledgers[owner.Index].DomainRaw += tax;
-                    _ledgers[owner.Index].PietyGain += _balance.Holding(h.Kind).PietyToOwner;
+                    ref RealmLedger lo = ref _ledgers[owner.Index];
+                    lo.DomainRaw += tax;
+                    lo.PietyGain += _balance.Holding(h.Kind).PietyToOwner + Fortifications.HoldingPiety(_balance, h);
+                    lo.BurhUpkeep += Fortifications.BurhUpkeep(world, _balance, h);
+                    int mint = _balance.Works.MintLine >= 0 ? Construction.LevelOf(h, _balance.Works.MintLine) : 0;
+                    if (mint > 0 && lo.Mints < _balance.Works.MintMaxPerRealm)
+                    {
+                        // 16 §1.4.3: the first mint at full value, the second and third × 0,5 (holdings in county slot order).
+                        LevelSlice? ms = _balance.Works.Level(_balance.Works.MintLine, mint);
+                        Fx pct = ms != null ? ms.DomainIncomePct : Fx.Zero;
+                        lo.DomainBonus += lo.Mints == 0 ? pct : pct * _balance.Works.MintExtraShare;
+                        lo.Mints++;
+                    }
                 }
             }
 
@@ -292,6 +309,17 @@ namespace MK.Sim.Economy
                 l.DomainLimit = EconomyMath.DomainLimit(e, ch.Stewardship, l.Tier);
                 l.DomainLimitMultiplier = EconomyMath.DomainLimitMultiplier(e, l.DomainCounties, l.DomainLimit);
                 l.DomainIncome = EconomyMath.DomainIncome(e, l.DomainRaw, ch.Stewardship, l.DomainLimitMultiplier);
+                if (Council.TaskActiveOn(world, _balance, r, CouncilSeatKind.Treasurer, CouncilTask.Taxes, CountyId.None))
+                {
+                    l.DomainBonus += _balance.Works.Council.TreasurerTaxPerPoint * Council.SeatSkill(world, _balance, r, CouncilSeatKind.Treasurer);
+                }
+
+                if (Council.TaskActiveOn(world, _balance, r, CouncilSeatKind.Chaplain, CouncilTask.Church, CountyId.None))
+                {
+                    l.PietyGain += _balance.Works.Council.ChaplainPietyPer5 * (Council.SeatSkill(world, _balance, r, CouncilSeatKind.Chaplain) / 5);
+                }
+
+                l.DomainIncome += l.DomainIncome * l.DomainBonus;
                 l.AbstractIncome = EconomyMath.VassalShare(_balance, l.AbstractRaw, world.Rulers.Get(r));
                 l.VassalIncome += l.AbstractIncome;
 
@@ -349,30 +377,78 @@ namespace MK.Sim.Economy
 
                 // Construction is paid only while the treasury is above the debt stage «Долг» (11 §8.1: стройки на паузе).
                 // An AI realm pays a project only while the treasury stays at or above its reserve after the payment
-                // (11 §12.2 «целевой резерв»): the project waits otherwise (pay-as-you-go, s4/econ-sinks).
+                // (11 §12.2 «целевой резерв»): the project waits otherwise (pay-as-you-go, s4/econ-sinks). The player pays
+                // while the treasury and the month's income cover the payment (16 §1.6.1).
                 bool ai = (world.Characters.Get(l.Ruler).Flags & CharacterFlags.Player) == 0;
-                Fx available = ai ? r.Gold + l.RecurringNet - (e.AiBudget.ReserveMd12 * Fx.Max(Fx.Zero, r.Md12)) : Fx.MaxValue;
-                if (r.DebtStage < DebtStage.Debt)
-                {
-                    for (int k = 0; k < RulerRow.ConstructionSlots; k++)
-                    {
-                        ConstructionSlot cs = r.GetConstruction(k);
-                        if (cs.IsActive && EconomyMath.IsDomainHolding(world, l.Ruler, cs.Holding) && available >= cs.Monthly)
-                        {
-                            l.ConstructionSpend += cs.Monthly;
-                            l.PaidSlots |= (byte)(1 << k);
-                            available -= cs.Monthly;
-                        }
-                    }
-                }
-
+                Fx available = r.Gold + l.RecurringNet - (ai ? e.AiBudget.ReserveMd12 * Fx.Max(Fx.Zero, r.Md12) : Fx.Zero);
                 _available[_order[i]] = r.DebtStage < DebtStage.Debt ? available : Fx.MinValue;
             }
+
+            // 5b. Construction projects (16 §1.6), in creation order: the domain holder of the holding pays the month.
+            ComputeProjects(world, date);
 
             // 6. Great works (11 §5.4): the funder (GreatWorks.FunderOf) pays an active phase after the building projects, under the same
             //    rules (paused from «Долг»; an AI pays only above its reserve); +0,5 prestige a month while paid; a
             //    complete work gives its prestige and piety every month. Works are visited in table order.
             ComputeGreatWorks(world, priceIndex);
+        }
+
+        private void ComputeProjects(World world, GameDate date)
+        {
+            List<BuildProject> projects = world.Works.Projects;
+            if (_projectStall.Length < projects.Count)
+            {
+                int size = _projectStall.Length;
+                while (size < projects.Count)
+                {
+                    size *= 2;
+                }
+
+                _projectStall = new StallReason[size];
+                _projectPayer = new CharacterId[size];
+            }
+
+            for (int i = 0; i < projects.Count; i++)
+            {
+                BuildProject p = projects[i];
+                CharacterId payer = Construction.PayerOf(world, p);
+                _projectPayer[i] = IsActor(payer) ? payer : CharacterId.None;
+                if (_projectPayer[i].IsNone)
+                {
+                    _projectStall[i] = StallReason.None;
+                    continue;
+                }
+
+                StallReason stall;
+                if (p.StartedOn >= date)
+                {
+                    stall = StallReason.Waiting;
+                }
+                else if (world.Rulers.Get(payer).DebtStage >= DebtStage.Debt)
+                {
+                    stall = StallReason.Debt;
+                }
+                else if (_balance.Works.SiegeStalls && Construction.EnemyIn(world, payer, p.County))
+                {
+                    stall = StallReason.Siege;
+                }
+                else if (Construction.RaidedRecently(world, _balance, p.County))
+                {
+                    stall = StallReason.Raid;
+                }
+                else if (_available[payer.Index] >= p.Monthly)
+                {
+                    stall = StallReason.None;
+                    _ledgers[payer.Index].ConstructionSpend += p.Monthly;
+                    _available[payer.Index] -= p.Monthly;
+                }
+                else
+                {
+                    stall = StallReason.Gold;
+                }
+
+                _projectStall[i] = stall;
+            }
         }
 
         private void ComputeGreatWorks(World world, Fx priceIndex)
@@ -464,7 +540,6 @@ namespace MK.Sim.Economy
                 r.LastPaidToLiege = l.PaidToLiege;
                 r.LastExpenses = l.Expenses;
                 r.LastBalance = net;
-                AdvanceConstruction(world, id, ref r, l.PaidSlots);
 
                 // МД12 and the debt ladder (11 §8.1).
                 EconomyConstants e = _balance.Economy;
@@ -488,6 +563,7 @@ namespace MK.Sim.Economy
             }
 
             AdvanceGreatWorks(world);
+            AdvanceProjects(world);
 
             // The war flows of the month are now in the ledgers (RealmLedger.War); the book starts the next month.
             world.GoldFlows.ClearMonth();
@@ -517,62 +593,42 @@ namespace MK.Sim.Economy
             return true;
         }
 
-        // Paid projects advance by one month; a project whose holding left the domain is abandoned (no refund);
-        // a finished project puts the building into the holding.
-        private void AdvanceConstruction(World world, CharacterId ruler, ref RulerRow r, byte paid)
+        // Paid projects advance by one month; a project whose payer is gone (the holding or the county left the domain) is
+        // abandoned without a refund; a finished project puts the building into the holding or founds the holding.
+        private void AdvanceProjects(World world)
         {
-            for (int k = 0; k < RulerRow.ConstructionSlots; k++)
+            List<BuildProject> projects = world.Works.Projects;
+            int n = Math.Min(projects.Count, _projectStall.Length);
+            int write = 0;
+            for (int i = 0; i < projects.Count; i++)
             {
-                ConstructionSlot cs = r.GetConstruction(k);
-                if (!cs.IsActive)
+                BuildProject p = projects[i];
+                if (i < n)
                 {
-                    continue;
+                    if (_projectPayer[i].IsNone)
+                    {
+                        continue;
+                    }
+
+                    p.Stall = _projectStall[i];
+                    if (p.Stall == StallReason.None)
+                    {
+                        p.Paid += p.Monthly;
+                        p.MonthsLeft--;
+                        if (p.MonthsLeft == 0)
+                        {
+                            Construction.Finish(world, _balance, p);
+                            continue;
+                        }
+                    }
                 }
 
-                if (!EconomyMath.IsDomainHolding(world, ruler, cs.Holding))
-                {
-                    r.SetConstruction(k, default);
-                    continue;
-                }
-
-                if ((paid & (1 << k)) == 0)
-                {
-                    continue;
-                }
-
-                cs.MonthsLeft--;
-                if (cs.MonthsLeft == 0)
-                {
-                    Finish(world, cs);
-                    cs = default;
-                }
-
-                r.SetConstruction(k, cs);
-            }
-        }
-
-        private void Finish(World world, in ConstructionSlot cs)
-        {
-            ref HoldingRow h = ref world.Holdings.Get(cs.Holding);
-            int free = -1;
-            for (int s = 0; s < HoldingRow.BuildingSlots; s++)
-            {
-                ushort packed = h.GetBuilding(s);
-                if ((packed & 0xFF) > 0 && (packed >> 8) == cs.Line)
-                {
-                    h.SetBuilding(s, cs.Building);
-                    return;
-                }
-
-                if ((packed & 0xFF) == 0 && free < 0 && s < _balance.Holding(h.Kind).BuildingSlots)
-                {
-                    free = s;
-                }
+                projects[write++] = p;
             }
 
-            if (free >= 0)
+            if (write < projects.Count)
             {
-                h.SetBuilding(free, cs.Building);
+                projects.RemoveRange(write, projects.Count - write);
             }
         }
 

@@ -1,0 +1,331 @@
+using System;
+using System.Collections.Generic;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim.Balance;
+using MK.Sim.Economy;
+using MK.Sim.State;
+using MK.Sim.War;
+using MK.Sim.Works;
+
+namespace MK.Sim.Views
+{
+    /// <summary>
+    /// Forecasts of the prototype (17 §4.1 S4, S5, S11): construction quotes with the refusal, effects and payback, the burh sheet,
+    /// siege days. Read-only, outside the hash: the same rules the commands check, so «Строить» is active exactly when the command passes.
+    /// </summary>
+    public static class Forecasts
+    {
+        /// <summary>Reference besiegers of the sheets (16 §2.3.2 examples: 2 000 men, Меч 10, no engines).</summary>
+        public const int ReferenceMen = 2000;
+
+        /// <summary>Martial of the reference commander.</summary>
+        public const int ReferenceMartial = 10;
+
+        private static readonly Dictionary<string, string> RefusalRu = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["NoGold"] = "Не хватает золота на задаток",
+            ["QueueFull"] = "Очередь строек занята",
+            ["NeedInnovation"] = "Нужно новшество",
+            ["NeedPlace"] = "Место не подходит",
+            ["NeedRiver"] = "Нужна река",
+            ["EnemyInCounty"] = "В графстве враг",
+            ["NotOwner"] = "Не ваш удел",
+            ["MaxLevel"] = "Высший уровень",
+            ["NoSuchConstruction"] = "Нет такой стройки",
+            ["NoFreeSlot"] = "Нет места для владения",
+            ["PlaceNotAttested"] = "Места нет в росписи",
+            ["NotBurh"] = "Это не бург",
+            ["OutOfRange"] = "Число вне пределов",
+            ["PlanFull"] = "План полон",
+            ["NoSuchHolding"] = "Нет такого владения",
+            ["AlreadyBuilding"] = "Здесь уже строят",
+            ["NeedEra"] = "Откроется в следующей эпохе",
+            ["NoBuildingSlot"] = "Нет свободного слота",
+            ["NeedDevelopment"] = "Мала Обжитость",
+            ["GreatWorkOnly"] = "Место Великой стройки",
+            ["NotEligible"] = "Здесь так не строят",
+            ["BadTarget"] = "Неверная цель",
+        };
+
+        /// <summary>One-line Russian text of a refusal code.</summary>
+        public static string RefusalText(string? code) => code != null && RefusalRu.TryGetValue(code, out string? t) ? t : string.Empty;
+
+        /// <summary>Quote of the next level of <paramref name="line"/> in <paramref name="holding"/> for <paramref name="ruler"/> (S4).</summary>
+        public static BuildQuoteView BuildQuote(World world, BalanceTables b, CharacterId ruler, HoldingId holding, int line)
+        {
+            if (world is null || b is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
+            }
+
+            var v = new BuildQuoteView { Line = line };
+            BuildRefusal r = Construction.CheckBuild(world, b, ruler, holding, line, out BuildQuote q);
+            if (!world.Holdings.Contains(holding) || line < 0 || line >= b.Buildings.Count)
+            {
+                v.Refusal = Construction.Code(r) ?? string.Empty;
+                v.RefusalRu = RefusalText(v.Refusal);
+                return v;
+            }
+
+            if (q.Months == 0)
+            {
+                q = Construction.QuoteBuild(world, b, ruler, holding, line);
+            }
+
+            ref HoldingRow h = ref world.Holdings.Get(holding);
+            Fill(v, q, r);
+            v.NameRu = LevelName(b, line, q.Level);
+            for (int lv = Math.Max(1, q.Level); lv <= BuildingDef.MaxLevel && v.LockRu.Length == 0; lv++)
+            {
+                LevelSlice? slice = b.Works.Level(line, lv);
+                if (slice != null && slice.RequiresInnovation >= 0 && slice.RequiresInnovation < b.Works.Innovations.Defs.Count
+                    && !Construction.Knows(world, b, ruler, slice.RequiresInnovation))
+                {
+                    InnovationDef d = b.Works.Innovations.Defs[slice.RequiresInnovation];
+                    v.LockRu = LevelName(b, line, lv) + ": нужно новшество «" + d.NameRu + "»"
+                        + (d.ExpectedYear > 0 ? ", ожидается ≈ " + (d.ExpectedYear / 10 * 10).ToString(System.Globalization.CultureInfo.InvariantCulture) + "-е" : string.Empty);
+                }
+            }
+
+            if (r == BuildRefusal.NeedInnovation)
+            {
+                v.Refusal = Construction.Reason(world, b, r, holding, line) ?? v.Refusal;
+                int colon = v.Refusal.IndexOf(':');
+                int inn = colon > 0 ? b.Works.Innovations.IndexOf(v.Refusal.Substring(colon + 1)) : -1;
+                if (inn >= 0)
+                {
+                    v.RefusalRu = "Нужно новшество «" + b.Works.Innovations.Defs[inn].NameRu + "»";
+                }
+            }
+            Fx gain = AutoBuild.Gain(b, h, world.Counties.Get(h.County), line);
+            if (gain > Fx.Zero)
+            {
+                ref CountyRow c = ref world.Counties.Get(h.County);
+                Fx yearly = gain * EconomyMath.ControlFactor(c) * 12;
+                v.PaybackYears = (q.Price / yearly).ToString(1);
+                v.EffectsRu.Add("Налог +" + Ru(gain, 2) + " зол./мес");
+            }
+
+            LevelSlice? s = b.Works.Level(line, q.Level);
+            if (s != null)
+            {
+                Effects(v.EffectsRu, s);
+            }
+
+            if (b.Buildings[line].DevelopmentGrowthPerLevel > Fx.Zero)
+            {
+                v.EffectsRu.Add("Рост Обжитости +" + Ru(b.Buildings[line].DevelopmentGrowthPerLevel * q.Level, 2) + " в год");
+            }
+
+            return v;
+        }
+
+        /// <summary>Quote of founding a holding on site <paramref name="site"/> (S3 «Основать»).</summary>
+        public static BuildQuoteView FoundQuote(World world, BalanceTables b, CharacterId ruler, int site)
+        {
+            if (world is null || b is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
+            }
+
+            var v = new BuildQuoteView { Line = -1 };
+            BuildRefusal r = Construction.CheckFound(world, b, ruler, site, out BuildQuote q);
+            if (q.Months == 0 && world.Sites.Get(site) != null)
+            {
+                q = Construction.QuoteFound(world, b, site);
+            }
+
+            Fill(v, q, r);
+            SiteDef? def = world.Sites.Get(site);
+            v.NameRu = def != null ? def.NameRu : string.Empty;
+            if (def != null)
+            {
+                v.EffectsRu.Add("Новое владение: " + KindRu(def.Kind) + ", налог +" + Ru(b.Holding(def.Kind).Tax, 2) + " зол./мес");
+            }
+
+            return v;
+        }
+
+        private static void Fill(BuildQuoteView v, in BuildQuote q, BuildRefusal r)
+        {
+            v.Allowed = r == BuildRefusal.None;
+            v.Refusal = Construction.Code(r) ?? string.Empty;
+            v.RefusalRu = RefusalText(v.Refusal);
+            v.Level = q.Level;
+            v.Price = q.Price.RoundToInt();
+            v.Deposit = q.Deposit.RoundToInt();
+            v.Monthly = q.Monthly.ToString(2);
+            v.Months = q.Months;
+            v.ReadyOn = q.Months > 0 ? q.ReadyOn.ToString() : string.Empty;
+        }
+
+        private static void Effects(List<string> lines, LevelSlice s)
+        {
+            if (s.FortU > Fx.Zero)
+            {
+                lines.Add(s.Burh ? "Бург: U = " + Ru(s.FortU, 1) + " + Полнота" : "Укрепления U = " + Ru(s.FortU, 1));
+            }
+
+            if (s.Garrison > 0)
+            {
+                lines.Add("Гарнизон " + s.Garrison);
+            }
+
+            if (s.LevyPct > Fx.Zero)
+            {
+                lines.Add("Ополчение +" + (s.LevyPct * 100).RoundToInt() + " %");
+            }
+
+            if (s.Supply > 0)
+            {
+                lines.Add("Снабжение +" + s.Supply);
+            }
+
+            if (s.Piety > Fx.Zero)
+            {
+                lines.Add("Благочестие +" + Ru(s.Piety, 2) + " в месяц");
+            }
+
+            if (s.DomainIncomePct > Fx.Zero)
+            {
+                lines.Add("Доход удела +" + (s.DomainIncomePct * 100).RoundToInt() + " %");
+            }
+
+            if (s.InnovationPct > Fx.Zero)
+            {
+                lines.Add("Новшества быстрее на " + (s.InnovationPct * 100).RoundToInt() + " %");
+            }
+
+            if (s.MarchSpeedPct > Fx.Zero)
+            {
+                lines.Add("Марш быстрее на " + (s.MarchSpeedPct * 100).RoundToInt() + " %");
+            }
+
+            if (s.RaidDevLossMult < Fx.One)
+            {
+                lines.Add("Потери Обжитости от набега ×" + Ru(s.RaidDevLossMult, 2));
+            }
+        }
+
+        /// <summary>Siege of <paramref name="county"/> by <paramref name="men"/> (16 §2.3.2), the Marshal's «Укрепить рубеж» included.</summary>
+        public static SiegeForecastView Siege(World world, BalanceTables b, CountyId county, int men, bool engines, int martial)
+        {
+            if (world is null || b is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
+            }
+
+            Fx u = Fortifications.CountyU(world, b, county);
+            bool marshal = Council.TaskActiveOn(world, b, Construction.CountyHolder(world, county), CouncilSeatKind.Marshal, CouncilTask.Defend, county);
+            return new SiegeForecastView
+            {
+                U = u.ToString(2),
+                Garrison = Fortifications.CountyGarrison(world, b, county),
+                Days = Fortifications.SiegeDays(b, u, men, engines, martial, marshal).RoundToInt(),
+                NoWalls = u <= Fx.Zero,
+            };
+        }
+
+        /// <summary>Burh sheet of <paramref name="holding"/> (S5); with <paramref name="hides"/> ≥ 0 the slider position is previewed.</summary>
+        public static BurhView Burh(World world, BalanceTables b, HoldingId holding, int hides) => Burh(world, b, holding, hides, false);
+
+        /// <summary>
+        /// <see cref="Burh(World, BalanceTables, HoldingId, int)"/>; with <paramref name="assumeWalls"/> a holding without burh walls is
+        /// previewed as if the rampart and palisade were built (V-05, play/fix: «5 → 14 → 57» instead of «5 → 5»).
+        /// </summary>
+        public static BurhView Burh(World world, BalanceTables b, HoldingId holding, int hides, bool assumeWalls)
+        {
+            if (world is null || b is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
+            }
+
+            HoldingRow h = world.Holdings.Get(holding);
+            if (assumeWalls && !Construction.HasBurh(world, b, h) && b.Works.WallsLine >= 0)
+            {
+                int at = Construction.SlotOf(h, b.Works.WallsLine);
+                for (int s = 0; at < 0 && s < HoldingRow.BuildingSlots; s++)
+                {
+                    at = (h.GetBuilding(s) & 0xFF) == 0 ? s : -1;
+                }
+
+                if (at >= 0)
+                {
+                    h.SetBuilding(at, HoldingRow.PackBuilding(b.Works.WallsLine, 2));
+                }
+            }
+
+            if (hides >= 0)
+            {
+                h.BurhHides = (ushort)Math.Min(hides, Construction.BurhHidesOf(world, b, h));
+            }
+
+            Fx u = Fortifications.HoldingU(world, b, h);
+            int garrison = Fortifications.HoldingGarrison(world, b, h);
+            int levyAll = b.War != null ? (WarMath.CountyLevyRaw(world, b, b.War, h.County)).RoundToInt() : 0;
+            int burhMen = Construction.HasBurh(world, b, h) ? Fortifications.BurhGarrison(b, h) : 0;
+            Fx old = Construction.IsRoman(world, h) ? b.Works.RomanTownU : Fx.Zero;
+            return new BurhView
+            {
+                Holding = holding.Packed,
+                Hides = h.BurhHides,
+                HidesListed = Construction.BurhHidesOf(world, b, h),
+                Completeness = Fortifications.Completeness(world, b, h).ToString(2),
+                U = u.ToString(2),
+                Garrison = garrison,
+                FieldLevyBefore = levyAll,
+                FieldLevyAfter = Math.Max(0, levyAll - (b.Works.BurhFieldLevyShare * burhMen).RoundToInt()),
+                SiegeDaysBefore = Fortifications.SiegeDays(b, old, ReferenceMen, false, ReferenceMartial, false).RoundToInt(),
+                SiegeDaysAfter = Fortifications.SiegeDays(b, u, ReferenceMen, false, ReferenceMartial, false).RoundToInt(),
+                Upkeep = (b.Works.BurhUpkeepPerMan * burhMen).ToString(2),
+            };
+        }
+
+        /// <summary>Name of a level (slice name, else «line, ур. N»).</summary>
+        public static string LevelName(BalanceTables b, int line, int level)
+        {
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            LevelSlice? s = b.Works.Level(line, level);
+            if (s != null && s.NameRu.Length > 0)
+            {
+                return s.NameRu;
+            }
+
+            return LineName(b, line) + ", ур. " + level;
+        }
+
+        /// <summary>Name of a line.</summary>
+        public static string LineName(BalanceTables b, int line)
+        {
+            if (b is null)
+            {
+                throw new ArgumentNullException(nameof(b));
+            }
+
+            LineSlice? s = line >= 0 && line < b.Works.Lines.Length ? b.Works.Lines[line] : null;
+            return s != null && s.NameRu.Length > 0 ? s.NameRu : line >= 0 && line < b.Buildings.Count ? b.Buildings[line].Id : string.Empty;
+        }
+
+        /// <summary>Russian name of a holding type.</summary>
+        public static string KindRu(HoldingKind k)
+        {
+            switch (k)
+            {
+                case HoldingKind.Castle: return "тун";
+                case HoldingKind.Town: return "город";
+                case HoldingKind.Temple: return "обитель";
+                case HoldingKind.Hillfort: return "городище";
+                case HoldingKind.Camp: return "стан";
+                default: return string.Empty;
+            }
+        }
+
+        /// <summary>A number with a decimal comma.</summary>
+        public static string Ru(Fx v, int decimals) => v.ToString(decimals).Replace('.', ',');
+    }
+}

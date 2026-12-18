@@ -17,6 +17,8 @@ namespace MK.Sim.War
         /// <summary>RNG stream of siege decisions.</summary>
         public const ulong StreamSiege = 0x57415253_49454745UL; // "WARSIEGE"
 
+        private static readonly Fx ProgressSnap = Fx.FromRatio(1, 100000);
+
         /// <summary>
         /// True when the army besieges its location today: a siege order at that county, not on a step, not busy.
         /// </summary>
@@ -86,31 +88,53 @@ namespace MK.Sim.War
                 return false;
             }
 
-            int level = WarQueries.FortLevel(world, rules, county);
             int garrison = WarQueries.Garrison(world, rules, county);
             if (Fx.FromInt(men) < rules.SiegeMinRatio * garrison)
             {
                 return false;
             }
 
+            AttackRules ar = rules.Attacks;
+            Fx u = AttackQueries.FortU(world, rules, county);
             ref CountyWarRow cw = ref world.Wars.County(county.Index);
             if (cw.SiegeWar != war || world.Wars.DirectSide(war, cw.Besieger) != side)
             {
                 cw.ClearSiege();
                 cw.SiegeWar = war;
                 cw.Besieger = lead;
+                cw.Supplies = SupplyDays(world, rules, county, u);
                 world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.SiegeStarted, war, county, lead, WarQueries.CountyHolder(world, county), men));
             }
 
-            if (level <= 0)
+            // 16 §2.6: an unwalled county is occupied in a few days; walls take 45 × U days, sooner when the stores run out.
+            Fx days = u <= Fx.Zero ? Fx.FromInt(Math.Max(1, ar.OccupyDays)) : SiegeDaysU(rules, u, men, engines, martial);
+            if (cw.Supplies > 0)
             {
-                Take(world, balance, rules, war, county);
-                return true;
+                cw.Supplies--;
+                if (cw.Supplies == 0 && u > Fx.Zero)
+                {
+                    world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Starvation, war, county, lead, WarQueries.CountyHolder(world, county), Fx.Zero));
+                }
+            }
+            else if (u > Fx.Zero)
+            {
+                days = days / ar.StarveFactor;
             }
 
-            Fx days = WarMath.SiegeDays(rules, level, men, engines, martial);
+            Fx before = cw.SiegeProgress;
             cw.SiegeProgress = days <= Fx.One ? Fx.One : Fx.Min(Fx.One, cw.SiegeProgress + (Fx.One / days));
-            if (level >= rules.ForkMinFortLevel && !cw.ForkReached && cw.SiegeProgress >= rules.ForkProgress && cw.SiegeProgress < Fx.One)
+            if (Fx.One - cw.SiegeProgress < ProgressSnap)
+            {
+                // Fixed-point steps of 1/days fall a few raw units short of 1: N days of 1/N take N days, not N + 1.
+                cw.SiegeProgress = Fx.One;
+            }
+            if (u > Fx.Zero)
+            {
+                CheckBreach(world, rules, war, county, before, engines);
+            }
+
+            cw = ref world.Wars.County(county.Index);
+            if (u >= ar.ForkMinU && !cw.ForkReached && cw.SiegeProgress >= rules.ForkProgress && cw.SiegeProgress < Fx.One)
             {
                 cw.ForkReached = true;
                 if ((world.Characters.Get(cw.Besieger).Flags & CharacterFlags.Player) == 0)
@@ -133,6 +157,91 @@ namespace MK.Sim.War
         }
 
         /// <summary>
+        /// Days to take walls of strength U (16 §2.6.2): <c>45 × max(U; 0,5) × √(1000 / max(n, 500)) × (1 − 0,25·[машины]) × (1 − Меч × 0,01)</c>
+        /// — the core formula (05 §14.7) with the fractional U of the burh.
+        /// </summary>
+        public static Fx SiegeDaysU(WarRules rules, Fx u, int men, bool engines, int martial)
+        {
+            if (rules is null)
+            {
+                throw new ArgumentNullException(nameof(rules));
+            }
+
+            Fx size = WarMath.Sqrt(Fx.FromRatio(rules.SiegeReferenceMen, Math.Max(men, rules.SiegeMinMen)));
+            Fx d = rules.SiegeBaseDays * Fx.Max(u, rules.Attacks.SiegeMinU) * size;
+            if (engines)
+            {
+                d *= Fx.One - rules.SiegeEnginesFactor;
+            }
+
+            return d * Fx.Max(Fx.Zero, Fx.One - (rules.SiegeMartialFactor * martial));
+        }
+
+        /// <summary>Days of stores of a besieged county (16 §2.6.2): <c>60 + 30 × U + 0,5 × обжитость</c>.</summary>
+        public static int SupplyDays(World world, WarRules rules, CountyId county, Fx u)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            AttackRules ar = rules.Attacks;
+            Fx d = Fx.FromInt(ar.SupplyBase) + (u * ar.SupplyPerU) + (ar.SupplyPerDevelopment * world.Counties.Get(county).Development);
+            return Math.Max(1, d.FloorToInt());
+        }
+
+        // A breach (16 §2.6.2) may open when the siege passes 50 % and 80 %: 30 % (+20 % with engines); the garrison loses 20 %.
+        private static void CheckBreach(World world, WarRules rules, WarId war, CountyId county, Fx before, bool engines)
+        {
+            AttackRules ar = rules.Attacks;
+            ref CountyWarRow cw = ref world.Wars.County(county.Index);
+            for (int k = 0; k < ar.BreachChecks.Length && k < 8; k++)
+            {
+                if ((cw.BreachChecks & (1 << k)) != 0 || cw.SiegeProgress < ar.BreachChecks[k] || before >= ar.BreachChecks[k])
+                {
+                    continue;
+                }
+
+                cw.BreachChecks |= (byte)(1 << k);
+                var rng = Rng.For(world.Seed, StreamSiege, county.Packed, war.Packed, ((ulong)world.Date.Days * 16UL) + (uint)(k + 1));
+                if (rng.Chance(ar.BreachChance + (engines ? ar.BreachEngines : Fx.Zero)))
+                {
+                    cw.Breach = true;
+                    cw.GarrisonLoss = Fx.Min(Fx.One, cw.GarrisonLoss + ar.BreachGarrisonLoss);
+                    world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Breach, war, county, cw.Besieger, WarQueries.CountyHolder(world, county), cw.GarrisonLoss));
+                }
+            }
+        }
+
+        /// <summary>The garrison left after breaches (16 §2.6.2).</summary>
+        public static int EffectiveGarrison(World world, WarRules rules, CountyId county)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            Fx g = Fx.FromInt(WarQueries.Garrison(world, rules, county)) * (Fx.One - world.Wars.PeekCounty(county.Index).GarrisonLoss);
+            return Math.Max(0, g.FloorToInt());
+        }
+
+        /// <summary>
+        /// Chance of an assault (16 §2.6.3 «Штурм»): the besiegers' men against the garrison left after breaches, the walls
+        /// adding <see cref="AttackRules.AssaultAdvantagePerU"/> × U to the defence.
+        /// </summary>
+        public static Fx AssaultChance(World world, WarRules rules, CountyId county, int men)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            int g = Math.Max(1, EffectiveGarrison(world, rules, county));
+            int adv = (Fx.FromInt(rules.Attacks.AssaultAdvantagePerU) * AttackQueries.FortU(world, rules, county)).FloorToInt();
+            return WarMath.WinChance(WarMath.Ratio(rules, Fx.FromInt(men), 0, Fx.FromInt(g), adv));
+        }
+
+        /// <summary>
         /// AI fork decision: assault when the besiegers reach garrison × 3; else a bribe when the treasury holds 3× its
         /// cost; else wait.
         /// </summary>
@@ -143,7 +252,7 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
             }
 
-            int garrison = WarQueries.Garrison(world, rules, county);
+            int garrison = EffectiveGarrison(world, rules, county);
             if (Fx.FromInt(men) >= rules.AssaultRatio * garrison)
             {
                 return SiegeChoice.Assault;
@@ -194,7 +303,7 @@ namespace MK.Sim.War
                 case SiegeChoice.Wait:
                     return null;
                 case SiegeChoice.Assault:
-                    return Fx.FromInt(men) >= rules.AssaultRatio * WarQueries.Garrison(world, rules, county) ? null : "an assault needs garrison × " + rules.AssaultRatio.ToString(1) + " men";
+                    return Fx.FromInt(men) >= rules.AssaultRatio * EffectiveGarrison(world, rules, county) ? null : "an assault needs garrison × " + rules.AssaultRatio.ToString(1) + " men";
                 case SiegeChoice.Bribe:
                     {
                         Fx cost = WarMath.BribeCost(rules, WarQueries.FortLevel(world, rules, county), world.Counties.Get(county).Development);
@@ -228,6 +337,14 @@ namespace MK.Sim.War
                     {
                         WarSide side = world.Wars.DirectSide(war, besieger);
                         Fx share = rng.NextFx(rules.AssaultLossesMin, rules.AssaultLossesMax);
+                        int men = Besiegers(world, war, side, county, out _, out _, out _);
+                        bool won = rng.Chance(AssaultChance(world, rules, county, men));
+                        if (!won)
+                        {
+                            // A failed assault costs more (×1,5) and leaves the walls standing.
+                            share = Fx.Min(Fx.One, share * Fx.FromRatio(3, 2));
+                        }
+
                         int lost = 0;
                         foreach (ArmyId id in world.Armies)
                         {
@@ -238,7 +355,12 @@ namespace MK.Sim.War
                             }
                         }
 
-                        world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Assault, war, county, besieger, CharacterId.None, lost));
+                        world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Assault, war, county, besieger, CharacterId.None, won ? lost : -lost));
+                        if (!won)
+                        {
+                            return false;
+                        }
+
                         Take(world, balance, rules, war, county);
                         return true;
                     }

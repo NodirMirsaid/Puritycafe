@@ -90,7 +90,7 @@ namespace MK.Content.Loading
         /// <summary>Entity file stems: <c>&lt;stem&gt;.yaml</c> and/or <c>&lt;stem&gt;/*.yaml</c>.</summary>
         public static readonly IReadOnlyList<string> EntityFiles = new[]
         {
-            "characters", "dynasties", "houses", "titles", "counties", "places", "assignments", "births_arrivals", "name_pools", "id_migrations", "adjacency", "warbands",
+            "characters", "dynasties", "houses", "titles", "counties", "places", "assignments", "births_arrivals", "name_pools", "id_migrations", "adjacency", "warbands", "holdings", "events",
         };
 
         /// <summary>Loads <c>sources.yaml</c> from <paramref name="contentRoot"/> and the pack <paramref name="packName"/>.</summary>
@@ -188,11 +188,15 @@ namespace MK.Content.Loading
                 IdMigrations = ReadEntityFiles(packDir, "id_migrations", root, bag, RecordReader.ReadIdMigration),
                 Adjacency = ReadEntityFiles(packDir, "adjacency", root, bag, RecordReader.ReadAdjacency),
                 Warbands = ReadEntityFiles(packDir, "warbands", root, bag, WarbandReader.Read),
+                HoldingSites = ReadEntityFiles(packDir, "holdings", root, bag, HoldingSiteReader.Read),
+                Events = ReadEntityFiles(packDir, "events", root, bag, EventReader.Read),
                 IdSnapshot = IdSnapshots.Read(Path.Combine(packDir, IdSnapshotFile), Display(Path.Combine(packDir, IdSnapshotFile), root), bag),
             };
 
             PackValidator.Validate(pack, sources, bag, options);
             WarbandReader.Validate(pack, sources, bag, options);
+            HoldingSiteReader.Validate(pack, sources, bag, options);
+            EventReader.Validate(pack, sources, bag, options);
             return pack;
         }
 

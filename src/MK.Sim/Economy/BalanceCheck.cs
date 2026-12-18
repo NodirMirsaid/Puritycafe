@@ -76,9 +76,9 @@ namespace MK.Sim.Economy
             Liege += l.PaidToLiege;
             Retinue += l.RetinueUpkeep;
             Hire += hire;
-            Levy += l.LevyUpkeep;
+            Levy += l.LevyUpkeep + l.BurhUpkeep;
             Court += l.CourtUpkeep;
-            Construction += l.ConstructionSpend;
+            Construction += l.ConstructionSpend - l.War.Construction;
             Mercenaries += l.War.MercenarySpend;
             WarOther += l.War.OtherNet;
         }

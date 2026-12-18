@@ -441,6 +441,11 @@ namespace MK.Sim.Life
                     continue; // the history went otherwise: one of them is dead or married to someone else
                 }
 
+                if (InPlayerHouse(world, h) || InPlayerHouse(world, w))
+                {
+                    continue; // 17 §6: the player marries his house himself («Сваха», «Свадьба в Мерсии»); history does not do it for him
+                }
+
                 LifeRules.Marry(world, h, w);
                 Log.Add(new LifeEvent(date, LifeEventKind.HistoricalMarriage, h, w, TitleId.None));
             }
@@ -532,13 +537,32 @@ namespace MK.Sim.Life
                 }
 
                 CharacterId id = Living(world, e.Key);
-                if (id.IsNone || (world.Characters.Get(id).Flags & CharacterFlags.Player) != 0 || IsPlayerFirstHeir(world, id))
+                if (id.IsNone)
+                {
+                    continue; // already dead (a battle, a plague): the date passes
+                }
+
+                bool player = (world.Characters.Get(id).Flags & CharacterFlags.Player) != 0;
+                if ((player && !_o.PlayerHistoricalDeath) || (!player && IsPlayerFirstHeir(world, id)))
                 {
                     continue;
                 }
 
                 LifeRules.Kill(world, id, date, LifeEventKind.HistoricalDeath, Log, _economy);
             }
+        }
+
+        // A member of the house of the living player character (none without a player: AI-only runs are unchanged).
+        private static bool InPlayerHouse(World world, CharacterId id)
+        {
+            CharacterId p = PlayerControl.Current(world);
+            if (p.IsNone)
+            {
+                return false;
+            }
+
+            HouseId house = world.Characters.Get(p).House;
+            return !house.IsNone && world.Characters.Get(id).House == house;
         }
 
         private static bool IsPlayerFirstHeir(World world, CharacterId id)

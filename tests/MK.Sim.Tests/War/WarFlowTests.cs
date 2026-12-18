@@ -240,6 +240,9 @@ public class WarFlowTests
     public void Siege_Level1_2000Men_FallsOnDay32_WithLootAndScore()
     {
         var x = WarWorld.Build();
+
+        // A player besieger: since 16 §2.6.3 the fork comes at U ≥ 1, and an AI would storm at half progress.
+        x.W.Characters.Get(x.A).Flags |= CharacterFlags.Player;
         WarId war = x.DeclareDeJure();
         ArmyId id = x.Army(x.A, x.B1, 2000);
         ref ArmyRow a = ref x.W.Armies.Get(id);
@@ -325,7 +328,17 @@ public class WarFlowTests
         CountyWarRow cw = y.W.Wars.PeekCounty(y.B1.Index);
         Assert.True(cw.ForkReached);
         Assert.False(cw.ForkResolved);
-        Assert.Contains("assault", Sieges.CheckDecision(y.W, R, y.A, y.B1, SiegeChoice.Assault));
+        // 1000 men against garrison × 3 — the garrison left after a breach (16 §2.6.2), if one opened at 50 %.
+        if (1000 < 3 * Sieges.EffectiveGarrison(y.W, R, y.B1))
+        {
+            Assert.Contains("assault", Sieges.CheckDecision(y.W, R, y.A, y.B1, SiegeChoice.Assault));
+        }
+        else
+        {
+            Assert.True(cw.Breach);
+            Assert.Null(Sieges.CheckDecision(y.W, R, y.A, y.B1, SiegeChoice.Assault));
+        }
+
         Assert.Null(Sieges.CheckDecision(y.W, R, y.A, y.B1, SiegeChoice.Bribe));
         Assert.NotNull(Sieges.CheckDecision(y.W, R, y.B, y.B1, SiegeChoice.Wait));
         Fx gold = y.W.Rulers.Get(y.A).Gold;

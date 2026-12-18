@@ -317,6 +317,9 @@ namespace MK.Sim.State
         /// <summary>Economic region for the era multiplier of development growth (11 §4.6).</summary>
         public EconomicRegion Region;
 
+        /// <summary>«Доверить стройки» for this county (16 §1.9, SetBuildAutomation 36): the treasurer AI builds here for the holder.</summary>
+        public bool AutoBuild;
+
         /// <summary>Holding in slot <paramref name="slot"/> (0..4).</summary>
         public readonly HoldingId GetHolding(int slot)
         {
@@ -365,6 +368,7 @@ namespace MK.Sim.State
             hash.Append(DevelopmentProgress);
             hash.Append((byte)Tenure);
             hash.Append((byte)Region);
+            hash.Append(AutoBuild);
         }
     }
 
@@ -401,6 +405,12 @@ namespace MK.Sim.State
 
         /// <summary>Building slot 3 (packed line/level).</summary>
         public ushort Building3;
+
+        /// <summary>Site number in <see cref="World.Sites"/> (1-based; 0: a generic holding without a site of <c>holdings.yaml</c>).</summary>
+        public ushort Site;
+
+        /// <summary>Hides assigned to the burh (16 §1.4.1.1 «Гайды на вал», SetBurhHides 34); meaningful with a burh level of the walls.</summary>
+        public ushort BurhHides;
 
         /// <summary>Packs a building line index and level into a slot value.</summary>
         public static ushort PackBuilding(int line, int level)
@@ -450,6 +460,8 @@ namespace MK.Sim.State
             hash.Append(Building1);
             hash.Append(Building2);
             hash.Append(Building3);
+            hash.Append(Site);
+            hash.Append(BurhHides);
         }
     }
 

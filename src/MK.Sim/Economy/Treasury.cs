@@ -76,6 +76,12 @@ namespace MK.Sim.Economy
         /// <summary>Weak claims pressed (≤ 0).</summary>
         public Fx Claim;
 
+        /// <summary>
+        /// Construction gold moved at a command, outside the pulse (16 §1.6.1: deposits −, cancellation refunds +; play/sim-build).
+        /// Not part of <see cref="Net"/> (not a war flow): reported as construction spending (<see cref="BalanceCheck"/>).
+        /// </summary>
+        public Fx Construction;
+
         /// <summary>Mercenary spending as a positive amount (hire + upkeep): part of the army line of 11 §10.3.</summary>
         public readonly Fx MercenarySpend => -(MercenaryHire + MercenaryUpkeep);
 
@@ -179,6 +185,32 @@ namespace MK.Sim.Economy
             {
                 _count[k]++;
             }
+        }
+
+        /// <summary>Books construction gold paid (negative) or refunded (positive) at a command (<see cref="WarFlows.Construction"/>).</summary>
+        public void RecordConstruction(CharacterId ruler, Fx amount)
+        {
+            int i = ruler.Index;
+            if (i >= _month.Length)
+            {
+                int size = Math.Max(64, _month.Length);
+                while (size <= i)
+                {
+                    size *= 2;
+                }
+
+                Array.Resize(ref _month, size);
+                Array.Resize(ref _owner, size);
+            }
+
+            if (_owner[i] != ruler)
+            {
+                _owner[i] = ruler;
+                _month[i] = default;
+            }
+
+            _month[i].Construction += amount;
+            _dirty++;
         }
 
         /// <summary>Flows of <paramref name="ruler"/> since the last <see cref="ClearMonth"/>.</summary>

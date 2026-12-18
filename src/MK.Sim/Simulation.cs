@@ -81,6 +81,7 @@ namespace MK.Sim
             if (life != null)
             {
                 Life = new LifeSystem(world, life, balance);
+                World.LifeLog = Life.Log;
                 CharacterMonthly.Add(Life);
                 Daily.Add(Life);
                 Yearly.Add(Life);
@@ -94,13 +95,29 @@ namespace MK.Sim
             CountyYearly.Add(new DevelopmentGrowthSystem());
             Monthly.Add(Economy);
             Monthly.Add(BudgetAi);
+            Works = new MK.Sim.Works.WorksSystem(balance);
+            Monthly.Add(Works);
+            MK.Sim.Works.WorksSystem.Setup(world, balance);
             if (balance.War != null)
             {
                 Warfare = new MK.Sim.War.WarSystem(balance, Life?.Log);
+
+                // Burh U of play/sim-build for the sieges and raids of play/sim-attacks (fractional U, at least the integer
+                // fort level of the war core); a delegate, not state, so it is not hashed.
+                MK.Sim.War.WarRules warRules = balance.War;
+                World.Wars.FortU = (w, c) => Fx.Max(MK.Sim.Works.Fortifications.CountyU(w, balance, c), Fx.FromInt(MK.Sim.War.WarQueries.FortLevel(w, warRules, c)));
+                World.Wars.ChronicleMode = life != null && life.Options.Mode == MK.Sim.Life.HistoryMode.Chronicle;
                 Daily.Add(Warfare);
                 LateDaily.Add(Warfare.Cleanup);
             }
+
+            // «Вести» of the player (17 §6.2, play/sim-life): monthly checks after the economy, expiry late in the day.
+            Monthly.Add(Events);
+            LateDaily.Add(Events);
         }
+
+        /// <summary>The «Вести» engine (in <see cref="Monthly"/> and <see cref="LateDaily"/>); idle without a player character.</summary>
+        public MK.Sim.Events.EventsSystem Events { get; } = new MK.Sim.Events.EventsSystem();
 
         /// <summary>The war system (05 §14; null when the balance has no war.yaml), in <see cref="Daily"/> with its cleanup in <see cref="LateDaily"/>.</summary>
         public MK.Sim.War.WarSystem? Warfare { get; }
@@ -116,6 +133,9 @@ namespace MK.Sim
 
         /// <summary>Balance tables.</summary>
         public BalanceTables Balance { get; }
+
+        /// <summary>Construction, innovations and councils (play/sim-build), in <see cref="Monthly"/> after <see cref="BudgetAi"/>.</summary>
+        public MK.Sim.Works.WorksSystem Works { get; }
 
         /// <summary>The realm economy (also in <see cref="Monthly"/>); its last ledgers are readable.</summary>
         public EconomySystem Economy { get; }

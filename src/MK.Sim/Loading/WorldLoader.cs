@@ -268,6 +268,7 @@ namespace MK.Sim.Loading
             private readonly World _w;
             private readonly LoadedWorld _r;
             private readonly Dictionary<string, AssignmentRecord> _assignmentByCounty = new Dictionary<string, AssignmentRecord>(StringComparer.Ordinal);
+            private readonly Dictionary<string, HoldingId> _siteHoldings = new Dictionary<string, HoldingId>(StringComparer.Ordinal);
             private readonly Dictionary<string, HouseId> _mainHouseOfDynasty = new Dictionary<string, HouseId>(StringComparer.Ordinal);
             private readonly List<List<TitleId>> _heldBySlot = new List<List<TitleId>>();
             private readonly List<CountyId> _unattested = new List<CountyId>();
@@ -308,6 +309,7 @@ namespace MK.Sim.Loading
                 Life.SuccessionLoader.AssignDayZero(_w, _balance.Succession); // DYN-02: laws by realm culture
                 PrepareLife();
                 SetUpWarbands();
+                SetUpEvents();
 
                 if (_options.CheckInvariants)
                 {
@@ -395,6 +397,26 @@ namespace MK.Sim.Loading
                 return null;
             }
 
+            /// <summary>Rng stream of the start skill spread (play/fix, AC-P-11: candidates must differ).</summary>
+            public const ulong StreamSkill = 0x53544152_534B494CUL;
+
+            /// <summary>
+            /// [ИГРА] play/fix: the content carries no skills yet (RP-01), so each start character gets
+            /// base ± spread in diplomacy, stewardship, intrigue and learning, drawn from Rng(seed, StreamSkill, key(id), skill) — no clocks, no order dependence.
+            /// </summary>
+            private byte Skill(byte basis, string id, int which)
+            {
+                int spread = _start.CharacterSkillSpread;
+                if (spread <= 0)
+                {
+                    return basis;
+                }
+
+                var rng = Rng.For(_w.Seed, StreamSkill, Key(id), (ulong)which);
+                int v = basis + rng.NextInt(-spread, spread + 1);
+                return (byte)(v < 0 ? 0 : v);
+            }
+
             private void CreateCharacters()
             {
                 byte skill = (byte)_start.CharacterSkill;
@@ -425,11 +447,11 @@ namespace MK.Sim.Loading
                         House = HouseOf(c),
                         Faith = IndexOf(ReferenceData.Faiths, c.Faith),
                         Culture = IndexOf(ReferenceData.Cultures, c.Culture),
-                        Diplomacy = skill,
-                        Martial = skill,
-                        Stewardship = skill,
-                        Intrigue = skill,
-                        Learning = skill,
+                        Diplomacy = Skill(skill, c.Id, 0),
+                        Martial = skill, // martial and prowess stay equal: the war balance (AC-P-32) is tuned on them
+                        Stewardship = Skill(skill, c.Id, 2),
+                        Intrigue = Skill(skill, c.Id, 3),
+                        Learning = Skill(skill, c.Id, 4),
                         Prowess = skill,
                     };
 
@@ -569,6 +591,38 @@ namespace MK.Sim.Loading
                 MK.Sim.War.WarExt.InitMarket(_w, _balance.War, defs);
             }
 
+            // «Вести» of the pack (17 §6.2, play/sim-life) and its coastal counties (condition coastal_county), static content.
+            private void SetUpEvents()
+            {
+                string era = _pack.Manifest.Era;
+                var coastal = new List<CountyId>();
+                foreach (CountyRecord c in _pack.Counties)
+                {
+                    bool coast = false;
+                    bool found = false;
+                    foreach (EraValue<bool> v in c.Coast)
+                    {
+                        if (string.Equals(v.Era, era, StringComparison.Ordinal))
+                        {
+                            coast = v.Value;
+                            found = true;
+                        }
+                        else if (!found)
+                        {
+                            coast |= v.Value;
+                        }
+                    }
+
+                    CountyId id = _r.County(c.Id);
+                    if (coast && !id.IsNone)
+                    {
+                        coastal.Add(id);
+                    }
+                }
+
+                _w.EventCatalog = MK.Sim.Events.EventCatalog.Compile(_pack.Events, id => _r.Title(id), id => _r.County(id), coastal);
+            }
+
             private void PrepareLife()
             {
                 LifeContent life = _r.Life;
@@ -617,6 +671,19 @@ namespace MK.Sim.Loading
                         Location = b.Location != null ? _r.County(b.Location) : CountyId.None,
                         Clergy = clergy,
                     });
+                }
+
+                // play/fix: deaths the start rules name as historical (Æthelred I, 871): the content date, when still ahead.
+                foreach (string id in _start.HistoricalDeaths)
+                {
+                    foreach (CharacterRecord c in _pack.Characters)
+                    {
+                        GameDate? on = c.Id == id ? c.Death?.Game : null;
+                        if (on != null && on.Value > _date)
+                        {
+                            life.NaturalDeaths.Add(new HistoricalDeathEntry { Key = Key(c.Id), On = on.Value });
+                        }
+                    }
                 }
 
                 // Marriages attested with a start after day 0, each pair once: from the husband's record, then from
@@ -854,7 +921,17 @@ namespace MK.Sim.Loading
                     _r.AddCounty(c.Id, county);
                     _w.Titles.Get(title).Capital = county;
 
-                    if (a != null)
+                    if (StartSites(c.Id, out List<HoldingSiteRecord> starts))
+                    {
+                        // 16 §1.3: the attested start holdings of the slice replace the assignment's holding list.
+                        for (int i = 0; i < starts.Count && i < CountyRow.HoldingSlots; i++)
+                        {
+                            HoldingId h = _w.Holdings.Create(new HoldingRow { County = county, Kind = Kind(starts[i].Type), Level = 1 });
+                            _w.Counties.Get(county).SetHolding(i, h);
+                            _siteHoldings[starts[i].Id] = h;
+                        }
+                    }
+                    else if (a != null)
                     {
                         if (a.Holdings.Count > CountyRow.HoldingSlots)
                         {
@@ -869,6 +946,8 @@ namespace MK.Sim.Loading
                     }
                 }
 
+                BuildSites();
+
                 // Capitals of higher titles (needs the counties).
                 foreach (TitleRecord t in _pack.Titles)
                 {
@@ -882,6 +961,108 @@ namespace MK.Sim.Loading
 
                         _w.Titles.Get(_r.Title(t.Id)).Capital = cap;
                     }
+                }
+            }
+
+            private bool StartSites(string county, out List<HoldingSiteRecord> starts)
+            {
+                starts = new List<HoldingSiteRecord>();
+                foreach (HoldingSiteRecord site in _pack.HoldingSites)
+                {
+                    if (site.Start && string.Equals(site.County, county, StringComparison.Ordinal))
+                    {
+                        starts.Add(site);
+                    }
+                }
+
+                return starts.Count > 0;
+            }
+
+            // The site catalogue (16 §1.3) in content order; start holdings get their site number and the listed burh hides
+            // (the default of the «Гайды на вал» slider). County traits: coast from the county record, river from its rivers.
+            private void BuildSites()
+            {
+                var catalog = new MK.Sim.Works.SiteCatalog();
+                foreach (HoldingSiteRecord site in _pack.HoldingSites)
+                {
+                    CountyId county = _r.County(site.County);
+                    if (county.IsNone)
+                    {
+                        throw Fail(site, "unknown county " + site.County);
+                    }
+
+                    MK.Sim.Works.SiteTags tags = 0;
+                    foreach (string tag in site.Tags)
+                    {
+                        int bit = Array.IndexOf(SiteTagNames, tag);
+                        if (bit >= 0)
+                        {
+                            tags |= (MK.Sim.Works.SiteTags)(1 << bit);
+                        }
+                    }
+
+                    CountyRecord? cr = null;
+                    foreach (CountyRecord c in _pack.Counties)
+                    {
+                        if (string.Equals(c.Id, site.County, StringComparison.Ordinal))
+                        {
+                            cr = c;
+                            break;
+                        }
+                    }
+
+                    var def = new MK.Sim.Works.SiteDef
+                    {
+                        Id = site.Id,
+                        County = county,
+                        Place = site.Place,
+                        Kind = Kind(site.Type),
+                        Start = site.Start,
+                        NameRu = site.NameRu,
+                        Tags = tags,
+                        BurhHides = site.BurhHides ?? 0,
+                        GreatWork = site.GreatWork,
+                        IsCenter = cr?.Center?.Place != null && string.Equals(cr.Center.Place, site.Place, StringComparison.Ordinal),
+                    };
+                    ushort number = catalog.Add(def);
+                    if (_siteHoldings.TryGetValue(site.Id, out HoldingId h))
+                    {
+                        ref HoldingRow row = ref _w.Holdings.Get(h);
+                        row.Site = number;
+                        int hides = def.BurhHides > 0 ? def.BurhHides : def.IsCenter ? _balance.Works.BurhCenterHides : 0;
+                        row.BurhHides = (ushort)Math.Min(ushort.MaxValue, hides);
+                    }
+                }
+
+                foreach (CountyRecord c in _pack.Counties)
+                {
+                    CountyId county = _r.County(c.Id);
+                    if (county.IsNone)
+                    {
+                        continue;
+                    }
+
+                    bool coast = false;
+                    foreach (EraValue<bool> v in c.Coast)
+                    {
+                        coast |= v.Value;
+                    }
+
+                    catalog.SetTraits(county, coast, c.Rivers.Count > 0);
+                }
+
+                _w.Sites = catalog;
+            }
+
+            private static readonly string[] SiteTagNames = { "roman_town", "wic", "royal_vill", "minster", "see", "capital", "burh_site", "river", "coast", "mint_site" };
+
+            private static HoldingKind Kind(HoldingSiteType t)
+            {
+                switch (t)
+                {
+                    case HoldingSiteType.Castle: return HoldingKind.Castle;
+                    case HoldingSiteType.Town: return HoldingKind.Town;
+                    default: return HoldingKind.Temple;
                 }
             }
 
@@ -1131,9 +1312,10 @@ namespace MK.Sim.Loading
                     ref RulerRow r = ref _w.Rulers.Get(id);
                     ref CharacterRow c = ref _w.Characters.Get(id);
                     string faith = c.Faith == 0 ? string.Empty : ReferenceData.Faiths[c.Faith - 1];
+                    string culture = c.Culture == 0 || c.Culture > ReferenceData.Cultures.Count ? string.Empty : ReferenceData.Cultures[c.Culture - 1];
                     try
                     {
-                        r.Government = (byte)_balance.GovernmentIndex(_start.GovernmentFor(faith));
+                        r.Government = (byte)_balance.GovernmentIndex(_start.GovernmentFor(faith, culture));
                     }
                     catch (KeyNotFoundException ex)
                     {

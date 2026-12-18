@@ -23,6 +23,7 @@ county:
 
 character:                              # Навыков и здоровья в content/ пока нет (trait_basis → RP-01); как в 867
   skill: 5
+  skill_spread: 3                       # play/fix [ИГРА] AC-P-11: ±3 к четырём мирным навыкам, как в 867
   health: 5
   fertility: 50
 

@@ -116,6 +116,18 @@ namespace MK.Content.Loading
             "leader", "region", "claims", "review",
         };
 
+        /// <summary><c>holdings.yaml</c> entries (16 §1.3: holdings of zone A and free sites, play/sim-build).</summary>
+        public static readonly IReadOnlyList<string> HoldingSite = new[]
+        {
+            "id", "county", "place", "type", "start", "name_ru", "tags", "burh_hides", "great_work", "start_buildings", "claims", "review",
+        };
+
+        /// <summary><c>events.yaml</c> entries («Вести» of the playable prototype, 17 §6.2).</summary>
+        public static readonly IReadOnlyList<string> Event = new[]
+        {
+            "id", "kind", "title_ru", "text_ru", "trigger", "expires_days", "default_option", "options", "claims", "review",
+        };
+
         /// <summary>Embedded <c>hirers</c> of a warband.</summary>
         public static readonly IReadOnlyList<string> WarbandHirers = new[]
         {

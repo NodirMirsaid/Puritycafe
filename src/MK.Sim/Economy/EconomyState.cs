@@ -65,43 +65,4 @@ namespace MK.Sim.State
         GreatFeast = 3,
     }
 
-    /// <summary>
-    /// One construction project of a realm (11 §5.1, §6.7: cost paid evenly over the build time). Up to
-    /// <see cref="RulerRow.ConstructionSlots"/> projects run at once (11 §5.1 «Очередь: 3»).
-    /// </summary>
-    public struct ConstructionSlot
-    {
-        /// <summary>Holding being built in; <see cref="HoldingId.None"/> for a free slot.</summary>
-        public HoldingId Holding;
-
-        /// <summary>Target building packed as <c>(line &lt;&lt; 8) | level</c> (see <see cref="HoldingRow.PackBuilding"/>).</summary>
-        public ushort Building;
-
-        /// <summary>Monthly payments still due; the building is finished after the last one.</summary>
-        public byte MonthsLeft;
-
-        /// <summary>Monthly payment (price / build months).</summary>
-        public Fx Monthly;
-
-        /// <summary>True when the slot holds a project.</summary>
-        public readonly bool IsActive => !Holding.IsNone && MonthsLeft > 0;
-
-        /// <summary>Building line index of the target building.</summary>
-        public readonly int Line => Building >> 8;
-
-        /// <summary>Target level.</summary>
-        public readonly int Level => Building & 0xFF;
-
-        /// <summary>Payments still due: <c>Monthly × MonthsLeft</c>.</summary>
-        public readonly Fx Remaining => Monthly * MonthsLeft;
-
-        /// <summary>Appends the slot to a state hash.</summary>
-        public readonly void AppendTo(XxHash64 hash)
-        {
-            hash.Append(Holding.Packed);
-            hash.Append(Building);
-            hash.Append(MonthsLeft);
-            hash.Append(Monthly);
-        }
-    }
 }

@@ -248,6 +248,13 @@ public class HistoryTests
         c.Sim(LifeWorld.Tables(LifeWorld.Immortal), new LifeOptions { HistoricalDeaths = true }, cc).AdvanceTo(GameDate.FromYmd(867, 4, 1));
         Assert.True(c.W.Characters.Get(c.King).IsAlive);
         Assert.False(c.W.Characters.Get(c.Queen).IsAlive);
+
+        // play/fix (17 §7): with PlayerHistoricalDeath the player's own ruler dies on the historical day too
+        // (Этельред I, April 871 — the realm passes to Альфред).
+        (LifeWorld d, LifeContent cd) = Make(true);
+        d.Sim(LifeWorld.Tables(LifeWorld.Immortal), new LifeOptions { HistoricalDeaths = true, PlayerHistoricalDeath = true }, cd).AdvanceTo(GameDate.FromYmd(867, 4, 1));
+        Assert.False(d.W.Characters.Get(d.King).IsAlive);
+        Assert.Equal(GameDate.FromYmd(867, 3, 1), d.W.Characters.Get(d.King).Death);
     }
 
     [Fact]

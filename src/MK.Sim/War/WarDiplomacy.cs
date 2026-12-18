@@ -580,7 +580,9 @@ namespace MK.Sim.War
 
             if (outcome != WarOutcome.Invalidated && WarQueries.IsLiving(world, w.Attacker) && WarQueries.IsLiving(world, w.Defender))
             {
-                world.Wars.Truces.Add(new Truce(w.Attacker, w.Defender, world.Date.AddYears(rules.TruceYears)));
+                // The Great Army's peace holds shorter (16 §2.4.2: «Мир с войском» buys years, not peace).
+                int years = w.CasusBelli == CasusBelli.GreatHost ? rules.Attacks.BuyPeaceTruceYears : rules.TruceYears;
+                world.Wars.Truces.Add(new Truce(w.Attacker, w.Defender, world.Date.AddYears(years)));
             }
 
             world.Wars.Participants.RemoveAll(p => p.War == war);
@@ -601,7 +603,7 @@ namespace MK.Sim.War
             var drop = new List<ArmyId>();
             foreach (ArmyId a in world.Armies)
             {
-                if (!world.Wars.IsAtWar(world.Armies.Get(a).Owner) && !world.Wars.Ext.IsRaidArmy(a))
+                if (!world.Wars.IsAtWar(world.Armies.Get(a).Owner) && !world.Wars.Ext.IsAutonomous(a))
                 {
                     drop.Add(a);
                 }
@@ -795,6 +797,10 @@ namespace MK.Sim.War
         {
             switch (w.CasusBelli)
             {
+                case CasusBelli.GreatHost:
+                    // The Great Army takes tribute, not land (16 §2.8).
+                    world.Wars.Logic?.HostTribute(world, w);
+                    return;
                 case CasusBelli.Independence:
                     world.SetLiege(w.Attacker, CharacterId.None);
                     return;

@@ -58,6 +58,9 @@ namespace MK.Sim.War
 
         /// <summary>«Возмездие» (war-ext): up to two counties of a raider, within the grievance term.</summary>
         Retaliation = 8,
+
+        /// <summary>«Великое войско» (16 §2.1.1 <c>sw.great_host</c>): only the AI of a host; goal — the camp and tribute.</summary>
+        GreatHost = 9,
     }
 
     /// <summary>Side of a war.</summary>
@@ -84,6 +87,9 @@ namespace MK.Sim.War
 
         /// <summary>The author's side concedes (always accepted).</summary>
         Concede = 3,
+
+        /// <summary>«Мир с войском» (16 §2.4.2): the defender pays the host to end the war; no war goal changes hands.</summary>
+        BuyPeace = 4,
     }
 
     /// <summary>Outcome of a war (05 §14.8).</summary>
@@ -100,6 +106,9 @@ namespace MK.Sim.War
 
         /// <summary>The war ended because a side's leader vanished (death without heir, landless).</summary>
         Invalidated = 4,
+
+        /// <summary>«Мир с войском»: the defender paid; no goal changes hands (16 §2.4.2).</summary>
+        BoughtPeace = 5,
     }
 
     /// <summary>Siege fork choice (05 §14.7).</summary>
@@ -111,7 +120,7 @@ namespace MK.Sim.War
         /// <summary>Штурм.</summary>
         Assault = 2,
 
-        /// <summary>Подкупить коменданта.</summary>
+        /// <summary>Подкупить коменданта («Переговоры»).</summary>
         Bribe = 3,
     }
 
@@ -285,8 +294,21 @@ namespace MK.Sim.War
         /// <summary>The fork was decided (assault, bribe or wait).</summary>
         public bool ForkResolved;
 
+        /// <summary>Days of supplies left to the defenders (16 §2.3.2); set at the start of the siege.</summary>
+        public int Supplies;
+
+        /// <summary>Breach checks already made (bit per check of <see cref="AttackRules.BreachChecks"/>).</summary>
+        public byte BreachChecks;
+
+        /// <summary>The walls are breached (16 §2.3.3 «Пролом»): the assault is open.</summary>
+        public bool Breach;
+
+        /// <summary>Share of the garrison lost in the siege (breaches).</summary>
+        public Fx GarrisonLoss;
+
         /// <summary>True when the row holds nothing.</summary>
-        public readonly bool IsEmpty => Occupier.IsNone && Besieger.IsNone && SiegeProgress == Fx.Zero && !ForkReached && !ForkResolved && OccupiedIn.IsNone && SiegeWar.IsNone;
+        public readonly bool IsEmpty => Occupier.IsNone && Besieger.IsNone && SiegeProgress == Fx.Zero && !ForkReached && !ForkResolved && OccupiedIn.IsNone && SiegeWar.IsNone
+            && Supplies == 0 && BreachChecks == 0 && !Breach && GarrisonLoss == Fx.Zero;
 
         /// <summary>Clears the siege part.</summary>
         public void ClearSiege()
@@ -296,6 +318,10 @@ namespace MK.Sim.War
             SiegeProgress = Fx.Zero;
             ForkReached = false;
             ForkResolved = false;
+            Supplies = 0;
+            BreachChecks = 0;
+            Breach = false;
+            GarrisonLoss = Fx.Zero;
         }
 
         /// <summary>Appends the row to a hash.</summary>
@@ -308,6 +334,10 @@ namespace MK.Sim.War
             hash.Append(SiegeProgress);
             hash.Append(ForkReached);
             hash.Append(ForkResolved);
+            hash.Append(Supplies);
+            hash.Append(BreachChecks);
+            hash.Append(Breach);
+            hash.Append(GarrisonLoss);
         }
     }
 
@@ -343,6 +373,15 @@ namespace MK.Sim.War
 
         /// <summary>The war-ext logic of this world (not hashed; see <see cref="WarExt.Of"/>).</summary>
         public WarExt? Logic { get; set; }
+
+        /// <summary>
+        /// Fortification provider (16 §1, the construction stream's burh U, Fx 0..3) — wiring, not state: the provider must
+        /// read hashed state only. Null: the integer fort level of the core (<see cref="WarQueries.FortLevel"/>) is used.
+        /// </summary>
+        public Func<World, CountyId, Fx>? FortU { get; set; }
+
+        /// <summary>«Летопись» mode (17 §, AC-P-32): set by the simulation from the life rules; wiring, not state.</summary>
+        public bool ChronicleMode { get; set; }
 
         /// <summary>Company definitions (not hashed: built at load from content and balance).</summary>
         public WarCatalog Catalog { get; set; } = new WarCatalog();

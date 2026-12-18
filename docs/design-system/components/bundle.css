@@ -573,7 +573,10 @@ body { margin: 0; font-family: var(--font-ui); color: var(--ink); -webkit-font-s
 
 /* ── Рамы: border-image из assets/Ornaments. Р3 тяжёлая (4 балла), Р2 средняя (2), Р1 лёгкая (1) ── */
 .mk-frame { --_fw: 16px; --_fs: 46; border: var(--_fw) solid transparent; border-image-source: var(--_fi); border-image-slice: var(--_fs);
-  border-image-width: var(--_fw); border-image-repeat: round; border-image-outset: var(--_fo, 0); }
+  border-image-width: var(--_fiw, var(--_fw)); border-image-repeat: round; border-image-outset: var(--_fo, 0); }
+/* Р2: рамка 16 px, но угловая накладка рисуется крупнее (26 px) и заходит в поле листа, как в рукописи:
+   при 16 px узел и аканф в углу были мельче 12 px и на телефоне не читались. Двойная линия — 2 и 1 px. */
+.mk-frame[class*="mk-frame--r2-"] { --_fiw: 26px; }
 .mk-frame--r3-insular { --_fi: var(--mk-orn-frame-r3-insular); --_fs: 64; --_fw: 22px; }
 .mk-frame--r3-wessex { --_fi: var(--mk-orn-frame-r3-wessex); --_fs: 66; --_fw: 22px; }
 .mk-frame--r3-norse { --_fi: var(--mk-orn-frame-r3-norse); --_fs: 66; --_fw: 22px; }

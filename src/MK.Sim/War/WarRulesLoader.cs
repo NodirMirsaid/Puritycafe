@@ -39,6 +39,8 @@ namespace MK.Sim.Balance
                 rules.Mercenaries = ParseMercenaries(File.ReadAllText(mercs), MercenariesFile);
             }
 
+            LoadAttacks(directory, rules);
+
             balance.AttachWar(rules);
             return rules;
         }

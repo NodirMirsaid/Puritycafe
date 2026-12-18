@@ -531,7 +531,7 @@ namespace MK.Sim
             {
                 ref ArmyRow a = ref w.Armies.Get(id);
                 string e = id.ToString();
-                if (w.Characters.Contains(a.Owner) && w.Characters.Get(a.Owner).IsAlive && w.Indexes.TitlesOf(w, a.Owner).Length == 0)
+                if (w.Characters.Contains(a.Owner) && w.Characters.Get(a.Owner).IsAlive && w.Indexes.TitlesOf(w, a.Owner).Length == 0 && !ext.IsAutonomous(id))
                 {
                     v.Add(new InvariantViolation(InvariantCodes.War, e, "owner " + a.Owner + " holds no title"));
                 }
@@ -574,7 +574,7 @@ namespace MK.Sim
             for (int i = 0; i < w.Wars.Prisoners.Count; i++)
             {
                 MK.Sim.War.PrisonerRecord p = w.Wars.Prisoners[i];
-                if (!w.Wars.Wars.Contains(p.War) || !IsLive(w, p.Prisoner) || (w.Characters.Get(p.Prisoner).Flags & CharacterFlags.Prisoner) == 0)
+                if ((!p.War.IsNone && !w.Wars.Wars.Contains(p.War)) || !IsLive(w, p.Prisoner) || (w.Characters.Get(p.Prisoner).Flags & CharacterFlags.Prisoner) == 0)
                 {
                     v.Add(new InvariantViolation(InvariantCodes.War, p.Prisoner.ToString(), "stale prisoner record of " + p.War));
                 }

@@ -63,12 +63,13 @@ namespace MK.Sim.War
         private BalanceTables Bal => _balance ?? throw new InvalidOperationException("war-ext logic is not bound to balance tables");
 
         /// <summary>True when the daily step has work (raids under way).</summary>
-        public static bool HasDailyWork(World world) => world.Wars.Ext.Raids.Count > 0;
+        public static bool HasDailyWork(World world) => world.Wars.Ext.Raids.Count > 0 || world.Wars.Ext.Attack.LocalLevies.Count > 0 || world.Wars.Ext.Attack.Blocks.Count > 0
+            || HostCampaigning(world);
 
-        /// <summary>Daily step: raids.</summary>
+        /// <summary>Daily step: raids, local levies, river blocks (16 §2.2–2.3).</summary>
         public void Daily(World world)
         {
-            if (world.Wars.Ext.Raids.Count > 0)
+            if (HasDailyWork(world))
             {
                 RaidDaily(world);
             }
@@ -86,6 +87,8 @@ namespace MK.Sim.War
                     e.Raids.RemoveAt(i);
                 }
             }
+
+            AttackClean(world);
         }
 
         private struct Candidate
@@ -115,6 +118,11 @@ namespace MK.Sim.War
             }
 
             RaidMonthly(world);
+            AttackMonthly(world);
+            if (world.Wars.Prisoners.Count > 0)
+            {
+                AiPrisoners(world);
+            }
         }
 
         // ---------------------------------------------------------------- helpers

@@ -34,6 +34,15 @@ namespace MK.Sim.Balance
         /// <summary>Placeholder value of all six skills until the content carries skills (trait_basis, RP-01).</summary>
         public int CharacterSkill { get; set; }
 
+        /// <summary>play/fix [ИГРА]: half-width of the per-character skill spread around <see cref="CharacterSkill"/> (0 = all equal).</summary>
+        public int CharacterSkillSpread { get; set; }
+
+        /// <summary>
+        /// play/fix: characters whose content death date is applied as a historical death in «Летопись» (12 §1.6.3) even
+        /// though the content has no cause of death yet — the reign hand-overs the scenario rests on (17 §10). Content ids.
+        /// </summary>
+        public IReadOnlyList<string> HistoricalDeaths { get; set; } = Array.Empty<string>();
+
         /// <summary>Placeholder health of a living character, 0..10.</summary>
         public int CharacterHealth { get; set; }
 
@@ -45,6 +54,9 @@ namespace MK.Sim.Balance
 
         /// <summary>Ruler faith → government (first match wins).</summary>
         public IReadOnlyList<KeyValuePair<string, string>> GovernmentByFaith { get; set; } = Array.Empty<KeyValuePair<string, string>>();
+
+        /// <summary>Government by culture (play/fix: the British kingdoms of Wales, Cornwall and Strathclyde); after the faith rule.</summary>
+        public IReadOnlyList<KeyValuePair<string, string>> GovernmentByCulture { get; set; } = Array.Empty<KeyValuePair<string, string>>();
 
         /// <summary>Starting treasury in months of day-0 net income (МД12 proxy), by tier (index 0 = landless, 1..4 = count..emperor).</summary>
         public int[] TreasuryMonths { get; set; } = new int[5];
@@ -119,13 +131,24 @@ namespace MK.Sim.Balance
         }
 
         /// <summary>Government ID for a ruler of <paramref name="faith"/>.</summary>
-        public string GovernmentFor(string? faith)
+        public string GovernmentFor(string? faith) => GovernmentFor(faith, null);
+
+        /// <summary>Government ID for a ruler of <paramref name="faith"/> and <paramref name="culture"/> (faith first, then culture).</summary>
+        public string GovernmentFor(string? faith, string? culture)
         {
             for (int i = 0; i < GovernmentByFaith.Count; i++)
             {
                 if (string.Equals(GovernmentByFaith[i].Key, faith, StringComparison.Ordinal))
                 {
                     return GovernmentByFaith[i].Value;
+                }
+            }
+
+            for (int i = 0; i < GovernmentByCulture.Count; i++)
+            {
+                if (string.Equals(GovernmentByCulture[i].Key, culture, StringComparison.Ordinal))
+                {
+                    return GovernmentByCulture[i].Value;
                 }
             }
 
@@ -221,8 +244,22 @@ namespace MK.Sim.Balance
 
             Map character = root.Sub("character");
             r.CharacterSkill = character.Int("skill", 0, 30);
+            r.CharacterSkillSpread = character.Has("skill_spread") ? character.Int("skill_spread", 0, 10) : 0;
             r.CharacterHealth = character.Int("health", 0, 10);
             r.CharacterFertility = character.Int("fertility", 0, 100);
+            if (character.Has("historical_deaths"))
+            {
+                var deaths = new List<string>();
+                foreach (Map m in character.List("historical_deaths"))
+                {
+                    deaths.Add(m.Str("character"));
+                    m.Str("source");
+                    m.Done();
+                }
+
+                r.HistoricalDeaths = deaths;
+            }
+
             character.Done();
 
             Map realm = root.Sub("realm");
@@ -236,6 +273,18 @@ namespace MK.Sim.Balance
             }
 
             r.GovernmentByFaith = govs;
+            var byCulture = new List<KeyValuePair<string, string>>();
+            if (realm.Has("government_by_culture"))
+            {
+                foreach (Map m in realm.List("government_by_culture"))
+                {
+                    byCulture.Add(new KeyValuePair<string, string>(m.Str("culture"), m.Str("government")));
+                    m.Str("source");
+                    m.Done();
+                }
+            }
+
+            r.GovernmentByCulture = byCulture;
             r.TreasuryMonths = TierIntArray(realm.Sub("treasury_months"));
             string regiment = realm.Str("retinue_regiment");
             int kind = Array.IndexOf(RegimentKeys, regiment);

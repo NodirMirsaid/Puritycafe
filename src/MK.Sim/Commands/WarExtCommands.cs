@@ -215,7 +215,7 @@ namespace MK.Sim.Commands
                 case nameof(CommandType.PayDanegeld):
                     return new PayDanegeldCommand(author, CharacterId.FromPacked(WarCommandChecks.U(args, "raider", line)));
                 default:
-                    return null;
+                    return AttackCommandCodec.Decode(author, type, args, line);
             }
         }
     }

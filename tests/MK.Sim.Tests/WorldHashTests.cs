@@ -44,10 +44,30 @@ public class WorldHashTests
     //   WarState with WarExtState (tag 12, after the Great works).
     //   Golden change (integ/war): EmptyWorld 13755000799064106142 (Sprint 4 v6) / 3056881276736394307 (war-ext v6)
     //   -> 12357851602046464988; FixtureWorld 6397484398412946576 / 5962562235998783119 -> 10154216457016725826.
+    // Layout v8 (play/sim-life): the «Вести» state, reigns and county modifiers (tag 15) after the wars (tag 12):
+    //   EmptyWorld -> 11738359812756283939; FixtureWorld -> 11395812186118878989.
     //   Scenario goldens: synthetic final 0x184270538992EA6B -> 0x310C56E762E5AB0B; bi-867 seed 42 day 0
     //   0x4A3BA846BCCA4332 -> 0x8A2590B503A16D14, final 0x4255FB53947AD1E3 -> 0x57EF046A37A198F0 (docs/dev/integ-war.md).
-    private const ulong EmptyGolden = 12357851602046464988UL;
-    private const ulong FixtureGolden = 10154216457016725826UL;
+    // Layout v8 (play/sim-build): Works state (tag 13, after the war state): construction projects with deposit and
+    //   stall, plans, innovations by culture, the site catalogue link (HoldingRow.Site, BurhHides), county and realm
+    //   automation flags, the light council seats on RulerRow; the old RulerRow construction queue is gone.
+    //   Golden change: EmptyWorld 12357851602046464988 -> 2721952334586905962; FixtureWorld 10154216457016725826
+    //   -> 84582011308840462. Scenario goldens: synthetic final 0x310C56E762E5AB0B -> 0x8B113E699F2F6288; bi-867 seed 42
+    //   day 0 0x8A2590B503A16D14 -> 0x5B4FF8C86DD55DD3, final 0x57EF046A37A198F0 -> 0x9B11C4F2632B0217 (docs/dev/play-sim-build.md).
+    // Layout v9 (play/sim-attacks; v8 is play/sim-build): WarExtState.Attack (burnt counties, local levies, offers, battles by
+    //   phases and their armies, autobattle, river blocks, bought peace, eyed counties, the Great Army), RaidRow attack
+    //   fields, CountyWarRow siege stores and breaches. EmptyWorld 12357851602046464988 -> 11115018069816804589; FixtureWorld
+    //   10154216457016725826 -> 13318534284343275889 (docs/dev/play-sim-attacks.md).
+    // Layout v10 (play/integ): the three v8/v9 branches together — Works (tag 13), the attack state inside the war
+    //   state (tag 12) and the «Вести»/reigns state (tag 15) in one layout, plus the burh U on CountyWarRow sieges and the
+    //   battle edge from «Вести». Golden change: EmptyWorld 2721952334586905962 (sim-build v8) / 11115018069816804589
+    //   (sim-attacks v9) / 11738359812756283939 (sim-life v8) -> 7438998098854193035; FixtureWorld 84582011308840462 /
+    //   13318534284343275889 / 11395812186118878989 -> 5357398237056292489. Scenario goldens: synthetic final
+    //   0x8B113E699F2F6288 / 0xA964F95F6BDCD7DA / 0xE9B08D5AAC1A8499 -> 0x6143DD2D490FD4DE; bi-867 seed 42 day 0
+    //   0x5B4FF8C86DD55DD3 / 0x7BE9838D1094DE02 / 0x10BA30171296DE16 -> 0x1912AAEF25C5B2CB, final 0x9B11C4F2632B0217 /
+    //   0x3E0ACC0E644CAFD1 / 0xF4228466A7FC5873 -> 0x3C2DB5F0DA6D8B6A (docs/dev/play-integ.md).
+    private const ulong EmptyGolden = 7438998098854193035UL;
+    private const ulong FixtureGolden = 5357398237056292489UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()
@@ -98,7 +118,14 @@ public class WorldHashTests
             (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].Active = true; },
             (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].MonthsPaid = 3; },
             (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].County = h.A; },
-            (w, h) => w.EnsureRuler(h.King).Construction1 = new ConstructionSlot { Holding = h.CastleA, Building = HoldingRow.PackBuilding(1, 1), MonthsLeft = 12, Monthly = Fx.One },
+            (w, h) => TestProjects.Add(w, h.CastleA, HoldingRow.PackBuilding(1, 1), 12, Fx.One),
+            (w, h) => w.EnsureRuler(h.King).AutoBuild = true,
+            (w, h) => w.EnsureRuler(h.King).Treasurer = new CouncilSeat { Member = h.King, Task = CouncilTask.Develop, Target = h.A },
+            (w, h) => w.Counties.Get(h.A).AutoBuild = true,
+            (w, h) => w.Holdings.Get(h.CastleA).BurhHides = 100,
+            (w, h) => w.Holdings.Get(h.CastleA).Site = 1,
+            (w, h) => w.Works.Plans.Add(new MK.Sim.Works.PlanEntry { Ruler = h.King, Holding = h.CastleA, Line = 2 }),
+            (w, h) => w.Works.NextProjectId = 7,
         };
 
         ulong baseline = WorldFixture.Build().World.ComputeHash();

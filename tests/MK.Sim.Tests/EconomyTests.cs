@@ -269,13 +269,14 @@ public class EconomyTests
         Assert.Equal(100, w.Counties.Get(c).Control);
         Assert.True(w.Counties.Get(c).Development > 10 || w.Counties.Get(c).DevelopmentProgress > Fx.Zero);
 
-        // One yearly step by hand: plains/capital-free county, base 0.10 × era 0.8 × (1 − 10/85).
+        // One yearly step by hand: plains/capital-free county, base 0.10 × era 0.8 × (1 − 10/45): the era 1 limit 45 caps the
+        // plains limit 85 (13 §6.1, play/sim-build).
         var w2 = new World(1, GameDate.FromYmd(867, 6, 1));
         CharacterId holder = w2.CreateCharacter(new CharacterRow());
         CountyId c2 = AddCounty(w2, holder, 10);
         w2.Characters.Get(holder).PrimaryTitle = w2.CreateTitle(new TitleRow { Tier = TitleTier.Duchy, Holder = holder });
         new DevelopmentGrowthSystem().Run(w2, c2, new TickContext(w2.Date, 1, B));
-        Near("0.0705882", w2.Counties.Get(c2).DevelopmentProgress);
+        Near("0.0622222", w2.Counties.Get(c2).DevelopmentProgress);
         Assert.Equal(10, w2.Counties.Get(c2).Development);
     }
 }
