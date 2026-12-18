@@ -534,10 +534,14 @@ class Cut:
     def clip_end(self):
         self.ops[self.L].append(['g>', None, [], 0, 'end'])
 
-    def wash(self, rings, pigment, op=0.3):
+    def wash(self, rings, pigment, op=0.3, soft=None):
+        """Ручная раскраска (слой #wash, multiply).  soft — край растекается
+        (радиальный градиент); по умолчанию мягкие все округлые пятна (> 12 точек)."""
         if rings and isinstance(rings[0], tuple):
             rings = [rings]
-        self.washes.append((rings, pigment, op))
+        if soft is None:
+            soft = all(len(r) > 12 for r in rings)
+        self.washes.append((rings, pigment, op, soft))
 
     # ───────── вывод ─────────
     def svg(self, pid):
@@ -569,11 +573,18 @@ class Cut:
             if parts:
                 o.append(f'<g id="l{li}" class="L" transform="scale(.5)">' + ''.join(parts) + '</g>')
         if self.washes:
-            o.append('<g id="wash" class="L" transform="scale(.5)">')
-            for rings, pig, op in self.washes:
-                d = ''.join(pd(rough(r, 2.5, 18, 3), True) for r in rings)
-                o.append(f'<path class="w-{pig}" opacity="{op}" d="{d}"/>')
-            o.append('</g>')
+            grads = []
+            body = []
+            for i, (rings, pig, op, soft) in enumerate(self.washes):
+                if soft:
+                    d = ''.join(pd(r, True) for r in rings)
+                    grads.append(f'<radialGradient id="g{i}"><stop offset=".35" stop-color="{PIGMENTS[pig]}" stop-opacity="{op}"/>'
+                                 f'<stop offset="1" stop-color="{PIGMENTS[pig]}" stop-opacity="0"/></radialGradient>')
+                    body.append(f'<path fill="url(#g{i})" d="{d}"/>')
+                else:
+                    d = ''.join(pd(rough(r, 2.5, 18, 3), True) for r in rings)
+                    body.append(f'<path class="w-{pig}" opacity="{op}" d="{d}"/>')
+            o.append('<g id="wash" class="L" transform="scale(.5)">' + (f'<defs>{"".join(grads)}</defs>' if grads else '') + ''.join(body) + '</g>')
         o.append('</svg>')
         return '\n'.join(o) + '\n'
 

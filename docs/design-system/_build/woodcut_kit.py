@@ -705,7 +705,7 @@ def shield_disc(C, c, rx, ry, style='plain', tone=0.2, light=LIGHT, mode='paper'
         half = [p for p in ell(c[0], c[1], rx, ry, a0=-90, a1=90, n=24)] + [(c[0], c[1] - ry)]
         C.ink([half])
         C.screen([half], lambda px, py: 0.55 * (1 - base(px, py)), ('ang', 90), sp, col='p')
-        C.screen([ell(c[0], c[1], rx, ry, a0=90, a1=270, n=24)], base, ('ring', c[0], c[1], rx / ry, 1.0), sp)
+        C.screen([ell(c[0], c[1], rx, ry, a0=90, a1=270, n=24)], base, ('ang', 90), sp)
     elif style == 'quarter':
         for a0 in (0, 180):
             q = ell(c[0], c[1], rx, ry, a0=a0, a1=a0 + 90, n=12) + [c]
@@ -719,7 +719,9 @@ def shield_disc(C, c, rx, ry, style='plain', tone=0.2, light=LIGHT, mode='paper'
         C.contour(ring, rim_w * 1.2, rim_w * 2.2, light)
     elif style == 'dark':
         C.ink([ring])
-        C.screen([ring], lambda px, py: 0.6 * (1 - base(px, py) + tone), ('ring', c[0], c[1], rx / ry, 1.0), sp, col='p')
+        # тёмный щит: белые прорези досок, светлее к свету
+        C.screen([ring], lambda px, py: 0.55 * (1 - base(px, py) + tone), ('ang', 90 + (8 if rx < ry * 0.8 else 0)), sp * 1.3, col='p')
+        C.contour(ring, rim_w * 0.5, rim_w * 0.5, light, 'p')
     else:
         # доски
         C.screen([ring], base, ('ang', 90 + (8 if rx < ry * 0.8 else 0)), sp)

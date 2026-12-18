@@ -1,17 +1,21 @@
-<!-- @dsCard group="Рукопись" height=2560 width=820 -->
+<!-- @dsCard group="Рукопись" height=4300 width=820 -->
 <!doctype html>
 <html lang="ru">
 <head><meta charset="utf-8"><title>EngravingPlate — превью</title>
 <style>
- .ep { max-width: 772px; margin: 0 auto; padding: var(--space-6) 0; display: grid; gap: var(--space-8); }
+ .ep { max-width: 796px; margin: 0 auto; padding: var(--space-6) 0; display: grid; gap: var(--space-8); }
  .ep h2 { margin: 0 0 var(--space-1); font: 600 20px/26px var(--font-display); color: var(--rubric); }
- .ep-lead { margin: 0 0 var(--space-4); font: 400 13px/18px var(--font-ui); color: var(--ink-muted); max-width: 640px; }
- .ep-row { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; }
+ .ep-lead { margin: 0 0 var(--space-4); font: 400 13px/18px var(--font-ui); color: var(--ink-muted); max-width: 680px; }
+ .ep-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
  .ep-cap { margin: var(--space-2) 0 0; font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
  .ep-cap b { display: block; font: 600 12px/16px var(--font-ui); color: var(--ink); }
- .ep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4) var(--space-3); }
+ .ep-grid { display: grid; align-items: start; grid-template-columns: repeat(2, 390px); gap: var(--space-5) var(--space-4); }
  .ep-tails { display: grid; grid-template-columns: repeat(2, 180px); gap: var(--space-4) var(--space-8); }
- .ep-replay { margin-top: var(--space-3); }
+ .ep-phone { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg-binding); flex: none; }
+ .ep-phone .mk-engraving--frontis { width: 390px; }
+ .ep-start { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: grid; gap: var(--space-3); padding: var(--space-8) var(--space-6) var(--space-6); background: linear-gradient(rgba(20, 15, 10, 0), rgba(20, 15, 10, 0.88) 38%); }
+ .ep-start p { margin: 0; text-align: center; font: 400 13px/18px var(--font-narrative); color: var(--ink-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.8); }
+ .ep code { font-size: 11px; }
 </style>
 </head>
 <body style="margin:0">
@@ -19,96 +23,125 @@
 <div class="ep">
 
  <section>
-  <h2>Шапка Вести · «чернила оседают»</h2>
-  <p class="ep-lead">Плита 16:9 над текстом Вести. Слои одного файла (<code>#l0</code> контур → <code>#l1</code> штрих → <code>#l2</code>, <code>#l3</code> тени → <code>#wash</code> раскраска) проявляются по очереди ≈ 2,4 с. При «уменьшить движение» плита видна сразу, в теме «контраст» раскраски нет.</p>
+  <h2>Старт: «Уэссекс, 867»</h2>
+  <p class="ep-lead">Фронтиспис 9 : 19,5 занимает весь экран телефона. Король с дружиной на мысу против солнца, к берегу идут паруса Великого войска. Название — HTML на пустой ленте (<code>mk-engraving__banner</code>); внизу тёмное море — место для одной кнопки. Доска проявляется планами: небо → дальнее море → мыс и король → ладья и волны → раскраска.</p>
   <div class="ep-row">
-   <article class="mk-event mk-event--engraved" aria-label="Весть" style="width:358px">
+   <div class="ep-phone">
+    <figure class="mk-engraving mk-engraving--frontis is-settling" role="img" aria-label="Фронтиспис: король Уэссекса с дружиной стоит на мысу под закатным солнцем, к берегу идут паруса Великого войска.">
+     <img class="mk-engraving__l0" src="../../assets/Engravings/frontispiece-867.svg#l0" alt="">
+     <img class="mk-engraving__l1" src="../../assets/Engravings/frontispiece-867.svg#l1" alt="">
+     <img class="mk-engraving__l2" src="../../assets/Engravings/frontispiece-867.svg#l2" alt="">
+     <img class="mk-engraving__l3" src="../../assets/Engravings/frontispiece-867.svg#l3" alt="">
+     <img class="mk-engraving__wash" src="../../assets/Engravings/frontispiece-867.svg#wash" alt="">
+     <div class="mk-engraving__banner">Уэссекс · 867</div>
+    </figure>
+    <div class="ep-start">
+     <p>Великое войско зимует в Восточной Англии. Король Этельред ждёт твоего совета.</p>
+     <button class="mk-btn mk-btn--primary mk-btn--block">Начать летопись</button>
+    </div>
+   </div>
+   <div style="width:390px">
+    <figure class="mk-engraving mk-engraving--frontis" style="width:190px">
+     <img src="../../assets/Engravings/frontispiece-867.svg" alt="Фронтиспис без раскраски">
+     <div class="mk-engraving__banner" style="font-size:11px">Уэссекс · 867</div>
+    </figure>
+    <p class="ep-cap"><b>Только линия</b>Так фронтиспис выглядит в теме «контраст» (раскраска выключена) и до загрузки слоя <code>#wash</code>.</p>
+   </div>
+  </div>
+ </section>
+
+ <section>
+  <h2>Шапки исторических Вестей</h2>
+  <p class="ep-lead">Плита 16 : 9 над текстом Вести, ширина колонки телефона. Подпись — HTML на подложке в нижних 30 % плиты: на всех листах там ближний план, а главное действие — выше.</p>
+  <div class="ep-grid">
+   <article class="mk-event mk-event--engraved" aria-label="Весть">
     <div class="mk-event__art">
-     <figure class="mk-engraving mk-engraving--fill is-settling" role="img" aria-label="Гравюра: нортумбрийцы штурмуют римские стены Йорка, за которыми укрылись даны; над городом дым.">
+     <figure class="mk-engraving mk-engraving--fill is-settling" role="img" aria-label="Гравюра: над римскими стенами Эофорвика встают чёрные дымы, на башне вороний стяг данов, нортумбрийцы бегут на приступ к пролому, заделанному частоколом.">
       <img class="mk-engraving__l0" src="../../assets/Engravings/pl-867-04-york.svg#l0" alt="">
       <img class="mk-engraving__l1" src="../../assets/Engravings/pl-867-04-york.svg#l1" alt="">
       <img class="mk-engraving__l2" src="../../assets/Engravings/pl-867-04-york.svg#l2" alt="">
       <img class="mk-engraving__l3" src="../../assets/Engravings/pl-867-04-york.svg#l3" alt="">
       <img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-04-york.svg#wash" alt="">
-      <figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Нортумбрия · 21 марта 867</span><h3>Штурм Йорка</h3></figcaption>
+      <figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Нортумбрия · весна 867</span><h3>Вести из Эофорвика</h3></figcaption>
      </figure>
     </div>
     <div class="mk-event__body mk-sheet">
-     <p class="mk-event__text"><span class="mk-dropcap">О</span>сберт и Элла, ещё зимой враги, вместе ведут нортумбрийцев на Йорк. Даны засели за старыми римскими стенами; в одном месте стена проломлена и заделана частоколом.</p>
-     <div class="mk-event__note"><span class="mk-chronicle-seal" aria-label="Печать Летописи"><i class="mk-i mk-i--seal" aria-hidden="true"></i></span><span>Исторический факт: Англосаксонская хроника, 867 · класс A</span></div>
-     <button class="mk-option"><span>Идти на приступ через пролом</span><span class="mk-consequences"><span class="mk-good"><i class="mk-i mk-i--prestige" aria-hidden="true"></i>+60</span><span class="mk-chance">успех ≈ 30 %</span></span></button>
-     <button class="mk-option"><span>Обложить город и ждать</span><span class="mk-consequences"><span class="mk-bad"><i class="mk-i mk-i--gold" aria-hidden="true"></i>−30</span></span></button>
+     <p class="mk-event__text"><span class="mk-dropcap">Г</span>онец с севера: Осберт и Элла, ещё зимой враги, вместе пошли на Йорк, где засели даны. Стены проломили — и оба короля пали в городе.</p>
+     <button class="mk-option"><span>Созвать уитан</span></button>
     </div>
    </article>
-   <div style="width:358px">
-    <figure class="mk-engraving mk-engraving--plate mk-engraving--ruled" style="width:358px">
-     <img src="../../assets/Engravings/pl-867-01-longships.svg" alt="Гравюра: ладьи Великого войска вытащены на речной берег, воины сходят на землю.">
-     <img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-01-longships.svg#wash" alt="">
+   <div>
+    <figure class="mk-engraving mk-engraving--plate">
+     <img src="../../assets/Engravings/pl-867-05-witan.svg" alt="Гравюра: посол Мерсии на коленях подаёт свиток королю на престоле с резными звериными головами; рядом Альфред, за ними советники.">
+     <img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-05-witan.svg#wash" alt="">
+     <figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Мерсия · 868</span><h3>Призыв Бургреда</h3></figcaption>
     </figure>
-    <p class="ep-cap"><b>Статичная плита с раскраской</b>Весь файл — одна линия; второй <code>&lt;img&gt;</code> с <code>#wash</code> кладёт раскраску в режиме multiply. Рамка — <code>mk-engraving--ruled</code>.</p>
-    <figure class="mk-engraving mk-engraving--plate mk-engraving--ruled" style="width:358px; margin-top: var(--space-4)">
-     <img src="../../assets/Engravings/pl-867-02-shieldwall.svg" alt="Гравюра: стена щитов фирда Уэссекса стоит против данов.">
+    <p class="ep-cap"><b>pl-867-05-witan</b>Король и уитан: посол со свитком, престол с резными звериными головами, советники и епископ с посохом.</p>
+    <figure class="mk-engraving mk-engraving--plate" style="margin-top: var(--space-4)">
+     <img src="../../assets/Engravings/pl-867-07-feast.svg" alt="Гравюра: пир в деревянном зале при свете очага, жених и невеста за столом, гости поднимают рога, скоп с лирой.">
+     <img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-07-feast.svg#wash" alt="">
+     <figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Мерсия · 868</span><h3>Свадьба в Мерсии</h3></figcaption>
     </figure>
-    <p class="ep-cap"><b>Только линия</b>Так плита выглядит в теме «контраст» и до загрузки раскраски.</p>
+    <p class="ep-cap"><b>pl-867-07-feast</b>Пир в чертоге: очаг, длинный стол, скоп с круглой лирой.</p>
+   </div>
+   <div>
+    <figure class="mk-engraving mk-engraving--plate">
+     <img src="../../assets/Engravings/pl-871-ashdown-mass.svg" alt="Гравюра: в тёмном шатре король на коленях перед алтарём, священник поднимает чашу, вестник у входа зовёт в бой; в проёме на гребне у терновника сошлись войска.">
+     <img class="mk-engraving__wash" src="../../assets/Engravings/pl-871-ashdown-mass.svg#wash" alt="">
+     <figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Беркшир · 871</span><h3>Эшдаун: король на мессе</h3></figcaption>
+    </figure>
+    <p class="ep-cap"><b>pl-871-ashdown-mass</b>По Ассеру: Этельред не выйдет из шатра, пока не кончится месса; бой идёт у одинокого терновника.</p>
    </div>
   </div>
  </section>
 
  <section>
-  <h2>Фронтиспис и картуш карты</h2>
-  <p class="ep-lead">Фронтиспис главного меню 9:19,5: название — HTML-текст на пустой ленте гравюры. Картуш карты 5:3 и роза ветров: подписи и легенда — HTML поверх таблички, не мельче 11 px.</p>
-  <div class="ep-row">
-   <figure class="mk-engraving mk-engraving--frontis mk-engraving--ruled is-settling" style="width:360px" role="img" aria-label="Фронтиспис: два венчанных короля по сторонам карты Британских островов, внизу к берегам идёт флот Великого войска.">
-    <img class="mk-engraving__l0" src="../../assets/Engravings/frontispiece-867.svg#l0" alt="">
-    <img class="mk-engraving__l1" src="../../assets/Engravings/frontispiece-867.svg#l1" alt="">
-    <img class="mk-engraving__l2" src="../../assets/Engravings/frontispiece-867.svg#l2" alt="">
-    <img class="mk-engraving__l3" src="../../assets/Engravings/frontispiece-867.svg#l3" alt="">
-    <img class="mk-engraving__wash" src="../../assets/Engravings/frontispiece-867.svg#wash" alt="">
-    <div class="mk-engraving__banner">Medieval Kingdoms</div>
-   </figure>
-   <div style="display:grid; gap: var(--space-6)">
-    <div>
-     <figure class="mk-engraving mk-engraving--cartouche">
-      <img src="../../assets/Engravings/map-cartouche.svg" alt="">
-      <img class="mk-engraving__wash" src="../../assets/Engravings/map-cartouche.svg#wash" alt="">
-      <figcaption class="mk-engraving__label"><b>Британия</b><span>и острова её</span></figcaption>
-      <span class="mk-engraving__ribbon">867</span>
-     </figure>
-     <p class="ep-cap"><b>map-cartouche · 240 × 144</b>Табличка со свитками, лента, роза-навершие.</p>
-    </div>
-    <div>
-     <figure class="mk-engraving mk-engraving--vignette" style="background:none">
-      <img src="../../assets/Engravings/map-compass-rose.svg" alt="Роза ветров">
-     </figure>
-     <p class="ep-cap"><b>map-compass-rose · 144 × 144</b>Восемь лучей, вместо лилии на севере — крест.</p>
-    </div>
-   </div>
-  </div>
- </section>
-
- <section>
-  <h2>Концовки</h2>
-  <p class="ep-lead">3:1, 180 × 60 на телефоне — закрывают главу Летописи, итог Вести, письмо.</p>
-  <div class="ep-tails">
-   <div><figure class="mk-engraving mk-engraving--tail"><img src="../../assets/Engravings/tail-knot.svg" alt=""></figure><p class="ep-cap"><b>tail-knot</b>Двухпрядная плетёнка, звериные головы</p></div>
-   <div><figure class="mk-engraving mk-engraving--tail"><img src="../../assets/Engravings/tail-quill.svg" alt=""></figure><p class="ep-cap"><b>tail-quill</b>Перо, чернильный рог, свиток</p></div>
-   <div><figure class="mk-engraving mk-engraving--tail"><img src="../../assets/Engravings/tail-longship.svg" alt=""></figure><p class="ep-cap"><b>tail-longship</b>Ладья на волне</p></div>
-   <div><figure class="mk-engraving mk-engraving--tail"><img src="../../assets/Engravings/tail-vine.svg" alt=""></figure><p class="ep-cap"><b>tail-vine</b>Лоза с гроздьями, крест в круге</p></div>
-  </div>
- </section>
-
- <section>
-  <h2>Плиты 867</h2>
-  <p class="ep-lead">Восемь плит из списка <code>06</code> §13.5. Мастер 1600 × 900, ≤ 120 KB, ≤ 400 элементов.</p>
+  <h2>Системные Вести</h2>
+  <p class="ep-lead">Одна плита на тип события; подпись и цепочка — из текста Вести.</p>
   <div class="ep-grid">
-   <div><figure class="mk-engraving mk-engraving--plate mk-engraving--ruled"><img src="../../assets/Engravings/pl-867-01-longships.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-01-longships.svg#wash" alt=""></figure><p class="ep-cap"><b>PL-867-01</b>Корабли Великого войска у берега</p></div>
-   <div><figure class="mk-engraving mk-engraving--plate mk-engraving--ruled"><img src="../../assets/Engravings/pl-867-02-shieldwall.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-02-shieldwall.svg#wash" alt=""></figure><p class="ep-cap"><b>PL-867-02</b>Стена щитов</p></div>
-   <div><figure class="mk-engraving mk-engraving--plate mk-engraving--ruled"><img src="../../assets/Engravings/pl-867-04-york.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-04-york.svg#wash" alt=""></figure><p class="ep-cap"><b>PL-867-04</b>Йорк, 21 марта 867</p></div>
-   <div><figure class="mk-engraving mk-engraving--plate mk-engraving--ruled"><img src="../../assets/Engravings/pl-867-05-witan.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-05-witan.svg#wash" alt=""></figure><p class="ep-cap"><b>PL-867-05</b>Король и уитан</p></div>
-   <div><figure class="mk-engraving mk-engraving--plate mk-engraving--ruled"><img src="../../assets/Engravings/pl-867-06-scriptorium.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-06-scriptorium.svg#wash" alt=""></figure><p class="ep-cap"><b>PL-867-06</b>Скрипторий</p></div>
-   <div><figure class="mk-engraving mk-engraving--plate mk-engraving--ruled"><img src="../../assets/Engravings/pl-867-07-feast.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-07-feast.svg#wash" alt=""></figure><p class="ep-cap"><b>PL-867-07</b>Пир в чертоге</p></div>
-   <div><figure class="mk-engraving mk-engraving--plate mk-engraving--ruled"><img src="../../assets/Engravings/pl-867-09-irish-assembly.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-09-irish-assembly.svg#wash" alt=""></figure><p class="ep-cap"><b>PL-867-09</b>Собрание ирландских королей</p></div>
-   <div><figure class="mk-engraving mk-engraving--plate mk-engraving--ruled"><img src="../../assets/Engravings/pl-867-11-island-monastery.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-11-island-monastery.svg#wash" alt=""></figure><p class="ep-cap"><b>PL-867-11</b>Монастырь на острове</p></div>
+   <div><figure class="mk-engraving mk-engraving--plate"><img src="../../assets/Engravings/pl-867-01-longships.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-01-longships.svg#wash" alt=""><figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Набег</span><h3>Паруса у берега</h3></figcaption></figure><p class="ep-cap"><b>pl-867-01-longships</b>Ладьи на гальке, воины бегут к горящей усадьбе</p></div>
+   <div><figure class="mk-engraving mk-engraving--plate"><img src="../../assets/Engravings/pl-867-03-breach.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-03-breach.svg#wash" alt=""><figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Осада</span><h3>Пролом в частоколе</h3></figcaption></figure><p class="ep-cap"><b>pl-867-03-breach</b>Бург: вал, частокол, горящая надвратная башня</p></div>
+   <div><figure class="mk-engraving mk-engraving--plate"><img src="../../assets/Engravings/pl-867-14-fyrd-home.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-14-fyrd-home.svg#wash" alt=""><figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Фирд</span><h3>Ополчение просится домой</h3></figcaption></figure><p class="ep-cap"><b>pl-867-14-fyrd-home</b>Срок службы вышел, жатва ждёт</p></div>
+   <div><figure class="mk-engraving mk-engraving--plate"><img src="../../assets/Engravings/pl-867-13-ruler-ill.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-13-ruler-ill.svg#wash" alt=""><figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Двор</span><h3>Хворь правителя</h3></figcaption></figure><p class="ep-cap"><b>pl-867-13-ruler-ill</b>Ночь, свеча, священник у ложа</p></div>
+   <div><figure class="mk-engraving mk-engraving--plate"><img src="../../assets/Engravings/pl-867-08-burial.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-08-burial.svg#wash" alt=""><figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Престол</span><h3>Смерть и восшествие</h3></figcaption></figure><p class="ep-cap"><b>pl-867-08-burial</b>Процессия к церкви, наследник за носилками</p></div>
+   <div><figure class="mk-engraving mk-engraving--plate"><img src="../../assets/Engravings/pl-867-06-scriptorium.svg" alt=""><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-06-scriptorium.svg#wash" alt=""><figcaption class="mk-engraving__caption"><span class="mk-engraving__kicker">Летопись</span><h3>Итог года</h3></figcaption></figure><p class="ep-cap"><b>pl-867-06-scriptorium</b>Летописец за пюпитром, луч из окна</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2>Окна битвы и осады</h2>
+  <p class="ep-lead">Шапка окна боя — стена щитов; шапка осады — Йорк. Без подписи: заголовок окна стоит под плитой.</p>
+  <div class="ep-grid">
+   <div><figure class="mk-engraving mk-engraving--plate"><img src="../../assets/Engravings/pl-867-02-shieldwall.svg" alt="Гравюра: две стены щитов сходятся на склоне, над ними копья и вороний стяг, на гребне терновник."><img class="mk-engraving__wash" src="../../assets/Engravings/pl-867-02-shieldwall.svg#wash" alt=""></figure><p class="ep-cap"><b>pl-867-02-shieldwall · с раскраской</b>Окно битвы</p></div>
+   <div><figure class="mk-engraving mk-engraving--plate"><img src="../../assets/Engravings/pl-867-04-york.svg" alt="Гравюра: приступ к римским стенам Йорка."></figure><p class="ep-cap"><b>pl-867-04-york · только линия</b>Окно осады; так же плита выглядит в теме «контраст»</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2>Картуш карты, роза ветров, концовки</h2>
+  <p class="ep-lead">Картуш 5 : 3 — название и год HTML-текстом поверх таблички и ленты, не мельче 11 px. Концовки 3 : 1 закрывают главу Летописи, итог Вести, письмо.</p>
+  <div class="ep-row" style="gap: var(--space-8)">
+   <div>
+    <figure class="mk-engraving mk-engraving--cartouche">
+     <img src="../../assets/Engravings/map-cartouche.svg" alt="">
+     <img class="mk-engraving__wash" src="../../assets/Engravings/map-cartouche.svg#wash" alt="">
+     <figcaption class="mk-engraving__label"><b>Британия</b><span>и острова её</span></figcaption>
+     <span class="mk-engraving__ribbon">867</span>
+    </figure>
+    <p class="ep-cap"><b>map-cartouche · 240 × 144</b>Чёрная доска с белой плетёнкой, звериные головы, крест-навершие, лента</p>
+   </div>
+   <div>
+    <figure class="mk-engraving mk-engraving--vignette" style="background:none">
+     <img src="../../assets/Engravings/map-compass-rose.svg" alt="Роза ветров">
+    </figure>
+    <p class="ep-cap"><b>map-compass-rose · 144 × 144</b>Лучи — чёрная и белая грань; на севере крест</p>
+   </div>
+  </div>
+  <div class="ep-tails" style="margin-top: var(--space-6)">
+   <div><figure class="mk-engraving mk-engraving--tail"><img src="../../assets/Engravings/tail-knot.svg" alt=""></figure><p class="ep-cap"><b>tail-knot</b>Плетёнка и звериные головы</p></div>
+   <div><figure class="mk-engraving mk-engraving--tail"><img src="../../assets/Engravings/tail-quill.svg" alt=""></figure><p class="ep-cap"><b>tail-quill</b>Свиток, перо, чернильный рог</p></div>
+   <div><figure class="mk-engraving mk-engraving--tail"><img src="../../assets/Engravings/tail-longship.svg" alt=""></figure><p class="ep-cap"><b>tail-longship</b>Ладья на волне</p></div>
+   <div><figure class="mk-engraving mk-engraving--tail"><img src="../../assets/Engravings/tail-vine.svg" alt=""></figure><p class="ep-cap"><b>tail-vine</b>Лоза и крест в круге</p></div>
   </div>
  </section>
 

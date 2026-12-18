@@ -15,8 +15,12 @@ def plate():
     # пожар внутри бурга — виден сквозь пролом
     C.layer(1)
     inner = [(600, 525), (600, 330), (920, 330), (920, 525)]
-    C.ink([inner])
-    blaze(C, 760, 528, 330, 300, seed=2, n=10)
+    # зарево: светлое у земли, гуще кверху — защитники читаются чёрными силуэтами
+    C.paper([inner])
+    C.screen([inner], lambda x, y: 0.03 + 0.55 * sstep(430, 290, y) + 0.3 * sstep(90, 160, abs(x - 760)), ('ang', 90), 9)
+    # горящие кровли по краям пролома
+    flames(C, 655, 528, 90, 150, seed=2, n=3)
+    flames(C, 885, 528, 90, 170, seed=3, n=3)
     # надвратная башня справа — тёмная, горит верх
     tower = [(1250, 520), (1250, 250), (1430, 250), (1430, 520)]
     C.contour(tower, 2.5, 5, L); C.paper([tower])
@@ -46,13 +50,13 @@ def plate():
     hill(C, bank, 905, base=0.45, dark=1.0, sp=10, light=(-0.6, -0.8), outline=(2, 5))
     # атакующие лезут вверх, щиты над головой
     r = random.Random(9)
-    for i, (x, y, H) in enumerate([(560, 690, 300), (650, 660, 280), (930, 690, 300), (470, 740, 320)]):
+    for i, (x, y, H) in enumerate([(560, 700, 300), (960, 690, 300), (1270, 790, 330)]):
         figure(C, x, y, H, f=1 if x < 760 else -1, mode='ink', stride=0.9, lean=22, helm=('cone', 'cap')[i % 2], hair='long', spear=55 + r.uniform(-6, 6),
                spear_len=1.5, arm_f=(70, 20), shield='front', shield_hand='b', shield_r=0.2, shield_style=('plain', 'half', 'dark')[i % 3], light=L, seed=70 + i, rim=0.8)
     C.layer(3)
     stones(C, 0, 1600, 890, 14, 26, seed=3, light=L)
     figure(C, 280, 905, 500, f=1, mode='ink', stride=0.95, lean=24, cloak=0.45, helm='cone', hair='long', beard=True, sword='raised', arm_f=(150, -10),
-           arm_b=(70, 30), shield='front', shield_hand='b', shield_style='dark', shield_r=0.2, light=L, seed=80, rim=1.0)
+           arm_b=(70, 30), shield='front', shield_hand='b', shield_style='half', shield_r=0.2, light=L, seed=80, rim=1.0)
     block_frame(C)
     C.wash([ell(760, 420, 460, 280)], 'minium', 0.38)
     C.wash([ell(760, 440, 200, 150)], 'orpiment', 0.4)

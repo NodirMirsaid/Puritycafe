@@ -390,7 +390,7 @@ body { margin: 0; font-family: var(--font-ui); color: var(--ink); -webkit-font-s
 /* в высоком контрасте раскраска выключена — остаётся линия */
 [data-theme="contrast"] .mk-engraving__wash { display: none; }
 /* Шапка Вести с гравюрой: одна колонка, плита 16:9 сверху */
-.mk-event--engraved { grid-template-columns: 1fr; max-width: 390px; min-height: 0; }
+.mk-event--engraved { grid-template-columns: minmax(0, 1fr); max-width: 390px; min-height: 0; }
 .mk-event--engraved .mk-event__art { aspect-ratio: 16 / 9; min-height: 0; background: var(--bg-sheet); }
 @media (prefers-reduced-motion: reduce) {
   .mk-engraving.is-settling > img, .mk-engraving.is-settling .mk-engraving__caption, .mk-engraving.is-settling .mk-engraving__banner { animation: none; opacity: 1; transform: none; }
