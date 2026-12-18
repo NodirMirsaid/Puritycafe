@@ -1060,7 +1060,7 @@ namespace MK.Play
             bool mainFemale = actors.Count > 0 && (w.Characters.Get(actors[0].Who).Flags & CharacterFlags.Female) != 0;
             string where = inst.County.IsNone || !w.Counties.Contains(inst.County) ? "Уэссекс" : CountyName(inst.County);
             string kicker = (d.DefKind == EventDefKind.Court ? "Весть двора" : d.Historical ? "Весть" : "Весть края") + " · " + where + " · " + Seasons[w.Date.Month - 1] + " " + w.Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                + (inst.Expires.Days > w.Date.Days ? " · ответ за " + (inst.Expires.Days - w.Date.Days) + " дн." : string.Empty);
+                + (inst.Expires.Days > w.Date.Days ? " · ответ\u00a0за\u00a0" + (inst.Expires.Days - w.Date.Days) + "\u00a0дн." : string.Empty);
             o.Obj().Prop("instance", instance).Prop("eventId", d.Id).Prop("historical", d.Historical).Prop("titleRu", Fill(d.TitleRu, actors, Name)).Prop("textRu", Fill(d.TextRu, actors, Name))
                 .Prop("kickerRu", kicker).Prop("daysLeft", Math.Max(0, inst.Expires.Days - w.Date.Days)).Prop("defaultOption", d.DefaultOption).Prop("situation", d.Situation);
             if (actors.Count > 0 && !string.IsNullOrEmpty(d.Situation))
@@ -1471,7 +1471,15 @@ namespace MK.Play
                     continue;
                 }
 
-                shown.Add(l);
+                // Начало правления открывает свой день: «открыл летопись рода» и «принял власть» идут раньше Зарока того же дня.
+                bool opens = l.Event == 0 && l.Person == l.Ruler && (l.TextRu.EndsWith(" летопись рода", StringComparison.Ordinal) || l.TextRu.EndsWith(" власть над родом", StringComparison.Ordinal));
+                int at = shown.Count;
+                while (opens && at > 0 && shown[at - 1].Date == l.Date)
+                {
+                    at--;
+                }
+
+                shown.Insert(at, l);
             }
 
             // Имена людей: строка, что начинается с имени, остаётся с заглавной после «В этот год …», прочие — со строчной.
