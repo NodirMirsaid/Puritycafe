@@ -53,14 +53,43 @@ namespace MK.Sim.Economy
             }
 
             BalanceTables b = ctx.Balance;
-            EconomyConstants e = b.Economy;
             ref CountyRow c = ref world.Counties.Get(county);
-            TerrainDef terrain = b.Terrain(c.Terrain);
-            int limit = Math.Min(terrain.DevelopmentLimit, 100);
+            int limit = Limit(b, c, ctx.Date.Year);
             if (c.Development >= limit)
             {
                 c.DevelopmentProgress = Fx.Zero;
                 return;
+            }
+
+            Fx delta = YearlyDelta(world, b, county, ctx.Date.Year);
+            Fx progress = c.DevelopmentProgress + delta;
+            int whole = progress.FloorToInt();
+            int dev = Math.Min(limit, c.Development + whole);
+            c.Development = (byte)dev;
+            c.DevelopmentProgress = dev >= limit ? Fx.Zero : progress - whole;
+        }
+
+        /// <summary>Development limit of the county in <paramref name="year"/>: the terrain limit capped by the era limit (13 §6.1: era 1 — 45).</summary>
+        public static int Limit(BalanceTables b, in CountyRow c, int year)
+            => Math.Min(Math.Min(b.Terrain(c.Terrain).DevelopmentLimit, 100), b.Works.EraAt(year).DevelopmentLimit);
+
+        /// <summary>
+        /// Development gained in a year (11 §4.6, 16 §1.11): (base + buildings) × capital, + К (Treasurer) + Р (spread), × terrain × era
+        /// × (1 − development / limit). 0 at the limit.
+        /// </summary>
+        public static Fx YearlyDelta(World world, BalanceTables b, CountyId county, int year)
+        {
+            if (world is null || b is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
+            }
+
+            EconomyConstants e = b.Economy;
+            ref CountyRow c = ref world.Counties.Get(county);
+            int limit = Limit(b, c, year);
+            if (c.Development >= limit)
+            {
+                return Fx.Zero;
             }
 
             Fx sum = e.DevelopmentBaseGrowth + BuildingGrowth(world, b, c);
@@ -69,13 +98,49 @@ namespace MK.Sim.Economy
                 sum *= e.DevelopmentCapitalMultiplier;
             }
 
+            // 16 §1.11: К — the Treasurer's «Обустраивать графство» (0,24 × stewardship a year); Р — spread from land
+            // neighbours at least 10 points ahead (0,05 each).
+            sum += TreasurerGrowth(world, b, county, c) + SpreadGrowth(world, b, county, c);
             Fx room = Fx.One - Fx.FromRatio(c.Development, limit);
-            Fx delta = sum * terrain.DevelopmentGrowth * e.EraGrowthAt(ctx.Date.Year, c.Region) * room;
-            Fx progress = c.DevelopmentProgress + delta;
-            int whole = progress.FloorToInt();
-            int dev = Math.Min(limit, c.Development + whole);
-            c.Development = (byte)dev;
-            c.DevelopmentProgress = dev >= limit ? Fx.Zero : progress - whole;
+            return sum * b.Terrain(c.Terrain).DevelopmentGrowth * e.EraGrowthAt(year, c.Region) * room;
+        }
+
+        /// <summary>К of 16 §1.11: 0,24 × the Treasurer's stewardship while the task «Обустраивать графство» targets the county.</summary>
+        public static Fx TreasurerGrowth(World world, BalanceTables b, CountyId county, in CountyRow c)
+        {
+            if (!world.Titles.Contains(c.Title))
+            {
+                return Fx.Zero;
+            }
+
+            CharacterId holder = world.Titles.Get(c.Title).Holder;
+            if (!Works.Council.TaskActiveOn(world, b, holder, CouncilSeatKind.Treasurer, CouncilTask.Develop, county))
+            {
+                return Fx.Zero;
+            }
+
+            return b.Works.Council.TreasurerDevelopPerPoint * Works.Council.SeatSkill(world, b, holder, CouncilSeatKind.Treasurer);
+        }
+
+        /// <summary>Р of 16 §1.11: 0,05 per land neighbour whose development is at least 10 points higher.</summary>
+        public static Fx SpreadGrowth(World world, BalanceTables b, CountyId county, in CountyRow c)
+        {
+            if (b.Works.SpreadPerNeighbour <= Fx.Zero || county.Index >= world.Adjacency.SlotCount)
+            {
+                return Fx.Zero;
+            }
+
+            int n = 0;
+            foreach (MK.Sim.Map.CountyLink link in world.Adjacency.Neighbours(county))
+            {
+                if (link.Kind == MK.Sim.Map.LinkKind.Land && world.Counties.Contains(link.To)
+                    && world.Counties.Get(link.To).Development >= c.Development + b.Works.SpreadGap)
+                {
+                    n++;
+                }
+            }
+
+            return b.Works.SpreadPerNeighbour * n;
         }
 
         private static Fx BuildingGrowth(World world, BalanceTables b, in CountyRow c)

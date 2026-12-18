@@ -60,6 +60,7 @@ namespace MK.Sim.Balance
                 LoadWar(directory, tables);
             }
 
+            LoadWorks(directory, tables); // construction.yaml, innovations_867.yaml (play/sim-build); defaults when absent
             return tables;
         }
 

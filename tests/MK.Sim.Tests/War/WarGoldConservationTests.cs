@@ -30,7 +30,7 @@ public class WarGoldConservationTests
             gold.Clear();
             foreach (CharacterId id in w.Rulers)
             {
-                gold.Add((id, w.Rulers.Get(id).Gold, w.GoldFlows.Month(id).Net));
+                gold.Add((id, w.Rulers.Get(id).Gold, Booked(w.GoldFlows.Month(id))));
             }
 
             int lifeBefore = sim.Life!.Log.Events.Count;
@@ -52,7 +52,7 @@ public class WarGoldConservationTests
                     continue;
                 }
 
-                Fx expected = w.GoldFlows.Month(id).Net - flowsBefore;
+                Fx expected = Booked(w.GoldFlows.Month(id)) - flowsBefore;
                 if (pulse)
                 {
                     if (!sim.Economy.TryGetLedger(id, out RealmLedger l))
@@ -61,7 +61,7 @@ public class WarGoldConservationTests
                     }
 
                     // War flows of the day before the pulse are in l.War; those after it (end-of-day peace) start the new month.
-                    expected = (l.War.Net - flowsBefore) + l.Net - sim.BudgetAi.HireSpend(id) - sim.BudgetAi.DeedSpend(id) + w.GoldFlows.Month(id).Net;
+                    expected = (Booked(l.War) - flowsBefore) + l.Net - sim.BudgetAi.HireSpend(id) - sim.BudgetAi.DeedSpend(id) + Booked(w.GoldFlows.Month(id));
                     checkedPulses++;
                 }
                 else
@@ -86,4 +86,7 @@ public class WarGoldConservationTests
         Assert.True(w.GoldFlows.Count(GoldFlow.Ransom) > 0);
         Assert.True(w.GoldFlows.Count(GoldFlow.SeaTransport) > 0);
     }
+
+    // War flows plus the construction gold moved at commands (deposits, refunds; play/sim-build).
+    private static Fx Booked(WarFlows f) => f.Net + f.Construction;
 }

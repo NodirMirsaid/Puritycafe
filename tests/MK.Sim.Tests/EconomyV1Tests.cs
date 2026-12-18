@@ -141,7 +141,7 @@ public class EconomyV1Tests
         HoldingId town = w.Counties.Get(c).GetHolding(1);
         int market = B.BuildingIndex("market");
         w.Rulers.Get(r).Gold = Fx.FromInt(100);
-        w.Rulers.Get(r).Construction0 = new ConstructionSlot { Holding = town, Building = HoldingRow.PackBuilding(market, 1), MonthsLeft = 2, Monthly = Fx.FromInt(3) };
+        TestProjects.Add(w, town, HoldingRow.PackBuilding(market, 1), 2, Fx.FromInt(3));
 
         RealmLedger l = Ledger(w, r);
         Assert.Equal(Fx.FromInt(3), l.ConstructionSpend);
@@ -149,9 +149,9 @@ public class EconomyV1Tests
 
         var sim = Sim(w);
         NextPulse(sim);
-        Assert.Equal(1, w.Rulers.Get(r).Construction0.MonthsLeft);
+        Assert.Equal(1, w.Works.Projects[0].MonthsLeft);
         NextPulse(sim);
-        Assert.False(w.Rulers.Get(r).Construction0.IsActive);
+        Assert.Empty(w.Works.Projects);
         ref HoldingRow h = ref w.Holdings.Get(town);
         bool found = false;
         for (int s = 0; s < HoldingRow.BuildingSlots; s++)
@@ -175,11 +175,12 @@ public class EconomyV1Tests
         ref RulerRow row = ref w.Rulers.Get(r);
         row.Gold = Fx.FromInt(-5);
         row.DebtStage = DebtStage.Debt;
-        row.Construction0 = new ConstructionSlot { Holding = town, Building = HoldingRow.PackBuilding(B.BuildingIndex("market"), 1), MonthsLeft = 2, Monthly = Fx.FromInt(3) };
+        TestProjects.Add(w, town, HoldingRow.PackBuilding(B.BuildingIndex("market"), 1), 2, Fx.FromInt(3));
         Assert.Equal(Fx.Zero, Ledger(w, r).ConstructionSpend);
         var sim = Sim(w);
         NextPulse(sim);
-        Assert.Equal(2, w.Rulers.Get(r).Construction0.MonthsLeft);
+        Assert.Equal(2, w.Works.Projects[0].MonthsLeft);
+        Assert.Equal(MK.Sim.Works.StallReason.Debt, w.Works.Projects[0].Stall);
     }
 
     [Fact]
@@ -203,7 +204,7 @@ public class EconomyV1Tests
         var sim = Sim(w);
         NextPulse(sim);
         Assert.Equal(CourtPomp.Modest, w.Rulers.Get(r).Court);
-        Assert.Equal(0, w.Rulers.Get(r).Construction0.MonthsLeft);
+        Assert.Empty(w.Works.Projects);
     }
 
     [Fact]
@@ -215,7 +216,7 @@ public class EconomyV1Tests
         NextPulse(sim);
         ref RulerRow row = ref w.Rulers.Get(r);
         Assert.Equal(CourtPomp.Splendid, row.Court);
-        Assert.True(row.Construction0.IsActive);
+        Assert.NotEmpty(w.Works.Projects);
         Assert.True(row.TotalRegiments >= 1);
         Assert.True(sim.BudgetAi.HireSpend(r) > Fx.Zero);
     }
@@ -242,7 +243,7 @@ public class EconomyV1Tests
         var sim = Sim(w);
         NextPulse(sim);
         Assert.Equal(before, w.Rulers.Get(r).Court);
-        Assert.False(w.Rulers.Get(r).Construction0.IsActive);
+        Assert.Empty(w.Works.Projects);
         Assert.Equal(0, w.Rulers.Get(r).TotalRegiments);
     }
 

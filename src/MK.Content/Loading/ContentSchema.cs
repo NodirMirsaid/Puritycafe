@@ -116,6 +116,12 @@ namespace MK.Content.Loading
             "leader", "region", "claims", "review",
         };
 
+        /// <summary><c>holdings.yaml</c> entries (16 §1.3: holdings of zone A and free sites, play/sim-build).</summary>
+        public static readonly IReadOnlyList<string> HoldingSite = new[]
+        {
+            "id", "county", "place", "type", "start", "name_ru", "tags", "burh_hides", "great_work", "start_buildings", "claims", "review",
+        };
+
         /// <summary>Embedded <c>hirers</c> of a warband.</summary>
         public static readonly IReadOnlyList<string> WarbandHirers = new[]
         {

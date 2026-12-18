@@ -62,9 +62,9 @@ namespace MK.Sim.War
 
         /// <summary>
         /// Levy of one county (05 §14.1, bases 11 §2.3): <c>Σ база_владения × М_рельефа × (1 + обжитость × 0,01) × Контроль</c>,
-        /// over all holdings of the county (building bonuses are 0 until buildings carry levy effects).
+        /// over all holdings of the county, × (1 + building levy bonuses + the Marshal's «Сбор ополчения») — before the burh garrison is held back.
         /// </summary>
-        public static Fx CountyLevy(World world, BalanceTables balance, WarRules rules, MK.Core.Entities.CountyId county)
+        public static Fx CountyLevyRaw(World world, BalanceTables balance, WarRules rules, MK.Core.Entities.CountyId county)
         {
             if (world is null || balance is null || rules is null)
             {
@@ -88,7 +88,28 @@ namespace MK.Sim.War
 
             Fx terrain = c.Terrain < balance.Terrains.Count ? balance.Terrain(c.Terrain).Levy : Fx.One;
             Fx dev = Fx.One + (rules.LevyDevelopmentPerPoint * c.Development);
-            return baseMen * terrain * dev * Fx.FromRatio(c.Control, 100);
+
+            // 16 §1.4.2: building levy bonuses (barracks, craft quarter); 17 §8: the Marshal's «Сбор ополчения» +20 %;
+            // 16 §1.4.1.1: the burh garrison stays on the walls (field levy − 0,5 × burh garrison, not below 0).
+            Fx pct = Works.Fortifications.LevyPercent(world, balance, c);
+            if (world.Titles.Contains(c.Title)
+                && Works.Council.TaskActiveOn(world, balance, world.Titles.Get(c.Title).Holder, State.CouncilSeatKind.Marshal, State.CouncilTask.Levy, county))
+            {
+                pct += balance.Works.Council.MarshalLevyPct;
+            }
+
+            return baseMen * terrain * dev * Fx.FromRatio(c.Control, 100) * (Fx.One + pct);
+        }
+
+        /// <summary>
+        /// Levy of a county in the field: <see cref="CountyLevyRaw"/> − 0,5 × the burh garrison (16 §1.4.1.1: the men on the walls stay
+        /// home; not below 0).
+        /// </summary>
+        public static Fx CountyLevy(World world, BalanceTables balance, WarRules rules, MK.Core.Entities.CountyId county)
+        {
+            Fx men = CountyLevyRaw(world, balance, rules, county);
+            int burh = Works.Fortifications.CountyBurhGarrison(world, balance, county);
+            return burh > 0 ? Fx.Max(Fx.Zero, men - (balance.Works.BurhFieldLevyShare * burh)) : men;
         }
 
         /// <summary>

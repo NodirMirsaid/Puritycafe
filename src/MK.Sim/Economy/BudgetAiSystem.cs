@@ -4,6 +4,7 @@ using MK.Core;
 using MK.Core.Entities;
 using MK.Sim.Balance;
 using MK.Sim.State;
+using MK.Sim.Works;
 
 namespace MK.Sim.Economy
 {
@@ -50,6 +51,10 @@ namespace MK.Sim.Economy
         private Fx[] _spendCost = new Fx[64];
         private HoldingId[] _spendHolding = new HoldingId[64];
         private ushort[] _spendBuilding = new ushort[64];
+        private int[] _active = new int[64];
+        private Fx[] _monthly = new Fx[64];
+        private bool[] _busyHolding = new bool[64];
+        private bool[] _busyCounty = new bool[64];
 
         /// <summary>Creates the system reading the ledgers of <paramref name="economy"/>.</summary>
         public BudgetAiSystem(BalanceTables balance, EconomySystem economy)
@@ -88,6 +93,7 @@ namespace MK.Sim.Economy
             }
 
             Fx price = _economy.PriceIndex;
+            CountProjects(world, n);
             Survey(world, price);
 
             foreach (CharacterId id in world.Rulers)
@@ -156,7 +162,7 @@ namespace MK.Sim.Economy
                 ref RulerRow r = ref world.Rulers.Get(holder);
 
                 // Never the kept county, never a county with a project under way (giving it away would abandon the paid part).
-                if (!RealmSetup.IsKeptCounty(world, holder, cid) && !HasProjectIn(world, r, c)
+                if (!RealmSetup.IsKeptCounty(world, holder, cid) && !(cid.Index < _busyCounty.Length && _busyCounty[cid.Index])
                     && (_worstDirect[k].IsNone || income < _worstDirectIncome[k]))
                 {
                     _worstDirect[k] = cid;
@@ -176,27 +182,21 @@ namespace MK.Sim.Economy
                     }
 
                     HoldingRow h = world.Holdings.Get(hid);
-                    if (h.Kind == HoldingKind.Empty || !(h.Owner.IsNone || h.Owner == holder) || HasProject(r, hid))
+                    if (h.Kind == HoldingKind.Empty || !(h.Owner.IsNone || h.Owner == holder) || (hid.Index < _busyHolding.Length && _busyHolding[hid.Index]))
                     {
                         continue;
-                    }
-
-                    int used = 0;
-                    for (int b = 0; b < HoldingRow.BuildingSlots; b++)
-                    {
-                        used += (h.GetBuilding(b) & 0xFF) > 0 ? 1 : 0;
                     }
 
                     for (int i = 0; i < ai.SpendDownLines.Length; i++)
                     {
                         int line = ai.SpendDownLines[i];
-                        if (!CanRaise(h, line, gov, used, out int level))
+                        if (!CanRaise(world, holder, hid, line, out int level))
                         {
                             continue;
                         }
 
                         // Cheapest next level first; ties keep the earlier candidate (county, holding slot, line order).
-                        Fx cost = EconomyMath.ConstructionCost(_balance, level + 1, price, c.Terrain, ch.Stewardship, craft);
+                        Fx cost = Construction.QuoteBuild(world, _balance, holder, hid, line).Price;
                         if (_spendHolding[k].IsNone || cost < _spendCost[k])
                         {
                             _spendHolding[k] = hid;
@@ -208,7 +208,7 @@ namespace MK.Sim.Economy
                     for (int i = 0; i < ai.BuildLines.Length; i++)
                     {
                         int line = ai.BuildLines[i];
-                        if (!CanRaise(h, line, gov, used, out int level))
+                        if (!CanRaise(world, holder, hid, line, out int level))
                         {
                             continue;
                         }
@@ -235,7 +235,7 @@ namespace MK.Sim.Economy
                             continue;
                         }
 
-                        Fx cost = EconomyMath.ConstructionCost(_balance, level + 1, price, c.Terrain, ch.Stewardship, craft);
+                        Fx cost = Construction.QuoteBuild(world, _balance, holder, hid, line).Price;
                         if (cost > ai.MaxPaybackYears * gain)
                         {
                             continue;
@@ -357,44 +357,32 @@ namespace MK.Sim.Economy
             }
 
             AiBudgetRules ai = _balance.Economy.AiBudget;
-            int free = -1, active = 0;
-            Fx monthly = Fx.Zero;
-            for (int s = 0; s < RulerRow.ConstructionSlots; s++)
-            {
-                ConstructionSlot cs = r.GetConstruction(s);
-                if (cs.IsActive)
-                {
-                    active++;
-                    monthly += cs.Monthly;
-                }
-                else if (free < 0)
-                {
-                    free = s;
-                }
-            }
-
-            if (free < 0 || active >= _balance.Economy.ConstructionQueue)
+            if (_active[k] >= Construction.QueueSize(_balance))
             {
                 return;
             }
 
-            int level = building & 0xFF;
-            int months = EconomyMath.ConstructionMonths(_balance.Economy, level);
-            Fx pay = cost / months;
+            int line = building >> 8;
+            BuildQuote q = Construction.QuoteBuild(world, _balance, id, holding, line);
+            Fx monthly = _monthly[k];
             Fx md = Fx.Max(Fx.Zero, r.Md12);
             Fx reserve = ai.ReserveMd12 * md;
             Fx share = world.Characters.Get(id).Stewardship >= ai.HighStewardship ? ai.ConstructionShareHighStewardship : ai.ConstructionShare;
 
-            // Spend down to the reserve (s4/econ-sinks): the treasury above the reserve covers one month of all payments,
-            // or the payments fit the construction share of МД12 (11 §12.2). The price itself is paid month by month.
-            bool aboveReserve = r.Gold - reserve >= monthly + pay;
-            bool withinShare = monthly + pay <= share * md;
-            if (!aboveReserve && !withinShare)
+            // Spend down to the reserve (s4/econ-sinks): the treasury above the reserve covers one month of all payments, or
+            // the payments fit the construction share of МД12 (11 §12.2); the treasury must cover the deposit (16 §1.6.1: never
+            // below 0). The deposit may dip under the reserve once: the AI pace of sprint 4 is kept (corridors of 11 §10).
+            bool aboveReserve = r.Gold - reserve >= monthly + q.Monthly;
+            bool withinShare = monthly + q.Monthly <= share * md;
+            if ((!aboveReserve && !withinShare) || r.Gold < q.Deposit
+                || Construction.CheckBuild(world, _balance, id, holding, line, out q) != BuildRefusal.None)
             {
                 return;
             }
 
-            r.SetConstruction(free, new ConstructionSlot { Holding = holding, Building = building, MonthsLeft = (byte)months, Monthly = pay });
+            Construction.Start(world, _balance, id, holding, line, q);
+            _active[k]++;
+            _monthly[k] += q.Monthly;
         }
 
         // Founds the next phase of a Great work held by the ruler (11 §5.4, §6.6.6 «Закладка», §12.2). Returns true while
@@ -458,45 +446,57 @@ namespace MK.Sim.Economy
             }
         }
 
-        private bool CanRaise(in HoldingRow h, int line, GovernmentDef gov, int used, out int level)
+        // The shared construction rules (16 §1): ownership, government and era limits, innovations, places, slots, enemies.
+        private bool CanRaise(World world, CharacterId ruler, HoldingId hid, int line, out int level)
         {
-            BuildingDef bd = _balance.Buildings[line];
-            int at = SlotOf(h, line);
-            level = at < 0 ? 0 : h.GetBuilding(at) & 0xFF;
-            if (!bd.CanBuildIn(h.Kind))
-            {
-                return false;
-            }
-
-            return level < EconomyMath.MaxBuildingLevel(gov, bd) && !(at < 0 && used >= _balance.Holding(h.Kind).BuildingSlots);
+            level = Construction.LevelOf(world.Holdings.Get(hid), line);
+            return Construction.CheckTarget(world, _balance, ruler, hid, line, true) == BuildRefusal.None;
         }
 
-        private static bool HasProject(in RulerRow r, HoldingId holding)
+        // Projects per payer (count and Σ monthly) and busy holdings / counties, one pass over the projects.
+        private void CountProjects(World world, int n)
         {
-            for (int s = 0; s < RulerRow.ConstructionSlots; s++)
+            for (int i = 0; i < n; i++)
             {
-                ConstructionSlot cs = r.GetConstruction(s);
-                if (cs.IsActive && cs.Holding == holding)
-                {
-                    return true;
-                }
+                _active[i] = 0;
+                _monthly[i] = Fx.Zero;
             }
 
-            return false;
-        }
-
-        private static bool HasProjectIn(World world, in RulerRow r, in CountyRow county)
-        {
-            for (int s = 0; s < CountyRow.HoldingSlots; s++)
+            int holdings = world.Holdings.SlotCount;
+            if (_busyHolding.Length < holdings)
             {
-                HoldingId hid = county.GetHolding(s);
-                if (world.Holdings.Contains(hid) && HasProject(r, hid))
-                {
-                    return true;
-                }
+                _busyHolding = new bool[Math.Max(holdings, _busyHolding.Length * 2)];
             }
 
-            return false;
+            int counties = world.Counties.SlotCount;
+            if (_busyCounty.Length < counties)
+            {
+                _busyCounty = new bool[Math.Max(counties, _busyCounty.Length * 2)];
+            }
+
+            Array.Clear(_busyHolding, 0, _busyHolding.Length);
+            Array.Clear(_busyCounty, 0, _busyCounty.Length);
+            var projects = world.Works.Projects;
+            for (int i = 0; i < projects.Count; i++)
+            {
+                BuildProject p = projects[i];
+                CharacterId payer = Construction.PayerOf(world, p);
+                if (!payer.IsNone && payer.Index < n)
+                {
+                    _active[payer.Index]++;
+                    _monthly[payer.Index] += p.Monthly;
+                }
+
+                if (p.Kind == ProjectKind.Build && p.Holding.Index < _busyHolding.Length)
+                {
+                    _busyHolding[p.Holding.Index] = true;
+                }
+
+                if (p.County.Index < _busyCounty.Length)
+                {
+                    _busyCounty[p.County.Index] = true;
+                }
+            }
         }
 
         private static int SlotOf(in HoldingRow h, int line)
@@ -552,6 +552,8 @@ namespace MK.Sim.Economy
             _spendCost = new Fx[size];
             _spendHolding = new HoldingId[size];
             _spendBuilding = new ushort[size];
+            _active = new int[size];
+            _monthly = new Fx[size];
         }
     }
 }

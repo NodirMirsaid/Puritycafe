@@ -46,8 +46,14 @@ public class WorldHashTests
     //   -> 12357851602046464988; FixtureWorld 6397484398412946576 / 5962562235998783119 -> 10154216457016725826.
     //   Scenario goldens: synthetic final 0x184270538992EA6B -> 0x310C56E762E5AB0B; bi-867 seed 42 day 0
     //   0x4A3BA846BCCA4332 -> 0x8A2590B503A16D14, final 0x4255FB53947AD1E3 -> 0x57EF046A37A198F0 (docs/dev/integ-war.md).
-    private const ulong EmptyGolden = 12357851602046464988UL;
-    private const ulong FixtureGolden = 10154216457016725826UL;
+    // Layout v8 (play/sim-build): Works state (tag 13, after the war state): construction projects with deposit and
+    //   stall, plans, innovations by culture, the site catalogue link (HoldingRow.Site, BurhHides), county and realm
+    //   automation flags, the light council seats on RulerRow; the old RulerRow construction queue is gone.
+    //   Golden change: EmptyWorld 12357851602046464988 -> 2721952334586905962; FixtureWorld 10154216457016725826
+    //   -> 84582011308840462. Scenario goldens: synthetic final 0x310C56E762E5AB0B -> 0x8B113E699F2F6288; bi-867 seed 42
+    //   day 0 0x8A2590B503A16D14 -> 0x5B4FF8C86DD55DD3, final 0x57EF046A37A198F0 -> 0x9B11C4F2632B0217 (docs/dev/play-sim-build.md).
+    private const ulong EmptyGolden = 2721952334586905962UL;
+    private const ulong FixtureGolden = 84582011308840462UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()
@@ -98,7 +104,14 @@ public class WorldHashTests
             (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].Active = true; },
             (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].MonthsPaid = 3; },
             (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].County = h.A; },
-            (w, h) => w.EnsureRuler(h.King).Construction1 = new ConstructionSlot { Holding = h.CastleA, Building = HoldingRow.PackBuilding(1, 1), MonthsLeft = 12, Monthly = Fx.One },
+            (w, h) => TestProjects.Add(w, h.CastleA, HoldingRow.PackBuilding(1, 1), 12, Fx.One),
+            (w, h) => w.EnsureRuler(h.King).AutoBuild = true,
+            (w, h) => w.EnsureRuler(h.King).Treasurer = new CouncilSeat { Member = h.King, Task = CouncilTask.Develop, Target = h.A },
+            (w, h) => w.Counties.Get(h.A).AutoBuild = true,
+            (w, h) => w.Holdings.Get(h.CastleA).BurhHides = 100,
+            (w, h) => w.Holdings.Get(h.CastleA).Site = 1,
+            (w, h) => w.Works.Plans.Add(new MK.Sim.Works.PlanEntry { Ruler = h.King, Holding = h.CastleA, Line = 2 }),
+            (w, h) => w.Works.NextProjectId = 7,
         };
 
         ulong baseline = WorldFixture.Build().World.ComputeHash();

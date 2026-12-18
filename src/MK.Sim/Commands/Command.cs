@@ -49,6 +49,30 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="PayDanegeldCommand"/> (11 §7.4).</summary>
         PayDanegeld = 30,
+
+        /// <summary><see cref="StartConstructionCommand"/> (16 §1.6).</summary>
+        StartConstruction = 31,
+
+        /// <summary><see cref="CancelConstructionCommand"/> (16 §1.6.2).</summary>
+        CancelConstruction = 32,
+
+        /// <summary><see cref="FoundHoldingCommand"/> (16 §1.3.3).</summary>
+        FoundHolding = 33,
+
+        /// <summary><see cref="SetBurhHidesCommand"/> (16 §1.4.1.1).</summary>
+        SetBurhHides = 34,
+
+        /// <summary><see cref="PlanConstructionCommand"/> (16 §1.7).</summary>
+        PlanConstruction = 35,
+
+        /// <summary><see cref="SetBuildAutomationCommand"/> (16 §1.9).</summary>
+        SetBuildAutomation = 36,
+
+        /// <summary><see cref="AppointCouncilCommand"/> (17 §8).</summary>
+        AppointCouncil = 46,
+
+        /// <summary><see cref="SetCouncilTaskCommand"/> (17 §8).</summary>
+        SetCouncilTask = 47,
     }
 
     /// <summary>Outcome of a command.</summary>
@@ -160,7 +184,9 @@ namespace MK.Sim.Commands
                         CharacterId.FromPacked(ParseULong(Arg(args, "recipient", line))));
                     break;
                 default:
-                    cmd = WarCommandCodec.Decode(author, parts[3], args, line) ?? throw new FormatException("Unknown command type '" + parts[3] + "'");
+                    cmd = WarCommandCodec.Decode(author, parts[3], args, line)
+                        ?? WorksCommandCodec.Decode(author, parts[3], args, line)
+                        ?? throw new FormatException("Unknown command type '" + parts[3] + "'");
                     break;
             }
 
