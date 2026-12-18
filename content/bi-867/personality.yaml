@@ -1,0 +1,66 @@
+# Нравы и личности пакета bi-867 (поток rp/history). Формат — content/schema/personality.schema.json;
+# правила — MK.Content.Loading.PersonalityReader (VAL-R01…VAL-R08).
+#
+# Две части одного списка:
+#   tr.*   — каталог черт: 9 пар нравов (05 §5.2, 09 A.1), образование (05 §7.1), увлечения, хвори, слава, приобретённые черты
+#            и черты-отдушины Надрыва (09 A.2.2). Это игровой дизайн [ИГРА]; ref_mapping — соответствие референсу ТОЛЬКО для
+#            дизайнеров, игроку никогда не показывается.
+#   pers.* — личность исторического лица 867–925: 3 нрава с глубиной 1–3 (09 A.1.2), засвидетельствованные дополнительные черты,
+#            обоснование (trait_basis_ru) и строка «интерпретация составителей» (09 A.1.1), исторический Зарок (09 A.4) и стартовые
+#            Нити (09 A.5) — каждая с утверждением и источником.
+#
+# Правило основания нрава (basis): source — источник прямо описывает черту; inference — вывод составителей из засвидетельствованных
+# поступков; role — свидетельств нет, нрав выбран по роли и мерилу культуры (09 A.1.4) [ИГРА], только глубина 1.
+# Глубина 3 (Страсть) — только при basis: source. Дополнительные черты (образование, хвори, увлечения) — только по утверждению
+# класса A/B: легенда не делает черту. Все записи — review.state: ai_draft; проверяет историк, нравы — нарративный редактор.
+
+# ================================================================ каталог: нравы (9 пар, 05 §5.2)
+
+- { id: tr.bold, kind: personality, name_ru: "Храбрый", pair: tr.timid, levels_ru: ["Не робкого десятка", "Храбрый", "Бесстрашный"], desc_ru: "Идёт навстречу опасности; бегство с поля ранит его сильнее раны", stage: MVP, ref_mapping: "brave", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.timid, kind: personality, name_ru: "Робкий", pair: tr.bold, levels_ru: ["Осмотрительный", "Робкий", "Малодушный"], desc_ru: "Бережёт себя и людей; личная схватка для него мука", stage: MVP, ref_mapping: "craven", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.openhanded, kind: personality, name_ru: "Щедрый", pair: tr.miserly, levels_ru: ["Нескупой", "Щедрый", "Раздающий без счёта"], desc_ru: "Дарит кольца и земли; скупой отказ даётся ему тяжело", stage: MVP, ref_mapping: "generous", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.miserly, kind: personality, name_ru: "Скупой", pair: tr.openhanded, levels_ru: ["Бережливый", "Скупой", "Скряга"], desc_ru: "Считает каждую монету; дары вырывают у него с кровью", stage: MVP, ref_mapping: "greedy", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.meek, kind: personality, name_ru: "Кроткий", pair: tr.irascible, levels_ru: ["Сдержанный", "Кроткий", "Незлобивый"], desc_ru: "Отвечает тихо и не помнит зла долго", stage: MVP, ref_mapping: "calm", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.irascible, kind: personality, name_ru: "Гневливый", pair: tr.meek, levels_ru: ["Вспыльчивый", "Гневливый", "Яростный"], desc_ru: "Вспыхивает от обиды; сдержанность для него — труд", stage: MVP, ref_mapping: "wrathful", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.straight, kind: personality, name_ru: "Прямодушный", pair: tr.sly, levels_ru: ["Честный", "Прямодушный", "Правдолюб"], desc_ru: "Говорит, что думает, и держит слово; ложь мучает его", stage: MVP, ref_mapping: "honest", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.sly, kind: personality, name_ru: "Лукавый", pair: tr.straight, levels_ru: ["Себе на уме", "Лукавый", "Коварный"], desc_ru: "Слово для него — ход в игре; открытость кажется глупостью", stage: MVP, ref_mapping: "deceitful", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.industrious, kind: personality, name_ru: "Усердный", pair: tr.idle, levels_ru: ["Старательный", "Усердный", "Неутомимый"], desc_ru: "Берётся за дело сам и доводит его; праздность ему тягостна", stage: MVP, ref_mapping: "diligent", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.idle, kind: personality, name_ru: "Праздный", pair: tr.industrious, levels_ru: ["Беспечный", "Праздный", "Ленивый"], desc_ru: "Отдаёт дела другим и бережёт покой", stage: MVP, ref_mapping: "lazy", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.clement, kind: personality, name_ru: "Милостивый", pair: tr.pitiless, levels_ru: ["Отходчивый", "Милостивый", "Милосердный"], desc_ru: "Щадит побеждённых и виноватых; казнь ложится на него грузом", stage: MVP, ref_mapping: "compassionate", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.pitiless, kind: personality, name_ru: "Безжалостный", pair: tr.clement, levels_ru: ["Суровый", "Безжалостный", "Жестокий"], desc_ru: "Не прощает и не жалеет; пощада кажется ему слабостью", stage: MVP, ref_mapping: "callous / sadistic", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.modest, kind: personality, name_ru: "Смиренный", pair: tr.haughty, levels_ru: ["Скромный", "Смиренный", "Смиренномудрый"], desc_ru: "Не ищет почестей и принимает упрёк; похвальба ему чужда", stage: MVP, ref_mapping: "humble", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.haughty, kind: personality, name_ru: "Надменный", pair: tr.modest, levels_ru: ["Гордый", "Надменный", "Спесивый"], desc_ru: "Помнит свою кровь и сан; уступка унижает его", stage: MVP, ref_mapping: "arrogant", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.devout, kind: personality, name_ru: "Ревностный", pair: tr.doubter, levels_ru: ["Набожный", "Ревностный", "Пламенный в вере"], desc_ru: "Мерит поступки верой; нарушить обет для него — рана", stage: MVP, ref_mapping: "zealous", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.doubter, kind: personality, name_ru: "Сомневающийся", pair: tr.devout, levels_ru: ["Пытливый", "Сомневающийся", "Вольнодумец"], desc_ru: "Спрашивает «почему» даже у священника", stage: MVP, ref_mapping: "cynical", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.sociable, kind: personality, name_ru: "Общительный", pair: tr.solitary, levels_ru: ["Приветливый", "Общительный", "Душа пира"], desc_ru: "Силён среди людей; одиночество его гнетёт", stage: MVP, ref_mapping: "gregarious", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.solitary, kind: personality, name_ru: "Нелюдимый", pair: tr.sociable, levels_ru: ["Молчаливый", "Нелюдимый", "Отшельник по духу"], desc_ru: "Думает в тишине; шумный пир для него испытание", stage: MVP, ref_mapping: "shy", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+
+# ================================================================ каталог: образование (05 §7.1: 5 стезей × 4 уровня)
+
+- { id: tr.edu_word, kind: education, name_ru: "Учение слова", levels_ru: ["Начатки", "Выучка", "Мастерство", "Великое учение"], desc_ru: "Выучка советника и посла: речь, обычай, родословия", stage: MVP, ref_mapping: "diplomacy education", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.edu_sword, kind: education, name_ru: "Учение меча", levels_ru: ["Начатки", "Выучка", "Мастерство", "Великое учение"], desc_ru: "Выучка воина и вождя дружины", stage: MVP, ref_mapping: "martial education", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.edu_stewardship, kind: education, name_ru: "Учение хозяйства", levels_ru: ["Начатки", "Выучка", "Мастерство", "Великое учение"], desc_ru: "Выучка управителя: подати, поместья, счёт", stage: MVP, ref_mapping: "stewardship education", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.edu_shadow, kind: education, name_ru: "Учение тени", levels_ru: ["Начатки", "Выучка", "Мастерство", "Великое учение"], desc_ru: "Выучка того, кто слышит шёпот двора", stage: MVP, ref_mapping: "intrigue education", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.edu_book, kind: education, name_ru: "Книжное учение", levels_ru: ["Начатки", "Выучка", "Мастерство", "Великое учение"], desc_ru: "Грамота, латынь, Писание и отцы церкви", stage: MVP, ref_mapping: "learning education", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+
+# ================================================================ каталог: увлечения, хвори, слава, приобретённые (05 §5.5)
+
+- { id: tr.huntsman, kind: pastime, name_ru: "Ловчий", desc_ru: "Охота с собаками и соколами — его отдых и его гордость", stage: "1.0", ref_mapping: "hunter (lifestyle)", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.bookman, kind: pastime, name_ru: "Книжник", desc_ru: "Слушает чтение днём и ночью, сам переводит и учит других", stage: "1.0", ref_mapping: "scholar (lifestyle)", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.pilgrim, kind: pastime, name_ru: "Паломник", desc_ru: "Ходил или ушёл к святым местам; Рим для него ближе дома", stage: "1.0", ref_mapping: "pilgrim", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.hidden_ailment, kind: health, name_ru: "Тайный недуг", desc_ru: "Мучительная боль без имени возвращается приступами; лекари бессильны", stage: VS, ref_mapping: "chronic illness (custom)", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.fever, kind: health, name_ru: "Лихорадка", desc_ru: "Жар и озноб на месяцы; дела ждут", stage: "1.0", ref_mapping: "ill", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.builder, kind: fame, name_ru: "Строитель", desc_ru: "Ставит бурги и стены; о нём помнят по валам", stage: "1.0", ref_mapping: "architect", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.oathbreaker, kind: acquired, name_ru: "Клятвопреступник", desc_ru: "Нарушил клятву господину; люди помнят", stage: VS, ref_mapping: "(none; custom)", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.neophyte, kind: acquired, name_ru: "Новокрещёный", desc_ru: "Принял крещение взрослым; старые и новые обычаи спорят в нём", stage: VS, ref_mapping: "(none; conversion)", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+
+# ================================================================ каталог: черты-отдушины Надрыва (09 A.2.2, 05 §5.8)
+
+- { id: tr.cope_drinker, kind: coping, name_ru: "Пьяница", desc_ru: "Топит Разлад в чаше; пир легче, утро тяжелее", stage: MVP, ref_mapping: "drunkard", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.cope_recluse, kind: coping, name_ru: "Затворник", desc_ru: "Запирается от людей, чтобы выдержать", stage: MVP, ref_mapping: "reclusive", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.cope_glutton, kind: coping, name_ru: "Обжора", desc_ru: "Ест, когда душа болит", stage: "1.0", ref_mapping: "comfort eater", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.cope_flagellant, kind: coping, name_ru: "Самоистязатель", desc_ru: "Наказывает себя постом и плетью", stage: MVP, ref_mapping: "flagellant", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.cope_reveller, kind: coping, name_ru: "Гуляка", desc_ru: "Бежит от тоски в шум и игры", stage: "1.0", ref_mapping: "contrite / reveler (approx.)", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.cope_rage, kind: coping, name_ru: "Вспыльчивый до бешенства", desc_ru: "Срывает гнев на тех, кто рядом", stage: MVP, ref_mapping: "irritable", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.cope_melancholy, kind: coping, name_ru: "Меланхолик", desc_ru: "Чёрная тоска приходит без причины", stage: "1.0", ref_mapping: "depressed", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+- { id: tr.cope_suspicious, kind: coping, name_ru: "Мнительный", desc_ru: "Видит заговор в каждом шёпоте", stage: "1.0", ref_mapping: "paranoid", review: { state: ai_draft, authored_by: "agent:rp-history" } }
