@@ -147,9 +147,10 @@ export const SHEETS = {
     // своя причина линии (не тот род владения, не та эпоха) приходит от хоста вместо «Здесь уже строят» (BUILD-09)
     const waitsBusy = (o) => busy && !o.allowed && o.refusal === 'AlreadyBuilding';
     if (busy) body += '<p class="note">Здесь уже строят. Следующую стройку в этом владении можно заказать, когда закончится нынешняя.</p>';
-    body += section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => `<div class="opt"><div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
-      <div class="opt__sub">${o.allowed || waitsBusy(o) ? `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}` : esc(o.refusalRu || 'Сейчас нельзя')}</div></div>
-      ${btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`).join('') || '<p class="note">Строить нечего.</p>');
+    const buildingOf = (o) => (h.slots || []).find((s) => s.monthsTotal > 0 && s.line === o.line);
+    body += section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => { const b = buildingOf(o); return `<div class="opt${b ? ' opt--building' : ''}"><div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
+      <div class="opt__sub">${b ? `<b class="good">Заказано · строится ${b.monthsDone}/${b.monthsTotal} мес.</b>` : o.allowed || waitsBusy(o) ? `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}` : esc(o.refusalRu || 'Сейчас нельзя')}</div></div>
+      ${b ? '' : btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`; }).join('') || '<p class="note">Строить нечего.</p>');
     const locks = (h.options || []).filter((o) => o.lockRu);
     if (locks.length) body += section('Закрыто до новшеств', locks.map((o) => `<div class="opt"><div><div class="opt__name"><span class="lock"><i class="mk-i mk-i--lock"></i>${esc(o.lockRu.split(':')[0])}</span></div><div class="opt__sub">${esc(o.lockRu.split(':').slice(1).join(':').trim())}</div></div>${btn('Закрыто', 'build', { holding: id, line: o.line }, '', '', true)}</div>`).join(''));
     return { title: h.nameRu, sub: (KIND_RU[h.kind] || h.kind) + ' · налог ' + dec(h.tax, 2) + ' зол./мес', body };
@@ -384,13 +385,13 @@ export const SHEETS = {
 
 function holdingBlock(h, mine, full) {
   const slots = (h.slots || []).slice(0, 4).map((s) => {
-    if (s.monthsTotal > 0) return `<div class="slot slot--build${isStalled(s.stall) ? ' is-stalled' : ''}"><b>${esc(s.lineRu || 'стройка')}</b><small>${s.monthsDone}/${s.monthsTotal} мес.</small><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${Math.round(100 * s.monthsDone / s.monthsTotal)}%"></div></div>${slotStatus(s.monthsDone, s.stall)}</div>`;
+    if (s.monthsTotal > 0) return `<div class="slot slot--build${isStalled(s.stall) ? ' is-stalled' : ''}"><b>${esc(s.buildingRu || s.lineRu || 'стройка')}</b><small>${s.monthsDone}/${s.monthsTotal} мес.</small><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${Math.round(100 * s.monthsDone / s.monthsTotal)}%"></div></div>${slotStatus(s.monthsDone, s.stall)}</div>`;
     if (s.line >= 0 && s.level > 0) return `<div class="slot"><b>${esc(s.lineRu)}</b><small>${esc(s.levelRu || 'ур. ' + s.level)}</small></div>`;
     return mine ? `<button class="slot slot--empty" data-act="open" data-sheet="holding" data-target="${esc(h.id)}">+<small>строить</small></button>` : '<div class="slot"><small>пусто</small></div>';
   }).join('');
   let html = `<div class="hold"><div class="hold__head"><b>${esc(h.nameRu)}</b><small>${esc(KIND_RU[h.kind] || h.kind)} · налог ${dec(h.tax, 2)} · гарнизон ${num(h.garrison)}</small></div><div class="slots">${slots}</div>`;
   // под слотами — полная строка о каждой стройке: что, сколько сделано, когда пойдут работы и когда готово
-  for (const s of (h.slots || []).filter((x) => x.monthsTotal > 0)) html += `<p class="note buildline"><b>${esc(s.lineRu || 'Стройка')}</b> · ${s.monthsDone}/${s.monthsTotal} мес. · ${buildStatus(s.monthsDone, s.monthsTotal, s.stall).replace(/^<small class="muted">|<\/small>$/g, '')}</p>`;
+  for (const s of (h.slots || []).filter((x) => x.monthsTotal > 0)) html += `<p class="note buildline"><b>${esc(s.buildingRu || s.lineRu || 'Стройка')}</b> · ${s.monthsDone}/${s.monthsTotal} мес. · ${buildStatus(s.monthsDone, s.monthsTotal, s.stall).replace(/^<small class="muted">|<\/small>$/g, '')}</p>`;
   if (mine && !full) html += h.kind === 'temple' ? btn('Строить', 'open', { sheet: 'holding', target: h.id }, '') : `<div class="grid2">${btn('Строить', 'open', { sheet: 'holding', target: h.id }, '')}${btn(h.burh ? 'Бург: роспись' : 'Бург: стены и гайды', 'burh', { holding: h.id, name: h.nameRu, burh: h.burh ? 1 : 0 }, '', h.burh ? 'гайды и гарнизон' : 'сначала вал и частокол')}</div>`;
   if (mine && full && (h.slots || []).some((s) => s.monthsTotal > 0)) html += btn('Остановить стройку', 'cancel-build', { holding: h.id }, 'danger');
   return html + '</div>';

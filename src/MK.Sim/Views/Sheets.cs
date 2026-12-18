@@ -117,7 +117,7 @@ namespace MK.Sim.Views
 
                 int line = packed >> 8, level = packed & 0xFF;
                 var slot = new SlotView { Line = line, LineRu = Forecasts.LineName(b, line), Level = level, LevelRu = Forecasts.LevelName(b, line, level) };
-                Project(world, holding, line, slot);
+                Project(world, b, holding, line, slot);
                 v.Slots.Add(slot);
             }
 
@@ -128,7 +128,7 @@ namespace MK.Sim.Views
                 if (list[i].Kind == ProjectKind.Build && list[i].Holding == holding && Construction.SlotOf(h, list[i].Line) < 0)
                 {
                     var slot = new SlotView { Line = list[i].Line, LineRu = Forecasts.LineName(b, list[i].Line) };
-                    Project(world, holding, list[i].Line, slot);
+                    Project(world, b, holding, list[i].Line, slot);
                     v.Slots.Add(slot);
                 }
             }
@@ -150,7 +150,7 @@ namespace MK.Sim.Views
             return v;
         }
 
-        private static void Project(World world, HoldingId holding, int line, SlotView slot)
+        private static void Project(World world, BalanceTables b, HoldingId holding, int line, SlotView slot)
         {
             int i = world.Works.ProjectOf(holding, line);
             if (i < 0)
@@ -161,6 +161,7 @@ namespace MK.Sim.Views
             BuildProject p = world.Works.Projects[i];
             slot.MonthsTotal = p.MonthsTotal;
             slot.MonthsDone = p.MonthsTotal - p.MonthsLeft;
+            slot.BuildingRu = Forecasts.LevelName(b, p.Line, p.Level);
             slot.Stall = Stall(p.Stall);
         }
 

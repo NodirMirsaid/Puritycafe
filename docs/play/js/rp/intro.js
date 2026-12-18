@@ -85,6 +85,8 @@ export async function openVow(rp, { fresh = false, readonly = false, character, 
       h('p', { class: 'rp-vowpage__lead' }, 'Одна цель на всю жизнь. Вехи видны на листе, исполненный Зарок впишут в Летопись рода.')),
     h('div', { class: 'rp-vows' }, cards),
     h('p', { class: 'rp-vowpage__note' }, icon('info', 'mk-i--16'), q.abandonRu || 'Отказ потом: свеча прогорит, Цельность потускнеет'),
+    // Здесь игрок впервые встречает эти слова — короткое пояснение до первой Вести (CX-08)
+    h('p', { class: 'rp-vowpage__note' }, h('span', {}, h('b', {}, 'Свеча'), ' — совесть правителя: прогорает от поступков против нрава. ', h('b', {}, 'Цельность'), ' — верность себе: растёт от поступков по нраву, тускнеет от брошенного Зарока. ', h('b', {}, 'Витан'), ' — совет знати и епископов при короле.')),
     h('footer', { class: 'rp-vowpage__foot' }, confirm,
       fresh ? null : h('button', { class: 'rp-link rp-vowpage__later', type: 'button', onclick: () => close() }, 'Решить позже')));
   close = pushLayer(page, { kind: 'screen', name: 'vow', scrim: false });

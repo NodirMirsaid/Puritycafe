@@ -140,7 +140,7 @@ async function bootRp() {
     // иначе лист правителя после «Поклясться» пишет «Цель жизни не названа». Решение Вести — своим чередом.
     const host = {
       query: (v, a) => S.host.query(v, a), forecast: (k, a) => S.host.forecast(k, a),
-      async submit(cmd) { const r = await S.host.submit(cmd); if (r && r.status === 'queued') { S.orders = (S.orders || 0) + 1; if (!NO_STEP.has(cmd.kind)) await applyNow(); if (!S.running) autosave(false); } return r; },
+      async submit(cmd) { const r = await S.host.submit(cmd); if (r && r.status === 'queued') { S.orders = (S.orders || 0) + 1; if (!NO_STEP.has(cmd.kind)) await applyNow(); else if (cmd.kind === 'choose_event_option') { (S.answered = S.answered || new Set()).add(Number(cmd.instance)); await refreshPending(); } if (!S.running) autosave(false); } return r; },
     };
     const rp = await createRp({ host, mode: 'live', plateFor, toastSink: (t, tone) => toast(t, tone) });
     if (!rp.available) return;
@@ -244,6 +244,14 @@ async function applyNow() {
   for (let i = 0; i < 150 && S.pending; i++) await sleep(20);
   if (S.running || S.fork || !S.st || S.st.gameOver) return null;
   return stepDays(1);
+}
+// Ответ на Весть исполняется завтра, но «ждут решения», знак Двора и совет «Вас ждёт ответ» должны сойти сразу:
+// хост уже не считает отвеченную Весть (Views.PendingDecisions), берём свежий снимок без хода дня.
+async function refreshPending() {
+  if (S.running || S.pending || !S.host || !S.st || S.st.gameOver) return;
+  try { const st = await S.host.query('state', {}); if (st && !st.error && !S.running && !S.pending) applyState(st); } catch (e) { return; }
+  S.adviceAt = 0;
+  refreshAdvice(true);
 }
 const refusalOf = (st) => ((st && st.events) || []).find((e) => e.kind === 'command');
 
@@ -613,6 +621,7 @@ export async function submit(cmd, okText, opt = {}) {
     if (r.status === 'rejected') { toast(r.reason || 'Сейчас нельзя', 'bad'); return false; }
     S.orders = (S.orders || 0) + 1;
     const st = NO_STEP.has(cmd.kind) ? null : await applyNow();
+    if (cmd.kind === 'choose_event_option') await refreshPending();
     if (!S.running) autosave(false); // приказ при стоящих часах сохраняется сразу (V-01)
     if (refusalOf(st)) return false; // красный тост «Приказ не исполнен: …» уже показан
     if (!st) S.sheetAt = 0; // часы идут: лист обновится на ближайшем тике
@@ -852,10 +861,14 @@ let savedMark = '';
 function autosave(force) {
   if (!S.st || !S.host) return saveChain;
   const now = performance.now();
-  if (!force && S.running && now - S.lastSave < 30000) return saveChain;
+  // Пока часы идут: не реже раза в 30 с и не реже раза в 15 игровых дней (на скорости 5 это ~1 с, но не чаще раза в 3 с),
+  // чтобы закрытие окна не теряло месяцы — сохранение при уходе со страницы может не успеть (NEW-04).
+  const days = (S.stats && S.stats.days) || 0;
+  if (!force && S.running && now - S.lastSave < 30000 && (days - (S.lastSaveDays || 0) < 15 || now - S.lastSave < 3000)) return saveChain;
   const mark = S.st.date + '|' + (S.orders || 0);
   if (!force && mark === savedMark) return saveChain;
   S.lastSave = now;
+  S.lastSaveDays = days;
   saveChain = saveChain.then(async () => {
     try { localStorage.setItem(SAVE_KEY, await S.host.save()); savedMark = mark; } catch (e) { /* квота/приватный режим — не мешаем игре */ }
   });

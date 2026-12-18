@@ -177,6 +177,9 @@ namespace MK.Sim.Views
         /// <summary>Name of the current level.</summary>
         public string LevelRu { get; set; } = string.Empty;
 
+        /// <summary>Name of the level being built (the same name as in the build list, the confirm window and the treasury); empty when none.</summary>
+        public string BuildingRu { get; set; } = string.Empty;
+
         /// <summary>A project on this line: months done / total (0/0 when none).</summary>
         public int MonthsDone { get; set; }
 

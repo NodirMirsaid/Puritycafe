@@ -157,7 +157,9 @@ namespace MK.Play
             List<MK.Sim.Events.EventInstance> open = World.Events.Active;
             for (int i = 0; i < open.Count; i++)
             {
-                if (open[i].Owner == Player)
+                // Уже отвеченная Весть (приказ ждёт следующего дня) не числится «ждущей решения»: иначе знак Двора,
+                // плашка «Ждут решения» и совет «Вас ждёт ответ» висят до хода часов и снова открывают решённое.
+                if (open[i].Owner == Player && !_rpChosen.ContainsKey(open[i].Id))
                 {
                     n++;
                 }
