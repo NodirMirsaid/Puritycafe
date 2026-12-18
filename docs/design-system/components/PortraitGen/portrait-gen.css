@@ -8,8 +8,8 @@
 .mk-pgen--l { --_pg-w: 200px; }
 .mk-pgen--xl { --_pg-w: 320px; }
 /* Подпись: имя капителью (как подписи карты), ниже — роль и возраст. */
-.mk-pgen__name { font: 500 14px/17px var(--font-display); letter-spacing: 0.02em; color: var(--_fg, var(--ink)); text-align: center; max-width: calc(var(--_pg-w, 128px) + 24px); }
-.mk-pgen__role { font: 400 11px/14px var(--font-ui); color: var(--_fg-muted, var(--ink-muted)); text-align: center; max-width: calc(var(--_pg-w, 128px) + 24px); }
+.mk-pgen__name { font: 500 14px/17px var(--font-display); letter-spacing: 0.02em; color: var(--_fg, var(--ink)); text-align: center; max-width: max(calc(var(--_pg-w, 128px) + 4px), 84px); } /* подпись не шире портрета: иначе на телефоне сетка в 3 колонки ломается */
+.mk-pgen__role { font: 400 11px/14px var(--font-ui); color: var(--_fg-muted, var(--ink-muted)); text-align: center; max-width: max(calc(var(--_pg-w, 128px) + 4px), 84px); } /* подпись не шире портрета: иначе на телефоне сетка в 3 колонки ломается */
 .mk-pgen__role b { font-weight: 600; color: var(--_fg, var(--ink)); }
 /* Плейсхолдер до рендера (06 §14.7): силуэт цвета рода, не пустота. */
 .mk-pgen__img:empty { background: radial-gradient(45% 38% at 50% 42%, var(--_pg-house, var(--metal-brass)) 98%, transparent 100%) no-repeat, var(--bg-binding-alt);

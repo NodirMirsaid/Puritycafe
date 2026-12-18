@@ -11,7 +11,7 @@
  */
 'use strict';
 
-export var VERSION = 2;
+export var VERSION = 3; // версия рисунка (ключ кэша растров); формат ДНК не менялся
 
 /* ---------- детерминированные хеш и ГСЧ (переносятся в C# один к одному) ---------- */
 
@@ -306,7 +306,7 @@ export function persona(o, G) {
     }[grp];
     p.hair = pick(r, hairW);
     p.beard = pick(r, beardW);
-    if (clergy) { p.hair = 'tonsure'; p.beard = r() < 0.8 ? 'none' : 'short'; }
+    if (clergy) { p.hair = 'tonsure'; r(); p.beard = 'none'; } // латинское духовенство IX в. брилось: упрёк греков в письме Николая I (867), ответ Ратрамна (868); r() — сохранить порядок ГСЧ
     if (age < 17) p.beard = 'none';
     else if (age < 21 && p.beard !== 'none' && p.beard !== 'moustache') p.beard = 'short';
     if (st === 'child' || st === 'infant') p.hair = st === 'infant' ? 'wisps' : (r() < 0.5 ? 'short' : 'combed');
@@ -348,7 +348,12 @@ export function persona(o, G) {
   if (rank === 'king' || rank === 'queen') p.cloak = grp === 'frank' ? PIG.folium : grp === 'norse' || grp === 'norsegael' ? PIG.gules : grp === 'saxon' ? pick(r, [[PIG.vermil, 3], [PIG.folium, 2], [PIG.verdi, 1], [PIG.minium, 1]]) : p.cloak;
   p.veil = pick(r, [[PIG.lead, 3], [PIG.linen, 2], [PIG.woad, 1], [PIG.folium, 0.8]]);
   if (rank === 'nun' || rank === 'abbess') p.veil = PIG.black;
+  if (rank === 'nun') { p.cloak = '#3a302a'; p.tunic = PIG.linen; } // монахиня — тёмная некрашеная шерсть; у аббатисы из знати — дорогие ткани (Альдхельм, «О девстве», порицает)
   p.greyJitter = r() * 0.3 - 0.15;
+  // цвет казулы: канона литургических цветов в IX в. нет (он складывается к ок. 1200) — разные пигменты, у архиепископа чаще пурпур
+  p.vest = pick(r, rank === 'archbishop' ? [[PIG.folium, 3], [PIG.vermil, 1], [PIG.lapis, 1]] : [[PIG.vermil, 2], [PIG.folium, 1.5], [PIG.verdi, 1.5], [PIG.lapis, 1], [PIG.ochre, 1], [PIG.gules, 1]]);
+  // сложение — облик, не ген (симуляция может передать o.build из черт): у взрослых ~ каждый пятый плотный, каждый седьмой худой
+  p.build = o.build || (st === 'infant' || st === 'child' ? 'normal' : pick(r, [['normal', 13], ['stout', 4], ['thin', 3]]));
   return p;
 }
 
@@ -382,21 +387,23 @@ export function render(dna, o) {
   var age = p.age, st = p.stage, fem = p.sex === 'f';
   var c = st === 'infant' ? 1 : clamp((15 - age) / 12, 0, 1); c = c * c * (3 - 2 * c); // «детскость»
   var old = clamp((age - 38) / 34, 0, 1);
-  var build = o.build || 'normal';
+  var build = p.build;
 
   /* --- лицо: размеры по генам --- */
-  var FS = { oval: [26.5, 0.8, 6, 0], round: [28.5, 0.88, 7.5, -2], long: [25.5, 0.76, 5.5, 4], square: [27.5, 0.94, 8.5, 0], heart: [27.5, 0.72, 4.5, 1], diamond: [26, 0.77, 5, 1] }[G.face];
+  // ревью: прежний разброс давал «одно лицо» при одинаковой причёске — размах форм и ползунков увеличен
+  var FS = { oval: [26.5, 0.8, 6, 0], round: [29.5, 0.9, 8, -3], long: [24.8, 0.74, 5, 6], square: [28.5, 0.97, 9.5, 0], heart: [27.5, 0.68, 4, 1.5], diamond: [25.6, 0.74, 4.5, 2] }[G.face];
   var W = FS[0] + (fem ? -1.4 : 0) + (build === 'stout' ? 2 : build === 'thin' ? -1.5 : 0) + c * 1.2; // у детей щёки полнее
-  var jawF = FS[1] + (G.jaw - 0.5) * 0.14 + (fem ? -0.07 : 0) + (build === 'stout' ? 0.08 : 0) - c * 0.05;
-  var chinW = FS[2] + (G.chin - 0.5) * 3 - (fem ? 1 : 0);
-  var cx = 76, yaw = 0.34;
-  var top = lerp(27, 36, c), browY = lerp(62, 74, c), eyeY = lerp(70, 81, c), noseY = lerp(88, 92, c), mouthY = lerp(98, 99.5, c);
-  var chinY = lerp(114 + FS[3] + (G.chin - 0.5) * 5 - (fem ? 2.5 : 0), 106, c), jawY = lerp(103 + FS[3] * 0.5, 99, c);
+  var jawF = FS[1] + (G.jaw - 0.5) * 0.26 + (fem ? -0.07 : 0) + (build === 'stout' ? 0.08 : 0) - c * 0.05;
+  var chinW = FS[2] + (G.chin - 0.5) * 4.5 - (fem ? 1 : 0);
+  var PZ = rng('pose:' + sid), cx = 75 + PZ() * 2.4, yaw = 0.27 + PZ() * 0.15; // свой поворот головы у каждого (не ген)
+  var vE = (G.eyeSet - 0.5) * 3 * (1 - c), vN = (G.noseSize - 0.5) * 3.5 * (1 - c); // высота глаз и длина средней трети лица
+  var top = lerp(27, 36, c), browY = lerp(62, 74, c) + vE * 0.8, eyeY = lerp(70, 81, c) + vE, noseY = lerp(88, 92, c) + vN * 0.7, mouthY = lerp(98, 99.5, c) + vN;
+  var chinY = lerp(114 + FS[3] + (G.chin - 0.5) * 8 + vN * 0.6 - (fem ? 2.5 : 0), 106, c), jawY = lerp(103 + FS[3] * 0.5, 99, c);
   if (old > 0) { jawY += old * 2; chinY += old * 1; }
   var jw = W * jawF;
   var midX = cx + W * Math.sin(yaw);
   function X(u, R) { return cx + (R || W) * Math.sin(u * Math.PI / 2 + yaw); }
-  var cheekB = (G.cheek - 0.5) * 3;
+  var cheekB = (G.cheek - 0.5) * 5;
   var chinX = midX + 1.5;
 
   // контур головы (по часовой от макушки): дальняя сторона — профиль, ближняя — щека и челюсть
@@ -458,10 +465,10 @@ export function render(dna, o) {
   /* --- тело и одежда --- */
   var bs = 1 - c * 0.3; // ширина плеч
   function bx(x) { return cx + (x - cx) * bs; }
-  var nb = lerp(127, 131, c); // основание шеи
+  var nb = lerp(127, 118, c); // основание шеи: у детей шея короче, плечи выше
   var stout = build === 'stout' ? 1.12 : 1;
   var neckL = cx - W * (fem ? 0.44 : 0.52) * stout, neckR = cx + W * (fem ? 0.52 : 0.62) * stout;
-  var shY = lerp(137, 148, c);
+  var shY = lerp(137, 129, c);
   var bodyD = 'M' + P([bx(-6), 200]) + 'L' + P([bx(-3), shY + 30]) + 'C' + P([bx(1), shY + 12]) + ' ' + P([bx(16), shY + 2]) + ' ' + P([bx(36), shY - 1]) +
     'C' + P([bx(48), shY - 3]) + ' ' + P([neckL - 3, nb + 2]) + ' ' + P([neckL, nb - 4]) + 'L' + P([neckR, nb - 5]) +
     'C' + P([neckR + 3, nb + 1]) + ' ' + P([bx(114), shY - 5]) + ' ' + P([bx(130), shY - 1]) +
@@ -500,7 +507,7 @@ export function render(dna, o) {
   } else if (p.clergy && !fem) {
     // казула колоколом, амикт; паллий у архиепископа; у монаха — ряса с куколем. Митр в 867 г. нет.
     var monk = p.rank === 'monk' || p.rank === 'abbot';
-    var vest = monk ? (p.grp === 'gael' ? '#d8cfbb' : '#3a302a') : p.rank === 'archbishop' ? PIG.folium : p.rank === 'bishop' ? PIG.vermil : PIG.verdi;
+    var vest = monk ? (p.grp === 'gael' ? '#d8cfbb' : '#3a302a') : p.vest;
     var chas = 'M' + P([bx(-6), 200]) + 'C' + P([bx(2), shY + 12]) + ' ' + P([bx(22), shY - 5]) + ' ' + P([neckL, nb - 4]) + 'L' + P([neckR, nb - 5]) + 'C' + P([bx(138), shY - 5]) + ' ' + P([bx(158), shY + 12]) + ' ' + P([bx(166), 200]) + 'Z';
     F(fill(chas, vest) + shade(chas, farShadow));
     F(folds([[[bx(30), shY + 8], [bx(22), 175], [bx(18), 200]], [[bx(52), shY + 6], [bx(48), 178], [bx(50), 200]], [[bx(122), shY + 4], [bx(130), 178], [bx(136), 200]]], vest));
@@ -569,7 +576,7 @@ export function render(dna, o) {
         // серебряная гривна и браслеты — находки IX в. [A как предметы]
         var nr = 'M' + P([neckL - 3, nb + 1]) + 'Q' + P([midX - 3, nb + 16]) + ' ' + P([neckR + 3, nb]);
         F(line(nr, INK, 4.4) + line(nr, PIG.silver, 3) + line(nr, PIG.silverD, 0.8, ' stroke-dasharray="1.4 1.4"'));
-        var ar = 'M' + P([bx(3), 178]) + 'l20 3M' + P([bx(2), 184]) + 'l20 3';
+        var ar = 'M' + P([bx(9), 179]) + 'q9 3.5 18 1.5M' + P([bx(8), 185]) + 'q9 3.5 18 1.5'; // браслеты на рукаве, не у края рамки
         F(line(ar, INK, 3.8) + line(ar, PIG.silver, 2.3));
       }
     }
@@ -692,9 +699,9 @@ export function render(dna, o) {
 
   /* --- черты лица --- */
   var feat = [];
-  var eyeU = 0.29 + (G.eyeSet - 0.5) * 0.06;
-  var ew = 12 * (1 + c * 0.06) * (fem ? 1.05 : 1), eh = ew * 0.37;
-  var ET = { almond: [1, 0, 0], round: [1.2, 0, 0], hooded: [0.9, 0, 1], narrow: [0.8, 0, 0], down: [1, -1.6, 0], up: [1, 1.6, 0] }[G.eyes];
+  var eyeU = 0.29 + (G.eyeSet - 0.5) * 0.1;
+  var ew = 12 * (1 + c * 0.12) * (fem ? 1.05 : 1), eh = ew * 0.37;
+  var ET = { almond: [1, 0, 0], round: [1.3, 0, 0], hooded: [0.85, 0, 1], narrow: [0.7, 0, 0], down: [1, -2.2, 0], up: [1, 2.2, 0] }[G.eyes];
   eh *= ET[0];
   var gaze = emo === 'grief' || emo === 'sorrow' ? [0.12, 0.35] : emo === 'cunning' ? [0.32, 0] : [0.2, 0];
   function eye(u, near) {
@@ -724,7 +731,7 @@ export function render(dna, o) {
     return { s: s, inner: inner, outer: outer, ex: ex, w: w };
   }
   var eN = eye(eyeU, true), eF = eye(eyeU, false);
-  var BT = { straight: [0.8, 2.3, 0.5], arched: [3, 2.2, 0.55], angled: [2.4, 2.3, 0.72], bushy: [1.4, 3.4, 0.5], thin: [2, 1.4, 0.55], low: [1, 2.5, 0.5] }[G.brows];
+  var BT = { straight: [0.8, 2.3, 0.5], arched: [3, 2.2, 0.55], angled: [2.4, 2.3, 0.72], bushy: [1.4, 3.9, 0.5], thin: [2, 1.2, 0.55], low: [1, 2.8, 0.5] }[G.brows];
   var bth = BT[1] * (fem ? 0.62 : 1) * (1 - c * 0.3), barch = BT[0];
   function brow(e, near) {
     var dir = near ? 1 : -1;
@@ -736,8 +743,8 @@ export function render(dna, o) {
     return fill(stroke([inB, pk, outB], bth * 1.5, 0.15, 0.6, 3), browC);
   }
   // нос: линия спинки от дальней брови к кончику, ноздря ближней стороны
-  var NT = { straight: [0, 0, 0, 0], aquiline: [2, 1.5, 0, 0], snub: [-0.5, -2.5, -1.2, 0], broad: [0, 0, 0, 2.5], long: [0.5, 3, 0.6, 0], roman: [1.4, 1, 0.3, 1], button: [-0.5, -2, -0.6, -0.5], crooked: [1, 0.5, 0, 0] }[G.nose];
-  var nsz = (0.9 + G.noseSize * 0.28) * (1 - c * 0.35) * (fem ? 0.92 : 1) * (1 + old * 0.06);
+  var NT = { straight: [0, 0, 0, 0], aquiline: [3, 1.8, 0.3, 0], snub: [-0.8, -3, -1.4, 0.5], broad: [0, 0, 0, 3.8], long: [0.6, 4.2, 0.8, 0], roman: [2, 1.4, 0.4, 1.2], button: [-0.6, -2.4, -0.8, -0.8], crooked: [1.4, 0.6, 0, 0.4] }[G.nose];
+  var nsz = (0.84 + G.noseSize * 0.38) * (1 - c * 0.35) * (fem ? 0.92 : 1) * (1 + old * 0.06);
   var tipY = noseY - 1.5 + NT[1] * nsz, tipX = midX + 3.8 + (NT[2] + 1.5) * nsz * 1.3;
   var noseW = (5.5 + NT[3]) * nsz;
   var nS = [eF.inner[0] - 2.2, browY + 3], nM = [midX + 3.2 + NT[0] * nsz + (G.nose === 'crooked' ? 1 : 0), lerp(eyeY, tipY, 0.5)];
@@ -745,8 +752,8 @@ export function render(dna, o) {
   var alaD = pen([[tipX - 3.4, tipY + 2.8], [tipX - 5.2, tipY + 3.5], [tipX - 3.8 - noseW * 0.8, tipY + 1.6], [tipX - 3.6 - noseW * 0.86, tipY - 1.2], [tipX - 2.6 - noseW * 0.7, tipY - 3.4]], 1.15, 0.15, 0.5);
   var noseSh = 'M' + P(nS) + 'Q' + P(nM) + ' ' + P([tipX + 0.5, tipY - 2]) + 'L' + P([tipX + 4, tipY + 1.5]) + 'Q' + P([nM[0] + 5.5, nM[1]]) + ' ' + P([nS[0] + 4.5, nS[1] + 2]) + 'Z';
   // рот
-  var mw = { even: 1, full: 1, thin: 0.95, wide: 1.16, small: 0.82, bow: 0.95 }[G.mouth] * (1 - c * 0.12) * (fem ? 0.95 : 1);
-  var ul = { even: 1.6, full: 2.2, thin: 0.9, wide: 1.5, small: 1.7, bow: 2 }[G.mouth] * (fem ? 1.25 : 1) * (1 - old * 0.35);
+  var mw = { even: 1, full: 1.04, thin: 0.96, wide: 1.24, small: 0.78, bow: 0.92 }[G.mouth] * (1 - c * 0.12) * (fem ? 0.95 : 1);
+  var ul = { even: 1.6, full: 2.5, thin: 0.75, wide: 1.5, small: 1.8, bow: 2.1 }[G.mouth] * (fem ? 1.25 : 1) * (1 - old * 0.35);
   var ll = ul * 1.25;
   var mc = [midX + 2, mouthY];
   var mlx = mc[0] - (mc[0] - mLc[0]) * mw, mrx = mc[0] + (mRc[0] - mc[0]) * mw;
@@ -814,7 +821,8 @@ export function render(dna, o) {
   hg += fill(spline([[cx - W * 0.95, noseY - 4], [cx - W * 0.55, noseY + 4], [cx - W * 0.5, mouthY + 6], [cx - jw - 2, jawY + 2], [cx - W * 1.2, noseY]], true), skinSh, ' opacity=".4"');
   hg += fill(spline([[cx - W * 1.1, browY - 16], [cx - W * 0.75, browY - 6], [cx - W * 0.85, eyeY + 4], [cx - W * 1.2, eyeY + 6]], true), skinSh, ' opacity=".35"');
   // румянец — канон миниатюры
-  hg += '<ellipse cx="' + n(X(-0.42)) + '" cy="' + n(noseY - 2) + '" rx="7.5" ry="6" fill="url(#' + uid + 'r)"' + (emo === 'joy' || emo === 'anger' ? '' : ' opacity=".75"') + '/><ellipse cx="' + n(X(0.62)) + '" cy="' + n(noseY - 3) + '" rx="4" ry="5" fill="url(#' + uid + 'r)" opacity=".6"/>';
+  var blush = emo === 'joy' || emo === 'anger' ? 1 : (fem || c > 0.3 ? 0.75 : 0.45) + G.cheek * 0.3;
+  hg += '<ellipse cx="' + n(X(-0.42)) + '" cy="' + n(noseY - 2) + '" rx="7.5" ry="6" fill="url(#' + uid + 'r)"' + (blush >= 1 ? '' : ' opacity="' + n(blush) + '"') + '/><ellipse cx="' + n(X(0.62)) + '" cy="' + n(noseY - 3) + '" rx="4" ry="5" fill="url(#' + uid + 'r)" opacity=".6"/>';
   if (tonsureD) hg += fill(tonsureD, skin);
   F('<g clip-path="url(#' + uid + 'h)">' + hg + '</g>');
   // ухо, затем передние волосы
@@ -876,7 +884,7 @@ export function render(dna, o) {
     F(fill(vb, vc) + '<g clip-path="url(#' + uid + 'v)">' + fill(spline([[cx - W * 0.4, top - 8], [cx - W * 1.0, browY], [cx - W * 1.2, nb + 22], [cx - W * 2, nb + 22], [cx - W * 2, top - 8]], true), INK, ' opacity=".14"') + (lod >= 1 ? fill('M' + P([cx - W * 0.8, top]) + 'L' + P([cx - W * 1.0, nb + 22]) + 'L' + P([cx - W * 2, nb + 22]) + 'L' + P([cx - W * 2, top]) + 'Z', HATCH, ' opacity=".35"') : '') + '</g>');
     F(folds([[[cx - W * 0.55, top + 2], [cx - W * 1.15, browY + 8], [cx - W * 1.25, nb + 12]], [[cx - W * 0.1, top - 1], [cx - W * 0.95, browY + 2], [cx - W * 1.02, jawY + 14]], [[cx + W * 0.45, top], [cx + W * 0.95, top + 8], [cx + W * 1.02, browY - 5]]], vc));
     if (p.rank === 'nun' || p.rank === 'abbess') { // белый плат под чёрным покрывалом вокруг лица
-      var wb = spline([[cx + W * 0.76, browY - 10], [midX + 2, browY - 13], [cx - W * 0.2, browY - 12], [cx - W * 0.74, browY - 1], [cx - W * 0.8, noseY], [cx - W * 0.62, jawY + 6], [chinX - 2, chinY + 4]], false);
+      var wb = spline([[cx + W * 0.76, browY - 10], [midX + 2, browY - 13], [cx - W * 0.2, browY - 12], [cx - W * 0.74, browY - 1], [cx - W * 0.8, noseY], [cx - W * 0.7, jawY + 2]], false); // без подбородочной повязки — она позднее (XII–XIII вв.)
       F(line(wb, INK, 4.2) + line(wb, PIG.lead, 3));
     }
     F(line(vb, INK, 1.2));
@@ -914,7 +922,7 @@ export function render(dna, o) {
   } else if (hw === 'coif') { // льняной чепчик младенца
     var cf = spline([[cx + W * 1.06, browY - 2], [cx + W * 0.95, top + 2], [cx + W * 0.2, top - 6], [cx - W * 0.7, top - 2], [cx - W * 1.2, top + 16], [cx - W * 1.22, eyeY + 6], [cx - W * 1.05, jawY + 6], [cx - W * 0.7, jawY + 4],
       [cx - W * 0.82, noseY - 2], [cx - W * 0.78, browY - 4], [cx - W * 0.2, browY - 12], [midX + 2, browY - 13], [cx + W * 0.78, browY - 9]], true);
-    F(fl(cf, PIG.lead, 1.1) + folds([[[cx - W * 0.1, top - 3], [cx - W * 0.9, browY - 4], [cx - W * 1.05, eyeY + 4]], [[cx + W * 0.4, top - 1], [cx + W * 0.9, top + 8], [cx + W * 0.98, browY - 4]]], PIG.lead) + line(spline([[cx - W * 1.05, jawY + 6], [chinX - 6, chinY + 6], [chinX + 6, chinY + 3]], false), PIG.lead, 2));
+    F(fl(cf, PIG.lead, 1.1) + folds([[[cx - W * 0.1, top - 3], [cx - W * 0.9, browY - 4], [cx - W * 1.05, eyeY + 4]], [[cx + W * 0.4, top - 1], [cx + W * 0.9, top + 8], [cx + W * 0.98, browY - 4]]], PIG.lead));
   } else if (hw === 'helmet') { // простой купол с наносником [B]; без рогов и без «очков»
     var hel = spline([[cx + W * 1.08, browY - 6], [cx + W * 0.96, top + 4], [cx + W * 0.1, top - 7], [cx - W * 0.8, top + 2], [cx - W * 1.19, top + 18], [cx - W * 1.21, browY + 6]], false) + 'L' + P([cx - W * 1.0, browY + 6]) + 'Q' + P([midX - 6, browY - 10]) + ' ' + P([cx + W * 1.08, browY - 6]) + 'Z';
     F(fill(hel, '#8c8e88') + fill(hel, HATCH, ' opacity=".35"') + pen([[cx + W * 0.5, top - 3], [cx + W * 0.1, top + 4], [midX - 1, browY - 10]], 2.6, 0.2, 0.2, LEAD) + line(hel, INK, 1.2) +

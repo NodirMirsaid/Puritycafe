@@ -58,6 +58,15 @@ const dane = MK.persona({ id: 'x', culture: 'norse_danish', sex: 'm', age: 30, r
 ok(dane.headwear === 'helmet', 'шлем по запросу (купол с наносником, без рогов)');
 const wife = MK.persona({ id: 'x', culture: 'anglo_saxon', sex: 'f', age: 30, rank: 'noblewoman', married: true }, MK.genes(d1));
 ok(wife.hair === 'veil', 'замужняя англосаксонка — в покрывале');
+// ревью map/portraits-rev: латинское духовенство IX в. брилось (письмо Николая I, 867; Ратрамн, 868)
+let bearded = 0, clergyN = 0;
+for (const c of CAST) if (['archbishop', 'bishop', 'abbot', 'priest', 'monk'].includes(c.rank)) {
+  clergyN++; if (MK.persona({ id: c.id, culture: c.culture, sex: c.sex, age: 50, rank: c.rank }, MK.genes(D[c.id])).beard !== 'none') bearded++;
+}
+ok(clergyN > 0 && bearded === 0, 'духовенство 867 бритое: ' + clergyN + ' клириков состава, с бородой — ' + bearded);
+const nun = MK.describe(d1, { id: 'x', culture: 'anglo_saxon', sex: 'f', age: 40, rank: 'nun' });
+ok(nun.hair === 'veil', 'монахиня — в покрывале');
+ok(MK.render(d1, { id: 'x', culture: 'anglo_saxon', sex: 'f', age: 40, rank: 'nun', px: 256 }).length < 19000, 'монахиня: SVG в бюджете');
 
 // 5. Тест-векторы для порта на C# (hash32, mulberry32, dnaFromId, inheritDNA)
 const vec = {

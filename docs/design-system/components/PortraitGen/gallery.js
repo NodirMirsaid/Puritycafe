@@ -57,7 +57,8 @@ function section(root, id, title, text) {
 }
 
 // Состав для «Уэссекс, 1 января 867»: двор Уэссекса, соседи, Великое войско, валлийцы и ирландцы.
-export var WESSEX_867 = ['ch.aethelred_i', 'ch.alfred', 'ch.wulfthryth', 'ch.ealhswith', 'ch.aethelred_mucel', 'ch.eadburh_m', 'ch.ceolnoth', 'ch.ealhstan', 'ch.heahmund', 'ch.ealhferth', 'ch.aethelwulf_brk',
+// Только alive867 на 1 января: Хеахмунд (запись arrival) стал епископом Шерборна после смерти Эалхстана в 867 г. — в стартовый состав не входит.
+export var WESSEX_867 = ['ch.aethelred_i', 'ch.alfred', 'ch.wulfthryth', 'ch.ealhswith', 'ch.aethelred_mucel', 'ch.eadburh_m', 'ch.ceolnoth', 'ch.ealhstan', 'ch.ealhferth', 'ch.aethelwulf_brk',
   'ch.burgred', 'ch.aethelswith', 'ch.edmund_ea', 'ch.osberht', 'ch.aelle', 'ch.wulfhere_york', 'ch.imar', 'ch.halfdan', 'ch.ubba', 'ch.amlaib', 'ch.rhodri_mawr', 'ch.angharad', 'ch.aed_findliath', 'ch.mael_muire', 'ch.causantin_i'];
 
 export function buildGallery(root, opt) {
