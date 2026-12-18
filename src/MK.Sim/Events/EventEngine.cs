@@ -381,7 +381,11 @@ namespace MK.Sim.Events
                 }
 
                 case "at_peace":
-                    return !world.Wars.IsAtWar(player);
+                    // Court «Вести» (rp layer) read peace as «no war at the gates»: the standing Great-host war of the merged
+                    // map would otherwise close every peaceful court scene for decades (rp/integ). Other «Вести» keep any war.
+                    return d.DefKind == EventDefKind.Court
+                        ? !MK.Sim.Roleplay.CourtEventDirector.WarAtTheGates(world, player)
+                        : !world.Wars.IsAtWar(player);
                 case "heathen_threat":
                     return HeathenThreat(world, player, ref scope);
                 case "coastal_county":

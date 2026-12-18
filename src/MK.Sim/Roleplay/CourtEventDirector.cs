@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Sim.Events;
+using MK.Sim.War;
 
 namespace MK.Sim.Roleplay
 {
@@ -40,7 +41,7 @@ namespace MK.Sim.Roleplay
             }
 
             DirectorState dir = w.Roleplay.Director;
-            bool war = w.Wars.IsAtWar(ruler);
+            bool war = WarAtTheGates(w, ruler);
             GameDate last = dir.LastCourtEvent.Days == 0 ? w.Roleplay.Reign.Start : dir.LastCourtEvent;
             int gap = w.Date - last;
             bool early = w.Date - w.Roleplay.Reign.Start < 730;
@@ -98,6 +99,51 @@ namespace MK.Sim.Roleplay
             }
 
             FireCourt(w, ruler, chosen.Def, chosen.Actors);
+        }
+
+        /// <summary>
+        /// War as the court director sees it (rp/integ): any war of the ruler's own, but the standing war with the Great host
+        /// (<see cref="CasusBelli.GreatHost"/>, open for decades on the merged map) only while it is at the gates — an enemy
+        /// siege in the ruler's realm. A standing occupation does not count: in long runs the host holds a county for decades,
+        /// and a permanent host war would hold the court silent for a whole reign.
+        /// </summary>
+        public static bool WarAtTheGates(World w, CharacterId ruler)
+        {
+            bool host = false;
+            foreach (WarParticipant p in w.Wars.Participants)
+            {
+                if (p.Character != ruler)
+                {
+                    continue;
+                }
+
+                if (w.Wars.Wars.Get(p.War).CasusBelli != CasusBelli.GreatHost)
+                {
+                    return true;
+                }
+
+                host = true;
+            }
+
+            if (!host)
+            {
+                return false;
+            }
+
+            foreach (CountyId c in w.Counties)
+            {
+                CountyWarRow r = w.Wars.PeekCounty(c.Index);
+                if (!r.Besieger.IsNone && r.Besieger != ruler)
+                {
+                    CharacterId holder = WarQueries.CountyHolder(w, c);
+                    if (!holder.IsNone && WarQueries.InRealmOf(w, holder, ruler))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Opens a court «Весть» and updates the director's memory (also used by tests).</summary>

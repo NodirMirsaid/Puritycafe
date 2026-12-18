@@ -73,8 +73,8 @@ public class WorldHashTests
     //   0x10BA30171296DE16 -> 0x8182CFD4D7031711, final 0xF4228466A7FC5873 -> 0xD54D87BA4A2914C3 (docs/dev/rp-sim.md).
     // Layout v11 (rp/integ): play/integ v10 + the role-play state of rp/sim (tag 16 after the «Вести», only when the layer
     //   is on). Golden change: see docs/dev/rp-integ.md.
-    private const ulong EmptyGolden = 7438998098854193035UL;
-    private const ulong FixtureGolden = 5357398237056292489UL;
+    private const ulong EmptyGolden = 5013357391711368708UL;
+    private const ulong FixtureGolden = 12881393142868476589UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

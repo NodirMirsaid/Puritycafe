@@ -1229,10 +1229,14 @@ namespace MK.Play
             for (int i = 0; i < mine.Count && i < 4; i++)
             {
                 MemoryRow m = mine[i];
-                string text = Rp.MemoryText(m);
+                string text;
                 if (m.Holder == pre)
                 {
-                    text = Name(pre) + " помнил: " + text;
+                    text = Name(pre) + " помнил: " + StripYear(Rp.MemoryText(m));
+                }
+                else
+                {
+                    text = MemoryToYouRu(m, Name(pre));
                 }
 
                 o.Obj().Prop("dateRu", m.Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)).Prop("textRu", text).Prop("valence", (int)m.Valence).End();
@@ -1341,6 +1345,86 @@ namespace MK.Play
             o.Prop("vowOffer", (pending || !reign.VowChosen) && (vr == null || vr.State != VowState.Active) && VowSystem.Offer(w, me).Count > 0).Prop("reign", reignNo)
                 .Prop("dateRu", (pre.IsNone || w.Characters.Get(pre).Death.Days <= 0 ? w.Date : w.Characters.Get(pre).Death).Year.ToString(System.Globalization.CultureInfo.InvariantCulture));
             o.End();
+        }
+
+        /// <summary>Drops the leading «в 871 » of a memory text: the year stands in its own column.</summary>
+        private static string StripYear(string t)
+        {
+            if (!t.StartsWith("в ", StringComparison.Ordinal))
+            {
+                return t;
+            }
+
+            int sp = t.IndexOf(' ', 2);
+            return sp > 2 && int.TryParse(t.AsSpan(2, sp - 2), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _)
+                ? t.Substring(sp + 1)
+                : t;
+        }
+
+        /// <summary>
+        /// A memory the new ruler holds about the predecessor, told from the new ruler's side (view text only): the catalogue
+        /// templates speak to the doer («ты помог ему»), here the doer is the predecessor and «он» is you.
+        /// </summary>
+        private static string MemoryToYouRu(MemoryRow m, string who)
+        {
+            string id = m.Kind < MemoryKinds.All.Length ? MemoryKinds.All[m.Kind].Id : string.Empty;
+            string t = id switch
+            {
+                "helped" => "{к} помог вам в нужде",
+                "refused_help" => "{к} отказал вам в помощи",
+                "gift" => "{к} одарил вас",
+                "rich_gift" => "{к} щедро одарил вас",
+                "gift_scorned" => "{к} отверг ваш дар",
+                "loan_given" => "{к} дал вам в долг",
+                "granted_land" => "{к} пожаловал вам землю",
+                "denied_share" => "{к} не дал вам доли",
+                "title_revoked" => "{к} отнял у вас землю",
+                "council_seat" => "{к} призвал вас в Думу",
+                "passed_over" => "{к} обошёл вас, выбрав другого",
+                "dismissed_council" => "{к} удалил вас из Думы",
+                "praised" => "{к} похвалил вас при всех",
+                "rebuked" => "{к} упрекнул вас при всех",
+                "banished" => "{к} удалил вас от двора",
+                "honoured_in_hall" => "{к} почтил вас кольцом в зале",
+                "fought_beside" => "вы с ним бились бок о бок",
+                "saved_life" => "{к} спас вам жизнь",
+                "abandoned_in_war" => "{к} бросил вас в беде",
+                "paid_enemy" => "{к} откупился от врага серебром",
+                "defended_land" => "{к} отстоял землю",
+                "kin_fell_in_your_war" => "в войне, которую вёл {к}, пал ваш родич",
+                "spared_me" => "{к} пощадил вас",
+                "executed_kin" => "{к} казнил вашего родича",
+                "hostage_kept_well" => "вы жили у него заложником, и {к} был к вам добр",
+                "endowed_church" => "{к} дал землю обители",
+                "refused_church" => "{к} отказал обители",
+                "penance" => "{к} покаялся по вашему слову",
+                "defied_bishop" => "{к} отверг ваш упрёк",
+                "godparent" => "{к} принял вас из купели",
+                "broke_sanctuary" => "{к} нарушил право убежища",
+                "judged_for" => "{к} рассудил в вашу пользу",
+                "judged_against" => "{к} рассудил против вас",
+                "fined" => "{к} взял с вас пеню",
+                "pardoned" => "{к} помиловал вас",
+                "oath_sworn" => "вы клялись ему в верности",
+                "oath_broken_to_me" => "{к} нарушил данное вам слово",
+                "lied_to_me" => "{к} солгал вам",
+                "secret_kept" => "{к} сохранил вашу тайну",
+                "blackmailed" => "{к} держал вас тайной",
+                "scheme_discovered" => "вы раскрыли его замысел против вас",
+                "married_well" => "{к} устроил брак вашего дома",
+                "match_refused" => "{к} отверг ваше сватовство",
+                "mentored" => "{к} был вашим воспитателем",
+                "mourned_with" => "{к} горевал вместе с вами",
+                "blessed" => "перед смертью {к} благословил вас при всех",
+                "reconciled" => "вы с ним примирились",
+                "insulted_kin" => "{к} дал в обиду вашего родича",
+                "feasted" => "{к} пировал с вами",
+                "trusted_child" => "{к} доверил вам воспитание ребёнка",
+                "entrusted" => "{к} дал вам поручение",
+                "rumour" => "о нём ходили худые слухи",
+                _ => m.Valence >= 0 ? "{к} сделал вам добро" : "{к} вас обидел",
+            };
+            return t.Replace("{к}", who);
         }
 
         private static string YearsWordRu(int n)
@@ -1648,7 +1732,7 @@ namespace MK.Play
             }
 
             World w = World;
-            List<DirectorCandidate> list = CourtEventDirector.Eligible(w, Balance, Player, w.Wars.Wars.Count > 0);
+            List<DirectorCandidate> list = CourtEventDirector.Eligible(w, Balance, Player, CourtEventDirector.WarAtTheGates(w, Player));
             o.Obj().Key("eligible").Arr();
             foreach (DirectorCandidate c in list)
             {
