@@ -87,6 +87,25 @@ public class AttackBi867Tests
     }
 
     /// <summary>
+    /// play/fix (P1-25): the start rules name Æthelred I among the historical deaths, so «Летопись» ends his reign on the
+    /// content day (23 April 871) and Wessex passes on, instead of him living to 909.
+    /// </summary>
+    [Fact]
+    public void AethelredI_DiesOnHisHistoricalDay_InTheChronicle()
+    {
+        LoadedWorld lw = WorldLoaderTests.LoadBi867(867);
+        ulong key = Fnv1a64.Hash("ch.aethelred_i");
+        Assert.Contains(lw.Life.NaturalDeaths, e => e.Key == key && e.On == GameDate.FromYmd(871, 4, 23));
+        var sim = new Simulation(lw.World, TestPaths.Balance, new LifeSettings(TestPaths.Demography, new LifeOptions { HistoricalDeaths = true }, lw.Life));
+        CharacterId king = Character(sim.World, "ch.aethelred_i");
+        sim.AdvanceTo(GameDate.FromYmd(871, 4, 22));
+        Assert.True(sim.World.Characters.Get(king).IsAlive);
+        sim.AdvanceTo(GameDate.FromYmd(871, 4, 25));
+        Assert.False(sim.World.Characters.Get(king).IsAlive);
+        Assert.Equal(GameDate.FromYmd(871, 4, 23), sim.World.Characters.Get(king).Death);
+    }
+
+    /// <summary>
     /// play/fix (AC-P-11): start characters no longer all carry «умение 5» — the four peaceful skills spread ±3 around the
     /// start value, by Rng(seed, character, skill); martial and prowess stay equal; the same seed gives the same skills.
     /// </summary>

@@ -537,8 +537,13 @@ namespace MK.Sim.Life
                 }
 
                 CharacterId id = Living(world, e.Key);
+                if (id.IsNone)
+                {
+                    continue; // already dead (a battle, a plague): the date passes
+                }
+
                 bool player = (world.Characters.Get(id).Flags & CharacterFlags.Player) != 0;
-                if (id.IsNone || (player && !_o.PlayerHistoricalDeath) || (!player && IsPlayerFirstHeir(world, id)))
+                if ((player && !_o.PlayerHistoricalDeath) || (!player && IsPlayerFirstHeir(world, id)))
                 {
                     continue;
                 }

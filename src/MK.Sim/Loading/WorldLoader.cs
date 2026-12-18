@@ -673,6 +673,19 @@ namespace MK.Sim.Loading
                     });
                 }
 
+                // play/fix: deaths the start rules name as historical (Æthelred I, 871): the content date, when still ahead.
+                foreach (string id in _start.HistoricalDeaths)
+                {
+                    foreach (CharacterRecord c in _pack.Characters)
+                    {
+                        GameDate? on = c.Id == id ? c.Death?.Game : null;
+                        if (on != null && on.Value > _date)
+                        {
+                            life.NaturalDeaths.Add(new HistoricalDeathEntry { Key = Key(c.Id), On = on.Value });
+                        }
+                    }
+                }
+
                 // Marriages attested with a start after day 0, each pair once: from the husband's record, then from
                 // the wife's record when only she carries the link.
                 for (int pass = 0; pass < 2; pass++)

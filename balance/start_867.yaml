@@ -26,6 +26,8 @@ character:                              # Навыков и здоровья в 
   skill_spread: 3                       # play/fix [ИГРА] AC-P-11: Дипломатии, Хозяйству, Интригам, Учёности ±3 от Rng(seed, персонаж, навык); Воинское и Сила — ровно skill, иначе Думу не из кого выбирать
   health: 5
   fertility: 50
+  historical_deaths:                    # play/fix: смерть по дате content в «Летописи» (12 §1.6.3), хотя причины смерти в content нет
+    - { character: ch.aethelred_i, source: "ASC 871 [A]: Этельред умер после Пасхи; день 23 апреля — традиция Уимборна (is_assumption в content)" }
 
 realm:
   government_default: feudal            # 11 §4.2: Англия — феодальный уклад

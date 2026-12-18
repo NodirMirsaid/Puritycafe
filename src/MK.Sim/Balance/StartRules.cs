@@ -37,6 +37,12 @@ namespace MK.Sim.Balance
         /// <summary>play/fix [ИГРА]: half-width of the per-character skill spread around <see cref="CharacterSkill"/> (0 = all equal).</summary>
         public int CharacterSkillSpread { get; set; }
 
+        /// <summary>
+        /// play/fix: characters whose content death date is applied as a historical death in «Летопись» (12 §1.6.3) even
+        /// though the content has no cause of death yet — the reign hand-overs the scenario rests on (17 §10). Content ids.
+        /// </summary>
+        public IReadOnlyList<string> HistoricalDeaths { get; set; } = Array.Empty<string>();
+
         /// <summary>Placeholder health of a living character, 0..10.</summary>
         public int CharacterHealth { get; set; }
 
@@ -241,6 +247,19 @@ namespace MK.Sim.Balance
             r.CharacterSkillSpread = character.Has("skill_spread") ? character.Int("skill_spread", 0, 10) : 0;
             r.CharacterHealth = character.Int("health", 0, 10);
             r.CharacterFertility = character.Int("fertility", 0, 100);
+            if (character.Has("historical_deaths"))
+            {
+                var deaths = new List<string>();
+                foreach (Map m in character.List("historical_deaths"))
+                {
+                    deaths.Add(m.Str("character"));
+                    m.Str("source");
+                    m.Done();
+                }
+
+                r.HistoricalDeaths = deaths;
+            }
+
             character.Done();
 
             Map realm = root.Sub("realm");

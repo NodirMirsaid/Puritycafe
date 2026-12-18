@@ -81,6 +81,24 @@ public class SessionTests
     }
 
     [Fact]
+    public void Chronicle_AethelredDiesIn871_AndThePlayerGoesOn()
+    {
+        // play/fix (P1-25): in «Летопись» the player's first ruler dies on the historical day (23 April 871).
+        Session s = NewGame();
+        Assert.Equal("Этельред", Field(s.State(), "name"));
+        int left = MK.Core.GameDate.FromYmd(871, 4, 25).Days - s.World.Date.Days;
+        while (left > 0)
+        {
+            string r = s.Advance(left);
+            int days = int.Parse(Field(r, "days"));
+            Assert.True(days > 0);
+            left -= days;
+        }
+
+        Assert.NotEqual("Этельред", Field(s.State(), "name"));
+    }
+
+    [Fact]
     public void UnknownCommandIsRejectedInRussian()
     {
         Session s = NewGame();
