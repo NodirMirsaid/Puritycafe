@@ -1,0 +1,107 @@
+# Места на карте среза: как место пакета (places.yaml, places/*.yaml) рисуется на карте (14 §2.4.4, §3.7, §8.2).
+# Запись дополняет место, не дублирует его: имена, графство и claims существования — в самом месте.
+#   kind   — тип виньетки: royal_vill | minster | roman_town | wic | burh | village | camp | ruin | battle_site |
+#            council_site | holy_site;
+#   rank   — 1 столица державы, 2 центр графства, 3 владение-слот, 4 засвидетельствованное место (14 §3.7);
+#   level  — уровень виньетки на 1.1.867 (1–4, 14 §5.2), [ИГРА]-оценка по известной величине места;
+#   state  — active | declining | ruin | not_yet (на 867 г.);
+#   lonlat — точка на карте, если её нет у места (центры графств): современная точка ядра поселения или
+#            памятника, по памяти агента, округление ≈ 0,001–0,005° (≤ 0,5 км); GIS сверяет (12 §3.5 R9);
+#   merge_into — место рисуется внутри виньетки другого (кафедра внутри города).
+# Места пакета без записи здесь рисуются по умолчанию: тип из place.type (monastery → minster, settlement → village,
+# longphort → camp, burh → burh, *_site → как есть), ранг 4, уровень 1. ai_draft (agent:map-baker).
+
+- { place: plc.winchester, kind: roman_town, rank: 1, level: 3, state: active, lonlat: ["-1.3130","51.0620"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.hill1981, locus: "[проверить номер карты]" } ], note: "Римская Вента; кафедра и королевский центр Уэссекса" } ] }
+- { place: plc.winchester_old_minster, kind: minster, rank: 3, level: 3, state: active, merge_into: plc.winchester }
+- { place: plc.wilton, kind: royal_vill, rank: 2, level: 2, state: active, lonlat: ["-1.8630","51.0790"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 871" } ], note: "Битва при Уилтоне (871); точка — центр городка у слияния Уайли и Наддера" } ] }
+- { place: plc.dorchester, kind: roman_town, rank: 2, level: 1, state: declining, lonlat: ["-2.4370","50.7150"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.watts2004, locus: "Dorchester [проверить]" } ], note: "Римская Дурновария; в IX в. — королевское владение внутри римских валов [B]" } ] }
+- { place: plc.somerton, kind: royal_vill, rank: 2, level: 2, state: active, lonlat: ["-2.7340","51.0550"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 733" } ] } ] }
+- { place: plc.exeter, kind: roman_town, rank: 2, level: 2, state: active, lonlat: ["-3.5300","50.7240"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 876" } ], note: "Римская Иска; минстер внутри стен (Бонифаций учился в Эксетере — Житие) [B]" } ] }
+- { place: plc.reading, kind: royal_vill, rank: 2, level: 2, state: active, lonlat: ["-0.9640","51.4560"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asser, locus: "гл. 35" } ], note: "Королевское владение между Темзой и Кеннетом" } ] }
+- { place: plc.chichester, kind: roman_town, rank: 2, level: 1, state: declining, lonlat: ["-0.7790","50.8370"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 894" } ], note: "Римский Новиомаг; жители Чичестера бьют данов (894)" } ] }
+- { place: plc.canterbury, kind: roman_town, rank: 2, level: 3, state: active, lonlat: ["1.0800","51.2790"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 851" } ], note: "Кафедра архиепископа; монетный двор [A]" } ] }
+- { place: plc.christ_church_canterbury, kind: minster, rank: 3, level: 3, state: active, merge_into: plc.canterbury }
+- { place: plc.st_augustines, kind: minster, rank: 3, level: 2, state: active, merge_into: plc.canterbury }
+- { place: plc.colchester, kind: roman_town, rank: 2, level: 1, state: declining, lonlat: ["0.9010","51.8890"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 917" } ], note: "Римский Камулодун; упоминание в хронике — X в., существование в 867 г. как жилого места — B" } ] }
+- { place: plc.london_867, kind: wic, rank: 2, level: 3, state: declining, lonlat: ["-0.1220","51.5110"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.bede, locus: "II.3" } ], note: "Лунденвик у Стрэнда (археология [A]); упадок вика к 860-м [B]" } ] }
+- { place: plc.leicester, kind: roman_town, rank: 2, level: 1, state: active, lonlat: ["-1.1390","52.6340"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.blair2005, locus: "[проверить]" } ], note: "Римская Рата; кафедра Средних англов" } ] }
+- { place: plc.tamworth, kind: royal_vill, rank: 1, level: 3, state: active, lonlat: ["-1.6950","52.6330"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.rahtz_meeson1992, locus: "[проверить]" } ], note: "Королевский центр Мерсии; водяная мельница середины IX в. (археология [A])" } ] }
+- { place: plc.worcester, kind: minster, rank: 2, level: 3, state: active, lonlat: ["-2.2210","52.1890"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.bede, locus: "IV.23" } ], note: "Кафедра хвикке" } ] }
+- { place: plc.hereford, kind: minster, rank: 2, level: 2, state: active, lonlat: ["-2.7160","52.0540"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.blair2005, locus: "[проверить]" } ] } ] }
+- { place: plc.chester, kind: roman_town, rank: 2, level: 1, state: ruin, lonlat: ["-2.8910","53.1910"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 893" } ], note: "«Опустевший город (westre ceaster) в Уиррале» — хроника 893: в IX в. почти пуст" } ] }
+- { place: plc.lincoln, kind: roman_town, rank: 2, level: 1, state: declining, lonlat: ["-0.5380","53.2340"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.bede, locus: "II.16" } ] } ] }
+- { place: plc.nottingham, kind: village, rank: 2, level: 2, state: active, lonlat: ["-1.1420","52.9510"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asser, locus: "гл. 30" } ], note: "Ассер: Snotengaham, по-бриттски Tigguocobauc; войско зимует здесь в 868 г." } ] }
+- { place: plc.thetford, kind: village, rank: 2, level: 2, state: active, lonlat: ["0.7480","52.4130"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 870" } ] } ] }
+- { place: plc.dommoc, kind: minster, rank: 2, level: 2, state: active, lonlat: ["1.6280","52.2770"],
+    claims: [ { field: lonlat, reliability: C, sources: [ { src: src.bede, locus: "II.15" } ], note: "Кафедра Доммок: отождествление с Данвичем — традиция; альтернатива — Уолтон у Феликстоу; точка — Данвич [C]" } ] }
+- { place: plc.ely, kind: minster, rank: 2, level: 2, state: active, lonlat: ["0.2630","52.3980"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.bede, locus: "IV.19" } ] } ] }
+- { place: plc.york, kind: roman_town, rank: 1, level: 3, state: active, lonlat: ["-1.0800","53.9620"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 867" } ] } ] }
+- { place: plc.ripon, kind: minster, rank: 2, level: 2, state: active, lonlat: ["-1.5240","54.1350"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.bede, locus: "V.19" } ] } ] }
+- { place: plc.sherborne, kind: minster, rank: 3, level: 3, state: active, lonlat: ["-2.5170","50.9460"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asser, locus: "гл. 19" } ], note: "Кафедра западного Уэссекса; здесь погребены Этельбальд и Этельберт" } ] }
+- { place: plc.lichfield, kind: minster, rank: 3, level: 3, state: active, lonlat: ["-1.8300","52.6850"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.bede, locus: "IV.3" } ] } ] }
+- { place: plc.repton, kind: minster, rank: 3, level: 2, state: active, lonlat: ["-1.5510","52.8410"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asc, locus: "s.a. 874" } ] } ] }
+- { place: plc.aberffraw, kind: royal_vill, rank: 2, level: 2, state: active, lonlat: ["-4.4620","53.1910"],
+    claims: [ { field: lonlat, reliability: B, sources: [ { src: src.davies1982, locus: "[проверить]" } ] } ] }
+- { place: plc.llanbadarn, kind: minster, rank: 2, level: 2, state: active, lonlat: ["-4.0600","52.4090"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.davies1982, locus: "[проверить]" } ] } ] }
+- { place: plc.mynyw, kind: minster, rank: 2, level: 2, state: active, lonlat: ["-5.2690","51.8820"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.asser, locus: "гл. 79" } ] } ] }
+- { place: plc.llangorse, kind: royal_vill, rank: 2, level: 1, state: active, lonlat: ["-3.2650","51.9310"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.redknap_lewis2007, locus: "[проверить]" } ], note: "Кранног в озере Ллан-Горс (дендродаты конца IX в., археология [A])" } ] }
+- { place: plc.llandaf, kind: minster, rank: 2, level: 2, state: active, lonlat: ["-3.2180","51.4960"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.llandaff, locus: "[проверить]" } ] } ] }
+- { place: plc.dublin, kind: camp, rank: 2, level: 2, state: active, lonlat: ["-6.2720","53.3430"],
+    claims: [ { field: lonlat, reliability: B, sources: [ { src: src.au, locus: "841" } ], note: "Лонгфорт у Дуб-Линн; точное место стана 841 г. спорно [B]" } ] }
+- { place: plc.knowth, kind: royal_vill, rank: 2, level: 1, state: active, lonlat: ["-6.4920","53.7010"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.au, locus: "[проверить]" } ] } ] }
+- { place: plc.naas, kind: royal_vill, rank: 2, level: 1, state: active, lonlat: ["-6.6650","53.2160"],
+    claims: [ { field: lonlat, reliability: A, sources: [ { src: src.au, locus: "[проверить]" } ] } ] }
+- { place: plc.hamtun, kind: wic, rank: 3, level: 2, state: declining,
+    claims: [ { field: state, reliability: B, sources: [ { src: src.morton1992, locus: "[проверить]" } ], note: "Вик Хамвик на Итчене: расцвет VIII в., упадок к середине IX в. (археология)" } ] }
+- { place: plc.athelney, kind: village, rank: 4, level: 1, state: not_yet,
+    claims: [ { field: state, reliability: A, sources: [ { src: src.asser, locus: "гл. 92" } ], note: "Укрепление и минстер на Этелни — после 878 г.; в 867 г. — остров в болотах" } ] }
+- { place: plc.glastonbury, kind: minster, rank: 3, level: 3, state: active }
+- { place: plc.bath, kind: roman_town, rank: 3, level: 2, state: active,
+    claims: [ { field: kind, reliability: A, sources: [ { src: src.asc, locus: "s.a. 577" } ], note: "Римские Аквы Сулис; в IX в. — минстер в руинах римского города" } ] }
+- { place: plc.wimborne, kind: minster, rank: 3, level: 2, state: active }
+- { place: plc.wareham, kind: minster, rank: 3, level: 2, state: active }
+- { place: plc.malmesbury, kind: minster, rank: 3, level: 3, state: active }
+- { place: plc.abingdon, kind: minster, rank: 3, level: 2, state: active }
+- { place: plc.chippenham, kind: royal_vill, rank: 3, level: 2, state: active }
+- { place: plc.cheddar, kind: royal_vill, rank: 3, level: 1, state: active }
+- { place: plc.wantage, kind: royal_vill, rank: 3, level: 2, state: active }
+- { place: plc.bedwyn, kind: royal_vill, rank: 3, level: 1, state: active }
+- { place: plc.rochester, kind: roman_town, rank: 3, level: 2, state: active }
+- { place: plc.reculver, kind: minster, rank: 3, level: 2, state: active }
+- { place: plc.sandwich, kind: wic, rank: 3, level: 1, state: active }
+- { place: plc.barking, kind: minster, rank: 3, level: 2, state: active }
+- { place: plc.kingston, kind: royal_vill, rank: 4, level: 1, state: active }
+- { place: plc.cambridge, kind: village, rank: 3, level: 1, state: active }
+- { place: plc.gloucester, kind: roman_town, rank: 3, level: 2, state: active }
+- { place: plc.torksey, kind: camp, rank: 4, level: 1, state: not_yet }
+- { place: plc.thanet, kind: village, rank: 4, level: 1, state: active, label_kind: island }
+- { place: plc.sheppey, kind: village, rank: 4, level: 1, state: active, label_kind: island }

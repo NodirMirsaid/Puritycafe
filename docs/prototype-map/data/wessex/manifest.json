@@ -1,0 +1,145 @@
+{
+ "id": "map-wessex-867",
+ "format": 1,
+ "frame": {
+  "crs": "+proj=lcc +lat_1=30 +lat_2=60 +lat_0=42 +lon_0=40 +datum=WGS84 +units=m +no_defs",
+  "center_lcc_m": [
+   -2698134.5,
+   1756518.4
+  ],
+  "rotation_deg": 30.058186,
+  "formula": "xr=u-W/2; yr=H/2-v; x=CX+xr*cos(r)+yr*sin(r); y=CY-xr*sin(r)+yr*cos(r) (км; r=rotation_deg)",
+  "width_km": 700.0,
+  "height_km": 630.0
+ },
+ "units": "км пакета: u вправо, v вниз от левого верхнего угла кадра",
+ "base_px_per_km": 4.0,
+ "data_px_km": 0.4,
+ "seasons": [
+  "winter",
+  "spring",
+  "summer",
+  "autumn"
+ ],
+ "season_months": {
+  "winter": [
+   12,
+   1,
+   2
+  ],
+  "spring": [
+   3,
+   4,
+   5
+  ],
+  "summer": [
+   6,
+   7,
+   8
+  ],
+  "autumn": [
+   9,
+   10,
+   11
+  ]
+ },
+ "lod_px_per_km": [
+  1.2,
+  3.0,
+  7.0,
+  14.0
+ ],
+ "encodings": {
+  "heightmap16.png": "h_m = v / 10 - 1000",
+  "coast_sdf.png": "d_km = (v - 128) / 8; > 0 — море",
+  "watermask.png": "R море, G озёра, B болото, A весенний разлив",
+  "counties_id.png": "R = индекс в shires.json counties + 1; 0 — вне графств"
+ },
+ "counts": {
+  "hills": 23266,
+  "trees": 10180,
+  "reeds": 4355,
+  "rivers": 1339,
+  "sites": 97,
+  "eco": 0,
+  "routes": 29,
+  "counties": 29,
+  "labels": 75
+ },
+ "files": {
+  "base_autumn.webp": {
+   "bytes": 456618,
+   "sha256": "9ebf5511f54022e35db2247343a4f074df94a43bfa8410c521d9baee95fefbc0"
+  },
+  "base_spring.webp": {
+   "bytes": 423220,
+   "sha256": "220b0373c1aacd74bcf0da2509fe8d1a813729189be508db69084d2014c04880"
+  },
+  "base_summer.webp": {
+   "bytes": 447280,
+   "sha256": "2798a48072f5e0bb152925ffff48958b8ab4a906151e1f1ca27a83cdd31f49e0"
+  },
+  "base_summer_low.webp": {
+   "bytes": 20924,
+   "sha256": "ada6161350bc883c3ba1571d46191b63fe46abbcbdc5d74fd6ec5633e7823c4f"
+  },
+  "base_winter.webp": {
+   "bytes": 432140,
+   "sha256": "21de8f5c1bb4ac1cdfc978223ac263d916672e556b3d3eb29b0d863000787dd6"
+  },
+  "coast_sdf.png": {
+   "bytes": 199640,
+   "sha256": "17abedb35271a348de51236f32a4179690d4179afe4c5d8c83c523744a871fd4"
+  },
+  "counties_id.png": {
+   "bytes": 28771,
+   "sha256": "19c47572b901d1f8eb4d3fe38216cf106009c8a73a89aae04bf8125022066ba3"
+  },
+  "heightmap16.png": {
+   "bytes": 2682063,
+   "sha256": "00fc67640f59584297addbe15183e47e3078d8e29bdfd39b0deca951eb98f3be"
+  },
+  "hillshade.png": {
+   "bytes": 863502,
+   "sha256": "a69439ee34603cf3956caa3f81eb090e18f0a3cb424408337c3514c9cdbf6da2"
+  },
+  "labels.json": {
+   "bytes": 61786,
+   "sha256": "342e9d0debbff47b681ce40120d631ec91515260bad0af79213d5b143ba6e678"
+  },
+  "relief.json": {
+   "bytes": 2383774,
+   "sha256": "b6257327eda8ad2964b1423dee20034bd553bfd3b7e39f4b4e64915e227c0341"
+  },
+  "routes.json": {
+   "bytes": 55290,
+   "sha256": "f01d24fe52b7f09b1e89eb867b47c98419b87440a049f971cd95a8910ff9b257"
+  },
+  "sea.json": {
+   "bytes": 121764,
+   "sha256": "4e8b0948b51dfcb48b163c9ec8c1069acc5b6327a06d49969697acb394e4a152"
+  },
+  "shires.json": {
+   "bytes": 1564099,
+   "sha256": "d90596fd8634f9cbdb94daa548e911f0f19b5e956208484928801e4092f432e3"
+  },
+  "sites.json": {
+   "bytes": 20505,
+   "sha256": "69299570a44ca49e1b056f299e9abeaccba262253b8c689c72e245c4bca444af"
+  },
+  "vegetation.json": {
+   "bytes": 451984,
+   "sha256": "c3c4ee1d0d3dd87ca4b32694284fead981d12de8e1546cd8af98541b5f3010dd"
+  },
+  "water.json": {
+   "bytes": 4885278,
+   "sha256": "d8cf5359f42459228cbfd1041c5b53c74f29f78920222093a030c5bc875083ea"
+  },
+  "watermask.png": {
+   "bytes": 36747,
+   "sha256": "b1b946530f17d7ee9ea99cb48c28a0636cd8e008ee1080cdc68b338418c9135b"
+  }
+ },
+ "licences": "LICENSES/attribution.md",
+ "generator": "tools/map-baker (python3 tools/map-baker/bake.py bake)"
+}

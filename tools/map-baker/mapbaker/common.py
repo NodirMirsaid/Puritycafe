@@ -28,21 +28,19 @@ USER_AGENT = "MedievalKingdomsDataBot/0.1 (map-baker)"
 
 @dataclass(frozen=True)
 class Frame:
-    """Кадр среза в MK-LCC-1, км (14 §1.2) и шаг мастер-сетки."""
+    """Кадр среза: прямоугольник в MK-LCC-1, повёрнутый так, чтобы истинный север в центре кадра смотрел вверх.
 
-    x0: float = -3060.0  # км, левый край
-    x1: float = -2360.0  # км, правый край
-    y0: float = 1430.0  # км, нижний край
-    y1: float = 2060.0  # км, верхний край
+    Почему поворот (CR-14-MAP-01, см. docs/dev/map-baker.md): у MK-LCC-1 центральный меридиан 40° в. д., поэтому
+    Британия в осях проекции наклонена на ≈ 30° (север смотрит вправо-вверх). Кадр 14 §1.2, заданный прямоугольником
+    в осях проекции, захватывал Ирландию и Бискай и клал остров «набок». Поворот — подобие (без искажений),
+    поэтому все свойства MK-LCC-1 (конформность, масштаб) сохраняются; обратный переход в мировые координаты —
+    `uv_to_lcc_km` (параметры записаны в manifest.json пакета).
+    """
+
+    center_lonlat: tuple = (-2.0, 51.6)  # центр кадра (между Уэссексом и Мерсией)
+    width_km: float = 700.0
+    height_km: float = 630.0
     step_km: float = 0.2  # мастер-сетка анализа (200 м, 14 §3.2 / B2)
-
-    @property
-    def width_km(self) -> float:
-        return self.x1 - self.x0
-
-    @property
-    def height_km(self) -> float:
-        return self.y1 - self.y0
 
     @property
     def nx(self) -> int:
@@ -57,37 +55,76 @@ FRAME = Frame()
 
 _to_lcc = Transformer.from_crs("EPSG:4326", MK_LCC_1, always_xy=True)
 _to_geo = Transformer.from_crs(MK_LCC_1, "EPSG:4326", always_xy=True)
-_bng_to_geo = Transformer.from_crs("EPSG:27700", "EPSG:4326", always_xy=True)
 
 
 def lonlat_to_lcc_km(lon, lat):
-    x, y = _to_lcc.transform(lon, lat)
+    x, y = _to_lcc.transform(np.asarray(lon, dtype=float), np.asarray(lat, dtype=float))
     return np.asarray(x) / 1000.0, np.asarray(y) / 1000.0
 
 
 def lcc_km_to_lonlat(x, y):
-    return _to_geo.transform(np.asarray(x) * 1000.0, np.asarray(y) * 1000.0)
+    lon, lat = _to_geo.transform(np.asarray(x, dtype=float) * 1000.0, np.asarray(y, dtype=float) * 1000.0)
+    return np.asarray(lon), np.asarray(lat)
 
 
-def bng_to_lonlat(e, n):
-    return _bng_to_geo.transform(e, n)
+def _frame_params():
+    cx, cy = lonlat_to_lcc_km(*FRAME.center_lonlat)
+    nx_, ny_ = lonlat_to_lcc_km(FRAME.center_lonlat[0], FRAME.center_lonlat[1] + 0.1)
+    rot = math.atan2(float(nx_ - cx), float(ny_ - cy))  # угол севера от оси y проекции, по часовой
+    return float(cx), float(cy), rot
+
+
+CX, CY, ROT = _frame_params()
+ROT_DEG = math.degrees(ROT)
+
+
+def lcc_km_to_uv(x, y):
+    """MK-LCC-1 (км) → координаты пакета (u вправо, v вниз; начало — левый верхний угол кадра), км."""
+    dx = np.asarray(x) - CX
+    dy = np.asarray(y) - CY
+    c, s = math.cos(ROT), math.sin(ROT)
+    # поворот на +ROT (против часовой) кладёт север на ось y
+    xr = dx * c - dy * s
+    yr = dx * s + dy * c
+    return xr + FRAME.width_km / 2.0, FRAME.height_km / 2.0 - yr
+
+
+def uv_to_lcc_km(u, v):
+    xr = np.asarray(u) - FRAME.width_km / 2.0
+    yr = FRAME.height_km / 2.0 - np.asarray(v)
+    c, s = math.cos(ROT), math.sin(ROT)
+    dx = xr * c + yr * s
+    dy = -xr * s + yr * c
+    return dx + CX, dy + CY
 
 
 def lonlat_to_uv(lon, lat):
-    """Географические координаты → локальные координаты пакета (u, v) в км: начало — левый верхний угол кадра, v вниз."""
-    x, y = lonlat_to_lcc_km(lon, lat)
-    return x - FRAME.x0, FRAME.y1 - y
+    return lcc_km_to_uv(*lonlat_to_lcc_km(lon, lat))
 
 
 def uv_to_lonlat(u, v):
-    return lcc_km_to_lonlat(np.asarray(u) + FRAME.x0, FRAME.y1 - np.asarray(v))
+    return lcc_km_to_lonlat(*uv_to_lcc_km(u, v))
 
 
-def grid_uv():
-    """Центры ячеек мастер-сетки (u, v), км."""
-    s = FRAME.step_km
-    u = (np.arange(FRAME.nx) + 0.5) * s
-    v = (np.arange(FRAME.ny) + 0.5) * s
+def frame_affine() -> dict:
+    """Параметры перехода пакет → MK-LCC-1 для manifest.json (метры)."""
+    return {
+        "crs": MK_LCC_1,
+        "center_lcc_m": [round(CX * 1000.0, 1), round(CY * 1000.0, 1)],
+        "rotation_deg": round(ROT_DEG, 6),
+        "formula": "xr=u-W/2; yr=H/2-v; x=CX+xr*cos(r)+yr*sin(r); y=CY-xr*sin(r)+yr*cos(r) (км; r=rotation_deg)",
+        "width_km": FRAME.width_km,
+        "height_km": FRAME.height_km,
+    }
+
+
+def grid_uv(step_km: float | None = None):
+    """Центры ячеек сетки (u, v), км."""
+    s = step_km or FRAME.step_km
+    nx = int(round(FRAME.width_km / s))
+    ny = int(round(FRAME.height_km / s))
+    u = (np.arange(nx) + 0.5) * s
+    v = (np.arange(ny) + 0.5) * s
     return np.meshgrid(u, v)
 
 

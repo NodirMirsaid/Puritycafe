@@ -1,0 +1,139 @@
+# Исторические правки берега и вод для карты среза «Уэссекс, 867» (12 §3.3.2, 14 §3.4).
+# Правка = полигон области (lonlat, десятичные строки) + правило по реальным высотам DEM:
+#   sea_below_m   — внутри полигона ячейки ниже порога, связанные с морем, считаются морем в 867 г.;
+#   marsh_below_m — ячейки ниже порога — болото/марш (рисуется тростником и штрихами марша);
+#   flood_below_m — маска весеннего разлива (сезон «весна», 14 §4.3).
+# Полигон — грубая «рамка поиска», а не линия берега: саму линию даёт рельеф. Класс `reliability` относится к
+# состоянию местности в IX в.; порог высоты — оценка [ИГРА-параметр], подбирается по рельефу и подписан в note.
+# Все записи — ai_draft (agent:map-baker); источники — реестр content/sources.yaml.
+
+- id: coast.c02_somerset_levels
+  code: C02
+  names:
+    - { lang: ru, text: "Сомерсетские болота", modern: true }
+  polygon: [["-3.12","51.33"],["-2.84","51.36"],["-2.66","51.30"],["-2.58","51.18"],["-2.62","51.05"],["-2.78","50.97"],["-2.98","50.98"],["-3.08","51.06"],["-3.12","51.18"]]
+  marsh_below_m: 9
+  flood_below_m: 7
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 53, 92" }
+      note: "Альфред «с малым отрядом ушёл в леса и болота» и укрепился на Этелни — острове среди болот (Ассер гл. 92: остров окружён болотами, доступен только на лодке или по мосту). Порог 9 м и разлив ниже 7 м — оценка по рельефу [ИГРА-параметр]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: coast.severn_levels
+  code: C02a
+  names:
+    - { lang: ru, text: "Приморские низины Северна", modern: true }
+  polygon: [["-3.15","51.60"],["-2.95","51.62"],["-2.62","51.58"],["-2.60","51.46"],["-2.80","51.40"],["-3.00","51.44"],["-3.15","51.50"]]
+  marsh_below_m: 7
+  flood_below_m: 5
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.hill1981, locus: "карты рельефа и болот [проверить номер]" }
+      note: "Приливные марши Гвентских и Северн-Сомерсетских низин до осушения; состояние в IX в. реконструировано по рельефу — класс C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: coast.c03_wantsum
+  code: C03
+  names:
+    - { lang: ang, text: "Wantsumu", src: src.bede, reliability: A }
+    - { lang: ru, text: "Уонтсамский пролив", modern: true }
+  polygon: [["1.10","51.385"],["1.22","51.392"],["1.30","51.36"],["1.37","51.33"],["1.40","51.27"],["1.33","51.245"],["1.25","51.28"],["1.17","51.33"],["1.10","51.355"]]
+  sea_below_m: 3
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "I.25" }
+        - { src: src.asc, locus: "s.a. 851, 865" }
+      note: "Беда: Танет отделён от суши рекой Вантсум шириной около трёх стадий, переходимой в двух местах; даны зимуют на Танете (851) и стоят там (865). Линия пролива по рельефу ниже 3 м — B"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: coast.c04_pevensey
+  code: C04
+  names:
+    - { lang: ru, text: "Лагуна Певенси", modern: true }
+  polygon: [["0.22","50.86"],["0.42","50.86"],["0.43","50.79"],["0.33","50.78"],["0.24","50.80"]]
+  sea_below_m: 3
+  marsh_below_m: 5
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 491" }
+        - { src: src.hill1981, locus: "[проверить номер карты]" }
+      note: "Андредесцестер (римский форт Андерида) стоял на берегу приливной лагуны; лагуна — по рельефу ниже 3 м [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: coast.c05_romney
+  code: C05
+  names:
+    - { lang: ru, text: "Ромни-Марш и устье Лимена", modern: true }
+  polygon: [["0.58","50.99"],["0.72","51.09"],["1.06","51.09"],["1.04","50.96"],["0.98","50.90"],["0.80","50.91"],["0.66","50.93"]]
+  marsh_below_m: 5
+  flood_below_m: 3
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 892" }
+      note: "Великое войско входит на 250 кораблях в устье Лимена и тащит корабли вверх по реке к Апулдре; марш — B, береговая линия консервативно (14 §3.4 C05, C28)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: coast.c27_thames_estuary
+  code: C27
+  names:
+    - { lang: ru, text: "Марши эстуария Темзы", modern: true }
+  polygon: [["0.30","51.62"],["0.98","51.64"],["0.98","51.50"],["0.86","51.43"],["0.40","51.43"],["0.30","51.47"]]
+  marsh_below_m: 4
+  flood_below_m: 2.5
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 893, 894" }
+      note: "Лагеря данов в Бенфлите и Шубери, остров Мереси; протоки и марши — по рельефу ниже 4 м [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: coast.essex_marshes
+  code: C27a
+  names:
+    - { lang: ru, text: "Марши побережья Эссекса", modern: true }
+  polygon: [["0.70","51.86"],["1.10","51.86"],["1.10","51.62"],["0.80","51.62"],["0.68","51.70"]]
+  marsh_below_m: 3.5
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.domesday, locus: "Essex: пастбища для овец на маршах [проверить]" }
+      note: "Солёные марши Денджи и Блэкуотера; для IX в. — реконструкция по рельефу и по «Книге Страшного суда» (класс C)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: coast.fens
+  code: C10
+  names:
+    - { lang: ru, text: "Фены", modern: true }
+  polygon: [["-0.40","52.98"],["0.30","52.98"],["0.50","52.80"],["0.48","52.45"],["0.28","52.25"],["-0.05","52.30"],["-0.25","52.45"],["-0.40","52.70"]]
+  marsh_below_m: 4
+  flood_below_m: 2
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.felix_vg, locus: "гл. 24" }
+        - { src: src.bede, locus: "IV.19" }
+      note: "Гутлак уходит в бескрайние болота Средней Англии (Феликс); Или — остров среди болот (Беда). Контур — по рельефу ниже 4 м [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }

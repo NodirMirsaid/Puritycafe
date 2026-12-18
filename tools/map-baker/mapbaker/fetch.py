@@ -13,7 +13,7 @@ import urllib.request
 
 from shapely.geometry import Polygon, box
 
-from .common import CACHE, FRAME, USER_AGENT, lcc_km_to_lonlat, sha256_file
+from .common import CACHE, FRAME, USER_AGENT, sha256_file, uv_to_lonlat
 
 TERRARIUM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 NE_BASE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/{rev}/geojson/{name}.geojson"
@@ -76,16 +76,17 @@ def _get(url: str, dest: str, retries: int = 6) -> None:
 
 
 def frame_polygon_lonlat(n: int = 40) -> Polygon:
+    W, H = FRAME.width_km, FRAME.height_km
     pts = []
     for t in range(n):
-        pts.append((FRAME.x0 + FRAME.width_km * t / n, FRAME.y0))
+        pts.append((W * t / n, 0.0))
     for t in range(n):
-        pts.append((FRAME.x1, FRAME.y0 + FRAME.height_km * t / n))
+        pts.append((W, H * t / n))
     for t in range(n):
-        pts.append((FRAME.x1 - FRAME.width_km * t / n, FRAME.y1))
+        pts.append((W - W * t / n, H))
     for t in range(n):
-        pts.append((FRAME.x0, FRAME.y1 - FRAME.height_km * t / n))
-    lon, lat = lcc_km_to_lonlat([p[0] for p in pts], [p[1] for p in pts])
+        pts.append((0.0, H - H * t / n))
+    lon, lat = uv_to_lonlat([p[0] for p in pts], [p[1] for p in pts])
     return Polygon(list(zip(lon, lat)))
 
 

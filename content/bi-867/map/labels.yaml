@@ -1,0 +1,108 @@
+# Подписи регионов, морей и земель за краем среза (14 §2.6). Путь подписи — опорные точки (lonlat);
+# одна точка — подпись прямо. Если форма эпохи не найдена — современное русское имя и флаг missing_period
+# (12 §3.6.2 п. 4). translit: false — текст берётся из русского имени (lang: ru) как есть.
+
+- id: sea.channel
+  kind: sea
+  translit: false
+  names:
+    - { lang: ru, text: "Ла-Манш", modern: true }
+  path: [["-2.90","50.05"],["-1.60","50.15"],["-0.30","50.25"]]
+  lod: [0, 2]
+  prio: 30
+  note: "Форма эпохи для пролива не найдена [проверить]: подпись современная (period_name_missing)"
+
+- id: sea.north
+  kind: sea
+  translit: false
+  names:
+    - { lang: ru, text: "Северное море", modern: true }
+  path: [["2.10","52.60"],["2.50","53.10"],["2.80","53.60"]]
+  lod: [0, 2]
+  prio: 30
+
+- id: sea.irish
+  kind: sea
+  translit: false
+  names:
+    - { lang: ru, text: "Ирландское море", modern: true }
+  path: [["-5.60","53.15"],["-4.90","53.65"],["-4.30","54.05"]]
+  lod: [0, 2]
+  prio: 30
+
+- id: sea.celtic
+  kind: sea
+  translit: false
+  names:
+    - { lang: ru, text: "Западный океан", modern: true }
+  path: [["-6.80","50.70"],["-6.30","50.10"]]
+  lod: [0, 2]
+  prio: 20
+  note: "Описательная подпись (Oceanus у Беды I.1 — общее имя океана вокруг Британии) [B]"
+
+- id: reg.ciltern
+  kind: region
+  names:
+    - { lang: ang, text: "Ciltern", src: src.hill1981, reliability: B }
+    - { lang: ru, text: "Чилтерн", modern: true }
+  path: [["-1.00","51.60"],["-0.75","51.72"],["-0.48","51.82"]]
+  lod: [1, 3]
+  prio: 45
+  note: "Народ Cilternsǣtan в «Племенной росписи» (14 §3.2)"
+
+- id: reg.aescesdun
+  kind: region
+  names:
+    - { lang: ang, text: "Æscesdun", src: src.asser, reliability: B }
+    - { lang: ru, text: "Эшдаун (гряда)", modern: true }
+  path: [["-1.70","51.535"],["-1.45","51.555"],["-1.22","51.545"]]
+  lod: [1, 3]
+  prio: 45
+  note: "Ассер гл. 37: Æscesdun, «гора ясеня» — гряда Беркширских Даунс [B]"
+
+- id: land.francia
+  kind: land
+  translit: false
+  names:
+    - { lang: ru, text: "Франкия", modern: true }
+  path: [["0.40","49.70"],["1.60","49.85"],["2.70","50.05"]]
+  lod: [0, 2]
+  prio: 35
+
+- id: land.armorica
+  kind: land
+  translit: false
+  names:
+    - { lang: ru, text: "Бретань", modern: true }
+  path: [["-4.20","48.65"],["-3.20","48.75"]]
+  lod: [0, 2]
+  prio: 20
+
+- id: land.eriu
+  kind: land
+  translit: false
+  names:
+    - { lang: sga, text: "Ériu", src: src.au, reliability: A }
+    - { lang: ru, text: "Эриу (Ирландия)", modern: false }
+  path: [["-7.20","52.60"],["-6.90","53.30"]]
+  lod: [0, 2]
+  prio: 35
+
+- id: land.mann
+  kind: island
+  translit: false
+  names:
+    - { lang: ru, text: "Мэн", modern: true }
+  path: [["-4.53","54.22"]]
+  lod: [1, 3]
+  prio: 25
+
+- id: isl.wiht
+  kind: island
+  names:
+    - { lang: ang, text: "Wiht", src: src.asc, reliability: A }
+    - { lang: ru, text: "Уайт", modern: true }
+  path: [["-1.30","50.67"]]
+  lod: [1, 3]
+  prio: 45
+  note: "Хроника s.a. 530, 897"

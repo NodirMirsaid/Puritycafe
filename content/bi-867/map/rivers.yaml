@@ -1,0 +1,335 @@
+# Реки карты среза: имя эпохи, класс судоходности (12 §3.3.3: R1 — морские суда, R2 — ладьи, R0 — несудоходна),
+# точка подписи (label_at, lonlat) — пекарь прикладывает имя к ближайшему руслу, найденному по стоку DEM.
+# Сами русла — по реальному рельефу (не рисуются руками). Класс по умолчанию R0; повышение требует claim (14 §3.5).
+# Формы эпохи — по хронике/Ассеру; там, где форма не найдена в источнике, — «[проверить]» и класс B/C у имени.
+
+- id: riv.thames
+  names:
+    - { lang: ang, text: "Temese", src: src.asc, reliability: A }
+    - { lang: ru, text: "Темза", modern: true }
+  label_at: ["-1.02","51.50"]
+  nav: { class: R1, upto: plc.london_867, then: { class: R2, upto: plc.reading } }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851, 871, 894" }
+      note: "Даны идут вверх по Темзе (851), стан в Рединге «между Темзой и Кеннетом» (871, Ассер гл. 35); R2 до Рединга — B [проверить]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.thames_estuary
+  names:
+    - { lang: ang, text: "Temese muþa", src: src.asc, reliability: B }
+    - { lang: ru, text: "Устье Темзы", modern: true }
+  label_at: ["0.55","51.50"]
+  nav: { class: R1 }
+  label_kind: sea_arm
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 893" }
+      note: "Войско Хэстена приходит «в устье Темзы» (on Temese muþan) — форма в хронике [B — точное написание проверить]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.kennet
+  names:
+    - { lang: ang, text: "Cynete", src: src.asser, reliability: B }
+    - { lang: ru, text: "Кеннет", modern: true }
+  label_at: ["-1.45","51.41"]
+  nav: { class: R0 }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 35" }
+      note: "Ассер: королевское владение Рединг между Темзой и Кеннетом (Cynetan) [форма — проверить]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.lea
+  names:
+    - { lang: ang, text: "Lyge", src: src.asc, reliability: A }
+    - { lang: ru, text: "Ли", modern: true }
+  label_at: ["-0.03","51.78"]
+  nav: { class: R2 }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 895, 896" }
+      note: "Даны поднимают корабли по Ли и строят укрепление в 20 милях выше Лондона (895)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.medway
+  names:
+    - { lang: ang, text: "Medwæg", src: src.asc, reliability: B }
+    - { lang: ru, text: "Медуэй", modern: true }
+  label_at: ["0.42","51.24"]
+  nav: { class: R1, upto: plc.rochester }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 885" }
+      note: "Осада Рочестера (885) — войско у реки; форма имени — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.stour_kent
+  names:
+    - { lang: ang, text: "Stur", src: src.asc, reliability: B }
+    - { lang: ru, text: "Стур (Кент)", modern: true }
+  label_at: ["1.02","51.20"]
+  nav: { class: R2 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 885 [проверить]" }
+      note: "Морской бой в устье Стура (885, флот Альфреда против датчан) — R2 до Фордвича [B, проверить]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.limen
+  names:
+    - { lang: ang, text: "Limen", src: src.asc, reliability: A }
+    - { lang: ru, text: "Лимен (Ротер)", modern: true }
+  label_at: ["0.66","51.03"]
+  nav: { class: R2 }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 892" }
+      note: "Войско входит в устье Лимена и тянет корабли вверх по реке на 4 мили к лесу"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.itchen
+  names:
+    - { lang: ru, text: "Итчен", modern: true }
+  label_at: ["-1.30","51.00"]
+  nav: { class: R1, upto: plc.hamtun }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hill1981, locus: "[проверить]" }
+      note: "Хамвик стоит на Итчене (археология [A]); форма имени эпохи не найдена — подпись по-современному (period_name_missing)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.test
+  names:
+    - { lang: ru, text: "Тест", modern: true }
+  label_at: ["-1.50","51.10"]
+  nav: { class: R0 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.hill1981, locus: "[проверить]" }
+      note: "Физическая река; форма эпохи не найдена (period_name_missing)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.avon_hants
+  names:
+    - { lang: ang, text: "Afen", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Эйвон (Хэмпшир)", modern: true }
+  label_at: ["-1.79","50.93"]
+  nav: { class: R1, upto_note: "до Твайнема (Крайстчерч)" }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Avon [проверить]" }
+      note: "Бриттское «река» в древнеанглийской передаче; R1 до Твайнема — B"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.stour_dorset
+  names:
+    - { lang: ang, text: "Stur", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Стур (Дорсет)", modern: true }
+  label_at: ["-2.15","50.88"]
+  nav: { class: R0 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Stour [проверить]" }
+      note: "Форма эпохи по словарю топонимов"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.frome_dorset
+  names:
+    - { lang: ang, text: "From", src: src.asser, reliability: B }
+    - { lang: ru, text: "Фром", modern: true }
+  label_at: ["-2.40","50.71"]
+  nav: { class: R2, upto: plc.wareham }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 49" }
+      note: "Ассер: Уэрем между реками Фром и Тренд [форма — проверить]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.parrett
+  names:
+    - { lang: ang, text: "Pedrede", src: src.asc, reliability: A }
+    - { lang: ru, text: "Паррет", modern: true }
+  label_at: ["-2.90","51.05"]
+  nav: { class: R2, upto: plc.athelney }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 845" }
+      note: "Битва «в устье Паррета» (æt Pedredan muþan, 845); судоходность до Этелни — B"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.exe
+  names:
+    - { lang: ang, text: "Exe", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Экс", modern: true }
+  label_at: ["-3.52","50.82"]
+  nav: { class: R1, upto: plc.exeter }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 877, 893" }
+      note: "Эксетер (Escanceaster — «город на Эксе») осаждён в 877 и 893 гг.; R1 до города — B"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.tamar
+  names:
+    - { lang: ang, text: "Tamar", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Тамар", modern: true }
+  label_at: ["-4.25","50.62"]
+  nav: { class: R2 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Tamar [проверить]" }
+      note: "Граница Девона и Корнуолла (позднее — Этельстан, X в.); имя античного происхождения (Птолемей: Tamarus)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.severn
+  names:
+    - { lang: ang, text: "Sæfern", src: src.asc, reliability: A }
+    - { lang: ru, text: "Северн", modern: true }
+  label_at: ["-2.22","52.05"]
+  nav: { class: R1, upto: plc.gloucester }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 893" }
+      note: "Войско идёт вверх по Темзе и Северну к Баттингтону (893)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.severn_sea
+  names:
+    - { lang: ang, text: "Sæfern", src: src.asc, reliability: A }
+    - { lang: ru, text: "Северн (эстуарий)", modern: true }
+  label_at: ["-3.30","51.35"]
+  nav: { class: R1 }
+  label_kind: sea_arm
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 914 [проверить]" }
+      note: "Хроника называет Бристольский залив тем же именем Sæfern («вверх по Северну»)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.avon_bristol
+  names:
+    - { lang: ang, text: "Afen", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Эйвон (Бат)", modern: true }
+  label_at: ["-2.25","51.36"]
+  nav: { class: R2, upto: plc.bath }
+  reliability: C
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Avon [проверить]" }
+      note: "Граница Сомерсета и хвикке; R2 до Бата — C (14 §3.5)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.wye
+  names:
+    - { lang: ang, text: "Wæge", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Уай", modern: true }
+  label_at: ["-2.85","52.03"]
+  nav: { class: R0 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Wye [проверить]" }
+      note: "Река Херефорда; форма по словарю топонимов"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.trent
+  names:
+    - { lang: ang, text: "Treonta", src: src.bede, reliability: A }
+    - { lang: ru, text: "Трент", modern: true }
+  label_at: ["-1.30","52.88"]
+  nav: { class: R2, upto: plc.repton }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "IV.21" }
+        - { src: src.asc, locus: "s.a. 873, 874" }
+      note: "Битва у Трента (679, Беда); зимовка войска в Рептоне на Тренте (873–874)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.great_ouse
+  names:
+    - { lang: ang, text: "Usa", src: src.asc, reliability: B }
+    - { lang: ru, text: "Грейт-Уз", modern: true }
+  label_at: ["-0.45","52.15"]
+  nav: { class: R2 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 921 [проверить]" }
+      note: "Река Бедфорда и Хантингдона; форма — в хронике X в. [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: riv.welland
+  names:
+    - { lang: ang, text: "Weolud", src: src.asc, reliability: B }
+    - { lang: ru, text: "Велланд", modern: true }
+  label_at: ["-0.60","52.60"]
+  nav: { class: R0 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 921 [проверить]" }
+      note: "Форма — в хронике X в."
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
