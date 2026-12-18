@@ -757,6 +757,7 @@ namespace MK.Play
                 o.Key("expenses").Arr();
                 Line(o, "Дружина", l.RetinueUpkeep);
                 Line(o, "Ополчение в поле", l.LevyUpkeep);
+                Line(o, "Бурги", l.BurhUpkeep);
                 Line(o, "Двор", l.CourtUpkeep);
                 Line(o, "Стройки", l.ConstructionSpend + l.GreatWorkSpend);
                 Line(o, "Сюзерену", l.PaidToLiege);

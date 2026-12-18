@@ -25,7 +25,7 @@ namespace MK.Sim.Views
         private static readonly Dictionary<string, string> RefusalRu = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["NoGold"] = "Не хватает золота на задаток",
-            ["QueueFull"] = "Очередь строек занята",
+            ["QueueFull"] = "Все места для строек заняты: новую можно начать, когда закончится одна из идущих",
             ["NeedInnovation"] = "Нужно новшество",
             ["NeedPlace"] = "Место не подходит",
             ["NeedRiver"] = "Нужна река",
