@@ -268,6 +268,11 @@ namespace MK.Play
 
             _journal.Add(new JournalLine(World.Date.Days, commandJson));
             Sim.Submit(cmd);
+            if (cmd is ChooseEventOptionCommand ce)
+            {
+                NoteEventChoice(ce.Instance, ce.Option);
+            }
+
             _view.NoteCommand(cmd.Type);
             NoteLesson(cmd);
             return o.Obj().Prop("status", "queued").Prop("executeOn", cmd.ExecuteOn.ToString()).Prop("kind", cmd.Type.ToString()).End().ToString();
