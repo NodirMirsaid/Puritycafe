@@ -82,23 +82,39 @@ function fillHill(ctx, pts, base, fill) {
   ctx.fillStyle = fill; ctx.fill();
 }
 
-// Штриховка теневой (восточной, правой) стороны: штрихи вдоль склона от гребня к подножию.
+// Штриховка теневой (восточной, правой) стороны: короткие штрихи поперёк склона, от контура внутрь холма,
+// как у гравированных «кротовин»; длина — доля высоты склона в этой точке, к подножию штрихи короче.
 function hatchRight(ctx, pts, base, peakIdx, r, density, w) {
   const right = pts.slice(peakIdx);
-  const n = Math.max(2, Math.round(right.length * density));
+  const n = Math.max(3, Math.round(right.length * density));
   for (let k = 1; k < n; k++) {
-    const i = Math.min(right.length - 1, Math.round(k * (right.length - 1) / n));
-    const [x, y] = right[i];
-    const len = (base - y) * (0.55 + r() * 0.35);
-    const dx = -len * 0.18;
+    const i = Math.min(right.length - 2, Math.round(k * (right.length - 1) / n));
+    const [x, y] = right[i], [x2, y2] = right[i + 1];
+    const tx = x2 - x, ty = y2 - y, tl = Math.hypot(tx, ty) || 1;
+    // внутренняя нормаль (в тело холма) с наклоном вниз
+    let nx = -ty / tl, ny = tx / tl;
+    if (ny < 0) { nx = -nx; ny = -ny; }
+    const dxn = nx * 0.55 - 0.25, dyn = ny * 0.55 + 0.75;
+    const dl = Math.hypot(dxn, dyn);
+    const len = Math.min(base - y, 9) * (0.42 + r() * 0.22);
+    if (len < 0.8) continue;
     ctx.beginPath();
-    ctx.moveTo(x - 1.2, y + 1.2);
-    ctx.quadraticCurveTo(x - 1.2 + dx * 0.5, y + len * 0.5, x - 1.2 + dx, y + len);
-    stroke(ctx, w * (0.9 + r() * 0.3));
+    ctx.moveTo(x - nx * 0.1, y + 0.35);
+    ctx.lineTo(x + dxn / dl * len, y + dyn / dl * len);
+    stroke(ctx, w * (0.85 + r() * 0.3), 'rgba(59,42,28,0.85)');
   }
 }
 
-// ------------------------------------------------------------------ рельеф (14 §2.4.1)
+// Тень склона: лёгкая сепийная заливка правой половины (свет с северо-запада, 14 §2.4.1).
+function shadeRight(ctx, pts, base, peakIdx, W) {
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(pts[0][0], base); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.lineTo(W, base); ctx.closePath(); ctx.clip();
+  const [px] = pts[peakIdx];
+  const g = ctx.createLinearGradient(px - 2, 0, W, 0);
+  g.addColorStop(0, 'rgba(120,88,56,0.0)'); g.addColorStop(0.25, 'rgba(120,88,56,0.20)'); g.addColorStop(1, 'rgba(120,88,56,0.30)');
+  ctx.fillStyle = g; ctx.fillRect(px - 2, 0, W - px + 4, base + 1);
+  ctx.restore();
+}
 
 function drawHill(ctx, kind, variant, season, S) {
   const r = rng(1000 + variant * 31 + kind.length * 7);
@@ -141,7 +157,8 @@ function drawHill(ctx, kind, variant, season, S) {
   let peakIdx = 0;
   for (let i = 1; i < pts.length; i++) if (pts[i][1] < pts[peakIdx][1]) peakIdx = i;
   // заливка велени (холм закрывает то, что позади)
-  fillHill(ctx, pts, base, VELLUM_LIGHT);
+  fillHill(ctx, pts, base, 'rgba(244,234,210,0.78)');
+  shadeRight(ctx, pts, base, peakIdx, W);
   if (wash) {
     ctx.save();
     ctx.beginPath(); ctx.moveTo(pts[0][0], base); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.lineTo(W, base); ctx.closePath(); ctx.clip();
@@ -167,7 +184,7 @@ function drawHill(ctx, kind, variant, season, S) {
     ctx.restore();
   }
   // штриховка тени
-  hatchRight(ctx, pts, base, peakIdx, r, kind === 'hill_s' ? 0.42 : 0.55, kind === 'mount' ? 0.7 : 0.6);
+  hatchRight(ctx, pts, base, peakIdx, r, kind === 'hill_s' ? 0.75 : 0.9, kind === 'mount' ? 0.55 : 0.45);
   if (kind === 'hill_l' || kind === 'mount') {
     // линии склона (вторая «складка»)
     const mid = pts[Math.min(pts.length - 1, peakIdx + 3)];

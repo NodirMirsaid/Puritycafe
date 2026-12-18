@@ -56,10 +56,10 @@
   "counties_id.png": "R = индекс в shires.json counties + 1; 0 — вне графств"
  },
  "counts": {
-  "hills": 23266,
-  "trees": 10180,
-  "reeds": 4355,
-  "rivers": 1339,
+  "hills": 23251,
+  "trees": 10556,
+  "reeds": 4354,
+  "rivers": 1337,
   "sites": 97,
   "eco": 0,
   "routes": 29,
@@ -68,24 +68,24 @@
  },
  "files": {
   "base_autumn.webp": {
-   "bytes": 456618,
-   "sha256": "9ebf5511f54022e35db2247343a4f074df94a43bfa8410c521d9baee95fefbc0"
+   "bytes": 412818,
+   "sha256": "33e9340c82ae4bc9594487c2dceb7cf1da3ee5deb6222b76f0dda19ebb6ba9d5"
   },
   "base_spring.webp": {
-   "bytes": 423220,
-   "sha256": "220b0373c1aacd74bcf0da2509fe8d1a813729189be508db69084d2014c04880"
+   "bytes": 401180,
+   "sha256": "d3f7ef4afd71ad76d5302a2cdd4e5d379c9a5c1ce98e48ae1c11366c176bba68"
   },
   "base_summer.webp": {
-   "bytes": 447280,
-   "sha256": "2798a48072f5e0bb152925ffff48958b8ab4a906151e1f1ca27a83cdd31f49e0"
+   "bytes": 403160,
+   "sha256": "2ae2ad9b6ea9c3be0375b84e0f1ad8b654e3824e782007e5c3166c280d177381"
   },
   "base_summer_low.webp": {
-   "bytes": 20924,
-   "sha256": "ada6161350bc883c3ba1571d46191b63fe46abbcbdc5d74fd6ec5633e7823c4f"
+   "bytes": 17888,
+   "sha256": "d65c3e85deeeaa06e67f03db45e570e025ebdbebbd987bcf27b91fdba7e1c664"
   },
   "base_winter.webp": {
-   "bytes": 432140,
-   "sha256": "21de8f5c1bb4ac1cdfc978223ac263d916672e556b3d3eb29b0d863000787dd6"
+   "bytes": 388420,
+   "sha256": "d12bd389208718489408472e0cf8191fb35a404e484442b041f85276c99140ed"
   },
   "coast_sdf.png": {
    "bytes": 199640,
@@ -96,20 +96,20 @@
    "sha256": "19c47572b901d1f8eb4d3fe38216cf106009c8a73a89aae04bf8125022066ba3"
   },
   "heightmap16.png": {
-   "bytes": 2682063,
-   "sha256": "00fc67640f59584297addbe15183e47e3078d8e29bdfd39b0deca951eb98f3be"
+   "bytes": 2679458,
+   "sha256": "309c7f754c5fedf8f81db5b9c8785e0d4beecaea416bc9b80ae099d5bcc57cff"
   },
   "hillshade.png": {
-   "bytes": 863502,
-   "sha256": "a69439ee34603cf3956caa3f81eb090e18f0a3cb424408337c3514c9cdbf6da2"
+   "bytes": 862700,
+   "sha256": "c9cb3710f82b58f9ab8de1ca5a2eae373ebab51582b1827827534744bc7b3ca6"
   },
   "labels.json": {
    "bytes": 61786,
    "sha256": "342e9d0debbff47b681ce40120d631ec91515260bad0af79213d5b143ba6e678"
   },
   "relief.json": {
-   "bytes": 2383774,
-   "sha256": "b6257327eda8ad2964b1423dee20034bd553bfd3b7e39f4b4e64915e227c0341"
+   "bytes": 2382243,
+   "sha256": "c4fdbcb75ae5b4a7443644194603043085e431b9179c976208a2668e5a66f4a8"
   },
   "routes.json": {
    "bytes": 55290,
@@ -128,16 +128,16 @@
    "sha256": "69299570a44ca49e1b056f299e9abeaccba262253b8c689c72e245c4bca444af"
   },
   "vegetation.json": {
-   "bytes": 451984,
-   "sha256": "c3c4ee1d0d3dd87ca4b32694284fead981d12de8e1546cd8af98541b5f3010dd"
+   "bytes": 464346,
+   "sha256": "9fe53c166a7e06386b009b60ab5de6f72aa9c0f11acf1262288626a17818dcec"
   },
   "water.json": {
-   "bytes": 4885278,
-   "sha256": "d8cf5359f42459228cbfd1041c5b53c74f29f78920222093a030c5bc875083ea"
+   "bytes": 4882602,
+   "sha256": "bcbf915340104ed07feb7a72d8478a5960d79db1f0a481043aacc4b780348147"
   },
   "watermask.png": {
-   "bytes": 36747,
-   "sha256": "b1b946530f17d7ee9ea99cb48c28a0636cd8e008ee1080cdc68b338418c9135b"
+   "bytes": 36771,
+   "sha256": "6f541625f2f5ee686741a89a7a4ebf5952b8a91e975f92279e45918e337f284c"
   }
  },
  "licences": "LICENSES/attribution.md",

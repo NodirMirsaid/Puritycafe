@@ -105,3 +105,13 @@
 - { place: plc.torksey, kind: camp, rank: 4, level: 1, state: not_yet }
 - { place: plc.thanet, kind: village, rank: 4, level: 1, state: active, label_kind: island }
 - { place: plc.sheppey, kind: village, rank: 4, level: 1, state: active, label_kind: island }
+# Поля будущих битв: место известно по битве после 1.1.867 — на карте старта знака битвы нет (state: not_yet),
+# знак появляется событием игры или хроники. Битва при Хингстон-Дауне (838) — в прошлом, знак виден.
+- { place: plc.basing, kind: battle_site, rank: 4, level: 1, state: not_yet,
+    claims: [ { field: state, reliability: A, sources: [ { src: src.asc, locus: "s.a. 871" } ], note: "Битва при Бейзинге — 871 г." } ] }
+- { place: plc.englefield, kind: battle_site, rank: 4, level: 1, state: not_yet,
+    claims: [ { field: state, reliability: A, sources: [ { src: src.asc, locus: "s.a. 871" } ], note: "Битва при Инглфилде — 871 г." } ] }
+- { place: plc.edington, kind: battle_site, rank: 4, level: 1, state: not_yet,
+    claims: [ { field: state, reliability: A, sources: [ { src: src.asc, locus: "s.a. 878" } ], note: "Битва при Этандуне — 878 г." } ] }
+- { place: plc.killineer, kind: battle_site, rank: 4, level: 1, state: not_yet,
+    claims: [ { field: state, reliability: B, sources: [ { src: src.au, locus: "868" } ], note: "Битва при Килл-Уа-нДайгри — 868 г." } ] }

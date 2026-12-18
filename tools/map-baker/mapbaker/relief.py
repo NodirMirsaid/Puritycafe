@@ -20,6 +20,9 @@ from scipy import ndimage
 from .common import stable_seed
 
 LOD_MIN_DIST_KM = [9.0, 5.0, 2.8, 1.7]
+# Минимальный перепад R для уровня: на обзорных зумах — только настоящие гряды и нагорья (Дауны, Мендипы,
+# Котсуолд, Эксмур, Уэльс), равнинные «кочки» появляются лишь при приближении (иначе карта рябит).
+LOD_MIN_R_M = [140.0, 95.0, 55.0, 0.0]
 
 
 def _poisson_thin(pts, imp, min_dist):
@@ -125,10 +128,14 @@ def place_hills(dem: np.ndarray, sea: np.ndarray, step_km: float):
     pts_a = np.array(pts)
     imp_a = np.array(imp)
     lod = np.full(len(recs), 99, dtype=int)
+    R_a = np.array([r["R"] for r in recs], dtype=float)
+    mount = np.array([r["k"] in ("mount", "moor") for r in recs])
     for L, md in enumerate(LOD_MIN_DIST_KM):
-        # На каждом уровне — свежее прорежение среди всех кандидатов: оставшиеся получают этот LOD, если ещё не получили.
-        kept = _poisson_thin(pts_a, imp_a + (lod < 99) * 1e6, md)
-        for i in kept:
+        # На каждом уровне — свежее прорежение среди кандидатов уровня (R ≥ порога; уже взятые — вне очереди).
+        cand = np.where((R_a >= LOD_MIN_R_M[L]) | mount | (lod < 99))[0]
+        kept = _poisson_thin(pts_a[cand], imp_a[cand] + (lod[cand] < 99) * 1e6, md)
+        for j in kept:
+            i = cand[j]
             if lod[i] == 99:
                 lod[i] = L
     out = []
