@@ -80,16 +80,17 @@ export async function openCharacter(rp, id) {
     c.extra && c.extra.length ? h('div', { class: 'rp-extra' }, c.extra.map((x) => h('span', { class: 'rp-chip', title: x.noteRu || '' }, x.nameRu))) : null);
 
   const skills = h('div', { class: 'rp-skills' }, SKILLS.filter(([k]) => c.skills && c.skills[k] != null).map(([k, n]) => h('div', { class: 'rp-skill' }, h('b', {}, c.skills[k]), h('small', {}, n))));
-  const edu = c.education ? h('p', { class: 'rp-edu' }, icon('quill', 'mk-i--16'), h('span', {}, h('b', {}, c.education.nameRu), ' · ' + c.education.levelRu.toLowerCase()), c.education.noteRu ? h('small', {}, c.education.noteRu) : null) : null;
+  const edu = c.education ? h('p', { class: 'rp-edu' }, icon('quill', 'mk-i--16'), h('span', {}, h('b', {}, c.education.nameRu), c.education.levelRu ? ' · ' + c.education.levelRu.toLowerCase() : ''), c.education.noteRu ? h('small', {}, c.education.noteRu) : null) : null;
 
   let vowBlock = null;
   if (self) {
     if (c.vow) {
-      const done = c.vow.milestones.filter((m) => m.done).length, next = c.vow.milestones.find((m) => !m.done);
+      const ms = c.vow.milestones || [];
+      const done = ms.filter((m) => m.done).length, next = ms.find((m) => !m.done);
       vowBlock = h('button', { class: 'rp-vowcard', type: 'button', onclick: () => rp.openVow({ readonly: true, character: c }) },
         h('span', { class: 'rp-vowcard__kicker' }, 'Зарок', c.vow.chronicle ? h('span', { class: 'rp-vowcard__seal', title: 'Исторический — печать Летописи' }, 'Л') : null),
         h('b', { class: 'rp-vowcard__name' }, c.vow.nameRu),
-        h('span', { class: 'rp-beads' }, c.vow.milestones.map((m) => h('i', { class: m.done ? 'is-done' : '' }))), h('small', { class: 'rp-vowcard__count' }, `${done} из ${c.vow.milestones.length}`),
+        h('span', { class: 'rp-beads' }, ms.map((m) => h('i', { class: m.done ? 'is-done' : '' }))), h('small', { class: 'rp-vowcard__count' }, `${done} из ${ms.length}`),
         next ? h('span', { class: 'rp-vowcard__next' }, 'Следующая веха: ', next.textRu.toLowerCase()) : null);
     } else {
       vowBlock = h('button', { class: 'rp-vowcard is-empty', type: 'button', onclick: () => rp.openVow({}) },
@@ -102,8 +103,8 @@ export async function openCharacter(rp, id) {
     const top = c.opinionOfPlayer.top || [];
     toYou = section('Что он думает о вас'.replace('он', p.sex === 'f' ? 'она' : 'он'),
       h('ul', { class: 'rp-reasons' }, top.map((r) => h('li', { class: r.memory ? 'is-memory' : '' },
-        r.memory ? h('span', { class: 'rp-reasons__year' }, r.memory.date.slice(1, 4)) : h('span', { class: 'rp-reasons__dot' }),
-        h('span', { class: 'rp-reasons__t' }, r.textRu.replace(/^Помнит: в \d+ /, 'Помнит: ')), h('b', { class: r.v > 0 ? 'mk-good' : 'mk-bad' }, signed(r.v))))),
+        r.memory && r.memory.date ? h('span', { class: 'rp-reasons__year' }, String(r.memory.date).slice(1, 4)) : h('span', { class: 'rp-reasons__dot' }),
+        h('span', { class: 'rp-reasons__t' }, (r.textRu || '').replace(/^Помнит: в \d+ /, 'Помнит: ')), h('b', { class: r.v > 0 ? 'mk-good' : 'mk-bad' }, signed(r.v))))),
       h('button', { class: 'rp-link rp-link--more', type: 'button', onclick: (e) => openOpinion(api, p.id, rp.playerId(), e.currentTarget) }, 'Все причины и Зарубки →'));
   }
   const wants = !self && (c.wants || c.occasion) ? h('div', { class: 'rp-wants' },

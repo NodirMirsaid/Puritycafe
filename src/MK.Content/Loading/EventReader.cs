@@ -405,11 +405,14 @@ namespace MK.Content.Loading
 
                     if (!episodes)
                     {
-                        if (o.Seals.Count > 0 || o.OnlyTrait != null || o.AsHistory || o.Tags.Count > 0 || o.Size != null || o.InnerRu != null)
+                        // rp/integ: a play-stream «Весть» names its deed (tags, size) so the ruler's Нрав speaks on every Весть;
+                        // explicit seals, only_trait, as_history and the inner voice stay the episodes' craft.
+                        if (o.Seals.Count > 0 || o.OnlyTrait != null || o.AsHistory || o.InnerRu != null)
                         {
-                            Err(LoadCodes.BadValue, "option '" + o.Id + "': seals, only_trait, as_history, tags, size and inner_ru are role-play fields allowed only in episodes/*.yaml");
+                            Err(LoadCodes.BadValue, "option '" + o.Id + "': seals, only_trait, as_history and inner_ru are role-play fields allowed only in episodes/*.yaml");
                         }
 
+                        CheckDeed(o, Err);
                         continue;
                     }
 

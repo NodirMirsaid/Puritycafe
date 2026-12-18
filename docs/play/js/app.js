@@ -112,7 +112,7 @@ async function bootRp() {
   if (S.rp) { S.rp.closeAll(); await refreshRpHud(true); return; }
   try {
     const { createRp } = await import('./rp/index.js');
-    const rp = await createRp({ host: S.host, mode: 'live', toastSink: (t, tone) => toast(t, tone) });
+    const rp = await createRp({ host: S.host, mode: 'live', plateFor, toastSink: (t, tone) => toast(t, tone) });
     if (!rp.available) return;
     S.rp = rp;
     document.body.classList.add('has-rp');

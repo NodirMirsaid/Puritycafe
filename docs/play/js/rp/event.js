@@ -26,7 +26,8 @@ function optionEl(o, i, onChoose) {
   const marks = o.marks || [];
   const main = marks.find((m) => m.mode === 'against') || marks[0];
   const seal = main ? markSeal(main, { size: 46 }) : mk.seal(ROMAN[i] || String(i + 1), { color: 'brown' });
-  const btn = h('button', { class: `rp-opt${main ? (main.mode === 'in' ? ' is-in' : ' is-against') : ' is-plain'}`, type: 'button', 'data-index': i },
+  const idx = o.index ?? i;
+  const btn = h('button', { class: `rp-opt${main ? (main.mode === 'in' ? ' is-in' : ' is-against') : ' is-plain'}`, type: 'button', 'data-index': idx },
     h('span', { class: 'rp-opt__seal' }, seal),
     h('span', { class: 'rp-opt__body' },
       h('span', { class: 'rp-opt__label' }, o.labelRu),
@@ -38,7 +39,7 @@ function optionEl(o, i, onChoose) {
   btn.addEventListener('pointerdown', () => { btn._t = setTimeout(() => { btn._long = true; previewPop(o, btn); }, 450); });
   btn.addEventListener('pointerup', () => clearTimeout(btn._t));
   btn.addEventListener('pointerleave', () => clearTimeout(btn._t));
-  btn.addEventListener('click', (e) => { if (btn._long) { btn._long = false; e.preventDefault(); return; } onChoose(o, i, btn); });
+  btn.addEventListener('click', (e) => { if (btn._long) { btn._long = false; e.preventDefault(); return; } onChoose(o, idx, btn); });
   return btn;
 }
 
@@ -65,9 +66,9 @@ export async function openEvent(rp, instance, { onDone } = {}) {
   const cast = actor ? h('div', { class: 'rp-cast' },
     h('div', { class: 'rp-cast__who is-you' }, portrait(me.person, { size: 's', onTap: () => rp.openCharacter('') }),
       h('b', {}, me.person.name), h('small', {}, 'вы')),
-    h('div', { class: 'rp-cast__reply' }, h('p', { class: 'rp-reply' }, '«' + e.replyRu + '»'), h('small', { class: 'rp-reply__kind' }, e.replyKindRu || 'игровая реплика')),
+    e.replyRu ? h('div', { class: 'rp-cast__reply' }, h('p', { class: 'rp-reply' }, '«' + e.replyRu + '»'), h('small', { class: 'rp-reply__kind' }, e.replyKindRu || 'игровая реплика')) : h('div', { class: 'rp-cast__reply' }),
     h('div', { class: 'rp-cast__who' }, portrait(actor.person, { size: 's', facing: 'left', onTap: () => rp.openCharacter(actor.person.id) }),
-      h('b', {}, actor.person.name), h('small', {}, actor.labelRu),
+      h('b', {}, actor.person.name), h('small', {}, actor.labelRu || actor.person.rankRu || ''),
       opinionBadge(actor.opinion, { onTap: (el) => openOpinion(api, actor.person.id, me.person.id, el) }))) : null;
 
   const choose = async (o, i, btn) => {
@@ -107,13 +108,14 @@ export async function openEvent(rp, instance, { onDone } = {}) {
   }
 
   (e.options || []).forEach((o, i) => opts.append(optionEl(o, i, choose)));
+  const plate = e.plate ? { id: e.plate, alt: e.plateAltRu } : rp.plateFor ? rp.plateFor(e.titleRu, e.textRu) : null;
   const page = h('article', { class: `rp-event mk-vellum mk-frame mk-frame--r2-wessex${e.historical ? ' is-historical' : ''}`, 'data-screen': 'S13R', 'aria-label': 'Весть. ' + e.titleRu },
-    e.plate ? mk.plate(e.plate, { alt: e.plateAltRu || e.titleRu, cls: 'rp-event__plate' }) : null,
+    plate ? mk.plate(plate.id, { alt: plate.alt || e.titleRu, cls: 'rp-event__plate' }) : null,
     h('header', { class: 'rp-event__head' },
       h('span', { class: 'rp-event__kicker' }, e.kickerRu || ''),
       h('h2', { class: 'rp-event__title' }, e.titleRu), mk.rule('knot')),
     cast,
-    mk.illum(e.textRu, { style: 'wessex', year: 867, lines: 3, cls: 'rp-event__text' }),
+    mk.illum(e.textRu, { style: 'wessex', year: e.year || 867, lines: 3, cls: 'rp-event__text' }),
     e.historical && e.sources && e.sources.length ? h('p', { class: 'rp-event__note' },
       h('span', { class: 'mk-chronicle-seal', 'aria-label': 'Печать Летописи' }, icon('seal'), h('b', { 'aria-hidden': 'true' }, 'Л')),
       h('span', {}, 'Историческая Весть. ' + e.sources.join('; '))) : null,
@@ -123,6 +125,6 @@ export async function openEvent(rp, instance, { onDone } = {}) {
     after);
   close = pushLayer(h('div', { class: 'rp-event-wrap' }, page), { kind: 'window', name: 'event' });
   mk.illuminate(page);
-  if (e.chosen != null) showAfter(e.options[e.chosen], e.chosen, e.outcome);
+  if (e.chosen != null) showAfter((e.options || []).find((o, k) => (o.index ?? k) === e.chosen) || {}, e.chosen, e.outcome);
   return page;
 }

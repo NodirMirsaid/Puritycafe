@@ -3,6 +3,7 @@
 import * as mk from '../../../design-system/components/mk.js';
 import { render, resolveCast, portraitOf, dnaFromId } from '../../../design-system/components/PortraitGen/portrait.js';
 import { CAST } from '../../../design-system/components/PortraitGen/cast-bi867.js';
+import { portrait as gamePortrait } from '../art.js';
 
 export { mk };
 export const h = mk.h;
@@ -47,7 +48,9 @@ export function portraitSvg(p, { px = 128, emotion = 'calm', frame = true, facin
   const ch = BY_KEY.get(p.portrait || p.key);
   let svg;
   try {
-    if (ch) svg = portraitOf({ ...ch, born: p.age != null ? 867 - p.age : ch.born }, DNA, { ...o, year: 867 });
+    // Живая игра: тот же художник, что у листов и окон игры (art.js), — одно лицо на всех экранах.
+    if (p.female !== undefined) svg = gamePortrait({ ...p, key: p.key || p.portrait || null }, px, emotion, { frame, facing });
+    else if (ch) svg = portraitOf({ ...ch, born: p.age != null ? 867 - p.age : ch.born }, DNA, { ...o, year: 867 });
     else svg = render(dnaFromId(String(p.id), { culture: p.culture || 'anglo_saxon' }), { ...o, id: String(p.id), culture: p.culture || 'anglo_saxon', sex: p.sex || 'm' });
   } catch (e) { svg = null; }
   svgCache.set(key, svg);

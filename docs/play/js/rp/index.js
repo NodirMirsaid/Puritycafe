@@ -16,14 +16,14 @@ import { openSchemes } from './schemes.js';
 import { openAnnals } from './annals.js';
 import { openWhoNow } from './succession.js';
 
-export async function createRp({ host, mode = 'live', fixturesUrl, toastSink, root } = {}) {
+export async function createRp({ host, mode = 'live', fixturesUrl, toastSink, root, plateFor } = {}) {
   const api = await createApi({ host, mode, fixturesUrl });
   if (toastSink) setToastSink(toastSink);
   if (root) setRoot(root);
   const available = await api.probe();
   let player = null;
   const rp = {
-    api, mode, available,
+    api, mode, available, plateFor,
     toast,
     playerId: () => player,
     async refreshPlayer() { const c = await api.query('rp.character', {}); if (c && !c.error) player = c.person.id; return c; },

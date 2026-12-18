@@ -63,7 +63,7 @@ public class RoleplayHostTests
         string menu = s.Query("rp.interactions", "{\"target\":\"" + Field(s.State(), "player") + "\"}");
         Assert.Contains("\"groups\":[", menu);
         string feast = s.Forecast("interaction", "{\"action\":\"feast\",\"target\":\"" + Field(s.State(), "player") + "\",\"arg\":0}");
-        Assert.Contains("\"verdict\":\"auto\"", feast);
+        Assert.Contains("\"verdict\":\"free\"", feast);
         string step = s.Advance(1);
         Assert.Contains("\"rpEvents\":[", step);
         Assert.Contains("\"rpToasts\":[", step);

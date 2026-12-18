@@ -21,18 +21,21 @@
   default_option: c
   options:
     - id: a
+      tags: [duty]
       label_ru: "Укрепить берега"
       hint_ru: "Гарнизон столицы крепче — осада дольше, набег злее теряет время"
       effects:
         - { kind: gold, amount: -40 }
         - { kind: garrison, county: capital, amount: 120 }
     - id: b
+      tags: [give.gift, social]
       label_ru: "Послать дары Бургреду"
       hint_ru: "Мерсия следующая на пути данов; друг в Мерсии пригодится"
       effects:
         - { kind: gold, amount: -30 }
         - { kind: opinion, of: ch.burgred, amount: 20, years: 10 }
     - id: c
+      tags: [ease]
       label_ru: "Это беда Нортумбрии"
       hint_ru: "Серебро цело, но и союзника не прибавится"
       effects:
@@ -61,6 +64,7 @@
   default_option: b
   options:
     - id: a
+      tags: [war.fight, oath.keep]
       label_ru: "Вести войско к Ноттингему"
       hint_ru: "Встать в войну Бургреда на его стороне; престиж и дружба Мерсии"
       effects:
@@ -69,12 +73,14 @@
         - { kind: opinion, of: ch.burgred, amount: 30, years: 15 }
         - { kind: gold, amount: -20 }
     - id: b
+      tags: [give.gift, war.avoid]
       label_ru: "Послать серебро вместо войска"
       hint_ru: "Фирд остаётся дома; Мерсия поблагодарит, но сдержанно"
       effects:
         - { kind: gold, amount: -60 }
         - { kind: opinion, of: ch.burgred, amount: 15, years: 10 }
     - id: c
+      tags: [refuse.ask, pride]
       label_ru: "Отказать"
       hint_ru: "Своя земля дороже; Бургред запомнит отказ"
       effects:
@@ -112,6 +118,7 @@
   default_option: a
   options:
     - id: a
+      tags: [give.gift, social, pride]
       label_ru: "Пир в Мерсии"
       hint_ru: "Дорого, зато родня невесты и Бургред станут ближе"
       effects:
@@ -120,6 +127,7 @@
         - { kind: opinion, of: ch.aethelred_mucel, amount: 25, years: 20 }
         - { kind: opinion, of: ch.burgred, amount: 10, years: 10 }
     - id: b
+      tags: [humble]
       label_ru: "Скромный обряд дома"
       hint_ru: "Брак тот же, серебро цело, почёта меньше"
       effects:
@@ -127,6 +135,7 @@
         - { kind: gold, amount: -10 }
         - { kind: opinion, of: ch.aethelred_mucel, amount: 10, years: 10 }
     - id: c
+      tags: [ease]
       label_ru: "Отложить сватовство"
       hint_ru: "Альфред остаётся холост; невесту можно найти через Сваху"
       effects:
@@ -160,6 +169,7 @@
   default_option: a
   options:
     - id: a
+      tags: [faith.devout]
       label_ru: "Дождаться конца мессы"
       hint_ru: "Благочестие короля ободрит войско в ближайшей битве"
       effects:
@@ -167,6 +177,7 @@
         - { kind: prestige, amount: 20 }
         - { kind: battle_edge, amount: 1, days: 60 }
     - id: b
+      tags: [war.fight, faith.lax]
       label_ru: "Ударить сейчас"
       hint_ru: "Натиск Альфреда: перевес в ближайшей битве и слава брату"
       effects:
@@ -198,6 +209,7 @@
   default_option: b
   options:
     - id: a
+      tags: [duty]
       label_ru: "Выставить дозоры"
       hint_ru: "Гарнизон графства +100, люди спокойнее"
       effects:
@@ -205,6 +217,7 @@
         - { kind: garrison, county: scope, amount: 100 }
         - { kind: county_modifier, county: scope, modifier: control, amount: 1, months: 6 }
     - id: b
+      tags: [ease]
       label_ru: "Беречь серебро"
       hint_ru: "Деревни ропщут: Контроль графства падает"
       effects:
@@ -223,17 +236,20 @@
   default_option: a
   options:
     - id: a
+      tags: [mercy, war.avoid]
       label_ru: "Распустить фирд"
       hint_ru: "Войско расходится по домам; содержание падает"
       effects:
         - { kind: command, command: disband_army }
     - id: b
+      tags: [give.gift, duty]
       label_ru: "Удержать серебром"
       hint_ru: "Плата держит людей в строю"
       effects:
         - { kind: gold, amount: -40 }
         - { kind: prestige, amount: 5 }
     - id: c
+      tags: [duty, pride]
       label_ru: "Удержать приказом"
       hint_ru: "Бесплатно, но в столице зреет недовольство"
       effects:
@@ -252,12 +268,14 @@
   default_option: b
   options:
     - id: a
+      tags: [war.fight, cruel]
       label_ru: "Штурм через пролом"
       hint_ru: "Осада решится сразу, потери выше"
       effects:
         - { kind: command, command: siege_assault }
         - { kind: prestige, amount: 10 }
     - id: b
+      tags: [mercy]
       label_ru: "Ждать сдачи"
       hint_ru: "Медленнее, но люди целы"
       effects:
@@ -278,11 +296,13 @@
   default_option: b
   options:
     - id: a
+      tags: [give.gift, deceive]
       label_ru: "Заплатить коменданту"
       hint_ru: "Подкуп на развилке осады: серебро вместо крови"
       effects:
         - { kind: command, command: siege_bribe }
     - id: b
+      tags: [truth, war.fight]
       label_ru: "Отказать"
       hint_ru: "Взять крепость честно"
       effects:
@@ -301,11 +321,13 @@
   default_option: b
   options:
     - id: a
+      tags: [war.tribute]
       label_ru: "Заплатить откуп"
       hint_ru: "Набег уходит, перемирие на годы; следующий откуп дороже"
       effects:
         - { kind: command, command: pay_danegeld }
     - id: b
+      tags: [pride, war.fight]
       label_ru: "Ни пенни"
       hint_ru: "Почёт сохранён; набег продолжится, пока его не перехватят"
       effects:
@@ -327,12 +349,14 @@
   default_option: a
   options:
     - id: a
+      tags: [give.gift, mercy]
       label_ru: "Дать льготу поселенцам"
       hint_ru: "Обжитость графства растёт быстрее год"
       effects:
         - { kind: gold, amount: -30 }
         - { kind: county_modifier, county: scope, modifier: development, amount: 3, months: 12 }
     - id: b
+      tags: [take.dues]
       label_ru: "Обложить новой податью"
       hint_ru: "Серебро сейчас; Контроль графства просядет"
       effects:
@@ -353,12 +377,14 @@
   default_option: b
   options:
     - id: a
+      tags: [give.gift]
       label_ru: "Заплатить вперёд"
       hint_ru: "Столица растёт быстрее год"
       effects:
         - { kind: gold, amount: -25 }
         - { kind: county_modifier, county: capital, modifier: development, amount: 2, months: 12 }
     - id: b
+      tags: [refuse.ask]
       label_ru: "Пусть ждёт срока"
       hint_ru: "Серебро цело; слух о скупости короля"
       effects:
@@ -378,12 +404,14 @@
   default_option: b
   options:
     - id: a
+      tags: [ease]
       label_ru: "Позвать лекаря"
       hint_ru: "Здоровье +1; лекарь берёт серебром"
       effects:
         - { kind: gold, amount: -20 }
         - { kind: health, amount: 1 }
     - id: b
+      tags: [faith.devout]
       label_ru: "Молиться и поститься"
       hint_ru: "Благочестие; хворь остаётся — проверьте «Если я умру»"
       effects:
