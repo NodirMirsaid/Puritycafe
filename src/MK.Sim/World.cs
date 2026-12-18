@@ -22,8 +22,12 @@ namespace MK.Sim
     /// </remarks>
     public sealed class World
     {
-        /// <summary>Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes.</summary>
-        public const int HashLayoutVersion = 7;
+        /// <summary>
+        /// Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes. v9 (play/sim-attacks): raids,
+        /// local levies, battles by phases, offers, river blocks and the Great Army in <c>WarExtState.Attack</c>; siege stores
+        /// and breaches in <c>CountyWarRow</c> (v8 is play/sim-build's construction layout; the merge takes the next free number).
+        /// </summary>
+        public const int HashLayoutVersion = 9;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
