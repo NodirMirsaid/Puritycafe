@@ -531,7 +531,7 @@ namespace MK.Sim
             {
                 ref ArmyRow a = ref w.Armies.Get(id);
                 string e = id.ToString();
-                if (w.Characters.Contains(a.Owner) && w.Characters.Get(a.Owner).IsAlive && w.Indexes.TitlesOf(w, a.Owner).Length == 0)
+                if (w.Characters.Contains(a.Owner) && w.Characters.Get(a.Owner).IsAlive && w.Indexes.TitlesOf(w, a.Owner).Length == 0 && !ext.IsAutonomous(id))
                 {
                     v.Add(new InvariantViolation(InvariantCodes.War, e, "owner " + a.Owner + " holds no title"));
                 }

@@ -278,7 +278,7 @@ namespace MK.Sim.War
         public int BuyPeaceMinMonths { get; set; } = 3;
 
         /// <summary>Truce after the peace (years).</summary>
-        public int BuyPeaceTruceYears { get; set; } = 5;
+        public int BuyPeaceTruceYears { get; set; } = 3;
 
         /// <summary>AI host acceptance: value per МД12 of the payment.</summary>
         public Fx AcceptPerMd { get; set; } = Fx.FromInt(15);
@@ -384,6 +384,12 @@ namespace MK.Sim.War
 
         /// <summary>Travel days within which the host looks for a target realm.</summary>
         public Fx HostReachDays { get; set; } = Fx.FromInt(90);
+
+        /// <summary>The host takes the field only at this share of its full composition ([ИГРА]).</summary>
+        public Fx HostMinStrength { get; set; } = Fx.FromRatio(6, 10);
+
+        /// <summary>Distance scale of the target's value: the loot of a county counts ÷ (1 + days / this) ([ИГРА]).</summary>
+        public Fx HostDistanceDays { get; set; } = Fx.FromInt(30);
 
         /// <summary>Monthly chance of a forage party in season.</summary>
         public Fx ForageChance { get; set; } = Fx.Half;

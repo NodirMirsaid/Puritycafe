@@ -320,6 +320,9 @@ namespace MK.Sim.War
         /// <summary>Formed (the army was created once).</summary>
         public bool Formed;
 
+        /// <summary>Forage parties sent in the current campaign.</summary>
+        public int Forages;
+
         /// <summary>Appends the row to a hash.</summary>
         public readonly void AppendTo(XxHash64 hash)
         {
@@ -329,6 +332,7 @@ namespace MK.Sim.War
             hash.Append(Camp.Packed);
             hash.Append(War.Packed);
             hash.Append(Formed);
+            hash.Append(Forages);
         }
     }
 

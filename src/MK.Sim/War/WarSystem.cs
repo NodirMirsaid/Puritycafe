@@ -904,7 +904,7 @@ namespace MK.Sim.War
             {
                 ArmyId id = _armies[i];
                 ref ArmyRow a = ref world.Armies.Get(id);
-                bool valid = WarQueries.IsLiving(world, a.Owner) && world.Indexes.TitlesOf(world, a.Owner).Length > 0
+                bool valid = WarQueries.IsLiving(world, a.Owner) && (world.Indexes.TitlesOf(world, a.Owner).Length > 0 || world.Wars.Ext.IsAutonomous(id))
                     && (world.Wars.IsAtWar(a.Owner) || world.Wars.Ext.IsAutonomous(id)) && world.Counties.Contains(a.Location) && a.Men > 0;
                 if (!valid)
                 {

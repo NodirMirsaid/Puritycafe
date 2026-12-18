@@ -46,7 +46,10 @@ namespace MK.Sim.War
             return world.Dynasties.Contains(d) && world.Dynasties.Get(d).ContentKey == Fnv1a64.Hash(Atk.HostLeaderDynasty);
         }
 
-        /// <summary>The leader of the host: the living independent ruler of the host's dynasty with the highest tier (ties: lower id).</summary>
+        /// <summary>
+        /// The leader of the host: a living, free member of the host's dynasty under no liege — the host is a landless army,
+        /// so a leader who lost his lands still leads it (16 §2.8). Rulers first (by tier), then by martial; ties: lower id.
+        /// </summary>
         public CharacterId FindHostLeader(World world)
         {
             if (world is null)
@@ -55,20 +58,21 @@ namespace MK.Sim.War
             }
 
             CharacterId best = CharacterId.None;
-            int bestTier = -1;
+            int bestScore = -1;
             foreach (CharacterId id in world.Characters)
             {
-                if (!WarQueries.IsLiving(world, id) || !world.Characters.Get(id).Liege.IsNone || world.Indexes.TitlesOf(world, id).Length == 0
-                    || !IsHostHouse(world, id) || IsPlayer(world, id))
+                if (!WarQueries.IsLiving(world, id) || !world.Characters.Get(id).Liege.IsNone || !IsHostHouse(world, id) || IsPlayer(world, id)
+                    || world.Wars.PrisonerIndex(id) >= 0 || !WarQueries.IsFitForWar(world, id, 16))
                 {
                     continue;
                 }
 
-                int t = TierOf(world, id);
-                if (t > bestTier || (t == bestTier && id.Index < best.Index))
+                int tier = world.Indexes.TitlesOf(world, id).Length > 0 ? TierOf(world, id) : 0;
+                int score = (tier * 100) + world.Characters.Get(id).Martial;
+                if (score > bestScore || (score == bestScore && id.Index < best.Index))
                 {
                     best = id;
-                    bestTier = t;
+                    bestScore = score;
                 }
             }
 
@@ -91,8 +95,10 @@ namespace MK.Sim.War
                     Mobilization.Disband(world, s.Host.Army);
                 }
 
+                CountyId camp = s.Host.Camp;
                 s.Host = default;
                 s.Host.Leader = leader;
+                s.Host.Camp = camp;
             }
 
             if (leader.IsNone)
@@ -111,7 +117,10 @@ namespace MK.Sim.War
             {
                 if (atWar)
                 {
-                    return;
+                    // The host is broken: it gives up the war (the defender wins) and gathers anew (16 §2.8).
+                    WarDiplomacy.MakePeace(world, Bal, _rules, s.Host.War, WarOutcome.DefenderWon);
+                    s.Host.War = WarId.None;
+                    atWar = false;
                 }
 
                 FormHost(world, leader);
@@ -120,21 +129,27 @@ namespace MK.Sim.War
             if (atWar)
             {
                 DriveHost(world);
-                if (InSeason(world))
-                {
-                    Forage(world);
-                }
-
                 return;
             }
 
             s.Host.War = WarId.None;
             s.Host.Target = CharacterId.None;
             Replenish(world);
-            if (InSeason(world) && !world.Wars.IsAtWar(leader))
+            if (InSeason(world) && s.Host.Formed && world.Armies.Contains(s.Host.Army) && Fx.FromInt(world.Armies.Get(s.Host.Army).Men) >= Atk.HostMinStrength * HostFullMen())
             {
                 ChooseHostTarget(world);
             }
+        }
+
+        private int HostFullMen()
+        {
+            int n = 0;
+            for (int k = 0; k < Atk.HostComposition.Length; k++)
+            {
+                n += Atk.HostComposition[k];
+            }
+
+            return n;
         }
 
         private bool InSeason(World world) => world.Date.Month >= Atk.SeasonFrom && world.Date.Month <= Atk.SeasonUntil;
@@ -142,6 +157,12 @@ namespace MK.Sim.War
         private void FormHost(World world, CharacterId leader)
         {
             CountyId cap = WarQueries.Capital(world, leader);
+            if (!world.Counties.Contains(cap))
+            {
+                // A landless leader gathers the host at its last camp.
+                cap = world.Wars.Ext.Attack.Host.Camp;
+            }
+
             if (!world.Counties.Contains(cap))
             {
                 return;
@@ -293,7 +314,7 @@ namespace MK.Sim.War
             for (int i = 0; i < _leaders.Count; i++)
             {
                 CharacterId t = _leaders[i];
-                if (t == leader || WarQueries.InRealmOf(world, t, leader) || world.Wars.HasTruce(leader, t, world.Date) || DiscountedRealm(world, leader, t))
+                if (t == leader || WarQueries.InRealmOf(world, t, leader) || world.Wars.HasTruce(leader, t, world.Date))
                 {
                     continue;
                 }
@@ -310,7 +331,7 @@ namespace MK.Sim.War
                     }
 
                     Fx l = Fx.Max(Fx.Zero, EconomyMath.CountyIncome(world, Bal, c)) * _x.RaidLootMonths;
-                    loot += l;
+                    loot += l / (Fx.One + (_pf.Distance(c) / Atk.HostDistanceDays));
                     if (l > richestLoot)
                     {
                         richestLoot = l;
@@ -329,6 +350,12 @@ namespace MK.Sim.War
                 Rng rng = Rng.For(world.Seed, StreamHost, world.Date.Days.ToUlong(), t.Packed);
                 Fx jitter = Fx.FromRatio(9, 10) + (rng.NextFx01() * Fx.FromRatio(2, 10));
                 Fx value = loot * odds * weight * jitter;
+                if (DiscountedRealm(world, leader, t))
+                {
+                    // A realm that bought peace three times is worth half for the discount years ([ИГРА]).
+                    value *= Fx.Half;
+                }
+
                 if (value > bestValue || (value == bestValue && !best.IsNone && t.Index < best.Index))
                 {
                     bestValue = value;
@@ -349,6 +376,7 @@ namespace MK.Sim.War
             s.Host.War = war;
             s.Host.Target = best;
             s.Host.Camp = bestCamp;
+            s.Host.Forages = 0;
             world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.HostTarget, war, bestCamp, leader, best, bestValue));
             DriveHost(world);
         }
@@ -363,7 +391,7 @@ namespace MK.Sim.War
             }
 
             ref ArmyRow a = ref world.Armies.Get(s.Host.Army);
-            if (a.State == ArmyState.Retreating || !a.NextCounty.IsNone || world.Date < a.BusyUntil)
+            if (a.State == ArmyState.Retreating || a.State == ArmyState.Mustering || world.Date < a.BusyUntil)
             {
                 return;
             }
@@ -396,9 +424,26 @@ namespace MK.Sim.War
             }
         }
 
+        /// <summary>True when the host is at war in the campaign season (its daily step sends forage parties).</summary>
+        public static bool HostCampaigning(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            HostRow h = world.Wars.Ext.Attack.Host;
+            return h.Formed && !h.War.IsNone && world.Wars.Wars.Contains(h.War);
+        }
+
         // Forage parties (16 §2.8.3): a share of the host raids the target realm around the camp.
         private void Forage(World world)
         {
+            if (!HostActive(world) || !InSeason(world) || world.Adjacency == null)
+            {
+                return;
+            }
+
             AttackState s = world.Wars.Ext.Attack;
             WarExtState e = world.Wars.Ext;
             if (!s.Host.Formed || !world.Armies.Contains(s.Host.Army))
@@ -420,8 +465,10 @@ namespace MK.Sim.War
                 return;
             }
 
+            // The first party leaves as soon as the host stands at its camp; then ForageChance a month, drawn daily.
+            bool first = s.Host.Forages == 0 && host.Location == s.Host.Camp;
             Rng rng = Rng.For(world.Seed, StreamHost, world.Date.Days.ToUlong(), 0xF0UL);
-            if (!rng.Chance(Atk.ForageChance))
+            if (!first && !rng.Chance(Atk.ForageChance / 30))
             {
                 return;
             }
@@ -481,6 +528,7 @@ namespace MK.Sim.War
                 Intent = ChooseIntent(world, s.Host.Leader, target),
                 Forage = true,
             });
+            s.Host.Forages++;
             world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.RaidStarted, s.Host.War, target, s.Host.Leader, s.Host.Target, Fx.FromInt(taken)));
         }
 

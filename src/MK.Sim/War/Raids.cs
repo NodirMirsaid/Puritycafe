@@ -51,6 +51,11 @@ namespace MK.Sim.War
             {
                 LocalLevyDaily(world);
             }
+
+            if (HostCampaigning(world))
+            {
+                Forage(world);
+            }
         }
 
         // One raid, one day; true when the raid is over (delivered home).
@@ -268,7 +273,7 @@ namespace MK.Sim.War
             {
                 RaidIntentRules ir = Atk.Intent(r.Intent);
                 bool burh = AttackQueries.FortU(world, _rules, c) >= Atk.BurhProtectionU;
-                Fx devLoss = Fx.FromInt(_x.RaidDevelopmentLoss + ir.Development) * f * (burh ? Fx.Half : Fx.One);
+                Fx devLoss = Fx.FromInt(ir.Development) * f * (burh ? Fx.Half : Fx.One);
                 int dev = devLoss.FloorToInt();
                 int ctl = (Fx.FromInt(_x.RaidControlLoss + ir.Control) * f).FloorToInt();
                 ref CountyRow row = ref world.Counties.Get(c);

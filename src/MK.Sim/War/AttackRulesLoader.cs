@@ -233,6 +233,8 @@ namespace MK.Sim.Balance
             a.NodeWeight = gh.Positive("node_weight");
             a.NodeWindowYears = gh.Int("node_window_years", 0, 50);
             a.HostReachDays = gh.Positive("reach_days");
+            a.HostDistanceDays = gh.Positive("distance_days");
+            a.HostMinStrength = gh.Fraction("min_strength");
             a.ForageChance = gh.Fraction("forage_chance");
             a.ForageShare = gh.Fraction("forage_share");
             a.ForageMinMen = gh.Int("forage_min_men", 1, 100000);

@@ -580,7 +580,9 @@ namespace MK.Sim.War
 
             if (outcome != WarOutcome.Invalidated && WarQueries.IsLiving(world, w.Attacker) && WarQueries.IsLiving(world, w.Defender))
             {
-                world.Wars.Truces.Add(new Truce(w.Attacker, w.Defender, world.Date.AddYears(rules.TruceYears)));
+                // The Great Army's peace holds shorter (16 §2.4.2: «Мир с войском» buys years, not peace).
+                int years = w.CasusBelli == CasusBelli.GreatHost ? rules.Attacks.BuyPeaceTruceYears : rules.TruceYears;
+                world.Wars.Truces.Add(new Truce(w.Attacker, w.Defender, world.Date.AddYears(years)));
             }
 
             world.Wars.Participants.RemoveAll(p => p.War == war);

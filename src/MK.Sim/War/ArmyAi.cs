@@ -59,7 +59,7 @@ namespace MK.Sim.War
             _own.Clear();
             foreach (ArmyId id in world.Armies)
             {
-                if (world.Armies.Get(id).Owner == owner && !world.Wars.Ext.IsAutonomous(id))
+                if (world.Armies.Get(id).Owner == owner && (!world.Wars.Ext.IsAutonomous(id) || HostDefends(world, id)))
                 {
                     _own.Add(id);
                 }
@@ -316,6 +316,13 @@ namespace MK.Sim.War
         }
 
         private static bool Free(World world, in ArmyRow a) => a.State != ArmyState.Mustering && a.State != ArmyState.Retreating && world.Date >= a.BusyUntil;
+
+        // The Great Army's main army fights its leader's other wars under the war AI while it has no war of its own (16 §2.8).
+        private static bool HostDefends(World world, ArmyId id)
+        {
+            HostRow h = world.Wars.Ext.Attack.Host;
+            return h.Formed && h.Army == id && (h.War.IsNone || !world.Wars.Wars.Contains(h.War));
+        }
 
         /// <summary>Gives an order (clears the waypoints; the march starts from the current step's end).</summary>
         public static void Order(ref ArmyRow a, ArmyOrder order, CountyId county, ArmyId army)

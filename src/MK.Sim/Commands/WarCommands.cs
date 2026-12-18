@@ -311,7 +311,10 @@ namespace MK.Sim.Commands
                         }
 
                         CharacterId other = world.Armies.Get(TargetArmy).Owner;
-                        bool enemy = !WarQueries.EnemyWar(world, Author, other).IsNone;
+
+                        // A raid on the realm is an enemy too (16 §2.2.1: raids are interceptable), war or no war.
+                        bool enemy = !WarQueries.EnemyWar(world, Author, other).IsNone
+                            || AttackQueries.RaidPair(world, Army, TargetArmy, out _, out _);
                         if (Order == ArmyOrder.Attack && !enemy)
                         {
                             return "target army is not an enemy";
@@ -463,6 +466,11 @@ namespace MK.Sim.Commands
             }
 
             string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
+            if (r == null && Kind == PeaceKind.BuyPeace)
+            {
+                return WarExt.Of(world, balance, rules).OfferBuyPeace(world, Author, War, false);
+            }
+
             return r ?? WarDiplomacy.CheckOffer(world, rules, Author, War, Kind);
         }
 
@@ -472,6 +480,13 @@ namespace MK.Sim.Commands
             if (world is null || balance is null)
             {
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            if (Kind == PeaceKind.BuyPeace)
+            {
+                // «Мир с войском» (16 §2.4.2): paid at once to an AI host, or offered to a player host (command 38).
+                WarExt.Of(world, balance, balance.War!).OfferBuyPeace(world, Author, War, true);
+                return;
             }
 
             WarSide side = world.Wars.Wars.Get(War).Attacker == Author ? WarSide.Attacker : WarSide.Defender;

@@ -169,10 +169,6 @@ namespace MK.Sim.War
             world.Wars.Ext.Attack.BoughtPeace.Add(new DanegeldRecord(payer, host, world.Date.AddYears(Atk.DiscountYears)));
             world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.BuyPeace, war, CountyId.None, payer, host, cost));
             WarDiplomacy.MakePeace(world, Bal, _rules, war, WarOutcome.BoughtPeace);
-            if (WarQueries.IsLiving(world, payer) && WarQueries.IsLiving(world, host))
-            {
-                world.Wars.Truces.Add(new Truce(payer, host, world.Date.AddYears(Atk.BuyPeaceTruceYears)));
-            }
         }
 
         /// <summary>
