@@ -29,6 +29,7 @@ export class FixtureApi {
     if (!r.ok) throw new Error('fixtures ' + r.status);
     return new FixtureApi(await r.json());
   }
+  get meta() { return this.d.meta; }
   async probe() { return true; }
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
   emit(ev) { for (const f of this.listeners) f(ev); }

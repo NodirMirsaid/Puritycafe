@@ -45,7 +45,11 @@ rm -rf "$OUT/ds"
 mkdir -p "$OUT/ds/components" "$OUT/ds/assets"
 cp "$DS/tokens.css" "$OUT/ds/"
 cp -r "$DS/fonts" "$OUT/ds/"
-cp "$DS/components/bundle.css" "$DS/components/initial.js" "$OUT/ds/components/"
-cp -r "$DS/assets/Initials" "$OUT/ds/assets/"
+cp "$DS/components/bundle.css" "$DS/components/initial.js" "$DS/components/mk.js" "$OUT/ds/components/"
+cp -r "$DS/assets/Initials" "$DS/assets/Engravings" "$DS/assets/Ornaments" "$OUT/ds/assets/"
+# Ролевой слой (docs/play/js/rp): PortraitGen — книжные миниатюры персонажей.
+mkdir -p "$OUT/ds/components/PortraitGen"
+cp "$DS/components/PortraitGen/portrait.js" "$DS/components/PortraitGen/cast-bi867.js" "$OUT/ds/components/PortraitGen/"
+[ -f "$DS/components/PortraitGen/portrait-gen.css" ] && cp "$DS/components/PortraitGen/portrait-gen.css" "$OUT/ds/components/PortraitGen/"
 
 echo "mk-web: $(du -sh "$OUT/_framework" | cut -f1) runtime, $(du -sh "$OUT/data" | cut -f1) data → $OUT"

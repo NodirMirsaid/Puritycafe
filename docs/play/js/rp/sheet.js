@@ -6,7 +6,7 @@ import { h, mk, icon, portrait, traitMedal, pips, candleMeter, stone, opinionBad
 export function traitTip(t, anchor) {
   const body = h('div', { class: 'rp-tip' },
     h('div', { class: 'rp-tip__head' }, traitMedal(t, { size: 34 }),
-      h('div', {}, h('b', { class: 'rp-tip__name' }, t.depthRu || t.name), h('span', { class: 'rp-tip__sub' }, `${t.name} · ${(t.depthWordRu || '').toLowerCase()}`, ' ', pips(t.depth || 1)))),
+      h('div', {}, h('b', { class: 'rp-tip__name' }, t.depthRu || t.name), h('span', { class: 'rp-tip__sub' }, t.depthRu && t.depthRu !== t.name ? `${t.name} · ` : '', (t.depthWordRu || '').toLowerCase(), pips(t.depth || 1)))),
     h('p', { class: 'rp-tip__desc' }, t.descRu || ''),
     t.noteRu ? h('p', { class: 'rp-tip__deed' }, icon('quill', 'mk-i--16'), t.noteRu) : null,
     h('p', { class: `rp-tip__basis rp-tip__basis--${t.basis}` }, t.basisRu || ''),
