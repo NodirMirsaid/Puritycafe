@@ -23,6 +23,7 @@ public class SchemaSyncTests
         yield return new object[] { "id_migration", ContentSchema.IdMigration };
         yield return new object[] { "adjacency", ContentSchema.Adjacency };
         yield return new object[] { "warband", ContentSchema.Warband };
+        yield return new object[] { "event", ContentSchema.Event };
     }
 
     private static JsonElement LoadSchema(string name)
@@ -50,6 +51,25 @@ public class SchemaSyncTests
             def = schema.GetProperty("$defs").GetProperty(key);
         }
 
+        var properties = def.GetProperty("properties").EnumerateObject().Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        Assert.Equal(fields.OrderBy(n => n, StringComparer.Ordinal).ToArray(), properties);
+        Assert.False(def.GetProperty("additionalProperties").GetBoolean());
+    }
+
+    public static IEnumerable<object[]> Definitions()
+    {
+        yield return new object[] { "event", "option", ContentSchema.EventOption };
+        yield return new object[] { "event", "actor", ContentSchema.EventActor };
+        yield return new object[] { "personality", "trait", ContentSchema.Trait };
+        yield return new object[] { "personality", "personality", ContentSchema.Personality };
+    }
+
+    /// <summary>Nested definitions (event options and actors, the trait catalogue and personalities of rp/history).</summary>
+    [Theory]
+    [MemberData(nameof(Definitions))]
+    public void SchemaDefinitions_MatchLoaderFields(string name, string definition, IReadOnlyList<string> fields)
+    {
+        JsonElement def = LoadSchema(name).GetProperty("$defs").GetProperty(definition);
         var properties = def.GetProperty("properties").EnumerateObject().Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         Assert.Equal(fields.OrderBy(n => n, StringComparer.Ordinal).ToArray(), properties);
         Assert.False(def.GetProperty("additionalProperties").GetBoolean());

@@ -1529,3 +1529,115 @@
   edition_policy: "Локус — номер листа"
   licence_note: "Проверить статус охраны"
   review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+# ------------------------------------------------------------------ rp/history: источники нравов и эпизодов отыгрыша (867–925)
+
+- id: src.alfred_cp
+  class: P1
+  title_orig: "King Alfred, Preface to the Old English translation of Gregory the Great's Regula pastoralis (c. 890–896)"
+  title_ru: "Альфред, предисловие к древнеанглийскому переводу «Пастырского правила» Григория Великого (≈ 890–896)"
+  composed: "≈ 890–896, Уэссекс"
+  coverage: { region: ["Англия"], years: "0871..0899" }
+  bias_ru: "Голос самого короля: риторика упадка учёности до его правления ради обоснования программы переводов; оценка «никого к югу от Темзы» — преувеличение автора"
+  edition_policy: "Локус — абзац предисловия по переводу Кейнса и Лапиджа (1983) [проверить страницу]"
+  licence_note: "Древнеанглийский текст — PD; современные переводы под охраной, цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.alfred_laws
+  class: P1
+  title_orig: "Laws of King Alfred (domboc) with the prologue and the laws of Ine (c. 880s–890s)"
+  title_ru: "Законы короля Альфреда («Книга судов», domboc) с прологом и законами Ине (≈ 880–890-е)"
+  composed: "≈ 880–890-е, Уэссекс"
+  coverage: { region: ["Уэссекс"], years: "0871..0899" }
+  bias_ru: "Нормативный текст: показывает намерения короля, а не практику; пролог представляет кодекс как выбор из старых законов"
+  edition_policy: "Локус — номер статьи (Af 1–77) или раздел пролога по изданию Либермана [проверить]"
+  licence_note: "Текст — PD; переводы под охраной"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.alfred_guthrum
+  class: P1
+  title_orig: "Treaty between Alfred and Guthrum (c. 878–890)"
+  title_ru: "Договор Альфреда и Гутрума (≈ 878–890)"
+  composed: "≈ 878–890"
+  coverage: { region: ["Англия"], years: "0878..0890" }
+  bias_ru: "Текст западносаксонской стороны; точная дата спорна (до или после 886 г.)"
+  edition_policy: "Локус — статья договора (пролог, 1–5)"
+  licence_note: "Текст — PD"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.vita_neoti
+  class: P3
+  title_orig: "Vita prima sancti Neoti (late 10th or early 11th century), ed. D. Dumville, M. Lapidge (1985)"
+  title_ru: "Первое житие святого Неота (конец X — начало XI в.)"
+  composed: "конец X — начало XI в."
+  coverage: { region: ["Уэссекс"] }
+  bias_ru: "Агиография через сто с лишним лет после событий; рассказ о хлебах у пастушьей жены — легенда (класс C), источник ни одного факта о 878 г."
+  edition_policy: "Локус — глава жития по изданию Дамвилла и Лапиджа [проверить]"
+  licence_note: "Латинский текст — PD; издание под охраной"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.smyth1995
+  class: S
+  title_orig: "Alfred P. Smyth, King Alfred the Great (Oxford, 1995)"
+  title_ru: "А. П. Смит, «Король Альфред Великий» (1995)"
+  composed: "1995"
+  coverage: { region: ["Уэссекс 849–899"] }
+  bias_ru: "Оспаривает подлинность «Жизни» Ассера (тезис большинством историков отвергнут); полезен как голос скептика при оценке нравов по Ассеру"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.pratt2007
+  class: S
+  title_orig: "David Pratt, The Political Thought of King Alfred the Great (Cambridge, 2007)"
+  title_ru: "Д. Пратт, «Политическая мысль короля Альфреда Великого» (2007)"
+  composed: "2007"
+  coverage: { region: ["Уэссекс 871–899"] }
+  bias_ru: "Читает болезнь, учёность и благочестие Альфреда как часть придворной идеологии власти; осторожен с буквальным чтением Ассера"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.cs1981
+  class: R
+  title_orig: "D. Whitelock, M. Brett, C. N. L. Brooke (eds.), Councils and Synods with Other Documents Relating to the English Church, I: A.D. 871–1204 (Oxford, 1981)"
+  title_ru: "Д. Уайтлок, М. Бретт, К. Брук (ред.), «Соборы и синоды… Английская церковь», т. I: 871–1204 (1981)"
+  composed: "1981"
+  coverage: { region: ["Англия, церковь"], years: "0871..1204" }
+  bias_ru: "Научное издание документов (письма пап и архиепископа Фулька); датировки писем — оценка издателей"
+  edition_policy: "Локус — номер документа и страница"
+  licence_note: "Издание под охраной; латинские тексты — PD"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.yorke1995
+  class: S
+  title_orig: "Barbara Yorke, Wessex in the Early Middle Ages (London, 1995)"
+  title_ru: "Б. Йорк, «Уэссекс в раннее Средневековье» (1995)"
+  composed: "1995"
+  coverage: { region: ["Уэссекс"] }
+  bias_ru: "Обзор знати и церкви Уэссекса; о женщинах королевского дома и об этелингах — по скудным грамотам, выводы осторожные"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.wainwright1959
+  class: S
+  title_orig: "F. T. Wainwright, «Æthelflæd, Lady of the Mercians», in P. Clemoes (ed.), The Anglo-Saxons: Studies… presented to Bruce Dickins (1959), 53–69"
+  title_ru: "Ф. Т. Уэйнрайт, «Этельфлед, госпожа мерсийцев» (1959)"
+  composed: "1959"
+  coverage: { region: ["Мерсия 886–918"] }
+  bias_ru: "Классическая статья о «Мерсийском регистре»; подчёркивает самостоятельность Этельфлед, отчасти против западносаксонской версии хроники"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.blackburn_dumville1998
+  class: S
+  title_orig: "M. A. S. Blackburn, D. N. Dumville (eds.), Kings, Currency and Alliances: History and Coinage of Southern England in the Ninth Century (Woodbridge, 1998)"
+  title_ru: "М. Блэкберн, Д. Дамвилл (ред.), «Короли, монета и союзы: история и чеканка Южной Англии в IX в.» (1998)"
+  composed: "1998"
+  coverage: { region: ["Уэссекс", "Мерсия"], years: "0800..0900" }
+  bias_ru: "Нумизматика как источник политической истории; выводы о союзе Альфреда и Кеолвульфа II по совместным типам монет — реконструкция (класс B)"
+  edition_policy: "Локус — статья и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }

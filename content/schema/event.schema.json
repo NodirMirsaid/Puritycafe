@@ -1,0 +1,383 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/event.schema.json",
+  "title": "Вести прототипа (events.yaml, 17 §6.2) и эпизоды отыгрыша (episodes/*.yaml, rp/history)",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/event"
+  },
+  "$defs": {
+    "condition": {
+      "type": "object",
+      "description": "Условие из белого списка (MK.Content.Model.EventVocabulary.Conditions; в episodes — также RoleplayConditions); аргументы — по виду",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "player_holds",
+            "alive",
+            "unmarried",
+            "adult",
+            "in_player_house",
+            "at_war",
+            "at_peace",
+            "heathen_threat",
+            "coastal_county",
+            "levy_in_field",
+            "besieging",
+            "raid_on_realm",
+            "treasury_at_least",
+            "ruler_frail",
+            "building",
+            "thriving_county",
+            "player_is",
+            "dead",
+            "married",
+            "has_trait",
+            "lacks_trait",
+            "discord_at_least",
+            "discord_below",
+            "integrity_at_least",
+            "integrity_below",
+            "season",
+            "thread",
+            "memory_of",
+            "opinion_at_least",
+            "opinion_below",
+            "chose",
+            "fired",
+            "reign_days_at_most",
+            "age_at_least"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "integer"
+        ]
+      }
+    },
+    "effect": {
+      "type": "object",
+      "description": "Эффект из белого списка (MK.Content.Model.EventVocabulary.Effects; в episodes — также RoleplayEffects); аргументы — по виду",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "gold",
+            "prestige",
+            "piety",
+            "opinion",
+            "county_modifier",
+            "garrison",
+            "health",
+            "marry",
+            "join_war",
+            "start_war",
+            "peace",
+            "command",
+            "battle_edge",
+            "discord",
+            "integrity",
+            "memory",
+            "thread",
+            "add_trait",
+            "remove_trait",
+            "trait_xp",
+            "hook",
+            "secret",
+            "chronicle",
+            "vow",
+            "leave_court"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "integer"
+        ]
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label_ru",
+        "effects"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]$"
+        },
+        "label_ru": {
+          "type": "string"
+        },
+        "hint_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "seals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/seal"
+          },
+          "description": "Печати нрава (только episodes)"
+        },
+        "only_trait": {
+          "type": "string",
+          "pattern": "^tr\\.[a-z0-9_]+$",
+          "description": "Вариант виден только при этом нраве (09 A.7), только episodes"
+        },
+        "as_history": {
+          "type": "boolean",
+          "description": "Исторический выбор «как было» (09 C.0.2 п. 6), метка показывается после выбора"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ev\\.[a-z0-9_]+$"
+        },
+        "kind": {
+          "enum": [
+            "historical",
+            "system",
+            "court"
+          ]
+        },
+        "title_ru": {
+          "type": "string"
+        },
+        "text_ru": {
+          "type": "string",
+          "description": "Оригинальный текст: ≤ 60 слов в events.yaml, ≤ 80 слов в episodes"
+        },
+        "trigger": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "$ref": "common.schema.json#/$defs/game_date"
+            },
+            "until": {
+              "$ref": "common.schema.json#/$defs/game_date"
+            },
+            "chance_pct": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "once": {
+              "type": "boolean"
+            },
+            "cooldown_years": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        "expires_days": {
+          "type": "integer",
+          "minimum": 7,
+          "maximum": 365
+        },
+        "default_option": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "description": "2–3 варианта в events.yaml, 2–4 в episodes (09 A.7)"
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actor"
+          },
+          "description": "Действующие лица (только episodes)"
+        },
+        "chain": {
+          "type": "string",
+          "pattern": "^chn\\.[a-z0-9_]+$",
+          "description": "Цепочка эпизодов (только episodes)"
+        },
+        "chain_step": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Шаг цепочки; шаг > 1 требует условия chose/fired на более ранний шаг"
+        },
+        "replaces": {
+          "type": "string",
+          "pattern": "^ev\\.[a-z0-9_]+$",
+          "description": "Весть events.yaml, которую эпизод заменяет, когда симуляция начнёт исполнять эпизоды"
+        },
+        "legend": {
+          "type": "boolean",
+          "description": "Текст пересказывает легенду: claim класса C и слово «предание/легенда» в тексте (09 C.0.2 п. 2)"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title_ru",
+        "text_ru",
+        "trigger",
+        "default_option",
+        "options",
+        "review"
+      ]
+    },
+    "seal": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Печать нрава варианта (09 A.7): в нраве (in) или против нрава (against); weight big — судьбоносный выбор (09 A.2.1). Только episodes",
+      "required": [
+        "trait",
+        "mode"
+      ],
+      "properties": {
+        "trait": {
+          "type": "string",
+          "pattern": "^tr\\.[a-z0-9_]+$"
+        },
+        "mode": {
+          "enum": [
+            "in",
+            "against"
+          ]
+        },
+        "weight": {
+          "enum": [
+            "small",
+            "big"
+          ]
+        }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Действующее лицо эпизода: ключ {a}…{e} в текстах; либо реальный персонаж (character, только historical), либо член двора игрока по роли и фильтрам — его выбирает движок. Только episodes",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-e]$"
+        },
+        "character": {
+          "type": "string",
+          "pattern": "^ch\\.[a-z0-9_]+$"
+        },
+        "role": {
+          "enum": [
+            "spouse",
+            "heir",
+            "child",
+            "sibling",
+            "parent",
+            "kin",
+            "bishop",
+            "cleric",
+            "ealdorman",
+            "thegn",
+            "courtier",
+            "friend",
+            "rival",
+            "mentor",
+            "ward",
+            "guest",
+            "vassal"
+          ]
+        },
+        "trait": {
+          "type": "string",
+          "pattern": "^tr\\.[a-z0-9_]+$"
+        },
+        "not_trait": {
+          "type": "string",
+          "pattern": "^tr\\.[a-z0-9_]+$"
+        },
+        "sex": {
+          "enum": [
+            "m",
+            "f"
+          ]
+        },
+        "min_age": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "max_age": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "thread": {
+          "enum": [
+            "brothers",
+            "marriage",
+            "mentor",
+            "sworn",
+            "patron",
+            "revenge",
+            "church",
+            "kin",
+            "allies",
+            "godparent",
+            "dispossessed",
+            "liegeman",
+            "rivals"
+          ]
+        },
+        "min_opinion": {
+          "type": "integer"
+        },
+        "max_opinion": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

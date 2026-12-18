@@ -23,7 +23,7 @@ namespace MK.Sim
     public sealed class World
     {
         /// <summary>Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes.</summary>
-        public const int HashLayoutVersion = 7;
+        public const int HashLayoutVersion = 8;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -79,6 +79,30 @@ namespace MK.Sim
         /// (claims, alliances, raids, danegeld, mercenaries) (war-core/war-ext; hashed, tag 12).
         /// </summary>
         public WarState Wars { get; } = new WarState();
+
+        /// <summary>
+        /// «Вести» of the player, their timed county modifiers, battle edges and the reigns of the player's line (17 §6.2, §7.1;
+        /// play/sim-life; hashed, tag 15).
+        /// </summary>
+        public MK.Sim.Events.EventState Events { get; } = new MK.Sim.Events.EventState();
+
+        /// <summary>
+        /// The «Вести» of the pack compiled for play and its coastal counties (static content set by the loader). Not hashed: it never
+        /// changes during play; <see cref="MK.Sim.Events.EventCatalog.Checksum"/> identifies it.
+        /// </summary>
+        public MK.Sim.Events.EventCatalog EventCatalog
+        {
+            get => _eventCatalog;
+            set => _eventCatalog = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        private MK.Sim.Events.EventCatalog _eventCatalog = MK.Sim.Events.EventCatalog.Empty;
+
+        /// <summary>
+        /// Journal sink of the life cycle (set by <see cref="Simulation"/> when it runs the life cycle) so that commands can record
+        /// arranged marriages and the like; not hashed (a by-product, like <see cref="MK.Sim.Life.LifeLog"/> itself).
+        /// </summary>
+        public MK.Sim.Life.LifeLog? LifeLog { get; set; }
 
         /// <summary>Derived reverse indexes (not hashed).</summary>
         public WorldIndexes Indexes { get; } = new WorldIndexes();
@@ -219,7 +243,8 @@ namespace MK.Sim
         /// then the ruler side table (tag 8, <see cref="RulerTable.AppendTo"/>), the name table (tag 9,
         /// <see cref="NameTable.AppendTo"/>), the pregnancies (tag 10, <see cref="PregnancyTable.AppendTo"/>), the Great
         /// works (tag 11, <see cref="MK.Sim.Economy.GreatWorkTable.AppendTo"/>) and the war state with its war-ext part
-        /// (tag 12, <see cref="WarState.AppendTo"/>).
+        /// (tag 12, <see cref="WarState.AppendTo"/>), then the «Вести» and the player's line (tag 15,
+        /// <see cref="MK.Sim.Events.EventState.AppendTo"/>; tags 13–14 are kept for the construction and attack streams).
         /// Derived indexes are excluded.
         /// For each table: a tag, the slot count, every slot's generation and liveness, the row of every live
         /// slot (<see cref="IHashableRow.AppendTo"/>), and the free list (it determines future handles).
@@ -248,6 +273,8 @@ namespace MK.Sim
             GreatWorks.AppendTo(hash);
             hash.Append((byte)12);
             Wars.AppendTo(hash);
+            hash.Append((byte)15);
+            Events.AppendTo(hash);
             return hash.Finish();
         }
 

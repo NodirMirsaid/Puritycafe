@@ -49,6 +49,12 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="PayDanegeldCommand"/> (11 §7.4).</summary>
         PayDanegeld = 30,
+
+        /// <summary><see cref="MarryCommand"/> «Женить» (17 §6.1).</summary>
+        Marry = 45,
+
+        /// <summary><see cref="ChooseEventOptionCommand"/> «Выбрать вариант Вести» (17 §6.1).</summary>
+        ChooseEventOption = 48,
     }
 
     /// <summary>Outcome of a command.</summary>
@@ -160,7 +166,9 @@ namespace MK.Sim.Commands
                         CharacterId.FromPacked(ParseULong(Arg(args, "recipient", line))));
                     break;
                 default:
-                    cmd = WarCommandCodec.Decode(author, parts[3], args, line) ?? throw new FormatException("Unknown command type '" + parts[3] + "'");
+                    cmd = WarCommandCodec.Decode(author, parts[3], args, line)
+                        ?? LifeCommandCodec.Decode(author, parts[3], args, line)
+                        ?? throw new FormatException("Unknown command type '" + parts[3] + "'");
                     break;
             }
 

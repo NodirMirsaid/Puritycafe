@@ -1,0 +1,726 @@
+# Вести быта двора [ИГРА], одиночные, сгруппированы по кругам: «Круг года», «Суд и закон», «Двор и гости».
+# Правила — см. 40_court_chains.yaml. Повторяются с откатом (cooldown_years); не называют людей и фактов.
+
+# ================================================================ круг года
+
+- id: ev.c_yule_tales
+  kind: court
+  title_ru: "Песни долгой ночи"
+  text_ru: "Самая длинная ночь года. Певец берёт арфу и спрашивает короля, что петь: старые песни о героях, где мстят и пируют язычники-предки, или стихи о святых, что сложили недавно. {a} морщится при слове «язычники»."
+  actors:
+    - { key: a, role: cleric }
+  trigger:
+    chance_pct: 30
+    cooldown_years: 4
+    conditions:
+      - { kind: season, season: winter }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Старые песни о героях"
+      hint_ru: "Дружина ликует"
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.devout, mode: against }]
+      effects:
+        - { kind: discord, amount: -15 }
+        - { kind: opinion, of: a, amount: -5, years: 2 }
+    - id: b
+      label_ru: "Стихи о святых"
+      hint_ru: "Клир доволен, воины зевают"
+      seals: [{ trait: tr.devout, mode: in }]
+      effects:
+        - { kind: piety, amount: 10 }
+        - { kind: discord, amount: -5 }
+    - id: c
+      label_ru: "Спеть самому"
+      hint_ru: "Король у арфы — запомнится"
+      only_trait: tr.sociable
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.modest, mode: in }]
+      effects:
+        - { kind: discord, amount: -25 }
+        - { kind: prestige, amount: 10 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_harvest_home
+  kind: court
+  title_ru: "Последний сноп"
+  text_ru: "Урожай свезён. Ривы спрашивают, давать ли дворне и держателям королевских земель обычный осенний пир — в этом году хлеб уродился скупо. {a} советует сберечь зерно до весны."
+  actors:
+    - { key: a, role: courtier, trait: tr.miserly }
+  trigger:
+    chance_pct: 30
+    cooldown_years: 5
+    conditions:
+      - { kind: season, season: autumn }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Пир, как велит обычай"
+      hint_ru: "Люди помнят хозяина"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      effects:
+        - { kind: gold, amount: -20 }
+        - { kind: county_modifier, county: capital, modifier: control, amount: 3, months: 12 }
+    - id: b
+      label_ru: "Сберечь зерно"
+      hint_ru: "Весна будет сытнее"
+      seals: [{ trait: tr.miserly, mode: in }, { trait: tr.industrious, mode: in }]
+      effects:
+        - { kind: gold, amount: 10 }
+        - { kind: opinion, of: a, amount: 10, years: 3 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_lent_fast
+  kind: court
+  title_ru: "Великий пост"
+  text_ru: "Пост. {a} напоминает: король должен подавать пример — хлеб, вода и молитва. Но весной собирают фирд, и тэны ворчат, что голодный король — злой король."
+  actors:
+    - { key: a, role: bishop }
+  trigger:
+    chance_pct: 25
+    cooldown_years: 4
+    conditions:
+      - { kind: season, season: spring }
+  expires_days: 20
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Держать строгий пост"
+      hint_ru: "Пример всему двору"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.doubter, mode: against }]
+      effects:
+        - { kind: piety, amount: 25 }
+        - { kind: health, amount: -3 }
+    - id: b
+      label_ru: "Поститься, как все, без лишней строгости"
+      hint_ru: "Мера"
+      seals: [{ trait: tr.modest, mode: in }]
+      effects:
+        - { kind: piety, amount: 10 }
+    - id: c
+      label_ru: "Взять разрешение епископа: война не ждёт"
+      hint_ru: "Епископ недоволен"
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      effects:
+        - { kind: piety, amount: -10 }
+        - { kind: opinion, of: a, amount: -10, years: 3 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_easter_gifts
+  kind: court
+  title_ru: "Пасхальные дары"
+  text_ru: "На Пасху элдормены съезжаются ко двору с дарами. {a} привёз меньше всех — пару кубков и коня, уже немолодого. В зале смеются. {a} краснеет: говорит, что шир разорён."
+  actors:
+    - { key: a, role: ealdorman }
+  trigger:
+    chance_pct: 20
+    cooldown_years: 6
+    conditions:
+      - { kind: season, season: spring }
+  expires_days: 10
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Принять дар как лучший"
+      hint_ru: "Унижение превратится в честь"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: 2, class: long, reason_ru: "Король принял мой скудный дар как лучший" }
+    - id: b
+      label_ru: "Спросить при всех, почему шир разорён"
+      hint_ru: "Правда — может, неприятная"
+      seals: [{ trait: tr.straight, mode: in }]
+      effects:
+        - { kind: county_modifier, county: scope, modifier: control, amount: 2, months: 12 }
+        - { kind: opinion, of: a, amount: -5, years: 2 }
+    - id: c
+      label_ru: "Посмеяться вместе с залом"
+      hint_ru: "Обида запомнится"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.clement, mode: against }]
+      effects:
+        - { kind: prestige, amount: 5 }
+        - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король смеялся над моим даром на Пасху" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_lost_hawk
+  kind: court
+  title_ru: "Улетел сокол"
+  text_ru: "Лучший сокол короля не вернулся на перчатку и скрылся за лесом. Сокольничий стоит перед вами белый как мел: за такую птицу платят как за доброго коня. {a} шепчет, что тот напился накануне."
+  actors:
+    - { key: a, role: courtier }
+  trigger:
+    chance_pct: 15
+    cooldown_years: 6
+    conditions:
+      - { kind: season, season: summer }
+  expires_days: 10
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Простить: птица вольна"
+      hint_ru: "Слуга будет служить вдвое"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.meek, mode: in }]
+      effects:
+        - { kind: discord, amount: -5 }
+    - id: b
+      label_ru: "Высечь сокольничего"
+      hint_ru: "Порядок в хозяйстве"
+      seals: [{ trait: tr.irascible, mode: in }, { trait: tr.clement, mode: against }]
+      effects:
+        - { kind: discord, amount: -10 }
+        - { kind: trait_xp, trait: tr.irascible, amount: 5 }
+    - id: c
+      label_ru: "Всем двором искать птицу"
+      hint_ru: "Охота превратится в праздник"
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.industrious, mode: in }]
+      effects:
+        - { kind: discord, amount: -15 }
+        - { kind: gold, amount: -5 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+# ================================================================ суд и закон
+
+- id: ev.c_widow_plea
+  kind: court
+  title_ru: "Вдова у ворот"
+  text_ru: "Вдова свободного держателя пришла с детьми: после смерти мужа {a} забрал её надел, говоря, что земля была его, а не мужа. Грамоты у неё нет, только соседи-свидетели. {a} — ваш верный тэн."
+  actors:
+    - { key: a, role: thegn, min_age: 18 }
+  trigger:
+    chance_pct: 4
+    cooldown_years: 8
+    conditions:
+      - { kind: at_peace }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Созвать соседей и решить по их клятвам"
+      hint_ru: "Суд по обычаю"
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.sly, mode: against }]
+      effects:
+        - { kind: county_modifier, county: scope, modifier: control, amount: 3, months: 24 }
+        - { kind: opinion, of: a, amount: -10, years: 5 }
+    - id: b
+      label_ru: "Вернуть ей землю без суда"
+      hint_ru: "Милость к слабому; тэн обижен"
+      seals: [{ trait: tr.clement, mode: in }]
+      effects:
+        - { kind: piety, amount: 10 }
+        - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король отнял у меня землю по слову вдовы" }
+    - id: c
+      label_ru: "Оставить землю тэну"
+      hint_ru: "Верный человек дороже"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.straight, mode: against }]
+      effects:
+        - { kind: opinion, of: a, amount: 15, years: 5 }
+        - { kind: piety, amount: -15 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_ordeal
+  kind: court
+  title_ru: "Испытание котлом"
+  text_ru: "Свободного обвиняют в краже коня. Свидетелей нет, и он требует испытания: достать камень из кипящего котла, а через три дня показать руку священнику. {a} готов освятить воду. Вы верите в Божий суд?"
+  actors:
+    - { key: a, role: cleric }
+  trigger:
+    chance_pct: 4
+    cooldown_years: 8
+    conditions:
+      - { kind: at_peace }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Пусть Бог рассудит"
+      hint_ru: "Обычай и вера"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.doubter, mode: against }]
+      effects:
+        - { kind: piety, amount: 10 }
+    - id: b
+      label_ru: "Искать свидетелей ещё неделю"
+      hint_ru: "Земной суд прежде небесного"
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.industrious, mode: in }]
+      effects:
+        - { kind: county_modifier, county: scope, modifier: control, amount: 2, months: 12 }
+        - { kind: opinion, of: a, amount: -5, years: 2 }
+    - id: c
+      label_ru: "Отпустить его без испытания"
+      hint_ru: "Милость — или поблажка вору"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.pitiless, mode: against }]
+      effects:
+        - { kind: discord, amount: -5 }
+        - { kind: county_modifier, county: scope, modifier: control, amount: -2, months: 12 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; испытание котлом (ceac) знают уже законы Ине; раскалённое железо в английских законах — лишь с X в. (Этельстан), поэтому взят котёл" }
+
+- id: ev.c_thief_at_court
+  kind: court
+  title_ru: "Серебряная чаша"
+  text_ru: "Из королевского зала пропала серебряная чаша. Её нашли в узле у слуги — юноши, что служит при дворе с детства. Он плачет и говорит, что мать больна, а лекарь просит серебра. {a} требует наказать по закону."
+  actors:
+    - { key: a, role: courtier, trait: tr.pitiless }
+  trigger:
+    chance_pct: 3
+    cooldown_years: 10
+    conditions:
+      - { kind: at_peace }
+  expires_days: 10
+  default_option: b
+  options:
+    - id: a
+      label_ru: "По закону: возмещение вдвое и плеть"
+      hint_ru: "Закон один для всех"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      effects:
+        - { kind: opinion, of: a, amount: 10, years: 3 }
+        - { kind: trait_xp, trait: tr.pitiless, amount: 5 }
+    - id: b
+      label_ru: "Простить и дать серебра на лекаря"
+      hint_ru: "Милосердие; кто-то сочтёт слабостью"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.openhanded, mode: in }]
+      effects:
+        - { kind: gold, amount: -5 }
+        - { kind: piety, amount: 10 }
+        - { kind: opinion, of: a, amount: -5, years: 2 }
+    - id: c
+      label_ru: "Прогнать со двора без наказания"
+      hint_ru: "Ни милости, ни крови"
+      seals: [{ trait: tr.meek, mode: in }]
+      effects:
+        - { kind: discord, amount: 5 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; слуга безымянный, не персонаж" }
+
+- id: ev.c_manumission
+  kind: court
+  title_ru: "Отпущенные у алтаря"
+  text_ru: "{a} тяжело болен и хочет перед смертью отпустить на волю своих рабов у алтаря, за спасение души. Он просит короля быть свидетелем, чтобы наследники не оспорили. Наследники уже хмурятся."
+  actors:
+    - { key: a, role: thegn, min_age: 45 }
+  trigger:
+    chance_pct: 3
+    cooldown_years: 10
+    conditions:
+      - { kind: at_peace }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Засвидетельствовать отпуск"
+      hint_ru: "Доброе дело — и недовольные наследники"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.clement, mode: in }]
+      effects:
+        - { kind: piety, amount: 20 }
+        - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "Король был свидетелем моего доброго дела" }
+    - id: b
+      label_ru: "Отказать: это дело семьи"
+      hint_ru: "Наследники довольны"
+      seals: [{ trait: tr.miserly, mode: in }, { trait: tr.devout, mode: against }]
+      effects:
+        - { kind: piety, amount: -10 }
+        - { kind: memory, holder: a, subject: player, valence: -1, class: short, reason_ru: "Король не захотел быть свидетелем" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; отпуск рабов на волю у алтаря — практика, записанная в евангелиариях X в." }
+
+- id: ev.c_bookland
+  kind: court
+  title_ru: "Земля по грамоте"
+  text_ru: "{a} просит превратить его надел в землю по грамоте: тогда он сможет завещать её кому захочет, а не только по обычаю рода. За это он предлагает серебро и верную службу. Но каждая такая грамота уменьшает королевскую власть над землёй."
+  actors:
+    - { key: a, role: thegn, min_age: 25 }
+  trigger:
+    chance_pct: 4
+    cooldown_years: 8
+    conditions:
+      - { kind: at_peace }
+  expires_days: 30
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Дать грамоту за серебро"
+      hint_ru: "Казна полнее; тэн свободнее"
+      seals: [{ trait: tr.openhanded, mode: in }]
+      effects:
+        - { kind: gold, amount: 30 }
+        - { kind: opinion, of: a, amount: 20, years: 10 }
+    - id: b
+      label_ru: "Дать грамоту — с условием службы в фирде и починки бургов"
+      hint_ru: "Земля за службу"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.industrious, mode: in }]
+      effects:
+        - { kind: gold, amount: 15 }
+        - { kind: hook, holder: player, over: a, strength: weak, reason_ru: "Условия его грамоты" }
+    - id: c
+      label_ru: "Отказать"
+      hint_ru: "Земля короля — короля"
+      seals: [{ trait: tr.miserly, mode: in }, { trait: tr.openhanded, mode: against }]
+      effects:
+        - { kind: opinion, of: a, amount: -15, years: 5 }
+  claims:
+    - field: text_ru
+      value: "Земля по грамоте (bookland) свободно завещалась; пожалования IX в. обычно сохраняли повинности фирда, мостов и крепостей"
+      reliability: A
+      sources:
+        - { src: src.abels1998, locus: "гл. 1 [проверить]" }
+        - { src: src.sawyer1968, locus: "введение" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА] быт эпохи" }
+
+# ================================================================ двор и гости
+
+- id: ev.c_relic_seller
+  kind: court
+  title_ru: "Мощи из-за моря"
+  text_ru: "Странствующий клирик просит принять его: в ларце у него зуб святого мученика и лоскут его плаща, привезённые будто бы из Рима. Цена высока. {a} шепчет, что такие ларцы продают на каждом торге."
+  actors:
+    - { key: a, role: cleric, trait: tr.doubter }
+  trigger:
+    chance_pct: 3
+    cooldown_years: 10
+    conditions:
+      - { kind: at_peace }
+  expires_days: 10
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Купить и поставить в церкви"
+      hint_ru: "Вера не торгуется"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.doubter, mode: against }]
+      effects:
+        - { kind: gold, amount: -40 }
+        - { kind: piety, amount: 30 }
+    - id: b
+      label_ru: "Отослать к епископу на проверку"
+      hint_ru: "Пусть знающие решат"
+      seals: [{ trait: tr.modest, mode: in }]
+      effects:
+        - { kind: piety, amount: 5 }
+    - id: c
+      label_ru: "Выгнать обманщика"
+      hint_ru: "Здравый смысл; благочестивые поморщатся"
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      effects:
+        - { kind: opinion, of: a, amount: 10, years: 3 }
+        - { kind: piety, amount: -5 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; клирик безымянный" }
+
+- id: ev.c_frisian_merchant
+  kind: court
+  title_ru: "Купец с вином"
+  text_ru: "Фризский купец привёз вино, тонкое сукно и жернова. Он просит королевской защиты на дорогах и снижения пошлины в бурге: тогда приедут и другие. {a} напоминает, что пошлина кормит гарнизон."
+  actors:
+    - { key: a, role: courtier }
+  trigger:
+    chance_pct: 4
+    cooldown_years: 6
+    conditions:
+      - { kind: at_peace }
+      - { kind: season, season: summer }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Дать защиту и снизить пошлину"
+      hint_ru: "Торг растёт"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.sociable, mode: in }]
+      effects:
+        - { kind: county_modifier, county: capital, modifier: development, amount: 3, months: 60 }
+        - { kind: gold, amount: -10 }
+    - id: b
+      label_ru: "Защиту — да, пошлину — нет"
+      hint_ru: "Казна прежде торга"
+      seals: [{ trait: tr.miserly, mode: in }]
+      effects:
+        - { kind: gold, amount: 10 }
+    - id: c
+      label_ru: "Купить всё вино для двора"
+      hint_ru: "Пир на весь год"
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.miserly, mode: against }]
+      effects:
+        - { kind: gold, amount: -30 }
+        - { kind: discord, amount: -15 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; купец безымянный, торговля с Фрисландией — черта эпохи" }
+
+- id: ev.c_envoy_insult
+  kind: court
+  title_ru: "Дерзкий посол"
+  text_ru: "Посол соседнего двора, поклонившись едва-едва, передаёт: его господин удивлён, что король до сих пор не прислал положенных даров. Тэны хватаются за мечи. {a} смотрит на вас — ждёт знака."
+  actors:
+    - { key: a, role: thegn, trait: tr.irascible }
+  trigger:
+    chance_pct: 3
+    cooldown_years: 8
+    conditions:
+      - { kind: at_peace }
+  expires_days: 7
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Выгнать посла без ответа"
+      hint_ru: "Гордость короля"
+      seals: [{ trait: tr.irascible, mode: in }, { trait: tr.haughty, mode: in }]
+      effects:
+        - { kind: prestige, amount: 15 }
+        - { kind: opinion, of: a, amount: 10, years: 3 }
+    - id: b
+      label_ru: "Ответить вежливо и с усмешкой"
+      hint_ru: "Слово острее меча"
+      seals: [{ trait: tr.meek, mode: in }, { trait: tr.irascible, mode: against }]
+      effects:
+        - { kind: prestige, amount: 5 }
+        - { kind: discord, amount: 5 }
+    - id: c
+      label_ru: "Послать дары: мир дороже гордости"
+      hint_ru: "Тэны недовольны"
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: gold, amount: -25 }
+        - { kind: opinion, of: a, amount: -10, years: 3 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; посол и его господин не названы" }
+
+- id: ev.c_homesick_hostage
+  kind: court
+  title_ru: "Тоска заложника"
+  text_ru: "{a} живёт при вашем дворе заложником за верность своего рода. Он перестал есть и по ночам смотрит на дорогу домой. Слуги говорят — заболеет. Умерший заложник — позор хозяину."
+  actors:
+    - { key: a, role: guest, max_age: 20 }
+  trigger:
+    chance_pct: 5
+    cooldown_years: 6
+    conditions:
+      - { kind: at_peace }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Взять его с собой на охоту, как сына"
+      hint_ru: "Тепло вместо стражи"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.sociable, mode: in }]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "Король обращался со мной как с сыном, когда я был заложником" }
+    - id: b
+      label_ru: "Позволить послать весть домой"
+      hint_ru: "Малая милость"
+      seals: [{ trait: tr.meek, mode: in }]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: 1, class: long, reason_ru: "Король позволил мне писать домой" }
+    - id: c
+      label_ru: "Удвоить стражу"
+      hint_ru: "Заложник есть заложник"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -2, class: eternal, reason_ru: "Король держал меня как пленника" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_old_companion
+  kind: court
+  title_ru: "Старый товарищ"
+  text_ru: "{a} служит вам с юности. Его рука уже не держит щит, глаза плохо видят. Он просит отпустить его доживать в поместье у церкви — и стыдится просить. Дружина смотрит, как король платит за верность."
+  actors:
+    - { key: a, role: thegn, min_age: 55 }
+  trigger:
+    chance_pct: 4
+    cooldown_years: 8
+    conditions:
+      - { kind: at_peace }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Дать поместье и место за столом в праздники"
+      hint_ru: "Молодые запомнят"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.clement, mode: in }]
+      effects:
+        - { kind: gold, amount: -25 }
+        - { kind: memory, holder: a, subject: player, valence: 3, class: eternal, reason_ru: "Король не забыл моей службы" }
+        - { kind: prestige, amount: 10 }
+    - id: b
+      label_ru: "Оставить при дворе советником"
+      hint_ru: "Опыт ещё пригодится"
+      seals: [{ trait: tr.industrious, mode: in }]
+      effects:
+        - { kind: thread, with: a, arc: liegeman, tension: 15 }
+    - id: c
+      label_ru: "Отпустить без награды: он получал своё всю жизнь"
+      hint_ru: "Дружина запомнит"
+      seals: [{ trait: tr.miserly, mode: in }, { trait: tr.openhanded, mode: against }]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -2, class: eternal, reason_ru: "Король отпустил меня ни с чем после сорока лет службы" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_mocking_verse
+  kind: court
+  title_ru: "Насмешливая песня"
+  text_ru: "По двору ходит песенка о короле — смешная и злая: про то, как он медлил в последнем походе. Сочинил её, говорят, {a}. Её поют даже конюхи."
+  actors:
+    - { key: a, role: courtier, trait: tr.sociable }
+  trigger:
+    chance_pct: 3
+    cooldown_years: 10
+    conditions:
+      - { kind: integrity_below, amount: 40 }
+  expires_days: 15
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Наказать сочинителя"
+      hint_ru: "Песня утихнет — или станет громче"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.irascible, mode: in }]
+      effects:
+        - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король наказал меня за песню" }
+        - { kind: prestige, amount: 5 }
+    - id: b
+      label_ru: "Посмеяться и спеть её вместе со всеми"
+      hint_ru: "Смех короля обезоруживает"
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: discord, amount: -10 }
+        - { kind: prestige, amount: 10 }
+    - id: c
+      label_ru: "Сочинить ответную"
+      hint_ru: "Только для острого языка"
+      only_trait: tr.sly
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.sociable, mode: in }]
+      effects:
+        - { kind: prestige, amount: 15 }
+        - { kind: memory, holder: a, subject: player, valence: -1, class: short, reason_ru: "Король высмеял меня в ответ" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_dream_omen
+  kind: court
+  title_ru: "Сон перед походом"
+  text_ru: "Вам приснилась стая чёрных птиц над вашим залом. Наутро {a} толкует сон: это знак, что надо поститься и молиться, прежде чем выступать. Тэны смеются над снами — но тихо."
+  actors:
+    - { key: a, role: cleric }
+  trigger:
+    chance_pct: 5
+    cooldown_years: 6
+    conditions:
+      - { kind: at_war }
+  expires_days: 10
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Поститься три дня перед выступлением"
+      hint_ru: "Вера ободряет — и задерживает"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.doubter, mode: against }]
+      effects:
+        - { kind: piety, amount: 15 }
+        - { kind: battle_edge, amount: 1, days: 30 }
+    - id: b
+      label_ru: "Сон — это сон"
+      hint_ru: "Без задержки"
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      effects:
+        - { kind: prestige, amount: 5 }
+        - { kind: opinion, of: a, amount: -5, years: 2 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_leech_remedy
+  kind: court
+  title_ru: "Снадобье лекаря"
+  text_ru: "Вы нездоровы. Лекарь принёс отвар из трав и пергамент с заговором: петь над чашей девять раз, а потом выпить. {a} хмурится: заговор пахнет язычеством; лучше мессу и святую воду."
+  actors:
+    - { key: a, role: cleric }
+  trigger:
+    chance_pct: 10
+    cooldown_years: 5
+    conditions:
+      - { kind: ruler_frail, health_at_most: 60, age_at_least: 16 }
+  expires_days: 10
+  default_option: c
+  options:
+    - id: a
+      label_ru: "Пить отвар с заговором"
+      hint_ru: "Старое средство"
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      effects:
+        - { kind: health, amount: 8 }
+        - { kind: piety, amount: -10 }
+    - id: b
+      label_ru: "Только месса и святая вода"
+      hint_ru: "Вера лечит душу"
+      seals: [{ trait: tr.devout, mode: in }]
+      effects:
+        - { kind: piety, amount: 15 }
+        - { kind: discord, amount: -10 }
+    - id: c
+      label_ru: "Отвар без заговора, а над чашей — молитву"
+      hint_ru: "И то, и другое"
+      seals: [{ trait: tr.sly, mode: in }]
+      effects:
+        - { kind: health, amount: 5 }
+  claims:
+    - field: text_ru
+      value: "Древнеанглийские лечебники соединяют травные отвары с заговорами и молитвами"
+      reliability: B
+      sources:
+        - { src: src.blair2005, locus: "гл. 3 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА] быт эпохи" }
+
+- id: ev.c_famine_alms
+  kind: court
+  title_ru: "Голодная весна"
+  text_ru: "Зима съела запасы. У ворот бурга с утра стоят голодные — женщины, старики, дети. {a} говорит: начнёшь раздавать — придут со всего шира. Королевские амбары ещё не пусты."
+  actors:
+    - { key: a, role: courtier }
+  trigger:
+    chance_pct: 4
+    cooldown_years: 8
+    conditions:
+      - { kind: season, season: spring }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Открыть амбары"
+      hint_ru: "Милость короля"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.openhanded, mode: in }]
+      effects:
+        - { kind: gold, amount: -40 }
+        - { kind: piety, amount: 25 }
+        - { kind: county_modifier, county: capital, modifier: control, amount: 5, months: 24 }
+    - id: b
+      label_ru: "Раздавать понемногу, только своим"
+      hint_ru: "Мера и счёт"
+      seals: [{ trait: tr.miserly, mode: in }]
+      effects:
+        - { kind: gold, amount: -10 }
+        - { kind: piety, amount: 5 }
+    - id: c
+      label_ru: "Закрыть ворота"
+      hint_ru: "Амбары целы; память у людей долгая"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against, weight: big }]
+      effects:
+        - { kind: piety, amount: -30 }
+        - { kind: county_modifier, county: capital, modifier: control, amount: -5, months: 36 }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
+
+- id: ev.c_drink_rebuke
+  kind: court
+  title_ru: "Упрёк епископа"
+  text_ru: "После вчерашнего пира {a} просит короля говорить с ним наедине. Он не боится сказать прямо: король пьёт больше, чем подобает, и двор следует за ним. Лицо у вас горит."
+  actors:
+    - { key: a, role: bishop }
+  trigger:
+    chance_pct: 10
+    cooldown_years: 4
+    conditions:
+      - { kind: has_trait, who: player, trait: tr.cope_drinker }
+  expires_days: 10
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Принять упрёк и дать обет воздержания"
+      hint_ru: "Трудный путь"
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.devout, mode: in }]
+      effects:
+        - { kind: remove_trait, who: player, trait: tr.cope_drinker }
+        - { kind: discord, amount: 20 }
+        - { kind: thread, with: a, arc: church, tension: 20 }
+    - id: b
+      label_ru: "Указать епископу на дверь"
+      hint_ru: "Король не мальчик"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      effects:
+        - { kind: thread, with: a, arc: church, tension: -20 }
+        - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король выгнал меня за правду" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; приходит только Пьянице (черта-отдушина)" }

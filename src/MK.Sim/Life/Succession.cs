@@ -198,6 +198,7 @@ namespace MK.Sim.Life
                 throw new ArgumentNullException(nameof(world));
             }
 
+            MK.Sim.Events.ReignRow reign = PlayerControl.ReignAtDeath(world, dead, date);
             bool titled = world.Indexes.TitlesOf(world, dead).Length > 0;
             SuccessionPlan plan = titled || world.Rulers.Contains(dead) ? Preview(world, dead, economy?.Succession) : new SuccessionPlan(dead);
             List<CharacterId> heirs = plan.Heirs;
@@ -354,11 +355,24 @@ namespace MK.Sim.Life
                     UpdatePrimary(world, plan.To[i]);
                 }
             }
+
+            // 17 §7.1: the player's flag follows the main heir (after the primary titles are settled).
+            PlayerControl.HandOver(world, dead, plan, date, log, reign);
         }
 
         // The heirs of the plan by its law and gender law.
         private static void FindHeirs(World world, CharacterId dead, SuccessionPlan plan)
         {
+            if (plan.Law == SuccessionLaw.EldestAdultOfHouse)
+            {
+                CharacterId adult = EldestAdultOfHouse(world, dead, plan.Gender);
+                if (!adult.IsNone)
+                {
+                    plan.Heirs.Add(adult);
+                    return;
+                }
+            }
+
             if (plan.Law == SuccessionLaw.Seniority)
             {
                 CharacterId eldest = EldestOfDynasty(world, dead, plan.Gender);
@@ -488,6 +502,50 @@ namespace MK.Sim.Life
 
             heirs.Add(best);
             return true;
+        }
+
+        /// <summary>Age of majority for «Старший этелинг» (05 §5: совершеннолетие в 16 лет).</summary>
+        public const int AdultAge = 16;
+
+        // «Старший этелинг» [ИГРА]: the eldest adult living member of the house of the dead admitted by the gender law (men first
+        // under male preference); none when the house has no adult. Ordered by birth, then the slot (total order).
+        private static CharacterId EldestAdultOfHouse(World world, CharacterId dead, GenderLaw gender)
+        {
+            HouseId house = world.Characters.Get(dead).House;
+            if (house.IsNone)
+            {
+                return CharacterId.None;
+            }
+
+            CharacterId best = CharacterId.None;
+            foreach (CharacterId id in world.Characters)
+            {
+                ref CharacterRow c = ref world.Characters.Get(id);
+                if (id == dead || c.House != house || !CanInherit(world, id) || !Allowed(world, id, gender) || LifeRules.Age(c, world.Date) < AdultAge)
+                {
+                    continue;
+                }
+
+                if (best.IsNone)
+                {
+                    best = id;
+                    continue;
+                }
+
+                ref CharacterRow b = ref world.Characters.Get(best);
+                if (gender == GenderLaw.MalePreference && c.IsFemale != b.IsFemale)
+                {
+                    best = c.IsFemale ? best : id;
+                    continue;
+                }
+
+                if (c.Birth < b.Birth || (c.Birth == b.Birth && id.Index < best.Index))
+                {
+                    best = id;
+                }
+            }
+
+            return best;
         }
 
         // «Лествица»: the eldest living member of the dynasty admitted by the gender law (men first under male preference).
