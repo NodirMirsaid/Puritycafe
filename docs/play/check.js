@@ -147,12 +147,34 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await clickIn('#sheet-body [data-act=build]:not([disabled])');
   await page.waitForSelector('#window[data-kind=confirm_build]');
   await shot('s4-confirm-build');
-  await clickIn('#window [data-act=build-go]');
+  // Что видит игрок сразу после «Начать стройку» (UAT: «стройку заказываю — не заказывается»): окно закрылось, тост
+  // «Стройка заказана … готово …» поверх листа, казна уменьшилась на задаток, в слоте — стройка с понятным состоянием,
+  // и раз время стоит — подсказка с кнопкой «Пустить время». Касание настоящее (tap), без MK.*-ярлыков.
+  const goldText = () => ev(() => Number((document.querySelector('#hud-gold').textContent.match(/^[\d\s\u00a0]+/) || ['0'])[0].replace(/\D/g, '')));
+  const gold0 = await goldText();
+  await page.tap('#window [data-act=build-go]');
+  await page.waitForTimeout(1200);
+  const seen = await ev(() => {
+    const ts = [...document.querySelectorAll('#toasts .toast')].map((t) => { const r = t.getBoundingClientRect(); const top = document.elementFromPoint(r.left + 24, r.top + r.height / 2); return { text: t.textContent, onTop: !!top && t.contains(top) }; });
+    const body = document.querySelector('#sheet-body');
+    return { win: MK.winOpen, ts, slot: (body.querySelector('.slot--build') || {}).textContent || '', line: (body.querySelector('.buildline') || {}).textContent || '', calling: document.querySelector('#btn-play').classList.contains('is-calling') };
+  });
+  const gold1 = await goldText();
+  results.buildSeen = { gold0, gold1, ...seen };
+  const okToast = seen.ts.find((t) => /Стройка заказана: .+ готово \d+ \S+ \d+/.test(t.text));
+  const pausedHint = seen.ts.find((t) => /Время стоит/.test(t.text) && /Пустить время/.test(t.text));
+  act('build_seen_window_closed', !seen.win);
+  act('build_seen_toast_on_top', !!okToast && okToast.onTop);
+  act('build_seen_gold_drop', gold1 < gold0);
+  act('build_seen_slot_status', /0\/\d+ мес\./.test(seen.slot) && /ждёт 1 \S+/.test(seen.slot) && /готово 1 \S+ \d+/.test(seen.line) && !/waiting|none/i.test(seen.slot + seen.line));
+  act('build_seen_paused_hint', !!pausedHint && seen.calling);
   await closeSheet();
   await ev(() => MK.setRunning(true)); await page.waitForTimeout(1500); await ev(() => MK.setRunning(false));
   await settle();
   const building = await ev(() => MK.st.works.projects.some((p) => p.mine));
   act('build', building);
+  // низ экрана помещается: часы и «До развилки» не уходят за правый край (UAT F2)
+  act('dock_fits', await ev(() => document.querySelector('#clock').getBoundingClientRect().right <= innerWidth + 0.5));
   await ev(() => { MK.map.centerOn('cty.winchester'); MK.map.map.setView({ ppk: 5 }); });
   await page.waitForTimeout(1500);
   await shot('s1-map-scaffold');
@@ -227,6 +249,9 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     raised = await clickIn('#sheet-body [data-act=raise]:not([disabled])');
     if (raised) await shot('sheet-armies-war');
     await closeSheet();
+    // окно «Война!» само предлагает «Созвать знамёна» (его решает settle), и приказ при паузе исполняется сразу —
+    // тогда кнопка в листе уже недоступна, а войско в поле: это тоже «созвал»
+    if (!raised) raised = await ev(() => MK.st.map.armies.some((a) => a.rel === 'mine'));
   }
   act('raise_army', raised);
   await playUntil(() => MK.st.map.armies.some((a) => a.rel === 'mine' && a.state !== 'Mustering'), 120000, 'сбор войска');
@@ -308,7 +333,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await ev(() => MK.openSheet('settings', ''));
   await page.waitForTimeout(900);
   await shot('s18-settings-autopauses');
-  for (let i = 0; i < 3 && !(await ev(() => /Пауза/.test((document.querySelector('#sheet-body [data-act=auto][data-k=year]') || {}).textContent || ''))); i++) await clickIn('#sheet-body [data-act=auto][data-k=year]');
+  for (let i = 0; i < 3 && !(await ev(() => /Остановить время|Пауза/.test((document.querySelector('#sheet-body [data-act=auto][data-k=year]') || {}).textContent || ''))); i++) await clickIn('#sheet-body [data-act=auto][data-k=year]');
   await closeSheet();
   await ev(() => MK.openSheet('ifidie', ''));
   await page.waitForTimeout(900);
