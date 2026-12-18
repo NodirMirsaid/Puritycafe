@@ -325,7 +325,7 @@ internal static class RpReport
         bool okRepeats = repeats == 0 && m.Repeats == 0;
         bool okSilence = silentPct <= 25;
         bool okCourt = courtPerYear >= 1.0 && courtPerYear <= 4.0;
-        bool okRequests = requestsPerYear <= 3.0;
+        bool okRequests = requestsPerYear >= 1.0 && requestsPerYear <= 3.0;
         bool okEliminate = m.Eliminations * 25 <= years + 24;
         bool okBonds = m.BondsFormed > 0;
         bool okSchemes = m.SchemesStarted > 0;
@@ -370,7 +370,7 @@ internal static class RpReport
         }
 
         double y = years <= 0 ? 1 : years;
-        return m.Repeats == 0 && silentPct <= 25 && m.CourtFired / y >= 1.0 && m.CourtFired / y <= 4.0 && m.AiRequests / y <= 3.0
+        return m.Repeats == 0 && silentPct <= 25 && m.CourtFired / y >= 1.0 && m.CourtFired / y <= 4.0 && m.AiRequests / y >= 1.0 && m.AiRequests / y <= 3.0
             && m.Eliminations * 25 <= years + 24 && m.BondsFormed > 0 && m.SchemesStarted > 0;
     }
 }

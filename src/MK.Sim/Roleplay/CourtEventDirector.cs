@@ -137,11 +137,8 @@ namespace MK.Sim.Roleplay
                     dir.LastMainActors.RemoveAt(0);
                 }
 
-                // A petition answered by a «Весть» with the petitioner as main actor.
-                if (w.Roleplay.Petitions.RemoveAll(x => x.Who == actors[0]) > 0)
-                {
-                    w.RpLog.Metrics.AiRequests++;
-                }
+                // A petition answered by a «Весть» with the petitioner as main actor (the request itself was counted when made).
+                w.Roleplay.Petitions.RemoveAll(x => x.Who == actors[0]);
             }
 
             return id;

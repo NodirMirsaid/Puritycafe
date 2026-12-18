@@ -144,9 +144,9 @@ namespace MK.Sim.Roleplay
             }
 
             // Piety and requests to the player.
-            if (!ruler.IsNone && circle.Contains(me) && w.Roleplay.CooldownUntil(me, CharacterId.None, CdAsk) <= w.Date && RequestsThisYear(w) < 3)
+            if (!ruler.IsNone && circle.Contains(me) && w.Roleplay.CooldownUntil(me, CharacterId.None, CdAsk) <= w.Date && RequestsThisYear(w) < 2)
             {
-                int ask = Rp.Clergy(w, me) ? ax[TraitCatalog.Zeal] + 10 : ax[TraitCatalog.Greed] / 2 + (r.PrimaryTitle.IsNone ? 10 : 0);
+                int ask = Rp.Clergy(w, me) ? ax[TraitCatalog.Zeal] + 15 : ax[TraitCatalog.Greed] / 2 + 10 + (r.PrimaryTitle.IsNone ? 10 : 0);
                 Consider(AiMove.Ask, ask, ruler, CharacterId.None);
             }
 
@@ -240,6 +240,9 @@ namespace MK.Sim.Roleplay
                     w.Roleplay.Petitions.Add(new PetitionRow { Who = me, Move = (byte)AiMove.Ask, Until = w.Date.AddDays(180) });
                     w.Roleplay.Petitions.Sort((a, b) => a.Who.CompareTo(b.Who));
                     w.Roleplay.SetCooldown(me, CharacterId.None, CdAsk, w.Date.AddYears(2));
+                    w.RpLog.Metrics.AiRequests++;
+                    bool cleric = Rp.Clergy(w, me);
+                    w.RpLog.Toast(w.Date, "occasion", Rp.NameOf(w, me) + (cleric ? " просит дара для обители" : " просит милости: земли или серебра"), me, cleric ? "gift" : "task");
                     done = true;
                     break;
             }
