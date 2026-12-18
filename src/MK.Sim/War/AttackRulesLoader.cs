@@ -92,6 +92,7 @@ namespace MK.Sim.Balance
             Map al = root.Sub("alert");
             a.RumorSteps = al.Int("rumor_transitions", 1, 20);
             a.SpottedSteps = al.Int("spotted_transitions", 0, a.RumorSteps);
+            a.RumorDays = al.Has("rumor_days") ? al.Int("rumor_days", 0, 60) : 0;
             al.Done();
 
             Map ll = root.Sub("local_levy");

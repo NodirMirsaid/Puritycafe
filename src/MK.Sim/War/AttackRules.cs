@@ -188,6 +188,12 @@ namespace MK.Sim.War
         /// <summary>Steps at which it is «Замечены».</summary>
         public int SpottedSteps { get; set; } = 1;
 
+        /// <summary>
+        /// Days a new raid stays a «Слух» before it can be «Замечены» (play/fix, V-07: a landing next to the realm first comes
+        /// as a rumour); 0 = by distance only.
+        /// </summary>
+        public int RumorDays { get; set; }
+
         // ---- local levy (16 §2.2.5)
 
         /// <summary>Fastest muster of a local levy.</summary>

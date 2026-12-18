@@ -27,6 +27,7 @@ raids:                                   # 16 §2.2.1–§2.2.4
 alert:                                   # 16 §2.6.1: Слух → Замечены → Грабят
   rumor_transitions: 3
   spotted_transitions: 1
+  rumor_days: 5                          # [ИГРА] play/fix V-07: первые 5 дней набег — «Слух», даже если высадился у границы
 
 local_levy:                              # 16 §2.2.5 «Поднять фирд края»
   days_min: 7

@@ -200,12 +200,21 @@ namespace MK.Play
             World w = World;
             o.Obj();
             o.Key("counties").Arr();
-            var burnt = new HashSet<int>();
-            foreach (OpinionMod m in w.Wars.Ext.RaidedLately)
+            // «Гарь» first year, «пепелище» after (16 §1.10, K-04): from the burnt rows of the raids; smoke where a raid pillages now.
+            var burnt = new Dictionary<int, int>();
+            foreach (MK.Sim.War.BurntRow b in w.Wars.Ext.Attack.Burnt)
             {
-                if (m.Until > w.Date && m.Until.Days - w.Date.Days > 365 * 2)
+                if (b.Until >= w.Date)
                 {
-                    burnt.Add(m.Value);
+                    burnt[b.County.Index] = w.Date - b.Since < 365 ? 2 : 1;
+                }
+            }
+
+            foreach (MK.Sim.War.RaidRow r in w.Wars.Ext.Raids)
+            {
+                if ((r.Phase == MK.Sim.War.RaidPhase.Pillaging || r.Phase == MK.Sim.War.RaidPhase.Packing) && !r.Target.IsNone)
+                {
+                    burnt[r.Target.Index] = 3;
                 }
             }
 
@@ -227,9 +236,9 @@ namespace MK.Play
                     o.Key("siege").Obj().Prop("p", cw.SiegeProgress, 2).Prop("fork", cw.ForkReached && !cw.ForkResolved).Prop("mine", cw.Besieger == Player).Prop("by", RealmKey(cw.Besieger)).End();
                 }
 
-                if (burnt.Contains(c.Index))
+                if (burnt.TryGetValue(c.Index, out int stage))
                 {
-                    o.Prop("burnt", true);
+                    o.Prop("burnt", stage >= 2).Prop("ashes", stage == 1).Prop("pillage", stage == 3);
                 }
 
                 o.End();

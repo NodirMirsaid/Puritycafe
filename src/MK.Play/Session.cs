@@ -138,6 +138,7 @@ namespace MK.Play
             {
                 Mode = options.Mode == "free" ? HistoryMode.Free : HistoryMode.Chronicle,
                 HistoricalDeaths = options.Mode != "free",
+                PlayerHistoricalDeath = options.Mode != "free",
             };
             var sim = new Simulation(lw.World, balance, new LifeSettings(demography, lifeOptions, lw.Life));
             var handover = new PlayerSuccession(player);

@@ -30,6 +30,10 @@ realm:
   government_default: feudal            # 11 §4.2: Англия — феодальный уклад
   government_by_faith:
     - { faith: norse, government: tribal, source: "11 §4.2: Скандинавия 867 — Племенной" }
+  government_by_culture:                # play/fix [ИГРА]: бриттские королевства — Племенной уклад, их можно «Покорить» (V-12)
+    - { culture: welsh, government: tribal, source: "Asser, «Жизнь короля Альфреда» гл. 80 (валлийские короли ищут покровительства Альфреда); W. Davies, Wales in the Early Middle Ages (1982)" }
+    - { culture: cornish, government: tribal, source: "W. Davies, Wales in the Early Middle Ages (1982)" }
+    - { culture: cumbric, government: tribal, source: "W. Davies, Wales in the Early Middle Ages (1982)" }
   treasury_months:                      # 11 §10.4: казна в МД12 — середина коридора (Г 6–18, Гц 6–15, К 4–12, И 3–10)
     count: 12
     duke: 10

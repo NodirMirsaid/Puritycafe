@@ -31,6 +31,12 @@ namespace MK.Sim.Life
         /// <summary>Option «исторические смерти от болезней и старости» (12 §1.6.3); honoured in «Летопись» only; off by default.</summary>
         public bool HistoricalDeaths { get; set; }
 
+        /// <summary>
+        /// play/fix (17 §3.4, §7): with historical deaths on, the player's own character also dies on the historical day
+        /// (Этельред I in April 871 — the realm passes to Альфред); off by default, so AI-only runs are unchanged.
+        /// </summary>
+        public bool PlayerHistoricalDeath { get; set; }
+
         /// <summary>Effective switch of historical births (forced off in <see cref="HistoryMode.Off"/>).</summary>
         public bool HistoricalBirthsEnabled => Mode != HistoryMode.Off && (HistoricalBirths ?? true);
 

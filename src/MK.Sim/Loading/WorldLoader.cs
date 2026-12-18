@@ -1279,9 +1279,10 @@ namespace MK.Sim.Loading
                     ref RulerRow r = ref _w.Rulers.Get(id);
                     ref CharacterRow c = ref _w.Characters.Get(id);
                     string faith = c.Faith == 0 ? string.Empty : ReferenceData.Faiths[c.Faith - 1];
+                    string culture = c.Culture == 0 || c.Culture > ReferenceData.Cultures.Count ? string.Empty : ReferenceData.Cultures[c.Culture - 1];
                     try
                     {
-                        r.Government = (byte)_balance.GovernmentIndex(_start.GovernmentFor(faith));
+                        r.Government = (byte)_balance.GovernmentIndex(_start.GovernmentFor(faith, culture));
                     }
                     catch (KeyNotFoundException ex)
                     {

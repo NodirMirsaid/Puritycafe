@@ -46,6 +46,9 @@ namespace MK.Sim.Balance
         /// <summary>Ruler faith → government (first match wins).</summary>
         public IReadOnlyList<KeyValuePair<string, string>> GovernmentByFaith { get; set; } = Array.Empty<KeyValuePair<string, string>>();
 
+        /// <summary>Government by culture (play/fix: the British kingdoms of Wales, Cornwall and Strathclyde); after the faith rule.</summary>
+        public IReadOnlyList<KeyValuePair<string, string>> GovernmentByCulture { get; set; } = Array.Empty<KeyValuePair<string, string>>();
+
         /// <summary>Starting treasury in months of day-0 net income (МД12 proxy), by tier (index 0 = landless, 1..4 = count..emperor).</summary>
         public int[] TreasuryMonths { get; set; } = new int[5];
 
@@ -119,13 +122,24 @@ namespace MK.Sim.Balance
         }
 
         /// <summary>Government ID for a ruler of <paramref name="faith"/>.</summary>
-        public string GovernmentFor(string? faith)
+        public string GovernmentFor(string? faith) => GovernmentFor(faith, null);
+
+        /// <summary>Government ID for a ruler of <paramref name="faith"/> and <paramref name="culture"/> (faith first, then culture).</summary>
+        public string GovernmentFor(string? faith, string? culture)
         {
             for (int i = 0; i < GovernmentByFaith.Count; i++)
             {
                 if (string.Equals(GovernmentByFaith[i].Key, faith, StringComparison.Ordinal))
                 {
                     return GovernmentByFaith[i].Value;
+                }
+            }
+
+            for (int i = 0; i < GovernmentByCulture.Count; i++)
+            {
+                if (string.Equals(GovernmentByCulture[i].Key, culture, StringComparison.Ordinal))
+                {
+                    return GovernmentByCulture[i].Value;
                 }
             }
 
@@ -236,6 +250,18 @@ namespace MK.Sim.Balance
             }
 
             r.GovernmentByFaith = govs;
+            var byCulture = new List<KeyValuePair<string, string>>();
+            if (realm.Has("government_by_culture"))
+            {
+                foreach (Map m in realm.List("government_by_culture"))
+                {
+                    byCulture.Add(new KeyValuePair<string, string>(m.Str("culture"), m.Str("government")));
+                    m.Str("source");
+                    m.Done();
+                }
+            }
+
+            r.GovernmentByCulture = byCulture;
             r.TreasuryMonths = TierIntArray(realm.Sub("treasury_months"));
             string regiment = realm.Str("retinue_regiment");
             int kind = Array.IndexOf(RegimentKeys, regiment);

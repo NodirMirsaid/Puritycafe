@@ -250,16 +250,16 @@ namespace MK.Sim.War
                 Battles.AttackModifiers(world, _rules, b.War, b.County, _sa, _sd, false, ref aAdv, ref dAdv);
                 int phase = (int)b.Phase;
 
-                // A side with no manual player (the AI, or a player on «Автобой»), and every side once «auto» was played,
-                // plays the best card of its hand; a manual player who did not choose plays none.
+                // A side that did not choose a card by the end of the phase plays the best card of its hand (play/fix: the
+                // commander acts for a player who let the phase pass; only the first phase pauses the game).
                 sbyte c0 = b.Card(true, phase);
-                if (c0 == AutoCard || (c0 == NoCard && (rush || !HasManualPlayer(world, _sa))))
+                if (c0 == AutoCard || c0 == NoCard)
                 {
                     b.SetCard(true, phase, AiCard(world, b, true, phase));
                 }
 
                 sbyte c1 = b.Card(false, phase);
-                if (c1 == AutoCard || (c1 == NoCard && (rush || !HasManualPlayer(world, _sd))))
+                if (c1 == AutoCard || c1 == NoCard)
                 {
                     b.SetCard(false, phase, AiCard(world, b, false, phase));
                 }
@@ -335,7 +335,7 @@ namespace MK.Sim.War
         private void Finish(World world, in PhasedBattleRow b, int aAdv, int dAdv, Fx pa, Fx pd, Fx chance, bool attackerWon, List<CharacterId> deaths, Fx extra)
         {
             var rng = Rng.For(world.Seed, Battles.StreamBattle, (ulong)b.Id, b.County.Packed, (ulong)world.Date.Days + 1);
-            Battles.Resolve(world, Bal, _rules, b.War.IsNone || world.Wars.Wars.Contains(b.War) ? b.War : WarId.None, b.County, _sa, _sd, b.AttackerSide, aAdv, dAdv, pa, pd, chance, attackerWon, 0, false, ref rng, deaths, extra);
+            Battles.Resolve(world, Bal, _rules, b.War.IsNone || world.Wars.Wars.Contains(b.War) ? b.War : WarId.None, b.County, _sa, _sd, b.AttackerSide, aAdv, dAdv, pa, pd, chance, attackerWon, 0, false, ref rng, deaths, extra, true);
         }
 
         /// <summary>

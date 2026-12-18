@@ -272,7 +272,9 @@ namespace MK.Sim.War
                 Fx w;
                 if (year >= n.From && year <= n.Until)
                 {
-                    w = Atk.NodeWeight;
+                    // play/fix [ИГРА]: in the last year of a camp of several years the host is already leaving it — half the
+                    // extra weight, so the next camp of the chronicle (Тетфорд 869–870 → Рединг 870–871) draws it on.
+                    w = year == n.Until && n.From < n.Until ? Fx.One + ((Atk.NodeWeight - Fx.One) * Fx.Half) : Atk.NodeWeight;
                 }
                 else if (year > n.Until && year <= n.Until + Atk.NodeWindowYears)
                 {
@@ -299,6 +301,56 @@ namespace MK.Sim.War
             return PaidBefore(world, world.Wars.Ext.Attack.BoughtPeace, realm, leader) >= Atk.PeacesBeforeDiscount;
         }
 
+        // play/fix [ИГРА] (ASC 876 [A]: the host swore peace and broke it): in the Chronicle a war truce does not hold against
+        // the realm whose camp of the chronicle begins this year; peace bought with silver (Danegeld, «Мир с войском») still does.
+        /// <summary>dbg</summary>
+        public static readonly List<string> Dbg = new List<string>();
+
+        private bool CampBreaksTruce(World world, CharacterId leader, CharacterId realm)
+        {
+            if (!world.Wars.ChronicleMode)
+            {
+                return false;
+            }
+
+            List<DanegeldRecord> bought = world.Wars.Ext.Attack.BoughtPeace;
+            for (int i = 0; i < bought.Count; i++)
+            {
+                if (bought[i].Payer == realm && bought[i].Raider == leader && bought[i].Until > world.Date)
+                {
+                    return false;
+                }
+            }
+
+            List<DanegeldRecord> paid = world.Wars.Ext.Danegeld;
+            for (int i = 0; i < paid.Count; i++)
+            {
+                if (paid[i].Payer == realm && paid[i].Raider == leader && paid[i].Until > world.Date)
+                {
+                    return false;
+                }
+            }
+
+            EnsureNodes(world);
+            int year = world.Date.Year;
+            for (int i = 0; i < Atk.Nodes.Count; i++)
+            {
+                CountyId c = _nodeCounties[i];
+                if (Atk.Nodes[i].From != year || c.IsNone)
+                {
+                    continue;
+                }
+
+                CharacterId h = WarQueries.CountyHolder(world, c);
+                if (!h.IsNone && WarQueries.TopLiege(world, h) == realm)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         // The prey of the season (16 §2.8.2 [ИГРА]): Σ loot within reach × S_h / (S_h + S_t) × the camps' weight × ±10 %.
         private void ChooseHostTarget(World world)
         {
@@ -314,7 +366,8 @@ namespace MK.Sim.War
             for (int i = 0; i < _leaders.Count; i++)
             {
                 CharacterId t = _leaders[i];
-                if (t == leader || WarQueries.InRealmOf(world, t, leader) || world.Wars.HasTruce(leader, t, world.Date))
+                Dbg.Add(world.Date + " cand " + t.Packed + " truce=" + world.Wars.HasTruce(leader, t, world.Date) + " breaks=" + CampBreaksTruce(world, leader, t));
+                if (t == leader || WarQueries.InRealmOf(world, t, leader) || (world.Wars.HasTruce(leader, t, world.Date) && !CampBreaksTruce(world, leader, t)))
                 {
                     continue;
                 }
@@ -350,6 +403,7 @@ namespace MK.Sim.War
                 Rng rng = Rng.For(world.Seed, StreamHost, world.Date.Days.ToUlong(), t.Packed);
                 Fx jitter = Fx.FromRatio(9, 10) + (rng.NextFx01() * Fx.FromRatio(2, 10));
                 Fx value = loot * odds * weight * jitter;
+                Dbg.Add("   loot=" + loot + " odds=" + odds + " w=" + weight + " v=" + value);
                 if (DiscountedRealm(world, leader, t))
                 {
                     // A realm that bought peace three times is worth half for the discount years ([ИГРА]).

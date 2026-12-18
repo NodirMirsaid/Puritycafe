@@ -496,6 +496,10 @@ namespace MK.Sim.War
                 CharacterId victim = AttackQueries.Victim(world, r);
                 int d = victim.IsNone ? int.MaxValue : HopsToRealm(world, world.Armies.Get(r.Army).Location, victim, Atk.RumorSteps);
                 s = d <= Atk.SpottedSteps ? AlertStage.Spotted : d <= Atk.RumorSteps ? AlertStage.Rumor : AlertStage.None;
+                if (s == AlertStage.Spotted && world.Date - r.Began < Atk.RumorDays)
+                {
+                    s = AlertStage.Rumor;
+                }
             }
 
             if (s > r.Stage && s != AlertStage.Pillaging)

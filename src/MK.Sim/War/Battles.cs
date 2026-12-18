@@ -406,6 +406,9 @@ namespace MK.Sim.War
             return false;
         }
 
+        /// <summary>[ИГРА] Winner losses are at most this share of the loser's losses (play/fix).</summary>
+        public static readonly Fx WinnerLossCapOfLoser = Fx.One;
+
         /// <summary>
         /// Applies the outcome of a battle (05 §14.6): casualties with pursuit (<paramref name="extraLoserLoss"/> added to the
         /// loser's share, e.g. a retreat in the melee), destroyed remnants, fates of knights and commanders, war score (when
@@ -413,6 +416,14 @@ namespace MK.Sim.War
         /// returns the report.
         /// </summary>
         public static BattleReport Resolve(World world, BalanceTables balance, WarRules rules, WarId war, CountyId county, BattleSide a, BattleSide d, WarSide attackerSide, int aAdv, int dAdv, Fx pa, Fx pd, Fx chance, bool attackerWon, int days, bool river, ref Rng rng, List<CharacterId> deaths, Fx extraLoserLoss)
+            => Resolve(world, balance, rules, war, county, a, d, attackerSide, aAdv, dAdv, pa, pd, chance, attackerWon, days, river, ref rng, deaths, extraLoserLoss, false);
+
+        /// <summary>
+        /// <see cref="Resolve(World, BalanceTables, WarRules, WarId, CountyId, BattleSide, BattleSide, WarSide, int, int, Fx, Fx, Fx, bool, int, bool, ref Rng, List{CharacterId}, Fx)"/>;
+        /// <paramref name="capWinner"/>: the winner loses at most <see cref="WinnerLossCapOfLoser"/> of the loser's losses (battles by
+        /// phases, where the player reads the numbers; play/fix).
+        /// </summary>
+        public static BattleReport Resolve(World world, BalanceTables balance, WarRules rules, WarId war, CountyId county, BattleSide a, BattleSide d, WarSide attackerSide, int aAdv, int dAdv, Fx pa, Fx pd, Fx chance, bool attackerWon, int days, bool river, ref Rng rng, List<CharacterId> deaths, Fx extraLoserLoss, bool capWinner)
         {
             if (world is null || balance is null || rules is null || a is null || d is null || deaths is null)
             {
@@ -441,6 +452,14 @@ namespace MK.Sim.War
             // remnant does not bleed 8–20 % of itself).
             winnerShare = Fx.Min(winnerShare, Fx.FromRatio(loser.Men, Math.Max(1, winner.Men)));
             int loserLosses = Casualties(world, rules, loser, loserShare, true);
+
+            // [ИГРА] play/fix: in a battle by phases the winner never bleeds more than WinnerLossCapOfLoser of what the beaten
+            // side lost (a large host that wins does not lose 2–3 times the men of the routed band).
+            if (capWinner)
+            {
+                winnerShare = Fx.Min(winnerShare, Fx.FromRatio(loserLosses, Math.Max(1, winner.Men)) * WinnerLossCapOfLoser);
+            }
+
             int winnerLosses = Casualties(world, rules, winner, winnerShare, true);
             loserLosses += DestroyRemnants(world, rules, loser, winner.Men - winnerLosses);
 
