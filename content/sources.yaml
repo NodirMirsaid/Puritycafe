@@ -1529,3 +1529,53 @@
   edition_policy: "Локус — номер листа"
   licence_note: "Проверить статус охраны"
   review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- id: src.hooke1998
+  class: S
+  title_orig: "Della Hooke, The Landscape of Anglo-Saxon England (London: Leicester University Press, 1998)"
+  title_ru: "Д. Хук, «Ландшафт англосаксонской Англии» (1998)"
+  composed: "1998"
+  coverage: { region: ["Англия 500–1100"] }
+  bias_ru: "Реконструкция лесов, пастбищ и угодий по грамотам и топонимам; контуры массивов — модель, а не съёмка (для карты — класс B/C)"
+  edition_policy: "Локус — глава и страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен для контуров покрова (14 §3.3, §8.7)" }
+
+- id: src.morton1992
+  class: S
+  title_orig: "Alan D. Morton (ed.), Excavations at Hamwic, vol. 1 (CBA Research Report 84, London, 1992)"
+  title_ru: "А. Д. Мортон (ред.), «Раскопки в Хамвике», т. 1 (1992)"
+  composed: "1992"
+  coverage: { region: ["Хамвик (Саутгемптон) VII–IX вв."] }
+  bias_ru: "Археологический отчёт; датировки упадка вика — по керамике и монетам, с интервалом в десятилетия"
+  edition_policy: "Локус — глава и страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен по 14 §8.7 (новые записи реестра)" }
+
+- id: src.rahtz_meeson1992
+  class: S
+  title_orig: "Philip Rahtz, Robert Meeson, An Anglo-Saxon Watermill at Tamworth (CBA Research Report 83, London, 1992)"
+  title_ru: "Ф. Рац, Р. Мисон, «Англосаксонская водяная мельница в Тамуэрте» (1992)"
+  composed: "1992"
+  coverage: { region: ["Тамуэрт, Мерсия, IX в."] }
+  bias_ru: "Археологический отчёт; дендродаты мельницы — середина IX в."
+  edition_policy: "Локус — глава и страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен по 14 §8.7 (новые записи реестра)" }
+
+- id: src.naismith2017
+  class: S
+  title_orig: "Rory Naismith, Medieval European Coinage 8: Britain and Ireland c. 400–1066 (Cambridge: Cambridge University Press, 2017)"
+  title_ru: "Р. Нейсмит, «Средневековая европейская монета», т. 8: Британия и Ирландия ок. 400–1066 (2017)"
+  composed: "2017"
+  coverage: { region: ["Британия и Ирландия 400–1066"] }
+  bias_ru: "Нумизматический свод; привязка монет к монетным дворам IX в. часто по стилю, а не по надписи места — такие привязки для карты B/C"
+  edition_policy: "Локус — глава и страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен по 14 §8.7 (новые записи реестра)" }
+
+- id: src.tebbutt1982
+  class: S
+  title_orig: "C. F. Tebbutt, 'A Middle-Saxon iron smelting site at Millbrook, Ashdown Forest, Sussex', Sussex Archaeological Collections 120 (1982)"
+  title_ru: "К. Ф. Теббатт, «Среднесаксонская железоплавильня в Миллбруке, Эшдаунский лес, Суссекс» (1982)"
+  composed: "1982"
+  coverage: { region: ["Уилд, Суссекс, VII–IX вв."] }
+  bias_ru: "Отчёт о раскопках одного памятника; датировка — радиоуглерод, «среднесаксонский период» широко; работа в 867 г. не доказана"
+  edition_policy: "Локус — страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен для эмблемы железа Уилда (14 §3.8, класс C)" }
