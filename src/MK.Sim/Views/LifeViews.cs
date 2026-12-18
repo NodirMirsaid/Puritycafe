@@ -477,7 +477,7 @@ namespace MK.Sim.Views
             }
             else if (sheet.ActionsRu.Count < 2)
             {
-                sheet.ActionsRu.Add("Сменить закон наследования — позже (P1)");
+                sheet.ActionsRu.Add("Сменить закон наследования — пока недоступно");
             }
 
             return sheet;

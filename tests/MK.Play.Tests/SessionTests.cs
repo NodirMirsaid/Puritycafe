@@ -105,7 +105,7 @@ public class SessionTests
         string r = s.Submit("{\"kind\":\"fly\"}");
         Assert.Contains("\"status\":\"rejected\"", r);
         string raise = s.Submit("{\"kind\":\"raise_army\"}");
-        Assert.Contains("Знамёна созывают только на войне", raise);
+        Assert.Contains("знамёна созывают на войне", raise);
     }
 
     [Fact]

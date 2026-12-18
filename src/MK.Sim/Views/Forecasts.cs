@@ -42,7 +42,7 @@ namespace MK.Sim.Views
             ["AlreadyBuilding"] = "Здесь уже строят",
             ["NeedEra"] = "Откроется в следующей эпохе",
             ["NoBuildingSlot"] = "Нет свободного слота",
-            ["NeedDevelopment"] = "Мала Обжитость",
+            ["NeedDevelopment"] = "Мало Обжитости",
             ["GreatWorkOnly"] = "Место Великой стройки",
             ["NotEligible"] = "Здесь так не строят",
             ["BadTarget"] = "Неверная цель",

@@ -270,7 +270,7 @@ namespace MK.Play
                             {
                                 CharacterId attacker = e.A;
                                 WarId war = e.War;
-                                Emit(step, "war_declared", o => o.Prop("title", "Война!").Prop("text", Name(attacker) + " объявил нам войну: " + Ru.Cb(cb) + ". Ополчению нужно 30–60 дней на сбор.")
+                                Emit(step, "war_declared", o => o.Prop("title", "Война!").Prop("text", Name(attacker) + " объявил нам войну" + (Ru.Cb(cb) == "война" ? string.Empty : " (" + Ru.Cb(cb) + ")") + ". Ополчению нужно 30–60 дней на сбор.")
                                     .Prop("war", H(war.Packed)).Prop("attacker", H(attacker.Packed)).Prop("attackerName", Name(attacker)).Prop("cb", Ru.Cb(cb)));
                             }
 
@@ -333,7 +333,7 @@ namespace MK.Play
                                 bool won = (weAttacked && outcome == WarOutcome.AttackerWon) || (!weAttacked && outcome == WarOutcome.DefenderWon);
                                 CharacterId other = weAttacked ? e.B : e.A;
                                 int truce = Rules?.TruceYears ?? 5;
-                                Emit(step, "peace", o => o.Prop("title", "Мир").Prop("text", "Война с " + Name(other) + " окончена: " + Ru.Outcome(outcome) + ". Перемирие на " + Ru.Years(truce) + ".")
+                                Emit(step, "peace", o => o.Prop("title", "Мир").Prop("text", "Война окончена (противник — " + Name(other) + "): " + Ru.Outcome(outcome) + ". Перемирие на " + Ru.Years(truce) + ".")
                                     .Prop("won", won).Prop("outcome", outcome.ToString()));
                             }
 

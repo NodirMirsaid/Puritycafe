@@ -72,7 +72,8 @@ namespace MK.Play
                 case WarOutcome.AttackerWon: return "победа нападавших";
                 case WarOutcome.DefenderWon: return "победа обороны";
                 case WarOutcome.White: return "белый мир";
-                default: return "война потеряла смысл — вождь пал, попал в плен или сменился";
+                case WarOutcome.Invalidated: return "война потеряла смысл — вождь пал, попал в плен или сменился";
+                default: return "мир заключён";
             }
         }
 
@@ -143,7 +144,7 @@ namespace MK.Play
             new KeyValuePair<string, string>("the war is over", "Война окончена"),
             new KeyValuePair<string, string>("too early to talk", "Говорить о мире рано"),
             new KeyValuePair<string, string>("too few men to block a river", "Мало людей для заслона"),
-            new KeyValuePair<string, string>("not at war", "Знамёна созывают только на войне"),
+            new KeyValuePair<string, string>("not at war", "Пока мир — звать некого: знамёна созывают на войне, сбор 30–60 дней"),
             new KeyValuePair<string, string>("armies are already in the field", "Войско уже в поле"),
             new KeyValuePair<string, string>("no men to raise", "Некого созывать: ополчение исчерпано"),
             new KeyValuePair<string, string>("the army is still mustering", "Войско ещё собирается"),

@@ -188,7 +188,8 @@ namespace MK.Play
 
             ref CharacterRow p = ref w.Characters.Get(Player);
             RulerRow r = w.Rulers.Contains(Player) ? w.Rulers.Get(Player) : default;
-            Fx delta = Sim.Economy.TryGetLedger(Player, out RealmLedger l) ? l.NetWithWar : PreviewNet(r.LastBalance);
+            // «/мес» в HUD — месячный итог без разовых задатков строек (иначе после заказа «−64/мес» при «В месяц 4,83»; UAT BUILD-07)
+            Fx delta = Sim.Economy.TryGetLedger(Player, out RealmLedger l) ? l.NetWithWar - l.War.Construction : PreviewNet(r.LastBalance);
             int ready = 0;
             int raised = 0;
             int mustering = 0;

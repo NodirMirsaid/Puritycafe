@@ -152,7 +152,7 @@ namespace MK.Play
                 string price = r.Price.ToString(0);
                 string war = H(r.War.Packed);
                 string fromId = H(r.From.Packed);
-                Emit(step, "offer", o => o.Prop("title", "Свиток: " + from).Prop("text", from + " предлагает мир" + (r.Price > Fx.Zero ? " за " + price + " зол." : string.Empty) + ". Ответ до " + Ru.Date(r.Expires) + ".")
+                Emit(step, "offer", o => o.Prop("title", "Свиток: " + from).Prop("text", from + " предлагает мир" + (r.Price > Fx.Zero ? " за " + price + " зол" : string.Empty) + ". Ответ до " + Ru.Date(r.Expires) + ".")
                     .Prop("war", war).Prop("from", fromId).Prop("price", r.Price, 0));
             }
         }

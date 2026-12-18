@@ -742,6 +742,17 @@ namespace MK.Play
                 Line(o, "Свои графства (удел)", l.DomainIncome);
                 Line(o, "Вассалы", l.VassalIncome);
                 Line(o, "Держания без хозяина", l.AbstractIncome);
+                // разовые деньги месяца (они в «Итого», но не в месячном прогнозе): возврат за стройки, война в плюс
+                if (l.War.Construction > Fx.Zero)
+                {
+                    Line(o, "Возврат за стройки (разово)", l.War.Construction);
+                }
+
+                if (l.War.Net > Fx.Zero)
+                {
+                    Line(o, "Война: добыча и выкупы (разово)", l.War.Net);
+                }
+
                 o.End();
                 o.Key("expenses").Arr();
                 Line(o, "Дружина", l.RetinueUpkeep);
@@ -749,8 +760,19 @@ namespace MK.Play
                 Line(o, "Двор", l.CourtUpkeep);
                 Line(o, "Стройки", l.ConstructionSpend + l.GreatWorkSpend);
                 Line(o, "Сюзерену", l.PaidToLiege);
+                // задаток платится в день приказа: без этой строки «Итого» не сходилось со слагаемыми (UAT BUILD-07)
+                if (l.War.Construction < Fx.Zero)
+                {
+                    Line(o, "Задатки строек (разово)", -l.War.Construction);
+                }
+
+                if (l.War.Net < Fx.Zero)
+                {
+                    Line(o, "Война: наёмники и откупы (разово)", -l.War.Net);
+                }
+
                 o.End();
-                o.Prop("gross", l.Gross, 1).Prop("net", l.NetWithWar, 1).Prop("war", l.War.Net, 1)
+                o.Prop("gross", l.Gross, 1).Prop("net", l.NetWithWar, 1).Prop("monthly", l.NetWithWar - l.War.Construction, 1).Prop("war", l.War.Net, 1)
                     .Prop("domainCounties", l.DomainCounties).Prop("domainLimit", l.DomainLimit);
             }
 
