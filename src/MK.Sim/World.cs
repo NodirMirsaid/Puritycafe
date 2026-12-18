@@ -23,7 +23,7 @@ namespace MK.Sim
     public sealed class World
     {
         /// <summary>Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes.</summary>
-        public const int HashLayoutVersion = 8;
+        public const int HashLayoutVersion = 9;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -103,6 +103,28 @@ namespace MK.Sim
         /// arranged marriages and the like; not hashed (a by-product, like <see cref="MK.Sim.Life.LifeLog"/> itself).
         /// </summary>
         public MK.Sim.Life.LifeLog? LifeLog { get; set; }
+
+        /// <summary>
+        /// Whether the role-play layer (doc 18, <c>MK.Sim.Roleplay</c>) runs in this world: set by the loader when the pack has
+        /// personalities (bi-867). When false every role-play system is silent, opinion falls back to the war-ext proxy and the
+        /// hash has no tag 16.
+        /// </summary>
+        public bool RoleplayEnabled { get; set; }
+
+        /// <summary>The role-play state (hashed, tag 16, only when <see cref="RoleplayEnabled"/>).</summary>
+        public MK.Sim.Roleplay.RoleplayState Roleplay { get; } = new MK.Sim.Roleplay.RoleplayState();
+
+        /// <summary>Static role-play content (trait catalogue, personalities of the pack); not hashed, <see cref="MK.Sim.Roleplay.RoleplayContent.Checksum"/>.</summary>
+        public MK.Sim.Roleplay.RoleplayContent RpContent
+        {
+            get => _rpContent;
+            set => _rpContent = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        private MK.Sim.Roleplay.RoleplayContent _rpContent = MK.Sim.Roleplay.RoleplayContent.Empty;
+
+        /// <summary>By-product of the role-play layer: chronicle lines, toasts and metrics (not hashed; rebuilt by journal replay).</summary>
+        public MK.Sim.Roleplay.RpLog RpLog { get; } = new MK.Sim.Roleplay.RpLog();
 
         /// <summary>Derived reverse indexes (not hashed).</summary>
         public WorldIndexes Indexes { get; } = new WorldIndexes();
@@ -244,7 +266,8 @@ namespace MK.Sim
         /// <see cref="NameTable.AppendTo"/>), the pregnancies (tag 10, <see cref="PregnancyTable.AppendTo"/>), the Great
         /// works (tag 11, <see cref="MK.Sim.Economy.GreatWorkTable.AppendTo"/>) and the war state with its war-ext part
         /// (tag 12, <see cref="WarState.AppendTo"/>), then the «Вести» and the player's line (tag 15,
-        /// <see cref="MK.Sim.Events.EventState.AppendTo"/>; tags 13–14 are kept for the construction and attack streams).
+        /// <see cref="MK.Sim.Events.EventState.AppendTo"/>; tags 13–14 are kept for the construction and attack streams) and, when
+        /// <see cref="RoleplayEnabled"/>, the role-play state (tag 16, <see cref="MK.Sim.Roleplay.RoleplayState.AppendTo"/>).
         /// Derived indexes are excluded.
         /// For each table: a tag, the slot count, every slot's generation and liveness, the row of every live
         /// slot (<see cref="IHashableRow.AppendTo"/>), and the free list (it determines future handles).
@@ -275,6 +298,12 @@ namespace MK.Sim
             Wars.AppendTo(hash);
             hash.Append((byte)15);
             Events.AppendTo(hash);
+            if (RoleplayEnabled)
+            {
+                hash.Append((byte)16);
+                Roleplay.AppendTo(hash);
+            }
+
             return hash.Finish();
         }
 
