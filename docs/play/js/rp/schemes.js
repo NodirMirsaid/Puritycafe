@@ -52,7 +52,7 @@ export async function openSchemes(rp) {
         } }, c.mark ? markSeal(c.mark, { size: 24 }) : null, h('span', {}, h('b', {}, c.labelRu), h('small', {}, c.effRu)))))));
     const hooks = (t.hooks || []).map((x) => h('span', { class: `rp-hookchip${x.strong ? ' is-strong' : ''}` }, icon('lock', 'mk-i--16'), `${x.labelRu} над ${x.over.name}`));
     body.replaceChildren(
-      section('Ваши замыслы', ...(mine.length ? mine : [h('p', { class: 'rp-note' }, 'Замыслов нет. Начать — в «Действиях» персонажа, вкладка «Тайное»')])),
+      section('Ваши замыслы', ...(mine.length ? mine : [h('p', { class: 'rp-note' }, 'Замыслов нет. Начать — в «Действиях» персонажа, вкладка «Замыслы»')])),
       section('Против вас', ...(against.length ? against : [h('p', { class: 'rp-note' }, 'Соглядатаи ничего не слышали')])),
       section('Тайны в руках', ...(secrets.length ? secrets : [h('p', { class: 'rp-note' }, 'Чужих тайн вы не знаете')])),
       section('Рычаги', hooks.length ? h('div', { class: 'rp-hooks' }, hooks) : h('p', { class: 'rp-note' }, 'Ни Узды, ни Услуги. Тайна, которую держат в руке, становится рычагом')),

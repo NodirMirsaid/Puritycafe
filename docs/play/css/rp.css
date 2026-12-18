@@ -733,9 +733,16 @@ button.rp-op { cursor: pointer; }
 .hud .hud__me > .rp-candle { position: absolute; left: 2px; right: 2px; bottom: -9px; width: auto; padding-top: 0; }
 .hud .hud__me > .rp-candle .rp-candle__flame { display: none; }
 .hud .hud__me > .rp-candle .rp-candle__track { height: 4px; }
-.hud__circle { padding: 4px 8px 2px; background: rgba(26, 19, 13, 0.88); border-bottom: 1px solid rgba(201, 154, 59, 0.45); }
-.hud__circle .rp-circle__p { flex-basis: 52px; }
-.hud__circle .rp-circle__p .rp-portrait { width: 34px; }
+/* С ролевым слоем лицо правителя в HUD одно — медальон со свечой и Цельностью слева; справа остаются имя и титул. */
+body.has-rp #hud-face { display: none; }
+/* «Круг короля» — лента лиц сразу под HUD (над рядом тревог); тревоги и тосты сдвигаются ниже. */
+.hud__circle { position: absolute; z-index: 5; left: 6px; right: 6px; top: calc(147px + env(safe-area-inset-top)); padding: 3px 6px 1px;
+  border-radius: 4px; background: rgba(26, 19, 13, 0.86); border: 1px solid rgba(201, 154, 59, 0.45); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.hud__circle[hidden] { display: none; }
+body.has-rp .alerts { top: calc(204px + env(safe-area-inset-top)); }
+body.has-rp .toasts { top: calc(253px + env(safe-area-inset-top)); }
+.hud__circle .rp-circle__p { flex-basis: 50px; gap: 2px; padding: 2px 0 1px; }
+.hud__circle .rp-circle__p .rp-portrait { width: 32px; }
 .rp-deedsec { margin-top: 16px; }
 .rp-deedsec__who { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font: 700 17px/22px var(--font-display); color: var(--ink); letter-spacing: 0.02em; }
 .rp-deedsec__who small { font: italic 400 12px/16px var(--font-narrative); color: var(--ink-muted); letter-spacing: 0; }

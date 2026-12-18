@@ -79,7 +79,9 @@ export async function openCharacter(rp, id) {
       h('p', { class: 'rp-tip__basis' }, c.interpretationRu)), { wide: true }) }, mk.manicule(), h('span', {}, c.interpretationRu)) : null,
     c.extra && c.extra.length ? h('div', { class: 'rp-extra' }, c.extra.map((x) => h('span', { class: 'rp-chip', title: x.noteRu || '' }, x.nameRu))) : null);
 
-  const skills = h('div', { class: 'rp-skills' }, SKILLS.filter(([k]) => c.skills && c.skills[k] != null).map(([k, n]) => h('div', { class: 'rp-skill' }, h('b', {}, c.skills[k]), h('small', {}, n))));
+  // Навыки без различий (в данных старта их нет — у всех поровну) ничего не говорят: тогда ряд не показываем.
+  const skillVals = SKILLS.filter(([k]) => c.skills && c.skills[k] != null).map(([k]) => c.skills[k]);
+  const skills = new Set(skillVals).size <= 1 ? null : h('div', { class: 'rp-skills' }, SKILLS.filter(([k]) => c.skills && c.skills[k] != null).map(([k, n]) => h('div', { class: 'rp-skill' }, h('b', {}, c.skills[k]), h('small', {}, n))));
   const edu = c.education ? h('p', { class: 'rp-edu' }, icon('quill', 'mk-i--16'), h('span', {}, h('b', {}, c.education.nameRu), c.education.levelRu ? ' · ' + c.education.levelRu.toLowerCase() : ''), c.education.noteRu ? h('small', {}, c.education.noteRu) : null) : null;
 
   let vowBlock = null;

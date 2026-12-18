@@ -536,7 +536,7 @@ namespace MK.Play
                 o.Prop("asHistory", opt.AsHistory).Prop("historyRu", (opt.AsHistory ? "Как было: " : "Иначе, чем было: ") + HistoryNoteRu(d));
             }
 
-            string annal = opt.ChronicleRu ?? (d.Historical && d.Episode ? d.TitleRu + ": " + opt.LabelRu : null) ?? string.Empty;
+            string annal = opt.ChronicleRu ?? (d.Historical && d.Episode ? Name(Player) + " решил: «" + opt.LabelRu.Replace("«", "„").Replace("»", "“") + "»" : null) ?? string.Empty;
             o.Prop("annalsRu", annal.Length > 0 ? annal : null);
             o.End();
         }

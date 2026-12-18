@@ -4,7 +4,8 @@ import { h, mk, icon, portrait, traitMedal, stone, pushLayer, head } from './cor
 
 const ROM = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
 const roman = (n) => ROM.reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
-const sentence = (t) => (/^В этот год/.test(t) ? t : 'В этот год ' + t.charAt(0).toLowerCase() + t.slice(1));
+// «В этот год …»: заглавную букву не трогаем — строка Летописи обычно начинается с имени.
+const sentence = (t) => (/^В этот год/.test(t) ? t : 'В этот год ' + t);
 
 function annalsPage(q) {
   const page = h('div', { class: 'rp-book__page rp-annals' });

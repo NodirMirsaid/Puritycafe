@@ -66,7 +66,7 @@ export async function openEvent(rp, instance, { onDone } = {}) {
   const cast = actor ? h('div', { class: 'rp-cast' },
     h('div', { class: 'rp-cast__who is-you' }, portrait(me.person, { size: 's', onTap: () => rp.openCharacter('') }),
       h('b', {}, me.person.name), h('small', {}, 'вы')),
-    e.replyRu ? h('div', { class: 'rp-cast__reply' }, h('p', { class: 'rp-reply' }, '«' + e.replyRu + '»'), h('small', { class: 'rp-reply__kind' }, e.replyKindRu || 'игровая реплика')) : h('div', { class: 'rp-cast__reply' }),
+    e.replyRu ? h('div', { class: 'rp-cast__reply' }, h('p', { class: 'rp-reply' }, '«' + e.replyRu + '»'), h('small', { class: 'rp-reply__kind' }, e.replyKindRu || 'игровая реплика')) : h('div', { class: 'rp-cast__gap', 'aria-hidden': 'true' }),
     h('div', { class: 'rp-cast__who' }, portrait(actor.person, { size: 's', facing: 'left', onTap: () => rp.openCharacter(actor.person.id) }),
       h('b', {}, actor.person.name), h('small', {}, actor.labelRu || actor.person.rankRu || ''),
       opinionBadge(actor.opinion, { onTap: (el) => openOpinion(api, actor.person.id, me.person.id, el) }))) : null;
@@ -90,7 +90,7 @@ export async function openEvent(rp, instance, { onDone } = {}) {
     const chosen = opts.querySelector('.is-chosen');
     if (chosen) chosen.append(h('span', { class: 'rp-opt__stamp', 'aria-hidden': 'true' }, 'Решено'));
     after.hidden = false;
-    after.replaceChildren(
+    after.replaceChildren(...[
       out && out.replyRu && actor ? h('div', { class: 'rp-after__reply' }, portrait(actor.person, { size: 'xs', round: true }),
         h('p', {}, h('b', {}, actor.person.name + ': '), '«' + out.replyRu + '»', h('small', {}, ' игровая реплика'))) : null,
       ...(o.remembers || []).map((m) => h('div', { class: `rp-after__mem ${m.valence > 0 ? 'is-good' : 'is-bad'}` },
@@ -101,8 +101,8 @@ export async function openEvent(rp, instance, { onDone } = {}) {
       out && out.asHistory != null ? h('div', { class: `rp-after__hist ${out.asHistory ? 'is-as' : 'is-else'}` },
         h('span', { class: 'rp-margin' }, out.asHistory ? 'как было' : 'иначе, чем было'), h('p', {}, out.historyRu.replace(/^(Как было|Иначе, чем было):\s*/, ''))) : null,
       out && out.annalsRu ? h('div', { class: 'rp-after__annals' }, h('span', { class: 'rp-after__k' }, 'В Летопись рода'),
-        mk.illum('В этот год ' + out.annalsRu.charAt(0).toLowerCase() + out.annalsRu.slice(1), { style: 'wessex', lines: 2, animate: false })) : null,
-      h('button', { class: 'mk-btn mk-btn--primary mk-btn--block', type: 'button', onclick: () => { close(); if (onDone) onDone(i); } }, 'Дальше'));
+        mk.illum('В этот год ' + out.annalsRu, { style: 'wessex', lines: 2, animate: false })) : null,
+      h('button', { class: 'mk-btn mk-btn--primary mk-btn--block', type: 'button', onclick: () => { close(); if (onDone) onDone(i); } }, 'Дальше')].filter(Boolean));
     mk.illuminate(after);
     after.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }

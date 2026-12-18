@@ -167,10 +167,21 @@ namespace MK.Play
             o.Key(name).Obj().Prop("level", level).Prop("labelRu", Rp.StressLabelRu[level]).Prop("burnPermille", burn).Prop("cracks", level).End();
         }
 
+        /// <summary>The ruler's inner voice of a trait ([ИГРА]) when the option has no line of its own (play-stream Вести).</summary>
+        private string? VoiceOf(string? trait, bool against)
+        {
+            if (trait == null || !TraitVoice.TryGetValue(trait, out (string In, string Against) v))
+            {
+                return null;
+            }
+
+            return against ? v.Against : v.In;
+        }
+
         private void Mark(JsonOut o, CostMark m)
         {
             o.Obj().Prop("trait", World.RpContent.Traits.IdOf(m.Trait)).Prop("traitRu", World.RpContent.Traits.NameOf(m.Trait)).Prop("mode", m.Against ? "against" : "in").Prop("cracks", m.Cracks)
-                .Prop("relief", m.Relief).Prop("innerRu", m.InnerRu).End();
+                .Prop("relief", m.Relief).Prop("innerRu", m.InnerRu ?? VoiceOf(World.RpContent.Traits.IdOf(m.Trait), m.Against)).End();
         }
 
         private void Debug(JsonOut o, CharacterId c, int stressDelta, int integrityDelta)
@@ -1161,7 +1172,11 @@ namespace MK.Play
             World w = World;
             CharacterId me = Player;
             RpReign reign = w.Roleplay.Reign;
-            CharacterId pre = reign.Predecessor;
+
+            // The card opens on the day of death; the role-play hand-over (Reigns.Check, daily) may not have run yet.
+            bool pending = !reign.Ruler.IsNone && reign.Ruler != me;
+            CharacterId pre = pending ? reign.Ruler : reign.Predecessor;
+            int reignNo = pending ? reign.Number + 1 : reign.Number;
             ref CharacterRow r = ref w.Characters.Get(me);
             InnerRow? inner = w.Roleplay.InnerOf(me);
             o.Obj();
@@ -1282,7 +1297,7 @@ namespace MK.Play
 
             foreach (MemoryRow m in w.Roleplay.Memories)
             {
-                if (m.Subject == me && m.Inherited)
+                if ((m.Subject == me && m.Inherited) || (pending && m.Subject == pre && m.Inherit > 0 && m.Holder != me && Rp.Living(w, m.Holder)))
                 {
                     inheritedMem++;
                     int k = m.Kind;
@@ -1323,7 +1338,7 @@ namespace MK.Play
 
             o.Key("inherited").Obj().Prop("memories", inheritedMem).Prop("bonds", bonds).End();
             VowRow? vr = w.Roleplay.VowOf(me);
-            o.Prop("vowOffer", !reign.VowChosen && (vr == null || vr.State != VowState.Active) && VowSystem.Offer(w, me).Count > 0).Prop("reign", reign.Number)
+            o.Prop("vowOffer", (pending || !reign.VowChosen) && (vr == null || vr.State != VowState.Active) && VowSystem.Offer(w, me).Count > 0).Prop("reign", reignNo)
                 .Prop("dateRu", (pre.IsNone || w.Characters.Get(pre).Death.Days <= 0 ? w.Date : w.Characters.Get(pre).Death).Year.ToString(System.Globalization.CultureInfo.InvariantCulture));
             o.End();
         }
@@ -1360,6 +1375,13 @@ namespace MK.Play
             {
                 AnnalLine l = lines[i];
                 if (l.Date.Year < from || l.Date.Year > to)
+                {
+                    continue;
+                }
+
+                // Мелкие дела двора (вес 1: «X и Y стали друзьями») — только если в них есть сам правитель; иначе Летопись тонет в шуме.
+                if (l.Weight <= 1 && l.Person != l.Ruler && !l.Ruler.IsNone && World.Characters.Contains(l.Ruler)
+                    && l.TextRu.IndexOf(Name(l.Ruler), StringComparison.Ordinal) < 0)
                 {
                     continue;
                 }
@@ -1476,7 +1498,7 @@ namespace MK.Play
                 o.Key("vow").Null();
             }
 
-            Deeds(o, ruler, 5);
+            Deeds(o, ruler, 3);
             o.Prop("diffRu", forks > 0 ? "Правил, как было, в " + asHist + " из " + forks + " развилок" : null);
             o.End();
         }
@@ -1497,7 +1519,17 @@ namespace MK.Play
             o.Key("deeds").Arr();
             for (int i = 0; i < best.Count && i < max; i++)
             {
-                o.Obj().Prop("textRu", best[i].TextRu).Prop("dateRu", best[i].Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)).Prop("asHistory", best[i].AsHistory).End();
+                o.Obj().Prop("textRu", best[i].TextRu).Prop("dateRu", best[i].Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                if (best[i].AsHistory || best[i].Differs)
+                {
+                    o.Prop("asHistory", best[i].AsHistory);
+                }
+                else
+                {
+                    o.Key("asHistory").Null();
+                }
+
+                o.End();
             }
 
             o.End();

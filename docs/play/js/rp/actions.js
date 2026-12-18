@@ -104,7 +104,7 @@ export function openConfirm(rp, { a, f, c, me, target }) {
       : await api.submit({ kind: 'interact', action: a.action, target, arg, hook: useHook ? target : null });
     if (r.status === 'rejected') { rp.toast(r.reason || 'Сейчас нельзя', 'bad'); return; }
     close();
-    rp.toast(a.action.startsWith('sch.') ? 'Замысел начат: ' + a.labelRu.toLowerCase() + '. Он — в «Замыслах»' : f.verdict === 'no' ? 'Приказ отдан. Ответ придёт с гонцом' : 'Сделано: ' + a.labelRu.toLowerCase(), f.verdict === 'no' ? 'info' : 'good');
+    rp.toast(a.action.startsWith('sch.') ? 'Замысел задуман: ' + a.labelRu.toLowerCase() + '. С ходом времени он появится в «Замыслах»' : f.verdict === 'no' ? 'Приказ отдан. Ответ придёт с гонцом' : 'Сделано: ' + a.labelRu.toLowerCase(), f.verdict === 'no' ? 'info' : 'good');
   });
   const body = h('section', { class: 'rp-sheet rp-conf mk-vellum', 'data-screen': 'S4-rp', 'aria-label': 'Подтверждение: ' + a.labelRu },
     h('span', { class: 'mk-bottomsheet__handle' }),
@@ -112,7 +112,7 @@ export function openConfirm(rp, { a, f, c, me, target }) {
       h('div', { class: 'rp-conf__faces' }, portrait(me.person, { size: 'xs', round: true }), h('span', { class: 'rp-conf__arrow' }), portrait(c.person, { size: 'xs', round: true })),
       h('h2', {}, a.labelRu), h('p', {}, c.person.name + ' · ' + c.person.rankRu)),
     h('div', { class: `rp-conf__verdict ${VERDICT_CLASS[f.verdict] || ''}` },
-      h('span', { class: 'rp-conf__vlabel' }, f.verdict === 'free' || f.verdict === 'sure' ? '' : 'Согласится?'),
+      h('span', { class: 'rp-conf__vlabel' }, f.verdict === 'free' || f.verdict === 'sure' || f.verdict === 'scheme' ? '' : 'Согласится?'),
       h('b', {}, f.verdictRu || '—'), f.verdict === 'unlikely' && f.chancePct != null ? h('span', { class: 'rp-conf__pct' }, `≈ ${f.chancePct} %`) : null),
     argRow,
     f.reasons && f.reasons.length ? h('ul', { class: 'rp-why__list rp-conf__reasons' }, f.reasons.map((r) => h('li', { class: 'rp-why__row' }, h('span', {}, r.textRu),
@@ -123,8 +123,8 @@ export function openConfirm(rp, { a, f, c, me, target }) {
     candleRow,
     h('dl', { class: 'rp-conf__out' },
       Object.keys(f.cost || {}).length ? [h('dt', {}, 'Цена'), h('dd', {}, Object.entries(f.cost).map(([k, v]) => `${v} ${k === 'gold' ? 'золота' : k === 'prestige' ? 'престижа' : k}`).join(', '))] : null,
-      f.onSuccessRu && f.onSuccessRu !== '—' ? [h('dt', { class: 'mk-good' }, f.verdict === 'free' || f.verdict === 'sure' ? 'Итог' : 'Если согласится'), h('dd', {}, f.onSuccessRu)] : null,
-      f.onFailRu && f.onFailRu !== '—' ? [h('dt', { class: 'mk-bad' }, 'Если откажет'), h('dd', {}, f.onFailRu)] : null),
+      f.onSuccessRu && f.onSuccessRu !== '—' ? [h('dt', { class: 'mk-good' }, f.verdict === 'free' || f.verdict === 'sure' ? 'Итог' : f.verdict === 'scheme' ? 'Если удастся' : 'Если согласится'), h('dd', {}, f.onSuccessRu)] : null,
+      f.onFailRu && f.onFailRu !== '—' ? [h('dt', { class: 'mk-bad' }, f.verdict === 'scheme' ? 'Если сорвётся' : 'Если откажет'), h('dd', {}, f.onFailRu)] : null),
     (f.remembers || []).length ? h('div', { class: 'rp-conf__mem' }, f.remembers.map((r) => h('span', { class: r.valence > 0 ? 'mk-good' : 'mk-bad' },
       portrait(r.person, { size: 'xs', round: true, cls: 'rp-portrait--tiny' }), `${r.person.name} запомнит: «${r.textRu}»`))) : null,
     hook,

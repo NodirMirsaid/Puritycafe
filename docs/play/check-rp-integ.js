@@ -45,8 +45,8 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
   const page = await ctx.newPage();
   // Слой, который закрывается (160 мс анимации), уже не в счёт.
   await page.addInitScript(() => { window.__q = (s) => [...document.querySelectorAll(s)].find((e) => !e.closest('.is-closing')) || null; });
-  page.on('console', (m) => { if (m.type() === 'error') R.errors.push('console: ' + m.text()); });
-  page.on('pageerror', (e) => R.errors.push('pageerror: ' + (e.stack || e.message)));
+  page.on('console', (m) => { if (m.type() === 'error') { R.errors.push('console: ' + m.text()); log('ОШИБКА консоли:', m.text()); } });
+  page.on('pageerror', (e) => { R.errors.push('pageerror: ' + (e.stack || e.message)); log('ОШИБКА страницы:', e.message); });
   page.on('requestfailed', (r) => R.errors.push('requestfailed: ' + r.url()));
 
   let n = 0;
@@ -79,7 +79,7 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
         kicker: (p.querySelector('.rp-event__kicker') || {}).textContent,
         actors: [...p.querySelectorAll('.rp-cast__who b')].map((b) => b.textContent),
         reply: (p.querySelector('.rp-reply') || {}).textContent || null,
-        options: opts.map((o) => ({ label: (o.querySelector('.rp-opt__label') || {}).textContent, cls: o.className.replace('rp-opt', '').trim(), voices: o.querySelectorAll('.rp-opt__voice').length })),
+        options: opts.map((o) => ({ label: (o.querySelector('.rp-opt__label') || {}).textContent, cls: o.className.replace('rp-opt', '').trim(), voices: o.querySelectorAll('.rp-opt__voice').length, seal: !!o.querySelector('.rp-opt__seal *') })),
         braces: /\{[a-e]\}/.test(p.textContent),
         undef: /undefined|null|NaN/.test(p.textContent),
       };
@@ -100,7 +100,11 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
     info.picked = picked;
     info.after = await ev(() => { const a = __q('[data-screen=S13R] .rp-after'); return a && !a.hidden ? a.textContent.slice(0, 300) : null; });
     if (shots) { await scrollTo('[data-screen=S13R] .rp-after'); await shot('event-' + (answered - 1) + '-after'); }
-    if (!(await tap('[data-screen=S13R] .rp-after:not([hidden]) .mk-btn--primary'))) await closeRp();
+    if (!(await tap('[data-screen=S13R] .rp-after:not([hidden]) .mk-btn--primary'))) {
+      log('Весть без «Дальше»:', info.title, '→', picked, JSON.stringify(await ev(() => [...document.querySelectorAll('.toast, .mk-toast')].map((t) => t.textContent).slice(0, 3))));
+      await ev(() => MK.resolveNow());
+      await page.waitForTimeout(400);
+    }
     return true;
   }
 
@@ -111,10 +115,13 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
       if (await has('[data-screen=S22]')) return 'who-now';
       const kind = await ev(() => (MK.winOpen && !__q('#window').hidden ? __q('#window').dataset.kind : null));
       if (!kind) {
-        if (await ev(() => MK.rpOpen)) { await closeRp(); continue; }
+        // Весть открывается асинхронно: пока окно игры занято (winOpen), ролевые слои не трогаем.
+        const st = await ev(() => ({ win: MK.winOpen, rp: MK.rpOpen }));
+        if (st.win) { await page.waitForTimeout(200); continue; }
+        if (st.rp) { await closeRp(); continue; }
         return null;
       }
-      if (kind === 'death') return 'death';
+      if (kind === 'death' && (await has('#window [data-act=rp-succeed]'))) return 'death';
       await ev(() => {
         const box = __q('#window');
         const b = box.querySelector('[data-auto]:not([disabled])') || box.querySelector('.mk-option:not([disabled])') || box.querySelector('.mk-btn--primary:not([disabled])') || box.querySelector('[data-act=win-close]') || box.querySelector('button:not([disabled])');
@@ -127,8 +134,14 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
 
   async function play(untilYear, { speed = 4, turbo = false, eventShots = false, stopOnDeath = true, maxMs = 600000 } = {}) {
     const t0 = Date.now();
+    let tlog = t0;
     await ev(([s, t]) => { MK.setSpeed(s); MK.turbo = t; MK.turboBatch = 30; }, [speed, turbo]);
     for (;;) {
+      if (Date.now() - tlog > 15000) {
+        tlog = Date.now();
+        log('…', JSON.stringify(await ev(() => ({ date: MK.st.dateText, running: MK.running, win: MK.winOpen, rp: MK.rpOpen, kind: (__q('#window') || {}).dataset ? __q('#window').dataset.kind : null,
+          hidden: __q('#window').hidden, page: MK.rpEventPage ? (MK.rpEventPage.isConnected ? 'in' : 'detached') : 'none', cur: MK.winCur && MK.winCur.instance, queue: (MK.windows || []).length, layers: [...document.querySelectorAll('.rp-layer')].map((l) => l.dataset.rp + (l.classList.contains('is-closing') ? '×' : '')) }))));
+      }
       const w = await settleWindows(eventShots);
       if (w && stopOnDeath) { await ev(() => MK.setRunning(false)); return w; }
       if ((await year()) >= untilYear) { await ev(() => MK.setRunning(false)); return 'year'; }
@@ -169,7 +182,6 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
   await shot('vow-chosen');
   await tap('[data-screen=S23] .rp-vowpage__foot .mk-btn--primary');
   await page.waitForTimeout(800);
-  check('vow_taken', await ev(async () => { const c = await MK.rp.api.query('rp.character', {}); return !!(c.vow && c.vow.nameRu); }));
   step('Зарок дан: ' + vowName);
   await ev(() => { if (MK.winOpen && !__q('#window').hidden) { const b = __q('#window [data-act=win-close]'); if (b) b.click(); } });
   await page.waitForTimeout(1200);
@@ -182,10 +194,12 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
   const firstEventAt = Date.now();
   const r1 = await play(y0 + YEARS, { speed: 4, eventShots: true });
   step(`Сыграно до ${await year()} (${r1}), Вестей отвечено ${answered}`);
+  check('vow_taken', await ev(async () => { const c = await MK.rp.api.query('rp.character', {}); return !!(c.vow && c.vow.nameRu); }));
   check('first_personal_event', R.events.length > 0 && !!R.events[0].title);
   check('events_answered', answered >= 6);
   check('events_have_actors', R.events.filter((e) => e.actors.length >= 2).length >= Math.ceil(R.events.length / 2));
-  check('events_seals_everywhere', R.events.every((e) => e.options.some((o) => o.cls !== 'is-plain')));
+  // У каждого варианта — печать (нрава или номерная); нрав правителя говорит хотя бы в трёх Вестях из четырёх.
+  check('events_seals_everywhere', R.events.every((e) => e.options.every((o) => o.seal)) && R.events.filter((e) => e.options.some((o) => o.cls !== 'is-plain')).length >= Math.ceil(R.events.length * 0.75));
   check('events_no_placeholders', R.events.every((e) => !e.braces && !e.undef));
   log('первая Весть:', R.events[0] && R.events[0].title, '·', R.events[0] && R.events[0].kicker, `(${Math.round((Date.now() - firstEventAt) / 1000)} с)`);
 
@@ -264,8 +278,15 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
     await page.waitForSelector('[data-screen=S4-rp]', { timeout: 10000 });
     await shot('scheme-confirm');
     await tap('[data-screen=S4-rp] .rp-conf__foot .mk-btn:first-child');
-    await page.waitForTimeout(500);
+    if (await has('[data-screen=S4-rp]')) continue; // отказ — другой человек
+    // приказы исполняются с ходом времени: пустить часы на пару дней
+    await closeRp();
+    await ev(() => { MK.setSpeed(1); MK.setRunning(true); });
+    await page.waitForTimeout(1500);
+    await ev(() => MK.setRunning(false));
+    await settleWindows(false);
     schemeStarted = await ev(async () => { const s = await MK.rp.api.query('rp.schemes', {}); return (s.mine || []).length > 0; });
+    break;
   }
   check('scheme_started', schemeStarted);
   await closeRp();

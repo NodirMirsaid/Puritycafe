@@ -27,10 +27,10 @@ export async function openWhoNow(rp, { onDone } = {}) {
       h('p', { class: 'rp-intro__lead' }, 'Другой человек — другой нрав. То, что было легко брату, вам может стоить души.'),
       h('div', { class: 'rp-tcards' }, (q.traits || []).map(traitCard)),
       h('div', { class: 'rp-intro__interp' }, mk.manicule(), h('p', {}, q.interpretationRu || '')),
-      h('section', { class: 'rp-whonow__sec' }, h('h3', { class: 'mk-rubric' }, 'Что вы помните'),
+      (q.remember || []).length || q.lastWordsRu ? h('section', { class: 'rp-whonow__sec' }, h('h3', { class: 'mk-rubric' }, 'Что вы помните'),
         h('ul', { class: 'rp-remember' }, (q.remember || []).map((m) => h('li', {}, h('span', { class: 'rp-remember__y' }, m.dateRu), h('span', {}, m.textRu),
-          h('b', { class: m.valence > 0 ? 'mk-good' : 'mk-bad' }, signed(m.valence))))),
-        q.lastWordsRu ? h('p', { class: 'rp-whonow__last' }, h('span', {}, (pre ? pre.name : 'Предшественник') + ' перед смертью: '), h('q', {}, q.lastWordsRu), h('small', {}, ' игровая реплика')) : null),
+          m.valence ? h('b', { class: m.valence > 0 ? 'mk-good' : 'mk-bad' }, signed(m.valence)) : null))),
+        q.lastWordsRu ? h('p', { class: 'rp-whonow__last' }, h('span', {}, (pre ? pre.name : 'Предшественник') + ' перед смертью: '), h('q', {}, q.lastWordsRu), h('small', {}, ' игровая реплика')) : null) : null,
       (q.near || []).length ? h('section', { class: 'rp-whonow__sec' }, h('h3', { class: 'mk-rubric' }, 'Кто рядом'),
         h('div', { class: 'rp-near' }, q.near.map((n) => h('button', { class: 'rp-near__p', type: 'button', onclick: () => rp.openCharacter(n.person.id) },
           portrait(n.person, { size: 's', round: true }), h('b', {}, n.person.name), h('small', {}, n.labelRu))))) : null,
@@ -41,7 +41,7 @@ export async function openWhoNow(rp, { onDone } = {}) {
           h('span', { class: 'mk-bad' }, h('b', {}, court.hostile), ' недруги')),
         court.memoryRu ? h('p', { class: 'rp-whonow__mem' }, icon('target-character', 'mk-i--16'), `«${court.memoryRu}» — у ${court.memoryCount} человек двора`) : null,
         court.shadowRu ? h('p', { class: 'rp-whonow__mem is-bad' }, icon('target-character', 'mk-i--16'), `«${court.shadowRu}» — у ${court.shadowCount}`) : null,
-        q.inherited ? h('small', { class: 'rp-whonow__inh' }, `Двор помнит о брате: ${q.inherited.memories} Зарубок перешли на вас`) : null)),
+        q.inherited && q.inherited.memories ? h('small', { class: 'rp-whonow__inh' }, `Двор помнит ${pre ? pre.name : 'прежнего правителя'}: ${q.inherited.memories} ${q.inherited.memories % 10 === 1 && q.inherited.memories % 100 !== 11 ? 'Зарубка переходит' : 'Зарубок переходят'} на вас`) : null)),
     h('footer', { class: 'rp-intro__foot' },
       h('button', { class: 'mk-btn mk-btn--primary mk-btn--block', type: 'button', onclick: () => {
         close();
