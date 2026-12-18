@@ -7,6 +7,7 @@ import * as mk from '../../design-system/components/mk.js';
 import { portrait, medallion, plateFor, BADGE_ICON, remember } from './art.js';
 import { SHEETS, WINDOWS, AUTO_KINDS, firstWorkDay, finishRu, dateRu as dateRuIso } from './screens.js';
 import { initFeedback } from './feedback.js';
+import { initMusic } from './music.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
@@ -59,6 +60,7 @@ async function main() {
   $('#frontis').append(mk.plate('frontispiece-867', { format: 'frontis', alt: 'Фронтиспис: Уэссекс, 867 год', settle: true }));
   mk.illuminate($('#start'));
   S.host = new Host();
+  initMusic({ S, ACT, refreshSheet }); // музыка (10): звук после касания, без Web Audio игра идёт как прежде
   const status = $('#start-status');
   try {
     const boot = await S.host.boot();
@@ -279,6 +281,7 @@ function applyState(st) {
   if (now - S.adviceAt > (S.running ? 1500 : 600)) refreshAdvice(false);
   if (S.sheet && now - S.sheetAt > 1200 && !S.sheet.noRefresh) refreshSheet();
   renderBadges();
+  if (S.music) S.music.onState(st); // музыка: состояние, традиция, знаки событий
 }
 
 export function setRunning(on) {
@@ -466,6 +469,7 @@ async function showWindow() {
   const box = $('#window');
   if (!e) {
     S.winOpen = false; box.hidden = true; box.innerHTML = ''; $('#scrim').hidden = !S.sheet;
+    if (S.music) S.music.onWindow(null);
     syncOverlay();
     S.tapGuard = performance.now(); // палец ещё над тем местом, где была кнопка окна: не жмём то, что под ним
     // окно, открытое самим игроком (подтверждение стройки, бург), не останавливает время насовсем
@@ -474,6 +478,7 @@ async function showWindow() {
   }
   S.winOpen = true;
   S.winCur = e;
+  if (S.music) S.music.onWindow(e); // Весть — знак и приглушение, битва — музыка битвы
   if (S.running) { S.wasRunning = true; }
   S.resumeAfter = e.user ? (S.running || !!S.resumeAfter) : false;
   setRunning(false);

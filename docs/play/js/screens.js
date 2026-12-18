@@ -378,6 +378,7 @@ export const SHEETS = {
       + btn(manual && manual.date ? 'Вернуться к ' + dateRu(manual.date) : 'Вернуться к сохранению', 'load', {}, '', manual ? 'всё, что было после, пропадёт' : 'сначала «Сохранить сейчас»', !manual)
       + btn('Новая игра', 'new-game', {}, 'danger')
       + `<details class="why"><summary>Для разработчика</summary><p class="note">Зерно ${esc(S.opts && S.opts.seed)} · хеш мира ${esc(S.st.hash)}</p></details>`);
+    if (S.music) body += S.music.settingsHtml({ btn, section, esc }); // «Музыка и звук», «Послушать традиции» (js/music.js)
     body += section('Скорость', '<p class="note">Тап по часам — скорость +1, долгое нажатие — выбор из пяти: 1 — две секунды на день, 3 — месяц за 18 секунд, 5 — двадцать дней в секунду. Дни не пропускаются: если устройство не успевает, время идёт медленнее.</p>');
     return { title: 'Ещё', sub: 'настройки и автопаузы', body };
   },
