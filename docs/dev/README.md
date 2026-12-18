@@ -71,7 +71,7 @@ CI (`.github/workflows/ci.yml`) выполняет шаги в таком пор
 |---|---|
 | `src/MK.Core` | Fixed-point `Fx` (Q32.32) и `Fx16` (Q16.16), `GameDate` (юлианский календарь), счётный ГСЧ `Rng`, хеши FNV-1a 64 и xxHash64, типизированные ID с поколениями и `EntityTable<TId,TRow>` |
 | `src/MK.Content` | Модель исторических данных и YAML-загрузчик с диагностикой; EDTF-даты. Формат описан в `content/README.md` |
-| `src/MK.Sim` | `World`: таблицы сущностей (Character, Dynasty, House, Title, County, Holding, Army), таблицы правителей, имён и беременностей, `ComputeHash()`, инварианты 07 §16.2; тик `Simulation`; экономика v1 и бюджет ИИ (`Economy/`); жизненный цикл DYN-01 и временное наследование (`Life/`); таблицы баланса, коридоры и демография (`Balance/`, `Life/DemographyLoader`); загрузчик дня 0 `Loading/WorldLoader` |
+| `src/MK.Sim` | `World`: таблицы сущностей (Character, Dynasty, House, Title, County, Holding, Army), таблицы правителей, имён и беременностей, `ComputeHash()`, инварианты 07 §16.2; тик `Simulation`; экономика v1 и бюджет ИИ (`Economy/`); жизненный цикл DYN-01 и временное наследование (`Life/`); таблицы баланса, коридоры и демография (`Balance/`, `Life/DemographyLoader`); загрузчик дня 0 `Loading/WorldLoader`; стройки, новшества и лёгкая Дума (`Works/`); команды игрока (`Commands/`); вне хеша — тревоги, советы, прогнозы и модели экранов для хоста (`Views/`, `docs/dev/play-sim-build.md`) |
 | `tests/MK.*.Tests` | xUnit-тесты, net8.0 |
 | `tools/mk-validate` | CLI `HistoryValidator` (net8.0), см. `content/README.md` |
 | `tools/mk-sim` | Headless-стенд (net8.0): сценарий из пакета (`bi-867`, `bi-1066`), N лет, M сидов → CSV, хеши, демография и проверка коридоров экономики, см. `docs/dev/sprint-3-demo.md`, `docs/dev/sprint-4-demo.md` |
@@ -82,7 +82,7 @@ CI (`.github/workflows/ci.yml`) выполняет шаги в таком пор
 | `tools/schema` | Проверка YAML по JSON Schema (`validate_content.py`) |
 | `content/` | YAML-данные (пакеты `bi-867`, `bi-1066`, образец `_sample`; в пакете также `births_arrivals.yaml`, `name_pools/`, `id_migrations.yaml`, `.ids-snapshot`), JSON Schema, реестр источников |
 | `balance/` | Таблицы баланса (`economy.yaml`, CSV), коридоры `corridors.yaml`, демография `demography.yaml` (схема `/2`), законы наследования `succession.yaml`, война `war.yaml`, наёмники `mercenaries.yaml` и значения дня 0 `start_867.yaml`, `start_1066.yaml`, см. `balance/README.md` |
-| `docs/dev/` | Заметки разработчиков: `sprint-1-2-demo.md`, `review-sprint-1-2.md`, заметки потоков спринта 3 `s3-*.md`, итог `sprint-3-demo.md`, заметки потоков спринта 4 `s4-*.md`, итог `sprint-4-demo.md`, заметки потоков войны `w-war-core.md`, `w-war-ext.md`, `w-adjacency.md` и их слияние `integ-war.md`, ADR в `adr/` |
+| `docs/dev/` | Заметки разработчиков: `sprint-1-2-demo.md`, `review-sprint-1-2.md`, заметки потоков спринта 3 `s3-*.md`, итог `sprint-3-demo.md`, заметки потоков спринта 4 `s4-*.md`, итог `sprint-4-demo.md`, заметки потоков войны `w-war-core.md`, `w-war-ext.md`, `w-adjacency.md` и их слияние `integ-war.md`, поток стройки `play-sim-build.md`, ADR в `adr/` |
 | `unity/` | Оболочка Unity 6: `src/` подключается как локальный UPM-пакет, сборки — через `.asmdef` с `noEngineReferences: true`. См. `unity/README.md` |
 
 Общие настройки задаются в `Directory.Build.props`.
@@ -254,7 +254,7 @@ var sim = new Simulation(lw.World, balance);
 | Тест | Сценарий | Эталон |
 |---|---|---|
 | `GoldenTests` | Синтетический мир, сид 42, 10 лет, скрипт команд | `tests/MK.Sim.Tests/Golden/synthetic_seed42_10y.txt` |
-| `Bi867GoldenTests` | `content/bi-867` + `balance/`, сид 42, 10 лет (867–877), без команд, с жизненным циклом (режим «Летопись») | `tests/MK.Sim.Tests/Golden/bi867_seed42_10y.txt` (день 0 `0x8A2590B503A16D14`, финал `0x57EF046A37A198F0` после слияния войны `integ/war`: раскладка хеша v7, ИИ-войны, наёмники и набеги, `docs/dev/integ-war.md`; до него — `0x4A3BA846BCCA4332` / `0x4255FB53947AD1E3`, спринт 4) |
+| `Bi867GoldenTests` | `content/bi-867` + `balance/`, сид 42, 10 лет (867–877), без команд, с жизненным циклом (режим «Летопись») | `tests/MK.Sim.Tests/Golden/bi867_seed42_10y.txt` (день 0 `0x5B4FF8C86DD55DD3`, финал `0x9B11C4F2632B0217` после потока стройки `play/sim-build`: раскладка хеша v8, `docs/dev/play-sim-build.md`; до него — `0x8A2590B503A16D14` / `0x57EF046A37A198F0`, слияние войны `integ/war`, `docs/dev/integ-war.md`) |
 
 Эталон `bi-867` содержит хеш дня 0, хеш на каждое 1 января и финальный хеш. Его меняет любая правка `content/bi-867`, `balance/*`, загрузчика или систем симуляции. Так и задумано: golden ловит непреднамеренные изменения правил (SIM-07).
 
