@@ -24,7 +24,7 @@ export async function openWhoNow(rp, { onDone } = {}) {
           q.integrity ? h('p', { class: 'rp-hero__line' }, stone(q.integrity, { size: 20 }), 'Цельность: ', h('b', {}, q.integrity.labelRu)) : null,
           q.candle ? h('div', {}, h('span', { class: 'rp-hero__lbl' }, 'Свеча: ', h('b', {}, q.candle.labelRu)), candleMeter(q.candle, { compact: true })) : null,
           (q.extra || []).length ? h('div', { class: 'rp-extra' }, q.extra.map((x) => h('span', { class: `rp-chip${x.id === 'tr.hidden_ailment' ? ' is-ill' : ''}`, title: x.noteRu }, x.nameRu))) : null)),
-      h('p', { class: 'rp-intro__lead' }, 'Другой человек — другой нрав. То, что было легко брату, вам может стоить души.'),
+      h('p', { class: 'rp-intro__lead' }, 'Другой человек — другой нрав. То, что было легко ' + (q.predecessorKinRu || 'предшественнику') + ', вам может стоить души.'),
       h('div', { class: 'rp-tcards' }, (q.traits || []).map(traitCard)),
       h('div', { class: 'rp-intro__interp' }, mk.manicule(), h('p', {}, q.interpretationRu || '')),
       (q.remember || []).length || q.lastWordsRu ? h('section', { class: 'rp-whonow__sec' }, h('h3', { class: 'mk-rubric' }, 'Что вы помните'),

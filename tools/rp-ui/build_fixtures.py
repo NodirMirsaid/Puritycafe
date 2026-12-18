@@ -537,7 +537,7 @@ WHO_NOW = {'person': ALF71, 'traits': ALF_TRAITS, 'interpretationRu': interp('ch
            'extra': [{'id': 'tr.hidden_ailment', 'nameRu': 'Тайный недуг', 'noteRu': 'С 868 г.: приступ на свадебном пиру, боль без имени (Ассер, гл. 74)'},
                      {'id': 'tr.huntsman', 'nameRu': 'Ловчий', 'noteRu': 'Страстный охотник с юности (Ассер, гл. 22, 76)'}],
            'candle': cand(1, 420), 'integrity': integ(50), 'ailment': True, 'skills': {'diplomacy': 10, 'martial': 13, 'stewardship': 10, 'intrigue': 6, 'learning': 9},
-           'predecessor': ref('aethelred', age=24, alive=False), 'reign': 2, 'dateRu': 'после Пасхи 871',
+           'predecessor': ref('aethelred', age=24, alive=False), 'predecessorKinRu': 'брату', 'reign': 2, 'dateRu': 'после Пасхи 871',
            'remember': [{'textRu': 'Брат назвал меня вторым при троне перед витаном', 'dateRu': '867', 'valence': 2},
                         {'textRu': 'Брат оставил пир и молился у моего ложа в день свадьбы', 'dateRu': '868', 'valence': 2},
                         {'textRu': 'Умирая, брат вручил мне королевство', 'dateRu': '871', 'valence': 3}],

@@ -1207,6 +1207,7 @@ namespace MK.Play
                 o.Null();
             }
 
+            o.Prop("predecessorKinRu", pre.IsNone || !w.Characters.Contains(pre) ? "предшественнику" : KinDativeRu(pre, me));
             o.Prop("ailment", inner?.Ailment ?? false);
             Candle(o, "candle", inner?.Stress ?? 0);
             int integ = inner?.Integrity ?? 50;
@@ -1347,6 +1348,66 @@ namespace MK.Play
             o.Prop("vowOffer", (pending || !reign.VowChosen) && (vr == null || vr.State != VowState.Active) && VowSystem.Offer(w, me).Count > 0).Prop("reign", reignNo)
                 .Prop("dateRu", (pre.IsNone || w.Characters.Get(pre).Death.Days <= 0 ? w.Date : w.Characters.Get(pre).Death).Year.ToString(System.Globalization.CultureInfo.InvariantCulture));
             o.End();
+        }
+
+        /// <summary>Who <paramref name="pre"/> was to <paramref name="me"/>, in the dative: «брату», «отцу», «дяде», «деду», «супруге»…</summary>
+        private string KinDativeRu(CharacterId pre, CharacterId me)
+        {
+            World w = World;
+            ref CharacterRow p = ref w.Characters.Get(pre);
+            ref CharacterRow m = ref w.Characters.Get(me);
+            bool f = p.IsFemale;
+            bool Known(CharacterId c) => !c.IsNone && w.Characters.Contains(c);
+            bool Siblings(CharacterId a, CharacterId b)
+            {
+                if (!Known(a) || !Known(b) || a == b)
+                {
+                    return false;
+                }
+
+                ref CharacterRow x = ref w.Characters.Get(a);
+                ref CharacterRow y = ref w.Characters.Get(b);
+                return (!x.Father.IsNone && x.Father == y.Father) || (!x.Mother.IsNone && x.Mother == y.Mother);
+            }
+
+            if (m.Father == pre || m.Mother == pre)
+            {
+                return f ? "матери" : "отцу";
+            }
+
+            if (p.Father == me || p.Mother == me)
+            {
+                return f ? "дочери" : "сыну";
+            }
+
+            if (m.PrimarySpouse == pre || p.PrimarySpouse == me)
+            {
+                return f ? "супруге" : "супругу";
+            }
+
+            if (Siblings(pre, me))
+            {
+                return f ? "сестре" : "брату";
+            }
+
+            if (Siblings(pre, m.Father) || Siblings(pre, m.Mother))
+            {
+                return f ? "тётке" : "дяде";
+            }
+
+            foreach (CharacterId parent in new[] { m.Father, m.Mother })
+            {
+                if (Known(parent))
+                {
+                    ref CharacterRow pr = ref w.Characters.Get(parent);
+                    if (pr.Father == pre || pr.Mother == pre)
+                    {
+                        return f ? "бабке" : "деду";
+                    }
+                }
+            }
+
+            return f ? "предшественнице" : "предшественнику";
         }
 
         /// <summary>Drops the leading «в 871 » of a memory text: the year stands in its own column.</summary>
