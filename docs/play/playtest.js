@@ -388,7 +388,7 @@ async function answerRaid(P, kind, txt, ctx) {
 async function playBattle(P, txt, ctx) {
   const cards = await P.ev(() => [...document.querySelectorAll('#window .bcard')].map((b, i) => ({ i, v: Number((b.querySelector('.bcard__v') || {}).textContent || 0), name: b.innerText.replace(/\s+/g, ' ') })));
   P.facts.battleWindows = (P.facts.battleWindows || 0) + 1;
-  const forecast = /Наша сила \d+ %/.exec(txt);
+  const forecast = /(?:Наша сила|Шанс на победу) \d+ %/.exec(txt);
   P.mark('AC-P-07-forecast', !!forecast, forecast ? forecast[0] : 'прогноза нет');
   if (cards.length && !ctx.autoBattle) {
     cards.sort((a, b) => b.v - a.v);

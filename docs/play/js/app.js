@@ -35,7 +35,18 @@ export const S = {
 window.MK = S;
 
 // ── Запуск ─────────────────────────────────────────────────────────────────
+// play/fix (AC-P-26): Service Worker кеширует рантайм, данные и карту по номеру сборки
+async function registerCache() {
+  if (!('serviceWorker' in navigator) || new URLSearchParams(location.search).has('nosw')) return;
+  try {
+    const r = await fetch('data/version.json', { cache: 'no-store' });
+    const v = r.ok ? (await r.json()).v : 'dev';
+    await navigator.serviceWorker.register('sw.js?v=' + encodeURIComponent(v));
+  } catch (e) { /* без кеша игра идёт как прежде */ }
+}
+
 async function main() {
+  registerCache();
   bindUi();
   try { S.ui = JSON.parse(localStorage.getItem(UI_KEY) || '{}'); } catch (e) { S.ui = {}; }
   $('#frontis').append(mk.plate('frontispiece-867', { format: 'frontis', alt: 'Фронтиспис: Уэссекс, 867 год', settle: true }));
