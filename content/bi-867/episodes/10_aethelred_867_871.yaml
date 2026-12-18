@@ -1,0 +1,551 @@
+# Ролевые эпизоды (поток rp/history): жизнь Этельреда I, 867–871. Формат — content/schema/event.schema.json (episodes);
+# правила — MK.Content.Loading.EventReader (episodes: ≤ 80 слов, 2–4 варианта, печати нрава, ролевой словарь).
+# Исторические эпизоды ставят игрока В ЧЕЛОВЕКА: исходная ситуация — засвидетельствованное событие (claims), текст —
+# оригинальный пересказ на русском без цитат и без прямой речи исторических лиц (09 C.0.2). Варианты, печати и числа — [ИГРА];
+# вариант «как было» (as_history) показывается только после выбора. Не исполняются симуляцией, пока поток sim не подключит
+# ролевые термины (docs/dev/rp-history.md).
+
+- id: ev.p_ealhstan_867
+  kind: historical
+  title_ru: "Полвека на кафедре"
+  text_ru: "Из Шерборна весть: умер епископ Эалхстан, державший кафедру полвека. Он водил фирд на данов у Паррета, когда вы ещё не родились. Но вы помните и другое: говорили, что это он подбил вашего брата Этельбальда отнять трон у отца. Как проводит король старого епископа?"
+  trigger:
+    from: "0867-01-01"
+    until: "0867-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: dead, character: ch.ealhstan }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Почтить его, как подобает епископу"
+      hint_ru: "Шерборн и клир запомнят щедрость короля"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.openhanded, mode: in }]
+      effects:
+        - { kind: gold, amount: -30 }
+        - { kind: piety, amount: 25 }
+        - { kind: chronicle, text_ru: "Король почтил память епископа Эалхстана богатым вкладом в Шерборн", weight: 1 }
+    - id: b
+      label_ru: "Похоронить скромно: старые заговоры не забыты"
+      hint_ru: "Клир примет холодок короля"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.clement, mode: against }]
+      effects:
+        - { kind: prestige, amount: 10 }
+        - { kind: piety, amount: -10 }
+    - id: c
+      label_ru: "Сразу назвать преемника из верных людей"
+      hint_ru: "Новая кафедра — новый союзник"
+      seals: [{ trait: tr.industrious, mode: in }]
+      effects:
+        - { kind: prestige, amount: 15 }
+        - { kind: trait_xp, trait: tr.industrious, amount: 10 }
+  claims:
+    - field: text_ru
+      value: "867: смерть Эалхстана, епископа Шерборна, державшего кафедру 50 лет"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+    - field: text_ru
+      value: "845: Эалхстан с элдорменами разбил данов у устья Паррета"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 845" }
+    - field: text_ru
+      value: "Молва называла Эалхстана и Эанвульфа зачинщиками замысла Этельбальда против отца (856)"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 12" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Отношение Этельреда к Эалхстану источниками не описано — это выбор игрока [ИГРА]" }
+
+- id: ev.p_secundarius_867
+  kind: historical
+  title_ru: "Второй после короля"
+  text_ru: "Вашему брату Альфреду восемнадцать. Ваши сыновья — младенцы, а даны уже в Эофорвике. Витан ждёт слова: кем будет Альфред при вашем троне? Ассер потом назовёт его «вторым» при короле — тем, кто правит рядом и наследует, если король падёт. Но имя, произнесённое перед витаном, назад не возьмёшь."
+  trigger:
+    from: "0867-03-01"
+    until: "0868-06-30"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: alive, character: ch.alfred }
+  expires_days: 60
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Назвать Альфреда «вторым» перед витаном"
+      hint_ru: "Брат будет рядом во всём — и наследует, если вы падёте"
+      as_history: true
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: thread, with: ch.alfred, arc: brothers, tension: 15 }
+        - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "Брат назвал меня вторым при троне перед витаном" }
+    - id: b
+      label_ru: "Дать ему отряд и поручения, но не имя"
+      hint_ru: "Брат при деле, а наследие — открытый вопрос"
+      seals: [{ trait: tr.sly, mode: in }]
+      effects:
+        - { kind: thread, with: ch.alfred, arc: brothers, tension: -5 }
+        - { kind: prestige, amount: 10 }
+    - id: c
+      label_ru: "Оставить наследие своим сыновьям"
+      hint_ru: "Кровь ваша — но они в колыбели, а враг у ворот"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.straight, mode: against, weight: big }]
+      effects:
+        - { kind: thread, with: ch.alfred, arc: brothers, tension: -25 }
+        - { kind: memory, holder: ch.alfred, subject: player, valence: -2, class: long, reason_ru: "Брат отказал мне в месте при троне, когда даны стояли у Эофорвика" }
+  claims:
+    - field: text_ru
+      value: "Ассер называет Альфреда при жизни Этельреда «secundarius» — вторым после короля"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29, 38, 42" }
+        - { src: src.keynes_lapidge1983, locus: "прим. к гл. 29 [проверить]" }
+    - field: text_ru
+      value: "Альфред родился в 849 г.; в 867 г. ему 18 лет"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 1" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Само провозглашение перед витаном не описано — сцена выбора [ИГРА]; статус «второго» засвидетельствован" }
+
+- id: ev.p_nottingham_peace_868
+  kind: historical
+  title_ru: "Мир под Ноттингемом"
+  text_ru: "Ваше войско и мерсийцы стоят у стен Снотенгахама. Даны не выходят: за валом им не страшен никакой приступ. Недели идут, люди хотят домой к жатве. И вот Бургред и его советники сами мирятся с данами — без битвы, на их условиях. Ваш фирд пришёл издалека ради этого?"
+  trigger:
+    from: "0868-03-01"
+    until: "0868-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: chose, event: ev.h_burgred_call_868, option: a }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Принять мир Бургреда и вести людей домой"
+      hint_ru: "Мерсия запомнит, что вы не спорили"
+      as_history: true
+      seals: [{ trait: tr.meek, mode: in }, { trait: tr.irascible, mode: against }]
+      effects:
+        - { kind: opinion, of: ch.burgred, amount: 10, years: 10 }
+        - { kind: memory, holder: ch.burgred, subject: player, valence: 1, class: long, reason_ru: "Король западных саксов пришёл на зов и не упрекнул меня за мир" }
+    - id: b
+      label_ru: "Упрекнуть Бургреда при всех"
+      hint_ru: "Правда, сказанная вслух, — и обида союзника"
+      seals: [{ trait: tr.irascible, mode: in }, { trait: tr.straight, mode: in }]
+      effects:
+        - { kind: prestige, amount: 15 }
+        - { kind: opinion, of: ch.burgred, amount: -20, years: 10 }
+        - { kind: memory, holder: ch.burgred, subject: player, valence: -2, class: long, reason_ru: "Шурин упрекнул меня перед войском у Ноттингема" }
+    - id: c
+      label_ru: "Остаться и попытать приступ одним своим войском"
+      hint_ru: "Слава — или могилы у чужих стен"
+      seals: [{ trait: tr.bold, mode: in, weight: big }, { trait: tr.timid, mode: against }]
+      effects:
+        - { kind: prestige, amount: 30 }
+        - { kind: gold, amount: -40 }
+        - { kind: discord, amount: 10 }
+  claims:
+    - field: text_ru
+      value: "868: Этельред и Альфред с войском у Ноттингема; даны в укреплении, битвы не было; мерсийцы заключили мир с данами"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+        - { src: src.asser, locus: "гл. 30" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_wedding_feast_868
+  kind: historical
+  title_ru: "Пир и боль"
+  text_ru: "Свадебный пир Альфреда в Мерсии длится днём и ночью. Посреди веселья брат вдруг бледнеет и падает от внезапной боли; лекари не знают ей имени. Одни шепчут о порче завистников, другие — о кознях врага рода людского, третьи — о лихорадке. Гости смотрят на вас: король решает, что будет дальше."
+  chain: chn.alfred_illness
+  chain_step: 1
+  trigger:
+    from: "0868-01-01"
+    until: "0869-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: married, character: ch.alfred }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Позвать священников и молиться над братом"
+      hint_ru: "Пир окончен; брат запомнит, кто был рядом"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.sociable, mode: against }]
+      effects:
+        - { kind: piety, amount: 15 }
+        - { kind: thread, with: ch.alfred, arc: brothers, tension: 10 }
+        - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "Брат оставил пир и молился у моего ложа в день свадьбы" }
+    - id: b
+      label_ru: "Не прерывать пира: родня невесты не должна видеть смятения"
+      hint_ru: "Мерсийцы довольны; брат — один со своей болью"
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.clement, mode: against }]
+      effects:
+        - { kind: opinion, of: ch.aethelred_mucel, amount: 15, years: 10 }
+        - { kind: memory, holder: ch.alfred, subject: player, valence: -1, class: long, reason_ru: "В мою худшую ночь брат пировал" }
+    - id: c
+      label_ru: "Искать того, кто навёл порчу"
+      hint_ru: "Подозрение падёт на кого-то из гостей"
+      seals: [{ trait: tr.irascible, mode: in }, { trait: tr.doubter, mode: against }]
+      effects:
+        - { kind: opinion, of: ch.aethelred_mucel, amount: -15, years: 10 }
+        - { kind: discord, amount: 15 }
+        - { kind: chronicle, text_ru: "На свадьбе Альфреда король искал виновных в порче", weight: 1 }
+  claims:
+    - field: text_ru
+      value: "На свадебном пиру Альфреда, при множестве людей, его поразила внезапная неведомая боль; одни приписывали её дурному глазу, другие — дьяволу, третьи — лихорадке"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 74" }
+        - { src: src.pratt2007, locus: "гл. 5 [проверить]" }
+      note: "Рассказ Ассера; часть историков читает его как благочестивый образ страдания"
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Реакция короля Этельреда не засвидетельствована — выбор [ИГРА]" }
+
+- id: ev.p_edmund_falls_869
+  kind: historical
+  title_ru: "Король восточных англов"
+  text_ru: "Войско данов прошло через Мерсию, зазимовало в Тетфорде, и король Эдмунд вышел против него. Даны победили, убили короля и взяли всю его землю. Восточной Англии больше нет. Гонец ждёт, а ваши люди смотрят на запад, на свои поля: неужели следующей будет Уэссекс?"
+  trigger:
+    from: "0869-11-01"
+    until: "0870-06-30"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: dead, character: ch.edmund_ea }
+  expires_days: 30
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Заказать мессы по павшему королю"
+      hint_ru: "Вера ободрит людей"
+      seals: [{ trait: tr.devout, mode: in }]
+      effects:
+        - { kind: piety, amount: 20 }
+        - { kind: discord, amount: -10 }
+    - id: b
+      label_ru: "Созвать элдорменов и готовить бурги"
+      hint_ru: "Серебро на стены столицы"
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
+      effects:
+        - { kind: gold, amount: -30 }
+        - { kind: garrison, county: capital, amount: 120 }
+    - id: c
+      label_ru: "Послать к данам узнать их цену"
+      hint_ru: "Время купить можно; уважение — нет"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.bold, mode: against }]
+      effects:
+        - { kind: prestige, amount: -15 }
+        - { kind: gold, amount: 20 }
+  claims:
+    - field: text_ru
+      value: "869/870: войско через Мерсию в Восточную Англию, зимовка в Тетфорде; Эдмунд сражается, даны побеждают, убивают короля и покоряют землю"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870 [869]" }
+        - { src: src.asser, locus: "гл. 33" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Мученичество Эдмунда по житию Аббона — поздняя агиография, в текст не взята" }
+
+- id: ev.p_englefield_body_871
+  kind: historical
+  title_ru: "Тело элдормена"
+  text_ru: "Элдормен Беркшира Этельвульф четыре дня назад разбил данов при Энглфилде. Сегодня у ворот Рединга он пал, и поле осталось за врагом. Его люди просят: элдормен был мерсийцем родом, позвольте тайно унести тело к его родне на север. Мёртвый друг — и живое войско, которому нужен знак."
+  trigger:
+    from: "0870-12-01"
+    until: "0871-06-30"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: dead, character: ch.aethelwulf_brk }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Отпустить его людей с телом в Мерсию"
+      hint_ru: "Тихо и по чести; войско станет меньше на отряд"
+      as_history: true
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.meek, mode: in }]
+      effects:
+        - { kind: piety, amount: 10 }
+        - { kind: chronicle, text_ru: "Тело элдормена Этельвульфа тайно унесли в Мерсию", weight: 1 }
+    - id: b
+      label_ru: "Похоронить его здесь, перед всем войском"
+      hint_ru: "Пример стойкости для живых"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.sociable, mode: in }]
+      effects:
+        - { kind: prestige, amount: 20 }
+        - { kind: battle_edge, amount: 1, days: 30 }
+    - id: c
+      label_ru: "Не до мёртвых — готовить новую битву"
+      hint_ru: "Время дорого; люди запомнят холодность"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      effects:
+        - { kind: battle_edge, amount: 1, days: 45 }
+        - { kind: discord, amount: 10 }
+  claims:
+    - field: text_ru
+      value: "871: элдормен Этельвульф побеждает данов при Энглфилде; через четыре дня гибнет при Рединге, даны удерживают поле"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 35–36" }
+    - field: text_ru
+      value: "Тело Этельвульфа тайно увезено в Мерсию, в Нортвортиг (Дерби); он был мерсийцем"
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 2 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_ashdown_mass_871
+  kind: historical
+  title_ru: "Месса при Эшдауне"
+  text_ru: "Утро у Эшдауна. Даны на гребне, двумя отрядами: короли — в одном, ярлы — в другом. Вы стоите в шатре на мессе и сказали, что не выйдете, пока священник не окончит. Гонец от Альфреда: враг готов ударить, ждать нельзя. Месса долга, склон крут, а брат уже строит людей."
+  replaces: ev.h_ashdown_871
+  chain: chn.ashdown_871
+  chain_step: 1
+  trigger:
+    from: "0870-12-01"
+    until: "0871-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: heathen_threat }
+      - { kind: alive, character: ch.alfred }
+  expires_days: 10
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Остаться на мессе; брат поступит, как сочтёт нужным"
+      hint_ru: "Обет перед Богом — и брат один против гребня"
+      as_history: true
+      seals: [{ trait: tr.devout, mode: in, weight: big }]
+      effects:
+        - { kind: piety, amount: 30 }
+        - { kind: battle_edge, amount: 1, days: 30 }
+        - { kind: thread, with: ch.alfred, arc: brothers, tension: 10 }
+    - id: b
+      label_ru: "Прервать мессу и вести людей самому"
+      hint_ru: "Король в первом ряду; обет нарушен"
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.devout, mode: against, weight: big }]
+      effects:
+        - { kind: battle_edge, amount: 2, days: 30 }
+        - { kind: prestige, amount: 30 }
+        - { kind: piety, amount: -20 }
+    - id: c
+      label_ru: "Послать Альфреду слово: бить сейчас, вы следом"
+      hint_ru: "Вера и дело — каждому своё"
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against }]
+      effects:
+        - { kind: battle_edge, amount: 2, days: 20 }
+        - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "При Эшдауне брат доверил мне начать битву" }
+  claims:
+    - field: text_ru
+      value: "871, Эшдаун: даны двумя отрядами (короли и ярлы); Этельред на мессе в шатре и не выходит до её конца; Альфред первым ведёт людей вверх по склону"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 37–38" }
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Ассер ссылается на рассказы правдивых очевидцев"
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Заменяет ev.h_ashdown_871 (events.yaml), когда симуляция исполнит эпизоды" }
+
+- id: ev.p_bagsecg_slain_871
+  kind: historical
+  title_ru: "Павший король"
+  text_ru: "Эшдаун ваш. На склоне лежит король данов Багсек, рядом — пятеро ярлов, и среди них оба Сидрока. Тысячи убитых до самой ночи, остальные бегут к Редингу. Ваши люди ждут: что сделать с телом вражеского короля?"
+  chain: chn.ashdown_871
+  chain_step: 2
+  trigger:
+    from: "0871-01-01"
+    until: "0871-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: fired, event: ev.p_ashdown_mass_871 }
+      - { kind: dead, character: ch.bagsecg }
+  expires_days: 10
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Похоронить его по чести воина"
+      hint_ru: "Враг мёртв; честь остаётся"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.pitiless, mode: against }]
+      effects:
+        - { kind: prestige, amount: 10 }
+        - { kind: memory, holder: ch.halfdan, subject: player, valence: 1, class: long, reason_ru: "Король саксов не надругался над телом Багсека" }
+    - id: b
+      label_ru: "Оставить на поле — пусть видят бегущие"
+      hint_ru: "Страх врага; ропот священников"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.devout, mode: against }]
+      effects:
+        - { kind: prestige, amount: 25 }
+        - { kind: piety, amount: -15 }
+        - { kind: memory, holder: ch.halfdan, subject: player, valence: -2, class: eternal, reason_ru: "Саксы бросили тело Багсека воронам" }
+    - id: c
+      label_ru: "Возблагодарить Бога и раздать добычу людям"
+      hint_ru: "Щедрость после победы держит войско"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.devout, mode: in }]
+      effects:
+        - { kind: gold, amount: -30 }
+        - { kind: piety, amount: 15 }
+        - { kind: battle_edge, amount: 1, days: 60 }
+  claims:
+    - field: text_ru
+      value: "Эшдаун 871: пали король Багсек, ярлы Сидрок Старый, Сидрок Младой, Осберн, Френа и Харальд; бой до ночи, бегство данов"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 39" }
+      note: "Числа убитых — «по словам хрониста» (09 C.0.2 п. 4)"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_swinbeorg_871
+  kind: historical
+  title_ru: "Уговор у Свинбеорга"
+  text_ru: "Войско в стране, и никто не знает, кто из братьев переживёт эту весну. На собрании у Свинбеорга вы с Альфредом говорите о детях. Земли, что дал отец, и земли, что вы добыли сами, — кому они достанутся, если один из вас падёт? Слово, данное здесь, вспомнят через годы."
+  trigger:
+    from: "0871-01-01"
+    until: "0871-04-20"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: alive, character: ch.alfred }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Кто переживёт другого, отдаст детям брата их долю"
+      hint_ru: "Уговор братьев; сыновья получат земли, не корону"
+      as_history: true
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.sly, mode: against }]
+      effects:
+        - { kind: thread, with: ch.alfred, arc: brothers, tension: 20 }
+        - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "У Свинбеорга мы с братом поклялись беречь детей друг друга" }
+        - { kind: chronicle, text_ru: "У Свинбеорга братья условились о наследии своих детей", weight: 2 }
+    - id: b
+      label_ru: "Потребовать клятвы, что корона перейдёт к вашим сыновьям"
+      hint_ru: "Брат может согласиться — или затаить обиду"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      effects:
+        - { kind: thread, with: ch.alfred, arc: brothers, tension: -20 }
+        - { kind: hook, holder: player, over: ch.alfred, strength: weak, reason_ru: "Клятва у Свинбеорга о короне для моих сыновей" }
+    - id: c
+      label_ru: "Оставить всё на суд витана"
+      hint_ru: "Ничья вина — и ничья забота"
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.industrious, mode: against }]
+      effects:
+        - { kind: prestige, amount: -10 }
+        - { kind: discord, amount: -5 }
+  claims:
+    - field: text_ru
+      value: "Завещание Альфреда: когда войско пришло в страну, братья у Свинбеорга условились, что переживший даст детям другого земли, добытые ими и данные королём Этельвульфом"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+        - { src: src.keynes_lapidge1983, locus: "с. 174–175 [проверить]" }
+      note: "Свидетельство одной стороны уговора, записанное позднее; суть — пересказ, не цитата"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_meretun_871
+  kind: historical
+  title_ru: "Епископ в строю"
+  text_ru: "При Меретуне вы дважды за день гнали данов, но к вечеру они удержали поле. Среди павших — епископ Шерборна Хеахмунд: он стоял в строю рядом с вами. Кафедра пуста второй раз за четыре года, а клирики спрашивают, угодно ли Богу, чтобы пастыри брали щит."
+  trigger:
+    from: "0871-01-01"
+    until: "0871-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: dead, character: ch.heahmund }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Почтить его как мученика за народ"
+      hint_ru: "Епископы и дальше пойдут с фирдом"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.bold, mode: in }]
+      effects:
+        - { kind: piety, amount: 20 }
+        - { kind: chronicle, text_ru: "Епископ Хеахмунд пал при Меретуне рядом с королём", weight: 1 }
+    - id: b
+      label_ru: "Впредь не брать пастырей в строй"
+      hint_ru: "Клир благодарен; войско чуть меньше"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.timid, mode: in }]
+      effects:
+        - { kind: piety, amount: 10 }
+        - { kind: prestige, amount: -5 }
+    - id: c
+      label_ru: "Поклясться отомстить войску за епископа"
+      hint_ru: "Зарок мести — и долгая дорога"
+      seals: [{ trait: tr.irascible, mode: in }, { trait: tr.meek, mode: against }]
+      effects:
+        - { kind: vow, vow: revenge }
+        - { kind: prestige, amount: 15 }
+  claims:
+    - field: text_ru
+      value: "871, Меретун: два отряда данов обращены в бегство, но к концу дня даны удержали поле; убит епископ Хеахмунд"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: text_ru
+      value: "Эалхстан умер в 867 г.; Хеахмунд — его преемник в Шерборне"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867, 871" }
+        - { src: src.hbc1986, locus: "Sherborne [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_aethelred_last_871
+  kind: historical
+  title_ru: "Последнее слово короля"
+  text_ru: "Силы оставляют вас. Ваши сыновья малы, войско данов в Рединге, а брат Альфред рядом — двадцатидвухлетний, болезненный и упрямый. Витан соберётся у вашего ложа. Что услышат от короля: имя преемника, просьбу за сыновей или только исповедь?"
+  trigger:
+    from: "0870-12-01"
+    until: "0871-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.aethelred_i }
+      - { kind: ruler_frail, health_at_most: 30, age_at_least: 18 }
+      - { kind: alive, character: ch.alfred }
+  expires_days: 14
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Назвать Альфреда королём, по уговору братьев"
+      hint_ru: "Корона — брату, земли — сыновьям"
+      as_history: true
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against, weight: big }]
+      effects:
+        - { kind: memory, holder: ch.alfred, subject: player, valence: 3, class: eternal, reason_ru: "Умирая, брат вручил мне королевство" }
+        - { kind: chronicle, text_ru: "Этельред перед смертью отдал королевство брату Альфреду", weight: 3 }
+    - id: b
+      label_ru: "Просить витан хранить право сыновей"
+      hint_ru: "Сыновья вспомнят; брату — горький осадок"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.straight, mode: against }]
+      effects:
+        - { kind: memory, holder: ch.aethelwold_aetheling, subject: player, valence: 2, class: eternal, reason_ru: "Отец до последнего вздоха помнил о нашем праве" }
+        - { kind: memory, holder: ch.alfred, subject: player, valence: -1, class: long, reason_ru: "Брат в последний час усомнился во мне" }
+    - id: c
+      label_ru: "Исповедаться и оставить всё Богу"
+      hint_ru: "Душа спокойна; спор остаётся живым"
+      seals: [{ trait: tr.devout, mode: in }]
+      effects:
+        - { kind: piety, amount: 40 }
+        - { kind: discord, amount: -30 }
+  claims:
+    - field: text_ru
+      value: "После Пасхи 871 г. Этельред умер и похоронен в Уимборне; его сыновья Этельхельм и Этельвольд — дети; царствовать стал Альфред"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 41–42" }
+        - { src: src.sawyer1968, locus: "S 1507" }
+    - field: text_ru
+      value: "Причина смерти Этельреда неизвестна; рана при Меретуне — поздняя традиция"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.odnb, locus: "Æthelred I [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Слова на смертном ложе не засвидетельствованы — эпизод запускается состоянием симуляции, выбор [ИГРА]" }
