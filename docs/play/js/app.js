@@ -55,7 +55,9 @@ async function main() {
 async function startNew() {
   const mode = $('input[name=mode]:checked').value;
   const difficulty = $('input[name=diff]:checked').value;
-  S.opts = { pack: PACK, seed: 867, mode, difficulty };
+  // Сид прототипа — 867 (17 §10); плейтест на сидах 868 и 869 (AC-P-32) задаёт его адресом: index.html?seed=868.
+  const seedArg = Number(new URLSearchParams(location.search).get('seed'));
+  S.opts = { pack: PACK, seed: Number.isInteger(seedArg) && seedArg > 0 ? seedArg : 867, mode, difficulty };
   $('#start-status').textContent = 'Открываем 867 год…';
   const r = await S.host.init(S.opts);
   await setup(r, true);
