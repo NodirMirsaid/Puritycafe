@@ -125,6 +125,72 @@ def principal_arc(geom, frac=0.62, bend=0.06, n=24):
     return arc
 
 
+def medial_arc(geom, frac=0.55, n=24, res=1.0, max_ang=0.45):
+    """Подпись державы «по телу» страны: осевая линия (гребень поля расстояний до края) вдоль главной оси,
+    отрезок длиной frac·L вокруг центра масс. Так «УЭССЕКС» ложится от Сомерсета к Суссексу, а не в самой
+    широкой точке полуострова (Девон), как дал бы «полюс недоступности»."""
+    from PIL import Image, ImageDraw
+    minx, miny, maxx, maxy = geom.bounds
+    nx, ny = max(4, int((maxx - minx) / res) + 1), max(4, int((maxy - miny) / res) + 1)
+    img = Image.new("L", (nx, ny), 0)
+    dr = ImageDraw.Draw(img)
+    polys = [geom] if geom.geom_type == "Polygon" else list(geom.geoms)
+    for p in polys:
+        dr.polygon([((x - minx) / res, (y - miny) / res) for x, y in p.exterior.coords], fill=255)
+        for h in p.interiors:
+            dr.polygon([((x - minx) / res, (y - miny) / res) for x, y in h.coords], fill=0)
+    a = np.asarray(img) > 0
+    if a.sum() < 20:
+        return principal_arc(geom, frac=frac)
+    D = ndimage.distance_transform_edt(a) * res
+    yy, xx = np.nonzero(a)
+    P = np.stack([minx + (xx + 0.5) * res, miny + (yy + 0.5) * res], axis=1)
+    w = D[yy, xx] ** 2
+    c = (P * w[:, None]).sum(0) / w.sum()
+    X = P - c
+    cov = (X * w[:, None]).T @ X / w.sum()
+    ev, EV = np.linalg.eigh(cov)
+    d = EV[:, np.argmax(ev)]
+    if d[0] < 0:
+        d = -d
+    ang = max(-max_ang, min(max_ang, math.atan2(d[1], d[0])))
+    d = np.array([math.cos(ang), math.sin(ang)])
+    nrm = np.array([-d[1], d[0]])
+    t = X @ d
+    s = X @ nrm
+    t0, t1 = float(t.min()), float(t.max())
+    L = t1 - t0
+    half = 0.5 * frac * L
+    tc = float((t * w).sum() / w.sum())
+    lo, hi = max(t0 + 0.05 * L, tc - half), min(t1 - 0.05 * L, tc + half)
+    bins = np.linspace(lo, hi, n)
+    out = []
+    w3 = D[yy, xx] ** 4
+    for b in bins:
+        m = np.abs(t - b) < max(res * 1.5, L / n)
+        if m.sum() == 0:
+            out.append(np.nan)
+            continue
+        out.append(float((s[m] * w3[m]).sum() / w3[m].sum()))
+    sv = np.array(out)
+    if np.isnan(sv).all():
+        return principal_arc(geom, frac=frac)
+    idx = np.arange(n)
+    sv = np.interp(idx, idx[~np.isnan(sv)], sv[~np.isnan(sv)])
+    # плавная дуга: парабола по осевой, наклон хорды не круче max_ang
+    tt = (bins - bins.mean()) / max(1e-9, bins.max() - bins.mean())
+    c2, c1, c0 = np.polyfit(tt, sv, 2)
+    half_len = max(1e-9, bins.max() - bins.mean())
+    tot = math.atan2(math.sin(ang) * half_len + c1 * math.cos(ang), math.cos(ang) * half_len - c1 * math.sin(ang))
+    if abs(tot) > max_ang:
+        # подобрать c1 так, чтобы общий наклон хорды был ровно ±max_ang
+        tgt = math.copysign(max_ang, tot)
+        c1 = half_len * math.sin(tgt - ang) / math.cos(tgt - ang)
+    c2 = max(-0.12 * half_len, min(0.12 * half_len, c2))
+    sv = c2 * tt ** 2 + c1 * tt + c0
+    return c[None, :] + np.outer(bins, d) + np.outer(sv, nrm)
+
+
 def interior_center(geom, res=0.5):
     """Точка, наиболее удалённая от края (приближённо, по растру)."""
     minx, miny, maxx, maxy = geom.bounds

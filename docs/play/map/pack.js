@@ -44,8 +44,8 @@ function polyline(pts, extra = {}) {
 export async function loadPack(base, opts = {}) {
   base = new URL(base, location.href);
   const manifest = await json(base, 'manifest.json');
-  const [water, relief, veg, routes, shires, sites, labels, sea] = await Promise.all(
-    ['water', 'relief', 'vegetation', 'routes', 'shires', 'sites', 'labels', 'sea'].map((n) => json(base, `${n}.json`)),
+  const [water, relief, veg, routes, shires, sites, labels, sea, fields] = await Promise.all(
+    ['water', 'relief', 'vegetation', 'routes', 'shires', 'sites', 'labels', 'sea', 'fields'].map((n) => json(base, `${n}.json`)),
   );
   const pack = { base, manifest, W: manifest.frame.width_km, H: manifest.frame.height_km, images: {} };
 
@@ -76,6 +76,10 @@ export async function loadPack(base, opts = {}) {
   const wf = sea.wave_fields;
   pack.waves = sea.waves.map((t) => Object.fromEntries(wf.map((k, i) => [k, t[i]])));
   pack.ships = sea.ships;
+  // [ИГРА] полосы пашни и хутора: видимы, если уровень места ≥ lvl участка (рост Обжитости дорисовывает поля)
+  const ff = fields.field_fields, hf = fields.hamlet_fields;
+  pack.fields = fields.fields.map((t) => Object.fromEntries(ff.map((k, i) => [k, t[i]])));
+  pack.hamlets = fields.hamlets.map((t) => Object.fromEntries(hf.map((k, i) => [k, t[i]])));
 
   // подложки: low — сразу (мгновенный первый кадр), сезонные — по требованию
   pack.images.low = await loadImage(new URL('base_summer_low.webp', base));

@@ -56,14 +56,16 @@
   "counties_id.png": "R = индекс в shires.json counties + 1; 0 — вне графств"
  },
  "counts": {
-  "hills": 23251,
+  "hills": 8275,
   "trees": 10556,
   "reeds": 4354,
   "rivers": 1337,
   "sites": 97,
-  "eco": 0,
+  "eco": 15,
   "routes": 29,
   "counties": 29,
+  "fields": 1782,
+  "hamlets": 454,
   "labels": 75
  },
  "files": {
@@ -95,6 +97,10 @@
    "bytes": 28771,
    "sha256": "19c47572b901d1f8eb4d3fe38216cf106009c8a73a89aae04bf8125022066ba3"
   },
+  "fields.json": {
+   "bytes": 107787,
+   "sha256": "030156360e2e47662c1ecf11f9ca6c876e8ce77ad7c34c0be697630effff2a2c"
+  },
   "heightmap16.png": {
    "bytes": 2679458,
    "sha256": "309c7f754c5fedf8f81db5b9c8785e0d4beecaea416bc9b80ae099d5bcc57cff"
@@ -104,12 +110,12 @@
    "sha256": "c9cb3710f82b58f9ab8de1ca5a2eae373ebab51582b1827827534744bc7b3ca6"
   },
   "labels.json": {
-   "bytes": 61786,
-   "sha256": "342e9d0debbff47b681ce40120d631ec91515260bad0af79213d5b143ba6e678"
+   "bytes": 61781,
+   "sha256": "2eab39f07ecd6a4db7524cb98788c86a0d4504a1fbdf930402f8744741f1d673"
   },
   "relief.json": {
-   "bytes": 2382243,
-   "sha256": "c4fdbcb75ae5b4a7443644194603043085e431b9179c976208a2668e5a66f4a8"
+   "bytes": 849283,
+   "sha256": "5f49af23eb0bce588e24b07a971604306649793e46cd48b616c40c0567a04150"
   },
   "routes.json": {
    "bytes": 55290,
@@ -124,8 +130,8 @@
    "sha256": "d90596fd8634f9cbdb94daa548e911f0f19b5e956208484928801e4092f432e3"
   },
   "sites.json": {
-   "bytes": 20505,
-   "sha256": "69299570a44ca49e1b056f299e9abeaccba262253b8c689c72e245c4bca444af"
+   "bytes": 23606,
+   "sha256": "28f220b6b6e5da141a38bbba5b3a7726749b7fa3f0cd31956ae9781788e50a66"
   },
   "vegetation.json": {
    "bytes": 464346,

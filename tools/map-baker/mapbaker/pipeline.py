@@ -23,6 +23,7 @@ from scipy import ndimage
 
 from . import content as C
 from . import dem as D
+from . import fields as FL
 from . import hydro as H
 from . import labels as L
 from . import landcover as LC
@@ -151,6 +152,8 @@ def run():
     trees = LC.scatter_trees(per_item, lc_items, lcm["forest"], STEP, sea, slope200, lcm["marsh"], settled)
     reeds = LC.scatter_reeds(lcm["marsh"], STEP)
     _log(t0, f"деревья: {len(trees)}, тростник: {len(reeds)}")
+    fields, hamlets = FL.build(sites, sea, lcm["forest"], lcm["marsh"], slope200, STEP)
+    _log(t0, f"полосы пашни: {len(fields)}, хутора: {len(hamlets)} [ИГРА]")
 
     # ---------------------------------------------------------------- графства, державы
     counties, unknown = SH.build()
@@ -223,7 +226,14 @@ def run():
     write_json(os.path.join(OUT, "sites.json"), {"sites": sites, "eco": eco})
     write_json(os.path.join(OUT, "labels.json"), {"labels": labels})
     write_json(os.path.join(OUT, "sea.json"), sea_glyphs)
-    for n in ("water.json", "relief.json", "vegetation.json", "routes.json", "shires.json", "sites.json", "labels.json", "sea.json"):
+    write_json(os.path.join(OUT, "fields.json"), {
+        "game": True, "note": "[ИГРА] узор пашни и хуторов (14 §2.3 L11/L13, D14-04), не историческое утверждение",
+        "fields": [[f["u"], f["v"], f["a"], f["l"], f["w"], f["n"], f["lvl"], f["var"], f["site"]] for f in fields],
+        "field_fields": ["u", "v", "angle", "len", "wid", "strips", "lvl", "variant", "site"],
+        "hamlets": [[h["u"], h["v"], h["lvl"], h["var"], h["site"]] for h in hamlets],
+        "hamlet_fields": ["u", "v", "lvl", "variant", "site"],
+    })
+    for n in ("fields.json", "water.json", "relief.json", "vegetation.json", "routes.json", "shires.json", "sites.json", "labels.json", "sea.json"):
         files[n] = os.path.join(OUT, n)
 
     manifest = {
@@ -243,7 +253,7 @@ def run():
             "counties_id.png": "R = индекс в shires.json counties + 1; 0 — вне графств",
         },
         "counts": {"hills": len(hills), "trees": len(trees), "reeds": len(reeds), "rivers": len(rivers),
-                   "sites": len(sites), "eco": len(eco), "routes": len(routes), "counties": len(counties),
+                   "sites": len(sites), "eco": len(eco), "routes": len(routes), "counties": len(counties), "fields": len(fields), "hamlets": len(hamlets),
                    "labels": len(labels)},
         "files": {k: {"bytes": os.path.getsize(p), "sha256": sha256_file(p)} for k, p in sorted(files.items())},
         "licences": "LICENSES/attribution.md",
@@ -315,7 +325,7 @@ def build_labels(counties, realms, rivers, lc_items, per_item, sites, sea):
     realm_name.setdefault("wales", ("Уэльс", "Wealas"))
     for rid, g in sorted(realms.items()):
         big = max((p for p in ([g] if g.geom_type == "Polygon" else g.geoms)), key=lambda p: p.area)
-        arc = L.principal_arc(big, frac=0.55, bend=0.05)
+        arc = L.medial_arc(big, frac=0.6)
         if arc is None:
             continue
         ru, per = realm_name.get(rid, (rid, None))

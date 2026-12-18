@@ -78,7 +78,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     cx: pack.W / 2, cy: pack.H / 2, ppk: 2,
     season: opts.season || 'summer',
     fog: null, owners: null, selected: null, armies: [], ink: new Map(), siteOverride: new Map(),
-    showFrame: opts.frame !== false, labelsOn: opts.labels !== false,
+    showFrame: opts.frame !== false, labelsOn: opts.labels !== false, strictHistory: !!opts.strictHistory,
     dpr: Math.min(opts.maxDpr || 2, (typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1) || 1),
   };
   const atlas = buildAtlas(opts.atlasScale || 3, 2048);
@@ -227,8 +227,12 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     g.clearRect(0, 0, V.W, V.H);
     const t0 = performance.now();
     const occupied = [];
+    // всё картографическое — строго внутри листа (рамка рисуется поверх, по полю)
+    g.save();
+    g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * V.k, pack.H * V.k); g.clip();
     drawRealmWash(g, V);
     drawBorders(g, V);
+    drawFields(g, V);
     drawRoutes(g, V);
     drawRivers(g, V);
     drawCoast(g, V);
@@ -241,6 +245,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       drawLabels(g, V, occupied);
     }
     drawSelection(g, V);
+    g.restore();
     if (S.showFrame) drawOrnaments(g, V);
     caches.ms = performance.now() - t0;
   }
@@ -404,6 +409,72 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     return [dx, dy, w, h];
   }
 
+  // ---------------------------------------------------------------- [ИГРА] полосы пашни и хутора (L11, L13)
+  // Участок виден, если уровень места ≥ его порога; разорённое место — поля «под паром» (бледные), хутора — без крыш.
+  const FIELD_WASH = { winter: 'rgba(214,206,186,0.30)', spring: 'rgba(160,184,112,0.34)', summer: 'rgba(170,176,96,0.34)', autumn: 'rgba(214,178,94,0.46)' };
+  function drawFields(g, V) {
+    if (V.z < 2 || !pack.fields) return;
+    const k = V.k, zf = lwf(V) * V.dpr;
+    g.save(); g.lineCap = 'butt';
+    for (const f of pack.fields) {
+      if (f.u < V.u0 - 2 || f.u > V.u1 + 2 || f.v < V.v0 - 2 || f.v > V.v1 + 2) continue;
+      const s = sitesById.get(f.site); if (!s) continue;
+      const st = siteState(s);
+      if (f.lvl > (st.level || 1) || ['abandoned', 'not_yet'].includes(st.state)) continue;
+      const fog = fogOf(s.county); if (fog === 'unknown') continue;
+      const burnt = st.state === 'burnt';
+      const x = V.x(f.u), y = V.y(f.v), a = (f.angle * Math.PI) / 180;
+      const L = f.len * k, W = f.wid * k;
+      g.save(); g.translate(x, y); g.rotate(a);
+      // контур участка «от руки»: слегка неровный четырёхугольник
+      const j = (i) => ((f.variant * 7 + i * 13) % 5 - 2) * 0.04 * W;
+      g.beginPath();
+      g.moveTo(-L / 2 + j(1), -W / 2 + j(2)); g.lineTo(L / 2 + j(3), -W / 2 + j(4));
+      g.lineTo(L / 2 + j(5), W / 2 + j(6)); g.lineTo(-L / 2 + j(7), W / 2 + j(8)); g.closePath();
+      g.globalAlpha = (fog === 'heard' ? 0.4 : 1) * (burnt ? 0.35 : 1);
+      g.fillStyle = burnt ? 'rgba(91,81,72,0.25)' : FIELD_WASH[V.season] || FIELD_WASH.summer; g.fill();
+      // полосы (гребни пахоты)
+      g.strokeStyle = 'rgba(59,42,28,0.42)'; g.lineWidth = Math.max(0.5, 0.55 * zf);
+      g.beginPath();
+      for (let i = 1; i < f.strips; i++) { const t = -W / 2 + (W * i) / f.strips; g.moveTo(-L / 2 + 1, t); g.lineTo(L / 2 - 1, t); }
+      g.stroke();
+      g.strokeStyle = 'rgba(59,42,28,0.55)'; g.lineWidth = Math.max(0.5, 0.7 * zf);
+      g.beginPath();
+      g.moveTo(-L / 2 + j(1), -W / 2 + j(2)); g.lineTo(L / 2 + j(3), -W / 2 + j(4));
+      g.lineTo(L / 2 + j(5), W / 2 + j(6)); g.lineTo(-L / 2 + j(7), W / 2 + j(8)); g.closePath(); g.stroke();
+      g.restore();
+    }
+    // хутора: 2–3 крыши-штриха
+    for (const h of pack.hamlets) {
+      if (h.u < V.u0 - 1 || h.u > V.u1 + 1 || h.v < V.v0 - 1 || h.v > V.v1 + 1) continue;
+      const s = sitesById.get(h.site); if (!s) continue;
+      const st = siteState(s);
+      if (h.lvl > (st.level || 1) || ['abandoned', 'not_yet'].includes(st.state)) continue;
+      const fog = fogOf(s.county); if (fog === 'unknown') continue;
+      hut(g, V.x(h.u), V.y(h.v), glyphScale(V) * 1.25, h.variant, st.state === 'burnt', fog === 'heard' ? 0.45 : 1);
+    }
+    g.restore();
+  }
+  function hut(g, x, y, sc, variant, burnt, alpha) {
+    const n = 2 + (variant % 2);
+    g.save(); g.globalAlpha = alpha; g.lineJoin = 'round';
+    for (let i = 0; i < n; i++) {
+      const dx = (i - (n - 1) / 2) * 5.2 * sc + ((variant + i) % 3 - 1) * 0.6 * sc, dy = (i % 2) * 1.6 * sc;
+      const w = 4.2 * sc, h = 2.6 * sc, r = 2.6 * sc;
+      const bx = x + dx, by = y + dy;
+      g.beginPath(); g.rect(bx - w / 2, by - h, w, h);
+      g.fillStyle = '#EBDDBA'; g.fill(); g.strokeStyle = INK; g.lineWidth = 0.7 * S.dpr; g.stroke();
+      if (!burnt) {
+        g.beginPath(); g.moveTo(bx - w / 2 - 0.6 * sc, by - h); g.lineTo(bx, by - h - r); g.lineTo(bx + w / 2 + 0.6 * sc, by - h); g.closePath();
+        g.fillStyle = '#A9875A'; g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(bx, by - h - r); g.lineTo(bx + w / 2 + 0.6 * sc, by - h); g.strokeStyle = 'rgba(59,42,28,0.5)'; g.stroke();
+      } else {
+        g.beginPath(); g.moveTo(bx - w / 2, by - h); g.lineTo(bx - 0.5 * sc, by - h - r * 0.6); g.moveTo(bx + 0.8 * sc, by - h - r * 0.4); g.lineTo(bx + w / 2, by - h); g.strokeStyle = '#2E241C'; g.stroke();
+      }
+    }
+    g.restore();
+  }
+
   function siteState(s) {
     const o = S.siteOverride.get(s.id);
     return { level: o?.level ?? s.level, state: o?.state ?? s.state, kind: o?.kind ?? s.kind };
@@ -461,16 +532,28 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       items.push([r.v, 2, r, V.x(r.u), V.y(r.v)]);
     }
     for (const o of vis) if (!S.ink.has(o.s.id)) items.push([o.s.v + 0.01, 3, o, o.x, o.y]);
+    // экономические объекты (14 §2.4.7): с Z2; пастбища — уже с Z1 (это угодье, а не постройка)
+    for (const e of pack.eco) {
+      if (z < (e.kind === 'pasture' ? 1 : 2) || e.u < V.u0 - 3 || e.u > V.u1 + 3 || e.v < V.v0 - 3 || e.v > V.v1 + 3) continue;
+      if (S.strictHistory && e.rel === 'C') continue;
+      items.push([e.v, 4, e, V.x(e.u), V.y(e.v)]);
+    }
     items.sort((a, b) => a[0] - b[0]);
     for (const [, type, o, x, y] of items) {
       if (type === 0) {
-        const sc = gs * (0.62 + 0.42 * o.s) * (o.k === 'mount' ? 1.1 : 1);
+        const sc = gs * (0.48 + 0.78 * o.s) * (o.k === 'mount' ? 1.1 : 1);
         const sx = o.k === 'ridge' || o.k === 'moor' ? 1 : clamp(0.9 + (o.w - 1) * 0.35, 0.9, 1.25);
         blit(g, `${o.k}.${o.var}.${season}`, x, y, sc, 1, sx);
       } else if (type === 1) {
-        blit(g, `${o.species}.${o.variant}.${season}`, x, y, gs * 0.78 * o.scale * (z === 0 ? 1.25 : 1));
+        // зимой голые ветви — тоньше и светлее, иначе массив леса читается как «щетина»
+        blit(g, `${o.species}.${o.variant}.${season}`, x, y, gs * 0.78 * o.scale * (z === 0 ? 1.25 : 1), season === 'winter' ? 0.7 : 1);
       } else if (type === 2) {
         blit(g, `${o.kind}.${o.variant}.${season}`, x, y, gs * 0.75);
+      } else if (type === 4) {
+        // класс C — «по позднейшим данным»: выцветшие чернила (14 §3.8)
+        const f = fogOf(o.county || (o.site && sitesById.get(o.site)?.county));
+        if (f === 'unknown') continue;
+        blit(g, `eco.${o.kind}`, x, y, gs * 0.72, (o.rel === 'C' ? 0.5 : 0.95) * (f === 'heard' ? 0.5 : 1));
       } else {
         const a = o.fog === 'unknown' ? 0 : o.fog === 'heard' ? 0.55 : 1;
         if (a > 0) blit(g, o.key, x, y, o.sc, a);
@@ -580,7 +663,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       case 'realm': return { font: `500 ${Math.round(17 * zs * (V.z === 0 ? 1 : 1.25))}px ${FONT_SC}`, fill: RUBRIC, sp: 0.42, halo: 'rgba(244,233,206,0.55)' };
       case 'county': return { font: `italic 400 ${Math.round(11.5 * zs)}px ${FONT_IT}`, fill: 'rgba(59,42,28,0.78)', sp: 0.12, halo: 'rgba(244,233,206,0.6)' };
       case 'river': return { font: `italic 400 ${Math.round(11 * zs)}px ${FONT_IT}`, fill: RIVER_INK, sp: 0.1, halo: 'rgba(244,233,206,0.6)' };
-      case 'forest': return { font: `italic 500 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: FOREST_INK, sp: 0.25, halo: 'rgba(244,233,206,0.55)' };
+      case 'forest': return { font: `italic 600 ${Math.round(13 * zs)}px ${FONT_IT}`, fill: '#3E4A26', sp: 0.3, halo: 'rgba(244,233,206,0.9)' };
       case 'sea': return { font: `italic 400 ${Math.round(19 * zs)}px ${FONT_IT}`, fill: '#3F6468', sp: 0.32, halo: null };
       case 'sea_arm': return { font: `italic 400 ${Math.round(13 * zs)}px ${FONT_IT}`, fill: '#3F6468', sp: 0.2, halo: null };
       case 'land': return { font: `400 ${Math.round(15 * zs)}px ${FONT_SC}`, fill: INK_FADED, sp: 0.3, halo: null };
@@ -602,7 +685,13 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       const fs = parseFloat(st.font.match(/(\d+)px/)[1]);
       const sp = st.sp * fs;
       if (l.path && l.path.length >= 4) {
-        textOnPath(g, l.text, l.path, V, sp, occ, !!st.halo);
+        // державы — крупной рубрикой поверх всего, как на раскрашенных картах: коллизии не проверяются
+        const ok = textOnPath(g, l.text, l.path, V, sp, l.kind === 'realm' ? null : occ, !!st.halo);
+        if (!ok && l.kind === 'realm') {
+          // длинное имя (Восточная Англия) на короткой дуге — плотнее и мельче, как писец ужимает строку
+          g.font = st.font.replace(/(\d+)px/, (m, n) => `${Math.round(n * 0.78)}px`);
+          textOnPath(g, l.text, l.path, V, sp * 0.35, null, !!st.halo);
+        }
       } else if (l.at) {
         const x = V.x(l.at[0]), y = V.y(l.at[1]);
         if (x < -200 || y < -50 || x > V.W + 200 || y > V.H + 50) continue;
@@ -673,28 +762,110 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const k = V.k;
     const x0 = V.x(0), y0 = V.y(0), x1 = V.x(pack.W), y1 = V.y(pack.H);
     const d = V.dpr;
-    // рамка: внешняя толстая, лестница градусов, внутренняя тонкая
-    const m = clamp(5.5 * k, 6 * d, 40 * d);
+    // Рамка листа (14 §2.7): поле-кайма с островной плетёнкой (две ленты «над-под»), угловые медальоны
+    // со ступенчатым крестом, внутри — «лестница» градусов по 10 км. На крупных зумах — тонкая кайма.
+    const m = clamp(12 * k, 8 * d, 46 * d);
+    const inner = m * 0.3;
     g.save();
     g.lineJoin = 'miter';
+    // поле каймы
+    g.fillStyle = '#E4D2A6';
+    g.beginPath();
+    g.rect(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m);
+    g.rect(x0 - inner, y0 - inner, x1 - x0 + 2 * inner, y1 - y0 + 2 * inner);
+    g.fill('evenodd');
     g.strokeStyle = INK; g.lineWidth = 2.2 * d; g.strokeRect(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m);
-    g.lineWidth = 0.8 * d; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
-    g.strokeRect(x0 - m * 0.42, y0 - m * 0.42, x1 - x0 + m * 0.84, y1 - y0 + m * 0.84);
-    // «лестница» по 10 км: чередование залитых и пустых клеток
+    g.lineWidth = 0.8 * d; g.strokeRect(x0 - m + 3 * d, y0 - m + 3 * d, x1 - x0 + 2 * m - 6 * d, y1 - y0 + 2 * m - 6 * d);
+    g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    g.strokeRect(x0 - inner, y0 - inner, x1 - x0 + 2 * inner, y1 - y0 + 2 * inner);
+    // «лестница» по 10 км
     g.fillStyle = INK;
-    const cell = 10 * k, inner = m * 0.42;
-    for (let i = 0; i * 10 < pack.W; i++) if (i % 2 === 0) {
-      const xa = x0 + i * cell, w = Math.min(cell, x1 - xa);
-      g.fillRect(xa, y0 - inner, w, inner); g.fillRect(xa, y1, w, inner);
+    const cell = 10 * k;
+    if (cell > 3 * d) {
+      for (let i = 0; i * 10 < pack.W; i++) if (i % 2 === 0) {
+        const xa = x0 + i * cell, w = Math.min(cell, x1 - xa);
+        g.fillRect(xa, y0 - inner, w, inner * 0.45); g.fillRect(xa, y1 + inner * 0.55, w, inner * 0.45);
+      }
+      for (let j = 0; j * 10 < pack.H; j++) if (j % 2 === 1) {
+        const ya = y0 + j * cell, h = Math.min(cell, y1 - ya);
+        g.fillRect(x0 - inner, ya, inner * 0.45, h); g.fillRect(x1 + inner * 0.55, ya, inner * 0.45, h);
+      }
     }
-    for (let j = 0; j * 10 < pack.H; j++) if (j % 2 === 1) {
-      const ya = y0 + j * cell, h = Math.min(cell, y1 - ya);
-      g.fillRect(x0 - inner, ya, inner, h); g.fillRect(x1, ya, inner, h);
+    // плетёнка в поле каймы
+    const bw = m - inner - 4 * d; // ширина ленты плетения
+    if (bw > 5 * d) {
+      const mid = (inner + m - 3 * d) / 2;
+      plait(g, x0 + 0, y0 - mid, x1 - 0, y0 - mid, bw, d);
+      plait(g, x0 + 0, y1 + mid, x1 - 0, y1 + mid, bw, d);
+      plait(g, x0 - mid, y0 + 0, x0 - mid, y1 - 0, bw, d);
+      plait(g, x1 + mid, y0 + 0, x1 + mid, y1 - 0, bw, d);
+      for (const [cx, cy] of [[x0 - mid, y0 - mid], [x1 + mid, y0 - mid], [x0 - mid, y1 + mid], [x1 + mid, y1 + mid]]) cornerBoss(g, cx, cy, (m - inner) * 0.62, d);
+      // морской змей — только на поле рамки (АК-5), у нижнего края
+      serpent(g, (x0 + x1) / 2 + (x1 - x0) * 0.22, y1 + mid, bw * 0.9, d);
     }
     g.restore();
     compass(g, V.x(62), V.y(548), 30 * k, d);
     cartouche(g, V, V.x(592), V.y(52), k, d);
     scaleBar(g, V, V.x(22), V.y(612), k, d);
+  }
+
+  // Двухленточная плетёнка вдоль отрезка: синусоиды в противофазе, на пересечениях верхняя лента прерывает нижнюю.
+  function plait(g, xa, ya, xb, yb, w, d) {
+    const L = Math.hypot(xb - xa, yb - ya); if (L < 4 * w) return;
+    const ux = (xb - xa) / L, uy = (yb - ya) / L, nx = -uy, ny = ux;
+    const per = w * 2.2, n = Math.max(2, Math.round(L / per)), P = L / n, A = w * 0.32;
+    const pt = (s, ph) => { const o = A * Math.sin((s / P) * Math.PI * 2 + ph); return [xa + ux * s + nx * o, ya + uy * s + ny * o]; };
+    const band = (ph, s0, s1) => {
+      g.beginPath();
+      for (let s = s0; s <= s1 + 0.01; s += P / 16) { const [x, y] = pt(s, ph); s === s0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.strokeStyle = INK; g.lineWidth = w * 0.34 + 1.6 * d; g.stroke();
+      g.strokeStyle = '#C9A85C'; g.lineWidth = w * 0.34 - 0.6 * d; g.stroke();
+    };
+    // сегменты между пересечениями (каждые P/2): чередуем, какая лента сверху
+    for (let i = 0; i < n * 2; i++) {
+      const s0 = i * P / 2, s1 = s0 + P / 2;
+      const top = i % 2;
+      band(top ? 0 : Math.PI, Math.max(0, s0 - P * 0.02), s1);
+      band(top ? Math.PI : 0, s0 + P * 0.08, s1 - P * 0.08);
+    }
+    // точки-«узелки» киноварью между лентами
+    g.fillStyle = RUBRIC;
+    for (let i = 0; i < n; i++) { const s = i * P + P / 4; const [x, y] = [xa + ux * s, ya + uy * s]; g.beginPath(); g.arc(x + nx * A * 1.9, y + ny * A * 1.9, 0.9 * d, 0, 7); g.arc(x - nx * A * 1.9, y - ny * A * 1.9, 0.9 * d, 0, 7); g.fill(); }
+  }
+
+  function cornerBoss(g, x, y, r, d) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = '#F2E7CB'; g.strokeStyle = INK; g.lineWidth = 1.2 * d;
+    g.fillRect(-r, -r, 2 * r, 2 * r); g.strokeRect(-r, -r, 2 * r, 2 * r);
+    // ступенчатый крест (островной орнамент)
+    const a = r * 0.28, b = r * 0.72;
+    g.beginPath();
+    g.moveTo(-a, -b); g.lineTo(a, -b); g.lineTo(a, -a); g.lineTo(b, -a); g.lineTo(b, a); g.lineTo(a, a); g.lineTo(a, b);
+    g.lineTo(-a, b); g.lineTo(-a, a); g.lineTo(-b, a); g.lineTo(-b, -a); g.lineTo(-a, -a); g.closePath();
+    g.fillStyle = RUBRIC; g.fill(); g.stroke();
+    g.beginPath(); g.arc(0, 0, a * 0.8, 0, 7); g.fillStyle = '#C9A85C'; g.fill(); g.stroke();
+    g.restore();
+  }
+
+  // Морской змей из бестиарной традиции — орнамент поля рамки, не игровой объект (14 §2.7, АК-5).
+  function serpent(g, x, y, h, d) {
+    g.save(); g.translate(x, y);
+    const L = h * 5.2;
+    g.beginPath();
+    for (let i = 0; i <= 40; i++) { const t = i / 40, px = -L / 2 + t * L, py = Math.sin(t * Math.PI * 2.5) * h * 0.28; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.strokeStyle = INK; g.lineWidth = h * 0.36 + 1.8 * d; g.lineCap = 'round'; g.stroke();
+    g.strokeStyle = '#6E8F86'; g.lineWidth = h * 0.36 - 0.4 * d; g.stroke();
+    // чешуя
+    g.strokeStyle = 'rgba(40,52,48,0.6)'; g.lineWidth = 0.6 * d;
+    for (let i = 2; i < 38; i += 2) { const t = i / 40, px = -L / 2 + t * L, py = Math.sin(t * Math.PI * 2.5) * h * 0.28; g.beginPath(); g.arc(px, py, h * 0.1, 0.2, Math.PI - 0.2); g.stroke(); }
+    // голова
+    const hx = L / 2, hy = Math.sin(Math.PI * 2.5) * h * 0.28;
+    g.beginPath(); g.moveTo(hx - h * 0.1, hy - h * 0.22); g.quadraticCurveTo(hx + h * 0.45, hy - h * 0.3, hx + h * 0.55, hy); g.quadraticCurveTo(hx + h * 0.4, hy + h * 0.12, hx - h * 0.1, hy + h * 0.2); g.closePath();
+    g.fillStyle = '#6E8F86'; g.fill(); g.strokeStyle = INK; g.lineWidth = 1 * d; g.stroke();
+    g.beginPath(); g.arc(hx + h * 0.18, hy - h * 0.07, 0.9 * d + h * 0.03, 0, 7); g.fillStyle = INK; g.fill();
+    // хвост-завиток
+    g.beginPath(); g.arc(-L / 2 - h * 0.18, 0, h * 0.18, 0, Math.PI * 1.5); g.lineWidth = 1.2 * d; g.stroke();
+    g.restore();
   }
 
   function compass(g, x, y, R, d) {
@@ -755,15 +926,6 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     drawSpaced(g, 'и соседние земли англов, бриттов и франков', 0, h * 0.16, 0, false);
     g.font = `500 ${Math.round(h * 0.14)}px ${FONT_SC}`;
     drawSpaced(g, 'лета 867 · Wesseaxna rice', 0, h * 0.35, h * 0.01, false);
-    // морской змей на поле картуша (морские чудища — только на полях, 14 §2.1)
-    g.translate(-w * 0.5 - h * 0.15, h * 0.62);
-    g.strokeStyle = INK; g.lineWidth = 1.1 * d; g.fillStyle = '#7E9C93';
-    g.beginPath();
-    g.moveTo(0, 0); g.bezierCurveTo(h * 0.15, -h * 0.35, h * 0.35, -h * 0.35, h * 0.42, -h * 0.02);
-    g.bezierCurveTo(h * 0.5, h * 0.2, h * 0.72, h * 0.18, h * 0.8, -h * 0.08);
-    g.lineTo(h * 0.86, -h * 0.02); g.bezierCurveTo(h * 0.72, h * 0.32, h * 0.44, h * 0.26, h * 0.36, h * 0.06);
-    g.bezierCurveTo(h * 0.3, -h * 0.2, h * 0.18, -h * 0.2, h * 0.08, h * 0.04); g.closePath(); g.fill(); g.stroke();
-    g.beginPath(); g.arc(h * 0.06, -h * 0.02, h * 0.012 + 0.8 * d, 0, 7); g.fillStyle = INK; g.fill();
     g.restore();
   }
 
@@ -799,6 +961,8 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const V = { x: (u) => ((u - S.cx) * S.ppk * S.dpr) + canvas.width / 2, y: (v) => ((v - S.cy) * S.ppk * S.dpr) + canvas.height / 2 };
     const gs = glyphScale({ ppk: S.ppk, dpr: S.dpr });
     const sec = t / 1000;
+    g.save();
+    g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * S.ppk * S.dpr, pack.H * S.ppk * S.dpr); g.clip();
     // корабли на морских путях: туда-обратно, два кадра (вёсла/парус)
     if (S.ppk >= 1.2) for (const sh of pack.ships) {
       const l = lanes.get(sh.lane); if (!l) continue;
@@ -814,6 +978,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     if (!reduced && S.ppk >= 2.5) drawBirds(g, sec);
     for (const a of S.armies) army(g, V, a, sec, gs);
     inkIn(g, V, t);
+    g.restore();
   }
 
   function smoke(g, V, sec, gs) {
@@ -956,6 +1121,20 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     },
     setArmies(list) { S.armies = list || []; kick(); },
     setLabels(on) { S.labelsOn = on; caches.dirty = true; kick(); },
+    // «Строгая история» (14 §3.8): прятать объекты класса C («по позднейшим данным»)
+    setStrictHistory(on) { S.strictHistory = !!on; caches.dirty = true; kick(); },
+    // Якорь сущности игры в км пакета: место (plc.*) → его точка; графство (cty.*) → центр (место ранга ≤ 2
+    // этого графства, иначе подпись графства, иначе центр рамки полигона). Для армий и маркеров игры (docs/play).
+    anchorOf(id) {
+      const s = sitesById.get(id); if (s) return [s.u, s.v];
+      const c = countyById.get(id); if (!c) return null;
+      const seat = pack.sites.find((x) => x.county === id && x.rank <= 2 && !x.merge);
+      if (seat) return [seat.u, seat.v];
+      const l = pack.labels.find((x) => x.county === id && x.at); if (l) return [l.at[0], l.at[1]];
+      const P = c.polys[0][0]; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = 0; i < P.length; i += 2) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); }
+      return [(x0 + x1) / 2, (y0 + y1) / 2];
+    },
     onView(f) { listeners.add(f); return () => listeners.delete(f); },
     // Попадание: сначала виньетки мест, затем шир по растру counties_id.png.
     hitTest(x, y) {

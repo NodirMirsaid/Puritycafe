@@ -26,8 +26,7 @@
 <script type="module">
 // Параметры: ?view=all|wessex|z2|z3|london|york  &season=winter|spring|summer|autumn  &fog=1  &shot=1 (без кнопок)
 //            &cx=&cy=&ppk= — произвольный вид (км пакета, пикселей на км)
-import { loadPack } from './pack.js';
-import { createMapRenderer, attachInput, loadMapFonts } from './renderer.js';
+import { loadPack, createMapRenderer, attachInput, loadMapFonts } from './index.js';
 
 const q = new URLSearchParams(location.search);
 if (q.get('shot')) document.body.classList.add('shot');
@@ -52,7 +51,7 @@ const VIEWS = {
   somerset: { cx: 300, cy: 362, ppk: 11 },
 };
 const v = q.get('cx') ? { cx: +q.get('cx'), cy: +q.get('cy'), ppk: +q.get('ppk') } : VIEWS[q.get('view') || 'all'];
-if (v) map.setView(v); else map.fitAll(0.04);
+if (v) map.setView(v); else map.fitAll(0.07);
 
 // Демонстрация (реальные данные): Великое войско (micel here) в Эофорвике — «ушло войско из Восточной Англии
 // через устье Хамбера в Эофорвик-честер» (ASC s.a. 867, город взят 1 ноября 866 г.). След — только этот
@@ -82,7 +81,7 @@ for (const b of document.querySelectorAll('[data-season]')) b.onclick = () => ma
 let fogOn = !!q.get('fog');
 document.getElementById('fog').onclick = () => { fogOn = !fogOn; if (fogOn) { const f = {}; for (const c of pack.counties) f[c.id] = c.realm === 'kgd.wessex' ? 'known' : 'heard'; map.setFog(f); } else map.setFog(null); };
 document.getElementById('build').onclick = () => map.setSiteState('plc.wantage', { level: 3 }, { inkIn: true });
-document.getElementById('fit').onclick = () => map.fitAll(0.04);
+document.getElementById('fit').onclick = () => map.fitAll(0.07);
 addEventListener('resize', () => map.renderNow());
 
 await map.ready();

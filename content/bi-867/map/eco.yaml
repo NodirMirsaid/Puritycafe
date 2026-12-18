@@ -1,1 +1,233 @@
-[]
+# Экономические объекты карты среза (14 §2.4.7, §3.8, §8.2): реальный промысел в реальном месте, который
+# модифицирует экономику графства по `11` (числа — в balance/, здесь только привязка и доказательства).
+#   kind  — saltern | lead_mine | iron_works | tin_works | watermill | fishery | quarry | mint | market | pasture | woodland_use
+#   site  — место пакета (эмблема рисуется рядом с его виньеткой) ИЛИ lonlat — точка промысла (десятичные строки);
+#   reliability — класс для 867 г.: A — засвидетельствовано источником ≤ 900 г.; B — по археологии/практике эпохи
+#                 или по источнику чуть позже; C — по позднейшим данным (Domesday 1086, римское время).
+#   Класс C рисуется выцветшими чернилами с пометкой «по позднейшим данным»; «Строгая история» его прячет (14 §3.8).
+# ai_draft (agent:map-baker): локусы с «[проверить]» сверяет историк до подписи.
+
+# ------------------------------------------------------------------ монетные дворы
+
+- id: eco.canterbury_mint
+  kind: mint
+  site: plc.canterbury
+  county: cty.canterbury
+  goods: coin
+  reliability: A
+  names: [ { lang: ru, text: "Монетный двор Кантварабурга" } ]
+  claims:
+    - field: existence
+      reliability: A
+      sources: [ { src: src.naismith2017, locus: "гл. о Кенте IX в. [проверить страницу]" } ]
+      note: "Пенни архиепископа Кеолнота и королей Уэссекса (в т. ч. Этельреда I) чеканятся монетариями Кентербери"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: eco.rochester_mint
+  kind: mint
+  site: plc.rochester
+  county: cty.canterbury
+  goods: coin
+  reliability: B
+  names: [ { lang: ru, text: "Монетный двор Хрофесчестера" } ]
+  claims:
+    - field: existence
+      reliability: B
+      sources: [ { src: src.naismith2017, locus: "Рочестер, IX в. [проверить страницу]" } ]
+      note: "Рочестерские монетарии при Этельвульфе известны; продолжение работы в 867 г. — B"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: eco.london_mint
+  kind: mint
+  site: plc.london_867
+  county: cty.london
+  goods: coin
+  reliability: B
+  names: [ { lang: ru, text: "Монетный двор Лундена (Мерсия)" } ]
+  claims:
+    - field: existence
+      reliability: B
+      sources: [ { src: src.naismith2017, locus: "чеканка Бургреда (тип «люнет») [проверить страницу]" } ]
+      note: "Массовая чеканка Бургреда в 860-х; привязка к Лондону — по стилю и находкам [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ торги (вики)
+
+- id: eco.hamtun_market
+  kind: market
+  site: plc.hamtun
+  county: cty.winchester
+  goods: trade
+  reliability: B
+  state: declining
+  names: [ { lang: ru, text: "Торг Хамвика" } ]
+  claims:
+    - field: existence
+      reliability: B
+      sources: [ { src: src.morton1992, locus: "[проверить главу]" } ]
+      note: "Эмпорий Хамвик: расцвет VIII в., упадок к середине IX в. по археологии [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: eco.lundenwic_market
+  kind: market
+  site: plc.london_867
+  county: cty.london
+  goods: trade
+  reliability: A
+  state: declining
+  names: [ { lang: ru, text: "Торг Лунденвика" } ]
+  claims:
+    - field: existence
+      reliability: A
+      sources: [ { src: src.bede, locus: "II.3" } ]
+      note: "Беда: Лондон — «торжище многих народов»; к 860-м вик приходит в упадок [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ соль
+
+- id: eco.wich_salt
+  kind: saltern
+  lonlat: ["-2.1500", "52.2670"]
+  county: cty.worcester
+  goods: salt
+  reliability: B
+  names:
+    - { lang: ang, text: "Wic", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Солеварни Вика (Дройтвич)" }
+  claims:
+    - field: existence
+      reliability: B
+      sources: [ { src: src.sawyer1968, locus: "грамоты Этельбальда о солеварнях в Вике, VIII в. [проверить номера S]" } ]
+      note: "Соляные источники Дройтвича работают с римского времени; грамоты VIII–IX вв. о солеварнях [B]; точка — центр Дройтвича"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: eco.seasalter_salt
+  kind: saltern
+  lonlat: ["0.9950", "51.3450"]
+  county: cty.canterbury
+  goods: salt
+  reliability: C
+  names: [ { lang: ru, text: "Солеварни Сисолтера" } ]
+  claims:
+    - field: existence
+      reliability: C
+      sources: [ { src: src.domesday, locus: "Kent: Seasalter [проверить]" } ]
+      note: "Имя места — «морская солеварня»; сами солеварни — по Domesday (1086), для 867 г. класс C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ металлы
+
+- id: eco.wirksworth_lead
+  kind: lead_mine
+  lonlat: ["-1.5740", "53.0820"]
+  goods: lead
+  reliability: A
+  names: [ { lang: ru, text: "Свинец Виркесворта" } ]
+  claims:
+    - field: existence
+      reliability: A
+      sources: [ { src: src.sawyer1968, locus: "S 1624 (835 г.) [проверить]" } ]
+      note: "Аббатиса Кюневару передаёт землю в Виркесворте с условием ежегодно давать в Крайст-Черч свинец на 300 шиллингов"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: eco.mendip_lead
+  kind: lead_mine
+  lonlat: ["-2.7160", "51.2980"]
+  county: cty.somerton
+  goods: lead
+  reliability: C
+  names: [ { lang: ru, text: "Свинцовые копи Мендипа (Чартерхаус)" } ]
+  claims:
+    - field: existence
+      reliability: C
+      sources: [ { src: src.hooke1998, locus: "[проверить главу]" } ]
+      note: "Римские рудники у Чартерхауса [A для римского времени]; работа в IX в. не засвидетельствована — C (14 §3.8)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: eco.millbrook_iron
+  kind: iron_works
+  lonlat: ["0.0600", "51.0600"]
+  county: cty.chichester
+  goods: iron
+  reliability: C
+  names: [ { lang: ru, text: "Железо Андредесвельда (Миллбрук)" } ]
+  claims:
+    - field: existence
+      reliability: C
+      sources: [ { src: src.tebbutt1982, locus: "[проверить страницы]" } ]
+      note: "Среднесаксонская плавильня в Эшдаунском лесу [B для VII–IX вв.]; работа в 867 г. не доказана — C; точка — приблизительно [C]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ мельница
+
+- id: eco.tamworth_mill
+  kind: watermill
+  site: plc.tamworth
+  county: cty.tamworth
+  goods: grain
+  reliability: A
+  names: [ { lang: ru, text: "Водяная мельница Тамуэрта" } ]
+  claims:
+    - field: existence
+      reliability: A
+      sources: [ { src: src.rahtz_meeson1992, locus: "[проверить страницу]" } ]
+      note: "Горизонтальная водяная мельница у королевского центра Мерсии; дендродаты — середина IX в."
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ римский камень
+
+- id: eco.bath_stone
+  kind: quarry
+  site: plc.bath
+  county: cty.somerton
+  goods: stone
+  reliability: B
+  names: [ { lang: ru, text: "Римский камень Бата" } ]
+  claims:
+    - field: existence
+      reliability: B
+      sources: [ { src: src.blair2005, locus: "о повторном использовании римских построек [проверить страницу]" } ]
+      note: "Повторное использование римского камня в церквях — практика эпохи [A]; разборка именно в Бате в IX в. — B"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ пастбища меловых холмов
+
+- id: eco.pasture_salisbury_plain
+  kind: pasture
+  lonlat: ["-1.8500", "51.2400"]
+  county: cty.wilton
+  goods: wool
+  reliability: B
+  names: [ { lang: ru, text: "Овечьи пастбища Солсберийской равнины" } ]
+  claims:
+    - field: existence
+      reliability: B
+      sources: [ { src: src.hooke1998, locus: "о меловых пастбищах [проверить главу]" } ]
+      note: "Меловые даунс — пастбища по межевым описаниям грамот и топонимам [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: eco.pasture_berkshire_downs
+  kind: pasture
+  lonlat: ["-1.5000", "51.5400"]
+  county: cty.reading
+  goods: wool
+  reliability: B
+  names: [ { lang: ru, text: "Овечьи пастбища Беркширских даунс" } ]
+  claims:
+    - field: existence
+      reliability: B
+      sources: [ { src: src.hooke1998, locus: "о меловых пастбищах [проверить главу]" } ]
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: eco.pasture_south_downs
+  kind: pasture
+  lonlat: ["-0.4500", "50.9000"]
+  county: cty.chichester
+  goods: wool
+  reliability: B
+  names: [ { lang: ru, text: "Овечьи пастбища Южных даунс" } ]
+  claims:
+    - field: existence
+      reliability: B
+      sources: [ { src: src.hooke1998, locus: "о меловых пастбищах [проверить главу]" } ]
+  review: { state: ai_draft, authored_by: "agent:map-baker" }

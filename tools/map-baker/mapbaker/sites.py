@@ -145,7 +145,7 @@ def build_eco(sites):
         for n in e.get("names", []):
             if n.get("lang") == "ru":
                 ru = n["text"]
-        out.append({"id": e["id"], "kind": e["kind"], "site": e.get("site"), "goods": e.get("goods"),
+        out.append({"id": e["id"], "kind": e["kind"], "site": e.get("site"), "county": e.get("county"), "goods": e.get("goods"),
                     "u": round(u, 2), "v": round(v, 2), "rel": e.get("reliability", "C"), "ru": ru,
                     "state": e.get("state", "active")})
     return out
