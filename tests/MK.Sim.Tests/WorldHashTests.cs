@@ -66,8 +66,19 @@ public class WorldHashTests
     //   0x8B113E699F2F6288 / 0xA964F95F6BDCD7DA / 0xE9B08D5AAC1A8499 -> 0x6143DD2D490FD4DE; bi-867 seed 42 day 0
     //   0x5B4FF8C86DD55DD3 / 0x7BE9838D1094DE02 / 0x10BA30171296DE16 -> 0x1912AAEF25C5B2CB, final 0x9B11C4F2632B0217 /
     //   0x3E0ACC0E644CAFD1 / 0xF4228466A7FC5873 -> 0x3C2DB5F0DA6D8B6A (docs/dev/play-integ.md).
-    private const ulong EmptyGolden = 7438998098854193035UL;
-    private const ulong FixtureGolden = 5357398237056292489UL;
+    // Layout v9 (rp/sim branch, on top of play/sim-life v8; doc 18): the role-play state (tag 16) after the «Вести» when the layer is on; the version itself
+    //   enters the hash, so worlds without the layer change too:
+    //   EmptyWorld 11738359812756283939 -> 12055657282150035361; FixtureWorld 11395812186118878989 -> 3772098360370710394.
+    //   Scenario goldens: synthetic final 0xE9B08D5AAC1A8499 -> 0x18F215D2AE3C309F; bi-867 seed 42 day 0
+    //   0x10BA30171296DE16 -> 0x8182CFD4D7031711, final 0xF4228466A7FC5873 -> 0xD54D87BA4A2914C3 (docs/dev/rp-sim.md).
+    // Layout v11 (rp/integ): play/integ v10 + the role-play state of rp/sim (tag 16 after the «Вести», only when the layer
+    //   is on). Golden change: EmptyWorld 7438998098854193035 (play/integ v10) / 12055657282150035361 (rp/sim v9)
+    //   -> 5013357391711368708; FixtureWorld 5357398237056292489 / 3772098360370710394 -> 12881393142868476589.
+    //   Scenario goldens: synthetic final 0x6143DD2D490FD4DE / 0x18F215D2AE3C309F -> 0x489FC836534CE8C4; bi-867 seed 42
+    //   day 0 0x1912AAEF25C5B2CB / 0x8182CFD4D7031711 -> 0xE8EF265226C97154, final 0x3C2DB5F0DA6D8B6A / 0xD54D87BA4A2914C3
+    //   -> 0x872D00E6623606EB (docs/dev/rp-integ.md).
+    private const ulong EmptyGolden = 5013357391711368708UL;
+    private const ulong FixtureGolden = 12881393142868476589UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

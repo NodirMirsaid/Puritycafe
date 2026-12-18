@@ -167,6 +167,12 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(nameof(world));
             }
 
+            if (world.RoleplayEnabled)
+            {
+                // Doc 18 §14.4: one opinion for war, alliances, marriages and the role-play layer.
+                return MK.Sim.Roleplay.RoleplayOpinion.Total(world, from, to);
+            }
+
             ref CharacterRow a = ref world.Characters.Get(from);
             ref CharacterRow b = ref world.Characters.Get(to);
             int o = 0;

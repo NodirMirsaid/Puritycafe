@@ -42,16 +42,16 @@ function dnaOf(ch) {
  * SVG-портрет: ch — {id, key, name, female, age, alive, culture, house, married, title, ruler, clergy}; px — размер показа.
  * emotion: calm | joy | sorrow | anger | fear | grief | pain.
  */
-export function portrait(ch, px = 96, emotion = 'calm') {
+export function portrait(ch, px = 96, emotion = 'calm', { frame, facing } = {}) {
   if (!ch || !ch.id) return '';
   remember(ch);
   const cast = ch.key ? BY_ID.get(ch.key) : null;
   const rank = cast && cast.rank && !(ch.ruler && cast.rank === 'prince') ? cast.rank : rankOf(ch);
-  const k = [ch.id, ch.age, rank, emotion, ch.alive === false, px].join('|');
+  const k = [ch.id, ch.age, rank, emotion, ch.alive === false, px, frame === false ? 'n' : 'f', facing || ''].join('|');
   if (cache.has(k)) return cache.get(k);
   const svg = render(dnaOf(ch), {
     id: ch.key || ch.id, culture: (cast && cast.culture) || CULT(ch.culture), sex: ch.female ? 'f' : 'm', age: ch.age == null ? 30 : ch.age,
-    rank, emotion, married: !!ch.married, dead: ch.alive === false, px, title: ch.name,
+    rank, emotion, married: !!ch.married, dead: ch.alive === false, px, title: ch.name, frame: frame !== false, facing,
     house: HOUSE_COLOR[cast && cast.house] ? { color: HOUSE_COLOR[cast.house], charge: 'cross', metal: 'or' } : undefined,
   });
   cache.set(k, svg);

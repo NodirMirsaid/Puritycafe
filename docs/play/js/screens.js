@@ -20,7 +20,14 @@ export const dateRu = (iso) => { const m = /^(\d{3,4})-(\d\d)-(\d\d)/.exec(iso |
 // Источники Вестей: читаемое имя вместо ID (content/sources.yaml)
 const SOURCES = { 'src.asc': '«Англосаксонская хроника»', 'src.asser': 'Ассер, «Жизнь короля Альфреда»', 'src.burghal_hidage': 'Бургальная роспись', 'src.hill_rumble1996': 'Hill & Rumble 1996' };
 const srcRu = (s) => String(s).replace(/src\.[a-z0-9_]+/g, (id) => SOURCES[id] || id);
-const ageRu = (f) => (f.alive ? num(f.age) + ' лет' : f.age > 0 && f.age < 120 ? '† в ' + num(f.age) + ' лет' : '†');
+// «год / года / лет» и родительный после «в»: «в 61 год», «в 22 года».
+const yrs = (n) => { const a = Math.abs(n) % 100, b = a % 10; return num(n) + (a > 10 && a < 20 ? ' лет' : b === 1 ? ' год' : b >= 2 && b <= 4 ? ' года' : ' лет'); };
+// Расположение к вам с главной причиной (18 §13): значок как на листе персонажа и строка «почему».
+const OPZ = { enemy: 'is-down', cold: 'is-down', neutral: 'is-flat', warm: 'is-up', devoted: 'is-up' };
+const opHtml = (x, why = true) => (x && x.op != null
+  ? `<span class="rp-op rp-op--${esc(x.opZone)}"><i class="rp-op__arrow ${OPZ[x.opZone] || 'is-flat'}" aria-hidden="true"></i><b>${signed(x.op)}</b><span class="rp-op__zone">${esc(x.opZoneRu || '')}</span></span>${why && x.opWhy ? ` <small class="opwhy">${esc(x.opWhy)}</small>` : ''}`
+  : '');
+const ageRu = (f) => (f.alive ? yrs(f.age) : f.age > 0 && f.age < 120 ? '† в ' + yrs(f.age) : '†');
 
 export const AUTO_KINDS = [
   ['АП1', 'event', 'Весть ждёт решения', true], ['АП2', 'war_declared', 'Нам объявили войну'], ['АП3', null, 'Крамола (пока не моделируется)'],
@@ -123,8 +130,8 @@ export const SHEETS = {
     } else if (tab === 'titles') {
       const q = await S.host.query('realm', {});
       body += `<dl class="kv">${row('Правитель', link(q.ruler, 'character', S.st.player))}${row('Графств', num(q.counties) + ' <small>(в уделе ' + num(q.domain) + ')</small>')}</dl>`;
-      if (q.vassals && q.vassals.length) body += section('Вассалы', '<ul class="list">' + q.vassals.map((v) => `<li>${link(v.name, 'character', v.id)} <small>${esc(v.title)} · графств ${v.counties}</small></li>`).join('') + '</ul>');
-      if (q.grants && q.grants.length) body += section('Пожаловать графство', '<p class="note">Пожалованное графство уходит вассалу: удел меньше, ропот тише, на карте — его оттенок.</p>' + q.grants.slice(0, 6).map((g) => `<details class="why"><summary>${esc(g.titleName)}${g.capital ? ' — столица' : ''}</summary>${g.capital ? '<p class="note bad">Это ваша столица: после пожалования строить в ней будет нельзя, двор переедет.</p>' : ''}${g.to.slice(0, 4).map((r) => btn('Пожаловать: ' + r.name + ', ' + r.age, 'grant', { title: g.title, to: r.id }, '', (r.landed ? 'уже с землёй' : 'безземельный') + ' · хозяйство ' + r.stewardship)).join('')}</details>`).join(''));
+      if (q.vassals && q.vassals.length) body += section('Вассалы', '<ul class="list">' + q.vassals.map((v) => `<li>${link(v.name, 'character', v.id)} <small>${esc(v.title)} · графств ${v.counties}</small>${v.op != null ? '<br>' + opHtml(v) : ''}</li>`).join('') + '</ul>');
+      if (q.grants && q.grants.length) body += section('Пожаловать графство', '<p class="note">Пожалованное графство уходит вассалу: удел меньше, ропот тише, на карте — его оттенок.</p>' + q.grants.slice(0, 6).map((g) => `<details class="why"><summary>${esc(g.titleName)}${g.capital ? ' — столица' : ''}</summary>${g.capital ? '<p class="note bad">Это ваша столица: после пожалования строить в ней будет нельзя, двор переедет.</p>' : ''}${g.to.slice(0, 4).map((r) => btn('Пожаловать: ' + r.name + ', ' + r.age, 'grant', { title: g.title, to: r.id }, '', (r.landed ? 'уже с землёй' : 'безземельный') + ' · хозяйство ' + r.stewardship + (r.op != null ? ' · к вам ' + signed(r.op) + ' ' + (r.opZoneRu || '').toLowerCase() : ''))).join('')}</details>`).join(''));
     } else if (tab === 'council') {
       const c = await S.host.query('council', {});
       const pre = (cur && cur.prefill) || {};
@@ -134,7 +141,7 @@ export const SHEETS = {
         const cands = (c.candidates || []).filter((x) => !x.seat || x.seat === seat);
         const skillKey = { Treasurer: 'stewardship', Marshal: 'martial', Envoy: 'diplomacy', Spymaster: 'intrigue', Chaplain: 'learning' }[seat];
         cands.sort((a, b) => b[skillKey] - a[skillKey]);
-        body += `<div class="seat"><div class="seat__head"><b>${ru}</b><small>${sv.memberRu ? esc(sv.memberRu) + ' · умение ' + num(sv.skill) : 'место пусто'}</small></div>
+        body += `<div class="seat"><div class="seat__head"><b>${ru}</b><small>${sv.memberRu ? esc(sv.memberRu) + ' · умение ' + num(sv.skill) : 'место пусто'}</small></div>${sv.member && c.opinions && c.opinions[sv.member] && c.opinions[sv.member].op != null ? `<p class="seat__op">${opHtml(c.opinions[sv.member])}</p>` : ''}
           <p class="note">${esc(sv.taskRu || '')}${sv.effectRu && sv.effectRu !== sv.taskRu ? ' — ' + esc(sv.effectRu) : ''}</p>
           <select id="seat-${seat}">${cands.slice(0, 12).map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)}, ${x.age} — ${x[skillKey]}</option>`).join('')}</select>
           ${btn('Назначить', 'appoint', { seat })}`;
@@ -239,7 +246,7 @@ export const SHEETS = {
     if (q.player) acts.push(btn('Сваха: женить наследника', 'open', { sheet: 'matchmaker', target: '' }, ''));
     if (acts.length) body += section('Дела', acts.join(''));
     if (q.titles && q.titles.length) body += section('Титулы', '<ul class="list">' + q.titles.map((t) => `<li>${t.tier === 1 ? link(t.name, 'county', t.id) : esc(t.name)}</li>`).join('') + '</ul>');
-    return { title: q.name + (q.player ? ' (вы)' : ''), sub: (q.title || '') + (q.alive ? ' · ' + q.age + ' лет' : ''), face: portrait(q, 72, q.alive ? 'calm' : 'grief'), body };
+    return { title: q.name + (q.player ? ' (вы)' : ''), sub: (q.title || '') + (q.alive ? ' · ' + yrs(q.age) : ''), face: portrait(q, 72, q.alive ? 'calm' : 'grief'), body };
   },
 
   async court() {
@@ -292,6 +299,7 @@ export const SHEETS = {
     const wrap = document.createElement('div');
     const y = S.years[0];
     if (y) wrap.insertAdjacentHTML('beforeend', `<section class="year"><h3 class="sec__title">${esc(y.title)}</h3><dl class="kv">${row('Казна', num(y.gold) + ' <small>' + signed(y.goldDelta) + ' за год</small>')}${row('Графств в уделе', num(y.counties))}${row('В державе', num(y.realm))}${row('Обжитость', num(y.development))}${row('Войско', num(y.army))}</dl></section>`);
+    if (S.rp) wrap.insertAdjacentHTML('beforeend', '<button class="mk-btn mk-btn--primary mk-btn--block rp-bookbtn" data-act="rp-annals"><i class="mk-i mk-i--quill mk-i--16"></i> Летопись рода: анналы, правители, памятные дела</button>');
     wrap.insertAdjacentHTML('beforeend', `<div class="chips"><button class="chip${all === 'all' ? '' : ' is-on'}" data-act="open" data-sheet="chronicle" data-target="">Наш род</button><button class="chip${all === 'all' ? ' is-on' : ''}" data-act="open" data-sheet="chronicle" data-target="all">Все земли</button></div>`);
     const entries = (q.entries || []).slice(0, 60);
     if (entries.length) {
@@ -370,7 +378,7 @@ export const WINDOWS = {
     return win('Начало правления · ' + e.date, 'Уэссекс, 867 год', {
       plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи данов у берега' },
       text: 'Великое войско данов осенью 866 года взяло Эофорвик, и Нортумбрия в смятении. Этельред I второй год правит Уэссексом; его брат Альфред — наследник. Время стоит, пока вы не пустите часы. Тап по графству — владения и стройки; тап по знамени — приказы войску; «Совет» внизу подскажет следующий шаг.',
-      actions: btn('Взять бразды правления', 'win-close', { auto: 1 }, 'primary'),
+      actions: btn('Взять бразды правления', S.rp ? 'rp-intro' : 'win-close', { auto: 1 }, 'primary'),
     });
   },
 
@@ -501,12 +509,17 @@ export const WINDOWS = {
     if (!e.handover) return WINDOWS.generic(e);
     const acc = await S.host.query('accession', {}).catch(() => null);
     const heir = await S.host.query('character', {});
-    const html = acc && !acc.error ? `<dl class="kv">${row('Правил', num(acc.years) + ' лет')}${row('Наследник', esc(acc.newRulerName) + ', ' + num(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}</dl>${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
-    const el = win('Смерть правителя · ' + (e.date || ''), e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html, actions: btn('Продолжить правление: ' + (e.heirName || heir.name), 'win-close', {}, 'primary') }, 'bad');
+    const html = acc && !acc.error ? `<dl class="kv">${row('Правил', yrs(acc.years))}${row('Наследник', esc(acc.newRulerName) + ', ' + yrs(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}</dl>${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
+    const el = win('Смерть правителя · ' + (e.date || ''), e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html, actions: btn('Продолжить правление: ' + (e.heirName || heir.name), S.rp ? 'rp-succeed' : 'win-close', { target: e.heir || '', auto: 1 }, 'primary') }, 'bad');
     el.insertAdjacentHTML('afterbegin', '');
     const face = document.createElement('div');
     face.style.cssText = 'display:flex;gap:12px;align-items:center;margin:6px 0';
-    face.innerHTML = medallion(heir, 72) + `<div><b style="font:700 18px/22px var(--font-display)">${esc(heir.name)}</b><br><small>${esc(heir.title || '')}, ${num(heir.age)} лет</small></div>`;
+    // Окно смерти говорит об ушедшем: его портрет (траурный), годы — и стрелка к тому, кто примет власть.
+    const dead = e.who ? await S.host.query('character', { id: e.who }).catch(() => null) : null;
+    face.innerHTML = dead && !dead.error
+      ? medallion(dead, 72) + `<div style="flex:1"><b style="font:700 18px/22px var(--font-display)">${esc(dead.name)} †</b><br><small>${esc(dead.born ? dead.born + '–' : '')}${esc(String((e.date || '').match(/\d{3,4}$/) || ''))}</small></div>`
+        + `<div style="text-align:center;font-size:12px;line-height:14px">→<br>${medallion(heir, 44)}<br><small>${esc(heir.name)}</small></div>`
+      : medallion(heir, 72) + `<div><b style="font:700 18px/22px var(--font-display)">${esc(heir.name)}</b><br><small>${esc(heir.title || '')}, ${yrs(heir.age)}</small></div>`;
     el.querySelector('.win__title').after(face);
     return el;
   },

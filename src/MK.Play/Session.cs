@@ -269,6 +269,11 @@ namespace MK.Play
 
             _journal.Add(new JournalLine(World.Date.Days, commandJson));
             Sim.Submit(cmd);
+            if (cmd is ChooseEventOptionCommand ce)
+            {
+                NoteEventChoice(ce.Instance, ce.Option);
+            }
+
             _view.NoteCommand(cmd.Type);
             NoteLesson(cmd);
             return o.Obj().Prop("status", "queued").Prop("executeOn", cmd.ExecuteOn.ToString()).Prop("kind", cmd.Type.ToString()).End().ToString();
@@ -407,7 +412,11 @@ namespace MK.Play
             JsonValue v = JsonValue.Parse(settingsJson);
             foreach (KeyValuePair<string, JsonValue> m in v.Members)
             {
-                if (m.Value.Kind == JsonKind.String)
+                if (m.Key == "debug" && m.Value.Kind == JsonKind.Bool)
+                {
+                    _rpDebug = m.Value.Flag;
+                }
+                else if (m.Value.Kind == JsonKind.String)
                 {
                     _settings.Set(m.Key, m.Value.Text);
                 }
@@ -433,6 +442,15 @@ namespace MK.Play
                 }
 
                 _countyIds[id.Index] = c.Id;
+            }
+
+            foreach (MK.Content.Model.CharacterRecord ch in load.Pack.Characters)
+            {
+                CharacterId id = Loaded.Character(ch.Id);
+                if (!id.IsNone)
+                {
+                    _charKeys[id.Packed] = ch.Id;
+                }
             }
 
             foreach (MK.Content.Model.TitleRecord t in load.Pack.Titles)

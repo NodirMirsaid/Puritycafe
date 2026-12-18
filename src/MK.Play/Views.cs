@@ -231,7 +231,24 @@ namespace MK.Play
                 ref CharacterRow r = ref w.Characters.Get(c);
                 o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("age", LifeRules.Age(r, w.Date))
                     .Prop("stewardship", r.Stewardship).Prop("martial", r.Martial).Prop("intrigue", r.Intrigue).Prop("diplomacy", r.Diplomacy).Prop("learning", r.Learning)
-                    .Prop("female", (r.Flags & CharacterFlags.Female) != 0).Prop("seat", SeatOf(c)).End();
+                    .Prop("female", (r.Flags & CharacterFlags.Female) != 0).Prop("seat", SeatOf(c));
+                OpinionProps(o, c);
+                o.End();
+            }
+
+            o.End();
+
+            // Расположение членов Думы с причиной (18 §13): по id члена.
+            o.Key("opinions").Obj();
+            foreach (SeatView sv in cv.Seats)
+            {
+                CharacterId m = sv.Member == 0 ? CharacterId.None : CharacterId.FromPacked(sv.Member);
+                if (!m.IsNone && w.Characters.Contains(m))
+                {
+                    o.Key(H(m.Packed)).Obj();
+                    OpinionProps(o, m);
+                    o.End();
+                }
             }
 
             o.End();

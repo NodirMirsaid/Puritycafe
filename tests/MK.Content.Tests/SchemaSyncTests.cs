@@ -57,6 +57,25 @@ public class SchemaSyncTests
         Assert.False(def.GetProperty("additionalProperties").GetBoolean());
     }
 
+    public static IEnumerable<object[]> Definitions()
+    {
+        yield return new object[] { "event", "option", ContentSchema.EventOption };
+        yield return new object[] { "event", "actor", ContentSchema.EventActor };
+        yield return new object[] { "personality", "trait", ContentSchema.Trait };
+        yield return new object[] { "personality", "personality", ContentSchema.Personality };
+    }
+
+    /// <summary>Nested definitions (event options and actors, the trait catalogue and personalities of rp/history).</summary>
+    [Theory]
+    [MemberData(nameof(Definitions))]
+    public void SchemaDefinitions_MatchLoaderFields(string name, string definition, IReadOnlyList<string> fields)
+    {
+        JsonElement def = LoadSchema(name).GetProperty("$defs").GetProperty(definition);
+        var properties = def.GetProperty("properties").EnumerateObject().Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        Assert.Equal(fields.OrderBy(n => n, StringComparer.Ordinal).ToArray(), properties);
+        Assert.False(def.GetProperty("additionalProperties").GetBoolean());
+    }
+
     [Fact]
     public void ReviewDefinition_MatchesLoaderFields()
     {

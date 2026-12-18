@@ -15,7 +15,8 @@ namespace MK.Play
     {
         /// <summary>
         /// Answers a sheet query: <c>static</c>, <c>county</c>, <c>army</c>, <c>path</c>, <c>war</c>, <c>character</c>,
-        /// <c>treasury</c>, <c>realm</c>, <c>chronicle</c>, <c>raid</c>, <c>siege</c>, <c>settings</c>. Unknown views return
+        /// <c>treasury</c>, <c>realm</c>, <c>chronicle</c>, <c>raid</c>, <c>siege</c>, <c>settings</c> and the role-play views
+        /// <c>rp.*</c> (18 §18.7). Unknown views return
         /// <c>{"error":...}</c>.
         /// </summary>
         public string Query(string view, string argsJson)
@@ -38,6 +39,12 @@ namespace MK.Play
                 case "siege": QSiege(o, County(args.Str("id"))); break;
                 case "settings": return _settings.ToJson();
                 default:
+                    if (view.StartsWith("rp.", StringComparison.Ordinal))
+                    {
+                        RpQuery(o, view, args);
+                        break;
+                    }
+
                     return QueryViews(view, args) ?? "{\"error\":\"unknown view " + view + "\"}";
             }
 
@@ -46,7 +53,7 @@ namespace MK.Play
 
         /// <summary>
         /// Forecasts (17 §9.2): <c>battle</c> {army, target} — chance of our army against an enemy army; <c>siege</c> {county}
-        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider.
+        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider; <c>interaction</c> and <c>act_cost</c> (18 §18.7).
         /// </summary>
         public string Forecast(string kind, string argsJson)
         {
@@ -57,6 +64,14 @@ namespace MK.Play
                 case "battle": FBattle(o, ArmyId.FromPacked(ParseH(args.Str("army"))), ArmyId.FromPacked(ParseH(args.Str("target")))); break;
                 case "siege": QSiege(o, County(args.Str("county"))); break;
                 case "danegeld": FDanegeld(o, CharacterId.FromPacked(ParseH(args.Str("raider")))); break;
+                case "interaction": FInteraction(o, args); break;
+                case "act_cost":
+                    if (!RpOff(o))
+                    {
+                        RpActCost(o, args);
+                    }
+
+                    break;
                 default:
                     return ForecastViews(kind, args) ?? "{\"error\":\"unknown forecast " + kind + "\"}";
             }
@@ -624,7 +639,8 @@ namespace MK.Play
                 key = string.Empty;
             }
 
-            string culture = c.Culture < MK.Content.Validation.ReferenceData.Cultures.Count ? MK.Content.Validation.ReferenceData.Cultures[c.Culture] : string.Empty;
+            // Culture is 1-based in the world (0 = none): WorldLoader stores index + 1.
+            string culture = c.Culture >= 1 && c.Culture <= MK.Content.Validation.ReferenceData.Cultures.Count ? MK.Content.Validation.ReferenceData.Cultures[c.Culture - 1] : string.Empty;
             o.Prop("key", key.Length > 0 ? key : null).Prop("culture", culture).Prop("house", c.House.IsNone ? null : H(c.House.Packed))
                 .Prop("father", c.Father.IsNone ? null : H(c.Father.Packed)).Prop("mother", c.Mother.IsNone ? null : H(c.Mother.Packed))
                 .Prop("married", !c.PrimarySpouse.IsNone).Prop("ruler", World.Rulers.Contains(id));
@@ -792,7 +808,9 @@ namespace MK.Play
                 CharacterRow cr = w.Characters.Get(c);
                 if (cr.Liege == Player && !cr.PrimaryTitle.IsNone)
                 {
-                    o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("title", TitleName(cr.PrimaryTitle)).Prop("counties", DomainCount(c)).End();
+                    o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("title", TitleName(cr.PrimaryTitle)).Prop("counties", DomainCount(c));
+                    OpinionProps(o, c);
+                    o.End();
                 }
             }
 
@@ -818,7 +836,9 @@ namespace MK.Play
                     if (why == null)
                     {
                         CharacterRow cr = w.Characters.Get(c);
-                        o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("age", LifeRules.Age(cr, w.Date)).Prop("stewardship", cr.Stewardship).Prop("landed", !cr.PrimaryTitle.IsNone).End();
+                        o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("age", LifeRules.Age(cr, w.Date)).Prop("stewardship", cr.Stewardship).Prop("landed", !cr.PrimaryTitle.IsNone);
+                        OpinionProps(o, c);
+                        o.End();
                         n++;
                     }
                 }

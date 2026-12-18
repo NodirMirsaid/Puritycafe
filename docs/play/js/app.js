@@ -31,6 +31,7 @@ export const S = {
   advice: [], adviceAt: 0, adviceTop: null, ruler: null, rulerId: null, rulerYear: 0,
   packed: {}, names: {}, ui: {}, turbo: false, autoplay: false,
   stats: { advances: 0, days: 0, ms: 0, maxMs: 0 },
+  rp: null, rpOpen: false,
 };
 window.MK = S;
 
@@ -105,6 +106,7 @@ async function setup(r, fresh) {
   const mine = r.state.map.counties.filter((c) => c.domain).map((c) => c.id);
   S.map.fit(mine.length ? mine : r.state.map.counties.filter((c) => c.mine).map((c) => c.id));
   setRunning(false);
+  await bootRp();
   if (fresh) pushWindow({ kind: 'intro', mode: 'pause', date: r.state.dateText, title: 'Уэссекс, 867 год' });
   else await resumePending();
   await refreshAdvice(true);
@@ -121,6 +123,53 @@ async function resumePending() {
   for (const o of of || []) pushWindow({ kind: 'offer', mode: 'pause', war: o.war, from: o.from, title: 'Свиток: ' + o.fromName, text: o.fromName + ' предлагает мир. Ответ до ' + o.expires + '.' });
 }
 
+// ── Ролевой слой (18 §15, js/rp): лист персонажа, Весть-разговор, Зарок, паутина, замыслы, Летопись рода ──
+// В игре данные всегда живые (виды rp.* симуляции); фикстуры — только для стенда rp.html и проверки check-rp.js.
+// Если сборка симуляции ролевого модуля не знает (rp.character отвечает ошибкой), остаются прежние листы.
+async function bootRp() {
+  if (S.rp) { S.rp.closeAll(); await refreshRpHud(true); return; }
+  try {
+    const { createRp } = await import('./rp/index.js');
+    const rp = await createRp({ host: S.host, mode: 'live', plateFor, toastSink: (t, tone) => toast(t, tone) });
+    if (!rp.available) return;
+    S.rp = rp;
+    document.body.classList.add('has-rp');
+    document.addEventListener('rp:layers', (e) => {
+      const open = e.detail.open > 0;
+      if (open && !S.rpOpen && S.running) S.rpWasRunning = true;
+      S.rpOpen = open;
+      if (open) setRunning(false);
+      else { refreshRpHud(); if (S.sheet) refreshSheet(); }
+    });
+    await refreshRpHud(true);
+  } catch (e) {
+    console.warn('rp layer off:', e && e.message);
+    S.rp = null; // ролевой слой — надстройка: без него игра идёт с прежними листами
+  }
+}
+
+async function refreshRpHud(force) {
+  if (!S.rp) return;
+  const now = performance.now();
+  if (!force && now - (S.rpHudAt || 0) < 1500) return;
+  S.rpHudAt = now;
+  const me = $('#hud-me'), circle = $('#hud-circle');
+  try {
+    if (me) { me.hidden = false; await S.rp.hudPortrait(me); }
+    if (circle) await S.rp.courtStrip(circle);
+  } catch (e) { /* украшение HUD — не мешаем игре */ }
+}
+
+/** Лист персонажа: ролевой (S9R), если человек есть в ролевом модуле, иначе прежний S9. */
+export async function openCharacterSheet(id) {
+  if (!S.rp) return false;
+  const c = await S.rp.api.query('rp.character', id ? { id } : {});
+  if (!c || c.error) return false;
+  if (S.sheet) closeSheet();
+  await S.rp.openCharacter(id || '');
+  return true;
+}
+
 export function countyName(id) { return S.names[id] || id || ''; }
 export function countyKey(packedOrKey) { return S.packed[packedOrKey] || packedOrKey; }
 
@@ -128,7 +177,7 @@ export function countyKey(packedOrKey) { return S.packed[packedOrKey] || packedO
 function frame(now) {
   const dt = S.lastFrame ? Math.min(0.25, (now - S.lastFrame) / 1000) : 0;
   S.lastFrame = now;
-  if (S.st && !S.winOpen) {
+  if (S.st && !S.winOpen && !S.rpOpen) {
     if (S.fork) {
       if (!S.pending) stepDays(MAX_BATCH);
     } else if (S.running) {
@@ -179,6 +228,12 @@ function applyState(st) {
     if (e.kind === 'death' && e.handover) { S.rulerId = null; }
     if (e.mode === 'pause') pushWindow(e);
     else if (e.mode === 'toast') toast(e.title + (e.text ? ': ' + e.text : ''), e.kind === 'command' ? 'bad' : e.kind === 'built' ? 'good' : 'info', e);
+  }
+  // Ролевые тосты: «X запомнит это», вехи Зарока, Поводы. Вести двора приходят обычным окном «event» (АП1) и
+  // открываются как окно разговора S13R, поэтому rpEvents здесь не дублируются.
+  if (S.rp) {
+    for (const t of st.rpToasts || []) toast(t.textRu, t.kind === 'refused' ? 'bad' : t.kind === 'memory' || t.kind === 'occasion' ? 'info' : 'good', t.person ? { person: t.person } : null);
+    if ((st.rpToasts || []).length || (st.events || []).length) refreshRpHud(false);
   }
   if (st.paused) setRunning(false);
   if ((st.events || []).some((e) => e.kind === 'year')) autosave(true);
@@ -328,6 +383,7 @@ export function toast(text, tone = 'info', ev = null) {
   el.textContent = text;
   if (ev && ev.kind === 'year') { el.dataset.act = 'open'; el.dataset.sheet = 'chronicle'; }
   else if (ev && ev.kind === 'battle_phase' && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
+  else if (ev && ev.person) { el.dataset.act = 'open'; el.dataset.sheet = 'character'; el.dataset.target = ev.person; }
   else if (ev && ev.kind === 'raid_rumor' && ev.army) { el.dataset.act = 'raid'; el.dataset.army = ev.army; }
   else if (ev && ev.county) { el.dataset.act = 'open'; el.dataset.sheet = 'county'; el.dataset.target = ev.county; }
   else if (ev && ev.army) { el.dataset.act = 'open'; el.dataset.sheet = 'army'; el.dataset.target = ev.army; }
@@ -359,6 +415,21 @@ async function showWindow() {
   S.winCur = e;
   if (S.running) { S.wasRunning = true; }
   setRunning(false);
+  if (e.kind === 'event' && S.rp) {
+    // S13R: Весть как окно разговора — портреты, реплика, печати нрава на каждом варианте (18 §11.3, §15.2)
+    box.hidden = true; box.innerHTML = '';
+    box.dataset.kind = 'event';
+    $('#scrim').hidden = !S.sheet;
+    const page = await S.rp.openEvent(e.instance, { onDone: () => { S.rpEventPage = null; closeWindow(); } }).catch((err) => { console.error(err); return null; });
+    if (!page) { showWindow(); return; }
+    S.rpEventPage = page;
+    countWindow(e);
+    if (S.autoplay) {
+      if (S.shotHold && S.winKinds[e.kind] === 1) S.waitShot = e.kind;
+      else setTimeout(() => autoResolve(e), 0);
+    }
+    return;
+  }
   let node;
   try {
     const f = WINDOWS[e.kind] || WINDOWS.generic;
@@ -375,14 +446,18 @@ async function showWindow() {
   box.scrollTop = 0;
   $('#scrim').hidden = false;
   mk.illuminate(box).catch(() => {});
-  S.winCount = (S.winCount || 0) + 1;
-  S.winKinds = S.winKinds || {};
-  S.winKinds[e.kind] = (S.winKinds[e.kind] || 0) + 1;
+  countWindow(e);
   if (S.autoplay) {
     // проверка снимает первый лист каждого вида, затем окно решается само
     if (S.shotHold && S.winKinds[e.kind] === 1) S.waitShot = e.kind;
     else setTimeout(() => autoResolve(e), 0);
   }
+}
+
+function countWindow(e) {
+  S.winCount = (S.winCount || 0) + 1;
+  S.winKinds = S.winKinds || {};
+  S.winKinds[e.kind] = (S.winKinds[e.kind] || 0) + 1;
 }
 
 export function closeWindow() { showWindow(); }
@@ -391,6 +466,16 @@ export function closeWindow() { showWindow(); }
 S.resolveNow = () => { S.waitShot = null; return autoResolve(S.winCur); };
 async function autoResolve(e) {
   if (!S.winOpen || S.winCur !== e || (S.st && S.st.gameOver)) return;
+  if (e.kind === 'event' && S.rpEventPage) {
+    // автоигра отвечает по нраву: первый вариант «в нраве», иначе без печати, иначе первый
+    const page = S.rpEventPage;
+    const opt = page.querySelector('.rp-opt.is-in:not([disabled])') || page.querySelector('.rp-opt.is-plain:not([disabled])') || page.querySelector('.rp-opt:not([disabled])');
+    if (opt) opt.click();
+    for (let i = 0; i < 40 && !page.querySelector('.rp-after:not([hidden]) .mk-btn--primary'); i++) await new Promise((r) => setTimeout(r, 50));
+    const next = page.querySelector('.rp-after:not([hidden]) .mk-btn--primary');
+    if (next) next.click(); else { S.rp.closeAll(); S.rpEventPage = null; closeWindow(); }
+    return;
+  }
   const box = $('#window');
   const pick = box.querySelector('[data-auto]:not([disabled])') || box.querySelector('.mk-option:not([disabled])') || box.querySelector('.mk-btn--primary:not([disabled])') || box.querySelector('[data-act="win-close"]');
   if (pick) pick.click(); else closeWindow();
@@ -512,13 +597,30 @@ function onTap({ army, county }) {
 }
 
 export const ACT = {
-  async open(d) { await openSheet(d.sheet, d.target || '', d.tab || null); },
+  async open(d) {
+    if ((d.sheet === 'character' || d.sheet === 'court') && await openCharacterSheet(d.target || '')) return;
+    await openSheet(d.sheet, d.target || '', d.tab || null);
+  },
   async alert(d) {
     if (d.sheet === 'raid') { await openWindow({ kind: 'raid', army: d.target, title: 'Набег' }); return; }
     if (d.sheet === 'treasury' || d.sheet === 'levy') { await openSheet(d.sheet === 'levy' ? 'armies' : 'realm', d.sheet === 'levy' ? '' : 'treasury'); return; }
     await openSheet(d.sheet, d.target || '');
   },
-  async belt(d) { if (S.sheet && S.sheet.kind === d.sheet) closeSheet(); else await openSheet(d.sheet, ''); },
+  async belt(d) {
+    if (S.sheet && S.sheet.kind === d.sheet) { closeSheet(); return; }
+    if (d.sheet === 'court' && await openCharacterSheet('')) return;
+    await openSheet(d.sheet, '');
+  },
+  async 'rp-me'() { if (!(await openCharacterSheet(''))) await openSheet('character', ''); },
+  async 'rp-intro'() { closeWindow(); if (S.rp) await S.rp.openIntro({ onDone: () => refreshRpHud(true) }); },
+  async 'rp-succeed'(d) {
+    closeWindow();
+    if (S.rp && await S.rp.openWhoNow({ onDone: () => refreshRpHud(true) })) return;
+    await openSheet('character', d.target || '');
+  },
+  async 'rp-annals'() { closeSheet(); if (S.rp) await S.rp.openAnnals(); },
+  async 'rp-web'() { closeSheet(); if (S.rp) await S.rp.openWeb(''); },
+  async 'rp-schemes'() { closeSheet(); if (S.rp) await S.rp.openSchemes(); },
   async tab(d) { if (!S.sheet) return; S.sheet.tab = d.tab; await refreshSheet(true); },
   'close-sheet'() { closeSheet(); },
   'win-close'() { closeWindow(); },

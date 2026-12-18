@@ -69,14 +69,31 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     offer: '[data-act=respond][data-accept="1"]',
     battle_start: '.bcard, [data-act=card]',
     siege_fork: '[data-act=siege-choice]:not([disabled])',
-    death: '[data-act=win-close]',
+    death: '[data-act=rp-succeed], [data-act=win-close]',
   };
+  // Ролевой слой (rp/integ): «Теперь вы — …» → Зарок нового правления; прочие ролевые экраны закрываются.
+  const settleRp = () => ev(() => {
+    if (!MK.rpOpen || MK.rpEventPage) return false;
+    const go = document.querySelector('[data-screen=S22] .rp-intro__foot .mk-btn--primary, [data-screen=S23-start] .rp-intro__foot .mk-btn--primary');
+    if (go) { go.click(); return true; }
+    const vow = document.querySelector('[data-screen=S23] .rp-vow');
+    if (vow) { vow.click(); const ok = document.querySelector('[data-screen=S23] .rp-vowpage__foot .mk-btn--primary'); if (ok) ok.click(); return true; }
+    MK.rp.closeAll();
+    return true;
+  });
   async function settle(limit = 30) {
     for (let k = 0; k < limit; k++) {
+      if (await settleRp()) { await page.waitForTimeout(400); continue; }
       const kind = await winKind();
       if (!kind) return;
       results.windows[kind] = (results.windows[kind] || 0) + 1;
       if (results.windows[kind] === 1) await shot('window-' + kind);
+      if (kind === 'event' && (await ev(() => !!MK.rpEventPage))) {
+        // ролевой слой: Весть — окно разговора S13R; отвечает автоигра «по нраву»
+        await ev(() => MK.resolveNow());
+        await page.waitForTimeout(300);
+        continue;
+      }
       const sel = (PREF[kind] ? PREF[kind] + ', ' : '') + '[data-auto]:not([disabled]), .mk-btn--primary:not([disabled]), [data-act=win-close], #window button:not([disabled])';
       const did = await ev((s) => { const b = document.querySelector('#window').querySelector(s.split(', ').find((x) => document.querySelector('#window ' + x)) || 'button'); if (b) { b.click(); return b.dataset.act || b.className; } return null; }, sel);
       if (kind === 'raid' && did === 'levy') act('raid_response', true);
@@ -110,7 +127,12 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await ev(() => { window.__mkAutoConfirm = true; });
   await page.waitForTimeout(1500);
   await shot('s1-intro');
-  await click('#window [data-act=win-close]');
+  if (await ev(() => !!document.querySelector('#window [data-act=rp-intro]'))) {
+    await click('#window [data-act=rp-intro]');
+    await page.waitForTimeout(900);
+    await shot('rp-intro-ruler');
+    for (let i = 0; i < 6 && (await settleRp()); i++) await page.waitForTimeout(500);
+  } else await click('#window [data-act=win-close]');
   await page.waitForTimeout(1200);
   await shot('s1-map-hud-advice');
   step('S1: карта из запечённых слоёв, HUD с подписями, «Совет»');
@@ -342,6 +364,8 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     const y = Number(s.date.slice(0, 4));
     if (y !== lastYear && !s.wait && !s.win) { lastYear = y; weddings += await steward(); }
     if (s.wait) { await shot('long-window-' + s.wait); await ev(() => MK.resolveNow()); continue; }
+    // Ролевые экраны держат часы («Теперь вы — …» и Зарок после смены правителя): игрок их проходит.
+    if (!s.win && await ev(() => MK.rpOpen && !MK.rpEventPage)) { if (await ev(() => !!document.querySelector('[data-screen=S22]'))) await shot('long-who-now'); await settleRp(); await page.waitForTimeout(300); continue; }
     if (y >= lastMark + 25) { lastMark = y - (y % 25); marks.push({ year: y, ruler: s.ruler, title: s.title, gold: s.gold, counties: s.counties, wars: s.wars, sec: Math.round((Date.now() - t0) / 1000) }); log('год', y, s.ruler, s.title, 'казна', s.gold, 'графств', s.counties); if (lastMark % 100 === 0) await shot('long-' + y); }
     if (s.go || y >= TO_YEAR) break;
     if (Date.now() - t0 > 100 * 60000) { log('долгая партия: время вышло'); break; }

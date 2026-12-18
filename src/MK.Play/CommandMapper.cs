@@ -21,7 +21,12 @@ namespace MK.Play
             "start_construction", "cancel_construction", "found_holding", "set_burh_hides", "plan_construction", "set_build_automation",
             "raise_local_levy", "respond_peace", "block_river", "battle_card", "set_auto_battle", "prisoner_decision", "set_raid_intent",
             "marry", "appoint_council", "set_council_task", "choose_event_option",
+            "choose_vow", "abandon_vow", "interact", "start_scheme", "scheme_decision", "secret_decision", "set_guardian",
+            "set_education_focus", "use_hook",
         };
+
+        private static readonly string[] SchemeChoices = { "hasten", "wait", "lie_low", "abandon" };
+        private static readonly string[] SecretChoices = { "hold", "reveal", "keep" };
 
         public static Command? Map(Session s, JsonValue v, out string? error)
         {
@@ -151,7 +156,33 @@ namespace MK.Play
                     }
 
                 case "choose_event_option":
-                    return new ChooseEventOptionCommand(me, v.Int("instance"), v.Int("option"));
+                    return new ChooseEventOptionCommand(me, v.Int("instance", -1), v.Int("option", -1));
+                case "choose_vow":
+                    return new MK.Sim.Roleplay.ChooseVowCommand(me, v.Str("vow") ?? string.Empty);
+                case "abandon_vow":
+                    return new MK.Sim.Roleplay.AbandonVowCommand(me);
+                case "interact":
+                    return new MK.Sim.Roleplay.InteractCommand(me, v.Str("action") ?? string.Empty, Ch(v.Str("target")), v.Int("arg", 0), Ch(v.Str("hook")));
+                case "start_scheme":
+                    return new MK.Sim.Roleplay.StartSchemeCommand(me, v.Str("scheme") ?? string.Empty, Ch(v.Str("target")), Ch(v.Str("third")));
+                case "scheme_decision":
+                    {
+                        int c = Array.IndexOf(SchemeChoices, v.Str("choice") ?? string.Empty);
+                        return c < 0 ? Fail(ref error, "choice") : new MK.Sim.Roleplay.SchemeDecisionCommand(me, v.Int("scheme", -1), c + 1);
+                    }
+
+                case "secret_decision":
+                    {
+                        int c = Array.IndexOf(SecretChoices, v.Str("choice") ?? string.Empty);
+                        return c < 0 ? Fail(ref error, "choice") : new MK.Sim.Roleplay.SecretDecisionCommand(me, v.Int("secret", -1), c + 1);
+                    }
+
+                case "set_guardian":
+                    return new MK.Sim.Roleplay.SetGuardianCommand(me, Ch(v.Str("child")), Ch(v.Str("guardian")));
+                case "set_education_focus":
+                    return new MK.Sim.Roleplay.SetEducationFocusCommand(me, Ch(v.Str("child")), v.Str("focus") ?? string.Empty);
+                case "use_hook":
+                    return new MK.Sim.Roleplay.UseHookCommand(me, Ch(v.Str("over")), v.Str("purpose") ?? string.Empty, Session.ParseH(v.Str("arg")));
                 default:
                     error = "unknown command kind '" + kind + "'";
                     return null;

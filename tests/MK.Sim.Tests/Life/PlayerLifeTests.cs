@@ -64,10 +64,14 @@ public class PlayerLifeTests
     {
         var (lw, _) = NewSim(player: false);
         EventCatalog c = lw.World.EventCatalog;
-        Assert.Equal(12, c.Defs.Count);
-        Assert.Equal(4, c.Defs.Count(d => d.Historical));
-        Assert.All(c.Defs, d => Assert.InRange(d.Options.Count, 2, 3));
-        Assert.NotNull(c.Find(Key("ev.h_ashdown_871")));
+
+        // events.yaml (12) with the role-play layer on: the episode ev.p_ashdown_mass_871 replaces ev.h_ashdown_871 (doc 18 §18.3).
+        Assert.True(lw.World.RoleplayEnabled);
+        Assert.Equal(11, c.Defs.Count(d => !d.Episode));
+        Assert.Equal(3, c.Defs.Count(d => !d.Episode && d.Historical));
+        Assert.All(c.Defs.Where(d => !d.Episode), d => Assert.InRange(d.Options.Count, 2, 3));
+        Assert.Null(c.Find(Key("ev.h_ashdown_871")));
+        Assert.NotNull(c.Find(Key("ev.p_ashdown_mass_871")));
         Assert.NotEmpty(c.Coastal);
     }
 

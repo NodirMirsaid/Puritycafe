@@ -459,7 +459,7 @@ namespace MK.Play
             Emit(step, "death", o =>
             {
                 o.Prop("title", "Смерть правителя").Prop("role", "правитель").Prop("who", H(dead.Packed)).Prop("whoName", Name(dead))
-                    .Prop("text", Name(dead) + (female ? " скончалась" : " скончался") + " в возрасте " + Ru.Years(age) + ". Власть наследует " + Name(heir) + ".")
+                    .Prop("text", Name(dead) + (female ? " скончалась" : " скончался") + " в возрасте " + Ru.YearsGen(age) + ". Власть наследует " + Name(heir) + ".")
                     .Prop("heir", H(heir.Packed)).Prop("heirName", Name(heir)).Prop("age", age).Prop("counties", counties)
                     .Prop("gold", World.Rulers.Contains(heir) ? World.Rulers.Get(heir).Gold : Fx.Zero, 0)
                     .Prop("wars", CountWars(heir)).Prop("handover", true);
@@ -668,7 +668,7 @@ namespace MK.Play
             _yearStartChronicle = Chronicle.Count;
         }
 
-        private string StepJson(StepEvents step, int done)
+        private string StepJson(StepEvents step, int done, bool drainRp = true)
         {
             var o = new JsonOut();
             o.Obj().Prop("ok", true).Prop("days", done).Prop("date", World.Date.ToString()).Prop("dateText", Ru.Date(World.Date))
@@ -692,11 +692,21 @@ namespace MK.Play
             o.Key("works");
             WriteWorks(o);
             o.Prop("pending", PendingDecisions());
+            if (World.RoleplayEnabled && drainRp)
+            {
+                WriteRp(o);
+            }
+            else
+            {
+                o.Key("rpEvents").Arr().End();
+                o.Key("rpToasts").Arr().End();
+            }
+
             o.End();
             return o.ToString();
         }
 
         /// <summary>The state JSON without advancing (after Init, Load and Submit).</summary>
-        public string State() => StepJson(new StepEvents(), 0);
+        public string State() => StepJson(new StepEvents(), 0, false);
     }
 }

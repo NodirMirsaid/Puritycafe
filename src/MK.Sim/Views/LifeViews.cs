@@ -761,7 +761,7 @@ namespace MK.Sim.Views
                 case "opinion":
                 {
                     CharacterId of = t.Character != 0 ? EventEngine.ByKey(world, t.Character) : inst.Other;
-                    return new EffectBadge("opinion", n + " расположения: " + (of.IsNone ? "противник" : names.Of(of)) + " (" + t.B.ToString(CultureInfo.InvariantCulture) + " лет)");
+                    return new EffectBadge("opinion", n + " расположения: " + (of.IsNone ? "противник" : names.Of(of)) + " (" + YearsRu(t.B) + ")");
                 }
 
                 case "county_modifier":
@@ -792,6 +792,12 @@ namespace MK.Sim.Views
 
                 default: return new EffectBadge("other", t.Kind);
             }
+        }
+
+        private static string YearsRu(int n)
+        {
+            int a = Math.Abs(n) % 100, b = a % 10;
+            return n.ToString(CultureInfo.InvariantCulture) + (a > 10 && a < 20 ? " лет" : b == 1 ? " год" : b >= 2 && b <= 4 ? " года" : " лет");
         }
 
         private static string Signed(int v) => (v > 0 ? "+" : v < 0 ? "−" : string.Empty) + Math.Abs(v).ToString(CultureInfo.InvariantCulture);

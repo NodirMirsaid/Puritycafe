@@ -53,7 +53,10 @@ public static class Program
           --player <ch.id>    give the player flag to this character on day 0 (17 §7.1: the flag passes to the
                               main heir on death; the AI matchmaker and budget skip the player)
           --autoplay          with --player: a deterministic bot plays the player's choices through the command
-                              bus (chooses the first option of every Весть, marries the unmarried heir)
+                              bus (chooses the first open option of every Весть, takes a Зарок, makes a personal
+                              action every 3 months, marries the unmarried heir)
+          --rp-bot <mode>     with --player: --autoplay choosing options by nature (18 §14.9): in_trait | against |
+                              mixed | history | random | first; the summary gets the role-play metrics (AC-RP)
           --quiet             do not print the treasury table
           -h, --help          this help
 
@@ -88,6 +91,7 @@ public static class Program
         bool checkInvariants = false;
         string? player = null;
         bool autoplay = false;
+        RpBotMode rpMode = RpBotMode.First;
         for (int i = 0; i < args.Length; i++)
         {
             string a = args[i];
@@ -126,6 +130,7 @@ public static class Program
                     case "--check-invariants": checkInvariants = true; break;
                     case "--player": player = Next(); break;
                     case "--autoplay": autoplay = true; break;
+                    case "--rp-bot": autoplay = true; rpMode = RpBot.Parse(Next()); break;
                     case "--war-script": warScript = Next(); break;
                     default: return Fail("unknown argument " + a);
                 }
@@ -226,7 +231,7 @@ public static class Program
             return Fail("--war-script needs war.yaml in the balance directory");
         }
 
-        var cfg = new RunConfig(balance, start, corridors, demography, lifeOptions, years, warScript, checkInvariants, player, autoplay);
+        var cfg = new RunConfig(balance, start, corridors, demography, lifeOptions, years, warScript, checkInvariants, player, autoplay, rpMode);
 
         Directory.CreateDirectory(outDir);
         var summary = new StringBuilder();
@@ -238,6 +243,8 @@ public static class Program
         var warSummary = new StringBuilder();
         bool insane = false;
         var invSummary = new StringBuilder();
+        var rpSummary = new StringBuilder();
+        bool rpOut = false;
         bool invFailed = false;
         summary.Append("mk-sim v0: scenario ").Append(pack).Append(", years ").Append(Inv(years)).Append(", seeds ").Append(Inv(seeds))
             .Append(" (base ").Append(Inv(seedBase)).Append("), life ").Append(lifeMode).Append(historicalDeaths ? " + historical deaths" : string.Empty).Append("\n\n");
@@ -292,6 +299,8 @@ public static class Program
             decades.Append(r.Decades);
             demoSummary.Append(r.DemographySummary);
             invSummary.Append(r.InvariantReport);
+            rpSummary.Append(r.RpSummary);
+            rpOut |= !r.RpWithin;
             invFailed |= r.InvariantsFailed;
             insane |= !r.Sane;
             first ??= r;
@@ -308,6 +317,7 @@ public static class Program
             summary.Append("\nInvariants and the player's line (--check-invariants / --player):\n").Append(invSummary);
         }
 
+        summary.Append("\nRole-play (18 §16; mode ").Append(rpMode.ToString()).Append(rpOut ? "; some corridor OUT" : "; all corridors ok").Append("):\n").Append(rpSummary);
         summary.Append(CrossSeedEconomy(allSeeds, seedBase));
         if (balance.War != null)
         {
@@ -461,7 +471,7 @@ public static class Program
         return sb.ToString();
     }
 
-    private sealed record RunConfig(BalanceTables Balance, StartRules Start, BalanceCorridors? Corridors, DemographyTables? Demography, LifeOptions? LifeOptions, int Years, string? WarScript, bool CheckInvariants, string? Player, bool Autoplay);
+    private sealed record RunConfig(BalanceTables Balance, StartRules Start, BalanceCorridors? Corridors, DemographyTables? Demography, LifeOptions? LifeOptions, int Years, string? WarScript, bool CheckInvariants, string? Player, bool Autoplay, RpBotMode RpMode);
 
     private sealed class RunResult
     {
@@ -489,6 +499,8 @@ public static class Program
         public int MaxSharePct;
         public string InvariantReport = string.Empty;
         public bool InvariantsFailed;
+        public string RpSummary = string.Empty;
+        public bool RpWithin = true;
     }
 
     private struct Acc
@@ -520,7 +532,7 @@ public static class Program
         }
 
         var inv = new InvariantWatch(lw, cfg.CheckInvariants);
-        var bot = cfg.Autoplay ? new AutoPlayer(sim) : null;
+        var bot = cfg.Autoplay ? new AutoPlayer(sim, cfg.RpMode) : null;
         MK.Sim.Views.Chronicle? chronicle = cfg.Player != null ? MK.Sim.Views.Chronicle.Attach(sim, new MK.Sim.Views.ViewNamer(w, id => lw.Name(id), id => lw.Name(id))) : null;
         if (cfg.WarScript != null)
         {
@@ -607,6 +619,8 @@ public static class Program
             r.InvariantReport += ch.ToString();
         }
         r.InvariantsFailed = inv.Failed;
+        r.RpSummary = RpReport.Seed(seed, w, cfg.Years);
+        r.RpWithin = RpReport.Within(w, cfg.Years);
         r.FinalHash = w.ComputeHash();
         r.EndDate = w.Date;
         r.YearHashes = sim.YearHashes.ToList();

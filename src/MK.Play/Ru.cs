@@ -46,6 +46,9 @@ namespace MK.Play
 
         public static string Years(int n) => Plural(n, "год", "года", "лет");
 
+        /// <summary>Genitive after «в возрасте»: 21 года, 22 лет, 11 лет.</summary>
+        public static string YearsGen(int n) => Plural(n, "года", "лет", "лет");
+
         public static string Cb(CasusBelli cb)
         {
             switch (cb)
@@ -188,6 +191,11 @@ namespace MK.Play
             if (string.IsNullOrEmpty(reason))
             {
                 return string.Empty;
+            }
+
+            if (reason!.StartsWith("rp.", StringComparison.Ordinal))
+            {
+                return Session.RpReasonRu(reason);
             }
 
             for (int i = 0; i < Reasons.Length; i++)
