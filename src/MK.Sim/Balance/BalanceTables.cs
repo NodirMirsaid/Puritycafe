@@ -57,6 +57,12 @@ namespace MK.Sim.Balance
         /// </summary>
         public Life.SuccessionTables Succession { get; set; } = Life.SuccessionTables.Defaults;
 
+        /// <summary>
+        /// Construction, burh, era, council and innovation rules of the slice (<c>construction.yaml</c>, <c>innovations_867.yaml</c>,
+        /// 16 §1, 17 §8); <see cref="MK.Sim.Works.WorksRules.Default"/> when the files are absent or the tables were built from text.
+        /// </summary>
+        public MK.Sim.Works.WorksRules Works { get; set; } = MK.Sim.Works.WorksRules.Default;
+
         /// <summary>Holding types (<c>holdings.csv</c>) in file order.</summary>
         public IReadOnlyList<HoldingTypeDef> Holdings { get; }
 

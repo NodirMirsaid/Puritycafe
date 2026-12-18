@@ -38,13 +38,28 @@ public class WorldLoaderTests
         Assert.Equal(pack.Titles.Count + pack.Counties.Count, w.Titles.Count);
         Assert.Equal(pack.Counties.Count, w.Counties.Count);
 
+        // 16 §1.3: a county with attested start sites (holdings.yaml) takes them instead of the assignment's holding list.
+        var siteCounties = new HashSet<string>(StringComparer.Ordinal);
         int holdings = 0;
+        foreach (HoldingSiteRecord site in pack.HoldingSites)
+        {
+            if (site.Start)
+            {
+                siteCounties.Add(site.County);
+                holdings++;
+            }
+        }
+
         foreach (AssignmentRecord a in pack.Assignments)
         {
-            holdings += a.Holdings.Count;
+            if (!siteCounties.Contains(a.County))
+            {
+                holdings += a.Holdings.Count;
+            }
         }
 
         Assert.Equal(holdings, w.Holdings.Count);
+        Assert.Equal(pack.HoldingSites.Count, w.Sites.Sites.Count);
     }
 
     [Fact]

@@ -90,14 +90,23 @@ namespace MK.Sim.State
         /// <summary>Date of the last great feast (11 §6.6.6) the ruler held; <c>default</c> (year 1) when none.</summary>
         public GameDate LastFeastOn;
 
-        /// <summary>Construction project slot 0 (11 §5.1).</summary>
-        public ConstructionSlot Construction0;
+        /// <summary>«Доверить стройки» for the whole realm (16 §1.9, SetBuildAutomation 36).</summary>
+        public bool AutoBuild;
 
-        /// <summary>Construction project slot 1.</summary>
-        public ConstructionSlot Construction1;
+        /// <summary>Council seat: envoy (Посланник, 05 §12).</summary>
+        public CouncilSeat Envoy;
 
-        /// <summary>Construction project slot 2.</summary>
-        public ConstructionSlot Construction2;
+        /// <summary>Council seat: marshal (Воевода).</summary>
+        public CouncilSeat Marshal;
+
+        /// <summary>Council seat: treasurer (Казначей).</summary>
+        public CouncilSeat Treasurer;
+
+        /// <summary>Council seat: spymaster (Соглядатай).</summary>
+        public CouncilSeat Spymaster;
+
+        /// <summary>Council seat: chaplain (Духовник).</summary>
+        public CouncilSeat Chaplain;
 
         /// <summary>Levy men lost in war and not yet replenished (05 §14.1: +10 %/month of the full levy).</summary>
         public int LevyLost;
@@ -126,33 +135,40 @@ namespace MK.Sim.State
         /// <summary>Men-at-arms lost, siege engines.</summary>
         public int SiegeEnginesLost;
 
-        /// <summary>Number of construction slots (11 §5.1: 3 projects at once).</summary>
-        public const int ConstructionSlots = 3;
+        /// <summary>Highest construction queue size (11 §5.1: 3 projects at once, +1 «Зодчий земли»).</summary>
+        public const int ConstructionSlots = 4;
+
+        /// <summary>Number of council seats (05 §12).</summary>
+        public const int CouncilSeats = 5;
 
         /// <summary>Total regiments of all kinds.</summary>
         public readonly int TotalRegiments => Spearmen + HeavyInfantry + Archers + LightCavalry + HeavyCavalry + SiegeEngines;
 
-        /// <summary>Construction slot <paramref name="slot"/> (0..2).</summary>
-        public readonly ConstructionSlot GetConstruction(int slot)
+        /// <summary>Council seat <paramref name="seat"/>.</summary>
+        public readonly CouncilSeat GetSeat(CouncilSeatKind seat)
         {
-            switch (slot)
+            switch (seat)
             {
-                case 0: return Construction0;
-                case 1: return Construction1;
-                case 2: return Construction2;
-                default: throw new ArgumentOutOfRangeException(nameof(slot));
+                case CouncilSeatKind.Envoy: return Envoy;
+                case CouncilSeatKind.Marshal: return Marshal;
+                case CouncilSeatKind.Treasurer: return Treasurer;
+                case CouncilSeatKind.Spymaster: return Spymaster;
+                case CouncilSeatKind.Chaplain: return Chaplain;
+                default: throw new ArgumentOutOfRangeException(nameof(seat));
             }
         }
 
-        /// <summary>Sets construction slot <paramref name="slot"/> (0..2).</summary>
-        public void SetConstruction(int slot, ConstructionSlot value)
+        /// <summary>Sets council seat <paramref name="seat"/>.</summary>
+        public void SetSeat(CouncilSeatKind seat, CouncilSeat value)
         {
-            switch (slot)
+            switch (seat)
             {
-                case 0: Construction0 = value; break;
-                case 1: Construction1 = value; break;
-                case 2: Construction2 = value; break;
-                default: throw new ArgumentOutOfRangeException(nameof(slot));
+                case CouncilSeatKind.Envoy: Envoy = value; break;
+                case CouncilSeatKind.Marshal: Marshal = value; break;
+                case CouncilSeatKind.Treasurer: Treasurer = value; break;
+                case CouncilSeatKind.Spymaster: Spymaster = value; break;
+                case CouncilSeatKind.Chaplain: Chaplain = value; break;
+                default: throw new ArgumentOutOfRangeException(nameof(seat));
             }
         }
 
@@ -244,9 +260,12 @@ namespace MK.Sim.State
             hash.Append(Defaults);
             hash.Append(LastDefaultOn);
             hash.Append(LastFeastOn);
-            Construction0.AppendTo(hash);
-            Construction1.AppendTo(hash);
-            Construction2.AppendTo(hash);
+            hash.Append(AutoBuild);
+            Envoy.AppendTo(hash);
+            Marshal.AppendTo(hash);
+            Treasurer.AppendTo(hash);
+            Spymaster.AppendTo(hash);
+            Chaplain.AppendTo(hash);
             hash.Append(LevyLost);
             hash.Append(LevyScattered);
             hash.Append(LevyScatteredReturn);

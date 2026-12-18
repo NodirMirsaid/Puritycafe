@@ -94,6 +94,9 @@ namespace MK.Sim
             CountyYearly.Add(new DevelopmentGrowthSystem());
             Monthly.Add(Economy);
             Monthly.Add(BudgetAi);
+            Works = new MK.Sim.Works.WorksSystem(balance);
+            Monthly.Add(Works);
+            MK.Sim.Works.WorksSystem.Setup(world, balance);
             if (balance.War != null)
             {
                 Warfare = new MK.Sim.War.WarSystem(balance, Life?.Log);
@@ -116,6 +119,9 @@ namespace MK.Sim
 
         /// <summary>Balance tables.</summary>
         public BalanceTables Balance { get; }
+
+        /// <summary>Construction, innovations and councils (play/sim-build), in <see cref="Monthly"/> after <see cref="BudgetAi"/>.</summary>
+        public MK.Sim.Works.WorksSystem Works { get; }
 
         /// <summary>The realm economy (also in <see cref="Monthly"/>); its last ledgers are readable.</summary>
         public EconomySystem Economy { get; }

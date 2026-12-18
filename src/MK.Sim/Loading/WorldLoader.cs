@@ -268,6 +268,7 @@ namespace MK.Sim.Loading
             private readonly World _w;
             private readonly LoadedWorld _r;
             private readonly Dictionary<string, AssignmentRecord> _assignmentByCounty = new Dictionary<string, AssignmentRecord>(StringComparer.Ordinal);
+            private readonly Dictionary<string, HoldingId> _siteHoldings = new Dictionary<string, HoldingId>(StringComparer.Ordinal);
             private readonly Dictionary<string, HouseId> _mainHouseOfDynasty = new Dictionary<string, HouseId>(StringComparer.Ordinal);
             private readonly List<List<TitleId>> _heldBySlot = new List<List<TitleId>>();
             private readonly List<CountyId> _unattested = new List<CountyId>();
@@ -854,7 +855,17 @@ namespace MK.Sim.Loading
                     _r.AddCounty(c.Id, county);
                     _w.Titles.Get(title).Capital = county;
 
-                    if (a != null)
+                    if (StartSites(c.Id, out List<HoldingSiteRecord> starts))
+                    {
+                        // 16 §1.3: the attested start holdings of the slice replace the assignment's holding list.
+                        for (int i = 0; i < starts.Count && i < CountyRow.HoldingSlots; i++)
+                        {
+                            HoldingId h = _w.Holdings.Create(new HoldingRow { County = county, Kind = Kind(starts[i].Type), Level = 1 });
+                            _w.Counties.Get(county).SetHolding(i, h);
+                            _siteHoldings[starts[i].Id] = h;
+                        }
+                    }
+                    else if (a != null)
                     {
                         if (a.Holdings.Count > CountyRow.HoldingSlots)
                         {
@@ -869,6 +880,8 @@ namespace MK.Sim.Loading
                     }
                 }
 
+                BuildSites();
+
                 // Capitals of higher titles (needs the counties).
                 foreach (TitleRecord t in _pack.Titles)
                 {
@@ -882,6 +895,108 @@ namespace MK.Sim.Loading
 
                         _w.Titles.Get(_r.Title(t.Id)).Capital = cap;
                     }
+                }
+            }
+
+            private bool StartSites(string county, out List<HoldingSiteRecord> starts)
+            {
+                starts = new List<HoldingSiteRecord>();
+                foreach (HoldingSiteRecord site in _pack.HoldingSites)
+                {
+                    if (site.Start && string.Equals(site.County, county, StringComparison.Ordinal))
+                    {
+                        starts.Add(site);
+                    }
+                }
+
+                return starts.Count > 0;
+            }
+
+            // The site catalogue (16 §1.3) in content order; start holdings get their site number and the listed burh hides
+            // (the default of the «Гайды на вал» slider). County traits: coast from the county record, river from its rivers.
+            private void BuildSites()
+            {
+                var catalog = new MK.Sim.Works.SiteCatalog();
+                foreach (HoldingSiteRecord site in _pack.HoldingSites)
+                {
+                    CountyId county = _r.County(site.County);
+                    if (county.IsNone)
+                    {
+                        throw Fail(site, "unknown county " + site.County);
+                    }
+
+                    MK.Sim.Works.SiteTags tags = 0;
+                    foreach (string tag in site.Tags)
+                    {
+                        int bit = Array.IndexOf(SiteTagNames, tag);
+                        if (bit >= 0)
+                        {
+                            tags |= (MK.Sim.Works.SiteTags)(1 << bit);
+                        }
+                    }
+
+                    CountyRecord? cr = null;
+                    foreach (CountyRecord c in _pack.Counties)
+                    {
+                        if (string.Equals(c.Id, site.County, StringComparison.Ordinal))
+                        {
+                            cr = c;
+                            break;
+                        }
+                    }
+
+                    var def = new MK.Sim.Works.SiteDef
+                    {
+                        Id = site.Id,
+                        County = county,
+                        Place = site.Place,
+                        Kind = Kind(site.Type),
+                        Start = site.Start,
+                        NameRu = site.NameRu,
+                        Tags = tags,
+                        BurhHides = site.BurhHides ?? 0,
+                        GreatWork = site.GreatWork,
+                        IsCenter = cr?.Center?.Place != null && string.Equals(cr.Center.Place, site.Place, StringComparison.Ordinal),
+                    };
+                    ushort number = catalog.Add(def);
+                    if (_siteHoldings.TryGetValue(site.Id, out HoldingId h))
+                    {
+                        ref HoldingRow row = ref _w.Holdings.Get(h);
+                        row.Site = number;
+                        int hides = def.BurhHides > 0 ? def.BurhHides : def.IsCenter ? _balance.Works.BurhCenterHides : 0;
+                        row.BurhHides = (ushort)Math.Min(ushort.MaxValue, hides);
+                    }
+                }
+
+                foreach (CountyRecord c in _pack.Counties)
+                {
+                    CountyId county = _r.County(c.Id);
+                    if (county.IsNone)
+                    {
+                        continue;
+                    }
+
+                    bool coast = false;
+                    foreach (EraValue<bool> v in c.Coast)
+                    {
+                        coast |= v.Value;
+                    }
+
+                    catalog.SetTraits(county, coast, c.Rivers.Count > 0);
+                }
+
+                _w.Sites = catalog;
+            }
+
+            private static readonly string[] SiteTagNames = { "roman_town", "wic", "royal_vill", "minster", "see", "capital", "burh_site", "river", "coast", "mint_site" };
+
+            private static HoldingKind Kind(HoldingSiteType t)
+            {
+                switch (t)
+                {
+                    case HoldingSiteType.Castle: return HoldingKind.Castle;
+                    case HoldingSiteType.Town: return HoldingKind.Town;
+                    default: return HoldingKind.Temple;
                 }
             }
 

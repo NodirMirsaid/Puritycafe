@@ -88,12 +88,12 @@ public class EconomyReviewTests
         // Domain limit of a king with stewardship 5: 3 + 1 = 4; five counties → one excess.
         var (w, r, cs) = Realm(5, TitleTier.Kingdom, player: false);
         HoldingId town = w.Counties.Get(cs[0]).GetHolding(1);
-        w.Rulers.Get(r).Construction0 = new ConstructionSlot { Holding = town, Building = HoldingRow.PackBuilding(B.BuildingIndex("market"), 1), MonthsLeft = 10, Monthly = Fx.FromInt(1) };
+        TestProjects.Add(w, town, HoldingRow.PackBuilding(B.BuildingIndex("market"), 1), 10, Fx.FromInt(1));
         var sim = Sim(w);
         NextPulse(sim);
         Assert.Equal(CountyTenure.Direct, w.Counties.Get(cs[0]).Tenure); // poorest, but its project is paid for
         Assert.Equal(CountyTenure.Abstract, w.Counties.Get(cs[1]).Tenure); // next poorest
-        Assert.True(w.Rulers.Get(r).Construction0.IsActive);
+        Assert.Single(w.Works.Projects);
 
         NextPulse(sim);
         Assert.Equal(CountyTenure.Abstract, w.Counties.Get(cs[1]).Tenure);

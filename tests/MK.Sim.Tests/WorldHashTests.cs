@@ -98,7 +98,14 @@ public class WorldHashTests
             (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].Active = true; },
             (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].MonthsPaid = 3; },
             (w, h) => { w.GreatWorks.Reset(2); w.GreatWorks[0].County = h.A; },
-            (w, h) => w.EnsureRuler(h.King).Construction1 = new ConstructionSlot { Holding = h.CastleA, Building = HoldingRow.PackBuilding(1, 1), MonthsLeft = 12, Monthly = Fx.One },
+            (w, h) => TestProjects.Add(w, h.CastleA, HoldingRow.PackBuilding(1, 1), 12, Fx.One),
+            (w, h) => w.EnsureRuler(h.King).AutoBuild = true,
+            (w, h) => w.EnsureRuler(h.King).Treasurer = new CouncilSeat { Member = h.King, Task = CouncilTask.Develop, Target = h.A },
+            (w, h) => w.Counties.Get(h.A).AutoBuild = true,
+            (w, h) => w.Holdings.Get(h.CastleA).BurhHides = 100,
+            (w, h) => w.Holdings.Get(h.CastleA).Site = 1,
+            (w, h) => w.Works.Plans.Add(new MK.Sim.Works.PlanEntry { Ruler = h.King, Holding = h.CastleA, Line = 2 }),
+            (w, h) => w.Works.NextProjectId = 7,
         };
 
         ulong baseline = WorldFixture.Build().World.ComputeHash();

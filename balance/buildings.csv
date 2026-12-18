@@ -1,7 +1,7 @@
 # Постройки, 11 §5.1. index = линия в HoldingRow.BuildingN (новые строки — только в конец).
 # Значения уровня не накапливаются: ур. N даёт tax_flat_N и tax_pct_N (проверено таблицей окупаемости 11 §5.3).
-# Экономика считает только налог и рост Обжитости. Военные и прочие эффекты линеек 6–10 (Стены, Казармы, Конюшни, Стрельбища,
-# Школа) пока не моделируются: ИИ строит их как сток профицита («spend_down_lines» в economy.yaml), s4/econ-sinks.
+# Здесь — налог и рост Обжитости. Военные и прочие эффекты уровней среза 867–899 (укрепления, гарнизон, ополчение, благочестие,
+# доход удела, требования новшеств и мест) — в balance/construction.yaml (16 §1.4, play/sim-build). Строки 11–12 добавлены в конец (16 §1.12).
 # limited_max_level — предельный уровень линейки при укладах с max_building_level < 4 (11 §5.2: «только ур. 1, кроме Стен ур. 2 — частоколы»).
 index,id,holdings,tax_applies_to,tax_flat_1,tax_flat_2,tax_flat_3,tax_flat_4,tax_pct_1,tax_pct_2,tax_pct_3,tax_pct_4,dev_growth_per_level,limited_max_level,owner,source
 0,market,town,town,0.25,0.40,0.60,0.90,0.08,0.08,0.08,0.08,0,1,economy_designer,11 §5.1 Торг
@@ -9,9 +9,11 @@ index,id,holdings,tax_applies_to,tax_flat_1,tax_flat_2,tax_flat_3,tax_flat_4,tax
 2,farms,any,any,0.15,0.20,0.30,0.40,0,0,0,0,0.15,1,economy_designer,11 §5.1 Пашни и мельницы; §4.6
 3,church,temple|town,temple,0,0,0,0,0.10,0.10,0.10,0.10,0,1,economy_designer,11 §5.1 Храм (налог обители +10 %)
 4,roads,any,none,0,0,0,0,0,0,0,0,0.05,1,economy_designer,11 §5.1 Дороги и колодцы; §4.6
-5,harbor,town,town,0.2,0.2,0.2,0.2,0,0,0,0,0,1,economy_designer,11 §5.1 Гавань (плоско на всех уровнях: ур. 2–4 в 11 не заданы)
+5,harbor,town,town,0.2,0.3,0.4,0.5,0,0,0,0,0,1,economy_designer,11 §5.1 Гавань; ур. 2–3 по 16 §1.4.3 (Пристань +0.2 / +0.3 / +0.4); ур. 4 [оценка]
 6,walls,castle|hillfort,none,0,0,0,0,0,0,0,0,0,2,economy_designer,11 §5.1 Стены (Замок; Городище = замок Племенного уклада §4.1); §5.2 частоколы ур. 2; эффекты не моделируются
 7,barracks,castle|hillfort,none,0,0,0,0,0,0,0,0,0,1,economy_designer,11 §5.1 Казармы (Замок); эффекты не моделируются
 8,stables,castle|hillfort|camp,none,0,0,0,0,0,0,0,0,0,1,economy_designer,11 §5.1 Конюшни (Замок; Стан — §5.2 Кочевой); эффекты не моделируются
 9,archery_range,castle|hillfort|town,none,0,0,0,0,0,0,0,0,0,1,economy_designer,11 §5.1 Стрельбища (Замок / Город); эффекты не моделируются
 10,school,temple,none,0,0,0,0,0,0,0,0,0,1,economy_designer,11 §5.1 Обительская школа (Обитель); эффекты не моделируются
+11,town_walls,town,none,0,0,0,0,0,0,0,0,0,2,economy_designer,16 §1.4.1 Ограда посада (Город); эффекты — construction.yaml
+12,mint,town,none,0,0,0,0,0,0,0,0,0,1,economy_designer,16 §1.4.3 Монетный двор (Город); доход удела +2/+3 % — construction.yaml
