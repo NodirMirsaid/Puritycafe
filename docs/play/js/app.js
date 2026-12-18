@@ -5,6 +5,7 @@ import { MapView } from './mapview.js';
 import * as mk from '../../design-system/components/mk.js';
 import { portrait, medallion, plateFor, BADGE_ICON, remember } from './art.js';
 import { SHEETS, WINDOWS, AUTO_KINDS } from './screens.js';
+import { initFeedback } from './feedback.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
@@ -21,7 +22,7 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const num = (n) => (n == null || n === '' ? '—' : Math.round(Number(n)).toLocaleString('ru-RU'));
 export const dec = (n, d = 1) => (n == null || n === '' ? '—' : Number(n).toLocaleString('ru-RU', { maximumFractionDigits: d }));
-export const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(Number(n)).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+export const signed = (n) => (n == null || !Number.isFinite(Number(n)) ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(Number(n)).toLocaleString('ru-RU', { maximumFractionDigits: 1 }));
 
 export const S = {
   host: null, static: null, st: null, map: null,
@@ -47,6 +48,7 @@ async function registerCache() {
 }
 
 async function main() {
+  initFeedback().catch(() => {});
   registerCache();
   bindUi();
   try { S.ui = JSON.parse(localStorage.getItem(UI_KEY) || '{}'); } catch (e) { S.ui = {}; }
