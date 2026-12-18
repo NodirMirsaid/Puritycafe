@@ -6,7 +6,7 @@ using MK.Sim.Balance;
 using MK.Sim.State;
 using MK.Sim.War;
 
-namespace MK.Sim.Views
+namespace MK.Sim.Views.WarViews
 {
     /// <summary>A threat on the alert ladder (16 §2.6.1, АП13): «Слух» → «Замечены» → «Грабят».</summary>
     public readonly struct AlertView

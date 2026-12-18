@@ -3,7 +3,7 @@ using MK.Core.Entities;
 using MK.Core.Hashing;
 using MK.Sim.Commands;
 using MK.Sim.State;
-using MK.Sim.Views;
+using MK.Sim.Views.WarViews;
 using MK.Sim.War;
 
 namespace MK.Sim.Tests.War;

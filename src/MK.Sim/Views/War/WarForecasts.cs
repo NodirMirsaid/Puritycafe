@@ -5,7 +5,7 @@ using MK.Sim.Balance;
 using MK.Sim.State;
 using MK.Sim.War;
 
-namespace MK.Sim.Views
+namespace MK.Sim.Views.WarViews
 {
     /// <summary>Battle forecast (05 §14.6, 16 §2.5): the battle formula without the random factor.</summary>
     public readonly struct BattleForecastView
