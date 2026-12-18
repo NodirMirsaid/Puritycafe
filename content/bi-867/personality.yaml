@@ -64,3 +64,430 @@
 - { id: tr.cope_rage, kind: coping, name_ru: "Вспыльчивый до бешенства", desc_ru: "Срывает гнев на тех, кто рядом", stage: MVP, ref_mapping: "irritable", review: { state: ai_draft, authored_by: "agent:rp-history" } }
 - { id: tr.cope_melancholy, kind: coping, name_ru: "Меланхолик", desc_ru: "Чёрная тоска приходит без причины", stage: "1.0", ref_mapping: "depressed", review: { state: ai_draft, authored_by: "agent:rp-history" } }
 - { id: tr.cope_suspicious, kind: coping, name_ru: "Мнительный", desc_ru: "Видит заговор в каждом шёпоте", stage: "1.0", ref_mapping: "paranoid", review: { state: ai_draft, authored_by: "agent:rp-history" } }
+
+# ================================================================ личности: дом Уэссекса и родня (867–925)
+# Каждая запись — интерпретация составителей. Источник «Жизни» Ассера — панегирик живому королю (src.asser, bias_ru): нравы,
+# выведенные из Ассера, получают не выше класса B; скептический голос — src.smyth1995, идеологическое чтение — src.pratt2007.
+
+- id: pers.aethelred_i
+  character: ch.aethelred_i
+  traits:
+    - { trait: tr.devout, depth: 2, basis: source, note_ru: "При Эшдауне не вышел из шатра до конца мессы" }
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Год девяти битв 871 г. — король в поле, не за стенами" }
+    - { trait: tr.straight, depth: 1, basis: inference, note_ru: "Держал уговор с братом о наследии детей" }
+  trait_basis_ru: "Ассер рисует Этельреда благочестивым до упрямства: в утро Эшдауна он молится, пока брат ведёт людей в бой. Хроника показывает короля, который весь 871 год воюет сам. Завещание Альфреда сохраняет память о договоре братьев — уговоре, который Этельред, по всему, соблюдал."
+  interpretation_ru: "Нравы — интерпретация составителей по Ассеру и хронике; отношение к брату реконструировано по завещанию Альфреда, написанному много лет спустя одной стороной уговора."
+  historical_vow_ru: "Сохранить согласие с братом и отцовское наследие нераздельным"
+  relations:
+    - { with: ch.alfred, arc: brothers, tension: 40, from: "0867", basis_ru: "Альфред — «второй» при короле-брате, вместе ходят на Ноттингем и в битвы 871 г.; договор о наследии детей" }
+    - { with: ch.aethelswith, arc: kin, tension: 20, from: "0867", basis_ru: "Сестра, королева Мерсии, жена Бургреда" }
+    - { with: ch.burgred, arc: allies, tension: 20, from: "0868", basis_ru: "Бургред зовёт братьев на помощь к Ноттингему, и они приходят" }
+  claims:
+    - field: traits.tr.devout
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 37–38" }
+      note: "Эпизод мессы рассказан Ассером со слов очевидцев; панегирическая окраска возможна"
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 35–41" }
+    - field: traits.tr.straight
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507 (завещание Альфреда)" }
+        - { src: src.keynes_lapidge1983, locus: "с. 173–178 [проверить]" }
+    - field: historical_vow_ru
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+      note: "Устремление выведено из договора о наследии; формулировка — составителей"
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29, 30, 38" }
+        - { src: src.sawyer1968, locus: "S 1507" }
+    - field: relations.ch.aethelswith
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 9" }
+    - field: relations.ch.burgred
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+        - { src: src.asser, locus: "гл. 30" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.alfred
+  character: ch.alfred
+  traits:
+    - { trait: tr.devout, depth: 2, basis: source, note_ru: "Ежедневные часы, псалмы, молитвы о болезни" }
+    - { trait: tr.industrious, depth: 3, basis: source, note_ru: "Правит, строит, учит и переводит сквозь боль" }
+    - { trait: tr.bold, depth: 2, basis: source, note_ru: "Ведёт людей вверх по склону при Эшдауне; морской бой 875 г." }
+  extra:
+    - { trait: tr.hidden_ailment, from: "0868", note_ru: "Приступ на свадебном пиру; боль без имени до конца дней (Ассер)" }
+    - { trait: tr.huntsman, note_ru: "Страстный охотник с юности; сам наставляет сокольничих и псарей" }
+    - { trait: tr.bookman, from: "0887", note_ru: "С 887 г. читает и переводит с латыни сам" }
+    - { trait: tr.edu_book, level: 3, from: "0890", note_ru: "Переводчик «Пастырского правила»" }
+    - { trait: tr.builder, from: "0880", note_ru: "Восстановленные и новые города-крепости" }
+  trait_basis_ru: "Ассер описывает короля, который слушает службы днём и ночью, носит с собой молитвенник и псалмы, молится о болезни, чтобы обуздать себя. Он же — неутомимый правитель: строит, учит детей знати, наставляет мастеров, судит, а с 887 г. сам переводит. При Эшдауне Альфред ведёт войско в атаку, не дождавшись брата."
+  interpretation_ru: "Нравы — интерпретация составителей. Источник — панегирик Ассера при жизни короля и собственное предисловие Альфреда; образ «книжного короля-страдальца» мог быть частью придворной идеологии (Пратт), а подлинность Ассера оспаривал Смит (тезис отвергнут большинством)."
+  historical_vow_ru: "Отстоять Уэссекс и вернуть королевству грамотность"
+  relations:
+    - { with: ch.aethelred_i, arc: brothers, tension: 40, from: "0867", basis_ru: "«Второй» при брате-короле; уговор о наследии детей, подтверждённый перед витаном" }
+    - { with: ch.ealhswith, arc: marriage, tension: 20, from: "0868", basis_ru: "Брак 868 г. в Мерсии; пятеро выживших детей" }
+    - { with: ch.guthrum, arc: godparent, tension: 10, from: "0878", basis_ru: "Восприемник Гутрума у купели в Аллере; крестильное имя Этельстан" }
+    - { with: ch.asser, arc: mentor, tension: 40, from: "0885", basis_ru: "Ассер читает королю книги и выписывает для него отрывки" }
+    - { with: ch.waerferth, arc: patron, tension: 30, from: "0880", basis_ru: "Верферт переводит «Диалоги» Григория по повелению короля" }
+    - { with: ch.plegmund, arc: patron, tension: 30, from: "0885", basis_ru: "Приглашён из Мерсии; позже архиепископ Кентерберийский" }
+    - { with: ch.aethelred_lord, arc: liegeman, tension: 30, from: "0883", basis_ru: "Правитель Мерсии под верховенством Альфреда; получает Лондон; зять короля" }
+    - { with: ch.aethelwold_aetheling, arc: dispossessed, tension: -20, from: "0885", basis_ru: "Сын брата получает по завещанию немногое; Альфред объясняет свои права витану" }
+  claims:
+    - field: traits.tr.devout
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 74, 76, 88" }
+        - { src: src.pratt2007, locus: "гл. 5 [проверить]" }
+    - field: traits.tr.industrious
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 76, 91, 99–106" }
+        - { src: src.alfred_cp, locus: "предисловие" }
+    - field: traits.tr.bold
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 38" }
+        - { src: src.asc, locus: "s.a. 875" }
+    - field: extra.tr.hidden_ailment
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 74" }
+      note: "Болезнь засвидетельствована; диагноз неизвестен (предположения историков — не основание черты)"
+    - field: extra.tr.huntsman
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 22, 76" }
+    - field: extra.tr.bookman
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 87–89" }
+        - { src: src.alfred_cp, locus: "предисловие" }
+    - field: extra.tr.edu_book
+      reliability: A
+      sources:
+        - { src: src.alfred_cp, locus: "предисловие" }
+      note: "Свой перевод король описывает сам; уровень «Мастерство» — шкала игры"
+    - field: extra.tr.builder
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 91" }
+        - { src: src.abels1998, locus: "гл. 6 [проверить]" }
+    - field: historical_vow_ru
+      reliability: A
+      sources:
+        - { src: src.alfred_cp, locus: "предисловие" }
+        - { src: src.asc, locus: "s.a. 871–896" }
+    - field: relations.ch.aethelred_i
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29, 38" }
+        - { src: src.sawyer1968, locus: "S 1507" }
+    - field: relations.ch.ealhswith
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29, 75" }
+    - field: relations.ch.guthrum
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 56" }
+    - field: relations.ch.asser
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79, 88–89" }
+    - field: relations.ch.waerferth
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+    - field: relations.ch.plegmund
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 77" }
+        - { src: src.alfred_cp, locus: "предисловие" }
+    - field: relations.ch.aethelred_lord
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80, 83" }
+        - { src: src.asc, locus: "s.a. 886" }
+    - field: relations.ch.aethelwold_aetheling
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+        - { src: src.keynes_lapidge1983, locus: "с. 173–178 [проверить]" }
+      note: "Напряжение — реконструкция: завещание оправдывает распоряжение землёй перед витаном, что предполагает спор"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.ealhswith
+  character: ch.ealhswith
+  traits:
+    - { trait: tr.devout, depth: 1, basis: inference, note_ru: "Основательница женской обители в Винчестере" }
+    - { trait: tr.modest, depth: 1, basis: role }
+    - { trait: tr.industrious, depth: 1, basis: role }
+  trait_basis_ru: "Ассер ни разу не называет жену короля по имени и не описывает её нрава. Известна её связь с основанием женской обители Святой Марии в Винчестере; остальные нравы выбраны по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей: источники почти молчат; благочестие выведено из основания обители, прочее — по мерилу культуры."
+  relations:
+    - { with: ch.alfred, arc: marriage, tension: 20, from: "0868", basis_ru: "Брак 868 г." }
+    - { with: ch.eadburh_m, arc: kin, tension: 30, from: "0867", basis_ru: "Мать, из королевского рода Мерсии; Ассер знал её сам" }
+  claims:
+    - field: traits.tr.devout
+      reliability: B
+      sources:
+        - { src: src.yorke1995, locus: "гл. 5 [проверить]" }
+        - { src: src.odnb, locus: "Ealhswith [проверить]" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29, 75" }
+    - field: relations.ch.eadburh_m
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.eadburh_m
+  character: ch.eadburh_m
+  traits:
+    - { trait: tr.devout, depth: 1, basis: source, note_ru: "Ассер: почтенная вдова, долгие годы верная памяти мужа" }
+    - { trait: tr.modest, depth: 1, basis: inference }
+    - { trait: tr.meek, depth: 1, basis: role }
+  trait_basis_ru: "Ассер пишет, что сам часто видел мать королевы — почтенную женщину, долго вдовевшую до самой смерти. Скромность выведена из этой похвалы, кротость — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей по одному отзыву Ассера."
+  relations:
+    - { with: ch.ealhswith, arc: kin, tension: 30, from: "0867", basis_ru: "Дочь" }
+  claims:
+    - field: traits.tr.devout
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+    - field: traits.tr.modest
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+    - field: relations.ch.ealhswith
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.aethelswith
+  character: ch.aethelswith
+  traits:
+    - { trait: tr.devout, depth: 2, basis: inference, note_ru: "Умерла в пути к Риму" }
+    - { trait: tr.openhanded, depth: 1, basis: inference, note_ru: "Жалует землю своему тэну (868)" }
+    - { trait: tr.meek, depth: 1, basis: role }
+  extra:
+    - { trait: tr.pilgrim, from: "0888", note_ru: "Паломничество 888 г., смерть в Павии" }
+  trait_basis_ru: "Сестра Этельреда и Альфреда, королева Мерсии с 853 г. Её путь в Рим и смерть в Павии говорят о благочестии; грамота 868 г., где она сама жалует землю тэну, — о щедрости и самостоятельности королевы. Кротость — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей по хронике и одной грамоте."
+  relations:
+    - { with: ch.burgred, arc: marriage, tension: 20, from: "0867", basis_ru: "Брак 853 г. в Киппенхаме" }
+    - { with: ch.alfred, arc: kin, tension: 20, from: "0867", basis_ru: "Брат" }
+    - { with: ch.cuthwulf_thegn, arc: patron, tension: 20, from: "0868", basis_ru: "Королева жалует своему тэну землю в Локинге" }
+  claims:
+    - field: traits.tr.devout
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 888" }
+    - field: traits.tr.openhanded
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1201 [проверить]" }
+    - field: extra.tr.pilgrim
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 888" }
+    - field: relations.ch.burgred
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 853" }
+        - { src: src.asser, locus: "гл. 9" }
+    - field: relations.ch.alfred
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 9" }
+    - field: relations.ch.cuthwulf_thegn
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1201 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.edward_elder
+  character: ch.edward_elder
+  traits:
+    - { trait: tr.bold, depth: 2, basis: inference, note_ru: "Фарнем 893 г.; походы 900-х" }
+    - { trait: tr.industrious, depth: 1, basis: inference, note_ru: "Цепь бургов 910-х" }
+    - { trait: tr.modest, depth: 1, basis: source, note_ru: "Ассер хвалит кротость и послушание детей короля" }
+  extra:
+    - { trait: tr.edu_book, level: 2, note_ru: "Учил псалмы и саксонские книги при дворе" }
+  trait_basis_ru: "Ассер пишет, что Эдуард рос при дворе в послушании отцу, ласковым ко всем, и учил псалмы и саксонские стихи. Этельвеард приписывает ему победу при Фарнеме (893); хроника 910-х показывает короля, строящего бург за бургом."
+  interpretation_ru: "Нравы — интерпретация составителей; похвала Ассера — панегирик семье заказчика."
+  relations:
+    - { with: ch.aethelwold_aetheling, arc: rivals, tension: -40, from: "0899", basis_ru: "Двоюродный брат оспаривает престол после смерти Альфреда" }
+    - { with: ch.aethelflaed, arc: kin, tension: 30, from: "0874", basis_ru: "Сестра; вместе строят бурги против данов" }
+  claims:
+    - field: traits.tr.bold
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+        - { src: src.asc, locus: "s.a. 893, 903–918" }
+    - field: traits.tr.industrious
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 910–920" }
+    - field: traits.tr.modest
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 75" }
+    - field: extra.tr.edu_book
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 75" }
+    - field: relations.ch.aethelwold_aetheling
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 900 [899]" }
+    - field: relations.ch.aethelflaed
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 912–918 (Мерсийский регистр)" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.aethelflaed
+  character: ch.aethelflaed
+  traits:
+    - { trait: tr.bold, depth: 2, basis: source, note_ru: "Берёт Дерби (917), Лестер покоряется ей (918)" }
+    - { trait: tr.industrious, depth: 2, basis: inference, note_ru: "Бурги 910–915 г." }
+    - { trait: tr.devout, depth: 1, basis: inference, note_ru: "Перенос мощей святого Освальда в Глостер (909)" }
+  extra:
+    - { trait: tr.builder, from: "0910", note_ru: "Бриджнорт, Тамуэрт, Стаффорд, Эддисбери, Уорик и другие бурги" }
+  trait_basis_ru: "Мерсийская часть хроники описывает госпожу мерсийцев, которая сама ведёт войско, берёт Дерби, где пали четверо дорогих ей тэнов, и строит бурги год за годом. Благочестие — из переноса мощей Освальда в Глостер."
+  interpretation_ru: "Нравы — интерпретация составителей по «Мерсийскому регистру»; ирландские рассказы о её хитрости при Честере — поздняя традиция (класс C) и в основание не взяты."
+  relations:
+    - { with: ch.aethelred_lord, arc: marriage, tension: 20, from: "0886", basis_ru: "Выдана за правителя Мерсии, когда достигла брачного возраста" }
+    - { with: ch.edward_elder, arc: allies, tension: 30, from: "0910", basis_ru: "Брат и сестра строят бурги в согласии" }
+  claims:
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 917–918 (Мерсийский регистр)" }
+        - { src: src.wainwright1959, locus: "с. 53–69" }
+    - field: traits.tr.industrious
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 910–915 (Мерсийский регистр)" }
+    - field: traits.tr.devout
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 909 (Мерсийский регистр)" }
+    - field: extra.tr.builder
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 910–915 (Мерсийский регистр)" }
+    - field: relations.ch.aethelred_lord
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75" }
+    - field: relations.ch.edward_elder
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 912–918" }
+        - { src: src.wainwright1959, locus: "с. 53–69" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.aethelweard_a
+  character: ch.aethelweard_a
+  traits:
+    - { trait: tr.industrious, depth: 1, basis: inference, note_ru: "Школа с детьми знати: латынь и английский" }
+    - { trait: tr.modest, depth: 1, basis: role }
+    - { trait: tr.devout, depth: 1, basis: role }
+  extra:
+    - { trait: tr.edu_book, level: 2, note_ru: "Школа при дворе" }
+  trait_basis_ru: "Младшего сына короля, по Ассеру, отдали в школу вместе с детьми знати, где учили читать по-латыни и по-английски. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей по одной главе Ассера."
+  claims:
+    - field: traits.tr.industrious
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 75" }
+    - field: extra.tr.edu_book
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.aethelgifu
+  character: ch.aethelgifu
+  traits:
+    - { trait: tr.devout, depth: 2, basis: source, note_ru: "Дева, посвящённая Богу; аббатиса Шафтсбери" }
+    - { trait: tr.modest, depth: 1, basis: role }
+    - { trait: tr.solitary, depth: 1, basis: role }
+  trait_basis_ru: "Ассер называет дочь короля девой, посвящённой Богу, и аббатисой обители, которую отец основал в Шафтсбери. Остальное — по роли [ИГРА]."
+  interpretation_ru: "Нравы — интерпретация составителей."
+  claims:
+    - field: traits.tr.devout
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75, 98" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.aethelwold_aetheling
+  character: ch.aethelwold_aetheling
+  traits:
+    - { trait: tr.haughty, depth: 2, basis: inference, note_ru: "Объявил себя королём; принят данами Нортумбрии" }
+    - { trait: tr.sly, depth: 1, basis: inference, note_ru: "Поклялся жить или умереть в Уимборне — и ушёл ночью" }
+    - { trait: tr.bold, depth: 1, basis: inference, note_ru: "Привёл войско в Мерсию и Уэссекс; пал при Холме (902)" }
+  trait_basis_ru: "Сын Этельреда I после смерти дяди занял Уимборн и Твинхем, объявил, что там и умрёт, но ночью бежал к данам, уведя с собой монахиню. Даны Нортумбрии приняли его королём; в 902 г. он пал в битве."
+  interpretation_ru: "Нравы — интерпретация составителей; хроника написана при дворе его соперника Эдуарда."
+  relations:
+    - { with: ch.edward_elder, arc: rivals, tension: -40, from: "0899", basis_ru: "Спор о престоле после смерти Альфреда" }
+    - { with: ch.aethelhelm_aetheling, arc: brothers, tension: 20, from: "0871", basis_ru: "Оба — сыновья Этельреда I, оба названы в завещании Альфреда" }
+  claims:
+    - field: traits.tr.haughty
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 900 [899]" }
+    - field: traits.tr.sly
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 900 [899]" }
+    - field: traits.tr.bold
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 904–905 [902]" }
+    - field: relations.ch.edward_elder
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 900 [899]" }
+    - field: relations.ch.aethelhelm_aetheling
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: pers.aethelhelm_aetheling
+  character: ch.aethelhelm_aetheling
+  traits:
+    - { trait: tr.meek, depth: 1, basis: role }
+    - { trait: tr.straight, depth: 1, basis: role }
+    - { trait: tr.devout, depth: 1, basis: role }
+  trait_basis_ru: "[ИГРА] Старший сын Этельреда I известен лишь по завещанию дяди; о нраве источники молчат, нравы выбраны по роли и мерилу культуры."
+  interpretation_ru: "Нравы — интерпретация составителей без личных свидетельств."
+  relations:
+    - { with: ch.aethelwold_aetheling, arc: brothers, tension: 20, from: "0871", basis_ru: "Брат; оба названы в завещании Альфреда" }
+  claims:
+    - field: relations.ch.aethelwold_aetheling
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }

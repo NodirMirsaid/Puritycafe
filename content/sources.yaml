@@ -1630,3 +1630,14 @@
   edition_policy: "Локус — страница"
   licence_note: "Под охраной авторского права"
   review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.blackburn_dumville1998
+  class: S
+  title_orig: "M. A. S. Blackburn, D. N. Dumville (eds.), Kings, Currency and Alliances: History and Coinage of Southern England in the Ninth Century (Woodbridge, 1998)"
+  title_ru: "М. Блэкберн, Д. Дамвилл (ред.), «Короли, монета и союзы: история и чеканка Южной Англии в IX в.» (1998)"
+  composed: "1998"
+  coverage: { region: ["Уэссекс", "Мерсия"], years: "0800..0900" }
+  bias_ru: "Нумизматика как источник политической истории; выводы о союзе Альфреда и Кеолвульфа II по совместным типам монет — реконструкция (класс B)"
+  edition_policy: "Локус — статья и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
