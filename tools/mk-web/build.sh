@@ -41,6 +41,8 @@ python3 "$ROOT/tools/mk-web/mapdata.py" --root "$ROOT" --pack "$PACK" --out "$OU
 
 # Номер сборки для кеша Service Worker (docs/play/sw.js): хеш рантайма и данных
 ( cd "$OUT" && cat _framework/blazor.boot.json data/bundle-$PACK.json data/map-$PACK.json js/*.js css/*.css index.html | sha1sum | cut -c1-12 | xargs -I{} printf '{"v":"%s"}\n' {} > data/version.json )
+# окружение по умолчанию — разработка (pack-artifact.sh пишет uat/ff поверх); без файла консоль ругалась 404 на каждом старте
+[ -f "$OUT/data/env.json" ] || printf '{"env":"dev","label":"DEV","feedback":true}\n' > "$OUT/data/env.json"
 
 # Дизайн-система, гравюры, портреты и пакет карты не копируются: страница берёт их из соседних каталогов docs/
 # (../design-system/, ../prototype-map/data/wessex/), поэтому docs/ нужно отдавать целиком (корень сайта — docs/).
