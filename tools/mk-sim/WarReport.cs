@@ -33,12 +33,24 @@ internal sealed class WarReport
     private int _maxWarDays;
     private int _sumWarDays;
     private int _lastDay;
+    private readonly int[] _attacks = new int[8];
+    private readonly StringBuilder _wessex = new();
+    private readonly StringBuilder _host = new();
+    private readonly CountyId _winchester = CountyId.None;
 
     public WarReport(ulong seed, World w)
     {
         _seed = seed;
         _owner = new int[w.Counties.SlotCount];
         Owners(w, _owner);
+        ulong key = MK.Core.Hashing.Fnv1a64.Hash("cty.winchester");
+        foreach (CountyId c in w.Counties)
+        {
+            if (w.Counties.Get(c).ContentKey == key)
+            {
+                _winchester = c;
+            }
+        }
     }
 
     public string Csv => _csv.ToString();
@@ -98,12 +110,22 @@ internal sealed class WarReport
 
                 WarEnded(e.Date.Days - began);
             }
-            else if (e.Kind == WarEventKind.Occupied && e.War.IsNone)
+            else if (e.Kind == WarEventKind.RaidPillaged)
             {
+                // play/sim-attacks: a raid counts when it carried off the loot of a county (16 §2.2).
                 _raidsStarted++;
                 d[9]++;
             }
+
+            Attack(w, e);
         }
+
+        if (wx[0] + wx[1] + wx[2] > 0)
+        {
+            _wessex.Append(' ').Append(w.Date.Year - 1).Append(": ").Append(wx[0]).Append('/').Append(wx[1]).Append('/').Append(wx[2]);
+        }
+
+        wx[0] = wx[1] = wx[2] = 0;
 
         _lastDay = w.Date.Days;
 
@@ -196,6 +218,51 @@ internal sealed class WarReport
         return sb.Append('\n').ToString();
     }
 
+    private readonly int[] wx = new int[3];
+
+    // Attack-stream counters (16 §2): raids started / pillaged counties / intercepted, battles by phases, breaches,
+    // danegeld and bought peace, river blocks; per year the raids / battles / sieges touching Wessex (AC-P-32).
+    private void Attack(World w, WarEvent e)
+    {
+        switch (e.Kind)
+        {
+            case WarEventKind.RaidStarted: _attacks[0]++; break;
+            case WarEventKind.RaidIntercepted: _attacks[1]++; break;
+            case WarEventKind.BattleStarted: _attacks[2]++; break;
+            case WarEventKind.Breach: _attacks[3]++; break;
+            case WarEventKind.Danegeld: _attacks[4]++; break;
+            case WarEventKind.BuyPeace: _attacks[5]++; break;
+            case WarEventKind.RiverBlocked: _attacks[6]++; break;
+            case WarEventKind.LocalLevyRaised: _attacks[7]++; break;
+            case WarEventKind.HostTarget:
+                _host.Append(' ').Append(e.Date.Year.ToString(CultureInfo.InvariantCulture)).Append("→").Append(e.B.ToString());
+                break;
+        }
+
+        if (_winchester.IsNone || !w.Counties.Contains(_winchester))
+        {
+            return;
+        }
+
+        CharacterId h = WarQueries.CountyHolder(w, _winchester);
+        CharacterId wessex = h.IsNone ? CharacterId.None : WarQueries.TopLiege(w, h);
+        if (wessex.IsNone)
+        {
+            return;
+        }
+
+        bool touches = (w.Counties.Contains(e.County) && !WarQueries.CountyHolder(w, e.County).IsNone && WarQueries.TopLiege(w, WarQueries.CountyHolder(w, e.County)) == wessex)
+            || (w.Characters.Contains(e.A) && WarQueries.TopLiege(w, e.A) == wessex) || (w.Characters.Contains(e.B) && WarQueries.TopLiege(w, e.B) == wessex);
+        if (!touches)
+        {
+            return;
+        }
+
+        wx[0] += e.Kind == WarEventKind.RaidPillageBegan ? 1 : 0;
+        wx[1] += e.Kind == WarEventKind.Battle ? 1 : 0;
+        wx[2] += e.Kind == WarEventKind.SiegeStarted ? 1 : 0;
+    }
+
     private void WarEnded(int days)
     {
         _endedWars++;
@@ -231,6 +298,11 @@ internal sealed class WarReport
             .Append(" mo, longest ").Append((_maxWarDays / 30).ToString(CultureInfo.InvariantCulture)).Append(" mo").Append(_longest).Append(", longer than 5 years ").Append(_longWars.ToString(CultureInfo.InvariantCulture))
             .Append("; still open at the end ").Append(_openWars.Count.ToString(CultureInfo.InvariantCulture)).Append(" (oldest ").Append((openMax / 30).ToString(CultureInfo.InvariantCulture)).Append(" mo)\n");
         sb.Append("  min independent realms ").Append(MinRealms.ToString(CultureInfo.InvariantCulture)).Append(", largest realm share max ").Append(_maxShare.ToString(CultureInfo.InvariantCulture)).Append(" %, counties changed hands ").Append(_changedTotal.ToString(CultureInfo.InvariantCulture)).Append(", raids ").Append(_raidsStarted.ToString(CultureInfo.InvariantCulture)).Append('\n');
+        sb.Append("  attacks: raids started ").Append(_attacks[0]).Append(", intercepted ").Append(_attacks[1]).Append(", battles by phases ").Append(_attacks[2])
+            .Append(", breaches ").Append(_attacks[3]).Append(", danegeld ").Append(_attacks[4]).Append(", bought peace ").Append(_attacks[5])
+            .Append(", river blocks ").Append(_attacks[6]).Append(", local levies ").Append(_attacks[7]).Append('\n');
+        sb.Append("  Wessex raids/battles/sieges by year:").Append(_wessex.Length == 0 ? " none" : _wessex.ToString()).Append('\n');
+        sb.Append("  Great Army targets:").Append(_host.Length == 0 ? " none" : _host.ToString()).Append('\n');
         return sb.ToString();
     }
 }
