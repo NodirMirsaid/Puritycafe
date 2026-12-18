@@ -10,12 +10,27 @@
  * разметку для диктора (слово целиком в .mk-vh, рисунок aria-hidden), запасную рубрику,
  * «перо выводит» и блик золота при первом показе (кроме «Уменьшить движение»).
  *
- * API: MKInitials.render(root?) · MKInitials.base · MKInitials.mode ('file' | 'sprite') · MKInitials.sprite(style, variant) ·
+ * API: MKInitials.render(root?) · MKInitials.resolve(style, variant) · MKInitials.base · MKInitials.mode ('file' | 'sprite') · MKInitials.sprite(style, variant) ·
  *      MKInitials.styleFor(culture, year) · MKInitials.finish(el)
  */
 (function () {
   'use strict';
+  // Нарисованные варианты: стиль → { вариант эпохи → вариант на диске }. Вариант эпохи берётся по году
+  // (до 950 — '867', с 950 — '1066'; README, «Выбор стиля»). Пока варианта нет — замена:
+  //  · wessex/867 (Тревиддл) → insular/867: южноанглийские книги IX в. (мерсийская «тиберийская» группа)
+  //    украшены островными буквицами со звериными головами — это исторически верная замена,
+  //    а Винчестер (аканф, X–XI вв.) в 867-м — анахронизм в сто лет;
+  //  · norse/867 (Борре) → norse/1066 (Урнес) — открытый долг, см. docs/dev/ui-manuscript-review.md;
+  //  · romanesque/867 (каролингский) → romanesque/1066.
   var STYLES = { insular: '867', wessex: '1066', norse: '1066', romanesque: '1066' };
+  var DRAWN = { 'insular/867': 1, 'wessex/1066': 1, 'norse/1066': 1, 'romanesque/1066': 1 };
+  var STAND_IN = { 'wessex/867': ['insular', '867'], 'norse/867': ['norse', '1066'], 'romanesque/867': ['romanesque', '1066'],
+    'insular/1066': ['insular', '867'] };
+  function resolve(style, variant) {
+    var k = style + '/' + variant;
+    if (DRAWN[k]) return [style, variant];
+    return STAND_IN[k] || null;
+  }
   // Широкие буквы (рама 125 × 100). Строку пишет _build/initials.py — не править руками.
   var WIDE = 'ЖМШЩЫЮMQW';
   var LETTERS = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -63,6 +78,8 @@
   }
 
   api.sprite = spriteReady;
+  /** Какой нарисованный стиль и вариант покажет буквица: ['insular', '867'] или null (рубрика). */
+  api.resolve = resolve;
 
   function art(style, variant, ch) {
     var uid = 'u' + code(ch).toLowerCase();
@@ -102,7 +119,9 @@
     var year = +(p.dataset.year || 0);
     var style = p.dataset.style || (p.dataset.culture ? api.styleFor(p.dataset.culture, year) : 'insular');
     p.dataset.style = style;
-    var variant = p.dataset.variant || STYLES[style];
+    var variant = p.dataset.variant || (year ? (year < 950 ? '867' : '1066') : STYLES[style]);
+    var drawn = STYLES[style] ? resolve(style, variant) : null;
+    if (drawn) { style = drawn[0]; variant = drawn[1]; p.dataset.drawn = style + '/' + variant; }
     var lines = incipit ? 6 : Math.min(5, Math.max(2, +(p.dataset.lines || 3)));
     var t = firstText(p); if (!t) return;
     var m = /^(\s*)([«„"]?)(\S)([^\s,.;:!?»"]*)/.exec(t.nodeValue);
@@ -129,7 +148,7 @@
     lead.textContent = tail + extra; frag.appendChild(lead);
     t.nodeValue = rest;
     t.parentNode.insertBefore(frag, t);
-    if (LETTERS.indexOf(letter) < 0 || !STYLES[style]) { ini.classList.add('is-rubric'); return; }
+    if (LETTERS.indexOf(letter) < 0 || !drawn) { ini.classList.add('is-rubric'); return; }
     art(style, variant, letter).then(function (a) {
       ini.insertAdjacentHTML('afterbegin', a.svg);
       ini.style.setProperty('--w', a.w);

@@ -59,6 +59,9 @@ export function h(tag, attrs = {}, ...kids) {
 const icon = (name, extra = '') => h('i', { class: `mk-i mk-i--${name}${extra ? ' ' + extra : ''}`, 'aria-hidden': 'true' });
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const FRAME_OF = { insular: 'insular', wessex: 'wessex', norse: 'norse', romanesque: 'wessex', byzantine: 'byzantine' };
+/** Рама по стилю и году: винчестерский аканф (X–XI вв.) до 950 г. — анахронизм (README, «Уэссекс · Винчестер»),
+ *  поэтому англосаксонские листы IX в. получают островную раму, как и их буквицы (initial.js, STAND_IN). */
+const frameFor = (d, st, fallback) => d.frame || (st === 'wessex' && d.year && d.year < 950 ? 'insular' : FRAME_OF[st]) || fallback;
 
 /** Иллюминированный абзац: <p class="mk-illum">; буквицу рисует illuminate(). */
 export function illum(text, { style, culture, year, lines, variant, cls = '', animate } = {}) {
@@ -125,7 +128,7 @@ export function option(o, i = 0, onChoose) {
 export function eventCard(d) {
   const st = d.style || 'wessex';
   const art = d.plate ? (typeof d.plate === 'string' ? { id: d.plate } : d.plate) : null;
-  const card = h('article', { class: `mk-event mk-event--folio mk-vellum mk-frame mk-frame--r2-${d.frame || FRAME_OF[st] || 'wessex'}${d.urgent ? ' is-urgent' : ''}${d.open ? ' is-opening' : ''}`,
+  const card = h('article', { class: `mk-event mk-event--folio mk-vellum mk-frame mk-frame--r2-${frameFor(d, st, 'wessex')}${d.urgent ? ' is-urgent' : ''}${d.open ? ' is-opening' : ''}`,
     'aria-label': `Весть. ${d.title}` },
     art ? plate(art.id, { alt: art.alt || d.title, settle: !!art.settle, cls: 'mk-event__engr' }) : null,
     h('header', { class: 'mk-event__head' },
@@ -150,7 +153,7 @@ export function dialogPage(d) {
     sp.img ? h('img', { src: sp.img, alt: '' }) : h('span', { class: 'mk-dialog__mono', 'aria-hidden': 'true' }, sp.mono || (sp.name || '?')[0]),
     h('span', { class: 'mk-dialog__pearls', 'aria-hidden': 'true' }));
   const texts = [].concat(d.text || []);
-  const page = h('section', { class: `mk-dialog mk-vellum mk-frame mk-frame--r2-${d.frame || FRAME_OF[st] || 'wessex'}`, 'aria-label': `Говорит ${sp.name}` },
+  const page = h('section', { class: `mk-dialog mk-vellum mk-frame mk-frame--r2-${frameFor(d, st, 'wessex')}`, 'aria-label': `Говорит ${sp.name}` },
     h('header', { class: 'mk-dialog__speaker' }, med, ribbon(sp.name || ''), sp.role ? h('span', { class: 'mk-dialog__role' }, sp.role) : null),
     texts.map((t, i) => i === 0 ? illum(t, { style: d.style, culture: d.culture, year: d.year, lines: 3, cls: 'mk-dialog__text' }) : h('p', { class: 'mk-dialog__text' }, t)),
     d.aside ? h('p', { class: 'mk-dialog__aside' }, manicule(), d.aside) : null,
@@ -186,7 +189,7 @@ export function chronicle(d) {
  */
 export function momentFrame(d) {
   const st = d.style || 'insular';
-  const root = h('section', { class: `mk-moment mk-moment--folio mk-binding mk-frame mk-frame--r3-${d.frame || FRAME_OF[st] || 'insular'}`, 'aria-label': d.title },
+  const root = h('section', { class: `mk-moment mk-moment--folio mk-binding mk-frame mk-frame--r3-${frameFor(d, st, 'insular')}`, 'aria-label': d.title },
     d.kicker ? h('span', { class: 'mk-moment__kicker' }, d.kicker) : null,
     h('h2', { class: 'mk-moment__title mk-gilt' }, d.title),
     d.date ? h('span', { class: 'mk-moment__date' }, d.date) : null,

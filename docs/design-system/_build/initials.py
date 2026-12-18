@@ -792,22 +792,36 @@ def snake_over(pts, Lg):
     return over
 
 def snake_path(seed, W, kind):
-    """Змея Урнеса: открытая «восьмёрка» по диагонали буквы, петли пересекаются под острым углом."""
+    """Змея Урнеса: открытая «восьмёрка» по диагонали буквы, петли пересекаются под острым углом.
+    Начинается у внешнего конца петли (голова — снаружи буквы, на виду), кончается хвостом-усиком."""
     cx, cy = W / 2, 52
     rot = math.radians(-38 if kind == 0 else 52) + ((seed % 5) - 2) * .06
-    A, B = (W * .44, 15 + (seed % 3) * 2) if kind == 0 else (W * .3, 9 + (seed % 2) * 2)
+    A, B = (W * .46, 15 + (seed % 3) * 2) if kind == 0 else (W * .3, 9 + (seed % 2) * 2)
     pts = []
-    N = 180
+    N = 200
+    t0 = math.pi / 2 - .12
     for k in range(N + 1):
-        t = .3 + k / N * (2 * math.pi - .75)
+        t = t0 + k / N * (2 * math.pi - .95)
         x, y = A * math.sin(t), B * math.sin(2 * t)
         pts.append((cx + x * math.cos(rot) - y * math.sin(rot), cy + x * math.sin(rot) + y * math.cos(rot)))
     return resample(pts, 1.9)
 
+def tendril(x, y, a0, r0, turns=1.0, cw=1, w0=2.4, k=22):
+    """Лопастной усик Рингерике: сужающаяся лента, свёрнутая в завиток."""
+    pts = []
+    for i in range(k):
+        t = i / (k - 1)
+        ang = a0 + cw * t * turns * 2 * math.pi * .62
+        r = r0 * (1 - t * .62)
+        pts.append((x + r * math.cos(ang) - r0 * math.cos(a0), y + r * math.sin(ang) - r0 * math.sin(a0)))
+    pts = resample(pts, 1.1)
+    ws = [w0 * (1 - .8 * i / len(pts)) for i in range(len(pts))]
+    return ribbon(pts, ws)
+
 def build_norse(ch, uid):
     W = 125 if is_wide(ch) else 100
     line = V('illum-norse-line')
-    L, mark = shape_for(ch, 70, W / 2, 53, W - 26, 1.4)
+    L, mark = shape_for(ch, 68, W / 2 + 2, 54, W - 30, 1.6)
     body = []
     # доска (4–5 строк): включается переменной --mk-ini-board
     board = P('M10 4H%s l6 6V%s l-6 6H10 l-6-6V10Z' % (n(W - 10), n(90)), fill=V('illum-norse-ground'), stroke=line, stroke_width='1.2')
@@ -820,59 +834,62 @@ def build_norse(ch, uid):
     snakes = []
     for kind, col in ((0, 'illum-norse-fill-alt'),):
         pts = snake_path(seed + kind * 3, W, kind)
-        m = len(pts); w0 = 3.8
-        ws = [w0 if k < m * .7 else w0 * max(.15, 1 - (k - m * .7) / (m * .3)) for k in range(m)]
+        m = len(pts); w0 = 4.2
+        # шея чуть толще у головы, к хвосту — на нет
+        ws = [w0 * (1.15 - .15 * min(1, k / 8)) if k < m * .66 else w0 * max(.12, 1 - (k - m * .66) / (m * .34)) for k in range(m)]
+        cut = next((k for k in range(m) if ws[k] < 1.5), m)   # хвост тоньше 1,5 — не рисуем: в 54 px это волосок
+        pts, ws = pts[:cut], ws[:cut]
         Lr, Rr = ribbon(pts, ws)
         snakes.append((pts, Lr, Rr, V(col), col))
     under = ''
     for pts, Lr, Rr, c, col in snakes:
-        under += ribbon_svg(Lr, Rr, 0, len(pts) - 1, c, line, ends=True)
-        a = math.degrees(math.atan2(pts[0][1] - pts[3][1], pts[0][0] - pts[3][0]))
-        under += '<use href="#mki-nor-head" x="-16" y="-12" width="42" height="20" style="--mk-snake:var(--%s)" transform="translate(%s %s) rotate(%s) scale(%s)"/>' % (
-            col, n(pts[0][0]), n(pts[0][1]), n(a), '.72')
+        under += ribbon_svg(Lr, Rr, 0, len(pts) - 1, c, line, ends=True, lw=1.1)
+        # бусинная средняя линия змеи — как на раме Р3
+        under += P(line_d(pts[3:int(len(pts) * .8)]), fill='none', stroke=V('pigment-lime-white'), stroke_width='.8',
+                   stroke_dasharray='.1 2.6', stroke_linecap='round', opacity='.8')
     body.append(tag('g', {'id': 'norse-%s-ornament' % uid}, under))
-    # тело-лента зверя
-    b = tag('g', dict(fill=V('illum-norse-body'), stroke=line, stroke_width='2.4', stroke_linejoin='round', paint_order='stroke'), P(geom_d(L), id='norse-%s-letter' % uid, pathLength='1'))
-    inner = L.buffer(-1.9, join_style=2)
+    # тело-лента зверя: двойной контур резьбы и бусинная золотая «жилка» по середине ленты
+    b = tag('g', dict(fill=V('illum-norse-body'), stroke=line, stroke_width='2.6', stroke_linejoin='round', paint_order='stroke'), P(geom_d(L), id='norse-%s-letter' % uid, pathLength='1'))
+    inner = L.buffer(-2.0, join_style=1)
     if not inner.is_empty:
-        b += P(geom_d(inner, .1), fill='url(#mki-nor-hatch)')
-        b += P(rings_d(inner, .1, minlen=5), fill='none', stroke=line, stroke_width='.7')
+        b += P(rings_d(inner, .1, minlen=5), fill='none', stroke=line, stroke_width='.75')
+    core = L.buffer(-4.6, join_style=1).buffer(.4, join_style=1)
+    if not core.is_empty:
+        b += P(rings_d(core, .2, minlen=6), fill='none', stroke=V('illum-norse-accent'), stroke_width='1.25',
+               stroke_dasharray='.1 2.9', stroke_linecap='round')
     hl = L.difference(affinity.translate(L, 1.1, 1.1)).buffer(-.05)
-    b += P(geom_d(hl, .15), fill=V('pigment-lime-white'), opacity='.45')
-    # голова у начала первого штриха, хвост-побег у конца последнего
-    hx, hy = extreme(L, 1, .8)
+    b += P(geom_d(hl, .15), fill=V('pigment-lime-white'), opacity='.5')
     c = L.centroid
-    ang = math.degrees(math.atan2(hy - c.y, hx - c.x)) + 70
-    b += '<use href="#mki-nor-head" x="-16" y="-12" width="42" height="20" transform="translate(%s %s) rotate(%s) scale(.62)"/>' % (n(hx + 1), n(hy + 1), n(ang))
+    # хвост у конца последнего штриха: лопастные усики Рингерике
     tx, ty = extreme(L, -1, -.8)
-    tail = []
     a0 = math.atan2(ty - c.y, tx - c.x)
-    for k in range(30):
-        t = k / 29
-        ang2 = a0 + t * 2.6
-        r = 9 * (1 - t * .55)
-        tail.append((tx + r * math.cos(ang2) - 9 * math.cos(a0), ty + r * math.sin(ang2) - 9 * math.sin(a0)))
-    tail = resample(tail, 1.4)
-    tw = [2.8 * (1 - .75 * k / len(tail)) for k in range(len(tail))]
-    tl, tr = ribbon(tail, tw)
-    b += ribbon_svg(tl, tr, 0, len(tail) - 1, V('illum-norse-body'), line, ends=True, lw=.8)
+    for (aa, rr, cw, w0) in ((a0, 8.5, 1, 3.0), (a0 - 1.1, 5.2, -1, 2.2)):
+        tl, tr = tendril(tx, ty, aa, rr, cw=cw, w0=w0)
+        b += ribbon_svg(tl, tr, 0, len(tl) - 1, V('illum-norse-body'), line, ends=True, lw=.85)
     if mark:
         kind, mx, my, mw = mark
         if kind == 'dots':
-            b += ''.join('<use href="#mki-nor-rivet" x="-3" y="-3" width="6" height="6" transform="translate(%s %s) scale(1.05)"/>' % (n(mx + sx * 8), n(my)) for sx in (-1, 1))
+            b += ''.join('<use href="#mki-nor-rivet" x="-3" y="-3" width="6" height="6" transform="translate(%s %s) scale(1.15)"/>' % (n(mx + sx * 8), n(my)) for sx in (-1, 1))
         else:
             arc = [(mx - 10 + 20 * t / 16, my - 2 + 4.5 * math.sin(math.pi * t / 16)) for t in range(17)]
-            al, ar = ribbon(arc, [2.6] * len(arc))
+            al, ar = ribbon(arc, [2.8] * len(arc))
             b += ribbon_svg(al, ar, 0, len(arc) - 1, V('illum-norse-fill-alt'), line, ends=True)
     body.append(tag('g', {'id': 'norse-%s-body' % uid}, b))
-    # змеи сверху там, где по чередованию идут «над»
+    # змея сверху там, где по чередованию идёт «над»; голова змеи и голова зверя — поверх всего
     top = ''
     Lg = L.buffer(.6)
     for pts, Lr, Rr, c2, col in snakes:
         for i0, i1 in snake_over(pts, Lg):
-            top += ribbon_svg(Lr, Rr, max(0, i0 - 2), min(len(pts) - 1, i1 + 2), c2, line)
+            if i1 >= len(pts) - 4: continue   # кончик хвоста уходит под букву, а не обрывается поверх
+            top += ribbon_svg(Lr, Rr, max(0, i0 - 2), min(len(pts) - 1, i1 + 2), c2, line, lw=1.1)
+        a = math.degrees(math.atan2(pts[0][1] - pts[4][1], pts[0][0] - pts[4][0]))
+        top += '<use href="#mki-nor-head" x="-16" y="-12" width="42" height="20" style="--mk-snake:var(--%s)" transform="translate(%s %s) rotate(%s) scale(.62)"/>' % (
+            col, n(pts[1][0]), n(pts[1][1]), n(a))
+    # голова зверя-буквы у начала первого штриха: профиль, миндалевидный глаз, губная лопасть
+    hx, hy = extreme(L, 1, .8)
+    top += '<use href="#mki-nor-head" x="-16" y="-12" width="42" height="20" transform="translate(%s %s) rotate(-24) scale(.8)"/>' % (n(hx + 3), n(hy + 4))
     body.append(tag('g', {'id': 'norse-%s-fill' % uid}, top))
-    full = unary_union([L.buffer(3)] + [LineString(sn[0]).buffer(3) for sn in snakes])
+    full = unary_union([L.buffer(3)] + [LineString(sn[0]).buffer(3) for sn in snakes] + [Point(hx, hy).buffer(10)])
     return W, '', ''.join(body), full
 
 # ───────────────────────── сборка ─────────────────────────

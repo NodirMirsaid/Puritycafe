@@ -14,7 +14,7 @@
 </head>
 <body style="margin:0;background:var(--bg-binding)">
 <div class="mk-stage mk-binding dl-stage">
- <div class="dl-col" id="a"><span class="dl-cap">Посол Мерсии · англосаксонская буквица · рама Р2 + буквица 3 + лента + печати = 5</span></div>
+ <div class="dl-col" id="a"><span class="dl-cap">Посол Мерсии, 868 · буквица и рама по году — островные (как мерсийские книги IX в.) · рама Р2 + буквица 3 + лента + печати = 5</span></div>
  <div class="dl-col" id="b"><span class="dl-cap">Вождь Великого войска · северная буквица и рама</span></div>
 </div>
 <script type="module">
@@ -33,7 +33,7 @@ document.getElementById('a').append(mk.dialogPage({
 }));
 document.getElementById('b').append(mk.dialogPage({
   speaker: { name: 'Ивар', role: 'вождь Великого войска', mono: 'И', realm: 'northumbria' },
-  style: 'norse',
+  style: 'norse', year: 868,
   text: ['Хочешь мира — плати серебром, как платили франки. Хочешь битвы — выводи людей в поле, и пусть вороны рассудят.'],
   replies: [
     { label: 'Заплатить за мир', effects: [{ icon: 'gold', value: '−300', good: false }, { icon: 'prestige', value: '−40', good: false }], disabled: true, reason: 'Нужно 300 золота (есть 112)' },

@@ -14,7 +14,7 @@
 </head>
 <body style="margin:0;background:var(--bg-binding)">
 <div class="mk-stage mk-binding ev-stage">
- <div class="ev-col" id="a"><span class="ev-cap">Историческая Весть · Уэссекс · рама Р2 + плита + буквица 3 + печати = 6</span></div>
+ <div class="ev-col" id="a"><span class="ev-cap">Историческая Весть · Уэссекс 868 (буквица и рама по году — островные) · рама Р2 + плита + буквица 3 + печати = 6</span></div>
  <div class="ev-col" id="b"><span class="ev-cap">Системная Весть · даны (северный стиль) · срочная</span></div>
 </div>
 <script type="module">
@@ -35,7 +35,7 @@ document.getElementById('a').append(mk.eventCard({
 }));
 document.getElementById('b').append(mk.eventCard({
   plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи данов вытащены на берег, воины бегут к усадьбе, над ней дым.' },
-  kicker: 'Набег · Восточный Кент', title: 'Паруса на горизонте', style: 'norse', urgent: true,
+  kicker: 'Набег · Восточный Кент', title: 'Паруса на горизонте', style: 'norse', year: 868, urgent: true,
   text: 'Хальфдан привёл ладьи к устью Медуэя. Дозорные видели три десятка кораблей; люди с побережья гонят скот в бург и просят защиты.',
   options: [
     { label: 'Созвать фирд графства', effects: [{ icon: 'war', text: 'Войско', value: '+600', good: true }, { icon: 'gold', value: '−25', good: false }] },
