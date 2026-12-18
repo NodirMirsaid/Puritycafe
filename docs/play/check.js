@@ -49,7 +49,7 @@ const results = { steps: [], windows: {}, errors: [], shots: [] };
   };
   watch(page, 'ui');
   let n = 0;
-  const shot = async (name) => { const f = path.join(SHOTS, String(++n).padStart(2, '0') + '-' + name + '.png'); await page.screenshot({ path: f }); results.shots.push(path.basename(f)); };
+  const shot = async (name) => { const f = path.join(SHOTS, String(++n).padStart(2, '0') + '-' + name + '.png'); await page.screenshot({ path: f, scale: 'css' }); results.shots.push(path.basename(f)); };
   const st = () => page.evaluate(() => ({ date: MK.st.date, dateText: MK.st.dateText, paused: MK.st.paused, running: MK.running, win: MK.winOpen, gameOver: MK.st.gameOver, hud: MK.st.hud }));
   const step = (s) => { results.steps.push(s); log(s); };
 
@@ -216,6 +216,21 @@ const results = { steps: [], windows: {}, errors: [], shots: [] };
     if (!saveCheck.matches || saveCheck.before !== saveCheck.after) throw new Error('хеш после загрузки не совпал');
     results.ui = await st();
     results.perf = await page.evaluate(() => MK.stats);
+
+    // «До развилки»: крутим время до первой смерти в роду (S16), не дольше 60 лет.
+    if (await page.evaluate(() => !!MK.sheet)) await page.click('[data-act=close-sheet]');
+    let forks = 0;
+    while (!results.windows.death && forks < 60) {
+      await page.click('#btn-fork');
+      forks++;
+      await page.waitForFunction(() => !MK.fork, null, { timeout: 60000 });
+      await settle();
+      const s = await st();
+      if (s.gameOver || s.date > '0927-01-01') break;
+    }
+    results.fork = { clicks: forks, date: (await st()).date, death: !!results.windows.death };
+    step('до развилки: ' + JSON.stringify(results.fork));
+    await shot('after-forks');
 
     // Долгая игра в браузере: 50 и 100 лет (и при желании — до 1453).
     const page2 = await ctx.newPage();

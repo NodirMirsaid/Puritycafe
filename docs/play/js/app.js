@@ -92,7 +92,7 @@ async function setup(r, fresh) {
     pushWindow({
       kind: 'intro', mode: 'pause', date: r.state.dateText,
       title: 'Уэссекс, 867 год',
-      text: 'Великое войско данов осенью 866 года взяло Йорк, и Нортумбрия в смятении. Этельред I второй год правит Уэссексом; его брат Альфред — наследник. Время идёт само: пауза — пробел или кнопка на часах. Тап по графству — сведения, тап по знамени — приказы войску.',
+      text: 'Великое войско данов осенью 866 года взяло Йорк, и Нортумбрия в смятении. Этельред I второй год правит Уэссексом; его брат Альфред — наследник. Время идёт само: пауза — пробел или кнопка на часах. Тап по графству — сведения, тап по знамени — приказы войску. Законного повода к войне у Уэссекса пока нет: его готовят писцы — чужое графство → «Как напасть?» → «Готовить притязание».',
     });
   }
   autosave(true);
@@ -187,7 +187,7 @@ function renderHud() {
   $('#hud-season').dataset.season = st.season;
   $('#hud-who').textContent = h.name + ', ' + h.age + ' · ' + h.title;
   $('#hud-gold').innerHTML = '<b>' + num(h.gold) + '</b><small class="' + (h.goldDelta < 0 ? 'bad' : 'good') + '">' + signed(h.goldDelta) + ' в мес.</small>';
-  $('#hud-army').innerHTML = '<b>' + num(h.armyReady) + '</b><small>из ' + num(h.armyTotal) + (h.armyMustering ? ' · сбор ' + num(h.armyMustering) : '') + '</small>';
+  $('#hud-army').innerHTML = '<b>' + num(h.armyReady) + '</b><small>' + (h.armyMustering ? 'сбор ' + num(h.armyMustering) : 'из ' + num(h.armyTotal)) + '</small>';
   $('#hud-prestige').innerHTML = '<b>' + num(h.prestige) + '</b><small>престиж</small>';
   $('#hud-recog').innerHTML = '<b>' + (h.recognition == null ? '—' : num(h.recognition)) + '</b><small>Признание</small>';
   $('#hud').classList.toggle('is-war', !!h.atWar);

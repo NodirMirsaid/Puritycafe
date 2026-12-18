@@ -380,12 +380,20 @@ export class MapView {
   drawLabels() {
     const ctx = this.ctx; const s = this.cam.s; const C = this.colors;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (s >= 1.15) {
-      ctx.font = `500 ${Math.min(13, 9 + s)}px Alegreya, Georgia, serif`;
-      for (const c of this.data.counties) {
+    const placed = [];
+    const free = (x0, y0, x1, y1) => !placed.some((r) => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]);
+    if (s >= 0.9) {
+      const size = Math.max(9, Math.min(13, 6 + 3 * s));
+      ctx.font = `500 ${size}px Alegreya, Georgia, serif`;
+      // Сначала свои и выбранное графство, затем остальные; надпись, налезающая на уже стоящую, не пишется.
+      const list = [...this.data.counties].sort((a, b) => this.labelRank(a.id) - this.labelRank(b.id) || (a.id < b.id ? -1 : 1));
+      for (const c of list) {
         const [sx, sy] = this.toScreen(c.xy);
         if (sx < -60 || sy < -20 || sx > this.w + 60 || sy > this.hgt + 20) continue;
         const name = this.names[c.id] || c.name;
+        const hw = ctx.measureText(name).width / 2 + 2;
+        if (!free(sx - hw, sy + 16 - size / 2, sx + hw, sy + 16 + size / 2)) continue;
+        placed.push([sx - hw, sy + 16 - size / 2, sx + hw, sy + 16 + size / 2]);
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(239,227,200,0.85)'; ctx.strokeText(name, sx, sy + 16);
         ctx.fillStyle = C.ink; ctx.fillText(name, sx, sy + 16);
       }
@@ -408,6 +416,12 @@ export class MapView {
         ctx.fillStyle = C.rubric; ctx.fillText(name.toUpperCase(), sx, sy - 10);
       }
     }
+  }
+
+  labelRank(id) {
+    if (id === this.selCounty) return 0;
+    const c = this.counties && this.counties[id];
+    return c && c.mine ? 1 : 2;
   }
 
   drawSieges(t) {
