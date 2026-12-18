@@ -32,6 +32,7 @@ const LONG_YEARS = Number(arg('long-years', '200'));
 const LONG_MIN = Number(arg('long-minutes', '150'));
 const DO_LONG = !flag('no-long');
 const DO_LOAD = !flag('no-load') && !flag('long-only');
+const LOAD_ONLY = flag('load-only');
 const LONG_ONLY = flag('long-only');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.dat': 'application/octet-stream', '.txt': 'text/plain' };
 
@@ -46,9 +47,18 @@ function serve(net) {
     const file = path.join(DOCS, p);
     if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
     const ext = path.extname(file);
+    // ETag: рантайм .NET грузит файлы с cache: 'no-cache' — повторный заход проверяет их условным запросом (304)
+    const st = fs.statSync(file);
+    const etag = '"' + st.size.toString(16) + '-' + Math.round(st.mtimeMs).toString(16) + '"';
+    if (net && net.cache && req.headers['if-none-match'] === etag) {
+      stats.files++; stats.revalidated = (stats.revalidated || 0) + 1;
+      const now = Date.now(); const at = Math.max(now + net.rtt, wire); wire = at;
+      setTimeout(() => { res.writeHead(304, { ETag: etag, 'Cache-Control': 'public, max-age=3600' }); res.end(); }, at - now);
+      return;
+    }
     let body = fs.readFileSync(file);
     const raw = body.length;
-    const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': net && net.cache ? 'public, max-age=3600' : 'no-store' };
+    const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': net && net.cache ? 'public, max-age=3600' : 'no-store', ETag: etag };
     if (/br/.test(req.headers['accept-encoding'] || '') && /\.(js|json|wasm|dat|css|html|svg|txt|mjs)$/.test(ext) && body.length > 1024) {
       if (!brCache.has(file)) brCache.set(file, zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }));
       body = brCache.get(file);
@@ -761,6 +771,7 @@ async function session(browser, url, seed, opts = {}) {
       // AC-P-11 / V-06: эффект казначея — стрелка Обжитости в графстве столицы
       if (!(await tapCountyOnMap(P, 'cty.winchester', 'карта: Хэмпшир'))) return;
       await sleep(700);
+      if ((await P.look()).sheet === 'army') { await P.tap('#sheet-body [data-sheet=county]', 'S7: графство, где стоит войско'); await sleep(700); }
       const sub = await P.text('#sheet-sub');
       await P.tap('#sheet-tabs [data-tab=over]', 'S2: Обзор', false); await sleep(700);
       const t = await P.text('#sheet-body');
@@ -880,6 +891,8 @@ async function session(browser, url, seed, opts = {}) {
     // AC-P-22: «Совет» не пуст
     P.adviceSamples++;
     if (!s.advice) P.adviceEmpty++;
+    P.adviceLine = P.adviceLine || [];
+    P.adviceLine.push([+P.min().toFixed(2), s.advice ? 1 : 0, s.running ? 1 : 0]);
     if (s.advice && s.advice !== lastAdviceText) { P.adviceSeen.push({ m: +P.min().toFixed(1), date: s.date, text: s.advice }); lastAdviceText = s.advice; lastAdviceAt = Date.now(); }
     // ориентиры §10 — снимки
     await refShots(P, s);
@@ -917,17 +930,19 @@ async function session(browser, url, seed, opts = {}) {
       continue;
     }
     // замер скорости 5 (AC-P-29) раз за сессию, на 4-й минуте
-    if (!lastSpeedTest && P.min() > 4 && !s.win) {
-      lastSpeedTest = 1;
+    if (lastSpeedTest < 3 && !(P.facts.speed5 && P.facts.speed5.clean) && P.min() > 4 + lastSpeedTest * 3 && !s.win) {
+      lastSpeedTest++;
       await P.setSpeed(5); await P.ensureRunning(true);
       const a = await P.ev(() => ({ d: MK.stats.days, t: performance.now(), date: MK.st.date }));
-      await sleep(12000);
-      const b = await P.ev(() => ({ d: MK.stats.days, t: performance.now(), date: MK.st.date, max: MK.stats.maxMs }));
-      P.facts.speed5 = { daysPerSec: +((b.d - a.d) / ((b.t - a.t) / 1000)).toFixed(1), from: a.date, to: b.date, maxAdvanceMs: b.max };
+      await sleep(10000);
+      const b = await P.ev(() => ({ d: MK.stats.days, t: performance.now(), date: MK.st.date, max: MK.stats.maxMs, win: MK.winOpen }));
+      const clean = !b.win && b.d > a.d;
+      if (clean || !P.facts.speed5) P.facts.speed5 = { daysPerSec: +((b.d - a.d) / ((b.t - a.t) / 1000)).toFixed(1), from: a.date, to: b.date, maxAdvanceMs: b.max, clean, note: clean ? '' : 'замер прерван окном' };
       await handleWindows(P);
       await P.setSpeed(3);
       continue;
     }
+    if (s.speed && s.speed !== 'Скорость 3') { await P.setSpeed(3); continue; }
     // время идёт (скорость 3 в мире, 2 на войне — по 17 §3.2 игрок оставляет как есть)
     await P.ensureRunning(true);
     await sleep(700);
@@ -986,6 +1001,8 @@ async function refShots(P, s) {
   if (st.scaffold && !P.done.shotScaffold) { P.done.shotScaffold = { ok: true }; await P.shot('map-scaffold'); P.mark('AC-P-03', P.min() <= 5, 'стройка начата на ' + P.min().toFixed(1) + ' мин., молот на карте — снимок'); P.mark('V-02', true, 'леса и молот на карте — снимок'); }
   if (st.mine && !P.done.shotArmy) { P.done.shotArmy = { ok: true }; await P.shot('map-army'); P.mark('AC-P-05-map', true, 'наше знамя на карте'); }
   if (st.wars && !P.done.shotWar) { P.done.shotWar = { ok: true }; await P.shot('map-war'); }
+  const ownSiege = await P.ev(() => MK.st.map.counties.filter((c) => c.siege && (c.siege.mine || c.mine)).map((c) => ({ id: c.id, mine: c.siege.mine })));
+  if (ownSiege.length && !P.facts.firstOwnSiege) { P.facts.firstOwnSiege = { ...ownSiege[0], date: s.date, minute: +P.min().toFixed(1) }; await P.shot('map-own-siege'); }
   if (st.siege.length && !P.done.shotSiege) {
     P.done.shotSiege = { ok: true }; P.sawSiege = true;
     const sg = st.siege.find((x) => x.mine) || st.siege[0];
@@ -1024,11 +1041,46 @@ function summarize(P) {
   return {
     seed: P.seed, facts: P.facts, done: P.done, notes: P.notes, dialogs: P.dialogs,
     decisions: { count: P.decisions.length, maxGapSec: +(maxGap / 1000).toFixed(1), maxGapAtMinute: gapAt, over70, list: P.decisions.map((d) => ({ m: +(d.t / 60000).toFixed(2), date: d.date, what: d.what })) },
-    advice: { seen: P.adviceSeen, emptyShare: P.adviceSamples ? +(P.adviceEmpty / P.adviceSamples).toFixed(3) : null, tries: [...P.adviceTries.entries()] },
+    advice: { line: P.adviceLine || [], seen: P.adviceSeen, emptyShare: P.adviceSamples ? +(P.adviceEmpty / P.adviceSamples).toFixed(3) : null, tries: [...P.adviceTries.entries()] },
     threatStages: P.threatStages, alertsSeen: [...P.alertsSeen], windows: P.windowsSeen,
     smallTargets: [...P.smallTargets.entries()], maxTargetsOnScreen: maxTargets, contrastFails,
     shots: P.shots, errors: P.errors,
   };
+}
+
+async function stewardCourt(P) {
+  let n = 0;
+  if (!(await P.tap('.belt [data-sheet=court]', 'пояс: Двор', false))) return 0;
+  await sleep(700);
+  for (const sel of ['#sheet-body [data-act=open][data-sheet=matchmaker][data-target]:not([data-target=""])', '#sheet-body [data-act=open][data-sheet=matchmaker][data-target=""]']) {
+    const h = await P.find(sel);
+    if (!h) continue;
+    await P.tapHandle(h, 'Двор: сваха', false);
+    await sleep(700);
+    const before = P.dialogs.length;
+    const c = await P.find('#sheet-body [data-act=marry].mk-btn--primary');
+    if (c) { await P.tapHandle(c, 'Сваха: сватать'); await sleep(700); if (P.dialogs.length > before) n++; }
+    await P.closeSheet();
+    if (!(await P.tap('.belt [data-sheet=court]', 'пояс: Двор', false))) break;
+    await sleep(700);
+  }
+  await P.closeSheet();
+  return n;
+}
+
+async function quickStart(browser, url, seed) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'ru-RU' });
+  const page = await ctx.newPage();
+  const P = new Player(page, seed, 'L' + seed);
+  page.on('console', (m) => { if (m.type() === 'error') P.errors.push('console: ' + m.text()); });
+  page.on('pageerror', (e) => P.errors.push('pageerror: ' + (e.stack || e.message)));
+  await page.goto(url + '?seed=' + seed);
+  await page.waitForSelector('#btn-start:not([disabled])', { timeout: 240000 });
+  await P.tap('#btn-start', 'S0: начать правление');
+  await page.waitForSelector('#window:not([hidden])', { timeout: 120000 });
+  await sleep(1000);
+  await handleWindows(P, { fast: true });
+  return { P, ctx, result: { facts: {}, errors: [] } };
 }
 
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1050,7 +1102,7 @@ async function measureLoad(browser) {
   await page.waitForSelector('#window:not([hidden])', { timeout: 120000 });
   const tMap = Date.now() - t0;
   // повторно: кеш браузера тёплый
-  stats.bytes = 0; stats.files = 0;
+  stats.bytes = 0; stats.files = 0; stats.revalidated = 0;
   const t1 = Date.now();
   await page.reload();
   await page.waitForSelector('#btn-start:not([disabled])', { timeout: 300000 });
@@ -1058,7 +1110,7 @@ async function measureLoad(browser) {
   await page.tap('#btn-start');
   await page.waitForSelector('#window:not([hidden])', { timeout: 120000 });
   const tMap2 = Date.now() - t1;
-  const r = { net: '9 Мбит/с, RTT 170 мс, brotli', shellMs: tShell, coldReadyMs: tReady, coldMapMs: tMap, coldBytes: bytesCold, coldRawBytes: rawCold, coldFiles: filesCold, warmReadyMs: tReady2, warmMapMs: tMap2, warmBytes: stats.bytes, warmFiles: stats.files };
+  const r = { net: '9 Мбит/с, RTT 170 мс, brotli', shellMs: tShell, coldReadyMs: tReady, coldMapMs: tMap, coldBytes: bytesCold, coldRawBytes: rawCold, coldFiles: filesCold, warmReadyMs: tReady2, warmMapMs: tMap2, warmBytes: stats.bytes, warmFiles: stats.files, warmRevalidated: stats.revalidated || 0 };
   await ctx.close(); srv.close();
   return r;
 }
@@ -1093,6 +1145,13 @@ async function longRun(P) {
     if (y >= lastMark + 50) { lastMark = y - (y % 50); marks.push({ year: y, ruler: name, title: await P.text('#hud-title'), gold: s.gold, min: +((Date.now() - t0) / 60000).toFixed(1) }); await P.shot('long-' + y); log(P.tag, 'долгая:', y, name, s.gold); }
     if (s.win) { await handleWindows(P, { fast: true, autoBattle: true }); continue; }
     if (s.sheet) await P.closeSheet();
+    // раз в два игровых года игрок сам смотрит «Двор»: холост ли он сам и наследник — и сватает (как человек,
+    // который помнит, что без наследника летопись кончится; сама игра после первого урока А-05 об этом молчит)
+    if (y >= (P.nextCourt || 0)) {
+      P.nextCourt = y + 2;
+      weddings += await stewardCourt(P);
+      continue;
+    }
     // раз в игровой год: «Совет» про наследника (А-05) — женим; остальное — не отвлекаемся
     if (s.advice && /холост|жена/.test(s.advice) && y !== lastAdviceTap) {
       lastAdviceTap = y;
@@ -1103,16 +1162,18 @@ async function longRun(P) {
     await sleep(500);
   }
   const end = await P.look();
-  const r = { from: startDate, to: end.date, years: end.year - startYear, realMin: +((Date.now() - t0) / 60000).toFixed(1), rulers, marks, forks, weddings, gameOver: P.facts.longGameOver || null,
+  const r = { seed: P.seed, from: startDate, to: end.date, years: end.year - startYear, realMin: +((Date.now() - t0) / 60000).toFixed(1), rulers, marks, forks, weddings, gameOver: P.facts.longGameOver || null,
     secPerYearMedian: yearsRealSec.length ? +yearsRealSec.sort((a, b) => a - b)[Math.floor(yearsRealSec.length / 2)].toFixed(1) : null,
     stats: await P.ev(() => MK.stats), winKinds: await P.ev(() => MK.winKinds || {}), errors: P.errors.slice(), hash: end.hash };
   await P.shot('long-end');
+  if (P.facts.longGameOver) return r; // «Конец рода»: окно «Новая летопись» — продолжать нечего
+  await handleWindows(P, { fast: true, autoBattle: true });
   // сохранить через интерфейс и проверить продолжение
   await P.tap('.belt [data-sheet=settings]', 'пояс: Ещё'); await sleep(900);
   const hashBefore = (/Хеш мира (0x[0-9A-F]+)/.exec(await P.text('#sheet-body')) || [])[1];
   await P.tap('#sheet-body [data-act=save]', 'Ещё: сохранить сейчас');
   await P.closeSheet();
-  fs.writeFileSync(path.join(SHOTS, 'save-long.json'), await P.ev(() => localStorage.getItem('mk.play.save.v2')));
+  fs.writeFileSync(path.join(SHOTS, 'save-long' + (LONG_ONLY ? '-only' : '') + '.json'), await P.ev(() => localStorage.getItem('mk.play.save.v2')));
   const t1 = Date.now();
   await page.reload();
   await page.waitForSelector('#btn-continue:not([hidden])', { timeout: 300000 });
@@ -1140,6 +1201,7 @@ async function longRun(P) {
     const r = await measureLoad(browser);
     log('загрузка:', JSON.stringify(r));
     fs.writeFileSync(path.join(SHOTS, 'playtest-load.json'), JSON.stringify(r, null, 2));
+    if (LOAD_ONLY) { await browser.close(); return; }
   }
   const { srv } = await serve(null);
   const url = 'http://127.0.0.1:' + srv.address().port + '/play/index.html';
@@ -1148,13 +1210,13 @@ async function longRun(P) {
     const seed = seeds[i];
     const withLong = DO_LONG && i === 0;
     log('сид', seed, '— 30 минут игрока' + (withLong ? ' + долгая партия' : ''));
-    const { P, ctx, result } = await session(browser, url, seed, { keep: withLong });
-    log('сид', seed, 'итог:', result.facts.endDate, 'решений', result.decisions.count, 'макс. пауза между решениями', result.decisions.maxGapSec, 'с; ошибок', result.errors.length);
+    const { P, ctx, result } = LONG_ONLY ? await quickStart(browser, url, seed) : await session(browser, url, seed, { keep: withLong });
+    if (!LONG_ONLY) log('сид', seed, 'итог:', result.facts.endDate, 'решений', result.decisions.count, 'макс. пауза между решениями', result.decisions.maxGapSec, 'с; ошибок', result.errors.length);
     if (withLong) {
       const r = await longRun(P);
       log('долгая партия:', r.from, '→', r.to, r.years, 'лет за', r.realMin, 'мин.; правителей', r.rulers.length, '; ошибок', r.errors.length);
-      fs.writeFileSync(path.join(SHOTS, 'playtest-long.json'), JSON.stringify(r, null, 2));
-      fs.writeFileSync(path.join(SHOTS, 'playtest-' + seed + '.json'), JSON.stringify({ ...result, longErrors: P.errors.slice(result.errors.length) }, null, 2));
+      fs.writeFileSync(path.join(SHOTS, 'playtest-long' + (LONG_ONLY ? '-only' : '') + '.json'), JSON.stringify(r, null, 2));
+      if (!LONG_ONLY) fs.writeFileSync(path.join(SHOTS, 'playtest-' + seed + '.json'), JSON.stringify({ ...result, longErrors: P.errors.slice(result.errors.length) }, null, 2));
       await ctx.close();
     }
   }
