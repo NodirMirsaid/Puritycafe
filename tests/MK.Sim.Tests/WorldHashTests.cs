@@ -58,9 +58,16 @@ public class WorldHashTests
     //   phases and their armies, autobattle, river blocks, bought peace, eyed counties, the Great Army), RaidRow attack
     //   fields, CountyWarRow siege stores and breaches. EmptyWorld 12357851602046464988 -> 11115018069816804589; FixtureWorld
     //   10154216457016725826 -> 13318534284343275889 (docs/dev/play-sim-attacks.md).
-    // Layout v10 (play/integ): GOLDEN_PENDING
-    private const ulong EmptyGolden = 0UL;
-    private const ulong FixtureGolden = 0UL;
+    // Layout v10 (play/integ): the three v8/v9 branches together — Works (tag 13), the attack state inside the war
+    //   state (tag 12) and the «Вести»/reigns state (tag 15) in one layout, plus the burh U on CountyWarRow sieges and the
+    //   battle edge from «Вести». Golden change: EmptyWorld 2721952334586905962 (sim-build v8) / 11115018069816804589
+    //   (sim-attacks v9) / 11738359812756283939 (sim-life v8) -> 7438998098854193035; FixtureWorld 84582011308840462 /
+    //   13318534284343275889 / 11395812186118878989 -> 5357398237056292489. Scenario goldens: synthetic final
+    //   0x8B113E699F2F6288 / 0xA964F95F6BDCD7DA / 0xE9B08D5AAC1A8499 -> 0x6143DD2D490FD4DE; bi-867 seed 42 day 0
+    //   0x5B4FF8C86DD55DD3 / 0x7BE9838D1094DE02 / 0x10BA30171296DE16 -> 0x1912AAEF25C5B2CB, final 0x9B11C4F2632B0217 /
+    //   0x3E0ACC0E644CAFD1 / 0xF4228466A7FC5873 -> 0x3C2DB5F0DA6D8B6A (docs/dev/play-integ.md).
+    private const ulong EmptyGolden = 7438998098854193035UL;
+    private const ulong FixtureGolden = 5357398237056292489UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()
