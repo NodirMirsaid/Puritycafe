@@ -291,6 +291,11 @@ namespace MK.Sim.Life
                 return 0;
             }
 
+            if (world.RoleplayEnabled)
+            {
+                return MK.Sim.Roleplay.RoleplayOpinion.Total(world, from, to);
+            }
+
             if (balance?.War != null)
             {
                 return WarExt.Of(world, balance, balance.War).Opinion(world, from, to);

@@ -105,7 +105,15 @@ namespace MK.Sim
             // «Вести» of the player (17 §6.2, play/sim-life): monthly checks after the economy, expiry late in the day.
             Monthly.Add(Events);
             LateDaily.Add(Events);
+
+            // Role-play layer (doc 18 §14.3): personal life after the «Вести» of the month; silent when the world has it off.
+            Daily.Add(Roleplay);
+            Monthly.Add(Roleplay);
+            Yearly.Add(Roleplay);
         }
+
+        /// <summary>The role-play layer (doc 18, <c>MK.Sim.Roleplay</c>); a no-op when <see cref="World.RoleplayEnabled"/> is false.</summary>
+        public MK.Sim.Roleplay.RoleplaySystem Roleplay { get; } = new MK.Sim.Roleplay.RoleplaySystem();
 
         /// <summary>The «Вести» engine (in <see cref="Monthly"/> and <see cref="LateDaily"/>); idle without a player character.</summary>
         public MK.Sim.Events.EventsSystem Events { get; } = new MK.Sim.Events.EventsSystem();
@@ -317,7 +325,10 @@ namespace MK.Sim
                 string? reason = c.Validate(w, Balance);
                 if (reason == null)
                 {
+                    // Deed tags (doc 18 §3.6) are read before the command changes the world, priced after it applied.
+                    ulong tags = w.RoleplayEnabled ? MK.Sim.Roleplay.ActTags.Of(c, w) : 0UL;
                     c.Apply(w, Balance);
+                    MK.Sim.Roleplay.RoleplaySystem.AfterCommand(w, c, tags);
                     Journal.Add(new JournalEntry(c, CommandStatus.Applied, null));
                 }
                 else
