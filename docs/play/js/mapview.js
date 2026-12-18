@@ -212,6 +212,8 @@ export class MapView {
     const W2S = (u, v) => this.map.worldToScreen(u, v);
     const ppk = this.map.view.ppk;
     const sec = t / 1000;
+    // знаки поверх карты растут с приближением: на обзорном масштабе не закрывают подписи и друг друга (метка UAT «иконки крупные»)
+    const os = Math.max(0.7, Math.min(1.5, 0.45 + 0.22 * ppk));
 
     // кольца бургов: двойной частокол вокруг места
     const mineC = new Set(st.map.counties.filter((c) => c.mine).map((c) => c.id));
@@ -228,7 +230,7 @@ export class MapView {
     for (const w of (st.works && st.works.projects) || []) {
       if (!w.place || (!w.mine && ppk < 3)) continue;
       const p = S(w.place); if (!p) continue;
-      g.save(); g.translate(p[0] + 18, p[1] - 18); g.scale(1.5, 1.5);
+      g.save(); g.translate(p[0] + 12 * os, p[1] - 12 * os); g.scale(os, os);
       this.scaffold(g, 0, 0, w.total ? w.done / w.total : 0, w.mine, w.stall && w.stall !== 'None' && w.stall !== 'Waiting', sec);
       g.restore();
       if (w.mine && ppk >= 2) this.tag(g, p[0] + 18, p[1] + 10, (w.done === 0 && w.stall === 'Waiting' ? 'заказано, 0/' + w.total + ' мес.' : 'стройка ' + w.done + '/' + w.total + ' мес.'), '#3B2A1C', true);
@@ -272,7 +274,7 @@ export class MapView {
         if (ppk >= 2 || c.pillage) this.tag(g, p[0], p[1] + 22, c.pillage ? 'грабят' : c.burnt ? 'гарь' : 'пепелище', c.pillage ? CINNABAR : '#3B2A1C', true);
       }
       if (c.devUp) {
-        g.save(); g.translate(p[0] - 24, p[1] - 4);
+        g.save(); g.translate(p[0] - 16 * os, p[1] - 4); g.scale(os * 0.7, os * 0.7);
         g.fillStyle = '#3E6B2E'; g.strokeStyle = 'rgba(242,231,203,0.9)'; g.lineWidth = 2;
         const bob = Math.sin(sec * 2) * 2;
         g.beginPath(); g.moveTo(0, -16 + bob); g.lineTo(8, -4 + bob); g.lineTo(3, -4 + bob); g.lineTo(3, 8 + bob); g.lineTo(-3, 8 + bob); g.lineTo(-3, -4 + bob); g.lineTo(-8, -4 + bob); g.closePath();

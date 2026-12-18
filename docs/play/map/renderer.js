@@ -205,7 +205,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   }
 
   function lwf(V) { return clamp(0.75 + 0.07 * V.ppk, 0.8, 2.2); }
-  function glyphScale(V) { return clamp(0.62 + 0.085 * V.ppk, 0.72, 2.0) * V.dpr; }
+  function glyphScale(V) { return clamp(0.46 + 0.1 * V.ppk, 0.56, 2.0) * V.dpr; } // обзор мельче: леса и сёла не сливаются в пятна (метка UAT)
 
   function trace(g, P, V, closed) {
     const k = V.k, ox = V.W / 2 - V.cx * k, oy = V.H / 2 - V.cy * k;
