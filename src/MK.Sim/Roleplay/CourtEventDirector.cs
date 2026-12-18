@@ -40,7 +40,6 @@ namespace MK.Sim.Roleplay
             }
 
             DirectorState dir = w.Roleplay.Director;
-            w.RpLog.Metrics.DirectorMonths++;
             bool war = w.Wars.IsAtWar(ruler);
             GameDate last = dir.LastCourtEvent.Days == 0 ? w.Roleplay.Reign.Start : dir.LastCourtEvent;
             int gap = w.Date - last;
@@ -62,12 +61,12 @@ namespace MK.Sim.Roleplay
                 }
             }
 
+            // AC-RP-06 counts the months where the gap reached its minimum; a gate roll that waits is not silence.
+            w.RpLog.Metrics.DirectorMonths++;
             int p = RpMath.Clamp((gap - min) * 100 / Math.Max(1, target - min), 25, 100);
             Rng gate = Rng.For(w.Seed, Rp.StreamGate, (ulong)w.Date.Days);
             if (gate.NextInt(100) >= p)
             {
-                w.RpLog.Metrics.DirectorSilent++;
-                dir.Silent++;
                 return;
             }
 

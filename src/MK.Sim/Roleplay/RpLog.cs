@@ -108,6 +108,12 @@ namespace MK.Sim.Roleplay
         /// <summary>Monthly samples of the ruler's discord level (0..3).</summary>
         public readonly int[] StressLevels = new int[4];
 
+        /// <summary>Highest discord of the player's ruler seen at a monthly tick.</summary>
+        public int RulerStressMax;
+
+        /// <summary>The first day a ruler of the player crossed a «Надрыв» threshold (default when never).</summary>
+        public GameDate FirstBreak;
+
         /// <summary>Vow milestones taken.</summary>
         public int VowMilestones;
 

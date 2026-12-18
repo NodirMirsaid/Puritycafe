@@ -56,8 +56,9 @@ namespace MK.Sim.Roleplay
 
             if (!ruler.IsNone)
             {
-                int lvl = Rp.StressLevel(w.Roleplay.InnerOf(ruler)?.Stress ?? 0);
-                w.RpLog.Metrics.StressLevels[lvl]++;
+                int st = w.Roleplay.InnerOf(ruler)?.Stress ?? 0;
+                w.RpLog.Metrics.StressLevels[Rp.StressLevel(st)]++;
+                w.RpLog.Metrics.RulerStressMax = Math.Max(w.RpLog.Metrics.RulerStressMax, st);
             }
         }
 
@@ -97,6 +98,10 @@ namespace MK.Sim.Roleplay
             if (player)
             {
                 w.RpLog.Metrics.Breakdowns++;
+                if (w.RpLog.Metrics.FirstBreak.Days == 0)
+                {
+                    w.RpLog.Metrics.FirstBreak = w.Date;
+                }
             }
 
             if (lvl == 3 && rng.NextInt(100) < 25)

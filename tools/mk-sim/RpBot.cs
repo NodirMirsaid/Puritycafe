@@ -149,8 +149,40 @@ internal static class RpBot
         RpCircle circle = RpCircle.Of(w, p);
         List<CharacterId> people = circle.All();
 
+        // Against nature (always for «against», 40 % for «mixed»): the first catalogue action whose price has a crack.
+        bool goAgainst = mode == RpBotMode.Against
+            || (mode == RpBotMode.Mixed && Rng.For(w.Seed, Stream, (ulong)w.Date.Days, 0xAC7UL).NextInt(100) < 40);
+        if (goAgainst)
+        {
+            foreach (InteractionDef d in Interactions.All)
+            {
+                if (d.Trait != null)
+                {
+                    continue;
+                }
+
+                bool self = d.Self || d.Id == "feast" || d.Id == "coping";
+                foreach (CharacterId c in self ? new List<CharacterId> { p } : people)
+                {
+                    int arg = d.Id == "gift" ? 25 : 0;
+                    if (!Ok(d.Id, c, arg))
+                    {
+                        continue;
+                    }
+
+                    InteractionForecast f = Interactions.Forecast(w, p, d, c, arg, CharacterId.None);
+                    if (f.Cost.AgainstCount > 0 && f.Verdict != "no")
+                    {
+                        return new InteractCommand(p, d.Id, c, arg, CharacterId.None);
+                    }
+
+                    break;
+                }
+            }
+        }
+
         // Grief first: a breaking soul relieves itself by nature (confide, coping, confession, feast).
-        if (stress >= 100 && mode != RpBotMode.Against)
+        if (stress >= 100 && mode != RpBotMode.Against && !goAgainst)
         {
             foreach (CharacterId c in people)
             {
@@ -305,8 +337,9 @@ internal static class RpReport
             .Append(", court Вести ").Append(m.CourtFired).Append(" (").Append(courtPerYear.ToString("0.00", CultureInfo.InvariantCulture)).Append("/yr ").Append(F(okCourt)).Append(')')
             .Append(", distinct per reign [").Append(reignText).Append("], repeats ").Append(repeats + m.Repeats).Append(' ').Append(F(okRepeats))
             .Append(", silent ").Append(silentPct).Append("% of ").Append(m.DirectorMonths).Append(" gap months ").Append(F(okSilence)).Append('\n');
-        sb.Append("    stress (character-months): calm ").Append(Pct(m.StressLevels[0], monthsTotal)).Append("%, heavy ").Append(Pct(m.StressLevels[1], monthsTotal))
+        sb.Append("    ruler stress (months): calm ").Append(Pct(m.StressLevels[0], monthsTotal)).Append("%, heavy ").Append(Pct(m.StressLevels[1], monthsTotal))
             .Append("%, edge ").Append(Pct(m.StressLevels[2], monthsTotal)).Append("%, break ").Append(Pct(m.StressLevels[3], monthsTotal)).Append("%; breakdowns ").Append(m.Breakdowns)
+            .Append(", first ").Append(m.FirstBreak.Days == 0 ? "never" : m.FirstBreak.ToString()).Append(", max ").Append(m.RulerStressMax)
             .Append("; ruler now: level ").Append(Rp.StressLevel(inner?.Stress ?? 0)).Append(", integrity ").Append(inner?.Integrity ?? 50).Append('\n');
         sb.Append("    schemes started ").Append(m.SchemesStarted).Append(" ").Append(F(okSchemes)).Append(", finished ").Append(m.SchemesFinished).Append(", discovered ").Append(m.SchemesDiscovered)
             .Append(", against player ").Append(m.SchemesAgainstPlayer).Append(", eliminations ").Append(m.Eliminations).Append(' ').Append(F(okEliminate))

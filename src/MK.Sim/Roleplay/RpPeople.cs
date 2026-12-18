@@ -84,7 +84,11 @@ namespace MK.Sim.Roleplay
                     continue;
                 }
 
-                if (clergy && adult && !house && WarQueries.InRealmOf(w, id, owner) && c.Clergy.Count < 12)
+                // Clergy of the realm: by the liege chain, by the county they sit in, or — a churchman with neither lord nor seat
+                // in the data — at the court of an independent ruler of his own faith and culture.
+                if (clergy && adult && !house && c.Clergy.Count < 12 && (WarQueries.InRealmOf(w, id, owner)
+                    || (w.Counties.Contains(r.Location) && WarQueries.InRealmOf(w, WarQueries.CountyHolder(w, r.Location), owner))
+                    || (!w.Counties.Contains(r.Location) && r.Liege.IsNone && r.Court.IsNone && o.Liege.IsNone && r.Faith == o.Faith && r.Culture == o.Culture)))
                 {
                     c.Clergy.Add(id);
                     continue;
