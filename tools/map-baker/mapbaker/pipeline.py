@@ -257,6 +257,9 @@ def run():
                    "labels": len(labels)},
         "files": {k: {"bytes": os.path.getsize(p), "sha256": sha256_file(p)} for k, p in sorted(files.items())},
         "licences": "LICENSES/attribution.md",
+        "attribution": ("Рельеф: Mapzen/Tilezen terrain tiles — SRTM, GMTED2010 © USGS; ETOPO1 © NOAA; EU-DEM © Copernicus (EU); "
+                        "UK terrain © Environment Agency 2015. Made with Natural Earth. Графства: ONS, OGL v3.0; contains OS data "
+                        "© Crown copyright and database right. Pleiades, CC BY 3.0."),
         "generator": "tools/map-baker (python3 tools/map-baker/bake.py bake)",
     }
     write_json(os.path.join(OUT, "manifest.json"), manifest, compact=False)
