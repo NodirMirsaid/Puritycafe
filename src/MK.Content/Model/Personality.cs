@@ -178,6 +178,9 @@ namespace MK.Content.Model
         /// <summary>Historical «Зарок» (09 A.4), optional.</summary>
         public string? HistoricalVowRu { get; init; }
 
+        /// <summary>The vow word of the historical «Зарок» (18 §4.4: <c>brothers_accord</c>, <c>wessex_letters</c>, …), set with <see cref="HistoricalVowRu"/>.</summary>
+        public string? HistoricalVow { get; init; }
+
         /// <summary>Starting threads.</summary>
         public IReadOnlyList<PersonalityRelation> Relations { get; init; } = new PersonalityRelation[0];
 

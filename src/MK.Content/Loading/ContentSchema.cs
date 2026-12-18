@@ -120,13 +120,13 @@ namespace MK.Content.Loading
         public static readonly IReadOnlyList<string> Event = new[]
         {
             "id", "kind", "title_ru", "text_ru", "trigger", "expires_days", "default_option", "options", "actors", "chain", "chain_step",
-            "replaces", "legend", "claims", "review",
+            "replaces", "legend", "category", "shape", "situation", "war_ok", "trait_affinity", "claims", "review",
         };
 
         /// <summary>Embedded <c>options[]</c> item of a «Весть».</summary>
         public static readonly IReadOnlyList<string> EventOption = new[]
         {
-            "id", "label_ru", "hint_ru", "effects", "seals", "only_trait", "as_history",
+            "id", "label_ru", "hint_ru", "effects", "seals", "only_trait", "as_history", "tags", "size", "inner_ru",
         };
 
         /// <summary>Embedded <c>actors[]</c> item of an episode (rp/history).</summary>
@@ -144,7 +144,7 @@ namespace MK.Content.Loading
         /// <summary>Personality entries of <c>personality.yaml</c> (<c>pers.*</c>).</summary>
         public static readonly IReadOnlyList<string> Personality = new[]
         {
-            "id", "character", "traits", "extra", "trait_basis_ru", "interpretation_ru", "historical_vow_ru", "relations", "claims", "review",
+            "id", "character", "traits", "extra", "trait_basis_ru", "interpretation_ru", "historical_vow_ru", "historical_vow", "relations", "claims", "review",
         };
 
         /// <summary>Embedded <c>hirers</c> of a warband.</summary>

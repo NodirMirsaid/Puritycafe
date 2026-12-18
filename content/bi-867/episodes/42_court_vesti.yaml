@@ -5,6 +5,10 @@
 
 - id: ev.c_yule_tales
   kind: court
+  category: court
+  shape: feast
+  situation: greet
+  trait_affinity: [tr.sociable, tr.devout, tr.modest]
   title_ru: "Песни долгой ночи"
   text_ru: "Самая длинная ночь года. Певец берёт арфу и спрашивает короля, что петь: старые песни о героях, где мстят и пируют язычники-предки, или стихи о святых, что сложили недавно. {a} морщится при слове «язычники»."
   actors:
@@ -21,6 +25,7 @@
       label_ru: "Старые песни о героях"
       hint_ru: "Дружина ликует"
       seals: [{ trait: tr.sociable, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [social, faith.lax]
       effects:
         - { kind: discord, amount: -15 }
         - { kind: opinion, of: a, amount: -5, years: 2 }
@@ -28,6 +33,7 @@
       label_ru: "Стихи о святых"
       hint_ru: "Клир доволен, воины зевают"
       seals: [{ trait: tr.devout, mode: in }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 10 }
         - { kind: discord, amount: -5 }
@@ -36,6 +42,7 @@
       hint_ru: "Король у арфы — запомнится"
       only_trait: tr.sociable
       seals: [{ trait: tr.sociable, mode: in }, { trait: tr.modest, mode: in }]
+      tags: [social, humble]
       effects:
         - { kind: discord, amount: -25 }
         - { kind: prestige, amount: 10 }
@@ -43,6 +50,10 @@
 
 - id: ev.c_harvest_home
   kind: court
+  category: land
+  shape: feast
+  situation: ask
+  trait_affinity: [tr.openhanded, tr.miserly, tr.industrious]
   title_ru: "Последний сноп"
   text_ru: "Урожай свезён. Ривы спрашивают, давать ли дворне и держателям королевских земель обычный осенний пир — в этом году хлеб уродился скупо. {a} советует сберечь зерно до весны."
   actors:
@@ -59,6 +70,7 @@
       label_ru: "Пир, как велит обычай"
       hint_ru: "Люди помнят хозяина"
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
       effects:
         - { kind: gold, amount: -20 }
         - { kind: county_modifier, county: capital, modifier: control, amount: 3, months: 12 }
@@ -66,6 +78,7 @@
       label_ru: "Сберечь зерно"
       hint_ru: "Весна будет сытнее"
       seals: [{ trait: tr.miserly, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [refuse.ask, duty]
       effects:
         - { kind: gold, amount: 10 }
         - { kind: opinion, of: a, amount: 10, years: 3 }
@@ -73,6 +86,10 @@
 
 - id: ev.c_lent_fast
   kind: court
+  category: church
+  shape: trial
+  situation: counsel
+  trait_affinity: [tr.devout, tr.modest, tr.doubter]
   title_ru: "Великий пост"
   text_ru: "Пост. {a} напоминает: король должен подавать пример — хлеб, вода и молитва. Но весной собирают фирд, и тэны ворчат, что голодный король — злой король."
   actors:
@@ -89,6 +106,7 @@
       label_ru: "Держать строгий пост"
       hint_ru: "Пример всему двору"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.doubter, mode: against }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 25 }
         - { kind: health, amount: -3 }
@@ -96,12 +114,14 @@
       label_ru: "Поститься, как все, без лишней строгости"
       hint_ru: "Мера"
       seals: [{ trait: tr.modest, mode: in }]
+      tags: [humble]
       effects:
         - { kind: piety, amount: 10 }
     - id: c
       label_ru: "Взять разрешение епископа: война не ждёт"
       hint_ru: "Епископ недоволен"
       seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [faith.lax]
       effects:
         - { kind: piety, amount: -10 }
         - { kind: opinion, of: a, amount: -10, years: 3 }
@@ -109,6 +129,10 @@
 
 - id: ev.c_easter_gifts
   kind: court
+  category: court
+  shape: feast
+  situation: greet
+  trait_affinity: [tr.clement, tr.straight, tr.haughty]
   title_ru: "Пасхальные дары"
   text_ru: "На Пасху элдормены съезжаются ко двору с дарами. {a} привёз меньше всех — пару кубков и коня, уже немолодого. В зале смеются. {a} краснеет: говорит, что шир разорён."
   actors:
@@ -125,12 +149,14 @@
       label_ru: "Принять дар как лучший"
       hint_ru: "Унижение превратится в честь"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [mercy, humble]
       effects:
         - { kind: memory, holder: a, subject: player, valence: 2, class: long, reason_ru: "Король принял мой скудный дар как лучший" }
     - id: b
       label_ru: "Спросить при всех, почему шир разорён"
       hint_ru: "Правда — может, неприятная"
       seals: [{ trait: tr.straight, mode: in }]
+      tags: [truth]
       effects:
         - { kind: county_modifier, county: scope, modifier: control, amount: 2, months: 12 }
         - { kind: opinion, of: a, amount: -5, years: 2 }
@@ -138,6 +164,7 @@
       label_ru: "Посмеяться вместе с залом"
       hint_ru: "Обида запомнится"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [pride, cruel]
       effects:
         - { kind: prestige, amount: 5 }
         - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король смеялся над моим даром на Пасху" }
@@ -145,6 +172,10 @@
 
 - id: ev.c_lost_hawk
   kind: court
+  category: court
+  shape: judge
+  situation: grief
+  trait_affinity: [tr.clement, tr.meek, tr.irascible]
   title_ru: "Улетел сокол"
   text_ru: "Лучший сокол короля не вернулся на перчатку и скрылся за лесом. Сокольничий стоит перед вами белый как мел: за такую птицу платят как за доброго коня. {a} шепчет, что тот напился накануне."
   actors:
@@ -161,12 +192,14 @@
       label_ru: "Простить: птица вольна"
       hint_ru: "Слуга будет служить вдвое"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.meek, mode: in }]
+      tags: [mercy, forgive]
       effects:
         - { kind: discord, amount: -5 }
     - id: b
       label_ru: "Высечь сокольничего"
       hint_ru: "Порядок в хозяйстве"
       seals: [{ trait: tr.irascible, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [punish, cruel]
       effects:
         - { kind: discord, amount: -10 }
         - { kind: trait_xp, trait: tr.irascible, amount: 5 }
@@ -174,15 +207,30 @@
       label_ru: "Всем двором искать птицу"
       hint_ru: "Охота превратится в праздник"
       seals: [{ trait: tr.sociable, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [social, duty]
       effects:
         - { kind: discord, amount: -15 }
         - { kind: gold, amount: -5 }
+    - id: d
+      label_ru: "Уехать искать птицу одному, без свиты"
+      hint_ru: "Только для нелюдимых: тишина леса лучше зала"
+      only_trait: tr.solitary
+      seals: [{ trait: tr.solitary, mode: in }]
+      tags: [solitude]
+      inner_ru: "Наконец никого рядом. Только лес и сокол."
+      effects:
+        - { kind: discord, amount: -10 }
+        - { kind: prestige, amount: -5 }
   review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
 
 # ================================================================ суд и закон
 
 - id: ev.c_widow_plea
   kind: court
+  category: land
+  shape: judge
+  situation: ask
+  trait_affinity: [tr.straight, tr.clement, tr.pitiless]
   title_ru: "Вдова у ворот"
   text_ru: "Вдова свободного держателя пришла с детьми: после смерти мужа {a} забрал её надел, говоря, что земля была его, а не мужа. Грамоты у неё нет, только соседи-свидетели. {a} — ваш верный тэн."
   actors:
@@ -199,6 +247,7 @@
       label_ru: "Созвать соседей и решить по их клятвам"
       hint_ru: "Суд по обычаю"
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.sly, mode: against }]
+      tags: [truth]
       effects:
         - { kind: county_modifier, county: scope, modifier: control, amount: 3, months: 24 }
         - { kind: opinion, of: a, amount: -10, years: 5 }
@@ -206,6 +255,7 @@
       label_ru: "Вернуть ей землю без суда"
       hint_ru: "Милость к слабому; тэн обижен"
       seals: [{ trait: tr.clement, mode: in }]
+      tags: [mercy]
       effects:
         - { kind: piety, amount: 10 }
         - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король отнял у меня землю по слову вдовы" }
@@ -213,13 +263,28 @@
       label_ru: "Оставить землю тэну"
       hint_ru: "Верный человек дороже"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [cruel, deceive]
       effects:
         - { kind: opinion, of: a, amount: 15, years: 5 }
         - { kind: piety, amount: -15 }
+    - id: d
+      label_ru: "Объявить: земля павшего — под рукой короля, пока не рассужу"
+      hint_ru: "Только для надменных: никто не делит землю без короля"
+      only_trait: tr.haughty
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      tags: [pride]
+      inner_ru: "Земля в моём королевстве — моя забота, не их."
+      effects:
+        - { kind: prestige, amount: 10 }
+        - { kind: opinion, of: a, amount: -10, years: 5 }
   review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
 
 - id: ev.c_ordeal
   kind: court
+  category: land
+  shape: trial
+  situation: counsel
+  trait_affinity: [tr.devout, tr.doubter, tr.industrious]
   title_ru: "Испытание котлом"
   text_ru: "Свободного обвиняют в краже коня. Свидетелей нет, и он требует испытания: достать камень из кипящего котла, а через три дня показать руку священнику. {a} готов освятить воду. Вы верите в Божий суд?"
   actors:
@@ -236,12 +301,14 @@
       label_ru: "Пусть Бог рассудит"
       hint_ru: "Обычай и вера"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.doubter, mode: against }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 10 }
     - id: b
       label_ru: "Искать свидетелей ещё неделю"
       hint_ru: "Земной суд прежде небесного"
       seals: [{ trait: tr.doubter, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [faith.lax, duty]
       effects:
         - { kind: county_modifier, county: scope, modifier: control, amount: 2, months: 12 }
         - { kind: opinion, of: a, amount: -5, years: 2 }
@@ -249,6 +316,7 @@
       label_ru: "Отпустить его без испытания"
       hint_ru: "Милость — или поблажка вору"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.pitiless, mode: against }]
+      tags: [mercy]
       effects:
         - { kind: discord, amount: -5 }
         - { kind: county_modifier, county: scope, modifier: control, amount: -2, months: 12 }
@@ -256,6 +324,10 @@
 
 - id: ev.c_thief_at_court
   kind: court
+  category: court
+  shape: judge
+  situation: refuse
+  trait_affinity: [tr.pitiless, tr.clement, tr.openhanded]
   title_ru: "Серебряная чаша"
   text_ru: "Из королевского зала пропала серебряная чаша. Её нашли в узле у слуги — юноши, что служит при дворе с детства. Он плачет и говорит, что мать больна, а лекарь просит серебра. {a} требует наказать по закону."
   actors:
@@ -272,6 +344,7 @@
       label_ru: "По закону: возмещение вдвое и плеть"
       hint_ru: "Закон один для всех"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
       effects:
         - { kind: opinion, of: a, amount: 10, years: 3 }
         - { kind: trait_xp, trait: tr.pitiless, amount: 5 }
@@ -279,6 +352,7 @@
       label_ru: "Простить и дать серебра на лекаря"
       hint_ru: "Милосердие; кто-то сочтёт слабостью"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.openhanded, mode: in }]
+      tags: [mercy, give.gift]
       effects:
         - { kind: gold, amount: -5 }
         - { kind: piety, amount: 10 }
@@ -287,12 +361,17 @@
       label_ru: "Прогнать со двора без наказания"
       hint_ru: "Ни милости, ни крови"
       seals: [{ trait: tr.meek, mode: in }]
+      tags: [forgive]
       effects:
         - { kind: discord, amount: 5 }
   review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; слуга безымянный, не персонаж" }
 
 - id: ev.c_manumission
   kind: court
+  category: church
+  shape: ask
+  situation: ask
+  trait_affinity: [tr.devout, tr.clement, tr.miserly]
   title_ru: "Отпущенные у алтаря"
   text_ru: "{a} тяжело болен и хочет перед смертью отпустить на волю своих рабов у алтаря, за спасение души. Он просит короля быть свидетелем, чтобы наследники не оспорили. Наследники уже хмурятся."
   actors:
@@ -309,6 +388,7 @@
       label_ru: "Засвидетельствовать отпуск"
       hint_ru: "Доброе дело — и недовольные наследники"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.clement, mode: in }]
+      tags: [faith.devout, mercy]
       effects:
         - { kind: piety, amount: 20 }
         - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "Король был свидетелем моего доброго дела" }
@@ -316,6 +396,7 @@
       label_ru: "Отказать: это дело семьи"
       hint_ru: "Наследники довольны"
       seals: [{ trait: tr.miserly, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [refuse.ask, faith.lax]
       effects:
         - { kind: piety, amount: -10 }
         - { kind: memory, holder: a, subject: player, valence: -1, class: short, reason_ru: "Король не захотел быть свидетелем" }
@@ -323,6 +404,10 @@
 
 - id: ev.c_bookland
   kind: court
+  category: land
+  shape: ask
+  situation: ask
+  trait_affinity: [tr.openhanded, tr.sly, tr.industrious]
   title_ru: "Земля по грамоте"
   text_ru: "{a} просит превратить его надел в землю по грамоте: тогда он сможет завещать её кому захочет, а не только по обычаю рода. За это он предлагает серебро и верную службу. Но каждая такая грамота уменьшает королевскую власть над землёй."
   actors:
@@ -339,6 +424,7 @@
       label_ru: "Дать грамоту за серебро"
       hint_ru: "Казна полнее; тэн свободнее"
       seals: [{ trait: tr.openhanded, mode: in }]
+      tags: [give.gift]
       effects:
         - { kind: gold, amount: 30 }
         - { kind: opinion, of: a, amount: 20, years: 10 }
@@ -346,6 +432,7 @@
       label_ru: "Дать грамоту — с условием службы в фирде и починки бургов"
       hint_ru: "Земля за службу"
       seals: [{ trait: tr.sly, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [deceive, duty]
       effects:
         - { kind: gold, amount: 15 }
         - { kind: hook, holder: player, over: a, strength: weak, reason_ru: "Условия его грамоты" }
@@ -353,8 +440,19 @@
       label_ru: "Отказать"
       hint_ru: "Земля короля — короля"
       seals: [{ trait: tr.miserly, mode: in }, { trait: tr.openhanded, mode: against }]
+      tags: [refuse.ask]
       effects:
         - { kind: opinion, of: a, amount: -15, years: 5 }
+    - id: d
+      label_ru: "Отдать эту землю обители, а не тэну"
+      hint_ru: "Только для ревностных: молитва за короля переживёт службу"
+      only_trait: tr.devout
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.doubter, mode: against }]
+      tags: [faith.devout, refuse.ask]
+      inner_ru: "Братия будет молиться за мой род вечно."
+      effects:
+        - { kind: piety, amount: 30 }
+        - { kind: opinion, of: a, amount: -10, years: 5 }
   claims:
     - field: text_ru
       value: "Земля по грамоте (bookland) свободно завещалась; пожалования IX в. обычно сохраняли повинности фирда, мостов и крепостей"
@@ -368,6 +466,10 @@
 
 - id: ev.c_relic_seller
   kind: court
+  category: church
+  shape: trial
+  situation: ask
+  trait_affinity: [tr.devout, tr.modest, tr.doubter]
   title_ru: "Мощи из-за моря"
   text_ru: "Странствующий клирик просит принять его: в ларце у него зуб святого мученика и лоскут его плаща, привезённые будто бы из Рима. Цена высока. {a} шепчет, что такие ларцы продают на каждом торге."
   actors:
@@ -384,6 +486,7 @@
       label_ru: "Купить и поставить в церкви"
       hint_ru: "Вера не торгуется"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.doubter, mode: against }]
+      tags: [faith.devout]
       effects:
         - { kind: gold, amount: -40 }
         - { kind: piety, amount: 30 }
@@ -391,19 +494,35 @@
       label_ru: "Отослать к епископу на проверку"
       hint_ru: "Пусть знающие решат"
       seals: [{ trait: tr.modest, mode: in }]
+      tags: [humble]
       effects:
         - { kind: piety, amount: 5 }
     - id: c
       label_ru: "Выгнать обманщика"
       hint_ru: "Здравый смысл; благочестивые поморщатся"
       seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [faith.lax]
       effects:
         - { kind: opinion, of: a, amount: 10, years: 3 }
         - { kind: piety, amount: -5 }
+    - id: d
+      label_ru: "Самому расспросить купца: откуда, кто продал, кто видел"
+      hint_ru: "Только для усердных: правда в мелочах"
+      only_trait: tr.industrious
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
+      tags: [duty, truth]
+      inner_ru: "Сам спрошу. Сам и решу."
+      effects:
+        - { kind: prestige, amount: 5 }
+        - { kind: piety, amount: 5 }
   review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; клирик безымянный" }
 
 - id: ev.c_frisian_merchant
   kind: court
+  category: land
+  shape: ask
+  situation: ask
+  trait_affinity: [tr.openhanded, tr.sociable, tr.miserly]
   title_ru: "Купец с вином"
   text_ru: "Фризский купец привёз вино, тонкое сукно и жернова. Он просит королевской защиты на дорогах и снижения пошлины в бурге: тогда приедут и другие. {a} напоминает, что пошлина кормит гарнизон."
   actors:
@@ -421,6 +540,7 @@
       label_ru: "Дать защиту и снизить пошлину"
       hint_ru: "Торг растёт"
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.sociable, mode: in }]
+      tags: [give.gift, social]
       effects:
         - { kind: county_modifier, county: capital, modifier: development, amount: 3, months: 60 }
         - { kind: gold, amount: -10 }
@@ -428,12 +548,14 @@
       label_ru: "Защиту — да, пошлину — нет"
       hint_ru: "Казна прежде торга"
       seals: [{ trait: tr.miserly, mode: in }]
+      tags: [refuse.ask]
       effects:
         - { kind: gold, amount: 10 }
     - id: c
       label_ru: "Купить всё вино для двора"
       hint_ru: "Пир на весь год"
       seals: [{ trait: tr.sociable, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [social, give.gift]
       effects:
         - { kind: gold, amount: -30 }
         - { kind: discord, amount: -15 }
@@ -441,6 +563,10 @@
 
 - id: ev.c_envoy_insult
   kind: court
+  category: court
+  shape: threat
+  situation: counsel
+  trait_affinity: [tr.irascible, tr.haughty, tr.meek]
   title_ru: "Дерзкий посол"
   text_ru: "Посол соседнего двора, поклонившись едва-едва, передаёт: его господин удивлён, что король до сих пор не прислал положенных даров. Тэны хватаются за мечи. {a} смотрит на вас — ждёт знака."
   actors:
@@ -457,6 +583,7 @@
       label_ru: "Выгнать посла без ответа"
       hint_ru: "Гордость короля"
       seals: [{ trait: tr.irascible, mode: in }, { trait: tr.haughty, mode: in }]
+      tags: [punish, pride]
       effects:
         - { kind: prestige, amount: 15 }
         - { kind: opinion, of: a, amount: 10, years: 3 }
@@ -464,6 +591,7 @@
       label_ru: "Ответить вежливо и с усмешкой"
       hint_ru: "Слово острее меча"
       seals: [{ trait: tr.meek, mode: in }, { trait: tr.irascible, mode: against }]
+      tags: [forgive]
       effects:
         - { kind: prestige, amount: 5 }
         - { kind: discord, amount: 5 }
@@ -471,13 +599,28 @@
       label_ru: "Послать дары: мир дороже гордости"
       hint_ru: "Тэны недовольны"
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [humble]
       effects:
         - { kind: gold, amount: -25 }
         - { kind: opinion, of: a, amount: -10, years: 3 }
+    - id: d
+      label_ru: "Улыбнуться и выведать у посла, что задумал его господин"
+      hint_ru: "Только для лукавых: дерзкий болтлив"
+      only_trait: tr.sly
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [deceive]
+      inner_ru: "Пусть говорит. Злой язык выдаёт больше доброго."
+      effects:
+        - { kind: prestige, amount: 5 }
+        - { kind: opinion, of: a, amount: -5, years: 2 }
   review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; посол и его господин не названы" }
 
 - id: ev.c_homesick_hostage
   kind: court
+  category: family
+  shape: grief
+  situation: grief
+  trait_affinity: [tr.clement, tr.sociable, tr.meek]
   title_ru: "Тоска заложника"
   text_ru: "{a} живёт при вашем дворе заложником за верность своего рода. Он перестал есть и по ночам смотрит на дорогу домой. Слуги говорят — заболеет. Умерший заложник — позор хозяину."
   actors:
@@ -494,24 +637,42 @@
       label_ru: "Взять его с собой на охоту, как сына"
       hint_ru: "Тепло вместо стражи"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.sociable, mode: in }]
+      tags: [mercy, social]
       effects:
         - { kind: memory, holder: a, subject: player, valence: 2, class: eternal, reason_ru: "Король обращался со мной как с сыном, когда я был заложником" }
     - id: b
       label_ru: "Позволить послать весть домой"
       hint_ru: "Малая милость"
       seals: [{ trait: tr.meek, mode: in }]
+      tags: [forgive]
       effects:
         - { kind: memory, holder: a, subject: player, valence: 1, class: long, reason_ru: "Король позволил мне писать домой" }
     - id: c
       label_ru: "Удвоить стражу"
       hint_ru: "Заложник есть заложник"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
       effects:
         - { kind: memory, holder: a, subject: player, valence: -2, class: eternal, reason_ru: "Король держал меня как пленника" }
+    - id: d
+      label_ru: "Отпустить его домой на зиму под слово отца"
+      hint_ru: "Только для милостивых: доверие связывает крепче стражи"
+      only_trait: tr.clement
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.pitiless, mode: against }]
+      tags: [mercy, oath.keep]
+      inner_ru: "Он ребёнок, а не цепь. Пусть увидит мать."
+      effects:
+        - { kind: prestige, amount: -10 }
+        - { kind: opinion, of: a, amount: 20, years: 10 }
+        - { kind: memory, holder: a, subject: player, valence: 3, class: eternal, reason_ru: "Король отпустил меня домой под слово отца" }
   review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
 
 - id: ev.c_old_companion
   kind: court
+  category: court
+  shape: ask
+  situation: ask
+  trait_affinity: [tr.openhanded, tr.clement, tr.industrious]
   title_ru: "Старый товарищ"
   text_ru: "{a} служит вам с юности. Его рука уже не держит щит, глаза плохо видят. Он просит отпустить его доживать в поместье у церкви — и стыдится просить. Дружина смотрит, как король платит за верность."
   actors:
@@ -528,6 +689,7 @@
       label_ru: "Дать поместье и место за столом в праздники"
       hint_ru: "Молодые запомнят"
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.clement, mode: in }]
+      tags: [give.gift, mercy]
       effects:
         - { kind: gold, amount: -25 }
         - { kind: memory, holder: a, subject: player, valence: 3, class: eternal, reason_ru: "Король не забыл моей службы" }
@@ -536,18 +698,24 @@
       label_ru: "Оставить при дворе советником"
       hint_ru: "Опыт ещё пригодится"
       seals: [{ trait: tr.industrious, mode: in }]
+      tags: [duty]
       effects:
         - { kind: thread, with: a, arc: liegeman, tension: 15 }
     - id: c
       label_ru: "Отпустить без награды: он получал своё всю жизнь"
       hint_ru: "Дружина запомнит"
       seals: [{ trait: tr.miserly, mode: in }, { trait: tr.openhanded, mode: against }]
+      tags: [refuse.ask]
       effects:
         - { kind: memory, holder: a, subject: player, valence: -2, class: eternal, reason_ru: "Король отпустил меня ни с чем после сорока лет службы" }
   review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]" }
 
 - id: ev.c_mocking_verse
   kind: court
+  category: court
+  shape: quarrel
+  situation: grudge
+  trait_affinity: [tr.haughty, tr.irascible, tr.modest]
   title_ru: "Насмешливая песня"
   text_ru: "По двору ходит песенка о короле — смешная и злая: про то, как он медлил в последнем походе. Сочинил её, говорят, {a}. Её поют даже конюхи."
   actors:
@@ -564,6 +732,7 @@
       label_ru: "Наказать сочинителя"
       hint_ru: "Песня утихнет — или станет громче"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.irascible, mode: in }]
+      tags: [pride, punish]
       effects:
         - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король наказал меня за песню" }
         - { kind: prestige, amount: 5 }
@@ -571,6 +740,7 @@
       label_ru: "Посмеяться и спеть её вместе со всеми"
       hint_ru: "Смех короля обезоруживает"
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [humble]
       effects:
         - { kind: discord, amount: -10 }
         - { kind: prestige, amount: 10 }
@@ -579,6 +749,7 @@
       hint_ru: "Только для острого языка"
       only_trait: tr.sly
       seals: [{ trait: tr.sly, mode: in }, { trait: tr.sociable, mode: in }]
+      tags: [deceive, social]
       effects:
         - { kind: prestige, amount: 15 }
         - { kind: memory, holder: a, subject: player, valence: -1, class: short, reason_ru: "Король высмеял меня в ответ" }
@@ -586,6 +757,11 @@
 
 - id: ev.c_dream_omen
   kind: court
+  category: self
+  shape: trial
+  situation: counsel
+  war_ok: true
+  trait_affinity: [tr.devout, tr.doubter]
   title_ru: "Сон перед походом"
   text_ru: "Вам приснилась стая чёрных птиц над вашим залом. Наутро {a} толкует сон: это знак, что надо поститься и молиться, прежде чем выступать. Тэны смеются над снами — но тихо."
   actors:
@@ -602,6 +778,7 @@
       label_ru: "Поститься три дня перед выступлением"
       hint_ru: "Вера ободряет — и задерживает"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.doubter, mode: against }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 15 }
         - { kind: battle_edge, amount: 1, days: 30 }
@@ -609,6 +786,7 @@
       label_ru: "Сон — это сон"
       hint_ru: "Без задержки"
       seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [faith.lax]
       effects:
         - { kind: prestige, amount: 5 }
         - { kind: opinion, of: a, amount: -5, years: 2 }
@@ -616,6 +794,11 @@
 
 - id: ev.c_leech_remedy
   kind: court
+  category: self
+  shape: trial
+  situation: counsel
+  war_ok: true
+  trait_affinity: [tr.doubter, tr.devout, tr.sly]
   title_ru: "Снадобье лекаря"
   text_ru: "Вы нездоровы. Лекарь принёс отвар из трав и пергамент с заговором: петь над чашей девять раз, а потом выпить. {a} хмурится: заговор пахнет язычеством; лучше мессу и святую воду."
   actors:
@@ -632,6 +815,7 @@
       label_ru: "Пить отвар с заговором"
       hint_ru: "Старое средство"
       seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [faith.lax]
       effects:
         - { kind: health, amount: 8 }
         - { kind: piety, amount: -10 }
@@ -639,6 +823,7 @@
       label_ru: "Только месса и святая вода"
       hint_ru: "Вера лечит душу"
       seals: [{ trait: tr.devout, mode: in }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 15 }
         - { kind: discord, amount: -10 }
@@ -646,6 +831,7 @@
       label_ru: "Отвар без заговора, а над чашей — молитву"
       hint_ru: "И то, и другое"
       seals: [{ trait: tr.sly, mode: in }]
+      tags: [deceive]
       effects:
         - { kind: health, amount: 5 }
   claims:
@@ -658,6 +844,10 @@
 
 - id: ev.c_famine_alms
   kind: court
+  category: land
+  shape: ask
+  situation: ask
+  trait_affinity: [tr.clement, tr.openhanded, tr.miserly]
   title_ru: "Голодная весна"
   text_ru: "Зима съела запасы. У ворот бурга с утра стоят голодные — женщины, старики, дети. {a} говорит: начнёшь раздавать — придут со всего шира. Королевские амбары ещё не пусты."
   actors:
@@ -674,6 +864,7 @@
       label_ru: "Открыть амбары"
       hint_ru: "Милость короля"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.openhanded, mode: in }]
+      tags: [mercy, give.gift]
       effects:
         - { kind: gold, amount: -40 }
         - { kind: piety, amount: 25 }
@@ -682,6 +873,7 @@
       label_ru: "Раздавать понемногу, только своим"
       hint_ru: "Мера и счёт"
       seals: [{ trait: tr.miserly, mode: in }]
+      tags: [refuse.ask]
       effects:
         - { kind: gold, amount: -10 }
         - { kind: piety, amount: 5 }
@@ -689,6 +881,7 @@
       label_ru: "Закрыть ворота"
       hint_ru: "Амбары целы; память у людей долгая"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against, weight: big }]
+      tags: [cruel]
       effects:
         - { kind: piety, amount: -30 }
         - { kind: county_modifier, county: capital, modifier: control, amount: -5, months: 36 }
@@ -696,6 +889,10 @@
 
 - id: ev.c_drink_rebuke
   kind: court
+  category: church
+  shape: threat
+  situation: counsel
+  trait_affinity: [tr.modest, tr.devout, tr.haughty]
   title_ru: "Упрёк епископа"
   text_ru: "После вчерашнего пира {a} просит короля говорить с ним наедине. Он не боится сказать прямо: король пьёт больше, чем подобает, и двор следует за ним. Лицо у вас горит."
   actors:
@@ -712,6 +909,7 @@
       label_ru: "Принять упрёк и дать обет воздержания"
       hint_ru: "Трудный путь"
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.devout, mode: in }]
+      tags: [humble, faith.devout]
       effects:
         - { kind: remove_trait, who: player, trait: tr.cope_drinker }
         - { kind: discord, amount: 20 }
@@ -720,7 +918,19 @@
       label_ru: "Указать епископу на дверь"
       hint_ru: "Король не мальчик"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      tags: [pride]
       effects:
         - { kind: thread, with: a, arc: church, tension: -20 }
         - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Король выгнал меня за правду" }
+    - id: c
+      label_ru: "Спросить епископа, что пили на свадьбе в Кане"
+      hint_ru: "Только для сомневающихся: остроумие против упрёка"
+      only_trait: tr.doubter
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [faith.lax, pride]
+      inner_ru: "Вино благословил Сам Господь. Не мне ли его пить?"
+      effects:
+        - { kind: piety, amount: -15 }
+        - { kind: opinion, of: a, amount: -10, years: 5 }
+        - { kind: discord, amount: -5 }
   review: { state: ai_draft, authored_by: "agent:rp-history", notes: "[ИГРА]; приходит только Пьянице (черта-отдушина)" }

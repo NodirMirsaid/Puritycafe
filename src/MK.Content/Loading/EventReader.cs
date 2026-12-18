@@ -66,6 +66,11 @@ namespace MK.Content.Loading
                 ChainStep = m["chain_step"].AsInt(),
                 Replaces = m["replaces"].AsString(),
                 Legend = m["legend"].AsBool() ?? false,
+                Category = m["category"].AsString(),
+                Shape = m["shape"].AsString(),
+                Situation = m["situation"].AsString(),
+                WarOk = m["war_ok"].AsBool() ?? false,
+                TraitAffinity = m["trait_affinity"].AsStringList(),
                 Claims = RecordReader.ReadClaims(m),
                 Review = RecordReader.ReadReview(m),
                 Origin = new SourceLocation(m.Ctx.File, m.Line),
@@ -91,6 +96,9 @@ namespace MK.Content.Loading
                 Seals = m["seals"].AsList(ReadSeal),
                 OnlyTrait = m["only_trait"].AsString(),
                 AsHistory = m["as_history"].AsBool() ?? false,
+                Tags = m["tags"].AsStringList(),
+                Size = m["size"].AsString(),
+                InnerRu = m["inner_ru"].AsString(),
             };
             m.Finish();
             return o;
@@ -185,6 +193,7 @@ namespace MK.Content.Loading
             CheckList(ctx, pack.Events, false);
             CheckList(ctx, pack.Episodes, true);
             CheckChains(ctx);
+            CheckPool(ctx);
             if (ctx.AiDrafts > 0 && options.AllowAiDraft)
             {
                 bag.Warning(LoadCodes.AiDraft, ctx.AiDrafts.ToString(CultureInfo.InvariantCulture) + " event(s) are AI drafts (review.state: ai_draft); a historian must verify every claim and an editor every text", pack.Manifest.Id);
@@ -341,9 +350,10 @@ namespace MK.Content.Loading
                 var actors = new Dictionary<string, EventActor>(StringComparer.Ordinal);
                 if (!episodes)
                 {
-                    if (e.Kind == EventKind.Court || e.Actors.Count > 0 || e.Chain != null || e.ChainStep != null || e.Replaces != null || e.Legend)
+                    if (e.Kind == EventKind.Court || e.Actors.Count > 0 || e.Chain != null || e.ChainStep != null || e.Replaces != null || e.Legend
+                        || e.Category != null || e.Shape != null || e.Situation != null || e.WarOk || e.TraitAffinity.Count > 0)
                     {
-                        Err(LoadCodes.BadValue, "court kind, actors, chain, replaces and legend are role-play fields allowed only in episodes/*.yaml until the simulation runs them (docs/dev/rp-history.md)");
+                        Err(LoadCodes.BadValue, "court kind, actors, chain, replaces, legend and the director fields are role-play fields allowed only in episodes/*.yaml until the simulation runs them (docs/dev/rp-history.md)");
                     }
                 }
                 else
@@ -395,13 +405,15 @@ namespace MK.Content.Loading
 
                     if (!episodes)
                     {
-                        if (o.Seals.Count > 0 || o.OnlyTrait != null || o.AsHistory)
+                        if (o.Seals.Count > 0 || o.OnlyTrait != null || o.AsHistory || o.Tags.Count > 0 || o.Size != null || o.InnerRu != null)
                         {
-                            Err(LoadCodes.BadValue, "option '" + o.Id + "': seals, only_trait and as_history are role-play fields allowed only in episodes/*.yaml");
+                            Err(LoadCodes.BadValue, "option '" + o.Id + "': seals, only_trait, as_history, tags, size and inner_ru are role-play fields allowed only in episodes/*.yaml");
                         }
 
                         continue;
                     }
+
+                    CheckDeed(o, Err);
 
                     if (o.Seals.Count > 0)
                     {
@@ -453,6 +465,7 @@ namespace MK.Content.Loading
                         Err(LoadCodes.Required, "a historical episode names whose life it is: a 'player_is' condition (rp/history)");
                     }
 
+                    CheckDirectorFields(ctx, e, Err);
                     if (e.Kind == EventKind.Court)
                     {
                         if (!t.Once && t.CooldownYears < 1)
@@ -585,6 +598,170 @@ namespace MK.Content.Loading
                         Err(LoadCodes.AiDraft, "record is an unreviewed AI draft (review.state: ai_draft) and cannot enter this build");
                     }
                 }
+            }
+        }
+
+        /// <summary>Share of court «Вести» that must hold an option «Только по нраву» (18 §8.1 п. 7): one in three.</summary>
+        public const int OnlyTraitShareDivisor = 3;
+
+        /// <summary>Maximum share of the shape «ask» in the court pool, percent (18 §8.1 п. 8).</summary>
+        public const int MaxAskSharePct = 40;
+
+        /// <summary>Minimum years between two «Надрыв» of one level (18 §4.2).</summary>
+        public const int BreakingCooldownYears = 4;
+
+        // 18 §8.1 п. 7–8, §4.2: quotas over the whole court pool of the pack (VAL-R13).
+        private static void CheckPool(Ctx ctx)
+        {
+            var court = new List<EventRecord>();
+            foreach (EventRecord e in ctx.Pack.Episodes)
+            {
+                if (e.Kind == EventKind.Court)
+                {
+                    court.Add(e);
+                }
+            }
+
+            if (court.Count == 0)
+            {
+                return;
+            }
+
+            string file = court[0].Origin.File;
+            int withOnly = 0;
+            int ask = 0;
+            var owned = new HashSet<string>(StringComparer.Ordinal);
+            foreach (EventRecord e in court)
+            {
+                bool any = false;
+                foreach (EventOptionRecord o in e.Options)
+                {
+                    if (o.OnlyTrait != null)
+                    {
+                        any = true;
+                        owned.Add(o.OnlyTrait);
+                    }
+                }
+
+                withOnly += any ? 1 : 0;
+                ask += e.Shape == "ask" ? 1 : 0;
+                if (e.Id.StartsWith("ev.c_breaking_", StringComparison.Ordinal))
+                {
+                    int open = 0;
+                    int byTrait = 0;
+                    foreach (EventOptionRecord o in e.Options)
+                    {
+                        open += o.OnlyTrait == null ? 1 : 0;
+                        byTrait += o.OnlyTrait != null ? 1 : 0;
+                    }
+
+                    if (open < 2 || byTrait < 1 || (e.Trigger.CooldownYears < BreakingCooldownYears && !e.Trigger.Once))
+                    {
+                        ctx.Bag.Error(RoleplayCodes.Pool, "a «Надрыв» offers 2 open ways, at least one way «Только по нраву» and repeats no sooner than " + BreakingCooldownYears.ToString(CultureInfo.InvariantCulture) + " years (18 §4.2, H-11)", e.Origin.File, e.Origin.Line, e.Id);
+                    }
+                }
+            }
+
+            int need = (court.Count + OnlyTraitShareDivisor - 1) / OnlyTraitShareDivisor;
+            if (withOnly < need)
+            {
+                ctx.Bag.Error(RoleplayCodes.Pool, "court pool: " + withOnly.ToString(CultureInfo.InvariantCulture) + " of " + court.Count.ToString(CultureInfo.InvariantCulture) + " «Вести» have an option «Только по нраву»; need ≥ " + need.ToString(CultureInfo.InvariantCulture) + " (18 §8.1 п. 7, H-10)", file, 0, ctx.Pack.Manifest.Id);
+            }
+
+            var missing = new List<string>();
+            foreach (TraitRecord t in ctx.Pack.Traits)
+            {
+                if (t.Kind == TraitKind.Personality && !owned.Contains(t.Id))
+                {
+                    missing.Add(t.Id);
+                }
+            }
+
+            if (missing.Count > 0)
+            {
+                missing.Sort(StringComparer.Ordinal);
+                ctx.Bag.Error(RoleplayCodes.Pool, "court pool: no option «Только по нраву» for " + string.Join(", ", missing) + " (18 §8.1 п. 7: every trait owns its ways)", file, 0, ctx.Pack.Manifest.Id);
+            }
+
+            if (ask * 100 > court.Count * MaxAskSharePct)
+            {
+                ctx.Bag.Error(RoleplayCodes.Pool, "court pool: shape 'ask' is " + (ask * 100 / court.Count).ToString(CultureInfo.InvariantCulture) + " % (≤ " + MaxAskSharePct.ToString(CultureInfo.InvariantCulture) + " %, 18 §8.1 п. 8)", file, 0, ctx.Pack.Manifest.Id);
+            }
+        }
+
+        /// <summary>Maximum words of the ruler's voice line <c>inner_ru</c> (18 §3.6, §11.1).</summary>
+        public const int MaxInnerWords = 12;
+
+        // 18 §3.6, §4.1, §11.1: deed tags (0–3, known, unique), size, the ruler's voice (≤ 12 words, only on a marked option).
+        private static void CheckDeed(EventOptionRecord o, Action<string, string, int> err)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            if (o.Tags.Count > 3)
+            {
+                err(RoleplayCodes.Contract, "option '" + o.Id + "' has " + o.Tags.Count.ToString(CultureInfo.InvariantCulture) + " deed tags (0–3, 18 §3.6)", 0);
+            }
+
+            foreach (string tag in o.Tags)
+            {
+                if (IndexOf(EventVocabulary.ActTags, tag) < 0)
+                {
+                    err(RoleplayCodes.Contract, "option '" + o.Id + "': unknown deed tag '" + tag + "' (18 §3.6)", 0);
+                }
+
+                if (!seen.Add(tag))
+                {
+                    err(LoadCodes.DuplicateId, "option '" + o.Id + "' repeats the deed tag '" + tag + "'", 0);
+                }
+            }
+
+            if (o.Size != null && IndexOf(EventVocabulary.Sizes, o.Size) < 0)
+            {
+                err(RoleplayCodes.Contract, "option '" + o.Id + "': size must be minor or major (18 §4.1)", 0);
+            }
+
+            if (o.InnerRu != null)
+            {
+                int words = Words(o.InnerRu);
+                if (words < 1 || words > MaxInnerWords)
+                {
+                    err(RoleplayCodes.Contract, "option '" + o.Id + "': inner_ru has " + words.ToString(CultureInfo.InvariantCulture) + " words (1–" + MaxInnerWords.ToString(CultureInfo.InvariantCulture) + ", 18 §11.1)", 0);
+                }
+
+                if (o.Seals.Count == 0 && o.Tags.Count == 0)
+                {
+                    err(RoleplayCodes.Contract, "option '" + o.Id + "': inner_ru is the ruler's voice under a seal or a crack; the option has neither seals nor tags", 0);
+                }
+
+                CheckReferenceTerms(o.InnerRu, "option '" + o.Id + "' inner_ru", err);
+            }
+        }
+
+        // 18 §8.5, §8.1 п. 8, §11.1: the director fields; a court «Весть» must carry category, shape and situation.
+        private static void CheckDirectorFields(Ctx ctx, EventRecord e, Action<string, string, int> err)
+        {
+            if (e.Category != null && IndexOf(EventVocabulary.Categories, e.Category) < 0)
+            {
+                err(RoleplayCodes.Contract, "unknown category '" + e.Category + "' (expected one of " + string.Join(", ", EventVocabulary.Categories) + ")", 0);
+            }
+
+            if (e.Shape != null && IndexOf(EventVocabulary.Shapes, e.Shape) < 0)
+            {
+                err(RoleplayCodes.Contract, "unknown shape '" + e.Shape + "' (expected one of " + string.Join(", ", EventVocabulary.Shapes) + ")", 0);
+            }
+
+            if (e.Situation != null && (IndexOf(EventVocabulary.Situations, e.Situation) < 0 || e.Situation == "inner"))
+            {
+                err(RoleplayCodes.Contract, "unknown situation '" + e.Situation + "' (a reply situation of 18 §11.1 other than inner)", 0);
+            }
+
+            foreach (string tr in e.TraitAffinity)
+            {
+                CheckPersonalityTrait(ctx, tr, "trait_affinity", err);
+            }
+
+            if (e.Kind == EventKind.Court && (e.Category == null || e.Shape == null || e.Situation == null))
+            {
+                err(RoleplayCodes.Contract, "a court «Весть» needs category, shape and situation for the director and the conversation window (18 §8.5, §11.3)", 0);
             }
         }
 

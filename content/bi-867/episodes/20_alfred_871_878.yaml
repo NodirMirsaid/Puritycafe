@@ -21,6 +21,7 @@
       hint_ru: "Исторический зарок — отстоять королевство"
       as_history: true
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.devout, mode: in }]
+      tags: [humble, faith.devout]
       effects:
         - { kind: vow, vow: historical }
         - { kind: piety, amount: 20 }
@@ -28,6 +29,7 @@
       label_ru: "Взять корону как своё право и обещать победу"
       hint_ru: "Слава сейчас — и счёт за неё потом"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      tags: [pride]
       effects:
         - { kind: vow, vow: shield_of_land }
         - { kind: prestige, amount: 40 }
@@ -35,6 +37,7 @@
       label_ru: "Поклясться перед витаном беречь долю сыновей брата"
       hint_ru: "Уговор Свинбеорга произнесён вслух"
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.sly, mode: against }]
+      tags: [truth]
       effects:
         - { kind: vow, vow: kin_unity }
         - { kind: memory, holder: ch.aethelwold_aetheling, subject: player, valence: 1, class: long, reason_ru: "Дядя поклялся беречь нашу долю" }
@@ -66,6 +69,7 @@
       hint_ru: "Передышка ценой гордости"
       as_history: true
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.bold, mode: against }]
+      tags: [humble, war.avoid]
       effects:
         - { kind: prestige, amount: -20 }
         - { kind: chronicle, text_ru: "После Уилтона король заключил с войском мир, и оно ушло", weight: 2 }
@@ -73,6 +77,7 @@
       label_ru: "Биться дальше, пока есть люди"
       hint_ru: "Десятая битва может стать последней"
       seals: [{ trait: tr.bold, mode: in, weight: big }, { trait: tr.timid, mode: against }]
+      tags: [war.fight]
       effects:
         - { kind: prestige, amount: 30 }
         - { kind: discord, amount: 20 }
@@ -80,6 +85,7 @@
       label_ru: "Откупиться серебром и не торговаться"
       hint_ru: "Казна пустеет, люди спят дома"
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
       effects:
         - { kind: command, command: pay_danegeld }
         - { kind: discord, amount: -10 }
@@ -110,6 +116,7 @@
       label_ru: "Послать Бургреду в Рим дары и утешение"
       hint_ru: "Изгнанник не забудет"
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.clement, mode: in }]
+      tags: [give.gift, mercy]
       effects:
         - { kind: gold, amount: -30 }
         - { kind: memory, holder: ch.burgred, subject: player, valence: 2, class: eternal, reason_ru: "Шурин не забыл меня в изгнании" }
@@ -117,6 +124,7 @@
       label_ru: "Позвать сестру Этельсвит ко двору Уэссекса"
       hint_ru: "Родная кровь под вашим кровом"
       seals: [{ trait: tr.sociable, mode: in }]
+      tags: [social]
       effects:
         - { kind: thread, with: ch.aethelswith, arc: kin, tension: 20 }
         - { kind: prestige, amount: 10 }
@@ -124,6 +132,7 @@
       label_ru: "Принять Кеолвульфа как данность и искать с ним уговора"
       hint_ru: "Холодный расчёт; сестра поймёт не сразу"
       seals: [{ trait: tr.sly, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [deceive]
       effects:
         - { kind: opinion, of: ch.ceolwulf_ii, amount: 20, years: 10 }
         - { kind: memory, holder: ch.aethelswith, subject: player, valence: -1, class: long, reason_ru: "Брат искал дружбы того, кто занял трон моего мужа" }
@@ -155,6 +164,7 @@
       hint_ru: "Торговля крепнет; Мерсия ближе, чем кажется"
       as_history: true
       seals: [{ trait: tr.sly, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [deceive, duty]
       effects:
         - { kind: gold, amount: 40 }
         - { kind: thread, with: ch.ceolwulf_ii, arc: allies, tension: 20 }
@@ -162,6 +172,7 @@
       label_ru: "Отказать: с данским ставленником дел нет"
       hint_ru: "Чистые руки и пустая казна"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.straight, mode: in }]
+      tags: [pride, truth]
       effects:
         - { kind: prestige, amount: 15 }
         - { kind: opinion, of: ch.ceolwulf_ii, amount: -25, years: 10 }
@@ -197,6 +208,7 @@
       hint_ru: "Один корабль взят, шесть бегут — если Бог даст"
       as_history: true
       seals: [{ trait: tr.bold, mode: in }, { trait: tr.timid, mode: against }]
+      tags: [war.fight]
       effects:
         - { kind: prestige, amount: 40 }
         - { kind: health, amount: -5 }
@@ -205,6 +217,7 @@
       label_ru: "Послать корабли под началом ривов"
       hint_ru: "Король цел; слава — чужая"
       seals: [{ trait: tr.timid, mode: in }, { trait: tr.bold, mode: against }]
+      tags: [war.avoid]
       effects:
         - { kind: prestige, amount: 10 }
         - { kind: garrison, county: scope, amount: 60 }
@@ -239,6 +252,7 @@
       hint_ru: "Своё священное они нарушат труднее"
       as_history: true
       seals: [{ trait: tr.sly, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [deceive, faith.lax]
       effects:
         - { kind: prestige, amount: 20 }
         - { kind: chronicle, text_ru: "В Уэрхеме даны поклялись королю на своём святом кольце", weight: 2 }
@@ -246,12 +260,14 @@
       label_ru: "Клятвы на христианских мощах"
       hint_ru: "Бог свидетель; язычнику мощи — не святыня"
       seals: [{ trait: tr.devout, mode: in }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 25 }
     - id: c
       label_ru: "Не верить клятвам: вдвое больше заложников"
       hint_ru: "Меньше слов, больше залога"
       seals: [{ trait: tr.doubter, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [faith.lax, deceive]
       effects:
         - { kind: prestige, amount: 10 }
         - { kind: hook, holder: player, over: ch.guthrum, strength: weak, reason_ru: "Заложники Уэрхема" }
@@ -290,6 +306,7 @@
       hint_ru: "Осада у чужих стен"
       as_history: true
       seals: [{ trait: tr.bold, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [war.fight, duty]
       effects:
         - { kind: battle_edge, amount: 1, days: 60 }
         - { kind: memory, holder: player, subject: ch.guthrum, valence: -2, class: long, reason_ru: "В Уэрхеме он поклялся — и ушёл ночью" }
@@ -297,6 +314,7 @@
       label_ru: "Казнить заложников в назидание"
       hint_ru: "Страх — или вечная кровная месть"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against, weight: big }]
+      tags: [cruel]
       effects:
         - { kind: prestige, amount: 20 }
         - { kind: memory, holder: ch.guthrum, subject: player, valence: -3, class: eternal, reason_ru: "Саксонский король убил наших заложников" }
@@ -305,6 +323,7 @@
       label_ru: "Сберечь заложников и укрепить бурги"
       hint_ru: "Терпение; заложники пригодятся"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.irascible, mode: against }]
+      tags: [mercy, forgive]
       effects:
         - { kind: garrison, county: capital, amount: 100 }
         - { kind: hook, holder: player, over: ch.guthrum, strength: weak, reason_ru: "Его люди — у меня в заложниках" }
@@ -338,6 +357,7 @@
       hint_ru: "Мир на время; войско уйдёт к соседу"
       as_history: true
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.doubter, mode: against }]
+      tags: [mercy, faith.devout]
       effects:
         - { kind: hook, holder: player, over: ch.guthrum, strength: strong, reason_ru: "Заложники Эксетера" }
         - { kind: chronicle, text_ru: "Войско дало заложников в Эксетере и ушло в Мерсию", weight: 1 }
@@ -345,6 +365,7 @@
       label_ru: "Держать осаду, пока не сдадутся голодом"
       hint_ru: "Победа или зима под стенами"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
       effects:
         - { kind: command, command: siege_wait }
         - { kind: discord, amount: 10 }
@@ -379,6 +400,7 @@
       hint_ru: "Король жив — королевство живо"
       as_history: true
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [humble]
       effects:
         - { kind: prestige, amount: -40 }
         - { kind: discord, amount: 30 }
@@ -387,6 +409,7 @@
       label_ru: "Биться с тем, что есть, до конца"
       hint_ru: "Слава — и, верно, смерть"
       seals: [{ trait: tr.bold, mode: in, weight: big }, { trait: tr.timid, mode: against }]
+      tags: [war.fight]
       effects:
         - { kind: prestige, amount: 50 }
         - { kind: health, amount: -40 }
@@ -394,6 +417,7 @@
       label_ru: "Послать к Гутруму просить условий"
       hint_ru: "Жизнь и корона данника"
       seals: [{ trait: tr.timid, mode: in }, { trait: tr.haughty, mode: against, weight: big }]
+      tags: [war.avoid, humble]
       effects:
         - { kind: prestige, amount: -80 }
         - { kind: integrity, amount: -10 }
@@ -430,6 +454,7 @@
       hint_ru: "Закон суров к клятвопреступнику"
       as_history: true
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [truth, cruel]
       effects:
         - { kind: add_trait, who: ch.wulfhere_wil, trait: tr.oathbreaker }
         - { kind: thread, with: ch.wulfhere_wil, arc: dispossessed, tension: -30 }
@@ -438,6 +463,7 @@
       label_ru: "Послать сказать: вернись — и будешь прощён"
       hint_ru: "Милость может вернуть человека — или показать слабость"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.meek, mode: in }]
+      tags: [mercy, forgive]
       effects:
         - { kind: thread, with: ch.wulfhere_wil, arc: liegeman, tension: 20 }
         - { kind: memory, holder: ch.wulfhere_wil, subject: player, valence: 2, class: long, reason_ru: "Король простил мне уход" }
@@ -445,6 +471,7 @@
       label_ru: "Отправить верных людей найти его"
       hint_ru: "Тайный суд вне закона"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [cruel, deceive]
       effects:
         - { kind: secret, about: player, secret: violence, known_by: ch.aethelnoth_som }
         - { kind: memory, holder: ch.wulfhere_wil, subject: player, valence: -3, class: eternal, reason_ru: "Король послал за моей головой" }
@@ -479,6 +506,7 @@
       hint_ru: "Отряд сыт; память у деревень долгая"
       as_history: true
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
       effects:
         - { kind: gold, amount: 30 }
         - { kind: county_modifier, county: scope, modifier: control, amount: -5, months: 24 }
@@ -486,6 +514,7 @@
       label_ru: "Бить только данов, щадя своих"
       hint_ru: "Голодно, но люди Сомерсета запомнят"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.pitiless, mode: against }]
+      tags: [mercy]
       effects:
         - { kind: county_modifier, county: scope, modifier: control, amount: 5, months: 24 }
         - { kind: health, amount: -10 }
@@ -493,6 +522,7 @@
       label_ru: "Строить укрепление на Этелни и тайно звать фирд"
       hint_ru: "Медленно и наверняка"
       seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
+      tags: [duty]
       effects:
         - { kind: thread, with: ch.aethelnoth_som, arc: sworn, tension: 20 }
         - { kind: memory, holder: ch.aethelnoth_som, subject: player, valence: 2, class: eternal, reason_ru: "Мы строили Этелни вместе, когда у короля не было ничего" }
@@ -530,6 +560,7 @@
       label_ru: "Принять упрёк молча"
       hint_ru: "Смирение — тоже сила"
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [humble]
       effects:
         - { kind: discord, amount: -15 }
         - { kind: trait_xp, trait: tr.modest, amount: 10 }
@@ -537,6 +568,7 @@
       label_ru: "Открыться: перед ней король"
       hint_ru: "Опасно — и гордо"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      tags: [pride]
       effects:
         - { kind: prestige, amount: 5 }
         - { kind: discord, amount: 10 }
@@ -544,6 +576,7 @@
       label_ru: "Посмеяться над собой и помочь у печи"
       hint_ru: "Смех греет в болотах"
       seals: [{ trait: tr.sociable, mode: in }]
+      tags: [social]
       effects:
         - { kind: discord, amount: -20 }
   claims:
@@ -577,6 +610,7 @@
       label_ru: "Наградить Одду, как никого прежде"
       hint_ru: "Пусть все знают цену верности"
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
       effects:
         - { kind: gold, amount: -40 }
         - { kind: memory, holder: ch.odda_devon, subject: player, valence: 3, class: eternal, reason_ru: "Король наградил меня за Кинвит, когда сам жил в болотах" }
@@ -584,6 +618,7 @@
       label_ru: "Повесить знамя Ворона в церкви"
       hint_ru: "Победа — Божья; люди ободрятся"
       seals: [{ trait: tr.devout, mode: in }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 20 }
         - { kind: prestige, amount: 20 }
@@ -591,6 +626,7 @@
       label_ru: "Позвать Одду с его людьми на Этелни"
       hint_ru: "Ядро будущего войска"
       seals: [{ trait: tr.bold, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [war.fight, duty]
       effects:
         - { kind: thread, with: ch.odda_devon, arc: sworn, tension: 25 }
         - { kind: battle_edge, amount: 1, days: 120 }
@@ -634,6 +670,7 @@
       hint_ru: "Король, которого видели в лицо"
       as_history: true
       seals: [{ trait: tr.sociable, mode: in }, { trait: tr.bold, mode: in }]
+      tags: [social, war.fight]
       effects:
         - { kind: command, command: raise_army }
         - { kind: prestige, amount: 30 }
@@ -641,6 +678,7 @@
       label_ru: "Раздать всё оставшееся серебро"
       hint_ru: "Дары перед битвой"
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
       effects:
         - { kind: command, command: raise_army }
         - { kind: gold, amount: -50 }
@@ -649,6 +687,7 @@
       label_ru: "Говорить о каре Божьей и покаянии"
       hint_ru: "Вера вместо обещаний"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.sociable, mode: against }]
+      tags: [faith.devout, solitude]
       effects:
         - { kind: command, command: raise_army }
         - { kind: piety, amount: 30 }
@@ -683,6 +722,7 @@
       hint_ru: "Враг станет крестником"
       as_history: true
       seals: [{ trait: tr.clement, mode: in, weight: big }, { trait: tr.devout, mode: in }]
+      tags: [mercy, faith.devout]
       effects:
         - { kind: chronicle, text_ru: "После Этандуна войско дало заложников, и его король обещал креститься", weight: 3 }
         - { kind: hook, holder: player, over: ch.guthrum, strength: strong, reason_ru: "Заложники и клятвы после Этандуна" }
@@ -691,6 +731,7 @@
       label_ru: "Держать осаду до последнего человека"
       hint_ru: "Кровь за Киппенхам"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against, weight: big }]
+      tags: [cruel]
       effects:
         - { kind: command, command: siege_wait }
         - { kind: memory, holder: ch.guthrum, subject: player, valence: -3, class: eternal, reason_ru: "Он не принял нашей сдачи под стенами" }
@@ -698,6 +739,7 @@
       label_ru: "Взять большую дань и отпустить некрещёными"
       hint_ru: "Серебро сейчас, война потом"
       seals: [{ trait: tr.miserly, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [refuse.ask, faith.lax]
       effects:
         - { kind: gold, amount: 120 }
         - { kind: chronicle, text_ru: "Король взял с войска дань и отпустил его некрещёным — иначе, чем было", weight: 2 }
@@ -731,6 +773,7 @@
       hint_ru: "Крестник — не раб и не друг; это узы"
       as_history: true
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.clement, mode: in }]
+      tags: [faith.devout, mercy]
       effects:
         - { kind: thread, with: ch.guthrum, arc: godparent, tension: 25 }
         - { kind: add_trait, who: ch.guthrum, trait: tr.neophyte }
@@ -739,6 +782,7 @@
       label_ru: "Поручить обряд епископу и держаться в стороне"
       hint_ru: "Честь сохранена, близости нет"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [pride, cruel]
       effects:
         - { kind: add_trait, who: ch.guthrum, trait: tr.neophyte }
         - { kind: thread, with: ch.guthrum, arc: godparent, tension: -10 }
@@ -777,6 +821,7 @@
       hint_ru: "Дорого — но дружба крестника дороже"
       as_history: true
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
       effects:
         - { kind: gold, amount: -60 }
         - { kind: thread, with: ch.guthrum, arc: godparent, tension: 20 }
@@ -785,6 +830,7 @@
       label_ru: "Скромные дары: пусть помнят, кто победил"
       hint_ru: "Казна цела, крестник холоднее"
       seals: [{ trait: tr.miserly, mode: in }, { trait: tr.haughty, mode: in }]
+      tags: [refuse.ask, pride]
       effects:
         - { kind: gold, amount: -10 }
         - { kind: memory, holder: ch.guthrum, subject: player, valence: -1, class: long, reason_ru: "В Ведморе крёстный дал понять, что мы — побеждённые" }
@@ -792,6 +838,7 @@
       label_ru: "Говорить о границе, пока они гости"
       hint_ru: "Дело прежде пира"
       seals: [{ trait: tr.industrious, mode: in }, { trait: tr.sociable, mode: against }]
+      tags: [duty, solitude]
       effects:
         - { kind: hook, holder: player, over: ch.guthrum, strength: weak, reason_ru: "Обещания, данные в Ведморе" }
         - { kind: prestige, amount: 10 }

@@ -150,6 +150,15 @@ namespace MK.Content.Model
         /// <summary>The historical choice («как было», 09 C.0.2 п. 6), marked only after the choice.</summary>
         public bool AsHistory { get; init; }
 
+        /// <summary>Deed tags of the option (18 §3.6, 0–3, <see cref="EventVocabulary.ActTags"/>); an explicit seal overrides them for its trait.</summary>
+        public IReadOnlyList<string> Tags { get; init; } = new string[0];
+
+        /// <summary>Size of the deed (<c>minor</c>/<c>major</c>, 18 §4.1); none: major when a seal is <c>big</c>, else minor.</summary>
+        public string? Size { get; init; }
+
+        /// <summary>The ruler's voice under the button (18 §11.1 situation <c>inner</c>): first person, ≤ 12 words, [ИГРА].</summary>
+        public string? InnerRu { get; init; }
+
         /// <summary>Option key inside the event (<c>a</c>, <c>b</c>, <c>c</c>).</summary>
         public string Id { get; init; } = string.Empty;
 
@@ -214,6 +223,21 @@ namespace MK.Content.Model
 
         /// <summary>The text retells a legend (class C claim, the text says so, 09 C.0.2 п. 2).</summary>
         public bool Legend { get; init; }
+
+        /// <summary>Director category (18 §8.5, <see cref="EventVocabulary.Categories"/>); required for court «Вести».</summary>
+        public string? Category { get; init; }
+
+        /// <summary>Shape of the situation (18 §8.1 п. 8, <see cref="EventVocabulary.Shapes"/>); required for court «Вести».</summary>
+        public string? Shape { get; init; }
+
+        /// <summary>Which line the main actor says (18 §11.1, <see cref="EventVocabulary.Situations"/>); required for court «Вести».</summary>
+        public string? Situation { get; init; }
+
+        /// <summary>The director may offer it while the player's army is in the field (18 §8.5).</summary>
+        public bool WarOk { get; init; }
+
+        /// <summary>Traits of the ruler that raise the director's weight (18 §8.5).</summary>
+        public IReadOnlyList<string> TraitAffinity { get; init; } = new string[0];
 
         /// <inheritdoc/>
         public IReadOnlyList<Claim> Claims { get; init; } = new Claim[0];
@@ -298,14 +322,62 @@ namespace MK.Content.Model
         private static readonly string[] Seasons = { "spring", "summer", "autumn", "winter" };
         private static readonly string[] MemoryClasses = { "eternal", "long", "short" };
         private static readonly string[] HookStrengths = { "weak", "strong" };
-        private static readonly string[] Secrets = { "affair", "plot", "cowardice", "oathbreak", "theft", "heresy", "debt", "violence" };
-        private static readonly string[] Vows = { "historical", "crown_by_right", "shield_of_land", "builder", "lawgiver", "bookman", "pilgrim", "revenge", "great_marriage", "kin_unity", "sword_glory" };
+        private static readonly string[] Secrets = { "affair", "plot", "cowardice", "oathbreak", "theft", "heresy", "debt", "violence", "enemy_deal" };
+        private static readonly string[] Places = { "coast", "domain", "march" };
+        private static readonly string[] Schemes = { "sway", "befriend", "match", "undermine", "find_secret", "conspiracy", "eliminate" };
+
+        /// <summary>
+        /// «Зарок» words (18 §4.4): the effect <c>vow</c>, the field <c>historical_vow</c> of a personality and command 49 (as <c>vow.&lt;word&gt;</c>).
+        /// <c>historical</c> resolves to the person's <c>historical_vow</c>; <c>brothers_accord</c> (Этельред I) and <c>wessex_letters</c> (Альфред)
+        /// are the historical ones of the slice.
+        /// </summary>
+        public static readonly IReadOnlyList<string> Vows = new[]
+        {
+            "historical", "crown_by_right", "shield_of_land", "builder", "lawgiver", "bookman", "pilgrim", "revenge", "great_marriage", "kin_unity",
+            "sword_glory", "peace_of_soul", "brothers_accord", "wessex_letters",
+        };
+
+        /// <summary>Deed tags (18 §3.6): what a person does; traits say which tags are in or against their nature.</summary>
+        public static readonly IReadOnlyList<string> ActTags = new[]
+        {
+            "war.fight", "war.avoid", "war.tribute", "war.raid", "give.gift", "give.land", "take.dues", "refuse.ask", "punish", "forgive", "cruel",
+            "mercy", "truth", "deceive", "oath.keep", "oath.break", "duty", "ease", "humble", "pride", "faith.devout", "faith.lax", "social", "solitude",
+        };
+
+        /// <summary>Category of a court «Весть» for the director (18 §8.5 п. 4).</summary>
+        public static readonly IReadOnlyList<string> Categories = new[] { "family", "court", "church", "land", "war", "self" };
+
+        /// <summary>Shape of the situation (18 §8.1 п. 8): the director keeps «ask» ≤ 40 % and prefers a new shape.</summary>
+        public static readonly IReadOnlyList<string> Shapes = new[] { "ask", "judge", "quarrel", "trial", "secret", "grief", "feast", "threat", "choose_between" };
+
+        /// <summary>Situations of a line of speech (18 §11.1): which reply the main actor says in the conversation window.</summary>
+        public static readonly IReadOnlyList<string> Situations = new[]
+        {
+            "inner", "greet", "accept", "refuse", "thank", "grudge", "memory_ref", "ask", "threat", "grief", "counsel", "farewell",
+        };
+
+        /// <summary>Size of a deed (18 §4.1): minor — one crack, major — two (+35 × depth instead of +20).</summary>
+        public static readonly IReadOnlyList<string> Sizes = new[] { "minor", "major" };
+
+        /// <summary>«Зарубка» kinds of the catalogue (18 §5.2, 52): the optional argument <c>mem</c> of the effect <c>memory</c>.</summary>
+        public static readonly IReadOnlyList<string> MemoryKinds = new[]
+        {
+            "helped", "refused_help", "gift", "rich_gift", "gift_scorned", "loan_given", "granted_land", "denied_share", "title_revoked", "council_seat",
+            "passed_over", "dismissed_council", "praised", "rebuked", "banished", "honoured_in_hall", "fought_beside", "saved_life", "abandoned_in_war",
+            "paid_enemy", "defended_land", "kin_fell_in_your_war", "spared_me", "executed_kin", "hostage_kept_well", "endowed_church", "refused_church",
+            "penance", "defied_bishop", "godparent", "broke_sanctuary", "judged_for", "judged_against", "fined", "pardoned", "oath_sworn",
+            "oath_broken_to_me", "lied_to_me", "secret_kept", "blackmailed", "scheme_discovered", "married_well", "match_refused", "mentored",
+            "mourned_with", "blessed", "reconciled", "insulted_kin", "feasted", "trusted_child", "entrusted", "rumour",
+        };
+
+        /// <summary>«Нить» kinds (18 §5.3) for the condition <c>has_bond</c>.</summary>
+        public static readonly IReadOnlyList<string> BondKinds = new[] { "friend", "confidant", "rival", "nemesis", "mentor", "marriage", "kin", "patron" };
 
         /// <summary>Court roles an actor may be resolved by (rp/history; the engine picks a real person of the player's court).</summary>
         public static readonly IReadOnlyList<string> Roles = new[]
         {
             "spouse", "heir", "child", "sibling", "parent", "kin", "bishop", "cleric", "ealdorman", "thegn", "courtier", "friend", "rival",
-            "mentor", "ward", "guest", "vassal",
+            "mentor", "ward", "guest", "vassal", "nephew", "council", "captive", "hostage", "enemy_leader",
         };
 
         /// <summary>Condition kinds with their arguments.</summary>
@@ -346,7 +418,7 @@ namespace MK.Content.Model
             ["marry"] = new[] { new EventArgSpec("a", EventArgType.Character, true), new EventArgSpec("b", EventArgType.Character, true) },
             ["join_war"] = new[] { new EventArgSpec("ally", EventArgType.Character, true) },
             ["start_war"] = new[] { new EventArgSpec("cb", EventArgType.Choice, true, Cbs), new EventArgSpec("target", EventArgType.Title, false) },
-            ["peace"] = new[] { new EventArgSpec("kind", EventArgType.Choice, true, Peaces) },
+            ["peace"] = new[] { new EventArgSpec("peace_kind", EventArgType.Choice, true, Peaces) },
             ["command"] = new[] { new EventArgSpec("command", EventArgType.Choice, true, Commands) },
             ["battle_edge"] = new[] { new EventArgSpec("amount", EventArgType.Int, true), new EventArgSpec("days", EventArgType.Int, true) },
         };
@@ -383,6 +455,16 @@ namespace MK.Content.Model
             ["fired"] = new[] { new EventArgSpec("event", EventArgType.EventRef, true) },
             ["reign_days_at_most"] = new[] { new EventArgSpec("days", EventArgType.Int, true) },
             ["age_at_least"] = new[] { new EventArgSpec("who", EventArgType.Actor, true), new EventArgSpec("years", EventArgType.Int, true) },
+
+            // 18 §14.5 «Контракт для реализации» (§18): words for the sim streams; the loader checks them, the sim must run them.
+            ["has_bond"] = new[] { new EventArgSpec("with", EventArgType.Actor, true), new EventArgSpec("bond", EventArgType.Choice, true, ToArray(BondKinds)) },
+            ["has_secret"] = new[] { new EventArgSpec("about", EventArgType.Actor, true), new EventArgSpec("known_by", EventArgType.Actor, false) },
+            ["scheme_against_player"] = new EventArgSpec[0],
+            ["child_age"] = new[] { new EventArgSpec("min", EventArgType.Int, true), new EventArgSpec("max", EventArgType.Int, true) },
+            ["has_coping"] = new EventArgSpec[0],
+            ["has_vow"] = new[] { new EventArgSpec("vow", EventArgType.Choice, false, ToArray(Vows)) },
+            ["vow_milestone"] = new[] { new EventArgSpec("vow", EventArgType.Choice, true, ToArray(Vows)), new EventArgSpec("step", EventArgType.Int, true) },
+            ["place"] = new[] { new EventArgSpec("place", EventArgType.Choice, true, Places) },
         };
 
         /// <summary>Role-play effect kinds (rp/history), episodes only (see <see cref="RoleplayConditions"/>).</summary>
@@ -394,7 +476,8 @@ namespace MK.Content.Model
             {
                 new EventArgSpec("holder", EventArgType.Actor, true), new EventArgSpec("subject", EventArgType.Actor, false),
                 new EventArgSpec("valence", EventArgType.Int, true), new EventArgSpec("class", EventArgType.Choice, true, MemoryClasses),
-                new EventArgSpec("reason_ru", EventArgType.Text, true),
+                new EventArgSpec("reason_ru", EventArgType.Text, true), new EventArgSpec("mem", EventArgType.Choice, false, ToArray(MemoryKinds)),
+                new EventArgSpec("witness", EventArgType.Trait, false),
             },
             ["thread"] = new[]
             {
@@ -415,8 +498,20 @@ namespace MK.Content.Model
                 new EventArgSpec("known_by", EventArgType.Actor, true),
             },
             ["chronicle"] = new[] { new EventArgSpec("text_ru", EventArgType.Text, true), new EventArgSpec("weight", EventArgType.Int, true) },
-            ["vow"] = new[] { new EventArgSpec("vow", EventArgType.Choice, true, Vows) },
+            ["vow"] = new[] { new EventArgSpec("vow", EventArgType.Choice, true, ToArray(Vows)) },
             ["leave_court"] = new[] { new EventArgSpec("who", EventArgType.Actor, true) },
+
+            // 18 §14.5 «Контракт для реализации» (§18).
+            ["bond_tension"] = new[] { new EventArgSpec("with", EventArgType.Actor, true), new EventArgSpec("amount", EventArgType.Int, true) },
+            ["trait_weight"] = new[] { new EventArgSpec("who", EventArgType.Actor, true), new EventArgSpec("trait", EventArgType.Trait, true), new EventArgSpec("amount", EventArgType.Int, true) },
+            ["edu_points"] = new[] { new EventArgSpec("who", EventArgType.Actor, true), new EventArgSpec("amount", EventArgType.Int, true) },
+            ["start_scheme"] = new[]
+            {
+                new EventArgSpec("scheme", EventArgType.Choice, true, Schemes), new EventArgSpec("target", EventArgType.Actor, true),
+                new EventArgSpec("owner", EventArgType.Actor, false),
+            },
+            ["reveal_secret"] = new[] { new EventArgSpec("about", EventArgType.Actor, true), new EventArgSpec("to", EventArgType.Actor, false) },
+            ["byname"] = new EventArgSpec[0],
         };
 
         private static string[] ToArray(IReadOnlyList<string> list)

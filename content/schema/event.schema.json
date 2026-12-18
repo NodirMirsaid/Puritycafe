@@ -49,7 +49,15 @@
             "chose",
             "fired",
             "reign_days_at_most",
-            "age_at_least"
+            "age_at_least",
+            "has_bond",
+            "has_secret",
+            "scheme_against_player",
+            "child_age",
+            "has_coping",
+            "has_vow",
+            "vow_milestone",
+            "place"
           ]
         }
       },
@@ -93,7 +101,13 @@
             "secret",
             "chronicle",
             "vow",
-            "leave_court"
+            "leave_court",
+            "bond_tension",
+            "trait_weight",
+            "edu_points",
+            "start_scheme",
+            "reveal_secret",
+            "byname"
           ]
         }
       },
@@ -149,6 +163,51 @@
         "as_history": {
           "type": "boolean",
           "description": "Исторический выбор «как было» (09 C.0.2 п. 6), метка показывается после выбора"
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "war.fight",
+              "war.avoid",
+              "war.tribute",
+              "war.raid",
+              "give.gift",
+              "give.land",
+              "take.dues",
+              "refuse.ask",
+              "punish",
+              "forgive",
+              "cruel",
+              "mercy",
+              "truth",
+              "deceive",
+              "oath.keep",
+              "oath.break",
+              "duty",
+              "ease",
+              "humble",
+              "pride",
+              "faith.devout",
+              "faith.lax",
+              "social",
+              "solitude"
+            ]
+          },
+          "description": "Теги поступка (18 §3.6), 0–3; явная печать перекрывает тег для своего нрава. Только episodes"
+        },
+        "size": {
+          "enum": [
+            "minor",
+            "major"
+          ],
+          "description": "Размер поступка (18 §4.1): major — две трещины (+35 × М); по умолчанию major, если у печати weight big. Только episodes"
+        },
+        "inner_ru": {
+          "type": "string",
+          "description": "Голос правителя под кнопкой (18 §11.1, ситуация inner): первое лицо, ≤ 12 слов, [ИГРА]. Только у варианта с печатью или тегом"
         }
       }
     },
@@ -253,6 +312,59 @@
         "legend": {
           "type": "boolean",
           "description": "Текст пересказывает легенду: claim класса C и слово «предание/легенда» в тексте (09 C.0.2 п. 2)"
+        },
+        "category": {
+          "enum": [
+            "family",
+            "court",
+            "church",
+            "land",
+            "war",
+            "self"
+          ],
+          "description": "Категория для режиссёра Вестей (18 §8.5); обязательна у kind: court"
+        },
+        "shape": {
+          "enum": [
+            "ask",
+            "judge",
+            "quarrel",
+            "trial",
+            "secret",
+            "grief",
+            "feast",
+            "threat",
+            "choose_between"
+          ],
+          "description": "Форма ситуации (18 §8.1 п. 8); обязательна у kind: court; ask ≤ 40 % пула"
+        },
+        "situation": {
+          "enum": [
+            "greet",
+            "accept",
+            "refuse",
+            "thank",
+            "grudge",
+            "memory_ref",
+            "ask",
+            "threat",
+            "grief",
+            "counsel",
+            "farewell"
+          ],
+          "description": "Реплика главного актёра в окне разговора (18 §11.1, §11.3); обязательна у kind: court"
+        },
+        "war_ok": {
+          "type": "boolean",
+          "description": "Режиссёр может дать Весть, пока войско игрока в поле (18 §8.5)"
+        },
+        "trait_affinity": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^tr\\.[a-z0-9_]+$"
+          },
+          "description": "Нравы правителя, повышающие вес Вести у режиссёра (18 §8.5)"
         }
       },
       "required": [
@@ -327,7 +439,12 @@
             "mentor",
             "ward",
             "guest",
-            "vassal"
+            "vassal",
+            "nephew",
+            "council",
+            "captive",
+            "hostage",
+            "enemy_leader"
           ]
         },
         "trait": {

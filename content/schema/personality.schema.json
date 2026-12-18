@@ -228,6 +228,24 @@
           "type": "string",
           "description": "Исторический Зарок (09 A.4)"
         },
+        "historical_vow": {
+          "enum": [
+            "crown_by_right",
+            "shield_of_land",
+            "builder",
+            "lawgiver",
+            "bookman",
+            "pilgrim",
+            "revenge",
+            "great_marriage",
+            "kin_unity",
+            "sword_glory",
+            "peace_of_soul",
+            "brothers_accord",
+            "wessex_letters"
+          ],
+          "description": "Слово исторического Зарока (18 §4.4, H-8); обязательно вместе с historical_vow_ru"
+        },
         "relations": {
           "type": "array",
           "items": {

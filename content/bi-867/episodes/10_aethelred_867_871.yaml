@@ -23,6 +23,7 @@
       label_ru: "Почтить его, как подобает епископу"
       hint_ru: "Шерборн и клир запомнят щедрость короля"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.openhanded, mode: in }]
+      tags: [faith.devout, give.gift]
       effects:
         - { kind: gold, amount: -30 }
         - { kind: piety, amount: 25 }
@@ -31,6 +32,7 @@
       label_ru: "Похоронить скромно: старые заговоры не забыты"
       hint_ru: "Клир примет холодок короля"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [pride, cruel]
       effects:
         - { kind: prestige, amount: 10 }
         - { kind: piety, amount: -10 }
@@ -38,6 +40,7 @@
       label_ru: "Сразу назвать преемника из верных людей"
       hint_ru: "Новая кафедра — новый союзник"
       seals: [{ trait: tr.industrious, mode: in }]
+      tags: [duty]
       effects:
         - { kind: prestige, amount: 15 }
         - { kind: trait_xp, trait: tr.industrious, amount: 10 }
@@ -78,6 +81,7 @@
       hint_ru: "Брат будет рядом во всём — и наследует, если вы падёте"
       as_history: true
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [truth, humble]
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: 15 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "Брат назвал меня вторым при троне перед витаном" }
@@ -85,6 +89,7 @@
       label_ru: "Дать ему отряд и поручения, но не имя"
       hint_ru: "Брат при деле, а наследие — открытый вопрос"
       seals: [{ trait: tr.sly, mode: in }]
+      tags: [deceive]
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: -5 }
         - { kind: prestige, amount: 10 }
@@ -92,6 +97,7 @@
       label_ru: "Беречь наследие для своих сыновей"
       hint_ru: "Кровь ваша — но их ещё нет или они в колыбели, а враг у ворот"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.straight, mode: against, weight: big }]
+      tags: [pride, deceive]
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: -25 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: -2, class: long, reason_ru: "Брат отказал мне в месте при троне, когда даны стояли у Эофорвика" }
@@ -128,6 +134,7 @@
       hint_ru: "Мерсия запомнит, что вы не спорили"
       as_history: true
       seals: [{ trait: tr.meek, mode: in }, { trait: tr.irascible, mode: against }]
+      tags: [forgive]
       effects:
         - { kind: opinion, of: ch.burgred, amount: 10, years: 10 }
         - { kind: memory, holder: ch.burgred, subject: player, valence: 1, class: long, reason_ru: "Король западных саксов пришёл на зов и не упрекнул меня за мир" }
@@ -135,6 +142,7 @@
       label_ru: "Упрекнуть Бургреда при всех"
       hint_ru: "Правда, сказанная вслух, — и обида союзника"
       seals: [{ trait: tr.irascible, mode: in }, { trait: tr.straight, mode: in }]
+      tags: [punish, truth]
       effects:
         - { kind: prestige, amount: 15 }
         - { kind: opinion, of: ch.burgred, amount: -20, years: 10 }
@@ -143,6 +151,7 @@
       label_ru: "Остаться и попытать приступ одним своим войском"
       hint_ru: "Слава — или могилы у чужих стен"
       seals: [{ trait: tr.bold, mode: in, weight: big }, { trait: tr.timid, mode: against }]
+      tags: [war.fight]
       effects:
         - { kind: prestige, amount: 30 }
         - { kind: gold, amount: -40 }
@@ -174,6 +183,7 @@
       label_ru: "Позвать священников и молиться над братом"
       hint_ru: "Пир окончен; брат запомнит, кто был рядом"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.sociable, mode: against }]
+      tags: [faith.devout, solitude]
       effects:
         - { kind: piety, amount: 15 }
         - { kind: thread, with: ch.alfred, arc: brothers, tension: 10 }
@@ -182,6 +192,7 @@
       label_ru: "Не прерывать пира: родня невесты не должна видеть смятения"
       hint_ru: "Мерсийцы довольны; брат — один со своей болью"
       seals: [{ trait: tr.sociable, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [social, cruel]
       effects:
         - { kind: opinion, of: ch.aethelred_mucel, amount: 15, years: 10 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: -1, class: long, reason_ru: "В мою худшую ночь брат пировал" }
@@ -189,6 +200,7 @@
       label_ru: "Искать того, кто навёл порчу"
       hint_ru: "Подозрение падёт на кого-то из гостей"
       seals: [{ trait: tr.irascible, mode: in }, { trait: tr.doubter, mode: against }]
+      tags: [punish, faith.devout]
       effects:
         - { kind: opinion, of: ch.aethelred_mucel, amount: -15, years: 10 }
         - { kind: discord, amount: 15 }
@@ -221,6 +233,7 @@
       label_ru: "Заказать мессы по павшему королю"
       hint_ru: "Вера ободрит людей"
       seals: [{ trait: tr.devout, mode: in }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 20 }
         - { kind: discord, amount: -10 }
@@ -228,6 +241,7 @@
       label_ru: "Созвать элдорменов и готовить бурги"
       hint_ru: "Серебро на валы и стены"
       seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
+      tags: [duty]
       effects:
         - { kind: gold, amount: -30 }
         - { kind: garrison, county: capital, amount: 120 }
@@ -235,6 +249,7 @@
       label_ru: "Послать к данам узнать их цену"
       hint_ru: "Время купить можно; уважение — нет"
       seals: [{ trait: tr.sly, mode: in }, { trait: tr.bold, mode: against }]
+      tags: [deceive, war.avoid]
       effects:
         - { kind: prestige, amount: -15 }
         - { kind: gold, amount: 20 }
@@ -266,6 +281,7 @@
       hint_ru: "Тихо и по чести; войско станет меньше на отряд"
       as_history: true
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.meek, mode: in }]
+      tags: [mercy, forgive]
       effects:
         - { kind: piety, amount: 10 }
         - { kind: chronicle, text_ru: "Тело элдормена Этельвульфа тайно унесли в Мерсию", weight: 1 }
@@ -273,6 +289,7 @@
       label_ru: "Похоронить его здесь, перед всем войском"
       hint_ru: "Пример стойкости для живых"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.sociable, mode: in }]
+      tags: [pride, social]
       effects:
         - { kind: prestige, amount: 20 }
         - { kind: battle_edge, amount: 1, days: 30 }
@@ -280,6 +297,7 @@
       label_ru: "Не до мёртвых — готовить новую битву"
       hint_ru: "Время дорого; люди запомнят холодность"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
       effects:
         - { kind: battle_edge, amount: 1, days: 45 }
         - { kind: discord, amount: 10 }
@@ -321,6 +339,7 @@
       hint_ru: "Обет перед Богом — и брат один против гребня"
       as_history: true
       seals: [{ trait: tr.devout, mode: in, weight: big }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 30 }
         - { kind: battle_edge, amount: 1, days: 30 }
@@ -329,6 +348,7 @@
       label_ru: "Прервать мессу и вести людей самому"
       hint_ru: "Король в первом ряду; обет нарушен"
       seals: [{ trait: tr.bold, mode: in }, { trait: tr.devout, mode: against, weight: big }]
+      tags: [war.fight, faith.lax]
       effects:
         - { kind: battle_edge, amount: 2, days: 30 }
         - { kind: prestige, amount: 30 }
@@ -337,6 +357,7 @@
       label_ru: "Послать Альфреду слово: бить сейчас, вы следом"
       hint_ru: "Вера и дело — каждому своё"
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [truth, humble]
       effects:
         - { kind: battle_edge, amount: 2, days: 20 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "При Эшдауне брат доверил мне начать битву" }
@@ -371,6 +392,7 @@
       label_ru: "Похоронить его по чести воина"
       hint_ru: "Враг мёртв; честь остаётся"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.pitiless, mode: against }]
+      tags: [mercy]
       effects:
         - { kind: prestige, amount: 10 }
         - { kind: memory, holder: ch.halfdan, subject: player, valence: 1, class: long, reason_ru: "Король саксов не надругался над телом Багсека" }
@@ -378,6 +400,7 @@
       label_ru: "Оставить на поле — пусть видят бегущие"
       hint_ru: "Страх врага; ропот священников"
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [cruel, faith.lax]
       effects:
         - { kind: prestige, amount: 25 }
         - { kind: piety, amount: -15 }
@@ -386,6 +409,7 @@
       label_ru: "Возблагодарить Бога и раздать добычу людям"
       hint_ru: "Щедрость после победы держит войско"
       seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.devout, mode: in }]
+      tags: [give.gift, faith.devout]
       effects:
         - { kind: gold, amount: -30 }
         - { kind: piety, amount: 15 }
@@ -419,6 +443,7 @@
       hint_ru: "Уговор братьев; сыновья получат земли, не корону"
       as_history: true
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.sly, mode: against }]
+      tags: [truth]
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: 20 }
         - { kind: memory, holder: ch.alfred, subject: player, valence: 2, class: eternal, reason_ru: "У Свинбеорга мы с братом поклялись беречь детей друг друга" }
@@ -427,6 +452,7 @@
       label_ru: "Потребовать клятвы, что корона перейдёт к вашим сыновьям"
       hint_ru: "Брат может согласиться — или затаить обиду"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      tags: [pride]
       effects:
         - { kind: thread, with: ch.alfred, arc: brothers, tension: -20 }
         - { kind: hook, holder: player, over: ch.alfred, strength: weak, reason_ru: "Клятва у Свинбеорга о короне для моих сыновей" }
@@ -434,6 +460,7 @@
       label_ru: "Оставить всё на суд витана"
       hint_ru: "Ничья вина — и ничья забота"
       seals: [{ trait: tr.modest, mode: in }, { trait: tr.industrious, mode: against }]
+      tags: [humble, ease]
       effects:
         - { kind: prestige, amount: -10 }
         - { kind: discord, amount: -5 }
@@ -465,6 +492,7 @@
       label_ru: "Почтить его как мученика за народ"
       hint_ru: "Епископы и дальше пойдут с фирдом"
       seals: [{ trait: tr.devout, mode: in }, { trait: tr.bold, mode: in }]
+      tags: [faith.devout, war.fight]
       effects:
         - { kind: piety, amount: 20 }
         - { kind: chronicle, text_ru: "Епископ Хеахмунд пал при Меретуне", weight: 1 }
@@ -472,6 +500,7 @@
       label_ru: "Впредь не брать пастырей в строй"
       hint_ru: "Клир благодарен; войско чуть меньше"
       seals: [{ trait: tr.clement, mode: in }, { trait: tr.timid, mode: in }]
+      tags: [mercy, war.avoid]
       effects:
         - { kind: piety, amount: 10 }
         - { kind: prestige, amount: -5 }
@@ -479,6 +508,7 @@
       label_ru: "Поклясться отомстить войску за епископа"
       hint_ru: "Зарок мести — и долгая дорога"
       seals: [{ trait: tr.irascible, mode: in }, { trait: tr.meek, mode: against }]
+      tags: [punish]
       effects:
         - { kind: vow, vow: revenge }
         - { kind: prestige, amount: 15 }
@@ -516,6 +546,7 @@
       hint_ru: "Корона — брату, земли — сыновьям"
       as_history: true
       seals: [{ trait: tr.straight, mode: in }, { trait: tr.haughty, mode: against, weight: big }]
+      tags: [truth, humble]
       effects:
         - { kind: memory, holder: ch.alfred, subject: player, valence: 3, class: eternal, reason_ru: "Умирая, брат вручил мне королевство" }
         - { kind: chronicle, text_ru: "Этельред перед смертью отдал королевство брату Альфреду", weight: 3 }
@@ -523,6 +554,7 @@
       label_ru: "Просить витан хранить право сыновей"
       hint_ru: "Сыновья вспомнят; брату — горький осадок"
       seals: [{ trait: tr.haughty, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [pride, deceive]
       effects:
         - { kind: memory, holder: ch.aethelwold_aetheling, subject: player, valence: 2, class: eternal, reason_ru: "Отец до последнего вздоха помнил о нашем праве" }
         - { kind: memory, holder: ch.alfred, subject: player, valence: -1, class: long, reason_ru: "Брат в последний час усомнился во мне" }
@@ -530,6 +562,7 @@
       label_ru: "Исповедаться и оставить всё Богу"
       hint_ru: "Душа спокойна; спор остаётся живым"
       seals: [{ trait: tr.devout, mode: in }]
+      tags: [faith.devout]
       effects:
         - { kind: piety, amount: 40 }
         - { kind: discord, amount: -30 }

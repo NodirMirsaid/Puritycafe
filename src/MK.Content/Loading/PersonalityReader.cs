@@ -41,6 +41,18 @@ namespace MK.Content.Loading
 
         /// <summary>Episodes: numbers of role-play terms are in their scales (memory −3…+3, thread −100…+100, Разлад, Цельность…).</summary>
         public const string TermRanges = "VAL-R11";
+
+        /// <summary>
+        /// Episodes: the implementation contract of 18 §18 — deed tags (0–3, known), size, the ruler's voice <c>inner_ru</c> (≤ 12 words,
+        /// on a marked option), director fields (category, shape, situation; required for court «Вести»), a historical vow word.
+        /// </summary>
+        public const string Contract = "VAL-R12";
+
+        /// <summary>
+        /// The court pool as a whole (18 §8.1 п. 7–8): ≥ 1/3 of court «Вести» have an option «Только по нраву», every personality trait
+        /// owns at least one such option, «ask» shapes ≤ 40 %; a «Надрыв» offers two open ways and ways by trait (18 §4.2).
+        /// </summary>
+        public const string Pool = "VAL-R13";
     }
 
     /// <summary>
@@ -103,6 +115,7 @@ namespace MK.Content.Loading
                 TraitBasisRu = m.RequiredString("trait_basis_ru"),
                 InterpretationRu = m.RequiredString("interpretation_ru"),
                 HistoricalVowRu = m["historical_vow_ru"].AsString(),
+                HistoricalVow = m["historical_vow"].AsString(),
                 Relations = m["relations"].AsList(ReadRelation),
                 Claims = RecordReader.ReadClaims(m),
                 Review = RecordReader.ReadReview(m),
@@ -434,6 +447,16 @@ namespace MK.Content.Loading
                     }
                 }
 
+                if (p.HistoricalVow != null && (p.HistoricalVowRu == null || p.HistoricalVow == "historical" || !Contains(EventVocabulary.Vows, p.HistoricalVow)))
+                {
+                    Err(RoleplayCodes.Contract, "historical_vow '" + p.HistoricalVow + "' must be a vow word of 18 §4.4 (not 'historical') and comes with historical_vow_ru");
+                }
+
+                if (p.HistoricalVowRu != null && p.HistoricalVow == null)
+                {
+                    Err(RoleplayCodes.Contract, "historical_vow_ru needs historical_vow — the vow word the engine offers with the «Летопись» seal (18 §4.4, H-8)");
+                }
+
                 if (p.HistoricalVowRu != null && !HasClaim(p, "historical_vow_ru"))
                 {
                     Err(RoleplayCodes.Sourced, "historical_vow_ru needs a claim");
@@ -537,6 +560,19 @@ namespace MK.Content.Loading
             }
 
             return s.Length > 0;
+        }
+
+        private static bool Contains(IReadOnlyList<string> list, string v)
+        {
+            foreach (string x in list)
+            {
+                if (x == v)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }
