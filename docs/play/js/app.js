@@ -385,6 +385,7 @@ async function showWindow() {
   if (e.kind === 'event' && S.rp) {
     // S13R: Весть как окно разговора — портреты, реплика, печати нрава на каждом варианте (18 §11.3, §15.2)
     box.hidden = true; box.innerHTML = '';
+    box.dataset.kind = 'event';
     $('#scrim').hidden = !S.sheet;
     const page = await S.rp.openEvent(e.instance, { onDone: () => { S.rpEventPage = null; closeWindow(); } }).catch((err) => { console.error(err); return null; });
     if (!page) { showWindow(); return; }

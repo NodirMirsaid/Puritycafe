@@ -8,7 +8,7 @@ const VERDICT_CLASS = { yes: 'is-yes', unlikely: 'is-maybe', no: 'is-no', free: 
 const VERB = { gift: 'Одарить', praise: 'Похвалить', confide: 'Открыть душу', task: 'Дать поручение', appoint: 'Призвать в Думу', oath: 'Призвать к клятве',
   rebuke: 'Упрекнуть', banish: 'Удалить от двора', reconcile: 'Предложить мир', ask_help: 'Просить серебра', ask_help_army: 'Просить войска', matchmake: 'Сватать',
   'trait.straight': 'Сказать в лицо', 'trait.bold': 'Выехать на ловы', 'trait.devout': 'Стоять всенощную', 'trait.industrious': 'Объехать удел',
-  'sch.undermine': 'Начать замысел', 'sch.sway': 'Начать замысел', 'sch.find_secret': 'Начать замысел' };
+  'sch.undermine': 'Начать замысел', 'sch.sway': 'Начать замысел', 'sch.find_secret': 'Начать замысел', 'sch.befriend': 'Начать замысел' };
 
 function verdictPill(f) {
   if (!f) return h('span', { class: 'rp-verdict is-free' }, '…');
@@ -100,10 +100,11 @@ export function openConfirm(rp, { a, f, c, me, target }) {
   const verb = VERB[a.action] || a.labelRu;
   const go = h('button', { class: `mk-btn ${f.verdict === 'no' ? 'mk-btn--secondary' : 'mk-btn--primary'} mk-btn--block`, type: 'button' }, f.verdict === 'no' ? verb + ' всё равно' : verb);
   go.addEventListener('click', async () => {
-    const r = await api.submit({ kind: 'interact', action: a.action, target, arg, hook: useHook ? target : null });
+    const r = a.action.startsWith('sch.') ? await api.submit({ kind: 'start_scheme', scheme: a.action, target, third: null })
+      : await api.submit({ kind: 'interact', action: a.action, target, arg, hook: useHook ? target : null });
     if (r.status === 'rejected') { rp.toast(r.reason || 'Сейчас нельзя', 'bad'); return; }
     close();
-    rp.toast(f.verdict === 'no' ? 'Приказ отдан. Ответ придёт с гонцом' : 'Сделано: ' + a.labelRu.toLowerCase(), f.verdict === 'no' ? 'info' : 'good');
+    rp.toast(a.action.startsWith('sch.') ? 'Замысел начат: ' + a.labelRu.toLowerCase() + '. Он — в «Замыслах»' : f.verdict === 'no' ? 'Приказ отдан. Ответ придёт с гонцом' : 'Сделано: ' + a.labelRu.toLowerCase(), f.verdict === 'no' ? 'info' : 'good');
   });
   const body = h('section', { class: 'rp-sheet rp-conf mk-vellum', 'data-screen': 'S4-rp', 'aria-label': 'Подтверждение: ' + a.labelRu },
     h('span', { class: 'mk-bottomsheet__handle' }),

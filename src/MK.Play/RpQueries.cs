@@ -543,6 +543,12 @@ namespace MK.Play
             }
 
             World w = World;
+            if ((args.Str("action") ?? string.Empty).StartsWith("sch.", StringComparison.Ordinal))
+            {
+                FScheme(o, args.Str("action")!, Pid(args.Str("target")));
+                return;
+            }
+
             InteractionDef? d = Interactions.Find(args.Str("action") ?? string.Empty);
             InteractionForecast f = Interactions.Forecast(w, Player, d, Pid(args.Str("target")), args.Int("arg", 0), Pid(args.Str("hook")));
             o.Obj().Prop("action", args.Str("action")).Prop("verdict", VerdictUi(f.Verdict)).Prop("verdictRu", f.Blocked != null ? RpReasonRu(f.Blocked) : VerdictRu(VerdictUi(f.Verdict)))
@@ -646,6 +652,29 @@ namespace MK.Play
                     o.End();
                 }
 
+                if (GroupIds[g] == "secret")
+                {
+                    // Замыслы (команда 52): начинаются из «Действий» персонажа, вкладка «Тайное».
+                    foreach (int kind in PlayerSchemes)
+                    {
+                        if (!any)
+                        {
+                            o.Obj().Prop("id", GroupIds[g]).Prop("labelRu", "Замыслы").Key("actions").Arr();
+                            any = true;
+                        }
+
+                        string? why = SchemeSystem.CanStart(w, me, target, CharacterId.None, kind);
+                        o.Obj().Prop("action", "sch." + SchemeKinds.All[kind]).Prop("labelRu", SchemeKinds.NameRu[kind]).Prop("available", why == null)
+                            .Prop("costRu", SchemeSystem.Months[kind] + " мес.").Prop("verdict", "scheme").Prop("scheme", true);
+                        if (why != null)
+                        {
+                            o.Prop("whyRu", RpReasonRu(why));
+                        }
+
+                        o.End();
+                    }
+                }
+
                 if (any)
                 {
                     o.End().End();
@@ -653,6 +682,63 @@ namespace MK.Play
             }
 
             o.End().End();
+        }
+
+        private static readonly int[] PlayerSchemes = { SchemeKinds.Befriend, SchemeKinds.Sway, SchemeKinds.FindSecret };
+
+        /// <summary>Forecast of starting a scheme (S4 for a «Замысел»): chance, risk, months, the seal of the deed.</summary>
+        private void FScheme(JsonOut o, string action, CharacterId target)
+        {
+            World w = World;
+            CharacterId me = Player;
+            int kind = SchemeKinds.IndexOf(action);
+            string? why = SchemeSystem.CanStart(w, me, target, CharacterId.None, kind);
+            o.Obj().Prop("action", action);
+            if (why != null || kind < 0)
+            {
+                o.Prop("verdict", "no").Prop("verdictRu", RpReasonRu(why ?? "rp.unknown_kind")).Prop("blocked", why).Key("reasons").Arr().End().Key("marks").Arr().End().End();
+                return;
+            }
+
+            bool hostile = SchemeKinds.IsHostile(kind);
+            ref CharacterRow mr = ref w.Characters.Get(me);
+            ref CharacterRow tr = ref w.Characters.Get(target);
+            int skill = hostile ? mr.Intrigue : mr.Diplomacy;
+            int defence = tr.Intrigue + ((tr.Flags & CharacterFlags.Ruler) != 0 && tr.Liege.IsNone ? 10 : 0);
+            var probe = new SchemeRow { Owner = me, Target = target, Kind = (byte)kind, Power = (short)skill, Defence = (short)defence };
+            int chance = SchemeSystem.Chance(w, probe);
+            int risk = hostile ? Math.Max(5, Math.Min(80, 20 + defence - mr.Intrigue)) : 0;
+            string tName = Name(target);
+            o.Prop("verdict", "scheme").Prop("verdictRu", "Замысел · шанс ≈ " + chance + " %").Prop("chancePct", chance).Prop("riskPct", risk)
+                .Prop("months", (int)SchemeSystem.Months[kind]);
+            o.Key("reasons").Arr();
+            o.Obj().Prop("textRu", hostile ? "Ваша Тень " + mr.Intrigue + " против его Тени " + tr.Intrigue : "Ваше Слово " + mr.Diplomacy).Prop("v", 0).End();
+            o.Obj().Prop("textRu", "Срок ≈ " + SchemeSystem.Months[kind] + " мес.; на полпути — решение").Prop("v", 0).End();
+            if (hostile)
+            {
+                o.Obj().Prop("textRu", "Риск раскрытия ≈ " + risk + " %").Prop("v", -risk / 10).End();
+            }
+
+            o.End();
+            string? tag = hostile ? "deceive" : kind == SchemeKinds.Befriend ? "social" : null;
+            CostResult cost = ActCost.ForTags(w, me, tag != null ? ActTags.Of(tag) : 0UL, false, ActCost.DeedKind.Action);
+            o.Key("marks").Arr();
+            if (tag != null)
+            {
+                foreach (CostMark m in cost.Marks)
+                {
+                    Mark(o, m);
+                }
+            }
+
+            o.End();
+            if (tag != null)
+            {
+                CandlePreview(o, me, cost);
+            }
+
+            o.Prop("onSuccessRu", SchemeSuccessRu(kind, tName)).Prop("onFailRu", hostile ? "Раскроется — " + tName + " запомнит это надолго" : "Не выйдет — время потрачено");
+            o.Key("cost").Obj().End().End();
         }
 
         private int FirstCoping(CharacterId c)
