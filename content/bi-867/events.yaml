@@ -21,7 +21,7 @@
   default_option: c
   options:
     - id: a
-      tags: [duty]
+      tags: [duty, war.fight]
       label_ru: "Укрепить берега"
       hint_ru: "Гарнизон столицы крепче — осада дольше, набег злее теряет время"
       effects:
@@ -35,7 +35,7 @@
         - { kind: gold, amount: -30 }
         - { kind: opinion, of: ch.burgred, amount: 20, years: 10 }
     - id: c
-      tags: [ease]
+      tags: [war.avoid, ease]
       label_ru: "Это беда Нортумбрии"
       hint_ru: "Серебро цело, но и союзника не прибавится"
       effects:
@@ -80,7 +80,7 @@
         - { kind: gold, amount: -60 }
         - { kind: opinion, of: ch.burgred, amount: 15, years: 10 }
     - id: c
-      tags: [refuse.ask, pride]
+      tags: [refuse.ask, war.avoid]
       label_ru: "Отказать"
       hint_ru: "Своя земля дороже; Бургред запомнит отказ"
       effects:
@@ -209,7 +209,7 @@
   default_option: b
   options:
     - id: a
-      tags: [duty]
+      tags: [duty, war.fight]
       label_ru: "Выставить дозоры"
       hint_ru: "Гарнизон графства +100, люди спокойнее"
       effects:
@@ -217,7 +217,7 @@
         - { kind: garrison, county: scope, amount: 100 }
         - { kind: county_modifier, county: scope, modifier: control, amount: 1, months: 6 }
     - id: b
-      tags: [ease]
+      tags: [ease, war.avoid]
       label_ru: "Беречь серебро"
       hint_ru: "Деревни ропщут: Контроль графства падает"
       effects:
@@ -275,7 +275,7 @@
         - { kind: command, command: siege_assault }
         - { kind: prestige, amount: 10 }
     - id: b
-      tags: [mercy]
+      tags: [mercy, war.avoid]
       label_ru: "Ждать сдачи"
       hint_ru: "Медленнее, но люди целы"
       effects:

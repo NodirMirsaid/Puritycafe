@@ -49,8 +49,13 @@ export async function openAnnals(rp, { tab = 'annals' } = {}) {
   // Памятные дела: по одному развороту на правителя рода — прежние и нынешний (18 §11.4)
   const me = await api.query('rp.character', {});
   const rulers = [];
-  if (page && page.person) rulers.push(page.person);
+  for (const r of (page && page.rulers) || []) if (!rulers.some((x) => x.id === r.id)) rulers.push(r);
+  if (page && page.person && !rulers.some((r) => r.id === page.person.id)) rulers.push(page.person);
   if (me && me.person && !rulers.some((r) => r.id === me.person.id)) rulers.push(me.person);
+  // Страницы правителей: прежние (по Летописи) и нынешний; живой режим знает аргумент ruler, стенд — только нынешнего.
+  const pages = rp.mode === 'live' && rulers.length > 1
+    ? (await Promise.all(rulers.map((r) => api.query('rp.ruler_page', { ruler: r.id })))).filter((x) => x && !x.error)
+    : (page && !page.error ? [page] : []);
   const deeds = await Promise.all(rulers.map((r) => api.query('rp.memorable_deeds', { character: (r.id || '').split('@')[0] })));
   const deedsPage = h('div', { class: 'rp-book__page' }, h('h3', { class: 'rp-rulerpage__name' }, 'Памятные дела рода'),
     h('p', { class: 'rp-rulerpage__reign' }, 'Три дела каждого правителя — то, что род запомнит'),
@@ -69,7 +74,7 @@ export async function openAnnals(rp, { tab = 'annals' } = {}) {
     tab = k;
     tabs.replaceChildren(...TABS.map(([id, t]) => h('button', { class: `mk-tab${id === k ? ' is-active' : ''}`, type: 'button', role: 'tab', onclick: () => show(id) }, t)));
     if (k === 'annals') body.replaceChildren(annalsPage(annals));
-    else if (k === 'rulers') body.replaceChildren(page && !page.error ? rulerPage(page, rp) : h('p', { class: 'rp-note' }, 'Страница правителя появится, когда его правление окончится'));
+    else if (k === 'rulers') body.replaceChildren(...(pages.length ? pages.map((x) => rulerPage(x, rp)) : [h('p', { class: 'rp-note' }, 'Страница правителя появится, когда его правление окончится')]));
     else body.replaceChildren(deedsPage);
     mk.illuminate(body);
     body.scrollTop = 0;

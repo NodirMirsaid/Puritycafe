@@ -750,10 +750,47 @@ namespace MK.Play
                     continue;
                 }
 
-                o.Obj().Prop("id", s.Id).Prop("scheme", "sch." + SchemeKinds.All[s.Kind]).Prop("nameRu", SchemeKinds.NameRu[s.Kind]);
-                PersonProp(o, "target", s.Target);
+                bool hostile = SchemeKinds.IsHostile(s.Kind);
+                int chance = SchemeSystem.Chance(w, s);
+                string tName = Name(s.Target);
+                o.Obj().Prop("id", s.Id).Prop("scheme", "sch." + SchemeKinds.All[s.Kind]).Prop("nameRu", SchemeKinds.NameRu[s.Kind]).Prop("labelRu", SchemeKinds.NameRu[s.Kind])
+                    .Prop("kind", hostile ? "hostile" : "personal");
+                o.Key("target");
+                PersonEx(o, s.Target);
                 PersonProp(o, "third", s.Third);
-                o.Prop("chancePct", SchemeSystem.Chance(w, s)).Prop("riskPct", s.Risk).Prop("monthsLeft", Math.Max(0, s.Months - s.Elapsed)).Prop("decision", s.Midpoint == 1).End();
+                ref CharacterRow mr = ref w.Characters.Get(me);
+                ref CharacterRow tr = ref w.Characters.Get(s.Target);
+                string skill = s.Kind == SchemeKinds.Befriend ? "Слово " + mr.Diplomacy + " · расположение " + RoleplayOpinion.Total(w, s.Target, me)
+                    : hostile ? "Тень " + mr.Intrigue + " против Тени " + tr.Intrigue : "Слово " + mr.Diplomacy;
+                o.Prop("skillRu", skill).Prop("chancePct", chance);
+                if (hostile)
+                {
+                    o.Prop("riskPct", (int)s.Risk);
+                }
+                else
+                {
+                    o.Key("riskPct").Null();
+                }
+
+                o.Prop("months", Math.Max((int)s.Months, (int)s.Elapsed)).Prop("monthsLeft", Math.Max(0, s.Months - s.Elapsed)).Prop("decision", s.Midpoint == 1);
+                string? tag = hostile ? "deceive" : s.Kind == SchemeKinds.Befriend ? "social" : null;
+                o.Key("mark");
+                if (tag != null)
+                {
+                    FirstMark(o, ActCost.ForTags(w, me, ActTags.Of(tag), false, ActCost.DeedKind.Action));
+                }
+                else
+                {
+                    o.Null();
+                }
+
+                o.Prop("onSuccessRu", SchemeSuccessRu(s.Kind, tName)).Prop("onFailRu", hostile ? "Раскроется — " + tName + " запомнит это надолго" : null);
+                o.Key("choices").Arr();
+                o.Obj().Prop("choice", "hasten").Prop("labelRu", "Ускорить").Prop("effRu", "−3 мес., риск +15").End();
+                o.Obj().Prop("choice", "wait").Prop("labelRu", "Выждать").Prop("effRu", "всё как есть").End();
+                o.Obj().Prop("choice", "lie_low").Prop("labelRu", "Затаиться").Prop("effRu", "+3 мес., риск −15").End();
+                o.Obj().Prop("choice", "abandon").Prop("labelRu", "Бросить").Prop("effRu", "без последствий").End();
+                o.End().End();
             }
 
             o.End();
@@ -771,12 +808,58 @@ namespace MK.Play
                     continue;
                 }
 
-                o.Obj().Prop("id", s.Id).Prop("scheme", "sch." + SchemeKinds.All[s.Kind]).Prop("ownerKnown", known);
+                int pct = s.Months > 0 ? Math.Min(100, s.Elapsed * 100 / s.Months) : 30;
+                o.Obj().Prop("id", s.Id).Prop("scheme", "sch." + SchemeKinds.All[s.Kind]).Prop("labelRu", SchemeKinds.NameRu[s.Kind]).Prop("ownerKnown", known);
                 PersonProp(o, "owner", known ? s.Owner : CharacterId.None);
-                o.Prop("strengthRu", s.Elapsed * 3 >= s.Months * 2 ? "близок к цели" : s.Elapsed * 3 >= s.Months ? "набирает силу" : "едва начат").End();
+                o.Key("suspect");
+                if (known)
+                {
+                    PersonEx(o, s.Owner);
+                }
+                else
+                {
+                    o.Null();
+                }
+
+                o.Prop("whyRu", known ? "Тайна сговора в ваших руках" : "Соглядатаи слышат шёпот при дворе")
+                    .Prop("targetRu", "Цель — вы")
+                    .Prop("progressPct", pct)
+                    .Prop("strengthRu", s.Elapsed * 3 >= s.Months * 2 ? "близок к цели" : s.Elapsed * 3 >= s.Months ? "набирает силу" : "едва начат").End();
             }
 
             o.End().End();
+        }
+
+        private static string SchemeSuccessRu(int kind, string target) => kind switch
+        {
+            SchemeKinds.Sway => target + " станет к вам теплее",
+            SchemeKinds.Befriend => "Нить «Друг» с " + target + ": расположение и свеча легче",
+            SchemeKinds.Match => "Сватовство состоится",
+            SchemeKinds.Undermine => "Двор охладеет к " + target,
+            SchemeKinds.FindSecret => "Одна из тайн " + target + " — ваша (если она есть)",
+            SchemeKinds.Conspiracy => "Сговор созреет",
+            _ => target + " не переживёт замысла",
+        };
+
+        private void FirstMark(JsonOut o, CostResult cost)
+        {
+            CostMark? pick = null;
+            foreach (CostMark m in cost.Marks)
+            {
+                if (pick == null || (m.Against && !pick.Value.Against))
+                {
+                    pick = m;
+                }
+            }
+
+            if (pick == null)
+            {
+                o.Null();
+            }
+            else
+            {
+                Mark(o, pick.Value);
+            }
         }
 
         private bool KnowsOfScheme(SchemeRow s, CharacterId me)
@@ -804,11 +887,27 @@ namespace MK.Play
                     continue;
                 }
 
+                string who = Name(s.About);
                 o.Obj().Prop("id", s.Id);
-                PersonProp(o, "about", s.About);
+                o.Key("about");
+                PersonEx(o, s.About);
                 o.Prop("secret", SecretKinds.All[s.Kind]).Prop("labelRu", SecretKinds.NameRu[s.Kind])
-                    .Prop("severity", s.Severity >= 3 ? "heavy" : s.Severity >= 2 ? "middle" : "light").Prop("decided", s.Decision != 0)
-                    .Prop("inYourAnnalsRu", s.About == me ? "в вашей летописи" : null).End();
+                    .Prop("severity", s.Severity >= 2 ? "heavy" : "medium").Prop("severityRu", s.Severity >= 2 ? "тяжкая" : "средняя").Prop("decided", s.Decision != 0)
+                    .Prop("decisionRu", s.Decision == Secrets.Hold ? "Держите в руке: Узда или Услуга над " + who : s.Decision == Secrets.Keep ? "Сохранили тайну: " + who + " благодарен" : s.Decision != 0 ? "Разглашено" : null)
+                    .Prop("inYourAnnalsRu", "в летописи этой партии").Prop("howRu", "Узнали в " + s.Created.Year.ToString(System.Globalization.CultureInfo.InvariantCulture) + " году");
+                o.Key("choices").Arr();
+                string[] choice = { "hold", "reveal", "keep" };
+                string[] label = { "Держать в руке", "Разгласить", "Сохранить" };
+                string[] tag = { "deceive", "truth", "mercy" };
+                string[] eff = { (s.Severity >= 2 ? "Узда" : "Услуга") + " над " + who, "Тайна станет известна всем", who + " будет благодарен" };
+                for (int i = 0; i < 3; i++)
+                {
+                    o.Obj().Prop("choice", choice[i]).Prop("labelRu", label[i]).Prop("effRu", eff[i]).Key("mark");
+                    FirstMark(o, ActCost.ForTags(w, me, ActTags.Of(tag[i]), false, ActCost.DeedKind.Action));
+                    o.End();
+                }
+
+                o.End().End();
             }
 
             o.End();
@@ -867,7 +966,7 @@ namespace MK.Play
                 + (inst.Expires.Days > w.Date.Days ? " · ответ за " + (inst.Expires.Days - w.Date.Days) + " дн." : string.Empty);
             o.Obj().Prop("instance", instance).Prop("eventId", d.Id).Prop("historical", d.Historical).Prop("titleRu", Fill(d.TitleRu, actors, Name)).Prop("textRu", Fill(d.TextRu, actors, Name))
                 .Prop("kickerRu", kicker).Prop("daysLeft", Math.Max(0, inst.Expires.Days - w.Date.Days)).Prop("defaultOption", d.DefaultOption).Prop("situation", d.Situation);
-            if (actors.Count > 0)
+            if (actors.Count > 0 && !string.IsNullOrEmpty(d.Situation))
             {
                 o.Prop("replyRu", ReplyRu(d.Situation, mainOpinion, mainFemale)).Prop("replyKindRu", "игровая реплика");
             }
@@ -882,7 +981,7 @@ namespace MK.Play
                 var reasons = new List<OpinionReason>();
                 RoleplayOpinion.Explain(w, c, me, reasons);
                 reasons.Sort((x, y) => Math.Abs(y.Amount).CompareTo(Math.Abs(x.Amount)) != 0 ? Math.Abs(y.Amount).CompareTo(Math.Abs(x.Amount)) : string.CompareOrdinal(x.TextRu, y.TextRu));
-                o.Prop("labelRu", RoleRu(role, female) ?? RankRu(c)).Prop("opinion", op).Prop("zone", ZoneUi(op)).Prop("zoneRu", ZoneUiRu(op))
+                o.Prop("labelRu", role == null || role == "ealdorman" || role == "vassal" || role == "guest" ? RankRu(c) : RoleRu(role, female) ?? RankRu(c)).Prop("opinion", op).Prop("zone", ZoneUi(op)).Prop("zoneRu", ZoneUiRu(op))
                     .Prop("topRu", reasons.Count > 0 ? reasons[0].TextRu : null).End();
             }
 
@@ -976,8 +1075,12 @@ namespace MK.Play
             World w = World;
             CharacterId me = Player;
             RpReign reign = w.Roleplay.Reign;
+            CharacterId pre = reign.Predecessor;
+            ref CharacterRow r = ref w.Characters.Get(me);
+            InnerRow? inner = w.Roleplay.InnerOf(me);
             o.Obj();
-            PersonProp(o, "person", me);
+            o.Key("person");
+            PersonEx(o, me);
             o.Key("traits").Arr();
             PersonalityRow? p = w.Roleplay.PersonalityOf(me);
             for (int s = 0; p != null && s < 3; s++)
@@ -990,48 +1093,139 @@ namespace MK.Play
 
             o.End();
             PersonalityDef? def = w.RpContent.Find(KeyOf(me));
-            o.Prop("interpretationRu", def?.InterpretationRu ?? "Нравы — интерпретация составителей");
-            PersonProp(o, "predecessor", reign.Predecessor);
-            o.Key("court").Arr();
-            int inheritedMem = 0;
+            o.Prop("interpretationRu", def?.InterpretationRu ?? "Нравы человека этой партии — их сложила игра, а не летопись");
+            o.Key("predecessor");
+            if (!pre.IsNone && w.Characters.Contains(pre))
+            {
+                PersonEx(o, pre);
+                GameDate died = w.Characters.Get(pre).Death;
+                o.Prop("dateRu", died.Days > 0 ? Seasons[died.Month - 1] + " " + died.Year.ToString(System.Globalization.CultureInfo.InvariantCulture) : null);
+            }
+            else
+            {
+                o.Null();
+            }
+
+            o.Prop("ailment", inner?.Ailment ?? false);
+            Candle(o, "candle", inner?.Stress ?? 0);
+            int integ = inner?.Integrity ?? 50;
+            o.Key("integrity").Obj().Prop("value", integ).Prop("level", Rp.IntegrityLevel(integ)).Prop("labelRu", Rp.IntegrityLabelRu(integ)).End();
+            o.Key("skills").Obj().Prop("diplomacy", r.Diplomacy).Prop("martial", r.Martial).Prop("stewardship", r.Stewardship)
+                .Prop("intrigue", r.Intrigue).Prop("learning", r.Learning).End();
+
+            // «Что вы помните»: Зарубки нового правителя о предшественнике (и обратные — что предшественник помнил о нём).
+            var mine = new List<MemoryRow>();
+            foreach (MemoryRow m in w.Roleplay.Memories)
+            {
+                if (!pre.IsNone && ((m.Holder == me && m.Subject == pre) || (m.Holder == pre && m.Subject == me)))
+                {
+                    mine.Add(m);
+                }
+            }
+
+            mine.Sort((x, y) => x.Date.Days != y.Date.Days ? y.Date.Days.CompareTo(x.Date.Days) : x.Kind.CompareTo(y.Kind));
+            o.Key("remember").Arr();
+            for (int i = 0; i < mine.Count && i < 4; i++)
+            {
+                MemoryRow m = mine[i];
+                string text = Rp.MemoryText(m);
+                if (m.Holder == pre)
+                {
+                    text = Name(pre) + " помнил: " + text;
+                }
+
+                o.Obj().Prop("dateRu", m.Date.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)).Prop("textRu", text).Prop("valence", (int)m.Valence).End();
+            }
+
+            o.End();
+            if (!pre.IsNone)
+            {
+                o.Prop("lastWordsRu", LastWordsRu(pre, me));
+            }
+
+            // «Кто рядом»: семья и Нити нового правителя.
+            RpCircle circle = RpCircle.Of(w, me);
+            var near = new List<CharacterId>();
+            foreach (CharacterId c in circle.House)
+            {
+                if (near.Count < 5 && c != me && c != pre && Rp.Living(w, c))
+                {
+                    near.Add(c);
+                }
+            }
+
+            foreach (BondRow bd in w.Roleplay.Bonds)
+            {
+                CharacterId other = bd.A == me ? bd.B : bd.B == me ? bd.A : CharacterId.None;
+                if (near.Count < 6 && !other.IsNone && !near.Contains(other) && Rp.Living(w, other))
+                {
+                    near.Add(other);
+                }
+            }
+
+            o.Key("near").Arr();
+            foreach (CharacterId c in near)
+            {
+                int op = RoleplayOpinion.Total(w, c, me);
+                o.Obj().Key("person");
+                PersonEx(o, c);
+                o.Prop("labelRu", RankRu(c)).Prop("warmthRu", ZoneUiRu(op)).End();
+            }
+
+            o.End();
+
+            // «Что о вас думают»: двор по зонам и самая частая Зарубка.
+            int devoted = 0, neutral = 0, hostile = 0, inheritedMem = 0;
+            var counts = new Dictionary<int, int>();
+            foreach (CharacterId c in circle.All())
+            {
+                int op = RoleplayOpinion.Total(w, c, me);
+                if (op > 10)
+                {
+                    devoted++;
+                }
+                else if (op < -10)
+                {
+                    hostile++;
+                }
+                else
+                {
+                    neutral++;
+                }
+            }
+
             foreach (MemoryRow m in w.Roleplay.Memories)
             {
                 if (m.Subject == me && m.Inherited)
                 {
                     inheritedMem++;
+                    int k = m.Kind;
+                    counts[k] = counts.TryGetValue(k, out int v) ? v + 1 : 1;
                 }
             }
 
-            int n = 0;
-            if (!reign.Predecessor.IsNone)
+            int bestKind = -1, bestN = 0, worstKind = -1, worstN = 0;
+            var kinds = new List<int>(counts.Keys);
+            kinds.Sort();
+            foreach (int k in kinds)
             {
-                foreach (CharacterId c in RpCircle.Of(w, me).All())
+                int val = k < MemoryKinds.All.Length ? MemoryKinds.All[k].Valence : 0;
+                if (val > 0 && counts[k] > bestN)
                 {
-                    if (n >= 7)
-                    {
-                        break;
-                    }
-
-                    int sum = 0;
-                    foreach (MemoryRow m in w.Roleplay.Memories)
-                    {
-                        if (m.Holder == c && m.Subject == me && m.Inherited)
-                        {
-                            sum += m.Valence;
-                        }
-                    }
-
-                    if (sum != 0)
-                    {
-                        o.Obj();
-                        PersonProp(o, "person", c);
-                        o.Prop("memoryOfPredecessorRu", "Помнит прежнего: " + (sum > 0 ? "+" : "−") + Math.Abs(sum)).End();
-                        n++;
-                    }
+                    bestKind = k;
+                    bestN = counts[k];
+                }
+                else if (val < 0 && counts[k] > worstN)
+                {
+                    worstKind = k;
+                    worstN = counts[k];
                 }
             }
 
-            o.End();
+            string yr = (pre.IsNone ? w.Date.Year : w.Characters.Get(pre).Death.Year).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            o.Key("court").Obj().Prop("devoted", devoted).Prop("neutral", neutral).Prop("hostile", hostile)
+                .Prop("memoryRu", bestKind >= 0 ? MemoryKinds.All[bestKind].TextRu.Replace("{год}", yr) : null).Prop("memoryCount", bestN)
+                .Prop("shadowRu", worstKind >= 0 ? MemoryKinds.All[worstKind].TextRu.Replace("{год}", yr) : null).Prop("shadowCount", worstN).End();
             int bonds = 0;
             foreach (BondRow b in w.Roleplay.Bonds)
             {
@@ -1043,8 +1237,30 @@ namespace MK.Play
 
             o.Key("inherited").Obj().Prop("memories", inheritedMem).Prop("bonds", bonds).End();
             VowRow? vr = w.Roleplay.VowOf(me);
-            o.Prop("vowOffer", !reign.VowChosen && (vr == null || vr.State != VowState.Active) && VowSystem.Offer(w, me).Count > 0).Prop("reign", reign.Number);
+            o.Prop("vowOffer", !reign.VowChosen && (vr == null || vr.State != VowState.Active) && VowSystem.Offer(w, me).Count > 0).Prop("reign", reign.Number)
+                .Prop("dateRu", (pre.IsNone || w.Characters.Get(pre).Death.Days <= 0 ? w.Date : w.Characters.Get(pre).Death).Year.ToString(System.Globalization.CultureInfo.InvariantCulture));
             o.End();
+        }
+
+        private static string YearsWordRu(int n)
+        {
+            int a = Math.Abs(n) % 100, b = a % 10;
+            return a > 10 && a < 20 ? "лет" : b == 1 ? "год" : b >= 2 && b <= 4 ? "года" : "лет";
+        }
+
+        /// <summary>Last words of the predecessor to the heir — [ИГРА] lines by their opinion, never a quotation.</summary>
+        private string LastWordsRu(CharacterId pre, CharacterId heir)
+        {
+            int op = RoleplayOpinion.Total(World, pre, heir);
+            VowRow? vr = World.Roleplay.VowOf(pre);
+            if (vr != null && vr.State == VowState.Active)
+            {
+                return "Я не довёл начатого. Доведи ты — или откажись честно.";
+            }
+
+            return op > 30 ? "Держи их вместе. Ты справишься лучше меня."
+                : op < -10 ? "Не мне тебя учить. Но помни: корона тяжелее, чем кажется."
+                : "Береги землю и людей. Остальное приложится.";
         }
 
         // ------------------------------------------------------------------ rp.annals, rp.ruler_page, deeds (S24)
@@ -1114,7 +1330,33 @@ namespace MK.Play
             }
 
             o.Obj();
-            PersonProp(o, "person", ruler);
+            o.Key("person");
+            PersonEx(o, ruler);
+            ref CharacterRow rr = ref w.Characters.Get(ruler);
+            bool alive = Rp.Living(w, ruler);
+            int age = ((alive ? w.Date : rr.Death).Days - rr.Birth.Days) / 365;
+            InnerRow? inner = w.Roleplay.InnerOf(ruler);
+            int integ = inner?.Integrity ?? 50;
+            o.Key("integrity").Obj().Prop("value", integ).Prop("level", Rp.IntegrityLevel(integ)).Prop("labelRu", Rp.IntegrityLabelRu(integ)).End();
+            o.Prop("nameLineRu", Name(ruler) + (rr.PrimaryTitle.IsNone ? string.Empty : ", " + RankRu(ruler)))
+                .Prop("yearsRu", alive ? "правит, " + age + " " + YearsWordRu(age) : "прожил " + age + " " + YearsWordRu(age));
+            if (!alive && w.Roleplay.Reign.Predecessor == ruler && w.Characters.Contains(Player))
+            {
+                o.Prop("lastWordsRu", LastWordsRu(ruler, Player)).Prop("lastWordsKind", "игровая реплика");
+            }
+
+            o.Key("rulers").Arr();
+            var seen = new List<CharacterId>();
+            foreach (AnnalLine l in w.RpLog.Annals)
+            {
+                if (!l.Ruler.IsNone && !seen.Contains(l.Ruler) && w.Characters.Contains(l.Ruler))
+                {
+                    seen.Add(l.Ruler);
+                    PersonEx(o, l.Ruler);
+                }
+            }
+
+            o.End();
             o.Prop("reignRu", first == int.MaxValue ? null : first + "–" + (Rp.Living(w, ruler) && ruler == Player ? "…" : last.ToString(System.Globalization.CultureInfo.InvariantCulture)))
                 .Prop("bynameRu", Discord.BynameRu(w, ruler));
             o.Key("traits").Arr();
@@ -1132,7 +1374,16 @@ namespace MK.Play
             VowDef? vd = vr != null ? VowCatalog.Find(vr.Vow) : null;
             if (vd != null)
             {
-                o.Key("vow").Obj().Prop("id", "vow." + vd.Id).Prop("state", vr!.State.ToString().ToLowerInvariant()).End();
+                int done = 0;
+                for (int i = 0; i < vd.MilestonesRu.Length; i++)
+                {
+                    done += (vr!.Milestones & (1 << i)) != 0 ? 1 : 0;
+                }
+
+                string st = vr!.State.ToString().ToLowerInvariant();
+                o.Key("vow").Obj().Prop("id", "vow." + vd.Id).Prop("nameRu", vd.NameRu).Prop("state", st)
+                    .Prop("stateRu", st == "done" || st == "fulfilled" ? "исполнен" : st == "abandoned" ? "оставлен" : st == "fate" ? "прерван судьбой" : "в пути")
+                    .Prop("done", done).Prop("of", vd.MilestonesRu.Length).End();
             }
             else
             {

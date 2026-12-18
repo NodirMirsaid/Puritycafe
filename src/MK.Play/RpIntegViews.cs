@@ -115,9 +115,14 @@ namespace MK.Play
             World w = World;
             ref CharacterRow r = ref w.Characters.Get(c);
             bool female = (r.Flags & CharacterFlags.Female) != 0;
-            if (!r.PrimaryTitle.IsNone)
+            if (!r.PrimaryTitle.IsNone && w.Titles.Contains(r.PrimaryTitle))
             {
-                return TitleName(r.PrimaryTitle);
+                TitleTier tier = w.Titles.Get(r.PrimaryTitle).Tier;
+                string who = (r.Flags & CharacterFlags.Clergy) != 0 ? (female ? "аббатиса" : "епископ")
+                    : tier >= TitleTier.Kingdom ? (female ? "королева" : "король")
+                    : tier == TitleTier.Duchy ? (female ? "госпожа" : "элдормен")
+                    : (female ? "госпожа" : "тэн");
+                return who + " · " + TitleName(r.PrimaryTitle);
             }
 
             CharacterId me = Player;
@@ -301,7 +306,7 @@ namespace MK.Play
                             Add(RpEvents.Resolve(w, t.Ref("with"), owner, bound));
                             break;
                         case "opinion":
-                            Add(t.Character != 0 ? EventEngine.ByKey(w, t.Character) : inst.Other);
+                            Add(t.Character != 0 ? EventEngine.ByKey(w, t.Character) : t.Str("of") != null ? RpEvents.Resolve(w, t.Ref("of"), owner, bound) : inst.Other);
                             break;
                         case "join_war":
                             Add(EventEngine.ByKey(w, t.Character));
@@ -417,11 +422,28 @@ namespace MK.Play
                     continue;
                 }
 
+                if (t.Kind == "opinion")
+                {
+                    // The badge of the play stream names «противник» when the person is an actor of the episode: resolve it.
+                    CharacterId of = t.Character != 0 ? EventEngine.ByKey(World, t.Character)
+                        : t.Str("of") != null ? RpEvents.Resolve(World, t.Ref("of"), inst.Owner, RpEvents.ActorsOf(World, inst.Id)) : inst.Other;
+                    string who = of.IsNone || !World.Characters.Contains(of) ? "собеседник" : Name(of);
+                    b = new EffectBadge("opinion", (t.A > 0 ? "+" : t.A < 0 ? "−" : string.Empty) + Math.Abs(t.A).ToString(CultureInfo.InvariantCulture)
+                        + " расположения: " + who + " (" + YearsRu(t.B) + ")");
+                }
+
                 bool good = !b.TextRu.StartsWith("−", StringComparison.Ordinal) && !b.TextRu.StartsWith("-", StringComparison.Ordinal);
                 o.Obj().Prop("icon", BadgeIconUi(b.Icon)).Prop("textRu", b.TextRu).Prop("good", good).End();
             }
 
             o.End();
+        }
+
+        private static string YearsRu(int n)
+        {
+            int a = Math.Abs(n) % 100, b = a % 10;
+            string w = a > 10 && a < 20 ? "лет" : b == 1 ? "год" : b >= 2 && b <= 4 ? "года" : "лет";
+            return n.ToString(CultureInfo.InvariantCulture) + " " + w;
         }
 
         private static string BadgeIconUi(string icon) => icon switch
