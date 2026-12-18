@@ -151,7 +151,11 @@ export function pushLayer(el, { kind = 'sheet', onClose, scrim = true, name } = 
   const closeFn = () => closeLayer(wrap);
   if (scrim) {
     const s = h('div', { class: 'rp-scrim' });
-    if (kind !== 'screen' && kind !== 'window') s.addEventListener('click', closeFn);
+    // Тап мимо закрывает слой, только если палец и опустился на подложку: отпускание долгого нажатия, которое открыло
+    // поповер (вариант Вести, нрав), приходит кликом уже на подложку и иначе сразу закрывало подсказку.
+    let armed = false;
+    s.addEventListener('pointerdown', () => { armed = true; });
+    if (kind !== 'screen' && kind !== 'window') s.addEventListener('click', () => { if (armed) closeFn(); armed = false; });
     wrap.append(s);
   }
   wrap.append(el);
