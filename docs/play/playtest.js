@@ -650,6 +650,12 @@ async function handleScreen(P, adv) {
     case 'armies': {
       await P.shot('sheet-armies');
       if (/знам/i.test(adv) && (await P.tap('#sheet-body [data-act=raise]', 'Войско: созвать знамёна'))) { P.mark('AC-P-05', true, 'созыв знамён по «Совету»'); await P.closeSheet(); return true; }
+      if (/мир/i.test(adv)) {
+        // «Мир можно купить» открыл список войск, а не войну: игрок ищет войну в списке
+        P.note('«Совет» «Мир можно купить» → «Сделать» открывает лист «Войско», а не лист войны (S8): мир ищешь сам');
+        const w = await P.find('#sheet-body .list [data-sheet=war]');
+        if (w) { await P.tapHandle(w, 'Войско: открыть войну'); P.wantPeace = true; const ok = await peaceFlow(P, adv); P.wantPeace = false; return ok; }
+      }
       if (await P.tap('#sheet-body [data-act=raid]', 'Войско: набег')) return handleScreen(P, adv);
       const link = await P.find('#sheet-body .list [data-sheet=army]');
       if (link) { await P.tapHandle(link, 'Войско: открыть войско'); return armyFlow(P, { advice: adv }); }
@@ -865,6 +871,23 @@ async function session(browser, url, seed, opts = {}) {
       await peaceFlow(P, 'мир');
       P.wantPeace = false;
     }],
+    [16, 'chronicle', async () => {
+      await P.tap('.belt [data-sheet=chronicle]', 'пояс: Летопись'); await sleep(1200);
+      await P.shot('s17-chronicle');
+      P.facts.chronicle = (await P.text('#sheet-body')).replace(/\s+/g, ' ').slice(0, 400);
+      await P.closeSheet();
+    }],
+    [17, 'warsheet', async () => {
+      if (!(await P.look()).atWar) return;
+      await P.tap('.belt [data-sheet=armies]', 'пояс: Войско'); await sleep(800);
+      const w = await P.find('#sheet-body .list [data-sheet=war]');
+      if (!w) { await P.closeSheet(); return; }
+      await P.tapHandle(w, 'Войско: открыть войну'); await sleep(900);
+      const t = await P.text('#sheet-body');
+      P.wantPeace = /перевес −/.test(t) && !(P.done['AC-P-13'] && P.done['AC-P-13'].ok);
+      await peaceFlow(P, P.wantPeace ? 'мир' : '');
+      P.wantPeace = false;
+    }],
     [12.5, 'gwent', async () => {
       // «Как напасть?» на валлийского соседа (V-12): притязание, потом — война и осада, если сами не дошли до осады
       if (!(await tapCountyOnMap(P, 'cty.gwent', 'карта: Гвент'))) { P.note('Гвент не найден на карте'); return; }
@@ -874,7 +897,7 @@ async function session(browser, url, seed, opts = {}) {
       await P.shot('s2-how-to-attack');
       const t = await P.text('#sheet-body');
       P.facts.howToAttack = t.replace(/\s+/g, ' ').slice(0, 300);
-      if (await P.tap('#sheet-body [data-act=declare]', 'S2: объявить войну')) { P.mark('V-12', true, 'война объявлена из «Как напасть?»'); }
+      if (await P.tap('#sheet-body [data-act=declare]', 'S2: объявить войну')) { P.gwentWar = true; P.mark('V-12', true, 'война объявлена из «Как напасть?»'); }
       else if (await P.tap('#sheet-body [data-act=claim]', 'S2: готовить притязание')) { P.claimAt = P.min(); P.note('Объявить войну Гвенту сразу нельзя — сначала притязание: ' + (/Готовить притязание[^\n]*/.exec(t) || [''])[0]); }
       await P.closeSheet();
     }],
@@ -910,6 +933,36 @@ async function session(browser, url, seed, opts = {}) {
       if (await tapCountyOnMap(P, 'cty.gwent', 'карта: Гвент')) {
         await sleep(700); await P.tap('#sheet-tabs [data-tab=war]', 'S2: Как напасть?'); await sleep(600);
         if (await P.tap('#sheet-body [data-act=declare]', 'S2: объявить войну Гвенту')) { P.gwentWar = true; P.mark('V-12', true, 'война Гвенту за ' + 'притязание; объявлена из «Как напасть?»'); }
+        await P.closeSheet();
+      }
+      continue;
+    }
+    // своя война за Гвент: созвать знамёна и осадить (как сделал бы игрок, объявивший войну)
+    if (P.gwentWar && !P.gwentSieged && Date.now() - (P.gwentTry || 0) > 20000) {
+      P.gwentTry = Date.now();
+      await P.tap('.belt [data-sheet=armies]', 'пояс: Войско'); await sleep(800);
+      if (await P.tap('#sheet-body [data-act=raise]', 'Войско: созвать знамёна')) { P.mark('AC-P-05', true, 'созыв знамён на войну за Гвент'); await P.closeSheet(); continue; }
+      const links = await P.page.$$('#sheet-body .list [data-sheet=army]');
+      if (links.length) {
+        await P.tapHandle(links[0], 'Войско: открыть войско'); await sleep(800);
+        const h = await P.findByText('#sheet-body [data-act=siege-at]', /Гвент|Монмут/) || await P.find('#sheet-body [data-act=siege-at]');
+        if (h) { await P.tapHandle(h, 'S7: осадить Гвент'); P.gwentSieged = true; P.mark('AC-P-08-order', true, 'приказ осадить Гвент'); }
+      }
+      await P.closeSheet();
+      continue;
+    }
+    if (P.facts.firstOwnSiege && !P.s11Shot) {
+      P.s11Shot = true;
+      if (await tapCountyOnMap(P, P.facts.firstOwnSiege.id, 'карта: графство в осаде')) {
+        await sleep(700);
+        if ((await P.look()).sheet === 'army') { await P.tap('#sheet-body [data-sheet=county]', 'S7: графство'); await sleep(700); }
+        await P.tap('#sheet-tabs [data-tab=war]', 'S2: войска', false); await sleep(600);
+        if (await P.tap('#sheet-body [data-act=open][data-sheet=siege]', 'S2: открыть осаду')) {
+          await sleep(900);
+          const t = await P.text('#sheet-body');
+          await P.shot('s11-siege');
+          P.mark('AC-P-08-sheet', /Падёт|дн\./.test(t), 'S11: ' + t.replace(/\s+/g, ' ').slice(0, 160));
+        }
         await P.closeSheet();
       }
       continue;
