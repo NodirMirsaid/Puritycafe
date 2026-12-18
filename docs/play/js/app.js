@@ -774,7 +774,7 @@ export const ACT = {
   async 'burh-go'(d) { const v = Number($('#burh-hides').value); if (await submit({ kind: 'set_burh_hides', holding: d.holding, hides: v }, 'Роспись бурга утверждена: ' + num(v) + ' гайд')) { closeWindow(); refreshSheet(); } },
   async appoint(d) {
     const sel = $('#seat-' + d.seat); if (!sel || !sel.value) return;
-    if (await submit({ kind: 'appoint_council', seat: d.seat, character: sel.value }, 'Место в Думе занято')) refreshSheet();
+    if (await submit({ kind: 'appoint_council', seat: d.seat, character: sel.value }, 'Место в витане занято')) refreshSheet();
   },
   async task(d) {
     const sel = $('#task-' + d.seat); const cty = $('#tcty-' + d.seat);

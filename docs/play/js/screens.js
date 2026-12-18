@@ -155,10 +155,10 @@ export const SHEETS = {
     return { title: h.nameRu, sub: (KIND_RU[h.kind] || h.kind) + ' · налог ' + dec(h.tax, 2) + ' зол./мес', body };
   },
 
-  // ── S6 Держава: Казна · Титулы · Дума · Законы ──
+  // ── S6 Держава: Казна · Титулы · Витан · Законы ──
   async realm(target, tab, cur) {
     tab = tab || target || 'treasury';
-    const tabs = [['treasury', 'Казна'], ['titles', 'Титулы'], ['council', 'Дума'], ['laws', 'Законы']];
+    const tabs = [['treasury', 'Казна'], ['titles', 'Титулы'], ['council', 'Витан'], ['laws', 'Законы']];
     let body = '';
     if (tab === 'treasury') {
       const [t, ts] = await Promise.all([S.host.query('treasury', {}), S.host.query('treasury_sheet', {})]);
@@ -178,7 +178,7 @@ export const SHEETS = {
     } else if (tab === 'council') {
       const c = await S.host.query('council', {});
       const pre = (cur && cur.prefill) || {};
-      body += '<p class="note">Дума — пять мест. Член Думы с задачей работает сам каждый месяц.</p>';
+      body += '<p class="note">Витан — совет знати и епископов при короле. В нём пять мест: член витана с задачей сам работает каждый месяц.</p>';
       for (const [seat, ru, tasks] of SEATS) {
         const sv = (c.seats || []).find((x) => cap(x.seat) === seat) || {};
         const cands = (c.candidates || []).filter((x) => !x.seat || x.seat === seat);

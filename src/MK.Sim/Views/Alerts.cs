@@ -112,7 +112,7 @@ namespace MK.Sim.Views
                 vacant += Council.SeatValid(world, b, player, row.GetSeat((CouncilSeatKind)s)) ? 0 : 1;
             }
 
-            Add(list, "council_empty", 2, vacant, "council", 0, "Пустые места в Думе: " + vacant);
+            Add(list, "council_empty", 2, vacant, "council", 0, "Пустые места в витане: " + vacant);
             if (state != null)
             {
                 Add(list, "decision", 3, state.PendingDecisions, "realm", 0, "Ждёт решения: " + state.PendingDecisions);

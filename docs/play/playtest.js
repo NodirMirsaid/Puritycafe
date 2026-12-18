@@ -647,7 +647,7 @@ async function handleScreen(P, adv) {
       return buildFlow(P, /Частокол|Ограда|вал/i.test(adv) ? /вал|частокол|ограда|стен/i : null);
     case 'holding': return buildFlow(P, /Частокол|Ограда|вал/i.test(adv) ? /вал|частокол|ограда|стен/i : null);
     case 'realm':
-      if (/Дума/.test(tab)) return councilFlow(P);
+      if (/Дума|Витан/.test(tab)) return councilFlow(P);
       if (/Титулы/.test(tab)) return grantFlow(P);
       if (/Казна/.test(tab)) {
         await P.shot('s6-treasury');
@@ -808,7 +808,7 @@ async function session(browser, url, seed, opts = {}) {
     [5, 'council', async () => {
       if (P.done['AC-P-11-appoint']) return;
       await P.tap('.belt [data-sheet=realm]', 'пояс: Держава'); await sleep(700);
-      await P.tap('#sheet-tabs [data-tab=council]', 'Держава: Дума'); await sleep(700);
+      await P.tap('#sheet-tabs [data-tab=council]', 'Держава: Витан'); await sleep(700);
       await councilFlow(P);
     }],
     [6, 'marry', async () => {

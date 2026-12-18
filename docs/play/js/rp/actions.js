@@ -5,7 +5,7 @@ import { openOpinion } from './sheet.js';
 
 const GROUP_ICON = { friendship: 'emblem-people', family: 'emblem-legacy', power: 'emblem-council', peace: 'piety', secret: 'emblem-plot', trait: 'seal' };
 const VERDICT_CLASS = { yes: 'is-yes', unlikely: 'is-maybe', no: 'is-no', free: 'is-free', sure: 'is-free', scheme: 'is-maybe' };
-const VERB = { gift: 'Одарить', praise: 'Похвалить', confide: 'Открыть душу', task: 'Дать поручение', appoint: 'Призвать в Думу', oath: 'Призвать к клятве',
+const VERB = { gift: 'Одарить', praise: 'Похвалить', confide: 'Открыть душу', task: 'Дать поручение', appoint: 'Призвать в витан', oath: 'Призвать к клятве',
   rebuke: 'Упрекнуть', banish: 'Удалить от двора', reconcile: 'Предложить мир', ask_help: 'Просить серебра', ask_help_army: 'Просить войска', matchmake: 'Сватать',
   'trait.straight': 'Сказать в лицо', 'trait.bold': 'Выехать на ловы', 'trait.devout': 'Стоять всенощную', 'trait.industrious': 'Объехать удел',
   'sch.undermine': 'Начать замысел', 'sch.sway': 'Начать замысел', 'sch.find_secret': 'Начать замысел', 'sch.befriend': 'Начать замысел' };

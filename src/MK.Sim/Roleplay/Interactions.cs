@@ -126,7 +126,7 @@ namespace MK.Sim.Roleplay
             A("guardian", "family", "Назначить воспитателя", No, 0, 0, 0, false);
             A("teach_heir", "family", "Наставить самому", No, 0, 0, 365, false, "duty");
             A("task", "power", "Поручение", 10, 15, 0, 365, false);
-            A("appoint", "power", "Призвать в Думу", No, 0, 0, 0, false);
+            A("appoint", "power", "Призвать в витан", No, 0, 0, 0, false);
             A("oath", "power", "Призвать к клятве", 10, 0, 0, 3650, false, "duty");
             A("rebuke", "power", "Упрёк", No, 0, 0, 365, false, "punish");
             A("banish", "power", "Удалить от двора", No, 0, 0, 0, false, "punish", "pride");
