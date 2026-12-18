@@ -22,8 +22,13 @@ namespace MK.Sim
     /// </remarks>
     public sealed class World
     {
-        /// <summary>Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes.</summary>
-        public const int HashLayoutVersion = 8;
+        /// <summary>
+        /// Version of the <see cref="ComputeHash"/> layout; bump when the hashed layout changes. v10 (play/integ) joins the
+        /// stream layouts: construction (play/sim-build v8, tag 13), attacks (play/sim-attacks v9: raids, local levies, phased
+        /// battles, offers, river blocks and the Great Army in <c>WarExtState.Attack</c>, siege stores and breaches in
+        /// <c>CountyWarRow</c>) and the «Вести» with the player's line (play/sim-life v8, tag 15).
+        /// </summary>
+        public const int HashLayoutVersion = 10;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;

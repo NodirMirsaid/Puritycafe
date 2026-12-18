@@ -73,6 +73,26 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="SetCouncilTaskCommand"/> (17 §8).</summary>
         SetCouncilTask = 47,
+        /// <summary><see cref="RaiseLocalLevyCommand"/> (16 §2.3).</summary>
+        RaiseLocalLevy = 37,
+
+        /// <summary><see cref="RespondPeaceCommand"/> (16 §2.4).</summary>
+        RespondPeace = 38,
+
+        /// <summary><see cref="BlockRiverCommand"/> (16 §2.2.3).</summary>
+        BlockRiver = 39,
+
+        /// <summary><see cref="BattleCardCommand"/> (16 §2.5).</summary>
+        BattleCard = 40,
+
+        /// <summary><see cref="SetAutoBattleCommand"/> (16 §2.5).</summary>
+        SetAutoBattle = 41,
+
+        /// <summary><see cref="PrisonerDecisionCommand"/> (16 §2.5.3).</summary>
+        PrisonerDecision = 42,
+
+        /// <summary><see cref="SetRaidIntentCommand"/> (16 §2.2.2).</summary>
+        SetRaidIntent = 44,
     }
 
     /// <summary>Outcome of a command.</summary>

@@ -185,6 +185,12 @@ namespace MK.Sim.War
 
         /// <summary>Marching home with the loot.</summary>
         Home = 1,
+
+        /// <summary>«Грабит» (16 §2.2.1): standing in the target, loot accrues daily.</summary>
+        Pillaging = 2,
+
+        /// <summary>«Собирает обоз»: 3 days before leaving the pillaged county.</summary>
+        Packing = 3,
     }
 
     /// <summary>A raid in progress.</summary>
@@ -213,6 +219,62 @@ namespace MK.Sim.War
 
         /// <summary>Counties pillaged so far.</summary>
         public int Done;
+
+        /// <summary>Intent (16 §2.2.2).</summary>
+        public RaidIntent Intent;
+
+        /// <summary>Alert stage towards the target realm (16 §2.6.1).</summary>
+        public AlertStage Stage;
+
+        /// <summary>End of the pillage (<see cref="RaidPhase.Pillaging"/>) or of the packing (<see cref="RaidPhase.Packing"/>).</summary>
+        public GameDate Until;
+
+        /// <summary>Loot planned for the county being pillaged (fixed at the start of the pillage).</summary>
+        public Fx CountyLoot;
+
+        /// <summary>Loot taken so far in that county.</summary>
+        public Fx LootHere;
+
+        /// <summary>Days of pillage of that county.</summary>
+        public int PillageDays;
+
+        /// <summary>Days already pillaged there.</summary>
+        public int PillageDone;
+
+        /// <summary>The raiders came by ship (16 §2.2.3).</summary>
+        public bool Ships;
+
+        /// <summary>Where the ships lie («корабельный стан»).</summary>
+        public CountyId ShipCounty;
+
+        /// <summary>Day the ships were cut off by a block (default: not cut).</summary>
+        public GameDate CutSince;
+
+        /// <summary>The raiders walk without their ships (×0,7).</summary>
+        public bool Walking;
+
+        /// <summary>A forage party of the Great Army (home = the host's camp; men return to the host).</summary>
+        public bool Forage;
+
+        /// <summary>True when the ships are cut off.</summary>
+        public readonly bool Cut => CutSince.Days > 0;
+
+        /// <summary>Appends the fields of the attacks stream to a hash.</summary>
+        public readonly void AppendAttackTo(XxHash64 hash)
+        {
+            hash.Append((byte)Intent);
+            hash.Append((byte)Stage);
+            hash.Append(Until);
+            hash.Append(CountyLoot);
+            hash.Append(LootHere);
+            hash.Append(PillageDays);
+            hash.Append(PillageDone);
+            hash.Append(Ships);
+            hash.Append(ShipCounty.Packed);
+            hash.Append(CutSince);
+            hash.Append(Walking);
+            hash.Append(Forage);
+        }
     }
 
     /// <summary>Tribute paid to a raider for a truce (Danegeld).</summary>
@@ -313,7 +375,30 @@ namespace MK.Sim.War
         /// <summary>Counties raided lately (county slot, date) for the repeat penalty.</summary>
         public List<OpinionMod> RaidedLately { get; } = new List<OpinionMod>();
 
-        /// <summary>True if the army is a hired company or a raid army (special armies of the extension).</summary>
+        /// <summary>Attacks of 16 §2 (play/sim-attacks); hashed after the rest of the extension.</summary>
+        public AttackState Attack { get; } = new AttackState();
+
+        /// <summary>
+        /// True if the army acts outside the war AI (16 §2): a raid army, a local levy or the Great Army's main army. Such
+        /// armies may stand in the field without a war and are not planned by <see cref="ArmyAi"/>.
+        /// </summary>
+        public bool IsAutonomous(ArmyId army) => IsRaidArmy(army) || Attack.IsLocalLevy(army) || (Attack.Host.Formed && Attack.Host.Army == army && !army.IsNone);
+
+        /// <summary>Index of the raid of <paramref name="army"/>; −1 when it is not a raid army.</summary>
+        public int RaidIndex(ArmyId army)
+        {
+            for (int i = 0; i < Raids.Count; i++)
+            {
+                if (Raids[i].Army == army)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>True if the army is a hired company, a raid army or the Great Army's main army (special armies of the extension).</summary>
         public bool IsSpecialArmy(ArmyId army)
         {
             for (int i = 0; i < Companies.Count; i++)
@@ -332,7 +417,7 @@ namespace MK.Sim.War
                 }
             }
 
-            return false;
+            return Attack.Host.Formed && Attack.Host.Army == army && !army.IsNone;
         }
 
         /// <summary>True if the army is a hired company.</summary>
@@ -365,7 +450,8 @@ namespace MK.Sim.War
 
         /// <summary>True when nothing is recorded.</summary>
         public bool IsEmpty => Claims.Count == 0 && Prep.Count == 0 && Alliances.Count == 0 && Opinions.Count == 0 && Grievances.Count == 0
-            && Alarm.Count == 0 && Cooldowns.Count == 0 && Companies.Count == 0 && Raids.Count == 0 && Danegeld.Count == 0 && RaidedLately.Count == 0;
+            && Alarm.Count == 0 && Cooldowns.Count == 0 && Companies.Count == 0 && Raids.Count == 0 && Danegeld.Count == 0 && RaidedLately.Count == 0
+            && Attack.IsEmpty;
 
         /// <summary>True if <paramref name="who"/> has a claim (any) on <paramref name="title"/>.</summary>
         public bool HasClaim(CharacterId who, TitleId title)
@@ -470,6 +556,7 @@ namespace MK.Sim.War
                 hash.Append(Raids[i].Loot);
                 hash.Append(Raids[i].Began);
                 hash.Append(Raids[i].Done);
+                Raids[i].AppendAttackTo(hash);
             }
 
             hash.Append(Danegeld.Count);
@@ -481,6 +568,7 @@ namespace MK.Sim.War
             }
 
             AppendMods(hash, RaidedLately);
+            Attack.AppendTo(hash);
         }
 
         private static void AppendMods(XxHash64 hash, List<OpinionMod> list)

@@ -1,0 +1,179 @@
+using MK.Core;
+using MK.Core.Entities;
+using MK.Core.Hashing;
+using MK.Sim.Life;
+using MK.Sim.Loading;
+using MK.Sim.State;
+using MK.Sim.Views.WarViews;
+using MK.Sim.War;
+
+namespace MK.Sim.Tests.War;
+
+/// <summary>play/sim-attacks on the bi-867 pack: the Great Army (AC-P-32), rivers, determinism.</summary>
+public class AttackBi867Tests
+{
+    private static WarRules R => TestPaths.Balance.War!;
+
+    private static Simulation Sim(ulong seed, out World w)
+    {
+        LoadedWorld lw = WorldLoaderTests.LoadBi867(seed);
+        var sim = new Simulation(lw.World, TestPaths.Balance, new LifeSettings(TestPaths.Demography, new LifeOptions(), lw.Life));
+        w = sim.World;
+        return sim;
+    }
+
+    private static CharacterId Character(World w, string id)
+    {
+        ulong key = Fnv1a64.Hash(id);
+        foreach (CharacterId c in w.Characters)
+        {
+            if (w.Characters.Get(c).ContentKey == key)
+            {
+                return c;
+            }
+        }
+
+        return CharacterId.None;
+    }
+
+    private static bool Touches(World w, CharacterId realm, CountyId county, CharacterId a, CharacterId b)
+    {
+        bool c = w.Counties.Contains(county) && !WarQueries.CountyHolder(w, county).IsNone && WarQueries.TopLiege(w, WarQueries.CountyHolder(w, county)) == realm;
+        return c || (w.Characters.Contains(a) && WarQueries.TopLiege(w, a) == realm) || (w.Characters.Contains(b) && WarQueries.TopLiege(w, b) == realm);
+    }
+
+    /// <summary>
+    /// AC-P-32: in «Летопись» on seeds 867–869 the Great Army's campaign reaches Wessex in 870–871 — a raid, a battle and a
+    /// siege touching Wessex — with no scripted outcome (the AI picks its targets by the historical nodes, 16 §2.8).
+    /// </summary>
+    [Theory]
+    [InlineData(867UL)]
+    [InlineData(868UL)]
+    [InlineData(869UL)]
+    public void AcP32_GreatArmy_RaidBattleAndSiegeInWessex_870_871(ulong seed)
+    {
+        Simulation sim = Sim(seed, out World w);
+        Assert.True(w.Wars.ChronicleMode);
+        Assert.True(sim.Warfare!.Ext(w).HostActive(w));
+        sim.AdvanceTo(GameDate.FromYmd(872, 1, 1));
+
+        CharacterId wessex = WarQueries.TopLiege(w, WarQueries.CountyHolder(w, Rivers.Resolve(w, "cty.winchester")));
+        Assert.False(wessex.IsNone);
+        int raids = 0;
+        int sieges = 0;
+        foreach (WarEvent e in w.Wars.Log.Events)
+        {
+            if (e.Date.Year < 870 || e.Date.Year > 871 || !Touches(w, wessex, e.County, e.A, e.B))
+            {
+                continue;
+            }
+
+            raids += e.Kind == WarEventKind.RaidStarted || e.Kind == WarEventKind.RaidPillageBegan || e.Kind == WarEventKind.RaidPillaged ? 1 : 0;
+            sieges += e.Kind == WarEventKind.SiegeStarted ? 1 : 0;
+        }
+
+        int battles = 0;
+        foreach (BattleReport b in w.Wars.Log.Battles)
+        {
+            battles += b.Date.Year >= 870 && b.Date.Year <= 871 && Touches(w, wessex, b.County, b.AttackerLead, b.DefenderLead) ? 1 : 0;
+        }
+
+        Assert.True(raids > 0, "raids touching Wessex in 870–871");
+        Assert.True(battles > 0, "battles touching Wessex in 870–871");
+        Assert.True(sieges > 0, "sieges touching Wessex in 870–871");
+
+        // The host targeted a realm on its own: a HostTarget event, and the leader is of the Ivar house.
+        Assert.Contains(w.Wars.Log.Events, e => e.Kind == WarEventKind.HostTarget);
+    }
+
+    [Fact]
+    public void GreatArmy_IsOffOutsideTheChronicle()
+    {
+        LoadedWorld lw = WorldLoaderTests.LoadBi867(867);
+        var sim = new Simulation(lw.World, TestPaths.Balance, new LifeSettings(TestPaths.Demography, new LifeOptions { Mode = HistoryMode.Free }, lw.Life));
+        Assert.False(sim.World.Wars.ChronicleMode);
+        Assert.False(sim.Warfare!.Ext(sim.World).HostActive(sim.World));
+        sim.AdvanceTo(GameDate.FromYmd(869, 1, 1));
+        Assert.DoesNotContain(sim.World.Wars.Log.Events, e => e.Kind == WarEventKind.HostTarget);
+    }
+
+    [Fact]
+    public void Attacks_AreDeterministic_AndHashed()
+    {
+        static (ulong Hash, int Events) Run()
+        {
+            Simulation sim = Sim(868, out World w);
+            sim.AdvanceTo(GameDate.FromYmd(871, 6, 1));
+            return (w.ComputeHash(), w.Wars.Log.Events.Count);
+        }
+
+        (ulong h1, int n1) = Run();
+        (ulong h2, int n2) = Run();
+        Assert.Equal(h1, h2);
+        Assert.Equal(n1, n2);
+    }
+
+    [Fact]
+    public void RiverBlock_AtLondon_CutsTheThamesFromTheSea()
+    {
+        Simulation sim = Sim(867, out World w);
+        WarExt ext = sim.Warfare!.Ext(w);
+        CountyId london = Rivers.Resolve(w, "cty.london");
+        CountyId reading = Rivers.Resolve(w, "cty.reading");
+        CharacterId halfdan = Character(w, "ch.halfdan");
+        Assert.False(london.IsNone || reading.IsNone || halfdan.IsNone);
+        Assert.True(ext.IsReach(w, london, reading));
+        Assert.True(ext.ShipsFree(w, reading, halfdan));
+
+        CharacterId lord = WarQueries.TopLiege(w, WarQueries.CountyHolder(w, london));
+        var row = new ArmyRow { Owner = lord, Location = london, Supply = Fx16.One, LevyMen = 400, ArrivedOn = w.Date, ReadyOn = w.Date, BusyUntil = w.Date };
+        row.RecountMen();
+        ArmyId army = w.Armies.Create(row);
+        var small = new ArmyRow { Owner = lord, Location = london, Supply = Fx16.One, LevyMen = 100, ArrivedOn = w.Date, ReadyOn = w.Date, BusyUntil = w.Date };
+        small.RecountMen();
+        ArmyId few = w.Armies.Create(small);
+
+        Assert.NotNull(new MK.Sim.Commands.BlockRiverCommand(lord, few, true).Validate(w, TestPaths.Balance));
+        Assert.NotNull(new MK.Sim.Commands.BlockRiverCommand(halfdan, army, true).Validate(w, TestPaths.Balance));
+        var block = new MK.Sim.Commands.BlockRiverCommand(lord, army, true);
+        Assert.Null(block.Validate(w, TestPaths.Balance));
+        block.Apply(w, TestPaths.Balance);
+        Assert.True(Rivers.IsBlocked(w, R, london, halfdan));
+        Assert.False(Rivers.IsBlocked(w, R, london, lord));
+        Assert.False(ext.ShipsFree(w, reading, halfdan));
+
+        var lift = new MK.Sim.Commands.BlockRiverCommand(lord, army, false);
+        Assert.Null(lift.Validate(w, TestPaths.Balance));
+        lift.Apply(w, TestPaths.Balance);
+        Assert.True(ext.ShipsFree(w, reading, halfdan));
+    }
+
+    [Fact]
+    public void Views_ReadTheWorld_WithoutChangingItsHash()
+    {
+        Simulation sim = Sim(869, out World w);
+        sim.AdvanceTo(GameDate.FromYmd(870, 9, 1));
+        ulong before = w.ComputeHash();
+        CharacterId wessex = WarQueries.TopLiege(w, WarQueries.CountyHolder(w, Rivers.Resolve(w, "cty.winchester")));
+        _ = WarThreats.Alerts(w, wessex);
+        _ = WarThreats.Burnt(w);
+        _ = WarThreats.Offers(w, wessex);
+        _ = WarThreats.Battles(w, wessex);
+        foreach (RaidRow r in w.Wars.Ext.Raids)
+        {
+            _ = WarForecasts.RaidEta(w, TestPaths.Balance, wessex, r.Army);
+        }
+
+        foreach (WarId war in w.Wars.Wars)
+        {
+            _ = WarForecasts.BuyPeace(w, TestPaths.Balance, w.Wars.Wars.Get(war).Defender, war);
+        }
+
+        foreach (CountyId c in w.Counties)
+        {
+            _ = WarForecasts.Siege(w, TestPaths.Balance, c);
+        }
+
+        Assert.Equal(before, w.ComputeHash());
+    }
+}

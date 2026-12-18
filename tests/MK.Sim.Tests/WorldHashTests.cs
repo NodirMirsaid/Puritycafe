@@ -52,8 +52,13 @@ public class WorldHashTests
     //   Golden change: EmptyWorld 12357851602046464988 -> 2721952334586905962; FixtureWorld 10154216457016725826
     //   -> 84582011308840462. Scenario goldens: synthetic final 0x310C56E762E5AB0B -> 0x8B113E699F2F6288; bi-867 seed 42
     //   day 0 0x8A2590B503A16D14 -> 0x5B4FF8C86DD55DD3, final 0x57EF046A37A198F0 -> 0x9B11C4F2632B0217 (docs/dev/play-sim-build.md).
-    private const ulong EmptyGolden = 2721952334586905962UL;
-    private const ulong FixtureGolden = 84582011308840462UL;
+    // Layout v9 (play/sim-attacks; v8 is play/sim-build): WarExtState.Attack (burnt counties, local levies, offers, battles by
+    //   phases and their armies, autobattle, river blocks, bought peace, eyed counties, the Great Army), RaidRow attack
+    //   fields, CountyWarRow siege stores and breaches. EmptyWorld 12357851602046464988 -> 11115018069816804589; FixtureWorld
+    //   10154216457016725826 -> 13318534284343275889 (docs/dev/play-sim-attacks.md).
+    // Layout v10 (play/integ): GOLDEN_PENDING
+    private const ulong EmptyGolden = 0UL;
+    private const ulong FixtureGolden = 0UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

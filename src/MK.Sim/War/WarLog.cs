@@ -48,6 +48,72 @@ namespace MK.Sim.War
 
         /// <summary>A prisoner was released at peace (<see cref="WarEvent.Value"/> ransom paid).</summary>
         Released = 14,
+
+        /// <summary>A raid set out (16 §2.2: <see cref="WarEvent.A"/> raider, <see cref="WarEvent.B"/> victim, <see cref="WarEvent.County"/> target).</summary>
+        RaidStarted = 15,
+
+        /// <summary>«Слух»: raiders three steps or less from the realm (<see cref="WarEvent.B"/> victim).</summary>
+        RaidRumor = 16,
+
+        /// <summary>«Замечены»: raiders next to the realm.</summary>
+        RaidSpotted = 17,
+
+        /// <summary>«Грабят»: the pillage of <see cref="WarEvent.County"/> began.</summary>
+        RaidPillageBegan = 18,
+
+        /// <summary>A county was pillaged (<see cref="WarEvent.Value"/> loot taken there).</summary>
+        RaidPillaged = 19,
+
+        /// <summary>The raiders pack the baggage (3 days).</summary>
+        RaidPacking = 20,
+
+        /// <summary>A raid came home (<see cref="WarEvent.Value"/> loot delivered).</summary>
+        RaidHome = 21,
+
+        /// <summary>A raid was beaten (<see cref="WarEvent.A"/> raider, <see cref="WarEvent.B"/> winner, <see cref="WarEvent.Value"/> loot recovered).</summary>
+        RaidIntercepted = 22,
+
+        /// <summary>The raiders lost their ships to a river block (<see cref="WarEvent.B"/> blocker).</summary>
+        ShipsLost = 23,
+
+        /// <summary>A river was blocked at <see cref="WarEvent.County"/> (<see cref="WarEvent.A"/> blocker).</summary>
+        RiverBlocked = 24,
+
+        /// <summary>«Фирд края» raised at <see cref="WarEvent.County"/> (<see cref="WarEvent.Value"/> men).</summary>
+        LocalLevyRaised = 25,
+
+        /// <summary>Danegeld paid (<see cref="WarEvent.A"/> payer, <see cref="WarEvent.B"/> raider, <see cref="WarEvent.Value"/> gold).</summary>
+        Danegeld = 26,
+
+        /// <summary>A bought truce was broken (<see cref="WarEvent.A"/> raider, <see cref="WarEvent.B"/> payer).</summary>
+        PeaceBroken = 27,
+
+        /// <summary>A battle by phases began (<see cref="WarEvent.Value"/> battle id).</summary>
+        BattleStarted = 28,
+
+        /// <summary>A phase of a battle ended (<see cref="WarEvent.Value"/> the attacker's chance in the phase).</summary>
+        BattlePhase = 29,
+
+        /// <summary>A breach in the walls of <see cref="WarEvent.County"/>.</summary>
+        Breach = 30,
+
+        /// <summary>The garrison of <see cref="WarEvent.County"/> starves.</summary>
+        Starvation = 31,
+
+        /// <summary>The Great Army made camp at <see cref="WarEvent.County"/> (<see cref="WarEvent.A"/> leader).</summary>
+        HostCamp = 32,
+
+        /// <summary>The Great Army chose its prey (<see cref="WarEvent.B"/> target ruler).</summary>
+        HostTarget = 33,
+
+        /// <summary>Peace bought from an army (<see cref="WarEvent.A"/> payer, <see cref="WarEvent.B"/> army leader, <see cref="WarEvent.Value"/> gold).</summary>
+        BuyPeace = 34,
+
+        /// <summary>A peace or tribute offer was made (<see cref="WarEvent.A"/> author, <see cref="WarEvent.B"/> recipient, <see cref="WarEvent.Value"/> price).</summary>
+        PeaceOffered = 35,
+
+        /// <summary>A prisoner was ransomed, released or executed by decision (<see cref="WarEvent.Value"/> ransom).</summary>
+        PrisonerDecided = 36,
     }
 
     /// <summary>One war journal entry (07 §5.2.8 «летопись», 05 §14.6 battle card source).</summary>

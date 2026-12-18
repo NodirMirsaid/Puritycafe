@@ -83,8 +83,6 @@ namespace MK.Sim.War
             }
 
             into.Clear();
-            int largest = -1;
-            Span<int> units = stackalloc int[UnitClass.Count];
             foreach (ArmyId id in world.Armies)
             {
                 ref ArmyRow a = ref world.Armies.Get(id);
@@ -93,39 +91,66 @@ namespace MK.Sim.War
                     continue;
                 }
 
-                into.Armies.Add(id);
-                if (!into.Owners.Contains(a.Owner))
-                {
-                    into.Owners.Add(a.Owner);
-                }
-
-                UnitsOf(a, units);
-                for (int u = 0; u < UnitClass.Count; u++)
-                {
-                    into.Units[u] += units[u];
-                }
-
-                into.Men += a.Men;
-                if (a.Men > largest)
-                {
-                    largest = a.Men;
-                    into.Lead = a.Owner;
-                }
-
-                if (WarQueries.IsFitForWar(world, a.Commander, 0))
-                {
-                    int m = world.Characters.Get(a.Commander).Martial;
-                    if (into.Commander.IsNone || m > into.Martial)
-                    {
-                        into.Commander = a.Commander;
-                        into.Martial = m;
-                    }
-                }
+                AddArmy(world, into, id);
             }
 
-            if (!withKnights)
+            if (withKnights)
             {
-                return;
+                AddKnights(world, rules, into);
+            }
+        }
+
+        /// <summary>Adds one army to a side (men, units, the lead by the largest army, the best commander).</summary>
+        public static void AddArmy(World world, BattleSide into, ArmyId id)
+        {
+            if (world is null || into is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(into));
+            }
+
+            ref ArmyRow a = ref world.Armies.Get(id);
+            Span<int> units = stackalloc int[UnitClass.Count];
+            int largest = -1;
+            for (int i = 0; i < into.Armies.Count; i++)
+            {
+                largest = Math.Max(largest, world.Armies.Contains(into.Armies[i]) ? world.Armies.Get(into.Armies[i]).Men : 0);
+            }
+
+            into.Armies.Add(id);
+            if (!into.Owners.Contains(a.Owner))
+            {
+                into.Owners.Add(a.Owner);
+            }
+
+            UnitsOf(a, units);
+            for (int u = 0; u < UnitClass.Count; u++)
+            {
+                into.Units[u] += units[u];
+            }
+
+            into.Men += a.Men;
+            if (a.Men > largest)
+            {
+                into.Lead = a.Owner;
+            }
+
+            if (WarQueries.IsFitForWar(world, a.Commander, 0))
+            {
+                int m = world.Characters.Get(a.Commander).Martial;
+                if (into.Commander.IsNone || m > into.Martial)
+                {
+                    into.Commander = a.Commander;
+                    into.Martial = m;
+                }
+            }
+        }
+
+        /// <summary>Adds the knights of the side's owners (by the slots of their tiers).</summary>
+        public static void AddKnights(World world, WarRules rules, BattleSide into)
+        {
+            if (world is null || rules is null || into is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : rules is null ? nameof(rules) : nameof(into));
             }
 
             var tmp = new List<CharacterId>();
@@ -215,6 +240,20 @@ namespace MK.Sim.War
             var def = new BattleSide();
             Gather(world, rules, war, WarSide.Attacker, county, true, att);
             Gather(world, rules, war, WarSide.Defender, county, true, def);
+            return FightSides(world, balance, rules, war, county, att, def, deaths);
+        }
+
+        /// <summary>
+        /// Fights a battle between two gathered sides (<paramref name="att"/> is the war attacker's side, or the raid's side
+        /// when <paramref name="war"/> is none). Null when a side is empty.
+        /// </summary>
+        public static BattleReport? FightSides(World world, BalanceTables balance, WarRules rules, WarId war, CountyId county, BattleSide att, BattleSide def, List<CharacterId> deaths)
+        {
+            if (world is null || balance is null || rules is null || att is null || def is null || deaths is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
             if (att.Men <= 0 || def.Men <= 0)
             {
                 return null;
@@ -227,14 +266,9 @@ namespace MK.Sim.War
             BattleSide a = attackerSide == WarSide.Attacker ? att : def;
             BattleSide d = attackerSide == WarSide.Attacker ? def : att;
             WarSide defenderSide = WarQueries.Opposite(attackerSide);
-            bool river = false;
-            for (int i = 0; i < a.Armies.Count; i++)
-            {
-                ref ArmyRow r = ref world.Armies.Get(a.Armies[i]);
-                river |= r.StepRiver && r.ArrivedOn == world.Date;
-            }
-
+            bool river = RiverCrossing(world, a);
             Advantages(world, rules, war, county, a, d, defenderSide, river, out int aAdv, out int dAdv);
+            AttackModifiers(world, rules, war, county, a, d, river, ref aAdv, ref dAdv);
             Fx pa = WarMath.Power(rules, a.Units, d.Units, a.KnightProwess);
             Fx pd = WarMath.Power(rules, d.Units, a.Units, d.KnightProwess);
             Fx ratio = WarMath.Ratio(rules, pa, aAdv, pd, dAdv);
@@ -243,6 +277,113 @@ namespace MK.Sim.War
             var rng = Rng.For(world.Seed, StreamBattle, war.Packed, county.Packed, (ulong)world.Date.Days);
             Fx noisy = ratio * (Fx.One + rng.NextFx(-rules.RandomR, rules.RandomR));
             bool attackerWon = rng.Chance(WarMath.WinChance(noisy));
+            int days = rules.ClashDays + WarMath.MeleeDays(rules, chance) + rules.PursuitDays;
+            return Resolve(world, balance, rules, war, county, a, d, attackerSide, aAdv, dAdv, pa, pd, chance, attackerWon, days, river, ref rng, deaths, Fx.Zero);
+        }
+
+        /// <summary>
+        /// Attack-stream modifiers of the advantages (16 §2.2.1, §2.2.3): a raid caught pillaging or packing loses
+        /// <see cref="AttackRules.ScatterPenalty"/>; a river block attacked by raiders coming by water gains <see cref="AttackRules.BlockAdvantage"/>.
+        /// </summary>
+        public static void AttackModifiers(World world, WarRules rules, WarId war, CountyId county, BattleSide attacker, BattleSide defender, bool river, ref int attackerAdvantage, ref int defenderAdvantage)
+        {
+            if (world is null || rules is null || attacker is null || defender is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            // Outside a war (a raid met by an interceptor) the walls of the county help the side whose realm holds it.
+            if (war.IsNone && world.Counties.Contains(county))
+            {
+                CharacterId h = WarQueries.CountyHolder(world, county);
+                CharacterId top = h.IsNone ? CharacterId.None : WarQueries.TopLiege(world, h);
+                if (!top.IsNone && !defender.Lead.IsNone && WarQueries.TopLiege(world, defender.Lead) == top)
+                {
+                    defenderAdvantage += rules.FortAdvantagePerLevel * WarQueries.FortLevel(world, rules, county);
+                }
+            }
+
+            WarExtState e = world.Wars.Ext;
+            if (e.Raids.Count == 0)
+            {
+                return;
+            }
+
+            if (Scattered(world, attacker))
+            {
+                attackerAdvantage -= rules.Attacks.ScatterPenalty;
+            }
+
+            if (Scattered(world, defender))
+            {
+                defenderAdvantage -= rules.Attacks.ScatterPenalty;
+            }
+
+            if (river && Rivers.IsBlockingSide(world, defender))
+            {
+                defenderAdvantage += rules.Attacks.BlockAdvantage;
+            }
+        }
+
+        /// <summary>True when an army of the side crossed a river into the county today.</summary>
+        public static bool RiverCrossing(World world, BattleSide side)
+        {
+            if (world is null || side is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(side));
+            }
+
+            bool river = false;
+            for (int i = 0; i < side.Armies.Count; i++)
+            {
+                ref ArmyRow r = ref world.Armies.Get(side.Armies[i]);
+                river |= r.StepRiver && r.ArrivedOn == world.Date;
+            }
+
+            return river;
+        }
+
+        /// <summary>The side that arrived last attacks (ties: the first side).</summary>
+        public static bool SecondAttacks(World world, BattleSide first, BattleSide second)
+        {
+            if (world is null || first is null || second is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(first));
+            }
+
+            return LastArrival(world, second) > LastArrival(world, first);
+        }
+
+        // True when a raid army of the side is pillaging or packing (caught «рассеяны по округе»).
+        private static bool Scattered(World world, BattleSide side)
+        {
+            WarExtState e = world.Wars.Ext;
+            for (int i = 0; i < side.Armies.Count; i++)
+            {
+                int r = e.RaidIndex(side.Armies[i]);
+                if (r >= 0 && (e.Raids[r].Phase == RaidPhase.Pillaging || e.Raids[r].Phase == RaidPhase.Packing))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Applies the outcome of a battle (05 §14.6): casualties with pursuit (<paramref name="extraLoserLoss"/> added to the
+        /// loser's share, e.g. a retreat in the melee), destroyed remnants, fates of knights and commanders, war score (when
+        /// <paramref name="war"/> is a war), prestige, the beaten raid's baggage (16 §2.2.1), the loser's retreat. Logs and
+        /// returns the report.
+        /// </summary>
+        public static BattleReport Resolve(World world, BalanceTables balance, WarRules rules, WarId war, CountyId county, BattleSide a, BattleSide d, WarSide attackerSide, int aAdv, int dAdv, Fx pa, Fx pd, Fx chance, bool attackerWon, int days, bool river, ref Rng rng, List<CharacterId> deaths, Fx extraLoserLoss)
+        {
+            if (world is null || balance is null || rules is null || a is null || d is null || deaths is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            WarSide defenderSide = WarQueries.Opposite(attackerSide);
             BattleSide winner = attackerWon ? a : d;
             BattleSide loser = attackerWon ? d : a;
 
@@ -252,7 +393,12 @@ namespace MK.Sim.War
                 WarMath.PursuitPoints(rules, winner.Units, false),
                 WarMath.PursuitPoints(rules, loser.Units, true));
             Fx winnerShare = rng.NextFx(rules.WinnerLossesMin, rules.WinnerLossesMax);
-            int days = rules.ClashDays + WarMath.MeleeDays(rules, chance) + rules.PursuitDays;
+            if (extraLoserLoss > Fx.Zero)
+            {
+                // «Отступить» в Сече: no pursuit losses, the extra share now; the winner pays half its usual price.
+                loserShare = Fx.Min(Fx.One, rules.LoserLossesMin + extraLoserLoss);
+                winnerShare = winnerShare * Fx.Half;
+            }
 
             // The winner cannot lose more men than the beaten side brought to the field ([ИГРА]: a host crushing a
             // remnant does not bleed 8–20 % of itself).
@@ -266,17 +412,21 @@ namespace MK.Sim.War
             Fates(world, rules, ref rng, loser, false, deaths, war, winner.Lead);
 
             // War score and prestige.
-            ref WarRow w = ref world.Wars.Wars.Get(war);
             WarSide winnerSide = attackerWon ? attackerSide : defenderSide;
-            int loserStrength = winnerSide == WarSide.Attacker ? w.DefenderStrength : w.AttackerStrength;
-            Fx score = WarMath.BattleScore(rules, loserLosses, loserStrength);
-            if (winnerSide == WarSide.Attacker)
+            Fx score = Fx.Zero;
+            if (!war.IsNone && world.Wars.Wars.Contains(war))
             {
-                w.AttackerBattleScore += score;
-            }
-            else
-            {
-                w.DefenderBattleScore += score;
+                ref WarRow w = ref world.Wars.Wars.Get(war);
+                int loserStrength = winnerSide == WarSide.Attacker ? w.DefenderStrength : w.AttackerStrength;
+                score = WarMath.BattleScore(rules, loserLosses, loserStrength);
+                if (winnerSide == WarSide.Attacker)
+                {
+                    w.AttackerBattleScore += score;
+                }
+                else
+                {
+                    w.DefenderBattleScore += score;
+                }
             }
 
             Fx prestige = WarMath.VictoryPrestige(rules, loserLosses);
@@ -285,19 +435,30 @@ namespace MK.Sim.War
                 world.EnsureRuler(winner.Lead).Prestige += prestige;
             }
 
-            // Busy for the battle's days; the loser retreats, emptied armies vanish.
+            // Busy for the battle's days; the loser retreats, emptied armies vanish; a beaten raid loses its baggage.
             GameDate until = world.Date.AddDays(days);
             for (int i = 0; i < winner.Armies.Count; i++)
             {
+                if (!world.Armies.Contains(winner.Armies[i]))
+                {
+                    continue;
+                }
+
                 ref ArmyRow r = ref world.Armies.Get(winner.Armies[i]);
                 r.BusyUntil = until;
                 r.ReplanDue = true;
             }
 
+            WarExt.Of(world, balance, rules).OnBattleLost(world, loser, winner.Lead, war);
             var pf = new Pathfinder();
             for (int i = 0; i < loser.Armies.Count; i++)
             {
                 ArmyId id = loser.Armies[i];
+                if (!world.Armies.Contains(id))
+                {
+                    continue;
+                }
+
                 ref ArmyRow r = ref world.Armies.Get(id);
                 if (r.Men <= 0)
                 {
@@ -305,7 +466,7 @@ namespace MK.Sim.War
                     continue;
                 }
 
-                CountyId refuge = Refuge(world, rules, pf, r.Owner, county);
+                CountyId refuge = world.Wars.Ext.IsRaidArmy(id) ? WarExt.Of(world, balance, rules).RaidRefuge(world, id) : Refuge(world, rules, pf, r.Owner, county);
                 if (refuge.IsNone)
                 {
                     Mobilization.Disband(world, id);
@@ -333,14 +494,14 @@ namespace MK.Sim.War
 
             ClearSiegeAt(world, county, loser);
 
-            for (int i = 0; i < att.Owners.Count; i++)
+            for (int i = 0; i < a.Owners.Count; i++)
             {
-                Mobilization.SyncRaisedLevy(world, att.Owners[i]);
+                Mobilization.SyncRaisedLevy(world, a.Owners[i]);
             }
 
-            for (int i = 0; i < def.Owners.Count; i++)
+            for (int i = 0; i < d.Owners.Count; i++)
             {
-                Mobilization.SyncRaisedLevy(world, def.Owners[i]);
+                Mobilization.SyncRaisedLevy(world, d.Owners[i]);
             }
 
             var report = new BattleReport
@@ -445,7 +606,7 @@ namespace MK.Sim.War
             }
 
             a.RecountMen();
-            if (!world.Wars.Ext.IsCompanyArmy(army))
+            if (!world.Wars.Ext.IsCompanyArmy(army) && !(world.Wars.Ext.Attack.Host.Formed && world.Wars.Ext.Attack.Host.Army == army))
             {
                 RecordLosses(world, rules, a.Owner, loss, scatter);
             }
@@ -596,7 +757,7 @@ namespace MK.Sim.War
                     a.Commander = CharacterId.None;
                     world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.FellInBattle, war, a.Location, c, CharacterId.None, Fx.One));
                 }
-                else if (roll < rules.CommanderDeathLoss + rules.CommanderCaptureLoss && WarQueries.IsLiving(world, captor))
+                else if (roll < rules.CommanderDeathLoss + rules.CommanderCaptureLoss && WarQueries.IsLiving(world, captor) && (war.IsNone || world.Wars.Wars.Contains(war)))
                 {
                     a.Commander = CharacterId.None;
                     Capture(world, rules, war, c, captor);
@@ -624,15 +785,19 @@ namespace MK.Sim.War
                 return;
             }
 
-            ref WarRow w = ref world.Wars.Wars.Get(war);
+            // A captive of a raid (16 §2.2.2 «Полон») has no war and no war-score value.
             Fx score = Fx.Zero;
-            if (prisoner == w.Attacker || prisoner == w.Defender)
+            if (!war.IsNone)
             {
-                score = rules.ScoreCaptureRuler;
-            }
-            else if (WarDiplomacy.IsHeir(world, w.Attacker, prisoner) || WarDiplomacy.IsHeir(world, w.Defender, prisoner))
-            {
-                score = rules.ScoreCaptureHeir;
+                ref WarRow w = ref world.Wars.Wars.Get(war);
+                if (prisoner == w.Attacker || prisoner == w.Defender)
+                {
+                    score = rules.ScoreCaptureRuler;
+                }
+                else if (WarDiplomacy.IsHeir(world, w.Attacker, prisoner) || WarDiplomacy.IsHeir(world, w.Defender, prisoner))
+                {
+                    score = rules.ScoreCaptureHeir;
+                }
             }
 
             world.Characters.Get(prisoner).Flags |= CharacterFlags.Prisoner;

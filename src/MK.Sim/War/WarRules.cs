@@ -388,6 +388,9 @@ namespace MK.Sim.War
         /// <summary>Mercenary hiring rules (<c>mercenaries.yaml</c>, war-ext).</summary>
         public MercenaryRules Mercenaries { get; set; } = new MercenaryRules();
 
+        /// <summary>Attacks of 16 §2 (<c>attacks.yaml</c>, play/sim-attacks): raids, alerts, rivers, phased battles, sieges, the Great Army.</summary>
+        public AttackRules Attacks { get; set; } = new AttackRules();
+
         /// <summary>
         /// AI difficulty of this run (05 §23): a run setting, not a balance value; set it before the first tick (mk-sim
         /// <c>--difficulty</c>). The loaded default is <c>ai_war.difficulty</c>.

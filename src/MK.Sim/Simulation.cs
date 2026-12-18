@@ -100,6 +100,7 @@ namespace MK.Sim
             if (balance.War != null)
             {
                 Warfare = new MK.Sim.War.WarSystem(balance, Life?.Log);
+                World.Wars.ChronicleMode = life != null && life.Options.Mode == MK.Sim.Life.HistoryMode.Chronicle;
                 Daily.Add(Warfare);
                 LateDaily.Add(Warfare.Cleanup);
             }
