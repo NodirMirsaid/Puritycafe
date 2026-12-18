@@ -172,3 +172,17 @@
   - `synthetic_seed42_10y.txt`: финал `0x310C56E762E5AB0B` → `0xE9B08D5AAC1A8499`;
   - `bi867_seed42_10y.txt`: день 0 `0x8A2590B503A16D14` → `0x10BA30171296DE16`, финал `0x57EF046A37A198F0` → `0xF4228466A7FC5873`. День 0 сменился из-за закона Уэссекса и тега 15;
   - `docs/prototype/data/bi-867.json`, `bi-1066.json` пересобраны (`mk-export`).
+
+## play/integ — слияние потоков прототипа
+
+- **Таблицы баланса.** Не менялись. Таблицы потоков `play/sim-build`, `play/sim-attacks` и `play/sim-life` слиты как есть: `construction.yaml`, `innovations_867.yaml`, `attacks.yaml`, `advice_ru.yaml`, `succession.yaml`, `buildings.csv`.
+- **Golden.** Пересчитан один раз. Раскладка хеша мира **v10**: Works (тег 13), состояние нападений внутри войны (тег 12) и Вести с правлениями (тег 15) в одном мире. Осаду теперь замедляет U бурга. Край битвы из Вестей входит в первую фазу. Значения указаны в порядке «sim-build / sim-attacks / sim-life → v10»:
+  - `WorldHashTests` EmptyWorld: `2721952334586905962` / `11115018069816804589` / `11738359812756283939` → `7438998098854193035`;
+  - `WorldHashTests` FixtureWorld: `84582011308840462` / `13318534284343275889` / `11395812186118878989` → `5357398237056292489`;
+  - `synthetic_seed42_10y.txt`, финал: `0x8B113E699F2F6288` / `0xA964F95F6BDCD7DA` / `0xE9B08D5AAC1A8499` → `0x6143DD2D490FD4DE`;
+  - `bi867_seed42_10y.txt`:
+    - день 0: `0x5B4FF8C86DD55DD3` / `0x7BE9838D1094DE02` / `0x10BA30171296DE16` → `0x1912AAEF25C5B2CB`;
+    - финал: `0x9B11C4F2632B0217` / `0x3E0ACC0E644CAFD1` / `0xF4228466A7FC5873` → `0x3C2DB5F0DA6D8B6A`;
+  - `docs/prototype/data/bi-867.json` и `bi-1066.json` пересобраны (`mk-export`).
+
+  Подробности — в `docs/dev/play-integ.md`.

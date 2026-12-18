@@ -50,7 +50,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   };
   watch(page);
   let n = 0;
-  const shot = async (name) => { await page.waitForTimeout(350); const f = path.join(SHOTS, String(++n).padStart(2, '0') + '-' + name + '.png'); await page.screenshot({ path: f }); results.shots.push(path.basename(f)); };
+  const shot = async (name) => { await page.waitForTimeout(name.includes('window') ? 700 : 350); const f = path.join(SHOTS, String(++n).padStart(2, '0') + '-' + name + '.jpg'); await page.screenshot({ path: f, type: 'jpeg', quality: 82, scale: 'css' }); results.shots.push(path.basename(f)); };
   const step = (s) => { results.steps.push(s); log(s); };
   const act = (k, ok) => { results.actions[k] = ok; log('действие', k, ok ? 'да' : 'НЕТ'); };
   const ev = (f, a) => page.evaluate(f, a);
@@ -250,15 +250,29 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await page.waitForTimeout(900);
   if (await clickIn('#sheet-body [data-act=declare]')) {
     act('declare_war', true);
-    const a2 = await ev(() => (MK.st.map.armies.find((a) => a.rel === 'mine' && a.state !== 'Mustering') || {}).id);
-    if (!a2) { await ev(() => MK.host.submit({ kind: 'raise_army' })); await playUntil(() => MK.st.map.armies.some((a) => a.rel === 'mine' && a.state !== 'Mustering'), 120000, 'сбор'); }
-    const a3 = await ev(() => (MK.st.map.armies.find((a) => a.rel === 'mine' && a.state !== 'Mustering') || {}).id);
-    if (a3) await ev((id) => MK.host.submit({ kind: 'move_army', army: id, order: 'Siege', county: 'cty.gwent' }), a3);
-    await playUntil(() => MK.st.map.counties.some((c) => c.siege && c.siege.mine), 180000, 'осада Гвента');
-    await ev(() => { MK.map.centerOn('cty.gwent'); });
+    // Как игрок: знамёна, затем «Осадить» ближайшую вражескую крепость; не дольше 14 месяцев игры.
+    const limit = await ev(() => Number(MK.st.date.slice(0, 4)) * 12 + Number(MK.st.date.slice(5, 7)) + 14);
+    await playUntil(async (lim) => {
+      const st = MK.st;
+      if (st.map.counties.some((c) => c.siege && c.siege.mine)) return true;
+      if (Number(st.date.slice(0, 4)) * 12 + Number(st.date.slice(5, 7)) > lim) return true;
+      if (window.__siegeDay === st.date) return false;
+      window.__siegeDay = st.date;
+      const mine = st.map.armies.filter((a) => a.rel === 'mine');
+      if (!mine.length) { await MK.host.submit({ kind: 'raise_army' }); return false; }
+      const ready = mine.find((a) => a.state !== 'Mustering' && !a.next && a.order !== 'Siege');
+      if (ready) {
+        const q = await MK.host.query('army', { id: ready.id });
+        const t = (q.siegeTargets || []).find((x) => x.id === 'cty.gwent') || (q.siegeTargets || [])[0];
+        if (t) await MK.host.submit({ kind: 'move_army', army: ready.id, order: 'Siege', county: t.id });
+      }
+      return false;
+    }, 300000, 'осада', limit);
+    const sieged = await ev(() => (MK.st.map.counties.find((c) => c.siege && c.siege.mine) || {}).id);
+    await ev((id) => { MK.map.centerOn(id || 'cty.gwent'); }, sieged);
     await page.waitForTimeout(1200);
     await shot('s1-map-siege-ring');
-    await ev(() => MK.openSheet('siege', 'cty.gwent'));
+    await ev((id) => MK.openSheet('siege', id || 'cty.gwent'), sieged);
     await page.waitForTimeout(900);
     await shot('s11-siege');
     act('siege', await ev(() => MK.st.map.counties.some((c) => c.siege && c.siege.mine)));
@@ -307,13 +321,31 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   const t0 = Date.now();
   const marks = [];
   let lastMark = 0;
+  let lastYear = 0;
+  let weddings = 0;
+  // Игрок, который слушает «Совет» (А-05 «наследнику нужна жена»): раз в год сваха для наследника и для себя.
+  const steward = () => ev(async () => {
+    let n = 0;
+    const seen = new Set();
+    for (const id of ['', MK.st.player]) {
+      const m = await MK.host.query('matchmaker', id ? { id } : {});
+      if (!m || !m.subject || m.subjectBlockerRu || seen.has(m.subject)) continue;
+      seen.add(m.subject);
+      const c = [...(m.recommended || []), ...(m.more || [])].find((x) => x.forecast && !x.forecast.blocker && x.forecast.accepts);
+      if (!c) continue;
+      const r = await MK.host.submit({ kind: 'marry', a: m.subject, b: c.id });
+      if (r && r.status !== 'rejected') n++;
+    }
+    return n;
+  });
   for (;;) {
     const s = await ev(() => ({ date: MK.st.date, go: MK.st.gameOver, wait: MK.waitShot, run: MK.running, win: MK.winOpen, err: MK.errors.length, ruler: MK.st.hud.name, title: MK.st.hud.title, gold: MK.st.hud.gold, counties: MK.st.map.counties.filter((c) => c.mine).length, wars: MK.st.map.wars.filter((w) => w.mine).length }));
     const y = Number(s.date.slice(0, 4));
+    if (y !== lastYear && !s.wait && !s.win) { lastYear = y; weddings += await steward(); }
     if (s.wait) { await shot('long-window-' + s.wait); await ev(() => MK.resolveNow()); continue; }
     if (y >= lastMark + 25) { lastMark = y - (y % 25); marks.push({ year: y, ruler: s.ruler, title: s.title, gold: s.gold, counties: s.counties, wars: s.wars, sec: Math.round((Date.now() - t0) / 1000) }); log('год', y, s.ruler, s.title, 'казна', s.gold, 'графств', s.counties); if (lastMark % 100 === 0) await shot('long-' + y); }
     if (s.go || y >= TO_YEAR) break;
-    if (Date.now() - t0 > 45 * 60000) { log('долгая партия: время вышло'); break; }
+    if (Date.now() - t0 > 100 * 60000) { log('долгая партия: время вышло'); break; }
     if (!s.run && !s.win) await ev(() => MK.setRunning(true));
     await page.waitForTimeout(400);
   }
@@ -322,7 +354,9 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await ev(() => MK.setRunning(false));
   await shot('long-end');
   const years = Number(end.date.slice(0, 4)) - startYear;
-  act('long_run_200y', years >= MIN_YEARS || (end.gameOver && years > 0));
+  results.long.weddings = weddings;
+  log('долгая партия:', startYear, '→', end.date, end.gameOver ? '(конец рода)' : '', 'свадеб по совету', weddings, 'за', results.long.sec, 'с');
+  act('long_run_200y', years >= MIN_YEARS);
   act('succession', !!(end.kinds && end.kinds.death));
   // сохранение долгой партии тоже продолжается с тем же хешем
   const longSave = await ev(async () => { await MK.autosave(true); const r = await MK.host.load('bi-867', localStorage.getItem('mk.play.save.v2')); return { ok: r.hashMatches, hash: r.state.hash, before: MK.st.hash }; });

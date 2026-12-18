@@ -187,7 +187,7 @@ async function renderHud() {
   $('#hud-date').textContent = st.dateText;
   $('#hud-season').textContent = (SEASON[st.season] || '') + (h.age != null ? ' · ' + h.age + ' ' + years(h.age) : '');
   $('#hud-name').textContent = h.name || '—';
-  $('#hud-title').textContent = h.title ? 'правитель: ' + h.title : '';
+  $('#hud-title').textContent = h.title ? 'правитель: ' + h.title : 'без удела';
   $('#hud-gold').innerHTML = num(h.gold) + ' <small class="' + (h.goldDelta < 0 ? 'bad' : 'good') + '">' + signed(h.goldDelta) + '/мес</small>';
   $('#hud-army').textContent = short(h.armyMustering ? h.armyRaised - h.armyMustering : h.armyRaised);
   $('#hud-army-l').textContent = h.armyMustering ? 'Войско · сбор +' + short(h.armyMustering) : 'Войско из ' + short(h.armyTotal);

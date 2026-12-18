@@ -452,12 +452,13 @@ namespace MK.Play
             CharacterId heir = _handover.Player;
             ref CharacterRow d = ref World.Characters.Get(dead);
             int age = LifeRules.Age(d, World.Date);
+            bool female = (d.Flags & CharacterFlags.Female) != 0;
             int counties = DomainCount(heir);
-            AddChronicle(World.Date, "succession", "Правление переходит к " + Name(heir) + ".", CountyId.None);
+            AddChronicle(World.Date, "succession", "Правление наследует " + Name(heir) + ".", CountyId.None);
             Emit(step, "death", o =>
             {
                 o.Prop("title", "Смерть правителя").Prop("role", "правитель").Prop("who", H(dead.Packed)).Prop("whoName", Name(dead))
-                    .Prop("text", Name(dead) + " скончался на " + Ru.Years(age).Replace(" год", " году").Replace(" года", " году").Replace(" лет", " году") + " жизни. Власть переходит к " + Name(heir) + ".")
+                    .Prop("text", Name(dead) + (female ? " скончалась" : " скончался") + " в возрасте " + Ru.Years(age) + ". Власть наследует " + Name(heir) + ".")
                     .Prop("heir", H(heir.Packed)).Prop("heirName", Name(heir)).Prop("age", age).Prop("counties", counties)
                     .Prop("gold", World.Rulers.Contains(heir) ? World.Rulers.Get(heir).Gold : Fx.Zero, 0)
                     .Prop("wars", CountWars(heir)).Prop("handover", true);
