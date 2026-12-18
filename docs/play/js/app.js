@@ -11,9 +11,9 @@ import { initFeedback } from './feedback.js';
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
 // давали 4–5 лет по 17 §10; скорость 5 — по-прежнему 20 дней в секунду.
+export const SPEEDS = [0, 2.0, 1.0, 0.6, 0.25, 0.05];
 // Стройка «стоит» только по настоящей причине (нет денег, набег, осада, долги); Waiting — штатное ожидание 1-го числа.
 export const isStalled = (stall) => { const s = String(stall || '').toLowerCase(); return !!s && s !== 'none' && s !== 'waiting'; };
-export const SPEEDS = [0, 2.0, 1.0, 0.6, 0.25, 0.05];
 const MAX_BATCH = 30;
 const SAVE_KEY = 'mk.play.save.v2';
 const MANUAL_KEY = 'mk.play.save.manual.v1'; // «Сохранить сейчас» — отдельно от автосохранения, чтобы «Вернуться» имело смысл
