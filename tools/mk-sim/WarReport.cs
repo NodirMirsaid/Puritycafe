@@ -120,12 +120,24 @@ internal sealed class WarReport
             Attack(w, e);
         }
 
-        if (wx[0] + wx[1] + wx[2] > 0)
+        // Battles from the reports (the log has two Battle events per battle).
+        IReadOnlyList<BattleReport> battles = w.Wars.Log.Battles;
+        CharacterId wsx = Wessex(w);
+        for (; _battlePos < battles.Count; _battlePos++)
         {
-            _wessex.Append(' ').Append(w.Date.Year - 1).Append(": ").Append(wx[0]).Append('/').Append(wx[1]).Append('/').Append(wx[2]);
+            BattleReport b = battles[_battlePos];
+            if (!wsx.IsNone && (Touches(w, wsx, b.County) || Of(w, wsx, b.AttackerLead) || Of(w, wsx, b.DefenderLead)))
+            {
+                wx[1]++;
+            }
         }
 
-        wx[0] = wx[1] = wx[2] = 0;
+        if (wx[0] + wx[1] + wx[2] + wx[3] > 0)
+        {
+            _wessex.Append(' ').Append(w.Date.Year - 1).Append(": ").Append(wx[0]).Append('(').Append(wx[3]).Append(")/").Append(wx[1]).Append('/').Append(wx[2]);
+        }
+
+        wx[0] = wx[1] = wx[2] = wx[3] = 0;
 
         _lastDay = w.Date.Days;
 
@@ -218,7 +230,24 @@ internal sealed class WarReport
         return sb.Append('\n').ToString();
     }
 
-    private readonly int[] wx = new int[3];
+    private readonly int[] wx = new int[4];
+    private int _battlePos;
+
+    private CharacterId Wessex(World w)
+    {
+        if (_winchester.IsNone || !w.Counties.Contains(_winchester))
+        {
+            return CharacterId.None;
+        }
+
+        CharacterId h = WarQueries.CountyHolder(w, _winchester);
+        return h.IsNone ? CharacterId.None : WarQueries.TopLiege(w, h);
+    }
+
+    private static bool Touches(World w, CharacterId realm, CountyId c)
+        => w.Counties.Contains(c) && !WarQueries.CountyHolder(w, c).IsNone && WarQueries.TopLiege(w, WarQueries.CountyHolder(w, c)) == realm;
+
+    private static bool Of(World w, CharacterId realm, CharacterId who) => w.Characters.Contains(who) && WarQueries.TopLiege(w, who) == realm;
 
     // Attack-stream counters (16 §2): raids started / pillaged counties / intercepted, battles by phases, breaches,
     // danegeld and bought peace, river blocks; per year the raids / battles / sieges touching Wessex (AC-P-32).
@@ -239,27 +268,14 @@ internal sealed class WarReport
                 break;
         }
 
-        if (_winchester.IsNone || !w.Counties.Contains(_winchester))
+        CharacterId wessex = Wessex(w);
+        if (wessex.IsNone || !(Touches(w, wessex, e.County) || Of(w, wessex, e.A) || Of(w, wessex, e.B)))
         {
             return;
         }
 
-        CharacterId h = WarQueries.CountyHolder(w, _winchester);
-        CharacterId wessex = h.IsNone ? CharacterId.None : WarQueries.TopLiege(w, h);
-        if (wessex.IsNone)
-        {
-            return;
-        }
-
-        bool touches = (w.Counties.Contains(e.County) && !WarQueries.CountyHolder(w, e.County).IsNone && WarQueries.TopLiege(w, WarQueries.CountyHolder(w, e.County)) == wessex)
-            || (w.Characters.Contains(e.A) && WarQueries.TopLiege(w, e.A) == wessex) || (w.Characters.Contains(e.B) && WarQueries.TopLiege(w, e.B) == wessex);
-        if (!touches)
-        {
-            return;
-        }
-
-        wx[0] += e.Kind == WarEventKind.RaidPillageBegan ? 1 : 0;
-        wx[1] += e.Kind == WarEventKind.Battle ? 1 : 0;
+        wx[0] += e.Kind == WarEventKind.RaidStarted ? 1 : 0;
+        wx[3] += e.Kind == WarEventKind.RaidPillageBegan ? 1 : 0;
         wx[2] += e.Kind == WarEventKind.SiegeStarted ? 1 : 0;
     }
 
@@ -301,7 +317,7 @@ internal sealed class WarReport
         sb.Append("  attacks: raids started ").Append(_attacks[0]).Append(", intercepted ").Append(_attacks[1]).Append(", battles by phases ").Append(_attacks[2])
             .Append(", breaches ").Append(_attacks[3]).Append(", danegeld ").Append(_attacks[4]).Append(", bought peace ").Append(_attacks[5])
             .Append(", river blocks ").Append(_attacks[6]).Append(", local levies ").Append(_attacks[7]).Append('\n');
-        sb.Append("  Wessex raids/battles/sieges by year:").Append(_wessex.Length == 0 ? " none" : _wessex.ToString()).Append('\n');
+        sb.Append("  Wessex raids (pillaging)/battles/sieges by year:").Append(_wessex.Length == 0 ? " none" : _wessex.ToString()).Append('\n');
         sb.Append("  Great Army targets:").Append(_host.Length == 0 ? " none" : _host.ToString()).Append('\n');
         return sb.ToString();
     }
