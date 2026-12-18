@@ -1,18 +1,22 @@
 // Играбельный прототип (17): главный поток — карта, касания, листы и окна; симуляция живёт в Web Worker.
-// Всё здесь — только отображение: мир меняют лишь приказы через Submit (исполняются на следующий день).
+// Всё здесь — только отображение: мир меняют лишь приказы через Submit (исполняются на следующий день; если время стоит,
+// этот день проживается сразу — см. applyNow, иначе игрок не видит, что приказ отдан).
 import { Host } from './host.js';
 import { MapView } from './mapview.js';
 import * as mk from '../../design-system/components/mk.js';
 import { portrait, medallion, plateFor, BADGE_ICON, remember } from './art.js';
-import { SHEETS, WINDOWS, AUTO_KINDS } from './screens.js';
+import { SHEETS, WINDOWS, AUTO_KINDS, firstWorkDay, finishRu, dateRu as dateRuIso } from './screens.js';
 import { initFeedback } from './feedback.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
 // давали 4–5 лет по 17 §10; скорость 5 — по-прежнему 20 дней в секунду.
+// Стройка «стоит» только по настоящей причине (нет денег, набег, осада, долги); Waiting — штатное ожидание 1-го числа.
+export const isStalled = (stall) => { const s = String(stall || '').toLowerCase(); return !!s && s !== 'none' && s !== 'waiting'; };
 export const SPEEDS = [0, 2.0, 1.0, 0.6, 0.25, 0.05];
 const MAX_BATCH = 30;
 const SAVE_KEY = 'mk.play.save.v2';
+const MANUAL_KEY = 'mk.play.save.manual.v1'; // «Сохранить сейчас» — отдельно от автосохранения, чтобы «Вернуться» имело смысл
 const SET_KEY = 'mk.play.settings.v2';
 const UI_KEY = 'mk.play.ui.v1';
 const SEASON = { winter: 'зима', spring: 'весна', summer: 'лето', autumn: 'осень' };
@@ -79,8 +83,8 @@ async function startNew() {
   await setup(r, true);
 }
 
-async function continueSaved() {
-  const save = localStorage.getItem(SAVE_KEY);
+async function continueSaved(fromSlot) {
+  const save = fromSlot || localStorage.getItem(SAVE_KEY);
   if (!save) return;
   $('#start-status').textContent = 'Переписываем летопись по журналу приказов…';
   const r = await S.host.load(PACK, save);
@@ -132,14 +136,22 @@ async function bootRp() {
   if (S.rp) { S.rp.closeAll(); await refreshRpHud(true); return; }
   try {
     const { createRp } = await import('./rp/index.js');
-    const rp = await createRp({ host: S.host, mode: 'live', plateFor, toastSink: (t, tone) => toast(t, tone) });
+    // Зарок, поступки и замыслы — тоже приказы: при стоящих часах их день проживается сразу (см. applyNow),
+    // иначе лист правителя после «Поклясться» пишет «Цель жизни не названа». Решение Вести — своим чередом.
+    const host = {
+      query: (v, a) => S.host.query(v, a), forecast: (k, a) => S.host.forecast(k, a),
+      async submit(cmd) { const r = await S.host.submit(cmd); if (r && r.status === 'queued' && !NO_STEP.has(cmd.kind)) await applyNow(); return r; },
+    };
+    const rp = await createRp({ host, mode: 'live', plateFor, toastSink: (t, tone) => toast(t, tone) });
     if (!rp.available) return;
     S.rp = rp;
     document.body.classList.add('has-rp');
+    document.addEventListener('rp:open-sheet', (e) => { S.rp.closeAll(); openSheet(e.detail.sheet, e.detail.target || ''); });
     document.addEventListener('rp:layers', (e) => {
       const open = e.detail.open > 0;
       if (open && !S.rpOpen && S.running) S.rpWasRunning = true;
       S.rpOpen = open;
+      syncOverlay();
       if (open) setRunning(false);
       else { refreshRpHud(); if (S.sheet) refreshSheet(); }
     });
@@ -200,8 +212,9 @@ function frame(now) {
 
 async function stepDays(days) {
   S.pending = true;
+  let st = null;
   try {
-    const st = await S.host.advance(days);
+    st = await S.host.advance(days);
     S.stats.advances++; S.stats.days += st.days; S.stats.ms += st.ms || 0; S.stats.maxMs = Math.max(S.stats.maxMs, st.ms || 0);
     applyState(st);
     if (S.fork) {
@@ -218,7 +231,21 @@ async function stepDays(days) {
   } finally {
     S.pending = false;
   }
+  return st;
 }
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Приказ симуляция исполняет на следующий день (Simulation.Submit). Пока время стоит, игрок иначе видит «ничего не
+// случилось»: деньги на месте, слот пуст, кнопка снова зовёт строить. Поэтому при стоящих часах этот один день
+// проживается сразу (тот же Advance, что и у часов: детерминизм и журнал приказов не меняются).
+// Возвращает состояние после дня или null, если часы и так идут (тогда приказ исполнится на ближайшем тике).
+async function applyNow() {
+  for (let i = 0; i < 150 && S.pending; i++) await sleep(20);
+  if (S.running || S.fork || !S.st || S.st.gameOver) return null;
+  return stepDays(1);
+}
+const refusalOf = (st) => ((st && st.events) || []).find((e) => e.kind === 'command');
 
 function applyState(st) {
   S.st = st;
@@ -247,6 +274,7 @@ function applyState(st) {
 
 export function setRunning(on) {
   if (on && S.st && S.st.gameOver) on = false;
+  if (on && !S.running && S.adviceTop === 'A-03' && S.host) S.host.query('advice_done', { id: 'A-03' }).catch(() => {});
   S.running = on;
   if (!on) { S.acc = 0; S.fork = null; autosave(false); }
   renderClock();
@@ -300,7 +328,7 @@ function renderBadges() {
   const b = (id, n) => { const el = $(id); el.hidden = !n; el.textContent = n || ''; };
   b('#badge-army', (st.threats || []).length + st.map.armies.filter((a) => a.rel === 'mine' && a.state === 'Mustering').length);
   b('#badge-court', st.pending || 0);
-  b('#badge-realm', (st.works && st.works.projects || []).filter((p) => p.mine && p.stall && p.stall !== 'None').length);
+  b('#badge-realm', (st.works && st.works.projects || []).filter((p) => p.mine && isStalled(p.stall)).length);
 }
 
 function renderClock() {
@@ -308,6 +336,9 @@ function renderClock() {
   play.innerHTML = S.running || S.fork ? '<i class="mk-i mk-i--pause"></i>' : '<i class="mk-i mk-i--play"></i>';
   play.setAttribute('aria-label', S.running ? 'Пауза' : 'Пуск');
   play.classList.toggle('is-active', S.running && !S.fork);
+  // приказ отдан, а время стоит — кнопка пуска мягко пульсирует, пока её не нажмут
+  play.classList.toggle('is-calling', !S.running && !S.fork && !!S.callPlay);
+  if (S.running) S.callPlay = false;
   $('#btn-speed').innerHTML = '<span class="mk-clock__speed">' + '<i class="mk-i mk-i--play"></i>'.repeat(Math.min(3, Math.ceil(S.speed * 3 / 5))) + '</span><small style="font:600 10px/10px var(--font-ui)">×' + S.speed + '</small>';
   $('#btn-speed').setAttribute('aria-label', 'Скорость ' + S.speed);
   $('#btn-fork').classList.toggle('is-active', !!S.fork);
@@ -317,18 +348,21 @@ function renderClock() {
 async function refreshAdvice(force) {
   if (!S.host || !S.st) return;
   S.adviceAt = performance.now();
+  const seq = (S.adviceSeq = (S.adviceSeq || 0) + 1);
   let list;
   try { list = await S.host.query('advice', { paused: !S.running }); } catch (e) { return; }
+  if (seq !== S.adviceSeq) return; // ответ на устаревший запрос (часы успели встать или пойти) — не мигаем советами
   S.advice = Array.isArray(list) ? list : [];
   const top = S.advice[0];
   const box = $('#advice');
   if (!top || S.order) { box.hidden = true; S.adviceTop = top ? top.id : null; return; }
   if (top.id !== S.adviceTop) {
-    if (S.adviceTop && S.running && !force && (S.ui.ap14 || 'toast') === 'toast') toast('Совет: ' + top.textRu, 'info', { advice: top.id });
+    if (S.adviceTop && S.running && !force && performance.now() > (S.adviceQuiet || 0) && (S.ui.ap14 || 'toast') === 'toast') toast('Совет: ' + top.textRu, 'info', { advice: top.id });
     S.adviceTop = top.id;
     $('#advice-whytext').hidden = true;
   }
   $('#advice-text').textContent = top.textRu;
+  $('#advice-do').textContent = top.screen === 'S1' ? 'Пустить время ▶' : 'Сделать';
   $('#advice-whytext').textContent = (top.whyRu || []).join('\n') || 'Совет следует из положения дел: ' + (top.textRu || '');
   $('#advice-why').hidden = !(top.whyRu && top.whyRu.length);
   $('#advice-x').hidden = !!top.sticky;
@@ -378,21 +412,30 @@ async function doAdvice(a) {
 }
 
 // ── Тосты ──────────────────────────────────────────────────────────────────
-export function toast(text, tone = 'info', ev = null) {
+// opt: { action: { act, label } } — кнопка в тосте; ms — сколько держать; keep — не вытеснять соседний тост.
+export function toast(text, tone = 'info', ev = null, opt = {}) {
   const box = $('#toasts');
   const el = document.createElement('div');
   el.className = 'toast toast--' + tone;
-  el.textContent = text;
+  el.dataset.text = text;
+  // одинаковые вести не теряются: вместо трёх одинаковых — одна с «×3»
+  let n = 1;
+  for (const old of [...box.children]) if (old.dataset.text === text) { n += Number(old.dataset.n || 1); old.remove(); }
+  el.dataset.n = String(n);
+  el.innerHTML = `<span class="toast__t">${esc(text)}${n > 1 ? ` <b class="toast__n">×${n}</b>` : ''}</span>`
+    + (opt.action ? `<button class="mk-btn mk-btn--primary toast__btn" data-act="${esc(opt.action.act)}">${esc(opt.action.label)}</button>` : '');
   if (ev && ev.kind === 'year') { el.dataset.act = 'open'; el.dataset.sheet = 'chronicle'; }
   else if (ev && ev.kind === 'battle_phase' && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
   else if (ev && ev.person) { el.dataset.act = 'open'; el.dataset.sheet = 'character'; el.dataset.target = ev.person; }
   else if (ev && ev.kind === 'raid_rumor' && ev.army) { el.dataset.act = 'raid'; el.dataset.army = ev.army; }
   else if (ev && ev.county) { el.dataset.act = 'open'; el.dataset.sheet = 'county'; el.dataset.target = ev.county; }
   else if (ev && ev.army) { el.dataset.act = 'open'; el.dataset.sheet = 'army'; el.dataset.target = ev.army; }
-  for (const old of box.children) if (old.textContent === text) old.remove();
+  if (!el.dataset.act) el.addEventListener('click', (e) => { if (!e.target.closest('[data-act]')) el.remove(); });
+  if (opt.keep) el.dataset.keep = '1';
   box.prepend(el);
-  while (box.children.length > 2) box.lastChild.remove();
-  setTimeout(() => el.remove(), 4200);
+  // не больше двух; итог приказа и подсказку «Пустить время» вытесняют последними
+  while (box.children.length > 2) ([...box.children].reverse().find((t) => !t.dataset.keep) || box.lastChild).remove();
+  setTimeout(() => el.remove(), opt.ms || 4200);
 }
 
 function fatal(e) {
@@ -407,16 +450,25 @@ export function pushWindow(e) {
   S.windows.push(e);
   if (!S.winOpen) showWindow();
 }
-export function openWindow(e) { S.windows.unshift(e); if (!S.winOpen) showWindow(); else { S.winStack = true; showWindow(); } }
+export function openWindow(e) { e.user = true; S.windows.unshift(e); if (!S.winOpen) showWindow(); else { S.winStack = true; showWindow(); } }
 
 async function showWindow() {
   const e = S.windows.shift();
   const box = $('#window');
-  if (!e) { S.winOpen = false; box.hidden = true; box.innerHTML = ''; $('#scrim').hidden = !S.sheet; refreshAdvice(false); return; }
+  if (!e) {
+    S.winOpen = false; box.hidden = true; box.innerHTML = ''; $('#scrim').hidden = !S.sheet;
+    syncOverlay();
+    S.tapGuard = performance.now(); // палец ещё над тем местом, где была кнопка окна: не жмём то, что под ним
+    // окно, открытое самим игроком (подтверждение стройки, бург), не останавливает время насовсем
+    if (S.resumeAfter) { S.resumeAfter = false; setRunning(true); } else refreshAdvice(false);
+    return;
+  }
   S.winOpen = true;
   S.winCur = e;
   if (S.running) { S.wasRunning = true; }
+  S.resumeAfter = e.user ? (S.running || !!S.resumeAfter) : false;
   setRunning(false);
+  syncOverlay();
   if (e.kind === 'event' && S.rp) {
     // S13R: Весть как окно разговора — портреты, реплика, печати нрава на каждом варианте (18 §11.3, §15.2)
     box.hidden = true; box.innerHTML = '';
@@ -446,6 +498,7 @@ async function showWindow() {
   box.dataset.kind = e.kind;
   box.hidden = false;
   box.scrollTop = 0;
+  S.tapGuard = performance.now(); // второй тап двойного касания не должен попасть в только что открытое окно
   $('#scrim').hidden = false;
   mk.illuminate(box).catch(() => {});
   countWindow(e);
@@ -492,6 +545,11 @@ export async function openSheet(kind, target, tab, prefill) {
   }
   document.querySelectorAll('.belt .mk-belt__btn').forEach((b) => b.classList.toggle('is-on', b.dataset.sheet === kind));
   await refreshSheet(true);
+  // «Сначала осмотритесь: откройте графство» (A-01) исполнен, как только своё графство открыто: дальше Совет зовёт строить
+  if (kind === 'county' && S.adviceTop === 'A-01' && S.st && (S.st.map.counties.find((c) => c.id === target) || {}).mine) {
+    try { await S.host.query('advice_done', { id: 'A-01' }); } catch (e) { /* совет — подсказка */ }
+    await refreshAdvice(true);
+  }
 }
 
 export function closeSheet() {
@@ -500,6 +558,7 @@ export function closeSheet() {
   $('#scrim').hidden = !S.winOpen;
   document.querySelectorAll('.belt .mk-belt__btn').forEach((b) => b.classList.remove('is-on'));
   if (S.map) { S.map.select(null); if (!S.order) S.map.selArmy = null; }
+  syncOverlay();
 }
 
 export async function refreshSheet(reset) {
@@ -533,17 +592,50 @@ export async function refreshSheet(reset) {
   $('#scrim').hidden = false;
   cur.noRefresh = !!r.noRefresh;
   if (r.after) r.after(body);
+  syncOverlay();
   if (reset) mk.illuminate(body).catch(() => {});
 }
 
 // ── Приказы ────────────────────────────────────────────────────────────────
-export async function submit(cmd, okText) {
-  const r = await S.host.submit(cmd);
-  if (r.status === 'rejected') { toast(r.reason || 'Сейчас нельзя', 'bad'); return false; }
-  if (okText) toast(okText, 'good');
-  S.adviceAt = 0;
-  setTimeout(() => refreshAdvice(false), 50);
-  return true;
+// Решения в открытых окнах (Весть, карта битвы) идут своим чередом: для них день сразу не проживается.
+const NO_STEP = new Set(['choose_event_option', 'battle_card']);
+/**
+ * Приказ: проверка хостом, затем (если время стоит) исполнение сразу — см. applyNow. okText — строка или
+ * функция (st) → строка: тост пишется по уже исполненному приказу. opt.needsTime — подсказка с кнопкой «Пустить время»,
+ * если дальше без хода часов ничего не будет (стройка, поход, сбор). Возвращает true, если приказ принят и не отвергнут.
+ */
+export async function submit(cmd, okText, opt = {}) {
+  if (S.submitting) return false; // двойное касание: второй такой же приказ не уходит
+  S.submitting = true;
+  try {
+    const r = await S.host.submit(cmd);
+    if (r.status === 'rejected') { toast(r.reason || 'Сейчас нельзя', 'bad'); return false; }
+    const st = NO_STEP.has(cmd.kind) ? null : await applyNow();
+    if (refusalOf(st)) return false; // красный тост «Приказ не исполнен: …» уже показан
+    if (!st) S.sheetAt = 0; // часы идут: лист обновится на ближайшем тике
+    const willRun = S.running || S.resumeAfter;
+    if (opt.needsTime && !willRun && !(S.st && S.st.gameOver)) {
+      S.callPlay = true; renderClock();
+      toast(opt.needsTime, 'info', null, { action: { act: 'play-on', label: 'Пустить время ▶' }, ms: 9000, keep: true });
+    }
+    const text = typeof okText === 'function' ? okText(st) : okText;
+    if (text) toast(text, 'good', null, { ms: 7000, keep: true });
+    S.adviceQuiet = performance.now() + 4000; // смена «Совета» сразу после приказа — без всплывающего тоста поверх итога
+    S.adviceAt = 0;
+    refreshAdvice(true);
+    return true;
+  } finally {
+    S.submitting = false;
+  }
+}
+
+// Тост о заказанной стройке: что, сколько уже уплачено, когда первый месяц работ и когда готово.
+function buildText(d, st) {
+  const p = st && ((st.works && st.works.projects) || []).find((x) => x.mine && String(x.holding) === String(d.holding) && Number(x.line) === Number(d.line));
+  const name = d.name || 'стройка';
+  if (!st) return `Стройка заказана: ${name}. Задаток ${d.deposit || '—'} зол. — завтра, работы — с 1-го числа.`;
+  if (!p) return `Стройка заказана: ${name}.`;
+  return `Стройка заказана: ${name}. Задаток ${d.deposit || '—'} зол. уплачен. Работы — с ${firstWorkDay(st.date)}, готово ${finishRu(st.date, p.total - p.done)}.`;
 }
 
 export function enterOrder(army, kind) {
@@ -565,6 +657,9 @@ function exitOrder() {
   $('#orderbar').hidden = true;
   refreshAdvice(true);
 }
+
+// «Метка» тестировщика и прочее, что живёт поверх карты, знают, открыт ли лист, окно или ролевая страница
+function syncOverlay() { document.body.classList.toggle('has-overlay', !!(S.sheet || S.winOpen || S.rpOpen)); }
 
 function showHint(text) { const h = $('#hint'); h.textContent = text || ''; h.hidden = !text; }
 
@@ -659,10 +754,16 @@ export const ACT = {
   async build(d) { await openWindow({ kind: 'confirm_build', holding: d.holding, line: Number(d.line) }); },
   async found(d) { await openWindow({ kind: 'confirm_found', site: Number(d.site), county: d.county, place: d.place, type: d.type, name: d.name }); },
   async 'build-go'(d) {
-    if (await submit({ kind: 'start_construction', holding: d.holding, line: Number(d.line) }, 'Стройка начата — леса уже ставят')) { closeWindow(); refreshSheet(); }
+    await submit({ kind: 'start_construction', holding: d.holding, line: Number(d.line) }, (st) => buildText(d, st),
+      { needsTime: 'Время стоит: пока часы не идут, стройка не движется. Первый месяц работ засчитают 1-го числа.' });
+    closeWindow();
+    await refreshSheet();
   },
   async 'found-go'(d) {
-    if (await submit({ kind: 'found_holding', county: d.county, place: d.place, type: d.type }, 'Закладка нового владения')) { closeWindow(); refreshSheet(); }
+    await submit({ kind: 'found_holding', county: d.county, place: d.place, type: d.type }, 'Закладка нового владения: ' + (d.name || '') + '. Деньги уплачены, работы — с 1-го числа.',
+      { needsTime: 'Время стоит: пока часы не идут, работы не движутся.' });
+    closeWindow();
+    await refreshSheet();
   },
   async 'cancel-build'(d) { if (!(await confirm2('Остановить стройку? Задаток не вернётся.'))) return; await submit({ kind: 'cancel_construction', holding: d.holding }, 'Стройка остановлена'); refreshSheet(); },
   async autobuild(d) { await submit({ kind: 'set_build_automation', county: d.county, on: d.on === '1' }, d.on === '1' ? 'Управляющий строит сам' : 'Стройки — по вашему слову'); refreshSheet(); },
@@ -695,11 +796,25 @@ export const ACT = {
     localStorage.setItem(SET_KEY, JSON.stringify(s));
     refreshSheet();
   },
-  async save() { await autosave(true); toast('Сохранено: ' + S.st.dateText, 'good'); },
-  async load() { closeSheet(); await continueSaved(); },
+  async save() {
+    try { localStorage.setItem(MANUAL_KEY, await S.host.save()); } catch (e) { toast('Сохранить не удалось: нет места', 'bad'); return; }
+    await autosave(true);
+    toast('Сохранено: ' + S.st.dateText, 'good');
+    refreshSheet();
+  },
+  async load() {
+    const save = localStorage.getItem(MANUAL_KEY);
+    if (!save) { toast('Сохранения нет: сначала «Сохранить сейчас»', 'bad'); return; }
+    let when = '';
+    try { when = JSON.parse(save).date || ''; } catch (e) { /* старое сохранение */ }
+    if (!(await confirm2('Вернуться к сохранению' + (when ? ' от ' + dateRuIso(when) : '') + '? Всё, что было после, пропадёт.', 'Вернуться'))) return;
+    closeSheet();
+    await continueSaved(save);
+  },
   async 'new-game'() { if (S.st && !S.st.gameOver && !(await confirm2('Начать заново? Текущая партия останется в сохранении до первого автосохранения.'))) return; location.reload(); },
   'order-cancel'() { exitOrder(); },
   async 'order-confirm'() { await confirmOrder(); },
+  'play-on'(d, el) { const t = el && el.closest('.toast'); if (t) t.remove(); if (S.fork) return; setRunning(true); },
   play() { if (S.fork) { S.fork = null; setRunning(false); return; } setRunning(!S.running); },
   speed() { if (S.speedLong) { S.speedLong = false; return; } setSpeed(S.speed >= 5 ? 1 : S.speed + 1); if (!S.running) setRunning(true); },
   'speed-pick'(d) { closePicker(); setSpeed(Number(d.n)); if (!S.running) setRunning(true); },
@@ -759,7 +874,7 @@ async function showBreakdown(kind) {
   let title = '', rows = [];
   if (kind === 'gold') {
     const t = await S.host.query('treasury', {});
-    title = 'Казна: ' + num(t.gold) + ' зол., ' + signed(t.net || 0) + ' в месяц';
+    title = 'Казна: ' + num(t.gold) + ' зол., ' + signed((t.monthly != null ? t.monthly : t.net) || 0) + ' в месяц';
     const lines = [...(t.income || []).map((l) => [l.name, l.value]), ...(t.expenses || []).filter((l) => l.value).map((l) => [l.name, -l.value])];
     lines.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     rows = lines.slice(0, 5).map(([n, v]) => `<tr><td>${esc(n)}</td><td class="${v < 0 ? 'bad' : 'good'}">${signed(v)}</td></tr>`);
@@ -792,11 +907,14 @@ function bindUi() {
   document.querySelectorAll('.hstat').forEach((el, i) => longPress(el, () => showBreakdown(['gold', 'army', 'prestige'][i])));
   document.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-act]');
-    if (!el || el.disabled) return;
+    if (!el || el.disabled || el.dataset.busy) return;
     const f = ACT[el.dataset.act];
     if (!f) return;
     e.preventDefault();
-    try { await f({ ...el.dataset }); } catch (err) { fatal(err); }
+    // двойное касание: второй тап в течение 350 мс после открытия/закрытия окна — не по новой кнопке под пальцем
+    if (S.tapGuard && performance.now() - S.tapGuard < 350 && (el.closest('#window') || el.closest('#sheet'))) return;
+    el.dataset.busy = '1';
+    try { await f({ ...el.dataset }, el); } catch (err) { fatal(err); } finally { delete el.dataset.busy; }
   });
   $('#scrim').addEventListener('click', () => { if (!S.winOpen) closeSheet(); });
   // долгое нажатие на «Совет» — «Почему?»

@@ -229,9 +229,9 @@ export class MapView {
       if (!w.place || (!w.mine && ppk < 3)) continue;
       const p = S(w.place); if (!p) continue;
       g.save(); g.translate(p[0] + 18, p[1] - 18); g.scale(1.5, 1.5);
-      this.scaffold(g, 0, 0, w.total ? w.done / w.total : 0, w.mine, w.stall && w.stall !== 'None', sec);
+      this.scaffold(g, 0, 0, w.total ? w.done / w.total : 0, w.mine, w.stall && w.stall !== 'None' && w.stall !== 'Waiting', sec);
       g.restore();
-      if (w.mine && ppk >= 2) this.tag(g, p[0] + 18, p[1] + 10, 'стройка ' + w.done + '/' + w.total + ' мес.', '#3B2A1C', true);
+      if (w.mine && ppk >= 2) this.tag(g, p[0] + 18, p[1] + 10, (w.done === 0 && w.stall === 'Waiting' ? 'заказано, 0/' + w.total + ' мес.' : 'стройка ' + w.done + '/' + w.total + ' мес.'), '#3B2A1C', true);
     }
 
     // осады: кольцо с долей хода, развилка пульсирует

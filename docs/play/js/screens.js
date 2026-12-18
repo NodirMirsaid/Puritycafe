@@ -1,5 +1,5 @@
 // Листы S2–S18 и окна S4/S5/S10–S16 (17 §4). Каждый лист — запрос к хосту (только чтение) и кнопки-приказы.
-import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, mk, portrait, medallion, plateFor, BADGE_ICON } from './app.js';
+import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, mk, portrait, medallion, plateFor, BADGE_ICON, isStalled } from './app.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -16,6 +16,42 @@ const SEATS = [['Treasurer', 'Казначей', [['Develop', 'Обустраи�
   ['Envoy', 'Посланник', []], ['Spymaster', 'Дозорный', [['Watch', 'Дозор', true]]], ['Chaplain', 'Духовник', [['Church', 'Ладить с церковью', false]]]];
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+// Стройки засчитывают месяц работ 1-го числа (месячный расчёт). Первое 1-е число после даты iso, плюс k месяцев.
+function firstAfter(iso, k = 0) {
+  const m = /^(\d{3,4})-(\d\d)-(\d\d)/.exec(iso || '');
+  if (!m) return null;
+  let y = Number(m[1]), mo = Number(m[2]) + 1 + k;
+  while (mo > 12) { mo -= 12; y++; }
+  return [y, mo];
+}
+export const firstWorkDay = (iso) => { const f = firstAfter(iso); return f ? '1 ' + MONTHS[f[1] - 1] : '1-го числа'; };
+export const finishRu = (iso, left) => { const f = firstAfter(iso, Math.max(0, left - 1)); return f ? '1 ' + MONTHS[f[1] - 1] + ' ' + f[0] : ''; };
+// «за 18 лет», «за 18,2 года» (после дроби — «года»), «за 1 год»
+export const yearsRu = (y) => {
+  const n = Math.round(Number(y) * 10) / 10;
+  if (!Number.isFinite(n)) return '—';
+  if (n % 1) return dec(n) + ' года';
+  const a = n % 100, b = n % 10;
+  return num(n) + (a > 10 && a < 20 ? ' лет' : b === 1 ? ' год' : b >= 2 && b <= 4 ? ' года' : ' лет');
+};
+// Причины, по которым стройка стоит (Sheets.StallCodes / StallReason); «waiting» и «none» — не беда, а обычный ход дел.
+const STALL_RU = { gold: 'нет денег', raid: 'набег', siege: 'осада', debt: 'долги', workers: 'нет рук', war: 'война' };
+export const stallRu = (s) => STALL_RU[String(s || '').toLowerCase()] || String(s || '');
+// Коротко для слота: «ждёт 1 февраля» / «идёт» / «стоит: нет денег».
+function slotStatus(done, stall) {
+  if (isStalled(stall)) return `<small class="bad">стоит: ${esc(stallRu(stall))}</small>`;
+  if (String(stall || '').toLowerCase() === 'waiting' || done === 0) return `<small class="muted">ждёт ${esc(firstWorkDay(S.st && S.st.date))}</small>`;
+  return '<small class="muted">идёт</small>';
+}
+// Строка состояния стройки: когда засчитают месяц и когда готово — или почему стоит.
+export function buildStatus(done, total, stall) {
+  if (isStalled(stall)) return `<small class="bad">стоит: ${esc(stallRu(stall))}</small>`;
+  const left = total - done;
+  const when = finishRu(S.st && S.st.date, left);
+  if (String(stall || '').toLowerCase() === 'waiting' || done === 0) return `<small class="muted">заказано · работы с ${esc(firstWorkDay(S.st && S.st.date))}${when ? ', готово ' + esc(when) : ''}</small>`;
+  return `<small class="muted">${when ? 'готово ' + esc(when) : 'идёт'}</small>`;
+}
+const withLevel = (name, level) => (/ур\.\s*\d/.test(name || '') ? esc(name) : `${esc(name)} <small>ур. ${level}</small>`);
 export const dateRu = (iso) => { const m = /^(\d{3,4})-(\d\d)-(\d\d)/.exec(iso || ''); return m ? Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + Number(m[1]) : (iso || ''); };
 // Источники Вестей: читаемое имя вместо ID (content/sources.yaml)
 const SOURCES = { 'src.asc': '«Англосаксонская хроника»', 'src.asser': 'Ассер, «Жизнь короля Альфреда»', 'src.burghal_hidage': 'Бургальная роспись', 'src.hill_rumble1996': 'Hill & Rumble 1996' };
@@ -106,8 +142,12 @@ export const SHEETS = {
     const h = await S.host.query('holding', { id });
     if (h.error) return { title: 'Владение', body: '<p>Нет сведений.</p>' };
     let body = holdingBlock(h, true, true);
-    body += section('Что построить', (h.options || []).map((o) => `<div class="opt"><div><div class="opt__name">${esc(o.nameRu)} <small>ур. ${o.level}</small></div>
-      <div class="opt__sub">${o.allowed ? `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}` : esc(o.refusalRu || 'Сейчас нельзя')}</div></div>
+    // во владении идёт стройка: одна строка объяснения вместо «Здесь уже строят» у каждого варианта
+    const busy = (h.slots || []).some((s) => s.monthsTotal > 0);
+    const busyRu = busy && (h.options || []).find((o) => !o.allowed) ? (h.options || []).find((o) => !o.allowed).refusalRu : null;
+    if (busy) body += '<p class="note">Здесь уже строят. Следующую стройку в этом владении можно заказать, когда закончится нынешняя.</p>';
+    body += section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => `<div class="opt"><div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
+      <div class="opt__sub">${o.allowed || (busy && o.refusalRu === busyRu) ? `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}` : esc(o.refusalRu || 'Сейчас нельзя')}</div></div>
       ${btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`).join('') || '<p class="note">Строить нечего.</p>');
     const locks = (h.options || []).filter((o) => o.lockRu);
     if (locks.length) body += section('Закрыто до новшеств', locks.map((o) => `<div class="opt"><div><div class="opt__name"><span class="lock"><i class="mk-i mk-i--lock"></i>${esc(o.lockRu.split(':')[0])}</span></div><div class="opt__sub">${esc(o.lockRu.split(':').slice(1).join(':').trim())}</div></div>${btn('Закрыто', 'build', { holding: id, line: o.line }, '', '', true)}</div>`).join(''));
@@ -121,11 +161,13 @@ export const SHEETS = {
     let body = '';
     if (tab === 'treasury') {
       const [t, ts] = await Promise.all([S.host.query('treasury', {}), S.host.query('treasury_sheet', {})]);
-      body += `<dl class="kv">${row('Казна', num(t.gold) + ' зол. <small>' + signed(t.net != null ? t.net : (S.st.hud.goldDelta || 0)) + ' в месяц' + (t.net == null ? ' (прогноз)' : '') + '</small>')}${row('Престиж', num(t.prestige))}${row('Благочестие', num(t.piety))}${row('Долг', esc({ none: 'нет', empty: 'казна пуста', debt: 'долг', deep: 'глубокий долг', limit: 'предел долга' }[ts.debtStage] || ts.debtStage))}</dl>`;
-      body += section('Казна за месяц', '<table class="tbl">' + (t.income || []).map((l) => `<tr><td>${esc(l.name)}</td><td class="good">+${dec(l.value, 2)}</td></tr>`).join('') + (t.expenses || []).filter((l) => l.value).map((l) => `<tr><td>${esc(l.name)}</td><td class="bad">−${dec(l.value, 2)}</td></tr>`).join('') + `<tr><th>Итого${t.net == null ? ' (прогноз, учёт с первого месяца)' : ''}</th><th>${signed(t.net != null ? t.net : (S.st.hud.goldDelta || 0))}</th></tr></table>`);
-      const mine = (S.st.works.projects || []).filter((p) => p.mine);
-      if (mine.length) body += section('Стройки', '<ul class="list">' + mine.map((p) => `<li>${esc(countyName(p.county))} — ${p.done}/${p.total} мес.${p.stall && p.stall !== 'None' && p.stall !== 'Waiting' ? ' <small class="bad">стоит: ' + esc({ Gold: 'нет денег', Raid: 'набег', Siege: 'осада', Debt: 'долги', Workers: 'нет рук', War: 'война' }[p.stall] || p.stall) + '</small>' : ''}</li>`).join('') + '</ul>');
-      if (ts.bestInvestment && ts.bestInvestment.allowed) body += section('Лучшее вложение', `<p class="note">${esc(ts.bestInvestment.nameRu)}: ${num(ts.bestInvestment.price)} зол., окупится за ${dec(ts.bestInvestment.paybackYears)} лет.</p>` + btn('Строить', 'build', { holding: ts.bestInvestmentHolding, line: ts.bestInvestment.line }, 'primary'));
+      const monthly = t.monthly != null ? t.monthly : t.net;
+      body += `<dl class="kv">${row('Казна', num(t.gold) + ' зол. <small>' + signed(monthly != null ? monthly : (S.st.hud.goldDelta || 0)) + ' в месяц' + (monthly == null ? ' (прогноз)' : '') + '</small>')}${row('Престиж', num(t.prestige))}${row('Благочестие', num(t.piety))}${row('Долг', esc({ none: 'нет', empty: 'казна пуста', debt: 'долг', deep: 'глубокий долг', limit: 'предел долга' }[ts.debtStage] || ts.debtStage))}</dl>`;
+      body += section('Казна за месяц', '<table class="tbl">' + (t.income || []).map((l) => `<tr><td>${esc(l.name)}</td><td class="good">+${dec(l.value, 2)}</td></tr>`).join('') + (t.expenses || []).filter((l) => l.value).map((l) => `<tr><td>${esc(l.name)}</td><td class="bad">−${dec(l.value, 2)}</td></tr>`).join('') + `<tr><th>Итого${t.net == null ? ' (прогноз, учёт с первого месяца)' : ' за прошлый месяц'}</th><th>${signed(t.net != null ? t.net : (S.st.hud.goldDelta || 0))}</th></tr></table>`);
+      const queue = ts.queue || [];
+      if (queue.length) body += section('Стройки', '<ul class="list">' + queue.map((p) => `<li><b>${esc(p.nameRu || 'Стройка')}</b> — ${esc(countyName(countyKey(p.county)))} · ${p.monthsDone}/${p.monthsTotal} мес.<br>${buildStatus(p.monthsDone, p.monthsTotal, p.stall)}</li>`).join('') + '</ul>'
+        + (ts.queueSize ? `<p class="note">Одновременно — не больше ${num(ts.queueSize)} строек.</p>` : ''));
+      if (ts.bestInvestment && ts.bestInvestment.allowed) body += section('Лучшее вложение', `<p class="note">${esc(ts.bestInvestment.nameRu)}: ${num(ts.bestInvestment.price)} зол., окупится примерно за ${yearsRu(ts.bestInvestment.paybackYears)}.</p>` + btn('Строить', 'build', { holding: ts.bestInvestmentHolding, line: ts.bestInvestment.line }, 'primary'));
       body += section('Уговор с вассалами', '<div class="chips">' + [['Balance', 'Равновесие'], ['Treasury', 'Казна'], ['Banners', 'Знамёна']].map(([k, n]) => `<button class="chip${t.contract === k ? ' is-on' : ''}" data-act="tax" data-level="${k}">${n}</button>`).join('') + '</div><p class="note">Казна — больше налога, меньше ополчения; Знамёна — наоборот.</p>');
     } else if (tab === 'titles') {
       const q = await S.host.query('realm', {});
@@ -143,7 +185,7 @@ export const SHEETS = {
         cands.sort((a, b) => b[skillKey] - a[skillKey]);
         body += `<div class="seat"><div class="seat__head"><b>${ru}</b><small>${sv.memberRu ? esc(sv.memberRu) + ' · умение ' + num(sv.skill) : 'место пусто'}</small></div>${sv.member && c.opinions && c.opinions[sv.member] && c.opinions[sv.member].op != null ? `<p class="seat__op">${opHtml(c.opinions[sv.member])}</p>` : ''}
           <p class="note">${esc(sv.taskRu || '')}${sv.effectRu && sv.effectRu !== sv.taskRu ? ' — ' + esc(sv.effectRu) : ''}</p>
-          <select id="seat-${seat}">${cands.slice(0, 12).map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)}, ${x.age} — ${x[skillKey]}</option>`).join('')}</select>
+          <select id="seat-${seat}">${cands.slice(0, 12).map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)} · ${yrs(x.age)} · умение ${x[skillKey]}</option>`).join('')}</select>
           ${btn('Назначить', 'appoint', { seat })}`;
         if (tasks.length && sv.member && sv.member !== '0') {
           const curTask = pre.seat === seat ? pre.task : cap(sv.task);
@@ -173,7 +215,7 @@ export const SHEETS = {
     const threats = S.st.threats || [];
     if (threats.length) body += section('Набеги', threats.map((th) => btn(`${th.stageRu}: ${th.raiderName} → ${th.targetName}`, 'raid', { army: th.army }, 'primary', num(th.men) + ' воинов')).join(''));
     const wars = S.st.map.wars.filter((w) => w.mine);
-    if (wars.length) body += section('Войны', '<ul class="list">' + wars.map((w) => `<li>${link(w.attacker + ' против ' + w.defender, 'war', w.id)} <small>${esc(w.cb)}${w.score != null ? ', перевес ' + signed(w.score) + ' %' : ''}</small></li>`).join('') + '</ul>');
+    if (wars.length) body += section('Войны', '<ul class="list">' + wars.map((w) => `<li>${link('Война: ' + w.attacker + ' — ' + w.defender, 'war', w.id)} <small>${esc(w.cb)}${w.score != null ? ', перевес ' + signed(w.score) + ' %' : ''}</small></li>`).join('') + '</ul>');
     body += section('Битвы', '<div class="chips"><span class="note">Битвы ведёт воевода:</span><button class="chip" data-act="autobattle" data-on="1">да</button><button class="chip" data-act="autobattle" data-on="0">нет — карты мне</button></div>');
     return { title: 'Войско', sub: num(S.st.hud.armyRaised) + ' под знамёнами из ' + num(S.st.hud.armyTotal), body };
   },
@@ -321,11 +363,19 @@ export const SHEETS = {
       const order = k === 'ap14' ? ['toast', 'off'] : ['pause', 'toast', 'off'];
       const next = order[(order.indexOf(cur) + 1) % order.length];
       const ru = { pause: 'Пауза', toast: 'Весть', off: 'Нет' };
-      return `<button class="seg__b is-on" data-act="auto" data-k="${k}" data-m="${next}"${locked ? ' disabled' : ''} aria-label="${esc(ru[cur] || cur)}: сменить">${esc(ru[cur] || cur)}</button>`;
+      // на кнопке — то, что сейчас; тап меняет по кругу (подпись под словом говорит, что это переключатель)
+      const ruNow = { pause: 'Остановить время', toast: 'Только сообщить', off: 'Молчать' };
+      return `<button class="seg__b is-on" data-act="auto" data-k="${k}" data-m="${next}"${locked ? ' disabled' : ''} aria-label="${esc(ruNow[cur] || cur)}: сменить">${esc(ruNow[cur] || cur)}<small>${locked ? 'всегда' : 'сменить'}</small></button>`;
     };
-    let body = section('Автопаузы', '<table class="tbl tbl--set">' + AUTO_KINDS.map(([ap, k, n, locked]) => `<tr><td><b>${esc(ap)}</b> ${esc(n)}</td><td>${k ? seg(k, locked) : '<small class="muted">—</small>'}</td></tr>`).join('') + '</table><p class="note">Весть (АП1) и смерть правителя всегда ставят паузу: без вашего решения время не идёт.</p>');
-    body += section('Партия', `<p class="note">Сценарий Уэссекс, 867 · зерно ${esc(S.opts && S.opts.seed)} · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Хеш мира ${esc(S.st.hash)}.</p>`
-      + btn('Сохранить сейчас', 'save', {}, 'primary') + btn('Вернуться к сохранению', 'load', {}) + btn('Новая игра', 'new-game', {}, 'danger'));
+    // игроку — без служебных номеров АП и без строк «пока не моделируется»
+    let body = section('Когда останавливать время', '<table class="tbl tbl--set">' + AUTO_KINDS.filter(([, k]) => k).map(([, k, n, locked]) => `<tr><td>${esc(n)}</td><td>${seg(k, locked)}</td></tr>`).join('') + '</table><p class="note">Весть, которая ждёт решения, и смерть правителя всегда останавливают время: без вашего решения оно не идёт.</p>');
+    let manual = null;
+    try { manual = JSON.parse(localStorage.getItem('mk.play.save.manual.v1') || 'null'); } catch (e) { manual = null; }
+    body += section('Партия', `<p class="note">Уэссекс, 867 · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Игра сама сохраняется на каждой паузе.</p>`
+      + btn('Сохранить сейчас', 'save', {}, 'primary', manual && manual.date ? 'ваше сохранение сейчас — ' + dateRu(manual.date) : 'запомнить этот день, чтобы потом к нему вернуться')
+      + btn(manual && manual.date ? 'Вернуться к ' + dateRu(manual.date) : 'Вернуться к сохранению', 'load', {}, '', manual ? 'всё, что было после, пропадёт' : 'сначала «Сохранить сейчас»', !manual)
+      + btn('Новая игра', 'new-game', {}, 'danger')
+      + `<details class="why"><summary>Для разработчика</summary><p class="note">Зерно ${esc(S.opts && S.opts.seed)} · хеш мира ${esc(S.st.hash)}</p></details>`);
     body += section('Скорость', '<p class="note">Тап по часам — скорость +1, долгое нажатие — выбор из пяти: 1 — две секунды на день, 3 — месяц за 18 секунд, 5 — двадцать дней в секунду. Дни не пропускаются: если устройство не успевает, время идёт медленнее.</p>');
     return { title: 'Ещё', sub: 'настройки и автопаузы', body };
   },
@@ -333,11 +383,13 @@ export const SHEETS = {
 
 function holdingBlock(h, mine, full) {
   const slots = (h.slots || []).slice(0, 4).map((s) => {
-    if (s.monthsTotal > 0) return `<div class="slot slot--build"><b>${esc(s.lineRu || 'стройка')}</b><small>${s.monthsDone}/${s.monthsTotal} мес.</small><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${Math.round(100 * s.monthsDone / s.monthsTotal)}%"></div></div>${s.stall ? `<small class="bad">${esc(s.stall)}</small>` : ''}</div>`;
+    if (s.monthsTotal > 0) return `<div class="slot slot--build${isStalled(s.stall) ? ' is-stalled' : ''}"><b>${esc(s.lineRu || 'стройка')}</b><small>${s.monthsDone}/${s.monthsTotal} мес.</small><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${Math.round(100 * s.monthsDone / s.monthsTotal)}%"></div></div>${slotStatus(s.monthsDone, s.stall)}</div>`;
     if (s.line >= 0 && s.level > 0) return `<div class="slot"><b>${esc(s.lineRu)}</b><small>${esc(s.levelRu || 'ур. ' + s.level)}</small></div>`;
     return mine ? `<button class="slot slot--empty" data-act="open" data-sheet="holding" data-target="${esc(h.id)}">+<small>строить</small></button>` : '<div class="slot"><small>пусто</small></div>';
   }).join('');
   let html = `<div class="hold"><div class="hold__head"><b>${esc(h.nameRu)}</b><small>${esc(KIND_RU[h.kind] || h.kind)} · налог ${dec(h.tax, 2)} · гарнизон ${num(h.garrison)}</small></div><div class="slots">${slots}</div>`;
+  // под слотами — полная строка о каждой стройке: что, сколько сделано, когда пойдут работы и когда готово
+  for (const s of (h.slots || []).filter((x) => x.monthsTotal > 0)) html += `<p class="note buildline"><b>${esc(s.lineRu || 'Стройка')}</b> · ${s.monthsDone}/${s.monthsTotal} мес. · ${buildStatus(s.monthsDone, s.monthsTotal, s.stall).replace(/^<small class="muted">|<\/small>$/g, '')}</p>`;
   if (mine && !full) html += h.kind === 'temple' ? btn('Строить', 'open', { sheet: 'holding', target: h.id }, '') : `<div class="grid2">${btn('Строить', 'open', { sheet: 'holding', target: h.id }, '')}${btn(h.burh ? 'Бург: роспись' : 'Бург: стены и гайды', 'burh', { holding: h.id, name: h.nameRu, burh: h.burh ? 1 : 0 }, '', h.burh ? 'гайды и гарнизон' : 'сначала вал и частокол')}</div>`;
   if (mine && full && (h.slots || []).some((s) => s.monthsTotal > 0)) html += btn('Остановить стройку', 'cancel-build', { holding: h.id }, 'danger');
   return html + '</div>';
@@ -408,13 +460,17 @@ export const WINDOWS = {
   // S4 Подтверждение стройки
   async confirm_build(e) {
     const q = await S.host.forecast('build_quote', { holding: e.holding, line: e.line });
-    const html = q.error ? `<p class="note bad">${esc(q.error)}</p>` : `<dl class="kv">${row('Цена', num(q.price) + ' зол.')}${row('Задаток', num(q.deposit) + ' зол.')}${row('В месяц', dec(q.monthly, 2) + ' зол.')}${row('Срок', num(q.months) + ' мес., готово ' + esc(dateRu(q.readyOn)))}${q.paybackYears ? row('Окупится', 'за ' + dec(q.paybackYears) + ' лет') : ''}</dl><ul class="factors">${effects(q.effectsRu)}</ul>${q.allowed ? '' : `<p class="note bad">${esc(q.refusalRu)}</p>`}`;
-    return win('Стройка', q.nameRu || 'Стройка', { html, actions: btn('Начать стройку', 'build-go', { holding: e.holding, line: e.line }, 'primary', '', !q.allowed) + close('Отмена', false, false) });
+    // первый месяц работ засчитают 1-го числа: срок готовности из прогноза минус (срок − 1) месяцев
+    const start = q.readyOn ? firstWorkDay(S.st.date) : '';
+    const paused = !S.running && !S.resumeAfter;
+    const html = q.error ? `<p class="note bad">${esc(q.error)}</p>` : `<dl class="kv">${row('Сразу', num(q.deposit) + ' зол. задатка')}${row('Потом', dec(q.monthly, 2) + ' зол. в месяц · всего ' + num(q.price) + ' зол.')}${row('Работы', num(q.months) + ' мес.' + (start ? ': с ' + esc(start) : '') + ', готово ' + esc(dateRu(q.readyOn)))}${q.paybackYears ? row('Окупится', 'примерно за ' + yearsRu(q.paybackYears)) : ''}</dl><ul class="factors">${effects(q.effectsRu)}</ul>`
+      + (q.allowed ? (paused ? '<p class="note">Время сейчас стоит: задаток спишут сразу, а работы пойдут, когда пустите часы ▶.</p>' : '') : `<p class="note bad">${esc(q.refusalRu)}</p>`);
+    return win('Стройка', q.nameRu || 'Стройка', { html, actions: btn('Начать стройку', 'build-go', { holding: e.holding, line: e.line, name: q.nameRu || '', deposit: num(q.deposit) }, 'primary', '', !q.allowed) + close('Отмена', false, false) });
   },
   async confirm_found(e) {
     const q = await S.host.forecast('found_quote', { site: e.site });
     const html = `<dl class="kv">${row('Цена', num(q.price) + ' зол.')}${row('Срок', num(q.months) + ' мес.')}</dl><ul class="factors">${effects(q.effectsRu)}</ul>${q.allowed ? '' : `<p class="note bad">${esc(q.refusalRu)}</p>`}`;
-    return win('Новое владение', e.name, { html, actions: btn('Основать', 'found-go', { county: e.county, place: e.place, type: e.type }, 'primary', '', !q.allowed) + close('Отмена', false) });
+    return win('Новое владение', e.name, { html, actions: btn('Основать', 'found-go', { county: e.county, place: e.place, type: e.type, name: e.name || '' }, 'primary', '', !q.allowed) + close('Отмена', false) });
   },
 
   // S5 Бург: ползунок гайд и прогноз
