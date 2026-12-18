@@ -543,9 +543,15 @@ namespace MK.Play
         /// The reply of the main actor (18 §11.1): by the situation, the actor's deepest trait and his opinion — [ИГРА] lines.
         /// The plain «ask» line is coloured by the trait so two Вести in a row do not open with the same words.
         /// </summary>
-        private string ReplyRu(string? situation, int opinion, bool female, CharacterId actor = default)
+        private string ReplyRu(string? situation, int opinion, bool female, CharacterId actor = default, ulong variant = 0)
         {
             bool warm = opinion > 10, cold = opinion < -10;
+            // Совет через раз звучит голосом нрава советчика, чтобы двор не повторял одну фразу (вариант — по ключу Вести).
+            if (situation == "counsel" && (variant & 1) == 1 && DeepestTraitId(actor) is string ct && TraitOpening.TryGetValue(ct, out (string Warm, string Cold) cl))
+            {
+                return cold ? cl.Cold : cl.Warm;
+            }
+
             switch (situation)
             {
                 case "refuse":

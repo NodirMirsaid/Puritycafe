@@ -307,6 +307,21 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
   await shot('annals');
   await closeRp();
 
+  // ── Расположение с причиной в списках: вассалы и Дума (18 §13) ───────────
+  await tap('[data-act=belt][data-sheet=realm]');
+  await page.waitForSelector('#sheet[data-kind=realm]', { timeout: 10000 });
+  await tap('#sheet [data-act=tab][data-tab=titles]');
+  await page.waitForTimeout(700);
+  const vassalOps = await ev(() => document.querySelectorAll('#sheet-body .list .rp-op').length);
+  await shot('realm-vassals-opinion');
+  await tap('#sheet [data-act=tab][data-tab=council]');
+  await page.waitForTimeout(700);
+  const seatOps = await ev(() => document.querySelectorAll('#sheet-body .seat__op .rp-op').length);
+  await shot('council-opinion');
+  step(`Расположение в списках: вассалов ${vassalOps}, мест Думы ${seatOps}`);
+  check('lists_show_opinion', vassalOps + seatOps > 0);
+  await tap('[data-act=close-sheet]');
+
   // ── Перемотка до смерти Этельреда ──────────────────────────────────────
   const ruler0 = await ev(() => MK.st.player);
   const r2 = await play(MAX_DEATH_YEAR, { speed: 5, turbo: true, stopOnDeath: true, maxMs: 900000 });

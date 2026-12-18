@@ -1065,7 +1065,7 @@ namespace MK.Play
                 .Prop("kickerRu", kicker).Prop("daysLeft", Math.Max(0, inst.Expires.Days - w.Date.Days)).Prop("defaultOption", d.DefaultOption).Prop("situation", d.Situation);
             if (actors.Count > 0 && !string.IsNullOrEmpty(d.Situation))
             {
-                o.Prop("replyRu", ReplyRu(d.Situation, mainOpinion, mainFemale, actors[0].Who)).Prop("replyKindRu", "игровая реплика");
+                o.Prop("replyRu", ReplyRu(d.Situation, mainOpinion, mainFemale, actors[0].Who, d.Key)).Prop("replyKindRu", "игровая реплика");
             }
 
             o.Key("actors").Arr();
