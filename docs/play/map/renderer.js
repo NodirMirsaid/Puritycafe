@@ -519,8 +519,8 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const pad = 4;
     for (const h of pack.hills) {
       if (h.lod > z || h.u < V.u0 - pad || h.u > V.u1 + pad || h.v < V.v0 - pad || h.v > V.v1 + pad) continue;
-      // play/fix K-02: низины Англии без «гор» — мелкие холмы ниже 90 м, большие ниже 140 м и гряды ниже 120 м не рисуем
-      if (h.h != null && ((h.k === 'hill_s' && h.h < 90) || (h.k === 'hill_l' && h.h < 140) || (h.k === 'ridge' && h.h < 120))) continue;
+      // play/fix K-02: низины Англии без «гор» — мелкие холмы ниже 120 м, большие ниже 200 м и гряды ниже 150 м не рисуем (Мидлендс — 100–200 м)
+      if (h.h != null && ((h.k === 'hill_s' && h.h < 120) || (h.k === 'hill_l' && h.h < 200) || (h.k === 'ridge' && h.h < 150))) continue;
       const x = V.x(h.u), y = V.y(h.v);
       if (inHole(x, y)) continue;
       items.push([h.v, 0, h, x, y]);
