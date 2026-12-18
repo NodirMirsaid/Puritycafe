@@ -1,22 +1,35 @@
-<!-- @dsCard group="HUD" height=330 -->
+<!-- @dsCard group="HUD" height=420 -->
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><title>ScrollFeed — превью</title></head>
-<body style="margin:0">
-<div class="mk-stage mk-binding" style="min-height:0;gap:40px">
- <div class="mk-scrolls">
+<head><meta charset="utf-8"><title>ScrollFeed — превью</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<style>
+ .sf-stage { min-height: 0; gap: 28px; flex-wrap: wrap; align-items: flex-start; justify-content: center; padding: 20px 14px; }
+ .sf-note { width: 100%; max-width: 300px; display: grid; gap: 8px; padding: 14px 16px 16px; }
+ .sf-note .mk-seal { justify-self: start; }
+ .sf-head { display: flex; gap: 10px; align-items: center; }
+ .sf-text { margin: 0; font: 400 15px/21px var(--font-narrative); color: var(--ink); }
+ .sf-link { font: 500 13px/18px var(--font-ui); color: var(--info); }
+</style>
+</head>
+<body style="margin:0;background:var(--bg-binding)">
+<div class="mk-stage mk-binding sf-stage">
+ <div class="mk-scrolls" aria-label="Свитки: 4 и ещё 3">
   <div class="mk-scroll mk-scroll--urgent" aria-label="Требует решения: Весть"><i class="mk-i mk-i--seal mk-i--32" aria-hidden="true"></i><span class="mk-scroll__tag">решить</span></div>
-  <div class="mk-scroll mk-scroll--urgent"><i class="mk-i mk-i--emblem-people mk-i--32" aria-hidden="true"></i><span class="mk-scroll__tag">брак</span></div>
-  <div class="mk-scroll mk-scroll--important"><i class="mk-i mk-i--war mk-i--32" aria-hidden="true"></i><span class="mk-scroll__tag">битва</span></div>
-  <div class="mk-scroll mk-scroll--info"><i class="mk-i mk-i--target-county mk-i--32" aria-hidden="true"></i></div>
-  <div class="mk-scroll mk-scroll--more">+3</div>
+  <div class="mk-scroll mk-scroll--urgent" aria-label="Брак"><i class="mk-i mk-i--emblem-people mk-i--32" aria-hidden="true"></i><span class="mk-scroll__tag">брак</span></div>
+  <div class="mk-scroll mk-scroll--important" aria-label="Битва"><i class="mk-i mk-i--war mk-i--32" aria-hidden="true"></i><span class="mk-scroll__tag">битва</span></div>
+  <div class="mk-scroll mk-scroll--info" aria-label="Удел"><i class="mk-i mk-i--target-county mk-i--32" aria-hidden="true"></i></div>
+  <div class="mk-scroll mk-scroll--more" aria-label="Ещё 3 свитка">+3</div>
  </div>
- <div class="mk-sheet" style="width:280px;padding:12px 14px;border-radius:8px;border:2px solid var(--accent-primary);box-shadow:var(--shadow-card);align-self:flex-start">
-  <div class="label" style="color:var(--accent-primary)">ТРЕБУЕТ РЕШЕНИЯ</div>
-  <div class="heading" style="margin:4px 0 2px">Сватовство из Мерсии</div>
-  <div class="body" style="color:var(--ink-muted)">Элдормен Этельред Мукел предлагает Альфреду в жёны свою дочь Эалсвит.</div>
-  <div class="mk-row" style="margin-top:8px"><button class="mk-btn mk-btn--secondary" style="min-width:0">Открыть</button><button class="mk-btn mk-btn--tertiary">Отложить</button></div>
- </div>
+ <article class="mk-vellum mk-frame mk-frame--r1 sf-note" aria-label="Свиток: сватовство из Мерсии">
+  <div class="sf-head"><span class="mk-seal mk-seal--sm" aria-hidden="true"><i class="mk-i mk-i--emblem-people"></i></span><h3 class="mk-rubric">Требует решения</h3></div>
+  <div class="heading" style="color:var(--ink)">Сватовство из Мерсии</div>
+  <p class="sf-text">Элдормен Этельред Мукел предлагает Альфреду в жёны свою дочь Эалсвит.</p>
+  <div class="mk-row" style="gap:8px;flex-wrap:wrap"><button class="mk-btn mk-btn--primary" style="min-width:0">Открыть</button><button class="mk-btn mk-btn--tertiary">Отложить</button></div>
+  <a class="sf-link" href="../Chronicle/preview.html">Прочитанные свитки уходят в Летопись →</a>
+ </article>
 </div>
 </body>
 </html>

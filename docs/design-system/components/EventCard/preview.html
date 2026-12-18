@@ -1,23 +1,48 @@
-<!-- @dsCard group="События" height=470 width=820 -->
+<!-- @dsCard group="События" height=1500 width=820 -->
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><title>EventCard — превью</title></head>
-<body style="margin:0">
-<div class="mk-stage mk-binding mk-stage--center" style="min-height:0">
- <article class="mk-event is-urgent" aria-label="Весть">
-  <div class="mk-event__art">
-   <span class="mk-event__mark"><i class="mk-i mk-i--emblem-tiding" aria-hidden="true"></i></span>
-   <div class="mk-event__figures"><div class="mk-portrait mk-portrait--king"><div class="mk-portrait__frame" style="--_culture: var(--realm-wessex)"><span class="mk-portrait__mono">Æ</span></div><span class="mk-portrait__candle" data-level="1" title="Разлад"><i class="mk-i mk-i--candle-discord mk-i--20" aria-hidden="true"></i></span></div><div class="mk-portrait mk-portrait--king"><div class="mk-portrait__frame" style="--_culture: var(--realm-mercia)"><span class="mk-portrait__mono">B</span></div></div></div>
-   <div class="mk-event__plate"><span class="mk-event__chain">Цепочка «Великая армия» · глава 2 из 4</span><h3 class="event-title" style="margin:2px 0 0">Датчане в Ноттингеме</h3></div>
-  </div>
-  <div class="mk-event__body mk-sheet" style="position:relative">
-   <p class="mk-event__text"><span class="mk-dropcap">В</span>еликая армия, взявшая Йорк в день Всех Святых, ушла на юг и засела в Ноттингеме. Бургред Мерсийский, муж твоей сестры Этельсвиты, просит тебя и брата Альфреда прийти на помощь.</p>
-   <div class="mk-event__note"><span class="mk-chronicle-seal" aria-label="Печать Летописи"><i class="mk-i mk-i--seal" aria-hidden="true"></i></span><span>Исторический факт: Англосаксонская хроника, 868 · класс A</span></div>
-   <button class="mk-option"><span>Выступить к Ноттингему с ополчением</span><span class="mk-consequences"><span class="mk-good"><i class="mk-i mk-i--prestige" aria-hidden="true"></i>+50</span><span class="mk-bad"><i class="mk-i mk-i--gold" aria-hidden="true"></i>−40</span><span class="mk-chance">успех ≈ 55 %</span></span></button>
-   <button class="mk-option is-against"><span>Ждать: Уэссекс не воюет за Мерсию</span><span class="mk-consequences"><span class="mk-bad"><i class="mk-i mk-i--candle-discord" aria-hidden="true"></i>Разлад +20</span><span class="mk-bad"><i class="mk-i mk-i--target-character" aria-hidden="true"></i>Бургред −25</span></span></button>
-   <button class="mk-option" disabled><span><i class="mk-i mk-i--lock mk-i--16" aria-hidden="true"></i> Выкупить мир у датчан</span><span class="mk-chance">Нужно 300 золота (есть 112)</span></button>
-  </div>
- </article>
+<head><meta charset="utf-8"><title>EventCard — превью</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<style>
+ .ev-stage { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-start; padding: 16px; min-height: 0; }
+ .ev-col { display: grid; gap: 10px; justify-items: center; width: 100%; max-width: 380px; }
+ .ev-cap { font: 400 11px/14px var(--font-ui); color: var(--ink-light-muted); text-align: center; }
+ @media (min-width: 700px) { .ev-col { width: 380px; } }
+</style>
+</head>
+<body style="margin:0;background:var(--bg-binding)">
+<div class="mk-stage mk-binding ev-stage">
+ <div class="ev-col" id="a"><span class="ev-cap">Историческая Весть · Уэссекс 868 (буквица и рама по году — островные) · рама Р2 + плита + буквица 3 + печати = 6</span></div>
+ <div class="ev-col" id="b"><span class="ev-cap">Системная Весть · даны (северный стиль) · срочная</span></div>
 </div>
+<script type="module">
+import * as mk from '../mk.js';
+const choose = (o) => document.title = 'Выбрано: ' + o.label;
+document.getElementById('a').append(mk.eventCard({
+  plate: { id: 'pl-867-05-witan', alt: 'Гравюра: король на престоле в деревянном зале, посол Мерсии на коленях подаёт свиток.' },
+  kicker: 'Цепочка «Великая армия» · глава 2 из 4',
+  title: 'Призыв Бургреда', style: 'wessex', year: 868,
+  text: 'Великая армия, взявшая Йорк в день Всех Святых, ушла на юг и засела в Ноттингеме. Бургред Мерсийский, муж твоей сестры Этельсвиты, просит тебя и брата Альфреда прийти на помощь.',
+  note: 'Исторический факт: Англосаксонская хроника, 868 · класс A',
+  options: [
+    { label: 'Выступить к Ноттингему с ополчением', effects: [{ icon: 'prestige', value: '+50', good: true, label: 'Престиж' }, { icon: 'gold', value: '−40', good: false, label: 'Золото' }], chance: 'успех ≈ 55 %' },
+    { label: 'Ждать: Уэссекс не воюет за Мерсию', effects: [{ icon: 'candle-discord', text: 'Разлад', value: '+20', good: false }, { icon: 'target-character', text: 'Бургред', value: '−25', good: false }] },
+    { label: 'Выкупить мир у датчан', disabled: true, reason: 'Нужно 300 золота (есть 112)' }
+  ],
+  onChoose: choose
+}));
+document.getElementById('b').append(mk.eventCard({
+  plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи данов вытащены на берег, воины бегут к усадьбе, над ней дым.' },
+  kicker: 'Набег · Восточный Кент', title: 'Паруса на горизонте', style: 'norse', year: 868, urgent: true,
+  text: 'Хальфдан привёл ладьи к устью Медуэя. Дозорные видели три десятка кораблей; люди с побережья гонят скот в бург и просят защиты.',
+  options: [
+    { label: 'Созвать фирд графства', effects: [{ icon: 'war', text: 'Войско', value: '+600', good: true }, { icon: 'gold', value: '−25', good: false }] },
+    { label: 'Укрыть людей за валом бурга', effects: [{ icon: 'target-county', text: 'Поля', value: 'разорены', good: false }] }
+  ],
+  onChoose: choose
+}));
+</script>
 </body>
 </html>
