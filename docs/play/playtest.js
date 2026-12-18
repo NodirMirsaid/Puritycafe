@@ -148,8 +148,10 @@ class Player {
     await this.page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     if (decision) this.decisions.push({ t: Date.now() - this.t0, date: this.dateIso, what });
     await sleep(450);
-    // play/fix: подтверждение — окно-рукопись в игре (не системный confirm): прочитать и нажать «Да»
-    const ok = await this.page.$('.mk-confirm [data-ok]');
+    // play/fix: подтверждение — окно-рукопись в игре (не системный confirm): прочитать и нажать «Да».
+    // Окну может предшествовать запрос прогноза к воркеру (сватовство) — ждём его до 3 с.
+    let ok = await this.page.$('.mk-confirm [data-ok]');
+    for (let i = 0; !ok && decision && i < 10 && /сват|брак|распуст|войн|пожал/i.test(what || ''); i++) { await sleep(300); ok = await this.page.$('.mk-confirm [data-ok]'); }
     if (ok) {
       const msg = await this.page.$eval('.mk-confirm .win__text', (e) => e.textContent).catch(() => '');
       this.dialogs.push(msg); this.inGameConfirms = (this.inGameConfirms || 0) + 1;
@@ -787,7 +789,8 @@ async function session(browser, url, seed, opts = {}) {
       await P.closeSheet();
     }],
     [4.2, 'develop', async () => {
-      // AC-P-11 / V-06: эффект казначея — стрелка Обжитости в графстве столицы
+      // AC-P-11 / V-06: эффект казначея — стрелка Обжитости в графстве столицы (сначала закрыть пришедшие окна)
+      await handleWindows(P);
       if (!(await tapCountyOnMap(P, 'cty.winchester', 'карта: Хэмпшир'))) return;
       await sleep(700);
       if ((await P.look()).sheet === 'army') { await P.tap('#sheet-body [data-sheet=county]', 'S7: графство, где стоит войско'); await sleep(700); }
@@ -837,7 +840,7 @@ async function session(browser, url, seed, opts = {}) {
       const t = await P.text('#window');
       await P.shot('s5-burh');
       P.mark('AC-P-18', /Осада[\s\S]*→/.test(t), 'S5: ' + ((/Осада[^\n]*\n?[^\n]*/.exec(t) || [''])[0]).replace(/\s+/g, ' '));
-      P.mark('V-05', /Гайд/.test(t) && /Осада/.test(t), 'ползунок гайд и прогноз осады' + (/сначала|вступит, когда достроены/.test(t) ? '; роспись — только после стен' : ''));
+      P.mark('V-05', /[Гг]айд/.test(t) && /Осада/.test(t) && /(\d+) дн\.[\s\S]*?С росписью[^\n]*?(\d+)/.test(t) && !/Осада[^\n]*(\d+) → \1 дн/.test(t), 'ползунок гайд и прогноз осады' + (/сначала|вступит, когда достроены/.test(t) ? '; роспись — только после стен' : ''));
       if (await P.tap('#window [data-act=win-open]', 'S5: строить стены')) { await sleep(800); await buildFlow(P, /вал|частокол|ограда|стен/i); } else { await P.tap('#window [data-act=burh-go]', 'S5: утвердить') || await P.tap('#window [data-act=win-close]', 'S5: отмена'); }
       await P.closeSheet();
     }],

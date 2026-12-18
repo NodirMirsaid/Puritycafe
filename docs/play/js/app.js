@@ -327,6 +327,7 @@ export function toast(text, tone = 'info', ev = null) {
   el.className = 'toast toast--' + tone;
   el.textContent = text;
   if (ev && ev.kind === 'year') { el.dataset.act = 'open'; el.dataset.sheet = 'chronicle'; }
+  else if (ev && ev.kind === 'battle_phase' && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
   else if (ev && ev.kind === 'raid_rumor' && ev.army) { el.dataset.act = 'raid'; el.dataset.army = ev.army; }
   else if (ev && ev.county) { el.dataset.act = 'open'; el.dataset.sheet = 'county'; el.dataset.target = ev.county; }
   else if (ev && ev.army) { el.dataset.act = 'open'; el.dataset.sheet = 'army'; el.dataset.target = ev.army; }
@@ -521,6 +522,7 @@ export const ACT = {
   async tab(d) { if (!S.sheet) return; S.sheet.tab = d.tab; await refreshSheet(true); },
   'close-sheet'() { closeSheet(); },
   'win-close'() { closeWindow(); },
+  'battle-open'(d) { pushWindow({ kind: 'battle_start', mode: 'pause', battle: Number(d.battle), title: d.title || 'Битва' }); },
   async 'win-open'(d) { closeWindow(); await openSheet(d.sheet, d.target || '', d.tab || null); },
   'win-show'(d) { closeWindow(); if (d.county) { S.map.centerOn(d.county); S.map.select(d.county); } },
   async raid(d) { await openWindow({ kind: 'raid', army: d.army, title: 'Набег' }); },
@@ -635,7 +637,7 @@ S.openSheet = openSheet;
 S.openWindow = openWindow;
 
 // play/fix: долгое нажатие на часы — выбор скорости из пяти (17 §3.2)
-const SPEED_RU = ['', '1 с/день', '1 мес./30 с', '1 мес./18 с', '1 мес./8 с', '20 дн./с'];
+const SPEED_RU = ['', '2 с/день', '1 мес./30 с', '1 мес./18 с', '1 мес./8 с', '20 дн./с'];
 function openPicker() {
   closePicker();
   const box = document.createElement('div');

@@ -19,6 +19,7 @@ namespace MK.Play
             { "event", "pause" },          // АП1 (нельзя выключить)
             { "war_declared", "pause" },   // АП2
             { "battle_start", "pause" },   // АП5
+            { "battle_phase", "toast" },   // play/fix P1-13: вторая и третья фазы — без паузы, карту выбирает воевода
             { "offer", "pause" },          // АП8
             { "built", "toast" },          // АП10
             { "raid_rumor", "toast" },     // АП13 «Слух»

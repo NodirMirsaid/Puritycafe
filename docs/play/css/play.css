@@ -247,3 +247,12 @@ small { font-size: 12px; }
 .lock { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-muted); }
 .lock .mk-i { width: 14px; height: 14px; }
 .hourglass { font-variant-numeric: tabular-nums; }
+
+/* play/fix: в карточке свахи кнопка «Сватать» налезала на текст — кнопка своей строкой под именем */
+.person { flex-wrap: wrap; }
+.person__body { flex: 1 1 0; min-width: 0; }
+.person .mk-btn { flex: 1 0 100%; width: 100%; }
+
+/* play/fix AC-P-31: у недоступной красной кнопки фон прозрачный, а причина («Войско уже в поле», «Перевес слишком мал»)
+   оставалась светлой — 1,16:1 на пергаменте. Причина недоступности — чернилами */
+.mk-btn[disabled] .mk-btn__reason, .mk-btn.is-disabled .mk-btn__reason { color: var(--ink-muted); opacity: 1; }

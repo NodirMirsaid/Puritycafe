@@ -126,6 +126,14 @@ namespace MK.Play
                 string place = CountyName(b.County);
                 string key = CountyKey(b.County);
                 string phase = PhaseRu(b.Phase);
+                if ((int)b.Phase > 0)
+                {
+                    // play/fix (P1-13: 18–35 окон фаз за 30 минут): окно — только на первую фазу; дальше воевода играет
+                    // карту сам (PhasedBattles), а тост ведёт в окно, если игрок хочет выбрать карту.
+                    Emit(step, "battle_phase", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": карту выберет воевода").Prop("battle", id).Prop("county", key).Prop("phase", phase));
+                    continue;
+                }
+
                 Emit(step, "battle_start", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": выберите карту или доверьте бой воеводе.").Prop("battle", id).Prop("county", key).Prop("phase", phase));
             }
         }
