@@ -1,61 +1,61 @@
-"""PL-867-04. Йорк, 21 марта 867: нортумбрийцы штурмуют Йорк, занятый данами;
-гибнут оба короля, Осберт и Элла (Англосаксонская хроника) [ИСТ-A].
-Обветшалые римские стены Эборакума с деревянной заплатой, ранняя весна,
-деревянные дома, малая базилика. Без готики, требушетов и «кровавого орла»."""
-import math
-from engrave import Plate, smooth, ell, rect, ribbon, clamp, lerp
-from motifs import (sky, cloud, birds, ground, grass, shieldwall, figure, bare_tree, wall_persp, rubble, smoke, house, basilica)
+"""PL-867-04. Йорк, 21 марта 867: нортумбрийцы идут на приступ римских стен
+Эофорвика, занятого данами («Англосаксонская хроника» [ИСТ-A]). Шапка «Вести из Эофорвика»."""
+import random
+from woodcut import Cut, smooth, ell, rect, sstep, clamp, lerp
+from woodcut_kit import (sky, storm, smoke, flames, roman_wall, masonry, palisade, figure, host, bare_tree, hill, grass, raven,
+                         block_frame, gable_hall)
 
 def plate():
-    P = Plate(1600, 900, title='Йорк, 21 марта 867 года',
-              desc='Гравюра: нортумбрийцы со щитами и копьями бегут к пролому в обветшалой римской стене Йорка, занятого данами; за стеной горят деревянные дома и видна малая церковь.')
-    sky(P, 420, top=0.52, bottom=0.12, ang=-4)
-    cloud(P, 280, 70, 640, 140, seed=41, tone=0.25)
-    cloud(P, 1330, 60, 700, 150, seed=42, tone=0.3)
-    # город за стеной
-    smoke(P, 820, 360, 330, 70, seed=5, tone=0.6, lean=0.55)
-    smoke(P, 1290, 300, 240, 50, seed=8, tone=0.45, lean=0.7)
-    ground(P, [(-10, 420), (1610, 410)], 560, tone=0.32, depth=0.4, layers=2)
-    basilica(P, 900, 432, 190, 92, depth=0.35)
-    for i, (hx, hw) in enumerate([(600, 96), (700, 84), (1110, 104), (1240, 90), (1380, 100)]):
-        house(P, hx, 440 + (i % 2) * 6, hw, 48, depth=0.42, door=False)
-    bare_tree(P, 1050, 440, 130, seed=3, depth=0.45)
-    # стена: фронтально, с проломом и деревянной заплатой справа
-    wall_persp(P, -20, 1620, 330, 340, 640, 630, courses=13, tone=0.24, seed=4, ruin=0.05, gap=(600, 1000), timber=(1180, 1440), lit=(0, 200))
-    rubble(P, 800, 650, 520, 190, seed=2, n=20)
-    # римская интервальная башня
-    front = rect(220, 190, 150, 470)
-    side = [(370, 190), (410, 205), (410, 650), (370, 660)]
-    P.shape(side, tone=0.6, hatch=('angle', 90, 0), relief=0.2, outline=1.4, cross=10)
-    P.shape(front, tone=0.22, hatch=('angle', 0, 0), relief=0.35, outline=1.6, lit=(220, 190), rough=(0.05, 18))
-    for k in range(1, 19):
-        y = 190 + k * 25
-        P.stroke([(220, y), (370, y)], 0.65, within=front)
-        P.stroke([(370, y), (410, y + 12)], 0.65, within=side)
-        x = 220 + (k % 2) * 22
-        while x < 370:
-            P.stroke([(x, y - 25), (x, y)], 0.45, within=front)
-            x += 44
-    for f in (0.4, 0.42):
-        P.stroke([(220, 190 + 470 * f), (370, 190 + 470 * f)], 1.0, within=front)
-    P.shape([(270, 330), (270, 296)] + ell(285, 296, 15, 15, 0, 10, 180, 360) + [(300, 330)], tone=0.85, hatch=('angle', 90, 0), cross=0, relief=0, outline=1.0)
-    for k, (mx, mh) in enumerate([(222, 34), (262, 30), (302, 18), (342, 34)]):
-        P.shape(rect(mx, 190 - mh, 26, mh), tone=0.3, hatch=('angle', 0, 0), relief=0.3, outline=1.2)
-    # даны на стене и в проломе
-    figure(P, 1250, 330, 120, f=-1, helm='cone', shield='front', spear=40, seed=31, depth=0.25, tone=0.45)
-    figure(P, 1330, 332, 116, f=-1, helm=None, shield='front', spear=20, seed=32, depth=0.25, tone=0.45)
-    figure(P, 760, 520, 170, f=-1, helm='cone', shield='front', spear=62, seed=21, tone=0.4, depth=0.12, stride=0.7)
-    figure(P, 860, 512, 160, f=-1, helm=None, shield='front', axe=True, arm_f=(150, 170), seed=22, tone=0.45, depth=0.15)
-    # земля перед стеной: слякоть
-    mud = smooth([(-10, 634), (500, 640), (900, 660), (1300, 630), (1610, 626)], False, 6)
-    ground(P, mud + [(1610, 900), (-10, 900)], 900, tone=lambda x, y: 0.18 + 0.2 * clamp((y - 680) / 220), relief=0.1, hatch=('angle', 3, 0), layers=2)
-    for (px, py, pw) in [(1050, 790, 150), (1300, 840, 200), (820, 860, 120)]:
-        P.shape(ell(px, py, pw, 14), tone=0.16, hatch=('angle', 0, 0), relief=0, outline=0, layers=1, halo=2)
-    # нортумбрийцы — волной к пролому
-    shieldwall(P, -40, 640, 900, 360, f=1, seed=13, rows=2, helm_ratio=0.3, spear_ang=35, tones=(0.12, 0.32, 0.5),
-               y1=690, H1=210, depth1=0.1, wash='vermilion')
-    bare_tree(P, 1530, 900, 480, seed=9, lean=-0.25, depth=0.0, spread=1.1)
-    birds(P, [(520, 120), (560, 100), (600, 135), (480, 150)], 15)
-    P.wash(smooth([(760, 360), (900, 40), (1100, 60), (960, 380)], True, 4), 'shade', 0.45, 2)
-    P.wash(smooth([(560, 440), (1000, 430), (1000, 460), (560, 470)], True, 4), 'minium', 0.25, 3)
-    return P
+    C = Cut(1600, 900, 'Йорк, 867',
+            'Ксилография: над римскими стенами Эофорвика с деревянной заплатой в проломе встают чёрные дымы; на стене вороний стяг данов; нортумбрийцы с копьями и щитами бегут на приступ; голые весенние деревья.', seed=867)
+    L = (-0.6, -0.8)
+    sky(C, 0, 470, top=0.98, bot=0.3, sp=10, extra=lambda x, y: -0.35 * clamp(1 - abs(x - 260) / 300) * sstep(470, 200, y))
+    storm(C, 0, 1600, 0, 140, seed=4, sp=10)
+    # крыши города за стеной
+    C.layer(1)
+    for i, (x, w, h) in enumerate([(120, 170, 60), (300, 150, 55), (470, 210, 70), (980, 160, 55), (1180, 170, 62), (1360, 200, 60)]):
+        gable_hall(C, x, 420, w, h * 0.55, roof=1.3, light=L, sp=6, door=False, depth=0.3, seed=i)
+    # церковь Св. Петра: малая базилика
+    nave = [(780, 420), (780, 330), (930, 330), (930, 420)]
+    C.contour(nave, 2, 4, L); C.paper([nave]); C.screen([nave], lambda x, y: 0.2 + 0.5 * sstep(780, 930, x), ('ang', 0), 6)
+    rf = [(770, 332), (855, 280), (940, 332)]
+    C.contour(rf, 2, 4, L); C.paper([rf]); C.screen([rf], lambda x, y: 0.6, ('ang', 60), 6)
+    C.line([(855, 280), (855, 240)], 6, 6); C.line([(840, 255), (870, 255)], 6, 6)
+    smoke(C, 420, 400, 380, w=60, wind=0.5, seed=3)
+    smoke(C, 1280, 400, 420, w=70, wind=0.45, seed=7)
+    flames(C, 420, 410, 120, 70, seed=2)
+    flames(C, 1280, 410, 130, 80, seed=5)
+    # римская стена с проломом и башней
+    C.layer(2)
+    wall = roman_wall(C, -10, 1610, 600, 200, light=L, sp=7, seed=2, breach=(640, 230), tone=(0.2, 0.7))
+    palisade(C, 545, 735, 600, 150, light=L, seed=4, stake=19)
+    tw = [(1040, 600), (1040, 330), (1220, 330), (1220, 600)]
+    C.contour(tw, 2.5, 6, L); C.paper([tw])
+    C.screen([tw], lambda x, y: 0.1 + 0.75 * sstep(1080, 1220, x), ('ang', 0), 7)
+    masonry(C, tw, 1040, 1220, 330, 600, course=24, w=2.5, seed=8)
+    for k in range(4):
+        C.ink([rect(1040 + k * 52, 296, 30, 36)])
+    C.ink([[(1120, 450), (1120, 400), (1130, 390), (1140, 400), (1140, 450)]])
+    # вороний стяг данов над башней
+    C.line([(1180, 300), (1180, 150)], 7, 6)
+    fl = smooth([(1180, 152), (1260, 160), (1320, 185), (1290, 205), (1330, 232), (1250, 230), (1180, 215)], True, 4)
+    C.ink([fl])
+    C.paper([smooth([(1220, 190), (1250, 180), (1275, 186), (1262, 195), (1290, 204), (1255, 205), (1230, 200)], True, 3)])
+    host(C, 850, 1030, 400, 6, 60, seed=6, lean=-10, shields=True)
+    # передний план: склон, грязь, нортумбрийцы на приступ
+    C.layer(3)
+    gnd = smooth([(-10, 640), (300, 620), (640, 600), (1000, 640), (1610, 660)], False, 6)
+    hill(C, gnd, 900, base=0.3, dark=0.9, sp=10, light=L, outline=(2, 4))
+    bare_tree(C, 110, 760, 420, seed=3, w=26, spread=30)
+    r = random.Random(3)
+    for i, (x, y, H) in enumerate([(820, 690, 230), (930, 705, 250), (1050, 690, 230), (390, 700, 250), (500, 720, 270)]):
+        f = -1 if x > 640 else 1
+        figure(C, x, y, H, f=f, mode='ink', stride=0.9, lean=14, helm=('cone', 'cap', None)[i % 3], spear=55 * 1 + r.uniform(-8, 8), spear_len=1.6,
+               shield='side', arm_f=(60, 10), light=L, seed=i, rim=0.6)
+    figure(C, 700, 905, 440, f=1, mode='ink', stride=0.95, lean=16, cloak=0.5, helm='cone', beard=True, sword='raised', arm_f=(155, -20), arm_b=(40, 40),
+           shield='front', shield_hand='b', shield_style='cross', shield_r=0.2, light=L, seed=12, rim=1.0)
+    raven(C, 560, 200, 44, -1); raven(C, 640, 160, 28, 1)
+    block_frame(C)
+    C.wash([ell(420, 380, 160, 90), ell(1280, 380, 170, 100)], 'minium', 0.4)
+    C.wash([[(0, 600), (1600, 640), (1600, 900), (0, 900)]], 'shade', 0.35)
+    return C

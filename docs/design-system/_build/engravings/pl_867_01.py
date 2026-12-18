@@ -1,61 +1,45 @@
-"""PL-867-01. Корабли Великого войска у речного берега: высадка (Уз у Йорка, 866–867)."""
-import math, random
-from engrave import Plate, smooth, ell, rect, ribbon, clamp, lerp
-from motifs import sky, cloud, rays, birds, water, ground, grass, reeds, ship, figure, bare_tree, leafy_tree
+"""PL-867-01. Паруса у берега: ладьи данов вытащены на берег, воины бегут к
+горящей усадьбе и церкви на холме. Шапка системной Вести «Набег»."""
+import random, math
+from woodcut import Cut, smooth, ell, rect, sstep, clamp, lerp
+from woodcut_kit import (sky, storm, cloud, water, waves, longship, hill, figure, smoke, flames, church, gable_hall, stones, grass, raven,
+                         block_frame, palisade)
 
 def plate():
-    P = Plate(1600, 900, title='Корабли Великого войска у речного берега',
-              desc='Гравюра: клинкерные корабли данов вытащены носами на берег реки, воины сходят на сушу; за рекой — лагерь с валом и шатрами.')
-    SUN = (300, 318)
-    def glow(x, y):
-        d = math.hypot(x - SUN[0], (y - SUN[1]) * 1.4)
-        return -0.45 * clamp(1 - d / 520)
-    sky(P, 352, top=0.66, bottom=0.18, extra=glow)
-    rays(P, SUN[0], SUN[1], 352, x0=0, x1=1100, tone=0.22, every=5, r0=70, r1=700)
-    cloud(P, 1250, 95, 820, 190, seed=8, tone=0.3, lumps=9)
-    cloud(P, 640, 70, 520, 120, seed=5, tone=0.22)
-    cloud(P, 130, 120, 360, 90, seed=3, tone=0.12)
-    cloud(P, 820, 235, 420, 60, seed=11, tone=0.05, depth=0.3)
-    birds(P, [(760, 160), (800, 140), (836, 172), (712, 186), (870, 128)], 15)
-    # дальний берег
-    ground(P, smooth([(-10, 340), (160, 322), (380, 334), (600, 318), (860, 336), (1200, 326), (1610, 334)], False, 6), 392, tone=0.28, depth=0.55, outline=0.7)
-    # лагерь: вал, шатры, дымы
-    for i, x in enumerate([1010, 1075, 1150, 1225, 1310, 1385, 1450]):
-        hgt = 38 + (i % 3) * 6
-        P.shape([(x - 26, 368), (x - 4, 368 - hgt), (x + 4, 368 - hgt), (x + 26, 368)], tone=0.42, hatch=('angle', 75, 0), relief=0.45, depth=0.45, lit=(x - 20, 340))
-        P.stroke([(x, 368 - hgt), (x, 368 - hgt - 10)], 0.6, depth=0.45)
-    ground(P, smooth([(930, 392), (980, 366), (1200, 360), (1480, 362), (1540, 392)], False, 6), 400, tone=0.48, depth=0.35, outline=0.8)
-    for sx in (1120, 1340):
-        P.stroke(smooth([(sx, 330), (sx - 12, 290), (sx + 10, 250), (sx - 6, 205), (sx + 18, 170)], False, 6), 0.7, 0.25, depth=0.3)
-    leafy_tree(P, 860, 345, 74, seed=2, depth=0.6, tone=0.3)
-    leafy_tree(P, 905, 340, 58, seed=6, depth=0.6, tone=0.3)
-    # река с солнечной дорожкой
-    def sunpath(x, y):
-        return -0.32 * clamp(1 - abs(x - SUN[0] - (y - 380) * 0.1) / 150)
-    water(P, 380, 900, top=0.2, bot=0.36, refl=[(240, 1160, 650, (0.42, 230)), (1040, 1500, 540, (0.22, 110))], amp=1.4, wl=110)
-    P.items[-1].tone = (lambda f: (lambda x, y: f(x, y) + sunpath(x, y)))(P.items[-1].tone)
-    # корабль под парусом — силуэт на солнечной воде
-    ship(P, 430, 430, 250, d=1, mast='sail', shields=False, depth=0.35, seed=4, sail_tone=0.3, crew=0)
-    # второй корабль на берегу
-    ship(P, 1290, 520, 540, d=1, tilt=-4, mast='lowered', shields=True, depth=0.22, seed=9, crew=4)
-    # ближний берег
-    shore = smooth([(960, 620), (1060, 586), (1200, 566), (1400, 556), (1610, 552)], False, 6)
-    ground(P, shore + [(1610, 640)], 640, tone=0.16, relief=0.1, depth=0.05, rough=(0.1, 14), hatch=('angle', 8, 0))
-    # главный корабль, нос вытащен на берег
-    ship(P, 660, 650, 980, d=1, tilt=-5, mast='lowered', shields=True, depth=0.0, seed=1, crew=6)
-    # сходят по сходням с носа
-    P.shape(ribbon([(1095, 545), (1180, 600)], 16), tone=0.35, hatch=('angle', 33, 0), relief=0.2)
-    figure(P, 1150, 590, 230, f=1, helm='round', shield='front', spear=30, seed=3, tone=0.34, mail=False, stride=0.7, shield_tone=0.45, depth=0.1)
-    # ближний бугор с травой (правый нижний угол)
-    bank = smooth([(1130, 900), (1180, 760), (1290, 712), (1450, 694), (1610, 688)], False, 6)
-    ground(P, bank + [(1610, 900)], 900, tone=0.5, relief=0.25, rough=(0.12, 10))
-    grass(P, 1190, 1600, 712, 30, 34, seed=4, w=0.7)
-    # вожак указывает копьём вглубь страны; второй с щитом
-    figure(P, 1330, 716, 430, f=1, helm='cone', shield='side', spear=62, arm_f=(70, 95), arm_b=(10, 40), seed=5, tone=0.3, stride=0.9, mail=True, sword=True, cloak_wash='vermilion')
-    figure(P, 1500, 700, 400, f=1, helm=None, shield='front', spear=12, seed=8, tone=0.36, stride=0.45, shield_tone=0.12, wash=None)
-    reeds(P, 0, 210, 690, 26, 110, seed=5)
-    reeds(P, 1120, 1190, 770, 10, 90, seed=6)
-    # раскраска: небо у солнца, вода, плащ
-    P.wash([(0, 0), (1600, 0), (1600, 340), (0, 340)], 'lapis', 0.16, 2, 0)
-    P.wash(ell(SUN[0], SUN[1], 300, 110), 'orpiment', 0.28, 3, 0)
-    return P
+    C = Cut(1600, 900, 'Паруса у берега: набег',
+            'Ксилография: на рассвете клинкерные ладьи данов вытащены носами на галечный берег, ещё одна идёт под парусом; воины с копьями и щитами бегут вверх к усадьбе и церкви, над которыми встают чёрные дымы.', seed=865)
+    L = (-0.75, -0.6)
+    sky(C, 0, 450, top=0.9, bot=0.05, sp=10, extra=lambda x, y: -0.6 * clamp(1 - math.hypot(x - 200, (y - 430) * 1.6) / 600))
+    cloud(C, 420, 170, 520, 90, seed=6, light=L, shade=0.85, lumps=6)
+    raven(C, 760, 120, 40, 1); raven(C, 830, 90, 26, 1)
+    C.layer(1)
+    water(C, 430, 900, t0=0.12, t1=0.6, sp=9, seed=2, glint=lambda x, y: 0.5 * clamp(1 - abs(x - 200 - (y - 430) * 0.3) / (60 + (y - 430) * 0.6)))
+    longship(C, 260, 520, 360, f=1, sail='full', shields=False, crew=4, light=L, seed=3, sail_shade=0.55)
+    # берег и холм с усадьбой
+    land = smooth([(720, 905), (760, 700), (860, 560), (1000, 430), (1180, 360), (1400, 345), (1610, 350)], False, 6)
+    smoke(C, 1180, 330, 330, w=55, wind=-0.35, seed=2)
+    smoke(C, 1440, 320, 300, w=50, wind=-0.3, seed=9)
+    hill(C, land, 905, base=0.15, dark=0.85, sp=9, light=L, outline=(2, 5))
+    church(C, 1250, 360, 200, 70, light=L, sp=6, tower=False, seed=1)
+    gable_hall(C, 1040, 380, 170, 45, roof=1.2, light=L, sp=6, door=True, depth=0.3, seed=2)
+    gable_hall(C, 1460, 366, 140, 40, roof=1.2, light=L, sp=6, door=False, depth=0.3, seed=3)
+    flames(C, 1120, 340, 110, 80, seed=3)
+    flames(C, 1440, 330, 90, 70, seed=6)
+    palisade(C, 980, 1600, 395, 40, light=L, seed=2, stake=14)
+    # ладья на берегу, нос на гальке
+    C.layer(2)
+    longship(C, 470, 690, 800, f=1, sail='furled', shields=True, crew=6, light=L, seed=11, tilt=-6)
+    stones(C, 760, 1000, 780, 9, 22, seed=4, light=L)
+    r = random.Random(7)
+    for i, (x, y, H) in enumerate([(930, 600, 190), (1010, 560, 175), (860, 660, 210), (1080, 530, 160)]):
+        figure(C, x, y, H, f=1, mode='ink', stride=0.95, lean=18, helm=('cone', 'cap')[i % 2], hair='long', spear=50 + r.uniform(-8, 8), spear_len=1.6,
+               shield='side', arm_f=(55, 15), light=L, seed=40 + i, rim=0.5)
+    # передний план: вожак прыгает на берег
+    C.layer(3)
+    figure(C, 1180, 905, 470, f=1, mode='ink', stride=1.0, lean=20, cloak=0.5, helm='cone', hair='long', beard=True, spear=42, spear_len=1.7,
+           arm_f=(95, 10), arm_b=(30, 40), shield='front', shield_hand='b', shield_style='half', shield_r=0.19, light=L, seed=50, rim=1.0)
+    block_frame(C)
+    C.wash([ell(200, 430, 520, 220)], 'orpiment', 0.3)
+    C.wash([ell(1300, 330, 260, 120)], 'minium', 0.35)
+    C.wash([rect(0, 430, 760, 470)], 'woad', 0.15)
+    return C

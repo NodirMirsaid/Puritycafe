@@ -345,8 +345,9 @@ body { margin: 0; font-family: var(--font-ui); color: var(--ink); -webkit-font-s
 }
 
 /* ── Гравюры (EngravingPlate): плита события, виньетка, концовка, картуш, фронтиспис ──
-   Источник — assets/Engravings/*.svg. Внутри файла слои: #l0 контур, #l1 штрих по форме,
-   #l2–#l3 перекрёстные, #wash раскраска; <img src="….svg#l1"> показывает один слой. */
+   Источник — assets/Engravings/*.svg (ксилография, генератор _build/woodcut.py). Слои файла —
+   планы глубины, как оттиск доски: #l0 небо и фон, #l1 дальний план, #l2 средний, #l3 ближний,
+   #wash ручная раскраска; <img src="….svg#l1"> показывает один слой. Лист несёт свою бумагу в #l0. */
 .mk-engraving { position: relative; display: block; margin: 0; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; background-color: var(--bg-sheet); color: var(--engraving-ink); }
 .mk-engraving > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; user-select: none; pointer-events: none; }
 .mk-engraving > .mk-engraving__wash { mix-blend-mode: multiply; }
@@ -370,16 +371,22 @@ body { margin: 0; font-family: var(--font-ui); color: var(--ink); -webkit-font-s
 .mk-engraving__label span { font: 400 13px/16px var(--font-narrative); color: var(--ink-muted); }
 .mk-engraving__ribbon { position: absolute; z-index: 2; left: 31%; right: 31%; top: 76.5%; height: 11%; display: grid; place-items: center; font: 600 11px/1 var(--font-ui); letter-spacing: 0.08em; color: var(--ink); }
 .mk-engraving__banner { position: absolute; z-index: 2; left: 19%; right: 19%; top: 10.4%; height: 5.6%; display: grid; place-items: center; text-align: center; font: 700 21px/1 var(--font-display); letter-spacing: 0.06em; color: var(--ink); }
-/* «Чернила оседают»: слои проявляются по очереди — контур, штрих, перекрёстная тень, раскраска.
-   Анимируются только opacity и transform; ≈ 2,4 с всего. */
-@keyframes mk-ink-settle { from { opacity: 0; transform: translateY(1.5px) scale(1.012); } 55% { opacity: 0.85; } to { opacity: 1; transform: none; } }
-.mk-engraving.is-settling > img { animation: mk-ink-settle var(--motion-ink-settle, 900ms) cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--_d, 0ms); transform-origin: 50% 60%; }
-.mk-engraving.is-settling > .mk-engraving__l1 { --_d: 380ms; }
-.mk-engraving.is-settling > .mk-engraving__l2 { --_d: 760ms; }
-.mk-engraving.is-settling > .mk-engraving__l3 { --_d: 1100ms; }
-.mk-engraving.is-settling > .mk-engraving__wash { --_d: 1500ms; animation-name: mk-wash-bloom; }
+/* «Чернила оседают»: доска печатается от неба к ближнему плану — каждый план проступает
+   из бледного оттиска (opacity) и чуть «прижимается» (scale), ближний — с проходом валика
+   (маска-градиент слева направо); раскраска расплывается последней. Только opacity,
+   transform и mask-position; ≈ 3,2 с всего. */
+@keyframes mk-ink-settle { from { opacity: 0; transform: scale(1.018); } 45% { opacity: 0.55; } to { opacity: 1; transform: none; } }
+@keyframes mk-ink-roll { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.mk-engraving.is-settling > img { animation: mk-ink-settle var(--motion-ink-settle, 1100ms) cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--_d, 0ms); transform-origin: 50% 55%; }
+.mk-engraving.is-settling > .mk-engraving__l1 { --_d: 450ms; }
+.mk-engraving.is-settling > .mk-engraving__l2 { --_d: 900ms; }
+.mk-engraving.is-settling > .mk-engraving__l3 { --_d: 1350ms;
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%); mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+  animation: mk-ink-settle 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 1350ms both, mk-ink-roll 1300ms ease-in-out 1350ms both; }
+.mk-engraving.is-settling > .mk-engraving__wash { --_d: 2200ms; animation-name: mk-wash-bloom; animation-duration: 1000ms; }
 @keyframes mk-wash-bloom { from { opacity: 0; } to { opacity: 1; } }
-.mk-engraving.is-settling .mk-engraving__caption, .mk-engraving.is-settling .mk-engraving__banner { animation: mk-wash-bloom 600ms ease-out 1200ms both; }
+.mk-engraving.is-settling .mk-engraving__caption, .mk-engraving.is-settling .mk-engraving__banner { animation: mk-wash-bloom 700ms ease-out 2000ms both; }
 /* в высоком контрасте раскраска выключена — остаётся линия */
 [data-theme="contrast"] .mk-engraving__wash { display: none; }
 /* Шапка Вести с гравюрой: одна колонка, плита 16:9 сверху */
@@ -387,6 +394,7 @@ body { margin: 0; font-family: var(--font-ui); color: var(--ink); -webkit-font-s
 .mk-event--engraved .mk-event__art { aspect-ratio: 16 / 9; min-height: 0; background: var(--bg-sheet); }
 @media (prefers-reduced-motion: reduce) {
   .mk-engraving.is-settling > img, .mk-engraving.is-settling .mk-engraving__caption, .mk-engraving.is-settling .mk-engraving__banner { animation: none; opacity: 1; transform: none; }
+  .mk-engraving.is-settling > .mk-engraving__l3 { -webkit-mask-image: none; mask-image: none; }
 }
 
 /* ── Иконки (generated from icons.py): .mk-i--<name>, --mk-icon-<name> ── */
