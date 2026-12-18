@@ -29,6 +29,7 @@ dotnet run --project tools/mk-sim -c Release -- --scenario bi-867 --years 100 --
 dotnet run --project tools/mk-sim -c Release -- --scenario bi-1066 --years 10 --seeds 3 --verify --out out/1066
 dotnet run --project tools/mk-export/src -- --pack bi-867 --years 20 --seed 42    # снимок для docs/prototype/data/bi-867.json (жизненный цикл включён; так же bi-1066)
 python3 -m http.server 8767 -d docs & node docs/prototype/check.js http://127.0.0.1:8767/prototype/   # проверка прототипа (Playwright), затем пережать PNG в 128 цветов
+tools/mk-web/build.sh && node docs/play/check.js        # играбельный прототип в браузере (WASM, нужен wasm-tools): сборка docs/play и проверка (docs/dev/play-web.md)
 ```
 
 Ключи `mk-sim` спринта 3:
