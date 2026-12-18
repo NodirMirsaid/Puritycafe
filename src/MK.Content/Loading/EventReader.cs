@@ -466,6 +466,48 @@ namespace MK.Content.Loading
                         }
                     }
 
+                    int asHistory = 0;
+                    foreach (EventOptionRecord o in e.Options)
+                    {
+                        asHistory += o.AsHistory ? 1 : 0;
+                    }
+
+                    if (asHistory > 1)
+                    {
+                        Err(RoleplayCodes.OneHistory, "at most one option is the historical choice (as_history), got " + asHistory.ToString(CultureInfo.InvariantCulture));
+                    }
+
+                    if (e.Kind == EventKind.Court)
+                    {
+                        if (asHistory > 0)
+                        {
+                            Err(RoleplayCodes.CourtNamesNoOne, "a court «Весть» states no history: no option may be as_history (09 C.0.1)");
+                        }
+
+                        foreach (EventTerm term in AllTerms(e))
+                        {
+                            foreach (KeyValuePair<string, string> kv in term.Args)
+                            {
+                                if (kv.Value.StartsWith("ch.", StringComparison.Ordinal))
+                                {
+                                    Err(RoleplayCodes.CourtNamesNoOne, "a court «Весть» names no person: '" + term.Kind + "' argument '" + kv.Key + "' = '" + kv.Value + "'; use an actor resolved by role (09 C.0.1)", term.Line);
+                                }
+                            }
+                        }
+                    }
+
+                    foreach (EventTerm term in AllTerms(e))
+                    {
+                        foreach (TermRange r in Ranges)
+                        {
+                            string? v = r.Kind == term.Kind ? term.Arg(r.Arg) : null;
+                            if (v != null && int.TryParse(v, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int n) && (n < r.Min || n > r.Max))
+                            {
+                                Err(RoleplayCodes.TermRanges, "'" + term.Kind + "' " + r.Arg + " = " + v + " is out of " + r.Min.ToString(CultureInfo.InvariantCulture) + ".." + r.Max.ToString(CultureInfo.InvariantCulture) + " (" + r.Why + ")", term.Line);
+                            }
+                        }
+                    }
+
                     if (e.Replaces != null && !ContainsId(ctx.Pack.Events, e.Replaces))
                     {
                         Err(LoadCodes.UnresolvedReference, "replaces '" + e.Replaces + "' is not a «Весть» of events.yaml");
@@ -722,6 +764,65 @@ namespace MK.Content.Loading
                 if (!opening)
                 {
                     ctx.Bag.Error(LoadCodes.Required, "chain '" + kv.Key + "' has no opening step (chain_step: 1)", kv.Value[0].Origin.File, kv.Value[0].Origin.Line, kv.Value[0].Id);
+                }
+            }
+        }
+
+        /// <summary>A bound of a numeric argument of a role-play term (VAL-R11).</summary>
+        private sealed class TermRange
+        {
+            public TermRange(string kind, string arg, int min, int max, string why)
+            {
+                Kind = kind;
+                Arg = arg;
+                Min = min;
+                Max = max;
+                Why = why;
+            }
+
+            public string Kind { get; }
+
+            public string Arg { get; }
+
+            public int Min { get; }
+
+            public int Max { get; }
+
+            public string Why { get; }
+        }
+
+        // Scales of 09: Зарубка −3…+3 (A.6), Нить −100…+100 (A.5), Разлад 0–300 (A.2), Цельность 0–100 (A.3).
+        private static readonly TermRange[] Ranges =
+        {
+            new TermRange("memory", "valence", -3, 3, "09 A.6"),
+            new TermRange("memory_of", "min_valence", -3, 3, "09 A.6"),
+            new TermRange("memory_of", "max_valence", -3, 3, "09 A.6"),
+            new TermRange("thread", "tension", -100, 100, "09 A.5"),
+            new TermRange("thread", "min_tension", -100, 100, "09 A.5"),
+            new TermRange("thread", "max_tension", -100, 100, "09 A.5"),
+            new TermRange("discord", "amount", -300, 300, "09 A.2"),
+            new TermRange("discord_at_least", "amount", 0, 300, "09 A.2"),
+            new TermRange("discord_below", "amount", 0, 300, "09 A.2"),
+            new TermRange("integrity", "amount", -100, 100, "09 A.3"),
+            new TermRange("integrity_at_least", "amount", 0, 100, "09 A.3"),
+            new TermRange("integrity_below", "amount", 0, 100, "09 A.3"),
+            new TermRange("chronicle", "weight", 1, 3, "1 — строка, 2 — абзац, 3 — Великий момент"),
+            new TermRange("trait_xp", "amount", -100, 100, "опыт нрава"),
+            new TermRange("has_trait", "min_depth", 1, 3, "09 A.1.2"),
+        };
+
+        private static IEnumerable<EventTerm> AllTerms(EventRecord e)
+        {
+            foreach (EventTerm c in e.Trigger.Conditions)
+            {
+                yield return c;
+            }
+
+            foreach (EventOptionRecord o in e.Options)
+            {
+                foreach (EventTerm f in o.Effects)
+                {
+                    yield return f;
                 }
             }
         }

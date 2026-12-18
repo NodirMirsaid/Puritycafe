@@ -32,6 +32,15 @@ namespace MK.Content.Loading
 
         /// <summary>Player-facing texts use our terms, not the reference game's (IP rule).</summary>
         public const string OwnTerms = "VAL-R08";
+
+        /// <summary>Episodes: a court «Весть» names no person (no <c>ch.*</c> in any term, no historical choice; 09 C.0.1).</summary>
+        public const string CourtNamesNoOne = "VAL-R09";
+
+        /// <summary>Episodes: at most one option is the historical choice «как было» (09 C.0.2 п. 6).</summary>
+        public const string OneHistory = "VAL-R10";
+
+        /// <summary>Episodes: numbers of role-play terms are in their scales (memory −3…+3, thread −100…+100, Разлад, Цельность…).</summary>
+        public const string TermRanges = "VAL-R11";
     }
 
     /// <summary>
