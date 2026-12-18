@@ -245,6 +245,31 @@ const log = (...a) => console.log('[check-rp]', ...a);
     errors.push('step failed: ' + (e.stack || e.message));
     await page.screenshot({ path: path.join(SHOTS, 'zz-failure.png') }).catch(() => {});
   }
+
+  // ── Встраивание в игру: index.html?rp=fixture (нужен собранный WASM: tools/mk-web/build.sh) ──
+  if (fs.existsSync(path.join(PLAY, '_framework', 'dotnet.js'))) {
+    try {
+      await page.goto(base + 'index.html?rp=fixture');
+      await page.waitForSelector('#btn-start:not([disabled])', { timeout: 120000 });
+      await page.tap('#btn-start');
+      await page.waitForSelector('#window:not([hidden]) [data-act="rp-intro"]', { timeout: 60000 });
+      await page.tap('#window [data-act="rp-intro"]');
+      await expect('[data-screen="S23-start"]');
+      step('игра: «Начать правление» → «Ваш правитель»');
+      await shot('game-intro');
+      await page.evaluate(() => window.MK.rp.closeAll());
+      await page.waitForSelector('#hud-me:not([hidden]) .rp-portrait');
+      await shot('game-hud');
+      await page.tap('#hud-me');
+      await expect('[data-screen="S9R"]');
+      await shot('game-sheet');
+      await page.evaluate(() => window.MK.rp.closeAll());
+    } catch (e) {
+      errors.push('game step failed: ' + (e.stack || e.message));
+    }
+  } else {
+    step('игра: пропущено — docs/play/_framework не собран (tools/mk-web/build.sh)');
+  }
   await browser.close();
   srv.close();
   fs.writeFileSync(path.join(SHOTS, 'check-rp.json'), JSON.stringify({ steps, shots, errors }, null, 2) + '\n');

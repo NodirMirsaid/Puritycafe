@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="ds/tokens.css">
 <link rel="stylesheet" href="ds/components/bundle.css">
 <link rel="stylesheet" href="css/play.css">
+<link rel="stylesheet" href="css/rp.css">
 <script src="ds/components/initial.js" defer></script>
 <script type="module" src="js/app.js"></script>
 </head>
@@ -38,6 +39,7 @@
 <div id="game" class="game" hidden>
   <header id="hud" class="hud mk-binding">
     <div class="hud__row">
+      <button id="hud-me" class="rp-hudme hud__me" data-act="rp-me" aria-label="Лист правителя" hidden></button>
       <button id="hud-who" class="hud__who" data-act="belt" data-sheet="court"></button>
       <div class="hud__when"><span id="hud-date" class="hud__date"></span><span id="hud-season" class="hud__season"></span></div>
     </div>
@@ -48,6 +50,7 @@
       <div class="stat" aria-label="Признание"><span class="mk-i mk-i--seal mk-i--20"></span><span id="hud-recog" class="stat__v"></span></div>
     </div>
   </header>
+  <nav id="hud-circle" class="rp-circle hud__circle" aria-label="Круг короля" hidden></nav>
   <nav id="alerts" class="alerts" hidden></nav>
   <div id="advice" class="advice"><span class="mk-i mk-i--quill mk-i--16"></span><span id="advice-text"></span></div>
 

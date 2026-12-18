@@ -724,3 +724,15 @@ button.rp-op { cursor: pointer; }
 .rp-why__row.is-memory::before { border: 0; transform: none; width: 9px; height: 11px; top: 7px;
   background: linear-gradient(115deg, transparent 30%, var(--rubric) 30% 45%, transparent 45% 62%, var(--rubric) 62% 77%, transparent 77%); }
 .rp-chip .rp-medal.is-valued::after, .rp-selfact .rp-medal.is-valued::after { width: 8px; height: 8px; right: -2px; bottom: -2px; box-shadow: 0 0 0 1px var(--bg-sheet); }
+.rp-extra .rp-chip { padding-left: 10px; }
+
+/* ════════ Встраивание в HUD игры (index.html) ════════ */
+.hud .hud__me { flex-direction: row; align-items: center; gap: 0; margin-right: 2px; }
+.hud .hud__me > .rp-portrait { width: 40px; }
+.hud .hud__me > .rp-stone { --_s: 13px !important; top: auto; bottom: 0; right: auto; left: 30px; }
+.hud .hud__me > .rp-candle { position: absolute; left: 2px; right: 2px; bottom: -9px; width: auto; padding-top: 0; }
+.hud .hud__me > .rp-candle .rp-candle__flame { display: none; }
+.hud .hud__me > .rp-candle .rp-candle__track { height: 4px; }
+.hud__circle { padding: 4px 8px 2px; background: rgba(26, 19, 13, 0.88); border-bottom: 1px solid rgba(201, 154, 59, 0.45); }
+.hud__circle .rp-circle__p { flex-basis: 52px; }
+.hud__circle .rp-circle__p .rp-portrait { width: 34px; }

@@ -29,6 +29,7 @@ const S = {
   sheet: null, sheetAt: 0, windows: [], winOpen: false, order: null,
   years: [], lastSave: 0, opts: null, realms: {}, errors: [], booted: false, lastFrame: 0,
   stats: { advances: 0, days: 0, ms: 0 },
+  rp: null, rpOpen: false,
 };
 window.MK = S;
 
@@ -88,6 +89,7 @@ async function setup(r, fresh) {
   const mine = r.state.map.counties.filter((c) => c.mine).map((c) => c.id);
   S.map.fit(mine);
   setRunning(false);
+  await bootRp();
   if (fresh) {
     pushWindow({
       kind: 'intro', mode: 'pause', date: r.state.dateText,
@@ -96,6 +98,43 @@ async function setup(r, fresh) {
     });
   }
   autosave(true);
+}
+
+// ── Ролевой слой (18 §15, docs/play/js/rp): лист персонажа, Вести-разговоры, паутина, замыслы, Летопись рода ──
+// Подключается, если симуляция отвечает на rp.character; иначе остаются прежние листы. ?rp=fixture — данные из фикстур.
+async function bootRp() {
+  if (S.rp) { await refreshRpHud(); return; }
+  const mode = new URLSearchParams(location.search).get('rp') === 'fixture' ? 'fixture' : 'live';
+  try {
+    const { createRp } = await import('./rp/index.js');
+    const rp = await createRp({ host: S.host, mode, fixturesUrl: 'js/rp/fixtures.json', toastSink: (t, tone) => toast(t, tone) });
+    if (!rp.available) return;
+    S.rp = rp;
+    document.body.classList.add('has-rp');
+    document.addEventListener('rp:layers', (e) => {
+      S.rpOpen = e.detail.open > 0;
+      if (S.rpOpen) setRunning(false); else refreshRpHud();
+    });
+    await refreshRpHud();
+  } catch (e) {
+    S.rp = null; // ролевой слой — надстройка: без него игра идёт с прежними листами
+  }
+}
+
+async function refreshRpHud() {
+  if (!S.rp) return;
+  const me = $('#hud-me'), circle = $('#hud-circle');
+  if (me) { me.hidden = false; await S.rp.hudPortrait(me); }
+  if (circle) await S.rp.courtStrip(circle);
+}
+
+/** Лист персонажа: ролевой, если человек есть в ролевом модуле, иначе прежний S9. */
+async function openCharacterSheet(id) {
+  if (S.rp) {
+    const c = await S.rp.api.query('rp.character', id ? { id } : {});
+    if (c && !c.error) { if (S.sheet) closeSheet(); await S.rp.openCharacter(id); return true; }
+  }
+  return false;
 }
 
 function realmName(key) {
@@ -108,7 +147,7 @@ function realmName(key) {
 function frame(now) {
   const dt = S.lastFrame ? Math.min(0.25, (now - S.lastFrame) / 1000) : 0;
   S.lastFrame = now;
-  if (S.st && !S.winOpen) {
+  if (S.st && !S.winOpen && !S.rpOpen) {
     if (S.fork) {
       if (!S.pending) stepDays(MAX_BATCH);
     } else if (S.running) {
@@ -160,6 +199,7 @@ function applyState(st) {
     if (e.mode === 'pause') pushWindow(e);
     else toast(e.title + (e.text ? ': ' + e.text : ''), e.kind === 'command' ? 'bad' : 'info', e);
   }
+  if (S.rp && ((st.rpEvents || []).length || (st.rpToasts || []).length)) S.rp.onAdvance(st, { pause: () => setRunning(false) });
   if (st.paused) setRunning(false);
   if ((st.events || []).some((e) => e.kind === 'year')) autosave(true);
   if (S.sheet && performance.now() - S.sheetAt > 900) refreshSheet();
@@ -283,7 +323,7 @@ async function showWindow() {
         actions = btn('Новая игра', 'new-game', {}, 'primary');
       } else if (e.handover) {
         extra = `<dl class="kv"><dt>Наследник</dt><dd>${esc(e.heirName)}</dd><dt>Графств в уделе</dt><dd>${num(e.counties)}</dd><dt>Казна</dt><dd>${num(e.gold)}</dd><dt>Войн</dt><dd>${num(e.wars)}</dd></dl>`;
-        actions = btn('Принять правление', 'win-open', { sheet: 'character', target: e.heir }, 'primary');
+        actions = S.rp ? btn('Принять правление', 'rp-succeed', { target: e.heir }, 'primary') : btn('Принять правление', 'win-open', { sheet: 'character', target: e.heir }, 'primary');
       } else {
         actions = btn('Дальше', 'win-close', {}, 'primary');
       }
@@ -313,7 +353,7 @@ async function showWindow() {
       actions = btn('К войску', 'win-open', { sheet: 'army', target: e.army }, 'primary') + btn('Дальше', 'win-close', {});
       break;
     case 'intro':
-      actions = btn('Начать правление', 'win-close', {}, 'primary');
+      actions = btn('Начать правление', S.rp ? 'rp-intro' : 'win-close', {}, 'primary');
       break;
     default:
       actions = btn('Дальше', 'win-close', {}, 'primary');
@@ -531,6 +571,7 @@ const SHEETS = {
     if (y) {
       body += `<section class="year mk-sheet"><h3 class="sec__title">${esc(y.title)}</h3><dl class="kv">${row('Казна', num(y.gold) + ' <small>' + signed(y.goldDelta) + ' за год</small>')}${row('Графств в уделе', num(y.counties))}${row('В державе', num(y.realm))}${row('Обжитость', num(y.development))}${row('Войско', num(y.army))}</dl>${(y.events || []).length ? '<ul class="list">' + y.events.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : ''}</section>`;
     }
+    if (S.rp) body += '<button class="mk-btn mk-btn--gilded mk-btn--block" data-act="rp-annals"><span class="mk-i mk-i--quill mk-i--16"></span>Книга рода: анналы, правители, памятные дела</button>';
     body += `<div class="chips"><button class="mk-chip${all === 'all' ? '' : ' is-selected'}" data-act="open" data-sheet="chronicle" data-target=""><span>Наш род</span></button><button class="mk-chip${all === 'all' ? ' is-selected' : ''}" data-act="open" data-sheet="chronicle" data-target="all"><span>Все земли</span></button></div>`;
     let lastYear = null;
     body += '<div class="chron">';
@@ -616,9 +657,21 @@ function onTap({ army, county }) {
 }
 
 const ACT = {
-  async open(d) { await openSheet(d.sheet, d.target || ''); },
+  async open(d) { if (d.sheet === 'character' && await openCharacterSheet(d.target || '')) return; await openSheet(d.sheet, d.target || ''); },
   async alert(d) { await openSheet(d.sheet, d.target || ''); },
-  async belt(d) { if (S.sheet && S.sheet.kind === d.sheet) closeSheet(); else await openSheet(d.sheet, ''); },
+  async belt(d) {
+    if (S.sheet && S.sheet.kind === d.sheet) { closeSheet(); return; }
+    if (d.sheet === 'court' && await openCharacterSheet('')) return;
+    await openSheet(d.sheet, '');
+  },
+  async 'rp-me'() { if (!(await openCharacterSheet(''))) await openSheet('court', ''); },
+  async 'rp-intro'() { closeWindow(); if (S.rp) await S.rp.openIntro({ onDone: refreshRpHud }); },
+  async 'rp-succeed'(d) {
+    closeWindow();
+    if (S.rp && await S.rp.openWhoNow({ onDone: refreshRpHud })) return;
+    await openSheet('character', d.target || '');
+  },
+  async 'rp-annals'() { closeSheet(); if (S.rp) await S.rp.openAnnals(); },
   'close-sheet'() { closeSheet(); },
   'win-close'() { closeWindow(); },
   async 'win-open'(d) { closeWindow(); await openSheet(d.sheet, d.target || ''); },
