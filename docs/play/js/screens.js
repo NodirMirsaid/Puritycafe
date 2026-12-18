@@ -1,0 +1,497 @@
+// Листы S2–S18 и окна S4/S5/S10–S16 (17 §4). Каждый лист — запрос к хосту (только чтение) и кнопки-приказы.
+import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, mk, portrait, medallion, plateFor, BADGE_ICON } from './app.js';
+
+const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
+const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
+const link = (text, sheet, target, tab) => `<button class="lnk" data-act="open" data-sheet="${esc(sheet)}" data-target="${esc(target)}"${tab ? ` data-tab="${esc(tab)}"` : ''}>${esc(text)}</button>`;
+export function btn(label, act, data, kind = '', reason = '', disabled = false) {
+  const attrs = Object.entries(data || {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
+  const cls = 'mk-btn mk-btn--block ' + (kind === 'primary' ? 'mk-btn--primary' : kind === 'danger' ? 'mk-btn--danger' : kind === 'gilded' ? 'mk-btn--gilded' : 'mk-btn--secondary');
+  return `<button class="${cls}" data-act="${act}"${attrs}${disabled ? ' disabled' : ''}><span class="btn__label">${esc(label)}${reason ? `<span class="mk-btn__reason">${esc(reason)}</span>` : ''}</span></button>`;
+}
+const KIND_RU = { town: 'город', castle: 'бург', temple: 'обитель', Town: 'город', Castle: 'бург', Temple: 'обитель' };
+const SUPPLY_RU = { green: 'сытно', yellow: 'впроголодь', red: 'голод' };
+const SEATS = [['Treasurer', 'Казначей', [['Develop', 'Обустраивать графство', true], ['Taxes', 'Собирать подати', false]]],
+  ['Marshal', 'Воевода', [['Defend', 'Укрепить рубеж', true], ['Levy', 'Сбор ополчения', false]]],
+  ['Envoy', 'Посланник', []], ['Spymaster', 'Дозорный', [['Watch', 'Дозор', true]]], ['Chaplain', 'Духовник', [['Church', 'Ладить с церковью', false]]]];
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+export const dateRu = (iso) => { const m = /^(\d{3,4})-(\d\d)-(\d\d)/.exec(iso || ''); return m ? Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + Number(m[1]) : (iso || ''); };
+// Источники Вестей: читаемое имя вместо ID (content/sources.yaml)
+const SOURCES = { 'src.asc': '«Англосаксонская хроника»', 'src.asser': 'Ассер, «Жизнь короля Альфреда»', 'src.burghal_hidage': 'Бургальная роспись', 'src.hill_rumble1996': 'Hill & Rumble 1996' };
+const srcRu = (s) => String(s).replace(/src\.[a-z0-9_]+/g, (id) => SOURCES[id] || id);
+const ageRu = (f) => (f.alive ? num(f.age) + ' лет' : f.age > 0 && f.age < 120 ? '† в ' + num(f.age) + ' лет' : '†');
+
+export const AUTO_KINDS = [
+  ['АП1', 'event', 'Весть ждёт решения', true], ['АП2', 'war_declared', 'Нам объявили войну'], ['АП3', null, 'Крамола (пока не моделируется)'],
+  ['АП4', 'death', 'Смерть в семье и правителя'], ['АП5', 'battle_start', 'Начало битвы: карты'], ['АП6', 'battle', 'Итог битвы'],
+  ['АП7', null, 'Замысел раскрыт (пока не моделируется)'], ['АП8', 'offer', 'Свиток: предложение мира'], ['АП8', 'peace', 'Мир заключён'],
+  ['АП9', 'siege_fork', 'Развилка осады'], ['АП10', 'built', 'Стройка завершена'], ['АП11', 'birth', 'Рождение'], ['АП12', 'supply_red', 'Голод в войске'],
+  ['АП13', 'raid_rumor', 'Слух о набеге'], ['АП13', 'enemy_near', 'Враг у границы'], ['АП13', 'raid', 'Набег на наши земли'],
+  ['АП14', 'ap14', 'Новый совет'], ['—', 'year', 'Итог года'], ['—', 'mustered', 'Войско собрано'], ['—', 'occupied', 'Осада и потеря графства'], ['—', 'command', 'Приказ не исполнен'],
+];
+
+function meter(v, label) {
+  const p = Math.max(0, Math.min(100, Math.round(v * 100)));
+  return `<div class="mk-meter"><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${p}%"></div></div>${label ? `<div class="mk-meter__legend"><span>${esc(label)}</span><span>${p} %</span></div>` : ''}</div>`;
+}
+const effects = (list) => (list || []).map((t) => `<li>${esc(t)}</li>`).join('');
+
+export const SHEETS = {
+  // ── S2 Графство: Владения (стройки), Войска (фирд края, «Как напасть?»), Обзор ──
+  async county(id, tab) {
+    const [q, cs] = await Promise.all([S.host.query('county', { id }), S.host.query('county_sheet', { id }).catch(() => null)]);
+    const st = S.st;
+    const mc = st.map.counties.find((c) => c.id === id) || {};
+    tab = tab || (q.mine ? 'hold' : 'over');
+    const tabs = [['hold', 'Владения'], ['war', q.mine ? 'Войска' : 'Как напасть?'], ['over', 'Обзор']];
+    let body = '';
+    if (tab === 'over') {
+      body += `<dl class="kv">${row('Держатель', link(q.holderName || '—', 'character', q.holder))}${row('Держава', esc(q.realmName))}${row('Местность', esc(q.terrain))}
+        ${row('Обжитость', num(q.development) + (cs ? ` <small>из ${num(cs.developmentLimit)}, +${dec(cs.growthPerYear, 2)} в год</small>` : ''))}${row('Контроль', num(q.control) + ' %')}
+        ${row('Доход', dec(q.income, 2) + ' зол./мес')}${row('Ополчение', num(q.levy))}${row('Прокорм', num(q.supply) + ' воинов')}
+        ${row('Укрепления', num(q.fort) + ' · гарнизон ' + num(q.garrison))}${cs && cs.siege ? row('Осада', cs.siege.noWalls ? 'без стен — займут за ' + num(cs.siege.days) + ' дн.' : 'около ' + num(cs.siege.days) + ' дн.') : ''}</dl>`;
+      if (mc.burnt) body += '<p class="note bad">Земля разорена набегом: поля пусты, Обжитость упала.</p>';
+    } else if (tab === 'hold') {
+      if (!cs) body += '<p class="note">Сведений о владениях нет.</p>';
+      else {
+        for (const h of cs.holdings || []) body += holdingBlock(h, q.mine);
+        if (q.mine && (cs.freeSites || []).length) {
+          body += section('Свободные места', cs.freeSites.map((f) => {
+            const qt = f.quote || {};
+            return `<div class="opt"><div><div class="opt__name">${esc(f.nameRu)} <small>${esc(KIND_RU[f.kind] || f.kind)}</small></div><div class="opt__sub">${qt.allowed ? num(qt.price) + ' зол., ' + num(qt.months) + ' мес.' : esc(qt.refusalRu || 'Сейчас нельзя')}</div></div>
+              ${btn('Основать', 'found', { site: f.site, county: id, place: f.place, type: cap(f.kind), name: f.nameRu }, '', '', !qt.allowed)}</div>`;
+          }).join(''));
+        }
+        if (q.mine && mc.domain) body += `<div class="chips"><span class="note">Управляющий строит сам:</span><button class="chip${cs.autoBuild ? ' is-on' : ''}" data-act="autobuild" data-county="${esc(id)}" data-on="${cs.autoBuild ? 0 : 1}">${cs.autoBuild ? 'да' : 'нет'}</button></div>`;
+      }
+    } else {
+      if (mc.siege) body += section('Осада', meter(mc.siege.p || 0, mc.siege.mine ? 'наша осада' : 'осаждают') + btn('Открыть осаду', 'open', { sheet: 'siege', target: id }, mc.siege.fork ? 'primary' : ''));
+      if (q.armies && q.armies.length) body += section('Войска здесь', '<ul class="list">' + q.armies.map((a) => `<li>${link((a.owner || a.ownerName || 'Войско') + ' — ' + num(a.men), 'army', a.id)}</li>`).join('') + '</ul>');
+      if (q.mine) {
+        body += section('Оборона', btn('Поднять фирд края', 'levy', { county: id }, (st.threats || []).some((t) => t.target === id) ? 'primary' : '', 'местное ополчение встанет за 3–7 дней, без созыва знамён'));
+        const myArmies = st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering');
+        if (myArmies.length) body += myArmies.slice(0, 3).map((a) => btn('Вести войско из ' + countyName(a.loc) + ' сюда', 'order', { army: a.id, kind: 'Move' }, '', num(a.men) + ' воинов')).join('');
+      } else if (q.declare) {
+        let inner = '';
+        const ok = q.declare.filter((d) => d.ok);
+        for (const d of ok) inner += btn('Объявить войну: ' + d.cbName, 'declare', { cb: d.cb, target: d.target }, 'primary', `цель — ${d.targetName}; противник — ${d.defender || ''}; престиж −${num(d.prestigeCost)}`);
+        if (q.claim) {
+          const c = q.claim;
+          if (c.has) inner += `<p class="note good">Притязание на ${esc(q.name)} готово.</p>`;
+          else if (c.daysLeft != null) inner += `<p class="note">Притязание готовится: будет ${esc(c.readyOn)} (через ${num(c.daysLeft)} дн.).</p>`;
+          else inner += btn(`Готовить притязание — ${c.months} мес., ${num(c.cost)} зол.`, 'claim', { title: c.title }, ok.length ? '' : 'primary', c.ok ? 'законный повод к войне за это графство' : c.reason, !c.ok);
+        }
+        const mine = st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering');
+        if (mine.length && st.hud.atWar) inner += mine.slice(0, 2).map((a) => btn('Осадить войском из ' + countyName(a.loc), 'siege-at', { army: a.id, county: id }, '', num(a.men) + ' воинов')).join('');
+        const no = q.declare.filter((d) => !d.ok);
+        if (no.length) inner += '<details class="why"><summary>Почему нельзя иначе</summary><ul class="list">' + no.map((d) => `<li><b>${esc(d.cbName)}</b>: ${esc(d.reason)}</li>`).join('') + '</ul></details>';
+        body += section('Как напасть?', inner);
+      }
+    }
+    return { title: q.name, sub: q.mine ? (mc.domain ? 'наш удел' : 'наша держава') + ' · Обжитость ' + num(q.development) : q.realmName, tabs, tab, body };
+  },
+
+  // ── S3 Владение: слоты и что можно строить ──
+  async holding(id) {
+    const h = await S.host.query('holding', { id });
+    if (h.error) return { title: 'Владение', body: '<p>Нет сведений.</p>' };
+    let body = holdingBlock(h, true, true);
+    body += section('Что построить', (h.options || []).map((o) => `<div class="opt"><div><div class="opt__name">${esc(o.nameRu)} <small>ур. ${o.level}</small></div>
+      <div class="opt__sub">${o.allowed ? `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}` : esc(o.refusalRu || 'Сейчас нельзя')}</div></div>
+      ${btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`).join('') || '<p class="note">Строить нечего.</p>');
+    return { title: h.nameRu, sub: (KIND_RU[h.kind] || h.kind) + ' · налог ' + dec(h.tax, 2) + ' зол./мес', body };
+  },
+
+  // ── S6 Держава: Казна · Титулы · Дума · Законы ──
+  async realm(target, tab, cur) {
+    tab = tab || target || 'treasury';
+    const tabs = [['treasury', 'Казна'], ['titles', 'Титулы'], ['council', 'Дума'], ['laws', 'Законы']];
+    let body = '';
+    if (tab === 'treasury') {
+      const [t, ts] = await Promise.all([S.host.query('treasury', {}), S.host.query('treasury_sheet', {})]);
+      body += `<dl class="kv">${row('Казна', num(t.gold) + ' зол. <small>' + signed(t.net) + ' в месяц</small>')}${row('Престиж', num(t.prestige))}${row('Благочестие', num(t.piety))}${row('Долг', esc({ none: 'нет', empty: 'казна пуста', debt: 'долг', deep: 'глубокий долг', limit: 'предел долга' }[ts.debtStage] || ts.debtStage))}</dl>`;
+      body += section('Казна за месяц', '<table class="tbl">' + (t.income || []).map((l) => `<tr><td>${esc(l.name)}</td><td class="good">+${dec(l.value, 2)}</td></tr>`).join('') + (t.expenses || []).filter((l) => l.value).map((l) => `<tr><td>${esc(l.name)}</td><td class="bad">−${dec(l.value, 2)}</td></tr>`).join('') + `<tr><th>Итого</th><th>${signed(t.net)}</th></tr></table>`);
+      const mine = (S.st.works.projects || []).filter((p) => p.mine);
+      if (mine.length) body += section('Стройки', '<ul class="list">' + mine.map((p) => `<li>${esc(countyName(p.county))} — ${p.done}/${p.total} мес.${p.stall && p.stall !== 'None' ? ' <small class="bad">стоит: ' + esc({ Gold: 'нет денег', Workers: 'нет рук', War: 'война' }[p.stall] || p.stall) + '</small>' : ''}</li>`).join('') + '</ul>');
+      if (ts.bestInvestment && ts.bestInvestment.allowed) body += section('Лучшее вложение', `<p class="note">${esc(ts.bestInvestment.nameRu)}: ${num(ts.bestInvestment.price)} зол., окупится за ${dec(ts.bestInvestment.paybackYears)} лет.</p>` + btn('Строить', 'build', { holding: ts.bestInvestmentHolding, line: ts.bestInvestment.line }, 'primary'));
+      body += section('Уговор с вассалами', '<div class="chips">' + [['Balance', 'Равновесие'], ['Treasury', 'Казна'], ['Banners', 'Знамёна']].map(([k, n]) => `<button class="chip${t.contract === k ? ' is-on' : ''}" data-act="tax" data-level="${k}">${n}</button>`).join('') + '</div><p class="note">Казна — больше налога, меньше ополчения; Знамёна — наоборот.</p>');
+    } else if (tab === 'titles') {
+      const q = await S.host.query('realm', {});
+      body += `<dl class="kv">${row('Правитель', link(q.ruler, 'character', S.st.player))}${row('Графств', num(q.counties) + ' <small>(в уделе ' + num(q.domain) + ')</small>')}</dl>`;
+      if (q.vassals && q.vassals.length) body += section('Вассалы', '<ul class="list">' + q.vassals.map((v) => `<li>${link(v.name, 'character', v.id)} <small>${esc(v.title)} · графств ${v.counties}</small></li>`).join('') + '</ul>');
+      if (q.grants && q.grants.length) body += section('Пожаловать графство', '<p class="note">Пожалованное графство уходит вассалу: удел меньше, ропот тише, на карте — его оттенок.</p>' + q.grants.slice(0, 6).map((g) => `<details class="why"><summary>${esc(g.titleName)}</summary>${g.to.slice(0, 4).map((r) => btn('Пожаловать: ' + r.name + ', ' + r.age, 'grant', { title: g.title, to: r.id }, '', (r.landed ? 'уже с землёй' : 'безземельный') + ' · хозяйство ' + r.stewardship)).join('')}</details>`).join(''));
+    } else if (tab === 'council') {
+      const c = await S.host.query('council', {});
+      const pre = (cur && cur.prefill) || {};
+      body += '<p class="note">Дума — пять мест. Член Думы с задачей работает сам каждый месяц.</p>';
+      for (const [seat, ru, tasks] of SEATS) {
+        const sv = (c.seats || []).find((x) => cap(x.seat) === seat) || {};
+        const cands = (c.candidates || []).filter((x) => !x.seat || x.seat === seat);
+        const skillKey = { Treasurer: 'stewardship', Marshal: 'martial', Envoy: 'diplomacy', Spymaster: 'intrigue', Chaplain: 'learning' }[seat];
+        cands.sort((a, b) => b[skillKey] - a[skillKey]);
+        body += `<div class="seat"><div class="seat__head"><b>${ru}</b><small>${sv.memberRu ? esc(sv.memberRu) + ' · умение ' + num(sv.skill) : 'место пусто'}</small></div>
+          <p class="note">${esc(sv.taskRu || '')}${sv.effectRu && sv.effectRu !== sv.taskRu ? ' — ' + esc(sv.effectRu) : ''}</p>
+          <select id="seat-${seat}">${cands.slice(0, 12).map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)}, ${x.age} — ${x[skillKey]}</option>`).join('')}</select>
+          ${btn('Назначить', 'appoint', { seat })}`;
+        if (tasks.length && sv.member && sv.member !== '0') {
+          const curTask = pre.seat === seat ? pre.task : cap(sv.task);
+          body += `<select id="task-${seat}">${tasks.map(([t, n]) => `<option value="${t}"${t === curTask ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+          if (tasks.some((t) => t[2])) body += `<select id="tcty-${seat}">${(c.domain || []).map((d) => `<option value="${esc(d.id)}">${esc(d.name)} · Обжитость ${d.dev}</option>`).join('')}</select>`;
+          body += btn('Поручить', 'task', { seat }, pre.seat === seat ? 'primary' : '');
+        }
+        body += '</div>';
+      }
+    } else {
+      const d = await S.host.query('ifidie', {});
+      body += `<dl class="kv">${row('Закон наследования', esc(d.lawRu))}${row('Наследник', d.heir && d.heir !== '0' ? link(d.heirName + ', ' + d.heirAge, 'character', d.heir) : '<span class="bad">нет</span>')}${row('Путь', esc(d.routeRu || ''))}</dl>`;
+      body += btn('Если я умру…', 'open', { sheet: 'ifidie', target: '' }, 'gilded');
+    }
+    return { title: 'Держава', sub: S.st.hud.realmName, tabs, tab, body, noRefresh: tab === 'council' };
+  },
+
+  async treasury() { return SHEETS.realm('treasury'); },
+
+  // ── Войско (пояс): все наши войска, сбор знамён, войны ──
+  async armies() {
+    const t = await S.host.query('treasury', {});
+    const mine = S.st.map.armies.filter((a) => a.rel === 'mine');
+    let body = mine.length ? '<ul class="list">' + mine.map((a) => `<li>${link(countyName(a.loc) + ' — ' + num(a.men), 'army', a.id)} <small>${esc(a.stateText)}${a.readyIn ? ', готово через ' + a.readyIn + ' дн.' : ''}</small></li>`).join('') + '</ul>' : '<p class="note">Войско распущено по домам: знамёна созывают за 30–60 дней.</p>';
+    body += `<dl class="kv">${row('Полная сила', num(t.fullStrength))}${row('Дружина', num(t.menAtArms))}${row('Уделов', t.domainCounties + ' из ' + t.domainLimit)}</dl>`;
+    body += btn('Созвать знамёна', 'raise', {}, 'primary', t.canRaise ? 'сбор 30–60 дней, содержание войска в поле дорого' : t.raiseReason, !t.canRaise);
+    const threats = S.st.threats || [];
+    if (threats.length) body += section('Набеги', threats.map((th) => btn(`${th.stageRu}: ${th.raiderName} → ${th.targetName}`, 'raid', { army: th.army }, 'primary', num(th.men) + ' воинов')).join(''));
+    const wars = S.st.map.wars.filter((w) => w.mine);
+    if (wars.length) body += section('Войны', '<ul class="list">' + wars.map((w) => `<li>${link(w.attacker + ' против ' + w.defender, 'war', w.id)} <small>${esc(w.cb)}${w.score != null ? ', перевес ' + signed(w.score) + ' %' : ''}</small></li>`).join('') + '</ul>');
+    body += section('Битвы', '<div class="chips"><span class="note">Битвы ведёт воевода:</span><button class="chip" data-act="autobattle" data-on="1">да</button><button class="chip" data-act="autobattle" data-on="0">нет — карты мне</button></div>');
+    return { title: 'Войско', sub: num(S.st.hud.armyRaised) + ' под знамёнами из ' + num(S.st.hud.armyTotal), body };
+  },
+
+  // ── S7 Войско ──
+  async army(id) {
+    const q = await S.host.query('army', { id });
+    if (q.error) return { title: 'Войско', body: '<p>Войска больше нет.</p>' };
+    const mine = q.rel === 'mine';
+    let body = `<dl class="kv">${row('Владелец', link(q.ownerName, 'character', q.owner))}${row('Где', link(q.locName, 'county', q.loc))}${row('Состояние', esc(q.state) + (q.dest ? ' → ' + esc(q.destName || q.dest) + (q.eta != null ? ', ≈ ' + q.eta + ' дн.' : '') : ''))}
+      ${row('Воинов', num(q.men))}${row('Полководец', esc(q.commander || '—') + (q.martial != null ? ' <small>(военное дело ' + q.martial + ')</small>' : ''))}
+      ${row('Снабжение', `<span class="dot dot--${esc(q.supplyColor)}"></span>${esc(SUPPLY_RU[q.supplyColor] || q.supplyColor)} <small>(прокорм ${num(q.supplyLimit)})</small>`)}</dl>`;
+    if (mine) {
+      const mustering = (S.st.map.armies.find((a) => a.id === id) || {}).state === 'Mustering';
+      let orders = '<div class="grid2">' + btn('Идти', 'order', { army: id, kind: 'Move' }, 'primary', mustering ? 'войско ещё собирается' : 'тап по графству на карте', mustering) + btn('Осадить', 'order', { army: id, kind: 'Siege' }, '', 'выбрать крепость на карте', mustering) + '</div>';
+      if (q.siegeTargets && q.siegeTargets.length) orders += '<h4 class="sec__title">Осадить</h4>' + q.siegeTargets.slice(0, 3).map((t) => btn(t.name, 'siege-at', { army: id, county: t.id }, '', `${t.days} дн. пути · укрепления ${t.fort} · гарнизон ${num(t.garrison)}`, mustering)).join('');
+      if (q.enemies && q.enemies.length) orders += '<h4 class="sec__title">Атаковать</h4>' + q.enemies.slice(0, 3).map((en) => btn(`${en.owner}: ${num(en.men)} в ${en.locName}`, 'attack', { army: id, target: en.id }, en.chance >= 60 ? 'primary' : '', `шанс ${en.chance} % — ${en.forecast} · ${en.days} дн.`, mustering)).join('');
+      orders += '<div class="grid2">' + btn('Перекрыть реку', 'river', { army: id, on: 1 }, '', 'ладьи не пройдут мимо') + btn('Распустить', 'disband', { army: id }, 'danger', 'воины по домам') + '</div>';
+      body += section('Приказы', orders);
+    } else {
+      const myArmies = S.st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering');
+      if (myArmies.length) {
+        let inner = '';
+        for (const m of myArmies.slice(0, 3)) {
+          const f = await S.host.forecast('battle', { army: m.id, target: id });
+          inner += btn(`Наше войско из ${countyName(m.loc)} (${num(m.men)})`, 'attack', { army: m.id, target: id }, f.chance >= 60 ? 'primary' : '', f.error ? '' : `шанс ${f.chance} % — ${f.forecast}`);
+        }
+        body += section('Атаковать', inner);
+      }
+    }
+    return { title: mine ? 'Наше войско' : 'Войско: ' + q.ownerName, sub: num(q.men) + ' воинов', body };
+  },
+
+  // ── S8 Война и Мир ──
+  async war(id) {
+    const q = await S.host.query('war', { id });
+    if (q.error) return { title: 'Война', body: '<p>Эта война окончена.</p>' };
+    const score = Number(q.score || 0);
+    const pos = (v) => 50 + Math.max(-100, Math.min(100, v)) / 2;
+    let body = `<p class="lead">${esc(q.attacker)} против ${esc(q.defender)} — <i>${esc(q.cb)}</i>. Цель: ${esc(q.target)}. Началась ${esc(q.started)}, идёт ${num(q.months)} мес.</p>
+      <div class="mk-meter"><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${pos(score)}%"></div><div class="mk-meter__mark" style="left:${pos(q.scoreOffer)}%"></div></div>
+      <div class="mk-meter__legend"><span>−100</span><span>перевес ${signed(score)} %</span><span>+100</span></div></div>
+      <p class="note">Требовать цель войны можно с перевесом ${num(q.scoreOffer)} %, навязать силой — с ${num(q.scoreEnforce)} %.</p>`;
+    body += section('Из чего перевес', '<table class="tbl"><tr><th></th><th>мы</th><th>враг</th></tr>' + (q.parts || []).map((p) => `<tr><td>${esc(p.name)}</td><td class="good">${dec(p.ours)}</td><td class="bad">${dec(p.theirs)}</td></tr>`).join('') + '</table>');
+    if (q.armies && q.armies.length) body += section('Войска', '<ul class="list">' + q.armies.map((a) => `<li class="${a.ours ? 'good' : 'bad'}">${link(a.owner + ' — ' + num(a.men), 'army', a.id)} <small>${esc(a.loc)}</small></li>`).join('') + '</ul>');
+    let peace = (q.peace || []).map((p) => btn(p.text, 'peace', { war: id, kind: p.kind }, p.kind === 'Demand' ? 'primary' : p.kind === 'Concede' ? 'danger' : '', p.ok ? '' : p.reason, !p.ok)).join('');
+    try {
+      const bp = await S.host.forecast('buy_peace', { war: id });
+      if (bp && bp.price != null && !bp.error) peace += btn('Купить мир: ' + num(bp.price) + ' зол.', 'peace', { war: id, kind: 'BuyPeace' }, '', bp.affordable ? `перемирие на ${bp.truceYears} г. · согласятся ≈ ${Math.round(Number(bp.keepChance || bp.will || 0) * 100)} %` : 'казна не потянет', !bp.affordable);
+    } catch (e) { /* мира купить нельзя */ }
+    if (q.danegeld && q.danegeld.ok) peace += btn('Мир с войском (откуп): ' + num(q.danegeld.cost) + ' зол.', 'danegeld', { raider: q.danegeld.raider }, '', 'перемирие на ' + q.danegeld.truceYears + ' г.');
+    if (peace) body += section('Мир', peace);
+    return { title: 'Война', sub: q.cb, body };
+  },
+
+  // ── S9 Персонаж: портрет, умения, семья, «Женить», «Если я умру» ──
+  async character(id) {
+    const q = await S.host.query('character', id ? { id } : {});
+    if (q.error) return { title: 'Персонаж', body: '<p>Нет сведений.</p>' };
+    let body = `<dl class="kv">${row('Возраст', q.alive ? num(q.age) : '† ' + esc(q.died || ''))}${row('Родился', num(q.born))}${row('Титул', esc(q.title || '—'))}${row('Здоровье', esc(q.health))}
+      ${q.liegeName ? row('Сюзерен', link(q.liegeName, 'character', q.liege)) : ''}${q.prisoner ? row('Плен', 'в плену') : ''}</dl>`;
+    body += section('Умения', '<div class="skills">' + q.skills.map((s) => `<div class="skill"><b>${num(s.value)}</b><small>${esc(s.name)}</small></div>`).join('') + '</div>');
+    if (q.heir && q.heir.id) body += section('Наследник', `<p>${link(q.heir.name, 'character', q.heir.id)} <small>получит титулов: ${q.heir.titles}</small></p>`);
+    if (q.family && q.family.length) body += section('Семья', q.family.map((f) => `<div class="person">${medallion({ ...f, culture: q.culture }, 40)}<div class="person__body"><b>${link(f.name, 'character', f.id)}</b><small>${esc(f.role)} · ${ageRu(f)}</small></div></div>`).join(''));
+    const acts = [];
+    if (q.alive && !q.married && q.age >= 14 && !q.clergy) acts.push(btn('Женить', 'open', { sheet: 'matchmaker', target: q.id }, 'primary', 'Сваха подберёт пару и союз'));
+    if (q.player) acts.push(btn('Если я умру…', 'open', { sheet: 'ifidie', target: '' }, 'gilded', 'кто наследует и что потеряем'));
+    if (q.player) acts.push(btn('Сваха: женить наследника', 'open', { sheet: 'matchmaker', target: '' }, ''));
+    if (acts.length) body += section('Дела', acts.join(''));
+    if (q.titles && q.titles.length) body += section('Титулы', '<ul class="list">' + q.titles.map((t) => `<li>${t.tier === 1 ? link(t.name, 'county', t.id) : esc(t.name)}</li>`).join('') + '</ul>');
+    return { title: q.name + (q.player ? ' (вы)' : ''), sub: (q.title || '') + (q.alive ? ' · ' + q.age + ' лет' : ''), face: portrait(q, 72, q.alive ? 'calm' : 'grief'), body };
+  },
+
+  async court() {
+    return SHEETS.character('');
+  },
+
+  // ── S15 Сваха ──
+  async matchmaker(id) {
+    const m = await S.host.query('matchmaker', id ? { id } : {});
+    let body = '';
+    if (m.subjectBlockerRu) body += `<p class="note bad">${esc(m.subjectName)}: ${esc(m.subjectBlockerRu)}</p>`;
+    const cand = (c, star) => {
+      const f = c.forecast || {};
+      const verdict = f.blocker ? (f.blockerRu || f.blocker) : (c.verdictRu || (f.accepts ? 'Согласятся' : 'Откажут'));
+      const ok = !f.blocker && (f.accepts || c.verdictRu === 'Согласятся');
+      return `<div class="person">${medallion({ id: c.id, name: c.name, age: c.age, female: true }, 48)}<div class="person__body"><b>${star ? '★ ' : ''}${esc(c.name)}, ${c.age}</b>
+        <small>${esc(c.tagRu || '')}${(c.reasonsRu || []).length ? ' · ' + esc(c.reasonsRu.join('; ')) : ''}</small><small><span class="verdict verdict--${ok ? 'ok' : 'no'}">${esc(verdict)}</span></small></div>
+        ${btn('Сватать', 'marry', { a: m.subject, b: c.id }, star && ok ? 'primary' : '', '', !!f.blocker)}</div>`;
+    };
+    if ((m.recommended || []).length) body += section('Сваха советует', m.recommended.map((c) => cand(c, true)).join(''));
+    if ((m.more || []).length) body += section('Ещё невесты', m.more.slice(0, 8).map((c) => cand(c, false)).join(''));
+    if (!body) body = '<p class="note">Подходящей пары нет.</p>';
+    return { title: 'Сваха', sub: 'для: ' + (m.subjectName || '—'), body };
+  },
+
+  // ── «Если я умру» (S16-предпросмотр) ──
+  async ifidie() {
+    const d = await S.host.query('ifidie', {});
+    let body = `<dl class="kv">${row('Наследник', d.heir && d.heir !== '0' ? link(d.heirName + ', ' + d.heirAge, 'character', d.heir) : '<span class="bad">нет — род прервётся</span>')}${row('Закон', esc(d.lawRu))}${row('Путь', esc(d.routeRu || ''))}${row('Графств останется', num(d.counties))}</dl>`;
+    if ((d.heirTitles || []).length) body += section('Наследник получит', '<p class="note">' + d.heirTitles.map(esc).join(', ') + '</p>');
+    if ((d.othersTitles || []).length) body += section('Уйдёт другим', '<p class="note bad">' + d.othersTitles.map(esc).join(', ') + '</p>');
+    if ((d.displeased || []).length) body += section('Будут недовольны', '<p class="note">' + d.displeased.map(esc).join(', ') + '</p>');
+    if ((d.actionsRu || []).length) body += section('Что сделать сейчас', '<ul class="list">' + d.actionsRu.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul>' + btn('Сваха: женить наследника', 'open', { sheet: 'matchmaker', target: '' }, 'primary'));
+    return { title: 'Если я умру', sub: d.ailing ? 'правитель нездоров' : '', body };
+  },
+
+  // ── S11 Осада ──
+  async siege(id) {
+    const [sq, f] = await Promise.all([S.host.query('siege', { id }), S.host.forecast('siege2', { county: id }).catch(() => null)]);
+    let body = meter(sq.progress || (f && f.progress) || 0, sq.besieger || 'осада');
+    if (sq.daysLeft != null) body += `<p class="note">Падёт ≈ ${esc(sq.fallsOn)} (через ${num(sq.daysLeft)} дн.). Осаждающих: ${num(sq.men)}, гарнизон ${num(sq.garrison)}.</p>`;
+    if (f && !f.error) body += `<dl class="kv">${row('Стены (U)', dec(f.fortU, 1))}${row('Припасы', num(f.supplies) + ' дн.')}${row('Пролом', f.breach ? 'есть' : 'нет')}${row('Штурм', f.assaultAllowed ? 'успех ≈ ' + Math.round(Number(f.assaultChance) * 100) + ' %' : 'рано')}${row('Подкуп', num(f.bribeCost) + ' зол.')}</dl>`;
+    if (sq.mine && sq.choices) body += section(sq.fork ? 'Развилка осады' : 'Решение', sq.choices.map((c) => btn(c.name, 'siege-choice', { county: id, choice: c.choice }, c.choice === 'Assault' && sq.fork ? 'primary' : '', c.ok ? c.text : c.reason, !c.ok)).join(''));
+    return { title: 'Осада: ' + countyName(id), sub: sq.mine ? 'наша осада' : 'осаждают нас', body };
+  },
+
+  // ── S17 Летопись и итог года ──
+  async chronicle(all) {
+    const q = await S.host.query('chronicle', { all: all === 'all' });
+    const wrap = document.createElement('div');
+    const y = S.years[0];
+    if (y) wrap.insertAdjacentHTML('beforeend', `<section class="year"><h3 class="sec__title">${esc(y.title)}</h3><dl class="kv">${row('Казна', num(y.gold) + ' <small>' + signed(y.goldDelta) + ' за год</small>')}${row('Графств в уделе', num(y.counties))}${row('В державе', num(y.realm))}${row('Обжитость', num(y.development))}${row('Войско', num(y.army))}</dl></section>`);
+    wrap.insertAdjacentHTML('beforeend', `<div class="chips"><button class="chip${all === 'all' ? '' : ' is-on'}" data-act="open" data-sheet="chronicle" data-target="">Наш род</button><button class="chip${all === 'all' ? ' is-on' : ''}" data-act="open" data-sheet="chronicle" data-target="all">Все земли</button></div>`);
+    const entries = (q.entries || []).slice(0, 60);
+    if (entries.length) {
+      const byYear = [];
+      for (const e of entries) { const last = byYear[byYear.length - 1]; if (last && last.year === e.year) last.items.push(e); else byYear.push({ year: e.year, items: [e] }); }
+      for (const g of byYear.slice(0, 6)) {
+        wrap.append(mk.chronicle({ chapter: { title: g.year + ' год', vignette: false }, entries: g.items.map((e) => ({ date: e.date, text: e.text, style: 'insular' })) }));
+      }
+    } else wrap.insertAdjacentHTML('beforeend', '<p class="note">Летопись пока пуста.</p>');
+    return { title: 'Летопись', sub: S.st.dateText, body: wrap, noRefresh: true };
+  },
+
+  // ── S18 Настройки и автопаузы АП1–АП14 ──
+  async settings() {
+    const q = await S.host.query('settings', {});
+    const seg = (k, locked) => {
+      const cur = k === 'ap14' ? (S.ui.ap14 || 'toast') : q[k];
+      return `<div class="seg">${[['pause', 'Пауза'], ['toast', 'Весть'], ['off', 'Нет']].map(([m, mn]) => `<button class="seg__b${cur === m ? ' is-on' : ''}" data-act="auto" data-k="${k}" data-m="${m}"${locked || (k === 'ap14' && m === 'pause') ? ' disabled' : ''}>${mn}</button>`).join('')}</div>`;
+    };
+    let body = section('Автопаузы', '<table class="tbl tbl--set">' + AUTO_KINDS.map(([ap, k, n, locked]) => `<tr><td><b>${esc(ap)}</b> ${esc(n)}</td><td>${k ? seg(k, locked) : '<small class="muted">—</small>'}</td></tr>`).join('') + '</table><p class="note">Весть (АП1) и смерть правителя всегда ставят паузу: без вашего решения время не идёт.</p>');
+    body += section('Партия', `<p class="note">Сценарий Уэссекс, 867 · зерно ${esc(S.opts && S.opts.seed)} · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Хеш мира ${esc(S.st.hash)}.</p>`
+      + btn('Сохранить сейчас', 'save', {}, 'primary') + btn('Вернуться к сохранению', 'load', {}) + btn('Новая игра', 'new-game', {}, 'danger'));
+    body += section('Скорость', '<p class="note">1 — секунда на день, 5 — двадцать дней в секунду. Пробел — пауза, 1–5 — скорость. Дни не пропускаются: если устройство не успевает, время идёт медленнее.</p>');
+    return { title: 'Ещё', sub: 'настройки и автопаузы', body };
+  },
+};
+
+function holdingBlock(h, mine, full) {
+  const slots = (h.slots || []).slice(0, 4).map((s) => {
+    if (s.monthsTotal > 0) return `<div class="slot slot--build"><b>${esc(s.lineRu || 'стройка')}</b><small>${s.monthsDone}/${s.monthsTotal} мес.</small><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${Math.round(100 * s.monthsDone / s.monthsTotal)}%"></div></div>${s.stall ? `<small class="bad">${esc(s.stall)}</small>` : ''}</div>`;
+    if (s.line >= 0 && s.level > 0) return `<div class="slot"><b>${esc(s.lineRu)}</b><small>${esc(s.levelRu || 'ур. ' + s.level)}</small></div>`;
+    return mine ? `<button class="slot slot--empty" data-act="open" data-sheet="holding" data-target="${esc(h.id)}">+<small>строить</small></button>` : '<div class="slot"><small>пусто</small></div>';
+  }).join('');
+  let html = `<div class="hold"><div class="hold__head"><b>${esc(h.nameRu)}</b><small>${esc(KIND_RU[h.kind] || h.kind)} · налог ${dec(h.tax, 2)} · гарнизон ${num(h.garrison)}</small></div><div class="slots">${slots}</div>`;
+  if (mine && !full) html += h.kind === 'temple' ? btn('Строить', 'open', { sheet: 'holding', target: h.id }, '') : `<div class="grid2">${btn('Строить', 'open', { sheet: 'holding', target: h.id }, '')}${btn(h.burh ? 'Бург: роспись' : 'Сделать бургом', 'burh', { holding: h.id, name: h.nameRu }, '', 'гайды и гарнизон')}</div>`;
+  if (mine && full && (h.slots || []).some((s) => s.monthsTotal > 0)) html += btn('Остановить стройку', 'cancel-build', { holding: h.id }, 'danger');
+  return html + '</div>';
+}
+
+// ── Окна ─────────────────────────────────────────────────────────────────────
+const H = mk.h;
+function win(kicker, title, parts, tone) {
+  const el = H('article', { class: 'win mk-vellum' + (tone ? ' win--' + tone : '') });
+  el.innerHTML = (parts.plate ? '' : '') + `<div class="win__kicker">${esc(kicker || '')}</div><h2 class="win__title">${esc(title || '')}</h2>`;
+  if (parts.plate) el.prepend(mk.plate(parts.plate.id, { alt: parts.plate.alt || title, settle: false }));
+  if (parts.face) el.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">${parts.face}<div>${parts.faceText || ''}</div></div>`);
+  if (parts.text) el.append(mk.illum(parts.text, { style: 'insular', lines: 3, cls: 'win__text' }));
+  if (parts.html) el.insertAdjacentHTML('beforeend', parts.html);
+  if (parts.actions) el.insertAdjacentHTML('beforeend', `<div class="win__actions">${parts.actions}</div>`);
+  return el;
+}
+const close = (label = 'Дальше', primary = true) => btn(label, 'win-close', {}, primary ? 'primary' : '');
+
+export const WINDOWS = {
+  async generic(e) {
+    const tone = e.kind === 'death' || e.kind === 'supply_red' || e.kind === 'occupied' ? 'bad' : e.won ? 'good' : '';
+    let actions = close();
+    if (e.kind === 'enemy_near') actions = btn('Показать', 'win-show', { county: e.county }, 'primary') + close('Дальше', false);
+    if (e.kind === 'supply_red') actions = btn('К войску', 'win-open', { sheet: 'army', target: e.army }, 'primary') + close('Дальше', false);
+    if (e.kind === 'mustered') actions = btn('К войску', 'win-open', { sheet: 'army', target: e.army }, 'primary') + close('Дальше', false);
+    if (e.kind === 'war_declared') actions = btn('Созвать знамёна', 'raise-close', {}, 'primary') + btn('Открыть войну', 'win-open', { sheet: 'war', target: e.war }) + close('Позже', false);
+    if (e.kind === 'built') actions = btn('Открыть графство', 'win-open', { sheet: 'county', target: e.county, tab: 'hold' }, 'primary') + close('Дальше', false);
+    if (e.kind === 'peace') actions = close();
+    return win(e.date || S.st.dateText, e.title, { plate: plateFor(e.title, e.text, e.kind === 'peace' ? 'совет' : e.kind === 'war_declared' ? 'битва' : ''), text: e.text || ' ', actions }, tone);
+  },
+
+  async intro(e) {
+    return win('Начало правления · ' + e.date, 'Уэссекс, 867 год', {
+      plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи данов у берега' },
+      text: 'Великое войско данов осенью 866 года взяло Эофорвик, и Нортумбрия в смятении. Этельред I второй год правит Уэссексом; его брат Альфред — наследник. Время стоит, пока вы не пустите часы. Тап по графству — владения и стройки; тап по знамени — приказы войску; «Совет» внизу подскажет следующий шаг.',
+      actions: btn('Взять бразды правления', 'win-close', {}, 'primary', '', false) + '<span data-auto hidden></span>',
+    });
+  },
+
+  // S13 Весть: гравюра, буквица, печати-варианты с последствиями
+  async event(e) {
+    const list = await S.host.query('events', {});
+    const ev = (list || []).find((x) => x.instance === e.instance);
+    if (!ev) return null;
+    const year = Number((S.st.date || '').slice(0, 4)) || 867;
+    const card = mk.eventCard({
+      plate: plateFor(ev.titleRu, ev.textRu), kicker: 'Весть · ' + S.st.dateText + (ev.daysLeft ? ' · ответ за ' + ev.daysLeft + ' дн.' : ''),
+      title: ev.titleRu, text: ev.textRu, style: 'insular', year,
+      note: (ev.sources || []).length ? ev.sources.map(srcRu).join('; ') + (ev.historical ? ' · историческое' : '') : (ev.historical ? 'Историческое событие' : '[ИГРА]'),
+      options: (ev.options || []).map((o, i) => ({
+        label: o.labelRu, id: String(i),
+        effects: (o.badges || []).map((b) => ({ icon: BADGE_ICON[b.icon] || 'quill', value: b.textRu, good: !/^[−-]/.test(b.textRu) })),
+        chance: o.hintRu || null,
+      })),
+      onChoose: async (o, i) => { const ok = await submit({ kind: 'choose_event_option', instance: ev.instance, option: i }, 'Решение записано: ' + o.label); if (ok) closeWindow(); },
+      open: true,
+    });
+    const def = card.querySelectorAll('.mk-option')[ev.defaultOption || 0];
+    if (def) def.setAttribute('data-auto', '1');
+    return card;
+  },
+
+  // S4 Подтверждение стройки
+  async confirm_build(e) {
+    const q = await S.host.forecast('build_quote', { holding: e.holding, line: e.line });
+    const html = q.error ? `<p class="note bad">${esc(q.error)}</p>` : `<dl class="kv">${row('Цена', num(q.price) + ' зол.')}${row('Задаток', num(q.deposit) + ' зол.')}${row('В месяц', dec(q.monthly, 2) + ' зол.')}${row('Срок', num(q.months) + ' мес., готово ' + esc(dateRu(q.readyOn)))}${q.paybackYears ? row('Окупится', 'за ' + dec(q.paybackYears) + ' лет') : ''}</dl><ul class="factors">${effects(q.effectsRu)}</ul>${q.allowed ? '' : `<p class="note bad">${esc(q.refusalRu)}</p>`}`;
+    return win('Стройка', q.nameRu || 'Стройка', { html, actions: btn('Начать стройку', 'build-go', { holding: e.holding, line: e.line }, 'primary', '', !q.allowed) + close('Отмена', false) });
+  },
+  async confirm_found(e) {
+    const q = await S.host.forecast('found_quote', { site: e.site });
+    const html = `<dl class="kv">${row('Цена', num(q.price) + ' зол.')}${row('Срок', num(q.months) + ' мес.')}</dl><ul class="factors">${effects(q.effectsRu)}</ul>${q.allowed ? '' : `<p class="note bad">${esc(q.refusalRu)}</p>`}`;
+    return win('Новое владение', e.name, { html, actions: btn('Основать', 'found-go', { county: e.county, place: e.place, type: e.type }, 'primary', '', !q.allowed) + close('Отмена', false) });
+  },
+
+  // S5 Бург: ползунок гайд и прогноз
+  async burh(e) {
+    const f0 = await S.host.forecast('burh', { holding: e.holding, hides: 0 });
+    const max = Math.max(100, f0.hidesListed || 1200);
+    const el = win('Бургальная роспись', 'Бург: ' + (e.name || ''), {
+      html: `<p class="note">Каждая гайда земли даёт человека на стену. Больше гайд — дольше осада, но меньше людей в поле.</p>
+        <input id="burh-hides" class="slider" type="range" min="0" max="${max}" step="100" value="${Math.min(max, Math.round(max / 2 / 100) * 100)}">
+        <div id="burh-out"></div>`,
+      actions: btn('Утвердить роспись', 'burh-go', { holding: e.holding }, 'primary') + close('Отмена', false),
+    });
+    const upd = async () => {
+      const v = Number(el.querySelector('#burh-hides').value);
+      const f = await S.host.forecast('burh', { holding: e.holding, hides: v });
+      el.querySelector('#burh-out').innerHTML = `<dl class="kv">${row('Гайд', num(v) + ' из ' + num(f.hidesListed))}${row('Стена (U)', dec(f.u, 1))}${row('Гарнизон', num(f.garrison))}${row('Осада', num(f.siegeDaysBefore) + ' → <b>' + num(f.siegeDaysAfter) + '</b> дн.')}${row('Ополчение в поле', num(f.fieldLevyBefore) + ' → ' + num(f.fieldLevyAfter))}${row('Содержание', dec(f.upkeep, 2) + ' зол./мес')}</dl>`;
+    };
+    el.querySelector('#burh-hides').addEventListener('input', upd);
+    upd();
+    return el;
+  },
+
+  // S10 Битва: фаза, перевес, карты руки или воевода
+  async battle_start(e) {
+    const list = await S.host.query('battles', {});
+    const b = (list || []).find((x) => x.id === e.battle) || (list || [])[0];
+    if (!b) return WINDOWS.generic({ ...e, text: e.text || 'Битва уже решена.' });
+    const p0 = Number(b.p0 || 0), p1 = Number(b.p1 || 0), share = p0 + p1 > 0 ? (b.attacker ? p0 : p1) / (p0 + p1) : 0.5;
+    const phases = ['Clash', 'Melee', 'Pursuit'];
+    const html = `<div class="phase">${phases.map((p, i) => `<span class="${i === b.phaseIndex - 1 || p === b.phase ? 'is-on' : ''}">${['Сшибка', 'Сеча', 'Погоня'][i]}</span>`).join('')}</div>
+      <div class="balance"><div class="balance__fill" style="width:${Math.round(share * 100)}%"></div></div><p class="note">Наша сила ${Math.round(share * 100)} % · фаза до ${esc(b.phaseEnds)}</p>
+      <div class="cards">${(b.hand || []).map((c) => `<button class="bcard" data-act="card" data-battle="${b.id}" data-phase="${b.phaseIndex}" data-card="${esc(c.id)}"><span class="bcard__v">${c.value > 0 ? '+' : ''}${c.value}</span><b>${esc(c.nameRu)}</b><small>${esc(c.hintRu || '')}</small></button>`).join('')}</div>`;
+    return win('Битва · ' + b.place, b.phaseRu + (b.played ? ' — карта сыграна' : ''), {
+      plate: { id: 'pl-867-02-shieldwall', alt: 'Гравюра: стена щитов' }, html,
+      actions: btn('Доверить бой воеводе', 'card', { battle: b.id, phase: b.phaseIndex, card: 'auto', auto: 1 }, '', 'карту выберет полководец') + close('Позже', false),
+    });
+  },
+
+  // S12 Набег: «успеете / не успеете», фирд края, откуп, перекрыть реку
+  async raid(e) {
+    const th = (S.st.threats || []).find((t) => t.army === e.army);
+    const [eta, dg] = await Promise.all([S.host.forecast('raid_eta', { army: e.army }).catch(() => null), th ? S.host.forecast('danegeld2', { raider: th.raider }).catch(() => null) : null]);
+    if (!th) return WINDOWS.generic({ ...e, title: e.title || 'Набег', text: e.text || 'Ватага ушла.' });
+    const inTime = eta && !eta.error ? eta.inTime : null;
+    let html = '';
+    if (eta && !eta.error) html += `<p><span class="verdict verdict--${inTime ? 'ok' : 'no'}">${inTime ? 'Успеете' : 'Не успеете'}</span> <small>${esc(eta.labelRu || '')}</small></p>
+      <dl class="kv">${row('Ватага', num(eta.raidMen || th.men) + ' воинов')}${row('Будет у цели', 'через ' + num(eta.raidArrives) + ' дн.')}${row('Фирд края', num(eta.levyMen) + ' за ' + num(eta.levyDays) + ' дн.')}${row('Уйдёт', 'через ' + num(eta.raidLeaves) + ' дн.')}</dl>`;
+    let actions = btn('Поднять фирд края: ' + th.targetName, 'levy', { county: th.target, close: 1 }, inTime ? 'primary' : '', inTime ? 'успеет встретить ватагу' : 'не успеет — но отобьёт часть добычи');
+    const mine = S.st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering');
+    for (const a of mine.slice(0, 2)) actions += btn('Перехватить войском из ' + countyName(a.loc), 'attack', { army: a.id, target: th.army, close: 1 }, '', num(a.men) + ' воинов') + btn('Перекрыть реку войском из ' + countyName(a.loc), 'river', { army: a.id, on: 1 }, '', 'ладьи не пройдут вглубь');
+    if (dg && !dg.error && dg.price != null) actions += btn('Откупиться: ' + num(dg.price) + ' зол.', 'danegeld', { raider: th.raider, close: 1 }, inTime ? '' : 'primary', dg.affordable ? 'мир с войском на ' + dg.truceYears + ' г.' : 'казна не потянет', !dg.affordable);
+    actions += close('Пусть грабят', false);
+    return win(th.stageRu + ' · ' + S.st.dateText, 'Набег: ' + th.raiderName + ' → ' + th.targetName, { plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи' }, text: `Ватага ${th.raiderName} — около ${num(th.men)} воинов — идёт на ${th.targetName}.`, html, actions }, 'bad');
+  },
+  async raid_rumor(e) { return WINDOWS.raid(e); },
+  async enemy_near(e) { return e.army && (S.st.threats || []).some((t) => t.army === e.army) ? WINDOWS.raid(e) : WINDOWS.generic(e); },
+
+  // S11 Развилка осады
+  async siege_fork(e) {
+    const sq = await S.host.query('siege', { id: e.county });
+    const html = `<p class="note">Осталось ≈ ${num(sq.daysLeft)} дн., падёт ≈ ${esc(sq.fallsOn || '')}. Гарнизон ${num(sq.garrison)}, наших ${num(sq.men)}.</p>`;
+    const actions = (sq.choices || []).map((c) => btn(c.name, 'siege-choice', { county: e.county, choice: c.choice, close: 1 }, c.choice === 'Wait' ? '' : 'primary', c.ok ? c.text : c.reason, !c.ok)).join('') || close();
+    return win('Осада · ' + S.st.dateText, e.title, { plate: { id: 'pl-867-03-breach', alt: 'Гравюра: пролом в стене' }, text: e.text, html, actions });
+  },
+
+  // S14 Свиток: предложение мира
+  async offer(e) {
+    return win('Свиток · ' + S.st.dateText, e.title, {
+      plate: { id: 'pl-867-05-witan', alt: 'Гравюра: послы перед уитаном' }, text: e.text,
+      actions: btn('Принять мир', 'respond', { from: e.from, war: e.war, accept: 1 }, 'primary') + btn('Отказать', 'respond', { from: e.from, war: e.war, accept: 0 }),
+    });
+  },
+
+  // Итог битвы
+  async battle(e) {
+    const html = `<table class="tbl"><tr><th></th><th>мы</th><th>враг</th></tr><tr><td>Воинов</td><td>${num(e.ourMen)}</td><td>${num(e.theirMen)}</td></tr><tr><td>Потери</td><td class="bad">${num(e.ourLoss)}</td><td class="bad">${num(e.theirLoss)}</td></tr></table>
+      <p class="note">Шанс был ${esc(e.chance)} % — «${esc(e.forecast)}». Перевес в войне ${signed(e.score || 0)}, престиж ${signed(e.prestige || 0)}.</p><ul class="factors">${(e.factors || []).map((f) => '<li>' + esc(f) + '</li>').join('')}</ul>`;
+    return win('Итог битвы · ' + (e.date || ''), e.title, { plate: { id: e.won ? 'pl-871-ashdown-mass' : 'pl-867-02-shieldwall', alt: 'Гравюра: битва' }, text: e.text, html, actions: close() }, e.won ? 'good' : 'bad');
+  },
+
+  // S16 Смерть и восшествие: продолжаем наследником
+  async death(e) {
+    if (e.gameOver) return win('Конец летописи', e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение' }, text: e.text, actions: btn('Новая летопись', 'new-game', {}, 'primary') });
+    if (!e.handover) return WINDOWS.generic(e);
+    const acc = await S.host.query('accession', {}).catch(() => null);
+    const heir = await S.host.query('character', {});
+    const html = acc && !acc.error ? `<dl class="kv">${row('Правил', num(acc.years) + ' лет')}${row('Наследник', esc(acc.newRulerName) + ', ' + num(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}</dl>${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
+    const el = win('Смерть правителя · ' + (e.date || ''), e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html, actions: btn('Продолжить правление: ' + (e.heirName || heir.name), 'win-close', {}, 'primary') }, 'bad');
+    el.insertAdjacentHTML('afterbegin', '');
+    const face = document.createElement('div');
+    face.style.cssText = 'display:flex;gap:12px;align-items:center;margin:6px 0';
+    face.innerHTML = medallion(heir, 72) + `<div><b style="font:700 18px/22px var(--font-display)">${esc(heir.name)}</b><br><small>${esc(heir.title || '')}, ${num(heir.age)} лет</small></div>`;
+    el.querySelector('.win__title').after(face);
+    return el;
+  },
+
+  // S17 Итог года (если «Итог года» на паузе)
+  async year(e) {
+    const html = `<dl class="kv">${row('Казна', num(e.gold) + ' <small>' + signed(e.goldDelta) + ' за год</small>')}${row('Графств в уделе', num(e.counties))}${row('В державе', num(e.realm))}${row('Обжитость', num(e.development))}${row('Войско', num(e.army))}</dl>${(e.events || []).length ? '<ul class="factors">' + e.events.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : ''}`;
+    return win('Летопись', e.title, { plate: { id: 'pl-867-06-scriptorium', alt: 'Гравюра: писец за летописью' }, html, actions: close() });
+  },
+};

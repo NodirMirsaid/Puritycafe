@@ -582,6 +582,25 @@ namespace MK.Play
             o.Obj().Prop("choice", choice.ToString()).Prop("name", name).Prop("text", text).Prop("ok", why == null).Prop("reason", why == null ? string.Empty : Ru.Reason(why)).End();
         }
 
+        /// <summary>
+        /// Keys the client's portrait generator needs (PortraitGen): content id of a day-0 character (its CAST entry),
+        /// culture id, house and parents (packed), married flag. Read-only display data.
+        /// </summary>
+        internal void WritePortraitKeys(JsonOut o, CharacterId id)
+        {
+            CharacterRow c = World.Characters.Get(id);
+            string key = Loaded.ContentId(id);
+            if (key.Length > 0 && c.ContentKey != MK.Core.Hashing.Fnv1a64.Hash(key))
+            {
+                key = string.Empty;
+            }
+
+            string culture = c.Culture < MK.Content.Validation.ReferenceData.Cultures.Count ? MK.Content.Validation.ReferenceData.Cultures[c.Culture] : string.Empty;
+            o.Prop("key", key.Length > 0 ? key : null).Prop("culture", culture).Prop("house", c.House.IsNone ? null : H(c.House.Packed))
+                .Prop("father", c.Father.IsNone ? null : H(c.Father.Packed)).Prop("mother", c.Mother.IsNone ? null : H(c.Mother.Packed))
+                .Prop("married", !c.PrimarySpouse.IsNone).Prop("ruler", World.Rulers.Contains(id));
+        }
+
         private void QCharacter(JsonOut o, CharacterId id)
         {
             World w = World;
@@ -599,6 +618,7 @@ namespace MK.Play
                 .Prop("health", c.Health.ToString(2)).Prop("realm", RealmKey(id))
                 .Prop("liege", c.Liege.IsNone ? null : H(c.Liege.Packed)).Prop("liegeName", c.Liege.IsNone ? null : Name(c.Liege))
                 .Prop("prisoner", (c.Flags & CharacterFlags.Prisoner) != 0).Prop("clergy", (c.Flags & CharacterFlags.Clergy) != 0);
+            WritePortraitKeys(o, id);
             if (!alive)
             {
                 o.Prop("died", Ru.Date(c.Death));
@@ -660,7 +680,9 @@ namespace MK.Play
 
             CharacterRow r = World.Characters.Get(id);
             o.Obj().Prop("role", role).Prop("id", H(id.Packed)).Prop("name", Name(id)).Prop("alive", r.IsAlive)
-                .Prop("age", r.IsAlive ? LifeRules.Age(r, World.Date) : r.Death.YearsSince(r.Birth)).End();
+                .Prop("age", r.IsAlive ? LifeRules.Age(r, World.Date) : r.Death.YearsSince(r.Birth)).Prop("female", (r.Flags & CharacterFlags.Female) != 0);
+            WritePortraitKeys(o, id);
+            o.End();
         }
 
         private void QTreasury(JsonOut o)

@@ -65,7 +65,14 @@ namespace MK.Play
                 }
 
                 Fx u = Fortifications.HoldingU(w, Balance, r);
-                o.Obj().Prop("place", site.Place).Prop("level", r.Level).Prop("u", u, 1).Prop("burh", r.BurhHides > 0 && u > Fx.Zero).End();
+                int built = 0;
+                for (int slot = 0; slot < HoldingRow.BuildingSlots; slot++)
+                {
+                    built += r.GetBuilding(slot) & 0xFF;
+                }
+
+                o.Obj().Prop("place", site.Place).Prop("county", CountyKey(r.County)).Prop("level", r.Level).Prop("built", built).Prop("u", u, 1)
+                    .Prop("burh", r.BurhHides > 0 && u > Fx.Zero).Prop("hides", (int)r.BurhHides).Prop("holding", H(h.Packed)).End();
             }
 
             o.End().End();

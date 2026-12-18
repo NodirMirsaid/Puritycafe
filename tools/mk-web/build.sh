@@ -39,13 +39,8 @@ done
 python3 "$ROOT/tools/mk-web/bundle.py" --root "$ROOT" --pack "$PACK" --out "$OUT/data/bundle-$PACK.json"
 python3 "$ROOT/tools/mk-web/mapdata.py" --root "$ROOT" --pack "$PACK" --out "$OUT/data/map-$PACK.json"
 
-# Дизайн-система (токены, шрифты, компоненты, буквицы) — копия, чтобы docs/play работал как отдельный артефакт.
-DS="$ROOT/docs/design-system"
+# Дизайн-система, гравюры, портреты и пакет карты не копируются: страница берёт их из соседних каталогов docs/
+# (../design-system/, ../prototype-map/data/wessex/), поэтому docs/ нужно отдавать целиком (корень сайта — docs/).
 rm -rf "$OUT/ds"
-mkdir -p "$OUT/ds/components" "$OUT/ds/assets"
-cp "$DS/tokens.css" "$OUT/ds/"
-cp -r "$DS/fonts" "$OUT/ds/"
-cp "$DS/components/bundle.css" "$DS/components/initial.js" "$OUT/ds/components/"
-cp -r "$DS/assets/Initials" "$OUT/ds/assets/"
 
 echo "mk-web: $(du -sh "$OUT/_framework" | cut -f1) runtime, $(du -sh "$OUT/data" | cut -f1) data → $OUT"
