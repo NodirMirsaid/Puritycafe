@@ -1,9 +1,11 @@
 <!-- @dsCard group="Рукопись" height=1500 width=820 -->
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><title>ManuscriptPalette — превью</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ManuscriptPalette — превью</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
 <style>
- .mp { max-width: 772px; margin: 0 auto; display: grid; gap: var(--space-6); }
+ .mp { max-width: 772px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
  .mp-page { padding: var(--space-6); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--metal-brass), inset 0 0 0 4px var(--bg-sheet), inset 0 0 0 5px var(--pigment-gold-shadow), inset 0 0 60px rgba(120, 84, 30, 0.18); }
  .mp h2 { margin: 0 0 var(--space-1); color: var(--rubric); }
  .mp-lead { margin: 0 0 var(--space-4); color: var(--ink-muted); font: 400 13px/18px var(--font-ui); }
@@ -30,7 +32,7 @@
  .mp-swatch--dots::before { content: ""; position: absolute; inset: 6px; border-radius: 8px; background: radial-gradient(circle, var(--_a) 1.4px, transparent 1.8px) 0 0 / 6px 6px; -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 74%); mask: radial-gradient(closest-side, transparent 72%, #000 74%); }
  .mp-swatch--pearls::after { content: ""; position: absolute; inset: 9px; background: radial-gradient(circle, var(--_a) 1.6px, transparent 2px) 0 0 / 8px 8px; -webkit-mask: linear-gradient(#000 0 0) top/100% 4px no-repeat, linear-gradient(#000 0 0) bottom/100% 4px no-repeat; mask: linear-gradient(#000 0 0) top/100% 4px no-repeat, linear-gradient(#000 0 0) bottom/100% 4px no-repeat; }
  /* Габариты буквиц в колонке телефона (формула из README) */
- .mp-phone { width: 358px; padding: var(--space-4); margin: 0 auto; background: var(--bg-sheet); border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--metal-brass); }
+ .mp-phone { width: 100%; max-width: 358px; box-sizing: border-box; padding: var(--space-4); margin: 0 auto; background: var(--bg-sheet); border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--metal-brass); }
  .mp-text { font: 400 15px/22px var(--font-narrative); color: var(--ink); margin: 0 0 var(--space-4); }
  .mp-text:last-child { margin-bottom: 0; }
  .mp-ini { --n: 3; float: left; box-sizing: border-box; height: calc((var(--n) - 1) * 22px + 0.637em); width: calc((var(--n) - 1) * 22px + 0.637em); margin: calc((22px - 1.361em) / 2 + 0.379em) 6px 0 0; display: grid; place-items: center; outline: 1px dashed var(--pigment-gold-shadow); outline-offset: 0; background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(138, 98, 32, .14) 5px 6px); }
