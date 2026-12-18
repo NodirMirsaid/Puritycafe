@@ -1676,8 +1676,8 @@ P0 — эпизоды E1, E2, E3, E5, E6, E8–E11, E14, E21 (11 штук, вс�
 
 | Таблица | Строка и поля | Ключ сортировки | Размер [оценка] |
 |---|---|---|---|
-| `Personality` | `Char`; `Trait[3]` (ushort, индекс каталога, 0xFFFF — нет); `Exp[3]` (byte 0–40); `Child` (byte: детский нрав); `Edu` (byte: фокус × 4 + уровень); `Basis[3]` (byte); `Against10y[3]` (ushort); `Detail` (byte: полный / упрощённый) | `Char` | ≤ 2 000 |
-| `Inner` | `Char`; `Stress` (short 0–300); `Integrity` (byte 0–100); `BreakLevelSeen` (byte, биты 1/2/3); `LastBreak[3]` (GameDate); `Coping` (ushort, битовая маска 8 Отдушин); `Ailment` (bool); `Byname` (ushort, индекс пула или 0) | `Char` | ≤ 400 |
+| `Personality` | `Char`; `Trait[3]` (ushort, индекс каталога, 0xFFFF — нет); `Exp[3]` (byte 0–40); `Child` (byte: детский нрав); `Edu` (byte: фокус × 4 + уровень); `Basis[3]` (byte); `AgainstCur[3]`, `AgainstPrev[3]` (ushort, §3.3); `Detail` (byte: полный / упрощённый) | `Char` | ≤ 2 000 |
+| `Inner` | `Char`; `Stress` (short 0–300); `Integrity` (byte 0–100); `BreakLevelSeen` (byte, биты 1/2/3); `LastBreak[3]` (GameDate); `Coping` (ushort, битовая маска 8 Отдушин); `Ailment` (bool); `Byname` (ushort, индекс пула или 0); `ReliefYear` (short: снятие «в нраве» за текущий год, потолок §4.1) | `Char` | ≤ 400 |
 | `Vows` | `Char`; `Vow` (ulong ключ); `Taken` (GameDate); `Milestones` (byte, битовая маска); `State` (byte: идёт / исполнен / отказ / судьба); `CooldownUntil` (GameDate) | `Char` | ≤ 400 |
 | `Memories` | `Holder`, `Subject`, `Kind` (ushort; 0xFFFF — свободный текст), `Valence` (sbyte), `Date`, `Class`, `Inherit`, `County`, `Inherited` (bool), `SrcEvent` (ulong), `SrcOption` (byte), `SrcTerm` (byte) | (`Holder`, `Subject`, `Date`, `Kind`, `SrcEvent`) | ≤ 64 × 400 = 25 600 |
 | `Bonds` | `A`, `B` (A < B по Packed), `Kind` (byte), `Tension` (short), `Start` (short — к нему дрейф), `Since` (GameDate), `ArcStep` (byte), `NextNodeFrom`, `NextNodeUntil` (GameDate) | (`A`, `B`, `Kind`) | ≤ 3 000 |
@@ -1686,11 +1686,11 @@ P0 — эпизоды E1, E2, E3, E5, E6, E8–E11, E14, E21 (11 штук, вс�
 | `Hooks` | `Holder`, `Over`, `Strong` (bool), `From` (GameDate), `CooldownUntil`, `SrcSecret` (int) | (`Holder`, `Over`) | ≤ 300 |
 | `Cooldowns` | `Actor`, `Target` (может быть пустым), `What` (ushort: вид действия, тег, Весть-просьба), `Until` | (`Actor`, `Target`, `What`) | ≤ 5 000 |
 | `CourtSeen` | `Template` (ulong), `Reign` (ushort), `Last` (GameDate) | `Template` | ≤ 120 |
-| `Director` | `LastCourtEvent` (GameDate), `LastCategory` (byte), `LastMainActors` (до 8 пар CharacterId+GameDate), `Silent` (int), `ChainWindows` (до 16 строк: цепочка, узел, от, до) | — | 1 |
+| `Director` | `LastCourtEvent` (GameDate), `LastCategory` (byte), `LastMainActors` (до 8 пар CharacterId+GameDate), `Silent` (int), `NewFaces` (byte: Вестей подряд с новым лицом, §8.5), `Echoes` (до 16 строк: держатель, до какой даты действует метка «вернётся»), `ChainWindows` (до 16 строк: цепочка, узел, от, до) | — | 1 |
 | `ChildWeights` | `Char`; `Weight[18]` (short); `EduPoints` (byte); `Guardian`; `Focus` (byte) | `Char` | ≤ 60 |
 | `Reign` | `Number` (ushort), `Ruler`, `Start` (GameDate), `MemoryOfPredecessor` — флаг выдан | — | 1 |
 
-**Версия раскладки хеша:** v9 (`play/sim-life` — v8). Сериализация каждой строки — `AppendTo(XxHash64)` в порядке полей таблицы. Голдены `bi867_seed42_10y` и `synthetic_seed42_10y` пересчитываются с записью в `CHANGELOG` баланса.
+**Версия раскладки хеша:** v11 — следующая после `play/integ` (v10: стройка v8 тег 13, нападения v9, Вести тег 15). Тег 16 свободен. Сериализация каждой строки — `AppendTo(XxHash64)` в порядке полей таблицы. Голдены `bi867_seed42_10y` и `synthetic_seed42_10y` пересчитываются с записью в `CHANGELOG` баланса.
 
 ### 14.3. Системы и порядок в дне
 
@@ -1731,12 +1731,14 @@ P0 — эпизоды E1, E2, E3, E5, E6, E8–E11, E14, E21 (11 штук, вс�
 | `season`, `place` | слово | `spring…winter`; `coast`, `domain`, `march` |
 | `variants` | список `{when, title_ru, text_ru}` | Варианты текста (§8.1 п. 5) |
 | `situation` | слово §11.1 | Какая реплика у главного актёра |
+| `shape` | слово §8.1 п. 8 | Форма ситуации для квоты и «новизны формы» |
 | `chain`, `chain_step`, `next_after_days`, `continue_on` | — | Цепочки (§8.4) |
 | У варианта: `tags` | список тегов §3.6, 0–3 | Цена в Разладе и Цельности, опыт нрава |
 | У варианта: `size` | `minor` / `major` | Одна или две трещины |
 | У варианта: `seals` | как у `rp/history` | Явная печать **перекрывает** результат тегов для названного нрава |
 | У варианта: `only_trait`, `only_skill` (`{skill, min}`), `only_culture` | — | Закрытые варианты (§3.6, `09` A.7) |
 | У варианта: `chronicle` | `{text_ru, weight}` | Строка Летописи |
+| У варианта: `inner_ru` | строка ≤ 12 слов | Голос правителя для этого варианта; иначе берётся строка `inner` из `replies.yaml` (§11.1) |
 
 **Словарь.** Условия и эффекты ролевого слоя, которые `rp/history` описал в `RoleplayConditions` / `RoleplayEffects`, переходят из «только в эпизодах» в общий белый список и **исполняются** движком. Добавляются:
 
@@ -1771,7 +1773,10 @@ P0 — эпизоды E1, E2, E3, E5, E6, E8–E11, E14, E21 (11 штук, вс�
   иначе если тег варианта ∈ «против нрава»(T) → Against (major, если size: major)
 Разлад += Σ Against: (major ? 35 : 20) × М(глубина T) − Σ In: (глубина 3 ? 10 : 5)
 Цельность += 3 × |In| − 4 × |Against|;  E(T) += 1 (In; +2 если вариант дороже других) / −2 (Against)
+снятие In ограничено: min(Σ In, 20 − ReliefYear), ReliefYear += снятое
 ```
+
+«Дороже других» — цена варианта `золото + престиж / 2 + благочестие / 2` по его эффектам строго больше, чем у каждого другого открытого варианта этой Вести.
 
 Вид `act_cost` (§14.7) считает то же для показа до выбора. Итог показа и применения совпадает (AC-RP-03).
 
@@ -1783,7 +1788,7 @@ P0 — эпизоды E1, E2, E3, E5, E6, E8–E11, E14, E21 (11 штук, вс�
 |---|---|---|---|---|
 | 49 | `ChooseVow` | `vow` (ulong) | `rp.vow_not_offered`, `rp.vow_active`, `rp.vow_cooldown` | Зарок, вехи с нуля; строка Летописи |
 | 50 | `AbandonVow` | — | `rp.no_vow` | Штраф §4.4, откат 5 лет |
-| 51 | `Interact` | `kind` (byte), `target`, `arg` (int: сумма дара, вид поручения, нрав для наставления), `useHook` (int или −1) | `rp.unknown_kind`, `rp.target_invalid`, `rp.cooldown`, `rp.no_gold`, `rp.no_prestige`, `rp.locked` (флаг 19) | Исход по формуле согласия (бросок `RPACC`), Зарубки, Разлад, Летопись |
+| 51 | `Interact` | `kind` (byte: 17 видов §6.2 и 18 действий нрава `trait.*` §6.3; «Повод» §6.4 — те же виды), `target`, `arg` (int: сумма дара, вид поручения, нрав для наставления), `useHook` (int или −1) | `rp.unknown_kind`, `rp.target_invalid`, `rp.cooldown`, `rp.no_gold`, `rp.no_prestige`, `rp.locked` (флаг 19) | Исход по формуле согласия (бросок `RPACC`), Зарубки, Разлад, Летопись |
 | 52 | `StartScheme` | `kind`, `target`, `third` | `rp.scheme_slot_busy`, `rp.target_invalid`, `rp.locked` (флаг 15) | Строка в `Schemes` |
 | 53 | `SchemeDecision` | `scheme`, `choice` (ускорить / выждать / затаиться / бросить) | `rp.not_owner`, `rp.no_decision_pending` | — |
 | 54 | `SecretDecision` | `secret`, `choice` (держать / разгласить / сохранить) | `rp.not_known`, `rp.already_decided` | Узда / Услуга / эффекты §7.3 |
@@ -1799,7 +1804,7 @@ P0 — эпизоды E1, E2, E3, E5, E6, E8–E11, E14, E21 (11 штук, вс�
 
 | Вид | Аргументы | Выход (JSON, главное) |
 |---|---|---|
-| `rp.character` | `id` | Портрет-ключ, имя, возраст, чин; 3 нрава {id, имя, глубина, подпись, нимб/тень, «ценят при дворе», basis, строка интерпретации}; образование; Отдушины; Недуг; Разлад {значение, подпись, до порога}; Цельность {значение, уровень}; Зарок {id, вехи[]}; навыки; ≤ 4 Нити; «Чего хочет» (§10.4); расположение к игроку {итог, топ-3 причины} |
+| `rp.character` | `id` | Портрет-ключ, имя, возраст, чин; 3 нрава {id, имя, глубина, подпись, нимб/тень, «ценят при дворе», basis, строка интерпретации}; образование; Отдушины; Недуг; Разлад {уровень, подпись, доля свечи; число — только в `debug`}; Цельность {значение, уровень}; Зарок {id, вехи[]}; навыки; ≤ 4 Нити; «Чего хочет» (§10.4); расположение к игроку {итог, топ-3 причины} |
 | `rp.opinion` | `a`, `b` | Итог, зона, топ-5 причин {текст, число}, Зарубки поштучно ≤ 3 + «ещё N», «прочее» |
 | `rp.act_cost` | команда (JSON) **или** `event`, `option` | Список меток {нрав, режим, число}, итог Разлада, Цельность, опыт; строка «в нраве / против нрава» |
 | `rp.interactions` | `target` | Группы и действия: доступно / причина недоступности; цена, откат |
@@ -1807,12 +1812,14 @@ P0 — эпизоды E1, E2, E3, E5, E6, E8–E11, E14, E21 (11 штук, вс�
 | `rp.bonds` | `id` | Нити {с кем, вид, Натяжение, дуга, шаг, следующий узел «не раньше…»} — для S20 |
 | `rp.schemes` | — | Свои замыслы {шанс, риск, осталось}; известные замыслы против игрока |
 | `rp.secrets` | — | Известные Тайны и рычаги |
-| `rp.event` | `instance` | Актёры с портретами и полосами расположения, текст (вариант по `when`), реплика, варианты с метками и закрытыми вариантами («Есть ещё 1 вариант для другого нрава») |
+| `rp.event` | `instance` | Актёры с портретами, ярлыками и полосами расположения, текст (вариант по `when`), реплика, варианты с метками, **строкой голоса правителя** и закрытыми вариантами («Есть ещё 1 вариант для другого нрава»); числа Разлада — только в поле `debug` |
 | `rp.vow_offer` | — | 3 Зарока с вехами и печатью «Летопись» |
 | `rp.who_now` | — | Данные S22 |
 | `rp.annals` | `from`, `to` | Строки Летописи по годам с метками «как было / иначе» |
 | `rp.ruler_page` | `ruler` | Страница правителя §11.4 |
 | `rp.memorable_deeds` | `character` | Три дела |
+| `rp.occasion` | `target` | «Повод» §6.4: вид действия, текст, цель — или пусто |
+| `rp.court_circle` | — | «Круг короля» §8.5 (≤ 7 человек с ярлыками) |
 | `rp.director_debug` | — | Множество E и веса (только отладка) |
 
 **`SimHost`** (`17` §9.2) — без новых методов: `Query(view, args)` получает виды выше; `Submit` — команды 49–57; `Forecast` — новые `kind`: `act_cost`, `interaction`; `Advance` в `StepResult` добавляет `rpEvents` (новые ролевые Вести) и `rpToasts` (вехи, Зарубки ≥ |2| о правителе — «Бургред запомнит это»).
@@ -1824,8 +1831,11 @@ P0 — эпизоды E1, E2, E3, E5, E6, E8–E11, E14, E21 (11 штук, вс�
   "reasons": [ {"text":"Расположение +22 → +11","v":11},
                {"text":"Кроткий","v":15},
                {"text":"Помнит: в 868 ты отказал ему в помощи","v":-14} ],
-  "marks": [ {"trait":"tr.haughty","mode":"against","stress":15} ],
-  "cost": {"prestige":25}, "onSuccess":"Снимется: «отказал в помощи» (−2)", "onFail":"Разлад +10" }
+  "marks": [ {"trait":"tr.haughty","mode":"against","cracks":1,
+               "inner":"Надменный в вас: «Просить мира у того, кого обидел?»"} ],
+  "candle": {"from":"calm","to":"calm","burnPermille":50},
+  "cost": {"prestige":25}, "onSuccess":"Снимется: «отказал в помощи»", "onFail":"Свеча прогорит ещё немного",
+  "debug": {"stress":15, "stressOnFail":10} }
 ```
 
 ### 14.8. Детерминизм и тесты
