@@ -131,9 +131,10 @@ namespace MK.Sim.Works
 
         /// <summary>
         /// Fills every vacant (or no longer valid) seat with the most skilled free candidate: vassals, then children, then the spouse;
-        /// ties by the lower handle. A filled seat without a task gets the default task (<see cref="DefaultTask"/>).
+        /// ties by the lower handle. With <paramref name="assignTasks"/> a filled seat without a task gets the default task
+        /// (<see cref="DefaultTask"/>); the player's council starts without tasks (17 §6 action 7: the player sets them).
         /// </summary>
-        public static void AutoAppoint(World world, BalanceTables b, CharacterId ruler)
+        public static void AutoAppoint(World world, BalanceTables b, CharacterId ruler, bool assignTasks = true)
         {
             ref RulerRow r = ref world.Rulers.Get(ruler);
             for (int s = 0; s < Seats; s++)
@@ -161,7 +162,13 @@ namespace MK.Sim.Works
                     seat.Task = CouncilTask.None;
                     seat.Target = CountyId.None;
                 }
-                else if (seat.Task == CouncilTask.None || SeatOf(seat.Task) != kind)
+                else if (seat.Task != CouncilTask.None && SeatOf(seat.Task) != kind)
+                {
+                    seat.Task = CouncilTask.None;
+                    seat.Target = CountyId.None;
+                }
+
+                if (!best.IsNone && assignTasks && seat.Task == CouncilTask.None)
                 {
                     seat.Task = DefaultTask(kind);
                     seat.Target = NeedsCounty(seat.Task) ? DefaultTarget(world, b, ruler, seat.Task) : CountyId.None;

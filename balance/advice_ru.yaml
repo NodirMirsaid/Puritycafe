@@ -1,0 +1,25 @@
+# Каталог «Совета» прототипа (17 §5.3): условие — имя правила в MK.Sim.Views.Advice, текст и «Почему?» — здесь.
+# Подстановки: {gold}, {capital}, {county}, {line}, {price}, {payback}, {growth}, {heir}, {counties}, {limit}.
+# «Почему?» — строки через «|». Классы приоритета (17 §5.2): red, decision, first, orange, opportunity.
+# Тексты — черновик [ИГРА], оригинальные; поток play/sim-build.
+schema: mk.views.advice/1
+owner: game_designer
+dismiss_years: 2
+advice:
+  - {id: A-10, rule: enemy_near, class: red, screen: S4, text: "Враг у границы. Частокол и ров в графстве {county} удвоят время осады", why: "Без ограды графство занимают за 5 дней|С частоколом осада идёт около месяца"}
+  - {id: A-12, rule: siege_fork, class: red, screen: S11, text: "Осада у развилки: штурм дорог, ожидание даёт врагу время. Прогноз — в карточке"}
+  - {id: A-06, rule: pending_decision, class: decision, screen: S14, text: "Вас ждёт ответ: союзник зовёт или пришла весть"}
+  - {id: A-01, rule: start_paused, class: first, screen: S2, text: "Время стоит. Сначала осмотритесь: откройте графство {capital}"}
+  - {id: A-02, rule: free_slot, class: first, screen: S4, text: "{line} в графстве {county} кормит казну. Постройте", why: "Казна {gold}, цена {price}|Окупится примерно за {payback} лет"}
+  - {id: A-03, rule: build_started_paused, class: first, screen: S1, text: "Стройка начата. Пустите время: месяц пролетает за несколько секунд"}
+  - {id: A-04, rule: treasurer_idle, class: first, screen: S6, text: "Казначей без дела. Пусть обустраивает {county}: Обжитость там растёт куда быстрее", why: "Рост Обжитости +{growth} в год"}
+  - {id: A-05, rule: heir_unmarried, class: first, screen: S15, text: "{heir} в возрасте и холост. Наследнику нужна жена и союз"}
+  - {id: A-07, rule: war_no_army, class: first, screen: S4, text: "Идёт война, а войско не собрано. Созовите знамёна: ополчение сходится за 30–60 дней"}
+  - {id: A-08, rule: army_idle, class: first, screen: S7, text: "Войско стоит. Ведите его к цели: тап по армии, затем по графству"}
+  - {id: A-09, rule: over_domain_limit, class: first, screen: S6, text: "Вы держите слишком много земли сами ({counties} при пределе {limit}). Пожалуйте графство вассалу"}
+  - {id: A-11, rule: raid_spotted, class: orange, screen: S12, text: "Набежчики в наших землях. Фирд края может успеть — или откупитесь"}
+  - {id: A-13, rule: war_losing, class: orange, screen: S8, text: "Война складывается не в нашу пользу. Мир можно купить"}
+  - {id: A-14, rule: levy_overdue, class: orange, screen: S7, text: "Ополчение больше двух месяцев в поле: тэны ропщут. Распустите фирд"}
+  - {id: A-15, rule: ruler_ill, class: orange, screen: S9, text: "Правитель слаб здоровьем. Подумайте о наследнике"}
+  - {id: O-01, rule: best_investment, class: opportunity, screen: S4, text: "Лучшее вложение: {line} в графстве {county}", why: "Цена {price}, окупится за {payback} лет"}
+  - {id: O-02, rule: innovation_new, class: opportunity, screen: S6, text: "Освоено новшество: открылись новые уровни построек"}

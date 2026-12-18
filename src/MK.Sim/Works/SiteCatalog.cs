@@ -120,6 +120,21 @@ namespace MK.Sim.Works
             _river[county.Index] = river;
         }
 
+        /// <summary>Number of the site of <paramref name="county"/> at <paramref name="place"/> with holding kind <paramref name="kind"/>; 0 when not attested.</summary>
+        public int Find(CountyId county, string place, HoldingKind kind)
+        {
+            for (int i = 0; i < _sites.Count; i++)
+            {
+                SiteDef s = _sites[i];
+                if (s.County == county && s.Kind == kind && string.Equals(s.Place, place, StringComparison.Ordinal))
+                {
+                    return i + 1;
+                }
+            }
+
+            return 0;
+        }
+
         /// <summary>The county has a coast.</summary>
         public bool IsCoast(CountyId county) => county.Index < _coast.Length && _coast[county.Index];
 

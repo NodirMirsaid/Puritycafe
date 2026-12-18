@@ -369,12 +369,13 @@ namespace MK.Sim.Economy
             Fx reserve = ai.ReserveMd12 * md;
             Fx share = world.Characters.Get(id).Stewardship >= ai.HighStewardship ? ai.ConstructionShareHighStewardship : ai.ConstructionShare;
 
-            // Spend down to the reserve (s4/econ-sinks): the treasury above the reserve covers the deposit and one month of all
-            // payments, or the payments fit the construction share of МД12 (11 §12.2) and the treasury covers the deposit
-            // (16 §1.6.1). The rest of the price is paid month by month.
-            bool aboveReserve = r.Gold - reserve >= q.Deposit + monthly + q.Monthly;
-            bool withinShare = monthly + q.Monthly <= share * md && r.Gold >= q.Deposit;
-            if ((!aboveReserve && !withinShare) || Construction.CheckBuild(world, _balance, id, holding, line, out q) != BuildRefusal.None)
+            // Spend down to the reserve (s4/econ-sinks): the treasury above the reserve covers one month of all payments, or
+            // the payments fit the construction share of МД12 (11 §12.2); the treasury must cover the deposit (16 §1.6.1: never
+            // below 0). The deposit may dip under the reserve once: the AI pace of sprint 4 is kept (corridors of 11 §10).
+            bool aboveReserve = r.Gold - reserve >= monthly + q.Monthly;
+            bool withinShare = monthly + q.Monthly <= share * md;
+            if ((!aboveReserve && !withinShare) || r.Gold < q.Deposit
+                || Construction.CheckBuild(world, _balance, id, holding, line, out q) != BuildRefusal.None)
             {
                 return;
             }

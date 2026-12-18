@@ -80,7 +80,7 @@ namespace MK.Sim.Works
                 {
                     if (world.Characters.Contains(r) && world.Characters.Get(r).IsAlive && world.TopTier(r) != TitleTier.None)
                     {
-                        Council.AutoAppoint(world, b, r);
+                        Council.AutoAppoint(world, b, r, (world.Characters.Get(r).Flags & CharacterFlags.Player) == 0);
                     }
                 }
 

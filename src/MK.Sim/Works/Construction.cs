@@ -122,6 +122,21 @@ namespace MK.Sim.Works
         /// <summary>Stable code of a refusal (null for <see cref="BuildRefusal.None"/>), used as the command rejection reason.</summary>
         public static string? Code(BuildRefusal r) => r == BuildRefusal.None ? null : Codes[(int)r];
 
+        /// <summary>
+        /// Rejection reason of a build check for the journal and the UI: the code, with the missing innovation's id for
+        /// <see cref="BuildRefusal.NeedInnovation"/> (AC-16-B-03: <c>NeedInnovation:inn.thegn_service</c>).
+        /// </summary>
+        public static string? Reason(World world, BalanceTables b, BuildRefusal r, HoldingId holding, int line)
+        {
+            if (r != BuildRefusal.NeedInnovation || !world.Holdings.Contains(holding))
+            {
+                return Code(r);
+            }
+
+            LevelSlice? s = b.Works.Level(line, LevelOf(world.Holdings.Get(holding), line) + 1);
+            return s != null && s.RequiresInnovation >= 0 ? Code(r) + ":" + b.Works.Innovations.Defs[s.RequiresInnovation].Id : Code(r);
+        }
+
         /// <summary>Maximum of simultaneous projects of a realm (11 §5.1, 16 §1.7: 3).</summary>
         public static int QueueSize(BalanceTables b) => Math.Max(1, b.Economy.ConstructionQueue);
 
@@ -578,6 +593,41 @@ namespace MK.Sim.Works
             }
 
             return refund;
+        }
+
+        /// <summary>
+        /// Id of the project on <paramref name="line"/> in <paramref name="holding"/> (CancelConstruction 32: <c>holding</c>, <c>line</c>);
+        /// a founding is named by holding none and its site number as the line. 0 when there is none.
+        /// </summary>
+        public static int ProjectIdOf(World world, HoldingId holding, int line)
+        {
+            var list = world.Works.Projects;
+            for (int i = 0; i < list.Count; i++)
+            {
+                BuildProject p = list[i];
+                bool match = holding.IsNone ? p.Kind == ProjectKind.Found && p.Site == line : p.Kind == ProjectKind.Build && p.Holding == holding && p.Line == line;
+                if (match)
+                {
+                    return p.Id;
+                }
+            }
+
+            return 0;
+        }
+
+        /// <summary>True when <paramref name="ruler"/> has this plan entry.</summary>
+        public static bool HasPlan(World world, CharacterId ruler, HoldingId holding, int line)
+        {
+            var plans = world.Works.Plans;
+            for (int i = 0; i < plans.Count; i++)
+            {
+                if (plans[i].Ruler == ruler && plans[i].Holding == holding && plans[i].Line == line)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Index of project <paramref name="projectId"/>, or −1.</summary>

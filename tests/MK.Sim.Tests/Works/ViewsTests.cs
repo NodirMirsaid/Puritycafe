@@ -1,0 +1,165 @@
+using System.Linq;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim.Commands;
+using MK.Sim.State;
+using MK.Sim.Views;
+using MK.Sim.Works;
+
+namespace MK.Sim.Tests.Works;
+
+/// <summary>MK.Sim.Views (17 §5, read-only, outside the world hash): alerts, advice, quotes, sheets.</summary>
+public class ViewsTests
+{
+    private static readonly AdviceCatalog Catalog = AdviceCatalog.Load(TestPaths.BalanceDir);
+
+    [Fact]
+    public void AdviceCatalog_LoadsEveryRule_AndRejectsUnknownOnes()
+    {
+        Assert.True(Catalog.Entries.Count >= 15);
+        Assert.All(Catalog.Entries, e => Assert.Contains(e.Rule, Advice.Rules));
+        Assert.Contains(Catalog.Entries, e => e.Id == "A-01");
+        Assert.ThrowsAny<System.Exception>(() => AdviceCatalog.Parse(
+            "schema: mk.views.advice/1\nadvice:\n  - {id: X-1, rule: no_such_rule, class: first, screen: S1, text: \"x\"}\n", "t.yaml"));
+    }
+
+    [Fact]
+    public void Views_DoNotChangeTheWorldHash()
+    {
+        var x = ConstructionTests.Load();
+        ulong before = x.W.ComputeHash();
+        var state = new ViewState();
+        Alerts.For(x.W, TestPaths.Balance, x.King, state);
+        Advice.For(x.W, TestPaths.Balance, x.King, state, Catalog);
+        Sheets.County(x.W, TestPaths.Balance, x.King, x.Winchester);
+        Sheets.Treasury(x.W, TestPaths.Balance, x.Sim, x.King);
+        Sheets.Council(x.W, TestPaths.Balance, x.King);
+        foreach (HoldingId h in x.W.Holdings)
+        {
+            Sheets.Holding(x.W, TestPaths.Balance, x.King, h);
+        }
+
+        Assert.Equal(before, x.W.ComputeHash());
+    }
+
+    [Fact]
+    public void Advice_A01_WhenPaused_IsHiddenByDismiss_AndCapsAtThree()
+    {
+        var x = ConstructionTests.Load();
+        var state = new ViewState { Paused = true };
+        var list = Advice.For(x.W, TestPaths.Balance, x.King, state, Catalog);
+        Assert.InRange(list.Count, 1, Advice.MaxShown);
+        Assert.Contains(list, a => a.Id == "A-01");
+        AdviceView a01 = list.First(a => a.Id == "A-01");
+        Assert.DoesNotContain("{", a01.TextRu);
+
+        state.Dismiss("A-01", x.W.Date);
+        Assert.DoesNotContain(Advice.For(x.W, TestPaths.Balance, x.King, state, Catalog), a => a.Id == "A-01");
+        Assert.Single(state.Dismissed());
+    }
+
+    [Fact]
+    public void Advice_A04_TreasurerIdle_DisappearsOnceTheTaskIsSet()
+    {
+        var x = ConstructionTests.Load();
+        var state = new ViewState { Paused = false };
+        state.MarkDone("A-01");
+        state.MarkDone("A-02");
+        state.MarkDone("A-03");
+        Assert.Contains(Advice.For(x.W, TestPaths.Balance, x.King, state, Catalog), a => a.Id == "A-04");
+        x.Sim.Submit(new SetCouncilTaskCommand(x.King, CouncilSeatKind.Treasurer, CouncilTask.Develop, x.Winchester));
+        x.Sim.Tick();
+        Assert.DoesNotContain(Advice.For(x.W, TestPaths.Balance, x.King, state, Catalog), a => a.Id == "A-04");
+    }
+
+    [Fact]
+    public void Alerts_AreSortedAndCapped_AndSeeStalledProjects()
+    {
+        var x = ConstructionTests.Load();
+        HoldingId town = x.W.Holdings.Count > 0 ? FirstDomainTown(x) : HoldingId.None;
+        TestProjects.Add(x.W, town, HoldingRow.PackBuilding(TestPaths.Balance.BuildingIndex("market"), 1), 5, Fx.FromInt(100000));
+        x.W.Rulers.Get(x.King).Gold = Fx.FromInt(10);
+        x.Sim.AdvanceTo(GameDate.FromYmd(867, 2, 2));
+        var alerts = Alerts.For(x.W, TestPaths.Balance, x.King, new ViewState());
+        Assert.InRange(alerts.Count, 1, 5);
+        Assert.Contains(alerts, a => a.Code == "stalled");
+        Assert.All(alerts, a => Assert.False(string.IsNullOrEmpty(a.TextRu)));
+    }
+
+    private static HoldingId FirstDomainTown(ConstructionTests.Wessex x)
+    {
+        foreach (HoldingId h in x.W.Holdings)
+        {
+            if (x.W.Holdings.Get(h).Kind == HoldingKind.Town && MK.Sim.Economy.EconomyMath.IsDomainHolding(x.W, x.King, h))
+            {
+                return h;
+            }
+        }
+
+        return HoldingId.None;
+    }
+
+    [Fact]
+    public void BuildQuote_GivesPriceDepositAndPayback_OrARussianRefusal()
+    {
+        var x = ConstructionTests.Load();
+        x.W.Rulers.Get(x.King).Gold = Fx.FromInt(1000);
+        HoldingId town = FirstDomainTown(x);
+        BuildQuoteView q = Forecasts.BuildQuote(x.W, TestPaths.Balance, x.King, town, TestPaths.Balance.BuildingIndex("market"));
+        Assert.True(q.Allowed, q.Refusal);
+        Assert.True(q.Price > 0 && q.Deposit > 0 && q.Deposit < q.Price && q.Months > 0);
+        Assert.False(string.IsNullOrEmpty(q.NameRu));
+        Assert.NotEmpty(q.EffectsRu);
+
+        x.W.Rulers.Get(x.King).Gold = Fx.Zero;
+        BuildQuoteView poor = Forecasts.BuildQuote(x.W, TestPaths.Balance, x.King, town, TestPaths.Balance.BuildingIndex("market"));
+        Assert.False(poor.Allowed);
+        Assert.Equal("NoGold", poor.Refusal);
+        Assert.False(string.IsNullOrEmpty(poor.RefusalRu));
+    }
+
+    [Fact]
+    public void Sheets_County_Treasury_Council()
+    {
+        var x = ConstructionTests.Load();
+        Assert.Equal(string.Empty, Sheets.County(x.W, TestPaths.Balance, x.King, x.Winchester).NameRu);
+        ViewNames.Attach(x.Loaded);
+        CountyView c = Sheets.County(x.W, TestPaths.Balance, x.King, x.Winchester);
+        Assert.False(string.IsNullOrEmpty(c.NameRu));
+        Assert.False(string.IsNullOrEmpty(c.HolderRu));
+        Assert.Equal(3, c.Holdings.Count);
+        Assert.Equal(45, c.DevelopmentLimit);
+        Assert.Contains(c.Holdings, h => h.Burh || h.U != "0");
+
+        x.Sim.AdvanceTo(GameDate.FromYmd(867, 2, 2));
+        TreasuryView t = Sheets.Treasury(x.W, TestPaths.Balance, x.Sim, x.King);
+        Assert.InRange(t.Income.Count, 1, 2);
+        Assert.InRange(t.Income.Count + t.Expenses.Count, 1, 5);
+        Assert.Equal(3, t.QueueSize);
+        Assert.NotNull(t.BestInvestment);
+
+        CouncilView v = Sheets.Council(x.W, TestPaths.Balance, x.King);
+        Assert.Equal(5, v.Seats.Count);
+        Assert.Contains(v.Seats, s => s.Seat == "treasurer" && s.Member != 0);
+    }
+
+    [Fact]
+    public void BurhForecast_ShowsTheSliderEffect()
+    {
+        var x = ConstructionTests.Load();
+        HoldingId town = FirstDomainTown(x);
+        foreach (HoldingId h in x.W.Holdings)
+        {
+            if (x.W.Holdings.Get(h).BurhHides == 2400)
+            {
+                town = h;
+            }
+        }
+
+        BurhView full = Forecasts.Burh(x.W, TestPaths.Balance, town, 2400);
+        BurhView half = Forecasts.Burh(x.W, TestPaths.Balance, town, 1200);
+        Assert.Equal(2400, full.HidesListed);
+        Assert.True(full.Garrison >= half.Garrison);
+        Assert.True(full.FieldLevyAfter <= half.FieldLevyAfter);
+    }
+}
