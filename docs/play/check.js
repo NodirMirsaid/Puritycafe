@@ -365,6 +365,8 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     const y = Number(s.date.slice(0, 4));
     if (y !== lastYear && !s.wait && !s.win) { lastYear = y; weddings += await steward(); }
     if (s.wait) { await shot('long-window-' + s.wait); await ev(() => MK.resolveNow()); continue; }
+    // Ролевые экраны держат часы («Теперь вы — …» и Зарок после смены правителя): игрок их проходит.
+    if (!s.win && await ev(() => MK.rpOpen && !MK.rpEventPage)) { if (await ev(() => !!document.querySelector('[data-screen=S22]'))) await shot('long-who-now'); await settleRp(); await page.waitForTimeout(300); continue; }
     if (y >= lastMark + 25) { lastMark = y - (y % 25); marks.push({ year: y, ruler: s.ruler, title: s.title, gold: s.gold, counties: s.counties, wars: s.wars, sec: Math.round((Date.now() - t0) / 1000) }); log('год', y, s.ruler, s.title, 'казна', s.gold, 'графств', s.counties); if (lastMark % 100 === 0) await shot('long-' + y); }
     if (s.go || y >= TO_YEAR) break;
     if (Date.now() - t0 > 100 * 60000) { log('долгая партия: время вышло'); break; }
