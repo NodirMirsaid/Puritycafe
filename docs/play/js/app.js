@@ -209,7 +209,7 @@ async function renderHud() {
   const gd = Math.abs(h.goldDelta) >= 10 ? Math.round(h.goldDelta) : h.goldDelta;
   $('#hud-gold').innerHTML = (Math.abs(h.gold) >= 100000 ? short(h.gold) : num(h.gold)) + ' <small class="' + (h.goldDelta < 0 ? 'bad' : 'good') + '">' + (Math.abs(gd) >= 1000 ? (gd < 0 ? '−' : '+') + short(Math.abs(gd)) : signed(gd)) + '/мес</small>';
   $('#hud-army').textContent = short(h.armyMustering ? h.armyRaised - h.armyMustering : h.armyRaised);
-  $('#hud-army-l').textContent = h.armyMustering ? 'Войско · сбор +' + short(h.armyMustering) : 'Войско из ' + short(h.armyTotal);
+  $('#hud-army-l').textContent = h.armyMustering ? 'Войско · сбор +' + short(h.armyMustering) : (h.armyRaised ? 'В поле · созыв до ' : 'Войско не созвано · до ') + short(h.armyTotal);
   $('#hud-prestige').innerHTML = num(h.prestige) + ' <small class="muted">· ' + num(h.piety) + '</small>';
   $('#hud').classList.toggle('is-war', !!h.atWar);
   const year = Number((st.date || '').slice(0, 4)) || 0;

@@ -64,6 +64,23 @@ public class SessionTests
     }
 
     [Fact]
+    public void FirstMonthHudShowsTheComingNet_WithoutTouchingTheHash()
+    {
+        // play/fix AC-P-02: before the first pulse the HUD previews the month instead of «±0/мес»; the preview is read-only.
+        Session a = NewGame();
+        ulong before = a.World.ComputeHash();
+        string state = a.State();
+        Assert.Equal(before, a.World.ComputeHash());
+        double delta = double.Parse(Field(state, "goldDelta"), System.Globalization.CultureInfo.InvariantCulture);
+        Assert.NotEqual(0.0, delta);
+        Session b = NewGame();
+        Assert.Equal(Field(state, "hash"), Field(b.State(), "hash"));
+        a.Advance(60);
+        b.Advance(60);
+        Assert.Equal(Field(a.State(), "hash"), Field(b.State(), "hash"));
+    }
+
+    [Fact]
     public void UnknownCommandIsRejectedInRussian()
     {
         Session s = NewGame();

@@ -12,6 +12,33 @@ namespace MK.Play
     /// <summary>Read-only views of the play shell (17 §9.2): HUD, map state, alerts. Outside the world hash.</summary>
     public sealed partial class Session
     {
+        private EconomySystem? _previewEconomy;
+        private int _previewDay = -1;
+        private Fx _previewNet;
+
+        /// <summary>
+        /// play/fix (AC-P-02): before the first monthly pulse there is no ledger and the HUD showed «±0/мес». A private
+        /// economy instance computes the coming month on the current state (read-only: the world already has every ruler
+        /// entry after loading, so <see cref="EconomySystem.Compute"/> adds nothing); cached per day, outside the hash.
+        /// </summary>
+        private Fx PreviewNet(Fx fallback)
+        {
+            if (!World.Rulers.Contains(Player))
+            {
+                return fallback;
+            }
+
+            if (_previewDay != World.Date.Days)
+            {
+                _previewEconomy ??= new EconomySystem(Balance);
+                _previewEconomy.Compute(World, World.Date);
+                _previewNet = _previewEconomy.TryGetLedger(Player, out RealmLedger p) ? p.Net : fallback;
+                _previewDay = World.Date.Days;
+            }
+
+            return _previewNet;
+        }
+
         /// <summary>Realm key of a character: the content id of the primary title of its top liege.</summary>
         internal string RealmKey(CharacterId holder)
         {
@@ -161,7 +188,7 @@ namespace MK.Play
 
             ref CharacterRow p = ref w.Characters.Get(Player);
             RulerRow r = w.Rulers.Contains(Player) ? w.Rulers.Get(Player) : default;
-            Fx delta = Sim.Economy.TryGetLedger(Player, out RealmLedger l) ? l.NetWithWar : r.LastBalance;
+            Fx delta = Sim.Economy.TryGetLedger(Player, out RealmLedger l) ? l.NetWithWar : PreviewNet(r.LastBalance);
             int ready = 0;
             int raised = 0;
             int mustering = 0;
