@@ -813,7 +813,7 @@ namespace MK.Sim.Events
 
         // «Призыв» of an ally (17 §6.2 №3): the player joins the side of a war the ally leads (the first by war handle), when not in
         // it already and not bound by a truce with the other leader.
-        private static bool JoinWar(World world, BalanceTables balance, CharacterId owner, CharacterId ally)
+        internal static bool JoinWar(World world, BalanceTables balance, CharacterId owner, CharacterId ally)
         {
             if (ally.IsNone || ally == owner || balance.War == null)
             {
