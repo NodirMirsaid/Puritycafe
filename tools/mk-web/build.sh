@@ -39,8 +39,9 @@ done
 python3 "$ROOT/tools/mk-web/bundle.py" --root "$ROOT" --pack "$PACK" --out "$OUT/data/bundle-$PACK.json"
 python3 "$ROOT/tools/mk-web/mapdata.py" --root "$ROOT" --pack "$PACK" --out "$OUT/data/map-$PACK.json"
 
-# Номер сборки для кеша Service Worker (docs/play/sw.js): хеш рантайма и данных
-( cd "$OUT" && cat _framework/blazor.boot.json data/bundle-$PACK.json data/map-$PACK.json js/*.js css/*.css index.html | sha1sum | cut -c1-12 | xargs -I{} printf '{"v":"%s"}\n' {} > data/version.json )
+# Номер сборки для кеша Service Worker (docs/play/sw.js): хеш рантайма, данных и всех скриптов страницы —
+# js/ со всеми подкаталогами (js/music/, js/rp/) и map/, иначе правка там не сменит кеш
+( cd "$OUT" && cat _framework/blazor.boot.json data/bundle-$PACK.json data/map-$PACK.json $(find js map -name '*.js' | LC_ALL=C sort) css/*.css index.html | sha1sum | cut -c1-12 | xargs -I{} printf '{"v":"%s"}\n' {} > data/version.json )
 # окружение по умолчанию — разработка (pack-artifact.sh пишет uat/ff поверх); без файла консоль ругалась 404 на каждом старте
 [ -f "$OUT/data/env.json" ] || printf '{"env":"dev","label":"DEV","feedback":true}\n' > "$OUT/data/env.json"
 
