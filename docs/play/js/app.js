@@ -100,10 +100,11 @@ async function continueSaved(fromSlot) {
   const r = await S.host.load(PACK, save);
   const meta = JSON.parse(save);
   S.opts = { pack: meta.pack, seed: meta.seed, mode: meta.mode, difficulty: meta.difficulty };
+  // сохранение старых правил (19 §11.2): хеш не может совпасть — вместо красной вести окно с выбором; оно встаёт
+  // первым, раньше Вести, что ждала ответа в сохранении (setup открывает её в resumePending)
+  S.firstWindow = r.oldRules ? { kind: 'old_rules', mode: 'pause', title: 'Летопись пересчитана', text: String(r.warning || '').replace(/\.$/, ''), date: r.state.dateText } : null;
   await setup(r, false);
-  // сохранение старых правил (19 §11.2): хеш не может совпасть — вместо красной вести окно с выбором
-  if (r.oldRules) pushWindow({ kind: 'old_rules', mode: 'pause', title: 'Летопись пересчитана', text: String(r.warning || '').replace(/\.$/, ''), date: r.state.dateText });
-  else toast(r.hashMatches ? 'Летопись восстановлена: ' + r.state.dateText : 'Внимание: хеш сохранения не совпал', r.hashMatches ? 'good' : 'bad');
+  if (!r.oldRules) toast(r.hashMatches ? 'Летопись восстановлена: ' + r.state.dateText : 'Внимание: хеш сохранения не совпал', r.hashMatches ? 'good' : 'bad');
   S.loadHashOk = !!r.hashMatches;
   S.loadOldRules = !!r.oldRules;
 }
@@ -133,6 +134,7 @@ async function setup(r, fresh) {
   if (WAR.fx) { const sc = WAR.fx.scenes[WAR.scene]; if (sc && sc.focus) setTimeout(() => S.map.focusId(sc.focus, { ppk: 3.2, ms: 0 }), 50); }
   setRunning(false);
   await bootRp();
+  if (S.firstWindow) { pushWindow(S.firstWindow); S.firstWindow = null; }
   if (fresh) { if (!WAR.fx) pushWindow({ kind: 'intro', mode: 'pause', date: r.state.dateText, title: 'Уэссекс, 867 год' }); } else await resumePending();
   startHints();
   await refreshAdvice(true);
