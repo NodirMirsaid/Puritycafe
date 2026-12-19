@@ -89,6 +89,8 @@ namespace MK.Play
                     return Dto(SuccessionViews.LastAccession(w, Namer));
                 case "battles":
                     return BattlesJson();
+                case "battle_log":
+                    return BattleLogJson(args.Int("from"));
                 case "offers":
                     return OffersJson();
                 case "threats":
@@ -285,42 +287,11 @@ namespace MK.Play
             return null;
         }
 
-        private string BattlesJson()
-        {
-            World w = World;
-            var o = new JsonOut();
-            o.Arr();
-            foreach (PendingBattleView b in WarThreats.Battles(w, Player))
-            {
-                o.Obj().Prop("id", b.Id).Prop("county", CountyKey(b.County)).Prop("place", CountyName(b.County)).Prop("phase", b.Phase.ToString())
-                    .Prop("phaseIndex", (int)b.Phase).Prop("phaseRu", PhaseRu(b.Phase)).Prop("phaseEnds", Ru.Date(b.PhaseEnds)).Prop("attacker", b.Attacker).Prop("played", b.Played);
-                o.Key("hand");
-                WriteDto(o, WarThreats.Hand(w, Balance, b.Id, Player));
-                int i = w.Wars.Ext.Attack.BattleIndex(b.Id);
-                if (i >= 0)
-                {
-                    PhasedBattleRow row = w.Wars.Ext.Attack.Battles[i];
-                    o.Prop("p0", row.P0, 2).Prop("p1", row.P1, 2);
-                    Fx ca = Sim.Warfare != null ? Sim.Warfare.Ext(w).PhasedChance(w, b.Id) : -Fx.One;
-                    if (ca >= Fx.Zero)
-                    {
-                        Fx ours = b.Attacker ? ca : Fx.One - ca;
-                        o.Prop("chance", (ours * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(ours)));
-                    }
-                }
-
-                o.End();
-            }
-
-            o.End();
-            return o.ToString();
-        }
-
         internal static string PhaseRu(BattlePhase p) => p switch
         {
             BattlePhase.Clash => "Сшибка",
             BattlePhase.Melee => "Сеча",
-            BattlePhase.Pursuit => "Погоня",
+            BattlePhase.Pursuit => "Перелом",
             _ => p.ToString(),
         };
 

@@ -145,6 +145,29 @@ namespace MK.Play
             ref CharacterRow c = ref w.Characters.Get(who);
             o.Prop("id", H(who.Packed)).Prop("name", Name(who)).Prop("portrait", Portrait(who))
                 .Prop("martial", c.Martial).Prop("prowess", c.Prowess);
+
+            // 19 §8, §10.2: the card of a real person — the ability, the cards he gives, the source and the reliability.
+            LeaderCardDef? lc = Rules != null ? DiceBuild.LeaderCard(w, Rules.Attacks, who) : null;
+            o.Key("ability");
+            if (lc != null && lc.Ability != "none" && lc.AbilityRu.Length > 0)
+            {
+                o.Obj().Prop("id", lc.Ability).Prop("ru", lc.AbilityRu).End();
+            }
+            else
+            {
+                o.Null();
+            }
+
+            o.Key("grants").Arr();
+            if (lc != null)
+            {
+                foreach (string g in lc.Grants)
+                {
+                    o.Str(g);
+                }
+            }
+
+            o.End().Prop("src", lc?.Src).Prop("rel", lc?.Rel).Prop("how", lc?.HowRu).Prop("hidden", lc != null && lc.Hidden);
         }
 
         /// <summary>Writes the deck fields of an army (19 §10.2) into the open object of the <c>army</c> query.</summary>

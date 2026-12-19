@@ -26,6 +26,8 @@ namespace MK.Play
             { "ruler_ill", "pause" },
             { "death", "pause" },          // АП4
             { "battle", "pause" },         // АП6
+            { "battle_report", "pause" },  // 19 §10.7: итог боя на костях — свиток итога
+            { "battle_round", "pause" },   // 19 §10.7: открылся несыгранный круг, стол закрыт
             { "peace", "pause" },          // АП8 (мир заключён)
             { "siege_fork", "pause" },     // АП9
             { "birth", "toast" },          // АП11
@@ -224,6 +226,14 @@ namespace MK.Play
                 }
 
                 bool weAttack = mineA;
+                if (r.Dice != null)
+                {
+                    // 19 §10.4: the report of a battle on the dice, with every roll.
+                    int index = _battleCursor;
+                    Emit(step, "battle_report", o => WriteReportBody(o, r, index, weAttack));
+                    continue;
+                }
+
                 bool won = weAttack ? r.AttackerWon : !r.AttackerWon;
                 Fx chance = weAttack ? r.Chance : Fx.One - r.Chance;
                 int ourMen = weAttack ? r.AttackerMen : r.DefenderMen;

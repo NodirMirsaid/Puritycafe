@@ -6,6 +6,7 @@ using MK.Sim;
 using MK.Sim.Economy;
 using MK.Sim.Life;
 using MK.Sim.State;
+using MK.Sim.Views.WarViews;
 using MK.Sim.War;
 
 namespace MK.Play
@@ -329,10 +330,13 @@ namespace MK.Play
                         continue;
                     }
 
-                    Fx chance = BattleChance(a, ea);
+                    DiceForecast? df = WarForecasts.Battle(w, Balance, id, e)?.Dice;
+                    Fx chance = df?.Chance ?? BattleChance(a, ea);
                     PathTo(a.Location, ea.Location, out Fx d);
                     o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", ea.Men).Prop("loc", CountyKey(ea.Location)).Prop("locName", CountyName(ea.Location))
-                        .Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance))).Prop("days", d == Fx.MaxValue ? -1 : d.RoundToInt()).End();
+                        .Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance))).Prop("days", d == Fx.MaxValue ? -1 : d.RoundToInt());
+                    WriteDiceBands(o, df);
+                    o.End();
                 }
             }
 
@@ -405,8 +409,11 @@ namespace MK.Play
                 ArmyRow ea = w.Armies.Get(e);
                 if (ea.Location == to && !WarQueries.EnemyWar(w, Player, ea.Owner).IsNone)
                 {
-                    Fx chance = BattleChance(a, ea);
-                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", ea.Men).Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance))).End();
+                    DiceForecast? df = WarForecasts.Battle(w, Balance, id, e)?.Dice;
+                    Fx chance = df?.Chance ?? BattleChance(a, ea);
+                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", ea.Men).Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance)));
+                    WriteDiceBands(o, df);
+                    o.End();
                 }
             }
 
@@ -414,8 +421,32 @@ namespace MK.Play
             o.End();
         }
 
+        // 19 §10.2: the bands and the chips of the dice forecast (ours +, the enemy's −) and the days of the battle.
+        private static void WriteDiceBands(JsonOut o, DiceForecast? d)
+        {
+            if (d == null)
+            {
+                return;
+            }
+
+            o.Prop("chanceLo", (Fx.Min(d.ChanceLo, d.ChanceHi) * 100).RoundToInt()).Prop("chanceHi", (Fx.Max(d.ChanceLo, d.ChanceHi) * 100).RoundToInt()).Prop("battleDays", d.Days);
+            o.Key("mods").Arr();
+            foreach (DiceChip c in d.Setup.A.Mods)
+            {
+                o.Obj().Prop("id", c.Id).Prop("ru", c.Ru).Prop("v", c.V).End();
+            }
+
+            foreach (DiceChip c in d.Setup.D.Mods)
+            {
+                o.Obj().Prop("id", c.Id).Prop("ru", c.Ru + " у врага").Prop("v", -c.V).End();
+            }
+
+            o.End();
+        }
+
         /// <summary>
-        /// Forecast of a battle between two armies (05 §14.6 without terrain and river): power with counters, commander
+        /// The old forecast of a battle between two armies (05 §14.6 without terrain and river), when the dice forecast has
+        /// no pair (no war and no raid between them): power with counters, commander
         /// advantage, win chance of <paramref name="ours"/>.
         /// </summary>
         internal Fx BattleChance(in ArmyRow ours, in ArmyRow theirs)
@@ -442,9 +473,12 @@ namespace MK.Play
 
             ArmyRow a = World.Armies.Get(ours);
             ArmyRow b = World.Armies.Get(theirs);
-            Fx c = BattleChance(a, b);
+            DiceForecast? df = WarForecasts.Battle(World, Balance, ours, theirs)?.Dice;
+            Fx c = df?.Chance ?? BattleChance(a, b);
             o.Obj().Prop("chance", (c * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(c)))
-                .Prop("ourMen", a.Men).Prop("theirMen", b.Men).End();
+                .Prop("ourMen", a.Men).Prop("theirMen", b.Men);
+            WriteDiceBands(o, df);
+            o.End();
         }
 
         private void QWar(JsonOut o, WarId id)
@@ -576,7 +610,7 @@ namespace MK.Play
 
                 PathTo(m.NextCounty.IsNone ? m.Location : m.NextCounty, r.Target, out Fx d);
                 int days = d == Fx.MaxValue ? -1 : d.RoundToInt();
-                Fx chance = BattleChance(m, a);
+                Fx chance = WarForecasts.Battle(w, Balance, mine, id)?.Chance ?? BattleChance(m, a);
                 o.Obj().Prop("kind", "intercept").Prop("army", H(mine.Packed)).Prop("text", "Перехватить войском из " + CountyName(m.Location))
                     .Prop("days", days).Prop("inTime", days >= 0 && days <= eta).Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance))).End();
             }

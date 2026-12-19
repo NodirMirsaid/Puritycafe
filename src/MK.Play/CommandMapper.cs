@@ -20,7 +20,7 @@ namespace MK.Play
             "set_tax_level", "grant_title", "declare_war", "raise_army", "move_army", "siege_decision", "offer_peace", "disband_army",
             "prepare_claim", "propose_alliance", "hire_mercenary", "start_raid", "pay_danegeld",
             "start_construction", "cancel_construction", "found_holding", "set_burh_hides", "plan_construction", "set_build_automation",
-            "raise_local_levy", "respond_peace", "block_river", "battle_card", "set_auto_battle", "prisoner_decision", "set_raid_intent",
+            "raise_local_levy", "respond_peace", "block_river", "battle_card", "set_auto_battle", "set_card_battles", "prisoner_decision", "set_raid_intent",
             "marry", "appoint_council", "set_council_task", "choose_event_option",
             "choose_vow", "abandon_vow", "interact", "start_scheme", "scheme_decision", "secret_decision", "set_guardian",
             "set_education_focus", "use_hook",
@@ -154,6 +154,8 @@ namespace MK.Play
                     return new BattleCardCommand(me, v.Int("battle"), v.Int("phase"), v.Str("card") ?? "auto");
                 case "set_auto_battle":
                     return new SetAutoBattleCommand(me, v.Bool("on"));
+                case "set_card_battles":
+                    return new SetCardBattlesCommand(me, v.Str("mode") ?? string.Empty);
                 case "prisoner_decision":
                     return Enum(v.Str("action"), out PrisonerAction pa, ref error) ? new PrisonerDecisionCommand(me, Ch(v.Str("prisoner")), pa) : null;
                 case "set_raid_intent":

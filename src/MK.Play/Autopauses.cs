@@ -117,7 +117,17 @@ namespace MK.Play
         {
             foreach (PendingBattleView b in WarThreats.Battles(World, Player))
             {
-                if (b.Played || !_phasesSeen.Add(((long)b.Id << 4) | (long)b.Phase))
+                int i = World.Wars.Ext.Attack.BattleIndex(b.Id);
+                if (b.Played || i < 0)
+                {
+                    continue;
+                }
+
+                // 19 §10.7: «battle_start» once at the start, «battle_round» when another unplayed round opens (the table
+                // may be closed; the WEB opens it on that round).
+                int round = World.Wars.Ext.Attack.Battles[i].Dice.Round;
+                bool first = _phasesSeen.Add(((long)b.Id << 4) | 15);
+                if (!_phasesSeen.Add(((long)b.Id << 4) | (long)round) && !first)
                 {
                     continue;
                 }
@@ -125,16 +135,15 @@ namespace MK.Play
                 int id = b.Id;
                 string place = CountyName(b.County);
                 string key = CountyKey(b.County);
-                string phase = PhaseRu(b.Phase);
-                if ((int)b.Phase > 0)
+                bool skirmish = World.Wars.Log.LiveDice(id)?.Skirmish ?? false;
+                string phase = RoundRu(round, skirmish);
+                if (first)
                 {
-                    // play/fix (P1-13: 18–35 окон фаз за 30 минут): окно — только на первую фазу; дальше воевода играет
-                    // карту сам (PhasedBattles), а тост ведёт в окно, если игрок хочет выбрать карту.
-                    Emit(step, "battle_phase", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": карту выберет воевода").Prop("battle", id).Prop("county", key).Prop("phase", phase));
+                    Emit(step, "battle_start", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": выберите карту и бросьте кости или доверьтесь полководцу.").Prop("battle", id).Prop("county", key).Prop("phase", phase).Prop("round", round));
                     continue;
                 }
 
-                Emit(step, "battle_start", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": выберите карту или доверьте бой воеводе.").Prop("battle", id).Prop("county", key).Prop("phase", phase));
+                Emit(step, "battle_round", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": новый круг — выберите карту.").Prop("battle", id).Prop("county", key).Prop("phase", phase).Prop("round", round));
             }
         }
 

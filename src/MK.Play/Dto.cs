@@ -119,7 +119,8 @@ namespace MK.Play
                     var keep = new List<PropertyInfo>();
                     foreach (PropertyInfo p in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
                     {
-                        if (p.GetIndexParameters().Length == 0 && p.CanRead)
+                        // The battle setup of a dice forecast is the whole rule book: the views write its parts by hand.
+                        if (p.GetIndexParameters().Length == 0 && p.CanRead && p.PropertyType != typeof(MK.Sim.War.BattleSetup))
                         {
                             keep.Add(p);
                         }
