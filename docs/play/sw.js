@@ -17,6 +17,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // записи музыки (audio/) — мимо кеша SW: их не берут заранее, браузер просит куски (Range), а Safari играет медиа
+  // из SW только с ответом 206; пусть их ведут сеть и обычный кеш браузера, первый заход остаётся быстрым
+  if (url.pathname.includes('/audio/')) return;
   // страница и номер сборки — всегда из сети (с откатом на кеш без сети)
   const fresh = url.pathname.endsWith('/version.json') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/play/') || url.pathname.endsWith('/sw.js');
   e.respondWith((async () => {
