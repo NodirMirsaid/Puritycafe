@@ -1294,8 +1294,8 @@ namespace MK.Sim.War
 
         /// <summary>
         /// Fate rolls (19 §5.8) of every named man of both sides: the losers 1–2 «пал» (1–3 in a great battle), 3 «в плену» (3–5
-        /// after a pursuit), 4–5 «ранен»; the winners on a 1 roll again (1–10 «пал», 11–20 «ранен»). A guarded commander rolls
-        /// with «Благой знак»; the extra rolls of the round (the duel, the banner, the retinue charge) are added.
+        /// after a pursuit), 4–5 «ранен»; the winners on a 1 roll again (1–10 «пал», 11–20 «ранен»). The ruler and his kin, and a
+        /// commander guarded by «Телохранители», roll with «Благой знак»; the extra rolls of the round (the duel, the banner, the retinue charge) are added.
         /// </summary>
         public static void Fates(BattleSetup s, in DiceState st, bool pursuitOk, ReadOnlySpan<int> cardsA, ReadOnlySpan<int> cardsD, List<DiceFateRecord> into, out bool banner)
         {
@@ -1318,7 +1318,10 @@ namespace MK.Sim.War
                 {
                     DicePerson p = me.People[i];
                     var rec = new DiceFateRecord { Who = p.Id, Attacker = attacker };
-                    int sign = (p.Commander || p.Ruler || p.Kin) && me.Guards ? 1 : 0;
+                    // The ruler and his kin (the ætheling) stand among their own household men whatever the cards: their
+                    // fate rolls with «Благой знак» (R5: without it Alfred fell before 876 in one seed of six). A commander of
+                    // another house is guarded only by «Телохранители» in the side.
+                    int sign = p.Ruler || p.Kin || (p.Commander && me.Guards) ? 1 : 0;
                     if (lost && blessed && p.Noble && p.Clergy)
                     {
                         sign = -1;
