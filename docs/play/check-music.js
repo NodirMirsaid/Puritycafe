@@ -92,7 +92,10 @@ const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
           if (rangeKey) ok(p.bpm >= T.bpm[rangeKey][0] && p.bpm <= T.bpm[rangeKey][1], tag + ': темп ' + p.bpm + ' вне ' + T.bpm[rangeKey]);
           // длительности
           if (w === 'peace') ok(p.dur >= 25 && p.dur <= 120, tag + ': длительность мирной пьесы ' + p.dur.toFixed(0));
-          if (w === 'death') ok(p.dur <= 36, tag + ': сцена смерти ≤ 30 с + хвост: ' + p.dur.toFixed(0));
+          // сцена смерти вместе со вступлением дирижёра (1,3 с, music.js greatMoment) — не длиннее 30 с (10 §6.1)
+          if (w === 'death') ok(p.dur + 1.3 <= 30, tag + ': сцена смерти со вступлением > 30 с: ' + (p.dur + 1.3).toFixed(1));
+          // ирландская смерть — арфа и плач, без латинского мужского хора (10 §6.3)
+          if (w === 'death' && id === 'irish') ok(!p.voices.includes('choir') && p.voices.includes('keen') && p.voices.includes('harp'), tag + ': ирландская смерть — арфа и плач без хора');
           if (p.stinger) ok(p.dur <= 6.5, tag + ': стингер ≤ 6 с: ' + p.dur.toFixed(1));
           ok(p.events.length > 0, tag + ': пустая пьеса');
           // высоты: всё звучит в ладу традиции (колокола неармоничны — вне проверки)

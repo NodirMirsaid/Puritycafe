@@ -63,7 +63,7 @@ export const TRADITIONS = {
     motif: [0, 9, 7, 4, 2, 0],
     lead: 'harp', base: 0, leadLo: -2, leadHi: 19, rhythm: 'slow', penta: true,
     peace: [['air', 3], ['flute', 2], ['chant', 1]], chant: 'antiphon', text: 'ps120',
-    drum: 'frame', horn: 'horn', bell: 'handbell', knell: 'bell', drone: 'bowed', flute: true,
+    drum: 'frame', horn: 'horn', bell: 'handbell', knell: 'handbell', drone: 'bowed', flute: true, // звон — ручной (10 §3.2, §8.2)
     spaces: { air: 'hall', chant: 'church', pulse: 'field', death: 'church' },
     sources: ['Арфисты на пиктских камнях IX в. (крест Дапплин и др.) [B]', 'Офисы святых — Инчкольмский антифонарий [A], здесь только стиль; мелодии новые [C]'],
   },
@@ -124,7 +124,7 @@ export const traditionOf = (culture) => CULTURE_TRADITION[String(culture || '').
 export const ALLOWED_ERA1 = {
   english: ['lyre', 'choir', 'cantor', 'horn', 'handbell', 'bell', 'shield'],
   scottish: ['harp', 'bowed', 'flute', 'choir', 'horn', 'handbell', 'bell', 'frame', 'tap'],
-  irish: ['harp', 'bowed', 'flute', 'choir', 'horn', 'handbell', 'frame', 'tap'],
+  irish: ['harp', 'bowed', 'flute', 'choir', 'keen', 'horn', 'handbell', 'frame', 'tap'], // keen — плач в сцене смерти (10 §6.3) [C]
   italian: ['choir', 'cantor', 'oud', 'bell', 'handbell', 'horn', 'frame', 'tap'],
   byzantine: ['choir', 'cantor', 'ison', 'lyra', 'bukina', 'big', 'frame', 'tap', 'simantron'],
 };
@@ -493,26 +493,71 @@ function simantron(s, r, t, g, n = 8) {
   return tt;
 }
 
-// ── Великий момент: смерть государя (10 §6.3): тишина → звон ×3 → распев → кода (лейтмотив одним инструментом) ──
+// ── Великий момент: смерть государя (10 §6.3, §6.1): тишина → звон ×3 → ядро → кода (лейтмотив одним инструментом) ──
+// Срок: вместе со вступлением дирижёра (1,3 с: музыка гаснет за 1,2 с — music.js greatMoment) сцена не длиннее 30 с
+// (§6.1, `09` A.11): ядро кончается к DEATH.coreEnd, последняя нота коды — не позже DEATH.codaLast, хвост — до ≈ 28 с.
+// Звон: Англия, Италия — колокол (3 удара через 2,5 с); Византия — симандр; Ирландия — ручной колокол (§6.3).
+// Шотландия — ручной колокол: §6.3 относит её к «колоколу», но §3.2 (ручные колокола кельтского типа — «смерть,
+// святость») и §8.2 (mom_: «шотл. (ручной)») — к ручному; следуем §3.2/§8.2, расхождение §6.3 — к правке документа.
+// Ядро: Англия и Италия — «Requiem aeternam», Шотландия — Пс. 129, Византия — Трисвятое; Ирландия — арфа и плач
+// (стилизованный женский плач без слов, [C]) — латинского мужского хора у ирландцев в этой сцене нет (§6.3).
+const DEATH = { first: 1.2, every: 2.5, coreEnd: 20, codaLast: 24 };
 function death(s, r) {
   const T = s.T;
-  let t = 1.2;
-  if (T.knell === 'simantron') { for (let k = 0; k < 3; k++) { s.add({ t, v: 'bell', i: 'simantron', m: s.final + 31, g: 0.5, pan: 0 }); t += 2.5; } }
-  else for (let k = 0; k < 3; k++) { s.add({ t, v: 'bell', i: T.knell, m: s.final + (T.knell === 'bell' ? 12 : 24), g: 0.55, pan: 0, big: true }); t += 2.5; }
-  const text = vowels(T.id === 'byzantine' ? TEXTS.trisagion : T.id === 'scottish' || T.id === 'irish' ? TEXTS.profundis : TEXTS.requiem);
-  const ph = genLine(r, s.sc(-2, 9), { len: 8, start: s.final, end: s.final, peak: s.final + 5, leapP: 0.15, maxLeap: 5 });
-  const dt = s.b(1.15);
-  const nn = ph.map((m, k) => ({ t: t + k * dt * (k >= ph.length - 2 ? 1.2 : 1), m, d: dt * (k === ph.length - 1 ? 2.2 : 1.02), vow: text[k % text.length] }));
-  s.add({ t, v: 'line', i: 'choir', notes: nn, g: 0.5, n: 5, pan: 0 });
-  if (T.organum) s.add({ t, v: 'line', i: 'choir', notes: organumRaw(ph, s.final, 5, s.mode).map((m, k) => ({ ...nn[k], m })), g: 0.32, n: 2, pan: 0.2, organal: true });
-  if (T.drone === 'ison') s.add({ t, v: 'drone', i: 'ison', ms: [s.final], d: ph.length * dt + 1.5, g: 0.13 });
-  t += ph.length * dt * 1.05 + 1.6;
-  // кода: лейтмотив традиции одним инструментом, медленно и тихо
-  const lead = T.lead === 'oud' ? 'oud' : T.lead === 'lyra' ? 'lyra' : T.lead;
-  const motif = T.motif.slice(0, 5).concat(T.motif.slice(-1)).map((x) => s.snap(s.final + 12 + x));
-  if (lead === 'lyra') s.add({ t, v: 'line', i: 'lyra', notes: motif.map((m, k) => ({ t: t + k * s.b(1.3), m, d: s.b(1.25) * (k === motif.length - 1 ? 2.5 : 1) })), g: 0.3 });
-  else motif.forEach((m, k) => s.add({ t: t + k * s.b(1.3), v: 'pluck', i: lead, m, d: 2.5, g: 0.42, pan: 0 }));
-  return s.done(T.spaces.death, 'Великий момент: смерть государя', ['Погребальный звон ×3 через 2,5 с (10 §6.3)', 'Распев — новая мелодия на текст ' + (T.id === 'byzantine' ? 'Трисвятого' : T.id === 'english' || T.id === 'italian' ? 'интроита «Requiem aeternam»' : 'Пс. 129') + ', гласными [A/C]', 'Кода — лейтмотив традиции [C]'], { moment: true });
+  let t = DEATH.first;
+  for (let k = 0; k < 3; k++) {
+    if (T.knell === 'simantron') s.add({ t, v: 'bell', i: 'simantron', m: s.final + 31, g: 0.5, pan: 0 });
+    else s.add({ t, v: 'bell', i: T.knell, m: s.final + (T.knell === 'bell' ? 12 : 24), g: 0.55, pan: 0, big: true });
+    if (k < 2) t += DEATH.every;
+  }
+  t += 1.2; // ядро вступает в гул последнего удара
+  let src;
+  if (T.id === 'irish') { t = keen(s, r, t); src = 'Плач — стилизация без слов: женский голос и арфа [C]'; }
+  else {
+    const text = vowels(T.id === 'byzantine' ? TEXTS.trisagion : T.id === 'scottish' ? TEXTS.profundis : TEXTS.requiem);
+    const ph = genLine(r, s.sc(-2, 9), { len: 8, start: s.final, end: s.final, peak: s.final + 5, leapP: 0.15, maxLeap: 5 });
+    // доли: ровно, две последние ноты шире, последняя — долгая; шаг сжат, если медленный темп не влезает в ядро
+    const w = ph.map((_, k) => (k >= ph.length - 2 ? 1.2 : 1));
+    const units = w.slice(0, -1).reduce((a, b) => a + b, 0) + 2.2;
+    const dt = Math.min(s.b(1.15), (DEATH.coreEnd - t) / units);
+    let tt = t;
+    const nn = ph.map((m, k) => { const n = { t: tt, m, d: k === ph.length - 1 ? dt * 2.2 : dt * w[k] * 1.02, vow: text[Math.min(k, text.length - 1)] }; tt += dt * w[k]; return n; });
+    s.add({ t, v: 'line', i: 'choir', notes: nn, g: 0.5, n: 5, pan: 0 });
+    if (T.organum) s.add({ t, v: 'line', i: 'choir', notes: organumRaw(ph, s.final, 5, s.mode).map((m, k) => ({ ...nn[k], m })), g: 0.32, n: 2, pan: 0.2, organal: true });
+    const last = nn[nn.length - 1];
+    if (T.drone === 'ison') s.add({ t, v: 'drone', i: 'ison', ms: [s.final], d: last.t + last.d - t + 0.5, g: 0.13 });
+    t = last.t + last.d;
+    src = 'Распев — новая мелодия на текст ' + (T.id === 'byzantine' ? 'Трисвятого' : T.id === 'scottish' ? 'Пс. 129' : 'интроита «Requiem aeternam»') + ', гласными [A/C]';
+  }
+  t += 0.8;
+  // кода: лейтмотив традиции одним инструментом, медленно и тихо; шаг сжат так, чтобы сцена уложилась в срок
+  const motif = T.motif.slice(0, 5).concat(T.motif.slice(-1)).map((x) => s.snap(s.final + (T.lead === 'choir' ? 0 : 12) + x));
+  const sp = Math.min(s.b(1.3), (DEATH.codaLast - t) / (motif.length - 1));
+  if (T.lead === 'lyra' || T.lead === 'choir') {
+    // смычковая лира — линией; у хоровой традиции (Италия вне юга) мотив поёт кантор
+    const i = T.lead === 'lyra' ? 'lyra' : 'cantor';
+    s.add({ t, v: 'line', i, notes: motif.map((m, k) => ({ t: t + k * sp, m, d: k === motif.length - 1 ? Math.min(3, sp * 2.5) : sp * 0.96, vow: i === 'cantor' ? 'a' : undefined })), g: i === 'cantor' ? 0.4 : 0.3 });
+  } else motif.forEach((m, k) => s.add({ t: t + k * sp, v: 'pluck', i: T.lead, m, d: 2.5, g: 0.42, pan: 0 }));
+  return s.done(T.spaces.death, 'Великий момент: смерть государя', ['Погребальный звон ×3 через 2,5 с (10 §6.3)', src, 'Кода — лейтмотив традиции [C]'], { moment: true });
+}
+// ирландский плач: голос скользит вниз от высокого тона к финалу, фразы с вздохом; арфа держит финал и квинту
+function keen(s, r, t0) {
+  const ph = [];
+  for (let p = 0; p < 2; p++) ph.push(genLine(r, s.sc(10, 22), { len: 6, start: s.final + (p ? 19 : 22), end: s.final + 12, peak: s.final + 22, leapP: 0.2, maxLeap: 5, peakAt: 0.2 }));
+  const units = ph.reduce((a, x) => a + x.length + 1.4, 0) + 1.2;
+  const dt = Math.min(s.b(1.1), (DEATH.coreEnd - t0) / units);
+  let t = t0;
+  ph.forEach((line, p) => {
+    const notes = line.map((m, k) => ({ t: t + k * dt, m, d: k === line.length - 1 ? dt * 2.2 : dt * 0.98, vow: k % 3 === 2 ? 'a' : 'o' }));
+    s.add({ t, v: 'line', i: 'keen', notes, g: 0.42, pan: 0.05 });
+    // арфа: финал и квинта в начале фразы, отклик октавой на каденции
+    s.add({ t: t + 0.02, v: 'pluck', i: 'harp', m: s.final, d: 3, g: 0.3, pan: -0.2, acc: true });
+    s.add({ t: t + 0.05, v: 'pluck', i: 'harp', m: s.final + 7, d: 3, g: 0.24, pan: -0.2, acc: true });
+    const cad = notes[notes.length - 1];
+    s.add({ t: cad.t, v: 'pluck', i: 'harp', m: s.final + 12, d: 2.5, g: 0.26, pan: -0.25, acc: true });
+    t = cad.t + cad.d + (p ? 0 : dt * 0.6);
+  });
+  return t;
 }
 
 // ── Стингеры (10 §6.9, 5.7): 1–6 с, в тональном центре традиции ──
