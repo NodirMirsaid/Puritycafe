@@ -12,6 +12,7 @@ import { rng, hz, scale, genLine, organum as organumRaw, psalmVerse, transposeIn
 
 // ── Тексты (гласные для хора, 10 §9.2: только исторические тексты общественного достояния) ──
 const TEXTS = {
+  kyrie: 'Kyrie eleison', // литания процессии (греческий возглас латинского обряда) [A]
   ps109: 'Dixit Dominus Domino meo sede a dextris meis donec ponam inimicos tuos scabellum pedum tuorum', // Пс. 109:1 (Вульгата) [A]
   gloria: 'Gloria Patri et Filio et Spiritui Sancto sicut erat in principio et nunc et semper', // малое славословие [A]
   ps120: 'Levavi oculos meos in montes unde veniet auxilium mihi', // Пс. 120:1 [A]
@@ -81,17 +82,30 @@ export const TRADITIONS = {
     spaces: { air: 'hall', chant: 'church', pulse: 'field', death: 'church' },
     sources: ['Cruit и тимпан в ранней литературе [B]; форма тимпана — реконструкция [C]', 'Орнаменты — по аналогии с поздней практикой, помечено [C]; бойран, uilleann и тин-вистл не звучат'],
   },
+  // Эпоха I (10 §3.4): «монодия распева + бурдон»; подпись эпох I–II — хор беневентанского распева. Инструменты
+  // эпохи I — только на юге: уд «с I на Сицилии и юге», рамочный барабан — акцент юга и Сицилии; виела, трубы и
+  // накеры — с эпох II–III. Поэтому вне юга ведёт хор с бурдоном, а «Напряжение» и «Война» — хор (литания), бурдон и
+  // колокол; уд и рамочный барабан звучат только с акцентом «юг» (сицилийская и южнолангобардская культуры, accentOf).
   italian: {
-    ru: 'Итальянская', era1: 'беневентанский распев (кантор и схола), колокол, уд южного двора, рамочный барабан',
+    ru: 'Итальянская', era1: 'беневентанский и староримский распев (кантор и схола) с бурдоном, колокол; на юге и Сицилии — уд и рамочный барабан',
     centres: [{ final: 53, mode: 'lydian' }, { final: 50, mode: 'dorian' }], // F, D
     bpm: { peace: [76, 92], tension: [72, 84], war: [96, 108], battle: [110, 126], mourn: [52, 60] },
     // «Площадь и колокол»: восходящая квинта и тритоновая «искра» си (10 §3.4) [C]
     motif: [0, 7, 6, 7, 4, 2, 0],
-    lead: 'oud', base: 12, leadLo: 7, leadHi: 24, rhythm: 'lilt',
-    peace: [['chant', 3], ['air', 2]], chant: 'responsory', text: 'exsultet',
-    drum: 'frame', horn: 'horn', bell: 'bell', knell: 'bell', drone: 'choir',
-    spaces: { air: 'hall', chant: 'church', pulse: 'hall', death: 'church' },
-    sources: ['Беневентанский распев (свитки Exultet, X–XI вв.) [A] — здесь стиль, мелодии новые [C]', 'Уд на юге и Сицилии с эпохи I [B]; увеличенная секунда не используется (10 §3.4)'],
+    lead: 'choir', base: 0, leadLo: -2, leadHi: 12, rhythm: 'lilt',
+    peace: [['chant', 1]], chant: 'responsory', text: 'exsultet',
+    drum: null, horn: null, bell: 'bell', knell: 'bell', drone: 'choir',
+    spaces: { air: 'hall', chant: 'church', pulse: 'church', death: 'church' },
+    sources: ['Беневентанский распев (свитки Exultet, X–XI вв.) [A] — здесь стиль, мелодии новые [C]', 'Вне юга в эпохе I — только хор, бурдон и колокол (10 §3.4: инструменты — с эпохи II) [B]'],
+    accents: {
+      // юг (Беневенто, Салерно, Капуя) и Сицилия: уд и рамочный барабан рядом с латинским хором (10 §3.4)
+      south: {
+        era1: 'беневентанский распев (кантор и схола), колокол, уд южного двора, рамочный барабан',
+        lead: 'oud', base: 12, leadLo: 7, leadHi: 24, peace: [['chant', 3], ['air', 2]], drum: 'frame',
+        spaces: { air: 'hall', chant: 'church', pulse: 'hall', death: 'church' },
+        sources: ['Беневентанский распев (свитки Exultet, X–XI вв.) [A] — здесь стиль, мелодии новые [C]', 'Уд на юге и Сицилии с эпохи I [B]; увеличенная секунда не используется (10 §3.4)'],
+      },
+    },
   },
   byzantine: {
     ru: 'Византийская', era1: 'хор псалтов с исоном, симандр; при дворе — смычковая лира; в войске — трубы и барабаны',
@@ -119,13 +133,23 @@ export const CULTURE_TRADITION = {
   greek: 'byzantine', bulgarian: 'byzantine', serbian: 'byzantine', armenian: 'byzantine', georgian: 'byzantine',
 };
 export const traditionOf = (culture) => CULTURE_TRADITION[String(culture || '').toLowerCase()] || 'english';
+// Акцент внутри традиции (10 §4.1): юг Италии и Сицилия — уд и рамочный барабан в эпохе I (10 §3.4)
+export const CULTURE_ACCENT = { sicilian: 'south', lombard: 'south' };
+export const accentOf = (culture) => CULTURE_ACCENT[String(culture || '').toLowerCase()] || '';
+/** Традиция с акцентом: поля акцента поверх основы (id — традиции, accent — ключ акцента). */
+export function traditionWith(trad, accent) {
+  const B = TRADITIONS[trad] || TRADITIONS.english;
+  const A = accent && B.accents && B.accents[accent];
+  return A ? { ...B, ...A, id: B.id, accent } : B;
+}
 
 // Голоса, разрешённые традиции в эпохе I (10 §3.1–3.5). Проверка: check-music.js — пьеса не зовёт голос вне списка.
 export const ALLOWED_ERA1 = {
   english: ['lyre', 'choir', 'cantor', 'horn', 'handbell', 'bell', 'shield'],
   scottish: ['harp', 'bowed', 'flute', 'choir', 'horn', 'handbell', 'bell', 'frame', 'tap'],
   irish: ['harp', 'bowed', 'flute', 'choir', 'keen', 'horn', 'handbell', 'frame', 'tap'], // keen — плач в сцене смерти (10 §6.3) [C]
-  italian: ['choir', 'cantor', 'oud', 'bell', 'handbell', 'horn', 'frame', 'tap'],
+  italian: ['choir', 'cantor', 'bell', 'handbell'], // вне юга: распев, бурдон, колокол (10 §3.4)
+  italian_south: ['choir', 'cantor', 'bell', 'handbell', 'oud', 'frame', 'tap'], // акцент «юг»: + уд и рамочный барабан
   byzantine: ['choir', 'cantor', 'ison', 'lyra', 'bukina', 'big', 'frame', 'tap', 'simantron'],
 };
 export const FORBIDDEN = ['bagpipe', 'highland_pipes', 'bodhran', 'uilleann', 'tin_whistle', 'orchestra', 'synth_pad', 'organ', 'violin_section'];
@@ -419,11 +443,19 @@ function pulse(s, r, mood) {
   // S2: ритм
   for (let b = 0; b < bars; b++) {
     if (mood !== 'tension' && b === bars - 1 && r.chance(0.5)) continue;
+    let firstStrong = true;
     for (let k = 0; k < pat.length; k++) {
       const c = pat[k];
       if (c === '.') continue;
       const tt = t0 + b * barLen + k * unit + r.range(-0.006, 0.006);
       const strong = c === 'X' || c === 'B';
+      if (!T.drum) {
+        // без барабана (Италия вне юга, эпоха I): пульс — колокол на первой доле такта, ручной колокол на сильных
+        if (!strong) continue;
+        const big = firstStrong; firstStrong = false;
+        s.add({ t: tt, v: 'bell', i: big ? 'bell' : 'handbell', m: s.final + (big ? 12 : 24), g: (big ? 0.34 : 0.2) * (mood === 'tension' ? 0.75 : 1) * r.range(0.9, 1.05), pan: big ? -0.1 : 0.2 });
+        continue;
+      }
       const inst = c === 'B' ? 'big' : T.drum === 'shield' ? 'shield' : !strong && T.drum !== 'big' ? 'tap' : 'frame';
       s.add({ t: tt, v: 'drum', i: inst, g: (strong ? 0.6 : 0.34) * (mood === 'tension' ? 0.6 : 1) * r.range(0.9, 1.05), pan: inst === 'tap' ? 0.2 : -0.05 });
     }
@@ -436,6 +468,7 @@ function pulse(s, r, mood) {
   const ost = genLine(r, sc, { len: mood === 'tension' ? 4 : 6, start: s.final + base, end: s.final + base + (mood === 'tension' ? 2 : 0), peak: s.final + base + (mood === 'battle' ? 7 : 5), leapP: 0.4, maxLeap: 7 });
   const ostDur = barLen / ost.length;
   const lineNotes = [];
+  const kyrie = vowels(TEXTS.kyrie);
   let prevLast = null;
   for (let b = 0; b < bars; b++) {
     if (mood === 'tension' ? b % 2 === 1 : b % 4 === 3 && r.chance(0.5)) continue;
@@ -448,15 +481,16 @@ function pulse(s, r, mood) {
     prevLast = notes[notes.length - 1];
     notes.forEach((m, k) => {
       const tt = t0 + b * barLen + k * ostDur;
-      if (leadI === 'lyra' || leadI === 'flute') lineNotes.push({ t: tt, m, d: ostDur * 0.92 });
+      if (leadI === 'choir') lineNotes.push({ t: tt, m, d: ostDur * 0.94, vow: kyrie[k % kyrie.length] }); // литания «Kyrie eleison»
+      else if (leadI === 'lyra' || leadI === 'flute') lineNotes.push({ t: tt, m, d: ostDur * 0.92 });
       else s.add({ t: tt, v: 'pluck', i: leadI, m, d: ostDur * (mood === 'tension' ? 3 : 1.4), g: (mood === 'tension' ? 0.38 : 0.5) * (k === 0 ? 1.1 : 0.9), pan: 0.12, damp: mood !== 'tension' });
     });
   }
-  if (lineNotes.length) s.add({ t: lineNotes[0].t, v: 'line', i: 'lyra', notes: lineNotes, g: 0.32, pan: 0.15 });
+  if (lineNotes.length) s.add(leadI === 'choir' ? { t: lineNotes[0].t, v: 'line', i: 'choir', notes: lineNotes, g: 0.36, n: 4, pan: 0.1 } : { t: lineNotes[0].t, v: 'line', i: 'lyra', notes: lineNotes, g: 0.32, pan: 0.15 });
   // рога: зов и ответ издалека (10 §5.6: мост — рог традиции)
   const hornEvery = mood === 'tension' ? 8 : mood === 'war' ? 4 : 2;
   const root = s.final + (s.final >= 55 ? 0 : 12);
-  for (let b = 1; b < bars; b += hornEvery) {
+  for (let b = 1; T.horn && b < bars; b += hornEvery) {
     const tt = t0 + b * barLen;
     if (mood === 'tension') { s.add({ t: tt, v: 'horn', i: T.horn, m: root, d: s.b(3), g: 0.22, pan: 0.5, far: true }); continue; }
     hornCall(s, r, tt, root, mood === 'battle' ? 0.42 : 0.36, false);
@@ -475,8 +509,8 @@ function pulse(s, r, mood) {
     }
   }
   const ru = { tension: 'Напряжение', war: 'Война', battle: 'Битва' }[mood];
-  const what = { english: 'удары щитов (стена щитов), рог, лира', scottish: 'рамочный барабан, рога в долине, арфа', irish: 'набег: рамочный барабан в 6/8, рога, арфа', italian: 'рамочный барабан, рог, уд', byzantine: 'барабаны и трубы тагм, исон' }[T.id];
-  return s.done(T.spaces.pulse, ru + ': ' + what, [...T.sources, 'Ритм и остинато — новые [C]; рог — 1–2 натуральных тона [B]']);
+  const what = { english: 'удары щитов (стена щитов), рог, лира', scottish: 'рамочный барабан, рога в долине, арфа', irish: 'набег: рамочный барабан в 6/8, рога, арфа', italian: T.drum ? 'рамочный барабан и уд юга' : 'колокол, бурдон и хор (литания «Kyrie»)', byzantine: 'барабаны и трубы тагм, исон' }[T.id];
+  return s.done(T.spaces.pulse, ru + ': ' + what, [...T.sources, 'Ритм и остинато — новые [C]' + (T.horn ? '; рог — 1–2 натуральных тона [B]' : '')]);
 }
 function hornCall(s, r, t, root, g, far) {
   const T = s.T;
@@ -564,12 +598,20 @@ function keen(s, r, t0) {
 function stinger(s, r, id) {
   const T = s.T;
   const sig = T.lead === 'lyra' ? 'lyra' : T.lead;
-  const up = s.final + 12;
+  const up = s.final + (sig === 'choir' ? 0 : 12); // у хоровой традиции подпись поёт кантор — в его регистре
   const hr = s.final + (s.final >= 55 ? 0 : 12);
-  const pl = (t, m, g = 0.5, d = 2) => (sig === 'lyra' ? s.add({ t, v: 'line', i: 'lyra', notes: [{ t, m, d }], g: g * 0.7 }) : s.add({ t, v: 'pluck', i: sig, m, d, g, pan: 0 }));
+  const pl = (t, m, g = 0.5, d = 2) => (sig === 'lyra' ? s.add({ t, v: 'line', i: 'lyra', notes: [{ t, m, d }], g: g * 0.7 })
+    : sig === 'choir' ? s.add({ t, v: 'line', i: 'cantor', notes: [{ t, m, d: Math.min(d, 1.6), vow: 'a' }], g: g * 0.8 })
+      : s.add({ t, v: 'pluck', i: sig, m, d, g, pan: 0 }));
+  // зов: рог традиции; где рога в эпохе I нет (Италия) — колокол коммуны (10 §6.9 «Италия — колокол-Мартинелла»)
+  const call = (t, m, d, g, far) => (T.horn ? s.add({ t, v: 'horn', i: T.horn, m, d, g, far, pan: far ? 0.4 : 0 })
+    : s.add({ t, v: 'bell', i: 'bell', m: s.final + 12 + (m - hr), g: g * 0.85, pan: far ? 0.4 : 0 }));
+  // глухой удар: барабан традиции; без барабана — ручной колокол
+  const thud = (t, g, kind) => (T.drum ? s.add({ t, v: 'drum', i: kind || (T.drum === 'shield' ? 'shield' : 'frame'), g, pan: 0 })
+    : s.add({ t, v: 'bell', i: 'handbell', m: s.final + 24, g: g * 0.6, pan: 0 }));
   switch (id) {
     case 'event': // Весть: глухой удар печати + двухнотный «зов» в кварту (10 §5.7)
-      s.add({ t: 0, v: 'drum', i: T.drum === 'big' ? 'frame' : T.drum === 'shield' ? 'shield' : 'frame', g: 0.4, pan: 0 });
+      thud(0, 0.4);
       if (T.bell === 'simantron') s.add({ t: 0.02, v: 'bell', i: 'simantron', m: s.final + 31, g: 0.3 });
       pl(0.12, up, 0.5); pl(0.42, inMode(up + 5, s.final, s.mode) ? up + 5 : up + 7, 0.5, 2.5); // в лидийском кварта — тритон: тогда квинта
       break;
@@ -582,14 +624,14 @@ function stinger(s, r, id) {
       break;
     case 'war': { // объявление войны: рог традиции ×3 (10 §6.9)
       let tt = 0;
-      for (let k = 0; k < 3; k++) { s.add({ t: tt, v: 'horn', i: T.horn, m: hr + (k === 2 && T.horn === 'bukina' ? 7 : 0), d: k === 2 ? 1.4 : 0.55, g: 0.42, pan: 0 }); tt += 0.75; }
-      s.add({ t: 0, v: 'drum', i: T.drum === 'shield' ? 'shield' : T.drum === 'big' ? 'big' : 'frame', g: 0.5 });
+      for (let k = 0; k < 3; k++) { call(tt, hr + (k === 2 && T.horn === 'bukina' ? 7 : 0), k === 2 ? 1.4 : 0.55, 0.42, false); tt += 0.75; }
+      thud(0, 0.5, T.drum === 'big' ? 'big' : undefined);
       break;
     }
     case 'alarm': // набег: дальний рог дважды и глухой удар
-      s.add({ t: 0, v: 'horn', i: T.horn, m: hr, d: 0.9, g: 0.3, far: true, pan: 0.4 });
-      s.add({ t: 1.1, v: 'horn', i: T.horn, m: hr, d: 1.4, g: 0.3, far: true, pan: 0.4 });
-      s.add({ t: 0.05, v: 'drum', i: T.drum === 'shield' ? 'shield' : 'frame', g: 0.35 });
+      call(0, hr, 0.9, 0.3, true);
+      call(1.1, hr, 1.4, 0.3, true);
+      thud(0.05, 0.35);
       break;
     case 'peace': { // мир заключён: каденция хора (открытая квинта → унисон на финале)
       const v = vowels(TEXTS.gloria);
@@ -599,14 +641,14 @@ function stinger(s, r, id) {
       break;
     }
     case 'victory': // победа: рога восходящей квинтой + хор на финале
-      s.add({ t: 0, v: 'horn', i: T.horn, m: hr, d: 0.6, g: 0.45, pan: -0.2 });
-      s.add({ t: 0.65, v: 'horn', i: T.horn, m: hr + 7, d: 1.6, g: 0.45, pan: 0.2 });
+      call(0, hr, 0.6, 0.45, false);
+      call(0.65, hr + 7, 1.6, 0.45, false);
       s.add({ t: 0.7, v: 'line', i: 'choir', notes: [{ t: 0.7, m: s.final + 7, d: 2.6, vow: 'a' }], g: 0.36, n: 4 });
       s.add({ t: 0.7, v: 'line', i: 'choir', notes: [{ t: 0.7, m: s.final, d: 2.6, vow: 'o' }], g: 0.3, n: 3 });
       break;
     case 'defeat': // поражение: одинокий рог, нисходящий и далёкий
-      s.add({ t: 0, v: 'horn', i: T.horn, m: hr, d: 1.2, g: 0.32, far: true });
-      s.add({ t: 1.4, v: 'horn', i: T.horn, m: hr - 5 < s.final ? up : up - 5, d: 2.2, g: 0.26, far: true });
+      call(0, hr, 1.2, 0.32, true);
+      call(1.4, hr - 5 < s.final ? s.final + 12 : s.final + 7, 2.2, 0.26, true);
       break;
     default: return null;
   }
@@ -622,12 +664,11 @@ function pickCentre(T, r, mood) {
 /**
  * Сочинить пьесу. trad — ключ TRADITIONS; what — 'peace' | 'tension' | 'war' | 'battle' | 'death' | стингер
  * ('event','decision','built','war_declared','alarm','peace_made','victory','defeat'); seed — зерно.
- * opt.form — для «Мира» принудительно 'air' | 'chant' | 'flute' | 'bowed'; opt.centre — { final, mode } тонального
+ * opt.accent — акцент традиции (accentOf: 'south' у Италии); opt.form — для «Мира» принудительно 'air' | 'chant' | 'flute' | 'bowed'; opt.centre — { final, mode } тонального
  * центра (для стингера — центр звучащей пьесы, для пьесы после моста — центр моста).
  */
 export function compose(trad, what, seed, opt = {}) {
-  const T = TRADITIONS[trad] || TRADITIONS.english;
-  T.id = TRADITIONS[trad] ? trad : 'english';
+  const T = traditionWith(trad, opt.accent);
   const r = rng(seed);
   const stingers = { event: 'event', decision: 'decision', built: 'built', war_declared: 'war', alarm: 'alarm', peace_made: 'peace', victory: 'victory', defeat: 'defeat' };
   if (stingers[what]) {
@@ -641,7 +682,8 @@ export function compose(trad, what, seed, opt = {}) {
   const s = new Score(r, T, c, Math.round(r.range(lo, hi)), what);
   if (what === 'death') return death(s, r);
   if (what === 'tension' || what === 'war' || what === 'battle') return pulse(s, r, what);
-  const form = opt.form || r.weighted(T.peace);
+  let form = opt.form || r.weighted(T.peace);
+  if (T.lead === 'choir' && form !== 'chant') form = 'chant'; // без ведущего инструмента (Италия вне юга) — только распев
   if (form === 'chant') return chant(s, r);
   if (form === 'flute') return fluteAir(s, r);
   if (form === 'bowed') return bowedAir(s, r);

@@ -15,7 +15,7 @@
 // Отладка: MK.music.stats(), MK.music.audition('scottish', 'war').
 
 import { Engine } from './music/engine.js';
-import { compose, TRADITIONS, TRAD_IDS, traditionOf } from './music/traditions.js';
+import { compose, TRADITIONS, TRAD_IDS, traditionOf, accentOf, traditionWith } from './music/traditions.js';
 
 const KEY = 'mk.play.audio.v1';
 const DEF = { music: true, sfx: true, vol: 0.7 };
@@ -42,6 +42,7 @@ class Director {
     this.battleWin = false;
     this.cond = { war: false, tension: false }; // условия из последнего onState (10 §5.3)
     this.trad = 'english'; this.wantTrad = 'english'; this.era = 1;
+    this.accent = ''; this.wantAccent = ''; // акцент традиции (юг Италии, 10 §3.4) — меняется вместе с ней
     this.cur = null; this.next = 0; this.moment = null; this.aud = null;
     this.mm = 'peace'; this.mmSince = 0; // состояние, которое звучит (с антидребезгом)
     this.seed = (Date.now() % 100000) + 1;
@@ -115,7 +116,7 @@ class Director {
     if (!st || !st.map) return;
     const t = wall();
     const S = this.S;
-    if (S.ruler && S.ruler.culture) this.wantTrad = traditionOf(S.ruler.culture);
+    if (S.ruler && S.ruler.culture) { this.wantTrad = traditionOf(S.ruler.culture); this.wantAccent = accentOf(S.ruler.culture); }
     const y = Number(String(st.date || '').slice(0, 4)) || 867;
     this.era = y < 1000 ? 1 : y < 1200 ? 2 : y < 1320 ? 3 : 4;
     const mine = new Set();
@@ -173,7 +174,7 @@ class Director {
     if (!user) this.lastEventSting = now;
     try {
       const trad = this.aud ? this.aud.trad : this.trad;
-      const p = compose(trad, id, this.seed++, { centre: this.centreFor(trad) });
+      const p = compose(trad, id, this.seed++, { centre: this.centreFor(trad), accent: this.aud ? this.aud.accent : this.accent });
       if (!p) return;
       this.eng.play(p, now + 0.03, { bus: 'sfx', gain: 0.9 });
       // музыка уступает знаку (10 §11.2: подпись −2 дБ на 0,6 с; здесь знаки длиннее — −3 дБ)
@@ -199,7 +200,7 @@ class Director {
     const now = this.ctx.currentTime;
     if (this.cur) { this.eng.stop(this.cur.h, 1.2); this.cur = null; }
     if (this.moment) return;
-    const piece = compose(this.trad, what, this.seed++);
+    const piece = compose(this.trad, what, this.seed++, { accent: this.accent });
     this.heard(this.trad, piece);
     const h = this.eng.play(piece, now + 1.3, { bus: 'music' });
     this.moment = { h, end: now + 1.3 + piece.dur, title: piece.meta.title };
@@ -219,7 +220,9 @@ class Director {
   // ── Прослушивание традиций из «Ещё» ──
   audition(trad, what) {
     if (!TRADITIONS[trad]) return;
-    this.aud = { trad, mood: what === 'chant' || what === 'peace' || what === 'stingers' ? 'peace' : what, what };
+    // традиция партии звучит со своим акцентом (юг Италии — уд и барабан), остальные — в основном варианте
+    const accent = trad === this.wantTrad ? this.wantAccent : '';
+    this.aud = { trad, accent, mood: what === 'chant' || what === 'peace' || what === 'stingers' ? 'peace' : what, what };
     if (!this.unlock()) { this.aud = null; return; }
     this.applyLevels();
     const now = this.ctx.currentTime;
@@ -230,17 +233,17 @@ class Director {
     let end = now;
     if (what === 'stingers') {
       ['event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat'].forEach((id, k) => {
-        const p = compose(trad, id, this.seed++);
+        const p = compose(trad, id, this.seed++, { accent });
         this.audH.push(this.eng.play(p, now + 0.7 + k * 3.4, { bus: 'sfx' }));
         end = now + 0.7 + k * 3.4 + p.dur;
       });
     } else {
-      const forms = { english: ['air', 'chant'], scottish: ['air', 'flute', 'chant'], irish: ['flute', 'air', 'chant'], italian: ['chant', 'air'], byzantine: ['chant', 'bowed'] }[trad];
+      const forms = { english: ['air', 'chant'], scottish: ['air', 'flute', 'chant'], irish: ['flute', 'air', 'chant'], italian: accent ? ['chant', 'air'] : ['chant'], byzantine: ['chant', 'bowed'] }[trad];
       this.audForm = this.audForm || {};
       let form;
       if (what === 'peace') { const k = this.audForm[trad] || 0; form = forms[k % forms.length]; this.audForm[trad] = k + 1; }
       if (what === 'chant') form = 'chant';
-      const p = compose(trad, what === 'chant' ? 'peace' : what, this.seed++, { form });
+      const p = compose(trad, what === 'chant' ? 'peace' : what, this.seed++, { form, accent });
       this.heard(trad, p);
       this.audH.push(this.eng.play(p, now + 0.7, { bus: 'music' }));
       end = now + 0.7 + p.dur;
@@ -313,8 +316,8 @@ class Director {
     if (!this.cur && now >= this.next && this.prefs.music) {
       const keep = this.trad === this.wantTrad ? this.keepCentre : undefined;
       this.keepCentre = undefined;
-      this.trad = this.wantTrad; // смена традиции — только на границе пьес (10 §4.3)
-      const piece = compose(this.trad, m, this.seed++, { centre: keep });
+      this.trad = this.wantTrad; this.accent = this.wantAccent; // смена традиции — только на границе пьес (10 §4.3)
+      const piece = compose(this.trad, m, this.seed++, { centre: keep, accent: this.accent });
       this.heard(this.trad, piece);
       const h = this.eng.play(piece, now + 0.15, { bus: 'music' });
       this.cur = { h, mood: m, trad: this.trad, title: piece.meta.title };
@@ -371,10 +374,10 @@ function settingsSection(D, { btn, section, esc }) {
     + `<tr><td>Громкость</td><td><input id="mk-music-vol" type="range" min="0" max="100" step="5" value="${Math.round(p.vol * 100)}" aria-label="Громкость музыки и звуков" style="width:100%"></td></tr>`
     + '</table>'
     + `<p id="mk-music-now" class="note" role="status">${esc(D.nowLine())}</p>`
-    + '<p class="note">Пробная партитура: сочиняется и звучит прямо в игре, по ладам и инструментам эпохи I (867–999) — лира, арфа, хор с органумом, рог. Живые записи придут позже. Звук начинается после касания; когда игра свёрнута, звук на паузе.</p>';
+    + '<p class="note">Пробная партитура: сочиняется и звучит прямо в игре, по ладам и инструментам эпохи I (867–999) — лира, арфа, хор с органумом, рог, колокол. Живые записи придут позже. Звук начинается после касания; когда игра свёрнута, звук на паузе.</p>';
   let body = section('Музыка и звук', html);
   const cur = D.aud ? D.aud.trad : D.lastTried || D.trad;
-  const tr = TRAD_IDS.map((id) => btn(TRADITIONS[id].ru + (id === D.wantTrad ? ' · в партии' : ''), 'music-try', { trad: id, what: 'peace' }, id === cur ? 'primary' : '', TRADITIONS[id].era1)).join('');
+  const tr = TRAD_IDS.map((id) => btn(TRADITIONS[id].ru + (id === D.wantTrad ? ' · в партии' : ''), 'music-try', { trad: id, what: 'peace' }, id === cur ? 'primary' : '', traditionWith(id, id === D.wantTrad ? D.wantAccent : '').era1)).join('');
   const moods = [['peace', 'Мир'], ['chant', 'Хор'], ['tension', 'Напряжение'], ['war', 'Война'], ['battle', 'Битва'], ['death', 'Смерть государя'], ['stingers', 'Знаки событий']];
   const ms = `<div class="grid2">${moods.map(([w, ru]) => btn(ru, 'music-try', { trad: cur, what: w })).join('')}${btn('Стоп', 'music-stop', {}, '', 'вернуться к музыке партии', !D.aud)}</div>`;
   body += section('Послушать традиции', tr + `<p class="note">Состояния традиции «${esc(TRADITIONS[cur].ru)}»:</p>` + ms);

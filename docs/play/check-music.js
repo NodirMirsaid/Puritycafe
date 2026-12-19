@@ -72,17 +72,26 @@ const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
   const what = ['peace', 'tension', 'war', 'battle', 'death', 'event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat'];
   const forms = ['air', 'chant', 'flute', 'bowed'];
   let pieces = 0, snaps = 0, pairs = 0;
+  // варианты: каждая традиция и её акценты (юг Италии — свой список голосов эпохи I, 10 §3.4)
+  const variants = [];
   for (const id of TRAD_IDS) {
-    const T = TRADITIONS[id];
+    variants.push({ id, accent: '', allowed: ALLOWED_ERA1[id] });
+    for (const a of Object.keys(TRADITIONS[id].accents || {})) variants.push({ id, accent: a, allowed: ALLOWED_ERA1[id + '_' + a] });
+  }
+  ok(!ALLOWED_ERA1.italian.includes('horn') && !ALLOWED_ERA1.italian.includes('frame') && !ALLOWED_ERA1.italian.includes('oud'), 'Италия вне юга: ни рога, ни барабана, ни уда в эпохе I (10 §3.4)');
+  ok(!ALLOWED_ERA1.italian_south.includes('horn'), 'юг Италии: рога в эпохе I нет');
+  ok(tr.accentOf('sicilian') === 'south' && tr.accentOf('lombard') === 'south' && tr.accentOf('tuscan') === '' && tr.accentOf('italian') === '', 'акцент «юг»: сицилийцы и лангобарды');
+  for (const { id, accent, allowed } of variants) {
+    const T = tr.traditionWith(id, accent);
     for (let seed = 1; seed <= SEEDS; seed++) {
       for (const w of what) {
-        const list = w === 'peace' ? forms.filter((f) => (f !== 'flute' || T.flute) && (f !== 'bowed' || id === 'byzantine')).map((f) => compose(id, w, seed * 1009 + 7, { form: f })) : [compose(id, w, seed * 1009 + 7)];
+        const list = w === 'peace' ? forms.filter((f) => (f !== 'flute' || T.flute) && (f !== 'bowed' || id === 'byzantine')).map((f) => compose(id, w, seed * 1009 + 7, { form: f, accent })) : [compose(id, w, seed * 1009 + 7, { accent })];
         for (const p of list) {
           pieces++;
-          const tag = id + '/' + w + '/' + p.meta.title + '/#' + seed;
+          const tag = id + (accent ? '(' + accent + ')' : '') + '/' + w + '/' + p.meta.title + '/#' + seed;
           // голоса: только разрешённые эпохе I, ничего из запретов
           for (const v of p.voices) {
-            ok(ALLOWED_ERA1[id].includes(v), tag + ': голос не из эпохи I — ' + v);
+            ok(allowed.includes(v), tag + ': голос не из эпохи I — ' + v);
             ok(!FORBIDDEN.includes(v), tag + ': запрещённый инструмент ' + v);
           }
           // церковь Византии — без инструментов (только хор, исон, симандр — 10 §3.5); орган — нигде
@@ -158,9 +167,13 @@ const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
     await page.goto('http://127.0.0.1:' + srv.address().port + '/play/sw.js');
     const jobs = [
       ...TRAD_IDS.map((t) => ({ name: 'trad-' + t, items: [{ trad: t, what: 'peace', seed: 101, form: t === 'italian' || t === 'byzantine' ? 'chant' : 'air' }], sec: 30 })),
-      ...TRAD_IDS.map((t) => ({ name: 'trad-' + t + '-2', items: [{ trad: t, what: 'peace', seed: 202, form: { english: 'chant', scottish: 'flute', irish: 'flute', italian: 'air', byzantine: 'bowed' }[t] }], sec: 30 })),
+      ...TRAD_IDS.map((t) => ({ name: 'trad-' + t + '-2', items: [{ trad: t, what: 'peace', seed: 202, form: { english: 'chant', scottish: 'flute', irish: 'flute', italian: 'air', byzantine: 'bowed' }[t], accent: t === 'italian' ? 'south' : '' }], sec: 30 })),
       ...['peace', 'tension', 'war', 'battle', 'death'].map((s) => ({ name: 'state-english-' + s, items: [{ trad: 'english', what: s, seed: 505 }], sec: 30 })),
       ...['scottish', 'irish', 'italian', 'byzantine'].map((t) => ({ name: 'state-' + t + '-war', items: [{ trad: t, what: 'war', seed: 606 }], sec: 30 })),
+      { name: 'state-italian-south-war', items: [{ trad: 'italian', what: 'war', seed: 606, accent: 'south' }], sec: 30 },
+      { name: 'state-italian-battle', items: [{ trad: 'italian', what: 'battle', seed: 707 }], sec: 30 },
+      ...['irish', 'italian'].map((t) => ({ name: 'state-' + t + '-death', items: [{ trad: t, what: 'death', seed: 505 }], sec: 30 })),
+      { name: 'stingers-italian', items: ['event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat'].map((w, k) => ({ trad: 'italian', what: w, seed: 9, at: 0.2 + k * 3.6, bus: 'sfx' })), sec: 30 },
       { name: 'stingers-english', items: ['event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat'].map((w, k) => ({ trad: 'english', what: w, seed: 9, at: 0.2 + k * 3.6, bus: 'sfx' })), sec: 30 },
     ];
     const rows = [];
@@ -168,7 +181,7 @@ const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
       const r = await page.evaluate(async (job) => {
         const T = await import('/play/js/music/traditions.js');
         const E = await import('/play/js/music/engine.js');
-        const items = job.items.map((it) => ({ piece: T.compose(it.trad, it.what, it.seed, { form: it.form }), at: it.at || 0.05, bus: it.bus }));
+        const items = job.items.map((it) => ({ piece: T.compose(it.trad, it.what, it.seed, { form: it.form, accent: it.accent }), at: it.at || 0.05, bus: it.bus }));
         const t0 = performance.now();
         const { buf, stats } = await E.renderOffline(OfflineAudioContext, items, job.sec, 44100);
         const lv = E.levels(buf);
