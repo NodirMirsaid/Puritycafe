@@ -603,7 +603,9 @@ namespace MK.Sim.War
             var drop = new List<ArmyId>();
             foreach (ArmyId a in world.Armies)
             {
-                if (!world.Wars.IsAtWar(world.Armies.Get(a).Owner) && !world.Wars.Ext.IsAutonomous(a))
+                // 19 §4.6: a king's household and a «Стража края» stand in peace too; any peace in the world used to send them home
+                ArmyFlags standing = world.Armies.Get(a).Flags & (ArmyFlags.Household | ArmyFlags.Guard);
+                if (!world.Wars.IsAtWar(world.Armies.Get(a).Owner) && !world.Wars.Ext.IsAutonomous(a) && standing == 0)
                 {
                     drop.Add(a);
                 }

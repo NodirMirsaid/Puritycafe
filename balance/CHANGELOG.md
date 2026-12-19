@@ -240,3 +240,8 @@
   - `synthetic_seed42_10y.txt`, финал `0x602C6537D03CF065` → `0x885B7984F1B68AC6`;
   - `bi867_seed42_10y.txt`: день 0 `0x3290D4BD2DE8C218` → `0xEBA8B23AC9E0E7EE`, финал `0x3557308A4B7A2548` → `0x24F172F8DDEBE70F`;
   - `docs/prototype/data/bi-867.json` и `bi-1066.json` пересобраны (`mk-export`).
+
+## layout 12: двор стоит и в мире (19 §4.6, интеграция «Ратного стола»)
+
+- **`WarDiplomacy.DisbandIdleArmies`** больше не распускает постоянные войска — двор короля (`Household`) и «Стражу края» (`Guard`). Раньше любой мир где угодно в мире отправлял их по домам: в игре двор Этельреда исчезал с карты 1 июня 867 без вести. Тест `HouseholdPeaceTests`.
+- **Golden** (раскладка остаётся **v12**): `bi867_seed42_10y.txt` день 0 `0xEBA8B23AC9E0E7EE` (без изменений), финал `0x24F172F8DDEBE70F` → `0xB99553ED4DB698E3`; synthetic и `WorldHashTests` без изменений; `docs/prototype/data/bi-867.json` и `bi-1066.json` пересобраны (`mk-export`).
