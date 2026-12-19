@@ -6,6 +6,13 @@ import { mountMap, REALM_COLORS } from '../map/index.js';
 import { drawBanner, drawArmyDot, drawPin, drawBattleSeal, drawStackChip, drawArmy } from '../map/glyphs.js';
 import { REL, KIND, thousands } from './war/contract.js';
 import { REL_EDGE, armyVisible, fogOf } from './war/relations.js';
+
+// Подпись печати битвы: место из названия хоста («Битва — Линкольн: A — B» → «Битва — Линкольн»), без скобок;
+// стороны видны цветами половин печати, чья война — второй строкой. Полное название — в листе битвы.
+const sealLabel = (b, mine) => {
+  const t = String(b.title || '').split(':')[0].replace(/\s*\([^)]*\)/g, '').trim();
+  return t || (mine ? 'Битва' : 'Чужая битва');
+};
 import { portrait } from './art.js';
 
 const SUPPLY = { green: '#4E7A3A', yellow: '#B8862B', red: '#A8321F' };
@@ -725,7 +732,7 @@ export class MapView {
     }
     // печати битв
     for (const b of (w && w.battles) || []) {
-      if (!b.mine && fogOf(RL, b.county) === 'unknown') continue;
+      if (!b.mine && b.war !== 'mine' && fogOf(RL, b.county) === 'unknown') continue;
       const p = S(b.county); if (!p) continue;
       const here = placed.some((it) => !it.chip && Math.hypot(it.ax - p[0], it.ay - p[1]) < 4);
       let x = p[0], y = here ? p[1] - 124 : p[1] - 30;
@@ -737,11 +744,12 @@ export class MapView {
         if (c) { g.save(); g.strokeStyle = 'rgba(30,22,16,0.5)'; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(x + c[0], y + c[1] + 20); g.stroke(); g.restore(); x += c[0]; y += c[1]; }
       }
       const att = REL[(b.att && b.att.rel) || 'mine'] || REL.mine, def = REL[(b.def && b.def.rel) || 'enemy'] || REL.enemy;
-      // чья битва: наша — алая печать, чужая — серая с подписью «Чужая битва» (или название от хоста)
-      const mineB = b.mine !== false;
+      // чья битва: наша — алая печать «наша война», чужая — серая «не наша»; место — из названия от хоста
+      // хост: war — чьей войны битва (наша война, даже если наших людей в сече нет); mine — наши люди в сече
+      const mineB = b.war === 'mine' || b.war === 'others' ? b.war === 'mine' : b.mine !== false;
       const round = b.roundRu || (b.phased ? 'Сеча' : 'итог');
       const r = drawBattleSeal(g, x, y, { phased: b.phased, mine: mineB, pulse: still ? 0.7 : 0.5 + 0.5 * Math.sin(sec * Math.PI), attColor: att.fill, attEdge: att.edge, defColor: def.fill, defEdge: def.edge,
-        label: b.title || (mineB ? 'Битва' : 'Чужая битва'), sub: (mineB ? '' : 'не наша · ') + round });
+        label: sealLabel(b, mineB), sub: (mineB ? 'наша война · ' : 'не наша · ') + round });
       this.sealHits.push({ ...r, b });
     }
     // булавки двора: правитель и наследник не при войске

@@ -84,10 +84,10 @@ export const WHOIS_ACT = {
       </ul>
       <ul class="lg lg--war">
         <li class="lg__row"><span class="lg__hatch lg__hatch--mine"></span>${SWORDS('#A3201B', 18)}<span><b>Наша война</b> <small>— алая штриховка земли, алая печать битвы, алые клинки на стяге</small></span></li>
-        <li class="lg__row"><span class="lg__hatch lg__hatch--others"></span>${SWORDS('#6E5A44', 18)}<span><b>Чужая война</b> <small>— воюют не с нами: бурая штриховка, серая печать «Чужая битва», бурые клинки на стяге</small></span></li>
+        <li class="lg__row"><span class="lg__hatch lg__hatch--others"></span>${SWORDS('#6E5A44', 18)}<span><b>Чужая война</b> <small>— воюют не с нами: бурая штриховка, серая печать битвы с подписью «не наша», бурые клинки на стяге</small></span></li>
       </ul>
       <ul class="lg lg--fog">
-        <li class="lg__row"><span class="lg__fog lg__fog--heard"></span><span><b>Слыхали</b> <small>— земля бледнее: знаем по вестям, чужих войск не видно</small></span></li>
+        <li class="lg__row"><span class="lg__fog lg__fog--heard"></span><span><b>Слыхали</b> <small>— земля бледнее: знаем по вестям, чужие войска — лишь на глаз «≈»</small></span></li>
         <li class="lg__row"><span class="lg__fog lg__fog--unknown"></span><span><b>Неведомо</b> <small>— карандашная штриховка: туда не ходили, вестей нет</small></span></li>
       </ul>
       ${fogOn ? '' : '<p class="mkpop__note">Туман войны в этой сборке летописи не приходит — карта открыта целиком.</p>'}`);

@@ -32,7 +32,7 @@ export function relationsOf(st, stat) {
 
   // державы: из контракта или из владельцев графств
   const realms = new Map();
-  for (const r of m.realms || []) if (r && r.key) realms.set(r.key, { key: r.key, name: r.name || clean(names[r.key]) || r.key, rel: RELS.has(r.rel) ? r.rel : null, atWar: !!r.atWar, wars: r.wars || [], capital: r.capital || null, host: false });
+  for (const r of m.realms || []) if (r && r.key) realms.set(r.key, { key: r.key, name: r.name || clean(names[r.key]) || r.key, rel: r.threat && r.rel !== 'enemy' ? 'threat' : RELS.has(r.rel) ? r.rel : null, threat: !!r.threat, atWar: !!r.atWar, wars: r.wars || [], capital: r.capital || null, host: false });
   for (const c of counties) if (c.realm && !realms.has(c.realm)) realms.set(c.realm, { key: c.realm, name: clean(names[c.realm]) || c.realm, rel: null, atWar: false, wars: [], capital: null, derived: true });
   const realmName = (k) => {
     if (!k) return '—';
@@ -99,7 +99,9 @@ export function relationsOf(st, stat) {
   const front = new Map(wars.map((w) => [w.id, new Set(w.front || [])]));
   let anyFog = false;
   for (const c of counties) {
-    const rel = RELS.has(c.rel) ? c.rel : c.mine ? 'mine' : relOfRealm(c.realm);
+    // хост пишет графству отношение державы (mine/ally/enemy/neutral), угрозу — флагом державы (realms[].threat)
+    let rel = RELS.has(c.rel) ? c.rel : c.mine ? 'mine' : relOfRealm(c.realm);
+    if (rel === 'neutral' && relOfRealm(c.realm) === 'threat') rel = 'threat';
     const fog = FOGS.has(c.fog) ? c.fog : null;
     if (fog) anyFog = true;
     out.set(c.id, { rel, war: c.war === 'mine' || c.war === 'others' ? c.war : null, fog, realm: c.realm, siege: c.siege || null });
