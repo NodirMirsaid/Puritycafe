@@ -571,7 +571,7 @@ export class MapView {
         realm: a.realm && a.rel !== 'mine' ? realmColor(a.realm) : null,
         selected: a.id === this.selArmy || a.id === hl, pulse: a.near ? pulse : 0,
         ring: a.rel === 'mine' ? '#E0B12E' : '#F4ECD8',
-        plateDy: it.row ? 22 : 0, plateMax: it.fan ? it.plateMax : null,
+        plateDy: it.row ? 24 : 0, plateMax: it.fan ? it.plateMax : null,
       });
       this.armyHits.push({ id: a.id, rel: a.rel, x: r.x, y: r.y, w: r.w, h: r.h, fx: it.x, fy: it.y, label: a.label, plateH: r.plate.h, plateFont: a.rel === 'mine' ? 13 : 12 });
     }
