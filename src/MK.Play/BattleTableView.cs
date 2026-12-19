@@ -60,14 +60,16 @@ namespace MK.Play
 
                 o.End();
 
-                // The hand, the base card and the bands — while the battle is open.
+                // The hand, the base card and the bands — while the battle is open. The chance now is computed once per battle
+                // on the setup already built (R10), not once per card.
+                Fx nowAtt = DiceBattle.Odds(s, st, true, 0, DiceBattle.NoCard);
                 o.Key("hand").Arr();
                 if (!st.Decided)
                 {
                     int n = ext!.Hand(w, b.Id, st.Round, att, hand);
                     for (int k = 0; k < n; k++)
                     {
-                        WriteHandCard(o, s, ext, b.Id, att, hand[k]);
+                        WriteHandCard(o, s, st, nowAtt, att, hand[k]);
                     }
                 }
 
@@ -76,7 +78,7 @@ namespace MK.Play
                 o.Key("base");
                 if (!st.Decided && hold >= 0)
                 {
-                    WriteHandCard(o, s, ext!, b.Id, att, hold);
+                    WriteHandCard(o, s, st, nowAtt, att, hold);
                 }
                 else
                 {
@@ -89,7 +91,7 @@ namespace MK.Play
                 o.Key("enemyCard").Obj().Prop("known", fc != null).Prop("stance", fc != null && fc.Stance != CardStance.None ? DiceBattle.StanceId(fc.Stance) : null)
                     .Prop("id", fc?.Id).Prop("nameRu", fc?.NameRu).Prop("stanceRu", fc != null && fc.Stance != CardStance.None ? DiceBattle.StanceRu(fc.Stance) : null).End();
                 o.Prop("canRetreat", !st.Decided && st.Round >= 1);
-                Fx p = DiceBattle.Odds(s, st, true, 0, DiceBattle.NoCard);
+                Fx p = nowAtt;
                 Fx lo = DiceBattle.Odds(s, st, att, -1, DiceBattle.NoCard);
                 Fx hi = DiceBattle.Odds(s, st, att, 1, DiceBattle.NoCard);
                 Fx ours = att ? p : Fx.One - p;
@@ -121,12 +123,13 @@ namespace MK.Play
             o.Key("terrain").Obj().Prop("id", t >= 0 && t < TerrainIds.Length ? TerrainIds[t] : "plain").Prop("ru", t >= 0 && t < TerrainNamesRu.Length ? TerrainNamesRu[t] : "равнина").End();
         }
 
-        private void WriteHandCard(JsonOut o, BattleSetup s, WarExt ext, int battle, bool att, int index)
+        // The same numbers as WarExt.CardPreview and PhasedChance, on the setup the view already holds.
+        private void WriteHandCard(JsonOut o, BattleSetup s, in DiceState st, Fx nowAtt, bool att, int index)
         {
             BattleCardDef c = s.Rules.Attacks.Cards[index];
-            Fx pv = ext.CardPreview(World, battle, att, (sbyte)index);
-            Fx now = ext.PhasedChance(World, battle);
-            int gain = pv < Fx.Zero || now < Fx.Zero ? 0 : Pct(pv) - Pct(att ? now : Fx.One - now);
+            Fx pa = DiceBattle.Odds(s, st, att, 0, (sbyte)index);
+            Fx pv = att ? pa : Fx.One - pa;
+            int gain = Pct(pv) - Pct(att ? nowAtt : Fx.One - nowAtt);
             o.Obj().Prop("id", c.Id).Prop("index", index).Prop("nameRu", c.NameRu).Prop("stance", DiceBattle.StanceId(c.Stance)).Prop("stanceRu", c.Stance == CardStance.None ? null : DiceBattle.StanceRu(c.Stance))
                 .Prop("textRu", c.TextRu).Prop("condRu", c.CondRu).Prop("hintRu", c.HintRu).Prop("ok", true).Prop("src", c.Src).Prop("rel", c.Rel)
                 .Prop("from", GrantedBy(s.Side(att), c.Id)).Prop("value", gain);
