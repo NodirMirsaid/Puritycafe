@@ -23,20 +23,76 @@ namespace MK.Play
             ["to_ships"] = "К кораблям",
         };
 
+        // Shires of 867 that the county name carries in brackets: the fyrd fought by shire (ASC 860: «Осрик с Хэмпширом,
+        // Этельвульф с Беркширом», A), so the card names the shire, «Фирд (Хэмпшир)», until the content has `shire_ru_gen`.
+        private static readonly HashSet<string> Shires = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Хэмпшир", "Уилтшир", "Дорсет", "Сомерсет", "Девон", "Беркшир", "Сассекс и Суррей", "Кент", "Норфолк", "Суффолк",
+        };
+
+        // Sees of 867 by county (HBC 1986, A/B; Keynes 1994): the church card is «Люди епископа» only where there was a bishop.
+        // Wessex had two sees, Winchester and Sherborne; Wells, Crediton and Ramsbury come c. 909. Elsewhere the temple holdings
+        // are minsters: «Люди обители (Малмсбери)».
+        private static readonly Dictionary<string, string> Sees = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["cty.winchester"] = "Люди епископа (Винчестер)",
+            ["cty.dorchester"] = "Люди епископа (Шерборн)",
+            ["cty.chichester"] = "Люди епископа (Селси)",
+            ["cty.canterbury"] = "Люди архиепископа (Кентербери)",
+            ["cty.london"] = "Люди епископа (Лондон)",
+            ["cty.essex"] = "Люди епископа (Лондон)",
+            ["cty.tamworth"] = "Люди епископа (Личфилд)",
+            ["cty.worcester"] = "Люди епископа (Вустер)",
+            ["cty.hereford"] = "Люди епископа (Херефорд)",
+            ["cty.leicester"] = "Люди епископа (Лестер)",
+            ["cty.lincoln"] = "Люди епископа (Линдси)",
+            ["cty.york"] = "Люди архиепископа (Йорк)",
+            ["cty.bamburgh"] = "Люди епископа (Линдисфарн)",
+            ["cty.thetford"] = "Люди епископа (Элмхем)",
+            ["cty.dunwich"] = "Люди епископа (Данвич)",
+        };
+
+        // The minster that gives the church levy of a county without a see (content/bi-867/holdings.yaml).
+        private static readonly Dictionary<string, string> Minsters = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["cty.wilton"] = "Малмсбери",
+            ["cty.somerton"] = "Гластонбери",
+            ["cty.exeter"] = "Кредитон",
+        };
+
         /// <summary>
-        /// Russian name of a card (19 §4.3): the kind's template with its shire («Фирд (Рединг)» while the content has no
+        /// Russian name of a card (19 §4.3): the kind's template with its shire («Фирд (Хэмпшир)» while the content has no
         /// genitive of the shire), the leader («Ближняя дружина Ивара» → name without declension), the court and the realm.
+        /// A card merged from several shires is «Сводный фирд».
         /// </summary>
         internal string UnitName(in ArmyUnitRow u, UnitKindDef d, CharacterId owner)
         {
             string name = d.NameRu;
-            string shire = u.Origin.IsNone ? "края" : "(" + ShortCounty(CountyName(u.Origin)) + ")";
             if (name.IndexOf('{') < 0)
             {
                 return name;
             }
 
-            name = name.Replace("{shire}", shire).Replace("{see}", shire).Replace("{town}", shire);
+            if (u.Origin.IsNone && (name.Contains("{shire}", StringComparison.Ordinal) || name.Contains("{see}", StringComparison.Ordinal) || name.Contains("{town}", StringComparison.Ordinal)))
+            {
+                return d.Id == "u.fyrd" ? "Сводный фирд" : d.Id == "u.church" ? "Люди церкви (сводные)"
+                    : name.Replace("{shire}", d.Id == "u.celt_levy" ? "(сводное)" : d.Id == "u.landfyrd" ? "(сводный)" : "(сводные)")
+                        .Replace("{town}", "(сводные)").Trim();
+            }
+
+            if (name.Contains("{see}", StringComparison.Ordinal))
+            {
+                string key = CountyKey(u.Origin);
+                if (Sees.TryGetValue(key, out string? see))
+                {
+                    return see;
+                }
+
+                return "Люди обители (" + (Minsters.TryGetValue(key, out string? m) ? m : ShortCounty(CountyName(u.Origin))) + ")";
+            }
+
+            string shire = "(" + ShireOf(CountyName(u.Origin)) + ")";
+            name = name.Replace("{shire}", shire).Replace("{town}", "(" + ShortCounty(CountyName(u.Origin)) + ")");
             name = name.Replace("{leader}", u.Leader.IsNone ? string.Empty : NameGen(u.Leader));
             name = name.Replace("{realm}", World.Characters.Contains(owner) ? "(" + ShortCounty(RealmName(owner)) + ")" : string.Empty);
             if (name.Contains("{court}", StringComparison.Ordinal))
@@ -48,11 +104,27 @@ namespace MK.Play
             return name.Trim();
         }
 
-        // «Винчестер (Хэмпшир)» → «Винчестер»: the card already puts the place in brackets, «Фирд (Винчестер)».
+        // «Винчестер (Хэмпшир)» → «Винчестер»: the card already puts the place in brackets, «Горожане (Винчестер)».
         private static string ShortCounty(string name)
         {
             int k = name.IndexOf(" (", StringComparison.Ordinal);
             return k > 0 ? name.Substring(0, k) : name;
+        }
+
+        // «Винчестер (Хэмпшир)» → «Хэмпшир» (a shire of 867); «Гвент (Монмутшир)» → «Гвент» (a modern county is no shire).
+        private static string ShireOf(string name)
+        {
+            int k = name.IndexOf(" (", StringComparison.Ordinal);
+            if (k > 0 && name.EndsWith(")", StringComparison.Ordinal))
+            {
+                string inner = name.Substring(k + 2, name.Length - k - 3);
+                if (Shires.Contains(inner))
+                {
+                    return inner;
+                }
+            }
+
+            return ShortCounty(name);
         }
 
         private string DeckCardName(string id)
