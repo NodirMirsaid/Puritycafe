@@ -76,60 +76,191 @@ namespace MK.Sim.War
         public string NameRu { get; set; } = string.Empty;
     }
 
-    /// <summary>Condition of a battle card (16 §2.7, 09 B.10).</summary>
-    public enum CardCondition : byte
+    /// <summary>Stance of an action card (19 §5.5): Натиск beats Обход, Обход beats Стена, Стена beats Натиск.</summary>
+    public enum CardStance : byte
     {
-        /// <summary>Always gives <see cref="BattleCardDef.Value"/>.</summary>
+        /// <summary>No stance (outside the triangle).</summary>
         None = 0,
 
-        /// <summary>Levy and foot ≥ threshold share of the side.</summary>
-        Infantry = 1,
+        /// <summary>«Натиск».</summary>
+        Push = 1,
 
-        /// <summary>Cavalry ≥ threshold share.</summary>
-        Cavalry = 2,
+        /// <summary>«Стена».</summary>
+        Wall = 2,
 
-        /// <summary>Archers ≥ threshold share.</summary>
-        Archers = 3,
-
-        /// <summary>Light cavalry ≥ threshold share.</summary>
-        LightCavalry = 4,
-
-        /// <summary>The side defends in a county with a terrain defence bonus.</summary>
-        Terrain = 5,
-
-        /// <summary>The side's commander has martial ≥ threshold.</summary>
-        Martial = 6,
-
-        /// <summary>The side has a knight; value grows with the best prowess.</summary>
-        Knights = 7,
+        /// <summary>«Обход».</summary>
+        Flank = 3,
     }
 
-    /// <summary>A battle card of the phased battle (original names; 16 §2.7).</summary>
+    /// <summary>An action card of the battle table (19 §7). Numbers are [ИГРА]; special effects are coded by <see cref="Id"/>.</summary>
     public sealed class BattleCardDef
     {
-        /// <summary>Stable id (journal value of <c>BattleCard</c>).</summary>
+        /// <summary>Stable id (journal value of <c>BattleCard</c>; ids 1–9 of 16 §2.7 kept).</summary>
         public string Id { get; set; } = string.Empty;
 
         /// <summary>Russian name.</summary>
         public string NameRu { get; set; } = string.Empty;
 
-        /// <summary>One-line Russian hint.</summary>
-        public string HintRu { get; set; } = string.Empty;
+        /// <summary>Russian text of the effect.</summary>
+        public string TextRu { get; set; } = string.Empty;
 
-        /// <summary>Phases the card may be played in (bit 0 clash, 1 melee, 2 pursuit).</summary>
+        /// <summary>Russian text of the condition.</summary>
+        public string CondRu { get; set; } = string.Empty;
+
+        /// <summary>Short source line (19 §7 «Основание»).</summary>
+        public string Src { get; set; } = string.Empty;
+
+        /// <summary>Reliability letter (A/B/C, «-» for a game convention).</summary>
+        public string Rel { get; set; } = string.Empty;
+
+        /// <summary>Hint (legacy views): the effect text.</summary>
+        public string HintRu => TextRu;
+
+        /// <summary>Stance.</summary>
+        public CardStance Stance { get; set; }
+
+        /// <summary>Rounds the card may be played in (bit 0 Сшибка, 1 Сеча, 2 Перелом).</summary>
         public int PhaseMask { get; set; }
 
-        /// <summary>Condition.</summary>
-        public CardCondition Condition { get; set; }
+        /// <summary>Condition id (<c>DiceBattle.CardHolds</c>).</summary>
+        public string Cond { get; set; } = "none";
 
-        /// <summary>Threshold of the condition (share or martial).</summary>
+        /// <summary>Threshold of the condition (share, martial, prowess, men or days).</summary>
         public Fx Threshold { get; set; }
 
-        /// <summary>Advantage when the condition holds (−2…+4).</summary>
-        public int Value { get; set; }
+        /// <summary>Bonus to the roll.</summary>
+        public int Roll { get; set; }
 
-        /// <summary>Advantage when it does not.</summary>
-        public int Fail { get; set; }
+        /// <summary>Sign to the own roll (−1…+1).</summary>
+        public int Sign { get; set; }
+
+        /// <summary>Sign to the enemy's roll (−1…+1).</summary>
+        public int SignEnemy { get; set; }
+
+        /// <summary>Extra damage to the enemy when the round is won.</summary>
+        public int DmgBonus { get; set; }
+
+        /// <summary>Extra damage to self when the round is lost.</summary>
+        public int SelfDmgOnLoss { get; set; }
+
+        /// <summary>Own damage when the round is lost is lower by this much (never below 1).</summary>
+        public int LossReduce { get; set; }
+
+        /// <summary>Morale at once (not above the start).</summary>
+        public int MoraleNow { get; set; }
+
+        /// <summary>Own losses when the battle is lost (1 — unchanged).</summary>
+        public Fx LossMult { get; set; } = Fx.One;
+
+        /// <summary>Bonus to the pursuit when the battle is won.</summary>
+        public int Pursuit { get; set; }
+
+        /// <summary>No pursuit when the battle is lost.</summary>
+        public bool NoPursuit { get; set; }
+
+        /// <summary>What the card cancels (<c>stance_sign</c>, <c>enemy_stance_melee</c>; empty — nothing).</summary>
+        public string Cancels { get; set; } = string.Empty;
+
+        /// <summary>True for the base cards (always in the deck).</summary>
+        public bool IsBase => Cond == "base";
+    }
+
+    /// <summary>A great (historical) battle of 19 §5.11.</summary>
+    public sealed class GreatBattleDef
+    {
+        /// <summary>Id.</summary>
+        public string Id { get; set; } = string.Empty;
+
+        /// <summary>Place id (<c>plc.*</c> or the county).</summary>
+        public string Place { get; set; } = string.Empty;
+
+        /// <summary>County id.</summary>
+        public string County { get; set; } = string.Empty;
+
+        /// <summary>First year of the window.</summary>
+        public int From { get; set; }
+
+        /// <summary>Last year of the window.</summary>
+        public int To { get; set; }
+
+        /// <summary>Kind of the battle: <c>open</c>, <c>camp</c> (the defender in a camp), <c>forage</c> (the enemy pillages), <c>any</c>.</summary>
+        public string When { get; set; } = "any";
+
+        /// <summary>Russian name («Битва при Эшдауне»).</summary>
+        public string NameRu { get; set; } = string.Empty;
+
+        /// <summary>Historical participants (content ids).</summary>
+        public List<string> People { get; } = new List<string>();
+
+        /// <summary>Cards added to both decks.</summary>
+        public List<string> Cards { get; } = new List<string>();
+
+        /// <summary>Cards added to the defender's deck.</summary>
+        public List<string> DefCards { get; } = new List<string>();
+
+        /// <summary>Cards added to the deck of the English (non-host, non-raid) side.</summary>
+        public List<string> EngCards { get; } = new List<string>();
+
+        /// <summary>Cards whose condition is waived here.</summary>
+        public List<string> Free { get; } = new List<string>();
+
+        /// <summary>Reliability of the place.</summary>
+        public string Rel { get; set; } = string.Empty;
+    }
+
+    /// <summary>A card of a commander or noble (19 §8): the ability, the cards he brings, the source.</summary>
+    public sealed class LeaderCardDef
+    {
+        /// <summary>Content id (<c>ch.*</c>).</summary>
+        public string Ch { get; set; } = string.Empty;
+
+        /// <summary>Name on the card.</summary>
+        public string NameRu { get; set; } = string.Empty;
+
+        /// <summary>Ability id.</summary>
+        public string Ability { get; set; } = string.Empty;
+
+        /// <summary>Ability text.</summary>
+        public string AbilityRu { get; set; } = string.Empty;
+
+        /// <summary>Kind of the ability: morale, roll, reroll, allies, raven, doubt, none.</summary>
+        public string Type { get; set; } = "none";
+
+        /// <summary>Value of the ability.</summary>
+        public int V { get; set; }
+
+        /// <summary>Round of a roll bonus (−1 — any).</summary>
+        public int Round { get; set; } = -1;
+
+        /// <summary>County of a roll bonus (empty — any).</summary>
+        public string County { get; set; } = string.Empty;
+
+        /// <summary>Needs this person on the same side (empty — none; for a roll — as the commander).</summary>
+        public string With { get; set; } = string.Empty;
+
+        /// <summary>Group of abilities that do not add up beyond <see cref="Cap"/>.</summary>
+        public string Group { get; set; } = string.Empty;
+
+        /// <summary>Cap of the group.</summary>
+        public int Cap { get; set; }
+
+        /// <summary>The ability works from this year (0 — always).</summary>
+        public int FromYear { get; set; }
+
+        /// <summary>Shown with «?» in the sheet.</summary>
+        public bool Hidden { get; set; }
+
+        /// <summary>Cards he brings into the deck.</summary>
+        public List<string> Grants { get; } = new List<string>();
+
+        /// <summary>Source line.</summary>
+        public string Src { get; set; } = string.Empty;
+
+        /// <summary>Reliability letter.</summary>
+        public string Rel { get; set; } = string.Empty;
+
+        /// <summary>«Как было» — one or two lines.</summary>
+        public string HowRu { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -265,6 +396,88 @@ namespace MK.Sim.War
 
         /// <summary>Card catalogue.</summary>
         public List<BattleCardDef> Cards { get; } = new List<BattleCardDef>();
+
+        /// <summary>Weights of the rounds in the damage (19 §5.4: 1/2/1).</summary>
+        public int[] RoundWeights { get; set; } = { 1, 2, 1 };
+
+        /// <summary>Morale base (19 §5.3).</summary>
+        public int MoraleBase { get; set; } = 6;
+
+        /// <summary>Lowest starting morale.</summary>
+        public int MoraleMin { get; set; } = 2;
+
+        /// <summary>Highest starting morale.</summary>
+        public int MoraleMax { get; set; } = 12;
+
+        /// <summary>A skirmish: both sides below this many men (one round «Сеча»).</summary>
+        public int SkirmishMen { get; set; } = 500;
+
+        /// <summary>«Крупные»: the table opens when both sides have at least this many men.</summary>
+        public int BigMen { get; set; } = 1000;
+
+        /// <summary>Threshold of the pursuit.</summary>
+        public int PursuitThreshold { get; set; } = 12;
+
+        /// <summary>Loser's losses: base.</summary>
+        public Fx LoserLossBase { get; set; } = Fx.FromRatio(20, 100);
+
+        /// <summary>Loser's losses per point of the winner's morale (up to 10).</summary>
+        public Fx LoserLossPerMorale { get; set; } = Fx.FromRatio(2, 100);
+
+        /// <summary>Loser's losses when broken before the third round.</summary>
+        public Fx LoserLossBroken { get; set; } = Fx.FromRatio(5, 100);
+
+        /// <summary>Loser's losses after a pursuit.</summary>
+        public Fx LoserLossPursuit { get; set; } = Fx.FromRatio(10, 100);
+
+        /// <summary>Loser's losses cap.</summary>
+        public Fx LoserLossMax { get; set; } = Fx.FromRatio(60, 100);
+
+        /// <summary>Winner's losses: base.</summary>
+        public Fx WinnerLossBase { get; set; } = Fx.FromRatio(6, 100);
+
+        /// <summary>Winner's losses per round lost.</summary>
+        public Fx WinnerLossPerRound { get; set; } = Fx.FromRatio(2, 100);
+
+        /// <summary>Winner's losses per point of morale lost.</summary>
+        public Fx WinnerLossPerMorale { get; set; } = Fx.FromRatio(1, 100);
+
+        /// <summary>Winner's losses cap.</summary>
+        public Fx WinnerLossMax { get; set; } = Fx.FromRatio(20, 100);
+
+        /// <summary>Great battles (19 §5.11).</summary>
+        public List<GreatBattleDef> Great { get; } = new List<GreatBattleDef>();
+
+        /// <summary>Cards of commanders and nobles (19 §8).</summary>
+        public List<LeaderCardDef> Leaders { get; } = new List<LeaderCardDef>();
+
+        /// <summary>Index of a card by id; −1 when unknown.</summary>
+        public int CardIndex(string id)
+        {
+            for (int i = 0; i < Cards.Count; i++)
+            {
+                if (Cards[i].Id == id)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>The leader card of a content id; null when none.</summary>
+        public LeaderCardDef? Leader(string ch)
+        {
+            for (int i = 0; i < Leaders.Count; i++)
+            {
+                if (Leaders[i].Ch == ch)
+                {
+                    return Leaders[i];
+                }
+            }
+
+            return null;
+        }
 
         // ---- danegeld and «Мир с войском» (16 §2.4)
 

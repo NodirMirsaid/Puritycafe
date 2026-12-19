@@ -56,24 +56,107 @@ river:                                   # 16 §2.2.3
   mouths: cty.london|cty.essex|cty.lincoln|cty.york|cty.somerton|cty.exeter|cty.dorchester|cty.canterbury|cty.ely
   bridges: cty.reading|cty.london|cty.nottingham   # [ИГРА] мосты до линейки «Дороги ≥ 2» потока стройки
 
-battle:                                  # 16 §2.7: фазы во времени, рука из 3 карт или «Автобой»
-  phase_weights: {clash: 0.25, melee: 0.6, pursuit: 0.15}
+battle:                                  # 19 §5 «Ратный стол»: три круга (Сшибка, Сеча, Перелом), к20 + Надбавка, Дух, рука из 3 карт + «Держать строй»
+  phase_weights: {clash: 0.25, melee: 0.6, pursuit: 0.15}   # наследие 16 §2.7 (не используется костями; веса кругов — round_weights)
+  round_weights: {clash: 1, melee: 2, pursuit: 1}           # 19 §5.4: урон = вес × (1 + ⌊|разница| / 5⌋)
   clash_days: 3
-  melee_min_days: 3                      # Сеча = 3 + ⌊6 × (1 − |p − 0,5| × 2)⌋ дней
+  melee_min_days: 3                      # Сеча = 3 + ⌊6 × (1 − 2·|p − 0,5|)⌋ дней (19 §5.7)
   melee_spread_days: 6
-  pursuit_days: 2
-  retreat_losses: 0.10                   # «Отступить» в Сече: +10 % потерь сейчас, без потерь Преследования
+  pursuit_days: 2                        # Перелом — 2 дня
+  retreat_losses: 0.10                   # «Отступить» во 2-м и 3-м круге: немедленное поражение, +10 % потерь, без Погони
   hand_size: 3
-  cards:                                 # карта даёт −2…+4 Преимущества в своей фазе; условия — по составу и месту [ИГРА]
-    - {id: shield_wall, name_ru: "Стена щитов", hint_ru: "Пешие сомкнули щиты", phases: clash|melee, cond: infantry, threshold: 0.6, value: 3, fail: -1}
-    - {id: horse_charge, name_ru: "Удар конницы", hint_ru: "Всадники бьют во фланг", phases: clash, cond: cavalry, threshold: 0.15, value: 4, fail: -2}
-    - {id: arrow_rain, name_ru: "Ливень стрел", hint_ru: "Стрелки бьют до сшибки", phases: clash, cond: archers, threshold: 0.1, value: 2, fail: 0}
-    - {id: slope, name_ru: "Склон за нами", hint_ru: "Держим высоту или лес", phases: clash|melee, cond: terrain, threshold: 0, value: 3, fail: 0}
-    - {id: feigned_flight, name_ru: "Ложное бегство", hint_ru: "Нужен опытный полководец", phases: melee, cond: martial, threshold: 12, value: 4, fail: -2}
-    - {id: hold_line, name_ru: "Держать строй", hint_ru: "Надёжно, без риска", phases: clash|melee|pursuit, cond: none, threshold: 0, value: 2, fail: 2}
-    - {id: champion, name_ru: "Поединок витязей", hint_ru: "Лучший витязь выходит вперёд", phases: melee, cond: knights, threshold: 0, value: 1, fail: 0}
-    - {id: run_down, name_ru: "Гнать до леса", hint_ru: "Лёгкая конница добивает бегущих", phases: pursuit, cond: light_cavalry, threshold: 0.1, value: 3, fail: 1}
-    - {id: rally, name_ru: "Собрать бегущих", hint_ru: "Сохранить людей", phases: pursuit, cond: none, threshold: 0, value: 2, fail: 2}
+  morale_base: 6                         # 19 §5.3: Дух_нач = 6 + …, итог 2…12
+  morale_min: 2
+  morale_max: 12
+  skirmish_men: 500                      # 19 §5.1: стычка — обе стороны < 500 людей (один круг «Сеча», вес 2)
+  big_men: 1000                          # «Крупные»: стол открывается, если у обеих сторон ≥ 1 000 людей
+  pursuit_threshold: 12                  # 19 §5.8: к20 + подвижность + ⌊Числом/2⌋ + карта против 12
+  loser_loss_base: 0.20                  # 19 §5.8: проигравший 0,20 + 0,02 × min(10, Дух победителя) (+0,05 слом до Перелома, +0,10 Погоня) ≤ 0,60
+  loser_loss_per_morale: 0.02
+  loser_loss_broken: 0.05
+  loser_loss_pursuit: 0.10
+  loser_loss_max: 0.60
+  winner_loss_base: 0.06                 # победитель 0,06 + 0,02 × проигранных кругов + 0,01 × потерянного Духа ≤ 0,20
+  winner_loss_per_round: 0.02
+  winner_loss_per_morale: 0.01
+  winner_loss_max: 0.20
+  # Карты действия 19 §7. Стойка: push «Натиск», wall «Стена», flank «Обход», none. Круги: clash (Сшибка), melee (Сеча),
+  # pursuit (Перелом). Условие cond — правило кода (DiceBattle.CardHolds). Числа [ИГРА]. Id 1–9 — прежние id 16 §2.7.
+  # roll — к броску; sign / sign_enemy — знак себе / врагу; dmg_bonus — урон врагу сверх формулы при выигранном круге;
+  # self_dmg_on_loss — ещё себе при проигранном круге; loss_reduce — урон себе меньше на N (не меньше 1); morale_now — Дух сразу;
+  # loss_mult — свои потери при проигранном бое; pursuit — к Погоне при выигранном бое; no_pursuit — при проигранном Погони нет.
+  cards:
+    - {id: hold_line, name_ru: "Держать строй", stance: wall, phases: clash|melee|pursuit, cond: none, roll: 1, loss_reduce: 1, text_ru: "+1; при проигрыше круга урон −1", cond_ru: "всегда", src: "[ИГРА]", rel: "-"}
+    - {id: shield_wall, name_ru: "Стена щитов", stance: wall, phases: clash|melee, cond: shield_wall, threshold: 0.6, roll: 3, text_ru: "+3 к броску", cond_ru: "≥ 60 % людей в картах со «Стеной щитов»", src: "Ассер гл. 39, 56 (testudo) [проверить]", rel: A}
+    - {id: slope, name_ru: "Склон за нами", stance: wall, phases: clash|melee, cond: slope, sign: 1, text_ru: "благой знак", cond_ru: "оборона на холмах или горах (или «Свои склоны»)", src: "Ассер гл. 38–39: даны держали высоту при Эшдауне", rel: A}
+    - {id: arrow_rain, name_ru: "Ливень стрел", stance: flank, phases: clash, cond: archers, roll: 2, dmg_bonus: 1, text_ru: "+2; если круг выигран, врагу ещё −1 Дух", cond_ru: "карта лучников или стрелков", src: "[ИГРА]; лук в источниках IX в. редок", rel: B}
+    - {id: feigned_flight, name_ru: "Ложное бегство", stance: flank, phases: melee, cond: martial, threshold: 12, roll: 4, self_dmg_on_loss: 2, text_ru: "+4; если круг проигран, себе ещё −2 Духа", cond_ru: "Воинское полководца ≥ 12", src: "[ИГРА]; для Англии IX в. в летописях не названо", rel: "-"}
+    - {id: champion, name_ru: "Поединок витязей", stance: push, phases: melee, cond: champion, threshold: 10, text_ru: "поединок: к20 + ⌊Удаль/2⌋; победитель снимает врагу 2 Духа; затем бросок +0", cond_ru: "знать с Удалью ≥ 10", src: "[ИГРА]; при Эшдауне пали 5 ярлов — ASC 871", rel: A}
+    - {id: run_down, name_ru: "Гнать до стана", stance: push, phases: pursuit, cond: run_down, threshold: 0.2, roll: 1, pursuit: 4, text_ru: "+1; если бой выигран, Погоня +4", cond_ru: "≥ 20 % людей с «Конным ходом» или двор, тэны, ближняя дружина", src: "Эдингтон: гнали до укрепления — ASC 878", rel: A}
+    - {id: rally, name_ru: "Собраться у стяга", stance: wall, phases: pursuit, cond: none, morale_now: 2, loss_mult: 0.8, text_ru: "+2 Духа сразу (не выше начального); если бой проигран, потери ×0,8", cond_ru: "всегда в Переломе", src: "[ИГРА]", rel: "-"}
+    - {id: horse_charge, name_ru: "Удар конницы", stance: push, phases: clash, cond: cavalry, threshold: 0.15, roll: 4, self_dmg_on_loss: 2, text_ru: "+4; если круг проигран, себе −2", cond_ru: "конница ≥ 15 % (в Британии до 1000 не выдаётся)", src: "14 §6.1", rel: "-"}
+    - {id: base_push, name_ru: "Навалиться", stance: push, phases: clash|melee|pursuit, cond: base, roll: 1, text_ru: "+1 к броску", cond_ru: "база", src: "[ИГРА]", rel: "-"}
+    - {id: base_flank, name_ru: "Обойти краем", stance: flank, phases: clash|melee, cond: base, roll: 1, text_ru: "+1 к броску", cond_ru: "база", src: "[ИГРА]", rel: "-"}
+    - {id: uphill, name_ru: "Вверх по склону", stance: push, phases: clash, cond: uphill, roll: 2, text_ru: "+2; снимает у обороны Местность и «Склон за нами» в этом круге", cond_ru: "нападение на холм; в войске Альфред или полководец «Храбрый»", src: "Ассер гл. 38: Альфред первым повёл вверх «как вепрь»", rel: A}
+    - {id: two_divisions, name_ru: "Двумя полками", stance: flank, phases: clash|melee, cond: two_divisions, threshold: 1500, roll: 1, dmg_bonus: 1, text_ru: "+1; если круг выигран, урон +1", cond_ru: "≥ 1 500 людей и ≥ 2 вождя", src: "ASC 871; Ассер гл. 37: полк королей и полк ярлов", rel: A}
+    - {id: sortie, name_ru: "Вылазка изо всех ворот", stance: push, phases: clash, cond: sortie, roll: 2, sign: 1, self_dmg_on_loss: 1, text_ru: "+2 и благой знак; если круг проигран, себе ещё −1", cond_ru: "оборона в стане или крепости", src: "Ассер гл. 36: Рединг 871, вырвались изо всех ворот", rel: A}
+    - {id: rampart, name_ru: "Вал между реками", stance: wall, phases: clash|melee|pursuit, cond: rampart, roll: 2, cancels: stance_sign, text_ru: "+2; стойка врага против вала не даёт благого знака", cond_ru: "оборона в укреплённом стане у реки", src: "Ассер гл. 35: вал между Темзой и Кеннетом", rel: A}
+    - {id: hold_field, name_ru: "Удержать место сечи", stance: wall, phases: pursuit, cond: none, roll: 1, text_ru: "+1; равенство Духа в конце — ваше", cond_ru: "всегда в Переломе", src: "ASC 871: «за данами осталось место сечи»", rel: A}
+    - {id: lid_charge, name_ru: "Натиск дружины", stance: push, phases: clash|melee, cond: retinue, roll: 2, text_ru: "+2; при 1 на кости вожак дружины бросает судьбу (≤ 4 ранен)", cond_ru: "карта двора или ближней дружины", src: "[ИГРА]", rel: "-"}
+    - {id: crews_landing, name_ru: "С кораблей на берег", stance: push, phases: clash, cond: crews, roll: 2, text_ru: "+2 к броску", cond_ru: "корабельные дружины; приречное или приморское графство", src: "войско приходит морем — ASC 865–878", rel: A}
+    - {id: royal_banner, name_ru: "Королевский стяг", stance: push, phases: clash|melee, cond: ruler, roll: 2, morale_now: 1, text_ru: "+2 и +1 Дух; при 1 на кости правитель бросает судьбу (≤ 4 ранен)", cond_ru: "правитель в войске", src: "[ИГРА]", rel: "-"}
+    - {id: await_mass, name_ru: "Дождаться конца мессы", stance: none, phases: clash, cond: await_mass, roll: -2, morale_now: 2, cancels: enemy_stance_melee, text_ru: "−2 к броску; +2 Духа, и в Сече у врага нет благого знака от стойки", cond_ru: "в войске Этельред I или набожный полководец", src: "Ассер гл. 37–38; ASC 871", rel: A}
+    - {id: blessing, name_ru: "Благословение епископа", stance: none, phases: melee, cond: bishop, roll: 1, morale_now: 1, text_ru: "+1 и +1 Дух; раз за бой перебросить свою 1", cond_ru: "епископ в знати", src: "ASC 871: Хеахмунд пал при Меретуне", rel: A}
+    - {id: forage_catch, name_ru: "Перехват фуражиров", stance: push, phases: clash, cond: forage, roll: 3, sign_enemy: -1, text_ru: "+3, врагу дурной знак", cond_ru: "враг — набег или фуражиры за грабежом", src: "Энглфилд 871 — ASC; Ассер гл. 35", rel: A}
+    - {id: fen_ambush, name_ru: "Засада из болот", stance: flank, phases: clash, cond: fen, roll: 3, text_ru: "+3 к броску", cond_ru: "болотное графство; оборона или вылазка", src: "Этелни 878 — ASC; Ассер гл. 53, 55", rel: A}
+    - {id: ambush, name_ru: "Засека в лесу", stance: flank, phases: clash, cond: forest_def, roll: 3, text_ru: "+3 к броску", cond_ru: "оборона в лесу", src: "[ИГРА] от местности", rel: "-"}
+    - {id: dawn_sortie, name_ru: "Вылазка на рассвете", stance: push, phases: clash, cond: dawn_sortie, threshold: 10, sign: 1, sign_enemy: -1, text_ru: "благой знак себе, дурной врагу", cond_ru: "осаждённые ≥ 10 дней выходят в бой", src: "Ассер гл. 54: Кюнвит 878; имя Одды — Этельверд (B)", rel: A}
+    - {id: night_slip, name_ru: "Ночной уход", stance: flank, phases: pursuit, cond: night_slip, threshold: 10, text_ru: "если бой проигран: к20 + ⌊Воинское/3⌋ ≥ 12 — Погони нет", cond_ru: "Воинское ≥ 10 или Гутрум", src: "ASC 876, 878: Уэрем → Эксетер ночью", rel: A}
+    - {id: fen_refuge, name_ru: "Укрытие в топях", stance: flank, phases: pursuit, cond: fen_refuge, no_pursuit: 1, text_ru: "если бой проигран: Погони нет", cond_ru: "болотное графство или сосед болот", src: "Этелни 878 — ASC; Ассер гл. 53", rel: A}
+    - {id: to_ships, name_ru: "К кораблям", stance: flank, phases: pursuit, cond: to_ships, no_pursuit: 1, loss_mult: 0.7, text_ru: "если бой проигран: потери ×0,7, Погони нет", cond_ru: "свойство «Корабли» и судоходная река", src: "[ИГРА]", rel: "-"}
+  # Великие битвы 19 §5.11: место ±2 года и хотя бы один участник из списка. when — open (поле), camp (оборона в стане), forage (враг грабит).
+  great:
+    - {id: ashdown, place: plc.ashdown, county: cty.reading, from: 869, to: 873, when: open, name_ru: "Битва при Эшдауне", people: "ch.aethelred_i|ch.alfred|ch.halfdan|ch.bagsecg", cards: "two_divisions|await_mass", free: two_divisions, rel: C}
+    - {id: reading, place: cty.reading, county: cty.reading, from: 869, to: 873, when: camp, name_ru: "Битва у Рединга", people: "ch.aethelred_i|ch.alfred|ch.halfdan|ch.bagsecg|ch.aethelwulf_brk", def_cards: "sortie|rampart", rel: A}
+    - {id: englefield, place: plc.englefield, county: cty.reading, from: 869, to: 873, when: forage, name_ru: "Битва при Энглфилде", people: "ch.aethelwulf_brk", eng_cards: forage_catch, rel: B}
+    - {id: basing, place: plc.basing, county: cty.winchester, from: 869, to: 873, when: any, name_ru: "Битва при Бейсинге", people: "ch.aethelred_i|ch.alfred|ch.halfdan|ch.bagsecg", cards: hold_field, rel: A}
+    - {id: edington, place: plc.edington, county: cty.wilton, from: 876, to: 880, when: any, name_ru: "Битва при Эдингтоне", people: "ch.alfred|ch.guthrum", cards: "run_down|shield_wall", free: shield_wall, rel: B}
+    - {id: cynwit, place: plc.cynwit, county: cty.exeter, from: 876, to: 880, when: any, name_ru: "Битва у Кюнвита", people: "ch.odda_devon|ch.ubba", def_cards: dawn_sortie, rel: C}
+  # Карты полководцев и знати 19 §8 (реальные лица). type: morale (+v Дух), roll (+v к броску; round 0/1/any; county; terrain),
+  # reroll (раз за бой перебросить свою 1), group (+v за каждого в знати, не больше cap), with (вместе с ch), raven, doubt, none.
+  leaders:
+    - {ch: ch.aethelred_i, name_ru: "Этельред I, король", ability: king_banner, ability_ru: "Король при стяге: +1 Дух, пока жив и на поле", type: morale, v: 1, grants: await_mass, src: "Ассер гл. 37–38; ASC 871", rel: A, how_ru: "Король дослушал мессу в шатре, пока Альфред вёл войско вверх по склону (Ассер гл. 37–38)."}
+    - {ch: ch.alfred, name_ru: "Альфред, secundarius", ability: secundarius, ability_ru: "Секундарий: +1 к броску в Сшибке при Этельреде", type: roll, v: 1, round: 0, with: ch.aethelred_i, grants: uphill, src: "Ассер гл. 29, 38", rel: A, how_ru: "«Вторая персона» при брате-короле; при Эшдауне повёл полк вверх «как вепрь» (Ассер гл. 38)."}
+    - {ch: ch.aethelwulf_brk, name_ru: "Этельвульф, элдормен Беркшира", ability: shire_reading, ability_ru: "+2 к броску в боях у Рединга", type: roll, v: 2, county: cty.reading, grants: forage_catch, src: "ASC 860, 871; мерсийское происхождение — Этельверд (B)", rel: A, how_ru: "Разбил фуражиров при Энглфилде и пал под Редингом через четыре дня (ASC 871)."}
+    - {ch: ch.heahmund, name_ru: "Хеахмунд, епископ Шерборна", ability: vow, ability_ru: "Обет: +1 Дух", type: morale, v: 1, group: vow, cap: 1, grants: blessing, src: "ASC 871", rel: A, how_ru: "Епископ пал при Меретуне (ASC 871)."}
+    - {ch: ch.wulfhere_wil, name_ru: "Вульфхер, элдормен Уилтшира", ability: doubtful_oath, ability_ru: "Клятва под сомнением: после 875 при Духе ≤ 3 — к20 ≥ 8, иначе уходит с поля", type: doubt, v: 8, from_year: 875, hidden: 1, src: "грамота S 362; дата 878 — вывод (B)", rel: A/B, how_ru: "По грамоте S 362 оставил короля вопреки клятве; земли отняты."}
+    - {ch: ch.odda_devon, name_ru: "Одда, элдормен Девона", ability: dawn_sortie, ability_ru: "В осаде может вывести «Вылазку на рассвете»", type: none, grants: dawn_sortie, src: "Этельверд кн. IV (B); событие — Ассер гл. 54", rel: B, how_ru: "Осаждённые у Кюнвита вышли на рассвете и разбили данов (Ассер гл. 54)."}
+    - {ch: ch.aethelnoth_som, name_ru: "Этельнот, элдормен Сомерсета", ability: somerset_fens, ability_ru: "+1 к броску в лесу и болоте Сомерсета", type: roll, v: 1, county: cty.somerton, grants: fen_ambush, src: "Этельверд (B); ASC 893", rel: B, how_ru: "Элдормен Сомерсета при Альфреде (ASC 893)."}
+    - {ch: ch.aelfstan_dux, name_ru: "Эльфстан, dux", ability: charter_dux, ability_ru: "Дукс грамоты: +1 к броску в Сече", type: roll, v: 1, round: 1, src: "S 340, S 1201 (868)", rel: A, how_ru: "Свидетель грамот 868 года как dux; шир неизвестен."}
+    - {ch: ch.eadwulf_dux, name_ru: "Эадвульф, dux", ability: charter_dux, ability_ru: "Дукс грамоты: +1 к броску в Сече", type: roll, v: 1, round: 1, src: "S 340, S 1201 (868)", rel: A, how_ru: "Свидетель грамот 868 года как dux; шир неизвестен."}
+    - {ch: ch.wigstan_dux, name_ru: "Вигстан, dux", ability: charter_dux, ability_ru: "Дукс грамоты: +1 к броску в Сече", type: roll, v: 1, round: 1, src: "S 340, S 1201 (868)", rel: A, how_ru: "Свидетель грамот 868 года как dux; шир неизвестен."}
+    - {ch: ch.eadred_dux, name_ru: "Эадред, дукс Кента", ability: kent_dux, ability_ru: "+1 к броску в Кенте", type: roll, v: 1, county: cty.canterbury, src: "S 339", rel: B, how_ru: "Дукс в кентской грамоте S 339."}
+    - {ch: ch.burgred, name_ru: "Бургред, король Мерсии", ability: call_for_help, ability_ru: "Зов о помощи: союзное войско Уэссекса с ним +1 Дух", type: allies, v: 1, src: "ASC 868; Ассер гл. 30", rel: A, how_ru: "Позвал Этельреда и Альфреда к Ноттингему (ASC 868)."}
+    - {ch: ch.ceolwulf_ii, name_ru: "Кеолвульф II", ability: oath_to_host, ability_ru: "Клятва войску: не воюет с Великим войском, пока клятва в силе", type: none, src: "ASC 874 (A); «неразумный тэн» — западносаксонская оценка (B, Keynes 1998)", rel: A/B, how_ru: "Получил Мерсию из рук войска и дал заложников (ASC 874)."}
+    - {ch: ch.aethelred_mucel, name_ru: "Этельред Мукел, элдормен гайнов", ability: first_rank, ability_ru: "+1 к броску в Сшибке", type: roll, v: 1, round: 0, src: "Ассер гл. 29", rel: A, how_ru: "Тесть Альфреда, элдормен гайнов (Ассер гл. 29)."}
+    - {ch: ch.aethelhun_dux, name_ru: "Этельхун, элдормен Мерсии", ability: none, type: none, src: "S 214 (869)", rel: A, how_ru: "Свидетель мерсийской грамоты 869 года."}
+    - {ch: ch.beornheard_dux, name_ru: "Беорнхерд, элдормен Мерсии", ability: none, type: none, src: "S 214 (869)", rel: A, how_ru: "Свидетель мерсийской грамоты 869 года."}
+    - {ch: ch.wulfstan_dux, name_ru: "Вульфстан, элдормен Мерсии", ability: none, type: none, src: "S 214 (869)", rel: A, how_ru: "Свидетель мерсийской грамоты 869 года."}
+    - {ch: ch.osberht, name_ru: "Осберхт", ability: reconciled_kings, ability_ru: "Примирённые короли: вместе с Эллой +1 Дух", type: morale, v: 1, with: ch.aelle, group: reconciled, cap: 1, src: "ASC 867; Ассер гл. 27", rel: A, how_ru: "Два короля Нортумбрии примирились и пошли на Эофорвик, где оба пали (ASC 867)."}
+    - {ch: ch.aelle, name_ru: "Элла", ability: reconciled_kings, ability_ru: "Примирённые короли: вместе с Осберхтом +1 Дух", type: morale, v: 1, with: ch.osberht, group: reconciled, cap: 1, src: "ASC 867; Ассер гл. 27", rel: A, how_ru: "Два короля Нортумбрии примирились и пошли на Эофорвик, где оба пали (ASC 867)."}
+    - {ch: ch.edmund_ea, name_ru: "Эдмунд, король восточных англов", ability: king_ahead, ability_ru: "Король впереди: +1 к броску в Сшибке", type: roll, v: 1, round: 0, src: "ASC 870 (A); стрелы и волк — предание (C, Аббон), только в кодексе", rel: A, how_ru: "Бился с войском и пал; войско взяло его землю (ASC 870)."}
+    - {ch: ch.imar, name_ru: "Ивар (Ингвар)", ability: host_chief, ability_ru: "Вождь великого войска: раз за бой перебросить свою к20 (если выпало 3 или меньше)", type: reroll, grants: feigned_flight, src: "Этельверд (B), Аббон (C); тождество с Имаром — C", rel: B/C, how_ru: "Вождь войска в Восточной Англии по Этельверду; прозвище «Бескостный» — из саг XIII в. (предание, C)."}
+    - {ch: ch.halfdan, name_ru: "Хальфдан", ability: none, type: none, grants: "two_divisions|hold_field", src: "ASC 871, 875, 876", rel: A, how_ru: "Король данов при Эшдауне; в 876 разделил землю нортумбрийцев (ASC 876)."}
+    - {ch: ch.bagsecg, name_ru: "Багсекг, король", ability: royal_division, ability_ru: "Королевский полк: +1 к броску в Сшибке", type: roll, v: 1, round: 0, src: "ASC 871", rel: A, how_ru: "Пал при Эшдауне (ASC 871)."}
+    - {ch: ch.sidroc_old, name_ru: "Ярл Сидрок Старый", ability: jarls, ability_ru: "Полк ярлов: +1 Дух за ярла в знати (не больше +2)", type: morale, v: 1, group: jarls, cap: 2, grants: champion, src: "ASC 871", rel: A, how_ru: "Пал при Эшдауне (ASC 871)."}
+    - {ch: ch.sidroc_young, name_ru: "Ярл Сидрок Младший", ability: jarls, ability_ru: "Полк ярлов: +1 Дух за ярла в знати (не больше +2)", type: morale, v: 1, group: jarls, cap: 2, grants: champion, src: "ASC 871", rel: A, how_ru: "Пал при Эшдауне (ASC 871)."}
+    - {ch: ch.osbearn_jarl, name_ru: "Ярл Осберн", ability: jarls, ability_ru: "Полк ярлов: +1 Дух за ярла в знати (не больше +2)", type: morale, v: 1, group: jarls, cap: 2, grants: champion, src: "ASC 871", rel: A, how_ru: "Пал при Эшдауне (ASC 871)."}
+    - {ch: ch.fraena_jarl, name_ru: "Ярл Френа", ability: jarls, ability_ru: "Полк ярлов: +1 Дух за ярла в знати (не больше +2)", type: morale, v: 1, group: jarls, cap: 2, grants: champion, src: "ASC 871", rel: A, how_ru: "Пал при Эшдауне (ASC 871)."}
+    - {ch: ch.hareld_jarl, name_ru: "Ярл Харальд", ability: jarls, ability_ru: "Полк ярлов: +1 Дух за ярла в знати (не больше +2)", type: morale, v: 1, group: jarls, cap: 2, grants: champion, src: "ASC 871", rel: A, how_ru: "Пал при Эшдауне (ASC 871)."}
+    - {ch: ch.ubba, name_ru: "Брат Ивара и Хальфдана", ability: raven, ability_ru: "Знамя Ворон: +1 Дух; если сторона разбита и его бросок судьбы ≤ 5 — знамя взято", type: raven, v: 1, src: "ASC 878, рукописи B–E (A); имя «Убба» — Аббон, Гаймар (C)", rel: A/C, how_ru: "Брат Ивара и Хальфдана убит в Девоне, знамя «Ворон» взято (ASC 878, B–E). Знамя, сотканное дочерьми Рагнара, — предание (C)."}
+    - {ch: ch.guthrum, name_ru: "Гутрум", ability: none, type: none, grants: night_slip, src: "ASC 875, 876, 878; крещён как Этельстан (ASC 890)", rel: A, how_ru: "Ушёл ночью от Уэрема к Эксетеру (ASC 876); после Эдингтона крестился (ASC 878)."}
+    - {ch: ch.oscetel, name_ru: "Осцетель", ability: three_kings, ability_ru: "Три короля: вместе с Гутрумом +1 Дух", type: morale, v: 1, with: ch.guthrum, group: three_kings, cap: 1, src: "ASC 875", rel: A, how_ru: "Один из трёх королей, ушедших из Рептона в Кембридж (ASC 875)."}
+    - {ch: ch.anwend, name_ru: "Анвенд", ability: three_kings, ability_ru: "Три короля: вместе с Гутрумом +1 Дух", type: morale, v: 1, with: ch.guthrum, group: three_kings, cap: 1, src: "ASC 875", rel: A, how_ru: "Один из трёх королей, ушедших из Рептона в Кембридж (ASC 875)."}
 
 peace:                                   # 16 §2.4
   danegeld_break_chance_month: 0.02      # «Ненадёжный мир»: шанс нарушить откуп 2 %/мес [ИГРА]

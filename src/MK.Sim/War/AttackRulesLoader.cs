@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using MK.Core;
 using MK.Sim.War;
@@ -15,7 +16,15 @@ namespace MK.Sim.Balance
 
         private static readonly string[] IntentKeys = { "plunder", "captives", "ravage", "seek_land" };
         private static readonly string[] PhaseKeys = { "clash", "melee", "pursuit" };
-        private static readonly string[] ConditionKeys = { "none", "infantry", "cavalry", "archers", "light_cavalry", "terrain", "martial", "knights" };
+        private static readonly string[] ConditionKeys =
+        {
+            "none", "base", "shield_wall", "slope", "archers", "martial", "champion", "run_down", "cavalry", "uphill", "two_divisions", "sortie",
+            "rampart", "retinue", "crews", "ruler", "await_mass", "bishop", "forage", "fen", "forest_def", "dawn_sortie", "night_slip", "fen_refuge", "to_ships",
+        };
+
+        private static readonly string[] StanceKeys = { "none", "push", "wall", "flank" };
+        private static readonly string[] LeaderTypes = { "none", "morale", "roll", "reroll", "allies", "raven", "doubt" };
+        private static readonly string[] GreatWhen = { "any", "open", "camp", "forage" };
         private static readonly string[] HostUnitKeys = { "spearmen", "heavy_infantry", "archers", "light_cavalry", "heavy_cavalry", "siege_engines" };
 
         private static void LoadAttacks(string directory, WarRules rules)
@@ -134,9 +143,39 @@ namespace MK.Sim.Balance
             a.PursuitDays = bt.Int("pursuit_days", 1, 60);
             a.RetreatLosses = bt.Fraction("retreat_losses");
             a.HandSize = bt.Int("hand_size", 1, 8);
+            if (bt.Has("round_weights"))
+            {
+                Map rw = bt.Sub("round_weights");
+                for (int i = 0; i < PhaseKeys.Length; i++)
+                {
+                    a.RoundWeights[i] = rw.Int(PhaseKeys[i], 1, 4);
+                }
+
+                rw.Done();
+            }
+
+            if (bt.Has("morale_base"))
+            {
+                a.MoraleBase = bt.Int("morale_base", 1, 20);
+                a.MoraleMin = bt.Int("morale_min", 1, 20);
+                a.MoraleMax = bt.Int("morale_max", a.MoraleMin, 20);
+                a.SkirmishMen = bt.Int("skirmish_men", 0, 100000);
+                a.BigMen = bt.Int("big_men", 0, 100000);
+                a.PursuitThreshold = bt.Int("pursuit_threshold", 1, 40);
+                a.LoserLossBase = bt.Fraction("loser_loss_base");
+                a.LoserLossPerMorale = bt.Fraction("loser_loss_per_morale");
+                a.LoserLossBroken = bt.Fraction("loser_loss_broken");
+                a.LoserLossPursuit = bt.Fraction("loser_loss_pursuit");
+                a.LoserLossMax = bt.Fraction("loser_loss_max");
+                a.WinnerLossBase = bt.Fraction("winner_loss_base");
+                a.WinnerLossPerRound = bt.Fraction("winner_loss_per_round");
+                a.WinnerLossPerMorale = bt.Fraction("winner_loss_per_morale");
+                a.WinnerLossMax = bt.Fraction("winner_loss_max");
+            }
+
             foreach (Map c in bt.List("cards"))
             {
-                var card = new BattleCardDef { Id = c.Str("id"), NameRu = c.Str("name_ru"), HintRu = c.Str("hint_ru") };
+                var card = new BattleCardDef { Id = c.Str("id"), NameRu = c.Str("name_ru") };
                 foreach (string ph in Bars(c.Str("phases")))
                 {
                     int k = Array.IndexOf(PhaseKeys, ph);
@@ -148,16 +187,35 @@ namespace MK.Sim.Balance
                     card.PhaseMask |= 1 << k;
                 }
 
-                int cond = Array.IndexOf(ConditionKeys, c.Str("cond"));
-                if (cond < 0)
+                int stance = Array.IndexOf(StanceKeys, c.Has("stance") ? c.Str("stance") : "none");
+                if (stance < 0)
+                {
+                    throw c.Error("stance", "unknown stance");
+                }
+
+                card.Stance = (CardStance)stance;
+                card.Cond = c.Str("cond");
+                if (Array.IndexOf(ConditionKeys, card.Cond) < 0)
                 {
                     throw c.Error("cond", "unknown condition");
                 }
 
-                card.Condition = (CardCondition)cond;
-                card.Threshold = c.NonNegative("threshold");
-                card.Value = c.Int("value", -10, 10);
-                card.Fail = c.Int("fail", -10, 10);
+                card.Threshold = c.Has("threshold") ? c.NonNegative("threshold") : Fx.Zero;
+                card.Roll = c.Has("roll") ? c.Int("roll", -10, 10) : 0;
+                card.Sign = c.Has("sign") ? c.Int("sign", -1, 1) : 0;
+                card.SignEnemy = c.Has("sign_enemy") ? c.Int("sign_enemy", -1, 1) : 0;
+                card.DmgBonus = c.Has("dmg_bonus") ? c.Int("dmg_bonus", 0, 10) : 0;
+                card.SelfDmgOnLoss = c.Has("self_dmg_on_loss") ? c.Int("self_dmg_on_loss", 0, 10) : 0;
+                card.LossReduce = c.Has("loss_reduce") ? c.Int("loss_reduce", 0, 10) : 0;
+                card.MoraleNow = c.Has("morale_now") ? c.Int("morale_now", -10, 10) : 0;
+                card.LossMult = c.Has("loss_mult") ? c.Positive("loss_mult") : Fx.One;
+                card.Pursuit = c.Has("pursuit") ? c.Int("pursuit", -10, 10) : 0;
+                card.NoPursuit = c.Has("no_pursuit") && c.Int("no_pursuit", 0, 1) == 1;
+                card.Cancels = c.Has("cancels") ? c.Str("cancels") : string.Empty;
+                card.TextRu = c.Str("text_ru");
+                card.CondRu = c.Str("cond_ru");
+                card.Src = c.Str("src");
+                card.Rel = c.Str("rel");
                 c.Done();
                 if (a.Card(card.Id) != null)
                 {
@@ -165,6 +223,65 @@ namespace MK.Sim.Balance
                 }
 
                 a.Cards.Add(card);
+            }
+
+            if (bt.Has("great"))
+            {
+                foreach (Map g in bt.List("great"))
+                {
+                    var d = new GreatBattleDef { Id = g.Str("id"), Place = g.Str("place"), County = g.Str("county"), From = g.Int("from", 0, 3000), To = g.Int("to", 0, 3000), NameRu = g.Str("name_ru"), Rel = g.Str("rel") };
+                    d.When = g.Str("when");
+                    if (Array.IndexOf(GreatWhen, d.When) < 0)
+                    {
+                        throw g.Error("when", "unknown kind");
+                    }
+
+                    d.People.AddRange(Bars(g.Str("people")));
+                    d.Cards.AddRange(g.Has("cards") ? Bars(g.Str("cards")) : Array.Empty<string>());
+                    d.DefCards.AddRange(g.Has("def_cards") ? Bars(g.Str("def_cards")) : Array.Empty<string>());
+                    d.EngCards.AddRange(g.Has("eng_cards") ? Bars(g.Str("eng_cards")) : Array.Empty<string>());
+                    d.Free.AddRange(g.Has("free") ? Bars(g.Str("free")) : Array.Empty<string>());
+                    g.Done();
+                    CheckCards(a, g, "cards", d.Cards);
+                    CheckCards(a, g, "def_cards", d.DefCards);
+                    CheckCards(a, g, "eng_cards", d.EngCards);
+                    a.Great.Add(d);
+                }
+            }
+
+            if (bt.Has("leaders"))
+            {
+                foreach (Map l in bt.List("leaders"))
+                {
+                    var d = new LeaderCardDef { Ch = l.Str("ch"), NameRu = l.Str("name_ru"), Ability = l.Str("ability"), AbilityRu = l.Has("ability_ru") ? l.Str("ability_ru") : string.Empty, Src = l.Str("src"), Rel = l.Str("rel"), HowRu = l.Str("how_ru") };
+                    d.Type = l.Str("type");
+                    if (Array.IndexOf(LeaderTypes, d.Type) < 0)
+                    {
+                        throw l.Error("type", "unknown ability type");
+                    }
+
+                    d.V = l.Has("v") ? l.Int("v", -10, 20) : 0;
+                    d.Round = l.Has("round") ? l.Int("round", 0, 2) : -1;
+                    d.County = l.Has("county") ? l.Str("county") : string.Empty;
+                    d.With = l.Has("with") ? l.Str("with") : string.Empty;
+                    d.Group = l.Has("group") ? l.Str("group") : string.Empty;
+                    d.Cap = l.Has("cap") ? l.Int("cap", 0, 10) : 0;
+                    d.FromYear = l.Has("from_year") ? l.Int("from_year", 0, 3000) : 0;
+                    d.Hidden = l.Has("hidden") && l.Int("hidden", 0, 1) == 1;
+                    if (l.Has("grants"))
+                    {
+                        d.Grants.AddRange(Bars(l.Str("grants")));
+                    }
+
+                    l.Done();
+                    CheckCards(a, l, "grants", d.Grants);
+                    if (a.Leader(d.Ch) != null)
+                    {
+                        throw bt.Error("leaders", "duplicate leader '" + d.Ch + "'");
+                    }
+
+                    a.Leaders.Add(d);
+                }
             }
 
             bt.Done();
@@ -318,6 +435,17 @@ namespace MK.Sim.Balance
             gh.Done();
             root.Done();
             return a;
+        }
+
+        private static void CheckCards(AttackRules a, Map m, string key, List<string> ids)
+        {
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (a.Card(ids[i]) == null)
+                {
+                    throw m.Error(key, "unknown card '" + ids[i] + "'");
+                }
+            }
         }
 
         private static HostCardDef ParseHostCard(Map c)
