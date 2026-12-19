@@ -258,7 +258,7 @@ export const SHEETS = {
         orders = section('Атаковать', inner);
       }
     }
-    const body = info + rosterBody(qn, wa, orders);
+    const body = info + rosterBody(qn, wa, orders, S.st.war ? S.st.war.armies : []);
     const label = qn.label || (wa && wa.label) || (q.ownerName + ' · ' + num(q.men));
     return { title: mine ? 'Состав: ' + label : label, sub: mine ? 'наше войско' : { rumor: 'по вестям', seen: 'по донесениям дозорных', exact: 'видно' }[qn.vis] || '', face: wa && wa.vis !== 'rumor' ? warFace(wa.lead, 52) : '', body };
   },

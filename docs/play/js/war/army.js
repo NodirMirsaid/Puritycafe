@@ -38,7 +38,8 @@ export const miniCard = (u, secret) => {
 export function cardHtml(a, q, sel) {
   const R = REL[a.rel] || REL.neutral;
   const lead = a.lead || {};
-  const who = esc(lead.name || a.ownerName || '?') + (lead.ruler ? ', король' : a.host ? ' · Великое войско' : '');
+  // Великое войско — раньше «короля»: вождь войска держит свой стан, но королём от этого не становится
+  const who = esc(lead.name || a.ownerName || '?') + (lead.co ? ' и ' + esc(lead.co.name) : '') + (a.host ? ' · Великое войско' : lead.ruler ? ', король' : '');
   const st = a.status && a.status.text ? a.status.text : '';
   const sup = q && q.supplyColor ? ` · <span class="dot dot--${esc(q.supplyColor)}"></span>${esc(SUPPLY_RU[q.supplyColor] || '')}` : '';
   const units = q && q.units && q.units.length ? q.units : null;
@@ -76,7 +77,7 @@ export function cardHtml(a, q, sel) {
 
 // ── Э3. Состав ────────────────────────────────────────────────────────────────
 const relChip = (r) => (r ? `<span class="relchip relchip--${esc(r)}" title="Надёжность источника">${esc(r)}</span>` : '');
-function leadBlock(l, can) {
+function leadBlock(l, can, own, army) {
   if (!l) return '';
   const stats = [l.martial != null ? `Воинское ${l.martial}` : '', l.prowess != null ? `Удаль ${l.prowess}` : ''].filter(Boolean).join(' · ');
   return `<article class="lcard">
@@ -84,20 +85,23 @@ function leadBlock(l, can) {
     <div class="lcard__body"><small class="lcard__k">Полководец</small><b class="lcard__n">${esc(l.name)}</b>${l.title ? `<small class="lcard__t">${esc(l.title)}</small>` : ''}
       ${stats ? `<span class="lcard__s">${esc(stats)}</span>` : ''}${l.ability ? `<span class="lcard__a">${esc(l.ability.ru)}</span>` : ''}
       ${l.src ? `<span class="lcard__src">${relChip(l.rel)} ${esc(l.src)}</span>` : ''}</div>
-    <button class="mk-btn mk-btn--secondary lcard__swap" ${can && can.assignCommander ? 'data-act="war-assign"' : 'disabled'}>Сменить${can && can.assignCommander ? '' : '<span class="mk-btn__reason">позже</span>'}</button>
-  </article>`;
+    ${own ? `<button class="mk-btn mk-btn--secondary lcard__swap" ${can && can.assignCommander ? `data-act="war-assign" data-army="${esc(army)}"` : 'disabled'}>Сменить${can && can.assignCommander ? '' : '<span class="mk-btn__reason">не сейчас</span>'}</button>` : ''}
+  </article>
+  <div class="wpick" data-pick="lead" hidden></div>`;
 }
-function nobleBlock(list, slots, can) {
+function nobleBlock(list, slots, can, own, army) {
   const n = Math.max(slots || 0, (list || []).length);
   if (!n) return '';
   let html = '';
   for (let i = 0; i < n; i++) {
     const x = (list || [])[i];
-    if (x && x.id && !x.hidden) html += `<article class="ncard"><span class="ncard__face">${face(x, 48, { frame: false })}</span><b>${esc(x.name)}</b><small>${esc(x.title || '')}</small>${x.ability ? `<span class="ncard__a">${esc(x.ability.ru)}</span>` : ''}${x.src ? `<span class="ncard__src">${relChip(x.rel)}</span>` : ''}</article>`;
+    const slot = x && x.slot ? x.slot : i + 1;
+    if (x && x.id && !x.hidden) html += `<article class="ncard"><span class="ncard__face">${face(x, 48, { frame: false })}</span><b>${esc(x.name)}</b><small>${esc(x.title || '')}</small>${x.prowess != null ? `<small>Удаль ${x.prowess}</small>` : ''}${x.ability ? `<span class="ncard__a">${esc(x.ability.ru)}</span>` : ''}${x.src ? `<span class="ncard__src">${relChip(x.rel)}</span>` : ''}${own && can && can.assignNoble ? `<button class="ncard__off" data-act="war-noble-off" data-army="${esc(army)}" data-slot="${slot}" aria-label="Снять из знати">×</button>` : ''}</article>`;
     else if (x && x.hidden) html += '<article class="ncard is-back"><b>?</b><small>знатный</small></article>';
-    else html += `<button class="ncard ncard--slot" ${can && can.assignNoble ? 'data-act="war-noble"' : 'disabled'}><b>+</b><small>Назначить</small></button>`;
+    else if (own) html += `<button class="ncard ncard--slot" ${can && can.assignNoble ? `data-act="war-noble" data-army="${esc(army)}" data-slot="${slot}"` : 'disabled'}><b>+</b><small>Назначить</small></button>`;
+    else html += '<article class="ncard ncard--empty"><b>—</b><small>место пусто</small></article>';
   }
-  return `<div class="nrow">${html}</div>`;
+  return `<div class="nrow">${html}</div><div class="wpick" data-pick="noble" hidden></div>`;
 }
 function unitCard(u, secret) {
   const K = kindOf(u.kind);
@@ -106,7 +110,7 @@ function unitCard(u, secret) {
   const grants = (u.grants || []).map((g) => cardOf(g).nameRu).join(', ');
   const serve = u.serveLeft != null ? `<span class="ucard__srv${u.overdue ? ' is-bad' : ''}"><i style="width:${Math.max(6, Math.min(100, Math.round(100 * u.serveLeft / 40)))}%"></i>ещё ${u.serveLeft} дн.</span>` : '';
   const ready = u.ready === false ? `<span class="ucard__ready">подойдёт через ${u.readyIn || '?'} дн.</span>` : '';
-  return `<article class="ucard${u.ready === false ? ' is-coming' : ''}" style="--band:${K.band};--bink:${K.ink}" data-act="war-unit">
+  return `<article class="ucard${u.ready === false ? ' is-coming' : ''}" style="--band:${K.band};--bink:${K.ink}" data-act="war-unit" data-unit="${u.id != null && u.id > 0 ? u.id : ''}">
     <header>${esc(K.short)}</header>
     <b class="ucard__n">${numRu(u.men)}</b>
     <small class="ucard__name">${esc(u.nameRu)}</small>
@@ -120,17 +124,24 @@ function unitCard(u, secret) {
 }
 const signedN = (n) => (n == null ? '—' : n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0');
 
-export function rosterBody(q, a, ordersHtml) {
+export function rosterBody(q, a, ordersHtml, others) {
   const secret = q.vis === 'rumor' || q.vis === 'seen';
   let html = '';
   if (q.vis === 'rumor') html += '<p class="note">Мы знаем о нём лишь по молве: ни числа, ни вождя наверняка.</p>';
-  html += leadBlock(q.lead, q.can);
-  const slots = a && a.nobles ? a.nobles.slots : (q.nobles || []).length;
-  if ((q.nobles || []).length || slots) html += `<h4 class="sec__title">Знать</h4>${nobleBlock(q.nobles, slots, q.can)}`;
+  const own = q.rel === 'mine';
+  html += leadBlock(q.lead, q.can, own, q.id);
+  const slots = q.nobleSlots != null ? q.nobleSlots : a && a.nobles ? a.nobles.slots : (q.nobles || []).length;
+  if ((q.nobles || []).length || slots) html += `<h4 class="sec__title">Знать</h4>${nobleBlock(q.nobles, slots, q.can, own, q.id)}`;
   const units = q.units || [];
   const total = units.reduce((s, u) => s + (u.men || 0), 0);
   html += `<h4 class="sec__title">Отряды <small>${units.length} ${units.length === 1 ? 'карта' : units.length < 5 ? 'карты' : 'карт'}${total ? ' · ' + numRu(total) : ''}</small></h4>`;
-  html += `<div class="ugrid">${units.map((u) => unitCard(u, secret && u.men == null)).join('') || unitCard({ kind: 'u.fyrd', nameRu: 'Ополчение', men: q.men }, false)}</div>`;
+  html += `<div class="ugrid" data-army="${esc(q.id)}">${units.map((u) => unitCard(u, secret && u.men == null)).join('') || unitCard({ kind: 'u.fyrd', nameRu: 'Ополчение', men: q.men }, false)}</div>`;
+  // Соединить / Разделить (команды 59, 60): только своё войско, по флагам хоста can.merge / can.split
+  if (own && q.can) {
+    const merge = (q.can.merge || []).map((id) => { const o = (others || []).find((x) => x.id === id); return `<button class="mk-btn mk-btn--secondary" data-act="war-merge" data-army="${esc(q.id)}" data-other="${esc(id)}">Соединить с «${esc(o ? o.label : id)}»</button>`; }).join('');
+    const split = q.can.split ? `<button class="mk-btn mk-btn--secondary" data-act="war-split-mode" data-army="${esc(q.id)}">Разделить</button><button class="mk-btn mk-btn--primary" data-act="war-split" data-army="${esc(q.id)}" hidden>Отделить отмеченные</button>` : '';
+    if (merge || split) html += `<div class="wdeck-acts">${merge}${split}</div>`;
+  }
   if ((q.deck || []).length) {
     html += `<h4 class="sec__title">Колода действий <small>${q.deck.length}</small></h4><div class="deck">${q.deck.map((c) => { const C = cardOf(c.id); const st = c.stance || C.stance; return `<span class="dchip dchip--${esc(st || 'none')}">${stanceGlyph(st, 14)}<b>${esc(c.nameRu || C.nameRu)}</b>${c.from && c.from.length ? `<small>${esc(c.from.join(', '))}</small>` : ''}</span>`; }).join('')}</div>`;
   } else if (q.level === 0) html += '<p class="note">Колода действий появится, когда войско соберут картами по ширам. Пока в бою — карты воеводы.</p>';

@@ -1,6 +1,6 @@
 // Война на карте (19 §2–§3, §12 Э1–Э2): вид войны в состоянии (st.war), Ратная лента и режим войны, выбор стяга,
 // поход в три касания, перетаскивание с «Отменить», стенд ?warfix=1. Только отображение и приказы через host.submit.
-import { S, $, esc, toast, submit, openSheet, closeSheet, openWindow, countyName } from '../app.js';
+import { S, $, esc, toast, submit, openSheet, closeSheet, openWindow, countyName, refreshSheet } from '../app.js';
 import { portrait } from '../art.js';
 import { normMap, warModeOf, stripOrder, travelDays, graphOf, REL, numRu, normArmy } from './contract.js';
 import { cardHtml, miniBanner } from './army.js';
@@ -361,6 +361,25 @@ function meTarget() {
   if (w.me.army) return { army: w.me.army };
   return { county: w.me.county };
 }
+// Список людей для полководца или знати: родня и двор правителя (взрослые мужчины), сам правитель — для полководца.
+async function pickPerson(el, cmd, where) {
+  const box = el && el.closest('#sheet-body') ? el.closest('#sheet-body').querySelector(`.wpick[data-pick=${where}]`) : null;
+  if (!box) return;
+  if (!box.hidden && box.dataset.cmd === JSON.stringify(cmd)) { box.hidden = true; return; }
+  const [me, circle] = await Promise.all([S.host.query('character', {}).catch(() => null), S.host.query('rp.court_circle', {}).catch(() => null)]);
+  const seen = new Set(); const list = [];
+  const add = (p, note) => { if (!p || !p.id || seen.has(p.id) || p.alive === false || p.female || (p.age != null && p.age < 16)) return; seen.add(p.id); list.push({ id: p.id, name: p.name, note, key: p.key || p.portrait }); };
+  if (me && cmd.kind === 'assign_commander') add({ id: me.id, name: me.name, age: me.age, key: me.key }, 'вы сами');
+  for (const c of (circle && circle.circle) || []) add(c.person, c.person.rankRu || c.tagRu || '');
+  for (const f of (me && me.family) || []) add(f, (f.role || '').toLowerCase());
+  box.dataset.cmd = JSON.stringify(cmd);
+  box.innerHTML = list.length ? `<p class="note">${cmd.kind === 'assign_commander' ? 'Кого поставить во главе войска?' : 'Кого взять в знать войска?'}</p>`
+    + list.slice(0, 10).map((p) => `<button class="mk-btn mk-btn--secondary wpick__p" data-act="war-pick" data-char="${esc(p.id)}" data-cmd="${esc(JSON.stringify(cmd))}"><b>${esc(p.name)}</b>${p.note ? ` <small>${esc(p.note)}</small>` : ''}</button>`).join('')
+    : '<p class="note">При дворе нет взрослых мужчин, кого можно поставить.</p>';
+  box.hidden = false;
+  box.scrollIntoView({ block: 'nearest' });
+}
+
 export const WAR_ACT = {
   'war-strip'(d) { W.open = d.on === '1'; afterState(S.st); },
   'war-me'() {
@@ -401,7 +420,45 @@ export const WAR_ACT = {
   },
   async 'war-disband'(d) { clearSel(); await S.ACT.disband({ army: d.army }); },
   async 'win-raise'() { openWindow({ kind: 'raise_preview', title: 'Созыв' }); },
-  'war-unit'(d, el) { if (el) el.classList.toggle('is-open'); },
+  'war-unit'(d, el) {
+    if (!el) return;
+    const grid = el.closest('.ugrid');
+    if (grid && grid.classList.contains('is-split')) { // режим «Разделить»: касание отмечает карту
+      if (!d.unit) return;
+      el.classList.toggle('is-picked');
+      const n = grid.querySelectorAll('.ucard.is-picked').length;
+      const b = document.querySelector('#sheet-body [data-act=war-split]');
+      if (b) { b.hidden = !n; b.textContent = 'Отделить отмеченные (' + n + ')'; }
+      return;
+    }
+    el.classList.toggle('is-open');
+  },
+  // Полководец и знать (команды 43, 58): выбор из своего круга — родня и двор; проверки делает хост
+  async 'war-assign'(d, el) { await pickPerson(el, { kind: 'assign_commander', army: d.army }, 'lead'); },
+  async 'war-noble'(d, el) { await pickPerson(el, { kind: 'assign_noble', army: d.army, slot: Number(d.slot) }, 'noble'); },
+  async 'war-pick'(d) {
+    const cmd = JSON.parse(d.cmd);
+    cmd.character = d.char;
+    if (await submit(cmd, cmd.kind === 'assign_commander' ? 'Полководец назначен' : 'Знатный при войске')) { W.armyQ.clear(); await refreshSheet(); }
+  },
+  async 'war-noble-off'(d) {
+    if (await submit({ kind: 'assign_noble', army: d.army, slot: Number(d.slot), character: null }, 'Место в знати свободно')) { W.armyQ.clear(); await refreshSheet(); }
+  },
+  async 'war-merge'(d) {
+    if (await submit({ kind: 'merge_armies', army: d.army, other: d.other }, 'Войска соединены')) { W.armyQ.clear(); await refreshSheet(); }
+  },
+  'war-split-mode'(d, el) {
+    const grid = document.querySelector('#sheet-body .ugrid'); if (!grid) return;
+    const on = grid.classList.toggle('is-split');
+    el.textContent = on ? 'Отмена' : 'Разделить';
+    if (!on) { grid.querySelectorAll('.is-picked').forEach((x) => x.classList.remove('is-picked')); const b = document.querySelector('#sheet-body [data-act=war-split]'); if (b) b.hidden = true; }
+    else toast('Отметьте карты, которые уйдут в новое войско', 'info');
+  },
+  async 'war-split'(d) {
+    const units = [...document.querySelectorAll('#sheet-body .ugrid .ucard.is-picked')].map((x) => Number(x.dataset.unit)).filter((x) => x > 0);
+    if (!units.length) return;
+    if (await submit({ kind: 'split_army', army: d.army, units }, 'Войско разделено')) { W.armyQ.clear(); await refreshSheet(); }
+  },
   async 'war-tale'() { closeSheet(); openWindow({ kind: 'battle_tale', title: 'Сказание: Эшдаун, 871' }); },
 };
 export { esc };

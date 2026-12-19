@@ -41,6 +41,8 @@
 .is-strip .toasts { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); flex-direction: column-reverse; }
 .is-strip .toasts > :nth-child(n+2) { display: none; }
 .has-card .toasts { bottom: calc(176px + env(safe-area-inset-bottom)); }
+/* открыт лист или окно (Ратный стол): тосты наверху, на месте HUD под затемнением — не поверх руки карт */
+body.has-overlay.is-strip #toasts { top: calc(8px + env(safe-area-inset-top)); bottom: auto; flex-direction: column; }
 .has-card .dock, .has-card .fitbtn { visibility: hidden; }
 
 /* ── Э2. Карточка войска ─────────────────────────────────────────────────── */
@@ -92,6 +94,17 @@
 .ncard--slot { border-style: dashed; justify-content: center; background: transparent; color: var(--ink-muted); }
 .ncard--slot b { font-size: 26px; }
 .ncard.is-back { background: repeating-linear-gradient(45deg, #E2D2AE 0 5px, #D8C69E 5px 10px); justify-content: center; }
+.ncard { position: relative; }
+.ncard--empty { justify-content: center; background: transparent; border-style: dotted; }
+.ncard__off { position: absolute; top: 2px; right: 2px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(30, 26, 22, .3); background: #F4ECD8; font: 700 16px/1 var(--font-ui); color: var(--ink); }
+.wpick { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.wpick[hidden] { display: none; }
+.wpick__p { justify-content: flex-start; min-height: 44px; }
+.wpick__p small { margin-left: 6px; color: var(--ink-muted); font-weight: 500; }
+.wdeck-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.wdeck-acts .mk-btn { min-height: 44px; }
+.ugrid.is-split .ucard { outline: 2px dashed rgba(46, 95, 168, .35); }
+.ugrid.is-split .ucard.is-picked { outline: 3px solid #2E5FA8; background: #E8EEF8; }
 .ugrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .ucard { position: relative; min-height: 150px; border-radius: 7px; background: #FBF5E6; border: 1px solid rgba(30, 26, 22, .22); padding: 0 6px 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 1px 3px rgba(20, 14, 8, .25); overflow: hidden; cursor: pointer; }
 .ucard header { margin: 0 -6px 2px; padding: 3px 6px; background: var(--band); color: var(--bink); font: 700 10px/1.2 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; }
