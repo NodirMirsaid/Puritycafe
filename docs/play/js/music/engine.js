@@ -3,6 +3,10 @@
 // мягкий компрессор → лимитер (истинный пик ≤ −1 dBFS, 10 AU-12) → выход.
 // Планировщик: ноты ставятся на время AudioContext за LOOKAHEAD секунд вперёд из таймера раз в 250 мс —
 // никакой работы в каждом кадре, никаких setTimeout на ноту.
+// Пространство: по одному свёрточному узлу на вид (зал, церковь, собор, поле), общему для шин Music и SFX. Чтобы
+// громкость и приглушение шины действовали и на её «хвост», уровень шины — управляющий сигнал (постоянный источник
+// → усиление), он ведёт и сухой тракт, и посылки шины в общие свёртки. Импульсные характеристики считаются заранее,
+// по одной за тик после включения звука (warm), а не внутри первой пьесы.
 
 import { Voices, makeIR, SPACES } from './voices.js';
 
@@ -27,26 +31,52 @@ export class Engine {
     this.master = ctx.createGain(); this.master.gain.value = 1;
     this.master.connect(hp); hp.connect(comp); comp.connect(lim); lim.connect(out); out.connect(ctx.destination);
     this.limiter = lim;
-    this.music = ctx.createGain(); this.music.gain.value = 1;
-    this.duck = ctx.createGain(); this.duck.gain.value = 1;
-    this.music.connect(this.duck); this.duck.connect(this.master);
-    this.sfx = ctx.createGain(); this.sfx.gain.value = 1;
-    this.sfx.connect(this.master);
+    // управляющий сигнал 1.0 → уровень шины (setLevels) → [приглушение у музыки] → усиления сухого тракта и посылок
+    const one = ctx.createConstantSource ? ctx.createConstantSource() : ctx.createBufferSource();
+    if (!ctx.createConstantSource) { const b = ctx.createBuffer(1, 128, ctx.sampleRate); b.getChannelData(0).fill(1); one.buffer = b; one.loop = true; }
+    else one.offset.value = 1;
+    one.start(0);
+    this.one = one;
+    this.lvlM = ctx.createGain(); this.lvlM.gain.value = 1; // уровень музыки
+    this.duck = ctx.createGain(); this.duck.gain.value = 1; // приглушение музыки под Весть и знаки
+    this.lvlS = ctx.createGain(); this.lvlS.gain.value = 1; // уровень SFX
+    one.connect(this.lvlM); this.lvlM.connect(this.duck); one.connect(this.lvlS);
+    this.ctlM = this.duck; this.ctlS = this.lvlS;
+    // шины: вход пьес (сухой тракт) — усиление 0 + управляющий сигнал шины
+    this.music = this.ctlGain(this.ctlM); this.music.connect(this.master);
+    this.sfx = this.ctlGain(this.ctlS); this.sfx.connect(this.master);
+    this.sends = { m: {}, s: {} }; // посылки шин в общие свёртки, по пространству
   }
 
-  // Пространство: по одному свёрточному узлу на вид (зал, церковь, собор, поле), лениво; тишина на входе их не нагружает
-  reverb(space, bus) {
-    const k = SPACES[space] ? space : 'hall';
-    const key = k + ':' + (bus === this.sfx ? 's' : 'm');
-    if (!this.revs[key]) {
+  ctlGain(ctl) { const g = this.ctx.createGain(); g.gain.value = 0; ctl.connect(g.gain); return g; }
+
+  // общий свёрточный узел пространства; без готовой характеристики — считаем на месте (оффлайн-рендер и запасной путь)
+  conv(k) {
+    if (!this.revs[k]) {
       if (!this.irs[k]) this.irs[k] = makeIR(this.ctx, k);
       const c = this.ctx.createConvolver();
       c.normalize = false;
       c.buffer = this.irs[k];
-      c.connect(bus);
-      this.revs[key] = c;
+      c.connect(this.master);
+      this.revs[k] = c;
     }
-    return this.revs[key];
+    return this.revs[k];
+  }
+  /** Подготовить одно ещё не готовое пространство (зовётся из таймера после включения звука). true — всё готово. */
+  warm() {
+    for (const k of Object.keys(SPACES)) if (!this.revs[k]) { this.conv(k); return false; }
+    return true;
+  }
+  // посылка шины в пространство: её уровень — тот же управляющий сигнал, что у сухого тракта шины
+  reverb(space, bus) {
+    const k = SPACES[space] ? space : 'hall';
+    const b = bus === this.sfx ? 's' : 'm';
+    if (!this.sends[b][k]) {
+      const g = this.ctlGain(b === 's' ? this.ctlS : this.ctlM);
+      g.connect(this.conv(k));
+      this.sends[b][k] = g;
+    }
+    return this.sends[b][k];
   }
 
   /** Поставить пьесу на время when (секунды контекста). opt: { bus: 'music'|'sfx', gain } */
@@ -126,8 +156,8 @@ export class Engine {
   }
   setLevels(music, sfx) {
     const t = this.ctx.currentTime;
-    this.music.gain.setTargetAtTime(music, t, 0.08);
-    this.sfx.gain.setTargetAtTime(sfx, t, 0.08);
+    this.lvlM.gain.setTargetAtTime(music, t, 0.08);
+    this.lvlS.gain.setTargetAtTime(sfx, t, 0.08);
   }
 }
 

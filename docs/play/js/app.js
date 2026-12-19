@@ -608,7 +608,8 @@ export async function refreshSheet(reset) {
   if (r.tab) cur.tab = r.tab;
   const body = $('#sheet-body');
   const top = reset ? 0 : body.scrollTop;
-  const focused = document.activeElement && body.contains(document.activeElement) && document.activeElement.tagName === 'SELECT';
+  // выпадающий список или поле (ползунок громкости) в руках у игрока — не пересоздаём лист под пальцем
+  const focused = document.activeElement && body.contains(document.activeElement) && (document.activeElement.tagName === 'SELECT' || document.activeElement.tagName === 'INPUT');
   if (focused && !reset) return;
   $('#sheet-title').textContent = r.title;
   $('#sheet-sub').textContent = r.sub || '';

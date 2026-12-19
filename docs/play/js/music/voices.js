@@ -1,11 +1,14 @@
 // Голоса синтеза (Web Audio). Физически мотивированные модели вместо сэмплов — прототип до живой записи (10 AU-15):
 //   щипковые (лира, арфа, уд) — алгоритм Карплуса — Стронга, заранее посчитанный в буфер на каждую высоту;
 //   хор и кантор — формантный синтез гласных (a, o, e, i, u) на «голосовом» спектре, несколько певцов с расстройкой;
+//   плач (keen) — один женский голос без слов: те же гласные с формантами выше на ≈ 17 %, широкое вибрато и
+//   скольжение между тонами — стилизация ирландского плача по умершему (10 §6.3) [C];
 //   смычковые (кротта, тимпан, лира) — пила через формантные фильтры корпуса + шум смычка;
 //   дудка — синус с обертонами и дыханием; рог и букина — пила с «раскрытием» фильтра и подъездом высоты;
 //   рамочный барабан, удар щита, большой барабан — шумовой импульс + тон с падающей высотой;
 //   колокол, ручной колокол, симандр — неармонические парциалы с затуханием.
-// Пространство — свёртка с синтезированной импульсной характеристикой (зал, церковь, собор).
+// Пространство — свёртка с синтезированной импульсной характеристикой (зал, церковь, собор); считается заранее
+// (Engine.warm), по одной за тик, и один свёрточный узел на пространство обслуживает обе шины.
 // Ни одного сэмпла и ни одного внешнего файла; ничего «узнаваемо синтезаторного» (10 §1.3): фильтры и огибающие
 // подобраны под акустические прототипы.
 
@@ -21,7 +24,7 @@ const VQ = [6, 8, 10, 6];
 
 export const SPACES = {
   hall: { rt: 1.5, wet: 0.24, pre: 0.012, bright: 0.55 }, // деревянный зал, RT60 1,2–2,0 (10 §2.2, эпоха I)
-  church: { rt: 2.8, wet: 0.34, pre: 0.02, bright: 0.45 }, // малая каменная церковь
+  church: { rt: 1.8, wet: 0.3, pre: 0.02, bright: 0.45 }, // малая каменная церковь эпохи I: RT60 1,2–2,0 (10 §2.2)
   great: { rt: 5.5, wet: 0.45, pre: 0.035, bright: 0.4 }, // «пространство Святой Софии» (10 §3.5)
   field: { rt: 0.9, wet: 0.14, pre: 0.008, bright: 0.6 }, // поле, долина
 };
@@ -215,7 +218,8 @@ export class Voices {
     const notes = ev.notes;
     if (!notes || !notes.length) return [];
     const kind = ev.i;
-    const vocal = kind === 'choir' || kind === 'cantor' || kind === 'ison';
+    const vocal = kind === 'choir' || kind === 'cantor' || kind === 'ison' || kind === 'keen';
+    const fk = kind === 'keen' ? 1.17 : 1; // женский тракт короче: форманты выше
     const shift = t0 - ev.t; // ноты даны во времени пьесы
     const T = (x) => x + shift;
     const start = T(notes[0].t), last = notes[notes.length - 1];
@@ -227,20 +231,20 @@ export class Voices {
     if (vocal) {
       // тракт: ФВЧ → ФНЧ → 4 резонанса (пиковые фильтры каскадом, как полюса голосового тракта)
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85; hp.Q.value = 0.6;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = kind === 'ison' ? 1800 : 3600; lp.Q.value = 0.5;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = kind === 'ison' ? 1800 : kind === 'keen' ? 4200 : 3600; lp.Q.value = 0.5;
       hp.connect(lp);
       let prev = lp;
       const fm = [];
       const v0 = VOWELS[notes[0].vow] || VOWELS.a;
       for (let k = 0; k < 4; k++) {
-        const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = v0[k]; b.gain.value = VG[k] - (kind === 'ison' ? 3 : 0); b.Q.value = VQ[k];
+        const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = v0[k] * fk; b.gain.value = VG[k] - (kind === 'ison' ? 3 : 0); b.Q.value = VQ[k];
         prev.connect(b); prev = b; fm.push(b);
       }
       prev.connect(out);
       head = hp;
       let lastV = notes[0].vow;
       for (const n of notes) {
-        if (n.vow && n.vow !== lastV) { const F = VOWELS[n.vow] || VOWELS.a; fm.forEach((b, k) => b.frequency.setTargetAtTime(F[k], T(n.t) - 0.02, 0.035)); lastV = n.vow; }
+        if (n.vow && n.vow !== lastV) { const F = VOWELS[n.vow] || VOWELS.a; fm.forEach((b, k) => b.frequency.setTargetAtTime(F[k] * fk, T(n.t) - 0.02, 0.035)); lastV = n.vow; }
       }
     } else if (kind === 'flute') {
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000;
@@ -257,8 +261,8 @@ export class Voices {
       head = hp;
     }
     // генераторы
-    const singers = vocal ? Math.max(1, ev.n || (kind === 'cantor' ? 1 : 3)) : kind === 'flute' ? 1 : 2;
-    const vibDepth = kind === 'cantor' ? 22 : kind === 'choir' ? 13 : kind === 'ison' ? 6 : kind === 'lyra' ? 14 : kind === 'flute' ? 10 : 5;
+    const singers = vocal ? Math.max(1, ev.n || (kind === 'cantor' || kind === 'keen' ? 1 : 3)) : kind === 'flute' ? 1 : 2;
+    const vibDepth = kind === 'keen' ? 32 : kind === 'cantor' ? 22 : kind === 'choir' ? 13 : kind === 'ison' ? 6 : kind === 'lyra' ? 14 : kind === 'flute' ? 10 : 5;
     const amp = (ev.g || 0.5) * (vocal ? 0.075 / Math.sqrt(singers) : kind === 'flute' ? 0.32 : 0.11);
     for (let s = 0; s < singers; s++) {
       const o = ctx.createOscillator();
@@ -267,7 +271,7 @@ export class Voices {
       o.detune.value = det;
       const off = vocal && singers > 1 ? Math.abs(Math.sin(s * 78.233)) * 0.03 : 0;
       o.frequency.setValueAtTime(notes[0].f, start - 0.05);
-      for (const n of notes) o.frequency.setTargetAtTime(n.f, T(n.t) + off - 0.01, vocal ? 0.03 : kind === 'flute' ? 0.012 : 0.02);
+      for (const n of notes) o.frequency.setTargetAtTime(n.f, T(n.t) + off - 0.01, kind === 'keen' ? 0.09 : vocal ? 0.03 : kind === 'flute' ? 0.012 : 0.02);
       // вибрато (с задержкой у инструментов)
       const lfo = ctx.createOscillator(); lfo.frequency.value = 4.6 + 0.9 * Math.abs(Math.sin(s * 3.7 + 1));
       const lg = ctx.createGain(); lg.gain.value = 0;
