@@ -918,26 +918,62 @@ export function drawStatusIcon(ctx, x, y, icon, color = INK) {
   return true;
 }
 
-function plate(ctx, x, y, text, { size = 12, sub = '', italic = false, maxW = 132, edge = null } = {}) {
+// Табличка имени цветом отношения (жалоба владельца «показывай цветами»): тёмный тон того же пигмента, что стяг,
+// и значок формы слева — кольцо союза, скрещённые клинки врага, «!» угрозы (цвет — не единственный признак).
+export const PLATE_TONE = {
+  mine: { bg: 'rgba(22,50,96,0.93)', edge: '#E0B12E' },
+  ally: { bg: 'rgba(24,84,50,0.93)', edge: '#A8D8B0' },
+  enemy: { bg: 'rgba(124,20,14,0.93)', edge: '#F3A593' },
+  threat: { bg: 'rgba(146,62,18,0.93)', edge: '#F6C88E' },
+  neutral: { bg: 'rgba(58,48,38,0.86)', edge: null },
+};
+
+/** Значок отношения 12×12 (вектор): ally — кольцо, enemy — скрещённые клинки, threat — «!», mine — малый щит. */
+export function relMark(ctx, kind, x, y, color = '#FBF5E6') {
+  if (!kind || kind === 'neutral') return false;
+  ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (kind === 'ally') { ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, 0, 4.4, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 1.4, 0, Math.PI * 2); ctx.fill(); }
+  else if (kind === 'enemy' || kind === 'war') {
+    for (const d of [1, -1]) { ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(-4.6 * d, -4.6); ctx.lineTo(4 * d, 4); ctx.stroke(); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(1.4 * d, 5.4); ctx.lineTo(5.4 * d, 1.4); ctx.stroke(); }
+  } else if (kind === 'threat') {
+    ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, -5.4); ctx.lineTo(5.6, 4.6); ctx.lineTo(-5.6, 4.6); ctx.closePath(); ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, 1.2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 3, 0.9, 0, Math.PI * 2); ctx.fill();
+  } else if (kind === 'mine') {
+    ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-4, -4.5); ctx.lineTo(4, -4.5); ctx.lineTo(4, 0); ctx.quadraticCurveTo(4, 4, 0, 5.5); ctx.quadraticCurveTo(-4, 4, -4, 0); ctx.closePath(); ctx.stroke();
+  }
+  ctx.restore();
+  return true;
+}
+
+function plate(ctx, x, y, text, { size = 12, sub = '', subSize = 10, italic = false, maxW = 132, edge = null, tone = null, mark = null } = {}) {
   ctx.save();
   let font = `${italic ? 'italic ' : ''}700 ${size}px ${BANNER_FONT}`;
   ctx.font = font;
   let t = text || '';
+  const mw = mark && mark !== 'neutral' ? 14 : 0; // место под значок отношения слева
   // тесно — сначала на пункт мельче, потом многоточие
-  if (size > 11 && ctx.measureText(t).width > maxW - 12) { size -= 1; font = `${italic ? 'italic ' : ''}700 ${size}px ${BANNER_FONT}`; ctx.font = font; }
-  while (t.length > 3 && ctx.measureText(t).width > maxW - 12) t = t.slice(0, -2).trimEnd() + '…';
-  let w = Math.min(maxW, Math.ceil(ctx.measureText(t).width) + 12);
+  if (size > 11 && ctx.measureText(t).width > maxW - 12 - mw) { size -= 1; font = `${italic ? 'italic ' : ''}700 ${size}px ${BANNER_FONT}`; ctx.font = font; }
+  while (t.length > 3 && ctx.measureText(t).width > maxW - 12 - mw) t = t.slice(0, -2).trimEnd() + '…';
+  let w = Math.min(maxW, Math.ceil(ctx.measureText(t).width) + 12 + mw);
   let subT = sub;
-  if (sub) { ctx.font = `600 10px ${BANNER_FONT}`; w = Math.max(w, Math.min(maxW, Math.ceil(ctx.measureText(sub).width) + 12)); }
-  const h = sub ? size + 18 : size + 7;
-  const top = y - (sub ? 11 : 0) - (size + 7) / 2;
-  ctx.fillStyle = 'rgba(30,22,16,0.82)';
+  if (sub) { ctx.font = `600 ${subSize}px ${BANNER_FONT}`; while (subT.length > 3 && ctx.measureText(subT).width > maxW - 12) subT = subT.slice(0, -2).trimEnd() + '…'; w = Math.max(w, Math.min(maxW, Math.ceil(ctx.measureText(subT).width) + 12)); }
+  const sh = subSize + 4;
+  const h = sub ? size + 7 + sh - 3 : size + 7;
+  const top = y - (sub ? sh - 3 : 0) - (size + 7) / 2;
+  ctx.fillStyle = tone ? tone.bg : 'rgba(30,22,16,0.82)';
   ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, top, w, h, 3); else ctx.rect(x - w / 2, top, w, h); ctx.fill();
-  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = 1.2; ctx.stroke(); }
+  const ed = edge || (tone && tone.edge);
+  if (ed) { ctx.strokeStyle = ed; ctx.lineWidth = 1.2; ctx.stroke(); }
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (subT) { ctx.font = `600 10px ${BANNER_FONT}`; ctx.fillStyle = '#E9C979'; ctx.fillText(subT, x, top + 7.5); }
+  if (subT) { ctx.font = `600 ${subSize}px ${BANNER_FONT}`; ctx.fillStyle = '#E9C979'; ctx.fillText(subT, x, top + sh / 2); }
   ctx.font = font; ctx.fillStyle = '#FBF5E6';
-  ctx.fillText(t, x, top + h - (size + 7) / 2 + 0.5);
+  const ty = top + h - (size + 7) / 2 + 0.5;
+  if (mw) {
+    const tw = Math.min(ctx.measureText(t).width, w - 12 - mw);
+    relMark(ctx, mark, x - (tw + mw) / 2 + 5, ty - 0.5, (tone && tone.edge) || '#FBF5E6');
+    ctx.fillText(t, x + mw / 2, ty);
+  } else ctx.fillText(t, x, ty);
   ctx.restore();
   return { x: x - w / 2, y: top, w, h };
 }
@@ -1024,6 +1060,16 @@ export function drawBanner(ctx, x, y, o) {
     }
   }
   if (o.crown) crown(ctx, x, top - 4);
+  // союз: светлое кольцо вокруг медальона (форма, а не только зелень полотнища)
+  if (o.rel === 'ally' && !o.rumor) { ctx.save(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#DDF0DF'; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.arc(x, my, 17.5, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+  // войско в войне: клинки справа на полотнище — алые в нашей войне, бурые в чужой («воюют не с нами»)
+  if (o.war && o.rel !== 'mine') {
+    ctx.save(); ctx.translate(x + 21, top + 24);
+    ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fillStyle = o.war === 'mine' ? '#7C140E' : '#5A4A3A'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(251,245,230,0.9)'; ctx.stroke();
+    ctx.restore();
+    relMark(ctx, 'war', x + 21, top + 24, '#FBF5E6');
+  }
   // значки видов отрядов под полотнищем (10×10, до трёх)
   const pips = (o.pips || []).slice(0, 3);
   if (pips.length) {
@@ -1046,7 +1092,8 @@ export function drawBanner(ctx, x, y, o) {
   // табличка
   // табличка; в веере соседние таблички уходят на второй ряд (plateDy) с тонким поводком
   if (o.plateDy) { ctx.strokeStyle = 'rgba(30,22,16,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x, y + o.plateDy + 2); ctx.stroke(); }
-  const pr = plate(ctx, x, y + 11 + (o.plateDy || 0), o.label, { size: o.mine ? 13 : 12, sub: o.sub, italic: !!o.rumor, edge: o.mine ? '#E0B12E' : null, maxW: o.plateMax || 132 });
+  const tone = PLATE_TONE[o.rel] || (o.mine ? PLATE_TONE.mine : null);
+  const pr = plate(ctx, x, y + 11 + (o.plateDy || 0), o.label, { size: o.mine ? 13 : 12, sub: o.sub, italic: !!o.rumor, edge: o.mine ? '#E0B12E' : null, maxW: o.plateMax || 132, tone, mark: o.rel === 'mine' ? null : o.rel });
   ctx.restore();
   return { x: x - 24, y: top - (o.crown ? 8 : 0), w: 48, h: Math.max(64, pr.y + pr.h - top), plate: pr };
 }
@@ -1059,6 +1106,9 @@ export function drawArmyDot(ctx, x, y, o) {
   ctx.font = `700 ${o.text.length > 4 ? 8.5 : 10}px ${BANNER_FONT}`; ctx.fillStyle = '#FBF5E6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(o.text, x, y - 11.5);
   if (o.star) { ctx.font = `700 11px ${BANNER_FONT}`; ctx.fillStyle = '#E0B12E'; ctx.fillText('★', x + 11, y - 23); }
+  // значок отношения у кружка (форма, а не только цвет): кольцо союза, клинки врага, «!» угрозы
+  if (o.rel === 'ally') { ctx.lineWidth = 1.4; ctx.strokeStyle = '#2F7D4F'; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.arc(x, y - 12, 15, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+  else if (o.rel === 'enemy' || o.rel === 'threat') { ctx.beginPath(); ctx.arc(x - 11, y - 22, 6, 0, Math.PI * 2); ctx.fillStyle = '#1E1612'; ctx.fill(); relMark(ctx, o.rel, x - 11, y - 22, '#FBF5E6'); }
   ctx.restore();
   return { x: x - 14, y: y - 26, w: 28, h: 28 };
 }
@@ -1100,7 +1150,9 @@ export function drawBattleSeal(ctx, x, y, o) {
   for (let i = 0; i <= 24; i++) { const a = (i / 24) * Math.PI * 2, r = 26 + (i % 2 ? 1.6 : -0.6); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
   ctx.closePath();
   const gr = ctx.createRadialGradient(-8, -8, 4, 0, 0, 28);
-  gr.addColorStop(0, o.phased ? '#C8402C' : '#8E5A3C'); gr.addColorStop(1, o.phased ? '#7A1A12' : '#4E3020');
+  // наша битва — алый сургуч; чужая — серо-бурый (не наша война); итог прошедшей — темнее
+  const ours = o.mine !== false;
+  gr.addColorStop(0, !ours ? '#8C8478' : o.phased ? '#C8402C' : '#A8432E'); gr.addColorStop(1, !ours ? '#4A443C' : o.phased ? '#7A1A12' : '#5E2014');
   ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(30,10,6,0.8)'; ctx.stroke();
   ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(251,230,200,0.45)'; ctx.stroke();
   // клинки
@@ -1112,8 +1164,8 @@ export function drawBattleSeal(ctx, x, y, o) {
   ctx.restore();
   miniFlag(ctx, x - 30, y + 2, o.attColor, o.attEdge, true);
   miniFlag(ctx, x + 30, y + 2, o.defColor, o.defEdge, false);
-  const pr = plate(ctx, x, y + 38, o.label || 'Битва', { size: 11, maxW: 150 });
-  return { x: x - 30, y: y - 30, w: 60, h: 60 + pr.h };
+  const pr = plate(ctx, x, y + 38 + (o.sub ? 8 : 0), o.label || 'Битва', { size: 12, sub: o.sub || '', subSize: 12, maxW: 230, tone: ours ? PLATE_TONE.enemy : PLATE_TONE.neutral });
+  return { x: x - 30, y: y - 30, w: 60, h: 60 + pr.h + (o.sub ? 8 : 0) };
 }
 
 /** Фишка «+N» стопки (> 4 войск в графстве). */

@@ -1031,7 +1031,9 @@ async function session(browser, url, seed, opts = {}) {
   await sleep(900);
   await P.shot('s18-settings');
   const hashBefore = (/Хеш мира (0x[0-9A-F]+)/.exec(await P.text('#sheet-body')) || [])[1];
-  await P.tap('#sheet-body [data-act=save]', 'Ещё: сохранить сейчас');
+  await P.tap('#sheet-body [data-act=saves]', 'Ещё: Сохранения');
+  await P.tap('#saves [data-act=save-slot][data-slot="1"]', 'Сохранения: сохранить в слот 1');
+  await P.tap('#saves [data-act=saves-close]', 'Сохранения: закрыть');
   await P.closeSheet();
   const dateBefore = (await P.look()).dateText;
   const save = await P.ev(() => localStorage.getItem('mk.play.save.v2'));
@@ -1249,7 +1251,9 @@ async function longRun(P) {
   // сохранить через интерфейс и проверить продолжение
   await P.tap('.belt [data-sheet=settings]', 'пояс: Ещё'); await sleep(900);
   const hashBefore = (/Хеш мира (0x[0-9A-F]+)/.exec(await P.text('#sheet-body')) || [])[1];
-  await P.tap('#sheet-body [data-act=save]', 'Ещё: сохранить сейчас');
+  await P.tap('#sheet-body [data-act=saves]', 'Ещё: Сохранения');
+  await P.tap('#saves [data-act=save-slot][data-slot="2"]', 'Сохранения: сохранить в слот 2');
+  await P.tap('#saves [data-act=saves-close]', 'Сохранения: закрыть');
   await P.closeSheet();
   fs.writeFileSync(path.join(SHOTS, 'save-long' + (LONG_ONLY ? '-only' : '') + '.json'), await P.ev(() => localStorage.getItem('mk.play.save.v2')));
   const t1 = Date.now();
