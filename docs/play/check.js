@@ -281,6 +281,8 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   step('S1: карта из запечённых слоёв, HUD с подписями, «Совет»');
 
   // ── 1. Стройка: «Совет» → S2 → S3 → S4 → молот на карте ─────────────────
+  // в режиме войны (Великое войско в ≤ 4 переходах, 19 §2.6) советы свёрнуты в «?» ленты — раскрываем, как игрок
+  if (await ev(() => document.body.classList.contains('is-warmode') && !document.body.classList.contains('is-advice'))) await click('#warstrip [data-act=war-help]');
   await click('#advice-do');
   await page.waitForSelector('#sheet[data-kind=county]');
   await shot('s2-county-holdings');
