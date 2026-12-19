@@ -300,6 +300,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
 
   // ── 9. Война за Гвент и осада (S11), если притязание готово ─────────────
   await playUntil(() => Number(MK.st.date.slice(0, 4)) >= 873, 240000, '873');
+  await settle(); // окно (или Весть ролевого слоя) могло открыться в тот же день
   await ev(() => MK.openSheet('county', 'cty.gwent', 'war'));
   await page.waitForTimeout(900);
   if (await clickIn('#sheet-body [data-act=declare]')) {

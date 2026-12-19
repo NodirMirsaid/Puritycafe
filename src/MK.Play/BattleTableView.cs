@@ -125,9 +125,11 @@ namespace MK.Play
         {
             BattleCardDef c = s.Rules.Attacks.Cards[index];
             Fx pv = ext.CardPreview(World, battle, att, (sbyte)index);
+            Fx now = ext.PhasedChance(World, battle);
+            int gain = pv < Fx.Zero || now < Fx.Zero ? 0 : Pct(pv) - Pct(att ? now : Fx.One - now);
             o.Obj().Prop("id", c.Id).Prop("index", index).Prop("nameRu", c.NameRu).Prop("stance", DiceBattle.StanceId(c.Stance)).Prop("stanceRu", c.Stance == CardStance.None ? null : DiceBattle.StanceRu(c.Stance))
                 .Prop("textRu", c.TextRu).Prop("condRu", c.CondRu).Prop("hintRu", c.HintRu).Prop("ok", true).Prop("src", c.Src).Prop("rel", c.Rel)
-                .Prop("from", GrantedBy(s.Side(att), c.Id)).Prop("value", Pct(pv));
+                .Prop("from", GrantedBy(s.Side(att), c.Id)).Prop("value", gain);
             o.Key("preview").Obj().Prop("chance", Pct(pv)).End();
             o.End();
         }
