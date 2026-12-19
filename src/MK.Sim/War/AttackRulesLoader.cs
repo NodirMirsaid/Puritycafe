@@ -223,6 +223,11 @@ namespace MK.Sim.Balance
                 }
 
                 a.Cards.Add(card);
+                if (a.Cards.Count > 127)
+                {
+                    // A played card is stored as an sbyte index in the battle row (and hashed); more would be cut silently.
+                    throw bt.Error("cards", "more than 127 cards");
+                }
             }
 
             if (bt.Has("great"))

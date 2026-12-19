@@ -595,9 +595,14 @@ namespace MK.Sim.War
                 return "not the current round";
             }
 
-            if (card == "auto" || card == "hold_line")
+            if (card == "auto")
             {
                 return null;
+            }
+
+            if (card == "hold_line")
+            {
+                return Atk.CardIndex("hold_line") >= 0 ? null : "unknown card";
             }
 
             if (card == "retreat")
