@@ -38,7 +38,7 @@ namespace MK.Play
 
             name = name.Replace("{shire}", shire).Replace("{see}", shire).Replace("{town}", shire);
             name = name.Replace("{leader}", u.Leader.IsNone ? string.Empty : NameGen(u.Leader));
-            name = name.Replace("{realm}", World.Characters.Contains(owner) ? "(" + RealmName(owner) + ")" : string.Empty);
+            name = name.Replace("{realm}", World.Characters.Contains(owner) ? "(" + ShortCounty(RealmName(owner)) + ")" : string.Empty);
             if (name.Contains("{court}", StringComparison.Ordinal))
             {
                 bool king = World.Characters.Contains(owner) && World.TopTier(owner) >= TitleTier.Kingdom;
