@@ -42,7 +42,7 @@ namespace MK.Play
                 bool att = b.Attacker;
                 int round = st.Decided ? Math.Min(2, (int)st.EndedRound) : st.Round;
                 o.Obj().Prop("id", b.Id).Prop("county", CountyKey(b.County)).Prop("place", CountyName(b.County))
-                    .Prop("title", Title(rec)).Prop("great", s.Great?.Id)
+                    .Prop("title", TitleOf(rec)).Prop("great", s.Great?.Id)
                     .Prop("date", Ru.Date(row.Started)).Prop("endsOn", Ru.Date(new GameDate(row.EndDay))).Prop("days", Math.Max(1, row.EndDay - row.Started.Days))
                     .Prop("round", round).Prop("roundRu", RoundRu(round, s.Skirmish)).Prop("roundEnds", Ru.Date(row.PhaseEnds)).Prop("skirmish", s.Skirmish)
                     .Prop("me", att ? "att" : "def");
@@ -111,8 +111,6 @@ namespace MK.Play
         private static int Pct(Fx p) => p < Fx.Zero ? -1 : (p * 100).RoundToInt();
 
         private static string RoundRu(int round, bool skirmish) => skirmish ? "Сеча" : DiceBattle.RoundName(Math.Min(2, round));
-
-        private static string Title(DiceRecord rec) => rec.GreatRu.Length > 0 ? rec.GreatRu : string.Empty;
 
         private string TitleOf(DiceRecord rec) => rec.GreatRu.Length > 0 ? rec.GreatRu : "Битва — " + CountyName(rec.County);
 
@@ -463,7 +461,7 @@ namespace MK.Play
                 o.End().Key("fates").Arr();
                 foreach (DiceFateRecord f in rec.Fates)
                 {
-                    if (f.Attacker == att && f.Fate != DiceFate.Ok)
+                    if (f.Attacker == att)
                     {
                         WriteFate(o, f);
                     }

@@ -400,6 +400,17 @@ namespace MK.Sim.War
                 rec.End = world.Date.AddDays(days);
             }
 
+            // The cards take the losses now, so the report shows «было → стало» per card (19 §10.4); the daily reconcile
+            // would otherwise lay them on the cards only after the report was written.
+            for (int k = 0; k < 2; k++)
+            {
+                BattleSide s = k == 0 ? a : d;
+                for (int i = 0; i < s.Armies.Count; i++)
+                {
+                    ArmyUnits.Reconcile(world, rules, s.Armies[i]);
+                }
+            }
+
             AfterMen(world, rec.A);
             AfterMen(world, rec.D);
             report.Dice = rec;
