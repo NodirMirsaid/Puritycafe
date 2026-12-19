@@ -73,6 +73,9 @@ async function main() {
     S.bootMs = boot.bootMs;
     $('#btn-start').disabled = false;
     $('#btn-continue').hidden = !localStorage.getItem(SAVE_KEY);
+    let auto = false;
+    try { auto = sessionStorage.getItem('mk.play.autostart') === '1'; sessionStorage.removeItem('mk.play.autostart'); } catch (e) { /* */ }
+    if (auto) await startNew();
   } catch (e) {
     status.textContent = 'Не удалось загрузить: ' + e.message;
     throw e;
@@ -98,8 +101,11 @@ async function continueSaved(fromSlot) {
   const meta = JSON.parse(save);
   S.opts = { pack: meta.pack, seed: meta.seed, mode: meta.mode, difficulty: meta.difficulty };
   await setup(r, false);
-  toast(r.hashMatches ? 'Летопись восстановлена: ' + r.state.dateText : 'Внимание: хеш сохранения не совпал', r.hashMatches ? 'good' : 'bad');
+  // сохранение старых правил (19 §11.2): хеш не может совпасть — вместо красной вести окно с выбором
+  if (r.oldRules) pushWindow({ kind: 'old_rules', mode: 'pause', title: 'Летопись пересчитана', text: String(r.warning || '').replace(/\.$/, ''), date: r.state.dateText });
+  else toast(r.hashMatches ? 'Летопись восстановлена: ' + r.state.dateText : 'Внимание: хеш сохранения не совпал', r.hashMatches ? 'good' : 'bad');
   S.loadHashOk = !!r.hashMatches;
+  S.loadOldRules = !!r.oldRules;
 }
 
 async function setup(r, fresh) {
@@ -772,6 +778,8 @@ export const ACT = {
   async tab(d) { if (!S.sheet) return; S.sheet.tab = d.tab; await refreshSheet(true); },
   'close-sheet'() { closeSheet(); },
   'win-close'() { closeWindow(); },
+  // «Начать заново» из окна старого сохранения: страница заново, и новая партия сразу (сохранение не трогаем)
+  'old-rules-new'() { try { sessionStorage.setItem('mk.play.autostart', '1'); } catch (e) { /* */ } location.reload(); },
   'battle-open'(d) { pushWindow({ kind: 'battle_start', mode: 'pause', battle: Number(d.battle), title: d.title || 'Битва' }); },
   async 'win-open'(d) { closeWindow(); await openSheet(d.sheet, d.target || '', d.tab || null); },
   'win-show'(d) { S.holdAfterWin = true; closeWindow(); if (d.county) { S.map.centerOn(d.county); S.map.select(d.county); } },

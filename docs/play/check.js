@@ -533,6 +533,31 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await shot('s1-after-continue');
   await settle();
 
+  // ── Сохранение старых правил войны (19 §11.2): окно с «Продолжить» / «Начать заново», без красной вести ──
+  {
+    const v1 = fs.readFileSync(path.join(DOCS, '..', 'tests', 'MK.Play.Tests', 'Fixtures', 'save_v1_867.json'), 'utf8');
+    const mine = await ev(() => localStorage.getItem('mk.play.save.v2'));
+    await ev((t) => localStorage.setItem('mk.play.save.v2', t), v1);
+    await page.reload();
+    await page.waitForSelector('#btn-continue:not([hidden])', { timeout: 180000 });
+    await page.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 });
+    await click('#btn-continue');
+    await page.waitForFunction(() => window.MK && MK.st && MK.map && MK.winOpen, null, { timeout: 180000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const old = await ev(() => ({ kind: MK.winCur && MK.winCur.kind, open: MK.winOpen, btns: [...document.querySelectorAll('#window .mk-btn')].map((b) => b.textContent.trim()), red: [...document.querySelectorAll('#toasts .toast')].some((t) => /хеш сохранения/.test(t.textContent)) }));
+    await shot('s0-old-rules');
+    results.oldSave = old;
+    act('old_save_notice', old.open && old.kind === 'old_rules' && old.btns.includes('Продолжить') && old.btns.includes('Начать заново') && !old.red);
+    await ev((t) => localStorage.setItem('mk.play.save.v2', t), mine);
+    await page.reload();
+    await page.waitForSelector('#btn-continue:not([hidden])', { timeout: 180000 });
+    await page.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 });
+    await click('#btn-continue');
+    await page.waitForFunction(() => window.MK && MK.st && MK.map, null, { timeout: 180000 });
+    await page.waitForTimeout(1500);
+    await settle();
+  }
+
   // ── Стенд Ратного стола (?warfix=1): приёмка 19 §13 П1–П4, П6, П7 на фикстурах ────
   await warFixturePass();
 

@@ -443,6 +443,15 @@ export const WINDOWS = {
     return win(e.date || S.st.dateText, e.title, { plate, text: e.text || ' ', actions }, tone);
   },
 
+  // 19 §11.2: сохранение старых правил войны пересчитано по новым — честное окно вместо красного «хеш не совпал»
+  async old_rules(e) {
+    return win('Старое сохранение · ' + (e.date || S.st.dateText), 'Летопись пересчитана', {
+      plate: { id: 'pl-867-06-scriptorium', alt: 'Гравюра: писец за летописью' },
+      text: (e.text || 'Сохранение сделано до переделки войны.') + '. Можно продолжить эту партию — или начать заново с 867 года.',
+      actions: btn('Продолжить', 'win-close', { auto: 1 }, 'primary') + btn('Начать заново', 'old-rules-new', {}),
+    });
+  },
+
   async intro(e) {
     return win('Начало правления · ' + e.date, 'Уэссекс, 867 год', {
       plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи данов у берега' },
