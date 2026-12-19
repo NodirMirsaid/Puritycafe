@@ -181,6 +181,15 @@ namespace MK.Sim.War
         /// <summary>Share of thegns in a castle's levy (0,15).</summary>
         public Fx ThegnShare { get; set; } = Fx.FromRatio(15, 100);
 
+        /// <summary>At most this share of a county's levy comes as «Горожане» (the rest is the shire's thegns and fyrd).</summary>
+        public Fx TownShareMax { get; set; } = Fx.FromRatio(25, 100);
+
+        /// <summary>At most this share of a county's levy comes as the church card.</summary>
+        public Fx TempleShareMax { get; set; } = Fx.FromRatio(15, 100);
+
+        /// <summary>Fewest men of a card at the muster; a smaller piece joins the fyrd of its shire.</summary>
+        public int MinCardMen { get; set; } = 20;
+
         /// <summary>Fewest days for a card to reach the muster point.</summary>
         public int ReadyDaysMin { get; set; } = 7;
 

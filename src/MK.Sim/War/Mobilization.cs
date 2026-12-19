@@ -676,8 +676,10 @@ namespace MK.Sim.War
             return formed;
         }
 
-        // The cards of one contingent; returns the bishop who leads the church card (none).
-        private static CharacterId AddCountyCards(World world, BalanceTables balance, WarRules rules, UnitSetDef set, CharacterId ruler, ArmyId army, in MusterPart part)
+        // The cards of one contingent; returns the bishop who leads the church card (none). The set is the contingent's own
+        // (19 §4.3): a vassal's part is raised by his culture (a Cornish king brings «Ополчение», not a West Saxon fyrd), the
+        // ruler's domain by the ruler's. A vassal's county is split by its holdings as the ruler's is, and he leads it.
+        private static CharacterId AddCountyCards(World world, BalanceTables balance, WarRules rules, UnitSetDef rulerSet, CharacterId ruler, ArmyId army, in MusterPart part)
         {
             UnitCatalog cat = rules.Catalog;
             int menAll = part.Men.FloorToInt();
@@ -686,33 +688,89 @@ namespace MK.Sim.War
                 return CharacterId.None;
             }
 
+            UnitSetDef set = rulerSet;
+            if (!part.Vassal.IsNone && world.Characters.Contains(part.Vassal))
+            {
+                set = cat.SetOf(world.Characters.Get(part.Vassal).Culture) ?? rulerSet;
+            }
+
             int days = Math.Max(cat.ReadyDaysMin, Math.Min(cat.ReadyDaysMax, cat.ReadyDaysMin + part.Days.CeilToInt()));
             GameDate ready = world.Date.AddDays(days);
-            if (!part.Vassal.IsNone)
-            {
-                ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Fyrd], UnitClass.Levy, menAll, part.Origin, part.Vassal, ready, UnitFlags.FromVassal);
-                return CharacterId.None;
-            }
-
+            UnitFlags flags = part.Vassal.IsNone ? UnitFlags.None : UnitFlags.FromVassal;
             if (part.Origin.IsNone)
             {
-                ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Fyrd], UnitClass.Levy, menAll, CountyId.None, CharacterId.None, ready, UnitFlags.None);
+                ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Fyrd], UnitClass.Levy, menAll, CountyId.None, part.Vassal, ready, flags);
                 return CharacterId.None;
             }
 
-            HoldingShares(world, balance, part.Origin, out Fx castle, out Fx town, out Fx temple);
+            // The levy is the shire's men: towns and minsters add their own cards, but never more than their caps, so the
+            // thegns and the fyrd stay the body of every shire (19 §4.3; ASC 860, 878: shires fight by their ealdormen).
+            HoldingShares(world, balance, part.Origin, out _, out Fx town, out Fx temple);
+            town = Fx.Min(town, cat.TownShareMax);
+            temple = Fx.Min(temple, cat.TempleShareMax);
             int townMen = (Fx.FromInt(menAll) * town).FloorToInt();
             int templeMen = (Fx.FromInt(menAll) * temple).FloorToInt();
             int castleMen = menAll - townMen - templeMen;
             int thegns = (Fx.FromInt(castleMen) * cat.ThegnShare).FloorToInt();
-            CharacterId lead = CardLeader(world, rules, ruler, part.Origin, false);
-            CharacterId bishop = templeMen > 0 ? CardLeader(world, rules, ruler, part.Origin, true) : CharacterId.None;
-            ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Thegns], UnitClass.Levy, thegns, part.Origin, lead, ready, UnitFlags.None);
-            ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Fyrd], UnitClass.Levy, castleMen - thegns, part.Origin, lead, ready, UnitFlags.None);
-            ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Town], UnitClass.Levy, townMen, part.Origin, CharacterId.None, ready, UnitFlags.None);
-            ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Church], UnitClass.Levy, templeMen, part.Origin, bishop, ready, UnitFlags.None);
-            _ = castle;
-            return bishop;
+            int fyrd = castleMen - thegns;
+            CharacterId lead = part.Vassal.IsNone ? CardLeader(world, rules, ruler, part.Origin, false) : part.Vassal;
+            CharacterId bishop = templeMen >= cat.MinCardMen ? CardLeader(world, rules, ruler, part.Origin, true) : CharacterId.None;
+
+            // A piece too small for a card of its own stands with the fyrd (no «Фирд» of one man).
+            if (thegns < cat.MinCardMen)
+            {
+                fyrd += thegns;
+                thegns = 0;
+            }
+
+            if (townMen < cat.MinCardMen)
+            {
+                fyrd += townMen;
+                townMen = 0;
+            }
+
+            if (templeMen < cat.MinCardMen)
+            {
+                fyrd += templeMen;
+                templeMen = 0;
+            }
+
+            if (fyrd < cat.MinCardMen && thegns > 0)
+            {
+                thegns += fyrd;
+                fyrd = 0;
+            }
+
+            // One card per kind: a set whose roles share a kind (the Celtic levy) gives one card, not four.
+            int kThegns = set.Role[UnitCatalog.Thegns];
+            int kFyrd = set.Role[UnitCatalog.Fyrd];
+            int kTown = set.Role[UnitCatalog.Town];
+            int kChurch = set.Role[UnitCatalog.Church];
+            if (kThegns == kFyrd)
+            {
+                fyrd += thegns;
+                thegns = 0;
+            }
+
+            if (kTown == kFyrd)
+            {
+                fyrd += townMen;
+                townMen = 0;
+            }
+
+            if (kChurch == kFyrd)
+            {
+                fyrd += templeMen;
+                templeMen = 0;
+                bishop = CharacterId.None;
+            }
+
+            // The fyrd first: when the army has too many cards, a small piece of the shire folds into its own fyrd.
+            ArmyUnits.Add(world, rules, army, kFyrd, UnitClass.Levy, fyrd, part.Origin, lead, ready, flags);
+            ArmyUnits.Add(world, rules, army, kThegns, UnitClass.Levy, thegns, part.Origin, lead, ready, flags);
+            ArmyUnits.Add(world, rules, army, kTown, UnitClass.Levy, townMen, part.Origin, CharacterId.None, ready, flags);
+            ArmyUnits.Add(world, rules, army, kChurch, UnitClass.Levy, templeMen, part.Origin, bishop, ready, flags);
+            return templeMen > 0 ? bishop : CharacterId.None;
         }
 
         // Shares of the levy of a county by its holdings (castle — also hillforts and camps; town; temple), of the base levy.

@@ -505,21 +505,25 @@ namespace MK.Sim.War
             int max = Math.Max(1, rules.Catalog.MaxCards);
             for (int guard = 0; guard < 64 && Count(world, army) > max; guard++)
             {
+                // The smallest card folds first; the thegns of a shire (the select men, 19 §4.2) only when nothing else is left.
                 int small = -1;
                 for (int i = 0; i < u.Count; i++)
                 {
-                    if (u[i].Army == army && (small < 0 || u[i].Men < u[small].Men))
+                    if (u[i].Army == army && (small < 0 || FoldOrder(rules, u[i]) < FoldOrder(rules, u[small])))
                     {
                         small = i;
                     }
                 }
 
+                // First into the biggest card of the same shire (the shire keeps its name: «Тэны (Беркшир)» joins «Фирд
+                // (Беркшир)»), then into one of the same kind («Сводный фирд»), then into any of the same pool.
                 int into = -1;
-                for (int pass = 0; pass < 2 && into < 0; pass++)
+                for (int pass = u[small].Origin.IsNone ? 1 : 0; pass < 3 && into < 0; pass++)
                 {
                     for (int i = 0; i < u.Count; i++)
                     {
-                        if (i == small || u[i].Army != army || u[i].Pool != u[small].Pool || u[i].Arrived != u[small].Arrived || (pass == 0 && u[i].Kind != u[small].Kind))
+                        if (i == small || u[i].Army != army || u[i].Pool != u[small].Pool || u[i].Arrived != u[small].Arrived
+                            || (pass == 0 && u[i].Origin != u[small].Origin) || (pass == 1 && u[i].Kind != u[small].Kind))
                         {
                             continue;
                         }
@@ -549,6 +553,13 @@ namespace MK.Sim.War
                 u[into] = t;
                 u.RemoveAt(small);
             }
+        }
+
+        private static long FoldOrder(WarRules rules, in ArmyUnitRow u)
+        {
+            UnitSetDef saxon = rules.Catalog.Sets.Count > 0 ? rules.Catalog.Sets[0] : null!;
+            bool select = saxon != null && u.Kind == saxon.Role[UnitCatalog.Thegns];
+            return (select ? 1L << 32 : 0L) + u.Men;
         }
 
         private static bool Same(in ArmyUnitRow a, in ArmyUnitRow b)

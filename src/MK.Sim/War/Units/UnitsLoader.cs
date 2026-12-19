@@ -51,6 +51,9 @@ namespace MK.Sim.Balance
             var u = new UnitCatalog();
             Map m = root.Sub("muster");
             u.ThegnShare = m.Fraction("thegn_share");
+            u.TownShareMax = m.Fraction("town_share_max");
+            u.TempleShareMax = m.Fraction("temple_share_max");
+            u.MinCardMen = m.Int("min_card_men", 0, 10000);
             u.ReadyDaysMin = m.Int("ready_days_min", 0, 365);
             u.ReadyDaysMax = m.Int("ready_days_max", u.ReadyDaysMin, 365);
             u.MarchShare = m.Fraction("march_share");

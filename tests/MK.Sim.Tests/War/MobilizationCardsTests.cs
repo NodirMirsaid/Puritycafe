@@ -123,6 +123,45 @@ public class MobilizationCardsTests
     }
 
     [Fact]
+    public void Raise_LeviesDiffer_ThegnsAndFyrdByShire_CornwallByItsOwnCulture_NoTinyCards()
+    {
+        // 19 §13 П5 «Ополчения разные»: kinds by holdings and culture, no card of a handful of men.
+        Simulation sim = Sim(out World w);
+        CharacterId king = Wessex(w);
+        Mobilization.Raise(w, TestPaths.Balance, R, king);
+        var kinds = new HashSet<string>();
+        CountyId cornwall = Rivers.Resolve(w, "cty.cornwall");
+        CharacterId dungarth = WarQueries.CountyHolder(w, cornwall);
+        bool cornish = false;
+        foreach (ArmyUnitRow u in w.Wars.Units)
+        {
+            if (!w.Armies.Contains(u.Army) || w.Armies.Get(u.Army).Owner != king)
+            {
+                continue;
+            }
+
+            string kind = R.Catalog.Kind(u.Kind)!.Id;
+            kinds.Add(kind);
+            if (kind != "u.hired")
+            {
+                Assert.True(u.Men >= R.Catalog.MinCardMen, kind + " of " + u.Men + " men");
+            }
+
+            if (u.Origin == cornwall)
+            {
+                Assert.Equal("u.celt_levy", kind); // the British kingdom of Cerniu has no West Saxon fyrd
+                cornish |= u.Leader == dungarth;
+            }
+        }
+
+        Assert.Contains("u.thegns", kinds);
+        Assert.Contains("u.fyrd", kinds);
+        Assert.Contains("u.celt_levy", kinds);
+        Assert.True(cornish, "Dungarth leads the Cornish levy");
+        GC.KeepAlive(sim);
+    }
+
+    [Fact]
     public void AnArmyWithAnOrder_MarchesAtThirtyPercent_AndLeavesTheRelief()
     {
         Simulation sim = Sim(out World w);
