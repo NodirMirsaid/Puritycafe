@@ -94,8 +94,9 @@ async function captureState() {
 function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
 
 function mountButton() {
-  const b = el(`<button id="fb-btn" class="fb-btn" type="button" aria-label="Оставить метку">
-    <span class="fb-btn__dot"></span><span class="fb-btn__txt">Метка</span><span class="fb-btn__env">${esc(F.env.label)}</span></button>`);
+  // маленький язычок с одной буквой среды (U — UAT, F — F&F, D — DEV): не мешает игре, полное имя — в меню
+  const letter = (String(F.env.label || F.env.env || 'M').trim()[0] || 'M').toUpperCase();
+  const b = el(`<button id="fb-btn" class="fb-btn" type="button" aria-label="Оставить метку (${esc(F.env.label)})" title="Метка · ${esc(F.env.label)}">${esc(letter)}</button>`);
   b.addEventListener('click', (e) => { e.stopPropagation(); if (F.mode) leaveMarkMode(); else openMenu(); });
   document.body.appendChild(b);
   const layer = el('<div id="fb-layer" class="fb-layer" hidden><div class="fb-hint">Коснитесь места, где что-то не так<button type="button" class="fb-hint__x" aria-label="Отмена">×</button></div></div>');
