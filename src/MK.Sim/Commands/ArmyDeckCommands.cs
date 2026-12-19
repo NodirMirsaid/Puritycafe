@@ -73,7 +73,7 @@ namespace MK.Sim.Commands
             var ids = new List<int>();
             foreach (string p in text.Split('|', StringSplitOptions.RemoveEmptyEntries))
             {
-                ids.Add(int.Parse(p, NumberStyles.None, CultureInfo.InvariantCulture));
+                ids.Add(int.Parse(p, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture));
             }
 
             return ids;
@@ -119,9 +119,20 @@ namespace MK.Sim.Commands
 
             foreach (ArmyId id in world.Armies)
             {
-                if (id != Army && world.Armies.Get(id).Commander == Character)
+                if (id == Army)
+                {
+                    continue;
+                }
+
+                ArmyRow other = world.Armies.Get(id);
+                if (other.Commander == Character)
                 {
                     return "the character commands another army";
+                }
+
+                if (other.Carries(Character))
+                {
+                    return "the character is in another army";
                 }
             }
 

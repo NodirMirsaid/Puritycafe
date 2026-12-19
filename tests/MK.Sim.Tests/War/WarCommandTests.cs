@@ -144,6 +144,21 @@ public class WarCommandTests
         ArmyId second = w.Armies.Create(other);
         Assert.Equal("the character commands another army", Check(w, new AssignCommanderCommand(king, court, king)));
         Assert.Equal("the character commands another army", Check(w, new AssignCommanderCommand(king, second, alfred)));
+
+        // A noble of another army is refused too: one man is never in two armies (19 §10.6).
+        ref ArmyRow sec = ref w.Armies.Get(second);
+        sec.Commander = CharacterId.None;
+        CharacterId ethelwulf = Ch(w, "ch.aethelwulf_brk");
+        ref ArmyRow crt = ref w.Armies.Get(court);
+        crt.Noble2 = ethelwulf;
+        Assert.Equal("the character is in another army", Check(w, new AssignCommanderCommand(king, second, ethelwulf)));
+    }
+
+    [Fact]
+    public void SplitIds_RoundTripEvenWhenRefused()
+    {
+        // A refused split_army with a negative id is still written to the engine journal and read back (R14).
+        Assert.Equal(new[] { -5, 3 }, ArmyDeckCommands.ParseIds(ArmyDeckCommands.Ids(new[] { -5, 3 })));
     }
 
     [Fact]
