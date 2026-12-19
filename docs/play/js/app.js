@@ -8,6 +8,8 @@ import { portrait, medallion, plateFor, BADGE_ICON, remember } from './art.js';
 import { SHEETS, WINDOWS, AUTO_KINDS, firstWorkDay, finishRu, dateRu as dateRuIso } from './screens.js';
 import { initFeedback } from './feedback.js';
 import { initMusic } from './music.js';
+import { initWar, warState, afterState, onMapTap, dragHooks, WAR_ACT, selectArmy, clearSel, W as WAR } from './war/index.js';
+import { startHints } from './war/onboard.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
@@ -110,16 +112,18 @@ async function setup(r, fresh) {
   S.ruler = null; S.rulerId = null;
   $('#start').hidden = true;
   $('#game').hidden = false;
-  if (!S.map) S.map = await MapView.create($('#map'), { onTap });
+  if (!S.map) S.map = await MapView.create($('#map'), { onTap, onDrag: dragHooks });
+  await initWar(); // Ратная лента, карточка войска; стенд ?warfix=1 — фикстуры (19 §12)
   const saved = localStorage.getItem(SET_KEY);
   if (saved) { try { await S.host.configure(JSON.parse(saved)); } catch (e) { /* старые настройки — пропускаем */ } }
   applyState(r.state);
   const mine = r.state.map.counties.filter((c) => c.domain).map((c) => c.id);
   S.map.fit(mine.length ? mine : r.state.map.counties.filter((c) => c.mine).map((c) => c.id));
+  if (WAR.fx) { const sc = WAR.fx.scenes[WAR.scene]; if (sc && sc.focus) setTimeout(() => S.map.focusId(sc.focus, { ppk: 3.2, ms: 0 }), 50); }
   setRunning(false);
   await bootRp();
-  if (fresh) pushWindow({ kind: 'intro', mode: 'pause', date: r.state.dateText, title: 'Уэссекс, 867 год' });
-  else await resumePending();
+  if (fresh) { if (!WAR.fx) pushWindow({ kind: 'intro', mode: 'pause', date: r.state.dateText, title: 'Уэссекс, 867 год' }); } else await resumePending();
+  startHints();
   await refreshAdvice(true);
   autosave(true);
 }
@@ -262,10 +266,14 @@ const refusalOf = (st) => ((st && st.events) || []).find((e) => e.kind === 'comm
 
 function applyState(st) {
   S.st = st;
+  warState(st); // вид войны по контракту 19 §10.1: st.war
   if (S.map) S.map.setState(st);
   renderHud();
   renderAlerts();
+  afterState(st);
   for (const e of st.events || []) {
+    // открылся несыгранный круг, а стол закрыт — стол на этом круге (19 §10.7)
+    if (e.kind === 'battle_round') { if (!(S.winOpen && S.winCur && S.winCur.kind === 'battle_start')) pushWindow({ ...e, kind: 'battle_start', mode: 'pause' }); continue; }
     if (e.kind === 'year') { S.years.unshift(e); if (S.years.length > 30) S.years.pop(); }
     if (e.kind === 'death' && e.handover) { S.rulerId = null; }
     if (e.mode === 'pause') pushWindow(e);
@@ -319,6 +327,7 @@ async function renderHud() {
       const ch = await S.host.query('character', {});
       S.ruler = ch;
       $('#hud-face').innerHTML = portrait(ch, 56);
+      if (S.st && S.st.war) { warState(S.st); afterState(S.st); } // «Я» в ленте и булавка двора — с портретом правителя
     } catch (e) { /* портрет — украшение */ }
   }
 }
@@ -495,7 +504,7 @@ async function showWindow() {
   }
   S.winOpen = true;
   S.winCur = e;
-  if (S.music) S.music.onWindow(e); // Весть — знак и приглушение, битва — музыка битвы
+  if (S.music) S.music.onWindow(e.kind === 'battle_tale' || e.kind === 'battle_log' ? { ...e, kind: 'battle_start' } : e); // Весть — знак и приглушение, битва (и Ратный стол) — музыка битвы
   if (S.running) { S.wasRunning = true; }
   S.resumeAfter = e.user ? (S.running || !!S.resumeAfter) : false;
   setRunning(false);
@@ -630,7 +639,8 @@ export async function refreshSheet(reset) {
 
 // ── Приказы ────────────────────────────────────────────────────────────────
 // Решения в открытых окнах (Весть, карта битвы) идут своим чередом: для них день сразу не проживается.
-const NO_STEP = new Set(['choose_event_option', 'battle_card']);
+// battle_card — круг Ратного стола разыгрывается в день исполнения (19 §10.6): день проживается сразу
+const NO_STEP = new Set(['choose_event_option']);
 /**
  * Приказ: проверка хостом, затем (если время стоит) исполнение сразу — см. applyNow. okText — строка или
  * функция (st) → строка: тост пишется по уже исполненному приказу. opt.needsTime — подсказка с кнопкой «Пустить время»,
@@ -674,6 +684,7 @@ function buildText(d, st) {
 }
 
 export function enterOrder(army, kind) {
+  clearSel();
   S.order = { army, kind, county: null };
   closeSheet();
   S.map.selArmy = army;
@@ -721,8 +732,10 @@ async function confirmOrder() {
 }
 
 // ── Ввод ───────────────────────────────────────────────────────────────────
-function onTap({ army, county }) {
+function onTap(t) {
+  const { army, county } = t;
   if (S.winOpen) return;
+  if (onMapTap(t)) return; // стяги, печати битв, булавки, поход в три касания (19 §3.1)
   if (S.order) { if (county) previewOrder(county); return; }
   if (army) { openSheet('army', army); return; }
   if (county) openSheet('county', county);
@@ -775,7 +788,8 @@ export const ACT = {
     if (!(await confirm2('Объявить войну? Отступить без потерь будет нельзя.'))) return;
     if (await submit({ kind: 'declare_war', cb: d.cb, target: d.target }, 'Война объявлена — созовите знамёна')) closeSheet();
   },
-  order(d) { enterOrder(d.army, d.kind); },
+  // «Идти» из листа — тот же поход в три касания по карте (19 §3.1); осада — прежней полосой приказа
+  order(d) { if (d.kind === 'Move') { closeSheet(); selectArmy(d.army); return; } enterOrder(d.army, d.kind); },
   async 'siege-at'(d) { if (await submit({ kind: 'move_army', army: d.army, order: 'Siege', county: d.county }, 'Войско выступило на осаду')) closeSheet(); },
   async attack(d) { if (d.close) closeWindow(); if (await submit({ kind: 'move_army', army: d.army, order: 'Attack', target: d.target }, 'Войско идёт в атаку')) closeSheet(); },
   async disband(d) { if (!(await confirm2('Распустить войско по домам?'))) return; if (await submit({ kind: 'disband_army', army: d.army }, 'Войско распущено')) closeSheet(); },
@@ -898,6 +912,10 @@ function autosave(force) {
   });
   return saveChain;
 }
+Object.assign(ACT, WAR_ACT);
+S.ACT = ACT;
+S.applyNowWar = applyNow;
+S.refreshWar = () => { if (!S.st) return; warState(S.st); if (S.map) S.map.setState(S.st); afterState(S.st); };
 S.autosave = autosave;
 S.applyState = applyState;
 S.setRunning = setRunning;

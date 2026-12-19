@@ -1,0 +1,151 @@
+// Войско как колода (19 §12 Э2–Э4): карточка войска 168 px, лист «Состав» (полководец, знать, карты отрядов, колода,
+// разбор Духа) и «Созыв». Без данных колоды — одна карта ополчения (§12: «нет карт — одна карта»). Только показ.
+import { esc, countyName } from '../app.js';
+import { portrait } from '../art.js';
+import { REL, KIND, numRu, STANCE } from './contract.js';
+import { cardOf } from './dice.js';
+
+const SUPPLY_RU = { green: 'сытно', yellow: 'впроголодь', red: 'голод' };
+const leadCh = (l, ruler) => (l ? { id: l.portrait || l.id || l.name, key: l.portrait || undefined, name: l.name, age: 34, ruler: !!(ruler || l.ruler) } : null);
+export const face = (l, px, opt) => { const ch = leadCh(l); return ch ? portrait(ch, px, 'calm', opt) : ''; };
+
+// Мини-стяг формы отношения (для ленты, листов, стола): щит, стяг, ласточкин хвост, флажок
+export function miniBanner(rel, px = 22) {
+  const R = REL[rel] || REL.neutral; const s = px;
+  const dash = R.dashed ? ' stroke-dasharray="3 2"' : '';
+  const sw = Math.max(1.2, R.edgeW * 0.6);
+  let d;
+  if (R.shape === 'shield') d = `<circle cx="11" cy="11" r="8.6" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}"${dash}/><circle cx="11" cy="11" r="2.4" fill="${R.edge}"/>`;
+  else if (R.shape === 'flag') d = `<rect x="3" y="3.5" width="16" height="13" rx="1" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}"/>`;
+  else if (R.shape === 'swallow') d = `<path d="M3 3.5 H19 L14 10 L19 16.5 H3 Z" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}"${dash} stroke-linejoin="round"/>`;
+  else d = `<path d="M3 3 L19 10 L3 17 Z" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  return `<svg class="mban" width="${s}" height="${s}" viewBox="0 0 22 22" aria-hidden="true">${d}</svg>`;
+}
+export const stanceGlyph = (st, px = 18) => {
+  const c = st && STANCE[st] ? STANCE[st].color : '#7A6448';
+  if (st === 'push') return `<svg width="${px}" height="${px}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4 L17 10 L3 16 L7 10 Z" fill="${c}"/></svg>`;
+  if (st === 'wall') return `<svg width="${px}" height="${px}" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3 H16 V9 C16 13 13 16 10 17.5 C7 16 4 13 4 9 Z" fill="${c}"/></svg>`;
+  if (st === 'flank') return `<svg width="${px}" height="${px}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15 C5 6 13 3 17 5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M14 2 L18 5 L14 8" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg width="${px}" height="${px}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="${c}" stroke-width="2.4"/></svg>`;
+};
+const kindOf = (k) => KIND[k] || { short: 'отряд', band: '#8E8A82', ink: '#1E1A16' };
+export const miniCard = (u, secret) => {
+  const K = kindOf(u.kind);
+  return `<span class="mcard${secret ? ' is-back' : ''}" style="--band:${K.band};--bink:${K.ink}"><b>${secret || u.men == null ? '?' : numRu(u.men)}</b><small>${esc(K.short)}</small></span>`;
+};
+
+// ── Э2. Карточка войска ─────────────────────────────────────────────────────────
+export function cardHtml(a, q, sel) {
+  const R = REL[a.rel] || REL.neutral;
+  const lead = a.lead || {};
+  const who = esc(lead.name || a.ownerName || '?') + (lead.ruler ? ', король' : a.host ? ' · Великое войско' : '');
+  const st = a.status && a.status.text ? a.status.text : '';
+  const sup = q && q.supplyColor ? ` · <span class="dot dot--${esc(q.supplyColor)}"></span>${esc(SUPPLY_RU[q.supplyColor] || '')}` : '';
+  const units = q && q.units && q.units.length ? q.units : null;
+  const secret = a.vis === 'rumor' ? true : a.vis === 'seen';
+  const ribbon = units ? units.slice(0, 6).map((u) => miniCard(u, secret && u.men == null)).join('') + (units.length > 6 ? `<span class="mcard mcard--more">+${units.length - 6}</span>` : '')
+    : (a.pips || []).map((k) => miniCard({ kind: k, men: null }, true)).join('') || miniCard({ kind: 'u.fyrd', men: a.men }, false);
+  const mine = a.rel === 'mine';
+  let acts = '';
+  let line = '';
+  if (sel && sel.march && sel.plan) {
+    const p = sel.plan;
+    line = `<p class="armycard__plan">${esc(p.sub || '')}</p>`;
+    acts = `<button class="mk-btn mk-btn--primary armycard__go" data-act="war-go" data-kind="${esc(p.kind)}">${esc(p.label)}</button>`
+      + (p.alt ? `<button class="mk-btn mk-btn--secondary" data-act="war-go" data-kind="${esc(p.alt.kind)}">${esc(p.alt.label)}</button>` : '')
+      + '<button class="mk-btn mk-btn--secondary" data-act="war-cancel">Отмена</button>';
+  } else if (sel && sel.march) {
+    line = `<p class="armycard__plan armycard__plan--hint">Коснитесь графства на карте — путь и дни. Или потяните щит.</p>`;
+    acts = `<button class="mk-btn mk-btn--secondary" data-act="war-roster" data-army="${esc(a.id)}">Состав</button>`
+      + (q && q.can && q.can.disband ? `<button class="mk-btn mk-btn--secondary" data-act="war-disband" data-army="${esc(a.id)}">Распустить</button>` : '')
+      + '<button class="mk-btn mk-btn--secondary" data-act="war-cancel">Закрыть</button>';
+  } else {
+    const en = q && mine ? null : null; void en;
+    acts = `<button class="mk-btn mk-btn--primary" data-act="war-roster" data-army="${esc(a.id)}">${mine ? 'Состав' : a.vis === 'rumor' ? 'Что известно' : 'Состав и шанс'}</button>`
+      + '<button class="mk-btn mk-btn--secondary" data-act="war-cancel">Закрыть</button>';
+  }
+  return `<div class="armycard__top">
+      <span class="armycard__face" style="--rel:${R.fill};--edge:${R.edge}">${a.vis === 'rumor' ? '<b>?</b>' : face(lead, 52, { frame: false })}</span>
+      <div class="armycard__who"><b>${a.vis === 'rumor' ? '? · по вестям' : who}</b><span>${miniBanner(a.rel, 16)}<em>${esc(a.vis === 'rumor' ? 'по вестям' : a.menText || numRu(a.men))}</em>${st ? ' · ' + esc(st) : ''}${sup}</span></div>
+      <button class="mk-btn mk-btn--icon armycard__x" data-act="war-cancel" aria-label="Закрыть"><i class="mk-i mk-i--close mk-i--16"></i></button>
+    </div>
+    <div class="armycard__units">${ribbon}</div>
+    ${line}
+    <div class="armycard__acts">${acts}</div>`;
+}
+
+// ── Э3. Состав ────────────────────────────────────────────────────────────────
+const relChip = (r) => (r ? `<span class="relchip relchip--${esc(r)}" title="Надёжность источника">${esc(r)}</span>` : '');
+function leadBlock(l, can) {
+  if (!l) return '';
+  const stats = [l.martial != null ? `Воинское ${l.martial}` : '', l.prowess != null ? `Удаль ${l.prowess}` : ''].filter(Boolean).join(' · ');
+  return `<article class="lcard">
+    <span class="lcard__face">${face(l, 64, { frame: false })}</span>
+    <div class="lcard__body"><small class="lcard__k">Полководец</small><b class="lcard__n">${esc(l.name)}</b>${l.title ? `<small class="lcard__t">${esc(l.title)}</small>` : ''}
+      ${stats ? `<span class="lcard__s">${esc(stats)}</span>` : ''}${l.ability ? `<span class="lcard__a">${esc(l.ability.ru)}</span>` : ''}
+      ${l.src ? `<span class="lcard__src">${relChip(l.rel)} ${esc(l.src)}</span>` : ''}</div>
+    <button class="mk-btn mk-btn--secondary lcard__swap" ${can && can.assignCommander ? 'data-act="war-assign"' : 'disabled'}>Сменить${can && can.assignCommander ? '' : '<span class="mk-btn__reason">позже</span>'}</button>
+  </article>`;
+}
+function nobleBlock(list, slots, can) {
+  const n = Math.max(slots || 0, (list || []).length);
+  if (!n) return '';
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const x = (list || [])[i];
+    if (x && x.id && !x.hidden) html += `<article class="ncard"><span class="ncard__face">${face(x, 48, { frame: false })}</span><b>${esc(x.name)}</b><small>${esc(x.title || '')}</small>${x.ability ? `<span class="ncard__a">${esc(x.ability.ru)}</span>` : ''}${x.src ? `<span class="ncard__src">${relChip(x.rel)}</span>` : ''}</article>`;
+    else if (x && x.hidden) html += '<article class="ncard is-back"><b>?</b><small>знатный</small></article>';
+    else html += `<button class="ncard ncard--slot" ${can && can.assignNoble ? 'data-act="war-noble"' : 'disabled'}><b>+</b><small>Назначить</small></button>`;
+  }
+  return `<div class="nrow">${html}</div>`;
+}
+function unitCard(u, secret) {
+  const K = kindOf(u.kind);
+  if (secret) return `<article class="ucard is-back" style="--band:${K.band};--bink:${K.ink}"><header>${esc(K.short)}</header><b class="ucard__n">?</b><small>${esc(u.nameRu || '')}</small><p class="ucard__note">Мы знаем о нём лишь по молве</p></article>`;
+  const stats = u.atk != null ? `<span class="ucard__st"><i title="Атака">⚔ ${u.atk}</i><i title="Защита">⛨ ${u.def}</i><i title="Дух">✦ ${signedN(u.morale)}</i></span>` : '';
+  const grants = (u.grants || []).map((g) => cardOf(g).nameRu).join(', ');
+  const serve = u.serveLeft != null ? `<span class="ucard__srv${u.overdue ? ' is-bad' : ''}"><i style="width:${Math.max(6, Math.min(100, Math.round(100 * u.serveLeft / 40)))}%"></i>ещё ${u.serveLeft} дн.</span>` : '';
+  const ready = u.ready === false ? `<span class="ucard__ready">подойдёт через ${u.readyIn || '?'} дн.</span>` : '';
+  return `<article class="ucard${u.ready === false ? ' is-coming' : ''}" style="--band:${K.band};--bink:${K.ink}" data-act="war-unit">
+    <header>${esc(K.short)}</header>
+    <b class="ucard__n">${numRu(u.men)}</b>
+    <small class="ucard__name">${esc(u.nameRu)}</small>
+    ${stats}
+    ${(u.traits || []).length ? `<span class="ucard__tr">${esc(u.traits.map((t) => t.ru).join(' · '))}</span>` : ''}
+    ${grants ? `<span class="ucard__gr">Даёт: ${esc(grants)}</span>` : ''}
+    ${u.leader ? `<span class="ucard__ld">Вожак: ${esc(u.leader.name || u.leader)}</span>` : ''}
+    ${serve}${ready}
+    <span class="ucard__codex">${u.src ? relChip(u.rel) + ' ' + esc(u.src) : u.derived ? 'по нынешней записи войска' : '[ИГРА]'}</span>
+  </article>`;
+}
+const signedN = (n) => (n == null ? '—' : n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0');
+
+export function rosterBody(q, a, ordersHtml) {
+  const secret = q.vis === 'rumor' || q.vis === 'seen';
+  let html = '';
+  if (q.vis === 'rumor') html += '<p class="note">Мы знаем о нём лишь по молве: ни числа, ни вождя наверняка.</p>';
+  html += leadBlock(q.lead, q.can);
+  const slots = a && a.nobles ? a.nobles.slots : (q.nobles || []).length;
+  if ((q.nobles || []).length || slots) html += `<h4 class="sec__title">Знать</h4>${nobleBlock(q.nobles, slots, q.can)}`;
+  const units = q.units || [];
+  const total = units.reduce((s, u) => s + (u.men || 0), 0);
+  html += `<h4 class="sec__title">Отряды <small>${units.length} ${units.length === 1 ? 'карта' : units.length < 5 ? 'карты' : 'карт'}${total ? ' · ' + numRu(total) : ''}</small></h4>`;
+  html += `<div class="ugrid">${units.map((u) => unitCard(u, secret && u.men == null)).join('') || unitCard({ kind: 'u.fyrd', nameRu: 'Ополчение', men: q.men }, false)}</div>`;
+  if ((q.deck || []).length) {
+    html += `<h4 class="sec__title">Колода действий <small>${q.deck.length}</small></h4><div class="deck">${q.deck.map((c) => { const C = cardOf(c.id); const st = c.stance || C.stance; return `<span class="dchip dchip--${esc(st || 'none')}">${stanceGlyph(st, 14)}<b>${esc(c.nameRu || C.nameRu)}</b>${c.from && c.from.length ? `<small>${esc(c.from.join(', '))}</small>` : ''}</span>`; }).join('')}</div>`;
+  } else if (q.level === 0) html += '<p class="note">Колода действий появится, когда войско соберут картами по ширам. Пока в бою — карты воеводы.</p>';
+  if (q.morale && q.morale.parts) html += `<h4 class="sec__title">Дух ${q.morale.total}</h4><table class="tbl tbl--morale">${q.morale.parts.map((p) => `<tr><td>${esc(p.ru)}</td><td>${signedN(p.v)}</td></tr>`).join('')}</table>`;
+  if ((q.enemies || []).length && q.rel === 'mine' && q.level > 0) html += `<h4 class="sec__title">Враги рядом</h4><ul class="list">${q.enemies.map((e) => `<li>${esc(e.label)} — <b>шанс ${e.chance} %</b>${e.chanceLo != null ? ` <small>(${e.chanceLo}–${e.chanceHi})</small>` : ''} · ${esc(e.forecast || '')}${e.days != null ? ' · ' + e.days + ' дн.' : ''}</li>`).join('')}</ul>`;
+  if (ordersHtml) html += ordersHtml;
+  return html;
+}
+
+// ── Э4. Созыв (лёгкая версия): что придёт, без выбора карт ──────────────────────
+export function raisePreview(t, st) {
+  const shires = (st.map.counties || []).filter((c) => c.mine && !c.vassal);
+  const rows = shires.slice(0, 9).map((c, i) => ({ name: countyName(c.id), days: 7 + ((i * 5) % 18) }));
+  const total = t && t.fullStrength;
+  return `<p class="note">Знамёна созывают по ширам: каждый шир приходит своим ходом и в свой срок.</p>
+    <ul class="list raise__list">${rows.map((r) => `<li><span class="mcard" style="--band:${KIND['u.fyrd'].band};--bink:${KIND['u.fyrd'].ink}"><b>фирд</b><small>шир</small></span> ${esc(r.name)} <small>≈ ${r.days} дн.</small></li>`).join('')}</ul>
+    <p class="raise__sum"><b>${rows.length} ${rows.length === 1 ? 'шир' : rows.length < 5 ? 'шира' : 'широв'}${total ? ' · до ' + numRu(total) : ''} · сбор 7–24 дн.</b> <small>[оценка: сроки по ширам — по удалённости, пока симуляция не отдаёт карты созыва]</small></p>`;
+}
