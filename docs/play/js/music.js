@@ -172,7 +172,8 @@ class Director {
     this.lastSting = now;
     if (!user) this.lastEventSting = now;
     try {
-      const p = compose(this.aud ? this.aud.trad : this.trad, id, this.seed++);
+      const trad = this.aud ? this.aud.trad : this.trad;
+      const p = compose(trad, id, this.seed++, { centre: this.centreFor(trad) });
       if (!p) return;
       this.eng.play(p, now + 0.03, { bus: 'sfx', gain: 0.9 });
       // музыка уступает знаку (10 §11.2: подпись −2 дБ на 0,6 с; здесь знаки длиннее — −3 дБ)
@@ -180,6 +181,9 @@ class Director {
       this.note('знак: ' + id);
     } catch (e) { this.note('ошибка знака: ' + e.message); }
   }
+  // тональный центр звучащей (или только что звучавшей) пьесы той же традиции — для подписей (10 AU-06, AC-04)
+  centreFor(trad) { const c = this.lastCentre; return c && c.trad === trad ? { final: c.final, mode: c.mode } : undefined; }
+  heard(trad, piece) { this.lastCentre = { trad, final: piece.final, mode: piece.mode }; }
   sfx(kind) {
     if (!this.eng || !this.prefs.sfx || document.hidden) return;
     const ev = kind === 'seal'
@@ -196,6 +200,7 @@ class Director {
     if (this.cur) { this.eng.stop(this.cur.h, 1.2); this.cur = null; }
     if (this.moment) return;
     const piece = compose(this.trad, what, this.seed++);
+    this.heard(this.trad, piece);
     const h = this.eng.play(piece, now + 1.3, { bus: 'music' });
     this.moment = { h, end: now + 1.3 + piece.dur, title: piece.meta.title };
     this.duck(this.duckWant); // открытая Весть сцену не приглушает
@@ -236,6 +241,7 @@ class Director {
       if (what === 'peace') { const k = this.audForm[trad] || 0; form = forms[k % forms.length]; this.audForm[trad] = k + 1; }
       if (what === 'chant') form = 'chant';
       const p = compose(trad, what === 'chant' ? 'peace' : what, this.seed++, { form });
+      this.heard(trad, p);
       this.audH.push(this.eng.play(p, now + 0.7, { bus: 'music' }));
       end = now + 0.7 + p.dur;
       this.aud.title = p.meta.title;
@@ -282,7 +288,7 @@ class Director {
           // вверх: быстрый уход и мост — рог традиции (10 §5.6)
           this.eng.stop(this.cur.h, m === 'tension' ? 3 : 1.5);
           this.next = now + (m === 'tension' ? 2 : 1.4);
-          if (m === 'war' || m === 'battle') this.sting('alarm', true);
+          if (m === 'war' || m === 'battle') { this.sting('alarm', true); this.keepCentre = this.centreFor(this.trad); } // пьеса за мостом — в его центре
         } else if (prev === 'war' && m === 'peace') {
           // «Война → Мир»: хвост 5 с, затем тишина 8–15 с — запланированная пауза (10 §5.6)
           this.eng.stop(this.cur.h, 5);
@@ -305,8 +311,11 @@ class Director {
       this.next = now + rand(a, b);
     }
     if (!this.cur && now >= this.next && this.prefs.music) {
+      const keep = this.trad === this.wantTrad ? this.keepCentre : undefined;
+      this.keepCentre = undefined;
       this.trad = this.wantTrad; // смена традиции — только на границе пьес (10 §4.3)
-      const piece = compose(this.trad, m, this.seed++);
+      const piece = compose(this.trad, m, this.seed++, { centre: keep });
+      this.heard(this.trad, piece);
       const h = this.eng.play(piece, now + 0.15, { bus: 'music' });
       this.cur = { h, mood: m, trad: this.trad, title: piece.meta.title };
       this.note('пьеса: ' + this.trad + ' / ' + piece.meta.title + ' (' + piece.dur.toFixed(0) + ' с)');

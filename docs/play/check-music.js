@@ -43,7 +43,13 @@ const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
   // тональные центры 10 §3.6
   const pc = (m) => ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][m % 12];
   const CENTRES = { english: ['D', 'G'], scottish: ['A', 'E'], irish: ['D', 'G'], italian: ['F', 'D'], byzantine: ['D', 'C'] };
-  for (const id of TRAD_IDS) ok(TRADITIONS[id].centres.slice(0, 2).map((c) => pc(c.final)).join() === CENTRES[id].join(), id + ': центры ' + CENTRES[id]);
+  for (const id of TRAD_IDS) ok(TRADITIONS[id].centres.map((c) => pc(c.final)).join() === CENTRES[id].join(), id + ': ровно два центра ' + CENTRES[id] + ' (10 AU-06)');
+  // матрица подписей (10 AC-04): стингер в центре звучащей пьесы — тот же финал и лад, все ноты в нём
+  for (const id of TRAD_IDS) for (const c of TRADITIONS[id].centres) for (const st of ['event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat']) {
+    const p = compose(id, st, 77, { centre: c });
+    ok(p.final === c.final && p.mode === c.mode, id + '/' + st + ': подпись не в центре ' + pc(c.final) + ' ' + c.mode);
+    for (const e of p.events) if (e.v !== 'bell' && e.v !== 'drum') for (const m of e.notes ? e.notes.map((n) => n.m) : e.ms || [e.m]) ok(inMode(m, c.final, c.mode), id + '/' + st + ': нота подписи ' + m + ' вне ' + c.mode);
+  }
   // строй: A4 = 440, чистая квинта 3:2 от финала
   ok(Math.abs(hz(69) - 440) < 1e-9, 'A4 = 440 Гц');
   ok(Math.abs(hz(57, 50) / hz(50, 50) - 1.5) < 1e-9, 'пифагорейская квинта 3:2');

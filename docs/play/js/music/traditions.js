@@ -69,7 +69,9 @@ export const TRADITIONS = {
   },
   irish: {
     ru: 'Ирландская', era1: 'арфа (cruit), тимпан, деревянная дудка (feadán), рога, ручной колокол',
-    centres: [{ final: 50, mode: 'dorian' }, { final: 55, mode: 'mixolydian' }, { final: 57, mode: 'aeolian' }], // D, G (+A эол.)
+    // ровно два центра, как у всех (10 AU-06, §3.6 — D и G): подписи совпадают с музыкой по высоте (§5.7, AC-04);
+    // эолийский цвет из §3.6 — внутри этих центров не используем, чтобы не было третьего центра
+    centres: [{ final: 50, mode: 'dorian' }, { final: 55, mode: 'mixolydian' }], // D, G
     bpm: { peace: [63, 76], tension: [66, 78], war: [90, 102], battle: [104, 122], mourn: [48, 56] },
     // «Жезл и холм»: дорийский D, волнистая линия в пределах сексты с опеванием (10 §3.3) [C]
     motif: [0, 3, 2, 5, 3, 7, 5, 2, 3, 0],
@@ -569,13 +571,14 @@ function stinger(s, r, id) {
 // ── Сборка ──
 export const MOODS = ['peace', 'tension', 'war', 'battle'];
 function pickCentre(T, r, mood) {
-  if (mood === 'tension' || mood === 'mourn') return T.centres[T.centres.length > 2 ? 2 : 0];
+  if (mood === 'tension' || mood === 'mourn') return T.centres[0];
   return r.chance(0.65) ? T.centres[0] : T.centres[1];
 }
 /**
  * Сочинить пьесу. trad — ключ TRADITIONS; what — 'peace' | 'tension' | 'war' | 'battle' | 'death' | стингер
  * ('event','decision','built','war_declared','alarm','peace_made','victory','defeat'); seed — зерно.
- * opt.form — для «Мира» принудительно 'air' | 'chant' | 'flute' | 'bowed'.
+ * opt.form — для «Мира» принудительно 'air' | 'chant' | 'flute' | 'bowed'; opt.centre — { final, mode } тонального
+ * центра (для стингера — центр звучащей пьесы, для пьесы после моста — центр моста).
  */
 export function compose(trad, what, seed, opt = {}) {
   const T = TRADITIONS[trad] || TRADITIONS.english;
@@ -583,7 +586,8 @@ export function compose(trad, what, seed, opt = {}) {
   const r = rng(seed);
   const stingers = { event: 'event', decision: 'decision', built: 'built', war_declared: 'war', alarm: 'alarm', peace_made: 'peace', victory: 'victory', defeat: 'defeat' };
   if (stingers[what]) {
-    const c = T.centres[0];
+    // подпись — в тональном центре звучащей музыки (10 AU-06, §5.7, AC-04): opt.centre даёт дирижёр
+    const c = opt.centre || T.centres[0];
     return stinger(new Score(r, T, c, 90, 'stinger'), r, stingers[what]);
   }
   const mood = what === 'death' ? 'mourn' : what;
