@@ -19,7 +19,7 @@ namespace MK.Play
             { "event", "pause" },          // АП1 (нельзя выключить)
             { "war_declared", "pause" },   // АП2
             { "battle_start", "pause" },   // АП5
-            { "battle_phase", "toast" },   // play/fix P1-13: вторая и третья фазы — без паузы, карту выбирает воевода
+            { "battle_phase", "toast" },   // play/fix P1-13: вторая и третья фазы — без паузы, карту выбирает полководец
             { "offer", "pause" },          // АП8
             { "built", "toast" },          // АП10
             { "raid_rumor", "toast" },     // АП13 «Слух»
@@ -284,6 +284,16 @@ namespace MK.Play
                                     .Prop("war", H(war.Packed)).Prop("attacker", H(attacker.Packed)).Prop("attackerName", Name(attacker)).Prop("cb", Ru.Cb(cb)));
                             }
 
+                            break;
+                        }
+
+                    case WarEventKind.HostLeaderLeft:
+                        {
+                            // 19 §4.6: the news of the schedule step («Имар уходит на север», src.au)
+                            int k = e.Value.FloorToInt();
+                            var steps = Rules?.Attacks.HostLeaders;
+                            string note = steps != null && k >= 0 && k < steps.Count ? steps[k].NoteRu : string.Empty;
+                            AddChronicle(e.Date, "army", note.Length > 0 ? note : Name(e.A) + " покидает Великое войско.", e.County, true);
                             break;
                         }
 

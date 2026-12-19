@@ -214,8 +214,11 @@ namespace MK.Sim.War
                     CharacterId id = ByKey(world, step.Gone[g]);
                     if (world.Characters.Contains(id))
                     {
+                        CountyId was = world.Characters.Get(id).Location;
                         world.Characters.Get(id).Location = CountyId.None;
+                        RemoveOwnRetinue(world, id);
                         RemoveFromArmies(world, id);
+                        world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.HostLeaderLeft, s.Host.War, was, id, CharacterId.None, Fx.FromInt(s.Host.Step)));
                     }
                 }
 
@@ -259,6 +262,41 @@ namespace MK.Sim.War
 
                 Mobilization.PlacePeople(world, army);
                 s.Host.Step++;
+            }
+        }
+
+        // 19 §4.6, §15.4: his own following leaves with him (Ivar 870: Annals of Ulster, Dumbarton — his men do not fight
+        // at Reading or Ashdown in his stead). The «ближняя дружина» cards he led leave the armies; the counters follow.
+        private void RemoveOwnRetinue(World world, CharacterId id)
+        {
+            if (!_rules.Catalog.Enabled)
+            {
+                return;
+            }
+
+            List<ArmyUnitRow> u = world.Wars.Units;
+            List<ArmyId>? touched = null;
+            for (int i = u.Count - 1; i >= 0; i--)
+            {
+                UnitKindDef? d = _rules.Catalog.Kind(u[i].Kind);
+                if (u[i].Leader == id && d != null && d.Id == "u.retinue")
+                {
+                    (touched ??= new List<ArmyId>()).Add(u[i].Army);
+                    u.RemoveAt(i);
+                }
+            }
+
+            if (touched == null)
+            {
+                return;
+            }
+
+            foreach (ArmyId a in touched)
+            {
+                if (world.Armies.Contains(a))
+                {
+                    ArmyUnits.Recount(world, a);
+                }
             }
         }
 

@@ -214,7 +214,7 @@ great_host:                              # 16 §2.8: ИИ Великого во�
     free_weight: 0.2                     # в свободной игре — вес ×0,2
   leaders:                               # 19 §4.6 расписание вождей; берётся первый живой и свободный, иначе правило рода
     - {from: 867-01-01, leader: ch.imar, nobles: "ch.halfdan|ch.ubba"}                   # Этельверд [B], Аббон [C]; Убба — имя позднее [C]
-    - {from: 870-04-01, leader: ch.halfdan, nobles: "ch.ubba", gone: "ch.imar", note_ru: "Ивар уходит на север"}   # src.au: Имар у Дун-Бретана 870 [A для Имара, C для тождества]
+    - {from: 870-04-01, leader: ch.halfdan, nobles: "ch.ubba", gone: "ch.imar", note_ru: "Ивар (Имар) уходит на север: войско Имара и Амлайба осаждает Дун-Бретан (Анналы Ольстера 870, A; тождество Имара с Иваром — C)."}   # src.au: Имар у Дун-Бретана 870 [A для Имара, C для тождества]
     - {from: 870-10-01, leader: ch.halfdan, co: ch.bagsecg, nobles: "ch.sidroc_old|ch.sidroc_young|ch.osbearn_jarl"}   # ASC 871 [A]; появление Багсекга к осени 870 — вывод [B]
     - {from: 871-04-15, leader: ch.halfdan, co: ch.bagsecg, cards: [{kind: u.crew, men: 300, count: 5}], note_ru: "Летнее войско у Рединга"}   # micel sumorlida, ASC 871 [A]
     - {from: 875-01-01, leader: ch.guthrum, nobles: "ch.oscetel|ch.anwend", gone: "ch.halfdan"}   # ASC 875 [A]; прибытие трёх королей — вывод [B]

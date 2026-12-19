@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Core.Hashing;
@@ -94,6 +95,15 @@ public class HostLeaderTests
         CharacterId halfdan = Ch(w, "ch.halfdan");
         sim.AdvanceTo(GameDate.FromYmd(870, 3, 30));
         Assert.True(w.Wars.Ext.Attack.Host.Step <= 1, "the 870-04 step is applied early");
+        WarRules rules = sim.Balance.War!;
+        var ivarsMen = new List<int>();
+        foreach (ArmyUnitRow u in w.Wars.Units)
+        {
+            if (u.Leader == imar && rules.Catalog.Kind(u.Kind)?.Id == "u.retinue")
+            {
+                ivarsMen.Add(u.Id);
+            }
+        }
 
         sim.AdvanceTo(GameDate.FromYmd(870, 4, 3));
         HostRow h = w.Wars.Ext.Attack.Host;
@@ -112,6 +122,16 @@ public class HostLeaderTests
                 Assert.Equal(halfdan, a.Owner);
             }
         }
+
+        // H11, H12: his own following leaves with him — no «ближняя дружина» without a leader stays in the host to fight at
+        // Reading and Ashdown in his stead — and the step's news (src.au, Dumbarton 870) is in the war log.
+        foreach (ArmyUnitRow u in w.Wars.Units)
+        {
+            Assert.DoesNotContain(u.Id, ivarsMen);
+        }
+
+        Assert.Contains(w.Wars.Log.Events, e => e.Kind == WarEventKind.HostLeaderLeft && e.A == imar);
+        Assert.Contains("Дун-Бретан", rules.Attacks.HostLeaders[1].NoteRu + rules.Attacks.HostLeaders[0].NoteRu + (rules.Attacks.HostLeaders.Count > 2 ? rules.Attacks.HostLeaders[2].NoteRu : string.Empty));
 
         // Ivar never stands with the host after he left (never at Ashdown, 871).
         for (GameDate d = GameDate.FromYmd(870, 4, 4); d <= GameDate.FromYmd(871, 2, 1); d = d.AddDays(1))

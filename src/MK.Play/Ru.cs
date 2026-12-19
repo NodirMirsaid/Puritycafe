@@ -179,7 +179,7 @@ namespace MK.Play
             new KeyValuePair<string, string>("target army does not exist", "Этой армии больше нет"),
             new KeyValuePair<string, string>("target army is not an enemy", "Это не враг"),
             new KeyValuePair<string, string>("the army is in battle", "Войско в бою"),
-            new KeyValuePair<string, string>("no such battle", "Этого боя уже нет — воевода решил его сам"),
+            new KeyValuePair<string, string>("no such battle", "Этого боя уже нет — полководец решил его сам"),
             new KeyValuePair<string, string>("the author does not fight in this battle", "Ваших войск в этом бою нет"),
             new KeyValuePair<string, string>("the battle is decided", "Исход боя уже решён"),
             new KeyValuePair<string, string>("not the current round", "Этот круг уже разыгран"),

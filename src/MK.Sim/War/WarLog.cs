@@ -123,6 +123,10 @@ namespace MK.Sim.War
 
         /// <summary>Fates and the pursuit of a battle (19 §11.3; <see cref="WarEvent.Value"/> the number of people rolled).</summary>
         DiceFate = 39,
+
+        /// <summary>A man of the host left the map by the schedule of leaders (19 §4.6; <see cref="WarEvent.A"/> the man,
+        /// <see cref="WarEvent.Value"/> the index of the step, whose <c>note_ru</c> is the news line).</summary>
+        HostLeaderLeft = 40,
     }
 
     /// <summary>One war journal entry (07 §5.2.8 «летопись», 05 §14.6 battle card source).</summary>
