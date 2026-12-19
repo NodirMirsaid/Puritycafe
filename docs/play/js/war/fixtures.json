@@ -110,7 +110,7 @@
                 "grants": ["await_mass"], "src": "Ассер гл. 37–38; ASC 871", "rel": "A",
                 "how": "Под Эшдауном король долго молился в шатре и не шёл в бой, пока не кончилась месса; Альфред повёл войско вверх по склону первым (Ассер гл. 37–38)." },
       "nobles": [
-        { "slot": 1, "id": "hfx_alfred", "name": "Альфред", "portrait": "ch.alfred", "title": "secundarius, брат короля", "martial": 9, "prowess": 10, "unit": null,
+        { "slot": 1, "id": "hfx_alfred", "name": "Альфред", "portrait": "ch.alfred", "title": "секундарий, брат короля", "martial": 9, "prowess": 10, "unit": null,
           "ability": { "id": "secundarius", "ru": "+1 к броску в Сшибке, если полководец — Этельред" },
           "grants": ["uphill"], "src": "Ассер гл. 29, 38", "rel": "A", "hidden": false },
         { "slot": 2, "id": "hfx_heahmund", "name": "Хеахмунд", "portrait": "ch.heahmund", "title": "епископ Шерборна", "martial": 4, "prowess": 5, "unit": 306,
