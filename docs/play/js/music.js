@@ -4,8 +4,8 @@
 //
 // Что связано с игрой (только чтение состояния, игра без звука идёт как прежде — 10 П5):
 //   • традиция — по культуре правителя (S.ruler.culture → 10 §4.2), меняется только на границе пьес (10 §4.3);
-//   • состояние (10 §5.3): «Мир» / «Напряжение» (набег, враг в моих землях) / «Война» (игрок воюет) / «Битва» (окно
-//     сражения, войско в бою); вниз — с выдержкой (Напряжение + 20 с, Война + 30 с), как велит антидребезг 10 §5.6;
+//   • состояние (10 §5.3): «Мир» / «Напряжение» (набег, враг в моих землях) / «Война» (игрок воюет, войско в бою на
+//     карте) / «Битва» (только экран сражения картами); вниз — с выдержкой (Напряжение + 20 с, Война + 30 с), как велит антидребезг 10 §5.6;
 //   • «Мир»: пьеса → тишина 20–60 с → следующая (столп П4 «тишина — ресурс величия»);
 //   • стингеры 10 §6.9: Весть открыта, решение принято, стройка окончена, война объявлена, набег, мир, исход битвы;
 //   • Великий момент «смерть государя» (10 §6.3): тишина, звон ×3, распев, лейтмотив;
@@ -40,6 +40,7 @@ class Director {
     this.ctx = null; this.eng = null; this.failed = false;
     this.seen = { tension: -1e9, war: -1e9, battle: -1e9 };
     this.battleWin = false;
+    this.cond = { war: false, tension: false }; // условия из последнего onState (10 §5.3)
     this.trad = 'english'; this.wantTrad = 'english'; this.era = 1;
     this.cur = null; this.next = 0; this.moment = null; this.aud = null;
     this.mm = 'peace'; this.mmSince = 0; // состояние, которое звучит (с антидребезгом)
@@ -86,6 +87,10 @@ class Director {
   // ── Состояние игры ──
   mood() {
     const t = wall();
+    // условия последнего состояния игры держатся, пока они правда есть: на паузе onState не зовётся, и без этого
+    // выдержки «Войны»/«Напряжения» истекали бы по часам стены — война → мир → набег → война на ровном месте
+    for (const k of ['war', 'tension']) if (this.cond[k]) this.seen[k] = t;
+    if (this.battleWin) this.seen.battle = t;
     if (this.battleWin || t - this.seen.battle < HOLD.battle) return 'battle';
     if (t - this.seen.war < HOLD.war) return 'war';
     if (t - this.seen.tension < HOLD.tension) return 'tension';
@@ -102,11 +107,13 @@ class Director {
     for (const c of st.map.counties || []) if (c.mine) mine.add(c.id);
     const arm = st.map.armies || [];
     const hostileIn = arm.some((a) => a.rel !== 'mine' && a.rel !== 'ally' && (a.rel === 'enemy' || a.raid) && mine.has(a.loc));
+    // «Битва» — только экран сражения картами (onWindow battle_start, 10 §5.3 п. 2); бой войска на карте — это «Война»
     const fighting = arm.some((a) => a.rel === 'mine' && a.state === 'Fighting');
-    const atWar = !!(st.hud && st.hud.atWar) || (st.map.wars || []).some((w) => w.mine);
-    if (fighting) this.seen.battle = t;
+    const atWar = !!(st.hud && st.hud.atWar) || (st.map.wars || []).some((w) => w.mine) || fighting;
+    const tension = (st.threats || []).length > 0 || hostileIn;
+    this.cond = { war: atWar, tension };
     if (atWar) this.seen.war = t;
-    if ((st.threats || []).length || hostileIn) this.seen.tension = t;
+    if (tension) this.seen.tension = t;
     for (const e of st.events || []) {
       if (e.kind === 'built') this.sting('built');
       else if (e.kind === 'war_declared') this.sting('war_declared');
