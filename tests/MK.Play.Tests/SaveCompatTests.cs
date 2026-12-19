@@ -52,4 +52,18 @@ public class SaveCompatTests
         Session loaded = Load(v1, out _);
         Assert.True(loaded.LoadedOldRules);
     }
+
+    [Fact]
+    public void CardBattles_IsVisibleInTheState_AndTravelsWithTheSave()
+    {
+        // «Карты в бою» changes the rules of a game (it is hashed), so its value is the journal's, not the browser's.
+        Session s = SessionTests.NewGame();
+        Assert.Equal("big", Field(s.State(), "cardBattles"));
+        s.Submit("{\"kind\":\"set_card_battles\",\"mode\":\"never\"}");
+        SessionTests.AdvanceThrough(s, 2);
+        Assert.Equal("never", Field(s.State(), "cardBattles"));
+        Session again = Load(s.Save(), out bool ok);
+        Assert.True(ok);
+        Assert.Equal("never", Field(again.State(), "cardBattles"));
+    }
 }

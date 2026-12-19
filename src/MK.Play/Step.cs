@@ -683,7 +683,8 @@ namespace MK.Play
             var o = new JsonOut();
             o.Obj().Prop("ok", true).Prop("days", done).Prop("date", World.Date.ToString()).Prop("dateText", Ru.Date(World.Date))
                 .Prop("season", Ru.SeasonKey(World.Date)).Prop("day", World.Date.Days).Prop("hash", Hex(World.ComputeHash()))
-                .Prop("paused", step.Pause).Prop("gameOver", GameOver).Prop("player", H(Player.Packed));
+                .Prop("paused", step.Pause).Prop("gameOver", GameOver).Prop("player", H(Player.Packed))
+                .Prop("cardBattles", World.Wars.Ext.Attack.CardMode(Player));
             o.Key("events").Arr();
             foreach (string e in step.Events)
             {

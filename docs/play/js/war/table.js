@@ -128,11 +128,13 @@ function handHtml(b, picked) {
   };
   return `<section class="rt__hand"><div class="rt__fan">${(b.hand || []).map((c) => card(c, false)).join('')}</div>${b.base ? card(b.base, true) : ''}</section>`;
 }
+// «Карты в бою»: значение партии (ведущий отдаёт его в каждом состоянии); S.ui.cardBattles бывает лишь на стенде
+function cardMode() { const m = (S.ui && S.ui.cardBattles) || (S.st && S.st.cardBattles); return m === 'all' || m === 'never' ? m : 'big'; }
 function foot(b, state) {
   if (state === 'result') return `<footer class="rt__foot"><button class="mk-btn mk-btn--primary mk-btn--block" data-tb="next" data-auto="1">${b.decided || b.winner ? 'Итог битвы' : 'Дальше · ' + (ROUNDS_RU[(b.round || 0)] || '')}</button></footer>`;
   if (state === 'view') return `<footer class="rt__foot"><button class="mk-btn mk-btn--primary mk-btn--block" data-tb="skip" data-auto="1">Пропустить</button></footer>`;
   if (state === 'viewdone') return `<footer class="rt__foot"><button class="mk-btn mk-btn--primary mk-btn--block" data-tb="close" data-auto="1">Закрыть</button></footer>`;
-  const setting = S.ui && S.ui.cardBattles ? S.ui.cardBattles : 'big';
+  const setting = cardMode();
   return `<footer class="rt__foot">
     <button class="mk-btn mk-btn--primary rt__roll" data-tb="roll" disabled>Бросить кости</button>
     <button class="mk-btn mk-btn--secondary" data-tb="auto" data-auto="1">Довериться полководцу</button>
@@ -198,7 +200,17 @@ export function tableNode(drv, opts = {}) {
     if (k === 'auto') { await doPlay('auto'); return; }
     if (k === 'retreat') { await doPlay('retreat'); return; }
     if (k === 'later') { closeWindow(); return; }
-    if (k === 'setting') { const order = ['big', 'all', 'never']; const cur = (S.ui && S.ui.cardBattles) || 'big'; const nx = order[(order.indexOf(cur) + 1) % 3]; S.ui.cardBattles = nx; try { localStorage.setItem('mk.play.ui.v1', JSON.stringify(S.ui)); } catch (e) { /* */ } if (!drv.local) S.host.submit({ kind: 'set_card_battles', mode: nx }).then((r) => { if (r && r.status === 'rejected') S.host.submit({ kind: 'set_auto_battle', on: nx === 'never' }); }).catch(() => {}); el.textContent = 'Карты в бою: ' + { big: 'Крупные', all: 'Все', never: 'Никогда' }[nx] + ' ▾'; return; }
+    if (k === 'setting') {
+      // «Карты в бою» меняет правила партии (команда 62 в журнале), поэтому её значение — у ведущего (st.cardBattles);
+      // на стенде без ведущего — своё, в S.ui
+      const order = ['big', 'all', 'never']; const nx = order[(order.indexOf(cardMode()) + 1) % 3];
+      if (drv.local) S.ui.cardBattles = nx;
+      else {
+        if (S.st) S.st.cardBattles = nx;
+        S.host.submit({ kind: 'set_card_battles', mode: nx }).then((r) => { if (r && r.status === 'rejected') S.host.submit({ kind: 'set_auto_battle', on: nx === 'never' }); }).catch(() => {});
+      }
+      el.textContent = 'Карты в бою: ' + { big: 'Крупные', all: 'Все', never: 'Никогда' }[nx] + ' ▾'; return;
+    }
     if (k === 'help') { toast('Выберите карту и бросьте кости: к20 + Надбавка. Стойка, что бьёт стойку врага, даёт Благой знак — две кости, берётся большая. Проигравший круг теряет Дух; Дух 0 — строй сломлен.', 'info', null, { ms: 9000 }); return; }
     if (k === 'next') {
       if (b.decided || b.winner) { closeWindow(); if (drv.report) { const rep = drv.report(b); if (rep) pushWindow({ kind: 'battle_report', mode: 'pause', title: rep.title, rep }); } return; }
