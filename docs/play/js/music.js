@@ -238,7 +238,10 @@ class Director {
   tick() {
     if (!this.eng) return;
     if (this.ctx.state !== 'running') { this.paintNow(); return; } // строка «Звучит…» честна и на паузе
-    try { this.eng.pump(); this.direct(); } catch (e) { this.note('ошибка: ' + e.message); }
+    try {
+      if (!this.warmed) this.warmed = this.eng.warm(); // свёртки пространств — по одной за тик, до первой пьесы (2,5 с)
+      this.eng.pump(); this.direct();
+    } catch (e) { this.note('ошибка: ' + e.message); }
     this.paintNow();
   }
   direct() {
