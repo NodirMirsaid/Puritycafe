@@ -294,44 +294,7 @@ namespace MK.Play
             }
 
             o.End();
-            o.Key("armies").Arr();
-            foreach (ArmyId id in w.Armies)
-            {
-                ArmyRow a = w.Armies.Get(id);
-                int raid = RaidIndex(id);
-                CountyId dest = raid >= 0 ? w.Wars.Ext.Raids[raid].Target : Destination(a);
-                if (raid >= 0 && w.Wars.Ext.Raids[raid].Phase == MK.Sim.War.RaidPhase.Home)
-                {
-                    dest = w.Wars.Ext.Raids[raid].Home;
-                }
-
-                o.Obj().Prop("id", H(id.Packed)).Prop("owner", H(a.Owner.Packed)).Prop("ownerName", Name(a.Owner)).Prop("realm", RealmKey(a.Owner))
-                    .Prop("rel", Relation(a.Owner)).Prop("men", a.Men).Prop("state", a.State.ToString()).Prop("stateText", Ru.ArmyState(a.State))
-                    .Prop("loc", CountyKey(a.Location)).Prop("next", a.NextCounty.IsNone ? null : CountyKey(a.NextCounty))
-                    .Prop("t", a.NextCounty.IsNone || a.StepDays <= Fx.Zero ? Fx.Zero : Fx.Clamp(a.StepProgress / a.StepDays, Fx.Zero, Fx.One), 2)
-                    .Prop("order", a.Order.ToString()).Prop("raid", raid >= 0);
-                if (a.State == ArmyState.Mustering)
-                {
-                    o.Prop("readyIn", Math.Max(0, a.ReadyOn.Days - w.Date.Days));
-                }
-
-                if (!dest.IsNone && dest != a.Location)
-                {
-                    CountyId from = a.NextCounty.IsNone ? a.Location : a.NextCounty;
-                    List<CountyId> path = PathTo(from, dest, out _);
-                    o.Key("path").Arr();
-                    foreach (CountyId c in path)
-                    {
-                        o.Str(CountyKey(c));
-                    }
-
-                    o.End();
-                }
-
-                o.End();
-            }
-
-            o.End();
+            WriteWarMap(o);
             o.Key("wars").Arr();
             foreach (WarId id in w.Wars.Wars)
             {

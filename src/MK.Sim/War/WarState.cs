@@ -365,6 +365,12 @@ namespace MK.Sim.War
         /// <summary>Prisoners of war.</summary>
         public List<PrisonerRecord> Prisoners { get; } = new List<PrisonerRecord>();
 
+        /// <summary>Unit cards of all armies (19 §4.1, «Ратный стол»), in creation order; hashed after the war-ext state.</summary>
+        public List<ArmyUnitRow> Units { get; } = new List<ArmyUnitRow>();
+
+        /// <summary>Next unit card id.</summary>
+        public int NextUnitId { get; set; } = 1;
+
         /// <summary>War journal (battle reports, sieges, peace): output only, not hashed.</summary>
         public WarLog Log { get; } = new WarLog();
 
@@ -529,6 +535,15 @@ namespace MK.Sim.War
             }
 
             Ext.AppendTo(hash);
+
+            // 19 §4.1: the unit cards, a tag of their own at the end (layout 12).
+            hash.Append((byte)0x55);
+            hash.Append(NextUnitId);
+            hash.Append(Units.Count);
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Units[i].AppendTo(hash);
+            }
         }
     }
 }

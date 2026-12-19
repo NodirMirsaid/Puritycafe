@@ -391,6 +391,9 @@ namespace MK.Sim.War
         /// <summary>Attacks of 16 §2 (<c>attacks.yaml</c>, play/sim-attacks): raids, alerts, rivers, phased battles, sieges, the Great Army.</summary>
         public AttackRules Attacks { get; set; } = new AttackRules();
 
+        /// <summary>Unit card kinds of 19 §4.2 (<c>units.yaml</c>, «Ратный стол»); empty without the file (no cards are made).</summary>
+        public UnitCatalog Catalog { get; set; } = UnitCatalog.Empty;
+
         /// <summary>
         /// AI difficulty of this run (05 §23): a run setting, not a balance value; set it before the first tick (mk-sim
         /// <c>--difficulty</c>). The loaded default is <c>ai_war.difficulty</c>.

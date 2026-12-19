@@ -379,6 +379,24 @@ namespace MK.Sim.War
         /// <summary>Host composition by men-at-arms kind (spearmen, heavy infantry, archers, light cavalry, heavy cavalry, engines).</summary>
         public int[] HostComposition { get; set; } = new int[6];
 
+        /// <summary>The host as cards (19 §4.6, <c>composition_cards</c>): empty — the counters of <see cref="HostComposition"/> only.</summary>
+        public List<HostCardDef> HostCards { get; } = new List<HostCardDef>();
+
+        /// <summary>The schedule of the host's leaders (19 §4.6, <c>leaders</c>), by date.</summary>
+        public List<HostLeaderStep> HostLeaders { get; } = new List<HostLeaderStep>();
+
+        /// <summary>The host forms on day 0 at this county (19 §4.6: York after November 866); empty — at the leader's capital in season.</summary>
+        public string HostStartCounty { get; set; } = string.Empty;
+
+        /// <summary>Realm title the host spares before <see cref="HostSpareUntil"/> (19 §4.6 «окно цели»); empty — none.</summary>
+        public string HostSpareRealm { get; set; } = string.Empty;
+
+        /// <summary>Until this day the spared realm is not a target in «Летопись» and weighs ×<see cref="HostSpareWeight"/> in free play.</summary>
+        public GameDate HostSpareUntil { get; set; }
+
+        /// <summary>Weight of the spared realm in free play before <see cref="HostSpareUntil"/>.</summary>
+        public Fx HostSpareWeight { get; set; } = Fx.FromRatio(2, 10);
+
         /// <summary>Monthly recovery of the host towards its full strength while not at war (share).</summary>
         public Fx HostReplenish { get; set; } = Fx.FromRatio(5, 100);
 
@@ -452,5 +470,46 @@ namespace MK.Sim.War
 
             return null;
         }
+    }
+
+    /// <summary>A card of the Great Army (19 §4.6): <see cref="Count"/> cards of a kind, <see cref="Men"/> each.</summary>
+    public sealed class HostCardDef
+    {
+        /// <summary>Kind id in <c>units.yaml</c>.</summary>
+        public string Kind { get; set; } = string.Empty;
+
+        /// <summary>Men of one card.</summary>
+        public int Men { get; set; }
+
+        /// <summary>Number of such cards.</summary>
+        public int Count { get; set; } = 1;
+
+        /// <summary>Content id of the card's leader (empty — none).</summary>
+        public string Leader { get; set; } = string.Empty;
+    }
+
+    /// <summary>A step of the schedule of the host's leaders (19 §4.6, ASC 867–875).</summary>
+    public sealed class HostLeaderStep
+    {
+        /// <summary>From this day.</summary>
+        public GameDate From { get; set; }
+
+        /// <summary>Content id of the leader (empty — the rule by dynasty).</summary>
+        public string Leader { get; set; } = string.Empty;
+
+        /// <summary>Content id of the second leader (empty — none).</summary>
+        public string CoLeader { get; set; } = string.Empty;
+
+        /// <summary>Content ids of the nobles of the host army, in slot order.</summary>
+        public List<string> Nobles { get; } = new List<string>();
+
+        /// <summary>Content ids of the men who leave the map (their place becomes none).</summary>
+        public List<string> Gone { get; } = new List<string>();
+
+        /// <summary>Cards that join the host on this day (the Summer Army, ASC 871).</summary>
+        public List<HostCardDef> Cards { get; } = new List<HostCardDef>();
+
+        /// <summary>Note for the chronicle (Russian), may be empty.</summary>
+        public string NoteRu { get; set; } = string.Empty;
     }
 }

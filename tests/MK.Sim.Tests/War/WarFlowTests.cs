@@ -88,28 +88,40 @@ public class WarFlowTests
         x.DeclareDeJure();
         int formed = Mobilization.Raise(x.W, TestPaths.Balance, R, x.A);
 
-        // Points: capital A1 and A2; each county's levy gathers at itself; men-at-arms at the capital; ready in 30 days.
+        // Points: capital A1 and A2; each county's levy gathers at itself as cards (19 §4.5); men-at-arms at the capital
+        // come at once; the levy cards come on their own day (7…40 days by the road) and are not yet in the counters.
         Assert.Equal(2, formed);
+        var ids = new List<ArmyId>();
         var armies = new List<ArmyRow>();
         foreach (ArmyId id in x.W.Armies)
         {
+            ids.Add(id);
             armies.Add(x.W.Armies.Get(id));
         }
 
         Assert.Equal(x.A1, armies[0].Location);
-        Assert.Equal(300, armies[0].LevyMen);
+        Assert.Equal(0, armies[0].LevyMen);
+        Assert.Equal(300, ArmyUnits.PendingMen(x.W, ids[0], UnitClass.Levy));
         Assert.Equal(200, armies[0].HeavyCavalry);
-        Assert.Equal(500, armies[0].Men);
+        Assert.Equal(200, armies[0].Men);
         Assert.Equal(x.A2, armies[1].Location);
-        Assert.Equal(300, armies[1].Men);
+        Assert.Equal(300, ArmyUnits.PendingMen(x.W, ids[1], -1));
         Assert.All(armies, a => Assert.Equal(ArmyState.Mustering, a.State));
-        Assert.All(armies, a => Assert.Equal(x.W.Date.AddDays(30), a.ReadyOn));
+        Assert.All(armies, a => Assert.Equal(x.W.Date.AddDays(R.Catalog.ReadyDaysMin), a.ReadyOn));
 
         // Best martial commands first: the king (10), then the knight (5).
         Assert.Equal(x.A, armies[0].Commander);
         Assert.Equal(x.Knight, armies[1].Commander);
         Assert.Equal(600, x.W.Rulers.Get(x.A).RaisedLevy);
         Assert.Equal(0, Mobilization.AvailableLevy(x.W, TestPaths.Balance, R, x.A));
+
+        // The cards come: the counters fill.
+        x.W.Date = x.W.Date.AddDays(R.Catalog.ReadyDaysMin);
+        ArmyUnits.Daily(x.W, R);
+        Assert.Equal(300, x.W.Armies.Get(ids[0]).LevyMen);
+        Assert.Equal(500, x.W.Armies.Get(ids[0]).Men);
+        Assert.Equal(300, x.W.Armies.Get(ids[1]).Men);
+        Assert.Equal(600, x.W.Rulers.Get(x.A).RaisedLevy);
         NoWarViolations(x.W);
     }
 

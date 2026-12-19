@@ -253,9 +253,93 @@ namespace MK.Sim.Balance
                 a.Nodes.Add(node);
             }
 
+            if (gh.Has("start_county"))
+            {
+                a.HostStartCounty = gh.Str("start_county");
+            }
+
+            if (gh.Has("spare"))
+            {
+                Map sp = gh.Sub("spare");
+                a.HostSpareRealm = sp.Str("realm");
+                a.HostSpareUntil = ParseDay(sp, "until");
+                a.HostSpareWeight = sp.Fraction("free_weight");
+                sp.Done();
+            }
+
+            if (gh.Has("composition_cards"))
+            {
+                foreach (Map c in gh.List("composition_cards"))
+                {
+                    a.HostCards.Add(ParseHostCard(c));
+                }
+            }
+
+            if (gh.Has("leaders"))
+            {
+                foreach (Map l in gh.List("leaders"))
+                {
+                    var step = new HostLeaderStep { From = ParseDay(l, "from") };
+                    step.Leader = l.Has("leader") ? NoneDash(l.Str("leader")) : string.Empty;
+                    step.CoLeader = l.Has("co") ? NoneDash(l.Str("co")) : string.Empty;
+                    if (l.Has("nobles"))
+                    {
+                        step.Nobles.AddRange(Ids(l.Str("nobles")));
+                    }
+
+                    if (l.Has("gone"))
+                    {
+                        step.Gone.AddRange(Ids(l.Str("gone")));
+                    }
+
+                    if (l.Has("note_ru"))
+                    {
+                        step.NoteRu = l.Str("note_ru");
+                    }
+
+                    if (l.Has("cards"))
+                    {
+                        foreach (Map c in l.List("cards"))
+                        {
+                            step.Cards.Add(ParseHostCard(c));
+                        }
+                    }
+
+                    l.Done();
+                    if (a.HostLeaders.Count > 0 && step.From < a.HostLeaders[a.HostLeaders.Count - 1].From)
+                    {
+                        throw gh.Error("leaders", "the steps must go by date");
+                    }
+
+                    a.HostLeaders.Add(step);
+                }
+            }
+
             gh.Done();
             root.Done();
             return a;
+        }
+
+        private static HostCardDef ParseHostCard(Map c)
+        {
+            var d = new HostCardDef { Kind = c.Str("kind"), Men = c.Int("men", 1, 100000) };
+            d.Count = c.Has("count") ? c.Int("count", 1, 100) : 1;
+            d.Leader = c.Has("leader") ? NoneDash(c.Str("leader")) : string.Empty;
+            c.Done();
+            return d;
+        }
+
+        private static string NoneDash(string s) => s == "-" ? string.Empty : s;
+
+        private static GameDate ParseDay(Map m, string key)
+        {
+            string text = m.Str(key);
+            if (!GameDate.TryParse(text, out GameDate d))
+            {
+                throw m.Error(key, "expected a date YYYY-MM-DD");
+            }
+
+            return d;
         }
     }
 }

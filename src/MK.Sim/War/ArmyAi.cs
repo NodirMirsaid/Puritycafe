@@ -272,6 +272,12 @@ namespace MK.Sim.War
                         continue;
                     }
 
+                    if (_rules.Catalog.Enabled)
+                    {
+                        Mobilization.MergeInto(world, _rules, keep, other);
+                        continue;
+                    }
+
                     k.LevyMen += o.LevyMen;
                     for (int t = 0; t < UnitClass.Count - 1; t++)
                     {

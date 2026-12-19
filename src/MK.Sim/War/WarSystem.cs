@@ -67,6 +67,12 @@ namespace MK.Sim.War
             }
 
             bool active = world.Wars.Wars.Count > 0 || world.Armies.Count > 0;
+            if (world.Wars.Units.Count > 0)
+            {
+                // 19 §4.1: cards follow the counters changed yesterday; the cards whose day has come join.
+                ArmyUnits.Daily(world, _rules);
+            }
+
             if (WarExt.HasDailyWork(world))
             {
                 Ext(world).Daily(world);
@@ -74,9 +80,18 @@ namespace MK.Sim.War
 
             if (active)
             {
-                Musters(world);
+                Musters(world, _rules);
                 RunAi(world);
                 March(world);
+                if (_rules.Catalog.Enabled)
+                {
+                    // 19 §4.4: the commander, the nobles and the leaders of the cards that came stand where their army stands.
+                    foreach (ArmyId id in world.Armies)
+                    {
+                        Mobilization.PlacePeople(world, id);
+                    }
+                }
+
                 FightBattles(world);
                 if (world.Wars.Ext.Attack.Battles.Count > 0)
                 {
@@ -115,9 +130,21 @@ namespace MK.Sim.War
             Ext(world).Clean(world);
         }
 
-        // Mustered armies become free.
-        private static void Musters(World world)
+        // Mustered armies become free. 19 §4.5: an army with an order marches once 30 % of the men of its cards have come;
+        // the cards still on the road become «Подмога», which follows it and joins it in the same county.
+        private static void Musters(World world, WarRules rules)
         {
+            List<ArmyId> ids = null!;
+            bool cards = rules.Catalog.Enabled && world.Wars.Units.Count > 0;
+            if (cards)
+            {
+                ids = new List<ArmyId>();
+                foreach (ArmyId id in world.Armies)
+                {
+                    ids.Add(id);
+                }
+            }
+
             foreach (ArmyId id in world.Armies)
             {
                 ref ArmyRow a = ref world.Armies.Get(id);
@@ -127,6 +154,76 @@ namespace MK.Sim.War
                     a.ReplanDue = true;
                 }
             }
+
+            if (!cards)
+            {
+                return;
+            }
+
+            for (int i = 0; i < ids.Count; i++)
+            {
+                ArmyId id = ids[i];
+                if (!world.Armies.Contains(id))
+                {
+                    continue;
+                }
+
+                ArmyRow a = world.Armies.Get(id);
+                if (a.State == ArmyState.Mustering && a.Order != ArmyOrder.None)
+                {
+                    int pending = ArmyUnits.PendingMen(world, id, -1);
+                    int all = a.Men + pending;
+                    if (pending > 0 && a.Men > 0 && Fx.FromRatio(a.Men, all) >= Mobilization.MarchShare)
+                    {
+                        Depart(world, rules, id);
+                    }
+                }
+                else if ((a.Flags & ArmyFlags.Relief) != 0 && a.State != ArmyState.Mustering && a.State != ArmyState.Fighting
+                    && !a.OrderArmy.IsNone && world.Armies.Contains(a.OrderArmy))
+                {
+                    ArmyRow main = world.Armies.Get(a.OrderArmy);
+                    if (main.Location == a.Location && main.Owner == a.Owner && main.State != ArmyState.Fighting && a.NextCounty.IsNone)
+                    {
+                        Mobilization.MergeInto(world, rules, a.OrderArmy, id);
+                    }
+                }
+            }
+        }
+
+        // The main army marches; its cards still on the road stay as «Подмога» under the best of their leaders.
+        private static void Depart(World world, WarRules rules, ArmyId id)
+        {
+            var units = new List<int>();
+            var unitIds = new List<int>();
+            ArmyUnits.Of(world, id, units);
+            CharacterId lead = CharacterId.None;
+            int bestMartial = int.MinValue;
+            foreach (int u in units)
+            {
+                ArmyUnitRow r = world.Wars.Units[u];
+                if (r.Arrived)
+                {
+                    continue;
+                }
+
+                unitIds.Add(r.Id);
+                CharacterId l = r.Leader;
+                if (!l.IsNone && WarQueries.IsFitForWar(world, l, 0) && !Mobilization.IsCommanding(world, l) && world.Characters.Get(l).Martial > bestMartial)
+                {
+                    lead = l;
+                    bestMartial = world.Characters.Get(l).Martial;
+                }
+            }
+
+            ArmyId relief = ArmyUnits.Split(world, rules, id, unitIds, lead, ArmyFlags.Relief);
+            ref ArmyRow r2 = ref world.Armies.Get(relief);
+            r2.State = ArmyState.Mustering;
+            ArmyAi.Order(ref r2, ArmyOrder.Follow, CountyId.None, id);
+            ref ArmyRow a = ref world.Armies.Get(id);
+            a.State = ArmyState.Idle;
+            a.ReadyOn = world.Date;
+            a.ReplanDue = true;
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Raised, WarId.None, a.Location, a.Owner, lead, ArmyUnits.PendingMen(world, relief, -1)));
         }
 
         // AI participants plan every AiReplanDays days and after events of their armies.
@@ -585,6 +682,11 @@ namespace MK.Sim.War
             if (world.Armies.Count > 0)
             {
                 Attrition(world);
+                if (world.Wars.Units.Count > 0)
+                {
+                    ArmyUnits.Daily(world, _rules);
+                    ArmyUnits.Monthly(world, _rules);
+                }
             }
 
             Recover(world);
@@ -904,8 +1006,10 @@ namespace MK.Sim.War
             {
                 ArmyId id = _armies[i];
                 ref ArmyRow a = ref world.Armies.Get(id);
+                bool standing = (a.Flags & (ArmyFlags.Household | ArmyFlags.Guard)) != 0 || ((a.Flags & ArmyFlags.Relief) != 0 && world.Armies.Contains(a.OrderArmy));
                 bool valid = WarQueries.IsLiving(world, a.Owner) && (world.Indexes.TitlesOf(world, a.Owner).Length > 0 || world.Wars.Ext.IsAutonomous(id))
-                    && (world.Wars.IsAtWar(a.Owner) || world.Wars.Ext.IsAutonomous(id)) && world.Counties.Contains(a.Location) && a.Men > 0;
+                    && (world.Wars.IsAtWar(a.Owner) || world.Wars.Ext.IsAutonomous(id) || standing) && world.Counties.Contains(a.Location)
+                    && (a.Men > 0 || ArmyUnits.PendingMen(world, id, -1) > 0);
                 if (!valid)
                 {
                     Mobilization.Disband(world, id);

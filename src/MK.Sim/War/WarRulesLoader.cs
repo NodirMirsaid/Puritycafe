@@ -40,6 +40,7 @@ namespace MK.Sim.Balance
             }
 
             LoadAttacks(directory, rules);
+            LoadUnits(directory, rules);
 
             balance.AttachWar(rules);
             return rules;
