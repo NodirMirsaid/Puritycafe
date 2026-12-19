@@ -16,7 +16,7 @@ export { loadPack, createMapRenderer, attachInput, loadMapFonts, REALM_COLORS };
 const DEFAULT_PACK = new URL('../../prototype-map/data/wessex/', import.meta.url);
 
 // Загрузить пакет, шрифты и создать рендерер с жестами (pan/zoom мышью, колесом и пальцами).
-// opts: pack (URL каталога пакета), season, reducedMotion, strictHistory, frame (рамка), onTap(hit), fit (вписать весь лист).
+// opts: pack (URL каталога пакета), season, reducedMotion, strictHistory, frame (рамка), onTap(hit), drag (см. attachInput), fit (вписать весь лист).
 export async function mountMap(canvas, opts = {}) {
   const season = opts.season || 'summer';
   const [pack] = await Promise.all([
@@ -24,7 +24,7 @@ export async function mountMap(canvas, opts = {}) {
     loadMapFonts(),
   ]);
   const map = createMapRenderer(canvas, pack, opts);
-  attachInput(canvas, map, { onTap: opts.onTap });
+  attachInput(canvas, map, { onTap: opts.onTap, drag: opts.drag });
   if (opts.view) map.setView(opts.view); else map.fitAll(0.07);
   await map.ready();
   return map;

@@ -1021,6 +1021,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       g.lineDashOffset = reduced ? 0 : -sec * 6 * S.dpr; g.stroke();
       g.restore();
     }
+    if (a.noFigure) return; // стяг и миниатюру рисует слой игры (docs/play/js/mapview.js) в экранных пикселях
     const x = V.x(a.u), y = V.y(a.v);
     const dir = tr.length >= 4 ? (a.u - tr[tr.length - 4] < 0) : false;
     drawArmy(g, x, y, { color: a.color || RUBRIC, scale: gs * 0.95, phase: reduced ? 0.2 : sec * 0.9, flip: dir, label: a.label });
@@ -1150,13 +1151,20 @@ export function createMapRenderer(canvas, pack, opts = {}) {
 }
 
 // Ввод: перетаскивание, колесо, щипок. Без зависимостей; pointer events.
-export function attachInput(canvas, map, { onTap } = {}) {
+// drag: { start(x, y) → true, если палец взял объект (тогда карта не двигается), move(x, y), end(x, y, hit), cancel() } —
+// перетаскивание стяга войска к графству (19 §3.1); без drag всё как прежде.
+export function attachInput(canvas, map, { onTap, drag } = {}) {
   const pts = new Map();
-  let last = null, moved = 0;
+  let last = null, moved = 0, dragging = false;
   canvas.style.touchAction = 'none';
-  canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; last = null; });
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; last = null;
+    if (pts.size === 1 && drag && drag.start(e.offsetX, e.offsetY)) dragging = true;
+    else if (dragging && pts.size > 1) { dragging = false; drag.cancel && drag.cancel(); }
+  });
   canvas.addEventListener('pointermove', (e) => {
     if (!pts.has(e.pointerId)) return;
+    if (dragging) { const p0 = pts.get(e.pointerId); moved += Math.abs(e.offsetX - p0[0]) + Math.abs(e.offsetY - p0[1]); pts.set(e.pointerId, [e.offsetX, e.offsetY]); drag.move(e.offsetX, e.offsetY, moved); return; }
     const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]);
     if (pts.size === 1) { map.panBy(e.offsetX - prev[0], e.offsetY - prev[1]); moved += Math.abs(e.offsetX - prev[0]) + Math.abs(e.offsetY - prev[1]); }
     else if (pts.size === 2) {
@@ -1167,6 +1175,12 @@ export function attachInput(canvas, map, { onTap } = {}) {
     }
   });
   const up = (e) => {
+    if (dragging) {
+      dragging = false; pts.delete(e.pointerId); last = null;
+      if (moved < 10) { drag.cancel && drag.cancel(); if (onTap) onTap(map.hitTest(e.offsetX, e.offsetY), e); }
+      else drag.end(e.offsetX, e.offsetY, map.hitTest(e.offsetX, e.offsetY));
+      return;
+    }
     if (pts.size === 1 && moved < 6 && onTap) onTap(map.hitTest(e.offsetX, e.offsetY), e);
     pts.delete(e.pointerId); last = null;
   };

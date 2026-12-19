@@ -871,3 +871,257 @@ export function makeCanvas(w, h) {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
   const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
 }
+
+// ------------------------------------------------------------------ стяг войска (19 §2.1–2.5)
+// Рисуется в экранных пикселях постоянного размера (ctx уже в CSS-пикселях): 44×64, зона касания 48×64.
+// (x, y) — подножие древка (точка войска на карте); полотнище над ним, табличка подписи под ним.
+
+const BANNER_FONT = '"Noto Sans", "PT Sans", system-ui, sans-serif';
+const BANNER_DISPLAY = '"Alegreya SC", Georgia, serif';
+
+function bannerPath(ctx, shape, x, y) {
+  // y — верх полотнища; полотнище 44×40
+  const L = x - 22, R = x + 22, T = y, B = y + 40;
+  ctx.beginPath();
+  if (shape === 'shield') {
+    // круглый щит: умбон рисуется отдельно
+    ctx.arc(x, T + 20, 20.5, 0, Math.PI * 2);
+  } else if (shape === 'flag') {
+    ctx.moveTo(L + 2, T); ctx.lineTo(R - 2, T); ctx.lineTo(R - 2, B - 4); ctx.lineTo(L + 2, B - 4); ctx.closePath();
+  } else if (shape === 'swallow') {
+    ctx.moveTo(L + 2, T); ctx.lineTo(R - 2, T); ctx.lineTo(R - 2, B); ctx.lineTo(x, B - 11); ctx.lineTo(L + 2, B); ctx.closePath();
+  } else {
+    // треугольный флажок остриём вниз
+    ctx.moveTo(L + 1, T); ctx.lineTo(R - 1, T); ctx.lineTo(x, B + 2); ctx.closePath();
+  }
+}
+
+/** Значок состояния 14 px (вектор, не шрифт): idle|march|muster|siege|battle|camp|boat|broken. */
+export function drawStatusIcon(ctx, x, y, icon, color = INK) {
+  if (!icon || icon === 'idle') return false;
+  ctx.save(); ctx.translate(x, y);
+  ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fillStyle = 'rgba(244,236,216,0.96)'; ctx.fill();
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(43,33,24,0.75)'; ctx.stroke();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  switch (icon) {
+    case 'march': ctx.moveTo(-4.5, 0); ctx.lineTo(4, 0); ctx.moveTo(1, -3.2); ctx.lineTo(4.5, 0); ctx.lineTo(1, 3.2); ctx.stroke(); break;
+    case 'muster': ctx.moveTo(-3.5, -4.5); ctx.lineTo(3.5, -4.5); ctx.lineTo(-3.5, 4.5); ctx.lineTo(3.5, 4.5); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-1.5, 3.6); ctx.lineTo(1.5, 3.6); ctx.lineTo(0, 1.5); ctx.closePath(); ctx.fill(); break;
+    case 'siege': ctx.rect(-3.5, -2, 7, 6.5); ctx.moveTo(-3.5, -2); ctx.lineTo(-3.5, -4.5); ctx.lineTo(-1.5, -4.5); ctx.lineTo(-1.5, -3); ctx.lineTo(1.5, -3); ctx.lineTo(1.5, -4.5); ctx.lineTo(3.5, -4.5); ctx.lineTo(3.5, -2); ctx.fill(); break;
+    case 'battle': ctx.moveTo(-4.5, -4.5); ctx.lineTo(4.5, 4.5); ctx.moveTo(4.5, -4.5); ctx.lineTo(-4.5, 4.5); ctx.moveTo(-5, 1.5); ctx.lineTo(-1.5, 5); ctx.moveTo(5, 1.5); ctx.lineTo(1.5, 5); ctx.stroke(); break;
+    case 'camp': ctx.arc(0, 0, 5, 0.6, Math.PI * 2 - 0.6); ctx.arc(2.6, 0, 3.6, Math.PI * 2 - 1.1, 1.1, true); ctx.closePath(); ctx.fill(); break;
+    case 'boat': ctx.moveTo(-5, 1); ctx.quadraticCurveTo(0, 5, 5, 1); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, 1); ctx.lineTo(0, -5); ctx.lineTo(3.5, -1.5); ctx.lineTo(0, -1.5); ctx.stroke(); break;
+    case 'broken': ctx.moveTo(-1, -5); ctx.lineTo(1.5, -1); ctx.lineTo(-1.5, 1); ctx.lineTo(1, 5); ctx.stroke(); break;
+    default: ctx.arc(0, 0, 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  return true;
+}
+
+function plate(ctx, x, y, text, { size = 12, sub = '', italic = false, maxW = 132, edge = null } = {}) {
+  ctx.save();
+  let font = `${italic ? 'italic ' : ''}700 ${size}px ${BANNER_FONT}`;
+  ctx.font = font;
+  let t = text || '';
+  // тесно — сначала на пункт мельче, потом многоточие
+  if (size > 11 && ctx.measureText(t).width > maxW - 12) { size -= 1; font = `${italic ? 'italic ' : ''}700 ${size}px ${BANNER_FONT}`; ctx.font = font; }
+  while (t.length > 3 && ctx.measureText(t).width > maxW - 12) t = t.slice(0, -2).trimEnd() + '…';
+  let w = Math.min(maxW, Math.ceil(ctx.measureText(t).width) + 12);
+  let subT = sub;
+  if (sub) { ctx.font = `600 10px ${BANNER_FONT}`; w = Math.max(w, Math.min(maxW, Math.ceil(ctx.measureText(sub).width) + 12)); }
+  const h = sub ? size + 18 : size + 7;
+  const top = y - (sub ? 11 : 0) - (size + 7) / 2;
+  ctx.fillStyle = 'rgba(30,22,16,0.82)';
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, top, w, h, 3); else ctx.rect(x - w / 2, top, w, h); ctx.fill();
+  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = 1.2; ctx.stroke(); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (subT) { ctx.font = `600 10px ${BANNER_FONT}`; ctx.fillStyle = '#E9C979'; ctx.fillText(subT, x, top + 7.5); }
+  ctx.font = font; ctx.fillStyle = '#FBF5E6';
+  ctx.fillText(t, x, top + h - (size + 7) / 2 + 0.5);
+  ctx.restore();
+  return { x: x - w / 2, y: top, w, h };
+}
+
+function medallionImg(ctx, x, y, r, img, ring) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = '#EADDBF'; ctx.fill();
+  if (img && img.complete && img.naturalWidth) {
+    ctx.save(); ctx.clip();
+    const w = r * 2.3, h = w * 1.25;
+    ctx.drawImage(img, x - w / 2, y - h * 0.36, w, h);
+    ctx.restore();
+  }
+  ctx.lineWidth = 1.8; ctx.strokeStyle = ring || '#E0B12E'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
+function crown(ctx, x, y) {
+  // венец 12 px: золотой обруч с тремя зубцами
+  ctx.save(); ctx.translate(x, y);
+  ctx.beginPath(); ctx.moveTo(-7, 3); ctx.lineTo(-7, -3); ctx.lineTo(-3.5, 0); ctx.lineTo(0, -5); ctx.lineTo(3.5, 0); ctx.lineTo(7, -3); ctx.lineTo(7, 3); ctx.closePath();
+  ctx.fillStyle = '#E0B12E'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#5A3E12'; ctx.stroke();
+  ctx.fillStyle = '#A3201B'; ctx.beginPath(); ctx.arc(0, 0.5, 1.3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * Стяг. o: { fill, edge, edgeW, shape, dashed, mark, label, sub, pips: [{band, ink}], nobles: {n, slots, heir},
+ * crown, status: {icon, days}, img, img2, realm, selected, pulse (0…1), rumor, mine, dim }.
+ * Возвращает зону касания {x, y, w, h}.
+ */
+export function drawBanner(ctx, x, y, o) {
+  const top = y - 64 - (o.selected ? 4 : 0);
+  ctx.save();
+  if (o.dim) ctx.globalAlpha = 0.55;
+  // тень под древком
+  ctx.beginPath(); ctx.ellipse(x, y, 9, 2.6, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(30,22,16,0.35)'; ctx.fill();
+  // древко
+  ctx.strokeStyle = '#3B2A1C'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, top + 6); ctx.lineTo(x, y); ctx.stroke();
+  // пульс врага у границы / выбор
+  if (o.pulse > 0 || o.selected) {
+    ctx.save();
+    bannerPath(ctx, o.shape, x, top);
+    ctx.shadowColor = o.selected ? 'rgba(224,177,46,0.95)' : `rgba(200,40,20,${0.35 + 0.55 * o.pulse})`;
+    ctx.shadowBlur = o.selected ? 14 : 8 + 10 * o.pulse;
+    ctx.fillStyle = o.fill; ctx.fill();
+    ctx.restore();
+  }
+  // полотнище
+  bannerPath(ctx, o.shape, x, top);
+  ctx.fillStyle = o.fill; ctx.fill();
+  // лёгкая «ткань»: светлый блик слева сверху
+  const gr = ctx.createLinearGradient(x - 22, top, x + 22, top + 40);
+  gr.addColorStop(0, 'rgba(255,255,255,0.22)'); gr.addColorStop(0.55, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.18)');
+  ctx.fillStyle = gr; ctx.fill();
+  ctx.lineWidth = o.edgeW || 2; ctx.strokeStyle = o.edge || INK;
+  if (o.dashed) ctx.setLineDash([4, 3]);
+  ctx.stroke(); ctx.setLineDash([]);
+  if (o.shape === 'shield') { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.arc(x, top + 20, 17, 0, Math.PI * 2); ctx.stroke(); }
+  // держава: знак 6×6 пигмента державы
+  if (o.realm) { ctx.fillStyle = o.realm; ctx.fillRect(x - 17, top + 4, 6, 6); ctx.lineWidth = 0.8; ctx.strokeStyle = '#F4ECD8'; ctx.strokeRect(x - 17, top + 4, 6, 6); }
+  const my = top + (o.shape === 'pennant' ? 15 : 18);
+  if (o.rumor) {
+    ctx.font = `700 22px ${BANNER_DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#FBF5E6'; ctx.fillText('?', x, my + 1);
+  } else if (o.img2) {
+    // два вождя: медальон делится на два полупортрета
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 14, my - 14, 14, 28); ctx.clip(); medallionImg(ctx, x - 4, my, 14, o.img, o.ring); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(x, my - 14, 14, 28); ctx.clip(); medallionImg(ctx, x + 4, my, 14, o.img2, o.ring); ctx.restore();
+    ctx.strokeStyle = o.ring || '#E0B12E'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, my - 14); ctx.lineTo(x, my + 14); ctx.stroke();
+  } else {
+    medallionImg(ctx, x, my, 14, o.img, o.ring);
+    if (!o.img || !o.img.naturalWidth) { ctx.font = `700 13px ${BANNER_DISPLAY}`; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((o.initial || '?').slice(0, 1), x, my + 1); }
+  }
+  // знать: до 3 точек (золотая — есть, пустая — свободный слот); наследник — с обводкой
+  if (o.nobles && o.nobles.slots && !o.rumor) {
+    const n = Math.min(3, o.nobles.slots), k = Math.min(n, o.nobles.n || 0);
+    const y0 = o.shape === 'pennant' ? my + 15 : top + 36.5;
+    for (let i = 0; i < n; i++) {
+      const px = x + (i - (n - 1) / 2) * 7;
+      ctx.beginPath(); ctx.arc(px, y0, 2.4, 0, Math.PI * 2);
+      if (i < k) { ctx.fillStyle = '#E9C24A'; ctx.fill(); ctx.lineWidth = i === 0 && o.nobles.heir ? 1.6 : 0.8; ctx.strokeStyle = i === 0 && o.nobles.heir ? '#FBF5E6' : '#3B2A1C'; ctx.stroke(); }
+      else { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(251,245,230,0.85)'; ctx.stroke(); }
+    }
+  }
+  if (o.crown) crown(ctx, x, top - 4);
+  // значки видов отрядов под полотнищем (10×10, до трёх)
+  const pips = (o.pips || []).slice(0, 3);
+  if (pips.length) {
+    const w = pips.length * 10 + (pips.length - 1) * 2;
+    let px = x - w / 2; const py = top + 43;
+    for (const p of pips) {
+      ctx.fillStyle = p.band || '#7A5634'; ctx.fillRect(px, py, 10, 10);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(30,22,16,0.9)'; ctx.strokeRect(px + 0.5, py + 0.5, 9, 9);
+      ctx.fillStyle = p.ink || '#F4ECD8';
+      if (p.mark === 'heavy') ctx.fillRect(px + 3, py + 3, 4, 4);
+      else if (p.mark === 'spear') ctx.fillRect(px + 4.5, py + 2, 1.2, 6);
+      else if (p.mark === 'bow') { ctx.beginPath(); ctx.arc(px + 4, py + 5, 3, -1.2, 1.2); ctx.lineWidth = 1.2; ctx.strokeStyle = p.ink || '#F4ECD8'; ctx.stroke(); }
+      else { ctx.beginPath(); ctx.arc(px + 5, py + 5, 1.5, 0, Math.PI * 2); ctx.fill(); }
+      px += 12;
+    }
+  }
+  // значок состояния справа сверху
+  if (o.status && o.status.icon) drawStatusIcon(ctx, x + 22, top + 1, o.status.icon, o.statusColor || INK);
+  if (o.mark && !o.status) { /* значок отношения пишется на полотнище только без значка состояния */ }
+  // табличка
+  // табличка; в веере соседние таблички уходят на второй ряд (plateDy) с тонким поводком
+  if (o.plateDy) { ctx.strokeStyle = 'rgba(30,22,16,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x, y + o.plateDy + 2); ctx.stroke(); }
+  const pr = plate(ctx, x, y + 11 + (o.plateDy || 0), o.label, { size: o.mine ? 13 : 12, sub: o.sub, italic: !!o.rumor, edge: o.mine ? '#E0B12E' : null, maxW: o.plateMax || 132 });
+  ctx.restore();
+  return { x: x - 24, y: top - (o.crown ? 8 : 0), w: 48, h: Math.max(64, pr.y + pr.h - top), plate: pr };
+}
+
+/** Булавка при малом масштабе (ppk < 0,6): кружок Ø24 цвета отношения с числом в тысячах; у войска правителя — «★». */
+export function drawArmyDot(ctx, x, y, o) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y - 12, 12, 0, Math.PI * 2); ctx.fillStyle = o.fill; ctx.fill();
+  ctx.lineWidth = o.edgeW || 2; ctx.strokeStyle = o.edge || INK; if (o.dashed) ctx.setLineDash([3, 2]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font = `700 ${o.text.length > 4 ? 8.5 : 10}px ${BANNER_FONT}`; ctx.fillStyle = '#FBF5E6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(o.text, x, y - 11.5);
+  if (o.star) { ctx.font = `700 11px ${BANNER_FONT}`; ctx.fillStyle = '#E0B12E'; ctx.fillText('★', x + 11, y - 23); }
+  ctx.restore();
+  return { x: x - 14, y: y - 26, w: 28, h: 28 };
+}
+
+/** Булавка двора (§2.5): портрет Ø30 и подпись «Этельред — при дворе · Винчестер»; у наследника — малая с буквой «Н». */
+export function drawPin(ctx, x, y, o) {
+  ctx.save();
+  const r = o.small ? 10 : 15;
+  const cy = y - r - 8;
+  ctx.beginPath(); ctx.moveTo(x - 5, cy + r - 2); ctx.lineTo(x, y); ctx.lineTo(x + 5, cy + r - 2); ctx.closePath(); ctx.fillStyle = '#E0B12E'; ctx.fill();
+  ctx.lineWidth = 1; ctx.strokeStyle = '#5A3E12'; ctx.stroke();
+  if (o.small) {
+    ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#2E5FA8'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#E0B12E'; ctx.stroke();
+    ctx.font = `700 12px ${BANNER_DISPLAY}`; ctx.fillStyle = '#FBF5E6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.letter || 'Н', x, cy + 1);
+  } else {
+    medallionImg(ctx, x, cy, r, o.img, '#E0B12E');
+    ctx.lineWidth = 2.4; ctx.strokeStyle = '#E0B12E'; ctx.beginPath(); ctx.arc(x, cy, r + 1, 0, Math.PI * 2); ctx.stroke();
+    if (o.crown) crown(ctx, x, cy - r - 3);
+  }
+  const pr = o.label ? plate(ctx, x, y + 10, o.label, { size: 11, maxW: 240, edge: '#E0B12E' }) : null;
+  ctx.restore();
+  return { x: x - r - 2, y: cy - r - (o.crown ? 8 : 2), w: 2 * r + 4, h: y - (cy - r) + (pr ? pr.h + 4 : 0) };
+}
+
+function miniFlag(ctx, x, y, color, edge, flip) {
+  ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+  ctx.strokeStyle = '#3B2A1C'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, -12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(13, -12); ctx.lineTo(13, -2); ctx.lineTo(6.5, -5); ctx.lineTo(0, -2); ctx.closePath();
+  ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = edge || '#1E1612'; ctx.stroke();
+  ctx.restore();
+}
+
+/** Печать битвы Ø52 (§2.3): скрещённые клинки, мини-стяги сторон, подпись «Битва · Сеча». pulse 0…1. */
+export function drawBattleSeal(ctx, x, y, o) {
+  const s = 1 + 0.06 * (o.pulse || 0);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // сургуч: неровный край
+  ctx.beginPath();
+  for (let i = 0; i <= 24; i++) { const a = (i / 24) * Math.PI * 2, r = 26 + (i % 2 ? 1.6 : -0.6); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  ctx.closePath();
+  const gr = ctx.createRadialGradient(-8, -8, 4, 0, 0, 28);
+  gr.addColorStop(0, o.phased ? '#C8402C' : '#8E5A3C'); gr.addColorStop(1, o.phased ? '#7A1A12' : '#4E3020');
+  ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(30,10,6,0.8)'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(251,230,200,0.45)'; ctx.stroke();
+  // клинки
+  ctx.strokeStyle = '#FBF0DC'; ctx.lineCap = 'round';
+  for (const d of [1, -1]) {
+    ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-10 * d, -10); ctx.lineTo(9 * d, 9); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5 * d, 11); ctx.lineTo(11 * d, 5); ctx.stroke();
+  }
+  ctx.restore();
+  miniFlag(ctx, x - 30, y + 2, o.attColor, o.attEdge, true);
+  miniFlag(ctx, x + 30, y + 2, o.defColor, o.defEdge, false);
+  const pr = plate(ctx, x, y + 38, o.label || 'Битва', { size: 11, maxW: 150 });
+  return { x: x - 30, y: y - 30, w: 60, h: 60 + pr.h };
+}
+
+/** Фишка «+N» стопки (> 4 войск в графстве). */
+export function drawStackChip(ctx, x, y, n) {
+  ctx.save();
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - 15, y - 44, 30, 26, 4); else ctx.rect(x - 15, y - 44, 30, 26);
+  ctx.fillStyle = 'rgba(30,22,16,0.88)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#E0B12E'; ctx.stroke();
+  ctx.font = `700 13px ${BANNER_FONT}`; ctx.fillStyle = '#FBF5E6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+' + n, x, y - 30.5);
+  ctx.restore();
+  return { x: x - 24, y: y - 64, w: 48, h: 64 };
+}
