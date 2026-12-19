@@ -111,6 +111,15 @@ export const CARDS = {
   await_mass: { nameRu: 'Дождаться конца мессы', stance: null, rounds: [0], roll: -2, now: 2, noFoeStance2: true, textRu: '−2 к броску; +2 Духа сразу, в Сече у врага нет благого знака от стойки', condRu: 'в войске Этельред I', src: 'Ассер гл. 37–38; ASC 871', rel: 'A' },
   forage_catch: { nameRu: 'Перехват фуражиров', stance: 'push', rounds: [0], roll: 3, foeSign: -1, textRu: '+3, врагу Дурной знак', condRu: 'враг грабит', src: 'ASC 871; Ассер гл. 35', rel: 'A' },
   blessing: { nameRu: 'Благословение епископа', stance: null, rounds: [0, 1, 2], roll: 1, now: 1, textRu: '+1 к броску, +1 Дух', condRu: 'епископ в знати', src: 'ASC 871', rel: 'A' },
+  champion: { nameRu: 'Поединок витязей', stance: 'push', rounds: [0], textRu: 'поединок: к20 + ⌊Удаль/2⌋; победитель снимает врагу 2 Духа', src: '[ИГРА]', rel: '' },
+  horse_charge: { nameRu: 'Удар конницы', stance: 'push', rounds: [0, 1], roll: 4, selfLoss: 2, textRu: '+4; если круг проигран, себе −2', src: '[ИГРА]', rel: '' },
+  rampart: { nameRu: 'Вал между реками', stance: 'wall', rounds: [0, 1], roll: 2, textRu: '+2; стойка врага против вала не даёт благого знака', src: '[ИГРА]', rel: '' },
+  crews_landing: { nameRu: 'С кораблей на берег', stance: 'push', rounds: [0], roll: 2, textRu: '+2 к броску', src: '[ИГРА]', rel: '' },
+  fen_ambush: { nameRu: 'Засада из болот', stance: 'flank', rounds: [0], roll: 3, textRu: '+3 к броску', src: '[ИГРА]', rel: '' },
+  ambush: { nameRu: 'Засека в лесу', stance: 'flank', rounds: [0], roll: 3, textRu: '+3 к броску', src: '[ИГРА]', rel: '' },
+  dawn_sortie: { nameRu: 'Вылазка на рассвете', stance: 'push', rounds: [0], sign: 1, foeSign: -1, textRu: 'благой знак себе, дурной врагу', src: '[ИГРА]', rel: '' },
+  fen_refuge: { nameRu: 'Укрытие в топях', stance: 'flank', rounds: [2], textRu: 'если бой проигран: Погони нет', src: '[ИГРА]', rel: '' },
+  to_ships: { nameRu: 'К кораблям', stance: 'flank', rounds: [2], textRu: 'если бой проигран: потери ×0,7, Погони нет', src: '[ИГРА]', rel: '' },
   night_slip: { nameRu: 'Ночной уход', stance: 'flank', rounds: [2], textRu: 'проиграв бой: к20 + ⌊Воинское/3⌋ ≥ 12 — Погони нет', condRu: 'Воинское ≥ 10', src: 'ASC 876, 878', rel: 'A' },
 };
 export const cardOf = (id) => ({ id, ...(CARDS[id] || { nameRu: id, stance: null, textRu: '' }) });

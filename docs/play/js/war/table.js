@@ -44,9 +44,9 @@ const beads = (m, start, tone) => {
   for (let i = 0; i < n; i++) h += `<i class="${i < (m || 0) ? 'on' : ''}"></i>`;
   return `<span class="beads beads--${tone}" aria-label="Дух ${m} из ${n}">${h}</span><b class="beads__n">${m == null ? '?' : m}/${n}</b>`;
 };
-function unitChips(units) {
+function unitChips(units, more) {
   const u = units || [];
-  return u.slice(0, 4).map((x) => { const K = KIND[x.kind] || { short: 'отряд', band: '#8E8A82', ink: '#1E1A16' }; return `<span class="uchip" style="--band:${K.band};--bink:${K.ink}">${esc(K.short)}${x.men != null ? ' <b>' + numRu(x.men) + '</b>' : ''}</span>`; }).join('') + (u.length > 4 ? `<span class="uchip uchip--more">+${u.length - 4}</span>` : '');
+  return u.slice(0, 4).map((x) => { const K = KIND[x.kind] || { short: 'отряд', band: '#8E8A82', ink: '#1E1A16' }; return `<span class="uchip" style="--band:${K.band};--bink:${K.ink}">${esc(K.short)}${x.men != null ? ' <b>' + numRu(x.men) + '</b>' : ''}</span>`; }).join('') + (u.length > 4 || more > 0 ? `<span class="uchip uchip--more">+${Math.max(u.length - 4, 0) + (more || 0)}</span>` : '');
 }
 function sideBand(s, who, live) {
   const tone = who === 'me' ? 'gold' : 'red';
@@ -59,7 +59,7 @@ function sideBand(s, who, live) {
     <div class="rt__sbody">
       <div class="rt__who">${miniBanner(s.rel || (who === 'me' ? 'mine' : 'enemy'), 16)}<b>${esc(l.name || '?')}${co}</b><span class="rt__men">${esc(s.menText || numRu(s.men))}</span></div>
       ${nobles.length ? `<div class="rt__nob">знать: ${esc(nobles.join(', '))}</div>` : ''}
-      <div class="rt__units">${unitChips(s.units)}</div>
+      <div class="rt__units">${unitChips(s.units, s.more)}</div>
       <div class="rt__duh"><span class="rt__duhl">Дух</span>${beads(live ? live.morale : s.morale, s.moraleStart, tone)}${tend}</div>
     </div>
   </section>`;
@@ -224,7 +224,7 @@ export function liveDriver(id) {
       const list = await S.host.query('battles', {});
       const raw = (list || []).find((x) => x.id === id) || null;
       if (!raw) return null;
-      return normBattle(raw, { war: S.st.war, dateText: S.st.dateText });
+      return normBattle(raw, { war: S.st.war, dateText: S.st.dateText, cardName: (x) => cardOf(x).nameRu });
     },
     async play(card, b) {
       return submit({ kind: 'battle_card', battle: id, phase: b.legacy ? b.phase : b.round, card }, card === 'auto' ? 'Бой доверен полководцу' : card === 'retreat' ? 'Войско отступает' : b.legacy ? 'Карта сыграна' : '');
@@ -252,8 +252,9 @@ export async function battleWindow(e) {
 }
 
 export async function logWindow(e) {
-  const log = await S.host.query('battle_log', { from: e.from });
-  if (!log || log.error) return null;
+  const raw = await S.host.query('battle_log', { from: e.from });
+  if (!raw || raw.error) return null;
+  const log = normBattle({ ...raw, hand: [], sides: raw.sides || [] }, { cardName: (x) => cardOf(x).nameRu });
   const b = { ...log, round: 0, hand: [], decided: false, me: log.me || 'att', rounds: [], date: log.date };
   for (const s of b.sides) { s.morale = s.moraleStart != null ? s.moraleStart : s.morale; }
   const root = H('<article class="rtable rtable--view" role="dialog" aria-label="Просмотр боя"></article>');

@@ -33,7 +33,13 @@ export const KIND = {
   'u.settlers': { short: 'поселенцы', band: '#8A7A55', ink: '#1E1A16', cls: 'levy' },
   'u.teulu': { short: 'дружина', band: '#3F6B4A', ink: '#F4ECD8', cls: 'heavy_infantry' },
   'u.celt_levy': { short: 'ополч.', band: '#7E8A6A', ink: '#1E1A16', cls: 'levy' },
+  'u.horse': { short: 'конные', band: '#6B4E2E', ink: '#F4ECD8', cls: 'light_cavalry' },
+  'u.knights': { short: 'рыцари', band: '#4A4F5A', ink: '#F4ECD8', cls: 'heavy_cavalry' },
+  'u.engines': { short: 'машины', band: '#5C5246', ink: '#F4ECD8', cls: 'siege_engines' },
 };
+// Значок стяга и вид карты от хоста: «hired» (Pip без «u.»), «u.hired» или прежний класс войска (войско без карт).
+const PIP_CLASS = { levy: 'u.landfyrd', spearmen: 'u.fyrd', heavy_infantry: 'u.thegns', archers: 'u.bow', light_cavalry: 'u.horse', heavy_cavalry: 'u.knights', siege_engines: 'u.engines' };
+export const kindKey = (k) => (!k ? k : KIND[k] ? k : KIND['u.' + k] ? 'u.' + k : PIP_CLASS[k] || k);
 // Прежние 7 классов (ступень С0) → временные виды карт для значков стяга.
 const CLASS_KIND = { levy: 'u.landfyrd', spearmen: 'u.fyrd', heavyInfantry: 'u.thegns', archers: 'u.bow', lightCavalry: 'u.crew', heavyCavalry: 'u.retinue', siegeEngines: 'u.town' };
 const CLASS_RU = { levy: 'Ополчение', spearmen: 'Копейщики', heavyInfantry: 'Тяжёлая пехота', archers: 'Лучники', lightCavalry: 'Лёгкие всадники', heavyCavalry: 'Тяжёлые всадники', siegeEngines: 'Осадные машины' };
@@ -145,7 +151,7 @@ function fillArmy(a, cname) {
   // Поля С0 есть — только доводим мелочи (подпись, значок состояния), не перетирая данных хоста.
   const o = { ...a };
   o.lead = a.lead || null;
-  o.pips = a.pips || [];
+  o.pips = (a.pips || []).map(kindKey);
   o.nobles = a.nobles || { n: 0, slots: 2 };
   if (!o.status) o.status = statusOf(a, cname);
   if (!o.menText) o.menText = a.vis === 'exact' ? numRu(a.men) : a.vis === 'seen' && a.men ? '≈' + NB + numRu(round500(a.men)) : '?';
@@ -228,7 +234,14 @@ export function stripOrder(w, stat) {
 // ── 10.2 army ─────────────────────────────────────────────────────────────────
 export function normArmy(q, a, st) {
   if (!q || q.error) return null;
-  if (Array.isArray(q.units)) return { ...q, label: q.label || (a && a.label), level: 2 };
+  if (Array.isArray(q.units)) {
+    // колода от хоста (С1+С2): виды с «u.», срок службы −1 — бессрочно (двор), снабжение словом, подпись врагов
+    const units = q.units.map((u) => ({ ...u, kind: kindKey(u.kind), serveLeft: u.serveLeft != null && u.serveLeft >= 0 ? u.serveLeft : null }));
+    const lead = q.lead || (a && a.lead ? { ...a.lead, title: '' } : null);
+    const enemies = (q.enemies || []).map((e) => ({ ...e, label: e.label || ((e.owner || '?') + ' · ' + numRu(e.men)) }));
+    const supply = { green: 'сытно', yellow: 'впроголодь', red: 'голод' }[q.supplyColor] || null;
+    return { ...q, units, lead, enemies, supply, supplyNum: q.supply, nobles: q.nobles || [], deck: q.deck || [], label: q.label || (a && a.label), level: 2 };
+  }
   // нынешний ответ: 7 классов → карты-заглушки; без классов — одна карта ополчения (§12 «нет карт — одна карта»)
   const units = [];
   let k = 1;
@@ -255,7 +268,15 @@ export function normArmy(q, a, st) {
 // ── 10.3 battles ──────────────────────────────────────────────────────────────
 export function normBattle(b, ctx = {}) {
   if (!b) return null;
-  if (Array.isArray(b.sides)) return { ...b, legacy: false };
+  if (Array.isArray(b.sides)) {
+    // бой на костях (С2): чипы Надбавки круга → modParts, имена карт кругов из руки или каталога, виды карт с «u.»
+    const names = new Map();
+    for (const c of [...(b.hand || []), b.base].filter(Boolean)) names.set(c.id, c.nameRu);
+    const nm = (id) => (id ? names.get(id) || (ctx.cardName ? ctx.cardName(id) : id) : null);
+    const rounds = (b.rounds || []).map((r) => ({ ...r, modParts: r.modParts || r.chips || null, cardsRu: r.cardsRu || (r.cards ? { att: nm(r.cards.att), def: nm(r.cards.def) } : null) }));
+    const sides = b.sides.map((x) => ({ ...x, units: (x.units || []).map((u) => ({ ...u, kind: kindKey(u.kind) })) }));
+    return { ...b, sides, rounds, legacy: false };
+  }
   // нынешний фазовый бой: одна фаза, рука из карт со значением, шанс
   const me = b.attacker ? 'att' : 'def';
   const w = ctx.war;
