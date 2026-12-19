@@ -117,6 +117,9 @@ async function setup(r, fresh) {
   const saved = localStorage.getItem(SET_KEY);
   if (saved) { try { await S.host.configure(JSON.parse(saved)); } catch (e) { /* старые настройки — пропускаем */ } }
   applyState(r.state);
+  // «Карты в бою» — настройка игрока (localStorage): ведущему её сообщаем при каждой загрузке, иначе после
+  // перезапуска стол открывался бы по правилу «Крупные», хотя на кнопке написано «Все» или «Никогда»
+  if (S.ui && S.ui.cardBattles && !WAR.fx) S.host.submit({ kind: 'set_card_battles', mode: S.ui.cardBattles }).then((x) => { if (x && x.status === 'rejected') return S.host.submit({ kind: 'set_auto_battle', on: S.ui.cardBattles === 'never' }); }).catch(() => {});
   const mine = r.state.map.counties.filter((c) => c.domain).map((c) => c.id);
   S.map.fit(mine.length ? mine : r.state.map.counties.filter((c) => c.mine).map((c) => c.id));
   if (WAR.fx) { const sc = WAR.fx.scenes[WAR.scene]; if (sc && sc.focus) setTimeout(() => S.map.focusId(sc.focus, { ppk: 3.2, ms: 0 }), 50); }
