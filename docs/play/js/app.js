@@ -914,6 +914,7 @@ function autosave(force) {
 Object.assign(ACT, WAR_ACT);
 S.ACT = ACT;
 S.applyNowWar = applyNow;
+S.refreshWar = () => { if (!S.st) return; warState(S.st); if (S.map) S.map.setState(S.st); afterState(S.st); };
 S.autosave = autosave;
 S.applyState = applyState;
 S.setRunning = setRunning;
