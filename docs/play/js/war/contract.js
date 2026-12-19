@@ -23,7 +23,7 @@ export const KIND = {
   'u.thegns': { short: 'тэны', band: '#A9ADB3', ink: '#1E2024', cls: 'heavy_infantry' },
   'u.fyrd': { short: 'фирд', band: '#7A5634', ink: '#F4ECD8', cls: 'spearmen' },
   'u.landfyrd': { short: 'край', band: '#8E8A82', ink: '#1E1A16', cls: 'levy' },
-  'u.church': { short: 'епископ', band: '#6E3F7A', ink: '#F4ECD8', cls: 'spearmen' },
+  'u.church': { short: 'церковь', band: '#6E3F7A', ink: '#F4ECD8', cls: 'spearmen' },
   'u.town': { short: 'город', band: '#B9852F', ink: '#1E1A16', cls: 'spearmen' },
   'u.bow': { short: 'лучники', band: '#4E7A3A', ink: '#F4ECD8', cls: 'archers' },
   'u.retinue': { short: 'дружина', band: '#2F2A26', ink: '#F4ECD8', cls: 'heavy_infantry' },

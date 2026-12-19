@@ -132,6 +132,72 @@ namespace MK.Sim.War
 
             var domain = new List<CountyId>();
             DomainCounties(world, ruler, domain);
+            if (!domain.Exists(c => world.Counties.Get(c).Tenure == CountyTenure.Direct))
+            {
+                return 0;
+            }
+
+            world.EnsureRuler(ruler);
+            BuildParts(world, balance, rules, ruler, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest);
+
+            var commanders = new List<CharacterId>();
+            CommanderCandidates(world, rules, ruler, commanders);
+            if (rules.Catalog.Enabled)
+            {
+                return RaiseCards(world, balance, rules, ruler, points, parts, commanders);
+            }
+
+            int formed = 0;
+            for (int p = 0; p < points.Count; p++)
+            {
+                var row = new ArmyRow
+                {
+                    Owner = ruler,
+                    Location = points[p],
+                    State = ArmyState.Mustering,
+                    Supply = Fx16.One,
+                    LevyMen = men[p].FloorToInt(),
+                    ArrivedOn = world.Date,
+                    ReadyOn = world.Date.AddDays(Math.Max(rules.MusterDaysMin, Math.Min(rules.MusterDaysMax, rules.MusterDaysMin + farthest[p].CeilToInt()))),
+                    BusyUntil = world.Date,
+                    WaypointIndex = 4,
+                };
+
+                if (p == 0)
+                {
+                    for (int k = 0; k < 6; k++)
+                    {
+                        int free = MenAtArmsAvailable(rules, world.Rulers.Get(ruler), (RegimentKind)k) - MenAtArmsInField(world, ruler, (RegimentKind)k);
+                        row.SetRegimentMen((RegimentKind)k, Math.Max(0, free));
+                    }
+                }
+
+                row.RecountMen();
+                if (row.Men <= 0)
+                {
+                    continue;
+                }
+
+                if (formed < commanders.Count)
+                {
+                    row.Commander = commanders[formed];
+                }
+
+                world.Armies.Create(row);
+                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Raised, WarId.None, points[p], ruler, row.Commander, row.Men));
+                formed++;
+            }
+
+            SyncRaisedLevy(world, ruler);
+            return formed;
+        }
+
+        // The muster points and their contingents (19 §4.5): the counties of the domain by the nearest point, the vassals and
+        // the abstract holdings at the capital. Read-only; false when the ruler has no direct county.
+        private static bool BuildParts(World world, BalanceTables balance, WarRules rules, CharacterId ruler, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest)
+        {
+            var domain = new List<CountyId>();
+            DomainCounties(world, ruler, domain);
             var direct = new List<CountyId>();
             foreach (CountyId c in domain)
             {
@@ -143,10 +209,14 @@ namespace MK.Sim.War
 
             if (direct.Count == 0)
             {
-                return 0;
+                points = null!;
+                parts = null!;
+                men = null!;
+                farthest = null!;
+                return false;
             }
 
-            ref RulerRow ruRow = ref world.EnsureRuler(ruler);
+            RulerRow ruRow = world.Rulers.Get(ruler);
             Fx full = RealmLevy(world, balance, rules, ruler);
             int fullMen = full.FloorToInt();
             int available = Math.Max(0, fullMen - ruRow.LevyLost - ruRow.LevyScattered - ruRow.RaisedLevy);
@@ -165,7 +235,7 @@ namespace MK.Sim.War
                 levyOf[i] = WarMath.CountyLevy(world, balance, rules, direct[i]);
             }
 
-            var points = new List<CountyId> { capital };
+            points = new List<CountyId> { capital };
             var others = new List<int>();
             for (int i = 0; i < direct.Count; i++)
             {
@@ -198,9 +268,9 @@ namespace MK.Sim.War
                 }
             }
 
-            var men = new Fx[points.Count];
-            var farthest = new Fx[points.Count];
-            var parts = new List<MusterPart>[points.Count];
+            men = new Fx[points.Count];
+            farthest = new Fx[points.Count];
+            parts = new List<MusterPart>[points.Count];
             for (int p = 0; p < points.Count; p++)
             {
                 parts[p] = new List<MusterPart>();
@@ -268,56 +338,115 @@ namespace MK.Sim.War
                 }
             }
 
-            var commanders = new List<CharacterId>();
-            CommanderCandidates(world, rules, ruler, commanders);
-            if (rules.Catalog.Enabled)
+            return true;
+        }
+
+        /// <summary>
+        /// The muster plan before the order (19 §3.3 «Созыв», §4.5): each contingent's point, men, days on the road and kinds of
+        /// cards — the same numbers <see cref="Raise"/> will use. Read-only; empty when the ruler cannot raise.
+        /// </summary>
+        public static void Plan(World world, BalanceTables balance, WarRules rules, CharacterId ruler, List<MusterPlanRow> into)
+        {
+            if (world is null || balance is null || rules is null || into is null)
             {
-                return RaiseCards(world, balance, rules, ruler, points, parts, commanders);
+                throw new ArgumentNullException(world is null ? nameof(world) : balance is null ? nameof(balance) : rules is null ? nameof(rules) : nameof(into));
             }
 
-            int formed = 0;
+            into.Clear();
+            if (!world.Rulers.Contains(ruler) || !BuildParts(world, balance, rules, ruler, out List<CountyId> points, out List<MusterPart>[] parts, out _, out _))
+            {
+                return;
+            }
+
+            UnitCatalog cat = rules.Catalog;
+            int culture = world.Characters.Contains(ruler) ? world.Characters.Get(ruler).Culture : 0;
+            UnitSetDef rulerSet = cat.SetOf(culture) ?? cat.Sets[0];
             for (int p = 0; p < points.Count; p++)
             {
-                var row = new ArmyRow
+                foreach (MusterPart part in parts[p])
                 {
-                    Owner = ruler,
-                    Location = points[p],
-                    State = ArmyState.Mustering,
-                    Supply = Fx16.One,
-                    LevyMen = men[p].FloorToInt(),
-                    ArrivedOn = world.Date,
-                    ReadyOn = world.Date.AddDays(Math.Max(rules.MusterDaysMin, Math.Min(rules.MusterDaysMax, rules.MusterDaysMin + farthest[p].CeilToInt()))),
-                    BusyUntil = world.Date,
-                    WaypointIndex = 4,
-                };
-
-                if (p == 0)
-                {
-                    for (int k = 0; k < 6; k++)
+                    int menAll = part.Men.FloorToInt();
+                    if (menAll <= 0)
                     {
-                        int free = MenAtArmsAvailable(rules, world.Rulers.Get(ruler), (RegimentKind)k) - MenAtArmsInField(world, ruler, (RegimentKind)k);
-                        row.SetRegimentMen((RegimentKind)k, Math.Max(0, free));
+                        continue;
                     }
-                }
 
-                row.RecountMen();
-                if (row.Men <= 0)
-                {
-                    continue;
-                }
+                    UnitSetDef set = SetOfPart(world, cat, rulerSet, part);
+                    int thegns = 0;
+                    int fyrd = menAll;
+                    int town = 0;
+                    int temple = 0;
+                    if (!part.Origin.IsNone)
+                    {
+                        SplitCounty(world, balance, cat, set, part.Origin, menAll, out thegns, out fyrd, out town, out temple);
+                    }
 
-                if (formed < commanders.Count)
-                {
-                    row.Commander = commanders[formed];
+                    into.Add(new MusterPlanRow(points[p], part.Origin, part.Vassal, menAll, ReadyDays(cat, part), set.Role[UnitCatalog.Thegns], thegns, set.Role[UnitCatalog.Fyrd], fyrd,
+                        set.Role[UnitCatalog.Town], town, set.Role[UnitCatalog.Church], temple));
                 }
+            }
+        }
 
-                world.Armies.Create(row);
-                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Raised, WarId.None, points[p], ruler, row.Commander, row.Men));
-                formed++;
+        private static int ReadyDays(UnitCatalog cat, in MusterPart part) => Math.Max(cat.ReadyDaysMin, Math.Min(cat.ReadyDaysMax, cat.ReadyDaysMin + part.Days.CeilToInt()));
+
+        private static UnitSetDef SetOfPart(World world, UnitCatalog cat, UnitSetDef rulerSet, in MusterPart part)
+            => !part.Vassal.IsNone && world.Characters.Contains(part.Vassal) ? cat.SetOf(world.Characters.Get(part.Vassal).Culture) ?? rulerSet : rulerSet;
+
+        // A county's levy by its holdings (19 §4.3): towns and minsters add their own cards, but never more than their caps,
+        // so the thegns and the fyrd stay the body of every shire (ASC 860, 878: shires fight by their ealdormen). A piece
+        // under the card minimum joins the fyrd; roles of one kind (the Celtic levy) make one card.
+        private static void SplitCounty(World world, BalanceTables balance, UnitCatalog cat, UnitSetDef set, CountyId origin, int menAll, out int thegns, out int fyrd, out int townMen, out int templeMen)
+        {
+            HoldingShares(world, balance, origin, out _, out Fx town, out Fx temple);
+            town = Fx.Min(town, cat.TownShareMax);
+            temple = Fx.Min(temple, cat.TempleShareMax);
+            townMen = (Fx.FromInt(menAll) * town).FloorToInt();
+            templeMen = (Fx.FromInt(menAll) * temple).FloorToInt();
+            int castleMen = menAll - townMen - templeMen;
+            thegns = (Fx.FromInt(castleMen) * cat.ThegnShare).FloorToInt();
+            fyrd = castleMen - thegns;
+            if (thegns < cat.MinCardMen)
+            {
+                fyrd += thegns;
+                thegns = 0;
             }
 
-            SyncRaisedLevy(world, ruler);
-            return formed;
+            if (townMen < cat.MinCardMen)
+            {
+                fyrd += townMen;
+                townMen = 0;
+            }
+
+            if (templeMen < cat.MinCardMen)
+            {
+                fyrd += templeMen;
+                templeMen = 0;
+            }
+
+            if (fyrd < cat.MinCardMen && thegns > 0)
+            {
+                thegns += fyrd;
+                fyrd = 0;
+            }
+
+            int kFyrd = set.Role[UnitCatalog.Fyrd];
+            if (set.Role[UnitCatalog.Thegns] == kFyrd)
+            {
+                fyrd += thegns;
+                thegns = 0;
+            }
+
+            if (set.Role[UnitCatalog.Town] == kFyrd)
+            {
+                fyrd += townMen;
+                townMen = 0;
+            }
+
+            if (set.Role[UnitCatalog.Church] == kFyrd)
+            {
+                fyrd += templeMen;
+                templeMen = 0;
+            }
         }
 
         /// <summary>Disbands an army: levy goes home (05 §14.1), men-at-arms return to the retinue.</summary>
@@ -688,14 +817,8 @@ namespace MK.Sim.War
                 return CharacterId.None;
             }
 
-            UnitSetDef set = rulerSet;
-            if (!part.Vassal.IsNone && world.Characters.Contains(part.Vassal))
-            {
-                set = cat.SetOf(world.Characters.Get(part.Vassal).Culture) ?? rulerSet;
-            }
-
-            int days = Math.Max(cat.ReadyDaysMin, Math.Min(cat.ReadyDaysMax, cat.ReadyDaysMin + part.Days.CeilToInt()));
-            GameDate ready = world.Date.AddDays(days);
+            UnitSetDef set = SetOfPart(world, cat, rulerSet, part);
+            GameDate ready = world.Date.AddDays(ReadyDays(cat, part));
             UnitFlags flags = part.Vassal.IsNone ? UnitFlags.None : UnitFlags.FromVassal;
             if (part.Origin.IsNone)
             {
@@ -703,67 +826,13 @@ namespace MK.Sim.War
                 return CharacterId.None;
             }
 
-            // The levy is the shire's men: towns and minsters add their own cards, but never more than their caps, so the
-            // thegns and the fyrd stay the body of every shire (19 §4.3; ASC 860, 878: shires fight by their ealdormen).
-            HoldingShares(world, balance, part.Origin, out _, out Fx town, out Fx temple);
-            town = Fx.Min(town, cat.TownShareMax);
-            temple = Fx.Min(temple, cat.TempleShareMax);
-            int townMen = (Fx.FromInt(menAll) * town).FloorToInt();
-            int templeMen = (Fx.FromInt(menAll) * temple).FloorToInt();
-            int castleMen = menAll - townMen - templeMen;
-            int thegns = (Fx.FromInt(castleMen) * cat.ThegnShare).FloorToInt();
-            int fyrd = castleMen - thegns;
+            SplitCounty(world, balance, cat, set, part.Origin, menAll, out int thegns, out int fyrd, out int townMen, out int templeMen);
             CharacterId lead = part.Vassal.IsNone ? CardLeader(world, rules, ruler, part.Origin, false) : part.Vassal;
-            CharacterId bishop = templeMen >= cat.MinCardMen ? CardLeader(world, rules, ruler, part.Origin, true) : CharacterId.None;
-
-            // A piece too small for a card of its own stands with the fyrd (no «Фирд» of one man).
-            if (thegns < cat.MinCardMen)
-            {
-                fyrd += thegns;
-                thegns = 0;
-            }
-
-            if (townMen < cat.MinCardMen)
-            {
-                fyrd += townMen;
-                townMen = 0;
-            }
-
-            if (templeMen < cat.MinCardMen)
-            {
-                fyrd += templeMen;
-                templeMen = 0;
-            }
-
-            if (fyrd < cat.MinCardMen && thegns > 0)
-            {
-                thegns += fyrd;
-                fyrd = 0;
-            }
-
-            // One card per kind: a set whose roles share a kind (the Celtic levy) gives one card, not four.
+            CharacterId bishop = templeMen > 0 ? CardLeader(world, rules, ruler, part.Origin, true) : CharacterId.None;
             int kThegns = set.Role[UnitCatalog.Thegns];
             int kFyrd = set.Role[UnitCatalog.Fyrd];
             int kTown = set.Role[UnitCatalog.Town];
             int kChurch = set.Role[UnitCatalog.Church];
-            if (kThegns == kFyrd)
-            {
-                fyrd += thegns;
-                thegns = 0;
-            }
-
-            if (kTown == kFyrd)
-            {
-                fyrd += townMen;
-                townMen = 0;
-            }
-
-            if (kChurch == kFyrd)
-            {
-                fyrd += templeMen;
-                templeMen = 0;
-                bishop = CharacterId.None;
-            }
 
             // The fyrd first: when the army has too many cards, a small piece of the shire folds into its own fyrd.
             ArmyUnits.Add(world, rules, army, kFyrd, UnitClass.Levy, fyrd, part.Origin, lead, ready, flags);
@@ -1145,5 +1214,65 @@ namespace MK.Sim.War
         // A living vassal sends its share to the liege, unless it is at war with it (a war of independence, 05 §15.5).
         private static bool SendsLevy(World world, CharacterId vassal, CharacterId liege)
             => WarQueries.IsLiving(world, vassal) && (world.Wars.Wars.Count == 0 || WarQueries.EnemyWar(world, vassal, liege).IsNone);
+    }
+    /// <summary>A contingent of the muster plan (19 §3.3, §4.5): where it gathers, how many, in how many days, which cards.</summary>
+    public readonly struct MusterPlanRow
+    {
+        /// <summary>Creates a row.</summary>
+        public MusterPlanRow(CountyId point, CountyId origin, CharacterId vassal, int men, int days, int thegnsKind, int thegns, int fyrdKind, int fyrd, int townKind, int town, int churchKind, int church)
+        {
+            Point = point;
+            Origin = origin;
+            Vassal = vassal;
+            Men = men;
+            Days = days;
+            ThegnsKind = thegnsKind;
+            Thegns = thegns;
+            FyrdKind = fyrdKind;
+            Fyrd = fyrd;
+            TownKind = townKind;
+            Town = town;
+            ChurchKind = churchKind;
+            Church = church;
+        }
+
+        /// <summary>Muster point.</summary>
+        public CountyId Point { get; }
+
+        /// <summary>County of the levy; none for the abstract holdings.</summary>
+        public CountyId Origin { get; }
+
+        /// <summary>The vassal who sends it; none for the ruler's own.</summary>
+        public CharacterId Vassal { get; }
+
+        /// <summary>Men.</summary>
+        public int Men { get; }
+
+        /// <summary>Days until the cards reach the point.</summary>
+        public int Days { get; }
+
+        /// <summary>Kind of the thegns card.</summary>
+        public int ThegnsKind { get; }
+
+        /// <summary>Men of the thegns card.</summary>
+        public int Thegns { get; }
+
+        /// <summary>Kind of the fyrd card.</summary>
+        public int FyrdKind { get; }
+
+        /// <summary>Men of the fyrd card.</summary>
+        public int Fyrd { get; }
+
+        /// <summary>Kind of the town card.</summary>
+        public int TownKind { get; }
+
+        /// <summary>Men of the town card.</summary>
+        public int Town { get; }
+
+        /// <summary>Kind of the church card.</summary>
+        public int ChurchKind { get; }
+
+        /// <summary>Men of the church card.</summary>
+        public int Church { get; }
     }
 }

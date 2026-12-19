@@ -258,7 +258,7 @@ namespace MK.Sim.Balance
             {
                 foreach (Map l in bt.List("leaders"))
                 {
-                    var d = new LeaderCardDef { Ch = l.Str("ch"), NameRu = l.Str("name_ru"), Ability = l.Str("ability"), AbilityRu = l.Has("ability_ru") ? l.Str("ability_ru") : string.Empty, Src = l.Str("src"), Rel = l.Str("rel"), HowRu = l.Str("how_ru") };
+                    var d = new LeaderCardDef { Ch = l.Str("ch"), NameRu = l.Str("name_ru"), Ability = l.Str("ability"), AbilityRu = l.Has("ability_ru") ? l.Str("ability_ru") : string.Empty, Src = l.Str("src"), Rel = l.Str("rel"), HowRu = l.Str("how_ru"), NameNoteRu = l.Has("name_note_ru") ? l.Str("name_note_ru") : string.Empty };
                     d.Type = l.Str("type");
                     if (Array.IndexOf(LeaderTypes, d.Type) < 0)
                     {

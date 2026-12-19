@@ -325,8 +325,9 @@ async function renderHud() {
   $('#hud-title').textContent = h.title ? 'правитель: ' + h.title : 'без удела';
   const gd = Math.abs(h.goldDelta) >= 10 ? Math.round(h.goldDelta) : h.goldDelta;
   $('#hud-gold').innerHTML = (Math.abs(h.gold) >= 100000 ? short(h.gold) : num(h.gold)) + ' <small class="' + (h.goldDelta < 0 ? 'bad' : 'good') + '">' + (Math.abs(gd) >= 1000 ? (gd < 0 ? '−' : '+') + short(Math.abs(gd)) : signed(gd)) + '/мес</small>';
-  $('#hud-army').textContent = short(h.armyMustering ? h.armyRaised - h.armyMustering : h.armyRaised);
-  $('#hud-army-l').textContent = h.armyMustering ? 'Войско · сбор +' + short(h.armyMustering) : (h.armyRaised ? 'В поле · созыв до ' : 'Войско не созвано · до ') + short(h.armyTotal);
+  // в поле — те, кто подошёл (бьются только они); идущие по дорогам — отдельно: «Войско · ещё 1,6 тыс. в пути»
+  $('#hud-army').textContent = short(h.armyRaised);
+  $('#hud-army-l').textContent = h.armyComing ? 'Войско · ещё ' + short(h.armyComing) + ' в пути' : (h.armyRaised ? 'В поле · созыв до ' : 'Войско не созвано · до ') + short(h.armyTotal);
   $('#hud-prestige').innerHTML = num(h.prestige) + ' <small class="muted">· ' + num(h.piety) + '</small>';
   $('#hud').classList.toggle('is-war', !!h.atWar);
   const year = Number((st.date || '').slice(0, 4)) || 0;
@@ -566,6 +567,14 @@ function countWindow(e) {
 
 export function closeWindow() { showWindow(); }
 
+// Весть о созыве — по тому же плану, что окно «Созыв» и кнопка (запрос muster_plan): «первые через 7 дн., все — через 29»
+async function raisedRu() {
+  const p = S.musterPlan || await S.host.query('muster_plan', {}).catch(() => null);
+  S.musterPlan = null;
+  if (!p || !p.ok) return 'Знамёна созваны: ширы сходятся своим ходом';
+  return 'Знамёна созваны: ' + (p.daysMin === p.daysMax ? 'все подойдут через ' + p.daysMin + ' дн.' : 'первые подойдут через ' + p.daysMin + ' дн., все — через ' + p.daysMax);
+}
+
 // Автоигра для долгой проверки: решение по умолчанию (Весть), бой — воеводе, остальное — «Дальше».
 S.resolveNow = () => { S.waitShot = null; return autoResolve(S.winCur); };
 async function autoResolve(e) {
@@ -791,8 +800,8 @@ export const ACT = {
   async 'advice-do'() { const a = S.advice[0]; if (a) await doAdvice(a); },
   'advice-why'() { const w = $('#advice-whytext'); w.hidden = !w.hidden; },
   async 'advice-dismiss'() { const a = S.advice[0]; if (!a) return; await S.host.query('advice_dismiss', { id: a.id }); S.adviceTop = null; await refreshAdvice(true); },
-  async 'raise-close'() { closeWindow(); await submit({ kind: 'raise_army' }, 'Знамёна созваны: сбор 30–60 дней'); },
-  async raise() { await submit({ kind: 'raise_army' }, 'Знамёна созваны: сбор 30–60 дней'); refreshSheet(); },
+  async 'raise-close'() { closeWindow(); await submit({ kind: 'raise_army' }, await raisedRu()); },
+  async raise() { await submit({ kind: 'raise_army' }, await raisedRu()); refreshSheet(); },
   async levy(d) { if (d.close) closeWindow(); if (await submit({ kind: 'raise_local_levy', county: d.county }, 'Фирд края поднят')) refreshSheet(); },
   async claim(d) { if (await submit({ kind: 'prepare_claim', title: d.title }, 'Писцы готовят притязание')) refreshSheet(); },
   async declare(d) {

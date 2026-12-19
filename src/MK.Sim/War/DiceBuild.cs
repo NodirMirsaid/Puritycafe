@@ -19,6 +19,18 @@ namespace MK.Sim.War
 
         private static readonly object LeaderGate = new object();
 
+        // A forecast «at the meeting» (19 §5.10): cards on the road that come by this day count as come. 0 — off (battles
+        // and the AI always see only the come cards). Set only around a view call by WarForecasts.
+        [ThreadStatic]
+        private static int _asOfDay;
+
+        /// <summary>The day by which cards on the road count as come in a forecast; 0 when off.</summary>
+        internal static int AsOfDay
+        {
+            get => _asOfDay;
+            set => _asOfDay = value;
+        }
+
         // Keyed weakly: a rules object dropped with its balance (a new game in the same worker, a test world) takes its map
         // with it.
         private static readonly ConditionalWeakTable<AttackRules, Dictionary<ulong, LeaderCardDef>> LeaderMaps = new ConditionalWeakTable<AttackRules, Dictionary<ulong, LeaderCardDef>>();
@@ -189,7 +201,7 @@ namespace MK.Sim.War
                     for (int k = 0; k < rows.Count; k++)
                     {
                         ArmyUnitRow u = rows[k];
-                        if (u.Army != id || !u.Arrived || u.Men <= 0)
+                        if (u.Army != id || !(u.Arrived || (_asOfDay > 0 && u.ReadyOn.Days <= _asOfDay)) || u.Men <= 0)
                         {
                             continue;
                         }

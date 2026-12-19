@@ -193,6 +193,7 @@ namespace MK.Play
             int ready = 0;
             int raised = 0;
             int mustering = 0;
+            int coming = 0;
             foreach (ArmyId id in w.Armies)
             {
                 ArmyRow a = w.Armies.Get(id);
@@ -202,6 +203,7 @@ namespace MK.Play
                 }
 
                 raised += a.Men;
+                coming += Rules != null ? ArmyUnits.PendingMen(w, id, -1) : 0;
                 if (a.State == ArmyState.Mustering)
                 {
                     mustering += a.Men;
@@ -215,7 +217,7 @@ namespace MK.Play
             int total = Rules != null ? Mobilization.FullStrength(w, Balance, Rules, Player) : 0;
             o.Prop("name", Name(Player)).Prop("title", TitleName(p.PrimaryTitle)).Prop("age", MK.Sim.Life.LifeRules.Age(p, w.Date))
                 .Prop("gold", r.Gold, 0).Prop("goldDelta", delta, 1).Prop("prestige", r.Prestige, 0).Prop("piety", r.Piety, 0)
-                .Prop("armyReady", ready).Prop("armyRaised", raised).Prop("armyMustering", mustering).Prop("armyTotal", total)
+                .Prop("armyReady", ready).Prop("armyRaised", raised).Prop("armyMustering", mustering).Prop("armyComing", coming).Prop("armyTotal", total)
                 .Key("recognition").Null()
                 .Prop("debt", r.DebtStage.ToString()).Prop("atWar", w.Wars.IsAtWar(Player))
                 .Prop("realm", RealmKey(Player)).Prop("realmName", RealmName(Player))

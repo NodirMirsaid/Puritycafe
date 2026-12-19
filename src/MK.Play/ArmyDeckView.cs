@@ -222,11 +222,13 @@ namespace MK.Play
         {
             World w = World;
             ref CharacterRow c = ref w.Characters.Get(who);
-            o.Prop("id", H(who.Packed)).Prop("name", Name(who)).Prop("portrait", Portrait(who))
-                .Prop("martial", c.Martial).Prop("prowess", c.Prowess);
 
-            // 19 §8, §10.2: the card of a real person — the ability, the cards he gives, the source and the reliability.
+            // 19 §8, §10.2: the card of a real person — its own name (ASC 878 calls Ubba only «brother of Ingware and
+            // Healfdene»; the name is later, C), the ability, the cards he gives, the source and the reliability.
             LeaderCardDef? lc = Rules != null ? DiceBuild.LeaderCard(w, Rules.Attacks, who) : null;
+            o.Prop("id", H(who.Packed)).Prop("name", lc != null && lc.NameRu.Length > 0 ? lc.NameRu : Name(who)).Prop("short", Name(who))
+                .Prop("nameNote", lc != null && lc.NameNoteRu.Length > 0 ? lc.NameNoteRu : null).Prop("portrait", Portrait(who))
+                .Prop("martial", c.Martial).Prop("prowess", c.Prowess);
             o.Key("ability");
             if (lc != null && lc.Ability != "none" && lc.AbilityRu.Length > 0)
             {
@@ -259,7 +261,7 @@ namespace MK.Play
             bool exact = vis == "exact";
             int pending = ArmyUnits.PendingMen(w, id, -1);
             CharacterId lead = ArmyLead(a);
-            o.Prop("vis", vis).Prop("label", vis == "rumor" ? "? · по вестям" : Name(lead) + " · " + MenText(a.Men + pending, vis))
+            o.Prop("vis", vis).Prop("label", vis == "rumor" ? "? · по вестям" : Name(lead) + " · " + MusterText(a.Men, pending, vis))
                 .Prop("household", (a.Flags & ArmyFlags.Household) != 0).Prop("relief", (a.Flags & ArmyFlags.Relief) != 0).Prop("guard", (a.Flags & ArmyFlags.Guard) != 0)
                 .Prop("pending", exact ? pending : 0).Prop("total", exact ? a.Men + pending : 0);
 

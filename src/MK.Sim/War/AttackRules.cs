@@ -261,6 +261,9 @@ namespace MK.Sim.War
 
         /// <summary>«Как было» — one or two lines.</summary>
         public string HowRu { get; set; } = string.Empty;
+
+        /// <summary>A note under the card name (19 §8): «Убба» — a later name (C); empty when none.</summary>
+        public string NameNoteRu { get; set; } = string.Empty;
     }
 
     /// <summary>

@@ -38,6 +38,7 @@ namespace MK.Play
                 case "chronicle": QChronicle(o, args.Bool("all")); break;
                 case "raid": QRaid(o, ArmyId.FromPacked(ParseH(args.Str("id")))); break;
                 case "siege": QSiege(o, County(args.Str("id"))); break;
+                case "muster_plan": QMusterPlan(o); break;
                 case "settings": return _settings.ToJson();
                 default:
                     if (view.StartsWith("rp.", StringComparison.Ordinal))
@@ -330,10 +331,13 @@ namespace MK.Play
                         continue;
                     }
 
-                    DiceForecast? df = WarForecasts.Battle(w, Balance, id, e)?.Dice;
-                    Fx chance = df?.Chance ?? BattleChance(a, ea);
                     PathTo(a.Location, ea.Location, out Fx d);
-                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", ea.Men).Prop("loc", CountyKey(ea.Location)).Prop("locName", CountyName(ea.Location))
+                    int meet = d == Fx.MaxValue ? 0 : d.RoundToInt();
+                    DiceForecast? df = WarForecasts.Battle(w, Balance, id, e, meet)?.Dice;
+                    Fx chance = df?.Chance ?? BattleChance(a, ea);
+                    int expected = ea.Men + ArmyUnits.PendingMenBy(w, e, w.Date.AddDays(meet));
+                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", expected).Prop("menNow", ea.Men).Prop("menTotal", ea.Men + ArmyUnits.PendingMen(w, e, -1))
+                        .Prop("loc", CountyKey(ea.Location)).Prop("locName", CountyName(ea.Location))
                         .Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance))).Prop("days", d == Fx.MaxValue ? -1 : d.RoundToInt());
                     WriteDiceBands(o, df);
                     o.End();
@@ -409,9 +413,15 @@ namespace MK.Play
                 ArmyRow ea = w.Armies.Get(e);
                 if (ea.Location == to && !WarQueries.EnemyWar(w, Player, ea.Owner).IsNone)
                 {
-                    DiceForecast? df = WarForecasts.Battle(w, Balance, id, e)?.Dice;
+                    // 19 §5.10: the chance and the men of the meeting day — cards on the road that come by then count.
+                    int meet = ok ? days.RoundToInt() : 0;
+                    BattleForecastView? fv = WarForecasts.Battle(w, Balance, id, e, meet);
+                    DiceForecast? df = fv?.Dice;
                     Fx chance = df?.Chance ?? BattleChance(a, ea);
-                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", ea.Men).Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance)));
+                    GameDate by = w.Date.AddDays(meet);
+                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", ea.Men + ArmyUnits.PendingMenBy(w, e, by)).Prop("menNow", ea.Men)
+                        .Prop("menTotal", ea.Men + ArmyUnits.PendingMen(w, e, -1)).Prop("ownMen", a.Men + ArmyUnits.PendingMenBy(w, id, by)).Prop("ownTotal", a.Men + ArmyUnits.PendingMen(w, id, -1))
+                        .Prop("meetIn", meet).Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance)));
                     WriteDiceBands(o, df);
                     o.End();
                 }
@@ -616,10 +626,66 @@ namespace MK.Play
             }
 
             string? raiseWhy = new MK.Sim.Commands.RaiseArmyCommand(Player).Validate(w, Balance);
-            o.Obj().Prop("kind", "raise").Prop("text", "Созвать знамёна").Prop("ok", raiseWhy == null).Prop("reason", raiseWhy == null ? "Сбор 30–60 дней — к этому набегу не успеть" : Ru.Reason(raiseWhy)).End();
+            o.Obj().Prop("kind", "raise").Prop("text", "Созвать знамёна").Prop("ok", raiseWhy == null).Prop("reason", raiseWhy == null ? "Ширы сходятся за 7–40 дней — к этому набегу можно не успеть" : Ru.Reason(raiseWhy)).End();
             o.End();
             FDanegeldProp(o, r.Raider);
             o.End();
+        }
+
+        // 19 §3.3 «Созыв» (Э4): the plan of the sim before the order — per shire its point, men, days and kinds of cards; the
+        // button, the preview and the toast take their numbers from here.
+        private void QMusterPlan(JsonOut o)
+        {
+            World w = World;
+            o.Obj();
+            if (Rules == null)
+            {
+                o.Prop("ok", false).End();
+                return;
+            }
+
+            var plan = new List<MusterPlanRow>();
+            Mobilization.Plan(w, Balance, Rules, Player, plan);
+            UnitCatalog cat = Rules.Catalog;
+            int min = int.MaxValue;
+            int max = 0;
+            int total = 0;
+            o.Prop("ok", plan.Count > 0).Key("rows").Arr();
+            foreach (MusterPlanRow r in plan)
+            {
+                min = Math.Min(min, r.Days);
+                max = Math.Max(max, r.Days);
+                total += r.Men;
+                o.Obj().Prop("point", CountyKey(r.Point)).Prop("pointName", ShortName(CountyName(r.Point)))
+                    .Prop("county", r.Origin.IsNone ? null : CountyKey(r.Origin)).Prop("name", r.Origin.IsNone ? "земли края" : CountyName(r.Origin))
+                    .Prop("vassal", r.Vassal.IsNone ? null : Name(r.Vassal)).Prop("men", r.Men).Prop("days", r.Days);
+                o.Key("cards").Arr();
+                PlanCard(o, cat, r.FyrdKind, r.Fyrd);
+                PlanCard(o, cat, r.ThegnsKind, r.Thegns);
+                PlanCard(o, cat, r.TownKind, r.Town);
+                PlanCard(o, cat, r.ChurchKind, r.Church);
+                o.End().End();
+            }
+
+            o.End().Prop("total", total).Prop("daysMin", plan.Count > 0 ? min : 0).Prop("daysMax", max).End();
+        }
+
+        private static void PlanCard(JsonOut o, UnitCatalog cat, int kind, int men)
+        {
+            UnitKindDef? d = men > 0 ? cat.Kind(kind) : null;
+            if (d == null)
+            {
+                return;
+            }
+
+            int k = d.NameRu.IndexOf(" {", StringComparison.Ordinal);
+            o.Obj().Prop("kind", d.Id).Prop("ru", d.Id == "u.church" ? "Люди церкви" : k > 0 ? d.NameRu.Substring(0, k) : d.NameRu).Prop("men", men).End();
+        }
+
+        private static string ShortName(string name)
+        {
+            int k = name.IndexOf(" (", StringComparison.Ordinal);
+            return k > 0 ? name.Substring(0, k) : name;
         }
 
         private void QSiege(JsonOut o, CountyId c)

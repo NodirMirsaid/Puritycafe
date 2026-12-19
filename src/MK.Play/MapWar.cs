@@ -199,6 +199,20 @@ namespace MK.Play
             return Thousands(men);
         }
 
+        /// <summary>
+        /// The men of an army with cards still on the road: «875 из 2 043» (come of called) when the count is exact — only the
+        /// come men fight (19 §4.5); otherwise as <see cref="MenText"/> of all called.
+        /// </summary>
+        internal static string MusterText(int come, int pending, string vis)
+        {
+            if (pending <= 0 || vis != "exact")
+            {
+                return MenText(come + pending, vis);
+            }
+
+            return Thousands(come) + " из " + Thousands(come + pending);
+        }
+
         /// <summary>«2 045», «12 400» (narrow groups with a no-break space).</summary>
         internal static string Thousands(int n)
         {
@@ -537,9 +551,10 @@ namespace MK.Play
             bool forage = raid >= 0 && w.Wars.Ext.Raids[raid].Forage;
             CharacterId lead = ArmyLead(a);
             CharacterId co = rumor ? CharacterId.None : CoLead(id, a);
-            // In muster the banner shows everyone called (on the road included), as the army sheet does: «· 0» read as broken.
-            int pending = a.State == ArmyState.Mustering ? ArmyUnits.PendingMen(w, id, -1) : 0;
-            string menText = MenText(a.Men + pending, m.Vis);
+            // With cards on the road the banner shows the come men of all called, «400 из 2 043»: «· 0» read as broken, and
+            // «· 2 043» promised men who do not fight yet.
+            int pending = ArmyUnits.PendingMen(w, id, -1);
+            string menText = MusterText(a.Men, pending, m.Vis);
             string leadName = co.IsNone ? Name(lead) : Name(lead) + " и " + Name(co);
             string label = rumor ? "? · по вестям" : leadName + " · " + menText;
             int battle = BattleOf(id);

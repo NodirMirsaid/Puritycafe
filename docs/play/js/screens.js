@@ -1,7 +1,7 @@
 // Листы S2–S18 и окна S4/S5/S10–S16 (17 §4). Каждый лист — запрос к хосту (только чтение) и кнопки-приказы.
 import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, mk, portrait, medallion, plateFor, BADGE_ICON, isStalled } from './app.js';
 import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js';
-import { rosterBody, raisePreview, face as warFace, miniBanner } from './war/army.js';
+import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
@@ -213,10 +213,13 @@ export const SHEETS = {
   // ── Войско (пояс): все наши войска, сбор знамён, войны ──
   async armies() {
     const t = await S.host.query('treasury', {});
+    const plan = await S.host.query('muster_plan', {}).catch(() => null);
+    S.musterPlan = plan;
     const mine = S.st.map.armies.filter((a) => a.rel === 'mine');
-    let body = mine.length ? '<ul class="list">' + mine.map((a) => `<li>${link(countyName(a.loc) + ' — ' + num(a.men), 'army', a.id)} <small>${esc(a.stateText)}${a.readyIn ? ', готово через ' + a.readyIn + ' дн.' : ''}</small></li>`).join('') + '</ul>' : '<p class="note">Войско распущено по домам: знамёна созывают за 30–60 дней.</p>';
+    // «Эксетер — 0 из 583, все подойдут через 7 дн.»: подошедшие из созванных (бьются только они) и срок последней карты
+    let body = mine.length ? '<ul class="list">' + mine.map((a) => `<li>${link(countyName(a.loc) + ' — ' + (a.menText || num(a.men)), 'army', a.id)} <small>${esc(a.stateText)}${a.readyIn ? ', все подойдут через ' + a.readyIn + ' дн.' : ''}</small></li>`).join('') + '</ul>' : `<p class="note">Войско распущено по домам: знамёна созывают по ширам${plan && plan.ok ? ' за ' + musterDaysRu(plan) : ''}.</p>`;
     body += `<dl class="kv">${row('Полная сила', num(t.fullStrength))}${row('Дружина', num(t.menAtArms))}${t.domainLimit != null ? row('Уделов', t.domainCounties + ' из ' + t.domainLimit) : ''}</dl>`;
-    body += btn('Созвать знамёна', 'raise', {}, 'primary', t.canRaise ? 'сбор 30–60 дней, содержание войска в поле дорого' : t.raiseReason, !t.canRaise);
+    body += btn('Созвать знамёна', 'raise', {}, 'primary', t.canRaise ? 'сбор ' + (musterDaysRu(plan) || 'по ширам') + ', содержание войска в поле дорого' : t.raiseReason, !t.canRaise);
     const threats = S.st.threats || [];
     if (threats.length) body += section('Набеги', threats.map((th) => btn(`${th.stageRu}: ${th.raiderName} → ${th.targetName}`, 'raid', { army: th.army }, 'primary', num(th.men) + ' воинов')).join(''));
     const wars = S.st.map.wars.filter((w) => w.mine);
@@ -536,7 +539,9 @@ export const WINDOWS = {
   async battle_tale() { return taleWindow(); },
   async raise_preview() {
     const t = await S.host.query('treasury', {});
-    return win('Созыв · ' + S.st.dateText, 'Созвать знамёна', { html: raisePreview(t, S.st), actions: btn('Созвать знамёна', 'raise-close', {}, 'primary', t.canRaise ? 'сбор 7–24 дн. по ширам' : t.raiseReason, !t.canRaise) + close('Позже', false, true) });
+    const plan = await S.host.query('muster_plan', {}).catch(() => null);
+    S.musterPlan = plan;
+    return win('Созыв · ' + S.st.dateText, 'Созвать знамёна', { html: raisePreview(plan), actions: btn('Созвать знамёна', 'raise-close', {}, 'primary', t.canRaise ? 'сбор ' + (musterDaysRu(plan) || 'по ширам') : t.raiseReason, !t.canRaise) + close('Позже', false, true) });
   },
 
   // S12 Набег: «успеете / не успеете», фирд края, откуп, перекрыть реку

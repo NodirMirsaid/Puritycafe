@@ -1,3 +1,4 @@
+using System.Linq;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Core.Hashing;
@@ -158,6 +159,35 @@ public class MobilizationCardsTests
         Assert.Contains("u.fyrd", kinds);
         Assert.Contains("u.celt_levy", kinds);
         Assert.True(cornish, "Dungarth leads the Cornish levy");
+        GC.KeepAlive(sim);
+    }
+
+    [Fact]
+    public void Plan_BeforeTheOrder_GivesTheDaysAndMenOfTheRaise()
+    {
+        // 19 §3.3 «Созыв»: one muster plan for the button, the preview and the cards (no estimate made up by the screen).
+        Simulation sim = Sim(out World w);
+        CharacterId king = Wessex(w);
+        var plan = new List<MusterPlanRow>();
+        Mobilization.Plan(w, TestPaths.Balance, R, king, plan);
+        Assert.NotEmpty(plan);
+        Assert.All(plan, r => Assert.InRange(r.Days, R.Catalog.ReadyDaysMin, R.Catalog.ReadyDaysMax));
+        int planned = plan.Sum(r => r.Men);
+        int before = w.Wars.Units.Count;
+        Mobilization.Raise(w, TestPaths.Balance, R, king);
+        int raised = 0;
+        foreach (ArmyUnitRow u in w.Wars.Units)
+        {
+            if (w.Armies.Contains(u.Army) && w.Armies.Get(u.Army).Owner == king && R.Catalog.Kind(u.Kind)!.Id != "u.hired" && !u.Arrived)
+            {
+                raised += u.Men;
+                int days = u.ReadyOn.Days - w.Date.Days;
+                Assert.Contains(plan, r => r.Days == days);
+            }
+        }
+
+        Assert.Equal(planned, raised);
+        Assert.True(w.Wars.Units.Count > before);
         GC.KeepAlive(sim);
     }
 

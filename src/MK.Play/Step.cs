@@ -280,7 +280,7 @@ namespace MK.Play
                             {
                                 CharacterId attacker = e.A;
                                 WarId war = e.War;
-                                Emit(step, "war_declared", o => o.Prop("title", "Война!").Prop("text", Name(attacker) + " объявил нам войну" + (Ru.Cb(cb) == "война" ? string.Empty : " (" + Ru.Cb(cb) + ")") + ". Ополчению нужно 30–60 дней на сбор.")
+                                Emit(step, "war_declared", o => o.Prop("title", "Война!").Prop("text", Name(attacker) + " объявил нам войну" + (Ru.Cb(cb) == "война" ? string.Empty : " (" + Ru.Cb(cb) + ")") + ". Ополчение сходится по ширам: первые через неделю, дальние — за месяц и больше.")
                                     .Prop("war", H(war.Packed)).Prop("attacker", H(attacker.Packed)).Prop("attackerName", Name(attacker)).Prop("cb", Ru.Cb(cb)));
                             }
 

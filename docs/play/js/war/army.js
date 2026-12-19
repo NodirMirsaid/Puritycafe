@@ -151,12 +151,15 @@ export function rosterBody(q, a, ordersHtml, others) {
   return html;
 }
 
-// ── Э4. Созыв (лёгкая версия): что придёт, без выбора карт ──────────────────────
-export function raisePreview(t, st) {
-  const shires = (st.map.counties || []).filter((c) => c.mine && !c.vassal);
-  const rows = shires.slice(0, 9).map((c, i) => ({ name: countyName(c.id), days: 7 + ((i * 5) % 18) }));
-  const total = t && t.fullStrength;
-  return `<p class="note">Знамёна созывают по ширам: каждый шир приходит своим ходом и в свой срок.</p>
-    <ul class="list raise__list">${rows.map((r) => `<li><span class="mcard" style="--band:${KIND['u.fyrd'].band};--bink:${KIND['u.fyrd'].ink}"><b>фирд</b><small>шир</small></span> ${esc(r.name)} <small>≈ ${r.days} дн.</small></li>`).join('')}</ul>
-    <p class="raise__sum"><b>${rows.length} ${rows.length === 1 ? 'шир' : rows.length < 5 ? 'шира' : 'широв'}${total ? ' · до ' + numRu(total) : ''} · сбор 7–24 дн.</b> <small>[оценка: сроки по ширам — по удалённости, пока симуляция не отдаёт карты созыва]</small></p>`;
+// ── Э4. Созыв: план симуляции до приказа (запрос muster_plan) — кто, сколько, через сколько дней, какими картами ──
+const PLAN_KIND = { 'u.fyrd': 'фирд', 'u.thegns': 'тэны', 'u.town': 'горожане', 'u.church': 'церковь', 'u.celt_levy': 'ополчение', 'u.crew': 'дружина', 'u.band': 'ватага' };
+export const musterDaysRu = (p) => (p && p.ok ? (p.daysMin === p.daysMax ? p.daysMin + ' дн.' : p.daysMin + '–' + p.daysMax + ' дн.') : '');
+export function raisePreview(plan) {
+  const rows = (plan && plan.rows) || [];
+  if (!rows.length) return '<p class="note">Созывать некого: у державы нет своих широв.</p>';
+  const chip = (c) => { const K = KIND[c.kind] || KIND['u.fyrd']; return `<span class="mcard" style="--band:${K.band};--bink:${K.ink}"><b>${esc(PLAN_KIND[c.kind] || c.ru)}</b><small>${numRu(c.men)}</small></span>`; };
+  const shire = (r) => (r.name || '').replace(/^(.*) \((.*)\)$/, (m, a, b) => b);
+  return `<p class="note">Знамёна созывают по ширам: каждый шир приходит своим ходом и в свой срок к месту сбора.</p>
+    <ul class="list raise__list">${rows.map((r) => `<li><span class="raise__cards">${(r.cards || []).map(chip).join('')}</span><span class="raise__who"><b>${esc(shire(r))}</b><small>${r.vassal ? 'ведёт ' + esc(r.vassal) + ' · ' : ''}${numRu(r.men)} · к ${esc(r.pointName)} за ${r.days} дн.</small></span></li>`).join('')}</ul>
+    <p class="raise__sum"><b>${rows.length} ${rows.length === 1 ? 'отряд' : rows.length < 5 ? 'отряда' : 'отрядов'} · ${numRu(plan.total)} · сбор ${musterDaysRu(plan)}</b> <small>Двор короля уже в поле и идёт сразу; войско с приказом выступает, когда подойдёт треть.</small></p>`;
 }

@@ -239,7 +239,33 @@ namespace MK.Sim.Views.WarViews
         /// Forecast of <paramref name="attacker"/> attacking <paramref name="target"/> where it stands: in a war, both sides'
         /// armies there; against a raid, the raider's armies there. Null when the two do not fight.
         /// </summary>
-        public static BattleForecastView? Battle(World world, BalanceTables balance, ArmyId attacker, ArmyId target)
+        public static BattleForecastView? Battle(World world, BalanceTables balance, ArmyId attacker, ArmyId target) => Battle(world, balance, attacker, target, 0);
+
+        /// <summary>
+        /// The forecast of a battle <paramref name="inDays"/> days from now (19 §5.10, a march): the cards on the road of both
+        /// sides that will have come by then count, so the chance and the men are those of the meeting day. 0 — now.
+        /// </summary>
+        public static BattleForecastView? Battle(World world, BalanceTables balance, ArmyId attacker, ArmyId target, int inDays)
+        {
+            if (inDays <= 0 || world is null)
+            {
+                return BattleNow(world!, balance, attacker, target, default);
+            }
+
+            GameDate by = world.Date.AddDays(inDays);
+            int was = DiceBuild.AsOfDay;
+            DiceBuild.AsOfDay = by.Days;
+            try
+            {
+                return BattleNow(world, balance, attacker, target, by);
+            }
+            finally
+            {
+                DiceBuild.AsOfDay = was;
+            }
+        }
+
+        private static BattleForecastView? BattleNow(World world, BalanceTables balance, ArmyId attacker, ArmyId target, GameDate by)
         {
             WarRules rules = Rules(world, balance);
             if (!world.Armies.Contains(attacker) || !world.Armies.Contains(target))
@@ -296,6 +322,12 @@ namespace MK.Sim.Views.WarViews
                 Battles.Gather(world, rules, war, defSide, at, true, theirs);
             }
 
+            if (by.Days > 0)
+            {
+                AddComing(world, mine, by);
+                AddComing(world, theirs, by);
+            }
+
             if (mine.Men <= 0 || theirs.Men <= 0)
             {
                 return new BattleForecastView(mine.Men > 0 ? Fx.One : Fx.Zero, mine.Men, theirs.Men, 0, 0, raid);
@@ -303,6 +335,15 @@ namespace MK.Sim.Views.WarViews
 
             DiceForecast d = Dice(world, rules, war, at, mine, theirs, defSide);
             return new BattleForecastView(d, mine.Men, theirs.Men, raid);
+        }
+
+        // The men on the road who will have come by the meeting day join the side's count.
+        private static void AddComing(World world, BattleSide side, GameDate by)
+        {
+            for (int i = 0; i < side.Armies.Count; i++)
+            {
+                side.Men += ArmyUnits.PendingMenBy(world, side.Armies[i], by);
+            }
         }
 
         /// <summary>

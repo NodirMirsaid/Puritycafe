@@ -114,6 +114,22 @@ namespace MK.Sim.War
             return n;
         }
 
+        /// <summary>Men of the cards still on the road that will have come by <paramref name="by"/>.</summary>
+        public static int PendingMenBy(World world, ArmyId army, GameDate by)
+        {
+            int n = 0;
+            List<ArmyUnitRow> u = world.Wars.Units;
+            for (int i = 0; i < u.Count; i++)
+            {
+                if (u[i].Army == army && !u[i].Arrived && u[i].ReadyOn <= by)
+                {
+                    n += u[i].Men;
+                }
+            }
+
+            return n;
+        }
+
         /// <summary>Last day a card of the army comes (today when all have come).</summary>
         public static GameDate LastReady(World world, ArmyId army)
         {
