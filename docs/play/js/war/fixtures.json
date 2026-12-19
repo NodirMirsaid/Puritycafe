@@ -1,9 +1,8 @@
 {
-  "_note": "Стенд WEB по контракту 19 §10 (?warfix=1 — сцена «Рединг, январь 871»; ?warfix=start — «2 января 867»). Ход кампании — ASC 871 и Ассер гл. 35–39 (A); численность, умения, Надбавки и Дух — [оценка] стенда. Союзное войско Бургреда у Тамуэрта и войско Родри — только для показа форм стяга, это не событие летописи.",
+  "_note": "Стенд WEB по контракту 19 §10 (?warfix=1 — сцена «Рединг, январь 871»; ?warfix=start — «2 января 867»). Ход кампании — ASC 871 и Ассер гл. 35–39 (A); численность, умения, Надбавки и Дух — [оценка] стенда. Союзное войско Бургреда, стоящее у Тамуэрта, и войско Родри — только для показа форм стяга, это не событие летописи. Битва у Рединга — один день (ASC 871; Ассер гл. 36, A); три круга стола в один день — [ИГРА]. Летопись не даёт чисел месяца: «4 января» и «31 декабря» — [оценка]. Хеахмунд и Вульфхер при Рединге — [ИГРА] стенда: летопись их там не называет (Хеахмунд пал позже, при Меретуне). Элдормен Этельвульф пал у Рединга (ASC 871, A).",
   "scenes": {
     "start": {
       "date": "2 января 867",
-      "focus": "cty.winchester",
       "map": {
         "me": { "char": "hfx_aethelred", "name": "Этельред", "county": "cty.winchester", "army": "hfx0" },
         "heir": { "char": "hfx_alfred", "name": "Альфред", "county": "cty.winchester", "army": "hfx0" },
@@ -46,7 +45,7 @@
             "men": 2045, "menText": "2 045", "label": "Этельред · 2 045",
             "lead": { "id": "hfx_aethelred", "name": "Этельред", "nameGen": "Этельреда", "portrait": "ch.aethelred_i", "ruler": true, "heir": false, "co": null },
             "host": false, "forage": false, "raid": false, "nobles": { "n": 2, "slots": 3 }, "pips": ["u.hired", "u.fyrd", "u.thegns"],
-            "state": "Fighting", "stateText": "в бою", "status": { "icon": "battle", "days": 9, "text": "битва у Рединга · до 13 января" },
+            "state": "Fighting", "stateText": "в бою", "status": { "icon": "battle", "days": 1, "text": "битва у Рединга · один день" },
             "loc": "cty.reading", "next": null, "t": 0, "order": "Attack", "orderCounty": "cty.reading", "orderTarget": "hfx3",
             "path": null, "mustering": null, "battle": 17, "siege": null },
           { "id": "hfx2", "owner": "hfx_aethelred", "ownerName": "Этельред", "realm": "kgd.wessex", "rel": "mine", "vis": "exact",
@@ -75,9 +74,9 @@
             "men": 1500, "menText": "1 500", "label": "Бургред · 1 500",
             "lead": { "id": "hfx_burgred", "name": "Бургред", "nameGen": "Бургреда", "portrait": "ch.burgred", "ruler": false, "heir": false, "co": null },
             "host": false, "forage": false, "raid": false, "nobles": { "n": 1, "slots": 3 }, "pips": ["u.hired", "u.fyrd"],
-            "state": "Marching", "stateText": "в походе", "status": { "icon": "march", "days": 6, "text": "➝ Рединг, 6 дн." },
-            "loc": "cty.tamworth", "next": "cty.leicester", "t": 0.35, "order": "Move", "orderCounty": "cty.reading", "orderTarget": null,
-            "path": ["cty.leicester", "cty.reading"], "mustering": null, "battle": null, "siege": null },
+            "state": "Idle", "stateText": "стоит", "status": { "icon": "idle", "days": null, "text": "стоит у Тамуэрта" },
+            "loc": "cty.tamworth", "next": null, "t": 0, "order": "None", "orderCounty": null, "orderTarget": null,
+            "path": null, "mustering": null, "battle": null, "siege": null },
           { "id": "hfx6", "owner": "hfx_rhodri", "ownerName": "Родри", "realm": "kgd.gwynedd", "rel": "neutral", "vis": "seen",
             "men": null, "menText": "≈ 1 000", "label": "Родри · ≈ 1 000",
             "lead": { "id": "hfx_rhodri", "name": "Родри", "nameGen": "Родри", "portrait": "ch.rhodri_mawr", "ruler": false, "heir": false, "co": null },
@@ -95,7 +94,7 @@
         "battles": [
           { "key": "p17", "id": 17, "county": "cty.reading", "phased": true, "mine": true, "round": 1, "roundRu": "Сеча",
             "att": { "army": "hfx1", "label": "Этельред", "rel": "mine" }, "def": { "army": "hfx3", "label": "Хальфдан", "rel": "enemy" } },
-          { "key": "l5521", "id": null, "county": "plc.englefield", "phased": false, "mine": false, "logFrom": 5521, "until": "8 января 871",
+          { "key": "l5521", "id": null, "county": "plc.englefield", "phased": false, "mine": false, "logFrom": 5521, "until": "4 января 871",
             "att": { "army": "hfx2", "label": "Этельвульф", "rel": "mine" }, "def": { "army": null, "label": "Фуражиры", "rel": "enemy" } }
         ]
       }
@@ -193,8 +192,8 @@
   "battles": [
     {
       "id": 17, "county": "cty.reading", "place": "Рединг", "title": "Битва у Рединга", "great": "Битва при Рединге",
-      "date": "4 января 871", "endsOn": "13 января 871", "days": 9,
-      "round": 1, "roundRu": "Сеча", "roundEnds": "10 января 871", "skirmish": false,
+      "date": "4 января 871", "endsOn": "4 января 871", "days": 1,
+      "round": 1, "roundRu": "Сеча", "roundEnds": "4 января 871", "skirmish": false,
       "me": "att",
       "terrain": { "id": "plain", "ru": "равнина" }, "river": false, "fort": 1,
       "sides": [
@@ -282,7 +281,7 @@
   },
   "report": {
     "kind": "battle_report", "battle": 17, "logFrom": 5530, "title": "Битва у Рединга", "me": "att",
-    "won": false, "from": "4 января 871", "to": "13 января 871", "days": 9,
+    "won": false, "from": "4 января 871", "to": "4 января 871", "days": 1,
     "pursuit": { "by": "def", "roll": 14, "mod": 3, "threshold": 12, "ok": true, "textRu": "Погоня удалась: 17 против 12" },
     "sides": [
       { "side": "att", "units": [ { "nameRu": "Королевский двор", "before": 400, "after": 318, "scattered": 0 }, { "nameRu": "Фирд Хэмпшира", "before": 765, "after": 455, "scattered": 150 },
@@ -291,7 +290,8 @@
         "fates": [ { "id": "hfx_aethelred", "name": "Этельред", "roll": [9, 16], "fate": "ok", "textRu": "Этельред цел (бросок 16, Телохранители)" },
                    { "id": "hfx_alfred", "name": "Альфред", "roll": [7], "fate": "ok", "textRu": "Альфред цел (бросок 7)" },
                    { "id": "hfx_heahmund", "name": "Хеахмунд", "roll": [4], "fate": "wounded", "textRu": "Хеахмунд ранен (бросок 4)" },
-                   { "id": "hfx_wulfhere", "name": "Вульфхер", "roll": [12], "fate": "ok", "textRu": "Вульфхер цел (бросок 12)" } ],
+                   { "id": "hfx_wulfhere", "name": "Вульфхер", "roll": [12], "fate": "ok", "textRu": "Вульфхер цел (бросок 12)" },
+                   { "id": "hfx_aethelwulf", "name": "Этельвульф", "roll": [1], "fate": "dead", "textRu": "Этельвульф пал (ASC 871, A)" } ],
         "lossPct": 37 },
       { "side": "def", "units": [ { "nameRu": "Ближняя дружина Хальфдана", "before": null, "after": null, "scattered": 0 } ],
         "fates": [ { "id": "hfx_halfdan", "name": "Хальфдан", "roll": [18], "fate": "ok", "textRu": "Хальфдан цел (бросок 18)" },

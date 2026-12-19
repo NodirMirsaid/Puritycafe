@@ -52,14 +52,14 @@ function unitChips(units, more) {
 function sideBand(s, who, live) {
   const tone = who === 'me' ? 'gold' : 'red';
   const l = s.lead || {};
-  const nobles = (s.nobles || []).filter((n) => n.state !== 'dead').map((n) => n.name);
+  const nobles = (s.nobles || []).filter((n) => n.state !== 'dead' && n.name);
   const co = l.co ? ` и ${esc(l.co.name)}` : '';
   const tend = who === 'foe' && s.tendency ? `<span class="rt__tend">${stanceGlyph(s.tendency.id, 14)} ${esc(s.tendency.ru)}</span>` : '';
   return `<section class="rt__side rt__side--${who}">
     <span class="rt__face rt__face--${who}">${face(l, 52, { frame: false })}${l.co ? `<span class="rt__face2">${face(l.co, 30, { frame: false })}</span>` : ''}</span>
     <div class="rt__sbody">
       <div class="rt__who">${miniBanner(s.rel || (who === 'me' ? 'mine' : 'enemy'), 16)}<b>${esc(l.name || '?')}${co}</b><span class="rt__men">${esc(s.menText || numRu(s.men))}</span></div>
-      ${nobles.length ? `<div class="rt__nob">знать: ${esc(nobles.join(', '))}</div>` : ''}
+      ${nobles.length ? `<div class="rt__nob">${nobles.map((n) => `<span class="rt__nf">${face(n, 28, { frame: false })}<small>${esc(n.name)}</small></span>`).join('')}</div>` : ''}
       <div class="rt__units">${unitChips(s.units, s.more)}</div>
       <div class="rt__duh"><span class="rt__duhl">Дух</span>${beads(live ? live.morale : s.morale, s.moraleStart, tone)}${tend}</div>
     </div>
@@ -73,13 +73,20 @@ function head(b) {
     <button class="rt__help" data-tb="help" aria-label="Как играть">?</button></header>`;
 }
 const chips = (list) => list.filter((m) => m && m.v).map((m) => `<span class="mchip${m.sign ? ' mchip--sign' : ''}${m.v < 0 ? ' is-neg' : ''}">${esc(m.ru)}${m.sign ? '' : ' ' + sg(m.v)}</span>`).join('');
+// Разведка (19 §6): враг уже выбрал карту этого круга — та же карта и будет сыграна
+function scoutHtml(e) {
+  if (!e || !e.known) return '';
+  const C = e.id ? { ...cardOf(e.id), ...e } : e;
+  const st = C.stance || e.stance;
+  return `<span class="rt__scout">${stanceGlyph(st, 14)}<small>Разведка: враг играет</small><b>«${esc(C.nameRu || (STANCE[st] || {}).ru || '?')}»</b></span>`;
+}
 function trayPick(b, tip) {
   const me = sideOf(b, b.me), foe = sideOf(b, other(b.me));
   const ch = b.chance;
   return `<section class="rt__tray">
     <div class="rt__dcol"><small class="rt__dl">Мы</small>${dieSvg(null, { tone: 'mine' })}<div class="rt__chips">${chips(me.mods || []) || '<span class="mchip is-zero">Надбавка ±0</span>'}</div></div>
     <div class="rt__vs">против</div>
-    <div class="rt__dcol"><small class="rt__dl">Враг</small>${dieSvg(null, { tone: 'foe' })}<div class="rt__chips">${chips(foe.mods || []) || '<span class="mchip is-zero">Надбавка ±0</span>'}</div></div>
+    <div class="rt__dcol"><small class="rt__dl">Враг</small>${dieSvg(null, { tone: 'foe' })}<div class="rt__chips">${chips(foe.mods || []) || '<span class="mchip is-zero">Надбавка ±0</span>'}</div>${scoutHtml(b.enemyCard)}</div>
     <div class="rt__res">${ch != null ? `<b>Шанс ${ch} %</b>${b.chanceLo != null ? ` <small>(${b.chanceLo}–${b.chanceHi})</small>` : ''}${b.forecast ? ` · ${esc(b.forecast)}` : ''}<span class="rt__bar"><i style="width:${ch}%"></i></span>` : ''}
       ${tip ? `<p class="rt__tip">${esc(tip)}</p>` : '<small class="rt__rule">к20 + Надбавка: у кого больше — тот выиграл круг</small>'}</div>
   </section>`;
@@ -104,7 +111,7 @@ function trayRound(b, r) {
   const verdict = r.winner === me ? `<b class="good">враг теряет ${dealt} ${duh(dealt)}</b>` : r.winner === fo ? `<b class="bad">мы теряем ${lost} ${duh(lost)}</b>` : '<b>ничья: оба теряют по 1</b>';
   return `<section class="rt__tray rt__tray--done" data-round="${r.n}">
     ${col(me)}<div class="rt__vs">против</div>${col(fo)}
-    <div class="rt__res"><span class="rt__big">${r.total[me]} против ${r.total[fo]}</span> → ${verdict}${(r.events || []).length ? `<small class="rt__ev">${esc(r.events.join(' · '))}</small>` : ''}</div>
+    <div class="rt__res" role="status" aria-live="polite"><span class="rt__big">${r.total[me]} против ${r.total[fo]}</span> → ${verdict}${(r.events || []).length ? `<small class="rt__ev">${esc(r.events.join(' · '))}</small>` : ''}</div>
     ${(b.rounds || []).length > 1 ? `<div class="rt__log">${b.rounds.map((x) => `<span class="${x.winner === me ? 'is-win' : x.winner ? 'is-loss' : ''}"><small>${esc(x.ru)}</small>${x.total[me]}:${x.total[fo]}</span>`).join('')}</div>` : ''}
   </section>`;
 }
@@ -137,8 +144,8 @@ function foot(b, state) {
   const setting = cardMode();
   return `<footer class="rt__foot">
     <button class="mk-btn mk-btn--primary rt__roll" data-tb="roll" disabled>Бросить кости</button>
-    <button class="mk-btn mk-btn--secondary" data-tb="auto" data-auto="1">Довериться полководцу</button>
-    ${b.canRetreat ? '<button class="mk-btn mk-btn--secondary" data-tb="retreat">Отступить</button>' : '<button class="mk-btn mk-btn--secondary" data-tb="later">Позже</button>'}
+    <button class="mk-btn mk-btn--secondary" data-tb="auto" data-auto="1" title="Полководец выберет карту и бросит кости за вас — только в этом круге">Этот круг — полководцу</button>
+    ${b.canRetreat ? '<button class="mk-btn mk-btn--secondary" data-tb="retreat">Отступить</button>' : '<button class="mk-btn mk-btn--secondary" data-tb="later" title="Закрыть стол; время стоит. Когда пустите его, круг сыграет полководец">Позже · к карте</button>'}
     <button class="rt__set" data-tb="setting" aria-label="Карты в бою">Карты в бою: ${{ big: 'Крупные', all: 'Все', never: 'Никогда' }[setting] || 'Крупные'} ▾</button>
   </footer>`;
 }
@@ -179,8 +186,10 @@ export function tableNode(drv, opts = {}) {
       }
       b = nb;
       if ((b.rounds || []).length > n0) {
-        state = 'result'; picked = null; paint();
+        // итог круга (Надбавка, суммы, приговор, Дух) открывается, когда кости встали (dice-reveal-before-stop)
+        state = 'result'; picked = null; root.classList.add('is-settling'); paint();
         await rollDice(root);
+        root.classList.remove('is-settling');
         root.querySelectorAll('.beads').forEach((x) => x.classList.add('is-pulse'));
         if (S.autoplay) { await sleep(500); const nx = root.querySelector('[data-tb=next]'); if (nx) nx.click(); }
       } else { state = 'pick'; picked = null; paint(); }
@@ -199,7 +208,8 @@ export function tableNode(drv, opts = {}) {
     if (k === 'roll' && picked) { await doPlay(picked); return; }
     if (k === 'auto') { await doPlay('auto'); return; }
     if (k === 'retreat') { await doPlay('retreat'); return; }
-    if (k === 'later') { closeWindow(); return; }
+    // «Позже»: стол закрыт, время стоит — видно печать битвы на карте; круг сыграет полководец, когда пустите время
+    if (k === 'later') { if (!drv.local) S.holdAfterWin = true; closeWindow(); if (!drv.local && b && b.county && S.map) S.map.focusId(b.county, { ms: 300 }); return; }
     if (k === 'setting') {
       // «Карты в бою» меняет правила партии (команда 62 в журнале), поэтому её значение — у ведущего (st.cardBattles);
       // на стенде без ведущего — своё, в S.ui
@@ -218,7 +228,7 @@ export function tableNode(drv, opts = {}) {
       if (S.autoplay) { const a = root.querySelector('[data-tb=auto]'); setTimeout(() => a && a.click(), 200); }
     }
   });
-  // 20 с бездействия — «Довериться полководцу?»
+  // 20 с бездействия — «Этот круг — полководцу?»
   const iv = setInterval(() => { if (!root.isConnected) { clearInterval(iv); return; } if (state === 'pick' && ++idle === 20) { const a = root.querySelector('[data-tb=auto]'); if (a) a.classList.add('is-nudge'); } }, 1000);
   return { root, async start() { if (!(await load())) return false; state = b.decided ? 'result' : 'pick'; if (b.decided && !(b.rounds || []).length) state = 'pick'; paint(); return true; } };
 }
@@ -291,7 +301,7 @@ export async function logWindow(e) {
     await sleep(reduce() ? 300 : 1200);
     for (const r of log.rounds) {
       if (stop || !root.isConnected) return;
-      apply(r); paint(false); await rollDice(root); await sleep(reduce() ? 900 : 1700);
+      apply(r); root.classList.add('is-settling'); paint(false); await rollDice(root); root.classList.remove('is-settling'); await sleep(reduce() ? 900 : 1700);
     }
     if (!stop && root.isConnected) paint(true);
   })();

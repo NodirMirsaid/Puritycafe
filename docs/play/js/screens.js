@@ -224,10 +224,38 @@ export const SHEETS = {
     if (threats.length) body += section('Набеги', threats.map((th) => btn(`${th.stageRu}: ${th.raiderName} → ${th.targetName}`, 'raid', { army: th.army }, 'primary', num(th.men) + ' воинов')).join(''));
     const wars = S.st.map.wars.filter((w) => w.mine);
     if (wars.length) body += section('Войны', '<ul class="list">' + wars.map((w) => `<li>${link('Война: ' + w.attacker + ' — ' + w.defender, 'war', w.id)} <small>${esc(w.cb)}${w.score != null ? ', перевес ' + signed(w.score) + ' %' : ''}</small></li>`).join('') + '</ul>');
-    body += `<button class="lnk" data-act="win-raise">Что придёт по созыву ▸</button>`;
-    body += section('Битвы', '<div class="chips"><span class="note">Битвы ведёт воевода:</span><button class="chip" data-act="autobattle" data-on="1">да</button><button class="chip" data-act="autobattle" data-on="0">нет — карты мне</button></div>'
+    body += `<button class="lnk" data-act="win-raise">Что придёт по созыву ▸</button> <button class="lnk" data-act="open" data-sheet="war_codex" data-target="">Ратное дело: что было, что предание ▸</button>`;
+    body += section('Битвы', '<div class="chips"><span class="note">Битвы ведёт полководец:</span><button class="chip" data-act="autobattle" data-on="1">да</button><button class="chip" data-act="autobattle" data-on="0">нет — карты мне</button></div>'
       + '<div class="tale"><b>Сказание: Эшдаун, 871</b><p class="note">Бой из летописи на Ратном столе: к20, Надбавка, Дух. На ваш мир не влияет.</p>' + btn('Сыграть сказание', 'war-tale', {}, 'gilded', 'Этельред и Альфред против Хальфдана и Багсекга') + '</div>');
     return { title: 'Войско', sub: num(S.st.hud.armyRaised) + ' под знамёнами из ' + num(S.st.hud.armyTotal), body };
+  },
+
+  // ── Кодекс «Ратное дело» (19 §15): что в бою — условность стола, что — из источников, что — предание ──
+  async war_codex() {
+    const rel = (r) => `<span class="relchip relchip--${esc(r)}">${esc(r)}</span>`;
+    const li = (t, r, src) => `<li>${t} <small>${rel(r)} ${esc(src)}</small></li>`;
+    let body = '<p class="note">Буквы надёжности: A — летопись или грамота того времени, B — поздний, но надёжный автор или исследование, C — предание, житие, сага.</p>';
+    body += section('Кости и стол', '<ul class="list codex">'
+      + li('к20, Надбавка, стойки и Дух — условность Ратного стола, а не обычай IX века. Игра не утверждает, что даны или англы играли в кости.', '[ИГРА]', 'правила стола')
+      + li('В зимнем стане Великого войска в Торксее (872–873) нашли свинцовые фишки игры хнефатафл; игральных костей там нет.', 'B', 'Hadley & Richards 2016')
+      + '</ul>');
+    body += section('Как собирали войско', '<ul class="list codex">'
+      + li('Войско шло по ширам за своим элдорменом: «люди Сомерсета, Уилтшира и часть Хэмпшира».', 'A', 'ASC 878')
+      + li('Короли бились двумя полками: полк королей и полк ярлов.', 'A', 'ASC 871; Ассер гл. 37')
+      + li('Деление на «отборный» и «весь» фирд — [ИГРА], спорная модель: её предложил Hollister, оспаривает Abels.', '[ИГРА]', 'спорная модель')
+      + li('Числа войск в игре — [оценка]: летописи почти не дают чисел.', '[оценка]', 'вывод')
+      + '</ul>');
+    body += section('Предания — в бою их нет', '<p class="note">Эти рассказы известны по поздним текстам. В игре они только здесь, с пометкой «предание».</p><ul class="list codex">'
+      + li('Прозвище Ивара «Бескостный» — предание.', 'C', 'саги XIII в.')
+      + li('Вожди войска — сыновья Рагнара Лодброка; Рагнар в змеиной яме — предание.', 'C', 'саги XII–XIII вв.')
+      + li('Знамя «Ворон», сотканное дочерьми Рагнара, — предание. Взятие знамени в Девоне — в летописи.', 'C', 'Анналы св. Неота; ASC 878 (A)')
+      + li('Альфред и сожжённые лепёшки — предание.', 'C', 'Житие св. Неота')
+      + li('Альфред-арфист в стане данов — предание.', 'C', 'Вильям Мальмсберийский, XII в.')
+      + li('Видение св. Кутберта Альфреду в Этелни — предание.', 'C', 'Historia de sancto Cuthberto')
+      + li('Стрелы и волк над головой короля Эдмунда — предание.', 'C', 'Аббон, ок. 985')
+      + li('Имя «Убба» — позднее; летопись зовёт его братом Ивара и Хальфдана.', 'C', 'Аббон, Гаймар; ASC 878 (A)')
+      + '</ul>');
+    return { title: 'Ратное дело', sub: 'кодекс', body, noRefresh: true };
   },
 
   // ── S7 Войско → Э3 «Состав»: полководец, знать, карты отрядов, колода, разбор Духа; приказы ниже ──
@@ -250,7 +278,8 @@ export const SHEETS = {
       if (q.enemies && q.enemies.length) o += '<h4 class="sec__title">Атаковать</h4>' + q.enemies.slice(0, 3).map((en) => btn(`${en.owner || en.label}: ${en.men != null ? num(en.men) : ''}${en.locName ? ' в ' + en.locName : ''}`, 'attack', { army: id, target: en.id }, en.chance >= 60 ? 'primary' : '', `шанс ${en.chance} % — ${en.forecast} · ${en.days} дн.`, mustering)).join('');
       o += '<div class="grid2">' + (q.blocking ? btn('Открыть реку', 'river', { army: id, on: 0 }, '', 'река перекрыта') : btn('Перекрыть реку', 'river', { army: id, on: 1 }, '', mustering || q.order === 'Move' ? 'войско должно стоять у реки' : 'ладьи не пройдут мимо', mustering)) + btn('Распустить', 'disband', { army: id }, 'danger', q.inBattle ? 'идёт битва — нельзя' : 'воины по домам', !!q.inBattle) + '</div>';
       orders = section('Приказы', o);
-    } else if (qn.vis !== 'rumor') {
+    } else if (qn.vis !== 'rumor' && (qn.rel || q.rel) !== 'neutral' && (qn.rel || q.rel) !== 'ally' && !((wa && wa.host) && (qn.rel || q.rel) === 'threat')) {
+      // «Атаковать» — только врага в войне и набег у наших земель; Великое войско до войны с нами и нейтралов не предлагаем
       const myArmies = (S.st.war ? S.st.war.armies : S.st.map.armies).filter((a) => a.rel === 'mine' && a.state !== 'Mustering');
       if (myArmies.length) {
         let inner = '';
@@ -442,6 +471,8 @@ export const WINDOWS = {
     const KP = { peace: ['pl-867-14-fyrd-home', 'Гравюра: фирд возвращается домой'], enemy_near: ['pl-867-01-longships', 'Гравюра: ладьи у берега'], war_declared: ['pl-867-02-shieldwall', 'Гравюра: стена щитов'],
       supply_red: ['pl-867-14-fyrd-home', 'Гравюра: усталое войско'], mustered: ['pl-867-02-shieldwall', 'Гравюра: войско в строю'], built: ['pl-867-06-scriptorium', 'Гравюра: мастера за работой'],
       birth: ['pl-867-07-feast', 'Гравюра: пир в честь рождения'], occupied: ['pl-867-03-breach', 'Гравюра: пролом в стене'] };
+    // ладьи — только для войска с моря (Великое войско, ватаги); у границы валлийцы или англы — стена щитов
+    if (e.kind === 'enemy_near') { const ea = S.st.war && e.army ? S.st.war.armies.find((a) => a.id === e.army) : null; if (ea && !ea.host && !ea.raid) KP.enemy_near = ['pl-867-02-shieldwall', 'Гравюра: войско у границы']; }
     const plate = KP[e.kind] ? { id: KP[e.kind][0], alt: KP[e.kind][1] } : plateFor(e.title, e.text);
     return win(e.date || S.st.dateText, e.title, { plate, text: e.text || ' ', actions }, tone);
   },

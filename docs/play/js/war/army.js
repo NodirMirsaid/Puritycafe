@@ -76,6 +76,8 @@ export function cardHtml(a, q, sel) {
 }
 
 // ── Э3. Состав ────────────────────────────────────────────────────────────────
+// 19 §8: «ⓘ Как было» — что о человеке говорят источники (how_ru), с источником и надёжностью; предания помечены в тексте.
+const howBox = (x, cls) => (x.how ? `<details class="howbox ${cls}"><summary>ⓘ Как было</summary><p>${esc(x.how)}</p>${x.src ? `<small>${relChip(x.rel)} ${esc(x.src)}</small>` : ''}</details>` : '');
 const relChip = (r) => (r ? `<span class="relchip relchip--${esc(r)}" title="Надёжность источника">${esc(r)}</span>` : '');
 function leadBlock(l, can, own, army) {
   if (!l) return '';
@@ -84,7 +86,8 @@ function leadBlock(l, can, own, army) {
     <span class="lcard__face">${face(l, 64, { frame: false })}</span>
     <div class="lcard__body"><small class="lcard__k">Полководец</small><b class="lcard__n">${esc(l.name)}</b>${l.title ? `<small class="lcard__t">${esc(l.title)}</small>` : ''}
       ${stats ? `<span class="lcard__s">${esc(stats)}</span>` : ''}${l.ability ? `<span class="lcard__a">${esc(l.ability.ru)}</span>` : ''}
-      ${l.src ? `<span class="lcard__src">${relChip(l.rel)} ${esc(l.src)}</span>` : ''}</div>
+      ${l.nameNote ? `<small class="lcard__note">${esc(l.nameNote)}</small>` : ''}
+      ${l.src ? `<span class="lcard__src">${relChip(l.rel)} ${esc(l.src)}</span>` : ''}${howBox(l, 'lcard__how')}</div>
     ${own ? `<button class="mk-btn mk-btn--secondary lcard__swap" ${can && can.assignCommander ? `data-act="war-assign" data-army="${esc(army)}"` : 'disabled'}>Сменить${can && can.assignCommander ? '' : '<span class="mk-btn__reason">не сейчас</span>'}</button>` : ''}
   </article>
   <div class="wpick" data-pick="lead" hidden></div>`;
@@ -96,7 +99,7 @@ function nobleBlock(list, slots, can, own, army) {
   for (let i = 0; i < n; i++) {
     const x = (list || [])[i];
     const slot = x && x.slot ? x.slot : i + 1;
-    if (x && x.id && !x.hidden) html += `<article class="ncard"><span class="ncard__face">${face(x, 48, { frame: false })}</span><b>${esc(x.name)}</b><small>${esc(x.title || '')}</small>${x.prowess != null ? `<small>Удаль ${x.prowess}</small>` : ''}${x.ability ? `<span class="ncard__a">${esc(x.ability.ru)}</span>` : ''}${x.src ? `<span class="ncard__src">${relChip(x.rel)}</span>` : ''}${own && can && can.assignNoble ? `<button class="ncard__off" data-act="war-noble-off" data-army="${esc(army)}" data-slot="${slot}" aria-label="Снять из знати">×</button>` : ''}</article>`;
+    if (x && x.id && !x.hidden) html += `<article class="ncard"><span class="ncard__face">${face(x, 48, { frame: false })}</span><b>${esc(x.name)}</b><small>${esc(x.title || '')}</small>${x.prowess != null ? `<small>Удаль ${x.prowess}</small>` : ''}${x.ability ? `<span class="ncard__a">${esc(x.ability.ru)}</span>` : ''}${x.nameNote ? `<small class="ncard__note">${esc(x.nameNote)}</small>` : ''}${x.src || x.how ? `<span class="ncard__src">${relChip(x.rel)}</span>${howBox(x, 'ncard__how')}` : ''}${own && can && can.assignNoble ? `<button class="ncard__off" data-act="war-noble-off" data-army="${esc(army)}" data-slot="${slot}" aria-label="Снять из знати">×</button>` : ''}</article>`;
     else if (x && x.hidden) html += '<article class="ncard is-back"><b>?</b><small>знатный</small></article>';
     else if (own) html += `<button class="ncard ncard--slot" ${can && can.assignNoble ? `data-act="war-noble" data-army="${esc(army)}" data-slot="${slot}"` : 'disabled'}><b>+</b><small>Назначить</small></button>`;
     else html += '<article class="ncard ncard--empty"><b>—</b><small>место пусто</small></article>';
@@ -105,10 +108,10 @@ function nobleBlock(list, slots, can, own, army) {
 }
 function unitCard(u, secret) {
   const K = kindOf(u.kind);
-  if (secret) return `<article class="ucard is-back" style="--band:${K.band};--bink:${K.ink}"><header>${esc(K.short)}</header><b class="ucard__n">?</b><small>${esc(u.nameRu || '')}</small><p class="ucard__note">Мы знаем о нём лишь по молве</p></article>`;
+  if (secret) return `<article class="ucard is-back" style="--band:${K.band};--bink:${K.ink}"><header>${esc(K.short)}</header><b class="ucard__n">?</b><small>${esc(u.nameRu || '')}</small><p class="ucard__note">Знаем лишь по молве</p></article>`;
   const stats = u.atk != null ? `<span class="ucard__st"><i title="Атака">⚔ ${u.atk}</i><i title="Защита">⛨ ${u.def}</i><i title="Дух">✦ ${signedN(u.morale)}</i></span>` : '';
   const grants = (u.grants || []).map((g) => cardOf(g).nameRu).join(', ');
-  const serve = u.serveLeft != null ? `<span class="ucard__srv${u.overdue ? ' is-bad' : ''}"><i style="width:${Math.max(6, Math.min(100, Math.round(100 * u.serveLeft / 40)))}%"></i>ещё ${u.serveLeft} дн.</span>` : '';
+  const serve = u.serveLeft != null && u.serveLeft >= 0 ? `<span class="ucard__srv${u.overdue ? ' is-bad' : ''}"><i style="width:${Math.max(6, Math.min(100, Math.round(100 * u.serveLeft / 40)))}%"></i>ещё ${u.serveLeft} дн.</span>` : '';
   const ready = u.ready === false ? `<span class="ucard__ready">подойдёт через ${u.readyIn || '?'} дн.</span>` : '';
   return `<article class="ucard${u.ready === false ? ' is-coming' : ''}" style="--band:${K.band};--bink:${K.ink}" data-act="war-unit" data-unit="${u.id != null && u.id > 0 ? u.id : ''}">
     <header>${esc(K.short)}</header>
@@ -116,6 +119,7 @@ function unitCard(u, secret) {
     <small class="ucard__name">${esc(u.nameRu)}</small>
     ${stats}
     ${(u.traits || []).length ? `<span class="ucard__tr">${esc(u.traits.map((t) => t.ru).join(' · '))}</span>` : ''}
+    ${u.region && u.region.ru ? `<span class="ucard__rg" title="Свойство края">${esc(u.region.ru)}</span>` : ''}
     ${grants ? `<span class="ucard__gr">Даёт: ${esc(grants)}</span>` : ''}
     ${u.leader ? `<span class="ucard__ld">Вожак: ${esc(u.leader.name || u.leader)}</span>` : ''}
     ${serve}${ready}
@@ -127,7 +131,7 @@ const signedN = (n) => (n == null ? '—' : n > 0 ? '+' + n : n < 0 ? '−' + Ma
 export function rosterBody(q, a, ordersHtml, others) {
   const secret = q.vis === 'rumor' || q.vis === 'seen';
   let html = '';
-  if (q.vis === 'rumor') html += '<p class="note">Мы знаем о нём лишь по молве: ни числа, ни вождя наверняка.</p>';
+  if (q.vis === 'rumor') html += '<p class="note">Мы знаем о них лишь по молве: ни числа, ни вождя наверняка.</p>';
   const own = q.rel === 'mine';
   html += leadBlock(q.lead, q.can, own, q.id);
   const slots = q.nobleSlots != null ? q.nobleSlots : a && a.nobles ? a.nobles.slots : (q.nobles || []).length;
@@ -144,7 +148,7 @@ export function rosterBody(q, a, ordersHtml, others) {
   }
   if ((q.deck || []).length) {
     html += `<h4 class="sec__title">Колода действий <small>${q.deck.length}</small></h4><div class="deck">${q.deck.map((c) => { const C = cardOf(c.id); const st = c.stance || C.stance; return `<span class="dchip dchip--${esc(st || 'none')}">${stanceGlyph(st, 14)}<b>${esc(c.nameRu || C.nameRu)}</b>${c.from && c.from.length ? `<small>${esc(c.from.join(', '))}</small>` : ''}</span>`; }).join('')}</div>`;
-  } else if (q.level === 0) html += '<p class="note">Колода действий появится, когда войско соберут картами по ширам. Пока в бою — карты воеводы.</p>';
+  } else if (q.level === 0) html += '<p class="note">Колода действий появится, когда войско соберут картами по ширам. Пока в бою — карты полководца.</p>';
   if (q.morale && q.morale.parts) html += `<h4 class="sec__title">Дух ${q.morale.total}</h4><table class="tbl tbl--morale">${q.morale.parts.map((p) => `<tr><td>${esc(p.ru)}</td><td>${signedN(p.v)}</td></tr>`).join('')}</table>`;
   if ((q.enemies || []).length && q.rel === 'mine' && q.level > 0) html += `<h4 class="sec__title">Враги рядом</h4><ul class="list">${q.enemies.map((e) => `<li>${esc(e.label)} — <b>шанс ${e.chance} %</b>${e.chanceLo != null ? ` <small>(${e.chanceLo}–${e.chanceHi})</small>` : ''} · ${esc(e.forecast || '')}${e.days != null ? ' · ' + e.days + ' дн.' : ''}</li>`).join('')}</ul>`;
   if (ordersHtml) html += ordersHtml;

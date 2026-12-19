@@ -31,7 +31,7 @@
 .wfoe.has-foes { background: #A3201B; border-color: #E0B12E; animation: wfoe 2.4s ease-in-out infinite; }
 .wfoe__n { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #F4ECD8; color: #A3201B; font: 800 11px/18px var(--font-ui); text-align: center; box-shadow: 0 0 0 1px #A3201B; }
 @keyframes wfoe { 50% { box-shadow: 0 0 0 4px rgba(224, 177, 46, .35); } }
-.wbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(201, 154, 59, .7); background: transparent; color: #F4ECD8; font: 700 18px/1 var(--font-ui); }
+.wbtn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(201, 154, 59, .7); background: transparent; color: #F4ECD8; font: 700 18px/1 var(--font-ui); }
 .mban { flex: none; display: block; }
 /* режим войны: полоса рода, тревоги и Совет — в ленте; тосты — вниз, один */
 .is-strip #hud-circle { display: none !important; }
@@ -40,9 +40,10 @@
 .is-strip .hint { top: calc(var(--strip-b, 184px) + 8px); }
 .is-strip .toasts { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); flex-direction: column-reverse; }
 .is-strip .toasts > :nth-child(n+2) { display: none; }
-.has-card .toasts { bottom: calc(176px + env(safe-area-inset-bottom)); }
+.has-card .toasts { top: calc(var(--strip-b, 160px) + 6px); bottom: auto; flex-direction: column; } /* карточка войска внизу высокая: весть — под лентой, не на имени полководца */
 /* открыт лист или окно (Ратный стол): тосты наверху, на месте HUD под затемнением — не поверх руки карт */
-body.has-overlay.is-strip #toasts { top: calc(8px + env(safe-area-inset-top)); bottom: auto; flex-direction: column; }
+/* 19 §2.6: в войне весть — снизу, и над окном тоже: заголовок окна, стола и отчёта не закрыт (toasts-cover-ui) */
+body.has-overlay.is-strip #toasts { top: auto; bottom: calc(88px + env(safe-area-inset-bottom)); flex-direction: column-reverse; }
 .has-card .dock, .has-card .fitbtn { visibility: hidden; }
 
 /* ── Э2. Карточка войска ─────────────────────────────────────────────────── */
@@ -77,20 +78,20 @@ body.has-overlay.is-strip #toasts { top: calc(8px + env(safe-area-inset-top)); b
 .lcard { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; padding: 10px; margin: 6px 0 4px; border-radius: 8px; background: #FBF5E6; border: 1px solid rgba(30, 26, 22, .2); border-left: 5px solid var(--metal-gold); box-shadow: var(--shadow-card); }
 .lcard__face svg { width: 64px; height: 64px; border-radius: 50%; display: block; }
 .lcard__body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.lcard__k { font: 600 10px/1.2 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--rubric); }
+.lcard__k { font: 600 12px/1.2 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--rubric); }
 .lcard__n { font: 700 18px/1.1 var(--font-display); }
 .lcard__t, .lcard__s { font: 500 12px/1.3 var(--font-ui); color: var(--ink-muted); }
 .lcard__a { font: 500 13px/1.3 var(--font-narrative); color: var(--ink); }
-.lcard__src { font: 500 11px/1.3 var(--font-ui); color: var(--ink-muted); }
+.lcard__src { font: 500 12px/1.3 var(--font-ui); color: var(--ink-muted); }
 .lcard__swap { min-height: 40px !important; margin: 0 !important; padding: 4px 10px !important; }
 .relchip { display: inline-block; min-width: 16px; height: 16px; border-radius: 3px; font: 800 10px/16px var(--font-ui); text-align: center; color: #FBF5E6; background: #6B5A44; vertical-align: 1px; }
 .relchip--A { background: #2F7D4F; } .relchip--B { background: #B8862B; } .relchip--C { background: #A3201B; }
 .nrow { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
-.ncard { flex: none; width: 96px; min-height: 136px; border-radius: 8px; background: #FBF5E6; border: 1px solid rgba(30, 26, 22, .2); padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; box-shadow: 0 1px 3px rgba(20, 14, 8, .25); }
+.ncard { flex: none; width: 112px; min-height: 150px; border-radius: 8px; background: #FBF5E6; border: 1px solid rgba(30, 26, 22, .2); padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; box-shadow: 0 1px 3px rgba(20, 14, 8, .25); }
 .ncard__face svg { width: 48px; height: 48px; border-radius: 50%; display: block; }
 .ncard b { font: 700 14px/1.1 var(--font-display); }
-.ncard small { font: 500 10px/1.2 var(--font-ui); color: var(--ink-muted); }
-.ncard__a { font: 500 10.5px/1.25 var(--font-ui); color: var(--ink); }
+.ncard small { font: 500 12px/1.25 var(--font-ui); color: var(--ink-muted); }
+.ncard__a { font: 500 12px/1.3 var(--font-ui); color: var(--ink); }
 .ncard--slot { border-style: dashed; justify-content: center; background: transparent; color: var(--ink-muted); }
 .ncard--slot b { font-size: 26px; }
 .ncard.is-back { background: repeating-linear-gradient(45deg, #E2D2AE 0 5px, #D8C69E 5px 10px); justify-content: center; }
@@ -105,24 +106,26 @@ body.has-overlay.is-strip #toasts { top: calc(8px + env(safe-area-inset-top)); b
 .wdeck-acts .mk-btn { min-height: 44px; }
 .ugrid.is-split .ucard { outline: 2px dashed rgba(46, 95, 168, .35); }
 .ugrid.is-split .ucard.is-picked { outline: 3px solid #2E5FA8; background: #E8EEF8; }
-.ugrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ucard { position: relative; min-height: 150px; border-radius: 7px; background: #FBF5E6; border: 1px solid rgba(30, 26, 22, .22); padding: 0 6px 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 1px 3px rgba(20, 14, 8, .25); overflow: hidden; cursor: pointer; }
-.ucard header { margin: 0 -6px 2px; padding: 3px 6px; background: var(--band); color: var(--bink); font: 700 10px/1.2 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; }
-.ucard__n { font: 800 22px/1.05 var(--font-ui); color: var(--ink); }
-.ucard__name { font: 600 11px/1.2 var(--font-ui); color: var(--ink); }
-.ucard__st { display: flex; gap: 5px; font: 700 11px/1.2 var(--font-ui); color: var(--ink-muted); }
+.ugrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+@media (min-width: 600px) { .ugrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ucard { position: relative; min-height: 168px; border-radius: 7px; background: #FBF5E6; border: 1px solid rgba(30, 26, 22, .22); padding: 0 6px 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 1px 3px rgba(20, 14, 8, .25); overflow: hidden; cursor: pointer; }
+.ucard header { margin: 0 -6px 2px; padding: 3px 6px; background: var(--band); color: var(--bink); font: 700 12px/1.2 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; }
+.ucard__n { font: 800 24px/1.05 var(--font-ui); color: var(--ink); }
+.ucard__name { font: 600 14px/1.25 var(--font-ui); color: var(--ink); }
+.ucard__st { display: flex; flex-wrap: wrap; gap: 6px; font: 700 13px/1.3 var(--font-ui); color: var(--ink-muted); }
 .ucard__st i { font-style: normal; }
-.ucard__tr, .ucard__gr, .ucard__ld, .ucard__ready { font: 500 10px/1.25 var(--font-ui); color: var(--ink-muted); }
+.ucard__tr, .ucard__gr, .ucard__ld, .ucard__ready, .ucard__rg { font: 500 13px/1.3 var(--font-ui); color: var(--ink-muted); }
 .ucard__gr { color: #24467E; }
+.ucard__rg { color: #3F5F2A; font-weight: 700; }
 .ucard__ready { color: #8A5A12; font-weight: 700; }
-.ucard__srv { position: relative; margin-top: auto; height: 14px; border-radius: 7px; background: #E2D2AE; font: 600 9.5px/14px var(--font-ui); color: var(--ink); text-align: center; overflow: hidden; }
+.ucard__srv { position: relative; margin-top: auto; height: 18px; border-radius: 9px; background: #E2D2AE; font: 600 12px/18px var(--font-ui); color: var(--ink); text-align: center; overflow: hidden; }
 .ucard__srv i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(78, 122, 58, .45); }
 .ucard__srv.is-bad i { background: rgba(163, 32, 27, .5); }
-.ucard__codex { display: none; font: 500 10px/1.25 var(--font-ui); color: var(--ink-muted); border-top: 1px solid rgba(30, 26, 22, .15); padding-top: 3px; }
+.ucard__codex { display: none; font: 500 12px/1.3 var(--font-ui); color: var(--ink-muted); border-top: 1px solid rgba(30, 26, 22, .15); padding-top: 3px; }
 .ucard.is-open .ucard__codex { display: block; }
 .ucard.is-coming { opacity: .72; }
 .ucard.is-back { background: repeating-linear-gradient(45deg, #E2D2AE 0 6px, #D8C69E 6px 12px); }
-.ucard__note { font: italic 500 11px/1.25 var(--font-narrative); color: var(--ink-muted); margin: 4px 0 0; }
+.ucard__note { font: italic 500 13px/1.3 var(--font-narrative); color: var(--ink-muted); margin: 4px 0 0; }
 .deck { display: flex; flex-wrap: wrap; gap: 6px; }
 .dchip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 14px; background: #FBF5E6; border: 1px solid rgba(30, 26, 22, .2); font: 600 12px/1.2 var(--font-ui); }
 .dchip small { color: var(--ink-muted); font-weight: 500; }
@@ -158,7 +161,7 @@ body.has-overlay.is-strip #toasts { top: calc(8px + env(safe-area-inset-top)); b
 .rt__pip.is-done { color: var(--ink); }
 .rt__marks { grid-column: 1 / 3; display: flex; gap: 6px; }
 .rt__mark { font: 600 11px/18px var(--font-ui); padding: 0 6px; border-radius: 9px; background: #E2D2AE; color: var(--ink); }
-.rt__help { grid-row: 1 / 3; grid-column: 2; align-self: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(30, 26, 22, .4); background: transparent; font: 700 17px/1 var(--font-ui); color: var(--ink); }
+.rt__help { grid-row: 1 / 3; grid-column: 2; align-self: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(30, 26, 22, .4); background: transparent; font: 700 17px/1 var(--font-ui); color: var(--ink); }
 .rt__side { display: grid; grid-template-columns: 58px 1fr; gap: 8px; align-items: center; padding: 8px; border-radius: 8px; background: #EFE3C8; color: var(--ink); }
 .rt__side--foe { border-left: 5px solid #A3201B; background: linear-gradient(90deg, #F1DCCB, #EFE3C8 40%); }
 .rt__side--me { border-left: 5px solid #2E5FA8; background: linear-gradient(90deg, #DCE3EE, #EFE3C8 40%); }
@@ -228,7 +231,7 @@ body.has-overlay.is-strip #toasts { top: calc(8px + env(safe-area-inset-top)); b
 .d20wrap.is-landed .d20:not(.is-drop) { animation: d20land .35s ease-out; }
 @keyframes d20roll { 0% { transform: translate(-30px, -24px) rotate(-200deg) scale(.7); } 60% { transform: translate(4px, 3px) rotate(30deg) scale(1.08); } 100% { transform: none; } }
 @keyframes d20land { 50% { transform: scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { .d20wrap .d20, .beads i, .wfoe.has-foes { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .d20wrap .d20, .beads i, .wfoe.has-foes, .rt__foot .is-nudge, .tcard, .rt__tray--done .rt__res { animation: none !important; transition: none !important; } }
 /* рука */
 .rt__hand { display: flex; align-items: flex-end; justify-content: center; gap: 6px; min-height: 200px; padding: 16px 0 6px; }
 .rt__hand--rest { min-height: 0; padding: 0; flex: 0; }
@@ -245,16 +248,20 @@ body.has-overlay.is-strip #toasts { top: calc(8px + env(safe-area-inset-top)); b
 .tcard--flank .tcard__band { background: #D2E4D5; } .tcard--flank .tcard__band em { color: #2F7D4F; }
 .tcard__n { font: 700 14px/1.1 var(--font-display); }
 .tcard__fx { font: 700 12px/1.22 var(--font-ui); color: #1E1A16; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.tcard__c, .tcard__from { font: 500 10px/1.25 var(--font-ui); color: var(--ink-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tcard__c, .tcard__from { font: 500 11px/1.25 var(--font-ui); color: var(--ink-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tcard__foot { margin-top: auto; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.tcard__src { font: 500 9.5px/1.2 var(--font-ui); color: var(--ink-muted); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcard__src { font: 500 11px/1.2 var(--font-ui); color: var(--ink-muted); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tcard__ch { margin-left: auto; font: 800 13px/1 var(--font-ui); color: #24467E; }
-.tcard.is-up { transform: translateY(-18px) !important; outline: 3px solid var(--gold); outline-offset: 0; z-index: 2; }
+.tcard.is-up { transform: translateY(-18px) !important; outline: 3px solid var(--gold); outline-offset: 0; z-index: 2; height: auto; min-height: 184px; }
+/* поднятая карта читается целиком: правило, условие, источник (hand-cards-truncated) */
+.tcard.is-up .tcard__fx, .tcard.is-up .tcard__c, .tcard.is-up .tcard__from { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.tcard.is-up .tcard__src { white-space: normal; overflow: visible; }
+.tcard--base.is-up { min-height: 124px; }
 .tcard:disabled { opacity: .55; }
 .tcard--base { width: 72px; height: 124px; padding: 0 5px 5px; }
 .tcard--base .tcard__band { margin: 0 -5px 2px; padding: 4px 5px; }
 .tcard--base .tcard__n { font-size: 12px; }
-.tcard--base .tcard__fx { font-size: 10.5px; font-weight: 600; }
+.tcard--base .tcard__fx { font-size: 11px; font-weight: 600; -webkit-line-clamp: 6; }
 .tcard--legacy { height: 150px; align-items: center; justify-content: center; text-align: center; }
 .tcard__v { font: 800 30px/1 var(--font-ui); color: var(--rubric); }
 .rt__hand--legacy { gap: 8px; min-height: 160px; }
@@ -268,7 +275,7 @@ body.has-overlay.is-strip #toasts { top: calc(8px + env(safe-area-inset-top)); b
 .rt__roll:disabled { opacity: .5; }
 .rt__foot .mk-btn--secondary { background: #EFE3C8; }
 .rt__foot .is-nudge { outline: 3px solid var(--gold); animation: wfoe 1.6s ease-in-out infinite; }
-.rt__set { grid-column: 1 / 3; background: none; border: 0; color: rgba(244, 236, 216, .85); font: 600 12px/22px var(--font-ui); text-decoration: underline dotted; }
+.rt__set { grid-column: 1 / 3; background: none; border: 0; color: rgba(244, 236, 216, .85); min-height: 44px; font: 600 13px/22px var(--font-ui); text-decoration: underline dotted; }
 .rt__foot > .mk-btn--block { grid-column: 1 / 3; }
 .rtable--view .rt__hist { flex: 0 0 auto; }
 
@@ -295,3 +302,26 @@ body.has-overlay.is-strip #toasts { top: calc(8px + env(safe-area-inset-top)); b
 .rt__log .is-win { box-shadow: inset 0 -2px 0 #9BD07E; } .rt__log .is-loss { box-shadow: inset 0 -2px 0 #F08A72; }
 .rt__side { padding: 6px 8px; }
 .rtable.is-local .rt__set { display: none; }
+
+/* 19 §8: примечание к имени и «ⓘ Как было» на карте человека */
+.lcard__note, .ncard__note { font: italic 500 12px/1.3 var(--font-narrative); color: var(--ink-muted); }
+.howbox summary { list-style: none; min-height: 44px; display: inline-flex; align-items: center; font: 600 13px/1.2 var(--font-ui); color: #24467E; cursor: pointer; }
+.howbox summary::-webkit-details-marker { display: none; }
+.howbox p { margin: 2px 0 4px; font: 500 13px/1.35 var(--font-narrative); color: var(--ink); }
+.howbox small { font: 500 12px/1.3 var(--font-ui); color: var(--ink-muted); }
+.ncard__how { width: 100%; text-align: left; }
+.ncard__how summary { justify-content: center; width: 100%; }
+/* Разведка: известная карта врага в этом круге */
+.rt__scout { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: 2px; padding: 3px 6px; border-radius: 6px; background: rgba(163, 32, 27, .08); border: 1px dashed rgba(163, 32, 27, .45); text-align: center; }
+.rt__scout small { font: 500 12px/1.2 var(--font-ui); color: var(--ink-muted); }
+.rt__scout b { font: 700 13px/1.2 var(--font-ui); color: #7A1E18; }
+/* Кости в полёте: итог круга скрыт, пока они не встанут; затем открывается по порядку */
+.rt__tray--done .rt__chips, .rt__tray--done .rt__sum, .rt__tray--done .rt__nat, .rt__tray--done .rt__res, .rt__tray--done .rt__log, .rtable[data-state=result] .rt__duh .beads, .rtable[data-state=result] .rt__duh .beads__n { transition: opacity .25s ease; }
+.rt__tray--done .rt__sum { transition-delay: .12s; } .rt__tray--done .rt__res { transition-delay: .3s; } .rtable[data-state=result] .rt__duh .beads, .rtable[data-state=result] .rt__duh .beads__n { transition-delay: .45s; }
+.rtable.is-settling .rt__tray--done .rt__chips, .rtable.is-settling .rt__tray--done .rt__sum, .rtable.is-settling .rt__tray--done .rt__nat,
+.rtable.is-settling .rt__tray--done .rt__res, .rtable.is-settling .rt__tray--done .rt__log, .rtable.is-settling .rt__duh .beads, .rtable.is-settling .rt__duh .beads__n { opacity: 0; transition: none; }
+/* П6: знать на столе — малые портреты у полководца */
+.rt__nob { display: flex; flex-wrap: wrap; gap: 6px; white-space: normal; overflow: visible; }
+.rt__nf { display: inline-flex; align-items: center; gap: 3px; }
+.rt__nf svg { width: 28px; height: 28px; border-radius: 50%; display: block; }
+.rt__nf small { font: 500 12px/1.1 var(--font-ui); }
