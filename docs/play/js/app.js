@@ -964,6 +964,9 @@ function bindUi() {
     // двойное касание: второй тап в течение 350 мс после открытия/закрытия окна — не по новой кнопке под пальцем
     // (только настоящие касания: программный click() автоигры и проверок не задерживается)
     if (e.isTrusted && S.tapGuard && performance.now() - S.tapGuard < 350 && (el.closest('#window') || el.closest('#sheet'))) return;
+    // нажатая кнопка — уже не ползунок: снимаем фокус с поля, иначе лист не перерисуется после действия
+    const ae = document.activeElement;
+    if (ae && ae !== el && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT') && $('#sheet-body').contains(ae)) ae.blur();
     el.dataset.busy = '1';
     try { await f({ ...el.dataset }, el); } catch (err) { fatal(err); } finally { delete el.dataset.busy; }
   });

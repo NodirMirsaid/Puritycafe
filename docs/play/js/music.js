@@ -275,7 +275,7 @@ class Director {
   }
   direct() {
     const now = this.ctx.currentTime;
-    if (this.aud) { if (now < this.aud.end + 1) return; this.stopAudition(); }
+    if (this.aud) { if (now < this.aud.end + 1) return; this.stopAudition(); this.onAuditionEnd && this.onAuditionEnd(); }
     if (this.moment) { if (now < this.moment.end) return; this.moment = null; this.next = now + rand(3, 5); this.duck(this.duckWant); }
     if (!this.S.st) return; // стартовый экран — тишина
     // состояние музыки: желаемое (по игре) с антидребезгом — вниз не раньше мин. длительности (10 §5.3, §5.6)
@@ -430,6 +430,7 @@ export function initMusic({ S, ACT, refreshSheet }) {
         refreshSheet();
       } catch (e) { /* лист закрыт */ }
     };
+    D.onAuditionEnd = redraw; // прослушивание кончилось само — «Стоп» гаснет
     Object.assign(ACT, {
       'music-toggle'(d) {
         D.prefs[d.k] = !D.prefs[d.k];
