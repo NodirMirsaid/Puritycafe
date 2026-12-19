@@ -110,6 +110,7 @@ export const CARDS = {
   royal_banner: { nameRu: 'Королевский стяг', stance: 'push', rounds: [0, 1], roll: 2, now: 1, textRu: '+2 и +1 Дух себе', condRu: 'правитель в войске', src: '[ИГРА]', rel: '' },
   await_mass: { nameRu: 'Дождаться конца мессы', stance: null, rounds: [0], roll: -2, now: 2, noFoeStance2: true, textRu: '−2 к броску; +2 Духа сразу, в Сече у врага нет благого знака от стойки', condRu: 'в войске Этельред I', src: 'Ассер гл. 37–38; ASC 871', rel: 'A' },
   forage_catch: { nameRu: 'Перехват фуражиров', stance: 'push', rounds: [0], roll: 3, foeSign: -1, textRu: '+3, врагу Дурной знак', condRu: 'враг грабит', src: 'ASC 871; Ассер гл. 35', rel: 'A' },
+  blessing: { nameRu: 'Благословение епископа', stance: null, rounds: [0, 1, 2], roll: 1, now: 1, textRu: '+1 к броску, +1 Дух', condRu: 'епископ в знати', src: 'ASC 871', rel: 'A' },
   night_slip: { nameRu: 'Ночной уход', stance: 'flank', rounds: [2], textRu: 'проиграв бой: к20 + ⌊Воинское/3⌋ ≥ 12 — Погони нет', condRu: 'Воинское ≥ 10', src: 'ASC 876, 878', rel: 'A' },
 };
 export const cardOf = (id) => ({ id, ...(CARDS[id] || { nameRu: id, stance: null, textRu: '' }) });

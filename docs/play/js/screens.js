@@ -1,5 +1,8 @@
 // Листы S2–S18 и окна S4/S5/S10–S16 (17 §4). Каждый лист — запрос к хосту (только чтение) и кнопки-приказы.
 import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, mk, portrait, medallion, plateFor, BADGE_ICON, isStalled } from './app.js';
+import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js';
+import { rosterBody, raisePreview, face as warFace, miniBanner } from './war/army.js';
+import { normArmy } from './war/contract.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -218,39 +221,46 @@ export const SHEETS = {
     if (threats.length) body += section('Набеги', threats.map((th) => btn(`${th.stageRu}: ${th.raiderName} → ${th.targetName}`, 'raid', { army: th.army }, 'primary', num(th.men) + ' воинов')).join(''));
     const wars = S.st.map.wars.filter((w) => w.mine);
     if (wars.length) body += section('Войны', '<ul class="list">' + wars.map((w) => `<li>${link('Война: ' + w.attacker + ' — ' + w.defender, 'war', w.id)} <small>${esc(w.cb)}${w.score != null ? ', перевес ' + signed(w.score) + ' %' : ''}</small></li>`).join('') + '</ul>');
-    body += section('Битвы', '<div class="chips"><span class="note">Битвы ведёт воевода:</span><button class="chip" data-act="autobattle" data-on="1">да</button><button class="chip" data-act="autobattle" data-on="0">нет — карты мне</button></div>');
+    body += `<button class="lnk" data-act="win-raise">Что придёт по созыву ▸</button>`;
+    body += section('Битвы', '<div class="chips"><span class="note">Битвы ведёт воевода:</span><button class="chip" data-act="autobattle" data-on="1">да</button><button class="chip" data-act="autobattle" data-on="0">нет — карты мне</button></div>'
+      + '<div class="tale"><b>Сказание: Эшдаун, 871</b><p class="note">Бой из летописи на Ратном столе: к20, Надбавка, Дух. На ваш мир не влияет.</p>' + btn('Сыграть сказание', 'war-tale', {}, 'gilded', 'Этельред и Альфред против Хальфдана и Багсекга') + '</div>');
     return { title: 'Войско', sub: num(S.st.hud.armyRaised) + ' под знамёнами из ' + num(S.st.hud.armyTotal), body };
   },
 
-  // ── S7 Войско ──
+  // ── S7 Войско → Э3 «Состав»: полководец, знать, карты отрядов, колода, разбор Духа; приказы ниже ──
   async army(id) {
     const q = await S.host.query('army', { id });
-    if (q.error) return { title: 'Войско', body: '<p>Войска больше нет.</p>' };
-    const mine = q.rel === 'mine';
-    let body = `<dl class="kv">${row('Владелец', link(q.ownerName, 'character', q.owner))}${row('Где', link(q.locName, 'county', q.loc))}${row('Состояние', esc(q.state) + (q.dest ? ' → ' + esc(q.destName || q.dest) + (q.eta != null ? ', ≈ ' + q.eta + ' дн.' : '') : ''))}
-      ${row('Воинов', num(q.men))}${row('Полководец', esc(q.commander || '—') + (q.martial != null ? ' <small>(военное дело ' + q.martial + ')</small>' : ''))}
-      ${row('Снабжение', `<span class="dot dot--${esc(q.supplyColor)}"></span>${esc(SUPPLY_RU[q.supplyColor] || q.supplyColor)} <small>(прокорм ${num(q.supplyLimit)})</small>`)}
+    if (!q || q.error) return { title: 'Войско', body: '<p>Войска больше нет.</p>' };
+    const wa = S.st.war ? S.st.war.armies.find((a) => a.id === id) : null;
+    const qn = normArmy(q, wa, S.st) || {};
+    const mine = (qn.rel || q.rel) === 'mine';
+    const where = q.locName || countyName(q.loc);
+    let info = `<dl class="kv">${q.ownerName ? row('Владелец', link(q.ownerName, 'character', q.owner)) : ''}${where ? row('Где', link(where, 'county', q.loc)) : ''}${row('Состояние', esc(wa && wa.status && wa.status.text ? wa.status.text : q.state || '') + (q.dest && q.dest !== q.loc ? ' → ' + esc(q.destName || q.dest) + (q.eta != null ? ', ≈ ' + q.eta + ' дн.' : '') : ''))}
+      ${q.supplyColor ? row('Снабжение', `<span class="dot dot--${esc(q.supplyColor)}"></span>${esc(SUPPLY_RU[q.supplyColor] || q.supplyColor)}${q.supplyLimit != null ? ` <small>(прокорм ${num(q.supplyLimit)})</small>` : ''}`) : ''}
       ${q.levyTerm ? row('Срок ополчения', `<span class="hourglass ${q.levyDays > q.levyTerm ? 'bad' : ''}"><i class="mk-i mk-i--hourglass"></i> в поле ${num(q.levyDays)} дн. из ${num(q.levyTerm)}</span>${q.levyDays > q.levyTerm ? ' <small class="bad">тэны ропщут — распустите</small>' : ''}`) : ''}
       ${q.blocking ? row('Река', '<b class="bad">перекрыта</b> — ладьи не пройдут мимо') : ''}</dl>`;
+    let orders = '';
     if (mine) {
-      const mustering = (S.st.map.armies.find((a) => a.id === id) || {}).state === 'Mustering';
-      let orders = '<div class="grid2">' + btn('Идти', 'order', { army: id, kind: 'Move' }, 'primary', mustering ? 'войско ещё собирается' : 'тап по графству на карте', mustering) + btn('Осадить', 'order', { army: id, kind: 'Siege' }, '', 'выбрать крепость на карте', mustering) + '</div>';
-      if (q.siegeTargets && q.siegeTargets.length) orders += '<h4 class="sec__title">Осадить</h4>' + q.siegeTargets.slice(0, 3).map((t) => btn(t.name, 'siege-at', { army: id, county: t.id }, '', `${t.days} дн. пути · укрепления ${t.fort} · гарнизон ${num(t.garrison)}`, mustering)).join('');
-      if (q.enemies && q.enemies.length) orders += '<h4 class="sec__title">Атаковать</h4>' + q.enemies.slice(0, 3).map((en) => btn(`${en.owner}: ${num(en.men)} в ${en.locName}`, 'attack', { army: id, target: en.id }, en.chance >= 60 ? 'primary' : '', `шанс ${en.chance} % — ${en.forecast} · ${en.days} дн.`, mustering)).join('');
-      orders += '<div class="grid2">' + (q.blocking ? btn('Открыть реку', 'river', { army: id, on: 0 }, '', 'река перекрыта') : btn('Перекрыть реку', 'river', { army: id, on: 1 }, '', mustering || q.order === 'Move' ? 'войско должно стоять у реки' : 'ладьи не пройдут мимо', mustering)) + btn('Распустить', 'disband', { army: id }, 'danger', q.inBattle ? 'идёт битва — нельзя' : 'воины по домам', !!q.inBattle) + '</div>';
-      body += section('Приказы', orders);
-    } else {
-      const myArmies = S.st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering');
+      const mustering = (wa || {}).state === 'Mustering' || q.state === 'собирается';
+      let o = '<div class="grid2">' + btn('Идти', 'order', { army: id, kind: 'Move' }, 'primary', mustering ? 'выступит, когда подойдёт треть' : 'коснитесь графства на карте') + btn('Осадить', 'order', { army: id, kind: 'Siege' }, '', 'выбрать крепость на карте', mustering) + '</div>';
+      if (q.siegeTargets && q.siegeTargets.length) o += '<h4 class="sec__title">Осадить</h4>' + q.siegeTargets.slice(0, 3).map((t) => btn(t.name, 'siege-at', { army: id, county: t.id }, '', `${t.days} дн. пути · укрепления ${t.fort} · гарнизон ${num(t.garrison)}`, mustering)).join('');
+      if (q.enemies && q.enemies.length) o += '<h4 class="sec__title">Атаковать</h4>' + q.enemies.slice(0, 3).map((en) => btn(`${en.owner || en.label}: ${en.men != null ? num(en.men) : ''}${en.locName ? ' в ' + en.locName : ''}`, 'attack', { army: id, target: en.id }, en.chance >= 60 ? 'primary' : '', `шанс ${en.chance} % — ${en.forecast} · ${en.days} дн.`, mustering)).join('');
+      o += '<div class="grid2">' + (q.blocking ? btn('Открыть реку', 'river', { army: id, on: 0 }, '', 'река перекрыта') : btn('Перекрыть реку', 'river', { army: id, on: 1 }, '', mustering || q.order === 'Move' ? 'войско должно стоять у реки' : 'ладьи не пройдут мимо', mustering)) + btn('Распустить', 'disband', { army: id }, 'danger', q.inBattle ? 'идёт битва — нельзя' : 'воины по домам', !!q.inBattle) + '</div>';
+      orders = section('Приказы', o);
+    } else if (qn.vis !== 'rumor') {
+      const myArmies = (S.st.war ? S.st.war.armies : S.st.map.armies).filter((a) => a.rel === 'mine' && a.state !== 'Mustering');
       if (myArmies.length) {
         let inner = '';
         for (const m of myArmies.slice(0, 3)) {
           const f = await S.host.forecast('battle', { army: m.id, target: id });
-          inner += btn(`Наше войско из ${countyName(m.loc)} (${num(m.men)})`, 'attack', { army: m.id, target: id }, f.chance >= 60 ? 'primary' : '', f.error ? '' : `шанс ${f.chance} % — ${f.forecast}`);
+          inner += btn(`Наше войско из ${countyName(m.loc)} (${m.menText || num(m.men)})`, 'attack', { army: m.id, target: id }, f && f.chance >= 60 ? 'primary' : '', !f || f.error ? '' : `шанс ${f.chance} % — ${f.forecast}`);
         }
-        body += section('Атаковать', inner);
+        orders = section('Атаковать', inner);
       }
     }
-    return { title: mine ? 'Наше войско' : 'Войско: ' + q.ownerName, sub: num(q.men) + ' воинов', body };
+    const body = info + rosterBody(qn, wa, orders);
+    const label = qn.label || (wa && wa.label) || (q.ownerName + ' · ' + num(q.men));
+    return { title: mine ? 'Состав: ' + label : label, sub: mine ? 'наше войско' : { rumor: 'по вестям', seen: 'по донесениям дозорных', exact: 'видно' }[qn.vis] || '', face: wa && wa.vis !== 'rumor' ? warFace(wa.lead, 52) : '', body };
   },
 
   // ── S8 Война и Мир ──
@@ -505,20 +515,17 @@ export const WINDOWS = {
     return el;
   },
 
-  // S10 Битва: фаза, перевес, карты руки или воевода
+  // Э5 Ратный стол (19 §12): три круга, к20 с Надбавкой, Дух, рука из 3 карт и «Держать строй»;
+  // нынешний хост без костей — карты фазы в той же раме
   async battle_start(e) {
-    const list = await S.host.query('battles', {});
-    const b = (list || []).find((x) => x.id === e.battle) || (list || [])[0];
-    if (!b) return WINDOWS.generic({ ...e, text: e.text || 'Битва уже решена.' });
-    const share = b.chance != null ? Number(b.chance) / 100 : 0.5;
-    const phases = ['Clash', 'Melee', 'Pursuit'];
-    const html = `<div class="phase">${phases.map((p, i) => `<span class="${i === b.phaseIndex - 1 || p === b.phase ? 'is-on' : ''}">${['Сшибка', 'Сеча', 'Погоня'][i]}</span>`).join('')}</div>
-      <div class="balance"><div class="balance__fill" style="width:${Math.round(share * 100)}%"></div></div><p class="note">Шанс на победу ${Math.round(share * 100)} %${b.forecast ? ' — «' + esc(b.forecast) + '»' : ''} · фаза до ${esc(b.phaseEnds)}. Карта добавит или отнимет перевес.</p>
-      <div class="cards">${(b.hand || []).map((c) => `<button class="bcard" data-act="card" data-battle="${b.id}" data-phase="${b.phaseIndex}" data-card="${esc(c.id)}"><span class="bcard__v">${c.value > 0 ? '+' : ''}${c.value}</span><b>${esc(c.nameRu)}</b><small>${esc(c.hintRu || '')}</small></button>`).join('')}</div>`;
-    return win('Битва · ' + b.place, b.phaseRu + (b.played ? ' — карта сыграна' : ''), {
-      plate: { id: 'pl-867-02-shieldwall', alt: 'Гравюра: стена щитов' }, html,
-      actions: btn('Доверить бой воеводе', 'card', { battle: b.id, phase: b.phaseIndex, card: 'auto', auto: 1 }, '', 'карту выберет полководец') + close('Позже', false, false),
-    });
+    const node = await battleWindow(e);
+    return node || WINDOWS.generic({ ...e, text: e.text || 'Битва уже решена.' });
+  },
+  async battle_log(e) { return (await logWindow(e)) || WINDOWS.generic({ ...e, text: 'Запись боя не сохранилась.' }); },
+  async battle_tale() { return taleWindow(); },
+  async raise_preview() {
+    const t = await S.host.query('treasury', {});
+    return win('Созыв · ' + S.st.dateText, 'Созвать знамёна', { html: raisePreview(t, S.st), actions: btn('Созвать знамёна', 'raise-close', {}, 'primary', t.canRaise ? 'сбор 7–24 дн. по ширам' : t.raiseReason, !t.canRaise) + close('Позже', false, true) });
   },
 
   // S12 Набег: «успеете / не успеете», фирд края, откуп, перекрыть реку
@@ -557,12 +564,9 @@ export const WINDOWS = {
     });
   },
 
-  // Итог битвы
-  async battle(e) {
-    const html = `<table class="tbl"><tr><th></th><th>мы</th><th>враг</th></tr><tr><td>Воинов</td><td>${num(e.ourMen)}</td><td>${num(e.theirMen)}</td></tr><tr><td>Потери</td><td class="bad">${num(e.ourLoss)}</td><td class="bad">${num(e.theirLoss)}</td></tr></table>
-      <p class="note">Шанс был ${esc(e.chance)} % — «${esc(e.forecast)}». Перевес в войне ${signed(e.score || 0)}, престиж ${signed(e.prestige || 0)}.</p><ul class="factors">${(e.factors || []).map((f) => '<li>' + esc(f) + '</li>').join('')}</ul>`;
-    return win('Итог битвы · ' + (e.date || ''), e.title, { plate: { id: e.won ? 'pl-871-ashdown-mass' : 'pl-867-02-shieldwall', alt: 'Гравюра: битва' }, text: e.text, html, actions: close() }, e.won ? 'good' : 'bad');
-  },
+  // Э6 Свиток итога: исход, дни, «было → стало», судьбы знати с костями, Погоня, перевес
+  async battle(e) { return reportNode(e); },
+  async battle_report(e) { return reportNode(e); },
 
   // S16 Смерть и восшествие: продолжаем наследником
   async death(e) {
