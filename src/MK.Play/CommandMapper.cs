@@ -89,7 +89,8 @@ namespace MK.Play
                 case "assign_commander":
                     return new AssignCommanderCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), Ch(v.Str("character")));
                 case "assign_noble":
-                    return new AssignNobleCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), v.Int("slot", -1), Ch(v.Str("character")), v.Int("unit", 0));
+                    // 19 §10.2/§10.6: the slot in JSON counts from 1, as in the army view; the command counts from 0.
+                    return new AssignNobleCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), v.Int("slot", 0) - 1, Ch(v.Str("character")), v.Int("unit", 0));
                 case "merge_armies":
                     return new MergeArmiesCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), ArmyId.FromPacked(Session.ParseH(v.Str("other"))));
                 case "split_army":
