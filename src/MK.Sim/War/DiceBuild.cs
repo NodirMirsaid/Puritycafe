@@ -27,11 +27,17 @@ namespace MK.Sim.War
                 return strong > Fx.Zero ? 10 : 0;
             }
 
+            // strong / weak ≥ step, compared on the ratio (the products would overflow Fx for large hosts).
+            if (strong >= weak * 4)
+            {
+                return 10;
+            }
+
+            Fx ratio = strong / weak;
             int n = 0;
             for (int i = 0; i < PowerSteps.Length; i++)
             {
-                // strong / weak ≥ step ⇔ strong × 10⁶ ≥ weak × step
-                if (strong * 1000000 >= weak * PowerSteps[i])
+                if (ratio >= Fx.FromRatio(PowerSteps[i], 1000000))
                 {
                     n = i + 1;
                 }
@@ -133,8 +139,9 @@ namespace MK.Sim.War
             }
 
             s.Great = Great(world, rules, s);
-            Power(world, rules, s.A, s.D);
-            Power(world, rules, s.D, s.A);
+            Power(rules, s.A, s.D);
+            Power(rules, s.D, s.A);
+            BaseChips(s);
             Mods(world, rules, s, river);
             Morale(world, rules, s, false);
             Morale(world, rules, s, true);
@@ -359,8 +366,17 @@ namespace MK.Sim.War
 
         // Power by the cards (19 §4.1): (Атк + Защ) / 2 per 100 men × the counter of the card's class against the enemy mix,
         // + the prowess of the nobles.
-        private static void Power(World world, WarRules rules, DiceSide me, DiceSide foe)
+        /// <summary>
+        /// The power of <paramref name="me"/> by its cards against the mix of <paramref name="foe"/> (19 §4.1); sets
+        /// <see cref="DiceSide.Power"/>.
+        /// </summary>
+        public static void Power(WarRules rules, DiceSide me, DiceSide foe)
         {
+            if (rules is null || me is null || foe is null)
+            {
+                throw new ArgumentNullException(rules is null ? nameof(rules) : me is null ? nameof(me) : nameof(foe));
+            }
+
             Span<int> enemy = stackalloc int[UnitClass.Count];
             for (int i = 0; i < foe.Units.Count; i++)
             {
@@ -389,8 +405,18 @@ namespace MK.Sim.War
             me.Power = p + (rules.KnightProwessPower * prowess);
         }
 
-        private static void Mods(World world, WarRules rules, BattleSetup s, bool river)
+        /// <summary>
+        /// The chips of 19 §5.2 that need no world: «Числом» by the power ratio, «Полководец», the ground and the walls of the
+        /// defender. Adds to <see cref="DiceSide.Mods"/> and sets <see cref="DiceSide.ModStatic"/>.
+        /// </summary>
+        public static void BaseChips(BattleSetup s)
         {
+            if (s is null)
+            {
+                throw new ArgumentNullException(nameof(s));
+            }
+
+            WarRules rules = s.Rules;
             DiceSide a = s.A;
             DiceSide d = s.D;
             if (a.Power >= d.Power)
@@ -433,6 +459,14 @@ namespace MK.Sim.War
                 d.Mods.Add(new DiceChip("fort", s.Camp && s.Fort == 1 ? "Стан" : "Укрепление", s.Fort));
             }
 
+            a.ModStatic = Sum(a.Mods);
+            d.ModStatic = Sum(d.Mods);
+        }
+
+        private static void Mods(World world, WarRules rules, BattleSetup s, bool river)
+        {
+            DiceSide a = s.A;
+            DiceSide d = s.D;
             if (river && Rivers.IsBlockingSide(world, d.Source) && world.Wars.Ext.Raids.Count > 0)
             {
                 d.Mods.Add(new DiceChip("block", "Заслон на реке", Math.Max(1, rules.Attacks.BlockAdvantage / 2)));
@@ -449,7 +483,8 @@ namespace MK.Sim.War
                         continue;
                     }
 
-                    me.Mods.Add(new DiceChip("noble", lc.NameRu, lc.V));
+                    // 19 §8: «способность действует раз за бой, если не сказано иное» — the shire's +v goes to the first round.
+                    me.Mods.Add(new DiceChip(DiceBattle.OnceChip, lc.NameRu, lc.V));
                 }
             }
 
@@ -462,7 +497,7 @@ namespace MK.Sim.War
             int v = 0;
             for (int i = 0; i < chips.Count; i++)
             {
-                v += chips[i].V;
+                v += chips[i].Id == DiceBattle.OnceChip ? 0 : chips[i].V;
             }
 
             return v;
@@ -479,10 +514,44 @@ namespace MK.Sim.War
         };
 
         // 19 §5.3: Дух_нач = 6 + commander + nobles + units + home + ruler + abilities − hunger − overdue, 2…12.
+        // The world gives the land, the realms and the supply; the rest is the pure MoraleOf below.
         private static void Morale(World world, WarRules rules, BattleSetup s, bool defender)
         {
             DiceSide me = defender ? s.D : s.A;
-            AttackRules r = rules.Attacks;
+            CharacterId lead = me.Source.Lead;
+            CharacterId realm = lead.IsNone ? CharacterId.None : WarQueries.TopLiege(world, lead);
+            CharacterId holder = world.Counties.Contains(s.County) ? WarQueries.CountyHolder(world, s.County) : CharacterId.None;
+            bool ownLand = !realm.IsNone && !holder.IsNone && WarQueries.TopLiege(world, holder) == realm;
+            bool capital = ownLand && WarQueries.Capital(world, realm) == s.County;
+            Fx16 supply = Fx16.FromInt(1);
+            for (int i = 0; i < me.Source.Armies.Count; i++)
+            {
+                if (world.Armies.Contains(me.Source.Armies[i]))
+                {
+                    Fx16 sp = world.Armies.Get(me.Source.Armies[i]).Supply;
+                    if (sp < supply)
+                    {
+                        supply = sp;
+                    }
+                }
+            }
+
+            MoraleOf(rules.Attacks, s, defender, ownLand, capital, ManyRealms(world, me), supply);
+        }
+
+        /// <summary>
+        /// The starting Дух of one side by 19 §5.3 from what the world told: whether the county is the side's own land (and its
+        /// capital), whether its owners serve several realms, the worst supply of its armies. Fills
+        /// <see cref="DiceSide.MoraleParts"/> and sets <see cref="DiceSide.MoraleStart"/> (2…12).
+        /// </summary>
+        public static void MoraleOf(AttackRules r, BattleSetup s, bool defender, bool ownLand, bool capital, bool manyRealms, Fx16 supply)
+        {
+            if (r is null || s is null)
+            {
+                throw new ArgumentNullException(r is null ? nameof(r) : nameof(s));
+            }
+
+            DiceSide me = defender ? s.D : s.A;
             List<DiceChip> parts = me.MoraleParts;
             parts.Add(new DiceChip("base", "Основа", r.MoraleBase));
             int m = me.Martial;
@@ -533,13 +602,9 @@ namespace MK.Sim.War
                 parts.Add(new DiceChip("units", "Отряды", units));
             }
 
-            CharacterId lead = me.Source.Lead;
-            CharacterId realm = lead.IsNone ? CharacterId.None : WarQueries.TopLiege(world, lead);
-            CharacterId holder = world.Counties.Contains(s.County) ? WarQueries.CountyHolder(world, s.County) : CharacterId.None;
-            bool ownLand = !realm.IsNone && !holder.IsNone && WarQueries.TopLiege(world, holder) == realm;
             if (defender && ownLand)
             {
-                parts.Add(new DiceChip("home", "Дом", WarQueries.Capital(world, realm) == s.County ? 2 : 1));
+                parts.Add(new DiceChip("home", "Дом", capital ? 2 : 1));
             }
 
             if (me.Ruler)
@@ -562,7 +627,7 @@ namespace MK.Sim.War
                     continue;
                 }
 
-                if (lc.Type == "allies" && !ManyRealms(world, me))
+                if (lc.Type == "allies" && !manyRealms)
                 {
                     continue;
                 }
@@ -603,19 +668,6 @@ namespace MK.Sim.War
             if (ploughmen && ownLand)
             {
                 parts.Add(new DiceChip("ploughmen", "Пахари", 1));
-            }
-
-            Fx16 supply = Fx16.FromInt(1);
-            for (int i = 0; i < me.Source.Armies.Count; i++)
-            {
-                if (world.Armies.Contains(me.Source.Armies[i]))
-                {
-                    Fx16 sp = world.Armies.Get(me.Source.Armies[i]).Supply;
-                    if (sp < supply)
-                    {
-                        supply = sp;
-                    }
-                }
             }
 
             if (supply < Fx16.FromRatio(1, 4))

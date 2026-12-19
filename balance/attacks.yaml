@@ -116,7 +116,7 @@ battle:                                  # 19 §5 «Ратный стол»: т�
     - {id: to_ships, name_ru: "К кораблям", stance: flank, phases: pursuit, cond: to_ships, no_pursuit: 1, loss_mult: 0.7, text_ru: "если бой проигран: потери ×0,7, Погони нет", cond_ru: "свойство «Корабли» и судоходная река", src: "[ИГРА]", rel: "-"}
   # Великие битвы 19 §5.11: место ±2 года и хотя бы один участник из списка. when — open (поле), camp (оборона в стане), forage (враг грабит).
   great:
-    - {id: ashdown, place: plc.ashdown, county: cty.reading, from: 869, to: 873, when: open, name_ru: "Битва при Эшдауне", people: "ch.aethelred_i|ch.alfred|ch.halfdan|ch.bagsecg", cards: "two_divisions|await_mass", free: two_divisions, rel: C}
+    - {id: ashdown, place: plc.ashdown, county: cty.reading, from: 869, to: 873, when: open, name_ru: "Битва при Эшдауне", people: "ch.aethelred_i|ch.alfred|ch.halfdan|ch.bagsecg", cards: "two_divisions|await_mass|uphill", free: two_divisions, rel: C}
     - {id: reading, place: cty.reading, county: cty.reading, from: 869, to: 873, when: camp, name_ru: "Битва у Рединга", people: "ch.aethelred_i|ch.alfred|ch.halfdan|ch.bagsecg|ch.aethelwulf_brk", def_cards: "sortie|rampart", rel: A}
     - {id: englefield, place: plc.englefield, county: cty.reading, from: 869, to: 873, when: forage, name_ru: "Битва при Энглфилде", people: "ch.aethelwulf_brk", eng_cards: forage_catch, rel: B}
     - {id: basing, place: plc.basing, county: cty.winchester, from: 869, to: 873, when: any, name_ru: "Битва при Бейсинге", people: "ch.aethelred_i|ch.alfred|ch.halfdan|ch.bagsecg", cards: hold_field, rel: A}

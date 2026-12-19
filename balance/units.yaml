@@ -133,7 +133,7 @@ kinds:
     loss_mult: 0.8
     serve_days: 0
     traits: shield_wall|bodyguard|horse_march|armor
-    grants: lid_charge
+    grants: royal_banner|lid_charge        # 19 §7: «Королевский стяг» — если вожак дружины правитель
     source: "ASC 878: «и 40 человек его дружины»"
     rel: A
   - id: u.crew

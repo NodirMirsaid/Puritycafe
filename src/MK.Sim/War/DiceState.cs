@@ -77,6 +77,12 @@ namespace MK.Sim.War
         /// <summary>The defender played «Благословение епископа».</summary>
         public const int BlessD = 1 << 22;
 
+        /// <summary>
+        /// The attacker won a round with «Вверх по склону»: the defender has lost the hill (no ground chip and no «Склон за
+        /// нами») to the end of the battle.
+        /// </summary>
+        public const int Uphill = 1 << 28;
+
         /// <summary>Shift of the attacker's Весть (2 bits).</summary>
         public const int EdgeAShift = 24;
 

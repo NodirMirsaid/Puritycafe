@@ -374,6 +374,19 @@ namespace MK.Sim.War
                 }
             }
 
+            // 19 §5.11: the historical card of a great battle is always at hand in its round (at Ashdown «Дождаться конца
+            // мессы» stands for the choice of ev.h_ashdown_871 before the first round).
+            if (s.Great != null)
+            {
+                for (int k = take; k < n && take < into.Length; k++)
+                {
+                    if (IsHistoric(s, attacker, s.Rules.Attacks.Cards[pool[k]].Id) && into.Slice(0, take).IndexOf(pool[k]) < 0)
+                    {
+                        into[take++] = pool[k];
+                    }
+                }
+            }
+
             for (int x = 1; x < take; x++)
             {
                 int v = into[x];
@@ -390,7 +403,22 @@ namespace MK.Sim.War
             return take;
         }
 
+        /// <summary>Whether <paramref name="id"/> is a historical card of the great battle for this side (19 §5.11).</summary>
+        public static bool IsHistoric(BattleSetup s, bool attacker, string id)
+        {
+            if (s is null || s.Great == null)
+            {
+                return false;
+            }
+
+            DiceSide me = s.Side(attacker);
+            return s.Great.Cards.Contains(id) || (!attacker && s.Great.DefCards.Contains(id)) || (!me.Host && !me.Raid && s.Great.EngCards.Contains(id));
+        }
+
         // ------------------------------------------------------------------ a round
+
+        /// <summary>Id of a chip of <see cref="DiceSide.Mods"/> that counts in the first round only (a shire ability of 19 §8).</summary>
+        public const string OnceChip = "noble_once";
 
         /// <summary>
         /// The Надбавка of a side in a round with its chips: the static chips, the Весть in the first round, the round abilities
@@ -405,11 +433,11 @@ namespace MK.Sim.War
 
             DiceSide me = s.Side(attacker);
             int mod = 0;
-            bool noGround = !attacker && foeCard != null && foeCard.Id == "uphill";
+            bool noGround = !attacker && ((foeCard != null && foeCard.Id == "uphill") || st.Has(DiceFlags.Uphill));
             for (int i = 0; i < me.Mods.Count; i++)
             {
                 DiceChip c = me.Mods[i];
-                if (noGround && c.Id == "terrain")
+                if ((noGround && c.Id == "terrain") || (c.Id == OnceChip && round != s.FirstRound))
                 {
                     continue;
                 }
@@ -524,7 +552,7 @@ namespace MK.Sim.War
                 }
             }
 
-            if (card != null && card.Sign != 0 && !(card.Id == "slope" && foeCard != null && foeCard.Id == "uphill"))
+            if (card != null && card.Sign != 0 && !(card.Id == "slope" && !attacker && ((foeCard != null && foeCard.Id == "uphill") || st.Has(DiceFlags.Uphill))))
             {
                 if (card.Sign > 0)
                 {
@@ -674,6 +702,12 @@ namespace MK.Sim.War
             else if (winner > 0)
             {
                 st.LostD++;
+            }
+
+            if (winner > 0 && ca != null && ca.Id == "uphill" && !st.Has(DiceFlags.Uphill))
+            {
+                st.Flags |= DiceFlags.Uphill;
+                rec.Events.Add("Склон взят: у обороны нет Местности до конца боя");
             }
 
             if (winner > 0 && ra.Kept == 20)
