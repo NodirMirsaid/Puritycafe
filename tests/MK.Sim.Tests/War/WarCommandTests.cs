@@ -12,7 +12,7 @@ namespace MK.Sim.Tests.War;
 
 /// <summary>
 /// 19 §10.6, §14 «WarCommandTests» (part 1): commands 43 and 58–61 — successes and refusals — and <c>move_army</c> while the
-/// army musters. Command 62 and the old JSON of 40/41 belong to the dice battle (part 2).
+/// army musters; command 62 «Бои на столе» and the old journal lines of 40/41 (part 2).
 /// </summary>
 public class WarCommandTests
 {
@@ -293,5 +293,65 @@ public class WarCommandTests
         }
 
         Assert.Fail("no mustering army after the raise");
+    }
+
+    [Fact]
+    public void CardBattles62_AndOld40_41_EncodeDecode_AndApply()
+    {
+        var author = CharacterId.FromPacked((1UL << 32) | 7);
+        var date = GameDate.FromYmd(870, 1, 1);
+        foreach (string mode in new[] { "big", "all", "never" })
+        {
+            var c = new SetCardBattlesCommand(author, mode) { ExecuteOn = date, Seq = 1 };
+            Command back = Command.Decode(c.Encode());
+            Assert.Equal(CommandType.SetCardBattles, back.Type);
+            Assert.Equal(62, (int)back.Type);
+            Assert.Equal(mode, ((SetCardBattlesCommand)back).Mode);
+            Assert.Equal(c.Encode(), back.Encode());
+        }
+
+        foreach (bool on in new[] { true, false })
+        {
+            var old = new SetAutoBattleCommand(author, on) { ExecuteOn = date, Seq = 2 };
+            var back = (SetAutoBattleCommand)Command.Decode(old.Encode());
+            Assert.Equal(41, (int)back.Type);
+            Assert.Equal(on, back.On);
+        }
+
+        var card = new BattleCardCommand(author, 17, 1, "shield_wall") { ExecuteOn = date, Seq = 3 };
+        Command cardBack = Command.Decode(card.Encode());
+        Assert.Equal(40, (int)cardBack.Type);
+        Assert.Equal(card.Encode(), cardBack.Encode());
+
+        // Apply: 62 sets the mode, the old 41 maps on → «Никогда», off → «Все мои»; an unknown mode is refused.
+        Simulation sim = Sim(out World w);
+        CharacterId me = FindPlayerCandidate(w);
+        Assert.False(me.IsNone);
+        Assert.Equal("big", w.Wars.Ext.Attack.CardMode(me));
+        Assert.NotNull(new SetCardBattlesCommand(me, "sometimes").Validate(w, B));
+        var all = new SetCardBattlesCommand(me, "all");
+        Assert.Null(all.Validate(w, B));
+        all.Apply(w, B);
+        Assert.Equal("all", w.Wars.Ext.Attack.CardMode(me));
+        new SetAutoBattleCommand(me, true).Apply(w, B);
+        Assert.Equal("never", w.Wars.Ext.Attack.CardMode(me));
+        new SetAutoBattleCommand(me, false).Apply(w, B);
+        Assert.Equal("all", w.Wars.Ext.Attack.CardMode(me));
+        new SetCardBattlesCommand(me, "big").Apply(w, B);
+        Assert.Equal("big", w.Wars.Ext.Attack.CardMode(me));
+        Assert.NotNull(sim);
+    }
+
+    private static CharacterId FindPlayerCandidate(World w)
+    {
+        foreach (CharacterId c in w.Characters)
+        {
+            if ((w.Characters.Get(c).Flags & CharacterFlags.Ruler) != 0)
+            {
+                return c;
+            }
+        }
+
+        return CharacterId.None;
     }
 }

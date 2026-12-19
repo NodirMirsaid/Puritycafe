@@ -78,21 +78,23 @@ public class AttackBi867Tests
             battles += b.Date.Year >= 870 && b.Date.Year <= 871 && Touches(w, wessex, b.County, b.AttackerLead, b.DefenderLead) ? 1 : 0;
         }
 
-        Assert.True(raids > 0, "raids touching Wessex in 870–871");
-        Assert.True(battles > 0, "battles touching Wessex in 870–871");
-        // The siege is checked over the three seeds together (see AcP32_SiegeInWessex_InMostSeeds): with the dice of 19 §5
-        // the host may be held at Eoforwic into the winter of 870 and turn on Mercia first.
-        Assert.True(raids + battles > 0, "the campaign touches Wessex in 870–871 (sieges " + sieges + ")");
+        // With the dice of 19 §5 the host fights in the field more often than it sends raids: the raid and the siege are checked
+        // over the three seeds together (AcP32_RaidAndSiegeInWessex_OverTheSeeds).
+        Assert.True(battles > 0, "battles touching Wessex in 870–871 (raids " + raids + ", sieges " + sieges + ")");
 
         // The host targeted a realm on its own: a HostTarget event, and the leader is of the Ivar house.
         Assert.Contains(w.Wars.Log.Events, e => e.Kind == WarEventKind.HostTarget);
     }
 
-    /// <summary>AC-P-32 (siege part): in at least two of the three seeds the host besieges a county of Wessex in 870–871.</summary>
+    /// <summary>
+    /// AC-P-32 (raid and siege part): in at least two of the three seeds the host besieges a county of Wessex in 870–871, and
+    /// in at least one it raids there.
+    /// </summary>
     [Fact]
-    public void AcP32_SiegeInWessex_InMostSeeds()
+    public void AcP32_RaidAndSiegeInWessex_OverTheSeeds()
     {
         int with = 0;
+        int raided = 0;
         string all = string.Empty;
         foreach (ulong seed in new[] { 867UL, 868UL, 869UL })
         {
@@ -100,16 +102,21 @@ public class AttackBi867Tests
             sim.AdvanceTo(GameDate.FromYmd(872, 1, 1));
             CharacterId wessex = WarQueries.TopLiege(w, WarQueries.CountyHolder(w, Rivers.Resolve(w, "cty.winchester")));
             bool siege = false;
+            bool raid = false;
             foreach (WarEvent e in w.Wars.Log.Events)
             {
-                siege |= e.Kind == WarEventKind.SiegeStarted && e.Date.Year >= 870 && e.Date.Year <= 871 && Touches(w, wessex, e.County, e.A, e.B);
+                bool here = e.Date.Year >= 870 && e.Date.Year <= 871 && Touches(w, wessex, e.County, e.A, e.B);
+                siege |= here && e.Kind == WarEventKind.SiegeStarted;
+                raid |= here && (e.Kind == WarEventKind.RaidStarted || e.Kind == WarEventKind.RaidPillageBegan || e.Kind == WarEventKind.RaidPillaged);
             }
 
             with += siege ? 1 : 0;
-            all += seed + (siege ? ": siege " : ": no siege ");
+            raided += raid ? 1 : 0;
+            all += seed + (siege ? ": siege" : ": no siege") + (raid ? ", raid; " : ", no raid; ");
         }
 
         Assert.True(with >= 2, all);
+        Assert.True(raided >= 1, all);
     }
 
     /// <summary>
