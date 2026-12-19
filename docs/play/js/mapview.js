@@ -544,7 +544,9 @@ export class MapView {
       for (let i = 0; i < solo.length; i++) for (let j = i + 1; j < solo.length; j++) {
         const A = solo[i], B = solo[j];
         if (B.x - A.x >= 132) break;
-        if (Math.abs(A.y - B.y) < 30 && (A.row || 0) === (B.row || 0) && !(A.fan && B.fan && A.ax === B.ax && A.ay === B.ay)) { B.row = 1 - (A.row || 0); B.plateMax = B.plateMax || 132; }
+        if (A.fan && B.fan && A.ax === B.ax && A.ay === B.ay) continue;
+        const la = A.y + (A.row ? 24 : 0), lb = (r) => B.y + (r ? 24 : 0);
+        if (Math.abs(la - lb(B.row || 0)) < 22) { const r = Math.abs(la - lb(0)) >= Math.abs(la - lb(1)) ? 0 : 1; if (r !== (B.row || 0)) { B.row = r; B.plateMax = B.plateMax || 132; } }
       }
     }
     // рисуем: чужие снизу, мои сверху, выбранное последним
