@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Core.Hashing;
@@ -17,7 +18,10 @@ namespace MK.Sim.War
         private static readonly int[] PowerSteps = { 1071773, 1231144, 1414214, 1624505, 1866066, 2143547, 2462289, 2828427, 3249010, 3732132 };
 
         private static readonly object LeaderGate = new object();
-        private static readonly Dictionary<AttackRules, Dictionary<ulong, LeaderCardDef>> LeaderMaps = new Dictionary<AttackRules, Dictionary<ulong, LeaderCardDef>>();
+
+        // Keyed weakly: a rules object dropped with its balance (a new game in the same worker, a test world) takes its map
+        // with it.
+        private static readonly ConditionalWeakTable<AttackRules, Dictionary<ulong, LeaderCardDef>> LeaderMaps = new ConditionalWeakTable<AttackRules, Dictionary<ulong, LeaderCardDef>>();
 
         /// <summary>«Числом» (19 §5.2): <c>clamp(round(5 · log2(strong / weak)), 0, 10)</c> by fixed thresholds.</summary>
         public static int PowerChip(Fx strong, Fx weak)
@@ -72,7 +76,7 @@ namespace MK.Sim.War
                         map[Fnv1a64.Hash(d.Ch)] = d;
                     }
 
-                    LeaderMaps[rules] = map;
+                    LeaderMaps.Add(rules, map);
                 }
             }
 
@@ -645,7 +649,11 @@ namespace MK.Sim.War
                         continue;
                     }
 
-                    groups[lc.Group] = have + lc.V;
+                    // The group never gives more than its cap: 1 already and +2 more under cap 2 gives +1.
+                    int v = Math.Min(lc.V, lc.Cap - have);
+                    groups[lc.Group] = have + v;
+                    parts.Add(new DiceChip("ability", lc.NameRu + ": " + AbilityShort(lc), v));
+                    continue;
                 }
 
                 parts.Add(new DiceChip("ability", lc.NameRu + ": " + AbilityShort(lc), lc.V));
