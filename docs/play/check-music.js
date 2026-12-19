@@ -24,6 +24,7 @@ const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
 (async () => {
   const th = await import(pathToFileURL(path.join(__dirname, 'js/music/theory.js')));
   const tr = await import(pathToFileURL(path.join(__dirname, 'js/music/traditions.js')));
+  const { SPACES } = await import(pathToFileURL(path.join(__dirname, 'js/music/voices.js')));
   const { MODES, inMode, psalmVerse, organum, checkOrganum, rng, hz, midi } = th;
   const { TRADITIONS, TRAD_IDS, ALLOWED_ERA1, FORBIDDEN, compose, vowels, traditionOf } = tr;
 
@@ -40,6 +41,10 @@ const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
     for (const c of T.centres) ok(!!MODES[c.mode], id + ': лад ' + c.mode);
     ok(T.motif.every((x) => inMode(T.centres[0].final + x, T.centres[0].final, T.centres[0].mode)), id + ': лейтмотив в ладу');
   }
+  // «Порфира» (10 §3.5): вершина — кварта над финалом
+  ok(Math.max(...TRADITIONS.byzantine.motif) === 5, 'Порфира: восхождение на кварту');
+  // пространства эпохи I (10 §2.2): деревянный зал и малая церковь — RT60 1,2–2,0 с; «Святая София» — отдельно
+  for (const k of ['hall', 'church']) ok(SPACES[k].rt >= 1.2 && SPACES[k].rt <= 2.0, 'пространство ' + k + ': RT60 ' + SPACES[k].rt + ' вне 1,2–2,0');
   // тональные центры 10 §3.6
   const pc = (m) => ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][m % 12];
   const CENTRES = { english: ['D', 'G'], scottish: ['A', 'E'], irish: ['D', 'G'], italian: ['F', 'D'], byzantine: ['D', 'C'] };
