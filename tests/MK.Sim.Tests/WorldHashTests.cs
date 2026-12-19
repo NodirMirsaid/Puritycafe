@@ -77,8 +77,12 @@ public class WorldHashTests
     //   Scenario goldens: synthetic final 0x6143DD2D490FD4DE / 0x18F215D2AE3C309F -> 0x489FC836534CE8C4; bi-867 seed 42
     //   day 0 0x1912AAEF25C5B2CB / 0x8182CFD4D7031711 -> 0xE8EF265226C97154, final 0x3C2DB5F0DA6D8B6A / 0xD54D87BA4A2914C3
     //   -> 0x872D00E6623606EB (docs/dev/rp-integ.md).
-    private const ulong EmptyGolden = 5013357391711368708UL;
-    private const ulong FixtureGolden = 12881393142868476589UL;
+    // Layout v12 (19 «Ратный стол»: карты и кости): the unit cards of armies (WarState.Units, after the war-ext state),
+    //   three nobles and the kind flags on ArmyRow, the step of the Great Army's schedule of leaders, the resting shires
+    //   of «Стража края». Golden change: EmptyWorld 5013357391711368708 -> 16308820678676823417; FixtureWorld
+    //   12881393142868476589 -> 14252297085559061562 (docs/dev/war-ratny-stol-sim.md).
+    private const ulong EmptyGolden = 16308820678676823417UL;
+    private const ulong FixtureGolden = 14252297085559061562UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

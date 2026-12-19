@@ -116,9 +116,25 @@ prisoners:                               # 16 §2.4.4
 
 great_host:                              # 16 §2.8: ИИ Великого войска
   enabled: 1
-  chronicle_only: 1                      # исторические узлы действуют только в «Летописи»
+  chronicle_only: 0                      # 19 §4.6: войско стоит в Йорке с 1.1.867 в любом режиме (узлы — веса выбора, не сценарий)
   leader_dynasty: dyn.uimair             # вожди войска — род Ивара (ASC 878 [B]: Ивар и Хальфдан — братья)
-  composition: {spearmen: 1600, heavy_infantry: 600, archers: 400, light_cavalry: 400, heavy_cavalry: 0, siege_engines: 0}   # ≈ 3 000 [оценка; историки спорят о численности, B/C]
+  composition: {spearmen: 2400, heavy_infantry: 240, archers: 300, light_cavalry: 0, heavy_cavalry: 0, siege_engines: 0}   # ≈ 3 000 [оценка; историки спорят о численности, B/C]; 19 §4.2: конницы в Британии до 1000 нет — кони дают «Конный ход» корабельным дружинам
+  composition_cards:                     # 19 §4.6 [оценка], всего 2 940 ≈ 3 000
+    - {kind: u.retinue, men: 120, leader: ch.imar}      # Ближняя дружина Ивара
+    - {kind: u.retinue, men: 120, leader: ch.halfdan}   # Ближняя дружина Хальфдана
+    - {kind: u.crew, men: 300, count: 8}                # Корабельные дружины (lið); Девон 878: ≈ 36 на корабль (ASC [A])
+    - {kind: u.n_bow, men: 300}                         # Стрелки с кораблей [ИГРА]
+  start_county: cty.york                 # ASC 867 [A]: войско взяло Йорк в ноябре 866 и зимует там
+  spare:                                 # 19 §4.6 «окно цели»: Уэссекс не цель до осени 870 (Рединг — конец 870, ASC 871 [A])
+    realm: kgd.wessex
+    until: 870-10-01
+    free_weight: 0.2                     # в свободной игре — вес ×0,2
+  leaders:                               # 19 §4.6 расписание вождей; берётся первый живой и свободный, иначе правило рода
+    - {from: 867-01-01, leader: ch.imar, nobles: "ch.halfdan|ch.ubba"}                   # Этельверд [B], Аббон [C]; Убба — имя позднее [C]
+    - {from: 870-04-01, leader: ch.halfdan, nobles: "ch.ubba", gone: "ch.imar", note_ru: "Ивар уходит на север"}   # src.au: Имар у Дун-Бретана 870 [A для Имара, C для тождества]
+    - {from: 870-10-01, leader: ch.halfdan, co: ch.bagsecg, nobles: "ch.sidroc_old|ch.sidroc_young|ch.osbearn_jarl"}   # ASC 871 [A]; появление Багсекга к осени 870 — вывод [B]
+    - {from: 871-04-15, leader: ch.halfdan, co: ch.bagsecg, cards: [{kind: u.crew, men: 300, count: 5}], note_ru: "Летнее войско у Рединга"}   # micel sumorlida, ASC 871 [A]
+    - {from: 875-01-01, leader: ch.guthrum, nobles: "ch.oscetel|ch.anwend", gone: "ch.halfdan"}   # ASC 875 [A]; прибытие трёх королей — вывод [B]
   replenish_per_month: 0.09              # [оценка] пополнение вне войны; play/fix: ×1,8 — «великое летнее войско» (ASC 871 [A]) приходит к весне
   node_weight: 3                         # Ценность цели × 3 в окне узла; к 1 линейно за 2 года вне окна
   node_window_years: 2

@@ -559,6 +559,45 @@ namespace MK.Sim.State
         /// <summary>The army AI must re-plan at the next war step (05 §14.10: after a battle or a siege).</summary>
         public bool ReplanDue;
 
+        /// <summary>Noble of slot 1 (19 §4.4 «знать»: named men with the army besides the commander); none.</summary>
+        public CharacterId Noble0;
+
+        /// <summary>Noble of slot 2.</summary>
+        public CharacterId Noble1;
+
+        /// <summary>Noble of slot 3.</summary>
+        public CharacterId Noble2;
+
+        /// <summary>Kind flags (19 §4.5–4.6): the household, a relief («Подмога»), the guard of a shire.</summary>
+        public War.ArmyFlags Flags;
+
+        /// <summary>Noble of slot <paramref name="i"/> (0..2).</summary>
+        public readonly CharacterId GetNoble(int i)
+        {
+            switch (i)
+            {
+                case 0: return Noble0;
+                case 1: return Noble1;
+                case 2: return Noble2;
+                default: throw new System.ArgumentOutOfRangeException(nameof(i));
+            }
+        }
+
+        /// <summary>Sets the noble of slot <paramref name="i"/> (0..2).</summary>
+        public void SetNoble(int i, CharacterId who)
+        {
+            switch (i)
+            {
+                case 0: Noble0 = who; break;
+                case 1: Noble1 = who; break;
+                case 2: Noble2 = who; break;
+                default: throw new System.ArgumentOutOfRangeException(nameof(i));
+            }
+        }
+
+        /// <summary>True when <paramref name="who"/> is the commander or a noble of the army.</summary>
+        public readonly bool Carries(CharacterId who) => !who.IsNone && (Commander == who || Noble0 == who || Noble1 == who || Noble2 == who);
+
         /// <summary>Men of a men-at-arms type.</summary>
         public readonly int GetRegimentMen(RegimentKind kind)
         {
@@ -653,6 +692,10 @@ namespace MK.Sim.State
             hash.Append(ReadyOn);
             hash.Append(BusyUntil);
             hash.Append(ReplanDue);
+            hash.Append(Noble0.Packed);
+            hash.Append(Noble1.Packed);
+            hash.Append(Noble2.Packed);
+            hash.Append((byte)Flags);
         }
     }
 }

@@ -153,6 +153,31 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(world is null ? nameof(world) : rules is null ? nameof(rules) : nameof(into));
             }
 
+            if (rules.Catalog.Enabled)
+            {
+                // 19 §4.4: the nobles (знать) are chosen once at the muster and kept on the army.
+                for (int i = 0; i < into.Armies.Count; i++)
+                {
+                    if (!world.Armies.Contains(into.Armies[i]))
+                    {
+                        continue;
+                    }
+
+                    ArmyRow a = world.Armies.Get(into.Armies[i]);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        CharacterId n = a.GetNoble(k);
+                        if (!n.IsNone && n != into.Commander && !into.Knights.Contains(n) && WarQueries.IsFitForWar(world, n, 0))
+                        {
+                            into.Knights.Add(n);
+                            into.KnightProwess += world.Characters.Get(n).Prowess;
+                        }
+                    }
+                }
+
+                return;
+            }
+
             var tmp = new List<CharacterId>();
             for (int i = 0; i < into.Owners.Count; i++)
             {

@@ -32,7 +32,7 @@ generic:
     composition: {spearmen: 3, archers: 1}
   - id: free_riders
     name_ru: "Вольная конная дружина"
-    from: 800
+    from: 1000                           # 19 §4.2: конница в Британии до 1000 не выдаётся (14 §6.1)
     until: 1500
     instances: 1
     composition: {light_cavalry: 2, spearmen: 1}

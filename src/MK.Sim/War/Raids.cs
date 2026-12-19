@@ -378,7 +378,7 @@ namespace MK.Sim.War
                 CharacterId h = WarQueries.CountyHolder(world, c);
                 if (h.IsNone || c == from || WarQueries.InRealmOf(world, h, r.Raider) || !_pf.Reachable(c) || _pf.Distance(c) > reach
                     || WarQueries.FortLevel(world, _rules, c) >= _x.RaidImmuneFort || world.Wars.HasTruce(r.Raider, WarQueries.TopLiege(world, h), world.Date)
-                    || RecentlyRaided(world, c))
+                    || RecentlyRaided(world, c) || HostSpares(world, r.Raider, h))
                 {
                     continue;
                 }

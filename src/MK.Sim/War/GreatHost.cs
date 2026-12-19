@@ -43,7 +43,7 @@ namespace MK.Sim.War
             }
 
             DynastyId d = world.Houses.Get(house).Dynasty;
-            return world.Dynasties.Contains(d) && world.Dynasties.Get(d).ContentKey == Fnv1a64.Hash(Atk.HostLeaderDynasty);
+            return world.Dynasties.Contains(d) && world.Dynasties.Get(d).ContentKey == KeyHash(Atk.HostLeaderDynasty);
         }
 
         /// <summary>
@@ -57,12 +57,19 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(nameof(world));
             }
 
+            // 19 §4.6: the schedule of the chronicle first (the first living and free leader of the current step).
+            CharacterId scheduled = ScheduledLeader(world);
+            if (!scheduled.IsNone)
+            {
+                return scheduled;
+            }
+
             CharacterId best = CharacterId.None;
             int bestScore = -1;
             foreach (CharacterId id in world.Characters)
             {
                 if (!WarQueries.IsLiving(world, id) || !world.Characters.Get(id).Liege.IsNone || !IsHostHouse(world, id) || IsPlayer(world, id)
-                    || world.Wars.PrisonerIndex(id) >= 0 || !WarQueries.IsFitForWar(world, id, 16))
+                    || world.Wars.PrisonerIndex(id) >= 0 || !WarQueries.IsFitForWar(world, id, 16) || IsGone(world, id))
                 {
                     continue;
                 }
@@ -88,7 +95,12 @@ namespace MK.Sim.War
 
             AttackState s = world.Wars.Ext.Attack;
             CharacterId leader = FindHostLeader(world);
-            if (leader != s.Host.Leader)
+            if (leader != s.Host.Leader && !leader.IsNone && !s.Host.Leader.IsNone && s.Host.Formed && world.Armies.Contains(s.Host.Army) && Atk.HostLeaders.Count > 0)
+            {
+                // 19 §4.6: the host passes to the next leader of the schedule whole — army, foragers and war.
+                TransferHost(world, s.Host.Leader, leader);
+            }
+            else if (leader != s.Host.Leader)
             {
                 if (s.Host.Formed && world.Armies.Contains(s.Host.Army))
                 {
@@ -135,9 +147,10 @@ namespace MK.Sim.War
             s.Host.War = WarId.None;
             s.Host.Target = CharacterId.None;
             Replenish(world);
-            if (InSeason(world) && s.Host.Formed && world.Armies.Contains(s.Host.Army) && Fx.FromInt(world.Armies.Get(s.Host.Army).Men) >= Atk.HostMinStrength * HostFullMen())
+            bool winter = !InSeason(world) && SpareWinter(world);
+            if ((InSeason(world) || winter) && s.Host.Formed && world.Armies.Contains(s.Host.Army) && Fx.FromInt(world.Armies.Get(s.Host.Army).Men) >= Atk.HostMinStrength * HostFullMen())
             {
-                ChooseHostTarget(world);
+                ChooseHostTarget(world, winter);
             }
         }
 
@@ -162,6 +175,12 @@ namespace MK.Sim.War
                 // A landless leader gathers the host at its last camp.
                 cap = world.Wars.Ext.Attack.Host.Camp;
             }
+
+            FormHostAt(world, leader, cap);
+        }
+
+        private void FormHostAt(World world, CharacterId leader, CountyId cap)
+        {
 
             if (!world.Counties.Contains(cap))
             {
@@ -192,10 +211,29 @@ namespace MK.Sim.War
             }
 
             AttackState s = world.Wars.Ext.Attack;
+            bool cards = _rules.Catalog.Enabled && Atk.HostCards.Count > 0;
+            if (cards)
+            {
+                row.LevyMen = 0;
+                for (int k = 0; k < 6; k++)
+                {
+                    row.SetRegimentMen((RegimentKind)k, 0);
+                }
+
+                row.RecountMen();
+            }
+
             s.Host.Army = world.Armies.Create(row);
             s.Host.Formed = true;
             s.Host.Camp = cap;
-            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Raised, WarId.None, cap, leader, CharacterId.None, Fx.FromInt(row.Men)));
+            if (cards)
+            {
+                AddHostCards(world, s.Host.Army, Atk.HostCards);
+                s.Host.Step = 0;
+                HostSchedule(world);
+            }
+
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Raised, WarId.None, cap, leader, CharacterId.None, Fx.FromInt(world.Armies.Get(s.Host.Army).Men)));
         }
 
         // Between wars the host refills towards its composition (new crews from the north).
@@ -349,7 +387,7 @@ namespace MK.Sim.War
         }
 
         // The prey of the season (16 §2.8.2 [ИГРА]): Σ loot within reach × S_h / (S_h + S_t) × the camps' weight × ±10 %.
-        private void ChooseHostTarget(World world)
+        private void ChooseHostTarget(World world, bool onlySpared)
         {
             AttackState s = world.Wars.Ext.Attack;
             CharacterId leader = s.Host.Leader;
@@ -364,6 +402,11 @@ namespace MK.Sim.War
             {
                 CharacterId t = _leaders[i];
                 if (t == leader || WarQueries.InRealmOf(world, t, leader) || (world.Wars.HasTruce(leader, t, world.Date) && !CampBreaksTruce(world, leader, t)))
+                {
+                    continue;
+                }
+
+                if (onlySpared && !IsSpareRealm(world, t))
                 {
                     continue;
                 }
@@ -396,6 +439,17 @@ namespace MK.Sim.War
                 int theirs = Mobilization.FullStrength(world, Bal, _rules, t);
                 Fx odds = Fx.FromRatio(hostMen, Math.Max(1, hostMen + theirs));
                 Fx weight = NodeWeightOf(world, t, out CountyId camp);
+                if (Spared(world, leader, t))
+                {
+                    // 19 §4.6 «окно цели»: in the Chronicle the spared realm is no prey before its day; in free play it weighs less.
+                    if (world.Wars.ChronicleMode)
+                    {
+                        continue;
+                    }
+
+                    weight *= Atk.HostSpareWeight;
+                }
+
                 Rng rng = Rng.For(world.Seed, StreamHost, world.Date.Days.ToUlong(), t.Packed);
                 Fx jitter = Fx.FromRatio(9, 10) + (rng.NextFx01() * Fx.FromRatio(2, 10));
                 Fx value = loot * odds * weight * jitter;
@@ -488,13 +542,21 @@ namespace MK.Sim.War
         // Forage parties (16 §2.8.3): a share of the host raids the target realm around the camp.
         private void Forage(World world)
         {
-            if (!HostActive(world) || !InSeason(world) || world.Adjacency == null)
+            if (!HostActive(world) || world.Adjacency == null)
             {
                 return;
             }
 
             AttackState s = world.Wars.Ext.Attack;
             WarExtState e = world.Wars.Ext;
+
+            // 19 §4.6: out of season only the first party of a campaign, from the camp (ASC 871 [A]: the jarls rode out from
+            // Reading to Englefield in the winter, four days after the host came).
+            if (!InSeason(world) && (s.Host.Forages != 0 || !s.Host.Formed || !world.Armies.Contains(s.Host.Army) || world.Armies.Get(s.Host.Army).Location != s.Host.Camp))
+            {
+                return;
+            }
+
             if (!s.Host.Formed || !world.Armies.Contains(s.Host.Army))
             {
                 return;
@@ -660,6 +722,14 @@ namespace MK.Sim.War
         private void AttackClean(World world)
         {
             AttackState s = world.Wars.Ext.Attack;
+            for (int i = s.GuardRests.Count - 1; i >= 0; i--)
+            {
+                if (s.GuardRests[i].Until <= world.Date)
+                {
+                    s.GuardRests.RemoveAt(i);
+                }
+            }
+
             for (int i = s.LocalLevies.Count - 1; i >= 0; i--)
             {
                 if (!world.Armies.Contains(s.LocalLevies[i].Army) || !WarQueries.IsLiving(world, s.LocalLevies[i].Owner))

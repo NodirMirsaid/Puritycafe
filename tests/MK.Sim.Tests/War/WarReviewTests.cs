@@ -74,9 +74,12 @@ public class WarReviewTests
     {
         var x = WarWorld.Build();
         WarId war = x.DeclareDeJure();
-        x.Army(x.A, x.A1, 1000);
+        ArmyId mine = x.Army(x.A, x.A1, 1000);
         x.Army(x.B, x.A2, 1000);
         var ai = new ArmyAi(TestPaths.Balance, R);
+
+        // 19 §4.4: the nobles are kept on the army (chosen at the muster); this army is made by hand, so it is given its noble.
+        x.W.Armies.Get(mine).SetNoble(0, x.Knight);
 
         // 1000 levy each (100 power); A's knight: + 12 × 10 = 120. A2 is A's county: no walls for B, plains.
         // R = 220 / 100 = 2,2 → 4,84 / 5,84 = 0,8288.

@@ -9,7 +9,7 @@
   from: "0871-06-01"
   until: "0875-12-31"
   base_county: cty.reading
-  composition: { spearmen: 3, archers: 1, light_cavalry: 1 }
+  composition: { spearmen: 4, archers: 1 }   # 19 §4.2: конница в Британии до 1000 не выдаётся — кони дают «Конный ход» (ASC 866 [A])
   hirers: { cultures: [norse_danish, anglo_saxon], faiths: [norse] }
   leader: null
   region: "Англия, долина Темзы"

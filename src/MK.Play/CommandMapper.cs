@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using MK.Core.Entities;
 using MK.Sim.Commands;
@@ -23,6 +24,7 @@ namespace MK.Play
             "marry", "appoint_council", "set_council_task", "choose_event_option",
             "choose_vow", "abandon_vow", "interact", "start_scheme", "scheme_decision", "secret_decision", "set_guardian",
             "set_education_focus", "use_hook",
+            "assign_commander", "assign_noble", "merge_armies", "split_army", "muster_household",
         };
 
         private static readonly string[] SchemeChoices = { "hasten", "wait", "lie_low", "abandon" };
@@ -84,6 +86,26 @@ namespace MK.Play
 
                 case "disband_army":
                     return new DisbandArmyCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))));
+                case "assign_commander":
+                    return new AssignCommanderCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), Ch(v.Str("character")));
+                case "assign_noble":
+                    // 19 §10.2/§10.6: the slot in JSON counts from 1, as in the army view; the command counts from 0.
+                    return new AssignNobleCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), v.Int("slot", 0) - 1, Ch(v.Str("character")), v.Int("unit", 0));
+                case "merge_armies":
+                    return new MergeArmiesCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), ArmyId.FromPacked(Session.ParseH(v.Str("other"))));
+                case "split_army":
+                    {
+                        var units = new List<int>();
+                        foreach (JsonValue u in v["units"].Items)
+                        {
+                            units.Add((int)u.Number);
+                        }
+
+                        return new SplitArmyCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), units);
+                    }
+
+                case "muster_household":
+                    return new MusterHouseholdCommand(me);
                 case "prepare_claim":
                     {
                         TitleId t = s.Title(v.Str("title"));

@@ -109,6 +109,11 @@ namespace MK.Sim
                 World.Wars.ChronicleMode = life != null && life.Options.Mode == MK.Sim.Life.HistoryMode.Chronicle;
                 Daily.Add(Warfare);
                 LateDaily.Add(Warfare.Cleanup);
+                if (life != null)
+                {
+                    // 19 §4.6: a new game starts with the kings' households and the Great Army on the map.
+                    Warfare.SetupDay0(World);
+                }
             }
 
             // «Вести» of the player (17 §6.2, play/sim-life): monthly checks after the economy, expiry late in the day.

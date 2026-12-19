@@ -43,7 +43,13 @@ namespace MK.Play
     public sealed partial class Session
     {
         /// <summary>Save format version.</summary>
-        public const int SaveVersion = 1;
+        public const int SaveVersion = 2;
+
+        /// <summary>The honest notice shown when a save of older rules is replayed by the new ones (19 §11.2).</summary>
+        public const string OldRulesWarning = "Сохранение сделано до переделки войны: летопись пересчитана по новым правилам, ход событий мог измениться";
+
+        /// <summary>True when the loaded save was made by older rules (save version or hash layout below the current).</summary>
+        public bool LoadedOldRules { get; private set; }
 
         private readonly List<JournalLine> _journal = new List<JournalLine>();
         private readonly Dictionary<string, CountyId> _countyById = new Dictionary<string, CountyId>(StringComparer.Ordinal);
@@ -372,6 +378,7 @@ namespace MK.Play
             }
 
             hashMatches = Hex(s.World.ComputeHash()) == v.Str("hash");
+            s.LoadedOldRules = v.Int("version", 1) < SaveVersion || v.Int("hashLayout", 0) < World.HashLayoutVersion;
             return s;
         }
 

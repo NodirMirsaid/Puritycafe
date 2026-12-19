@@ -27,9 +27,11 @@ namespace MK.Sim
         /// stream layouts: construction (play/sim-build v8, tag 13), attacks (play/sim-attacks v9: raids, local levies, phased
         /// battles, offers, river blocks and the Great Army in <c>WarExtState.Attack</c>, siege stores and breaches in
         /// <c>CountyWarRow</c>) and the «Вести» with the player's line (play/sim-life v8, tag 15). v11 (rp/integ) adds the
-        /// role-play state of rp/sim (tag 16, written only when <see cref="RoleplayEnabled"/>).
+        /// role-play state of rp/sim (tag 16, written only when <see cref="RoleplayEnabled"/>). v12 (19 «Ратный стол»: карты и
+        /// кости) adds the unit cards of armies (<c>WarState.Units</c>), three nobles and the kind flags on every army, the
+        /// step of the schedule of the Great Army's leaders and the resting shires of «Стража края».
         /// </summary>
-        public const int HashLayoutVersion = 11;
+        public const int HashLayoutVersion = 12;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;

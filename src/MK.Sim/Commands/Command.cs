@@ -125,6 +125,21 @@ namespace MK.Sim.Commands
 
         /// <summary>Use a «Узда» or «Услуга» (§7.4).</summary>
         UseHook = 57,
+
+        /// <summary><see cref="AssignCommanderCommand"/> (19 §10.6).</summary>
+        AssignCommander = 43,
+
+        /// <summary><see cref="AssignNobleCommand"/> (19 §10.6).</summary>
+        AssignNoble = 58,
+
+        /// <summary><see cref="MergeArmiesCommand"/> (19 §10.6).</summary>
+        MergeArmies = 59,
+
+        /// <summary><see cref="SplitArmyCommand"/> (19 §10.6).</summary>
+        SplitArmy = 60,
+
+        /// <summary><see cref="MusterHouseholdCommand"/> (19 §10.6).</summary>
+        MusterHousehold = 61,
     }
 
     /// <summary>Outcome of a command.</summary>

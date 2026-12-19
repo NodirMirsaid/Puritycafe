@@ -197,7 +197,12 @@ public class AttackTests
         x.W.Characters.Get(x.A).Flags |= CharacterFlags.Player;
         x.W.Armies.Get(army).Location = x.B1;
         var cmd = new RaiseLocalLevyCommand(x.A, x.A2);
-        Assert.NotNull(cmd.Validate(x.W, TestPaths.Balance)); // not spotted yet
+
+        // Not spotted yet: in peace the command would raise «Стража края» of the shire (19 §10.6), not the levy of the
+        // land against raiders; at war there is no guard and the levy needs a threat.
+        Assert.Null(cmd.Validate(x.W, TestPaths.Balance));
+        x.DeclareDeJure();
+        Assert.NotNull(cmd.Validate(x.W, TestPaths.Balance));
         PastRumor(x);
         Logic(x).RaidDaily(x.W);
         Assert.Equal(AlertStage.Spotted, Raid(x).Stage);
@@ -210,7 +215,7 @@ public class AttackTests
         Assert.Single(x.W.Wars.Ext.Attack.LocalLevies);
         ArmyId levy = x.W.Wars.Ext.Attack.LocalLevies[0].Army;
         Assert.Equal(x.A2, x.W.Armies.Get(levy).Location);
-        Assert.Equal(expected, x.W.Armies.Get(levy).Men);
+        Assert.Equal(expected, x.W.Armies.Get(levy).Men + ArmyUnits.PendingMen(x.W, levy, -1));
         Assert.True(x.W.Wars.Ext.IsAutonomous(levy));
         Assert.Equal(1, Count(x, WarEventKind.LocalLevyRaised));
         Assert.NotNull(cmd.Validate(x.W, TestPaths.Balance));

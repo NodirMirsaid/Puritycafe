@@ -93,7 +93,18 @@ namespace MK.Sim.War
 
             if (!RaidThreatens(world, author))
             {
-                return "no raiders threaten the realm";
+                // 19 §10.6: in peace the command raises «Стража края» of the county — the thegns and fyrd of one shire.
+                if (!_rules.Catalog.Enabled || world.Wars.IsAtWar(author))
+                {
+                    return "no raiders threaten the realm";
+                }
+
+                if (GuardResting(world, author, county))
+                {
+                    return "the shire is resting";
+                }
+
+                return GuardMen(world, author, county) <= 0 ? "no men to raise" : null;
             }
 
             return LocalLevyMen(world, author, county, out _) <= 0 ? "no men to raise" : null;
@@ -114,9 +125,35 @@ namespace MK.Sim.War
             return false;
         }
 
+        private bool GuardResting(World world, CharacterId author, CountyId county)
+        {
+            List<GuardRestRow> rest = world.Wars.Ext.Attack.GuardRests;
+            for (int i = 0; i < rest.Count; i++)
+            {
+                if (rest[i].Owner == author && rest[i].County == county && rest[i].Until > world.Date)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // The guard of one shire: the levy of the county, within the levy at home.
+        private int GuardMen(World world, CharacterId author, CountyId county)
+        {
+            int men = WarMath.CountyLevy(world, Bal, _rules, county).FloorToInt();
+            return Math.Max(0, Math.Min(men, Mobilization.AvailableLevy(world, Bal, _rules, author)));
+        }
+
         /// <summary>Raises a local levy that passed <see cref="CheckLocalLevy"/>.</summary>
         public ArmyId RaiseLocalLevy(World world, CharacterId author, CountyId county)
         {
+            if (_rules.Catalog.Enabled)
+            {
+                return RaiseLocalCards(world, author, county);
+            }
+
             int men = LocalLevyMen(world, author, county, out int days);
             var row = new ArmyRow
             {
@@ -133,6 +170,78 @@ namespace MK.Sim.War
             row.RecountMen();
             ArmyId id = world.Armies.Create(row);
             world.Wars.Ext.Attack.LocalLevies.Add(new LocalLevyRow(id, author, county, world.Date.AddDays(days + Atk.LevyTermDays)));
+            Mobilization.SyncRaisedLevy(world, author);
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.LocalLevyRaised, WarId.None, county, author, CharacterId.None, Fx.FromInt(men)));
+            return id;
+        }
+
+        // 19 §4.2–4.3, §10.6: the local levy as cards — «Весь край» of each shire against raiders (30 days, own land only),
+        // or «Стража края» in peace (thegns and fyrd of the county, 60 days, then the shire rests 180 days).
+        private ArmyId RaiseLocalCards(World world, CharacterId author, CountyId county)
+        {
+            UnitCatalog cat = _rules.Catalog;
+            bool guard = !RaidThreatens(world, author);
+            int culture = world.Characters.Contains(author) ? world.Characters.Get(author).Culture : 0;
+            UnitSetDef set = cat.SetOf(culture) ?? cat.Sets[0];
+            int days;
+            int men;
+            if (guard)
+            {
+                days = cat.ReadyDaysMin;
+                men = GuardMen(world, author, county);
+            }
+            else
+            {
+                men = LocalLevyMen(world, author, county, out days);
+            }
+
+            var row = new ArmyRow
+            {
+                Owner = author,
+                Location = county,
+                State = ArmyState.Mustering,
+                Supply = Fx16.One,
+                ArrivedOn = world.Date,
+                ReadyOn = world.Date.AddDays(days),
+                BusyUntil = world.Date,
+                WaypointIndex = 4,
+                Flags = guard ? ArmyFlags.Guard : ArmyFlags.None,
+            };
+            ArmyId id = world.Armies.Create(row);
+            GameDate ready = world.Date.AddDays(days);
+            if (guard)
+            {
+                int thegns = (Fx.FromInt(men) * cat.ThegnShare).FloorToInt();
+                ArmyUnits.Add(world, _rules, id, set.Role[UnitCatalog.Thegns], UnitClass.Levy, thegns, county, CharacterId.None, ready, UnitFlags.None);
+                ArmyUnits.Add(world, _rules, id, set.Role[UnitCatalog.Fyrd], UnitClass.Levy, men - thegns, county, CharacterId.None, ready, UnitFlags.None);
+            }
+            else
+            {
+                // _levyCounties holds the shires of LocalLevyMen: each gives its «Весь край» card by its levy.
+                Fx all = Fx.Zero;
+                for (int i = 0; i < _levyCounties.Count; i++)
+                {
+                    all += WarMath.CountyLevy(world, Bal, _rules, _levyCounties[i]);
+                }
+
+                int given = 0;
+                for (int i = 0; i < _levyCounties.Count; i++)
+                {
+                    int part = i == _levyCounties.Count - 1 || all <= Fx.Zero ? men - given
+                        : (Fx.FromInt(men) * WarMath.CountyLevy(world, Bal, _rules, _levyCounties[i]) / all).FloorToInt();
+                    part = Math.Max(0, Math.Min(part, men - given));
+                    given += part;
+                    ArmyUnits.Add(world, _rules, id, set.Role[UnitCatalog.LandFyrd], UnitClass.Levy, part, _levyCounties[i], CharacterId.None, ready, UnitFlags.None);
+                }
+            }
+
+            int term = guard ? cat.GuardDays : Atk.LevyTermDays;
+            world.Wars.Ext.Attack.LocalLevies.Add(new LocalLevyRow(id, author, county, world.Date.AddDays(days + term)));
+            if (guard)
+            {
+                world.Wars.Ext.Attack.GuardRests.Add(new GuardRestRow(county, author, world.Date.AddDays(days + term + cat.GuardRestDays)));
+            }
+
             Mobilization.SyncRaisedLevy(world, author);
             world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.LocalLevyRaised, WarId.None, county, author, CharacterId.None, Fx.FromInt(men)));
             return id;
@@ -184,7 +293,7 @@ namespace MK.Sim.War
                     continue;
                 }
 
-                bool threat = RaidThreatens(world, l.Owner);
+                bool threat = RaidThreatens(world, l.Owner) || (a.Flags & ArmyFlags.Guard) != 0;
                 if (world.Date >= l.Until || !threat)
                 {
                     Mobilization.Disband(world, l.Army);

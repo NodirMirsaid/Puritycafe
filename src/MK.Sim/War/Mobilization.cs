@@ -92,7 +92,7 @@ namespace MK.Sim.War
                 ref ArmyRow row = ref world.Armies.Get(a);
                 if (row.Owner == ruler && !world.Wars.Ext.IsSpecialArmy(a))
                 {
-                    men += row.GetRegimentMen(kind);
+                    men += row.GetRegimentMen(kind) + ArmyUnits.PendingMen(world, a, UnitClass.Of(kind));
                 }
             }
 
@@ -200,6 +200,12 @@ namespace MK.Sim.War
 
             var men = new Fx[points.Count];
             var farthest = new Fx[points.Count];
+            var parts = new List<MusterPart>[points.Count];
+            for (int p = 0; p < points.Count; p++)
+            {
+                parts[p] = new List<MusterPart>();
+            }
+
             for (int i = 0; i < direct.Count; i++)
             {
                 int best = 0;
@@ -214,18 +220,28 @@ namespace MK.Sim.War
                 men[best] += levyOf[i] * share;
                 Fx d = dist[best][i] == Fx.MaxValue ? Fx.Zero : dist[best][i];
                 farthest[best] = Fx.Max(farthest[best], d);
+                parts[best].Add(new MusterPart(direct[i], levyOf[i] * share, d, CharacterId.None));
             }
 
             // Vassals' share and abstract holdings gather at the capital.
             pf.Run(world.Adjacency, rules.Travel, capital);
             Fx rate = rules.VassalLevyShare[(int)ruRow.TaxLevel];
+            Fx abstractMen = Fx.Zero;
+            Fx abstractDays = Fx.Zero;
             foreach (CountyId c in domain)
             {
                 if (world.Counties.Get(c).Tenure == CountyTenure.Abstract)
                 {
                     men[0] += WarMath.CountyLevy(world, balance, rules, c) * rate * share;
                     farthest[0] = Fx.Max(farthest[0], pf.Reachable(c) ? pf.Distance(c) : Fx.Zero);
+                    abstractMen += WarMath.CountyLevy(world, balance, rules, c) * rate * share;
+                    abstractDays = Fx.Max(abstractDays, pf.Reachable(c) ? pf.Distance(c) : Fx.Zero);
                 }
+            }
+
+            if (abstractMen > Fx.Zero)
+            {
+                parts[0].Add(new MusterPart(CountyId.None, abstractMen, abstractDays, CharacterId.None));
             }
 
             ReadOnlySpan<CharacterId> vassals = world.Indexes.VassalsOf(world, ruler);
@@ -241,15 +257,24 @@ namespace MK.Sim.War
                 {
                     men[0] += v * rate * share;
                     CountyId vc = WarQueries.Capital(world, vassals[i]);
+                    Fx vd = Fx.Zero;
                     if (world.Counties.Contains(vc) && pf.Reachable(vc))
                     {
                         farthest[0] = Fx.Max(farthest[0], pf.Distance(vc));
+                        vd = pf.Distance(vc);
                     }
+
+                    parts[0].Add(new MusterPart(world.Counties.Contains(vc) ? vc : CountyId.None, v * rate * share, vd, vassals[i]));
                 }
             }
 
             var commanders = new List<CharacterId>();
             CommanderCandidates(world, rules, ruler, commanders);
+            if (rules.Catalog.Enabled)
+            {
+                return RaiseCards(world, balance, rules, ruler, points, parts, commanders);
+            }
+
             int formed = 0;
             for (int p = 0; p < points.Count; p++)
             {
@@ -304,8 +329,13 @@ namespace MK.Sim.War
             }
 
             ArmyRow a = world.Armies.Get(army);
+            List<CharacterId> carried = ArmyUnits.PeopleScratch;
+            ArmyUnits.Carried(world, army, carried);
+            int pending = ArmyUnits.PendingMen(world, army, -1);
+            ArmyUnits.Delete(world, army);
             world.Armies.Delete(army);
-            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Disbanded, WarId.None, a.Location, a.Owner, CharacterId.None, a.Men));
+            SendHome(world, carried);
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Disbanded, WarId.None, a.Location, a.Owner, CharacterId.None, a.Men + pending));
             if (world.Characters.Contains(a.Owner))
             {
                 SyncRaisedLevy(world, a.Owner);
@@ -331,11 +361,73 @@ namespace MK.Sim.War
                 ref ArmyRow a = ref world.Armies.Get(id);
                 if (a.Owner == ruler)
                 {
-                    levy += a.LevyMen;
+                    levy += a.LevyMen + ArmyUnits.PendingMen(world, id, UnitClass.Levy);
                 }
             }
 
             world.Rulers.Get(ruler).RaisedLevy = levy;
+        }
+
+        /// <summary>«Выступить можно»: share of the men of the cards that must have come before a mustering army marches (19 §4.5).</summary>
+        public static Fx MarchShare => Fx.FromRatio(3, 10);
+
+        /// <summary>
+        /// Slots of nobles (знать) of an army (19 §4.1): a king or the Great Army 3, an ealdorman, a jarl and the rest 2
+        /// (<c>units.yaml nobles</c>).
+        /// </summary>
+        public static int NobleSlots(World world, CharacterId owner, ArmyId army) => NobleSlots(world, UnitCatalog.Empty, owner, army);
+
+        /// <summary>Slots of nobles with the numbers of a catalogue.</summary>
+        public static int NobleSlots(World world, UnitCatalog cat, CharacterId owner, ArmyId army)
+        {
+            if (world is null || cat is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(cat));
+            }
+
+            int king = Math.Min(3, Math.Max(0, cat.NobleSlotsKing));
+            int other = Math.Min(3, Math.Max(0, cat.NobleSlotsOther));
+            if (!army.IsNone && world.Wars.Ext.Attack.Host.Formed && world.Wars.Ext.Attack.Host.Army == army)
+            {
+                return king;
+            }
+
+            return world.Characters.Contains(owner) && world.TopTier(owner) >= TitleTier.Kingdom ? king : other;
+        }
+
+        /// <summary>Sends the named men of a disbanded or destroyed army back to their court (19 §4.4).</summary>
+        public static void SendHome(World world, List<CharacterId> people)
+        {
+            if (world is null || people is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(people));
+            }
+
+            foreach (CharacterId id in people)
+            {
+                if (!world.Characters.Contains(id))
+                {
+                    continue;
+                }
+
+                ref CharacterRow c = ref world.Characters.Get(id);
+                if (c.Location.IsNone)
+                {
+                    continue;
+                }
+
+                CharacterId lord = !c.Court.IsNone ? c.Court : id;
+                CountyId home = WarQueries.Capital(world, lord);
+                if (!world.Counties.Contains(home))
+                {
+                    home = WarQueries.Capital(world, id);
+                }
+
+                if (world.Counties.Contains(home))
+                {
+                    c.Location = home;
+                }
+            }
         }
 
         /// <summary>
@@ -424,6 +516,520 @@ namespace MK.Sim.War
             if (into.Count > slots)
             {
                 into.RemoveRange(slots, into.Count - slots);
+            }
+        }
+
+        // A contingent of a muster (19 §4.5): the levy of a county (or of the abstract holdings, or of a vassal) and its road.
+        private readonly struct MusterPart
+        {
+            public MusterPart(CountyId origin, Fx men, Fx days, CharacterId vassal)
+            {
+                Origin = origin;
+                Men = men;
+                Days = days;
+                Vassal = vassal;
+            }
+
+            public CountyId Origin { get; }
+
+            public Fx Men { get; }
+
+            public Fx Days { get; }
+
+            public CharacterId Vassal { get; }
+        }
+
+        // «Созвать знамёна» as cards (19 §4.3, §4.5): each county gives 1–3 cards by its holdings, each card comes on its own
+        // day (today + 7…40 by the road); vassals give a card led by the vassal; the men-at-arms go to the first army.
+        private static int RaiseCards(World world, BalanceTables balance, WarRules rules, CharacterId ruler, List<CountyId> points, List<MusterPart>[] parts, List<CharacterId> commanders)
+        {
+            UnitCatalog cat = rules.Catalog;
+            int culture = world.Characters.Contains(ruler) ? world.Characters.Get(ruler).Culture : 0;
+            UnitSetDef set = cat.SetOf(culture) ?? cat.Sets[0];
+            var nobles = new List<CharacterId>();
+            Knights(world, rules, ruler, nobles);
+            for (int i = nobles.Count - 1; i >= 0; i--)
+            {
+                if (IsNoble(world, nobles[i]))
+                {
+                    nobles.RemoveAt(i);
+                }
+            }
+
+            // The commanders of the points are chosen first (best martial); the nobles are the best of the rest.
+            for (int p = 0; p < points.Count && p < commanders.Count; p++)
+            {
+                nobles.Remove(commanders[p]);
+            }
+
+            int formed = 0;
+            int nextCommander = 0;
+            for (int p = 0; p < points.Count; p++)
+            {
+                int planned = 0;
+                foreach (MusterPart part in parts[p])
+                {
+                    planned += part.Men.FloorToInt();
+                }
+
+                var free = new int[6];
+                if (p == 0)
+                {
+                    for (int k = 0; k < 6; k++)
+                    {
+                        free[k] = Math.Max(0, MenAtArmsAvailable(rules, world.Rulers.Get(ruler), (RegimentKind)k) - MenAtArmsInField(world, ruler, (RegimentKind)k));
+                        planned += free[k];
+                    }
+                }
+
+                if (planned <= 0)
+                {
+                    continue;
+                }
+
+                var row = new ArmyRow
+                {
+                    Owner = ruler,
+                    Location = points[p],
+                    State = ArmyState.Mustering,
+                    Supply = Fx16.One,
+                    ArrivedOn = world.Date,
+                    ReadyOn = world.Date,
+                    BusyUntil = world.Date,
+                    WaypointIndex = 4,
+                };
+                while (nextCommander < commanders.Count && IsNoble(world, commanders[nextCommander]))
+                {
+                    nextCommander++;
+                }
+
+                if (nextCommander < commanders.Count)
+                {
+                    row.Commander = commanders[nextCommander++];
+                }
+
+                ArmyId army = world.Armies.Create(row);
+                CharacterId bishop = CharacterId.None;
+                foreach (MusterPart part in parts[p])
+                {
+                    CharacterId b = AddCountyCards(world, balance, rules, set, ruler, army, part);
+                    if (bishop.IsNone)
+                    {
+                        bishop = b;
+                    }
+                }
+
+                for (int k = 0; k < 6; k++)
+                {
+                    if (free[k] > 0)
+                    {
+                        int pool = UnitClass.Of((RegimentKind)k);
+                        int kind = ArmyUnits.DefaultKind(world, rules, army, pool);
+                        ArmyUnits.Add(world, rules, army, kind, pool, free[k], CountyId.None, CharacterId.None, world.Date, UnitFlags.None);
+                    }
+                }
+
+                if (p == 0)
+                {
+                    // 19 §4.5: the household standing at the capital joins the first army (men-at-arms go to the first army).
+                    ArmyId household = HouseholdAt(world, ruler, points[0]);
+                    if (!household.IsNone)
+                    {
+                        MergeInto(world, rules, army, household);
+                    }
+                }
+
+                ref ArmyRow a = ref world.Armies.Get(army);
+                a.ReadyOn = ArmyUnits.LastReady(world, army);
+                int slots = NobleSlots(world, cat, ruler, army);
+                int n = 0;
+                while (n < slots && !a.GetNoble(n).IsNone)
+                {
+                    n++;
+                }
+
+                if (!bishop.IsNone && n < slots && !IsNoble(world, bishop))
+                {
+                    a.SetNoble(n++, bishop);
+                    nobles.Remove(bishop);
+                }
+
+                while (n < slots && nobles.Count > 0)
+                {
+                    if (!a.Carries(nobles[0]) && !IsNoble(world, nobles[0]))
+                    {
+                        a.SetNoble(n++, nobles[0]);
+                    }
+
+                    nobles.RemoveAt(0);
+                }
+
+                int total = a.Men + ArmyUnits.PendingMen(world, army, -1);
+                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Raised, WarId.None, points[p], ruler, a.Commander, total));
+                PlacePeople(world, army);
+                formed++;
+            }
+
+            SyncRaisedLevy(world, ruler);
+            return formed;
+        }
+
+        // The cards of one contingent; returns the bishop who leads the church card (none).
+        private static CharacterId AddCountyCards(World world, BalanceTables balance, WarRules rules, UnitSetDef set, CharacterId ruler, ArmyId army, in MusterPart part)
+        {
+            UnitCatalog cat = rules.Catalog;
+            int menAll = part.Men.FloorToInt();
+            if (menAll <= 0)
+            {
+                return CharacterId.None;
+            }
+
+            int days = Math.Max(cat.ReadyDaysMin, Math.Min(cat.ReadyDaysMax, cat.ReadyDaysMin + part.Days.CeilToInt()));
+            GameDate ready = world.Date.AddDays(days);
+            if (!part.Vassal.IsNone)
+            {
+                ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Fyrd], UnitClass.Levy, menAll, part.Origin, part.Vassal, ready, UnitFlags.FromVassal);
+                return CharacterId.None;
+            }
+
+            if (part.Origin.IsNone)
+            {
+                ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Fyrd], UnitClass.Levy, menAll, CountyId.None, CharacterId.None, ready, UnitFlags.None);
+                return CharacterId.None;
+            }
+
+            HoldingShares(world, balance, part.Origin, out Fx castle, out Fx town, out Fx temple);
+            int townMen = (Fx.FromInt(menAll) * town).FloorToInt();
+            int templeMen = (Fx.FromInt(menAll) * temple).FloorToInt();
+            int castleMen = menAll - townMen - templeMen;
+            int thegns = (Fx.FromInt(castleMen) * cat.ThegnShare).FloorToInt();
+            CharacterId lead = CardLeader(world, rules, ruler, part.Origin, false);
+            CharacterId bishop = templeMen > 0 ? CardLeader(world, rules, ruler, part.Origin, true) : CharacterId.None;
+            ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Thegns], UnitClass.Levy, thegns, part.Origin, lead, ready, UnitFlags.None);
+            ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Fyrd], UnitClass.Levy, castleMen - thegns, part.Origin, lead, ready, UnitFlags.None);
+            ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Town], UnitClass.Levy, townMen, part.Origin, CharacterId.None, ready, UnitFlags.None);
+            ArmyUnits.Add(world, rules, army, set.Role[UnitCatalog.Church], UnitClass.Levy, templeMen, part.Origin, bishop, ready, UnitFlags.None);
+            _ = castle;
+            return bishop;
+        }
+
+        // Shares of the levy of a county by its holdings (castle — also hillforts and camps; town; temple), of the base levy.
+        private static void HoldingShares(World world, BalanceTables balance, CountyId county, out Fx castle, out Fx town, out Fx temple)
+        {
+            ref CountyRow c = ref world.Counties.Get(county);
+            Fx all = Fx.Zero;
+            Fx t = Fx.Zero;
+            Fx m = Fx.Zero;
+            for (int s = 0; s < CountyRow.HoldingSlots; s++)
+            {
+                HoldingId h = c.GetHolding(s);
+                if (!world.Holdings.Contains(h))
+                {
+                    continue;
+                }
+
+                HoldingKind kind = world.Holdings.Get(h).Kind;
+                if (kind == HoldingKind.Empty)
+                {
+                    continue;
+                }
+
+                Fx levy = balance.Holding(kind).Levy;
+                all += levy;
+                if (kind == HoldingKind.Town)
+                {
+                    t += levy;
+                }
+                else if (kind == HoldingKind.Temple)
+                {
+                    m += levy;
+                }
+            }
+
+            if (all <= Fx.Zero)
+            {
+                castle = Fx.One;
+                town = Fx.Zero;
+                temple = Fx.Zero;
+                return;
+            }
+
+            town = t / all;
+            temple = m / all;
+            castle = Fx.One - town - temple;
+        }
+
+        // The leader of a card of a county (19 §4.3.4): the best by martial of the ruler's men whose place is the county —
+        // an adult man of the court or a vassal, fit for war, not commanding; a clergyman for the church card.
+        private static CharacterId CardLeader(World world, WarRules rules, CharacterId ruler, CountyId county, bool clergy)
+        {
+            CharacterId best = CharacterId.None;
+            int bestMartial = int.MinValue;
+            foreach (CharacterId id in world.Characters)
+            {
+                ref CharacterRow c = ref world.Characters.Get(id);
+                if (c.Location != county || id == ruler || c.IsFemale || (c.Court != ruler && c.Liege != ruler))
+                {
+                    continue;
+                }
+
+                bool isClergy = (c.Flags & CharacterFlags.Clergy) != 0;
+                if (isClergy != clergy || !WarQueries.IsFitForWar(world, id, rules.CommanderMinAge) || IsCommanding(world, id)
+                    || IsNoble(world, id) || LeadsCard(world, id))
+                {
+                    continue; // 19 §4.4: one man stands with one army — a noble or the leader of a card elsewhere is taken
+                }
+
+                if (c.Martial > bestMartial || (c.Martial == bestMartial && id.Index < best.Index))
+                {
+                    best = id;
+                    bestMartial = c.Martial;
+                }
+            }
+
+            return best;
+        }
+
+        // True when a card of any army is led by the man.
+        private static bool LeadsCard(World world, CharacterId id)
+        {
+            List<ArmyUnitRow> u = world.Wars.Units;
+            for (int i = 0; i < u.Count; i++)
+            {
+                if (u[i].Leader == id)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Merges army <paramref name="other"/> into <paramref name="keep"/> (19 §4.1 <c>Merge</c>; AI, «Подмога», command 59):
+        /// the cards fold, the better commander by martial leads, the nobles fill the free slots (the rest go home with the
+        /// army's household flags kept by <paramref name="keep"/>), and <paramref name="other"/> is removed.
+        /// </summary>
+        public static void MergeInto(World world, WarRules rules, ArmyId keep, ArmyId other)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            if (keep == other || !world.Armies.Contains(keep) || !world.Armies.Contains(other))
+            {
+                return;
+            }
+
+            ArmyRow o = world.Armies.Get(other);
+            ArmyUnits.Merge(world, rules, keep, other);
+            ref ArmyRow k = ref world.Armies.Get(keep);
+            if (!rules.Catalog.Enabled)
+            {
+                k.LevyMen += o.LevyMen;
+                for (int t = 0; t < UnitClass.Count - 1; t++)
+                {
+                    k.SetRegimentMen((RegimentKind)t, k.GetRegimentMen((RegimentKind)t) + o.GetRegimentMen((RegimentKind)t));
+                }
+
+                k.RecountMen();
+            }
+
+            List<CharacterId> home = HomeScratch;
+            home.Clear();
+            CharacterId spare = CharacterId.None;
+            if (!WarQueries.IsFitForWar(world, k.Commander, 0)
+                || (WarQueries.IsFitForWar(world, o.Commander, 0) && world.Characters.Get(o.Commander).Martial > world.Characters.Get(k.Commander).Martial))
+            {
+                spare = k.Commander;
+                k.Commander = o.Commander;
+            }
+            else
+            {
+                spare = o.Commander;
+            }
+
+            int slots = NobleSlots(world, rules.Catalog, k.Owner, keep);
+            for (int ci = 0; ci < 4; ci++)
+            {
+                CharacterId c = ci < 3 ? o.GetNoble(ci) : spare;
+                if (c.IsNone || k.Carries(c))
+                {
+                    continue;
+                }
+
+                bool placed = false;
+                for (int i = 0; i < slots && i < 3; i++)
+                {
+                    if (k.GetNoble(i).IsNone)
+                    {
+                        k.SetNoble(i, c);
+                        placed = true;
+                        break;
+                    }
+                }
+
+                if (!placed)
+                {
+                    home.Add(c);
+                }
+            }
+
+            if (k.ReadyOn < o.ReadyOn && k.State == ArmyState.Mustering)
+            {
+                k.ReadyOn = o.ReadyOn;
+            }
+
+            CharacterId owner = k.Owner;
+            world.Armies.Delete(other);
+            SendHome(world, home);
+            PlacePeople(world, keep);
+            SyncRaisedLevy(world, owner);
+        }
+
+        [ThreadStatic]
+        private static List<CharacterId>? _home;
+
+        private static List<CharacterId> HomeScratch => _home ??= new List<CharacterId>();
+
+        /// <summary>The standing household (двор) of <paramref name="ruler"/> at <paramref name="county"/>, free to join a muster; none.</summary>
+        public static ArmyId HouseholdAt(World world, CharacterId ruler, CountyId county)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            foreach (ArmyId id in world.Armies)
+            {
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (a.Owner == ruler && (a.Flags & ArmyFlags.Household) != 0 && a.Location == county && a.NextCounty.IsNone
+                    && a.State != ArmyState.Fighting && a.State != ArmyState.Retreating)
+                {
+                    return id;
+                }
+            }
+
+            return ArmyId.None;
+        }
+
+        /// <summary>
+        /// Forms the household of <paramref name="ruler"/> at his capital (19 §4.6, command 61): the free men-at-arms as cards
+        /// (the first spear or heavy kind is the court, <c>u.hired</c>), standing, flagged <see cref="ArmyFlags.Household"/>.
+        /// Returns the army (none when there is nobody to muster).
+        /// </summary>
+        public static ArmyId MusterHousehold(World world, WarRules rules, CharacterId ruler)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            CountyId cap = WarQueries.Capital(world, ruler);
+            if (!world.Counties.Contains(cap) || !world.Rulers.Contains(ruler))
+            {
+                return ArmyId.None;
+            }
+
+            var free = new int[6];
+            int total = 0;
+            for (int k = 0; k < 6; k++)
+            {
+                free[k] = Math.Max(0, MenAtArmsAvailable(rules, world.Rulers.Get(ruler), (RegimentKind)k) - MenAtArmsInField(world, ruler, (RegimentKind)k));
+                total += free[k];
+            }
+
+            if (total <= 0)
+            {
+                return ArmyId.None;
+            }
+
+            var row = new ArmyRow
+            {
+                Owner = ruler,
+                Commander = WarQueries.IsFitForWar(world, ruler, rules.CommanderMinAge) && !IsCommanding(world, ruler) ? ruler : CharacterId.None,
+                Location = cap,
+                State = ArmyState.Idle,
+                Supply = Fx16.One,
+                ArrivedOn = world.Date,
+                ReadyOn = world.Date,
+                BusyUntil = world.Date,
+                WaypointIndex = 4,
+                Flags = ArmyFlags.Household,
+            };
+            ArmyId army = world.Armies.Create(row);
+            for (int k = 0; k < 6; k++)
+            {
+                if (free[k] > 0)
+                {
+                    int pool = UnitClass.Of((RegimentKind)k);
+                    ArmyUnits.Add(world, rules, army, ArmyUnits.DefaultKind(world, rules, army, pool), pool, free[k], cap, ruler, world.Date, UnitFlags.None);
+                }
+            }
+
+            // The heir rides with the king («вторая персона», secundarius: Asser 29, 38).
+            CharacterId heir = MK.Sim.Life.Succession.Preview(world, ruler).Main;
+            ref ArmyRow a = ref world.Armies.Get(army);
+            if (!heir.IsNone && heir != a.Commander && WarQueries.IsFitForWar(world, heir, rules.KnightMinAge) && !world.Characters.Get(heir).IsFemale && !IsNoble(world, heir))
+            {
+                a.SetNoble(0, heir);
+            }
+
+            PlacePeople(world, army);
+            SyncRaisedLevy(world, ruler);
+            return army;
+        }
+
+        /// <summary>True when <paramref name="id"/> is among the nobles (знать) of an army.</summary>
+        public static bool IsNoble(World world, CharacterId id)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (id.IsNone)
+            {
+                return false;
+            }
+
+            foreach (ArmyId a in world.Armies)
+            {
+                if (world.Armies.Get(a).Carries(id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Puts the named men of an army where the army stands (19 §4.4): commander, nobles, leaders of the cards that came.
+        /// The leader of a card still on the road stays at home.
+        /// </summary>
+        public static void PlacePeople(World world, ArmyId army)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (!world.Armies.Contains(army))
+            {
+                return;
+            }
+
+            CountyId at = world.Armies.Get(army).Location;
+            List<CharacterId> people = ArmyUnits.PeopleScratch;
+            ArmyUnits.Carried(world, army, people);
+            foreach (CharacterId id in people)
+            {
+                if (world.Characters.Contains(id) && WarQueries.IsLiving(world, id))
+                {
+                    world.Characters.Get(id).Location = at;
+                }
             }
         }
 
