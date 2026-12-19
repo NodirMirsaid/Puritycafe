@@ -1,0 +1,239 @@
+using System.Collections.Generic;
+using System;
+using MK.Core.Entities;
+using MK.Sim.Commands;
+using MK.Sim.State;
+using MK.Sim.War;
+
+namespace MK.Play
+{
+    /// <summary>
+    /// JSON → engine command (17 §9.2 Submit), an explicit switch over the command kinds (no reflection). The author is
+    /// always the player's current character. Construction, council, marriage and event choices (16 §1, 17 §6.1) are
+    /// added here by name when their commands exist in the core.
+    /// </summary>
+    internal static class CommandMapper
+    {
+        /// <summary>Kinds the shell can send today.</summary>
+        public static readonly string[] Kinds =
+        {
+            "set_tax_level", "grant_title", "declare_war", "raise_army", "move_army", "siege_decision", "offer_peace", "disband_army",
+            "prepare_claim", "propose_alliance", "hire_mercenary", "start_raid", "pay_danegeld",
+            "start_construction", "cancel_construction", "found_holding", "set_burh_hides", "plan_construction", "set_build_automation",
+            "raise_local_levy", "respond_peace", "block_river", "battle_card", "set_auto_battle", "set_card_battles", "prisoner_decision", "set_raid_intent",
+            "marry", "appoint_council", "set_council_task", "choose_event_option",
+            "choose_vow", "abandon_vow", "interact", "start_scheme", "scheme_decision", "secret_decision", "set_guardian",
+            "set_education_focus", "use_hook",
+            "assign_commander", "assign_noble", "merge_armies", "split_army", "muster_household",
+        };
+
+        private static readonly string[] SchemeChoices = { "hasten", "wait", "lie_low", "abandon" };
+        private static readonly string[] SecretChoices = { "hold", "reveal", "keep" };
+
+        public static Command? Map(Session s, JsonValue v, out string? error)
+        {
+            error = null;
+            CharacterId me = s.Player;
+            string kind = v.Str("kind") ?? string.Empty;
+            switch (kind)
+            {
+                case "set_tax_level":
+                    return Enum(v.Str("level"), out VassalContract level, ref error) ? new SetTaxLevelCommand(me, level) : null;
+                case "grant_title":
+                    {
+                        TitleId t = s.Title(v.Str("title"));
+                        CharacterId to = Ch(v.Str("recipient"));
+                        return t.IsNone || to.IsNone ? Fail(ref error, "title or recipient") : new GrantTitleCommand(me, t, to);
+                    }
+
+                case "declare_war":
+                    {
+                        if (!Enum(v.Str("cb"), out CasusBelli cb, ref error))
+                        {
+                            return null;
+                        }
+
+                        TitleId t = s.Title(v.Str("target"));
+                        return t.IsNone && cb != CasusBelli.Retaliation ? Fail(ref error, "target") : new DeclareWarCommand(me, cb, t);
+                    }
+
+                case "raise_army":
+                    return new RaiseArmyCommand(me);
+                case "move_army":
+                    {
+                        ArmyId army = ArmyId.FromPacked(Session.ParseH(v.Str("army")));
+                        if (!Enum(v.Str("order") ?? "Move", out ArmyOrder order, ref error))
+                        {
+                            return null;
+                        }
+
+                        CountyId county = s.County(v.Str("county"));
+                        ArmyId target = ArmyId.FromPacked(Session.ParseH(v.Str("target")));
+                        return new MoveArmyCommand(me, army, order, county, target);
+                    }
+
+                case "siege_decision":
+                    {
+                        CountyId county = s.County(v.Str("county"));
+                        return Enum(v.Str("choice"), out SiegeChoice choice, ref error) && !county.IsNone ? new SiegeDecisionCommand(me, county, choice) : Fail(ref error, "county or choice");
+                    }
+
+                case "offer_peace":
+                    {
+                        WarId war = WarId.FromPacked(Session.ParseH(v.Str("war")));
+                        return Enum(v.Str("peace"), out PeaceKind peace, ref error) ? new OfferPeaceCommand(me, war, peace) : null;
+                    }
+
+                case "disband_army":
+                    return new DisbandArmyCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))));
+                case "assign_commander":
+                    return new AssignCommanderCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), Ch(v.Str("character")));
+                case "assign_noble":
+                    // 19 §10.2/§10.6: the slot in JSON counts from 1, as in the army view; the command counts from 0.
+                    return new AssignNobleCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), v.Int("slot", 0) - 1, Ch(v.Str("character")), v.Int("unit", 0));
+                case "merge_armies":
+                    return new MergeArmiesCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), ArmyId.FromPacked(Session.ParseH(v.Str("other"))));
+                case "split_army":
+                    {
+                        var units = new List<int>();
+                        foreach (JsonValue u in v["units"].Items)
+                        {
+                            units.Add((int)u.Number);
+                        }
+
+                        return new SplitArmyCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), units);
+                    }
+
+                case "muster_household":
+                    return new MusterHouseholdCommand(me);
+                case "prepare_claim":
+                    {
+                        TitleId t = s.Title(v.Str("title"));
+                        return t.IsNone ? Fail(ref error, "title") : new PrepareClaimCommand(me, t);
+                    }
+
+                case "propose_alliance":
+                    return new ProposeAllianceCommand(me, Ch(v.Str("partner")));
+                case "hire_mercenary":
+                    return new HireMercenaryCommand(me, v.Int("company"));
+                case "start_raid":
+                    {
+                        CountyId c = s.County(v.Str("county"));
+                        return c.IsNone ? Fail(ref error, "county") : new StartRaidCommand(me, c);
+                    }
+
+                case "pay_danegeld":
+                    return new PayDanegeldCommand(me, Ch(v.Str("raider")));
+                case "start_construction":
+                    return new StartConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"));
+                case "cancel_construction":
+                    return new CancelConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"));
+                case "found_holding":
+                    {
+                        CountyId c = s.County(v.Str("county"));
+                        return c.IsNone || !Enum(v.Str("type"), out HoldingKind hk, ref error) ? Fail(ref error, "county or type") : new FoundHoldingCommand(me, c, v.Str("place") ?? string.Empty, hk);
+                    }
+
+                case "set_burh_hides":
+                    return new SetBurhHidesCommand(me, Hold(v.Str("holding")), v.Int("hides"));
+                case "plan_construction":
+                    return new PlanConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"), v.Bool("remove"));
+                case "set_build_automation":
+                    return new SetBuildAutomationCommand(me, s.County(v.Str("county")), v.Bool("on"));
+                case "raise_local_levy":
+                    {
+                        CountyId c = s.County(v.Str("county"));
+                        return c.IsNone ? Fail(ref error, "county") : new RaiseLocalLevyCommand(me, c);
+                    }
+
+                case "respond_peace":
+                    return new RespondPeaceCommand(me, Ch(v.Str("from")), WarId.FromPacked(Session.ParseH(v.Str("war"))), v.Bool("accept"));
+                case "block_river":
+                    return new BlockRiverCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), v.Bool("on", true));
+                case "battle_card":
+                    return new BattleCardCommand(me, v.Int("battle"), v.Int("phase"), v.Str("card") ?? "auto");
+                case "set_auto_battle":
+                    return new SetAutoBattleCommand(me, v.Bool("on"));
+                case "set_card_battles":
+                    return new SetCardBattlesCommand(me, v.Str("mode") ?? string.Empty);
+                case "prisoner_decision":
+                    return Enum(v.Str("action"), out PrisonerAction pa, ref error) ? new PrisonerDecisionCommand(me, Ch(v.Str("prisoner")), pa) : null;
+                case "set_raid_intent":
+                    return Enum(v.Str("intent"), out RaidIntent ri, ref error) ? new SetRaidIntentCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), ri) : null;
+                case "marry":
+                    {
+                        CharacterId a = Ch(v.Str("a"));
+                        CharacterId b = Ch(v.Str("b"));
+                        return a.IsNone || b.IsNone ? Fail(ref error, "couple") : new MarryCommand(me, a, b);
+                    }
+
+                case "appoint_council":
+                    return Enum(v.Str("seat"), out CouncilSeatKind seat, ref error) ? new AppointCouncilCommand(me, seat, Ch(v.Str("character"))) : null;
+                case "set_council_task":
+                    {
+                        if (!Enum(v.Str("seat"), out CouncilSeatKind seat2, ref error) || !Enum(v.Str("task"), out CouncilTask task, ref error))
+                        {
+                            return null;
+                        }
+
+                        return new SetCouncilTaskCommand(me, seat2, task, s.County(v.Str("county")));
+                    }
+
+                case "choose_event_option":
+                    return new ChooseEventOptionCommand(me, v.Int("instance", -1), v.Int("option", -1));
+                case "choose_vow":
+                    return new MK.Sim.Roleplay.ChooseVowCommand(me, v.Str("vow") ?? string.Empty);
+                case "abandon_vow":
+                    return new MK.Sim.Roleplay.AbandonVowCommand(me);
+                case "interact":
+                    return new MK.Sim.Roleplay.InteractCommand(me, v.Str("action") ?? string.Empty, Ch(v.Str("target")), v.Int("arg", 0), Ch(v.Str("hook")));
+                case "start_scheme":
+                    return new MK.Sim.Roleplay.StartSchemeCommand(me, v.Str("scheme") ?? string.Empty, Ch(v.Str("target")), Ch(v.Str("third")));
+                case "scheme_decision":
+                    {
+                        int c = Array.IndexOf(SchemeChoices, v.Str("choice") ?? string.Empty);
+                        return c < 0 ? Fail(ref error, "choice") : new MK.Sim.Roleplay.SchemeDecisionCommand(me, v.Int("scheme", -1), c + 1);
+                    }
+
+                case "secret_decision":
+                    {
+                        int c = Array.IndexOf(SecretChoices, v.Str("choice") ?? string.Empty);
+                        return c < 0 ? Fail(ref error, "choice") : new MK.Sim.Roleplay.SecretDecisionCommand(me, v.Int("secret", -1), c + 1);
+                    }
+
+                case "set_guardian":
+                    return new MK.Sim.Roleplay.SetGuardianCommand(me, Ch(v.Str("child")), Ch(v.Str("guardian")));
+                case "set_education_focus":
+                    return new MK.Sim.Roleplay.SetEducationFocusCommand(me, Ch(v.Str("child")), v.Str("focus") ?? string.Empty);
+                case "use_hook":
+                    return new MK.Sim.Roleplay.UseHookCommand(me, Ch(v.Str("over")), v.Str("purpose") ?? string.Empty, Session.ParseH(v.Str("arg")));
+                default:
+                    error = "unknown command kind '" + kind + "'";
+                    return null;
+            }
+        }
+
+        private static HoldingId Hold(string? s) => HoldingId.FromPacked(Session.ParseH(s));
+
+        private static CharacterId Ch(string? s) => CharacterId.FromPacked(Session.ParseH(s));
+
+        private static Command? Fail(ref string? error, string what)
+        {
+            error = "bad " + what;
+            return null;
+        }
+
+        private static bool Enum<T>(string? s, out T value, ref string? error)
+            where T : struct
+        {
+            if (s != null && System.Enum.TryParse(s, false, out value) && System.Enum.IsDefined(typeof(T), value))
+            {
+                return true;
+            }
+
+            value = default;
+            error = "bad " + typeof(T).Name + " '" + (s ?? string.Empty) + "'";
+            return false;
+        }
+    }
+}

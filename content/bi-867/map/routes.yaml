@@ -1,0 +1,501 @@
+# Пути карты среза (14 §3.6): римские дороги (по номерам Маргари), древние тропы-херепаты, валы-рубежи,
+# морские пути. Трасса задаётся опорными точками `via` (lonlat десятичными строками или ID места пакета).
+# Опорные точки римских дорог — римские поселения и форты; координаты взяты из Pleiades (CC BY 3.0,
+# id в комментарии `pl:`) или — где Pleiades не дал точки — по современному центру города [агент, проверить].
+# Римская дорога между опорными точками в основном прямая, поэтому класс трассы B (концы и направление
+# известны), промежуточные изломы — C. Состояние в 867 г.: дороги используются как пути (stræt в межевых
+# описаниях грамот [A]), мосты в основном утрачены [B]. ai_draft (agent:map-baker).
+
+# ------------------------------------------------------------------ римские дороги
+
+- id: road.m1
+  kind: roman_road
+  margary: "1"
+  names:
+    - { lang: ang, text: "Wæclinga stræt", src: src.keynes_lapidge1983, reliability: A }
+    - { lang: ru, text: "Уотлинг-стрит", modern: true }
+  via:
+    - ["1.3130","51.1270"]   # Dubris, Дувр
+    - plc.canterbury
+    - ["0.5026","51.3896"]   # Durobrivae, Рочестер (pl:79433)
+    - ["0.3223","51.4319"]   # Vagniacis, Спрингхед (pl:79729)
+    - ["0.1714","51.4449"]   # Noviomagus, Крейфорд (pl:79623)
+    - ["-0.0889","51.5133"]  # Londinium (pl:79574)
+    - ["-0.3585","51.7520"]  # Verulamium (pl:79739)
+    - ["-0.5286","51.8830"]  # Durocobrivis, Данстейбл (pl:79434)
+    - ["-0.7162","51.9986"]  # Magiovinium (pl:79586)
+    - ["-0.9887","52.1315"]  # Lactodorum, Таустер (pl:79552)
+    - ["-1.0856","52.2764"]  # Bannaventa (pl:79313)
+    - ["-1.3014","52.4945"]  # Venonis, Хай-Кросс (pl:79732)
+    - ["-1.8560","52.6560"]  # Letocetum, Уолл [агент]
+    - ["-2.6438","52.6745"]  # Viroconium (pl:79741)
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "1a–1h" }
+        - { src: src.keynes_lapidge1983, locus: "договор Альфреда и Гутрума" }
+      note: "Имя Wæclinga stræt — в договоре Альфреда и Гутрума (886–890); трасса — по Маргари [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m1b
+  kind: roman_road
+  margary: "10"
+  names:
+    - { lang: ru, text: "Ричборо — Кентербери", modern: true }
+  via: [["1.3323","51.2935"], plc.canterbury]   # Rutupiae (pl:79664)
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.margary1973, locus: "10 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m2
+  kind: roman_road
+  margary: "2"
+  names:
+    - { lang: ru, text: "Эрмин-стрит", modern: true }
+  via:
+    - ["-0.0889","51.5133"]  # Londinium
+    - ["-0.0300","51.8100"]  # Уэр [агент]
+    - ["0.0300","51.9000"]   # Брахинг [агент]
+    - ["-0.1739","52.3192"]  # Durovigutum, Годманчестер (pl:79440)
+    - ["-0.3479","52.5586"]  # Durobrivae, Уотер-Ньютон (pl:79432)
+    - ["-0.5780","52.8974"]  # Causennis? (pl:79382)
+    - ["-0.5380","53.2340"]  # Lindum, Линкольн [агент]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "2a–2d" }
+      note: "Имя эпохи не найдено [проверить]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m3
+  kind: roman_road
+  margary: "3"
+  names:
+    - { lang: ru, text: "Лондон — Колчестер", modern: true }
+  via: [["-0.0889","51.5133"], ["-0.0069","51.5584"], ["0.4696","51.7359"], plc.colchester]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "3a" }
+      note: "Через Durolitum (pl:79437) и Caesaromagus (pl:79364)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m4a
+  kind: roman_road
+  margary: "4a"
+  names:
+    - { lang: ru, text: "Лондон — Силчестер", modern: true }
+  via: [["-0.0889","51.5133"], ["-0.5110","51.4340"], ["-1.0824","51.3572"]]   # Pontes (pl:79642), Calleva (pl:79368)
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "4a" }
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m4b
+  kind: roman_road
+  margary: "4b"
+  names:
+    - { lang: ru, text: "Силчестер — Олд-Сарум («Портуэй»)", modern: true }
+  via: [["-1.0824","51.3572"], ["-1.4800","51.2200"], ["-1.8048","51.0933"]]   # Calleva, [агент], Sorviodunum (pl:79688)
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "4b" }
+      note: "Имя «Портуэй» — позднее, не подписывается"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m4c
+  kind: roman_road
+  margary: "4c"
+  names:
+    - { lang: ru, text: "Олд-Сарум — Бэдбери («Эклинг-Дайк»)", modern: true }
+  via: [["-1.8048","51.0933"], ["-2.0525","50.8264"]]   # Sorviodunum, Vindocladia (pl:79740)
+  condition_867: usable
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "4c" }
+      note: "Насыпь (agger) хорошо сохранилась — археология [A]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m4d
+  kind: roman_road
+  margary: "4d–4e"
+  names:
+    - { lang: ru, text: "Бэдбери — Дорчестер — Эксетер", modern: true }
+  via: [["-2.0525","50.8264"], plc.dorchester, ["-2.9966","50.7717"], plc.exeter]   # Moridunum (pl:83868)
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.margary1973, locus: "4d–4f [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m5
+  kind: roman_road
+  margary: "5"
+  names:
+    - { lang: ang, text: "Fos", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Фосс-Уэй", modern: true }
+  via:
+    - ["-3.0700","50.7100"]  # устье Акса (Аксмут) [агент]
+    - ["-2.6823","51.0008"]  # Lindinis, Илчестер (pl:79565)
+    - ["-2.5500","51.1900"]  # Шептон-Маллет [агент]
+    - ["-2.3597","51.3810"]  # Aquae Sulis (pl:79299)
+    - ["-1.9690","51.7170"]  # Corinium, Сайренсестер [агент]
+    - ["-1.7200","51.9300"]  # Стоу [агент]
+    - ["-1.3014","52.4945"]  # Venonis
+    - ["-1.1354","52.6347"]  # Ratae (pl:79651)
+    - ["-0.9640","52.9740"]  # Margidunum (pl:79595)
+    - ["-0.8828","53.0420"]  # Ad Pontem (pl:79285)
+    - ["-0.5380","53.2340"]  # Lindum
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "5a–5f" }
+      note: "Форма Fos — в межевых описаниях грамот X в. [B, проверить номер]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m15
+  kind: roman_road
+  margary: "15"
+  names:
+    - { lang: ru, text: "Стейн-стрит", modern: true }
+  via: [plc.chichester, ["-0.5300","50.9500"], ["-0.3900","51.0800"], ["-0.3300","51.2300"], ["-0.0889","51.5133"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "15" }
+      note: "Имя позднее [C]; трасса через край Андредесвельда"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m16
+  kind: roman_road
+  margary: "16"
+  names:
+    - { lang: ru, text: "Экеман-стрит", modern: true }
+  via: [["-0.3585","51.7520"], ["-0.6700","51.7900"], ["-1.1716","51.8781"], ["-1.5900","51.8000"], ["-1.9690","51.7170"]]   # Alchester (pl:79289)
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "16" }
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m41
+  kind: roman_road
+  margary: "41"
+  names:
+    - { lang: ru, text: "Эрмин-Уэй", modern: true }
+  via: [["-1.0824","51.3572"], ["-1.3439","51.4120"], ["-1.6898","51.4236"], ["-1.7239","51.5674"], ["-1.9690","51.7170"], plc.gloucester]   # Spinis, Cunetio, Durocornovium
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "41" }
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m42a
+  kind: roman_road
+  margary: "42a"
+  names:
+    - { lang: ru, text: "Винчестер — Силчестер", modern: true }
+  via: [plc.winchester, ["-1.0824","51.3572"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.margary1973, locus: "42a [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m42b
+  kind: roman_road
+  margary: "42b"
+  names:
+    - { lang: ru, text: "Винчестер — Клаузентум", modern: true }
+  via: [plc.winchester, ["-1.3760","50.9180"]]
+  condition_867: usable
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.margary1973, locus: "420 [проверить]" }
+      note: "Клаузентум (Биттерн) — римский порт у Хамвика [агент]; номер маршрута — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m45a
+  kind: roman_road
+  margary: "45a"
+  names:
+    - { lang: ru, text: "Винчестер — Олд-Сарум", modern: true }
+  via: [plc.winchester, ["-1.8048","51.0933"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.margary1973, locus: "45a [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m45b
+  kind: roman_road
+  margary: "45b"
+  names:
+    - { lang: ru, text: "Олд-Сарум — Мендипы", modern: true }
+  via: [["-1.8048","51.0933"], ["-2.1500","51.1700"], ["-2.4500","51.2500"], ["-2.7180","51.3000"]]
+  condition_867: degraded
+  reliability: C
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.margary1973, locus: "45b [проверить]" }
+      note: "К свинцовым копям Чартерхауса; состояние в IX в. — C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m14
+  kind: roman_road
+  margary: "14"
+  names:
+    - { lang: ru, text: "Лондон — Льюис", modern: true }
+  via: [["-0.0889","51.5133"], ["-0.0300","51.3700"], ["0.0650","51.1970"], ["0.0100","50.8740"]]
+  condition_867: degraded
+  reliability: C
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.margary1973, locus: "14 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m13
+  kind: roman_road
+  margary: "13"
+  names:
+    - { lang: ru, text: "Рочестер — Гастингс", modern: true }
+  via: [["0.5026","51.3896"], ["0.5220","51.2720"], ["0.5430","51.0020"], ["0.5900","50.8650"]]
+  condition_867: degraded
+  reliability: C
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.margary1973, locus: "13 [проверить]" }
+      note: "Сквозь Андредесвельд; состояние в IX в. — C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m12
+  kind: roman_road
+  margary: "12"
+  names:
+    - { lang: ru, text: "Стоун-стрит (Кентербери — Лимпн)", modern: true }
+  via: [plc.canterbury, ["1.0400","51.1800"], ["1.0230","51.0700"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.margary1973, locus: "12 [проверить]" }
+      note: "К римскому форту Portus Lemanis у устья Лимена (892)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: road.m60
+  kind: roman_road
+  margary: "60"
+  names:
+    - { lang: ru, text: "Глостер — Кайруэнт — Карлеон", modern: true }
+  via: [plc.gloucester, ["-2.5187","51.9112"], ["-2.7680","51.6111"], ["-2.9553","51.6103"]]
+  condition_867: degraded
+  reliability: C
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.margary1973, locus: "60a [проверить]" }
+      note: "Через Ariconium (pl:79302), Venta Silurum (pl:79733), Isca Silurum (pl:79532); трасса — C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ древние тропы («херепаты»)
+
+- id: path.ridgeway
+  kind: herepath
+  names:
+    - { lang: ang, text: "hrycweg", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Риджуэй", modern: true }
+  via: [["-1.8430","51.4110"], ["-1.7860","51.4850"], ["-1.6700","51.5450"], ["-1.5710","51.5770"], ["-1.4580","51.5810"], ["-1.3200","51.5650"], ["-1.1450","51.5240"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "межевые описания беркширских грамот [проверить номера]" }
+      note: "Путь по гребню Беркширских Даунс; трасса по гребню — B"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: path.icknield
+  kind: herepath
+  names:
+    - { lang: ang, text: "Icenhylte", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Икнилд-Уэй", modern: true }
+  via: [["-1.1450","51.5240"], ["-0.9200","51.6500"], ["-0.7500","51.7500"], ["-0.5200","51.8860"], ["-0.1900","51.9900"], ["-0.0200","52.0500"], ["0.3300","52.2200"], ["0.7480","52.4130"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "грамоты X в. [проверить]" }
+      note: "Имя — в грамотах X в. [B]; трасса вдоль подножия Чилтернов к Тетфорду — B/C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: path.north_downs
+  kind: herepath
+  names:
+    - { lang: ru, text: "Тропа Северного Даунса", modern: true }
+  via: [["-0.8000","51.2150"], ["-0.5700","51.2350"], ["-0.2000","51.2500"], ["0.1500","51.2900"], ["0.4300","51.3300"], ["0.7000","51.2700"], plc.canterbury]
+  condition_867: usable
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.hill1981, locus: "[проверить]" }
+      note: "Древний путь по склону мела [B как тип]; позднее имя «Путь паломников» не используется; трасса — C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ валы-рубежи (рисуются как гряда с зубцами)
+
+- id: dyke.offa
+  kind: dyke
+  names:
+    - { lang: ang, text: "Offan dic", src: src.asser, reliability: A }
+    - { lang: ru, text: "Вал Оффы", modern: true }
+  via: [["-2.6600","51.6300"], ["-2.6800","51.7300"], ["-2.8800","52.1500"], ["-3.0500","52.2800"], ["-3.1100","52.5300"], ["-3.1000","52.8000"], ["-3.1300","53.0000"], ["-3.3000","53.2000"], ["-3.4000","53.3300"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 14" }
+      note: "Ассер: «великий вал от моря до моря» между Британией и Мерсией по приказу Оффы; трасса — B (археология), участки на юге — C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: dyke.wansdyke
+  kind: dyke
+  names:
+    - { lang: ang, text: "Wodnes dic", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Вансдайк", modern: true }
+  via: [["-1.9700","51.3800"], ["-1.8400","51.3750"], ["-1.7200","51.3700"], ["-1.6600","51.3600"]]
+  condition_867: ruin
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 368 [проверить]" }
+      note: "Восточный Вансдайк на Мальборо-Даунс — земляной вал (археология A); имя в грамоте 903 г. [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ морские пути (корабли на карте идут по ним)
+
+- id: sea.hamwic_quentovic
+  kind: sea_lane
+  names:
+    - { lang: ru, text: "Хамвик — Квентовик", modern: true }
+  via: [plc.hamtun, ["-1.3000","50.7600"], ["-0.6000","50.5600"], ["0.6000","50.5500"], ["1.5800","50.5200"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hill1981, locus: "торговля вик-портов [проверить]" }
+      note: "Связь Хамвика с Квентовиком — по археологии (франкская керамика, монеты) [B]; линия курса — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: sea.lundenwic_frisia
+  kind: sea_lane
+  names:
+    - { lang: ru, text: "Лунденвик — Фризия", modern: true }
+  via: [plc.london_867, ["0.4500","51.4900"], ["1.0000","51.5300"], ["1.6000","51.4200"], ["2.6000","51.6000"], ["3.5000","51.8500"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "IV.22" }
+      note: "Фризский купец покупает пленника в Лондоне (Беда); курс к Дорестаду — [ИГРА-линия]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: sea.sandwich_quentovic
+  kind: sea_lane
+  names:
+    - { lang: ru, text: "Сандуич — Квентовик", modern: true }
+  via: [plc.sandwich, ["1.4500","51.1500"], ["1.5000","50.8500"], ["1.5800","50.5200"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+      note: "Сандуич — гавань Кента (морской бой 851); путь через пролив — [ИГРА-линия]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: sea.northern_coast
+  kind: sea_lane
+  names:
+    - { lang: ru, text: "Вдоль восточного берега (путь войска)", modern: true }
+  via: [["0.4000","53.9000"], ["0.6000","53.3000"], ["1.0000","52.9800"], ["1.9000","52.7000"], ["1.9500","52.1000"], ["1.4500","51.6500"], ["1.4500","51.4200"]]
+  condition_867: usable
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 865–867" }
+      note: "Великое войско в Восточной Англии (865), затем в Йорке (867); морской путь вдоль берега — [ИГРА-линия]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }

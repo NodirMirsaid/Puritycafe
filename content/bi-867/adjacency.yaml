@@ -1,0 +1,1052 @@
+# Смежность графств пакета bi-867: соседи по суше и морские переправы для передвижения и войны (05 §14.5–14.6, 11 §4.3).
+# Все записи — игровая конструкция [ИГРА]: граф выведен из взаимного положения исторических единиц (поле unit в counties.yaml)
+# по историческим атласам; точные полигоны и рёбра задаст MapBaker (12 §3, VAL-G05/G08). Достоверность B, is_assumption: true.
+# cost — класс сухопутного перехода по рельефу (open 6 дн., broken 8 дн., rough 10 дн.; road — римская дорога, −10 %);
+# crossing — тип морской переправы по ширине моря между ближайшими берегами: strait < 40 км, short_sea 40–120 км, open_sea > 120 км;
+# river — крупная река (Р1/Р2), которую пересекает переход между центрами графств (переправа, 05 §14.6). Формат — content/README.md.
+# Записи симметричны: ребро A→B повторяется в записи B с теми же атрибутами (проверка VAL-G05).
+
+- county: cty.winchester
+  land:
+    - { to: cty.chichester, cost: broken }
+    - { to: cty.dorchester, cost: open }
+    - { to: cty.reading, cost: open, road: true }
+    - { to: cty.wilton, cost: open, road: true }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Винчестер — Силчестер (cty.reading); Винчестер — Олд-Сарум (cty.wilton) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.wilton
+  land:
+    - { to: cty.dorchester, cost: open, road: true }
+    - { to: cty.reading, cost: open }
+    - { to: cty.somerton, cost: rough }
+    - { to: cty.winchester, cost: open, road: true }
+    - { to: cty.worcester, cost: open }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Олд-Сарум — Дорчестер (Акклинг-Дайк) (cty.dorchester); Винчестер — Олд-Сарум (cty.winchester) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.dorchester
+  land:
+    - { to: cty.exeter, cost: broken, road: true }
+    - { to: cty.somerton, cost: rough }
+    - { to: cty.wilton, cost: open, road: true }
+    - { to: cty.winchester, cost: open }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Дорчестер — Эксетер (cty.exeter); Олд-Сарум — Дорчестер (Акклинг-Дайк) (cty.wilton) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.somerton
+  land:
+    - { to: cty.dorchester, cost: rough }
+    - { to: cty.exeter, cost: rough, road: true }
+    - { to: cty.wilton, cost: rough }
+    - { to: cty.worcester, cost: rough, road: true }
+  sea:
+    - { to: cty.glywysing, crossing: strait }
+    - { to: cty.gwent, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Фосс-Уэй (Илчестер — Эксетер) (cty.exeter); Фосс-Уэй (Илчестер — Бат — Сайренсестер) (cty.worcester) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.exeter
+  land:
+    - { to: cty.cornwall, cost: broken }
+    - { to: cty.dorchester, cost: broken, road: true }
+    - { to: cty.somerton, cost: rough, road: true }
+  sea:
+    - { to: cty.glywysing, crossing: short_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Дорчестер — Эксетер (cty.dorchester); Фосс-Уэй (Илчестер — Эксетер) (cty.somerton) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.cornwall
+  land:
+    - { to: cty.exeter, cost: broken }
+  sea:
+    - { to: cty.cashel, crossing: open_sea }
+    - { to: cty.dyfed, crossing: open_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.reading
+  land:
+    - { to: cty.chichester, cost: broken }
+    - { to: cty.leicester, cost: open, river: thames }
+    - { to: cty.wilton, cost: open }
+    - { to: cty.winchester, cost: open, road: true }
+    - { to: cty.worcester, cost: open }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Винчестер — Силчестер (cty.winchester) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.chichester
+  land:
+    - { to: cty.canterbury, cost: broken }
+    - { to: cty.london, cost: broken, road: true, river: thames }
+    - { to: cty.reading, cost: broken }
+    - { to: cty.winchester, cost: broken }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Стейн-стрит (cty.london) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.canterbury
+  land:
+    - { to: cty.chichester, cost: broken }
+    - { to: cty.essex, cost: open, river: thames }
+    - { to: cty.london, cost: open, road: true, river: thames }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Уотлинг-стрит (cty.london) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.essex
+  land:
+    - { to: cty.canterbury, cost: open, river: thames }
+    - { to: cty.dunwich, cost: open, road: true }
+    - { to: cty.ely, cost: rough }
+    - { to: cty.leicester, cost: open }
+    - { to: cty.london, cost: open, road: true }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Колчестер — Ипсуич (cty.dunwich); Лондон — Колчестер (cty.london) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.london
+  land:
+    - { to: cty.canterbury, cost: open, road: true, river: thames }
+    - { to: cty.chichester, cost: broken, road: true, river: thames }
+    - { to: cty.essex, cost: open, road: true }
+    - { to: cty.leicester, cost: open, road: true }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Уотлинг-стрит (cty.canterbury); Стейн-стрит (cty.chichester); Лондон — Колчестер (cty.essex); Уотлинг-стрит (cty.leicester) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.leicester
+  land:
+    - { to: cty.ely, cost: rough }
+    - { to: cty.essex, cost: open }
+    - { to: cty.lincoln, cost: open, road: true }
+    - { to: cty.london, cost: open, road: true }
+    - { to: cty.nottingham, cost: broken, road: true, river: trent }
+    - { to: cty.reading, cost: open, river: thames }
+    - { to: cty.tamworth, cost: open, road: true }
+    - { to: cty.worcester, cost: open, road: true }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Эрмин-стрит (cty.lincoln); Уотлинг-стрит (cty.london); Фосс-Уэй (cty.nottingham); Уотлинг-стрит (cty.tamworth); Фосс-Уэй (cty.worcester) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.tamworth
+  land:
+    - { to: cty.chester, cost: open, road: true }
+    - { to: cty.leicester, cost: open, road: true }
+    - { to: cty.nottingham, cost: broken, road: true, river: trent }
+    - { to: cty.worcester, cost: open, road: true }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Уотлинг-стрит (к Роксетеру) (cty.chester); Уотлинг-стрит (cty.leicester); Рикнилд-стрит (cty.nottingham); Рикнилд-стрит (cty.worcester) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.worcester
+  land:
+    - { to: cty.chester, cost: open }
+    - { to: cty.gwent, cost: broken, road: true, river: severn }
+    - { to: cty.hereford, cost: broken, river: severn }
+    - { to: cty.leicester, cost: open, road: true }
+    - { to: cty.reading, cost: open }
+    - { to: cty.somerton, cost: rough, road: true }
+    - { to: cty.tamworth, cost: open, road: true }
+    - { to: cty.wilton, cost: open }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Глостер — Кайруэнт (cty.gwent); Фосс-Уэй (cty.leicester); Фосс-Уэй (Илчестер — Бат — Сайренсестер) (cty.somerton); Рикнилд-стрит (cty.tamworth) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.hereford
+  land:
+    - { to: cty.brycheiniog, cost: rough }
+    - { to: cty.chester, cost: broken }
+    - { to: cty.gwent, cost: broken }
+    - { to: cty.powys, cost: broken }
+    - { to: cty.worcester, cost: broken, river: severn }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.chester
+  land:
+    - { to: cty.gwynedd, cost: rough, road: true }
+    - { to: cty.hereford, cost: broken }
+    - { to: cty.nottingham, cost: broken }
+    - { to: cty.powys, cost: broken }
+    - { to: cty.ripon, cost: broken, road: true }
+    - { to: cty.tamworth, cost: open, road: true }
+    - { to: cty.worcester, cost: open }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Честер — Карнарвон (cty.gwynedd); Честер — Манчестер — Йорк (cty.ripon); Уотлинг-стрит (к Роксетеру) (cty.tamworth) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.lincoln
+  land:
+    - { to: cty.ely, cost: rough }
+    - { to: cty.leicester, cost: open, road: true }
+    - { to: cty.nottingham, cost: broken, river: trent }
+    - { to: cty.ripon, cost: broken, river: trent }
+    - { to: cty.thetford, cost: rough, note: "Переход через Фены и устье Уоша: класс пути выше, чем по рельефу центров" }
+    - { to: cty.york, cost: open, road: true, river: humber }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Эрмин-стрит (cty.leicester); Эрмин-стрит с переправой через Хамбер (cty.york) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.nottingham
+  land:
+    - { to: cty.chester, cost: broken }
+    - { to: cty.leicester, cost: broken, road: true, river: trent }
+    - { to: cty.lincoln, cost: broken, river: trent }
+    - { to: cty.ripon, cost: broken }
+    - { to: cty.tamworth, cost: broken, road: true, river: trent }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Фосс-Уэй (cty.leicester); Рикнилд-стрит (cty.tamworth) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.thetford
+  land:
+    - { to: cty.dunwich, cost: open, road: true }
+    - { to: cty.ely, cost: rough }
+    - { to: cty.lincoln, cost: rough, note: "Переход через Фены и устье Уоша: класс пути выше, чем по рельефу центров" }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Пай-роуд (cty.dunwich) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.dunwich
+  land:
+    - { to: cty.ely, cost: rough }
+    - { to: cty.essex, cost: open, road: true }
+    - { to: cty.thetford, cost: open, road: true }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Колчестер — Ипсуич (cty.essex); Пай-роуд (cty.thetford) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.ely
+  land:
+    - { to: cty.dunwich, cost: rough }
+    - { to: cty.essex, cost: rough }
+    - { to: cty.leicester, cost: rough }
+    - { to: cty.lincoln, cost: rough }
+    - { to: cty.thetford, cost: rough }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.york
+  land:
+    - { to: cty.bamburgh, cost: broken, road: true }
+    - { to: cty.lincoln, cost: open, road: true, river: humber }
+    - { to: cty.ripon, cost: broken, road: true }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Дир-стрит (cty.bamburgh); Эрмин-стрит с переправой через Хамбер (cty.lincoln); Дир-стрит (cty.ripon) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.ripon
+  land:
+    - { to: cty.bamburgh, cost: broken }
+    - { to: cty.carlisle, cost: broken }
+    - { to: cty.chester, cost: broken, road: true }
+    - { to: cty.lincoln, cost: broken, river: trent }
+    - { to: cty.nottingham, cost: broken }
+    - { to: cty.york, cost: broken, road: true }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Честер — Манчестер — Йорк (cty.chester); Дир-стрит (cty.york) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.bamburgh
+  land:
+    - { to: cty.carlisle, cost: broken, road: true }
+    - { to: cty.lothian, cost: broken, road: true }
+    - { to: cty.ripon, cost: broken }
+    - { to: cty.york, cost: broken, road: true }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Стейнгейт (cty.carlisle); Дир-стрит (cty.lothian); Дир-стрит (cty.york) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.carlisle
+  land:
+    - { to: cty.bamburgh, cost: broken, road: true }
+    - { to: cty.dumbarton, cost: broken, river: clyde }
+    - { to: cty.lothian, cost: broken }
+    - { to: cty.ripon, cost: broken }
+    - { to: cty.whithorn, cost: broken }
+  sea:
+    - { to: cty.hebrides, crossing: short_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Стейнгейт (cty.bamburgh) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.lothian
+  land:
+    - { to: cty.bamburgh, cost: broken, road: true }
+    - { to: cty.carlisle, cost: broken }
+    - { to: cty.dumbarton, cost: broken }
+    - { to: cty.forteviot, cost: open, river: forth }
+  sea:
+    - { to: cty.fife, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Дир-стрит (cty.bamburgh) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.whithorn
+  land:
+    - { to: cty.carlisle, cost: broken }
+    - { to: cty.dumbarton, cost: broken, river: clyde }
+  sea:
+    - { to: cty.hebrides, crossing: strait }
+    - { to: cty.ulaid, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); river — переход пересекает крупную реку"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.gwynedd
+  land:
+    - { to: cty.chester, cost: rough, road: true }
+    - { to: cty.powys, cost: rough }
+    - { to: cty.seisyllwg, cost: rough, road: true }
+  sea:
+    - { to: cty.dublin, crossing: short_sea }
+    - { to: cty.hebrides, crossing: short_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Честер — Карнарвон (cty.chester); Сарн-Хелен (cty.seisyllwg) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.powys
+  land:
+    - { to: cty.brycheiniog, cost: rough }
+    - { to: cty.chester, cost: broken }
+    - { to: cty.gwynedd, cost: rough }
+    - { to: cty.hereford, cost: broken }
+    - { to: cty.seisyllwg, cost: broken }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.seisyllwg
+  land:
+    - { to: cty.brycheiniog, cost: rough }
+    - { to: cty.dyfed, cost: broken }
+    - { to: cty.glywysing, cost: broken, road: true }
+    - { to: cty.gwynedd, cost: rough, road: true }
+    - { to: cty.powys, cost: broken }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Кардифф — Нит — Кармартен (cty.glywysing); Сарн-Хелен (cty.gwynedd) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.dyfed
+  land:
+    - { to: cty.seisyllwg, cost: broken }
+  sea:
+    - { to: cty.cornwall, crossing: open_sea }
+    - { to: cty.laigin, crossing: short_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.brycheiniog
+  land:
+    - { to: cty.glywysing, cost: rough }
+    - { to: cty.gwent, cost: rough }
+    - { to: cty.hereford, cost: rough }
+    - { to: cty.powys, cost: rough }
+    - { to: cty.seisyllwg, cost: rough }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.glywysing
+  land:
+    - { to: cty.brycheiniog, cost: rough }
+    - { to: cty.gwent, cost: broken, road: true }
+    - { to: cty.seisyllwg, cost: broken, road: true }
+  sea:
+    - { to: cty.exeter, crossing: short_sea }
+    - { to: cty.somerton, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Кайруэнт — Кардифф (cty.gwent); Кардифф — Нит — Кармартен (cty.seisyllwg) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.gwent
+  land:
+    - { to: cty.brycheiniog, cost: rough }
+    - { to: cty.glywysing, cost: broken, road: true }
+    - { to: cty.hereford, cost: broken }
+    - { to: cty.worcester, cost: broken, road: true, river: severn }
+  sea:
+    - { to: cty.somerton, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.margary1973, locus: "указатель римских дорог: Кайруэнт — Кардифф (cty.glywysing); Глостер — Кайруэнт (cty.worcester) [проверить номера маршрутов]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); road — римская дорога между ядрами графств, её проходимость в IX–XI вв. — допущение; river — переход пересекает крупную реку"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.forteviot
+  land:
+    - { to: cty.atholl, cost: rough }
+    - { to: cty.circinn, cost: open }
+    - { to: cty.dumbarton, cost: broken }
+    - { to: cty.fife, cost: open }
+    - { to: cty.lothian, cost: open, river: forth }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.fife
+  land:
+    - { to: cty.forteviot, cost: open }
+  sea:
+    - { to: cty.circinn, crossing: strait }
+    - { to: cty.lothian, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.circinn
+  land:
+    - { to: cty.atholl, cost: rough }
+    - { to: cty.forteviot, cost: open }
+    - { to: cty.moray, cost: broken }
+  sea:
+    - { to: cty.fife, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.atholl
+  land:
+    - { to: cty.argyll, cost: rough }
+    - { to: cty.circinn, cost: rough }
+    - { to: cty.forteviot, cost: rough }
+    - { to: cty.moray, cost: rough }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.moray
+  land:
+    - { to: cty.argyll, cost: rough }
+    - { to: cty.atholl, cost: rough }
+    - { to: cty.circinn, cost: broken }
+    - { to: cty.orkney, cost: broken }
+  sea:
+    - { to: cty.hebrides, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.argyll
+  land:
+    - { to: cty.atholl, cost: rough }
+    - { to: cty.dumbarton, cost: rough }
+    - { to: cty.moray, cost: rough }
+  sea:
+    - { to: cty.hebrides, crossing: strait }
+    - { to: cty.ulaid, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.dumbarton
+  land:
+    - { to: cty.argyll, cost: rough }
+    - { to: cty.carlisle, cost: broken, river: clyde }
+    - { to: cty.forteviot, cost: broken }
+    - { to: cty.lothian, cost: broken }
+    - { to: cty.whithorn, cost: broken, river: clyde }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.orkney
+  land:
+    - { to: cty.moray, cost: broken }
+  sea:
+    - { to: cty.hebrides, crossing: short_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.hebrides
+  sea:
+    - { to: cty.ailech, crossing: short_sea }
+    - { to: cty.argyll, crossing: strait }
+    - { to: cty.carlisle, crossing: short_sea }
+    - { to: cty.dublin, crossing: open_sea }
+    - { to: cty.gwynedd, crossing: short_sea }
+    - { to: cty.moray, crossing: strait }
+    - { to: cty.orkney, crossing: short_sea }
+    - { to: cty.ulaid, crossing: short_sea }
+    - { to: cty.whithorn, crossing: strait }
+  claims:
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.ailech
+  land:
+    - { to: cty.airgialla, cost: broken }
+    - { to: cty.connacht, cost: broken }
+    - { to: cty.ulaid, cost: broken }
+  sea:
+    - { to: cty.hebrides, crossing: short_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.ulaid
+  land:
+    - { to: cty.ailech, cost: broken }
+    - { to: cty.airgialla, cost: broken }
+  sea:
+    - { to: cty.argyll, crossing: strait }
+    - { to: cty.hebrides, crossing: short_sea }
+    - { to: cty.whithorn, crossing: strait }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.airgialla
+  land:
+    - { to: cty.ailech, cost: broken }
+    - { to: cty.brega, cost: broken }
+    - { to: cty.connacht, cost: broken }
+    - { to: cty.mide, cost: broken }
+    - { to: cty.ulaid, cost: broken }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.brega
+  land:
+    - { to: cty.airgialla, cost: broken }
+    - { to: cty.dublin, cost: open }
+    - { to: cty.laigin, cost: broken }
+    - { to: cty.mide, cost: open }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.mide
+  land:
+    - { to: cty.airgialla, cost: broken }
+    - { to: cty.brega, cost: open }
+    - { to: cty.cashel, cost: open }
+    - { to: cty.connacht, cost: open, river: shannon }
+    - { to: cty.laigin, cost: broken }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.dublin
+  land:
+    - { to: cty.brega, cost: open }
+    - { to: cty.laigin, cost: broken }
+  sea:
+    - { to: cty.gwynedd, crossing: short_sea }
+    - { to: cty.hebrides, crossing: open_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.mcneill_nicholson1975, locus: "карты королевств и провинций Шотландии ок. 900–1100 гг. [проверить номера карт]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.laigin
+  land:
+    - { to: cty.brega, cost: broken }
+    - { to: cty.cashel, cost: broken }
+    - { to: cty.dublin, cost: broken }
+    - { to: cty.mide, cost: broken }
+    - { to: cty.osraige, cost: broken }
+  sea:
+    - { to: cty.dyfed, crossing: short_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.rees1951, locus: "карты королевств и кантрефов Уэльса до 1066 г. [проверить номера листов]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.osraige
+  land:
+    - { to: cty.cashel, cost: broken }
+    - { to: cty.laigin, cost: broken }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.cashel
+  land:
+    - { to: cty.connacht, cost: open, river: shannon }
+    - { to: cty.iarmumu, cost: rough }
+    - { to: cty.laigin, cost: broken }
+    - { to: cty.mide, cost: open }
+    - { to: cty.osraige, cost: broken }
+  sea:
+    - { to: cty.cornwall, crossing: open_sea }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); river — переход пересекает крупную реку"
+    - field: sea
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.hill1981, locus: "карты англосаксонских широв и королевств IX–XI вв. [проверить номера карт]" }
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Морская переправа — абстрактный переход между побережьями (05 §14.5); тип — по ширине моря между ближайшими берегами"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.iarmumu
+  land:
+    - { to: cty.cashel, cost: rough }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3)"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- county: cty.connacht
+  land:
+    - { to: cty.ailech, cost: broken }
+    - { to: cty.airgialla, cost: broken }
+    - { to: cty.cashel, cost: open, river: shannon }
+    - { to: cty.mide, cost: open, river: shannon }
+  claims:
+    - field: land
+      reliability: B
+      is_assumption: true
+      sources:
+        - { src: src.nhi9, locus: "карты ирландских королевств ок. 800–1100 гг. [проверить номера карт]" }
+      note: "[ИГРА] Соседство по суше — по общей границе исторических единиц у атласа; класс пути — по более трудному рельефу из двух графств (11 §4.3); river — переход пересекает крупную реку"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }

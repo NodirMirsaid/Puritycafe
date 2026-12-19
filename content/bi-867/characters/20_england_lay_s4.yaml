@@ -1,0 +1,936 @@
+# Миряне Англии на 1.1.867 (поток s4/en-lay): дополнения к characters.yaml и characters/england.yaml.
+# Правило заказчика: только лица, засвидетельствованные в источниках. Включены лишь лица, действовавшие
+# взрослыми в 867–870 гг. (свидетели и получатели подлинных или в основе подлинных грамот), — они заведомо живы
+# на 1.1.867. Лица, последний раз засвидетельствованные до 867 г., не включены (кандидаты — docs/dev/s4-en-lay.md).
+# Неизвестные даты рождения — по 12 §1.4.3 (R − 20; rule: inferred, is_assumption: true). Шир/держание у элдорменов
+# 868–869 гг. не засвидетельствованы, поэтому графства им не назначаются (12 §2.8). Все записи — ai_draft.
+# Ревью (s4/en-lay-rev): ch.oswald_filius_regis удалён (жизнь на 1.1.867 не доказана), см. docs/dev/s4-en-lay.md «Ревью».
+# Грамоты: номер S — по каталогу Сойера (src.sawyer1968); подлинность и чтение списков свидетелей — по изданиям.
+
+- id: ch.aelfstan_dux
+  names:
+    period: { lang: ang, text: "Ælfstan" }
+    ru: "Эльфстан"
+    en: "Ælfstan (ealdorman)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ælfstan"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.campbell1973, locus: "S 339 [проверить номер издания]" }
+        - { src: src.sawyer1968, locus: "S 334, S 342, S 1203" }
+        - { src: src.kelly_shaftesbury, locus: "S 334, S 342 [проверить номера издания]" }
+      note: "«Ælfstan dux» — в S 340 (868, Дорчестер), S 1201 (868), S 339 (868, Рочестер) и S 1203 (875); в S 342 (869 или 870, Вудьятс) Этельред I жалует элдормену Эльфстану 5 гайд в Чезелборне (Дорсет), в S 334 (там же; в рукописи ошибочно 859) — «princeps» Эльфстану 2 гайды там же"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; элдормен (dux) Уэссекса; двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.sawyer1968, locus: "S 334, S 342" }
+        - { src: src.keynes2002, locus: "табл. XXI–XXII (миряне и элдормены Уэссекса IX в.) [проверить]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Шир не засвидетельствован; пожалования в Дорсете (S 334, S 342) лишь допускает связь с Дорсетом [C] — графство не назначается. Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Элдормен Этельреда I; держание Дорсета не доказано" }
+
+- id: ch.eadwulf_dux
+  names:
+    period: { lang: ang, text: "Eadwulf" }
+    ru: "Эадвульф"
+    en: "Eadwulf (ealdorman)"
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadwulf"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+      note: "«Eadwulf dux» — вторым после Вульфхера в списках элдорменов S 340 и S 1201 (обе 868 г.)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; элдормен (dux); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Не путать с «Эадвульфом, королевским тэном в Суссексе», умершим в 896 г. (ASC s.a. 896 [проверить]): тождество не установлено" }
+
+- id: ch.wigstan_dux
+  names:
+    period: { lang: ang, text: "Wigstan" }
+    ru: "Вигстан"
+    en: "Wigstan (ealdorman)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wigstan"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+      note: "«Wigstan dux» — в S 340 и S 1201 (обе 868 г.)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; элдормен (dux); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Западносаксонский или мерсийский элдормен — не установлено (в 868 г. оба двора действовали вместе: осада Ноттингема, ASC s.a. 868) [проверить]. Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Принадлежность к Уэссексу или Мерсии — [проверить] по «Атласу» Кейнса" }
+
+- id: ch.eadred_dux
+  names:
+    period: { lang: ang, text: "Eadred" }
+    ru: "Эадред"
+    en: "Eadred (ealdorman)"
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.canterbury
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadred"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 339" }
+        - { src: src.campbell1973, locus: "S 339 [проверить номер издания]" }
+      note: "«Eadred dux» — в списке свидетелей S 339 (868): Этельред I, король западных саксов и Кента, жалует Кутвульфу, епископу Рочестерскому, землю у Рочестера"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 339" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; элдормен (dux), кентская грамота; сюзерен ch.aethelred_i"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 339" }
+        - { src: src.campbell1973, locus: "S 339 [проверить номер издания]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Кентский элдормен — вероятно (B): засвидетельствован только в рочестерской грамоте. Место на старте — Кент (Кентербери) [ИГРА]: участник кентской грамоты; сюзерен — Этельред I, король Уэссекса и Кента (так он назван в каталожных описаниях S 338 и S 339)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Возможно, элдормен в Кенте (B)" }
+
+- id: ch.aethelhun_dux
+  names:
+    period: { lang: ang, text: "Æþelhun" }
+    ru: "Этельхун"
+    en: "Æthelhun (ealdorman)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0849-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.tamworth
+      liege: ch.burgred
+      court: ch.burgred
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelhun"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+        - { src: src.birch1885, locus: "BCS 524 (S 214) [проверить]" }
+        - { src: src.brooks_kelly2013, locus: "грамота S 214 [проверить номер издания]" }
+      note: "«Æþelhun dux» — первым из трёх элдорменов в S 214 (869): Бургред и королева Этельсвит жалуют Вульфлафу 5 гайд в Апторпе за 50 манкусов золота; рукопись и подлинность — [проверить] по изданию Брукса — Келли"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (869) − 20 лет (12 §1.4.3) [проверить по «Атласу» Кейнса]"
+    - field: start_states
+      value: "alive; элдормен (dux) Мерсии; двор ch.burgred"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+        - { src: src.keynes2002, locus: "табл. XVII (миряне Мерсии 797–920) [проверить]" }
+      note: "Свидетель (действующее взрослое лицо) в 869 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2). Подлинность S 214 обсуждается (в литературе грамота отмечена как подозрительная), отсюда класс B. Место и двор на старте — двор Бургреда в Тамуэрте [ИГРА]: свидетель мерсийского королевского диплома 869 г.; область не засвидетельствована"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Мерсийский элдормен при Бургреде; область неизвестна (R-13 Мерсии не решает)" }
+
+- id: ch.beornheard_dux
+  names:
+    period: { lang: ang, text: "Beornheard" }
+    ru: "Беорнхеард"
+    en: "Beornheard (ealdorman)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0849-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.tamworth
+      liege: ch.burgred
+      court: ch.burgred
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Beornheard"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+        - { src: src.birch1885, locus: "BCS 524 (S 214) [проверить]" }
+        - { src: src.brooks_kelly2013, locus: "грамота S 214 [проверить номер издания]" }
+      note: "«Beornheard dux» — второй из элдорменов в S 214 (869)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (869) − 20 лет (12 §1.4.3) [проверить по «Атласу» Кейнса]"
+    - field: start_states
+      value: "alive; элдормен (dux) Мерсии; двор ch.burgred"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+        - { src: src.keynes2002, locus: "табл. XVII (миряне Мерсии 797–920) [проверить]" }
+      note: "Свидетель (действующее взрослое лицо) в 869 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2). Подлинность S 214 — B. Место и двор на старте — двор Бургреда в Тамуэрте [ИГРА]: свидетель мерсийского королевского диплома 869 г.; область не засвидетельствована"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Мерсийский элдормен при Бургреде; область неизвестна" }
+
+- id: ch.wulfstan_dux
+  names:
+    period: { lang: ang, text: "Wulfstan" }
+    ru: "Вульфстан"
+    en: "Wulfstan (ealdorman)"
+  sex: m
+  birth: { edtf: "XXXX", game: "0849-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.tamworth
+      liege: ch.burgred
+      court: ch.burgred
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wulfstan"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+        - { src: src.birch1885, locus: "BCS 524 (S 214) [проверить]" }
+        - { src: src.brooks_kelly2013, locus: "грамота S 214 [проверить номер издания]" }
+      note: "«Wulfstan dux» — третий из элдорменов в S 214 (869)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (869) − 20 лет (12 §1.4.3) [проверить по «Атласу» Кейнса]"
+    - field: start_states
+      value: "alive; элдормен (dux) Мерсии; двор ch.burgred"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+        - { src: src.keynes2002, locus: "табл. XVII (миряне Мерсии 797–920) [проверить]" }
+      note: "Свидетель (действующее взрослое лицо) в 869 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2). Подлинность S 214 — B. Место и двор на старте — двор Бургреда в Тамуэрте [ИГРА]: свидетель мерсийского королевского диплома 869 г.; область не засвидетельствована"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Мерсийский элдормен при Бургреде; область неизвестна" }
+
+- id: ch.cuthwulf_thegn
+  names:
+    period: { lang: ang, text: "Cuþwulf" }
+    ru: "Кутвульф"
+    en: "Cuthwulf (minister of Queen Æthelswith)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.tamworth
+      liege: ch.burgred
+      court: ch.burgred
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cuþwulf"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.kelly_abingdon, locus: "грамота S 1201 [проверить номер издания]" }
+      note: "S 1201 (868): Этельсвит, королева Мерсии, жалует своему «minister» Кутвульфу 15 гайд в Локинге (Беркшир)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1201" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн королевы Этельсвит; двор ch.burgred"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.kelly_abingdon, locus: "грамота S 1201 [проверить номер издания]" }
+      note: "Получатель пожалования в 868 г. — жив и взрослый на 1.1.867 (12 §1.4.2 п. 2). Двор Бургреда и Этельсвит на старте — допущение [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн королевы Мерсии; не путать с Кутвульфом, епископом Рочестерским (S 339), и с Кутульфом S 222 (883×911)" }
+
+- id: ch.ecgberht_thegn
+  names:
+    period: { lang: ang, text: "Ecgberht" }
+    ru: "Экгберхт"
+    en: "Ecgberht (minister)"
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ecgberht"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+      note: "«Ægbreht/Ægberht minister» — в S 340 и S 1201 (обе 868 г.)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн; не путать с Экгберхтом I Нортумбрийским (пришелец 867) и королём Экгберхтом (†839)" }
+
+- id: ch.forthred_thegn
+  names:
+    period: { lang: ang, text: "Forþred" }
+    ru: "Фортред"
+    en: "Forthred (minister)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Forþred"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+      note: "«Forðred minister» — в S 340 и S 1201 (обе 868 г.). Тождество с Фортредом, тэном Беорхтвульфа Мерсийского (844×845), не установлено [проверить]"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн, известный по списку свидетелей (S3)" }
+
+- id: ch.aethelferth_thegn
+  names:
+    period: { lang: ang, text: "Æþelferþ" }
+    ru: "Этельферт"
+    en: "Æthelferth (minister)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelferþ"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.kelly_abingdon, locus: "грамота S 1201 [проверить номер издания]" }
+      note: "«Ælðelferð minister» — в S 1201 (868)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1201" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1201" }
+        - { src: src.kelly_abingdon, locus: "грамота S 1201 [проверить номер издания]" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн, известный по списку свидетелей (S3)" }
+
+- id: ch.hunsige_thegn
+  names:
+    period: { lang: ang, text: "Hunsige" }
+    ru: "Хунсиге"
+    en: "Hunsige (minister)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hunsige"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "S 340 (868): Этельред I жалует своему «minister» Хунсиге землю в Мартир-Уорти (Хэмпшир) [проверить число гайд по изданию]. Ревью: тождество с Хунсиге грамоты Этельвульфа S 304 (854, «Вторая децимация», форма спорна) не доказано — одинаковое имя не основание для слияния; S 304 из оснований записи убрана [проверить]"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое надёжно его касающееся свидетельство (S 340, 868) − 20 лет (12 §1.4.3). Ревью: прежняя дата 834 опиралась на S 304 (854), тождество не доказано. Если тождество подтвердится, год сдвинется на 834 [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Получатель пожалования в 868 г. — жив и взрослый на 1.1.867 (12 §1.4.2 п. 2). Место на старте — Хэмпшир (поместье в Мартир-Уорти), двор Этельреда I [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн Этельреда I, землевладелец в Хэмпшире; тождество с Хунсиге S 304 (854) не установлено" }
+
+- id: ch.beorhtmund_thegn
+  names:
+    period: { lang: ang, text: "Beorhtmund" }
+    ru: "Беорхтмунд"
+    en: "Beorhtmund (minister)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Beorhtmund"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "«Beorhtmund minister» — в S 340 (868)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн, известный по списку свидетелей (S3)" }
+
+- id: ch.milred_thegn
+  names:
+    period: { lang: ang, text: "Milred" }
+    ru: "Милред"
+    en: "Milred (minister)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Milred"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "«Milred minister» — в S 340 (868)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн, известный по списку свидетелей (S3)" }
+
+- id: ch.aethelstan_thegn
+  names:
+    period: { lang: ang, text: "Æþelstan" }
+    ru: "Этельстан"
+    en: "Æthelstan (minister)"
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelstan"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "«Æðelstan minister» — в S 340 (868)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн; не путать с королём Этельстаном Кентским (†851×855) и с Этельстаном (Гутрумом)" }
+
+- id: ch.cynelaf_thegn
+  names:
+    period: { lang: ang, text: "Cynelaf" }
+    ru: "Кюнелаф"
+    en: "Cynelaf (minister)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cynelaf"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "«Kynelaf minister» — в S 340 (868)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн, известный по списку свидетелей (S3)" }
+
+- id: ch.aethelheah_thegn
+  names:
+    period: { lang: ang, text: "Æþelheah" }
+    ru: "Этельхеах"
+    en: "Æthelheah (minister)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.winchester
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelheah"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "«Æðelheah minister» — в S 340 (868)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 340" }
+        - { src: src.keynes1998, locus: "о списках свидетелей S 340 и S 1201 [проверить страницу]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место и двор на старте — двор Этельреда I в Винчестере [ИГРА]: свидетель западносаксонского королевского диплома 868 г.; шир/держание не засвидетельствованы, поэтому графство не назначается (12 §2.8)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн, известный по списку свидетелей (S3)" }
+
+- id: ch.aesca_thegn
+  names:
+    period: { lang: ang, text: "Æsca" }
+    ru: "Эска"
+    en: "Æsca (minister)"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0848-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.canterbury
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æsca"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 339" }
+        - { src: src.campbell1973, locus: "S 339 [проверить номер издания]" }
+      note: "«Æsca minister» — подпись в S 339 (868, Рочестер) по переводу текста «Textus Roffensis» (ff. 140v–141v); полный список свидетелей не сверен [проверить]"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 339" }
+      note: "Дата рождения неизвестна; игровая — первое найденное свидетельство в роли (868) − 20 лет (12 §1.4.3). Более ранние свидетельства по «Атласу» Кейнса не сверены — год может сдвинуться раньше [проверить]"
+    - field: start_states
+      value: "alive; тэн (minister); двор ch.aethelred_i"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 339" }
+        - { src: src.campbell1973, locus: "S 339 [проверить номер издания]" }
+      note: "Свидетель (действующее взрослое лицо) в 868 г. — значит, жив и взрослый на 1.1.867 (12 §1.4.2 п. 2 выполнен: родился заведомо до старта). Место на старте — Кент (Кентербери) [ИГРА]: участник кентской грамоты; сюзерен — Этельред I, король Уэссекса и Кента (так он назван в каталожных описаниях S 338 и S 339)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Тэн в кентской грамоте; присутствие в списке — сверить с изданием Кэмпбелла (B)" }
+
+- id: ch.wulflaf_thegn
+  names:
+    period: { lang: ang, text: "Wulflaf" }
+    ru: "Вульфлаф"
+    en: "Wulflaf"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0849-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.tamworth
+      liege: ch.burgred
+      court: ch.burgred
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wulflaf"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+        - { src: src.birch1885, locus: "BCS 524 (S 214) [проверить]" }
+        - { src: src.brooks_kelly2013, locus: "грамота S 214 [проверить номер издания]" }
+      note: "S 214 (869): Бургред и Этельсвит жалуют Вульфлафу 5 гайд в Апторпе за 50 манкусов золота; условия наследования — [проверить]"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+      note: "Дата рождения неизвестна; игровая — пожалование (869) − 20 лет (12 §1.4.3)"
+    - field: start_states
+      value: "alive; мерсийский землевладелец; двор ch.burgred"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 214" }
+        - { src: src.brooks_kelly2013, locus: "грамота S 214 [проверить номер издания]" }
+      note: "Покупатель земли в 869 г. — жив и взрослый на 1.1.867. Подлинность S 214 — B. Тождество с Вульфлафом, получателем кентской грамоты Этельберхта (S 328, 858), не установлено [проверить]. Место и двор на старте — двор Бургреда в Тамуэрте [ИГРА]: получатель мерсийского королевского диплома 869 г.; область не засвидетельствована"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Мерсийский землевладелец (S3)" }
+
+- id: ch.eadweald_oshere
+  names:
+    period: { lang: ang, text: "Eadweald" }
+    ru: "Эадвеальд"
+    en: "Eadweald son of Oshere"
+  historical_name_override: true
+  sex: m
+  birth: { edtf: "XXXX", game: "0847-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.canterbury
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadweald"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1200" }
+        - { src: src.brooks_kelly2013, locus: "грамота S 1200 [проверить номер издания]" }
+      note: "S 1200 (867×870): договор Эадвеальда, сына Осхере, с Кюнетрит, вдовой элдормена Этельмода, о земле в Чарте (Кент); архив Крайст-Черч, Кентербери"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1200" }
+      note: "Дата рождения неизвестна; игровая — договор (867) − 20 лет (12 §1.4.3)"
+    - field: start_states
+      value: "alive; кентский землевладелец; сюзерен ch.aethelred_i"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1200" }
+        - { src: src.brooks_kelly2013, locus: "грамота S 1200 [проверить номер издания]" }
+      note: "Самостоятельная сторона договора 867×870 — взрослый и, значит, жив на 1.1.867 (12 §1.4.2 п. 2). Место на старте — Кент (Кентербери) [ИГРА]: участник кентской грамоты; сюзерен — Этельред I, король Уэссекса и Кента (так он назван в каталожных описаниях S 338 и S 339)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Отец Осхере в пакет не вносится: жив ли он на 1.1.867, неизвестно; поле father пусто" }
+
+- id: ch.cynethryth_kent
+  names:
+    period: { lang: ang, text: "Cyneþryþ" }
+    ru: "Кюнетрит"
+    en: "Cynethryth, widow of Ealdorman Æthelmod"
+  historical_name_override: true
+  sex: f
+  birth: { edtf: "XXXX", game: "0842-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.canterbury
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cyneþryþ"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1200" }
+        - { src: src.brooks_kelly2013, locus: "грамота S 1200 [проверить номер издания]" }
+      note: "S 1200 (867×870): Кюнетрит, вдова элдормена Этельмода, договаривается с Эадвеальдом, сыном Осхере, о земле в Чарте, которую ей дал «её господин» Этельмод"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 1200" }
+      note: "Дата рождения неизвестна; игровая — 25 лет на старте (супруга, 12 §1.4.3). Этельмод засвидетельствован тэном в 843 г. (грамота Этельвульфа о Чарте) и элдорменом (dux) к 859 г. [проверить номера S]; жена могла быть старше"
+    - field: start_states
+      value: "alive; знатная вдова (или ещё жена) в Кенте; сюзерен ch.aethelred_i"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1200" }
+        - { src: src.brooks_kelly2013, locus: "грамота S 1200 [проверить номер издания]" }
+        - { src: src.keynes2002, locus: "табл. XXII (Кент): Этельмод, dux [проверить]" }
+      note: "Сторона договора 867×870 — жива на 1.1.867. Умер ли Этельмод до старта, неизвестно, поэтому брак в пакете не моделируется (Этельмода в пакете нет). Место на старте — Кент (Кентербери) [ИГРА]: участник кентской грамоты; сюзерен — Этельред I, король Уэссекса и Кента (так он назван в каталожных описаниях S 338 и S 339)"
+  review: { state: ai_draft, authored_by: "agent:en-lay", notes: "Вдова кентского элдормена Этельмода (S3); брак не моделируется" }

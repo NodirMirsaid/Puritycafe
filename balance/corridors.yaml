@@ -1,0 +1,48 @@
+# Целевые коридоры экономики для проверки баланса (mk-sim, тесты Balance*), 11 §10.2–§10.4, §2.2.
+# Числа — из спецификации ([оценка] в 11); здесь только перенесены в машиночитаемый вид. Доли — долями (0.25 = 25 %).
+# Ранг сравнения (bench rank) — меньший из ранга титула и класса размера державы по числу графств (11 §2.2, столбец
+# «Типичная держава»): королевство из 8–10 графств сравнивается с коридором герцога (решение s3/econ, docs/dev/s3-econ.md).
+schema: mk.balance.corridors/1
+owner: economy_designer
+status: draft
+
+size_classes:                           # 11 §2.2: графств всего в державе (с вассалами) → ранг
+  - {rank: count, min_counties: 1}
+  - {rank: duke, min_counties: 4}
+  - {rank: king, min_counties: 13}
+  - {rank: emperor, min_counties: 46}
+
+gross_income:                           # 11 §10.2: валовый доход, зол./мес; доли удела и вассалов в валовом доходе
+  - {era: 867, rank: count, min: 1.5, max: 3, domain_min: 0.80, domain_max: 0.90, vassal_min: 0, vassal_max: 0.05}
+  - {era: 867, rank: duke, min: 5, max: 11, domain_min: 0.60, domain_max: 0.70, vassal_min: 0.15, vassal_max: 0.25}
+  - {era: 867, rank: king, min: 18, max: 45, domain_min: 0.45, domain_max: 0.55, vassal_min: 0.25, vassal_max: 0.35}
+  - {era: 867, rank: emperor, min: 70, max: 140, domain_min: 0.40, domain_max: 0.50, vassal_min: 0.30, vassal_max: 0.40}
+  - {era: 1066, rank: count, min: 2, max: 4, domain_min: 0.80, domain_max: 0.90, vassal_min: 0, vassal_max: 0.05}
+  - {era: 1066, rank: duke, min: 8, max: 15, domain_min: 0.60, domain_max: 0.70, vassal_min: 0.15, vassal_max: 0.25}
+  - {era: 1066, rank: king, min: 25, max: 60, domain_min: 0.45, domain_max: 0.55, vassal_min: 0.25, vassal_max: 0.35}
+  - {era: 1066, rank: emperor, min: 80, max: 150, domain_min: 0.40, domain_max: 0.50, vassal_min: 0.30, vassal_max: 0.40}
+  - {era: 1250, rank: count, min: 4, max: 7, domain_min: 0.75, domain_max: 0.85, vassal_min: 0, vassal_max: 0.05}
+  - {era: 1250, rank: duke, min: 15, max: 28, domain_min: 0.55, domain_max: 0.65, vassal_min: 0.15, vassal_max: 0.25}
+  - {era: 1250, rank: king, min: 50, max: 110, domain_min: 0.40, domain_max: 0.50, vassal_min: 0.25, vassal_max: 0.35}
+  - {era: 1250, rank: emperor, min: 150, max: 300, domain_min: 0.35, domain_max: 0.45, vassal_min: 0.30, vassal_max: 0.40}
+  - {era: 1453, rank: count, min: 4, max: 7, domain_min: 0.75, domain_max: 0.85, vassal_min: 0, vassal_max: 0.05}
+  - {era: 1453, rank: duke, min: 15, max: 30, domain_min: 0.55, domain_max: 0.65, vassal_min: 0.15, vassal_max: 0.25}
+  - {era: 1453, rank: king, min: 55, max: 130, domain_min: 0.40, domain_max: 0.50, vassal_min: 0.20, vassal_max: 0.30}
+  - {era: 1453, rank: emperor, min: 150, max: 320, domain_min: 0.35, domain_max: 0.45, vassal_min: 0.30, vassal_max: 0.40}
+
+expenses:                               # 11 §10.3: структура расходов в мирное время, доля валового дохода
+  - {rank: count, army_min: 0.25, army_max: 0.35, court_min: 0.01, court_max: 0.03, construction_min: 0.10, construction_max: 0.25, savings_min: 0.20, savings_max: 0.40}
+  - {rank: duke, army_min: 0.25, army_max: 0.35, court_min: 0.03, court_max: 0.07, construction_min: 0.15, construction_max: 0.30, savings_min: 0.15, savings_max: 0.30}
+  - {rank: king, army_min: 0.20, army_max: 0.30, court_min: 0.05, court_max: 0.12, construction_min: 0.20, construction_max: 0.35, savings_min: 0.10, savings_max: 0.25}
+  - {rank: emperor, army_min: 0.15, army_max: 0.25, court_min: 0.10, court_max: 0.20, construction_min: 0.20, construction_max: 0.35, savings_min: 0.10, savings_max: 0.20}
+
+reserves:                               # 11 §10.4: казна в МД12; доля лет в долгу ступени ≥ 1
+  - {rank: count, treasury_min: 6, treasury_max: 18, debt_years_max: 0.12}
+  - {rank: duke, treasury_min: 6, treasury_max: 15, debt_years_max: 0.10}
+  - {rank: king, treasury_min: 4, treasury_max: 12, debt_years_max: 0.10}
+  - {rank: emperor, treasury_min: 3, treasury_max: 10, debt_years_max: 0.10}
+
+world:                                  # 11 §10.4 (BAL-052): индекс накопления мира Σ золота / Σ МД12
+  accumulation_min: 6
+  accumulation_max: 18
+  accumulation_growth_per_century_max: 0.50

@@ -1,0 +1,733 @@
+using System;
+using System.Collections.Generic;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim;
+using MK.Sim.Commands;
+using MK.Sim.Economy;
+using MK.Sim.Life;
+using MK.Sim.State;
+using MK.Sim.War;
+
+namespace MK.Play
+{
+    /// <summary>How an autopause kind is shown (17 §3.3, 16 §2.6.5): pause, toast or off.</summary>
+    internal sealed class AutopauseSettings
+    {
+        private readonly Dictionary<string, string> _modes = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "event", "pause" },          // АП1 (нельзя выключить)
+            { "war_declared", "pause" },   // АП2
+            { "battle_start", "pause" },   // АП5
+            { "battle_phase", "toast" },   // play/fix P1-13: вторая и третья фазы — без паузы, карту выбирает полководец
+            { "offer", "pause" },          // АП8
+            { "built", "toast" },          // АП10
+            { "raid_rumor", "toast" },     // АП13 «Слух»
+            { "ruler_ill", "pause" },
+            { "death", "pause" },          // АП4
+            { "battle", "pause" },         // АП6
+            { "battle_report", "pause" },  // 19 §10.7: итог боя на костях — свиток итога
+            { "battle_round", "pause" },   // 19 §10.7: открылся несыгранный круг, стол закрыт
+            { "peace", "pause" },          // АП8 (мир заключён)
+            { "siege_fork", "pause" },     // АП9
+            { "birth", "toast" },          // АП11
+            { "supply_red", "pause" },     // АП12
+            { "enemy_near", "pause" },     // АП13
+            { "raid", "pause" },           // АП13 (набег на наши земли)
+            { "occupied", "toast" },
+            { "mustered", "toast" },
+            { "siege_ended", "toast" },
+            { "year", "toast" },
+            { "command", "toast" },
+        };
+
+        private static readonly string[] Locked = { "death_ruler", "event" };
+
+        public string Mode(string kind) => _modes.TryGetValue(kind, out string? m) ? m : "toast";
+
+        public void Set(string kind, string mode)
+        {
+            if (Array.IndexOf(Locked, kind) >= 0 || !_modes.ContainsKey(kind))
+            {
+                return;
+            }
+
+            if (mode == "pause" || mode == "toast" || mode == "off" || mode == "window")
+            {
+                _modes[kind] = mode;
+            }
+        }
+
+        public string ToJson()
+        {
+            var o = new JsonOut();
+            o.Obj();
+            var keys = new List<string>(_modes.Keys);
+            keys.Sort(StringComparer.Ordinal);
+            foreach (string k in keys)
+            {
+                o.Prop(k, _modes[k]);
+            }
+
+            o.End();
+            return o.ToString();
+        }
+    }
+
+    /// <summary>One chronicle line (S17): day, kind, Russian text, county.</summary>
+    internal sealed class ChronicleEntry
+    {
+        public ChronicleEntry(int day, string kind, string text, string county, bool mine)
+        {
+            Day = day;
+            Kind = kind;
+            Text = text;
+            County = county;
+            Mine = mine;
+        }
+
+        public int Day { get; }
+
+        public string Kind { get; }
+
+        public string Text { get; }
+
+        public string County { get; }
+
+        public bool Mine { get; }
+    }
+
+    /// <summary>Events of one <see cref="Session.Advance"/> call: autopauses, toasts, chronicle lines, command outcomes.</summary>
+    internal sealed class StepEvents
+    {
+        public List<string> Events { get; } = new List<string>();
+
+        public bool Pause { get; set; }
+
+        public int ChronicleFrom { get; set; } = -1;
+
+        public void Clear()
+        {
+            Events.Clear();
+            Pause = false;
+            ChronicleFrom = -1;
+        }
+    }
+
+    public sealed partial class Session
+    {
+        private const int ChronicleCap = 600;
+        private readonly HashSet<ulong> _nearAlerted = new HashSet<ulong>();
+        private readonly HashSet<ulong> _raidAlerted = new HashSet<ulong>();
+        private readonly HashSet<ulong> _supplyAlerted = new HashSet<ulong>();
+        private readonly HashSet<ulong> _musterAlerted = new HashSet<ulong>();
+        private readonly HashSet<int> _forkAlerted = new HashSet<int>();
+        private int _handoverSeen;
+        private Fx _yearGold;
+        private int _yearStartChronicle;
+
+        private void Emit(StepEvents step, string kind, Action<JsonOut> body, bool forcePause = false)
+        {
+            string mode = forcePause ? "pause" : _settings.Mode(kind);
+            if (mode == "off" || _replaying)
+            {
+                return;
+            }
+
+            var o = new JsonOut();
+            o.Obj().Prop("kind", kind).Prop("mode", mode).Prop("date", Ru.Date(World.Date)).Prop("day", World.Date.Days);
+            body(o);
+            o.End();
+            step.Events.Add(o.ToString());
+            if (mode == "pause")
+            {
+                step.Pause = true;
+            }
+        }
+
+        internal void AddChronicle(GameDate date, string kind, string text, CountyId county, bool mine = true)
+        {
+            Chronicle.Add(new ChronicleEntry(date.Days, kind, text, county.IsNone ? string.Empty : CountyKey(county), mine));
+            if (Chronicle.Count > ChronicleCap)
+            {
+                Chronicle.RemoveRange(0, Chronicle.Count - ChronicleCap);
+                _yearStartChronicle = Math.Max(0, _yearStartChronicle - 1);
+            }
+        }
+
+        /// <summary>True when <paramref name="id"/> is the player or inside the player's realm.</summary>
+        internal bool InMyRealm(CharacterId id) => !id.IsNone && WarQueries.InRealmOf(World, id, Player);
+
+        internal bool MyCounty(CountyId c) => World.Counties.Contains(c) && InMyRealm(WarQueries.CountyHolder(World, c));
+
+        private bool MyFamily(CharacterId id)
+        {
+            if (!World.Characters.Contains(id) || !World.Characters.Contains(Player))
+            {
+                return false;
+            }
+
+            HouseId h = World.Characters.Get(Player).House;
+            return id == Player || (!h.IsNone && World.Characters.Get(id).House == h) || World.Characters.Get(Player).PrimarySpouse == id;
+        }
+
+        private void Collect(StepEvents step)
+        {
+            World w = World;
+            CollectCommands(step);
+            CollectBattles(step);
+            CollectWarLog(step);
+            CollectLife(step);
+            CollectHandover(step);
+            CollectState(step);
+            CollectStreams(step);
+            if (w.Date.Day == 1 && w.Date.Month == 1)
+            {
+                YearSummary(step);
+            }
+        }
+
+        private void CollectCommands(StepEvents step)
+        {
+            IReadOnlyList<JournalEntry> j = Sim.Journal.Entries;
+            for (; _cmdCursor < j.Count; _cmdCursor++)
+            {
+                JournalEntry e = j[_cmdCursor];
+                if (e.Command.Author != Player && !(e.Command.Author == _handover.Previous))
+                {
+                    continue;
+                }
+
+                if (e.Status == CommandStatus.Rejected)
+                {
+                    string why = Ru.Reason(e.Reason);
+                    string type = e.Command.Type.ToString();
+                    Emit(step, "command", o => o.Prop("title", "Приказ не исполнен").Prop("text", why).Prop("command", type).Prop("detail", e.Reason ?? string.Empty));
+                }
+            }
+        }
+
+        private void CollectBattles(StepEvents step)
+        {
+            IReadOnlyList<BattleReport> list = World.Wars.Log.Battles;
+            for (; _battleCursor < list.Count; _battleCursor++)
+            {
+                BattleReport r = list[_battleCursor];
+                bool mineA = InMyRealm(r.AttackerLead);
+                bool mineD = InMyRealm(r.DefenderLead);
+                CharacterId winner = r.AttackerWon ? r.AttackerLead : r.DefenderLead;
+                CharacterId loser = r.AttackerWon ? r.DefenderLead : r.AttackerLead;
+                string place = CountyName(r.County);
+                bool mine = mineA || mineD;
+                AddChronicle(r.Date, "battle", "Битва — " + place + ": " + Name(winner) + " разбил " + Name(loser) + ". Потери: " + Ru.Int(r.AttackerWon ? r.DefenderLosses : r.AttackerLosses) + " у побеждённых, " + Ru.Int(r.AttackerWon ? r.AttackerLosses : r.DefenderLosses) + " у победителей.", r.County, mine);
+                if (!mine)
+                {
+                    continue;
+                }
+
+                bool weAttack = mineA;
+                if (r.Dice != null)
+                {
+                    // 19 §10.4: the report of a battle on the dice, with every roll.
+                    int index = _battleCursor;
+                    Emit(step, "battle_report", o => WriteReportBody(o, r, index, weAttack));
+                    continue;
+                }
+
+                bool won = weAttack ? r.AttackerWon : !r.AttackerWon;
+                Fx chance = weAttack ? r.Chance : Fx.One - r.Chance;
+                int ourMen = weAttack ? r.AttackerMen : r.DefenderMen;
+                int theirMen = weAttack ? r.DefenderMen : r.AttackerMen;
+                int ourLoss = weAttack ? r.AttackerLosses : r.DefenderLosses;
+                int theirLoss = weAttack ? r.DefenderLosses : r.AttackerLosses;
+                int ourAdv = weAttack ? r.AttackerAdvantage : r.DefenderAdvantage;
+                int theirAdv = weAttack ? r.DefenderAdvantage : r.AttackerAdvantage;
+                CharacterId enemy = weAttack ? r.DefenderLead : r.AttackerLead;
+                string county = CountyKey(r.County);
+                Emit(step, "battle", o =>
+                {
+                    o.Prop("title", won ? "Победа — " + place : "Поражение — " + place)
+                        .Prop("text", (won ? "Наше войско одолело " : "Наше войско разбито: ") + Name(enemy) + (r.Days > 1 ? ". Сражение длилось " + Ru.Days(r.Days) + "." : ". Всё решилось за один день."))
+                        .Prop("won", won).Prop("county", county).Prop("enemy", Name(enemy))
+                        .Prop("ourMen", ourMen).Prop("theirMen", theirMen).Prop("ourLoss", ourLoss).Prop("theirLoss", theirLoss)
+                        .Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance)))
+                        .Prop("score", r.Score, 1).Prop("prestige", r.Prestige, 0);
+                    o.Key("factors").Arr()
+                        .Str("Числа: " + Ru.Int(ourMen) + " против " + Ru.Int(theirMen))
+                        .Str("Полководцы: преимущество " + Ru.Int(ourAdv - theirAdv))
+                        .Str(r.RiverCrossing ? "Переправа через реку — штраф нападающему" : "Рыцари: " + Ru.Int(weAttack ? r.AttackerKnights : r.DefenderKnights) + " против " + Ru.Int(weAttack ? r.DefenderKnights : r.AttackerKnights))
+                        .End();
+                });
+            }
+        }
+
+        private void CollectWarLog(StepEvents step)
+        {
+            IReadOnlyList<WarEvent> list = World.Wars.Log.Events;
+            for (; _warCursor < list.Count; _warCursor++)
+            {
+                WarEvent e = list[_warCursor];
+                bool mineA = InMyRealm(e.A);
+                bool mineB = InMyRealm(e.B);
+                string place = CountyName(e.County);
+                switch (e.Kind)
+                {
+                    case WarEventKind.Declared:
+                        {
+                            var cb = (CasusBelli)e.Value.FloorToInt();
+                            AddChronicle(e.Date, "war", Name(e.A) + " объявил войну " + Name(e.B) + " (" + Ru.Cb(cb) + ").", CountyId.None, mineA || mineB);
+                            if (mineB && !mineA)
+                            {
+                                CharacterId attacker = e.A;
+                                WarId war = e.War;
+                                Emit(step, "war_declared", o => o.Prop("title", "Война!").Prop("text", Name(attacker) + " объявил нам войну" + (Ru.Cb(cb) == "война" ? string.Empty : " (" + Ru.Cb(cb) + ")") + ". Ополчение сходится по ширам: первые через неделю, дальние — за месяц и больше.")
+                                    .Prop("war", H(war.Packed)).Prop("attacker", H(attacker.Packed)).Prop("attackerName", Name(attacker)).Prop("cb", Ru.Cb(cb)));
+                            }
+
+                            break;
+                        }
+
+                    case WarEventKind.HostLeaderLeft:
+                        {
+                            // 19 §4.6: the news of the schedule step («Имар уходит на север», src.au)
+                            int k = e.Value.FloorToInt();
+                            var steps = Rules?.Attacks.HostLeaders;
+                            string note = steps != null && k >= 0 && k < steps.Count ? steps[k].NoteRu : string.Empty;
+                            AddChronicle(e.Date, "army", note.Length > 0 ? note : Name(e.A) + " покидает Великое войско.", e.County, true);
+                            break;
+                        }
+
+                    case WarEventKind.Raised:
+                        if (mineA)
+                        {
+                            AddChronicle(e.Date, "army", Name(e.A) + ": в " + place + " собирается войско — " + Ru.Men(e.Value.FloorToInt()) + ".", e.County);
+                        }
+
+                        break;
+                    case WarEventKind.SiegeStarted:
+                        {
+                            AddChronicle(e.Date, "siege", Name(e.A) + " осадил " + place + ".", e.County, mineA || mineB || MyCounty(e.County));
+                            if (!mineA && MyCounty(e.County))
+                            {
+                                string key = CountyKey(e.County);
+                                CharacterId a = e.A;
+                                Emit(step, "occupied", o => o.Prop("title", "Осада").Prop("text", Name(a) + " осадил " + place + ".").Prop("county", key));
+                            }
+
+                            break;
+                        }
+
+                    case WarEventKind.Occupied:
+                        {
+                            bool raid = e.War.IsNone;
+                            bool ours = MyCounty(e.County) || mineB;
+                            AddChronicle(e.Date, raid ? "raid" : "occupied", raid
+                                ? Name(e.A) + " разграбил " + place + ", добыча " + e.Value.ToString(0) + " зол."
+                                : Name(e.A) + " занял " + place + ".", e.County, mineA || ours);
+                            if (ours && !mineA)
+                            {
+                                string key = CountyKey(e.County);
+                                CharacterId a = e.A;
+                                Emit(step, "occupied", o => o.Prop("title", raid ? "Разграблено" : "Графство занято").Prop("text", raid ? Name(a) + " разграбил " + place + ": Обжитость и Контроль упали." : Name(a) + " занял " + place + ".").Prop("county", key));
+                            }
+
+                            break;
+                        }
+
+                    case WarEventKind.Liberated:
+                        AddChronicle(e.Date, "siege", place + " освобождено.", e.County, mineA || MyCounty(e.County));
+                        break;
+                    case WarEventKind.Assault:
+                        AddChronicle(e.Date, "siege", "Штурм " + place + ": потери " + e.Value.ToString(0) + ".", e.County, mineA);
+                        break;
+                    case WarEventKind.Bribe:
+                        AddChronicle(e.Date, "siege", e.Value > Fx.Zero ? "Комендант " + place + " взял серебро и открыл ворота." : "Комендант " + place + " взял серебро, но ворот не открыл.", e.County, mineA);
+                        break;
+                    case WarEventKind.Peace:
+                        {
+                            var outcome = (WarOutcome)e.Value.FloorToInt();
+                            AddChronicle(e.Date, "peace", "Мир: " + Name(e.A) + " и " + Name(e.B) + " — " + Ru.Outcome(outcome) + ".", CountyId.None, mineA || mineB);
+                            if (mineA || mineB)
+                            {
+                                bool weAttacked = mineA;
+                                bool won = (weAttacked && outcome == WarOutcome.AttackerWon) || (!weAttacked && outcome == WarOutcome.DefenderWon);
+                                CharacterId other = weAttacked ? e.B : e.A;
+                                int truce = Rules?.TruceYears ?? 5;
+                                Emit(step, "peace", o => o.Prop("title", "Мир").Prop("text", "Война окончена (противник — " + Name(other) + "): " + Ru.Outcome(outcome) + ". Перемирие на " + Ru.Years(truce) + ".")
+                                    .Prop("won", won).Prop("outcome", outcome.ToString()));
+                            }
+
+                            break;
+                        }
+
+                    case WarEventKind.FellInBattle:
+                        if (mineA || MyFamily(e.A))
+                        {
+                            AddChronicle(e.Date, "death", Name(e.A) + " пал в битве.", e.County);
+                        }
+
+                        break;
+                    case WarEventKind.Captured:
+                        AddChronicle(e.Date, "war", Name(e.A) + " взят в плен (" + Name(e.B) + ").", e.County, mineA || mineB);
+                        break;
+                    case WarEventKind.Disbanded:
+                        if (mineA)
+                        {
+                            AddChronicle(e.Date, "army", "Войско распущено по домам.", e.County);
+                        }
+
+                        break;
+                }
+            }
+        }
+
+        private void CollectLife(StepEvents step)
+        {
+            LifeLog? log = Sim.Life?.Log;
+            if (log == null)
+            {
+                return;
+            }
+
+            for (; _lifeCursor < log.Events.Count; _lifeCursor++)
+            {
+                LifeEvent e = log.Events[_lifeCursor];
+                switch (e.Kind)
+                {
+                    case LifeEventKind.Death:
+                    case LifeEventKind.HistoricalDeath:
+                        {
+                            bool ruler = World.Characters.Contains(e.Subject) && (World.Characters.Get(e.Subject).Flags & CharacterFlags.Ruler) != 0;
+                            bool fam = MyFamily(e.Subject) || e.Subject == Player || e.Subject == _handover.Previous;
+                            if (ruler || fam)
+                            {
+                                bool female = World.Characters.Contains(e.Subject) && (World.Characters.Get(e.Subject).Flags & CharacterFlags.Female) != 0;
+                                int age = World.Characters.Contains(e.Subject) ? LifeRules.Age(World.Characters.Get(e.Subject), e.Date) : 0;
+                                AddChronicle(e.Date, "death", (female ? "Умерла " : "Умер ") + Name(e.Subject) + " (" + Ru.Years(age) + ").", CountyId.None, fam);
+                            }
+
+                            if (fam && e.Subject != Player && e.Subject != _handover.Previous)
+                            {
+                                CharacterId who = e.Subject;
+                                string role = IsHeir(who) ? "наследник" : World.Characters.Get(Player).PrimarySpouse == who ? "супруга" : "родич";
+                                if (role != "родич")
+                                {
+                                    Emit(step, "death", o => o.Prop("title", "Смерть в семье").Prop("text", "Умер(ла) " + Name(who) + " — " + role + ".").Prop("who", H(who.Packed)).Prop("role", role));
+                                }
+                            }
+
+                            break;
+                        }
+
+                    case LifeEventKind.Birth:
+                    case LifeEventKind.HistoricalBirth:
+                        if (MyFamily(e.Other) || MyFamily(e.Subject))
+                        {
+                            bool female = (World.Characters.Get(e.Subject).Flags & CharacterFlags.Female) != 0;
+                            CharacterId father = World.Characters.Get(e.Subject).Father;
+                            string text = "Родил" + (female ? "ась дочь " : "ся сын ") + Name(e.Subject) + (father.IsNone ? "." : " — отец " + Name(father) + ".");
+                            AddChronicle(e.Date, "birth", text, CountyId.None);
+                            CharacterId child = e.Subject;
+                            if (World.Characters.Get(child).Father == Player || World.Characters.Get(child).Mother == Player)
+                            {
+                                Emit(step, "birth", o => o.Prop("title", "Рождение").Prop("text", text).Prop("who", H(child.Packed)));
+                            }
+                        }
+
+                        break;
+                    case LifeEventKind.Marriage:
+                    case LifeEventKind.HistoricalMarriage:
+                        if (MyFamily(e.Subject) || MyFamily(e.Other))
+                        {
+                            AddChronicle(e.Date, "marriage", Name(e.Subject) + " и " + Name(e.Other) + " обвенчались.", CountyId.None);
+                        }
+
+                        break;
+                    case LifeEventKind.Succession:
+                        if (!e.Other.IsNone && World.Titles.Contains(e.Title) && (World.Titles.Get(e.Title).Tier >= TitleTier.Duchy || InMyRealm(e.Other)))
+                        {
+                            AddChronicle(e.Date, "succession", Name(e.Other) + " наследует " + TitleName(e.Title) + ".", CountyId.None, InMyRealm(e.Other));
+                        }
+
+                        break;
+                }
+            }
+        }
+
+        private void CollectHandover(StepEvents step)
+        {
+            if (_handover.GameOver && _handoverSeen >= 0)
+            {
+                _handoverSeen = -1;
+                Emit(step, "death", o => o.Prop("title", "Конец рода").Prop("text", "Наследника не осталось. Летопись рода окончена.").Prop("gameOver", true).Prop("role", "правитель"), true);
+                return;
+            }
+
+            if (_handover.HandoverDay == 0 || _handover.HandoverDay == _handoverSeen)
+            {
+                return;
+            }
+
+            _handoverSeen = _handover.HandoverDay;
+            CharacterId dead = _handover.Previous;
+            CharacterId heir = _handover.Player;
+            ref CharacterRow d = ref World.Characters.Get(dead);
+            int age = LifeRules.Age(d, World.Date);
+            bool female = (d.Flags & CharacterFlags.Female) != 0;
+            int counties = DomainCount(heir);
+            AddChronicle(World.Date, "succession", "Правление наследует " + Name(heir) + ".", CountyId.None);
+            Emit(step, "death", o =>
+            {
+                o.Prop("title", "Смерть правителя").Prop("role", "правитель").Prop("who", H(dead.Packed)).Prop("whoName", Name(dead))
+                    .Prop("text", Name(dead) + (female ? " скончалась" : " скончался") + " в возрасте " + Ru.YearsGen(age) + ". Власть наследует " + Name(heir) + ".")
+                    .Prop("heir", H(heir.Packed)).Prop("heirName", Name(heir)).Prop("age", age).Prop("counties", counties)
+                    .Prop("gold", World.Rulers.Contains(heir) ? World.Rulers.Get(heir).Gold : Fx.Zero, 0)
+                    .Prop("wars", CountWars(heir)).Prop("handover", true);
+            }, true);
+        }
+
+        private int CountWars(CharacterId who)
+        {
+            int n = 0;
+            foreach (WarId w in World.Wars.Wars)
+            {
+                if (World.Wars.DirectSide(w, who) != WarSide.None)
+                {
+                    n++;
+                }
+            }
+
+            return n;
+        }
+
+        internal bool IsHeir(CharacterId who)
+        {
+            if (!World.Characters.Contains(Player))
+            {
+                return false;
+            }
+
+            SuccessionPlan plan = MK.Sim.Life.Succession.Preview(World, Player);
+            return plan.Main == who;
+        }
+
+        internal int DomainCount(CharacterId who)
+        {
+            var list = new List<CountyId>();
+            Mobilization.DomainCounties(World, who, list);
+            return list.Count;
+        }
+
+        private void CollectState(StepEvents step)
+        {
+            World w = World;
+            WarRules? rules = Rules;
+            if (rules == null)
+            {
+                return;
+            }
+
+            // Siege forks of the player's sieges (АП9) and the end of sieges.
+            foreach (CountyId c in w.Counties)
+            {
+                CountyWarRow cw = w.Wars.PeekCounty(c.Index);
+                if (cw.Besieger == Player && cw.ForkReached && !cw.ForkResolved && !_forkAlerted.Contains(c.Index))
+                {
+                    _forkAlerted.Add(c.Index);
+                    string key = CountyKey(c);
+                    string place = CountyName(c);
+                    Emit(step, "siege_fork", o => o.Prop("title", "Развилка осады: " + place).Prop("text", "Стены " + place + " дали трещину. Штурм, ожидание или серебро коменданту?").Prop("county", key));
+                }
+
+                if (cw.SiegeWar.IsNone)
+                {
+                    _forkAlerted.Remove(c.Index);
+                }
+            }
+
+            foreach (ArmyId id in w.Armies)
+            {
+                ArmyRow a = w.Armies.Get(id);
+                if (a.Owner == Player)
+                {
+                    // Mustered (army ready) and the red supply zone (АП12).
+                    if (a.State != ArmyState.Mustering && !_musterAlerted.Contains(id.Packed))
+                    {
+                        _musterAlerted.Add(id.Packed);
+                        string place = CountyName(a.Location);
+                        int men = a.Men;
+                        ulong pid = id.Packed;
+                        Emit(step, "mustered", o => o.Prop("title", "Войско собрано").Prop("text", "В " + place + " стоит готовое войско: " + Ru.Men(men) + ". Тап по знамени — приказы.").Prop("army", H(pid)));
+                    }
+
+                    if (a.State != ArmyState.Mustering)
+                    {
+                        Fx limit = WarMath.SupplyLimit(Balance, rules, w.Counties.Get(a.Location), w.Date.Month);
+                        ulong key = id.Packed ^ ((ulong)(uint)a.Location.Index << 40);
+                        if (Fx.FromInt(TotalMenIn(a.Location, Player)) > limit * Fx.FromRatio(3, 2))
+                        {
+                            if (_supplyAlerted.Add(key))
+                            {
+                                string place = CountyName(a.Location);
+                                ulong pid = id.Packed;
+                                Emit(step, "supply_red", o => o.Prop("title", "Голод в войске").Prop("text", place + " не прокормит столько людей: войско тает от болезней и голода. Уведите часть или идите дальше.").Prop("army", H(pid)));
+                            }
+                        }
+                    }
+
+                    continue;
+                }
+
+                bool enemy = !WarQueries.EnemyWar(w, Player, a.Owner).IsNone;
+                if (RaidIndex(id) >= 0)
+                {
+                    // Raids are announced by the alert ladder (CollectLadder, 16 §2.6.1).
+                    continue;
+                }
+
+                if (enemy && NearMyLand(a) && _nearAlerted.Add(id.Packed))
+                {
+                    string place = CountyName(a.Location);
+                    int men = a.Men;
+                    CharacterId owner = a.Owner;
+                    ulong pid = id.Packed;
+                    string key = CountyKey(a.Location);
+                    Emit(step, "enemy_near", o => o.Prop("title", "Враг у границы").Prop("text", "Войско " + Name(owner) + " (" + Ru.Men(men) + ") в " + place + ".").Prop("army", H(pid)).Prop("county", key));
+                }
+            }
+        }
+
+        internal int TotalMenIn(CountyId county, CharacterId owner)
+        {
+            int n = 0;
+            foreach (ArmyId id in World.Armies)
+            {
+                ArmyRow a = World.Armies.Get(id);
+                if (a.Owner == owner && a.Location == county)
+                {
+                    n += a.Men;
+                }
+            }
+
+            return n;
+        }
+
+        internal int RaidIndex(ArmyId army)
+        {
+            List<RaidRow> raids = World.Wars.Ext.Raids;
+            for (int i = 0; i < raids.Count; i++)
+            {
+                if (raids[i].Army == army)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private bool NearMyLand(in ArmyRow a)
+        {
+            if (MyCounty(a.Location))
+            {
+                return true;
+            }
+
+            ReadOnlySpan<MK.Sim.Map.CountyLink> links = World.Adjacency.Neighbours(a.Location);
+            for (int i = 0; i < links.Length; i++)
+            {
+                if (MyCounty(links[i].To))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void YearSummary(StepEvents step)
+        {
+            World w = World;
+            Fx gold = w.Rulers.Contains(Player) ? w.Rulers.Get(Player).Gold : Fx.Zero;
+            Fx delta = gold - _yearGold;
+            int year = w.Date.Year - 1;
+            var lines = new List<string>();
+            for (int i = Chronicle.Count - 1; i >= _yearStartChronicle && i >= 0 && lines.Count < 3; i--)
+            {
+                if (Chronicle[i].Mine && Chronicle[i].Kind != "army")
+                {
+                    lines.Add(Chronicle[i].Text);
+                }
+            }
+
+            int counties = DomainCount(Player);
+            int realm = WarDiplomacy.RealmCounties(w, Player);
+            int dev = 0;
+            var dom = new List<CountyId>();
+            Mobilization.DomainCounties(w, Player, dom);
+            foreach (CountyId c in dom)
+            {
+                dev += w.Counties.Get(c).Development;
+            }
+
+            Emit(step, "year", o =>
+            {
+                o.Prop("title", "Итог " + Ru.Int(year) + " года").Prop("text", "Казна " + gold.ToString(0) + " (" + (delta >= Fx.Zero ? "+" : string.Empty) + delta.ToString(0) + " за год)")
+                    .Prop("year", year).Prop("gold", gold, 0).Prop("goldDelta", delta, 0).Prop("counties", counties).Prop("realm", realm)
+                    .Prop("development", dom.Count > 0 ? Fx.FromRatio(dev, dom.Count) : Fx.Zero, 1)
+                    .Prop("army", Mobilization.FullStrength(w, Balance, Rules!, Player));
+                o.Key("events").Arr();
+                foreach (string l in lines)
+                {
+                    o.Str(l);
+                }
+
+                o.End();
+            });
+            _yearGold = gold;
+            _yearStartChronicle = Chronicle.Count;
+        }
+
+        private string StepJson(StepEvents step, int done, bool drainRp = true)
+        {
+            var o = new JsonOut();
+            o.Obj().Prop("ok", true).Prop("days", done).Prop("date", World.Date.ToString()).Prop("dateText", Ru.Date(World.Date))
+                .Prop("season", Ru.SeasonKey(World.Date)).Prop("day", World.Date.Days).Prop("hash", Hex(World.ComputeHash()))
+                .Prop("paused", step.Pause).Prop("gameOver", GameOver).Prop("player", H(Player.Packed))
+                .Prop("cardBattles", World.Wars.Ext.Attack.CardMode(Player));
+            o.Key("events").Arr();
+            foreach (string e in step.Events)
+            {
+                o.Raw(e);
+            }
+
+            o.End();
+            o.Key("hud");
+            WriteHud(o);
+            o.Key("map");
+            WriteMap(o);
+            o.Key("alerts");
+            WriteAlerts(o);
+            o.Key("threats");
+            WriteThreats(o);
+            o.Key("works");
+            WriteWorks(o);
+            o.Prop("pending", PendingDecisions());
+            if (World.RoleplayEnabled && drainRp)
+            {
+                WriteRp(o);
+            }
+            else
+            {
+                o.Key("rpEvents").Arr().End();
+                o.Key("rpToasts").Arr().End();
+            }
+
+            o.End();
+            return o.ToString();
+        }
+
+        /// <summary>The state JSON without advancing (after Init, Load and Submit).</summary>
+        public string State() => StepJson(new StepEvents(), 0, false);
+    }
+}

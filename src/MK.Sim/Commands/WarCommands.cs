@@ -1,0 +1,631 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim.Balance;
+using MK.Sim.State;
+using MK.Sim.War;
+
+namespace MK.Sim.Commands
+{
+    /// <summary>Shared checks of the war commands.</summary>
+    internal static class WarCommandChecks
+    {
+        public static string? Ruler(World world, BalanceTables balance, CharacterId author, out WarRules rules)
+        {
+            rules = balance.War!;
+            if (balance.War is null)
+            {
+                return "war rules are not loaded";
+            }
+
+            if (!WarQueries.IsLiving(world, author))
+            {
+                return "author is dead or unknown";
+            }
+
+            if (world.Indexes.TitlesOf(world, author).Length == 0)
+            {
+                return "author holds no title";
+            }
+
+            return null;
+        }
+
+        public static string? OwnArmy(World world, CharacterId author, ArmyId army)
+        {
+            if (!world.Armies.Contains(army))
+            {
+                return "army does not exist";
+            }
+
+            ArmyRow a = world.Armies.Get(army);
+            if (a.Owner != author)
+            {
+                return "army belongs to another ruler";
+            }
+
+            return null;
+        }
+
+        public static string H(ulong packed) => packed.ToString(CultureInfo.InvariantCulture);
+
+        public static ulong U(Dictionary<string, string> args, string key, string line)
+            => args.TryGetValue(key, out string? v) ? ulong.Parse(v, NumberStyles.None, CultureInfo.InvariantCulture) : throw new FormatException("Missing argument '" + key + "' in: " + line);
+
+        public static T E<T>(Dictionary<string, string> args, string key, string line)
+            where T : struct
+        {
+            if (!args.TryGetValue(key, out string? s))
+            {
+                throw new FormatException("Missing argument '" + key + "' in: " + line);
+            }
+
+            return Enum.TryParse(s, false, out T v) && Enum.IsDefined(typeof(T), v) ? v : throw new FormatException("Bad value '" + s + "' for " + typeof(T).Name);
+        }
+    }
+
+    /// <summary>
+    /// «Объявить войну» (05 §15.5): the author declares a war by a Право меча on a target title. Checks of
+    /// <see cref="WarDiplomacy.CheckDeclare"/>; the cost (prestige or piety) is paid on declaration.
+    /// </summary>
+    public sealed class DeclareWarCommand : Command
+    {
+        /// <summary>Creates the command.</summary>
+        public DeclareWarCommand(CharacterId author, CasusBelli casusBelli, TitleId target)
+            : base(author)
+        {
+            CasusBelli = casusBelli;
+            Target = target;
+        }
+
+        /// <summary>The Право меча.</summary>
+        public CasusBelli CasusBelli { get; }
+
+        /// <summary>Target title (county, duchy; the defender's primary title for independence).</summary>
+        public TitleId Target { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.DeclareWar;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
+            return r ?? WarDiplomacy.CheckDeclare(world, rules, Author, CasusBelli, Target, out _);
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            WarRules rules = balance.War!;
+            WarDiplomacy.CheckDeclare(world, rules, Author, CasusBelli, Target, out CharacterId defender);
+            WarDiplomacy.Declare(world, balance, rules, Author, CasusBelli, Target, defender);
+        }
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("cb", CasusBelli.ToString()));
+            args.Add(new KeyValuePair<string, string>("target", WarCommandChecks.H(Target.Packed)));
+        }
+    }
+
+    /// <summary>«Созвать знамёна» (05 §14.1): raises the levy and men-at-arms at the muster points; only at war and with no army in the field.</summary>
+    public sealed class RaiseArmyCommand : Command
+    {
+        /// <summary>Creates the command.</summary>
+        public RaiseArmyCommand(CharacterId author)
+            : base(author)
+        {
+        }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.RaiseArmy;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
+            if (r != null)
+            {
+                return r;
+            }
+
+            if (!world.Wars.IsAtWar(Author))
+            {
+                return "not at war";
+            }
+
+            foreach (ArmyId id in world.Armies)
+            {
+                // 19 §10.6: the household (двор) and the guard of a shire are not «войско в поле».
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (a.Owner == Author && (a.Flags & (ArmyFlags.Household | ArmyFlags.Guard)) == 0)
+                {
+                    return "armies are already in the field";
+                }
+            }
+
+            int men = Mobilization.AvailableLevy(world, balance, rules, Author);
+            if (world.Rulers.Contains(Author))
+            {
+                for (int k = 0; k < UnitClass.Count - 1; k++)
+                {
+                    men += Mobilization.MenAtArmsAvailable(rules, world.Rulers.Get(Author), (RegimentKind)k);
+                }
+            }
+
+            return men > 0 ? null : "no men to raise";
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            Mobilization.Raise(world, balance, balance.War!, Author);
+        }
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+        }
+    }
+
+    /// <summary>
+    /// Army order (05 §14.5): move (to a county via up to 4 waypoints), siege a county, attack or follow an army, defend a
+    /// county, or none (halt). A retreating or mustering army takes no orders.
+    /// </summary>
+    public sealed class MoveArmyCommand : Command
+    {
+        /// <summary>Creates the command.</summary>
+        public MoveArmyCommand(CharacterId author, ArmyId army, ArmyOrder order, CountyId county, ArmyId targetArmy, IReadOnlyList<CountyId>? waypoints = null)
+            : base(author)
+        {
+            Army = army;
+            Order = order;
+            County = county;
+            TargetArmy = targetArmy;
+            var w = new CountyId[4];
+            for (int i = 0; i < 4; i++)
+            {
+                w[i] = waypoints != null && i < waypoints.Count ? waypoints[i] : CountyId.None;
+            }
+
+            Waypoints = w;
+            if (waypoints != null && waypoints.Count > 4)
+            {
+                throw new ArgumentException("at most 4 waypoints", nameof(waypoints));
+            }
+        }
+
+        /// <summary>The army.</summary>
+        public ArmyId Army { get; }
+
+        /// <summary>Order type.</summary>
+        public ArmyOrder Order { get; }
+
+        /// <summary>Target county (move, siege, defend, path).</summary>
+        public CountyId County { get; }
+
+        /// <summary>Target army (attack, follow).</summary>
+        public ArmyId TargetArmy { get; }
+
+        /// <summary>Waypoints (4 slots, none for unused).</summary>
+        public IReadOnlyList<CountyId> Waypoints { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.MoveArmy;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules) ?? WarCommandChecks.OwnArmy(world, Author, Army);
+            if (r != null)
+            {
+                return r;
+            }
+
+            ArmyRow a = world.Armies.Get(Army);
+            if (a.State == ArmyState.Mustering && !rules.Catalog.Enabled)
+            {
+                return "the army is still mustering";
+            }
+
+            if (a.State == ArmyState.Retreating)
+            {
+                return "the army is retreating";
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                if (!Waypoints[i].IsNone && !world.Counties.Contains(Waypoints[i]))
+                {
+                    return "waypoint does not exist";
+                }
+            }
+
+            switch (Order)
+            {
+                case ArmyOrder.None:
+                    return null;
+                case ArmyOrder.Move:
+                case ArmyOrder.Path:
+                case ArmyOrder.Defend:
+                case ArmyOrder.Siege:
+                    {
+                        if (!world.Counties.Contains(County))
+                        {
+                            return "county does not exist";
+                        }
+
+                        var pf = new Pathfinder();
+                        pf.Run(world.Adjacency, rules.Travel, a.NextCounty.IsNone ? a.Location : a.NextCounty);
+                        if (County != a.Location && County != a.NextCounty && !pf.Reachable(County))
+                        {
+                            return "county is unreachable";
+                        }
+
+                        if (Order == ArmyOrder.Siege && WarQueries.HostileWar(world, Author, County, out _).IsNone)
+                        {
+                            return "county is not hostile";
+                        }
+
+                        // 19 §10.6: in peace the household and the guard move only on their own land.
+                        if ((a.Flags & (ArmyFlags.Household | ArmyFlags.Guard)) != 0 && !world.Wars.IsAtWar(Author))
+                        {
+                            CharacterId h = WarQueries.CountyHolder(world, County);
+                            if (h.IsNone || WarQueries.TopLiege(world, h) != Author)
+                            {
+                                return "in peace the household stays on its own land";
+                            }
+                        }
+
+                        return null;
+                    }
+
+                case ArmyOrder.Attack:
+                case ArmyOrder.Follow:
+                    {
+                        if (!world.Armies.Contains(TargetArmy) || TargetArmy == Army)
+                        {
+                            return "target army does not exist";
+                        }
+
+                        CharacterId other = world.Armies.Get(TargetArmy).Owner;
+
+                        // A raid on the realm is an enemy too (16 §2.2.1: raids are interceptable), war or no war.
+                        bool enemy = !WarQueries.EnemyWar(world, Author, other).IsNone
+                            || AttackQueries.RaidPair(world, Army, TargetArmy, out _, out _);
+                        if (Order == ArmyOrder.Attack && !enemy)
+                        {
+                            return "target army is not an enemy";
+                        }
+
+                        if (Order == ArmyOrder.Follow && enemy)
+                        {
+                            return "cannot follow an enemy army";
+                        }
+
+                        return null;
+                    }
+
+                default:
+                    return "unknown order";
+            }
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            ref ArmyRow a = ref world.Armies.Get(Army);
+            ArmyAi.Order(ref a, Order, Order == ArmyOrder.Attack || Order == ArmyOrder.Follow ? CountyId.None : County, TargetArmy);
+            if (Order == ArmyOrder.Move || Order == ArmyOrder.Path || Order == ArmyOrder.Siege || Order == ArmyOrder.Defend)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    a.SetWaypoint(i, Waypoints[i]);
+                }
+
+                a.WaypointIndex = 0;
+            }
+
+            if (Order == ArmyOrder.None && a.NextCounty.IsNone && a.State != ArmyState.Mustering)
+            {
+                a.State = ArmyState.Idle;
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("army", WarCommandChecks.H(Army.Packed)));
+            args.Add(new KeyValuePair<string, string>("order", Order.ToString()));
+            args.Add(new KeyValuePair<string, string>("county", WarCommandChecks.H(County.Packed)));
+            args.Add(new KeyValuePair<string, string>("target", WarCommandChecks.H(TargetArmy.Packed)));
+            for (int i = 0; i < 4; i++)
+            {
+                args.Add(new KeyValuePair<string, string>("w" + i.ToString(CultureInfo.InvariantCulture), WarCommandChecks.H(Waypoints[i].Packed)));
+            }
+        }
+    }
+
+    /// <summary>Siege fork decision (05 §14.7): assault, wait or bribe the commandant; by the leader of the siege.</summary>
+    public sealed class SiegeDecisionCommand : Command
+    {
+        /// <summary>Creates the command.</summary>
+        public SiegeDecisionCommand(CharacterId author, CountyId county, SiegeChoice choice)
+            : base(author)
+        {
+            County = county;
+            Choice = choice;
+        }
+
+        /// <summary>Besieged county.</summary>
+        public CountyId County { get; }
+
+        /// <summary>The choice.</summary>
+        public SiegeChoice Choice { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.SiegeDecision;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
+            return r ?? Sieges.CheckDecision(world, rules, Author, County, Choice);
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            Sieges.Decide(world, balance, balance.War!, County, Choice);
+        }
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("county", WarCommandChecks.H(County.Packed)));
+            args.Add(new KeyValuePair<string, string>("choice", Choice.ToString()));
+        }
+    }
+
+    /// <summary>
+    /// «Предложить мир» (05 §14.8): demand (≥ 50 %; forced at ≥ 100 %), white peace or concession, by a war leader. The
+    /// AI enemy answers on application day by <see cref="WarDiplomacy.CheckOffer"/>; a refused offer is a rejected command.
+    /// </summary>
+    public sealed class OfferPeaceCommand : Command
+    {
+        /// <summary>Creates the command.</summary>
+        public OfferPeaceCommand(CharacterId author, WarId war, PeaceKind kind)
+            : base(author)
+        {
+            War = war;
+            Kind = kind;
+        }
+
+        /// <summary>The war.</summary>
+        public WarId War { get; }
+
+        /// <summary>Kind of peace.</summary>
+        public PeaceKind Kind { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.OfferPeace;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
+            if (r == null && Kind == PeaceKind.BuyPeace)
+            {
+                return WarExt.Of(world, balance, rules).OfferBuyPeace(world, Author, War, false);
+            }
+
+            return r ?? WarDiplomacy.CheckOffer(world, rules, Author, War, Kind);
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            if (Kind == PeaceKind.BuyPeace)
+            {
+                // «Мир с войском» (16 §2.4.2): paid at once to an AI host, or offered to a player host (command 38).
+                WarExt.Of(world, balance, balance.War!).OfferBuyPeace(world, Author, War, true);
+                return;
+            }
+
+            WarSide side = world.Wars.Wars.Get(War).Attacker == Author ? WarSide.Attacker : WarSide.Defender;
+            WarDiplomacy.MakePeace(world, balance, balance.War!, War, WarDiplomacy.OutcomeOf(side, Kind));
+        }
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("war", WarCommandChecks.H(War.Packed)));
+            args.Add(new KeyValuePair<string, string>("kind", Kind.ToString()));
+        }
+    }
+
+    /// <summary>«Распустить войско» (05 §14.1): the levy goes home, men-at-arms return to the retinue.</summary>
+    public sealed class DisbandArmyCommand : Command
+    {
+        /// <summary>Creates the command.</summary>
+        public DisbandArmyCommand(CharacterId author, ArmyId army)
+            : base(author)
+        {
+            Army = army;
+        }
+
+        /// <summary>The army.</summary>
+        public ArmyId Army { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.DisbandArmy;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out _) ?? WarCommandChecks.OwnArmy(world, Author, Army);
+            if (r != null)
+            {
+                return r;
+            }
+
+            return world.Date < world.Armies.Get(Army).BusyUntil ? "the army is in battle" : null;
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            Mobilization.Disband(world, Army);
+        }
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("army", WarCommandChecks.H(Army.Packed)));
+        }
+    }
+
+    /// <summary>Decoding of the war commands for <see cref="Command.Decode"/>.</summary>
+    internal static class WarCommandCodec
+    {
+        public static Command? Decode(CharacterId author, string type, Dictionary<string, string> args, string line)
+        {
+            switch (type)
+            {
+                case nameof(CommandType.DeclareWar):
+                    return new DeclareWarCommand(author, WarCommandChecks.E<CasusBelli>(args, "cb", line), TitleId.FromPacked(WarCommandChecks.U(args, "target", line)));
+                case nameof(CommandType.RaiseArmy):
+                    return new RaiseArmyCommand(author);
+                case nameof(CommandType.MoveArmy):
+                    {
+                        var w = new List<CountyId>(4);
+                        for (int i = 0; i < 4; i++)
+                        {
+                            w.Add(CountyId.FromPacked(WarCommandChecks.U(args, "w" + i.ToString(CultureInfo.InvariantCulture), line)));
+                        }
+
+                        return new MoveArmyCommand(
+                            author,
+                            ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)),
+                            WarCommandChecks.E<ArmyOrder>(args, "order", line),
+                            CountyId.FromPacked(WarCommandChecks.U(args, "county", line)),
+                            ArmyId.FromPacked(WarCommandChecks.U(args, "target", line)),
+                            w);
+                    }
+
+                case nameof(CommandType.SiegeDecision):
+                    return new SiegeDecisionCommand(author, CountyId.FromPacked(WarCommandChecks.U(args, "county", line)), WarCommandChecks.E<SiegeChoice>(args, "choice", line));
+                case nameof(CommandType.OfferPeace):
+                    return new OfferPeaceCommand(author, WarId.FromPacked(WarCommandChecks.U(args, "war", line)), WarCommandChecks.E<PeaceKind>(args, "kind", line));
+                case nameof(CommandType.DisbandArmy):
+                    return new DisbandArmyCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)));
+                case nameof(CommandType.AssignCommander):
+                    return new AssignCommanderCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)), CharacterId.FromPacked(WarCommandChecks.U(args, "character", line)));
+                case nameof(CommandType.AssignNoble):
+                    return new AssignNobleCommand(
+                        author,
+                        ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)),
+                        (int)WarCommandChecks.U(args, "slot", line),
+                        CharacterId.FromPacked(WarCommandChecks.U(args, "character", line)),
+                        (int)WarCommandChecks.U(args, "unit", line));
+                case nameof(CommandType.MergeArmies):
+                    return new MergeArmiesCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)), ArmyId.FromPacked(WarCommandChecks.U(args, "other", line)));
+                case nameof(CommandType.SplitArmy):
+                    return new SplitArmyCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)), ArmyDeckCommands.ParseIds(args.TryGetValue("units", out string? u) ? u : string.Empty));
+                case nameof(CommandType.MusterHousehold):
+                    return new MusterHouseholdCommand(author);
+                default:
+                    return WarExtCommandCodec.Decode(author, type, args, line);
+            }
+        }
+    }
+}

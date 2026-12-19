@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MK.Core</RootNamespace>
+    <AssemblyName>MK.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MK.Core.Tests" />
+  </ItemGroup>
+</Project>

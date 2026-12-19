@@ -1,0 +1,315 @@
+using System.Collections.Generic;
+using MK.Core;
+using MK.Core.Entities;
+using MK.Sim;
+using MK.Sim.Commands;
+using MK.Sim.State;
+using MK.Sim.Views;
+using MK.Sim.Views.WarViews;
+using MK.Sim.War;
+using MK.Sim.Works;
+
+namespace MK.Play
+{
+    /// <summary>
+    /// Autopauses of the merged streams (17 §3.3): АП1 a Весть with a choice, АП5 a battle phase waiting for the player's
+    /// card, АП8 an offer of the AI, АП10 a finished construction, АП13 the alert ladder of a raid («Слух» → «Замечены» →
+    /// «Грабят»). They read the world after each day; the host remembers what it already announced (not hashed, rebuilt on
+    /// load because the replay is silent).
+    /// </summary>
+    public sealed partial class Session
+    {
+        private readonly HashSet<int> _eventsSeen = new HashSet<int>();
+        private readonly HashSet<long> _phasesSeen = new HashSet<long>();
+        private readonly HashSet<string> _offersSeen = new HashSet<string>(System.StringComparer.Ordinal);
+        private readonly Dictionary<ulong, AlertStage> _ladder = new Dictionary<ulong, AlertStage>();
+        private readonly Dictionary<int, BuildMemo> _projects = new Dictionary<int, BuildMemo>();
+
+        /// <summary>
+        /// Map layer of the «Работы» (V-01…V-05 of 16 §3): hammers of every project (scaffolding on the site), fortified places
+        /// with their U (burh ring), and the level of each holding site for the vignettes.
+        /// </summary>
+        internal void WriteWorks(JsonOut o)
+        {
+            World w = World;
+            o.Obj().Key("projects").Arr();
+            List<BuildProject> list = w.Works.Projects;
+            for (int i = 0; i < list.Count; i++)
+            {
+                BuildProject p = list[i];
+                string place = string.Empty;
+                if (p.Kind == ProjectKind.Found)
+                {
+                    place = w.Sites.Get(p.Site)?.Place ?? string.Empty;
+                }
+                else if (w.Holdings.Contains(p.Holding))
+                {
+                    place = w.Sites.Get(w.Holdings.Get(p.Holding).Site)?.Place ?? string.Empty;
+                }
+
+                CharacterId payer = Construction.PayerOf(w, p);
+                o.Obj().Prop("id", p.Id).Prop("county", CountyKey(p.County)).Prop("place", place).Prop("mine", payer == Player || InMyRealm(payer))
+                    .Prop("done", p.MonthsTotal - p.MonthsLeft).Prop("total", p.MonthsTotal).Prop("stall", p.Stall.ToString())
+                    .Prop("holding", H(p.Holding.Packed)).Prop("line", p.Line).Prop("level", p.Level).End();
+            }
+
+            o.End();
+            o.Key("sites").Arr();
+            foreach (HoldingId h in w.Holdings)
+            {
+                HoldingRow r = w.Holdings.Get(h);
+                SiteDef? site = w.Sites.Get(r.Site);
+                if (site == null || site.Place.Length == 0)
+                {
+                    continue;
+                }
+
+                Fx u = Fortifications.HoldingU(w, Balance, r);
+                int built = 0;
+                for (int slot = 0; slot < HoldingRow.BuildingSlots; slot++)
+                {
+                    built += r.GetBuilding(slot) & 0xFF;
+                }
+
+                o.Obj().Prop("place", site.Place).Prop("county", CountyKey(r.County)).Prop("level", r.Level).Prop("built", built).Prop("u", u, 1)
+                    .Prop("burh", r.BurhHides > 0 && u > Fx.Zero).Prop("hides", (int)r.BurhHides).Prop("holding", H(h.Packed)).End();
+            }
+
+            o.End().End();
+        }
+
+        private void CollectStreams(StepEvents step)
+        {
+            CollectEvents(step);
+            CollectPhasedBattles(step);
+            CollectOffers(step);
+            CollectLadder(step);
+            CollectBuilt(step);
+        }
+
+        private void CollectEvents(StepEvents step)
+        {
+            World w = World;
+            List<MK.Sim.Events.EventInstance> open = w.Events.Active;
+            for (int i = 0; i < open.Count; i++)
+            {
+                if (open[i].Owner != Player || !_eventsSeen.Add(open[i].Id))
+                {
+                    continue;
+                }
+
+                int id = open[i].Id;
+                string title = "Весть";
+                foreach (EventCard c in EventViews.Open(w, Player, Namer))
+                {
+                    if (c.Instance == id)
+                    {
+                        title = c.TitleRu;
+                    }
+                }
+
+                string key = open[i].County.IsNone ? string.Empty : CountyKey(open[i].County);
+                Emit(step, "event", o => o.Prop("title", title).Prop("instance", id).Prop("county", key), true);
+            }
+        }
+
+        private void CollectPhasedBattles(StepEvents step)
+        {
+            foreach (PendingBattleView b in WarThreats.Battles(World, Player))
+            {
+                int i = World.Wars.Ext.Attack.BattleIndex(b.Id);
+                if (b.Played || i < 0)
+                {
+                    continue;
+                }
+
+                // 19 §10.7: «battle_start» once at the start, «battle_round» when another unplayed round opens (the table
+                // may be closed; the WEB opens it on that round).
+                int round = World.Wars.Ext.Attack.Battles[i].Dice.Round;
+                bool first = _phasesSeen.Add(((long)b.Id << 4) | 15);
+                if (!_phasesSeen.Add(((long)b.Id << 4) | (long)round) && !first)
+                {
+                    continue;
+                }
+
+                int id = b.Id;
+                string place = CountyName(b.County);
+                string key = CountyKey(b.County);
+                bool skirmish = World.Wars.Log.LiveDice(id)?.Skirmish ?? false;
+                string phase = RoundRu(round, skirmish);
+                if (first)
+                {
+                    Emit(step, "battle_start", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": выберите карту и бросьте кости или доверьтесь полководцу.").Prop("battle", id).Prop("county", key).Prop("phase", phase).Prop("round", round));
+                    continue;
+                }
+
+                Emit(step, "battle_round", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": новый круг — выберите карту.").Prop("battle", id).Prop("county", key).Prop("phase", phase).Prop("round", round));
+            }
+        }
+
+        private void CollectOffers(StepEvents step)
+        {
+            foreach (PeaceOfferRow r in WarThreats.Offers(World, Player))
+            {
+                string k = r.Kind + "|" + r.War.Packed + "|" + r.From.Packed + "|" + r.Expires.Days;
+                if (!_offersSeen.Add(k))
+                {
+                    continue;
+                }
+
+                string from = Name(r.From);
+                string price = r.Price.ToString(0);
+                string war = H(r.War.Packed);
+                string fromId = H(r.From.Packed);
+                Emit(step, "offer", o => o.Prop("title", "Свиток: " + from).Prop("text", from + " предлагает мир" + (r.Price > Fx.Zero ? " за " + price + " зол" : string.Empty) + ". Ответ до " + Ru.Date(r.Expires) + ".")
+                    .Prop("war", war).Prop("from", fromId).Prop("price", r.Price, 0));
+            }
+        }
+
+        private void CollectLadder(StepEvents step)
+        {
+            var alive = new HashSet<ulong>();
+            foreach (MK.Sim.Views.WarViews.AlertView a in WarThreats.Alerts(World, Player))
+            {
+                alive.Add(a.Army.Packed);
+                _ladder.TryGetValue(a.Army.Packed, out AlertStage was);
+                if (a.Stage <= was)
+                {
+                    continue;
+                }
+
+                _ladder[a.Army.Packed] = a.Stage;
+                string target = CountyName(a.Target);
+                string key = CountyKey(a.Target);
+                string raider = Name(a.Raider);
+                string army = H(a.Army.Packed);
+                int men = a.Men;
+                RaidEtaView? eta = WarForecasts.RaidEta(World, Balance, Player, a.Army);
+                string etaText = eta == null ? string.Empty : " Фирд края: " + eta.Value.LabelRu + ".";
+                string kind = a.Stage == AlertStage.Spotted ? "enemy_near" : a.Stage == AlertStage.Rumor ? "raid_rumor" : "raid";
+                string title = a.Stage == AlertStage.Rumor ? "Слух: даны у " + target : a.Stage == AlertStage.Spotted ? "Замечены: набег на " + target : "Грабят: " + target;
+                Emit(step, kind, o => o.Prop("title", title).Prop("text", "Ватага " + raider + " (≈ " + Ru.Men(men) + ") идёт на " + target + "." + etaText)
+                    .Prop("army", army).Prop("county", key).Prop("raider", H(a.Raider.Packed)).Prop("stage", a.Stage.ToString()));
+            }
+
+            if (_ladder.Count > alive.Count)
+            {
+                var gone = new List<ulong>();
+                foreach (KeyValuePair<ulong, AlertStage> kv in _ladder)
+                {
+                    if (!alive.Contains(kv.Key))
+                    {
+                        gone.Add(kv.Key);
+                    }
+                }
+
+                foreach (ulong g in gone)
+                {
+                    _ladder.Remove(g);
+                }
+            }
+        }
+
+        private void CollectBuilt(StepEvents step)
+        {
+            World w = World;
+            var now = new HashSet<int>();
+            List<BuildProject> list = w.Works.Projects;
+            for (int i = 0; i < list.Count; i++)
+            {
+                BuildProject p = list[i];
+                if (Construction.PayerOf(w, p) != Player && p.StartedBy != Player)
+                {
+                    continue;
+                }
+
+                now.Add(p.Id);
+                if (!_projects.ContainsKey(p.Id))
+                {
+                    string name = p.Kind == ProjectKind.Found ? "Новое владение" : Forecasts.LevelName(Balance, p.Line, p.Level);
+                    _projects[p.Id] = new BuildMemo(name, p.County, p.Holding, p.Line, p.Level, p.Kind);
+                }
+            }
+
+            if (_projects.Count == now.Count)
+            {
+                return;
+            }
+
+            var done = new List<int>();
+            foreach (KeyValuePair<int, BuildMemo> kv in _projects)
+            {
+                if (!now.Contains(kv.Key))
+                {
+                    done.Add(kv.Key);
+                }
+            }
+
+            done.Sort();
+            foreach (int id in done)
+            {
+                BuildMemo m = _projects[id];
+                _projects.Remove(id);
+                bool built = m.Kind == ProjectKind.Found || (w.Holdings.Contains(m.Holding) && Construction.LevelOf(w.Holdings.Get(m.Holding), m.Line) >= m.Level);
+                if (!built)
+                {
+                    continue;
+                }
+
+                string place = CountyName(m.County);
+                string key = CountyKey(m.County);
+                AddChronicle(w.Date, "built", "Достроено: " + m.Name + " — " + place + ".", m.County);
+                Emit(step, "built", o => o.Prop("title", "Стройка завершена").Prop("text", m.Name + " — " + place + ".").Prop("county", key).Prop("holding", H(m.Holding.Packed)));
+            }
+        }
+
+        /// <summary>Lessons of the ten first actions (17 §6) the engine's <see cref="ViewState.NoteCommand"/> does not cover.</summary>
+        private void NoteLesson(Command cmd)
+        {
+            switch (cmd.Type)
+            {
+                case CommandType.Marry: _view.MarkDone("A-05"); break;
+                case CommandType.RaiseLocalLevy:
+                case CommandType.PayDanegeld:
+                    _view.MarkDone("A-11");
+                    break;
+                case CommandType.SiegeDecision: _view.MarkDone("A-12"); break;
+                case CommandType.OfferPeace:
+                case CommandType.RespondPeace:
+                    _view.MarkDone("A-13");
+                    break;
+                case CommandType.DisbandArmy: _view.MarkDone("A-14"); break;
+            }
+
+            if (cmd.Type == CommandType.StartConstruction || cmd.Type == CommandType.FoundHolding)
+            {
+                _view.MarkDone("A-01");
+            }
+        }
+
+        private readonly struct BuildMemo
+        {
+            public BuildMemo(string name, CountyId county, HoldingId holding, int line, int level, ProjectKind kind)
+            {
+                Name = name;
+                County = county;
+                Holding = holding;
+                Line = line;
+                Level = level;
+                Kind = kind;
+            }
+
+            public string Name { get; }
+
+            public CountyId County { get; }
+
+            public HoldingId Holding { get; }
+
+            public int Line { get; }
+
+            public int Level { get; }
+
+            public ProjectKind Kind { get; }
+        }
+    }
+}

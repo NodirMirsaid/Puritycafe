@@ -1,0 +1,45 @@
+<!-- @dsCard group="События" height=2600 width=820 -->
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>MomentFrame — превью</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<style>
+ .mo-stage { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; padding: 16px 8px; min-height: 0; background: #1A140F; }
+ .mo-col { display: grid; gap: 8px; justify-items: center; width: 100%; max-width: 380px; }
+ .mo-cap { font: 400 11px/14px var(--font-ui); color: var(--ink-light-muted); text-align: center; }
+ @media (min-width: 700px) { .mo-col { width: 380px; } }
+</style>
+</head>
+<body style="margin:0;background:#1A140F">
+<div class="mk-stage mo-stage">
+ <div class="mo-col" id="a"><span class="mo-cap">Перелом · Уэссекс 871 → островная рама Р3 (4) + островная буквица 4 строк (2) = 6</span></div>
+ <div class="mo-col" id="b"><span class="mo-cap">Битва · Уэссекс 871: рама по году — островная Р3 (4) + плита (2) = 6, текст без буквицы</span></div>
+ <div class="mo-col" id="c"><span class="mo-cap">Стартовый экран · mk.frontispiece(): гравюра во весь экран (4) + лента названия</span></div>
+</div>
+<script type="module">
+import * as mk from '../mk.js';
+const portrait = (mono, dead) => mk.h('div', { class: `mk-portrait mk-portrait--king mk-portrait--l${dead ? ' is-dead' : ''}` },
+  mk.h('div', { class: 'mk-portrait__frame', style: '--_culture: var(--realm-wessex)' }, mk.h('span', { class: 'mk-portrait__mono' }, mono)));
+document.getElementById('a').append(mk.momentFrame({
+  kicker: 'ПЕРЕЛОМ', title: 'Корона переходит к Альфреду', date: '23 апреля 871', frame: 'insular', style: 'wessex', year: 871,
+  cast: [portrait('Æ', true), mk.h('span', { class: 'mk-moment__arrow', 'aria-hidden': 'true' }, '❯'), portrait('A')],
+  text: 'Этельред умер после Пасхи, вскоре после битвы при Мертоне. По уговору братьев корона перешла не к его малолетним сыновьям, а к Альфреду.',
+  actions: [{ label: 'Принять корону', primary: true }]
+}));
+document.getElementById('b').append(mk.momentFrame({
+  kicker: 'БИТВА', title: 'Эшдаун', date: 'январь 871', style: 'wessex', year: 871,
+  plate: { id: 'pl-871-ashdown-mass', alt: 'Гравюра: король Этельред молится в шатре, вестник зовёт в бой.' },
+  text: 'Король не покинул мессы, и Альфред повёл войско на гребень, «как вепрь», не дожидаясь брата. К вечеру язычники бежали.',
+  actions: [{ label: 'Записать в Летопись', primary: true }, { label: 'Смотреть потери' }]
+}));
+document.getElementById('c').append(mk.frontispiece({
+  id: 'frontispiece-867', title: 'Уэссекс · 867',
+  alt: 'Гравюра: король Уэссекса с дружиной на мысу под закатным солнцем, к берегу идут паруса Великого войска.',
+  text: 'Великое войско язычников зимует в Восточной Англии. Этельред — король, Альфред — его наследник.',
+  action: { label: 'Начать летопись' }
+}));
+</script>
+</body>
+</html>

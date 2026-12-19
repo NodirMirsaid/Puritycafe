@@ -1,0 +1,1716 @@
+# Закрытый реестр источников (12 §1.9). Только источники этого файла допустимы в claims (VAL-C14).
+# Добавление источника — PR с апрувом историка (HIS-02). Класс T (энциклопедии, Википедия, Wikidata) запрещён.
+#
+# Первая волна перенесена агентом из docs/game-spec/12 §1.9.3 (таблица реестра) без изменений по существу:
+# state: ai_draft — историк должен сверить названия, классы и примечания о предвзятости и заполнить
+# title_orig / composed / edition_policy (они намеренно не заполнены, чтобы не вносить непроверенных данных).
+
+- id: src.asc
+  class: P1
+  title_ru: "«Англосаксонская хроника» (рукописи A–F)"
+  coverage: { region: ["Англия IX–XI вв."] }
+  bias_ru: "Для IX в. — круг двора Альфреда"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.asser
+  class: P1
+  title_ru: "Ассер, «Жизнь короля Альфреда» (893)"
+  coverage: { region: ["Уэссекс"] }
+  bias_ru: "Придворный биограф Альфреда"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.aethelweard
+  class: P2
+  title_ru: "Этельвеард, «Хроника» (конец X в.)"
+  coverage: { region: ["Англия"] }
+  bias_ru: "Родственник Уэссекского дома"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.abbo
+  class: P3
+  title_ru: "Аббон из Флёри, «Страсти святого Эдмунда» (≈ 985)"
+  coverage: { region: ["Восточная Англия"] }
+  bias_ru: "Агиография"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.hsc
+  class: P2
+  title_ru: "«История святого Кутберта» (X–XI вв.)"
+  coverage: { region: ["Нортумбрия"] }
+  bias_ru: "Интересы общины Кутберта"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.symeon
+  class: P2
+  title_ru: "Симеон Даремский, «Libellus» и приписываемые ему «Historia regum» (XII в.)"
+  coverage: { region: ["Нортумбрия"] }
+  bias_ru: "Даремская традиция"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.au
+  class: P1
+  title_ru: "«Анналы Ольстера»"
+  coverage: { region: ["Ирландия, Альба, викинги"] }
+  bias_ru: "Северная (Арма) перспектива"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.ai
+  class: P1
+  title_ru: "«Анналы Инишфаллена»"
+  coverage: { region: ["Мунстер"] }
+  bias_ru: "Мунстерская перспектива"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.cs
+  class: P1/P2
+  title_ru: "«Chronicon Scotorum»"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Клонмакнойсская группа анналов: акцент на Миде, Коннахте и Шанноне; лакуны в IX в."
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.fai
+  class: P3
+  title_ru: "«Фрагментарные анналы Ирландии»"
+  coverage: { region: ["Ирландия, викинги"] }
+  bias_ru: "Поздняя литературная обработка; детали — C (09 H-03)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.afm
+  class: P3
+  title_ru: "«Анналы Четырёх мастеров» (XVII в.)"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Компиляция; хронология сдвинута"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.ac
+  class: P1/P2
+  title_ru: "«Annales Cambriae»"
+  coverage: { region: ["Уэльс"] }
+  bias_ru: "Сент-Дейвидс"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.byt
+  class: P2
+  title_ru: "«Brut y Tywysogion»"
+  coverage: { region: ["Уэльс X–XIII вв."] }
+  bias_ru: "Валлийский перевод утраченной латинской хроники (XIII в.); ранние статьи зависят от традиции Annales Cambriae; перспектива Дехейбарта"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.cka
+  class: P1/P2
+  title_ru: "«Хроника королей Альбы» (X в.)"
+  coverage: { region: ["Альба"] }
+  bias_ru: "Составлена в X в. в Альбе, сохранилась в рукописи XIV в. (Poppleton); сжата, имена и даты частью искажены переписчиками"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.domesday
+  class: P1
+  title_ru: "Книга Страшного суда (1086)"
+  coverage: { region: ["Англия 1066/1086"] }
+  bias_ru: "Административный источник"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.wpoit
+  class: P1
+  title_ru: "Гильом из Пуатье, «Деяния Вильгельма»"
+  coverage: { region: ["Нормандия 1066"] }
+  bias_ru: "Панегирик Вильгельму"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.wjum
+  class: P1
+  title_ru: "Гильом Жюмьежский, «Деяния герцогов Нормандии»"
+  coverage: { region: ["Нормандия"] }
+  bias_ru: "Нормандская сторона"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.vita_ed
+  class: P1
+  title_ru: "«Жизнь короля Эдуарда» (1065–1067)"
+  coverage: { region: ["Англия"] }
+  bias_ru: "Заказ королевы Эдит"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.jw
+  class: P2
+  title_ru: "Иоанн Вустерский, «Хроника» (XII в.)"
+  coverage: { region: ["Англия"] }
+  bias_ru: "Компилятор XII в. (Вустер); опирается на утраченную версию «Англосаксонской хроники» и на Ассера, добавляет даты, которых нет в ранних текстах"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.ov
+  class: P2
+  title_ru: "Ордерик Виталий, «Церковная история» (XII в.)"
+  coverage: { region: ["Англия, Нормандия, Италия"] }
+  bias_ru: "Англо-нормандский монах XII в.; сочувствует англичанам, но пишет через два поколения после событий"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.bayeux
+  class: P1
+  title_ru: "Ковёр из Байё (как источник)"
+  coverage: { region: ["1064–1066"] }
+  bias_ru: "Нормандская сторона"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.heimskringla
+  class: P3
+  title_ru: "Снорри Стурлусон, «Круг земной» (XIII в.)"
+  coverage: { region: ["Норвегия 1066"] }
+  bias_ru: "Сага"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.orkn
+  class: P3
+  title_ru: "«Сага об оркнейцах»"
+  coverage: { region: ["Оркни"] }
+  bias_ru: "Сага"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.chron_mann
+  class: P2/P3
+  title_ru: "«Хроника королей Мэна и островов» (XIII в.)"
+  coverage: { region: ["Мэн, Гебриды"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.ab
+  class: P1
+  title_ru: "«Бертинские анналы» (Пруденций, Гинкмар)"
+  coverage: { region: ["Франкия, Италия 867"] }
+  bias_ru: "Гинкмар Реймсский — участник споров"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.lp
+  class: P1/P2
+  title_ru: "«Книга понтификов»"
+  coverage: { region: ["Папство"] }
+  bias_ru: "Папская сторона"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.erch
+  class: P1
+  title_ru: "Эрхемперт, «История лангобардов Беневенто»"
+  coverage: { region: ["Южная Италия IX в."] }
+  bias_ru: "Монах Монтекассино, враждебен Капуе"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.chron_sal
+  class: P2
+  title_ru: "«Салернская хроника» (X в.)"
+  coverage: { region: ["Салерно"] }
+  bias_ru: "Литературные вставки — C"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.joh_diac
+  class: P2
+  title_ru: "Иоанн Диакон, «Венецианская история» (≈ 1000)"
+  coverage: { region: ["Венеция"] }
+  bias_ru: "Венецианская сторона"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.amatus
+  class: P2
+  title_ru: "Аматус из Монтекассино, «История норманнов»"
+  coverage: { region: ["Южная Италия 1066"] }
+  bias_ru: "Покровительство Ричарда Капуанского и Дезидерия"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.wapul
+  class: P2
+  title_ru: "Гильом Апулийский, «Деяния Роберта Гвискара»"
+  coverage: { region: ["Апулия"] }
+  bias_ru: "Панегирик"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.malaterra
+  class: P2
+  title_ru: "Гофредо Малатерра, «Деяния графа Рожера»"
+  coverage: { region: ["Сицилия"] }
+  bias_ru: "Заказ Рожера I"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.lupus
+  class: P1/P2
+  title_ru: "Луп Протоспафарий, «Анналы Бари»; «Анонимная барийская хроника»"
+  coverage: { region: ["Апулия"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.donizo
+  class: P2
+  title_ru: "Донизон, «Жизнь Матильды»"
+  coverage: { region: ["Тоскана"] }
+  bias_ru: "Панегирик"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.bonizo
+  class: P1/P2
+  title_ru: "Бонизон Сутрийский, «К другу»"
+  coverage: { region: ["Папство"] }
+  bias_ru: "Григорианская сторона"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.arnulf_mil
+  class: P1
+  title_ru: "Арнульф Миланский, «Деяния миланских архиепископов»"
+  coverage: { region: ["Милан, патария"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.ibn_athir
+  class: P2/P3
+  title_ru: "Ибн ал-Асир, «Полный свод истории» (XIII в.)"
+  coverage: { region: ["Сицилия, Ифрикия"] }
+  bias_ru: "Поздний компилятор"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.theoph_cont
+  class: P2
+  title_ru: "Продолжатель Феофана (вкл. «Жизнеописание Василия»)"
+  coverage: { region: ["Византия IX в."] }
+  bias_ru: "Апологетика Македонской династии (09 H-04)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.genesios
+  class: P2
+  title_ru: "Иосиф Генесий, «О царствованиях»"
+  coverage: { region: ["Византия IX в."] }
+  bias_ru: "Двор Константина VII"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.sym_log
+  class: P2
+  title_ru: "Симеон Логофет, «Хроника»"
+  coverage: { region: ["Византия"] }
+  bias_ru: "Менее благосклонен к Василию"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.tact_usp
+  class: P1
+  title_ru: "«Тактикон Успенского» (842/843)"
+  coverage: { region: ["Должности и фемы IX в."] }
+  bias_ru: "Административный"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.dai
+  class: P2
+  title_ru: "Константин VII, «Об управлении империей»"
+  coverage: { region: ["Византия, соседи"] }
+  bias_ru: "Позиция двора X в."
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.dethem
+  class: P2
+  title_ru: "Константин VII, «О фемах»"
+  coverage: { region: ["Византия, соседи"] }
+  bias_ru: "Позиция двора X в."
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.psellos
+  class: P1
+  title_ru: "Михаил Пселл, «Хронография»"
+  coverage: { region: ["Византия 976–1078"] }
+  bias_ru: "Сторонник Дук; самовосхваление"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.attaleiates
+  class: P1
+  title_ru: "Михаил Атталиат, «История»"
+  coverage: { region: ["Византия 1034–1079"] }
+  bias_ru: "Сторонник Романа IV, затем Вотаниата"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.skylitzes
+  class: P2
+  title_ru: "Иоанн Скилица, «Обозрение истории» и «Продолжение»"
+  coverage: { region: ["Византия 811–1079"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.bryennios
+  class: P2
+  title_ru: "Никифор Вриенний, «Исторические записки»"
+  coverage: { region: ["Византия 1070-е"] }
+  bias_ru: "Семья Вриенниев/Комнинов"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.alexiad
+  class: P2
+  title_ru: "Анна Комнина, «Алексиада»"
+  coverage: { region: ["Византия 1069–1118"] }
+  bias_ru: "Апологетика Алексея I"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.photios_ep
+  class: P1
+  title_ru: "Фотий, послания (вкл. окружное 867)"
+  coverage: { region: ["Церковь"] }
+  bias_ru: "Сторона Фотия"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.nicholas_resp
+  class: P1
+  title_ru: "Николай I, «Ответы на вопросы болгар» (866)"
+  coverage: { region: ["Болгария, Рим"] }
+  bias_ru: "Папская сторона"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.odb
+  class: R
+  title_ru: "Oxford Dictionary of Byzantium (1991)"
+  coverage: { region: ["Византия"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.odnb
+  class: R
+  title_ru: "Oxford Dictionary of National Biography"
+  coverage: { region: ["Британия"] }
+  bias_ru: "Справочник; статьи о раннем Средневековье авторские, оценки зависят от автора статьи"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.nhi9
+  class: R
+  title_ru: "«A New History of Ireland», т. IX: «Maps, Genealogies, Lists» (1984)"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Справочные списки королей и генеалогии; хронология IX в. — компромисс между анналами"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.pase
+  class: R
+  title_ru: "Prosopography of Anglo-Saxon England (онлайн-база)"
+  coverage: { region: ["Англия до 1066/1086"] }
+  bias_ru: "Только справочно (§3.8)"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.pmbz
+  class: R
+  title_ru: "Prosopographie der mittelbyzantinischen Zeit"
+  coverage: { region: ["Византия 641–1025"] }
+  bias_ru: "Только справочно"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.pbw
+  class: R
+  title_ru: "Prosopography of the Byzantine World (онлайн-база, 1025–1180)"
+  coverage: { region: ["Византия"] }
+  bias_ru: "Только справочно"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.woolf2007
+  class: S
+  title_ru: "Alex Woolf, «From Pictland to Alba, 789–1070» (2007)"
+  coverage: { region: ["Альба"] }
+  bias_ru: "Ревизионистская трактовка: Фортриу помещается на север (Морей); часть выводов спорна"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.ce2013
+  class: S
+  title_ru: "T. M. Charles-Edwards, «Wales and the Britons, 350–1064» (2013)"
+  coverage: { region: ["Уэльс, Стратклайд"] }
+  bias_ru: "Обобщающий труд; осторожен с поздними генеалогиями и агиографией"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.downham2007
+  class: S
+  title_ru: "Clare Downham, «Viking Kings of Britain and Ireland: The Dynasty of Ívarr to A.D. 1014» (2007)"
+  coverage: { region: ["Викинги"] }
+  bias_ru: "Отстаивает тождество Ивара (Ingwær) и Имара (Ímar) и единство «династии Ивара» — гипотеза, принятая не всеми"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.wickham1981
+  class: S
+  title_ru: "Chris Wickham, «Early Medieval Italy: Central Power and Local Society, 400–1000» (1981)"
+  coverage: { region: ["Италия"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.loud2000
+  class: S
+  title_ru: "G. A. Loud, «The Age of Robert Guiscard» (2000)"
+  coverage: { region: ["Южная Италия"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.treadgold1997
+  class: S
+  title_ru: "Warren Treadgold, «A History of the Byzantine State and Society» (1997)"
+  coverage: { region: ["Византия"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.tougher1997
+  class: S
+  title_ru: "Shaun Tougher, «The Reign of Leo VI (886–912)» (1997)"
+  coverage: { region: ["Византия"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+- id: src.angold
+  class: S
+  title_ru: "Michael Angold, «The Byzantine Empire, 1025–1204» (2-е изд. 1997) [проверить год издания]"
+  coverage: { region: ["Византия"] }
+  bias_ru: "—"
+  review: { state: ai_draft, authored_by: "agent:A-DATA", notes: "Перенесено из 12 §1.9.3" }
+
+# ---------------------------------------------------------------------------------------------------
+# Вторая волна (агент A-DATA, пакет bi-867): источники и справочники по Британским островам IX в.
+# Только реально существующие работы; выходные данные (год, издание) историк сверяет при переводе
+# записи из ai_draft. Локусы на эти работы в пакете пока в основном «[проверить]».
+# ---------------------------------------------------------------------------------------------------
+
+- id: src.bede
+  class: P1
+  title_orig: "Beda Venerabilis, Historia ecclesiastica gentis Anglorum"
+  title_ru: "Беда Достопочтенный, «Церковная история народа англов» (731)"
+  composed: "731, Джарроу (Нортумбрия)"
+  coverage: { region: ["Британия до 731 г."], years: "0597..0731" }
+  bias_ru: "Нортумбрийский монах; церковная и проримская перспектива; для 867 г. используется только для форм топонимов"
+  edition_policy: "Локус — книга и глава (HE III.6)"
+  licence_note: "Оригинал — PD; тексты современных переводов не копируются"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.vita_wilfridi
+  class: P1
+  title_orig: "Stephanus, Vita sancti Wilfrithi"
+  title_ru: "Стефан (Эддий), «Житие святого Вилфрида» (начало VIII в.)"
+  composed: "≈ 710–720, Рипон"
+  coverage: { region: ["Нортумбрия VII в."] }
+  bias_ru: "Агиография и панегирик Вилфриду; для 867 г. — только формы топонимов (Dynbaer)"
+  edition_policy: "Локус — глава"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.harl_gen
+  class: P2
+  title_orig: "Harleian genealogies (London, British Library, Harley MS 3859)"
+  title_ru: "«Харлеанские генеалогии» (валлийские генеалогии, X в.)"
+  composed: "середина X в. (при дворе Хивела Доброго или его сына); рукопись ≈ 1100"
+  coverage: { region: ["Уэльс, Стратклайд"] }
+  bias_ru: "Составлены в интересах дома Мервина Фриха; ранние колена легендарны; для IX в. — класс B"
+  edition_policy: "Локус — номер генеалогии по изданию Э. Филлимора (1888) [проверить]"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.llandaff
+  class: P2/P3
+  title_orig: "Liber Landavensis (The Book of Llandaff)"
+  title_ru: "«Книга Лландава» (грамоты и жития, XII в.)"
+  composed: "≈ 1120–1140, Лландав"
+  coverage: { region: ["Юго-Восточный Уэльс VI–XI вв."] }
+  bias_ru: "Ранние грамоты переработаны в XII в. в интересах кафедры Лландава; списки свидетелей ценны, датировки реконструированы (W. Davies)"
+  edition_policy: "Локус — номер грамоты (лист) по изданию Эванса и Риса (1893) [проверить]"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.keynes_lapidge1983
+  class: S
+  title_orig: "Simon Keynes, Michael Lapidge (trans.), Alfred the Great: Asser's Life of King Alfred and Other Contemporary Sources (Penguin, 1983)"
+  title_ru: "С. Кейнс, М. Лапидж, «Альфред Великий: „Жизнь короля Альфреда“ Ассера и другие современные источники» (1983)"
+  composed: "1983"
+  coverage: { region: ["Уэссекс, Мерсия, Уэльс IX в."] }
+  bias_ru: "Перевод с комментарием; авторы признают подлинность Ассера и в целом доверяют его датам"
+  edition_policy: "Локус — глава Ассера и номер примечания комментария"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.stenton1971
+  class: S
+  title_orig: "F. M. Stenton, Anglo-Saxon England (Oxford History of England, vol. 2; 3rd ed., 1971)"
+  title_ru: "Ф. М. Стентон, «Англосаксонская Англия» (3-е изд., 1971)"
+  composed: "1943; 3-е изд. 1971"
+  coverage: { region: ["Англия 550–1087"] }
+  bias_ru: "Классический обзор; ряд оценок (бретвальда, мерсийская гегемония, роль Уэссекса) пересмотрен позднейшей историографией"
+  edition_policy: "Локус — страница 3-го издания"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.kirby1991
+  class: S
+  title_orig: "D. P. Kirby, The Earliest English Kings (1991)"
+  title_ru: "Д. П. Кирби, «Первые английские короли» (1991)"
+  composed: "1991; испр. изд. 2000"
+  coverage: { region: ["Англия до конца IX в."] }
+  bias_ru: "Политическая история королевств; критичен к поздним генеалогиям и к хронологии Хроники"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.yorke1990
+  class: S
+  title_orig: "Barbara Yorke, Kings and Kingdoms of Early Anglo-Saxon England (1990)"
+  title_ru: "Б. Йорк, «Короли и королевства ранней англосаксонской Англии» (1990)"
+  composed: "1990"
+  coverage: { region: ["Англия VI–IX вв."] }
+  bias_ru: "Обзор по королевствам; гипотезы о «ветвях» королевских родов (Мерсия) подаёт как гипотезы"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.rollason2003
+  class: S
+  title_orig: "David Rollason, Northumbria, 500–1100: Creation and Destruction of a Kingdom (2003)"
+  title_ru: "Д. Роллазон, «Нортумбрия, 500–1100» (2003)"
+  composed: "2003"
+  coverage: { region: ["Нортумбрия"] }
+  bias_ru: "Критичен к поздней даремской традиции (Симеон) как источнику по IX в."
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.smyth1984
+  class: S
+  title_orig: "Alfred P. Smyth, Warlords and Holy Men: Scotland AD 80–1000 (1984)"
+  title_ru: "А. П. Смит, «Военачальники и святые: Шотландия 80–1000 гг.» (1984)"
+  composed: "1984"
+  coverage: { region: ["Шотландия, Стратклайд"] }
+  bias_ru: "Смелые реконструкции, особенно по скандинавам и династии Кинаэда; ряд тезисов оспорен"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.hudson1994
+  class: S
+  title_orig: "Benjamin T. Hudson, Kings of Celtic Scotland (1994)"
+  title_ru: "Б. Т. Хадсон, «Короли кельтской Шотландии» (1994)"
+  composed: "1994"
+  coverage: { region: ["Альба IX–XI вв."] }
+  bias_ru: "Широко использует «Пророчество Берхана» и поздние тексты; такие данные — класс C"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.ocorrain1972
+  class: S
+  title_orig: "Donnchadh Ó Corráin, Ireland before the Normans (1972)"
+  title_ru: "Д. О Коррайн, «Ирландия до норманнов» (1972)"
+  composed: "1972"
+  coverage: { region: ["Ирландия IX–XII вв."] }
+  bias_ru: "Сжатый обзор; акцент на усилении королевской власти, частью пересмотрен"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.byrne1973
+  class: S
+  title_orig: "Francis John Byrne, Irish Kings and High-Kings (1973)"
+  title_ru: "Ф. Дж. Бирн, «Ирландские короли и верховные короли» (1973)"
+  composed: "1973; 2-е изд. 2001"
+  coverage: { region: ["Ирландия до XII в."] }
+  bias_ru: "Основной справочный обзор династий; доверяет генеалогиям в вопросах родства ветвей"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.davies1982
+  class: S
+  title_orig: "Wendy Davies, Wales in the Early Middle Ages (1982)"
+  title_ru: "У. Дэвис, «Уэльс в раннее Средневековье» (1982)"
+  composed: "1982"
+  coverage: { region: ["Уэльс V–XI вв."] }
+  bias_ru: "Опирается на грамоты Лландава в собственной датировке; осторожна с генеалогиями"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.lloyd1911
+  class: S
+  title_orig: "J. E. Lloyd, A History of Wales from the Earliest Times to the Edwardian Conquest (1911)"
+  title_ru: "Дж. Э. Ллойд, «История Уэльса от древнейших времён до эдвардианского завоевания» (1911)"
+  composed: "1911"
+  coverage: { region: ["Уэльс"] }
+  bias_ru: "Классика, устаревшая в деталях; доверяет поздним генеалогиям (класс C для родства)"
+  edition_policy: "Локус — том и страница"
+  licence_note: "PD (автор ум. 1947) [проверить]"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.hbc1986
+  class: R
+  title_orig: "E. B. Fryde, D. E. Greenway, S. Porter, I. Roy (eds.), Handbook of British Chronology (3rd ed., 1986)"
+  title_ru: "«Справочник британской хронологии» (3-е изд., 1986)"
+  composed: "1986"
+  coverage: { region: ["Британские острова"] }
+  bias_ru: "Справочные списки правителей и епископов; даты IX в. — компромисс между источниками"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права; списки — факты"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.sawyer1968
+  class: R
+  title_orig: "P. H. Sawyer, Anglo-Saxon Charters: An Annotated List and Bibliography (1968)"
+  title_ru: "П. Сойер, «Англосаксонские грамоты: аннотированный список» (1968; номера S)"
+  composed: "1968; электронная редакция — The Electronic Sawyer"
+  coverage: { region: ["Англия до 1066"] }
+  bias_ru: "Каталог; подлинность каждой грамоты оценивается отдельно (подложные и переработанные грамоты — класс C)"
+  edition_policy: "Локус — номер грамоты (S 340)"
+  licence_note: "Каталог; тексты грамот — PD"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.anderson1922
+  class: R
+  title_orig: "Alan Orr Anderson, Early Sources of Scottish History, A.D. 500 to 1286 (1922)"
+  title_ru: "А. О. Андерсон, «Ранние источники по истории Шотландии, 500–1286» (1922)"
+  composed: "1922"
+  coverage: { region: ["Шотландия, Стратклайд, острова"] }
+  bias_ru: "Свод переводов с комментарием; хронология и отождествления частью устарели"
+  edition_policy: "Локус — том и страница"
+  licence_note: "Переводы — проверить статус охраны"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.ekwall1960
+  class: R
+  title_orig: "Eilert Ekwall, The Concise Oxford Dictionary of English Place-Names (4th ed., 1960)"
+  title_ru: "Э. Эквалль, «Краткий оксфордский словарь английских топонимов» (4-е изд., 1960)"
+  composed: "1936; 4-е изд. 1960"
+  coverage: { region: ["Англия"] }
+  bias_ru: "Справочник ранних форм; часть этимологий пересмотрена (см. src.watts2004)"
+  edition_policy: "Локус — статья (заглавное слово)"
+  licence_note: "Под охраной авторского права; формы топонимов — факты"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.watts2004
+  class: R
+  title_orig: "Victor Watts (ed.), The Cambridge Dictionary of English Place-Names (2004)"
+  title_ru: "В. Уоттс (ред.), «Кембриджский словарь английских топонимов» (2004)"
+  composed: "2004"
+  coverage: { region: ["Англия"] }
+  bias_ru: "Справочник ранних форм с датами засвидетельствования"
+  edition_policy: "Локус — статья (заглавное слово)"
+  licence_note: "Под охраной авторского права; формы топонимов — факты"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.hogan1910
+  class: R
+  title_orig: "Edmund Hogan, Onomasticon Goedelicum (1910)"
+  title_ru: "Э. Хоган, «Onomasticon Goedelicum» — свод ирландских топонимов (1910)"
+  composed: "1910"
+  coverage: { region: ["Ирландия, Шотландия"] }
+  bias_ru: "Основной свод форм; часть локализаций устарела"
+  edition_policy: "Локус — статья"
+  licence_note: "PD"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.watson1926
+  class: R
+  title_orig: "W. J. Watson, The History of the Celtic Place-Names of Scotland (1926)"
+  title_ru: "У. Дж. Уотсон, «История кельтских топонимов Шотландии» (1926)"
+  composed: "1926"
+  coverage: { region: ["Шотландия"] }
+  bias_ru: "Классический справочник; часть этимологий пересмотрена"
+  edition_policy: "Локус — страница"
+  licence_note: "Проверить статус охраны"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: src.owen_morgan2007
+  class: R
+  title_orig: "Hywel Wyn Owen, Richard Morgan, Dictionary of the Place-Names of Wales (2007)"
+  title_ru: "Х. У. Оуэн, Р. Морган, «Словарь топонимов Уэльса» (2007)"
+  composed: "2007"
+  coverage: { region: ["Уэльс"] }
+  bias_ru: "Справочник ранних форм с датами засвидетельствования"
+  edition_policy: "Локус — статья (заглавное слово)"
+  licence_note: "Под охраной авторского права; формы топонимов — факты"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+# --- added by s3/names ---
+# Источники для пулов имён (name_pools/*.yaml) и исторических рождений и пришельцев (births_arrivals.yaml)
+# пакета bi-867. Только реально существующие издания и справочники; выходные данные историк сверяет
+# при переводе записи из ai_draft. Локусы в пакете на эти работы пока в основном «[проверить]».
+
+- id: src.wm_gr
+  class: P2
+  title_orig: "William of Malmesbury, Gesta regum Anglorum (ed. and trans. R. A. B. Mynors, R. M. Thomson, M. Winterbottom, Oxford Medieval Texts, 1998–1999)"
+  title_ru: "Уильям Малмсберийский, «Деяния английских королей» (≈ 1125)"
+  composed: "≈ 1125, Малмсбери; переработки до ≈ 1135"
+  coverage: { region: ["Англия"], years: "0449..1127" }
+  bias_ru: "Англонормандский монах смешанного происхождения, морализаторские оценки. Писал через 200 лет после событий X в.: для детей и жён Эдуарда Старшего и для Этельстана опирается на утраченный источник и устную традицию; литературные вставки — класс C. Для 1066 г. — через 60 лет после событий"
+  edition_policy: "Локус — книга и параграф по изданию Майнорса, Томсона и Уинтерботтома (GR II.126) [проверить]"
+  licence_note: "Оригинал — PD; текст перевода OMT под охраной, не копируется"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.flodoard
+  class: P1
+  title_orig: "Flodoard of Reims, Annales (ed. Ph. Lauer, Paris, 1905; trans. S. Fanning, B. S. Bachrach, 2004)"
+  title_ru: "Флодоард Реймсский, «Анналы» (919–966)"
+  composed: "919–966, Реймс"
+  coverage: { region: ["Западно-Франкское королевство, соседи"], years: "0919..0966" }
+  bias_ru: "Каноник Реймса, современник событий; английские дела упоминает только в связи с браками и изгнанием Людовика IV"
+  edition_policy: "Локус — год статьи (s.a. 926)"
+  licence_note: "Оригинал — PD; перевод под охраной"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.banshenchas
+  class: P3
+  title_orig: "Banshenchas (stanzaic version by Gilla Mo Dutu Úa Caiside, 1147, and prose version); ed. Margaret E. Dobbs, 'The Ban-shenchus', Revue Celtique 47–49 (1930–1932)"
+  title_ru: "«Баншенхас» («Предания о женщинах»), ирландский свод о жёнах и матерях королей: стихотворная (1147) и прозаическая версии; изд. М. Доббс (1930–1932)"
+  composed: "стихотворная версия — 1147 (Гилла Мо Дуту Уа Кайсиде); прозаическая — позднее"
+  coverage: { region: ["Ирландия, Альба"] }
+  bias_ru: "Генеалогическая литература XII в.; браки и материнство королев IX в. — реконструкция составителя: без подтверждения анналами не выше B, при расхождении с анналами — C; хронология браков не указана"
+  edition_policy: "Локус — строфа (стихотворная версия) или раздел (прозаическая версия), том «Revue Celtique» и страница издания Доббс [проверить]"
+  licence_note: "Оригинал — PD; статус охраны издания и перевода Доббс — проверить"
+  review: { state: ai_draft, authored_by: "agent:names", notes: "Объединено при интеграции s3: одинаковый id добавили потоки s3/names и s3/roster-celt" }
+- id: src.ann_vedastini
+  class: P1
+  title_orig: "Annales Vedastini (in: Annales Xantenses et Annales Vedastini, ed. B. von Simson, MGH SRG 12, 1909)"
+  title_ru: "«Ведастинские анналы» (аббатство Сен-Васт, Аррас; 874–900)"
+  composed: "конец IX — начало X в., Аррас"
+  coverage: { region: ["Франкия, Нидерланды"], years: "0874..0900" }
+  bias_ru: "Современный событиям северофранцузский монастырский источник; о норманнах — со стороны жертв набегов"
+  edition_policy: "Локус — год статьи (s.a. 882)"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.battiscombe1956
+  class: S
+  title_orig: "C. F. Battiscombe (ed.), The Relics of Saint Cuthbert (Oxford, 1956)"
+  title_ru: "К. Ф. Баттискомб (ред.), «Реликвии святого Кутберта» (1956)"
+  composed: "1956"
+  coverage: { region: ["Нортумбрия, Уэссекс X в."] }
+  bias_ru: "Сборник исследований о реликвиях Дарема, включая епитрахиль и манипул с надписью Эльфлед для епископа Фритестана (909–916)"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; текст надписи — факт"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.fellows_jensen1968
+  class: R
+  title_orig: "Gillian Fellows Jensen, Scandinavian Personal Names in Lincolnshire and Yorkshire (Navnestudier 7, Copenhagen, 1968)"
+  title_ru: "Г. Феллоуз-Йенсен, «Скандинавские личные имена в Линкольншире и Йоркшире» (1968)"
+  composed: "1968"
+  coverage: { region: ["Данелаг (Линкольншир, Йоркшир)"], years: "0900..1250" }
+  bias_ru: "Словарь засвидетельствованных форм; основная масса примеров — Книга Страшного суда и XII в., для IX–X вв. материала мало"
+  edition_policy: "Локус — заглавная (древнескандинавская) форма статьи: «s.v. Ketill»"
+  licence_note: "Под охраной авторского права; имена и формы — факты"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.mo_anderson1973
+  class: S
+  title_orig: "Marjorie O. Anderson, Kings and Kingship in Early Scotland (Edinburgh, 1973; rev. ed. 1980)"
+  title_ru: "М. О. Андерсон, «Короли и королевская власть в ранней Шотландии» (1973)"
+  composed: "1973; испр. изд. 1980"
+  coverage: { region: ["Пиктландия, Дал Риада, Альба"] }
+  bias_ru: "Издание и анализ пиктских королевских списков и «Хроники королей Альбы»; хронология списков — реконструкция (B)"
+  edition_policy: "Локус — список (A–K по Андерсон) или страница"
+  licence_note: "Под охраной авторского права; списки — факты"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.ocorrain_maguire1981
+  class: R
+  title_orig: "Donnchadh Ó Corráin, Fidelma Maguire, Gaelic Personal Names (Dublin, 1981)"
+  title_ru: "Д. О Коррайн, Ф. Магуайр, «Гэльские личные имена» (1981)"
+  composed: "1981; переизд. под заглавием «Irish Names» (1990)"
+  coverage: { region: ["Ирландия, Альба"] }
+  bias_ru: "Словарь имён с ранними носителями по анналам и генеалогиям; частотность не указывает"
+  edition_policy: "Локус — заглавная форма статьи: «s.v. Cerball»"
+  licence_note: "Под охраной авторского права; имена — факты"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- id: src.okasha1993
+  class: R
+  title_orig: "Elisabeth Okasha, Corpus of Early Christian Inscribed Stones of South-west Britain (Leicester, 1993)"
+  title_ru: "Э. Окаша, «Корпус раннехристианских надписей на камнях Юго-Западной Британии» (1993)"
+  composed: "1993"
+  coverage: { region: ["Корнуолл, Девон"] }
+  bias_ru: "Корпус надписей с чтениями и датировками; датировки камней палеографические и приблизительные (B/C)"
+  edition_policy: "Локус — номер надписи в корпусе [проверить]"
+  licence_note: "Под охраной авторского права; тексты надписей — факты"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+# --- added by s3/roster-en ---
+- id: src.keynes1994
+  class: S
+  title_orig: "Simon Keynes, The West Saxon Charters of King Æthelwulf and his Sons, English Historical Review 109 (1994), 1109–1149"
+  title_ru: "С. Кейнс, «Западносаксонские грамоты короля Этельвульфа и его сыновей» (1994)"
+  composed: "1994"
+  coverage: { region: ["Уэссекс 839–871"] }
+  bias_ru: "Дипломатический анализ списков свидетелей; отождествления элдорменов с ширами — реконструкция автора по совокупности грамот"
+  edition_policy: "Локус — страница статьи [проверить]"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:roster-en" }
+
+# --- added by s3/roster-celt ---
+# Реальные издания и исследования для ростера Уэльса, Альбы, Ирландии и северян (поток s3/roster-celt).
+# Выходные данные даны по памяти агента: историку сверить с каталогом библиотеки (state: ai_draft).
+
+- id: src.cgh
+  class: P2
+  title_orig: "M. A. O'Brien (ed.), Corpus Genealogiarum Hiberniae, vol. I (Dublin: Dublin Institute for Advanced Studies, 1962)"
+  title_ru: "М. А. О'Брайен (изд.), «Corpus Genealogiarum Hiberniae», т. I (1962) — свод ирландских генеалогий"
+  composed: "Генеалогические тексты VIII–XII вв.; рукописи Rawlinson B 502, Book of Leinster и др.; издание 1962"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Генеалогии составлены в интересах правящих родов XI–XII вв.; ранние колена легендарны; для IX в. родство ветвей — класс B"
+  edition_policy: "Локус — раздел генеалогии (род) и страница издания [проверить]"
+  licence_note: "Тексты — PD; издание под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+# src.banshenchas — общий с блоком s3/names выше (дубль id объединён при интеграции).
+
+- id: src.herbert1988
+  class: S
+  title_orig: "Máire Herbert, Iona, Kells, and Derry: The History and Hagiography of the Monastic Familia of Columba (Oxford: Clarendon Press, 1988)"
+  title_ru: "М. Херберт, «Иона, Келс и Дерри: история и агиография монашеской общины Колумбы» (1988)"
+  composed: "1988"
+  coverage: { region: ["Иона, Келс, Ирландия, Альба"] }
+  bias_ru: "Исследование общины Колумбы; список аббатов Ионы IX в. реконструирован по анналам"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: src.bartrum1993
+  class: R
+  title_orig: "P. C. Bartrum, A Welsh Classical Dictionary: People in History and Legend up to about A.D. 1000 (Aberystwyth: National Library of Wales, 1993)"
+  title_ru: "П. К. Бартрум, «Валлийский классический словарь: лица истории и легенды до ≈ 1000 г.» (1993)"
+  composed: "1993"
+  coverage: { region: ["Уэльс, Стратклайд, Корнуолл"] }
+  bias_ru: "Справочник; сводит анналы с поздними генеалогиями, поэтому родство по нему — не выше B без раннего источника"
+  edition_policy: "Локус — статья (заглавное имя)"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+- id: src.eliseg
+  class: P1/P2
+  title_orig: "Inscription of the Pillar of Eliseg (Llantysilio-yn-Iâl, Denbighshire), set up by Concenn (Cyngen) of Powys; text known from Edward Lhuyd's transcription (1696); V. E. Nash-Williams, The Early Christian Monuments of Wales (1950), no. 182 [проверить номер]"
+  title_ru: "Надпись на столпе Элисега (Поуис, IX в.), поставленном Кингеном ап Каделлом; текст — по списку Э. Ллуйда (1696)"
+  composed: "Первая половина IX в. (при Кингене, †854/855); надпись ныне почти не читается"
+  coverage: { region: ["Поуис"] }
+  bias_ru: "Династическая надпись: прославляет предков Кингена; ранние колена легендарны; текст известен только по копии XVII в."
+  edition_policy: "Локус — строка надписи по изданию Нэша-Уильямса [проверить]"
+  licence_note: "Текст — PD"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }
+
+# --- added by s3/bi1066 ---
+# Пакет bi-1066 (Британские острова, 1 сентября 1066 г.): первичные источники XI–XII вв. и научные работы
+# по 1066 г. Только реально существующие издания и работы; выходные данные историк сверяет при переводе
+# записи из ai_draft. Локусы на эти работы в пакете в основном помечены «[проверить]».
+
+- id: src.at
+  class: P1/P2
+  title_orig: "Annals of Tigernach (Annála Tighearnaigh)"
+  title_ru: "«Анналы Тигернаха»"
+  composed: "статьи XI в. — современные событиям записи (Клонмакнойс); рукопись XIV в."
+  coverage: { region: ["Ирландия, Альба"], years: "1000..1178" }
+  bias_ru: "Клонмакнойсская (центральноирландская) перспектива; для XI в. — близкий к событиям источник"
+  edition_policy: "Локус — год статьи (s.a.) по изданию У. Стоукса (Revue Celtique, 1895–1897) [проверить]"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.adam_bremen
+  class: P1
+  title_orig: "Adam Bremensis, Gesta Hammaburgensis ecclesiae pontificum"
+  title_ru: "Адам Бременский, «Деяния архиепископов Гамбургской церкви» (≈ 1075)"
+  composed: "≈ 1073–1076, Бремен"
+  coverage: { region: ["Скандинавия, Северная Германия"], years: "0788..1072" }
+  bias_ru: "Каноник Бремена; интересы Гамбург-Бременской митрополии; враждебен Харальду Суровому как противнику архиепископа"
+  edition_policy: "Локус — книга и глава (схолии отмечаются отдельно)"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# src.wmalm_gr объединён при интеграции с src.wm_gr (блок s3/names): это одно и то же сочинение; ссылки bi-1066 переведены на src.wm_gr.
+
+- id: src.carmen
+  class: P1/P2
+  title_orig: "Carmen de Hastingae Proelio"
+  title_ru: "«Песнь о битве при Гастингсе»"
+  composed: "спорно: ≈ 1067 (Ги Амьенский) или первая половина XII в."
+  coverage: { region: ["Англия, Нормандия 1066"] }
+  bias_ru: "Поэма в честь Вильгельма; датировка и авторство спорны, детали — не выше B"
+  edition_policy: "Локус — номер строки по изданию Ф. Барлоу (Oxford Medieval Texts, 1999); раннее издание — К. Мортон и Х. Мантц (1972)"
+  # ревью s3/bi1066-rev: исправлены издатели (в черновике — несуществующие «Ф. Бартон и Р. Моррис»)
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.hist_gruffudd
+  class: P2
+  title_orig: "Historia Gruffud vab Kenan (Vita Griffini filii Conani)"
+  title_ru: "«История Грифида ап Кинана» (XII в.)"
+  composed: "≈ 1137–1170, Гвинед; латинский оригинал, валлийский перевод XIII в."
+  coverage: { region: ["Гвинед, Дублин"], years: "1055..1137" }
+  bias_ru: "Панегирик Грифиду и дому Аберфрау; генеалогии и детали детства — B/C"
+  edition_policy: "Локус — глава по изданию П. Расселла (2005) [проверить]"
+  licence_note: "Оригинал — PD"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.barlow1970
+  class: S
+  title_orig: "Frank Barlow, Edward the Confessor (London, 1970)"
+  title_ru: "Ф. Барлоу, «Эдуард Исповедник» (1970)"
+  composed: "1970; новое изд. 1997"
+  coverage: { region: ["Англия 1003–1066"] }
+  bias_ru: "Классическая биография; скептична к агиографической традиции об Эдуарде"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.barlow2002
+  class: S
+  title_orig: "Frank Barlow, The Godwins: The Rise and Fall of a Noble Dynasty (Harlow, 2002)"
+  title_ru: "Ф. Барлоу, «Годвины: возвышение и падение знатного рода» (2002)"
+  composed: "2002"
+  coverage: { region: ["Англия 1018–1100"] }
+  bias_ru: "Научная монография о доме Годвина; реконструкции родства детей Гарольда — B/C"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.douglas1964
+  class: S
+  title_orig: "David C. Douglas, William the Conqueror: The Norman Impact upon England (London, 1964)"
+  title_ru: "Д. К. Дуглас, «Вильгельм Завоеватель: нормандское влияние на Англию» (1964)"
+  composed: "1964"
+  coverage: { region: ["Нормандия, Англия 1028–1087"] }
+  bias_ru: "Классическая биография с генеалогическими приложениями; ряд датировок уточнён позднее (Bates)"
+  edition_policy: "Локус — страница или приложение"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.williams1995
+  class: S
+  title_orig: "Ann Williams, The English and the Norman Conquest (Woodbridge, 1995)"
+  title_ru: "Э. Уильямс, «Англичане и нормандское завоевание» (1995)"
+  composed: "1995"
+  coverage: { region: ["Англия 1066–1100"] }
+  bias_ru: "Просопографическое исследование английской знати после 1066 г. (в т. ч. по Книге Страшного суда)"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.devries1999
+  class: S
+  title_orig: "Kelly DeVries, The Norwegian Invasion of England in 1066 (Woodbridge, 1999)"
+  title_ru: "К. Деврис, «Норвежское вторжение в Англию в 1066 г.» (1999)"
+  composed: "1999"
+  coverage: { region: ["Норвегия, Англия 1066"] }
+  bias_ru: "Военно-историческое исследование; сопоставляет саги с английскими хрониками"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.duncan1975
+  class: S
+  title_orig: "A. A. M. Duncan, Scotland: The Making of the Kingdom (Edinburgh History of Scotland, vol. 1; 1975)"
+  title_ru: "А. А. М. Дункан, «Шотландия: становление королевства» (1975)"
+  composed: "1975"
+  coverage: { region: ["Шотландия до 1286"] }
+  bias_ru: "Классический обзор; ряд выводов о XI в. пересмотрен (Woolf, Broun)"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.maund1991
+  class: S
+  title_orig: "K. L. Maund, Ireland, Wales, and England in the Eleventh Century (Woodbridge, 1991)"
+  title_ru: "К. Л. Монд, «Ирландия, Уэльс и Англия в XI веке» (1991)"
+  composed: "1991"
+  coverage: { region: ["Уэльс, Ирландия, Англия XI в."] }
+  bias_ru: "Исследование валлийских династий и их связей; списки правителей с оценкой источников"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: src.duffy1992
+  class: S
+  title_orig: "Seán Duffy, «Irishmen and Islesmen in the Kingdoms of Dublin and Man, 1052–1171», Ériu 43 (1992)"
+  title_ru: "Ш. Даффи, «Ирландцы и островитяне в королевствах Дублина и Мэна, 1052–1171» (1992)"
+  composed: "1992"
+  coverage: { region: ["Дублин, Мэн, Гебриды XI–XII вв."] }
+  bias_ru: "Статья; сопоставляет ирландские анналы с «Хроникой Мэна», критична к её хронологии"
+  edition_policy: "Локус — страница журнала"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --- added by s4/places-gen ---
+# Места bi-867 (бурги, монастыри, лонгфорты, места битв и собраний) и мёртвые записи для генеалогии (поток s4/places-gen).
+# Только реально существующие издания и работы; выходные данные приведены по памяти агента (сеть к каталогам закрыта) —
+# историк сверяет их при переводе записей из ai_draft. Локусы на эти работы в пакете в основном «[проверить]».
+
+- id: src.hill1981
+  class: R
+  title_orig: "David Hill, An Atlas of Anglo-Saxon England (Oxford: Blackwell, 1981)"
+  title_ru: "Д. Хилл, «Атлас англосаксонской Англии» (1981)"
+  composed: "1981"
+  coverage: { region: ["Англия 700–1066"] }
+  bias_ru: "Карты походов, бургов, монастырей и мест собраний; отождествления спорных мест (Эсцесдун, Меретун, Этандун) — мнение автора на 1981 г., часть пересмотрена позднее"
+  edition_policy: "Локус — номер карты"
+  licence_note: "Под охраной авторского права; используются только факты (отождествление места)"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.abels1998
+  class: S
+  title_orig: "Richard Abels, Alfred the Great: War, Kingship and Culture in Anglo-Saxon England (London: Longman, 1998)"
+  title_ru: "Р. Эйбелс, «Альфред Великий: война, королевская власть и культура в англосаксонской Англии» (1998)"
+  composed: "1998"
+  coverage: { region: ["Уэссекс 850–900"] }
+  bias_ru: "Военно-политическая биография; обсуждает отождествление мест битв 871–878 гг. и честно отмечает спорные (Эсцесдун, Меретун, Кинвит, Экгбрихтесстан)"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.blair2005
+  class: S
+  title_orig: "John Blair, The Church in Anglo-Saxon Society (Oxford: Oxford University Press, 2005)"
+  title_ru: "Дж. Блэр, «Церковь в англосаксонском обществе» (2005)"
+  composed: "2005"
+  coverage: { region: ["Англия 600–1100"] }
+  bias_ru: "Модель «минстеров»; для IX в. подчёркивает обмирщение и упадок общин, поэтому «существование монастыря в 867 г.» по нему — часто B"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.knowles_hadcock1971
+  class: R
+  title_orig: "David Knowles, R. Neville Hadcock, Medieval Religious Houses: England and Wales, 2nd ed. (London: Longman, 1971)"
+  title_ru: "Д. Ноулз, Р. Н. Хэдкок, «Средневековые религиозные дома: Англия и Уэльс» (2-е изд., 1971)"
+  composed: "1971"
+  coverage: { region: ["Англия и Уэльс 600–1540"] }
+  bias_ru: "Справочник обителей с датами основания и упадка; ранние (до 900 г.) даты часто по поздней монастырской традиции — проверять по первичным источникам"
+  edition_policy: "Локус — страница и название обители"
+  licence_note: "Под охраной авторского права; используются только факты"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.hadley_richards2016
+  class: S
+  title_orig: "D. M. Hadley, J. D. Richards et al., «The Winter Camp of the Viking Great Army, AD 872–3, Torksey, Lincolnshire», The Antiquaries Journal 96 (2016), 23–67"
+  title_ru: "Д. Хэдли, Дж. Ричардс и др., «Зимний лагерь Великого войска 872–873 гг. в Торкси (Линкольншир)» (2016)"
+  composed: "2016"
+  coverage: { region: ["Линдси, 872–873"] }
+  bias_ru: "Археологическое исследование (металлодетекторные находки, геофизика); отождествление лагеря ASC с Торкси — по находкам, площадь лагеря — реконструкция авторов"
+  edition_policy: "Локус — страница журнала"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.felix_vg
+  class: P1/P2
+  title_orig: "Felix, Vita sancti Guthlaci; ed. and trans. Bertram Colgrave, Felix's Life of Saint Guthlac (Cambridge: Cambridge University Press, 1956)"
+  title_ru: "Феликс, «Житие святого Гутлака» (VIII в.; изд. Б. Колгрейва, 1956)"
+  composed: "≈ 730–749, Восточная Англия"
+  coverage: { region: ["Фены Мерсии и Восточной Англии VIII в."] }
+  bias_ru: "Агиография, написанная для короля Эльфвальда; для 867 г. — только форма топонима и факт обители Гутлака в Кругланде"
+  edition_policy: "Локус — глава по изданию Колгрейва"
+  licence_note: "Оригинал — PD; перевод Колгрейва под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.haddan_stubbs1869
+  class: P2
+  title_orig: "A. W. Haddan, W. Stubbs (eds.), Councils and Ecclesiastical Documents relating to Great Britain and Ireland, 3 vols. (Oxford: Clarendon Press, 1869–1878)"
+  title_ru: "А. Хэддан, У. Стаббс (изд.), «Соборы и церковные документы Великобритании и Ирландии», т. I–III (1869–1878)"
+  composed: "1869"
+  coverage: { region: ["Британия до 1066 (т. I — бритты и Корнуолл; т. III — англосаксонская церковь, соборы Клофесхо)"] }
+  bias_ru: "Свод текстов XIX в.: включает и подложные документы, комментарии устарели; использовать как источник текста (например, исповедание епископа Кенстека), датировки — по новым изданиям"
+  edition_policy: "Локус — том и страница"
+  licence_note: "PD"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.redknap_lewis2007
+  class: P2
+  title_orig: "Mark Redknap, John M. Lewis, A Corpus of Early Medieval Inscribed Stones and Stone Sculpture in Wales, vol. I: Breconshire, Glamorgan, Monmouthshire, Radnorshire and geographically contiguous areas of Herefordshire and Shropshire (Cardiff: University of Wales Press, 2007)"
+  title_ru: "М. Редкнап, Дж. Льюис, «Корпус раннесредневековых надписей и скульптуры Уэльса», т. I (2007)"
+  composed: "2007"
+  coverage: { region: ["Юго-Восточный Уэльс"] }
+  bias_ru: "Научный корпус надписей с чтениями и датировками; датировки по палеографии и стилю — приблизительные (± полвека)"
+  edition_policy: "Локус — шифр памятника по корпусу (G, B, M…)"
+  licence_note: "Под охраной авторского права; используются чтения надписей (PD) и факты"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.jenkins_owen1983
+  class: S
+  title_orig: "Dafydd Jenkins, Morfydd E. Owen, «The Welsh Marginalia in the Lichfield Gospels, Part I», Cambridge Medieval Celtic Studies 5 (1983), 37–66"
+  title_ru: "Д. Дженкинс, М. Оуэн, «Валлийские маргиналии в Личфилдском Евангелии», ч. I (1983)"
+  composed: "1983"
+  coverage: { region: ["Истрад-Тиви, VIII–IX вв."] }
+  bias_ru: "Издание и разбор записей на полях Евангелия, бывшего в Лландейло-Ваур; датировка записей — по палеографии"
+  edition_policy: "Локус — страница журнала и номер записи"
+  licence_note: "Под охраной авторского права; используются факты"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+
+- id: src.cowan_easson1976
+  class: R
+  title_orig: "Ian B. Cowan, David E. Easson, Medieval Religious Houses: Scotland, 2nd ed. (London: Longman, 1976)"
+  title_ru: "Я. Коуэн, Д. Изсон, «Средневековые религиозные дома: Шотландия» (2-е изд., 1976)"
+  composed: "1976"
+  coverage: { region: ["Шотландия 600–1560"] }
+  bias_ru: "Справочник обителей; раздел о раннегэльских (кульдейских) общинах краток и опирается на поздние сведения — для IX в. проверять по анналам"
+  edition_policy: "Локус — страница и название обители"
+  licence_note: "Под охраной авторского права; используются только факты"
+  review: { state: ai_draft, authored_by: "agent:places-gen" }
+# --- added by s4/en-lay ---
+# Издания грамот и справочники для мирян Англии на 1.1.867 (поток s4/en-lay). Выходные данные — по памяти агента
+# и по каталогу Electronic Sawyer (номера S сверены по каталожным описаниям; номера изданий — [проверить]).
+
+- id: src.keynes2002
+  class: R
+  title_orig: "Simon Keynes, An Atlas of Attestations in Anglo-Saxon Charters, c. 670–1066, ASNC Guides, Texts and Studies 5 (Cambridge, 2002)"
+  title_ru: "С. Кейнс, «Атлас свидетельств в англосаксонских грамотах, ≈ 670–1066» (2002)"
+  composed: "2002"
+  coverage: { region: ["Англия 670–1066"] }
+  bias_ru: "Таблицы свидетелей по рангам и годам; включает и подложные грамоты (помечены), группировка элдорменов по ширам — реконструкция автора"
+  edition_policy: "Локус — номер таблицы (римская цифра) и строка имени"
+  licence_note: "Под охраной авторского права; используются только факты (имя, ранг, номер грамоты)"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.keynes1998
+  class: S
+  title_orig: "Simon Keynes, «King Alfred and the Mercians», in M. A. S. Blackburn, D. N. Dumville (eds.), Kings, Currency and Alliances: History and Coinage of Southern England in the Ninth Century (Woodbridge, 1998), 1–45"
+  title_ru: "С. Кейнс, «Король Альфред и мерсийцы» (1998)"
+  composed: "1998"
+  coverage: { region: ["Уэссекс и Мерсия 850–900"] }
+  bias_ru: "Исследование политических связей Уэссекса и Мерсии по грамотам и монетам; списки свидетелей S 340 и S 1201 разбираются как подлинные"
+  edition_policy: "Локус — страница сборника [проверить]"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.kelly_abingdon
+  class: P2
+  title_orig: "S. E. Kelly (ed.), Charters of Abingdon Abbey, Parts 1–2, Anglo-Saxon Charters 7–8 (Oxford, 2000–2001)"
+  title_ru: "С. Келли (изд.), «Грамоты аббатства Абингдон», ч. 1–2 (2000–2001)"
+  composed: "2000–2001"
+  coverage: { region: ["Беркшир, Уэссекс и Мерсия VII–XI вв."] }
+  bias_ru: "Критическое издание картуляров Абингдона; монастырские копии XII–XIII вв. местами переработаны, подлинность оценивается по каждой грамоте"
+  edition_policy: "Локус — номер грамоты в издании и номер S"
+  licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.campbell1973
+  class: P2
+  title_orig: "A. Campbell (ed.), Charters of Rochester, Anglo-Saxon Charters 1 (London, 1973)"
+  title_ru: "А. Кэмпбелл (изд.), «Грамоты Рочестера» (1973)"
+  composed: "1973"
+  coverage: { region: ["Кент VII–XI вв."] }
+  bias_ru: "Издание по «Textus Roffensis» (XII в.); формуляр части грамот необычен, Кэмпбелл оценивает подлинность по каждой"
+  edition_policy: "Локус — номер грамоты в издании и номер S (номер S 339 в издании — [проверить])"
+  licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.brooks_kelly2013
+  class: P2
+  title_orig: "N. P. Brooks, S. E. Kelly (eds.), Charters of Christ Church Canterbury, Parts 1–2, Anglo-Saxon Charters 17–18 (Oxford, 2013)"
+  title_ru: "Н. Брукс, С. Келли (изд.), «Грамоты Крайст-Черч, Кентербери», ч. 1–2 (2013)"
+  composed: "2013"
+  coverage: { region: ["Кент, Мерсия, Уэссекс VII–XI вв."] }
+  bias_ru: "Критическое издание архива Крайст-Черч (в том числе оригиналов IX в.); оценка подлинности по каждой грамоте"
+  edition_policy: "Локус — номер грамоты в издании и номер S"
+  licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.birch1885
+  class: P2
+  title_orig: "W. de Gray Birch (ed.), Cartularium Saxonicum, 3 vols. (London, 1885–1893)"
+  title_ru: "У. де Г. Бёрч (изд.), «Cartularium Saxonicum», т. 1–3 (1885–1893)"
+  composed: "1885–1893"
+  coverage: { region: ["Англия до 975"] }
+  bias_ru: "Некритическое собрание текстов грамот (номера BCS); подлинные и подложные грамоты печатаются вместе без разбора"
+  edition_policy: "Локус — номер BCS"
+  licence_note: "PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+
+- id: src.kelly_shaftesbury
+  class: P2
+  title_orig: "S. E. Kelly (ed.), Charters of Shaftesbury Abbey, Anglo-Saxon Charters 5 (Oxford, 1996)"
+  title_ru: "С. Келли (изд.), «Грамоты аббатства Шафтсбери» (1996)"
+  composed: "1996"
+  coverage: { region: ["Дорсет, Уилтшир IX–XI вв."] }
+  bias_ru: "Критическое издание картуляра Шафтсбери (рукопись XV в.); границы и детали части грамот интерполированы, Келли отмечает это по каждой"
+  edition_policy: "Локус — номер грамоты в издании и номер S"
+  licence_note: "Аппарат под охраной авторского права; тексты грамот — PD"
+  review: { state: ai_draft, authored_by: "agent:en-lay" }
+# --- added by s4/clergy ---
+# Духовенство bi-867 (поток s4/clergy): научные справочники и исследования по церкви Ирландии и Англии IX в.
+# Только реально существующие издания; выходные данные и страницы историк сверяет при переводе записей из ai_draft.
+# Атлас Кейнса (2002) этого потока объединён при интеграции спринта 4 с src.keynes2002 (блок s4/en-lay).
+
+- id: src.gwynn_hadcock1970
+  class: R
+  title_orig: "Aubrey Gwynn and R. Neville Hadcock, Medieval Religious Houses: Ireland (London: Longman, 1970)"
+  title_ru: "О. Гвинн, Р. Н. Хэдкок, «Средневековые религиозные обители: Ирландия» (1970)"
+  composed: "1970"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Справочник обителей и их отождествлений; ранние списки глав обителей сведены по анналам без критики хронологии"
+  edition_policy: "Локус — статья (название обители) и страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: src.etchingham1999
+  class: S
+  title_orig: "Colmán Etchingham, Church Organisation in Ireland, A.D. 650 to 1000 (Maynooth: Laigin Publications, 1999)"
+  title_ru: "К. Этчингем, «Церковная организация в Ирландии, 650–1000» (1999)"
+  composed: "1999"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Исследование терминов анналов (princeps, abbas, episcopus, scriba, ancorita) и соотношения епископской и монастырской власти; полемично к модели «монастырской церкви»"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+
+- id: src.hughes1966
+  class: S
+  title_orig: "Kathleen Hughes, The Church in Early Irish Society (London: Methuen, 1966)"
+  title_ru: "К. Хьюз, «Церковь в раннеирландском обществе» (1966)"
+  composed: "1966"
+  coverage: { region: ["Ирландия"] }
+  bias_ru: "Классическая модель «монастырской церкви» и светских (наследственных) глав обителей IX–X вв.; частично пересмотрена (Etchingham, Sharpe)"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:s4-clergy" }
+# --- added by s4/r1066 ---
+
+- id: src.hrh2001
+  class: R
+  title_orig: "D. Knowles, C. N. L. Brooke, V. C. M. London, The Heads of Religious Houses: England and Wales, I. 940–1216, 2nd edn (Cambridge, 2001)"
+  title_ru: "Д. Ноулз, К. Н. Л. Брук, В. Лондон, «Настоятели монашеских обителей Англии и Уэльса», т. I: 940–1216 (2-е изд., 2001)"
+  composed: "2001"
+  coverage: { region: ["Англия и Уэльс 940–1216"] }
+  bias_ru: "Справочник: списки аббатов и приоров с датами по грамотам и хроникам; даты XI в. часто приблизительны"
+  edition_policy: "Локус — обитель и страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.clarke1994
+  class: S
+  title_orig: "P. A. Clarke, The English Nobility under Edward the Confessor (Oxford, 1994)"
+  title_ru: "П. А. Кларк, «Английская знать при Эдуарде Исповеднике» (1994)"
+  composed: "1994"
+  coverage: { region: ["Англия 1042–1066"] }
+  bias_ru: "Исследование держаний T.R.E. по Domesday; реконструкция крупных держаний зависит от отождествления одноимённых держателей"
+  edition_policy: "Локус — страница или таблица приложения"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.harmer1952
+  class: P1
+  title_orig: "F. E. Harmer (ed.), Anglo-Saxon Writs (Manchester, 1952)"
+  title_ru: "Ф. Е. Хармер (изд.), «Англосаксонские распоряжения (writs)» (1952)"
+  composed: "1952 (тексты — XI в.)"
+  coverage: { region: ["Англия XI в."] }
+  bias_ru: "Издание королевских распоряжений с комментарием; часть текстов дошла в поздних копиях или интерполирована"
+  edition_policy: "Локус — номер распоряжения"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.green1990
+  class: R
+  title_orig: "J. A. Green, English Sheriffs to 1154 (Public Record Office Handbooks 24; London, 1990)"
+  title_ru: "Дж. Грин, «Английские шерифы до 1154 г.» (1990)"
+  composed: "1990"
+  coverage: { region: ["Англия до 1154"] }
+  bias_ru: "Справочник: списки шерифов по ширам; для времени до 1066 г. списки неполны"
+  edition_policy: "Локус — шир и страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.keats_rohan1999
+  class: R
+  title_orig: "K. S. B. Keats-Rohan, Domesday People: A Prosopography of Persons Occurring in English Documents 1066–1166, I. Domesday Book (Woodbridge, 1999)"
+  title_ru: "К. Китс-Роэн, «Люди Domesday: просопография лиц английских документов 1066–1166 гг.», т. I (1999)"
+  composed: "1999"
+  coverage: { region: ["Англия 1066–1166"] }
+  bias_ru: "Просопографический справочник; отождествления одноимённых лиц — гипотезы автора"
+  edition_policy: "Локус — статья о лице"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.shiplist
+  class: P2
+  title_orig: "«Ship List of William the Conqueror» (лат.; изд. E. M. C. van Houts, Anglo-Norman Studies 10, 1988, 159–183)"
+  title_ru: "«Список кораблей Вильгельма Завоевателя» (изд. Э. ван Хаутс, 1988)"
+  composed: "XI в. (по ван Хаутс — ≈1067–1072); копия XII в."
+  coverage: { region: ["Нормандия 1066"] }
+  bias_ru: "Перечень вкладов магнатов во флот 1066 г.; числа кораблей, вероятно, округлены; дошёл в поздней копии"
+  edition_policy: "Локус — запись списка по изданию ван Хаутс"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.baxter2007
+  class: S
+  title_orig: "S. Baxter, The Earls of Mercia: Lordship and Power in Late Anglo-Saxon England (Oxford, 2007)"
+  title_ru: "С. Бакстер, «Эрлы Мерсии: власть и господство в позднеанглосаксонской Англии» (2007)"
+  composed: "2007"
+  coverage: { region: ["Мерсия XI в."] }
+  bias_ru: "Исследование дома Леофрика по Domesday и грамотам"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.mason2004
+  class: S
+  title_orig: "E. Mason, The House of Godwine: The History of a Dynasty (London, 2004)"
+  title_ru: "Э. Мейсон, «Дом Годвина: история династии» (2004)"
+  composed: "2004"
+  coverage: { region: ["Англия XI в."] }
+  bias_ru: "Обзор истории семьи Годвина, в т. ч. судеб её членов после 1066 г.; местами опирается на поздние источники"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.lewis1995
+  class: S
+  title_orig: "C. P. Lewis, «The French in England before the Norman Conquest», Anglo-Norman Studies 17 (1995), 123–139"
+  title_ru: "К. П. Льюис, «Французы в Англии до нормандского завоевания» (1995)"
+  composed: "1995"
+  coverage: { region: ["Англия 1042–1066"] }
+  bias_ru: "Статья о французах — держателях T.R.E.; отождествления по Domesday"
+  edition_policy: "Локус — страница журнала"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.liber_eliensis
+  class: P2
+  title_orig: "Liber Eliensis, ed. E. O. Blake (Camden Third Series 92; London, 1962)"
+  title_ru: "«Книга Или» (хроника аббатства Или, XII в.; изд. Э. Блейк, 1962)"
+  composed: "XII в."
+  coverage: { region: ["Или, Восточная Англия X–XII вв."] }
+  bias_ru: "Монастырская хроника; защищает права обители, использует утраченные грамоты и предания"
+  edition_policy: "Локус — книга и глава"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.hist_abingdon
+  class: P2
+  title_orig: "Historia Ecclesie Abbendonensis, ed. and trans. J. Hudson, 2 vols (Oxford Medieval Texts, 2002–2007)"
+  title_ru: "«История церкви Абингдона» (XII в.; изд. Дж. Хадсон, 2002–2007)"
+  composed: "XII в."
+  coverage: { region: ["Абингдон, Беркшир"] }
+  bias_ru: "Монастырская хроника; интересы обители, позднее оформление преданий о 1066 г."
+  edition_policy: "Локус — книга и глава по изданию Хадсона"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.hugh_candidus
+  class: P2
+  title_orig: "The Chronicle of Hugh Candidus, a Monk of Peterborough, ed. W. T. Mellows (London, 1949)"
+  title_ru: "Хью Кандид, «Хроника» монастыря Питерборо (XII в.; изд. У. Меллоус, 1949)"
+  composed: "XII в."
+  coverage: { region: ["Питерборо"] }
+  bias_ru: "Монастырская хроника; сведения о родстве аббатов — местное предание"
+  edition_policy: "Локус — страница издания"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.chron_evesham
+  class: P2
+  title_orig: "Thomas of Marlborough, History of the Abbey of Evesham, ed. and trans. J. Sayers and L. Watkiss (Oxford Medieval Texts, 2003)"
+  title_ru: "Томас Марлборо, «История аббатства Ившем» (XIII в., на основе более ранних текстов; изд. 2003)"
+  composed: "XIII в. (часть об Этельвиге — по тексту конца XI в.)"
+  coverage: { region: ["Ившем, Вустершир"] }
+  bias_ru: "Монастырская история, хвалебна к аббатам обители"
+  edition_policy: "Локус — глава по изданию"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.liber_vitae_nm
+  class: P1/P2
+  title_orig: "The Liber Vitae of the New Minster and Hyde Abbey, Winchester, ed. S. Keynes (Early English Manuscripts in Facsimile 26; Copenhagen, 1996)"
+  title_ru: "«Книга жизни» Нового монастыря и аббатства Хайд (изд. С. Кейнс, 1996)"
+  composed: "1031 г. с добавлениями XI–XVI вв."
+  coverage: { region: ["Винчестер"] }
+  bias_ru: "Поминальная книга обители; добавления разного времени, датировка записей по почеркам"
+  edition_policy: "Локус — лист рукописи"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.vita_wulfstani
+  class: P2
+  title_orig: "William of Malmesbury, Vita Wulfstani, in Saints' Lives, ed. and trans. M. Winterbottom and R. M. Thomson (Oxford Medieval Texts, 2002)"
+  title_ru: "Вильгельм Малмсберийский, «Житие Вульфстана» (≈1124–1143; изд. 2002)"
+  composed: "≈1124–1143"
+  coverage: { region: ["Вустер, Англия XI в."] }
+  bias_ru: "Агиография; переработка утраченного английского жития Колмана"
+  edition_policy: "Локус — книга и глава"
+  licence_note: "Средневековый текст — общественное достояние; современное издание и перевод под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.okasha1971
+  class: R
+  title_orig: "E. Okasha, Hand-List of Anglo-Saxon Non-Runic Inscriptions (Cambridge, 1971)"
+  title_ru: "Э. Окаша, «Список англосаксонских нерунических надписей» (1971)"
+  composed: "1971"
+  coverage: { region: ["Англия до 1100"] }
+  bias_ru: "Корпус надписей с чтениями и датировками"
+  edition_policy: "Локус — номер надписи"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.pvl
+  class: P1/P2
+  title_orig: "Повѣсть времяньныхъ лѣтъ; изд.: Повесть временных лет / подг. текста Д. С. Лихачёва, под ред. В. П. Адриановой-Перетц (М.; Л., 1950)"
+  title_ru: "«Повесть временных лет» (свод начала XII в.; изд. 1950)"
+  composed: "нач. XII в."
+  coverage: { region: ["Русь IX — нач. XII в."] }
+  bias_ru: "Летописный свод; даты по эре от сотворения мира, для XI в. в основном надёжны"
+  edition_policy: "Локус — год по летописи (ультрамартовский/мартовский стиль учитывать)"
+  licence_note: "Текст летописи — общественное достояние; издание 1950 г. — проверить статус"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.bates1982
+  class: S
+  title_orig: "D. Bates, Normandy before 1066 (London, 1982)"
+  title_ru: "Д. Бейтс, «Нормандия до 1066 года» (1982)"
+  composed: "1982"
+  coverage: { region: ["Нормандия X–XI вв."] }
+  bias_ru: "Обзор по грамотам и хроникам; критичен к нормандской придворной историографии"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.nicholas1992
+  class: S
+  title_orig: "D. Nicholas, Medieval Flanders (London, 1992)"
+  title_ru: "Д. Николас, «Средневековая Фландрия» (1992)"
+  composed: "1992"
+  coverage: { region: ["Фландрия IX–XV вв."] }
+  bias_ru: "Обзорная монография; генеалогия графов по стандартной историографии"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.chedeville_tonnerre1987
+  class: S
+  title_orig: "A. Chédeville, N.-Y. Tonnerre, La Bretagne féodale, XIe–XIIIe siècle (Rennes, 1987)"
+  title_ru: "А. Шедвиль, Н.-И. Тоннер, «Феодальная Бретань, XI–XIII вв.» (1987)"
+  composed: "1987"
+  coverage: { region: ["Бретань XI–XIII вв."] }
+  bias_ru: "Обзорная монография; генеалогия герцогского дома и Пентьевра"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.fliche1912
+  class: S
+  title_orig: "A. Fliche, Le règne de Philippe Ier, roi de France (1060–1108) (Paris, 1912)"
+  title_ru: "О. Флиш, «Правление Филиппа I, короля Франции (1060–1108)» (1912)"
+  composed: "1912"
+  coverage: { region: ["Франция 1060–1108"] }
+  bias_ru: "Классическая монография по грамотам Филиппа I; ряд выводов уточнён позднейшими работами"
+  edition_policy: "Локус — страница"
+  licence_note: "Общественное достояние (1912)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: src.lapidge1974
+  class: S
+  title_orig: "M. Lapidge, «The Welsh-Latin Poetry of Sulien's Family», Studia Celtica 8–9 (1973–1974), 68–106"
+  title_ru: "М. Лапидж, «Валлийско-латинская поэзия семьи Сулиена» (1973–1974)"
+  composed: "1973–1974"
+  coverage: { region: ["Уэльс XI в."] }
+  bias_ru: "Издание и разбор латинских стихов Ригиварха и Иоанна ап Сулиена"
+  edition_policy: "Локус — страница журнала"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+# --- added by w/adjacency ---
+# Исторические атласы и справочник дорог для графа смежности графств (adjacency.yaml пакетов bi-867 и bi-1066).
+# Сам граф — игровая конструкция [ИГРА]; атласы обосновывают взаимное положение исторических единиц. Номера карт
+# и маршрутов в локусах пока «[проверить]»: выходные данные и локусы историк сверяет при переводе из ai_draft.
+
+- id: src.margary1973
+  class: R
+  title_orig: "Ivan D. Margary, Roman Roads in Britain (3rd ed., London: John Baker, 1973)"
+  title_ru: "И. Д. Маргари, «Римские дороги в Британии» (3-е изд., 1973)"
+  composed: "1955–1957; 3-е изд. 1973"
+  coverage: { region: ["Британия (римская)"] }
+  bias_ru: "Справочник трасс римского времени; использование дорог в IX–XI вв. из него не следует"
+  edition_policy: "Локус — номер маршрута по Маргари"
+  licence_note: "Под охраной авторского права; трассы — факты"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- id: src.mcneill_nicholson1975
+  class: R
+  title_orig: "Peter McNeill, Ranald Nicholson (eds.), An Historical Atlas of Scotland c.400–c.1600 (St Andrews, 1975)"
+  title_ru: "П. Макнил, Р. Николсон (ред.), «Исторический атлас Шотландии ок. 400 — ок. 1600» (1975)"
+  composed: "1975"
+  coverage: { region: ["Шотландия, острова"] }
+  bias_ru: "Карты-реконструкции; границы пиктских и гэльских областей IX–XI вв. спорны"
+  edition_policy: "Локус — номер карты"
+  licence_note: "Под охраной авторского права; взаимное положение областей — факт"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+- id: src.rees1951
+  class: R
+  title_orig: "William Rees, An Historical Atlas of Wales from Early to Modern Times (Cardiff, 1951)"
+  title_ru: "У. Рис, «Исторический атлас Уэльса с древнейших времён до Нового времени» (1951)"
+  composed: "1951"
+  coverage: { region: ["Уэльс"] }
+  bias_ru: "Классический атлас; границы раннесредневековых королевств даны по поздним кантрефам"
+  edition_policy: "Локус — номер листа"
+  licence_note: "Проверить статус охраны"
+  review: { state: ai_draft, authored_by: "agent:adjacency" }
+
+# Поток play/sim-build: источники владений зоны A и Бургальной росписи (16 §1.3). ai_draft — сверка историком обязательна.
+- id: src.burghal_hidage
+  class: P1
+  title_orig: "The Burghal Hidage (список бургов Уэссекса с числом гайд; рукописи XI–XVI вв., текст начала X в.)"
+  title_ru: "«Бургальная роспись» (список бургов Уэссекса с гайдами, начало X в.)"
+  composed: "≈ 911–919 (по Хиллу); список отражает систему бургов Альфреда и Эдуарда Старшего"
+  coverage: { region: ["Уэссекс, Сассекс, Суррей"] }
+  bias_ru: "Административный список; числа гайд расходятся в рукописных версиях, отождествление Эорпебурнана и Сашеса спорно"
+  edition_policy: "Локус — название бурга в росписи; числа — по изданию Хилла и Рамбла (1996)"
+  licence_note: "Средневековый текст — PD"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: src.hill_rumble1996
+  class: S
+  title_orig: "David Hill, Alexander R. Rumble (eds.), The Defence of Wessex: The Burghal Hidage and Anglo-Saxon Fortifications (Manchester, 1996)"
+  title_ru: "Д. Хилл, А. Рамбл (ред.), «Оборона Уэссекса: Бургальная роспись и англосаксонские укрепления» (1996)"
+  composed: "1996"
+  coverage: { region: ["Уэссекс IX–X вв."] }
+  bias_ru: "Сводное издание росписи и археологии бургов; гайды по версии A, расхождения версий — в комментарии"
+  edition_policy: "Локус — раздел о бурге (gazetteer)"
+  licence_note: "Под охраной авторского права; используются только числа гайд и отождествления мест"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: src.hooke1998
+  class: S
+  title_orig: "Della Hooke, The Landscape of Anglo-Saxon England (London: Leicester University Press, 1998)"
+  title_ru: "Д. Хук, «Ландшафт англосаксонской Англии» (1998)"
+  composed: "1998"
+  coverage: { region: ["Англия 500–1100"] }
+  bias_ru: "Реконструкция лесов, пастбищ и угодий по грамотам и топонимам; контуры массивов — модель, а не съёмка (для карты — класс B/C)"
+  edition_policy: "Локус — глава и страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен для контуров покрова (14 §3.3, §8.7)" }
+
+- id: src.morton1992
+  class: S
+  title_orig: "Alan D. Morton (ed.), Excavations at Hamwic, vol. 1 (CBA Research Report 84, London, 1992)"
+  title_ru: "А. Д. Мортон (ред.), «Раскопки в Хамвике», т. 1 (1992)"
+  composed: "1992"
+  coverage: { region: ["Хамвик (Саутгемптон) VII–IX вв."] }
+  bias_ru: "Археологический отчёт; датировки упадка вика — по керамике и монетам, с интервалом в десятилетия"
+  edition_policy: "Локус — глава и страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен по 14 §8.7 (новые записи реестра)" }
+
+- id: src.rahtz_meeson1992
+  class: S
+  title_orig: "Philip Rahtz, Robert Meeson, An Anglo-Saxon Watermill at Tamworth (CBA Research Report 83, London, 1992)"
+  title_ru: "Ф. Рац, Р. Мисон, «Англосаксонская водяная мельница в Тамуэрте» (1992)"
+  composed: "1992"
+  coverage: { region: ["Тамуэрт, Мерсия, IX в."] }
+  bias_ru: "Археологический отчёт; дендродаты мельницы — середина IX в."
+  edition_policy: "Локус — глава и страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен по 14 §8.7 (новые записи реестра)" }
+
+- id: src.naismith2017
+  class: S
+  title_orig: "Rory Naismith, Medieval European Coinage 8: Britain and Ireland c. 400–1066 (Cambridge: Cambridge University Press, 2017)"
+  title_ru: "Р. Нейсмит, «Средневековая европейская монета», т. 8: Британия и Ирландия ок. 400–1066 (2017)"
+  composed: "2017"
+  coverage: { region: ["Британия и Ирландия 400–1066"] }
+  bias_ru: "Нумизматический свод; привязка монет к монетным дворам IX в. часто по стилю, а не по надписи места — такие привязки для карты B/C"
+  edition_policy: "Локус — глава и страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен по 14 §8.7 (новые записи реестра)" }
+
+- id: src.tebbutt1982
+  class: S
+  title_orig: "C. F. Tebbutt, 'A Middle-Saxon iron smelting site at Millbrook, Ashdown Forest, Sussex', Sussex Archaeological Collections 120 (1982)"
+  title_ru: "К. Ф. Теббатт, «Среднесаксонская железоплавильня в Миллбруке, Эшдаунский лес, Суссекс» (1982)"
+  composed: "1982"
+  coverage: { region: ["Уилд, Суссекс, VII–IX вв."] }
+  bias_ru: "Отчёт о раскопках одного памятника; датировка — радиоуглерод, «среднесаксонский период» широко; работа в 867 г. не доказана"
+  edition_policy: "Локус — страница"
+  review: { state: ai_draft, authored_by: "agent:map-baker", notes: "Добавлен для эмблемы железа Уилда (14 §3.8, класс C)" }
+
+# ------------------------------------------------------------------ rp/history: источники нравов и эпизодов отыгрыша (867–925)
+
+- id: src.alfred_cp
+  class: P1
+  title_orig: "King Alfred, Preface to the Old English translation of Gregory the Great's Regula pastoralis (c. 890–896)"
+  title_ru: "Альфред, предисловие к древнеанглийскому переводу «Пастырского правила» Григория Великого (≈ 890–896)"
+  composed: "≈ 890–896, Уэссекс"
+  coverage: { region: ["Англия"], years: "0871..0899" }
+  bias_ru: "Голос самого короля: риторика упадка учёности до его правления ради обоснования программы переводов; оценка «никого к югу от Темзы» — преувеличение автора"
+  edition_policy: "Локус — абзац предисловия по переводу Кейнса и Лапиджа (1983) [проверить страницу]"
+  licence_note: "Древнеанглийский текст — PD; современные переводы под охраной, цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.alfred_laws
+  class: P1
+  title_orig: "Laws of King Alfred (domboc) with the prologue and the laws of Ine (c. 880s–890s)"
+  title_ru: "Законы короля Альфреда («Книга судов», domboc) с прологом и законами Ине (≈ 880–890-е)"
+  composed: "≈ 880–890-е, Уэссекс"
+  coverage: { region: ["Уэссекс"], years: "0871..0899" }
+  bias_ru: "Нормативный текст: показывает намерения короля, а не практику; пролог представляет кодекс как выбор из старых законов"
+  edition_policy: "Локус — номер статьи (Af 1–77) или раздел пролога по изданию Либермана [проверить]"
+  licence_note: "Текст — PD; переводы под охраной"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.alfred_guthrum
+  class: P1
+  title_orig: "Treaty between Alfred and Guthrum (c. 878–890)"
+  title_ru: "Договор Альфреда и Гутрума (≈ 878–890)"
+  composed: "≈ 878–890"
+  coverage: { region: ["Англия"], years: "0878..0890" }
+  bias_ru: "Текст западносаксонской стороны; точная дата спорна (до или после 886 г.)"
+  edition_policy: "Локус — статья договора (пролог, 1–5)"
+  licence_note: "Текст — PD"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.vita_neoti
+  class: P3
+  title_orig: "Vita prima sancti Neoti (late 10th or early 11th century), ed. D. Dumville, M. Lapidge (1985)"
+  title_ru: "Первое житие святого Неота (конец X — начало XI в.)"
+  composed: "конец X — начало XI в."
+  coverage: { region: ["Уэссекс"] }
+  bias_ru: "Агиография через сто с лишним лет после событий; рассказ о хлебах у пастушьей жены — легенда (класс C), источник ни одного факта о 878 г."
+  edition_policy: "Локус — глава жития по изданию Дамвилла и Лапиджа [проверить]"
+  licence_note: "Латинский текст — PD; издание под охраной"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.smyth1995
+  class: S
+  title_orig: "Alfred P. Smyth, King Alfred the Great (Oxford, 1995)"
+  title_ru: "А. П. Смит, «Король Альфред Великий» (1995)"
+  composed: "1995"
+  coverage: { region: ["Уэссекс 849–899"] }
+  bias_ru: "Оспаривает подлинность «Жизни» Ассера (тезис большинством историков отвергнут); полезен как голос скептика при оценке нравов по Ассеру"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.pratt2007
+  class: S
+  title_orig: "David Pratt, The Political Thought of King Alfred the Great (Cambridge, 2007)"
+  title_ru: "Д. Пратт, «Политическая мысль короля Альфреда Великого» (2007)"
+  composed: "2007"
+  coverage: { region: ["Уэссекс 871–899"] }
+  bias_ru: "Читает болезнь, учёность и благочестие Альфреда как часть придворной идеологии власти; осторожен с буквальным чтением Ассера"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.cs1981
+  class: R
+  title_orig: "D. Whitelock, M. Brett, C. N. L. Brooke (eds.), Councils and Synods with Other Documents Relating to the English Church, I: A.D. 871–1204 (Oxford, 1981)"
+  title_ru: "Д. Уайтлок, М. Бретт, К. Брук (ред.), «Соборы и синоды… Английская церковь», т. I: 871–1204 (1981)"
+  composed: "1981"
+  coverage: { region: ["Англия, церковь"], years: "0871..1204" }
+  bias_ru: "Научное издание документов (письма пап и архиепископа Фулька); датировки писем — оценка издателей"
+  edition_policy: "Локус — номер документа и страница"
+  licence_note: "Издание под охраной; латинские тексты — PD"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.yorke1995
+  class: S
+  title_orig: "Barbara Yorke, Wessex in the Early Middle Ages (London, 1995)"
+  title_ru: "Б. Йорк, «Уэссекс в раннее Средневековье» (1995)"
+  composed: "1995"
+  coverage: { region: ["Уэссекс"] }
+  bias_ru: "Обзор знати и церкви Уэссекса; о женщинах королевского дома и об этелингах — по скудным грамотам, выводы осторожные"
+  edition_policy: "Локус — глава и страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.wainwright1959
+  class: S
+  title_orig: "F. T. Wainwright, «Æthelflæd, Lady of the Mercians», in P. Clemoes (ed.), The Anglo-Saxons: Studies… presented to Bruce Dickins (1959), 53–69"
+  title_ru: "Ф. Т. Уэйнрайт, «Этельфлед, госпожа мерсийцев» (1959)"
+  composed: "1959"
+  coverage: { region: ["Мерсия 886–918"] }
+  bias_ru: "Классическая статья о «Мерсийском регистре»; подчёркивает самостоятельность Этельфлед, отчасти против западносаксонской версии хроники"
+  edition_policy: "Локус — страница"
+  licence_note: "Под охраной авторского права"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: src.blackburn_dumville1998
+  class: S
+  title_orig: "M. A. S. Blackburn, D. N. Dumville (eds.), Kings, Currency and Alliances: History and Coinage of Southern England in the Ninth Century (Woodbridge, 1998)"
+  title_ru: "М. Блэкберн, Д. Дамвилл (ред.), «Короли, монета и союзы: история и чеканка Южной Англии в IX в.» (1998)"
+  composed: "1998"
+  coverage: { region: ["Уэссекс", "Мерсия"], years: "0800..0900" }
+  bias_ru: "Нумизматика как источник политической истории; выводы о союзе Альфреда и Кеолвульфа II по совместным типам монет — реконструкция (класс B)"
+  edition_policy: "Локус — статья и страница"
+  licence_note: "Под охраной авторского права; цитаты не копируются"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }

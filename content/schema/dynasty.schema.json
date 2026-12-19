@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/dynasty.schema.json",
+  "title": "Династии (dynasties.yaml)",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/dynasty"
+  },
+  "$defs": {
+    "dynasty": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^dyn\\.[a-z0-9_.-]+$"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "name_hist_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name_type": {
+          "enum": [
+            "self",
+            "contemporary",
+            "historiographic",
+            "conventional"
+          ]
+        },
+        "founder": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ch\\.[a-z0-9_.-]+$"
+        },
+        "founder_legendary": {
+          "type": "boolean"
+        },
+        "leit_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "coa": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "attested": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "id",
+        "name_ru",
+        "name_type",
+        "claims",
+        "review"
+      ]
+    }
+  }
+}

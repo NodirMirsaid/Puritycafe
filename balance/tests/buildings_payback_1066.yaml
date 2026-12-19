@@ -1,0 +1,21 @@
+# Тест-вектор: прирост дохода построек по таблице окупаемости 11 §5.3 (эталонное графство).
+# Проверяет трактовку 11 §5.1: уровень N даёт плоскую часть уровня N и процент уровня N (не сумму уровней).
+# Числа в 11 §5.3 округлены до 0,1, поэтому допуск: ±2 % или ±0,05 (половина последнего знака).
+schema: mk.balance.paybackvector/1
+id: buildings_payback_1066
+owner: economy_designer
+status: ai_draft
+source: "11 §5.3, столбец «Прирост (эталон), зол./год»"
+date: 1066-09-01
+tolerance: 0.02
+tolerance_abs: 0.05
+reference_county: {terrain: plains, development: 20, control: 100, holding: town, stewardship: 8}
+cases:
+  - {building: market, level: 1, gain_per_year: 4.5}
+  - {building: market, level: 2, gain_per_year: 6.4}
+  - {building: market, level: 3, gain_per_year: 9.0}
+  - {building: market, level: 4, gain_per_year: 12.9}
+  - {building: craft_quarter, level: 1, gain_per_year: 4.0}
+  - {building: craft_quarter, level: 4, gain_per_year: 9.9}
+  - {building: farms, level: 1, gain_per_year: 1.9}
+  - {building: harbor, level: 1, gain_per_year: 2.6}
