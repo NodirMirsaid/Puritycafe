@@ -30,7 +30,7 @@ namespace MK.Play
         internal string UnitName(in ArmyUnitRow u, UnitKindDef d, CharacterId owner)
         {
             string name = d.NameRu;
-            string shire = u.Origin.IsNone ? "края" : "(" + CountyName(u.Origin) + ")";
+            string shire = u.Origin.IsNone ? "края" : "(" + ShortCounty(CountyName(u.Origin)) + ")";
             if (name.IndexOf('{') < 0)
             {
                 return name;
@@ -46,6 +46,13 @@ namespace MK.Play
             }
 
             return name.Trim();
+        }
+
+        // «Винчестер (Хэмпшир)» → «Винчестер»: the card already puts the place in brackets, «Фирд (Винчестер)».
+        private static string ShortCounty(string name)
+        {
+            int k = name.IndexOf(" (", StringComparison.Ordinal);
+            return k > 0 ? name.Substring(0, k) : name;
         }
 
         private string DeckCardName(string id)
