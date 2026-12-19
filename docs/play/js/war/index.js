@@ -331,6 +331,12 @@ export function onMapTap(t) {
       if (t.army === sel.army) { clearSel(); return true; }
       if (a && (a.rel === 'enemy' || a.rel === 'threat')) { planAttack(t.army); return true; }
       if (a && a.rel === 'ally') { (async () => { await plan(a.loc, { quiet: true }); if (W.sel && W.sel.plan) { W.sel.plan = { ...W.sel.plan, kind: 'Follow', target: a.id, label: 'Идти следом', sub: a.label }; renderCard(); } })(); return true; }
+      // чужое, но не вражеское войско стоит на пути: касание его стяга — касание графства под ним
+      if (a && a.rel !== 'mine' && a.loc) {
+        const foe = ((S.st.war && S.st.war.armies) || []).find((x) => x.loc === a.loc && (x.rel === 'enemy' || x.rel === 'threat'));
+        if (foe) planAttack(foe.id); else if (sel.to === a.loc && sel.plan) go(); else plan(a.loc);
+        return true;
+      }
       selectArmy(t.army); return true;
     }
     if (t.county) {
