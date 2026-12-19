@@ -104,6 +104,19 @@ public class MobilizationCardsTests
 
         // The court joined the first army: no household is left standing apart.
         Assert.True(HouseholdOf(w, king).IsNone);
+
+        // ... and the king who led the court leads the joined army; a vassal does not push him into the nobles.
+        bool kingLeads = false;
+        foreach (ArmyId id in w.Armies)
+        {
+            ArmyRow ar = w.Armies.Get(id);
+            if (ar.Owner == king && ar.Carries(king))
+            {
+                kingLeads = ar.Commander == king;
+            }
+        }
+
+        Assert.True(kingLeads, "the king rides as a noble under another commander");
         int raised = w.Rulers.Get(king).RaisedLevy;
         Assert.True(raised > 0);
         GC.KeepAlive(sim);

@@ -841,8 +841,12 @@ namespace MK.Sim.War
             List<CharacterId> home = HomeScratch;
             home.Clear();
             CharacterId spare = CharacterId.None;
-            if (!WarQueries.IsFitForWar(world, k.Commander, 0)
-                || (WarQueries.IsFitForWar(world, o.Commander, 0) && world.Characters.Get(o.Commander).Martial > world.Characters.Get(k.Commander).Martial))
+            // The owner at the head of either army keeps the head of the joined one (19 §2.5, §4.6: the king's court joins
+            // the first muster and the king leads it; a vassal of better martial does not push him into the nobles).
+            bool keepOwner = k.Commander == k.Owner && WarQueries.IsFitForWar(world, k.Commander, 0);
+            bool otherOwner = o.Commander == k.Owner && WarQueries.IsFitForWar(world, o.Commander, 0);
+            if (otherOwner || (!keepOwner && (!WarQueries.IsFitForWar(world, k.Commander, 0)
+                || (WarQueries.IsFitForWar(world, o.Commander, 0) && world.Characters.Get(o.Commander).Martial > world.Characters.Get(k.Commander).Martial))))
             {
                 spare = k.Commander;
                 k.Commander = o.Commander;

@@ -4,6 +4,7 @@ using MK.Content.Model;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Core.Hashing;
+using MK.Sim.Balance;
 using MK.Sim.Life;
 using MK.Sim.Loading;
 using MK.Sim.State;
@@ -19,10 +20,20 @@ public class HistoryTests
     private static readonly Lazy<LoadResult> Bi867 = new(() => ContentLoader.Load(TestPaths.ContentDir, "bi-867"));
     private static readonly Lazy<LoadResult> Sample = new(() => ContentLoader.Load(TestPaths.ContentDir, "_sample"));
 
-    private static LoadedWorld LoadWithSampleHistory()
+    // The balance bundle without war.yaml (the war system off): a test of the life cycle alone, where a battle
+    // death of a parent is not what is checked.
+    private static readonly Lazy<BalanceTables> Peaceful = new(() =>
+    {
+        string Read(string name) => File.ReadAllText(Path.Combine(TestPaths.BalanceDir, name));
+        BalanceTables b = BalanceLoader.Load(Read(BalanceLoader.EconomyFile), Read(BalanceLoader.HoldingsFile), Read(BalanceLoader.TerrainFile), Read(BalanceLoader.BuildingsFile), Read(BalanceLoader.GovernmentsFile));
+        b.Succession = SuccessionLoader.LoadDirectory(TestPaths.BalanceDir);
+        return b;
+    });
+
+    private static LoadedWorld LoadWithSampleHistory(bool peaceful = false)
     {
         ContentPack pack = Bi867.Value.Pack! with { BirthsArrivals = Sample.Value.Pack!.BirthsArrivals, NamePools = Sample.Value.Pack!.NamePools };
-        return WorldLoader.Build(pack, Bi867.Value.Sources, TestPaths.Balance, TestPaths.Start867, new WorldLoadOptions { Seed = 42 });
+        return WorldLoader.Build(pack, Bi867.Value.Sources, peaceful ? Peaceful.Value : TestPaths.Balance, TestPaths.Start867, new WorldLoadOptions { Seed = 42 });
     }
 
     private static CharacterId ByKey(World w, string id)
@@ -39,8 +50,8 @@ public class HistoryTests
         return CharacterId.None;
     }
 
-    private static Simulation Sim(LoadedWorld lw, LifeOptions options)
-        => new(lw.World, TestPaths.Balance, new LifeSettings(LifeWorld.Tables(LifeWorld.Immortal), options, lw.Life)) { CheckInvariantsEveryTick = true };
+    private static Simulation Sim(LoadedWorld lw, LifeOptions options, bool peaceful = false)
+        => new(lw.World, peaceful ? Peaceful.Value : TestPaths.Balance, new LifeSettings(LifeWorld.Tables(LifeWorld.Immortal), options, lw.Life)) { CheckInvariantsEveryTick = true };
 
     [Fact]
     public void Loader_ReadsBirthsArrivalsAndPools()
@@ -143,14 +154,16 @@ public class HistoryTests
     [Fact]
     public void HistoricalBirths_HappenInTheirWindow_WhenParentsAreMarried()
     {
-        LoadedWorld lw = LoadWithSampleHistory();
+        // Without the war: the king leads his own host (Mobilization.MergeInto), and Alfred may fall at his
+        // brother's side before 874; the births of a couple where both live are what this test pins.
+        LoadedWorld lw = LoadWithSampleHistory(peaceful: true);
         World w = lw.World;
         CharacterId alfred = ByKey(w, "ch.alfred");
         CharacterId ealhswith = ByKey(w, "ch.ealhswith");
         Assert.True(w.Characters.Get(alfred).PrimarySpouse.IsNone);
         LifeRules.Marry(w, alfred, ealhswith);
 
-        Simulation sim = Sim(lw, new LifeOptions());
+        Simulation sim = Sim(lw, new LifeOptions(), peaceful: true);
         sim.AdvanceTo(GameDate.FromYmd(877, 1, 1));
 
         CharacterId aethelflaed = ByKey(w, "ch.aethelflaed");
