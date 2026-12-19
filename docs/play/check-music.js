@@ -1,219 +1,248 @@
 #!/usr/bin/env node
-// Проверка музыки прототипа (10 «Музыка, звук…», js/music/*):
-//   1) теория — без браузера: лады диатоничны, ноты пьес в ладу традиции, нет мелодических тритонов и скачков шире
-//      октавы, органум только в допустимых созвучиях, псалмовый тон по каркасу, темпы по 10 §3.6, голоса — только
-//      разрешённые эпохе I (10 §3.1–3.5) и ничего из запретов 10 §1.3, «шотландский щипок» редок, длительности сцен;
-//   2) --render DIR — оффлайн-рендер в headless Chromium (OfflineAudioContext) по WAV на традицию и состояние,
-//      пик < −1 dBFS и не тишина.
+// Проверка музыки (js/music.js + audio/music/tracks.json, откуда записи — docs/dev/music-open.md):
+//   1) список записей — без браузера: поля атрибуции, лицензии только PD / CC0 / CC BY / CC BY-SA (ни NC, ни ND),
+//      страница файла на Викискладе, файл на месте, < 4 МБ, всего < 35 МБ; у каждой традиции на каждое настроение
+//      находится запись (своя или по замене); sw.js не кладёт audio/ в свой кеш;
+//   2) в headless Chromium: каждый файл декодируется, длительность сходится со списком, не тишина и без перегруза;
+//   3) проигрыватель: касание → «Мир», война → «Война» с перекрёстным переходом, окно битвы → «Битва», закрыто → снова
+//      «Война», смерть правителя → «Скорбь», окно закрыто → «Торжество» (восшествие), выбор традиции, пауза в фоне;
+//      «Музыка — откуда» перечисляет каждую запись.
 //
-//   node docs/play/check-music.js [--seeds 12] [--render /tmp/music]
+//   node docs/play/check-music.js [--no-browser]
 'use strict';
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
-const { pathToFileURL } = require('url');
 
 const DOCS = path.resolve(__dirname, '..');
-const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
-const SEEDS = Number(arg('seeds', '12'));
-const RENDER = arg('render', '');
+const AUD = path.join(__dirname, 'audio', 'music');
+const NOBROWSER = process.argv.includes('--no-browser');
 const fails = [];
 let checks = 0;
-const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
+const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); return !!cond; };
+const log = (s) => console.log('[music] ' + s);
+
+const TRADS = ['english', 'scottish', 'irish', 'italian', 'byzantine', 'church'];
+const MOODS = ['peace', 'war', 'battle', 'death', 'great'];
+const LIC = /^(Public domain|CC0 1\.0|CC BY [1-4]\.[05]|CC BY-SA [1-4]\.[05])$/;
 
 (async () => {
-  const th = await import(pathToFileURL(path.join(__dirname, 'js/music/theory.js')));
-  const tr = await import(pathToFileURL(path.join(__dirname, 'js/music/traditions.js')));
-  const { SPACES } = await import(pathToFileURL(path.join(__dirname, 'js/music/voices.js')));
-  const { MODES, inMode, psalmVerse, organum, checkOrganum, rng, hz, midi } = th;
-  const { TRADITIONS, TRAD_IDS, ALLOWED_ERA1, FORBIDDEN, compose, vowels, traditionOf } = tr;
-
-  // ── лады: диатоника без увеличенных секунд и хроматики (эпоха I, 10 §1.3) ──
-  for (const [name, iv] of Object.entries(MODES)) {
-    if (name.startsWith('penta') || name.startsWith('hexa')) continue;
-    ok(iv.length === 7, name + ': 7 ступеней');
-    const steps = iv.map((x, i) => (i === iv.length - 1 ? 12 : iv[i + 1]) - x);
-    ok(steps.every((s) => s === 1 || s === 2), name + ': только тоны и полутоны (нет увеличенной секунды): ' + steps);
-    ok(steps.filter((s) => s === 1).length === 2, name + ': два полутона');
-  }
-  for (const id of TRAD_IDS) {
-    const T = TRADITIONS[id];
-    for (const c of T.centres) ok(!!MODES[c.mode], id + ': лад ' + c.mode);
-    ok(T.motif.every((x) => inMode(T.centres[0].final + x, T.centres[0].final, T.centres[0].mode)), id + ': лейтмотив в ладу');
-  }
-  // «Порфира» (10 §3.5): вершина — кварта над финалом
-  ok(Math.max(...TRADITIONS.byzantine.motif) === 5, 'Порфира: восхождение на кварту');
-  // пространства эпохи I (10 §2.2): деревянный зал и малая церковь — RT60 1,2–2,0 с; «Святая София» — отдельно
-  for (const k of ['hall', 'church']) ok(SPACES[k].rt >= 1.2 && SPACES[k].rt <= 2.0, 'пространство ' + k + ': RT60 ' + SPACES[k].rt + ' вне 1,2–2,0');
-  // тональные центры 10 §3.6
-  const pc = (m) => ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][m % 12];
-  const CENTRES = { english: ['D', 'G'], scottish: ['A', 'E'], irish: ['D', 'G'], italian: ['F', 'D'], byzantine: ['D', 'C'] };
-  for (const id of TRAD_IDS) ok(TRADITIONS[id].centres.map((c) => pc(c.final)).join() === CENTRES[id].join(), id + ': ровно два центра ' + CENTRES[id] + ' (10 AU-06)');
-  // матрица подписей (10 AC-04): стингер в центре звучащей пьесы — тот же финал и лад, все ноты в нём
-  for (const id of TRAD_IDS) for (const c of TRADITIONS[id].centres) for (const st of ['event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat']) {
-    const p = compose(id, st, 77, { centre: c });
-    ok(p.final === c.final && p.mode === c.mode, id + '/' + st + ': подпись не в центре ' + pc(c.final) + ' ' + c.mode);
-    for (const e of p.events) if (e.v !== 'bell' && e.v !== 'drum') for (const m of e.notes ? e.notes.map((n) => n.m) : e.ms || [e.m]) ok(inMode(m, c.final, c.mode), id + '/' + st + ': нота подписи ' + m + ' вне ' + c.mode);
-  }
-  // строй: A4 = 440, чистая квинта 3:2 от финала
-  ok(Math.abs(hz(69) - 440) < 1e-9, 'A4 = 440 Гц');
-  ok(Math.abs(hz(57, 50) / hz(50, 50) - 1.5) < 1e-9, 'пифагорейская квинта 3:2');
-  ok(midi('D4') === 62 && midi('Bb3') === 58, 'имена нот');
-  // псалмовый тон 1: интонация F–G–A, тенор A, конец на D
-  const v1 = psalmVerse(rng(1), 1, 50).map((x) => x.m);
-  ok(v1.slice(0, 3).join() === '53,55,57' && v1[v1.length - 1] === 50 && v1.includes(57), 'псалмовый тон 1: каркас');
-  const v8 = psalmVerse(rng(2), 8, 55).map((x) => x.m);
-  ok(v8[0] === 55 && v8[v8.length - 1] === 55 && v8.filter((m) => m === 60).length >= 6, 'псалмовый тон 8: тенор C, финал G');
-  // органум: только унисон, секунда, терции, кварта; ни одного тритона
-  for (let s = 0; s < 40; s++) {
-    const line = th.genLine(rng(s), th.scale(50, 'dorian', 48, 64), { len: 10, start: 50, end: 50, peak: 57 });
-    ok(checkOrganum(line, organum(line, 50)).length === 0, 'органум: ' + checkOrganum(line, organum(line, 50)).join('; '));
-  }
-  // культуры среза → традиции (10 §4.2)
-  ok(traditionOf('anglo_saxon') === 'english' && traditionOf('irish') === 'irish' && traditionOf('pictish_gaelic') === 'scottish' && traditionOf('welsh') === 'irish' && traditionOf('greek') === 'byzantine' && traditionOf('lombard') === 'italian' && traditionOf('???') === 'english', 'культуры → традиции');
-  ok(vowels('Gloria Patri').every((v) => 'aeiou'.includes(v)), 'тексты — только гласные');
-
-  // ── пьесы ──
-  const what = ['peace', 'tension', 'war', 'battle', 'death', 'event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat'];
-  const forms = ['air', 'chant', 'flute', 'bowed'];
-  let pieces = 0, snaps = 0, pairs = 0;
-  // варианты: каждая традиция и её акценты (юг Италии — свой список голосов эпохи I, 10 §3.4)
-  const variants = [];
-  for (const id of TRAD_IDS) {
-    variants.push({ id, accent: '', allowed: ALLOWED_ERA1[id] });
-    for (const a of Object.keys(TRADITIONS[id].accents || {})) variants.push({ id, accent: a, allowed: ALLOWED_ERA1[id + '_' + a] });
-  }
-  ok(!ALLOWED_ERA1.italian.includes('horn') && !ALLOWED_ERA1.italian.includes('frame') && !ALLOWED_ERA1.italian.includes('oud'), 'Италия вне юга: ни рога, ни барабана, ни уда в эпохе I (10 §3.4)');
-  ok(!ALLOWED_ERA1.italian_south.includes('horn'), 'юг Италии: рога в эпохе I нет');
-  ok(tr.accentOf('sicilian') === 'south' && tr.accentOf('lombard') === 'south' && tr.accentOf('tuscan') === '' && tr.accentOf('italian') === '', 'акцент «юг»: сицилийцы и лангобарды');
-  for (const { id, accent, allowed } of variants) {
-    const T = tr.traditionWith(id, accent);
-    for (let seed = 1; seed <= SEEDS; seed++) {
-      for (const w of what) {
-        const list = w === 'peace' ? forms.filter((f) => (f !== 'flute' || T.flute) && (f !== 'bowed' || id === 'byzantine')).map((f) => compose(id, w, seed * 1009 + 7, { form: f, accent })) : [compose(id, w, seed * 1009 + 7, { accent })];
-        for (const p of list) {
-          pieces++;
-          const tag = id + (accent ? '(' + accent + ')' : '') + '/' + w + '/' + p.meta.title + '/#' + seed;
-          // голоса: только разрешённые эпохе I, ничего из запретов
-          for (const v of p.voices) {
-            ok(allowed.includes(v), tag + ': голос не из эпохи I — ' + v);
-            ok(!FORBIDDEN.includes(v), tag + ': запрещённый инструмент ' + v);
-          }
-          // церковь Византии — без инструментов (только хор, исон, симандр — 10 §3.5); орган — нигде
-          if (id === 'byzantine' && /Свет тихий/.test(p.meta.title)) ok(p.voices.every((v) => ['choir', 'cantor', 'ison', 'simantron'].includes(v)), tag + ': инструмент в церкви');
-          // темп 10 §3.6
-          const rangeKey = w === 'death' ? 'mourn' : T.bpm[w] ? w : null;
-          if (rangeKey) ok(p.bpm >= T.bpm[rangeKey][0] && p.bpm <= T.bpm[rangeKey][1], tag + ': темп ' + p.bpm + ' вне ' + T.bpm[rangeKey]);
-          // длительности
-          if (w === 'peace') ok(p.dur >= 25 && p.dur <= 120, tag + ': длительность мирной пьесы ' + p.dur.toFixed(0));
-          // сцена смерти вместе со вступлением дирижёра (1,3 с, music.js greatMoment) — не длиннее 30 с (10 §6.1)
-          if (w === 'death') ok(p.dur + 1.3 <= 30, tag + ': сцена смерти со вступлением > 30 с: ' + (p.dur + 1.3).toFixed(1));
-          // ирландская смерть — арфа и плач, без латинского мужского хора (10 §6.3)
-          if (w === 'death' && id === 'irish') ok(!p.voices.includes('choir') && p.voices.includes('keen') && p.voices.includes('harp'), tag + ': ирландская смерть — арфа и плач без хора');
-          if (p.stinger) ok(p.dur <= 6.5, tag + ': стингер ≤ 6 с: ' + p.dur.toFixed(1));
-          ok(p.events.length > 0, tag + ': пустая пьеса');
-          // высоты: всё звучит в ладу традиции (колокола неармоничны — вне проверки)
-          for (const e of p.events) {
-            if (e.v === 'bell' || e.v === 'drum') continue;
-            const ms = e.notes ? e.notes.map((n) => n.m) : e.ms ? e.ms : [e.m];
-            for (const m of ms) ok(inMode(m, p.final, p.mode), tag + ': нота ' + m + ' вне лада ' + p.mode);
-            if (e.notes) for (const n of e.notes) if (n.vow) ok('aeiou'.includes(n.vow), tag + ': гласная ' + n.vow);
-            if (e.f) ok(e.f > 50 && e.f < 4000, tag + ': частота ' + e.f);
-          }
-          // мелодия: нет тритонов и скачков шире октавы — в линиях и в ведущем щипке
-          const lines = p.events.filter((e) => e.v === 'line' && !e.organal);
-          const lead = p.events.filter((e) => e.v === 'pluck' && !e.acc).sort((a, b) => a.t - b.t);
-          const seqs = lines.map((l) => l.notes);
-          if (lead.length) seqs.push(lead.map((e) => ({ m: e.m, t: e.t, d: 0.5 })));
-          for (const sq of seqs) {
-            for (let i = 1; i < sq.length; i++) {
-              const gap = sq[i].t - sq[i - 1].t;
-              if (gap > 1.6) continue; // через паузу фразы — новая мысль
-              const leap = Math.abs(sq[i].m - sq[i - 1].m);
-              ok(leap !== 6, tag + ': мелодический тритон ' + sq[i - 1].m + '→' + sq[i].m);
-              ok(leap <= 12, tag + ': скачок шире октавы');
-            }
-          }
-          // органум: голос органалис против главного — только 0, 2, 3, 4, 5 (и октава)
-          for (const o of p.events.filter((e) => e.organal)) {
-            const pr = p.events.find((e) => e.v === 'line' && !e.organal && e.t === o.t && e.notes.length === o.notes.length);
-            if (pr) ok(checkOrganum(pr.notes.map((n) => n.m), o.notes.map((n) => n.m)).length === 0, tag + ': органум');
-          }
-          // «шотландский щипок» (коротко-долго) — редкое украшение (10 §1.3)
-          if (id === 'scottish' && w === 'peace' && lead.length > 4) {
-            for (let i = 2; i < lead.length; i++) {
-              const a = lead[i - 1].t - lead[i - 2].t, b = lead[i].t - lead[i - 1].t;
-              pairs++;
-              if (a < 0.3 && b > a * 2.5 && a > 0.05) snaps++;
-            }
-          }
-        }
-      }
+  // ── 1. список ──
+  const man = JSON.parse(fs.readFileSync(path.join(AUD, 'tracks.json'), 'utf8'));
+  const tracks = man.tracks || [];
+  ok(tracks.length >= 12, 'записей меньше 12: ' + tracks.length);
+  const ids = new Set();
+  let total = 0;
+  for (const t of tracks) {
+    const tag = t.id || '(без id)';
+    ok(/^[a-z0-9-]+$/.test(t.id || '') && !ids.has(t.id), tag + ': id пуст, не латиница-дефис или повторён');
+    ids.add(t.id);
+    ok(TRADS.includes(t.trad), tag + ': традиция ' + t.trad);
+    ok(Array.isArray(t.moods) && t.moods.length && t.moods.every((m) => MOODS.includes(m)), tag + ': настроения ' + JSON.stringify(t.moods));
+    for (const k of ['title', 'performer', 'origin', 'date', 'recorded', 'licence', 'source', 'changes']) ok(typeof t[k] === 'string' && t[k].trim().length > 1, tag + ': нет поля ' + k);
+    ok(LIC.test(t.licence || ''), tag + ': лицензия не из разрешённых: ' + t.licence);
+    ok(!/NC|ND|fair use/i.test((t.licence || '') + ' ' + (t.licenceUrl || '')), tag + ': NC/ND/fair use');
+    if (/^CC/.test(t.licence || '')) ok(/^https:\/\/creativecommons\.org\/(licenses|publicdomain)\//.test(t.licenceUrl || ''), tag + ': нет ссылки на текст лицензии');
+    ok(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(t.source || ''), tag + ': источник не страница файла Викисклада: ' + t.source);
+    ok(!/(^|[^X])IX в/.test(t.date || ''), tag + ': дата выдаёт запись за IX век');
+    const f = path.join(AUD, t.file || '');
+    ok(/^[a-z]+\/[a-z0-9-]+\.m4a$/.test(t.file || '') && t.file.startsWith(t.trad + '/'), tag + ': файл не <традиция>/<slug>.m4a: ' + t.file);
+    if (ok(fs.existsSync(f), tag + ': нет файла ' + t.file)) {
+      const sz = fs.statSync(f).size;
+      total += sz;
+      ok(sz < 4 * 1024 * 1024, tag + ': файл ' + (sz / 1048576).toFixed(2) + ' МБ ≥ 4 МБ');
+      ok(sz > 50 * 1024, tag + ': файл подозрительно мал');
     }
+    ok(typeof t.dur === 'number' && t.dur >= 20 && t.dur <= 400, tag + ': длительность ' + t.dur);
   }
-  ok(pairs === 0 || snaps / pairs < 0.05, 'шотландский щипок редок: ' + snaps + '/' + pairs);
-  console.log('[music] теория: пьес ' + pieces + ', проверок ' + checks + ', провалов ' + fails.length);
+  // в каталоге нет лишних файлов, которых нет в списке
+  for (const d of fs.readdirSync(AUD)) {
+    const p = path.join(AUD, d);
+    if (!fs.statSync(p).isDirectory()) continue;
+    for (const f of fs.readdirSync(p)) ok(tracks.some((t) => t.file === d + '/' + f), 'файл вне списка: ' + d + '/' + f);
+  }
+  ok(total < 35 * 1024 * 1024, 'всего ' + (total / 1048576).toFixed(1) + ' МБ ≥ 35 МБ');
+  const per = {};
+  for (const t of tracks) per[t.trad] = (per[t.trad] || 0) + 1;
+  log('записей ' + tracks.length + ', ' + (total / 1048576).toFixed(1) + ' МБ; по традициям ' + JSON.stringify(per));
+  for (const tr of ['english', 'scottish', 'irish', 'italian', 'byzantine']) ok((per[tr] || 0) >= 1, 'у традиции ' + tr + ' нет ни одной записи');
 
-  // ── рендер ──
-  if (RENDER) {
-    const { chromium } = require('playwright');
-    fs.mkdirSync(RENDER, { recursive: true });
-    const srv = http.createServer((req, res) => {
-      const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-      const file = path.join(DOCS, p);
-      if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
-      res.writeHead(200, { 'Content-Type': file.endsWith('.js') ? 'text/javascript' : file.endsWith('.html') ? 'text/html' : 'application/octet-stream' });
-      fs.createReadStream(file).pipe(res);
-    });
-    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-    const browser = await chromium.launch();
-    const page = await browser.newPage();
-    page.on('pageerror', (e) => fails.push('pageerror: ' + e.message));
-    await page.goto('http://127.0.0.1:' + srv.address().port + '/play/sw.js');
-    const jobs = [
-      ...TRAD_IDS.map((t) => ({ name: 'trad-' + t, items: [{ trad: t, what: 'peace', seed: 101, form: t === 'italian' || t === 'byzantine' ? 'chant' : 'air' }], sec: 30 })),
-      ...TRAD_IDS.map((t) => ({ name: 'trad-' + t + '-2', items: [{ trad: t, what: 'peace', seed: 202, form: { english: 'chant', scottish: 'flute', irish: 'flute', italian: 'air', byzantine: 'bowed' }[t], accent: t === 'italian' ? 'south' : '' }], sec: 30 })),
-      ...['peace', 'tension', 'war', 'battle', 'death'].map((s) => ({ name: 'state-english-' + s, items: [{ trad: 'english', what: s, seed: 505 }], sec: 30 })),
-      ...['scottish', 'irish', 'italian', 'byzantine'].map((t) => ({ name: 'state-' + t + '-war', items: [{ trad: t, what: 'war', seed: 606 }], sec: 30 })),
-      { name: 'state-italian-south-war', items: [{ trad: 'italian', what: 'war', seed: 606, accent: 'south' }], sec: 30 },
-      { name: 'state-italian-battle', items: [{ trad: 'italian', what: 'battle', seed: 707 }], sec: 30 },
-      ...['irish', 'italian'].map((t) => ({ name: 'state-' + t + '-death', items: [{ trad: t, what: 'death', seed: 505 }], sec: 30 })),
-      { name: 'stingers-italian', items: ['event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat'].map((w, k) => ({ trad: 'italian', what: w, seed: 9, at: 0.2 + k * 3.6, bus: 'sfx' })), sec: 30 },
-      { name: 'stingers-english', items: ['event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat'].map((w, k) => ({ trad: 'english', what: w, seed: 9, at: 0.2 + k * 3.6, bus: 'sfx' })), sec: 30 },
-    ];
-    const rows = [];
-    for (const job of jobs) {
-      const r = await page.evaluate(async (job) => {
-        const T = await import('/play/js/music/traditions.js');
-        const E = await import('/play/js/music/engine.js');
-        const items = job.items.map((it) => ({ piece: T.compose(it.trad, it.what, it.seed, { form: it.form, accent: it.accent }), at: it.at || 0.05, bus: it.bus }));
-        const t0 = performance.now();
-        const { buf, stats } = await E.renderOffline(OfflineAudioContext, items, job.sec, 44100);
-        const lv = E.levels(buf);
-        const enc = (d) => { const a = new Int16Array(d.length); for (let i = 0; i < d.length; i++) a[i] = Math.max(-32768, Math.min(32767, Math.round(d[i] * 32767))); let s = ''; const u = new Uint8Array(a.buffer); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
-        return { lv, errors: stats.errors, lastError: stats.lastError, ms: Math.round(performance.now() - t0), titles: items.map((i) => i.piece.meta.title).join(' | '), L: enc(buf.getChannelData(0)), R: enc(buf.getChannelData(1)) };
-      }, job);
-      const dec = (s) => { const b = Buffer.from(s, 'base64'); return new Int16Array(b.buffer, b.byteOffset, b.length / 2); };
-      const L = dec(r.L), R = dec(r.R);
-      const b = Buffer.alloc(44 + L.length * 4);
-      b.write('RIFF', 0); b.writeUInt32LE(36 + L.length * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22);
-      b.writeUInt32LE(44100, 24); b.writeUInt32LE(44100 * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(L.length * 4, 40);
-      for (let i = 0; i < L.length; i++) { b.writeInt16LE(L[i], 44 + i * 4); b.writeInt16LE(R[i], 46 + i * 4); }
-      fs.writeFileSync(path.join(RENDER, job.name + '.wav'), b);
-      const row = { name: job.name, peakDb: +r.lv.peakDb.toFixed(2), rmsDb: +r.lv.rmsDb.toFixed(1), renderMs: r.ms, titles: r.titles };
-      rows.push(row);
-      console.log('[music] ' + row.name.padEnd(26) + ' пик ' + row.peakDb + ' dBFS, RMS ' + row.rmsDb + ' dBFS — ' + row.titles);
-      ok(r.errors === 0, job.name + ': ошибки синтеза ' + r.lastError);
-      ok(r.lv.peakDb < -1, job.name + ': пик ' + r.lv.peakDb.toFixed(2) + ' dBFS ≥ −1');
-      ok(r.lv.rmsDb > -40, job.name + ': почти тишина (' + r.lv.rmsDb.toFixed(1) + ' dBFS)');
+  // выбор — тем же кодом, что в игре (pick), но без браузера: импорт модуля с заглушкой fetch
+  const { pathToFileURL } = require('url');
+  globalThis.fetch = async () => ({ ok: true, json: async () => man });
+  globalThis.performance = globalThis.performance || require('perf_hooks').performance;
+  const M = await import(pathToFileURL(path.join(__dirname, 'js/music.js')));
+  ok(M.traditionOf('anglo_saxon') === 'english' && M.traditionOf('irish') === 'irish' && M.traditionOf('pictish_gaelic') === 'scottish' && M.traditionOf('greek') === 'byzantine' && M.traditionOf('lombard') === 'italian' && M.traditionOf('???') === 'english', 'культуры → традиции');
+  const fake = { S: {}, ACT: {}, refreshSheet() {} };
+  globalThis.document = { addEventListener() {}, getElementById: () => null, hidden: false };
+  globalThis.localStorage = { getItem: () => null, setItem() {} };
+  const api = M.initMusic(fake);
+  await api.ready;
+  const D = api.director;
+  for (const tr of ['english', 'scottish', 'irish', 'italian', 'byzantine']) for (const m of MOODS) {
+    const t = D.pick(m, tr);
+    ok(!!t, tr + '/' + m + ': нет записи даже по замене');
+    if (t && tr === 'byzantine') ok(t.trad === 'byzantine', 'Византия/' + m + ': звучит чужая традиция ' + t.trad);
+    if (t && (m === 'death' || m === 'war')) ok(t.moods.includes(m) || t.trad === tr, tr + '/' + m + ': запись чужой традиции не на это настроение — ' + t.id);
+  }
+  // подборка Уэссекса в мире: свои записи чаще всех на одну запись, латинский распев, изредка гэльские соседи
+  const seen = {};
+  for (let i = 0; i < 400; i++) { const t = D.pick('peace', 'english'); if (!t) break; seen[t.trad] = (seen[t.trad] || 0) + 1; D.recent = []; }
+  ok(seen.english > 0 && Object.keys(seen).every((k) => ['english', 'church', 'scottish', 'irish'].includes(k)), 'Уэссекс в мире: ' + JSON.stringify(seen));
+  ok(!seen.byzantine && !seen.italian, 'Уэссекс не слышит Византию и Италию «по державе»');
+  for (let i = 0; i < 100; i++) { const t = D.pick('peace', 'byzantine'); ok(t && t.trad === 'byzantine', 'Византия смешалась с ' + (t && t.trad)); D.recent = []; }
+  const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
+  ok(/pathname\.includes\('\/audio\/'\)\) return;/.test(sw), 'sw.js должен пропускать audio/ мимо своего кеша');
+  const jsDir = path.join(__dirname, 'js', 'music');
+  ok(!fs.existsSync(jsDir), 'синтезатор js/music/ должен быть удалён');
+  log('список: проверок ' + checks + ', провалов ' + fails.length);
+
+  if (NOBROWSER) return finish();
+
+  // ── 2–3. браузер ──
+  const { chromium } = require('playwright');
+  const srv = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x');
+    const p = decodeURIComponent(u.pathname);
+    if (p === '/test.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<!doctype html><meta charset="utf-8"><body><div id="sheet"></div></body>'); return; }
+    const file = path.join(DOCS, p);
+    if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    const type = file.endsWith('.js') ? 'text/javascript' : file.endsWith('.json') ? 'application/json' : file.endsWith('.m4a') ? 'audio/mp4' : 'application/octet-stream';
+    const size = fs.statSync(file).size;
+    const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
+    if (m) {
+      const a = Number(m[1]), b = m[2] ? Number(m[2]) : size - 1;
+      res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${a}-${b}/${size}`, 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1 });
+      fs.createReadStream(file, { start: a, end: b }).pipe(res);
+      return;
     }
-    fs.writeFileSync(path.join(RENDER, 'levels.json'), JSON.stringify(rows, null, 2));
-    await browser.close();
-    srv.close();
+    res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': size });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const browser = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
+  const page = await browser.newPage();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  page.on('requestfailed', (r) => { if (r.url().startsWith('blob:') && (r.failure() || {}).errorText === 'net::ERR_ABORTED') return; errs.push('requestfailed: ' + r.url()); });
+  await page.goto(base + '/test.html');
+
+  // декодирование каждого файла
+  for (const t of tracks) {
+    const r = await page.evaluate(async (file) => {
+      const buf = await (await fetch('/play/audio/music/' + file)).arrayBuffer();
+      const ctx = new OfflineAudioContext(2, 44100, 44100);
+      try {
+        const a = await ctx.decodeAudioData(buf);
+        let peak = 0, sum = 0, n = 0;
+        for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < d.length; i += 7) { const v = Math.abs(d[i]); if (v > peak) peak = v; sum += v * v; n++; } }
+        return { dur: a.duration, ch: a.numberOfChannels, peakDb: 20 * Math.log10(peak || 1e-9), rmsDb: 10 * Math.log10(sum / n || 1e-12) };
+      } catch (e) { return { err: String(e) }; }
+    }, t.file);
+    if (!ok(!r.err, t.id + ': не декодируется: ' + r.err)) continue;
+    ok(Math.abs(r.dur - t.dur) < 0.6, t.id + ': длительность ' + r.dur.toFixed(1) + ' ≠ ' + t.dur);
+    ok(r.peakDb <= -0.5, t.id + ': пик ' + r.peakDb.toFixed(1) + ' dBFS');
+    ok(r.rmsDb > -40 && r.rmsDb < -10, t.id + ': RMS ' + r.rmsDb.toFixed(1) + ' dBFS');
+    log(t.id.padEnd(30) + ' ' + r.dur.toFixed(1) + ' с, ' + r.ch + ' кан., пик ' + r.peakDb.toFixed(1) + ', RMS ' + r.rmsDb.toFixed(1));
   }
 
-  for (const f of fails.slice(0, 40)) console.log('  ✗ ' + f);
-  if (fails.length > 40) console.log('  … ещё ' + (fails.length - 40));
-  console.log(fails.length ? '[music] ПРОВАЛ: ' + fails.length : '[music] OK');
-  process.exit(fails.length ? 1 : 0);
+  // проигрыватель
+  await page.evaluate(async () => {
+    const S = { st: null, ruler: { culture: 'anglo_saxon' }, sheet: null };
+    const ACT = {};
+    const M = await import('/play/js/music.js');
+    window.S = S; window.ACT = ACT;
+    window.api = M.initMusic({ S, ACT, refreshSheet() {} });
+    await window.api.ready;
+  });
+  const st = () => page.evaluate(() => window.api.stats());
+  const waitFor = async (fn, sec, what) => {
+    const t0 = Date.now();
+    let s;
+    while (Date.now() - t0 < sec * 1000) { s = await st(); if (fn(s)) return s; await page.waitForTimeout(250); }
+    ok(false, what + ' — не дождались за ' + sec + ' с: ' + JSON.stringify({ mood: s.mood, want: s.wantMood, playing: s.playing, decks: s.decks, log: s.log.slice(-6) }));
+    return s;
+  };
+  const state = (war) => ({ date: '0867-03-01', map: { counties: [{ id: 'c1', mine: true }], armies: [], wars: war ? [{ mine: true }] : [] }, hud: { atWar: war }, events: [] });
+  let s = await st();
+  ok(s.context === 'none' && !s.playing, 'до касания звука нет: ' + s.context);
+  await page.evaluate((x) => { window.S.st = x; window.api.onState(x); }, state(false));
+  await page.mouse.click(10, 10);
+  s = await waitFor((x) => x.playing && x.playing.started && x.playing.mood === 'peace' && x.playing.t > 0.3, 12, 'касание → «Мир»');
+  ok(s.context === 'running', 'контекст после касания: ' + s.context);
+  ok(s.playing && ['english', 'church', 'scottish', 'irish'].includes(s.playing.trad) && s.tradition === 'english', 'Уэссекс: подборка английской традиции, а звучит ' + (s.playing && s.playing.trad));
+  const peaceId = s.playing && s.playing.id;
+  // война
+  await page.evaluate((x) => { window.S.st = x; window.api.onState(x); }, state(true));
+  s = await waitFor((x) => x.playing && x.playing.mood === 'war' && x.playing.started, 10, 'война → «Война»');
+  const both = (tracks.find((t) => t.id === peaceId) || { moods: [] }).moods.includes('war');
+  ok(s.playing && (s.playing.id !== peaceId || both), 'на войне звучит другая запись');
+  await page.waitForTimeout(400);
+  s = await st();
+  ok(both || s.counts.crossfades >= 1, 'переход к войне — перекрёстный: ' + JSON.stringify(s.counts));
+  await page.waitForTimeout(3000);
+  s = await st();
+  ok(s.decks.filter((d) => d.id && !d.paused).length === 1, 'после перехода играет одна дека: ' + JSON.stringify(s.decks));
+  // битва
+  await page.evaluate(() => window.api.onWindow({ kind: 'battle_start' }));
+  s = await waitFor((x) => x.playing && x.playing.mood === 'battle' && x.playing.started, 10, 'окно битвы → «Битва»');
+  await page.evaluate(() => window.api.onWindow(null));
+  s = await waitFor((x) => x.playing && x.playing.mood === 'war' && x.playing.started, 10, 'отчёт закрыт → снова «Война»');
+  // Весть приглушает
+  await page.evaluate(() => window.api.onWindow({ kind: 'event' }));
+  s = await st();
+  ok(s.ducked, 'Весть приглушает музыку');
+  await page.evaluate(() => window.api.onWindow(null));
+  // смерть правителя
+  await page.evaluate((x) => { x.events = [{ kind: 'death', mode: 'pause', handover: true }]; window.api.onState(x); window.api.onWindow({ kind: 'death' }); }, state(true));
+  s = await waitFor((x) => x.playing && x.playing.mood === 'death' && x.playing.started, 10, 'смерть правителя → «Скорбь»');
+  await page.evaluate(() => window.api.onWindow(null));
+  s = await waitFor((x) => x.playing && x.playing.mood === 'great' && x.playing.started, 10, 'окно смерти закрыто → «Торжество» (восшествие)');
+  // ручной выбор традиции
+  await page.evaluate(() => window.ACT['music-trad']({ trad: 'byzantine' }));
+  s = await waitFor((x) => x.playing && x.playing.trad === 'byzantine' && x.playing.started, 10, 'выбор «Византийская» слышен сразу');
+  ok(s.prefs.trad === 'byzantine', 'выбор традиции запомнен');
+  await page.evaluate(() => window.ACT['music-trad']({ trad: 'auto' }));
+  // фон: пауза
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForTimeout(500);
+  s = await st();
+  ok(s.decks.every((d) => d.paused), 'в фоне всё на паузе: ' + JSON.stringify(s.decks));
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+  s = await waitFor((x) => x.playing && !x.playing.paused, 6, 'вернулись — музыка дальше');
+  // лист «Ещё»: разделы и «Музыка — откуда»
+  const credits = await page.evaluate(async () => {
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const btn = (label, act, data) => `<button data-act="${act}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${esc(label)}</button>`;
+    const section = (t, b) => `<section><h3>${esc(t)}</h3>${b}</section>`;
+    document.getElementById('sheet').innerHTML = window.api.settingsHtml({ btn, section, esc });
+    const li = [...document.querySelectorAll('#mk-music-credits li[data-track]')];
+    return { ids: li.map((x) => x.dataset.track), links: li.map((x) => x.querySelectorAll('a').length), heads: [...document.querySelectorAll('h3')].map((h) => h.textContent), trad: document.querySelectorAll('[data-act="music-trad"]').length };
+  });
+  ok(credits.heads.includes('Музыка — откуда'), 'нет раздела «Музыка — откуда»: ' + credits.heads);
+  for (const t of tracks) ok(credits.ids.includes(t.id), '«Музыка — откуда»: нет записи ' + t.id);
+  ok(credits.links.every((n) => n >= 1), 'у каждой записи ссылка на источник');
+  ok(credits.trad === 6, 'выбор традиции: «По державе» и пять традиций, а кнопок ' + credits.trad);
+  // выключение — тишина
+  await page.evaluate(() => window.ACT['music-toggle']());
+  await page.waitForTimeout(2500);
+  s = await st();
+  ok(!s.playing && s.decks.every((d) => d.paused || d.level === 0), 'выключено — тишина: ' + JSON.stringify(s.decks));
+  await page.evaluate(() => window.ACT['music-toggle']());
+  s = await st();
+  ok(s.counts.errors === 0 && s.bad.length === 0, 'ошибки записей: ' + JSON.stringify(s.bad) + ' ' + JSON.stringify(s.log.slice(-5)));
+  ok(errs.length === 0, 'ошибки страницы: ' + errs.join(' | '));
+  log('проигрыватель: ' + JSON.stringify(s.counts));
+  await browser.close();
+  srv.close();
+  finish();
 })().catch((e) => { console.error(e); process.exit(1); });
+
+function finish() {
+  for (const f of [...new Set(fails)].slice(0, 50)) console.log('  ✗ ' + f);
+  if (fails.length > 50) console.log('  … ещё ' + (fails.length - 50));
+  console.log(fails.length ? '[music] ПРОВАЛ: ' + fails.length + ' из ' + checks : '[music] OK, проверок ' + checks);
+  process.exit(fails.length ? 1 : 0);
+}

@@ -1,386 +1,499 @@
-// Музыка прототипа (10 «Музыка, звук…»): дирижёр состояний поверх движка Web Audio (js/music/*).
-// Финальная музыка — живые записи композиторов (10 AU-14/AU-15); здесь — прототип партитуры, которая сочиняется и
-// синтезируется в браузере: ни одного аудиофайла, ни одного внешнего адреса.
+// Музыка: живые записи под открытыми лицензиями (docs/play/audio/music/tracks.json, откуда — docs/dev/music-open.md).
+// Синтезатор прототипа убран: здесь только проигрыватель с двумя «деками» и плавной сменой (2,5 с).
 //
-// Что связано с игрой (только чтение состояния, игра без звука идёт как прежде — 10 П5):
-//   • традиция — по культуре правителя (S.ruler.culture → 10 §4.2), меняется только на границе пьес (10 §4.3);
-//   • состояние (10 §5.3): «Мир» / «Напряжение» (набег, враг в моих землях) / «Война» (игрок воюет, войско в бою на
-//     карте) / «Битва» (только экран сражения картами); вниз — с выдержкой (Напряжение + 20 с, Война + 30 с), как велит антидребезг 10 §5.6;
-//   • «Мир»: пьеса → тишина 20–60 с → следующая (столп П4 «тишина — ресурс величия»);
-//   • стингеры 10 §6.9: Весть открыта, решение принято, стройка окончена, война объявлена, набег, мир, исход битвы;
-//   • Великий момент «смерть государя» (10 §6.3): тишина, звон ×3, распев, лейтмотив;
-//   • печать при принятом приказе и глухой стук при отказе (10 §8.2, ui_);
-//   • при открытой Вести музыка на −6 дБ (10 §11.2).
-// Звук включается только после касания (правила автозапуска мобильных браузеров), в фоне — пауза.
-// Отладка: MK.music.stats(), MK.music.audition('scottish', 'war').
+// Что связано с игрой (только чтение состояния; игра без звука идёт как прежде):
+//   • традиция — «по державе» (культура правителя: Уэссекс → английская) или выбранная вручную в «Ещё»;
+//   • настроение: «Мир» (карта, мир), «Война» (моя держава воюет, враг в моих землях — с выдержкой 30 с после конца),
+//     «Битва» (окно сражения, пока не закрыт отчёт), «Скорбь» (смерть правителя), «Торжество» (победа, мир с победой,
+//     восшествие наследника после смерти);
+//   • «Мир»: пьеса → тишина 8–25 с → следующая; «Война» и «Битва» — пьесы друг за другом с перекрёстным переходом;
+//   • при открытой Вести музыка на −6 дБ.
+// Звук включается только после касания (правила автозапуска), в фоне — пауза; после звонка на iOS — снова касанием.
+// Аудио не кладётся в кеш Service Worker (sw.js пропускает audio/): файл берётся, когда нужен, и живёт в кеше браузера.
+// Отладка: MK.music.stats(), MK.music.audition('peace' | 'war' | …, 'scottish').
 
-import { Engine } from './music/engine.js';
-import { compose, TRADITIONS, TRAD_IDS, traditionOf, accentOf, traditionWith } from './music/traditions.js';
+const KEY = 'mk.play.audio.v2';
+const OLD_KEY = 'mk.play.audio.v1'; // прошлая версия (синтезатор): берём из неё «музыка вкл/выкл» и громкость
+const DEF = { music: true, vol: 0.7, trad: 'auto' };
+const BASE = new URL('../audio/music/', import.meta.url);
+export const TRAD_IDS = ['english', 'scottish', 'irish', 'italian', 'byzantine'];
+export const TRAD_RU = { english: 'Английская', scottish: 'Шотландская', irish: 'Ирландская', italian: 'Итальянская', byzantine: 'Византийская', church: 'Латинский распев' };
+export const MOODS = ['peace', 'war', 'battle', 'death', 'great'];
+export const MOOD_RU = { peace: 'Мир', war: 'Война', battle: 'Битва', death: 'Скорбь', great: 'Торжество' };
+// с кем традиция делит подборку и с каким весом (своя запись — вес 1): латинский распев звучал по всему Западу
+// (в Англии IX века это и есть самая точная музыка), гэльские Шотландия и Ирландия близки друг другу.
+// Византия ни с кем не смешивается: без своей записи её скорбь звучит её же распевом, а не латинским
+const TRAD_MIX = {
+  english: { church: 0.5, scottish: 0.25, irish: 0.25 },
+  scottish: { irish: 0.45, church: 0.3, english: 0.15 },
+  irish: { scottish: 0.45, church: 0.3, english: 0.15 },
+  italian: { church: 0.5, english: 0.15 },
+  byzantine: {},
+};
+const MOOD_FALLBACK = { peace: [], war: ['battle', 'peace'], battle: ['war', 'peace'], death: ['peace'], great: ['peace'] };
+const XF = 2.5; // перекрёстный переход, с
+const GAP = { peace: [8, 25], war: [1, 3], battle: [0, 0.5], death: [0, 0], great: [0, 0] };
+const CONT = { war: true, battle: true }; // пьесы подряд, с перекрёстным переходом в конце
+const HOLD_WAR = 30; // с после конца войны (или угрозы), прежде чем вернуться к «Миру»
 
-const KEY = 'mk.play.audio.v1';
-const DEF = { music: true, sfx: true, vol: 0.7 };
-const PRI = { peace: 0, tension: 1, war: 2, battle: 3 };
-const HOLD = { tension: 20, war: 30, battle: 4 }; // с реального времени после снятия условия
-const GAP = { peace: [20, 60], tension: [2, 5], war: [1, 3], battle: [0.5, 1.5] };
-const MIN = { tension: 45, war: 60, battle: 25 }; // мин. длительность состояния в музыке, с (10 §5.3) — вниз раньше не уходим
-const MOOD_RU = { peace: 'Мир', tension: 'Напряжение', war: 'Война', battle: 'Битва', death: 'Смерть государя' };
-const STING_RU = { event: 'Весть', decision: 'Решение', built: 'Стройка окончена', war_declared: 'Война объявлена', alarm: 'Набег', peace_made: 'Мир заключён', victory: 'Победа', defeat: 'Поражение' };
+export const CULTURE_TRADITION = {
+  anglo_saxon: 'english', english: 'english', anglo_danish: 'english', norse_danish: 'english', norwegian: 'english', danish: 'english', swedish: 'english', frankish: 'english', norman: 'english', saxon: 'english',
+  irish: 'irish', welsh: 'irish', cornish: 'irish', breton: 'irish', norse_gaelic: 'irish',
+  pictish_gaelic: 'scottish', gaelic: 'scottish', scottish: 'scottish', pictish: 'scottish', cumbric: 'scottish',
+  italian: 'italian', lombard: 'italian', tuscan: 'italian', sicilian: 'italian', venetian: 'italian', sardinian: 'italian',
+  greek: 'byzantine', bulgarian: 'byzantine', serbian: 'byzantine', armenian: 'byzantine', georgian: 'byzantine',
+};
+export const traditionOf = (culture) => CULTURE_TRADITION[String(culture || '').toLowerCase()] || 'english';
 
 const wall = () => performance.now() / 1000;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 function loadPrefs() {
-  try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { return { ...DEF }; }
+  try {
+    const v2 = localStorage.getItem(KEY);
+    if (v2) return { ...DEF, ...JSON.parse(v2) };
+    const v1 = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+    if (v1) return { ...DEF, music: v1.music !== false, vol: typeof v1.vol === 'number' ? v1.vol : DEF.vol };
+  } catch (e) { /* приватный режим */ }
+  return { ...DEF };
+}
+
+// беззвучный WAV на 0,1 с — им «разблокируем» обе деки внутри первого касания (iOS разрешает потом менять src без касания)
+function silentUrl() {
+  const n = 4410, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  try { return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); } catch (e) { return ''; }
+}
+
+// равномощные кривые: сумма мощностей двух дек на переходе постоянна, без провала посередине
+function curve(from, to, n = 64) {
+  const c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i / (n - 1); c[i] = from + (to - from) * (to > from ? Math.sin(x * Math.PI / 2) : 1 - Math.cos(x * Math.PI / 2)); }
+  return c;
+}
+
+class Deck {
+  constructor(D, name) {
+    this.D = D; this.name = name;
+    this.el = new Audio();
+    this.el.preload = 'none';
+    this.el.setAttribute('playsinline', '');
+    this.track = null; this.mood = null; this.level = 0; this.fadeEnd = 0; this.started = false; this.token = 0;
+    this.g = null;
+    if (D.ctx) {
+      try {
+        const src = D.ctx.createMediaElementSource(this.el);
+        this.g = D.ctx.createGain(); this.g.gain.value = 0;
+        src.connect(this.g); this.g.connect(D.bus);
+      } catch (e) { this.g = null; }
+    }
+    if (!this.g) this.el.volume = 0;
+    this.el.addEventListener('error', () => { if (this.track) this.D.trackFailed(this, 'ошибка файла'); });
+    this.el.addEventListener('ended', () => { if (this.track) this.D.trackEnded(this); });
+  }
+  // плавно к уровню to за sec секунд (WebAudio — кривая на усилении; без него — шаги громкости элемента)
+  fade(to, sec) {
+    const from = this.level;
+    this.level = to; this.fadeEnd = wall() + sec;
+    if (this.g) {
+      const t = this.D.ctx.currentTime, p = this.g.gain;
+      try {
+        p.cancelScheduledValues(t);
+        if (sec <= 0.02 || Math.abs(to - from) < 1e-3) p.setValueAtTime(to, t);
+        else { p.setValueAtTime(from, t); p.setValueCurveAtTime(curve(from, to), t + 0.01, sec); }
+      } catch (e) { p.value = to; }
+      return;
+    }
+    clearInterval(this.vt);
+    const t0 = wall();
+    const step = () => { const x = Math.min(1, (wall() - t0) / Math.max(0.01, sec)); this.el.volume = Math.max(0, Math.min(1, (from + (to - from) * x) * this.D.masterLevel())); if (x >= 1) clearInterval(this.vt); };
+    step(); this.vt = setInterval(step, 50);
+  }
+  left() { const d = this.el.duration; return isFinite(d) && d > 0 ? d - this.el.currentTime : Infinity; }
+  stop(sec) {
+    const tok = ++this.token;
+    this.fade(0, sec);
+    setTimeout(() => { if (tok === this.token) { try { this.el.pause(); } catch (e) { /* */ } this.track = null; this.mood = null; this.started = false; } }, sec * 1000 + 80);
+  }
 }
 
 class Director {
   constructor(S) {
     this.S = S;
     this.prefs = loadPrefs();
-    this.ctx = null; this.eng = null; this.failed = false;
-    this.seen = { tension: -1e9, war: -1e9, battle: -1e9 };
-    this.battleWin = false;
-    this.cond = { war: false, tension: false }; // условия из последнего onState (10 §5.3)
-    this.trad = 'english'; this.wantTrad = 'english'; this.era = 1;
-    this.accent = ''; this.wantAccent = ''; // акцент традиции (юг Италии, 10 §3.4) — меняется вместе с ней
-    this.cur = null; this.next = 0; this.moment = null; this.aud = null;
-    this.mm = 'peace'; this.mmSince = 0; // состояние, которое звучит (с антидребезгом)
-    this.seed = (Date.now() % 100000) + 1;
-    this.lastSting = -1e9; this.lastEventSting = -1e9; this.stings = {};
-    this.log = [];
-    this.timer = 0;
-    this.nowText = '';
+    this.tracks = []; this.byId = {}; this.manifestErr = '';
+    this.ctx = null; this.bus = null; this.duckG = null; this.decks = null; this.failed = false;
+    this.cur = null; this.prev = null; this.upNext = null; this.next = 0; this.recent = []; this.bad = new Set(); this.blobs = new Map();
+    this.cond = { war: false }; this.seenWar = -1e9; this.battleWin = false; this.deathWin = false;
+    this.moment = null; this.aud = null; this.duckWant = false; this.duckOn = false;
+    this.wantTradAuto = 'english';
+    this.counts = { started: 0, crossfades: 0, errors: 0 };
+    this.log = []; this.nowText = '';
+    this.ready = fetch(new URL('tracks.json', BASE)).then((r) => (r.ok ? r.json() : Promise.reject(new Error('tracks.json: HTTP ' + r.status)))).then((m) => {
+      this.manifest = m;
+      this.tracks = (m.tracks || []).filter((t) => t && t.id && t.file && Array.isArray(t.moods));
+      for (const t of this.tracks) this.byId[t.id] = t;
+      this.note('записей: ' + this.tracks.length);
+    }).catch((e) => { this.manifestErr = e.message || String(e); this.note('нет списка записей: ' + this.manifestErr); });
   }
 
-  // ── Запуск звука по касанию ──
-  wanted() { return !!(this.prefs.music || this.prefs.sfx || this.aud); }
+  note(t) { this.log.push(wall().toFixed(1) + ' ' + t); if (this.log.length > 40) this.log.shift(); }
+  save() { try { localStorage.setItem(KEY, JSON.stringify(this.prefs)); } catch (e) { /* приватный режим */ } }
+  masterLevel() { return this.prefs.music || this.aud ? Math.pow(Math.max(0, Math.min(1, this.prefs.vol)), 1.6) * (this.duckOn ? 0.5 : 1) : 0; }
+  applyLevels(sec = 0.3) {
+    if (this.bus) {
+      const t = this.ctx.currentTime, v = this.prefs.music || this.aud ? Math.pow(Math.max(0, Math.min(1, this.prefs.vol)), 1.6) : 0;
+      try { this.bus.gain.cancelScheduledValues(t); this.bus.gain.setTargetAtTime(v, t, sec / 3); } catch (e) { this.bus.gain.value = v; }
+      try { this.duckG.gain.cancelScheduledValues(t); this.duckG.gain.setTargetAtTime(this.duckOn ? 0.5 : 1, t, this.duckOn ? 0.05 : 0.12); } catch (e) { this.duckG.gain.value = this.duckOn ? 0.5 : 1; }
+    } else if (this.decks) for (const d of this.decks) d.el.volume = Math.max(0, Math.min(1, d.level * this.masterLevel()));
+  }
+
+  // ── Запуск по касанию ──
   unlock() {
     if (this.failed) return false;
-    if (this.ctx) {
-      // 'suspended' — наша пауза или автозапуск; 'interrupted' (iOS: звонок, Siri, другое приложение) — то же самое:
-      // возобновить можно только из касания, поэтому слушатель касаний живёт всю сессию (initMusic)
-      const st = this.ctx.state;
-      if (st !== 'running' && st !== 'closed' && !document.hidden && this.wanted()) { this.ctx.resume().catch(() => {}); this.blip(); }
+    if (this.decks) {
+      // iOS после звонка или блокировки: контекст 'interrupted'/'suspended', элемент на паузе — вернуть можно только из касания
+      if (document.hidden) return true;
+      if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {});
+      if (this.cur && this.cur.el.paused && this.cur.track && (this.prefs.music || this.aud)) this.resume(this.cur);
       return true;
     }
-    if (!this.wanted()) return false;
+    if (!this.prefs.music && !this.aud) return false;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) throw new Error('нет Web Audio');
-      this.ctx = new AC({ latencyHint: 'playback' });
-      this.eng = new Engine(this.ctx);
-      this.applyLevels();
-      this.ctx.resume().catch(() => {});
-      this.blip();
-      this.next = this.ctx.currentTime + 2.5; // первая пьеса — после короткой тишины
-      this.timer = setInterval(() => this.tick(), 250);
-      this.ctx.onstatechange = () => { this.note('контекст: ' + this.ctx.state); this.paintNow(); };
-      this.note('звук включён (' + this.ctx.sampleRate + ' Гц)');
+      if (AC) {
+        try {
+          this.ctx = new AC({ latencyHint: 'playback' });
+          this.bus = this.ctx.createGain(); this.duckG = this.ctx.createGain();
+          this.bus.connect(this.duckG); this.duckG.connect(this.ctx.destination);
+          this.ctx.resume().catch(() => {});
+          this.ctx.onstatechange = () => { this.note('контекст: ' + this.ctx.state); this.paintNow(); };
+        } catch (e) { this.ctx = null; this.bus = null; }
+      }
+      this.decks = [new Deck(this, 'A'), new Deck(this, 'B')];
+      const sil = silentUrl();
+      if (sil) for (const d of this.decks) { d.el.src = sil; const p = d.el.play(); if (p && p.then) p.then(() => d.el.pause()).catch(() => {}); }
+      this.applyLevels(0);
+      this.next = wall() + 1.5; // первая пьеса — после короткой тишины
+      this.timer = setInterval(() => this.tick(), 400);
+      this.note('звук включён' + (this.ctx ? ' (' + this.ctx.sampleRate + ' Гц)' : ' (без Web Audio)'));
       return true;
     } catch (e) {
-      this.failed = true; this.ctx = null; this.eng = null;
+      this.failed = true; this.decks = null;
       this.note('звук недоступен: ' + (e && e.message));
       return false;
     }
   }
-  // беззвучный буфер внутри касания — старым iOS этого нужно, чтобы «разблокировать» вывод
-  blip() { try { const b = this.ctx.createBuffer(1, 1, this.ctx.sampleRate); const s = this.ctx.createBufferSource(); s.buffer = b; s.connect(this.ctx.destination); s.start(0); } catch (e) { /* не важно */ } }
-  note(t) { this.log.push((this.ctx ? this.ctx.currentTime.toFixed(1) + ' ' : '') + t); if (this.log.length > 40) this.log.shift(); }
-  applyLevels() {
-    if (!this.eng) return;
-    const v = Math.pow(Math.max(0, Math.min(1, this.prefs.vol)), 1.6);
-    this.eng.setLevels(this.prefs.music || this.aud ? v : 0, this.prefs.sfx || this.aud ? v * 0.9 : 0);
+  // продолжить деку после паузы; если её переход так и не начался — доделать его (нарастание, уход старой)
+  resume(d) {
+    const p = d.el.play();
+    if (p && p.then) p.then(() => { if (d.onStart) d.onStart(); }).catch(() => {});
   }
-  // оба переключателя выключены и ничего не слушаем — контекст на паузу (батарея, 10 §10.5); включение — снова касанием
-  syncSuspend() {
-    clearTimeout(this.suspT);
-    if (!this.ctx || this.wanted()) return;
-    // после хвоста затухания (1 с у музыки, 0,8 с у прослушивания), если за это время звук не включили снова
-    this.suspT = setTimeout(() => { if (this.ctx && !this.wanted() && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); this.paintNow(); }, 1200);
-  }
-  save() { try { localStorage.setItem(KEY, JSON.stringify(this.prefs)); } catch (e) { /* приватный режим */ } }
+  running() { return !!this.decks && (!this.ctx || this.ctx.state === 'running') && !document.hidden; }
 
   // ── Состояние игры ──
+  tradition() { return this.prefs.trad && this.prefs.trad !== 'auto' && TRAD_RU[this.prefs.trad] ? this.prefs.trad : this.wantTradAuto; }
   mood() {
+    if (this.aud) return this.aud.mood;
+    if (this.moment) return this.moment.mood;
+    if (this.battleWin) return 'battle';
     const t = wall();
-    // условия последнего состояния игры держатся, пока они правда есть: на паузе onState не зовётся, и без этого
-    // выдержки «Войны»/«Напряжения» истекали бы по часам стены — война → мир → набег → война на ровном месте
-    for (const k of ['war', 'tension']) if (this.cond[k]) this.seen[k] = t;
-    if (this.battleWin) this.seen.battle = t;
-    if (this.battleWin || t - this.seen.battle < HOLD.battle) return 'battle';
-    if (t - this.seen.war < HOLD.war) return 'war';
-    if (t - this.seen.tension < HOLD.tension) return 'tension';
+    if (this.cond.war) this.seenWar = t; // на паузе onState не зовётся: условие держится, пока оно правда есть
+    if (t - this.seenWar < HOLD_WAR) return 'war';
     return 'peace';
   }
   onState(st) {
     if (!st || !st.map) return;
-    const t = wall();
     const S = this.S;
-    if (S.ruler && S.ruler.culture) { this.wantTrad = traditionOf(S.ruler.culture); this.wantAccent = accentOf(S.ruler.culture); }
-    const y = Number(String(st.date || '').slice(0, 4)) || 867;
-    this.era = y < 1000 ? 1 : y < 1200 ? 2 : y < 1320 ? 3 : 4;
+    if (S.ruler && S.ruler.culture) this.wantTradAuto = traditionOf(S.ruler.culture);
     const mine = new Set();
     for (const c of st.map.counties || []) if (c.mine) mine.add(c.id);
     const arm = st.map.armies || [];
     const hostileIn = arm.some((a) => a.rel !== 'mine' && a.rel !== 'ally' && (a.rel === 'enemy' || a.raid) && mine.has(a.loc));
-    // «Битва» — только экран сражения картами (onWindow battle_start, 10 §5.3 п. 2); бой войска на карте — это «Война»
     const fighting = arm.some((a) => a.rel === 'mine' && a.state === 'Fighting');
     const atWar = !!(st.hud && st.hud.atWar) || (st.map.wars || []).some((w) => w.mine) || fighting;
-    const tension = (st.threats || []).length > 0 || hostileIn;
-    this.cond = { war: atWar, tension };
-    if (atWar) this.seen.war = t;
-    if (tension) this.seen.tension = t;
+    this.cond = { war: atWar || hostileIn || (st.threats || []).length > 0 };
+    if (this.cond.war) this.seenWar = wall();
     for (const e of st.events || []) {
-      if (e.kind === 'built') this.sting('built');
-      else if (e.kind === 'war_declared') this.sting('war_declared');
-      else if (e.kind === 'peace') this.sting('peace_made');
-      else if (e.kind === 'battle' && e.mode === 'pause') this.sting(e.won ? 'victory' : 'defeat');
-      else if ((e.kind === 'raid' || e.kind === 'raid_rumor') && e.mode === 'pause') this.sting('alarm');
-      else if (e.kind === 'death' && e.mode === 'pause' && (e.handover || e.gameOver)) this.greatMoment('death');
+      if (e.mode !== 'pause') continue;
+      if (e.kind === 'death' && (e.handover || e.gameOver)) this.startMoment('death', e.handover ? 'heir' : '');
+      else if ((e.kind === 'battle' || e.kind === 'peace') && e.won && !(this.moment && this.moment.mood === 'death')) this.startMoment('great');
     }
   }
   onWindow(e) {
-    // окно смерти закрыто (тап «Продолжить») — сцена не обрывается, а уходит в хвост 1,5 с (10 §6.1)
     const deathWas = this.deathWin;
     this.deathWin = !!e && e.kind === 'death';
-    if (deathWas && !this.deathWin) this.endMoment(1.5);
-    if (!e) { this.battleWin = false; this.duck(false); return; }
-    if (e.kind === 'battle_start') { this.battleWin = true; this.seen.battle = wall(); }
-    else this.battleWin = false;
-    if (e.kind === 'event') { this.sting('event'); this.duck(true); } else this.duck(false);
+    // окно смерти закрыто: скорбь уходит, наследник восходит — «Торжество» (восшествие), иначе музыка состояния
+    if (deathWas && !this.deathWin && this.moment && this.moment.mood === 'death') {
+      const heir = this.moment.after === 'heir';
+      this.moment = null;
+      if (heir) this.startMoment('great');
+    }
+    this.battleWin = !!e && e.kind === 'battle_start';
+    this.duck(!!e && e.kind === 'event');
   }
-  onCommand(cmd, ok) {
-    if (!cmd) return;
-    if (!ok) { this.sfx('knock'); return; }
-    if (cmd.kind === 'choose_event_option') this.sting('decision', true);
-    else this.sfx('seal');
+  startMoment(mood, after) {
+    if (!this.prefs.music) return;
+    this.moment = { mood, after: after || '', at: wall(), played: false };
+    this.note('великий момент: ' + mood);
   }
-  // Весть приглушает музыку на −6 дБ (10 §11.2), но не Великий момент (10 §6.1): желание помним до конца сцены
   duck(on) {
     this.duckWant = !!on;
     const eff = this.duckWant && !this.moment;
-    if (this.eng && eff !== !!this.duckOn) { this.duckOn = eff; this.eng.setDuck(eff ? -6 : 0, eff ? 0.1 : 0.35); }
+    if (eff !== this.duckOn) { this.duckOn = eff; this.applyLevels(); }
   }
 
-  // ── Стингеры и печати (шина SFX) ──
-  sting(id, user) {
-    this.stings[id] = (this.stings[id] || 0) + 1;
-    if (!this.eng || (!this.prefs.sfx && !this.aud) || document.hidden) return;
-    if (this.moment) return; // Великий момент не перебивается знаками (10 §6.1: сцена — четыре блока подряд)
-    const now = this.ctx.currentTime;
-    if (now - this.lastSting < 1.2) return; // не чаще 1 раза в 1,2 с (10 §5.7)
-    if (!user && now - this.lastEventSting < 6) return; // событийные — не подряд без 6 с (10 §5.10)
-    this.lastSting = now;
-    if (!user) this.lastEventSting = now;
-    try {
-      const trad = this.aud ? this.aud.trad : this.trad;
-      const p = compose(trad, id, this.seed++, { centre: this.centreFor(trad), accent: this.aud ? this.aud.accent : this.accent });
-      if (!p) return;
-      this.eng.play(p, now + 0.03, { bus: 'sfx', gain: 0.9 });
-      // музыка уступает знаку (10 §11.2: подпись −2 дБ на 0,6 с; здесь знаки длиннее — −3 дБ)
-      if (!this.duckOn) { this.eng.setDuck(-3, 0.05); setTimeout(() => { if (!this.duckOn && this.eng) this.eng.setDuck(0, 0.4); }, 1500); }
-      this.note('знак: ' + id);
-    } catch (e) { this.note('ошибка знака: ' + e.message); }
-  }
-  // тональный центр звучащей (или только что звучавшей) пьесы той же традиции — для подписей (10 AU-06, AC-04)
-  centreFor(trad) { const c = this.lastCentre; return c && c.trad === trad ? { final: c.final, mode: c.mode } : undefined; }
-  heard(trad, piece) { this.lastCentre = { trad, final: piece.final, mode: piece.mode }; }
-  sfx(kind) {
-    if (!this.eng || !this.prefs.sfx || document.hidden) return;
-    const ev = kind === 'seal'
-      ? [{ t: 0, v: 'drum', i: 'tap', g: 0.35 }, { t: 0.012, v: 'drum', i: 'frame', g: 0.22 }] // печать: воск и оттиск
-      : [{ t: 0, v: 'drum', i: 'tap', g: 0.3 }, { t: 0.09, v: 'drum', i: 'tap', g: 0.22 }]; // отказ: глухой стук по дереву
-    this.eng.play({ space: 'hall', dur: 1, events: ev, meta: { title: kind } }, this.ctx.currentTime + 0.01, { bus: 'sfx', gain: 0.8 });
-  }
-
-  // ── Великий момент: всё гаснет за 1,2 с, тишина, сцена (10 §5.6, §6.3) ──
-  greatMoment(what) {
-    this.stings[what] = (this.stings[what] || 0) + 1;
-    if (!this.eng || !this.prefs.music) return;
-    const now = this.ctx.currentTime;
-    if (this.cur) { this.eng.stop(this.cur.h, 1.2); this.cur = null; }
-    if (this.moment) return;
-    const piece = compose(this.trad, what, this.seed++, { accent: this.accent });
-    this.heard(this.trad, piece);
-    const h = this.eng.play(piece, now + 1.3, { bus: 'music' });
-    this.moment = { h, end: now + 1.3 + piece.dur, title: piece.meta.title };
-    this.duck(this.duckWant); // открытая Весть сцену не приглушает
-    this.note('Великий момент: ' + what);
-  }
-  // конец сцены раньше срока: хвост fade с, затем тишина 3–5 с и снова музыка состояния (10 §5.6 «Великий момент → любое»)
-  endMoment(fade) {
-    if (!this.moment || !this.eng) return;
-    this.eng.stop(this.moment.h, fade);
-    this.moment = null;
-    this.next = this.ctx.currentTime + fade + rand(3, 5);
-    this.duck(this.duckWant);
-    this.note('Великий момент: хвост ' + fade + ' с');
-  }
-
-  // ── Прослушивание традиций из «Ещё» ──
-  audition(trad, what) {
-    if (!TRADITIONS[trad]) return;
-    // традиция партии звучит со своим акцентом (юг Италии — уд и барабан), остальные — в основном варианте
-    const accent = trad === this.wantTrad ? this.wantAccent : '';
-    this.aud = { trad, accent, mood: what === 'chant' || what === 'peace' || what === 'stingers' ? 'peace' : what, what };
-    if (!this.unlock()) { this.aud = null; return; }
-    this.applyLevels();
-    const now = this.ctx.currentTime;
-    if (this.cur) { this.eng.stop(this.cur.h, 0.6); this.cur = null; }
-    if (this.moment) { this.eng.stop(this.moment.h, 0.6); this.moment = null; }
-    if (this.audH) for (const h of this.audH) this.eng.stop(h, 0.4);
-    this.audH = [];
-    let end = now;
-    if (what === 'stingers') {
-      ['event', 'decision', 'built', 'war_declared', 'alarm', 'peace_made', 'victory', 'defeat'].forEach((id, k) => {
-        const p = compose(trad, id, this.seed++, { accent });
-        this.audH.push(this.eng.play(p, now + 0.7 + k * 3.4, { bus: 'sfx' }));
-        end = now + 0.7 + k * 3.4 + p.dur;
-      });
-    } else {
-      const forms = { english: ['air', 'chant'], scottish: ['air', 'flute', 'chant'], irish: ['flute', 'air', 'chant'], italian: accent ? ['chant', 'air'] : ['chant'], byzantine: ['chant', 'bowed'] }[trad];
-      this.audForm = this.audForm || {};
-      let form;
-      if (what === 'peace') { const k = this.audForm[trad] || 0; form = forms[k % forms.length]; this.audForm[trad] = k + 1; }
-      if (what === 'chant') form = 'chant';
-      const p = compose(trad, what === 'chant' ? 'peace' : what, this.seed++, { form, accent });
-      this.heard(trad, p);
-      this.audH.push(this.eng.play(p, now + 0.7, { bus: 'music' }));
-      end = now + 0.7 + p.dur;
-      this.aud.title = p.meta.title;
+  // ── Выбор записи ──
+  pick(mood, trad) {
+    const mix = { [trad]: 1, ...(TRAD_MIX[trad] || {}) };
+    // настроение — строго, пока на него есть хоть одна запись в подборке; потом соседнее (битва ↔ война, скорбь и
+    // торжество → мир); внутри — по весам традиций и без повторов последних записей
+    for (const m of [mood, ...(MOOD_FALLBACK[mood] || [])]) {
+      const pool = this.tracks.filter((t) => mix[t.trad] && t.moods.includes(m) && !this.bad.has(t.id));
+      if (!pool.length) continue;
+      const fresh = pool.filter((t) => !this.recent.includes(t.id));
+      const list = fresh.length ? fresh : pool;
+      const sum = list.reduce((a, t) => a + mix[t.trad], 0);
+      let r = Math.random() * sum;
+      for (const t of list) { r -= mix[t.trad]; if (r <= 0) return t; }
+      return list[list.length - 1];
     }
-    this.aud.end = end;
-    this.next = end + 4;
-    this.note('прослушивание: ' + trad + ' / ' + what);
+    return null;
   }
-  stopAudition() {
-    if (!this.aud) return;
-    if (this.audH) for (const h of this.audH) this.eng.stop(h, 0.8);
-    this.audH = [];
-    this.aud = null;
-    this.applyLevels();
-    if (this.ctx) this.next = this.ctx.currentTime + 3;
-    this.syncSuspend();
+  remember(t) { this.recent.push(t.id); while (this.recent.length > Math.min(4, Math.max(1, this.tracks.length - 1))) this.recent.shift(); }
+
+  // файл записи целиком (fetch → Blob): играет без запросов по кускам (Range), одинаково в Safari и Chrome, и смена
+  // записи не обрывает загрузку на полпути; последние несколько держим в памяти (по 1–3 МБ)
+  loadUrl(track) {
+    const hit = this.blobs.get(track.id);
+    if (hit) { this.blobs.delete(track.id); this.blobs.set(track.id, hit); return hit; }
+    const pr = fetch(new URL(track.file, BASE).href).then((r) => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.blob();
+    }).then((b) => URL.createObjectURL(b));
+    pr.catch(() => this.blobs.delete(track.id));
+    this.blobs.set(track.id, pr);
+    // старые — прочь, кроме тех, что сейчас стоят в деках
+    const inUse = new Set((this.decks || []).map((d) => d.track && d.track.id));
+    for (const [id, p] of this.blobs) {
+      if (this.blobs.size <= 5) break;
+      if (inUse.has(id) || id === track.id) continue;
+      this.blobs.delete(id);
+      p.then((u) => URL.revokeObjectURL(u)).catch(() => {});
+    }
+    return pr;
   }
 
-  // ── Дирижёр: раз в 250 мс — расставить ноты и решить, что звучит ──
+  // запустить запись на свободной деке; звучащая (prev) уходит за fade секунд, когда новая правда пошла.
+  // Пока новая грузится, звучащая играет дальше; новый выбор за это время заменяет грузящуюся, а не звучащую
+  play(track, mood, fade) {
+    if (!this.decks || !track) return;
+    const audible = this.cur && this.cur.track && this.cur.started ? this.cur : this.prev && this.prev.track ? this.prev : null;
+    const idle = this.decks.find((d) => d !== audible) || this.decks[0];
+    const tok = ++idle.token;
+    try { idle.el.pause(); } catch (e) { /* */ }
+    idle.track = track; idle.mood = mood; idle.started = false; idle.onStart = null;
+    idle.fade(0, 0);
+    this.prev = audible;
+    this.cur = idle;
+    this.remember(track);
+    this.counts.started++;
+    if (audible) this.counts.crossfades++;
+    this.note('запись: ' + track.id + ' (' + mood + ', ' + track.trad + ')');
+    const go = () => {
+      if (tok !== idle.token) return;
+      idle.onStart = null;
+      idle.started = true;
+      idle.fade(1, fade);
+      if (this.prev && this.prev !== idle && this.prev.track) this.prev.stop(fade);
+      this.prev = null;
+      this.paintNow();
+    };
+    const fail = (e) => {
+      if (tok !== idle.token) return;
+      // свернули вкладку, пока запись грузилась (pause() прервал play()): не ошибка — продолжится, когда вернутся
+      if (e && e.name === 'AbortError') { idle.wasPlaying = true; this.note('запуск прерван паузой'); return; }
+      if (e && e.name === 'NotAllowedError') { this.note('нужно касание'); this.needGesture = true; idle.track = null; this.cur = this.prev; this.prev = null; return; }
+      this.trackFailed(idle, e && e.message);
+    };
+    this.loadUrl(track).then((url) => {
+      if (tok !== idle.token) return;
+      idle.el.src = url;
+      idle.onStart = go; // если запуск прервут (фон, звонок), переход доделает возобновление (resume)
+      if (document.hidden) { idle.wasPlaying = true; return; }
+      const p = idle.el.play();
+      if (p && p.then) p.then(go).catch(fail); else go();
+    }).catch(fail);
+  }
+  trackFailed(deck, why) {
+    const t = deck.track;
+    if (!t) return;
+    this.counts.errors++;
+    this.bad.add(t.id);
+    this.note('не играет ' + t.id + ': ' + (why || ''));
+    deck.track = null; deck.started = false; deck.level = 0; deck.onStart = null;
+    // новая не пошла — звучащая остаётся главной (её ещё не начали гасить), иначе — тишина и новый выбор
+    if (deck === this.cur) { this.cur = this.prev && this.prev.track ? this.prev : null; this.prev = null; this.next = wall() + 1; }
+  }
+  trackEnded(deck) {
+    if (deck === this.prev) { this.prev = null; deck.track = null; return; } // доиграла, пока грузилась следующая
+    if (deck !== this.cur) { deck.track = null; return; }
+    const mood = deck.mood;
+    deck.track = null; deck.started = false;
+    this.cur = null;
+    if (this.aud) { this.aud = null; this.applyLevels(); this.onAuditionEnd && this.onAuditionEnd(); }
+    if (this.moment && this.moment.played) {
+      // скорбь отзвучала, а окно смерти ещё открыто — тишина до «Продолжить»; иначе момент окончен
+      if (this.moment.mood === 'death' && this.deathWin) { this.next = Infinity; return; }
+      this.moment = null; this.duck(this.duckWant);
+      this.next = wall() + rand(2, 4);
+      return;
+    }
+    const [a, b] = GAP[mood] || GAP.peace;
+    this.next = wall() + rand(a, b);
+  }
+
+  // ── Дирижёр: раз в 0,4 с ──
   tick() {
-    if (!this.eng) return;
-    if (this.ctx.state !== 'running') { this.paintNow(); return; } // строка «Звучит…» честна и на паузе
-    try {
-      if (!this.warmed) this.warmed = this.eng.warm(); // свёртки пространств — по одной за тик, до первой пьесы (2,5 с)
-      this.eng.pump(); this.direct();
-    } catch (e) { this.note('ошибка: ' + e.message); }
+    try { this.direct(); } catch (e) { this.note('ошибка: ' + e.message); }
     this.paintNow();
   }
   direct() {
-    const now = this.ctx.currentTime;
-    if (this.aud) { if (now < this.aud.end + 1) return; this.stopAudition(); this.onAuditionEnd && this.onAuditionEnd(); }
-    if (this.moment) { if (now < this.moment.end) return; this.moment = null; this.next = now + rand(3, 5); this.duck(this.duckWant); }
-    if (!this.S.st) return; // стартовый экран — тишина
-    // состояние музыки: желаемое (по игре) с антидребезгом — вниз не раньше мин. длительности (10 §5.3, §5.6)
-    const want = this.mood();
-    let m = want;
-    if (PRI[want] < PRI[this.mm] && wall() - this.mmSince < (MIN[this.mm] || 0)) m = this.mm;
-    if (m !== this.mm) {
-      const prev = this.mm;
-      this.mm = m; this.mmSince = wall();
-      this.note('состояние: ' + prev + ' → ' + m);
-      if (this.cur) {
-        if (PRI[m] > PRI[prev]) {
-          // вверх: быстрый уход и мост — рог традиции (10 §5.6)
-          this.eng.stop(this.cur.h, m === 'tension' ? 3 : 1.5);
-          this.next = now + (m === 'tension' ? 2 : 1.4);
-          if (m === 'war' || m === 'battle') { this.sting('alarm', true); this.keepCentre = this.centreFor(this.trad); } // пьеса за мостом — в его центре
-        } else if (prev === 'war' && m === 'peace') {
-          // «Война → Мир»: хвост 5 с, затем тишина 8–15 с — запланированная пауза (10 §5.6)
-          this.eng.stop(this.cur.h, 5);
-          this.next = now + 5 + rand(8, 15);
-        } else if (prev === 'battle') {
-          // «Битва → предыдущее»: уход ≈ 2 с под знак исхода, предыдущее состояние через 3–6 с (10 §5.6)
-          this.eng.stop(this.cur.h, 2);
-          this.next = now + rand(3, 6);
-        } else {
-          // прочие спуски (Война → Напряжение, Напряжение → Мир): уход 4 с, тишина 2–4 с — без дыр > 8 с (10 AC-08)
-          this.eng.stop(this.cur.h, 4);
-          this.next = now + rand(6, 8);
+    if (!this.running() || !this.tracks.length) return;
+    if (!this.prefs.music && !this.aud) return;
+    if (!this.S.st && !this.aud) return; // стартовый экран — тишина
+    const now = wall();
+    if (this.next === Infinity && !(this.moment && this.moment.mood === 'death' && this.deathWin)) this.next = now + 1;
+    const m = this.mood();
+    const trad = this.aud && this.aud.trad ? this.aud.trad : this.tradition();
+    if (this.moment && !this.moment.played) {
+      const t = this.pick(this.moment.mood, trad);
+      this.moment.played = true;
+      if (t) { this.play(t, this.moment.mood, this.moment.mood === 'death' ? 3 : XF); return; }
+      this.moment = null;
+    }
+    const cur = this.cur;
+    // дека без дела, но со звуком (сбой перехода) — гасим; звучащая, пока грузится новая (prev), не в счёт
+    for (const d of this.decks) if (d !== cur && d !== this.prev && d.track && d.level > 0 && now > d.fadeEnd + 0.5) d.stop(XF);
+    if (cur && cur.track) {
+      // настроение сменилось — перекрёстный переход (вверх быстрее, к миру — мягче)
+      // запись годится и для нового настроения (битва → война на том же риле) — не рвём её, только помечаем
+      if (cur.mood !== m && !this.aud && !this.moment && cur.track.moods.includes(m)) { cur.mood = m; return; }
+      if (cur.mood !== m && !this.aud && !(this.moment && this.moment.played && cur.mood === this.moment.mood)) {
+        const t = this.pick(m, trad);
+        if (t) this.play(t, m, m === 'peace' ? 4 : XF);
+        else { this.silence(XF); this.next = now + 2; }
+        return;
+      }
+      // пьесы войны и битвы — подряд: следующая заранее грузится (за 25 с) и входит за XF до конца звучащей
+      if (CONT[cur.mood] && cur.mood === m && cur.started) {
+        const left = cur.left();
+        if (left < 25 && (!this.upNext || this.upNext.mood !== m)) {
+          const t = this.pick(m, trad);
+          this.upNext = t && t.id !== cur.track.id ? { t, mood: m } : null;
+          if (this.upNext) this.loadUrl(t).catch(() => {});
         }
-        this.cur = null;
-      } else if (PRI[m] > PRI[prev]) this.next = Math.min(this.next, now + 1); // тревога не ждёт конца тишины
+        if (left < XF + 0.2 && this.upNext) { const t = this.upNext.t; this.upNext = null; this.play(t, m, XF); }
+      }
+      return;
     }
-    if (this.cur && now >= this.cur.h.end - 0.05) {
-      this.cur = null;
-      const [a, b] = GAP[m];
-      this.next = now + rand(a, b);
-    }
-    if (!this.cur && now >= this.next && this.prefs.music) {
-      const keep = this.trad === this.wantTrad ? this.keepCentre : undefined;
-      this.keepCentre = undefined;
-      this.trad = this.wantTrad; this.accent = this.wantAccent; // смена традиции — только на границе пьес (10 §4.3)
-      const piece = compose(this.trad, m, this.seed++, { centre: keep, accent: this.accent });
-      this.heard(this.trad, piece);
-      const h = this.eng.play(piece, now + 0.15, { bus: 'music' });
-      this.cur = { h, mood: m, trad: this.trad, title: piece.meta.title };
-      this.note('пьеса: ' + this.trad + ' / ' + piece.meta.title + ' (' + piece.dur.toFixed(0) + ' с)');
+    if (now >= this.next) {
+      const t = this.pick(m, trad);
+      if (t) this.play(t, m, m === 'peace' ? 3 : 1.5);
+      else this.next = now + 5;
     }
   }
 
+  // ── Прослушивание из «Ещё» ──
+  audition(mood, trad, id) {
+    const t = id ? this.byId[id] : this.pick(mood, trad || this.tradition());
+    if (!t) return;
+    this.aud = { mood: mood || t.moods[0], trad: t.trad, id: t.id };
+    if (!this.unlock()) { this.aud = null; return; }
+    this.applyLevels();
+    if (!this.running()) return; // контекст ещё просыпается — дирижёр подхватит на следующем тике
+    this.play(t, this.aud.mood, 1.2);
+  }
+  // всё гаснет: звучащая, грузящаяся и та, что ещё уходила
+  silence(sec) {
+    if (this.decks) for (const d of this.decks) if (d.track) d.stop(sec);
+    this.cur = null; this.prev = null; this.upNext = null;
+  }
+  stopAudition() {
+    if (!this.aud) return;
+    this.aud = null;
+    this.silence(1.5);
+    this.next = wall() + 2;
+    this.applyLevels();
+  }
+
+  // ── Строка «Звучит…» ──
   nowLine() {
     if (this.failed) return 'Звук недоступен в этом браузере — игра идёт без него.';
-    if (!this.ctx) return this.prefs.music || this.prefs.sfx ? 'Звук включится после первого касания.' : 'Музыка и звуки выключены.';
-    if (!this.wanted()) return 'Музыка и звуки выключены.';
-    if (this.ctx.state !== 'running') return 'Звук на паузе — коснитесь экрана, чтобы он продолжился.';
-    const T = TRADITIONS[this.aud ? this.aud.trad : this.trad];
-    if (this.aud) return 'Слушаете: ' + T.ru + ' традиция — ' + (this.aud.title || 'знаки') + '. Потом — снова музыка партии.';
-    if (this.moment) return 'Звучит: ' + this.moment.title + '.';
-    if (!this.prefs.music) return 'Музыка выключена.';
-    if (this.cur) return 'Звучит: ' + T.ru + ' традиция, «' + MOOD_RU[this.cur.mood] + '» — ' + this.cur.title.replace(/^[^:]+: /, '') + '.';
-    return 'Тишина между пьесами (' + T.ru + ' традиция, «' + MOOD_RU[this.mm] + '»).';
+    if (this.manifestErr) return 'Записи не загрузились (' + this.manifestErr + ') — игра идёт без музыки.';
+    if (!this.decks) return this.prefs.music ? 'Музыка включится после первого касания.' : 'Музыка выключена.';
+    if (!this.prefs.music && !this.aud) return 'Музыка выключена.';
+    if (this.ctx && this.ctx.state !== 'running') return 'Звук на паузе — коснитесь экрана, чтобы он продолжился.';
+    const c = this.cur && this.cur.track;
+    if (c) return (this.aud ? 'Слушаете: ' : 'Звучит: ') + '«' + c.title + '»' + (c.performer ? ' — ' + c.performer : '') + ' (' + (TRAD_RU[c.trad] || c.trad) + ', «' + (MOOD_RU[this.cur.mood] || this.cur.mood) + '»).';
+    return 'Тишина между пьесами (' + TRAD_RU[this.tradition()] + ' традиция, «' + MOOD_RU[this.mood()] + '»).';
   }
   paintNow() {
-    const el = document.getElementById('mk-music-now');
+    const el = typeof document !== 'undefined' && document.getElementById('mk-music-now');
     if (!el) return;
     const t = this.nowLine();
     if (t !== this.nowText) { this.nowText = t; el.textContent = t; }
   }
 
   stats() {
-    const e = this.eng;
-    const now = this.ctx ? this.ctx.currentTime : 0;
+    const c = this.cur;
     return {
-      available: !this.failed && !!(window.AudioContext || window.webkitAudioContext),
-      context: this.ctx ? this.ctx.state : 'none', sampleRate: this.ctx ? this.ctx.sampleRate : 0, time: +now.toFixed(2),
-      prefs: { ...this.prefs }, tradition: this.trad, wantTradition: this.wantTrad, era: this.era,
-      mood: this.mm, wantMood: this.mood(), battleWindow: this.battleWin, ducked: !!this.duckOn,
-      playing: this.cur ? { title: this.cur.title, mood: this.cur.mood, trad: this.cur.trad, left: +(this.cur.h.end - now).toFixed(1) } : null,
-      nextIn: this.cur ? null : +(this.next - now).toFixed(1),
-      moment: this.moment ? this.moment.title : null,
-      audition: this.aud ? { ...this.aud } : null,
-      scheduled: e ? e.stats.scheduled : 0, skipped: e ? e.stats.skipped : 0, errors: e ? e.stats.errors : 0, lastError: e ? e.stats.lastError : '',
-      byVoice: e ? { ...e.stats.byVoice } : {}, pieces: e ? e.stats.pieces : 0,
-      activeVoices: e ? e.voices.active : 0, peakVoices: e ? e.voices.peak : 0, handles: e ? e.handles.size : 0,
-      stingers: { ...this.stings }, log: this.log.slice(-15),
+      available: !this.failed, context: this.ctx ? this.ctx.state : this.decks ? 'element' : 'none',
+      prefs: { ...this.prefs }, tradition: this.tradition(), autoTradition: this.wantTradAuto,
+      mood: c ? c.mood : null, wantMood: this.mood(), battleWindow: this.battleWin, deathWindow: this.deathWin, ducked: this.duckOn,
+      tracks: this.tracks.length, manifestError: this.manifestErr,
+      playing: c && c.track ? { id: c.track.id, title: c.track.title, trad: c.track.trad, mood: c.mood, deck: c.name, started: c.started, t: +c.el.currentTime.toFixed(2), dur: +(c.el.duration || 0).toFixed(1), paused: c.el.paused, level: c.level } : null,
+      decks: this.decks ? this.decks.map((d) => ({ deck: d.name, id: d.track ? d.track.id : null, level: d.level, paused: d.el.paused, t: +d.el.currentTime.toFixed(2) })) : [],
+      loading: this.prev && c && !c.started ? { id: c.track && c.track.id, sounding: this.prev.track && this.prev.track.id } : null,
+      nextIn: c ? null : +(this.next - wall()).toFixed(1),
+      moment: this.moment ? { ...this.moment } : null, audition: this.aud ? { ...this.aud } : null,
+      bad: [...this.bad], counts: { ...this.counts }, log: this.log.slice(-15),
     };
   }
 }
 
-// ── Раздел «Музыка и звук» листа «Ещё» (S18) ──
+// ── Разделы листа «Ещё»: «Музыка», «Послушать», «Музыка — откуда» ──
+function creditLine(t, esc) {
+  const lic = t.licenceUrl ? `<a href="${esc(t.licenceUrl)}" target="_blank" rel="noopener">${esc(t.licence)}</a>` : esc(t.licence);
+  return `<li data-track="${esc(t.id)}"><b>«${esc(t.title)}»</b>${t.titleRu ? ' (' + esc(t.titleRu) + ')' : ''} — ${esc(t.performer)}.`
+    + `<br><small>${esc(t.origin)}${t.date ? ', ' + esc(t.date) : ''}. Запись: ${esc(t.recorded || '—')}. Лицензия ${lic}. `
+    + `<a href="${esc(t.source)}" target="_blank" rel="noopener">Страница файла</a>.${t.changes ? ' Изменено: ' + esc(t.changes) + '.' : ''}</small></li>`;
+}
 function settingsSection(D, { btn, section, esc }) {
   const p = D.prefs;
-  const tog = (k, on, offRu) => `<button class="seg__b is-on" data-act="music-toggle" data-k="${k}" aria-label="${on ? 'Включено' : 'Выключено'}: сменить">${on ? 'Включена' : 'Выключена'}<small>${on ? offRu : 'включить'}</small></button>`;
+  const on = p.music;
   let html = '<table class="tbl tbl--set">'
-    + `<tr><td>Музыка</td><td>${tog('music', p.music, 'выключить').replace('Включена', 'Играет').replace('Выключена', 'Молчит')}</td></tr>`
-    + `<tr><td>Звуки: знаки событий, печати приказов</td><td>${tog('sfx', p.sfx, 'выключить').replace('Включена', 'Слышны').replace('Выключена', 'Молчат')}</td></tr>`
-    + `<tr><td>Громкость</td><td><input id="mk-music-vol" type="range" min="0" max="100" step="5" value="${Math.round(p.vol * 100)}" aria-label="Громкость музыки и звуков" style="width:100%"></td></tr>`
+    + `<tr><td>Музыка</td><td><button class="seg__b is-on" data-act="music-toggle" data-k="music" aria-label="${on ? 'Включено' : 'Выключено'}: сменить">${on ? 'Играет' : 'Молчит'}<small>${on ? 'выключить' : 'включить'}</small></button></td></tr>`
+    + `<tr><td>Громкость</td><td><input id="mk-music-vol" type="range" min="0" max="100" step="5" value="${Math.round(p.vol * 100)}" aria-label="Громкость музыки" style="width:100%"></td></tr>`
     + '</table>'
     + `<p id="mk-music-now" class="note" role="status">${esc(D.nowLine())}</p>`
-    + '<p class="note">Пробная партитура: сочиняется и звучит прямо в игре, по ладам и инструментам эпохи I (867–999) — лира, арфа, хор с органумом, рог, колокол. Живые записи придут позже. Звук начинается после касания; когда игра свёрнута, звук на паузе.</p>';
-  let body = section('Музыка и звук', html);
-  const cur = D.aud ? D.aud.trad : D.lastTried || D.trad;
-  const tr = TRAD_IDS.map((id) => btn(TRADITIONS[id].ru + (id === D.wantTrad ? ' · в партии' : ''), 'music-try', { trad: id, what: 'peace' }, id === cur ? 'primary' : '', traditionWith(id, id === D.wantTrad ? D.wantAccent : '').era1)).join('');
-  const moods = [['peace', 'Мир'], ['chant', 'Хор'], ['tension', 'Напряжение'], ['war', 'Война'], ['battle', 'Битва'], ['death', 'Смерть государя'], ['stingers', 'Знаки событий']];
-  const ms = `<div class="grid2">${moods.map(([w, ru]) => btn(ru, 'music-try', { trad: cur, what: w })).join('')}${btn('Стоп', 'music-stop', {}, '', 'вернуться к музыке партии', !D.aud)}</div>`;
-  body += section('Послушать традиции', tr + `<p class="note">Состояния традиции «${esc(TRADITIONS[cur].ru)}»:</p>` + ms);
+    + '<p class="note">Живые записи под свободными лицензиями: распевы, эстампи, арфа, волынки. Звук начинается после касания; когда игра свёрнута, он на паузе.</p>';
+  const auto = !p.trad || p.trad === 'auto';
+  const tr = `<div class="grid2">${btn('По державе · ' + TRAD_RU[D.wantTradAuto], 'music-trad', { trad: 'auto' }, auto ? 'primary' : '', 'по культуре правителя')}`
+    + TRAD_IDS.map((id) => btn(TRAD_RU[id], 'music-trad', { trad: id }, !auto && p.trad === id ? 'primary' : '', D.tracks.filter((t) => t.trad === id).length + ' зап.')).join('') + '</div>';
+  html += `<p class="note">Традиция музыки:</p>${tr}`;
+  let body = section('Музыка', html);
+  const ms = `<div class="grid2">${MOODS.map((m) => btn(MOOD_RU[m], 'music-try', { mood: m }, D.aud && D.aud.mood === m && !D.aud.byId ? 'primary' : '')).join('')}${btn('Стоп', 'music-stop', {}, '', 'вернуться к музыке партии', !D.aud)}</div>`;
+  body += section('Послушать', `<p class="note">Настроения традиции «${esc(TRAD_RU[D.tradition()])}» (если своей записи нет — звучит ближайшая):</p>` + ms);
+  const groups = ['english', 'scottish', 'irish', 'italian', 'byzantine', 'church'].map((g) => {
+    const list = D.tracks.filter((t) => t.trad === g);
+    return list.length ? `<p class="note"><b>${esc(TRAD_RU[g])}</b></p><ol class="mk-credits">${list.map((t) => creditLine(t, esc)).join('')}</ol>` : '';
+  }).join('');
+  body += section('Музыка — откуда', `<details id="mk-music-credits" class="why"><summary>Все записи: исполнители, лицензии, ссылки (${D.tracks.length})</summary>`
+    + '<p class="note">Пьесы средневековые или традиционные — сами мелодии в общественном достоянии. Записи взяты с Викисклада (Wikimedia Commons) под указанными лицензиями. Даты — даты пьес, не IX века: многое моложе 867 года, это честно сказано у каждой записи.</p>'
+    + groups + '</details>');
   return body;
 }
 
@@ -395,32 +508,27 @@ export function initMusic({ S, ACT, refreshSheet }) {
       onState: (st) => { try { D.onState(st); } catch (e) { D.note('onState: ' + e.message); } },
       onWindow: (e) => { try { D.onWindow(e); } catch (err) { D.note('onWindow: ' + err.message); } },
       stats: () => D.stats(),
-      audition: (t, w) => D.audition(t, w || 'peace'),
+      audition: (mood, trad, id) => D.audition(mood || 'peace', trad, id),
       stop: () => D.stopAudition(),
       settingsHtml: (h) => settingsSection(D, h),
+      ready: D.ready,
       director: D,
     };
     S.music = api;
-    // касание — разрешение на звук; первое же касание «Начать правление» / «Продолжить летопись» его даёт.
-    // Слушатель не снимается: iOS переводит контекст в 'interrupted'/'suspended' (звонок, блокировка, другое приложение),
-    // и вернуть звук можно только из касания (touchend/click/keydown). Когда звук идёт, обработчик — одна проверка.
-    const gesture = () => { if (!D.ctx || D.ctx.state !== 'running') D.unlock(); };
+    // касание — разрешение на звук. Слушатель не снимается: iOS после звонка/блокировки возвращает звук только из касания
+    const gesture = () => { if (!D.decks || (D.ctx && D.ctx.state !== 'running') || (D.cur && D.cur.el.paused && D.cur.track)) D.unlock(); };
     for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) document.addEventListener(ev, gesture, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => {
-      if (!D.ctx) return;
-      if (document.hidden) D.ctx.suspend().catch(() => {});
-      else if (D.wanted()) D.ctx.resume().catch(() => {}); // где без касания нельзя — вернёт первое касание
+      if (!D.decks) return;
+      if (document.hidden) {
+        for (const d of D.decks) if (!d.el.paused) { d.wasPlaying = true; d.el.pause(); }
+        if (D.ctx) D.ctx.suspend().catch(() => {});
+      } else {
+        if (D.ctx) D.ctx.resume().catch(() => {});
+        for (const d of D.decks) if (d.wasPlaying) { d.wasPlaying = false; if (d.track) D.resume(d); } // где без касания нельзя — вернёт первое касание
+      }
       D.paintNow();
     });
-    // приказы: печать при «принято», стук при отказе; решение Вести — каденция
-    if (S.host && S.host.submit) {
-      const orig = S.host.submit.bind(S.host);
-      S.host.submit = async (cmd) => {
-        const r = await orig(cmd);
-        try { if (r && r.status === 'queued') D.onCommand(cmd, true); else if (r && r.status === 'rejected') D.onCommand(cmd, false); } catch (e) { /* звук не мешает приказу */ }
-        return r;
-      };
-    }
     // свой вызов перерисовки: ползунок, оставшийся в фокусе после перетаскивания, не должен её отменять (app.js refreshSheet)
     const redraw = () => {
       try {
@@ -430,19 +538,24 @@ export function initMusic({ S, ACT, refreshSheet }) {
         refreshSheet();
       } catch (e) { /* лист закрыт */ }
     };
-    D.onAuditionEnd = redraw; // прослушивание кончилось само — «Стоп» гаснет
+    D.onAuditionEnd = redraw;
+    D.ready.then(redraw);
     Object.assign(ACT, {
-      'music-toggle'(d) {
-        D.prefs[d.k] = !D.prefs[d.k];
+      'music-toggle'() {
+        D.prefs.music = !D.prefs.music;
         D.save();
-        if (D.prefs[d.k]) D.unlock();
+        if (D.prefs.music) { D.unlock(); D.next = wall() + 1; } else { D.aud = null; D.moment = null; D.silence(1.5); }
         D.applyLevels();
-        if (d.k === 'music' && !D.prefs.music && D.cur) { D.eng.stop(D.cur.h, 1); D.cur = null; }
-        if (d.k === 'music' && D.prefs.music && D.ctx) D.next = D.ctx.currentTime + 1;
-        D.syncSuspend();
         redraw();
       },
-      'music-try'(d) { D.lastTried = d.trad; D.audition(d.trad, d.what); redraw(); },
+      'music-trad'(d) {
+        D.prefs.trad = TRAD_RU[d.trad] && d.trad !== 'church' ? d.trad : 'auto';
+        D.save();
+        // смена традиции слышна сразу: мягкий переход к записи новой традиции в том же настроении
+        if (D.cur && D.cur.track && !D.aud && D.running()) { const t = D.pick(D.mood(), D.tradition()); if (t && t.id !== D.cur.track.id) D.play(t, D.mood(), XF); }
+        redraw();
+      },
+      'music-try'(d) { D.audition(d.mood, D.tradition(), d.id); redraw(); },
       'music-stop'() { D.stopAudition(); redraw(); },
     });
     document.addEventListener('input', (e) => {

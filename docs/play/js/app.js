@@ -305,7 +305,7 @@ function applyState(st) {
   if (now - S.adviceAt > (S.running ? 1500 : 600)) refreshAdvice(false);
   if (S.sheet && now - S.sheetAt > 1200 && !S.sheet.noRefresh) refreshSheet();
   renderBadges();
-  if (S.music) S.music.onState(st); // музыка: состояние, традиция, знаки событий
+  if (S.music) S.music.onState(st); // музыка: настроение (мир, война, скорбь, торжество) и традиция
 }
 
 export function setRunning(on) {
@@ -518,7 +518,7 @@ async function showWindow() {
   }
   S.winOpen = true;
   S.winCur = e;
-  if (S.music) S.music.onWindow(e.kind === 'battle_tale' || e.kind === 'battle_log' ? { ...e, kind: 'battle_start' } : e); // Весть — знак и приглушение, битва (и Ратный стол) — музыка битвы
+  if (S.music) S.music.onWindow(e.kind === 'battle_tale' || e.kind === 'battle_log' ? { ...e, kind: 'battle_start' } : e); // Весть — приглушение, битва (и Ратный стол) — музыка битвы
   if (S.running) { S.wasRunning = true; }
   S.resumeAfter = e.user ? (S.running || !!S.resumeAfter) : false;
   setRunning(false);
