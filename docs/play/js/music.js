@@ -357,7 +357,15 @@ export function initMusic({ S, ACT, refreshSheet }) {
         return r;
       };
     }
-    const redraw = () => { try { if (S.sheet && S.sheet.kind === 'settings') refreshSheet(); } catch (e) { /* лист закрыт */ } };
+    // свой вызов перерисовки: ползунок, оставшийся в фокусе после перетаскивания, не должен её отменять (app.js refreshSheet)
+    const redraw = () => {
+      try {
+        if (!S.sheet || S.sheet.kind !== 'settings') return;
+        const a = document.activeElement;
+        if (a && a.id === 'mk-music-vol') a.blur();
+        refreshSheet();
+      } catch (e) { /* лист закрыт */ }
+    };
     Object.assign(ACT, {
       'music-toggle'(d) {
         D.prefs[d.k] = !D.prefs[d.k];
