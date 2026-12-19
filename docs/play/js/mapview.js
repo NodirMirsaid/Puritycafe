@@ -87,20 +87,40 @@ export class MapView {
 
   anchor(id) {
     if (!id || !this.map) return null;
-    if (id.startsWith('cty.') && !this.onMap.has(id)) return null;
+    // Графство вне пакета карты (Рипон — Hrypum, север Нортумбрии): якорь — его главное место, если оно на карте
+    // (подпись «Рипон» видна, значит и стяг войска там должен быть виден; ella-army-invisible). Иначе — не на карте.
+    if (id.startsWith('cty.') && !this.onMap.has(id)) {
+      const seat = this.pack.sites.find((x) => x.county === id && x.rank <= 2 && !x.merge) || this.pack.sites.find((x) => x.county === id);
+      return seat ? [seat.u, seat.v] : null;
+    }
     return this.map.anchorOf(id);
   }
 
   screenOf(id) { const a = this.anchor(id); return a ? this.map.worldToScreen(a[0], a[1]) : null; }
 
+  // Стартовый вид: вписать точки в видимую полосу под HUD и лентой, над поясом (19 §2.6, П1). Стяг встаёт над своей
+  // точкой (≈ 90 px), поэтому сверху запас под стяг: ни одно войско из набора не уходит под HUD.
   fit(ids) {
     const pts = (ids || []).map((id) => this.anchor(id)).filter(Boolean);
     if (!pts.length) { this.map.fitAll(0.04); return; }
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [u, v] of pts) { x0 = Math.min(x0, u); y0 = Math.min(y0, v); x1 = Math.max(x1, u); y1 = Math.max(y1, v); }
-    const pad = 70;
-    const ppk = Math.min(4.2, Math.max(1.1, Math.min(this.w / (x1 - x0 + pad * 2), (this.h * 0.62) / (y1 - y0 + pad * 2))));
-    this.map.setView({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 + 20, ppk });
+    const top = (this.inset.top || 0) + 96, bottom = (this.inset.bottom || 0) + 28;
+    const visH = Math.max(120, this.h - top - bottom), visW = Math.max(120, this.w - 64);
+    const ppk = Math.min(4.2, Math.max(0.7, Math.min(visW / Math.max(1, x1 - x0), visH / Math.max(1, y1 - y0))));
+    const mid = (top + this.h - bottom) / 2;
+    this.map.setView(this.clampView({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 + (this.h / 2 - mid) / ppk, ppk }, Math.max(0, 100 - y0 * ppk)));
+  }
+
+  // Камера не уходит за край карты в видимой полосе: сверху край карты не ниже ленты, снизу — не выше пояса
+  // (иначе между лентой и картой тёмная пустота с рамкой; map-void-north). Если полоса выше всей карты — по середине.
+  // slack — сколько пикселей рамки допустить сверху: ровно столько, чтобы стяг у северного края (Эофорвик) встал под лентой.
+  clampView(t, slack = 0) {
+    if (!this.pack || !this.pack.H) return t;
+    const k = t.ppk, top = (this.inset.top || 0) + slack, bottom = this.inset.bottom || 0;
+    const lo = (this.h / 2 - top) / k, hi = this.pack.H - (this.h / 2 - bottom) / k;
+    const cy = lo <= hi ? Math.min(hi, Math.max(lo, t.cy)) : (lo + hi) / 2;
+    return { ...t, cy };
   }
 
   centerOn(id) {
@@ -117,7 +137,7 @@ export class MapView {
     const k = ppk || Math.max(v.ppk, 2.4);
     const top = this.inset.top || 0, bottom = this.inset.bottom || 0;
     const visMid = (top + (this.h - bottom)) / 2;
-    const target = { cx: uv[0], cy: uv[1] + (this.h / 2 - visMid) / k + 26 / k, ppk: k };
+    const target = this.clampView({ cx: uv[0], cy: uv[1] + (this.h / 2 - visMid) / k + 26 / k, ppk: k }, Math.max(0, 100 - uv[1] * k));
     const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     cancelAnimationFrame(this.flyRaf || 0);
     if (!ms || reduce) { this.map.setView(target); return; }
@@ -139,6 +159,11 @@ export class MapView {
     const visH = Math.max(120, this.h - (this.inset.top || 0) - (this.inset.bottom || 0));
     const ppk = Math.min(4.2, Math.max(0.7, Math.min((this.w - 120) / Math.max(1, x1 - x0), (visH - 150) / Math.max(1, y1 - y0))));
     this.focus([(x0 + x1) / 2, (y0 + y1) / 2], { ppk, ms: 300 });
+  }
+
+  reduceMotion() {
+    if (this._rm === undefined) this._rm = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    return !!(this._rm && this._rm.matches);
   }
 
   select(county) { this.selCounty = county; this.map.setSelected(county && this.onMap.has(county) ? county : null); this.dirty = true; }
@@ -551,7 +576,9 @@ export class MapView {
     }
     // рисуем: чужие снизу, мои сверху, выбранное последним
     placed.sort((x, y) => (ORDER[y.a.rel] - ORDER[x.a.rel]) || ((x.id === this.selArmy) - (y.id === this.selArmy)));
-    const pulse = 0.5 + 0.5 * Math.sin(sec * Math.PI * 2 / 1.2);
+    // «Уменьшить движение»: свечение стягов, печать битвы и шаг фигурок — постоянные (R11)
+    const still = this.reduceMotion();
+    const pulse = still ? 0.7 : 0.5 + 0.5 * Math.sin(sec * Math.PI * 2 / 1.2);
     const hl = this.highlight && this.highlight.until > performance.now() ? this.highlight.id : null;
     for (const it of placed) {
       if (Math.abs(it.x - it.ax) > 3 || Math.abs(it.y - it.ay) > 3) {
@@ -571,7 +598,7 @@ export class MapView {
         continue;
       }
       // миниатюра-декор 18 px у подножия
-      if (a.vis !== 'rumor') drawArmy(g, it.x - 14, it.y + 1, { color: R.fill, scale: 0.72, phase: a.status && a.status.icon === 'march' ? sec * 0.9 : 0.2, figures: 2 });
+      if (a.vis !== 'rumor') drawArmy(g, it.x - 14, it.y + 1, { color: R.fill, scale: 0.72, phase: a.status && a.status.icon === 'march' && !still ? sec * 0.9 : 0.2, figures: 2 });
       const heirHere = !!(w && w.heir && w.heir.army === a.id);
       const r = drawBanner(g, it.x, it.y, {
         fill: R.fill, edge: R.edge, edgeW: R.edgeW, shape: R.shape, dashed: R.dashed, mine: a.rel === 'mine',
@@ -600,7 +627,7 @@ export class MapView {
         if (c) { g.save(); g.strokeStyle = 'rgba(30,22,16,0.5)'; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(x + c[0], y + c[1] + 20); g.stroke(); g.restore(); x += c[0]; y += c[1]; }
       }
       const att = REL[(b.att && b.att.rel) || 'mine'] || REL.mine, def = REL[(b.def && b.def.rel) || 'enemy'] || REL.enemy;
-      const r = drawBattleSeal(g, x, y, { phased: b.phased, pulse: 0.5 + 0.5 * Math.sin(sec * Math.PI), attColor: att.fill, attEdge: att.edge, defColor: def.fill, defEdge: def.edge, label: 'Битва · ' + (b.roundRu || (b.phased ? 'Сеча' : 'итог')) });
+      const r = drawBattleSeal(g, x, y, { phased: b.phased, pulse: still ? 0.7 : 0.5 + 0.5 * Math.sin(sec * Math.PI), attColor: att.fill, attEdge: att.edge, defColor: def.fill, defEdge: def.edge, label: 'Битва · ' + (b.roundRu || (b.phased ? 'Сеча' : 'итог')) });
       this.sealHits.push({ ...r, b });
     }
     // булавки двора: правитель и наследник не при войске

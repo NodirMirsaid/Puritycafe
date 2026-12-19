@@ -127,7 +127,9 @@ async function setup(r, fresh) {
   // localStorage больше не отсылается при загрузке: она меняла бы правила чужого сохранения
   if (S.ui && S.ui.cardBattles && !WAR.fx) { delete S.ui.cardBattles; try { localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); } catch (e) { /* */ } }
   const mine = r.state.map.counties.filter((c) => c.domain).map((c) => c.id);
-  S.map.fit(mine.length ? mine : r.state.map.counties.filter((c) => c.mine).map((c) => c.id));
+  // П1: на старте видно и своё, и Великое войско (если о нём знают не только по слухам) — оба ниже HUD и ленты
+  const host = S.st && S.st.war ? S.st.war.armies.find((a) => a.host && a.vis !== 'rumor' && a.rel === 'threat') : null;
+  S.map.fit([...(mine.length ? mine : r.state.map.counties.filter((c) => c.mine).map((c) => c.id)), ...(host && host.loc ? [host.loc] : [])]);
   if (WAR.fx) { const sc = WAR.fx.scenes[WAR.scene]; if (sc && sc.focus) setTimeout(() => S.map.focusId(sc.focus, { ppk: 3.2, ms: 0 }), 50); }
   setRunning(false);
   await bootRp();
@@ -575,7 +577,7 @@ async function raisedRu() {
   return 'Знамёна созваны: ' + (p.daysMin === p.daysMax ? 'все подойдут через ' + p.daysMin + ' дн.' : 'первые подойдут через ' + p.daysMin + ' дн., все — через ' + p.daysMax);
 }
 
-// Автоигра для долгой проверки: решение по умолчанию (Весть), бой — воеводе, остальное — «Дальше».
+// Автоигра для долгой проверки: решение по умолчанию (Весть), бой — полководцу, остальное — «Дальше».
 S.resolveNow = () => { S.waitShot = null; return autoResolve(S.winCur); };
 async function autoResolve(e) {
   if (!S.winOpen || S.winCur !== e || (S.st && S.st.gameOver)) return;
@@ -854,10 +856,10 @@ export const ACT = {
     if (await submit({ kind: 'marry', a: d.a, b: d.b }, 'Сваты отправлены')) refreshSheet();
   },
   async card(d) {
-    const ok = await submit({ kind: 'battle_card', battle: Number(d.battle), phase: Number(d.phase), card: d.card }, d.card === 'auto' ? 'Бой доверен воеводе' : 'Карта сыграна');
+    const ok = await submit({ kind: 'battle_card', battle: Number(d.battle), phase: Number(d.phase), card: d.card }, d.card === 'auto' ? 'Бой доверен полководцу' : 'Карта сыграна');
     if (ok) closeWindow();
   },
-  async autobattle(d) { await submit({ kind: 'set_auto_battle', on: d.on === '1' }, d.on === '1' ? 'Битвы ведёт воевода' : 'Битвы — по вашему слову'); refreshSheet(); },
+  async autobattle(d) { await submit({ kind: 'set_auto_battle', on: d.on === '1' }, d.on === '1' ? 'Битвы ведёт полководец' : 'Битвы — по вашему слову'); refreshSheet(); },
   async choose(d) { const ok = await submit({ kind: 'choose_event_option', instance: Number(d.instance), option: Number(d.option) }, 'Решение записано'); if (ok) { (S.answered = S.answered || new Set()).add(Number(d.instance)); closeWindow(); } },
   async auto(d) {
     if (d.k === 'resume') { S.ui.resume = d.m; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); refreshSheet(); return; }

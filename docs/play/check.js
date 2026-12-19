@@ -136,13 +136,14 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       await p.waitForTimeout(500);
     };
     // центр видимой полосы карты (между лентой и поясом/карточкой) — «Я» и ‖⚔‖ ставят цель туда
-    const centred = (id) => e2((id) => { const h = MK.map.armyHits.find((x) => x.id === id); if (!h) return null; const mid = (MK.map.inset.top + MK.map.h - MK.map.inset.bottom) / 2; return { dx: Math.round(h.fx - MK.map.w / 2), dy: Math.round(h.fy - mid) }; }, id);
+    const centred = (id) => e2((id) => { const h = MK.map.armyHits.find((x) => x.id === id); if (!h) return null; const mid = (MK.map.inset.top + MK.map.h - MK.map.inset.bottom) / 2; return { dx: Math.round(h.fx - MK.map.w / 2), dy: Math.round(h.fy - mid), inBand: h.y >= MK.map.inset.top && h.y + h.h <= MK.map.h - MK.map.inset.bottom }; }, id);
     // П1: где я и где Ивар
     await boot('start');
     const p1 = await e2(() => {
       const w = MK.st.war; const me = w.armies.find((a) => a.rel === 'mine' && a.lead && a.lead.ruler); const iv = w.armies.find((a) => a.host);
       const hit = (a) => a && MK.map.armyHits.find((h) => h.id === a.id);
-      return { me: !!me && me.loc === 'cty.winchester', ivar: !!iv && iv.rel === 'threat' && /Ивар/.test(iv.label) && iv.loc === 'cty.york' && iv.vis !== 'rumor', meHit: hit(me), size: !!hit(me) && hit(me).w >= 40 && hit(me).h >= 60, font: !!hit(me) && hit(me).plateFont >= 12, ivId: iv && iv.id, meId: me && me.id };
+      const band = (h) => !!h && h.y >= MK.map.inset.top && h.y + h.h <= MK.map.h - MK.map.inset.bottom; // стяг не под HUD и лентой
+      return { meSeen: band(hit(me)), ivarSeen: band(hit(iv)), me: !!me && me.loc === 'cty.winchester', ivar: !!iv && iv.rel === 'threat' && /Ивар/.test(iv.label) && iv.loc === 'cty.york' && iv.vis !== 'rumor', meHit: hit(me), size: !!hit(me) && hit(me).w >= 40 && hit(me).h >= 60, font: !!hit(me) && hit(me).plateFont >= 12, ivId: iv && iv.id, meId: me && me.id };
     });
     await wshot('start');
     await p.click('[data-act=war-foe]'); await p.waitForTimeout(900);
@@ -150,9 +151,10 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     await wshot('enemy');
     await p.click('[data-act=war-me]'); await p.waitForTimeout(900);
     const cMe = await centred(p1.meId);
-    const near = (c) => !!c && Math.abs(c.dx) <= 60 && Math.abs(c.dy) <= 90;
+    // в середине видимой полосы или (у края карты камера не уходит в пустоту) целиком в ней
+    const near = (c) => !!c && Math.abs(c.dx) <= 60 && (Math.abs(c.dy) <= 90 || c.inBand);
     log('П1', JSON.stringify({ ...p1, cFoe, cMe }));
-    act('war_p1_where', p1.me && p1.ivar && p1.size && p1.font && near(cFoe) && near(cMe));
+    act('war_p1_where', p1.me && p1.ivar && p1.size && p1.font && p1.meSeen && p1.ivarSeen && near(cFoe) && near(cMe));
     // П2: три войска в одном графстве — три зоны касания без перекрытия; печать битвы видна
     await boot('reading');
     await wshot('battle-map');
@@ -228,7 +230,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       if (i === 0) await wshot('round-result');
       await p.click('#window [data-tb=next]'); await p.waitForTimeout(900);
     }
-    const rep = await e2(() => (MK.winOpen && document.querySelector('#window').dataset.kind === 'battle_report' ? { days: /Битва шла \d+ дн/.test(document.querySelector('#window').textContent), fates: document.querySelectorAll('#window .fate').length, dice: document.querySelectorAll('#window .fate .d20').length } : null));
+    const rep = await e2(() => (MK.winOpen && document.querySelector('#window').dataset.kind === 'battle_report' ? { days: /Битва шла \d+ (дн|день)/.test(document.querySelector('#window').textContent), fates: document.querySelectorAll('#window .fate').length, dice: document.querySelectorAll('#window .fate .d20').length } : null));
     await wshot('report');
     log('П4', JSON.stringify({ hand, rounds, dice, chips, rep }));
     act('war_p4_table', hand.cards === 3 && hand.base === 1 && rounds >= 1 && dice >= rounds * 2 && chips > 0 && !!rep && rep.days);
