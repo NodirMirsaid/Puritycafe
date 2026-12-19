@@ -103,6 +103,21 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       if (await ev(() => !!MK.sheet && !MK.winOpen)) await closeSheet();
     }
   }
+  // Остановить часы, как это делает игрок кнопкой «Пауза» (она снимает и «пустить часы после окна»), и дождаться, пока
+  // ход в работнике и окна сойдут. Голый setRunning(false) не держит: окно, которое автоигра уже закрывает (Весть-разговор
+  // уходит с задержкой), по «После окна» снова пускает часы, и турбо-ход в 120 дней идёт, пока проверка сохраняет и
+  // загружает — хеш на экране тогда от другого дня, чем сохранение.
+  async function stopClock() {
+    let calm = 0;
+    for (let k = 0; k < 80 && calm < 3; k++) {
+      await ev(() => { MK.wasRunning = false; MK.resumeAfter = false; MK.holdAfterWin = false; MK.fork = null; MK.setRunning(false); });
+      await settle();
+      await page.waitForTimeout(250);
+      calm = (await ev(() => !MK.running && !MK.pending && !MK.winOpen && !MK.rpOpen && !MK.fork)) ? calm + 1 : 0;
+    }
+    if (calm < 3) log('часы не встали перед сохранением');
+    return calm >= 3;
+  }
   async function playUntil(cond, maxMs, label, arg2) {
     const t0 = Date.now();
     await ev(() => { MK.setSpeed(5); MK.turbo = true; MK.turboBatch = 10; });
@@ -519,9 +534,8 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await ev(() => MK.host.configure({ year: 'toast' }));
 
   // ── Сохранить → перезагрузить → «Продолжить» (AC-P-30) ──────────────────
-  await ev(() => MK.setRunning(false));
-  await settle();
-  const saved = await ev(async () => { await MK.autosave(true); const s = JSON.parse(localStorage.getItem('mk.play.save.v2')); return { hash: MK.st.hash, date: MK.st.date, saveHash: s.hash }; });
+  await stopClock();
+  const saved = await ev(async () => { await MK.autosave(true); const s = JSON.parse(localStorage.getItem('mk.play.save.v2')); return { hash: MK.st.hash, date: MK.st.date, saveHash: s.hash, saveDate: s.date }; });
   await page.reload();
   await page.waitForSelector('#btn-continue:not([hidden])', { timeout: 180000 });
   await page.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 });
@@ -531,7 +545,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await page.waitForTimeout(1500);
   const loaded = await ev(() => ({ hash: MK.st.hash, date: MK.st.date, ok: MK.loadHashOk }));
   results.save = { saved, loaded };
-  act('save_continue', loaded.ok && loaded.hash === saved.hash && loaded.date === saved.date);
+  act('save_continue', loaded.ok && saved.saveHash === saved.hash && loaded.hash === saved.hash && loaded.date === saved.date);
   await shot('s1-after-continue');
   await settle();
 
@@ -601,7 +615,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   }
   const end = await ev(() => ({ date: MK.st.date, gameOver: MK.st.gameOver, stats: MK.stats, kinds: MK.winKinds, errors: MK.errors }));
   results.long = { from: startYear, end, marks, sec: Math.round((Date.now() - t0) / 1000) };
-  await ev(() => MK.setRunning(false));
+  const stopped = await stopClock();
   await shot('long-end');
   const years = Number(end.date.slice(0, 4)) - startYear;
   results.long.weddings = weddings;
@@ -609,8 +623,18 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   act('long_run_200y', years >= MIN_YEARS);
   act('succession', !!(end.kinds && end.kinds.death));
   // сохранение долгой партии тоже продолжается с тем же хешем
-  const longSave = await ev(async () => { await MK.autosave(true); const r = await MK.host.load('bi-867', localStorage.getItem('mk.play.save.v2')); return { ok: r.hashMatches, hash: r.state.hash, before: MK.st.hash }; });
-  act('long_save_continue', longSave.ok && longSave.hash === longSave.before);
+  // (сохраняется тот мир, что на экране: хеш и день сохранения — те же, что у MK.st, и загрузка приходит к ним же)
+  const longSave = await ev(async () => {
+    const before = { hash: MK.st.hash, date: MK.st.date };
+    await MK.autosave(true);
+    const text = localStorage.getItem('mk.play.save.v2');
+    const meta = JSON.parse(text);
+    const r = await MK.host.load('bi-867', text);
+    return { ok: r.hashMatches, hash: r.state.hash, date: r.state.date, before, saveHash: meta.hash, saveDate: meta.date, still: !MK.running && !MK.pending };
+  });
+  results.longSave = { ...longSave, stopped };
+  if (!(longSave.ok && longSave.saveHash === longSave.before.hash && longSave.hash === longSave.before.hash)) log('долгое сохранение:', JSON.stringify(results.longSave));
+  act('long_save_continue', stopped && longSave.ok && longSave.saveHash === longSave.before.hash && longSave.saveDate === longSave.before.date && longSave.hash === longSave.before.hash && longSave.date === longSave.before.date);
 
   results.windowsAll = end.kinds;
   fs.writeFileSync(path.join(SHOTS, 'check-result.json'), JSON.stringify(results, null, 2));
