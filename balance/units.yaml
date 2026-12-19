@@ -134,8 +134,8 @@ kinds:
     serve_days: 0
     traits: shield_wall|bodyguard|horse_march|armor
     grants: royal_banner|lid_charge        # 19 §7: «Королевский стяг» — если вожак дружины правитель
-    source: "ASC 878: «и 40 человек его дружины»"
-    rel: A
+    source: "ASC 878: брат Ивара и Хальфдана пал в Девоне и с ним 840 человек его войска (A); доля дружины — [оценка], модель heorðwerod"
+    rel: A/B
   - id: u.crew
     name_ru: "Корабельная дружина"
     class: spearmen
