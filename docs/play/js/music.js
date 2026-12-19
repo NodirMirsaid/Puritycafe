@@ -52,10 +52,17 @@ class Director {
   }
 
   // ── Запуск звука по касанию ──
+  wanted() { return !!(this.prefs.music || this.prefs.sfx || this.aud); }
   unlock() {
     if (this.failed) return false;
-    if (this.ctx) { if (this.ctx.state === 'suspended' && !document.hidden) { this.ctx.resume().catch(() => {}); this.blip(); } return true; }
-    if (!this.prefs.music && !this.prefs.sfx && !this.aud) return false;
+    if (this.ctx) {
+      // 'suspended' — наша пауза или автозапуск; 'interrupted' (iOS: звонок, Siri, другое приложение) — то же самое:
+      // возобновить можно только из касания, поэтому слушатель касаний живёт всю сессию (initMusic)
+      const st = this.ctx.state;
+      if (st !== 'running' && st !== 'closed' && !document.hidden && this.wanted()) { this.ctx.resume().catch(() => {}); this.blip(); }
+      return true;
+    }
+    if (!this.wanted()) return false;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) throw new Error('нет Web Audio');
@@ -66,6 +73,7 @@ class Director {
       this.blip();
       this.next = this.ctx.currentTime + 2.5; // первая пьеса — после короткой тишины
       this.timer = setInterval(() => this.tick(), 250);
+      this.ctx.onstatechange = () => { this.note('контекст: ' + this.ctx.state); this.paintNow(); };
       this.note('звук включён (' + this.ctx.sampleRate + ' Гц)');
       return true;
     } catch (e) {
@@ -81,6 +89,13 @@ class Director {
     if (!this.eng) return;
     const v = Math.pow(Math.max(0, Math.min(1, this.prefs.vol)), 1.6);
     this.eng.setLevels(this.prefs.music || this.aud ? v : 0, this.prefs.sfx || this.aud ? v * 0.9 : 0);
+  }
+  // оба переключателя выключены и ничего не слушаем — контекст на паузу (батарея, 10 §10.5); включение — снова касанием
+  syncSuspend() {
+    clearTimeout(this.suspT);
+    if (!this.ctx || this.wanted()) return;
+    // после хвоста затухания (1 с у музыки, 0,8 с у прослушивания), если за это время звук не включили снова
+    this.suspT = setTimeout(() => { if (this.ctx && !this.wanted() && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); this.paintNow(); }, 1200);
   }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.prefs)); } catch (e) { /* приватный режим */ } }
 
@@ -216,11 +231,13 @@ class Director {
     this.aud = null;
     this.applyLevels();
     if (this.ctx) this.next = this.ctx.currentTime + 3;
+    this.syncSuspend();
   }
 
   // ── Дирижёр: раз в 250 мс — расставить ноты и решить, что звучит ──
   tick() {
-    if (!this.eng || this.ctx.state !== 'running') return;
+    if (!this.eng) return;
+    if (this.ctx.state !== 'running') { this.paintNow(); return; } // строка «Звучит…» честна и на паузе
     try { this.eng.pump(); this.direct(); } catch (e) { this.note('ошибка: ' + e.message); }
     this.paintNow();
   }
@@ -268,6 +285,8 @@ class Director {
   nowLine() {
     if (this.failed) return 'Звук недоступен в этом браузере — игра идёт без него.';
     if (!this.ctx) return this.prefs.music || this.prefs.sfx ? 'Звук включится после первого касания.' : 'Музыка и звуки выключены.';
+    if (!this.wanted()) return 'Музыка и звуки выключены.';
+    if (this.ctx.state !== 'running') return 'Звук на паузе — коснитесь экрана, чтобы он продолжился.';
     const T = TRADITIONS[this.aud ? this.aud.trad : this.trad];
     if (this.aud) return 'Слушаете: ' + T.ru + ' традиция — ' + (this.aud.title || 'знаки') + '. Потом — снова музыка партии.';
     if (this.moment) return 'Звучит: ' + this.moment.title + '.';
@@ -339,14 +358,16 @@ export function initMusic({ S, ACT, refreshSheet }) {
       director: D,
     };
     S.music = api;
-    // касание — разрешение на звук; первое же касание «Начать правление» / «Продолжить летопись» его даёт
-    // слушатели снимаются, только когда контекст действительно пошёл (iOS разрешает звук лишь на touchend/click)
-    const gesture = () => { D.unlock(); if (D.ctx && D.ctx.state === 'running') for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) document.removeEventListener(ev, gesture, true); };
-    for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) document.addEventListener(ev, gesture, true);
+    // касание — разрешение на звук; первое же касание «Начать правление» / «Продолжить летопись» его даёт.
+    // Слушатель не снимается: iOS переводит контекст в 'interrupted'/'suspended' (звонок, блокировка, другое приложение),
+    // и вернуть звук можно только из касания (touchend/click/keydown). Когда звук идёт, обработчик — одна проверка.
+    const gesture = () => { if (!D.ctx || D.ctx.state !== 'running') D.unlock(); };
+    for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) document.addEventListener(ev, gesture, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => {
       if (!D.ctx) return;
       if (document.hidden) D.ctx.suspend().catch(() => {});
-      else if (D.prefs.music || D.prefs.sfx) D.ctx.resume().catch(() => {});
+      else if (D.wanted()) D.ctx.resume().catch(() => {}); // где без касания нельзя — вернёт первое касание
+      D.paintNow();
     });
     // приказы: печать при «принято», стук при отказе; решение Вести — каденция
     if (S.host && S.host.submit) {
@@ -374,6 +395,7 @@ export function initMusic({ S, ACT, refreshSheet }) {
         D.applyLevels();
         if (d.k === 'music' && !D.prefs.music && D.cur) { D.eng.stop(D.cur.h, 1); D.cur = null; }
         if (d.k === 'music' && D.prefs.music && D.ctx) D.next = D.ctx.currentTime + 1;
+        D.syncSuspend();
         redraw();
       },
       'music-try'(d) { D.lastTried = d.trad; D.audition(d.trad, d.what); redraw(); },
