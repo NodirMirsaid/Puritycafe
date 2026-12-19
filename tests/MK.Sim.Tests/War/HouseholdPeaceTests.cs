@@ -40,6 +40,20 @@ public class HouseholdPeaceTests
         Assert.True(!w.Wars.IsAtWar(king) ? HasCourt(w, king) : true, "the court of Æthelred left the map in peace");
     }
 
+    [Fact]
+    public void CommanderCandidates_NoQueenOrLadyOfTheCourt()
+    {
+        LoadedWorld lw = WorldLoaderTests.LoadBi867(42);
+        var sim = new Simulation(lw.World, TestPaths.Balance, new LifeSettings(TestPaths.Demography, new LifeOptions { Mode = HistoryMode.Chronicle }, lw.Life));
+        World w = sim.World;
+        CharacterId king = HostLeaderTests.Ch(w, "ch.aethelred_i");
+        var list = new System.Collections.Generic.List<CharacterId>();
+        Mobilization.CommanderCandidates(w, TestPaths.Balance.War!, king, list);
+        Assert.NotEmpty(list);
+        Assert.DoesNotContain(HostLeaderTests.Ch(w, "ch.wulfthryth"), list);
+        Assert.All(list, c => Assert.True(!w.Characters.Get(c).IsFemale || c == king));
+    }
+
     private static int Households(World w)
     {
         int n = 0;

@@ -446,7 +446,9 @@ namespace MK.Sim.War
             {
                 ref CharacterRow c = ref world.Characters.Get(id);
                 bool ofRealm = id == ruler || c.Court == ruler || c.Liege == ruler;
-                if (ofRealm && WarQueries.IsFitForWar(world, id, rules.CommanderMinAge) && !IsCommanding(world, id) && !WarExt.IsGoneFromHost(world, rules.Attacks, id))
+                // A queen or a lady of the court does not lead the fyrd (ASC 867–899); a woman ruler leads her own (Æthelflæd).
+                bool mayLead = !c.IsFemale || id == ruler;
+                if (ofRealm && mayLead && WarQueries.IsFitForWar(world, id, rules.CommanderMinAge) && !IsCommanding(world, id) && !WarExt.IsGoneFromHost(world, rules.Attacks, id))
                 {
                     into.Add(id);
                 }
