@@ -30,6 +30,24 @@ namespace MK.Sim.Roleplay
     /// </summary>
     public static class CourtEventDirector
     {
+        /// <summary>[ИГРА] Least days between two court «Вести» of a reign at peace after its first two years.</summary>
+        public const int MinGap = 180;
+
+        /// <summary>[ИГРА] Days by which the gate opens for sure (peace, after the first two years).</summary>
+        public const int TargetGap = 330;
+
+        /// <summary>[ИГРА] Least days in the first two years of a reign (the new ruler meets his court).</summary>
+        public const int MinGapEarly = 150;
+
+        /// <summary>[ИГРА] Days by which the gate opens for sure in the first two years.</summary>
+        public const int TargetGapEarly = 270;
+
+        /// <summary>[ИГРА] Least days while war is at the gates.</summary>
+        public const int MinGapWar = 240;
+
+        /// <summary>[ИГРА] Days by which the gate opens for sure while war is at the gates.</summary>
+        public const int TargetGapWar = 450;
+
         /// <summary>R8 monthly.</summary>
         public static void Monthly(World w, MK.Sim.Balance.BalanceTables balance)
         {
@@ -45,21 +63,20 @@ namespace MK.Sim.Roleplay
             GameDate last = dir.LastCourtEvent.Days == 0 ? w.Roleplay.Reign.Start : dir.LastCourtEvent;
             int gap = w.Date - last;
             bool early = w.Date - w.Roleplay.Reign.Start < 730;
-            int min = war ? 150 : early ? 60 : 120;
-            int target = war ? 300 : early ? 120 : 210;
+            // [ИГРА] The pace review (docs/dev/event-pace.md, «играть не успеваешь») lengthened all three gaps
+            // (was min 150 / 60 / 120 and target 300 / 120 / 210 days: war / first two years of a reign / later).
+            int min = war ? MinGapWar : early ? MinGapEarly : MinGap;
+            int target = war ? TargetGapWar : early ? TargetGapEarly : TargetGap;
             if (gap < min)
             {
                 return;
             }
 
-            // An open court «Весть» waits for its answer first.
-            foreach (EventInstance a in w.Events.Active)
+            // Any open «Весть» of the ruler waits for its answer first, a historical one is heard alone and a system one
+            // keeps its distance (EventEngine.QuietForNonHistorical); the days of waiting are not silence (AC-RP-06).
+            if (!EventEngine.QuietForNonHistorical(w, ruler, w.Date))
             {
-                EventDef? ad = w.EventCatalog.Find(a.Def);
-                if (ad != null && ad.DefKind == EventDefKind.Court && a.Owner == ruler)
-                {
-                    return;
-                }
+                return;
             }
 
             // AC-RP-06 counts the months where the gap reached its minimum; a gate roll that waits is not silence.

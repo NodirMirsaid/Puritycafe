@@ -46,6 +46,20 @@ public class SaveCompatTests
     }
 
     [Fact]
+    public void V2Save_IsOfTheOldPace_AndSaysSoHonestly()
+    {
+        // A save of version 2 (the war of cards, the old pace of «Вести») replays by the quieter rules of version 3.
+        Session s = SessionTests.NewGame();
+        SessionTests.AdvanceThrough(s, 3);
+        string v2 = s.Save().Replace("\"version\":" + Session.SaveVersion, "\"version\":2");
+        Session loaded = Load(v2, out _);
+        Assert.True(loaded.LoadedOldRules);
+        Assert.Equal(Session.OldPaceWarning, loaded.LoadedOldRulesWarning);
+        Assert.Equal(Session.OldRulesWarning, Load(V1Save, out _).LoadedOldRulesWarning);
+        Assert.Equal(string.Empty, Load(s.Save(), out _).LoadedOldRulesWarning);
+    }
+
+    [Fact]
     public void SaveWithoutLayout_IsOld()
     {
         string v1 = Regex.Replace(V1Save, ",\"hashLayout\":\\d+", string.Empty);

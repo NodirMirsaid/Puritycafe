@@ -23,12 +23,12 @@ namespace MK.Play
             { "offer", "pause" },          // АП8
             { "built", "toast" },          // АП10
             { "raid_rumor", "toast" },     // АП13 «Слух»
-            { "ruler_ill", "pause" },
+            { "ruler_ill", "toast" },     // темп (docs/dev/event-pace.md): болезнь — весть сверху и знак, решения не ждёт
             { "death", "pause" },          // АП4
             { "battle", "pause" },         // АП6
             { "battle_report", "pause" },  // 19 §10.7: итог боя на костях — свиток итога
             { "battle_round", "pause" },   // 19 §10.7: открылся несыгранный круг, стол закрыт
-            { "peace", "pause" },          // АП8 (мир заключён)
+            { "peace", "toast" },          // АП8 (мир заключён); темп: итог — весть и Летопись, решения не ждёт
             { "siege_fork", "pause" },     // АП9
             { "birth", "toast" },          // АП11
             { "supply_red", "pause" },     // АП12

@@ -74,7 +74,7 @@ namespace MK.Web
                 Unpack(bundleJson);
                 _session = Session.Load(ContentRoot, BalanceRoot, saveJson, out bool ok);
                 // 19 §11.2: a save of the old war rules is replayed by the new ones; the shell shows the honest notice.
-                string old = _session.LoadedOldRules ? ",\"oldRules\":true,\"warning\":\"" + Session.OldRulesWarning + "\"" : ",\"oldRules\":false";
+                string old = _session.LoadedOldRules ? ",\"oldRules\":true,\"warning\":\"" + _session.LoadedOldRulesWarning + "\"" : ",\"oldRules\":false";
                 return "{\"ok\":true,\"hashMatches\":" + (ok ? "true" : "false") + old + ",\"static\":" + _session.Query("static", "{}") + ",\"state\":" + _session.State() + "}";
             }
             catch (Exception ex)
