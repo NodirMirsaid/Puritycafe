@@ -327,3 +327,24 @@ body.has-overlay #toasts { top: calc(8px + env(safe-area-inset-top)); }
 .seg__b.seg__b--pause { background: var(--accent-primary); color: var(--on-primary); }
 .seg__b.seg__b--toast { background: #6f5a2a; color: #fbf3df; }
 .seg__b.seg__b--off { background: transparent; color: var(--ink-2, #5a4a33); box-shadow: inset 0 0 0 1px rgba(90, 74, 51, .45); }
+
+/* ── «Сохранения»: три слота и автосохранение (лист снизу; со старта — поверх фронтисписа) ── */
+.saves-wrap { position: fixed; inset: 0; z-index: 14; background: rgba(43,33,24,.42); display: flex; flex-direction: column; justify-content: flex-end; }
+.saves { max-height: 86%; overflow-y: auto; border-radius: 6px 6px 0 0; padding: 14px 12px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px rgba(20,14,8,.45), inset 0 0 0 1px var(--pigment-gold-shadow); animation: sheetin .22s ease-out; }
+.saves__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.saves__head .mk-btn--icon { min-width: 44px; min-height: 44px; }
+.saves__title { margin: 0; font: 700 20px/26px var(--font-display); color: var(--rubric); }
+.saves__sub { margin: 2px 0 0; font: 500 12px/16px var(--font-ui); color: var(--ink-muted); }
+.saves__list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.saves__row { display: grid; grid-template-columns: 34px 1fr; gap: 4px 10px; padding: 10px; border-radius: 4px; background: rgba(255,250,238,.55); box-shadow: inset 0 0 0 1px rgba(138,98,32,.35); }
+.saves__row--auto { background: rgba(138,98,32,.08); }
+.saves__n { grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-primary); color: #FBF5E6; font: 700 17px/1 var(--font-display); }
+.saves__row--auto .saves__n { background: #6E5A44; }
+.saves__info { display: flex; flex-direction: column; min-width: 0; }
+.saves__k { font: 600 12px/16px var(--font-ui); color: var(--ink-muted); text-transform: none; }
+.saves__info b { font: 700 16px/20px var(--font-display); color: var(--ink); }
+.saves__info small { font: 500 12px/16px var(--font-ui); color: var(--ink-muted); }
+.saves__empty { color: var(--ink-muted) !important; font-style: italic; }
+.saves__acts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.saves__acts .mk-btn { min-height: 44px; flex: 1 1 auto; min-width: 0; padding: 6px 10px; }
+.saves__acts .mk-btn--tertiary { flex: 0 0 auto; }

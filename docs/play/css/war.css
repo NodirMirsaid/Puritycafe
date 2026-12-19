@@ -325,3 +325,62 @@ body.has-overlay.is-strip #toasts { top: auto; bottom: calc(88px + env(safe-area
 .rt__nf { display: inline-flex; align-items: center; gap: 3px; }
 .rt__nf svg { width: 28px; height: 28px; border-radius: 50%; display: block; }
 .rt__nf small { font: 500 12px/1.1 var(--font-ui); }
+
+/* ── Кто есть кто (жалоба владельца: цвета отношений, война своя и чужая, туман) ──────────────── */
+/* фишки ленты — фон цветом отношения, не только кайма; форма значка (mban) — второй признак */
+.wchip--mine { background: #DCE5F3; border-color: rgba(46, 95, 168, .55); }
+.wchip--ally { background: #DCEEDF; border-color: rgba(47, 125, 79, .55); }
+.wchip--enemy { background: #F5D9D2; border-color: rgba(163, 32, 27, .6); }
+.wchip--threat { background: #F7E0CB; border-color: rgba(200, 86, 30, .6); }
+.wchip--neutral { background: #E6DED0; }
+/* строка войн под HUD: наша — алая, чужая — тише, бурая и с пунктиром (не алая) */
+.warbar { display: flex; align-items: center; gap: 6px; padding: 4px 8px 2px; overflow-x: auto; scrollbar-width: none; pointer-events: none; }
+.warbar > * { pointer-events: auto; } /* между пилюлями карта по-прежнему двигается пальцем */
+.warbar::-webkit-scrollbar { display: none; }
+.warbar .warstrip__tag { margin: 0; flex: none; }
+.warbar--over { background: linear-gradient(#2B2118, #2B2118); padding: 6px 8px 4px; pointer-events: auto; }
+.wpill { flex: 0 1 auto; min-width: 0; max-width: 100%; height: 30px; padding: 0 10px 0 8px; border-radius: 15px; display: inline-flex; align-items: center; gap: 6px; position: relative;
+  font: 500 12px/1 var(--font-ui); white-space: nowrap; box-shadow: 0 1px 3px rgba(20, 14, 8, .3); cursor: pointer; }
+.wpill::after { content: ''; position: absolute; left: -2px; right: -2px; top: -7px; bottom: -7px; } /* касание 44 px при тонкой пилюле */
+.wpill span { overflow: hidden; text-overflow: ellipsis; }
+.wpill b { font-weight: 700; }
+.wpill .wsw { flex: none; }
+.wpill--mine { background: #A3201B; color: #FBF5E6; border: 1px solid #5A0F0B; flex: 0 1 auto; }
+.wpill--others { flex: 0 1 auto; min-width: 116px; }
+.wpill--mine + .wpill--others { flex: none; min-width: 0; }
+.wpill--others { background: rgba(236, 226, 208, .96); color: #4A3A2A; border: 1px dashed #6E5A44; }
+/* всплывающий лист под лентой: войны, «Кто есть кто» */
+.mkpop { position: absolute; z-index: 12; left: 8px; right: 8px; top: calc(var(--strip-b, 184px) + 6px); max-height: calc(100% - var(--strip-b, 184px) - 120px); overflow-y: auto;
+  padding: 12px 12px 10px; border-radius: 6px; box-shadow: 0 8px 22px rgba(43, 33, 24, .45), inset 0 0 0 1px var(--pigment-gold-shadow); }
+.mkpop__x { position: absolute; top: 2px; right: 2px; min-width: 44px; min-height: 44px; }
+.mkpop__h { margin: 2px 44px 6px 0; font: 600 17px/22px var(--font-display); color: var(--rubric); }
+.mkpop__note { margin: 4px 0 8px; font: 500 12px/16px var(--font-ui); color: var(--ink-muted); }
+.wrows, .lg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wrow { padding: 8px; border-radius: 4px; background: rgba(255, 250, 238, .6); border-left: 4px solid #6E5A44; }
+.wrow--mine { border-left-color: #A3201B; }
+.wrow--others { border-left-style: dashed; }
+.wrow__t { display: flex; gap: 8px; align-items: flex-start; }
+.wrow__t b { font: 700 14px/18px var(--font-ui); color: var(--ink); }
+.wrow__t small { display: block; font: 500 12px/16px var(--font-ui); color: var(--ink-muted); }
+.wrow__not { color: #6E5A44 !important; font-weight: 700 !important; }
+.wrow__acts { display: flex; gap: 8px; margin-top: 6px; justify-content: flex-end; }
+.wrow__acts .mk-btn { min-height: 44px; }
+.lg { margin-bottom: 10px; }
+.lg__row { display: flex; align-items: center; gap: 8px; font: 500 12px/16px var(--font-ui); color: var(--ink); }
+.lg__row b { font-weight: 700; }
+.lg__row small { color: var(--ink-muted); font-size: 12px; }
+.lg__sw { flex: none; width: 22px; height: 14px; border-radius: 2px; background: #EFE3C8; box-shadow: inset 0 0 0 1px rgba(59, 42, 28, .3); }
+.lg__sw--mine { box-shadow: inset 0 0 0 3px #2E5FA8; }
+.lg__sw--ally { box-shadow: inset 0 0 0 3px #2F7D4F; }
+.lg__sw--enemy { background: #F1D3CB; box-shadow: inset 0 0 0 3px #B8261B; }
+.lg__sw--threat { background: repeating-linear-gradient(90deg, #C8561E 0 5px, transparent 5px 8px) top / 100% 3px no-repeat, repeating-linear-gradient(90deg, #C8561E 0 5px, transparent 5px 8px) bottom / 100% 3px no-repeat, #EFE3C8; }
+.lg__hatch { flex: none; width: 26px; height: 18px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(59, 42, 28, .3); }
+.lg__hatch--mine { background: repeating-linear-gradient(-45deg, rgba(184, 38, 27, .55) 0 1.6px, #EFE3C8 1.6px 7px); }
+.lg__hatch--others { background: repeating-linear-gradient(-45deg, rgba(110, 90, 68, .5) 0 1.3px, #EFE3C8 1.3px 9px); }
+.lg__fog { flex: none; width: 26px; height: 18px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(59, 42, 28, .3); }
+.lg__fog--heard { background: rgba(236, 224, 196, .9); opacity: .8; }
+.lg__fog--unknown { background: repeating-linear-gradient(-45deg, rgba(110, 104, 96, .35) 0 0.8px, #EADDC0 0.8px 7px); }
+/* кнопки у карты: «Кто есть кто» и «Сохранения» — над кнопкой «своя держава», по 44 px */
+.fitbtn--legend { bottom: calc(196px + 52px + env(safe-area-inset-bottom)); }
+.fitbtn--save { bottom: calc(196px + 104px + env(safe-area-inset-bottom)); }
+.fitbtn .mban { width: 24px; height: 24px; }
