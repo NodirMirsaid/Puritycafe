@@ -297,6 +297,11 @@ namespace MK.Sim.War
             return true;
         }
 
+        // 19 §4.6 «окно цели» for raids: in the Chronicle the men of the host's house do not raid the spared realm before its
+        // day (ASC: the host first comes into Wessex at Reading, late in 870) — a county held under it is no raid target.
+        private bool HostSpares(World world, CharacterId raider, CharacterId holder)
+            => world.Wars.ChronicleMode && HostActive(world) && IsHostHouse(world, raider) && Spared(world, raider, WarQueries.TopLiege(world, holder));
+
         // The realm of the spared title (Wessex: the holder of kgd.wessex, at the top of its realm).
         private bool IsSpareRealm(World world, CharacterId realm)
         {

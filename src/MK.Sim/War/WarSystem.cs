@@ -78,7 +78,7 @@ namespace MK.Sim.War
                 Ext(world).Daily(world);
             }
 
-            if (_rules.Attacks.HostLeaders.Count > 0 && world.Wars.Ext.Attack.Host.Formed)
+            if (_rules.Attacks.HostLeaders.Count > 0)
             {
                 Ext(world).HostSchedule(world);
             }
@@ -88,15 +88,6 @@ namespace MK.Sim.War
                 Musters(world, _rules);
                 RunAi(world);
                 March(world);
-                if (_rules.Catalog.Enabled)
-                {
-                    // 19 §4.4: the commander, the nobles and the leaders of the cards that came stand where their army stands.
-                    foreach (ArmyId id in world.Armies)
-                    {
-                        Mobilization.PlacePeople(world, id);
-                    }
-                }
-
                 FightBattles(world);
                 if (world.Wars.Ext.Attack.Battles.Count > 0)
                 {
@@ -174,6 +165,15 @@ namespace MK.Sim.War
 
             Clean(world);
             Ext(world).Clean(world);
+            if (_rules.Catalog.Enabled)
+            {
+                // 19 §4.4: at the end of the day (after marches, battles, retreats and the monthly step) the commander, the
+                // nobles and the leaders of the cards that came stand where their army stands.
+                foreach (ArmyId id in world.Armies)
+                {
+                    Mobilization.PlacePeople(world, id);
+                }
+            }
         }
 
         // Mustered armies become free. 19 §4.5: an army with an order marches once 30 % of the men of its cards have come;

@@ -571,7 +571,8 @@ namespace MK.Sim.War
             {
                 CharacterId h = WarQueries.CountyHolder(world, c);
                 if (h.IsNone || WarQueries.InRealmOf(world, h, raider) || !_pf.Reachable(c) || _pf.Distance(c) > _x.RaidMaxTravelDays
-                    || WarQueries.FortLevel(world, _rules, c) >= _x.RaidImmuneFort || world.Wars.HasTruce(raider, WarQueries.TopLiege(world, h), world.Date))
+                    || WarQueries.FortLevel(world, _rules, c) >= _x.RaidImmuneFort || world.Wars.HasTruce(raider, WarQueries.TopLiege(world, h), world.Date)
+                    || HostSpares(world, raider, h))
                 {
                     continue;
                 }

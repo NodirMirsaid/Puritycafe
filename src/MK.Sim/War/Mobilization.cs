@@ -774,9 +774,10 @@ namespace MK.Sim.War
                 }
 
                 bool isClergy = (c.Flags & CharacterFlags.Clergy) != 0;
-                if (isClergy != clergy || !WarQueries.IsFitForWar(world, id, rules.CommanderMinAge) || IsCommanding(world, id))
+                if (isClergy != clergy || !WarQueries.IsFitForWar(world, id, rules.CommanderMinAge) || IsCommanding(world, id)
+                    || IsNoble(world, id) || LeadsCard(world, id))
                 {
-                    continue;
+                    continue; // 19 §4.4: one man stands with one army — a noble or the leader of a card elsewhere is taken
                 }
 
                 if (c.Martial > bestMartial || (c.Martial == bestMartial && id.Index < best.Index))
@@ -787,6 +788,21 @@ namespace MK.Sim.War
             }
 
             return best;
+        }
+
+        // True when a card of any army is led by the man.
+        private static bool LeadsCard(World world, CharacterId id)
+        {
+            List<ArmyUnitRow> u = world.Wars.Units;
+            for (int i = 0; i < u.Count; i++)
+            {
+                if (u[i].Leader == id)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
