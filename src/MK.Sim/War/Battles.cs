@@ -292,18 +292,177 @@ namespace MK.Sim.War
             BattleSide d = attackerSide == WarSide.Attacker ? def : att;
             WarSide defenderSide = WarQueries.Opposite(attackerSide);
             bool river = RiverCrossing(world, a);
-            Advantages(world, rules, war, county, a, d, defenderSide, river, out int aAdv, out int dAdv);
-            AttackModifiers(world, rules, war, county, a, d, river, ref aAdv, ref dAdv);
-            Fx pa = WarMath.Power(rules, a.Units, d.Units, a.KnightProwess);
-            Fx pd = WarMath.Power(rules, d.Units, a.Units, d.KnightProwess);
-            Fx ratio = WarMath.Ratio(rules, pa, aAdv, pd, dAdv);
-            Fx chance = WarMath.WinChance(ratio);
+            // «Ратный стол» at once (19 §5.1, §6): the same rules, the commanders choose the cards.
+            DiceKey key = DiceKey.InstantOf(world.Seed, war.IsNone ? RaidKey(world, a, d) : war.Packed, county.Packed, world.Date.Days);
+            BattleSetup setup = DiceBuild.Build(world, rules, war, county, a, d, defenderSide, key, -1, river);
+            var record = new DiceRecord();
+            DiceBuild.Header(world, setup, record, world.Date);
+            DiceOutcome o = DiceBattle.ResolveInstant(setup, record);
+            return Resolve(world, balance, rules, war, county, a, d, attackerSide, o, river, deaths);
+        }
 
-            var rng = Rng.For(world.Seed, StreamBattle, war.Packed, county.Packed, (ulong)world.Date.Days);
-            Fx noisy = ratio * (Fx.One + rng.NextFx(-rules.RandomR, rules.RandomR));
-            bool attackerWon = rng.Chance(WarMath.WinChance(noisy));
-            int days = rules.ClashDays + WarMath.MeleeDays(rules, chance) + rules.PursuitDays;
-            return Resolve(world, balance, rules, war, county, a, d, attackerSide, aAdv, dAdv, pa, pd, chance, attackerWon, days, river, ref rng, deaths, Fx.Zero);
+        /// <summary>The war key of a battle outside a war (19 §5.12): the raid index + 1, shifted.</summary>
+        public static ulong RaidKey(World world, BattleSide a, BattleSide d)
+        {
+            if (world is null || a is null || d is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(a));
+            }
+
+            for (int k = 0; k < 2; k++)
+            {
+                BattleSide s = k == 0 ? a : d;
+                for (int i = 0; i < s.Armies.Count; i++)
+                {
+                    int r = world.Wars.Ext.RaidIndex(s.Armies[i]);
+                    if (r >= 0)
+                    {
+                        return (ulong)(r + 1) << 48;
+                    }
+                }
+            }
+
+            return 1UL << 47;
+        }
+
+        /// <summary>
+        /// Applies the outcome of a battle on the table (19 §5.8): the shares of losses by the dice, the fates by the dice
+        /// (the fallen are queued, the captured taken, the wounded hurt; a commander lost leaves his army), the captured
+        /// banner (+50 prestige), «Слава» (+5 prestige per natural 20), then the score, the retreat and the report with
+        /// the record attached. Logs the record (WarLog 37–39) and returns the report.
+        /// </summary>
+        public static BattleReport Resolve(World world, BalanceTables balance, WarRules rules, WarId war, CountyId county, BattleSide a, BattleSide d, WarSide attackerSide, DiceOutcome outcome, bool river, List<CharacterId> deaths)
+        {
+            if (world is null || balance is null || rules is null || a is null || d is null || outcome is null || deaths is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            ConsumeEdges(world, a, d);
+            bool attackerWon = outcome.AttackerWon;
+            BattleSide winner = attackerWon ? a : d;
+            BattleSide loser = attackerWon ? d : a;
+            Fx loserShare = Fx.Clamp(outcome.LoserShare, Fx.Zero, Fx.One);
+            Fx winnerShare = Fx.Min(Fx.Clamp(outcome.WinnerShare, Fx.Zero, Fx.One), Fx.FromRatio(loser.Men, Math.Max(1, winner.Men)));
+            int loserLosses = Casualties(world, rules, loser, loserShare, true);
+            winnerShare = Fx.Min(winnerShare, Fx.FromRatio(loserLosses, Math.Max(1, winner.Men)) * WinnerLossCapOfLoser);
+            int winnerLosses = Casualties(world, rules, winner, winnerShare, true);
+            loserLosses += DestroyRemnants(world, rules, loser, winner.Men - winnerLosses);
+
+            DiceRecord rec = outcome.Record;
+            for (int i = 0; i < rec.Fates.Count; i++)
+            {
+                DiceFateRecord f = rec.Fates[i];
+                if (f.Fate == DiceFate.Ok || !WarQueries.IsLiving(world, f.Who) || deaths.Contains(f.Who))
+                {
+                    continue;
+                }
+
+                BattleSide own = f.Attacker ? a : d;
+                BattleSide foe = f.Attacker ? d : a;
+                if (f.Fate == DiceFate.Dead)
+                {
+                    LeaveCommand(world, own, f.Who);
+                    Queue(deaths, f.Who);
+                    world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.FellInBattle, war, county, f.Who, foe.Lead, Fx.One));
+                }
+                else if (f.Fate == DiceFate.Captured && WarQueries.IsLiving(world, foe.Lead) && (war.IsNone || world.Wars.Wars.Contains(war)))
+                {
+                    LeaveCommand(world, own, f.Who);
+                    Capture(world, rules, war, f.Who, foe.Lead);
+                }
+                else
+                {
+                    Wound(world, f.Who, rules.CommanderWoundHealth);
+                }
+            }
+
+            // The captured banner and «Слава» (19 §5.8, §5.4).
+            if (rec.Banner && WarQueries.IsLiving(world, winner.Lead))
+            {
+                world.EnsureRuler(winner.Lead).Prestige += Fx.FromInt(50);
+            }
+
+            for (int k = 0; k < 2; k++)
+            {
+                BattleSide s = k == 0 ? a : d;
+                int glory = k == 0 ? outcome.GloryA : outcome.GloryD;
+                if (glory > 0 && WarQueries.IsLiving(world, s.Lead))
+                {
+                    world.EnsureRuler(s.Lead).Prestige += Fx.FromInt(5 * glory);
+                }
+            }
+
+            int days = Math.Max(1, outcome.Days);
+            BattleReport report = Conclude(world, balance, rules, war, county, a, d, attackerSide, attackerWon, winnerLosses, loserLosses, outcome.ModA, outcome.ModD, outcome.PowerA, outcome.PowerD, outcome.Chance, days, river);
+            if (rec.End <= rec.Start)
+            {
+                rec.End = world.Date.AddDays(days);
+            }
+
+            AfterMen(world, rec.A);
+            AfterMen(world, rec.D);
+            report.Dice = rec;
+            IReadOnlyList<BattleReport> all = world.Wars.Log.Battles;
+            rec.ReportIndex = all.Count - 1;
+            LogDice(world, rec);
+            return report;
+        }
+
+        // A lost commander or noble leaves his place in the army.
+        private static void LeaveCommand(World world, BattleSide side, CharacterId who)
+        {
+            for (int i = 0; i < side.Armies.Count; i++)
+            {
+                if (!world.Armies.Contains(side.Armies[i]))
+                {
+                    continue;
+                }
+
+                ref ArmyRow a = ref world.Armies.Get(side.Armies[i]);
+                if (a.Commander == who)
+                {
+                    a.Commander = CharacterId.None;
+                }
+
+                for (int k = 0; k < 3; k++)
+                {
+                    if (a.GetNoble(k) == who)
+                    {
+                        a.SetNoble(k, CharacterId.None);
+                    }
+                }
+            }
+        }
+
+        private static void AfterMen(World world, DiceSideRecord side)
+        {
+            for (int i = 0; i < side.Units.Count; i++)
+            {
+                DiceUnitRecord u = side.Units[i];
+                if (u.Id > 0)
+                {
+                    int k = ArmyUnits.IndexOfId(world, u.Id);
+                    u.After = k >= 0 ? world.Wars.Units[k].Men : 0;
+                }
+            }
+        }
+
+        /// <summary>Writes the rounds, the cards and the fates of a battle record into the war journal (19 §11.3).</summary>
+        public static void LogDice(World world, DiceRecord rec)
+        {
+            if (world is null || rec is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rec));
+            }
+
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.DiceCards, rec.War, rec.County, rec.A.Lead, rec.D.Lead, Fx.FromInt(rec.BattleId)));
+            for (int i = 0; i < rec.Rounds.Count; i++)
+            {
+                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.DiceRound, rec.War, rec.County, rec.A.Lead, rec.D.Lead, Fx.FromInt(rec.Rounds[i].N)));
+            }
+
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.DiceFate, rec.War, rec.County, rec.A.Lead, rec.D.Lead, Fx.FromInt(rec.Fates.Count)));
         }
 
         /// <summary>
@@ -492,6 +651,15 @@ namespace MK.Sim.War
             Fates(world, rules, ref rng, winner, true, deaths, war, winner.Lead);
             Fates(world, rules, ref rng, loser, false, deaths, war, winner.Lead);
 
+            return Conclude(world, balance, rules, war, county, a, d, attackerSide, attackerWon, winnerLosses, loserLosses, aAdv, dAdv, pa, pd, chance, days, river);
+        }
+
+        // Score, prestige, busy days, the loser's retreat, the siege, the levy sync, the report.
+        private static BattleReport Conclude(World world, BalanceTables balance, WarRules rules, WarId war, CountyId county, BattleSide a, BattleSide d, WarSide attackerSide, bool attackerWon, int winnerLosses, int loserLosses, int aAdv, int dAdv, Fx pa, Fx pd, Fx chance, int days, bool river)
+        {
+            WarSide defenderSide = WarQueries.Opposite(attackerSide);
+            BattleSide winner = attackerWon ? a : d;
+            BattleSide loser = attackerWon ? d : a;
             // War score and prestige.
             WarSide winnerSide = attackerWon ? attackerSide : defenderSide;
             Fx score = Fx.Zero;

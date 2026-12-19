@@ -446,7 +446,7 @@ namespace MK.Sim.War
             {
                 ref CharacterRow c = ref world.Characters.Get(id);
                 bool ofRealm = id == ruler || c.Court == ruler || c.Liege == ruler;
-                if (ofRealm && WarQueries.IsFitForWar(world, id, rules.CommanderMinAge) && !IsCommanding(world, id))
+                if (ofRealm && WarQueries.IsFitForWar(world, id, rules.CommanderMinAge) && !IsCommanding(world, id) && !WarExt.IsGoneFromHost(world, rules.Attacks, id))
                 {
                     into.Add(id);
                 }

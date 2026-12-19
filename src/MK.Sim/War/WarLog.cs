@@ -114,6 +114,15 @@ namespace MK.Sim.War
 
         /// <summary>A prisoner was ransomed, released or executed by decision (<see cref="WarEvent.Value"/> ransom).</summary>
         PrisonerDecided = 36,
+
+        /// <summary>A round of «Ратный стол» was rolled (19 §11.3; <see cref="WarEvent.Value"/> the round, the record in <see cref="WarLog.Dice"/>).</summary>
+        DiceRound = 37,
+
+        /// <summary>The decks and the hands of a battle (19 §11.3; <see cref="WarEvent.Value"/> the battle id or −1 for an instant battle).</summary>
+        DiceCards = 38,
+
+        /// <summary>Fates and the pursuit of a battle (19 §11.3; <see cref="WarEvent.Value"/> the number of people rolled).</summary>
+        DiceFate = 39,
     }
 
     /// <summary>One war journal entry (07 §5.2.8 «летопись», 05 §14.6 battle card source).</summary>
@@ -218,6 +227,9 @@ namespace MK.Sim.War
 
         /// <summary>The attacker crossed a major river into the battle.</summary>
         public bool RiverCrossing { get; set; }
+
+        /// <summary>The rounds, the dice, the pursuit and the fates of «Ратный стол» (19 §10.4); null for battles of old rules.</summary>
+        public DiceRecord? Dice { get; set; }
     }
 
     /// <summary>
@@ -228,6 +240,7 @@ namespace MK.Sim.War
     {
         private readonly List<WarEvent> _events = new List<WarEvent>();
         private readonly List<BattleReport> _battles = new List<BattleReport>();
+        private readonly Dictionary<int, DiceRecord> _live = new Dictionary<int, DiceRecord>();
 
         /// <summary>Events.</summary>
         public IReadOnlyList<WarEvent> Events => _events;
@@ -237,6 +250,27 @@ namespace MK.Sim.War
 
         /// <summary>Adds an event.</summary>
         public void Add(in WarEvent e) => _events.Add(e);
+
+        /// <summary>
+        /// The record of the phased battle <paramref name="battleId"/> in progress (rounds rolled so far; created on first use).
+        /// Not hashed: after a load it is rebuilt by the replay.
+        /// </summary>
+        public DiceRecord Dice(int battleId)
+        {
+            if (!_live.TryGetValue(battleId, out DiceRecord? r))
+            {
+                r = new DiceRecord { BattleId = battleId };
+                _live[battleId] = r;
+            }
+
+            return r;
+        }
+
+        /// <summary>The record of a phased battle in progress, or null.</summary>
+        public DiceRecord? LiveDice(int battleId) => _live.TryGetValue(battleId, out DiceRecord? r) ? r : null;
+
+        /// <summary>Forgets the record of a finished phased battle (it lives on in its <see cref="BattleReport"/>).</summary>
+        public void EndDice(int battleId) => _live.Remove(battleId);
 
         /// <summary>Adds a battle report (and a <see cref="WarEventKind.Battle"/> event).</summary>
         public void Add(BattleReport report)

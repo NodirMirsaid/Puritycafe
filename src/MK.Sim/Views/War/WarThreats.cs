@@ -90,7 +90,7 @@ namespace MK.Sim.Views.WarViews
         public string LabelRu => Fresh ? "гарь" : "пепелище";
     }
 
-    /// <summary>A card of a hand (16 §2.5.2) with the advantage it would give now.</summary>
+    /// <summary>A card of a hand (19 §10.3) with the chance of the battle if it is played now.</summary>
     public readonly struct CardView
     {
         /// <summary>Creates a row.</summary>
@@ -115,7 +115,7 @@ namespace MK.Sim.Views.WarViews
         /// <summary>Hint.</summary>
         public string HintRu { get; }
 
-        /// <summary>Advantage it gives now (negative when its condition fails).</summary>
+        /// <summary>The side's chance to win the battle with this card, in percent (−1 unknown).</summary>
         public int Value { get; }
     }
 
@@ -254,12 +254,15 @@ namespace MK.Sim.Views.WarViews
                 }
 
                 bool attacker = side == WarSide.Attacker;
-                list.Add(new PendingBattleView(b.Id, b.County, b.Phase, b.PhaseEnds, attacker, b.Card(attacker, (int)b.Phase) != WarExt.NoCard));
+                list.Add(new PendingBattleView(b.Id, b.County, b.Phase, b.PhaseEnds, attacker, b.Dice.Decided));
             }
 
             list.Sort((x, y) => x.Id.CompareTo(y.Id));
             return list;
         }
+
+        /// <summary>A chance in whole percent (rounded); −1 for a negative (unknown) chance.</summary>
+        public static int Percent(Fx p) => p < Fx.Zero ? -1 : (p * 100).RoundToInt();
 
         /// <summary>The hand of <paramref name="who"/> in the current phase of a battle, in catalogue order; empty when not fighting.</summary>
         public static List<CardView> Hand(World world, BalanceTables balance, int battleId, CharacterId who)
@@ -275,14 +278,19 @@ namespace MK.Sim.Views.WarViews
 
             PhasedBattleRow b = world.Wars.Ext.Attack.Battles[i];
             bool attacker = side == WarSide.Attacker;
-            int phase = (int)b.Phase;
+            int phase = b.Dice.Round;
+            if (phase > 2)
+            {
+                return list;
+            }
+
             WarExt ext = WarExt.Of(world, balance, rules);
             Span<int> hand = stackalloc int[8];
             int n = ext.Hand(world, battleId, phase, attacker, hand);
             for (int k = 0; k < n; k++)
             {
                 BattleCardDef c = rules.Attacks.Cards[hand[k]];
-                list.Add(new CardView(hand[k], c.Id, c.NameRu, c.HintRu, ext.CardPreview(world, battleId, attacker, phase, (sbyte)hand[k])));
+                list.Add(new CardView(hand[k], c.Id, c.NameRu, c.HintRu, Percent(ext.CardPreview(world, battleId, attacker, (sbyte)hand[k]))));
             }
 
             return list;

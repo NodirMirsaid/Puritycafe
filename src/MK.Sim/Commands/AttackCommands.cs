@@ -229,12 +229,8 @@ namespace MK.Sim.Commands
                 throw new ArgumentNullException(nameof(world));
             }
 
-            List<CharacterId> auto = world.Wars.Ext.Attack.AutoBattle;
-            auto.Remove(Author);
-            if (On)
-            {
-                auto.Add(Author);
-            }
+            // 19 §5.1: the old setting of the old journals — on → «Никогда», off → «Все мои».
+            world.Wars.Ext.Attack.SetCardMode(Author, On ? "never" : "all");
         }
 
         /// <inheritdoc/>
@@ -246,6 +242,56 @@ namespace MK.Sim.Commands
             }
 
             args.Add(new KeyValuePair<string, string>("on", On ? "1" : "0"));
+        }
+    }
+
+    /// <summary>«Карты в бою» (19 §5.1, command 62): which of the author's battles are played on the table (a setting, hashed).</summary>
+    public sealed class SetCardBattlesCommand : Command
+    {
+        /// <summary>Creates the command; <paramref name="mode"/> is <c>big</c>, <c>all</c> or <c>never</c>.</summary>
+        public SetCardBattlesCommand(CharacterId author, string mode)
+            : base(author)
+        {
+            Mode = mode ?? string.Empty;
+        }
+
+        /// <summary>The mode.</summary>
+        public string Mode { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.SetCardBattles;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            if (Mode != "big" && Mode != "all" && Mode != "never")
+            {
+                return "unknown mode";
+            }
+
+            return WarCommandChecks.Ruler(world, balance, Author, out _);
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            world.Wars.Ext.Attack.SetCardMode(Author, Mode);
+        }
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("mode", Mode));
         }
     }
 
@@ -383,6 +429,8 @@ namespace MK.Sim.Commands
                     return new BattleCardCommand(author, (int)WarCommandChecks.U(args, "battle", line), (int)WarCommandChecks.U(args, "phase", line), S(args, "card", line));
                 case nameof(CommandType.SetAutoBattle):
                     return new SetAutoBattleCommand(author, B(args, "on", line));
+                case nameof(CommandType.SetCardBattles):
+                    return new SetCardBattlesCommand(author, S(args, "mode", line));
                 case nameof(CommandType.PrisonerDecision):
                     return new PrisonerDecisionCommand(author, CharacterId.FromPacked(WarCommandChecks.U(args, "character", line)), WarCommandChecks.E<PrisonerAction>(args, "action", line));
                 case nameof(CommandType.SetRaidIntent):

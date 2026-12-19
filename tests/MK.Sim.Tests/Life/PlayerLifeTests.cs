@@ -108,7 +108,15 @@ public class PlayerLifeTests
         EventRecordRow r = Assert.NotNull(Closed(w, "ev.h_eoforwic_867"));
         Assert.Equal(1, r.Option);
         Assert.False(r.Expired);
-        Assert.Contains(w.Wars.Ext.Opinions, m => m.From == lw.Character("ch.burgred") && m.To == p && m.Value == 20);
+        // The gift needs a living Burgred: the dice of 19 §5.8 may kill a beaten ruler (a loser without guards falls in ≈ 10 %).
+        if (LifeRules.IsLiving(w, lw.Character("ch.burgred")))
+        {
+            Assert.Contains(w.Wars.Ext.Opinions, m => m.From == lw.Character("ch.burgred") && m.To == p && m.Value == 20);
+        }
+        else
+        {
+            Assert.DoesNotContain(w.Wars.Ext.Opinions, m => m.From == lw.Character("ch.burgred"));
+        }
 
         // Answered once: the same command again is refused as expired.
         Assert.StartsWith("Expired", new ChooseEventOptionCommand(p, e.Id, 0).Validate(w, TestPaths.Balance));

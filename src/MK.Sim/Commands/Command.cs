@@ -140,6 +140,9 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="MusterHouseholdCommand"/> (19 §10.6).</summary>
         MusterHousehold = 61,
+
+        /// <summary><see cref="SetCardBattlesCommand"/> (19 §5.1): «Карты в бою» big | all | never.</summary>
+        SetCardBattles = 62,
     }
 
     /// <summary>Outcome of a command.</summary>

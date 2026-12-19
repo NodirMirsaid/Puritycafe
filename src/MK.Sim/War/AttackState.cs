@@ -221,6 +221,15 @@ namespace MK.Sim.War
         /// <summary>Win chance of the attacker in the pursuit.</summary>
         public Fx P2;
 
+        /// <summary>The state of the dice (19 §5.4, §5.7): the round, the morale, the rolled rounds, the flags.</summary>
+        public DiceState Dice;
+
+        /// <summary>Day number of the battle's end (19 §5.7 <c>End</c>): the outcome is applied then, or earlier when broken.</summary>
+        public int EndDay;
+
+        /// <summary>The attacker crossed a river into the battle.</summary>
+        public readonly bool River => Dice.Has(DiceFlags.River);
+
         /// <summary>Card of a side in a phase.</summary>
         public readonly sbyte Card(bool attacker, int phase) => attacker
             ? (phase == 0 ? AttCard0 : phase == 1 ? AttCard1 : AttCard2)
@@ -279,6 +288,8 @@ namespace MK.Sim.War
             hash.Append(P0);
             hash.Append(P1);
             hash.Append(P2);
+            Dice.AppendTo(hash);
+            hash.Append(EndDay);
         }
     }
 
@@ -395,6 +406,9 @@ namespace MK.Sim.War
         /// <summary>Players with «Всегда автобой» (SetAutoBattle 41).</summary>
         public List<CharacterId> AutoBattle { get; } = new List<CharacterId>();
 
+        /// <summary>Players with «Карты в бою: все мои» (SetCardBattles 62); others not in <see cref="AutoBattle"/> have «Крупные».</summary>
+        public List<CharacterId> CardAll { get; } = new List<CharacterId>();
+
         /// <summary>River blocks.</summary>
         public List<RiverBlockRow> Blocks { get; } = new List<RiverBlockRow>();
 
@@ -409,7 +423,7 @@ namespace MK.Sim.War
 
         /// <summary>True when nothing is recorded.</summary>
         public bool IsEmpty => Burnt.Count == 0 && LocalLevies.Count == 0 && Offers.Count == 0 && OfferCooldowns.Count == 0 && Battles.Count == 0
-            && BattleArmies.Count == 0 && AutoBattle.Count == 0 && Blocks.Count == 0 && !Host.Formed && BoughtPeace.Count == 0 && Eyed.Count == 0 && GuardRests.Count == 0;
+            && BattleArmies.Count == 0 && AutoBattle.Count == 0 && CardAll.Count == 0 && Blocks.Count == 0 && !Host.Formed && BoughtPeace.Count == 0 && Eyed.Count == 0 && GuardRests.Count == 0;
 
         /// <summary>True when the army is a local levy.</summary>
         public bool IsLocalLevy(ArmyId army)
@@ -455,6 +469,24 @@ namespace MK.Sim.War
 
         /// <summary>True when the player fights with «Всегда автобой».</summary>
         public bool IsAuto(CharacterId player) => AutoBattle.Contains(player);
+
+        /// <summary>«Карты в бою» of a player (19 §5.1): <c>never</c>, <c>all</c> or <c>big</c> (the default).</summary>
+        public string CardMode(CharacterId player) => AutoBattle.Contains(player) ? "never" : CardAll.Contains(player) ? "all" : "big";
+
+        /// <summary>Sets «Карты в бою» (command 62; 41 maps on → never, off → all).</summary>
+        public void SetCardMode(CharacterId player, string mode)
+        {
+            AutoBattle.Remove(player);
+            CardAll.Remove(player);
+            if (mode == "never")
+            {
+                AutoBattle.Add(player);
+            }
+            else if (mode == "all")
+            {
+                CardAll.Add(player);
+            }
+        }
 
         /// <summary>Appends the state to a hash.</summary>
         public void AppendTo(XxHash64 hash)
@@ -516,6 +548,12 @@ namespace MK.Sim.War
             for (int i = 0; i < AutoBattle.Count; i++)
             {
                 hash.Append(AutoBattle[i].Packed);
+            }
+
+            hash.Append(CardAll.Count);
+            for (int i = 0; i < CardAll.Count; i++)
+            {
+                hash.Append(CardAll[i].Packed);
             }
 
             hash.Append(Blocks.Count);

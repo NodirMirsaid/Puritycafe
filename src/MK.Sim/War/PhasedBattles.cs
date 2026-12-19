@@ -7,11 +7,11 @@ using MK.Sim.State;
 namespace MK.Sim.War
 {
     /// <summary>
-    /// Battles by phases (16 §2.5): «Сшибка» (3 days), «Сеча» (3–9 days, longer when even), «Погоня» (2 days). A battle in
-    /// which a player's army fights (and the player has not chosen the autobattle, command 41) runs over these days; every
-    /// phase the player may play one card of a hand of three (command 40). The chance of each phase is the core formula
-    /// with the card's advantage; the outcome is drawn once from <c>Σ вес_фазы × шанс_фазы</c> (three factors: forces,
-    /// commanders and ground, the cards). Battles without a player are fought at once (05 §14.6).
+    /// «Ратный стол» (19 §5.7): a battle of a player's army (by «Карты в бою», command 62) is played in three rounds over its
+    /// days — «Сшибка» (3 days), «Сеча» (3–9 days, longer when even), «Перелом» (2 days). A card (command 40) rolls its round
+    /// at once, the commander answers on the same rules (19 §6); a round left unplayed is rolled by the commander at its
+    /// end. The outcome is applied at the battle's end, or at the end of the round in which a side broke. Other battles are
+    /// fought at once by <see cref="DiceBattle.ResolveInstant"/>.
     /// </summary>
     public sealed partial class WarExt
     {
@@ -24,7 +24,7 @@ namespace MK.Sim.War
         /// <summary>Card code: «Отступить» (melee only: the battle ends now, lost, with <see cref="AttackRules.RetreatLosses"/>).</summary>
         public const sbyte RetreatCard = -2;
 
-        /// <summary>Card code: «Доверить воеводе» — the rest of the battle is scored at the next daily step.</summary>
+        /// <summary>Card code: «Довериться полководцу» — the commander chose the round's card.</summary>
         public const sbyte AutoCard = -3;
 
         private readonly BattleSide _sa = new BattleSide();
@@ -42,7 +42,7 @@ namespace MK.Sim.War
 
             Battles.Gather(world, _rules, war, WarSide.Attacker, county, false, _sa);
             Battles.Gather(world, _rules, war, WarSide.Defender, county, false, _sd);
-            if (_sa.Men > 0 && _sd.Men > 0 && ShouldPhase(world, _sa, _sd))
+            if (_sa.Men > 0 && _sd.Men > 0 && ShouldPhase(world, war, county, _sa, _sd))
             {
                 bool defAttacks = Battles.SecondAttacks(world, _sa, _sd);
                 StartPhased(world, war, ArmyId.None, county, defAttacks ? _sd : _sa, defAttacks ? _sa : _sd, defAttacks ? WarSide.Defender : WarSide.Attacker);
@@ -87,7 +87,7 @@ namespace MK.Sim.War
                 return;
             }
 
-            if (ShouldPhase(world, raiders, others))
+            if (ShouldPhase(world, WarId.None, county, raiders, others))
             {
                 bool othersAttack = Battles.SecondAttacks(world, raiders, others);
                 StartPhased(world, WarId.None, r.Army, county, othersAttack ? others : raiders, othersAttack ? raiders : others, othersAttack ? WarSide.Defender : WarSide.Attacker);
@@ -99,25 +99,110 @@ namespace MK.Sim.War
             Battles.FightSides(world, Bal, _rules, WarId.None, county, raiders, others, deaths);
         }
 
-        private static bool ShouldPhase(World world, BattleSide a, BattleSide b)
+
+        // 19 §5.1: a player's battle goes to the table by his «Карты в бою»: «Крупные» — both sides ≥ 1 000 men, or the ruler,
+        // the heir or a kinsman in the army, or a great battle; «Все мои»; «Никогда».
+        private bool ShouldPhase(World world, WarId war, CountyId county, BattleSide a, BattleSide b)
         {
-            return HasManualPlayer(world, a) || HasManualPlayer(world, b);
+            bool big = a.Men >= Atk.BigMen && b.Men >= Atk.BigMen;
+            bool any = false;
+            bool bigNeeded = false;
+            for (int k = 0; k < 2; k++)
+            {
+                BattleSide s = k == 0 ? a : b;
+                for (int i = 0; i < s.Owners.Count; i++)
+                {
+                    CharacterId p = s.Owners[i];
+                    if (!IsPlayer(world, p))
+                    {
+                        continue;
+                    }
+
+                    string mode = world.Wars.Ext.Attack.CardMode(p);
+                    if (mode == "all" || (mode == "big" && (big || KinOnField(world, s, p))))
+                    {
+                        return true;
+                    }
+
+                    any |= mode == "big";
+                    bigNeeded |= mode == "big";
+                }
+            }
+
+            if (!any || !bigNeeded || Atk.Great.Count == 0)
+            {
+                return false;
+            }
+
+            // A great battle (19 §5.11) — needs the people of both sides.
+            var aa = new BattleSide();
+            var bb = new BattleSide();
+            Copy(world, a, aa);
+            Copy(world, b, bb);
+            Battles.AddKnights(world, _rules, aa);
+            Battles.AddKnights(world, _rules, bb);
+            BattleSetup setup = DiceBuild.Build(world, _rules, war, county, aa, bb, WarSide.Defender, DiceKey.Phased(world.Seed, 0), 0, false);
+            return setup.Great != null;
         }
 
-        private static bool HasManualPlayer(World world, BattleSide s)
+        private static void Copy(World world, BattleSide from, BattleSide to)
         {
-            for (int i = 0; i < s.Owners.Count; i++)
+            to.Clear();
+            for (int i = 0; i < from.Armies.Count; i++)
             {
-                if (IsPlayer(world, s.Owners[i]) && !world.Wars.Ext.Attack.IsAuto(s.Owners[i]))
+                Battles.AddArmy(world, to, from.Armies[i]);
+            }
+        }
+
+        // The ruler, his heir or a man of his house in an army of the player on this side.
+        private static bool KinOnField(World world, BattleSide s, CharacterId player)
+        {
+            HouseId house = world.Characters.Contains(player) ? world.Characters.Get(player).House : HouseId.None;
+            var carried = new List<CharacterId>();
+            for (int i = 0; i < s.Armies.Count; i++)
+            {
+                if (!world.Armies.Contains(s.Armies[i]) || world.Armies.Get(s.Armies[i]).Owner != player)
+                {
+                    continue;
+                }
+
+                ArmyUnits.Carried(world, s.Armies[i], carried);
+                ArmyRow a = world.Armies.Get(s.Armies[i]);
+                if (a.Carries(player))
                 {
                     return true;
+                }
+
+                for (int k = 0; k < carried.Count; k++)
+                {
+                    CharacterId c = carried[k];
+                    if (c == player || (!house.IsNone && world.Characters.Contains(c) && world.Characters.Get(c).House == house))
+                    {
+                        return true;
+                    }
                 }
             }
 
             return false;
         }
 
-        // The battle starts: the armies are held for its longest possible length; phases end on their days.
+        // The day the round ends by the schedule of 19 §5.7.
+        private static GameDate RoundEnds(AttackRules r, in PhasedBattleRow b, int round)
+        {
+            if (b.Dice.Round == 3 && round > 2)
+            {
+                return new GameDate(b.EndDay);
+            }
+
+            if (b.MeleeDays <= 0 || round >= 2 || (b.Started.AddDays(r.ClashDays).Days >= b.EndDay))
+            {
+                return new GameDate(b.EndDay);
+            }
+
+            return round == 0 ? b.Started.AddDays(r.ClashDays) : b.Started.AddDays(r.ClashDays + b.MeleeDays);
+        }
+
+        // The battle starts: the dice state, the days by the forecast at D0, the armies held until the end.
         private void StartPhased(World world, WarId war, ArmyId raidArmy, CountyId county, BattleSide attacker, BattleSide defender, WarSide attackerSide)
         {
             AttackState s = world.Wars.Ext.Attack;
@@ -129,8 +214,6 @@ namespace MK.Sim.War
                 County = county,
                 AttackerSide = attackerSide,
                 Started = world.Date,
-                Phase = BattlePhase.Clash,
-                PhaseEnds = world.Date.AddDays(Atk.ClashDays),
             };
             for (int p = 0; p < 3; p++)
             {
@@ -138,7 +221,29 @@ namespace MK.Sim.War
                 row.SetCard(false, p, NoCard);
             }
 
-            GameDate hold = world.Date.AddDays(Atk.ClashDays + Atk.MeleeMinDays + Atk.MeleeSpreadDays + Atk.PursuitDays + 1);
+            bool river = Battles.RiverCrossing(world, attacker);
+            Battles.AddKnights(world, _rules, attacker);
+            Battles.AddKnights(world, _rules, defender);
+            BattleSetup setup = DiceBuild.Build(world, _rules, war, county, attacker, defender, WarQueries.Opposite(attackerSide), DiceKey.Phased(world.Seed, row.Id), row.Id, river);
+            row.Dice = DiceBattle.Start(setup);
+            Fx p0 = DiceBattle.Odds(setup, row.Dice, true, 0, NoCard);
+            row.P0 = p0;
+            int melee = DiceBattle.MeleeDays(Atk, p0);
+            if (setup.Skirmish)
+            {
+                row.MeleeDays = 0;
+                row.EndDay = world.Date.AddDays(Math.Max(1, melee / 2)).Days;
+            }
+            else
+            {
+                row.MeleeDays = melee;
+                row.EndDay = world.Date.AddDays(Atk.ClashDays + melee + Atk.PursuitDays).Days;
+            }
+
+            row.Phase = (BattlePhase)Math.Min(2, (int)row.Dice.Round);
+            row.PhaseEnds = RoundEnds(Atk, row, row.Dice.Round);
+
+            GameDate hold = new GameDate(row.EndDay).AddDays(1);
             for (int k = 0; k < 2; k++)
             {
                 BattleSide side = k == 0 ? attacker : defender;
@@ -154,10 +259,17 @@ namespace MK.Sim.War
             }
 
             s.Battles.Add(row);
+            DiceRecord rec = world.Wars.Log.Dice(row.Id);
+            DiceBuild.Header(world, setup, rec, world.Date);
+            rec.Chance = p0;
+            rec.End = new GameDate(row.EndDay);
             world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.BattleStarted, war, county, attacker.Lead, defender.Lead, Fx.FromInt(row.Id)));
         }
 
-        /// <summary>Daily step of battles by phases: a phase whose days are over is scored; the last one decides the battle.</summary>
+        /// <summary>
+        /// Daily step of the table (19 §5.7): a round left unplayed by its end is rolled by the commanders; a decided battle
+        /// is applied on its day (the end, or the end of the round in which a side broke).
+        /// </summary>
         public void PhasedDaily(World world, List<CharacterId> deaths)
         {
             if (world is null || deaths is null)
@@ -174,10 +286,23 @@ namespace MK.Sim.War
                     continue;
                 }
 
-                int ph = (int)b.Phase;
-                bool rush = b.Card(true, ph) == AutoCard || b.Card(false, ph) == AutoCard;
-                if (Advance(world, ref b, deaths, rush))
+                BattleSetup? setup = Setup(world, b);
+                if (setup == null)
                 {
+                    world.Wars.Log.EndDice(b.Id);
+                    i = RemoveBattle(world, b.Id, i);
+                    continue;
+                }
+
+                int guard = 0;
+                while (!b.Dice.Decided && world.Date >= b.PhaseEnds && guard++ < 4)
+                {
+                    Roll(world, setup, ref b, true, NoCard, true);
+                }
+
+                if (b.Dice.Decided && world.Date >= b.PhaseEnds)
+                {
+                    Finish(world, setup, b, deaths);
                     i = RemoveBattle(world, b.Id, i);
                     continue;
                 }
@@ -198,7 +323,7 @@ namespace MK.Sim.War
                     if (world.Armies.Contains(a))
                     {
                         ref ArmyRow r = ref world.Armies.Get(a);
-                        if (r.BusyUntil > world.Date)
+                        if (r.BusyUntil > world.Date && r.State != ArmyState.Retreating)
                         {
                             r.BusyUntil = world.Date;
                         }
@@ -234,9 +359,118 @@ namespace MK.Sim.War
             Battles.AddKnights(world, _rules, _sd);
         }
 
+        // The setup of a battle as the world stands (the sides of its held armies); null when a side is gone.
+        private BattleSetup? Setup(World world, in PhasedBattleRow b)
+        {
+            Sides(world, b.Id);
+            if (_sa.Men <= 0 || _sd.Men <= 0)
+            {
+                return null;
+            }
+
+            return DiceBuild.Build(world, _rules, b.War, b.County, _sa, _sd, WarQueries.Opposite(b.AttackerSide), DiceKey.Phased(world.Seed, b.Id), b.Id, b.River);
+        }
+
+        /// <summary>The setup of phased battle <paramref name="id"/> now (a read-only view: sides, chips, Дух, decks); null when unknown.</summary>
+        public BattleSetup? SetupOf(World world, int id)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            int i = world.Wars.Ext.Attack.BattleIndex(id);
+            return i < 0 ? null : Setup(world, world.Wars.Ext.Attack.Battles[i]);
+        }
+
+        // Rolls the current round: `card` is the card of the side `attacker` (−1: its commander chooses); the other side's
+        // commander answers (seeing the card only by scouting). `auto`: both chose by the commanders.
+        private void Roll(World world, BattleSetup setup, ref PhasedBattleRow b, bool attacker, int card, bool auto)
+        {
+            int round = b.Dice.Round;
+            int ca;
+            int cd;
+            bool autoMe = auto || card < 0;
+            int mine = card;
+            if (autoMe)
+            {
+                mine = DiceBattle.Choose(setup, b.Dice, attacker, NoCard);
+            }
+
+            int other = DiceBattle.Choose(setup, b.Dice, !attacker, DiceBattle.Scouts(setup, !attacker) ? mine : NoCard);
+            ca = attacker ? mine : other;
+            cd = attacker ? other : mine;
+            DiceRoundRecord rec = DiceBattle.RollRound(setup, ref b.Dice, ca, cd);
+            rec.AutoA = attacker ? autoMe : true;
+            rec.AutoD = attacker ? true : autoMe;
+            if (auto)
+            {
+                rec.AutoA = true;
+                rec.AutoD = true;
+            }
+
+            world.Wars.Log.Dice(b.Id).Rounds.Add(rec);
+            int r = Math.Min(2, round);
+            b.SetCard(true, r, (sbyte)Math.Max(-1, Math.Min(127, ca)));
+            b.SetCard(false, r, (sbyte)Math.Max(-1, Math.Min(127, cd)));
+            Fx p = DiceBattle.Odds(setup, b.Dice, true, 0, NoCard);
+            if (r == 0)
+            {
+                b.P0 = p;
+            }
+            else if (r == 1)
+            {
+                b.P1 = p;
+            }
+            else
+            {
+                b.P2 = p;
+            }
+
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.BattlePhase, b.War, b.County, setup.A.Source.Lead, setup.D.Source.Lead, p));
+            AfterRoll(world, ref b);
+        }
+
+        // The next round opens with its schedule, or the decided battle waits for its day.
+        private void AfterRoll(World world, ref PhasedBattleRow b)
+        {
+            if (b.Dice.Decided)
+            {
+                int ended = b.Dice.EndedRound;
+                GameDate day = b.Dice.Has(DiceFlags.RetreatA) || b.Dice.Has(DiceFlags.RetreatD) ? world.Date : RoundEnds(Atk, b, ended);
+                b.PhaseEnds = day < world.Date ? world.Date : day;
+                b.Phase = (BattlePhase)Math.Min(2, ended);
+                return;
+            }
+
+            b.Phase = (BattlePhase)Math.Min(2, (int)b.Dice.Round);
+            GameDate next = RoundEnds(Atk, b, b.Dice.Round);
+            b.PhaseEnds = next < world.Date ? world.Date : next;
+        }
+
+        // Applies the decided battle (19 §5.8).
+        private void Finish(World world, BattleSetup setup, in PhasedBattleRow b, List<CharacterId> deaths)
+        {
+            Span<int> ca = stackalloc int[3];
+            Span<int> cd = stackalloc int[3];
+            for (int r = 0; r < 3; r++)
+            {
+                ca[r] = b.Card(true, r);
+                cd[r] = b.Card(false, r);
+            }
+
+            DiceRecord rec = world.Wars.Log.Dice(b.Id);
+            DiceOutcome o = DiceBattle.Finish(setup, b.Dice, ca, cd, rec);
+            o.Days = 1;
+            rec.End = world.Date;
+            WarId war = b.War.IsNone || world.Wars.Wars.Contains(b.War) ? b.War : WarId.None;
+            Battles.Resolve(world, Bal, _rules, war, b.County, setup.A.Source, setup.D.Source, b.AttackerSide, o, b.River, deaths);
+            world.Wars.Log.EndDice(b.Id);
+        }
+
         /// <summary>
-        /// The attacker's chance in phased battle <paramref name="id"/> now, before this phase's cards (a read-only view for the
-        /// battle window, play/fix: the same number the result will quote); a negative value when the battle is unknown.
+        /// The attacker's chance in phased battle <paramref name="id"/> now (19 §5.10: the same number as the table and the
+        /// forecast); a negative value when the battle is unknown.
         /// </summary>
         public Fx PhasedChance(World world, int id)
         {
@@ -252,154 +486,43 @@ namespace MK.Sim.War
             }
 
             PhasedBattleRow b = world.Wars.Ext.Attack.Battles[i];
-            Sides(world, id);
-            if (_sa.Men <= 0 || _sd.Men <= 0)
-            {
-                return -Fx.One;
-            }
-
-            Battles.Advantages(world, _rules, b.War, b.County, _sa, _sd, WarQueries.Opposite(b.AttackerSide), false, out int aAdv, out int dAdv);
-            Battles.AttackModifiers(world, _rules, b.War, b.County, _sa, _sd, false, ref aAdv, ref dAdv);
-            Fx pa = WarMath.Power(_rules, _sa.Units, _sd.Units, _sa.KnightProwess);
-            Fx pd = WarMath.Power(_rules, _sd.Units, _sa.Units, _sd.KnightProwess);
-            return WarMath.WinChance(WarMath.Ratio(_rules, pa, aAdv, pd, dAdv));
-        }
-
-        // Scores the current phase; true when the battle is over. `rush`: score every remaining phase now (autobattle).
-        private bool Advance(World world, ref PhasedBattleRow b, List<CharacterId> deaths, bool rush)
-        {
-            while (true)
-            {
-                Sides(world, b.Id);
-                if (_sa.Men <= 0 || _sd.Men <= 0)
-                {
-                    return true;
-                }
-
-                WarSide defenderSide = WarQueries.Opposite(b.AttackerSide);
-                Battles.Advantages(world, _rules, b.War, b.County, _sa, _sd, defenderSide, false, out int aAdv, out int dAdv);
-                Battles.AttackModifiers(world, _rules, b.War, b.County, _sa, _sd, false, ref aAdv, ref dAdv);
-                int phase = (int)b.Phase;
-
-                // A side that did not choose a card by the end of the phase plays the best card of its hand (play/fix: the
-                // commander acts for a player who let the phase pass; only the first phase pauses the game).
-                sbyte c0 = b.Card(true, phase);
-                if (c0 == AutoCard || c0 == NoCard)
-                {
-                    b.SetCard(true, phase, AiCard(world, b, true, phase));
-                }
-
-                sbyte c1 = b.Card(false, phase);
-                if (c1 == AutoCard || c1 == NoCard)
-                {
-                    b.SetCard(false, phase, AiCard(world, b, false, phase));
-                }
-
-                sbyte ca = b.Card(true, phase);
-                sbyte cd = b.Card(false, phase);
-                Fx pa = WarMath.Power(_rules, _sa.Units, _sd.Units, _sa.KnightProwess);
-                Fx pd = WarMath.Power(_rules, _sd.Units, _sa.Units, _sd.KnightProwess);
-                if (b.Phase == BattlePhase.Melee && (ca == RetreatCard || cd == RetreatCard))
-                {
-                    // «Отступить»: the side that retreats loses now, without the pursuit.
-                    bool attackerWon = ca != RetreatCard;
-                    Fx chance0 = WarMath.WinChance(WarMath.Ratio(_rules, pa, aAdv, pd, dAdv));
-                    Finish(world, b, aAdv, dAdv, pa, pd, chance0, attackerWon, deaths, Atk.RetreatLosses);
-                    return true;
-                }
-
-                aAdv += CardValue(world, b, true, phase, ca);
-                dAdv += CardValue(world, b, false, phase, cd);
-                Fx p = WarMath.WinChance(WarMath.Ratio(_rules, pa, aAdv, pd, dAdv));
-                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.BattlePhase, b.War, b.County, _sa.Lead, _sd.Lead, p));
-                if (b.Phase == BattlePhase.Clash)
-                {
-                    b.P0 = p;
-                    Fx even = Fx.One - (Fx.Abs(p - Fx.Half) * 2);
-                    b.MeleeDays = Atk.MeleeMinDays + (Atk.MeleeSpreadDays * Fx.Max(Fx.Zero, even)).FloorToInt();
-                    b.Phase = BattlePhase.Melee;
-                    b.PhaseEnds = b.PhaseEnds.AddDays(b.MeleeDays);
-                }
-                else if (b.Phase == BattlePhase.Melee)
-                {
-                    b.P1 = p;
-                    b.Phase = BattlePhase.Pursuit;
-                    b.PhaseEnds = b.PhaseEnds.AddDays(Atk.PursuitDays);
-                }
-                else
-                {
-                    b.P2 = p;
-                    Fx total = (Atk.PhaseWeights[0] * b.P0) + (Atk.PhaseWeights[1] * b.P1) + (Atk.PhaseWeights[2] * b.P2);
-                    var rng = Rng.For(world.Seed, Battles.StreamBattle, (ulong)b.Id, b.County.Packed, (ulong)world.Date.Days);
-                    bool attackerWon = rng.Chance(total);
-                    Finish(world, b, aAdv, dAdv, pa, pd, total, attackerWon, deaths, Fx.Zero);
-                    return true;
-                }
-
-                if (!rush)
-                {
-                    return false;
-                }
-            }
-        }
-
-        // The card of the hand with the highest value now (ties: the first in catalogue order); none when the hand is empty.
-        private sbyte AiCard(World world, in PhasedBattleRow b, bool attacker, int phase)
-        {
-            Span<int> hand = stackalloc int[8];
-            int n = Hand(world, b.Id, phase, attacker, hand);
-            sbyte best = NoCard;
-            int bestValue = int.MinValue;
-            for (int k = 0; k < n; k++)
-            {
-                int v = CardValue(world, b, attacker, phase, (sbyte)hand[k]);
-                if (v > bestValue)
-                {
-                    bestValue = v;
-                    best = (sbyte)hand[k];
-                }
-            }
-
-            return best;
-        }
-
-        private void Finish(World world, in PhasedBattleRow b, int aAdv, int dAdv, Fx pa, Fx pd, Fx chance, bool attackerWon, List<CharacterId> deaths, Fx extra)
-        {
-            var rng = Rng.For(world.Seed, Battles.StreamBattle, (ulong)b.Id, b.County.Packed, (ulong)world.Date.Days + 1);
-            Battles.Resolve(world, Bal, _rules, b.War.IsNone || world.Wars.Wars.Contains(b.War) ? b.War : WarId.None, b.County, _sa, _sd, b.AttackerSide, aAdv, dAdv, pa, pd, chance, attackerWon, 0, false, ref rng, deaths, extra, true);
+            BattleSetup? setup = Setup(world, b);
+            return setup == null ? -Fx.One : DiceBattle.Odds(setup, b.Dice, true, 0, NoCard);
         }
 
         /// <summary>
-        /// The advantage a card gives its side in a phase (16 §2.5.2): <see cref="BattleCardDef.Value"/> when its condition
-        /// holds (unit shares, ground for the defender, the commander's martial, knights), else <see cref="BattleCardDef.Fail"/>.
+        /// Read-only preview for the hand (19 §10.3): the chance of the side of <paramref name="attacker"/> to win the battle if
+        /// it plays <paramref name="card"/> in the current round; a negative value when the battle is gone.
         /// </summary>
-        public int CardValue(World world, in PhasedBattleRow b, bool attacker, int phase, sbyte card)
+        public Fx CardPreview(World world, int battleId, bool attacker, sbyte card)
         {
             if (world is null)
             {
                 throw new ArgumentNullException(nameof(world));
             }
 
-            if (card < 0 || card >= Atk.Cards.Count)
+            int i = world.Wars.Ext.Attack.BattleIndex(battleId);
+            if (i < 0)
             {
-                return 0;
+                return -Fx.One;
             }
 
-            BattleCardDef c = Atk.Cards[card];
-            if ((c.PhaseMask & (1 << phase)) == 0)
+            PhasedBattleRow b = world.Wars.Ext.Attack.Battles[i];
+            BattleSetup? setup = Setup(world, b);
+            if (setup == null)
             {
-                return 0;
+                return -Fx.One;
             }
 
-            BattleSide s = attacker ? _sa : _sd;
-            return CardHolds(world, b, s, attacker, c) ? c.Value * (c.Condition == CardCondition.Knights ? Math.Max(1, Math.Min(3, s.Knights.Count)) : 1) : c.Fail;
+            Fx p = DiceBattle.Odds(setup, b.Dice, attacker, 0, card);
+            return attacker ? p : Fx.One - p;
         }
 
         /// <summary>
-        /// Read-only preview for the hand view (16 §2.5.2): the advantage <paramref name="card"/> would give the side in
-        /// <paramref name="phase"/> of the battle as it stands now; 0 when the battle is gone.
+        /// The hand of a side in a round (19 §5.6): cards of its deck whose conditions hold, drawn by the dice key. Writes card
+        /// indexes into <paramref name="into"/> (catalogue order); returns their number; 0 when the battle is unknown.
         /// </summary>
-        public int CardPreview(World world, int battleId, bool attacker, int phase, sbyte card)
+        public int Hand(World world, int battleId, int round, bool attacker, Span<int> into)
         {
             if (world is null)
             {
@@ -412,84 +535,9 @@ namespace MK.Sim.War
                 return 0;
             }
 
-            Sides(world, battleId);
-            return CardValue(world, world.Wars.Ext.Attack.Battles[i], attacker, phase, card);
-        }
-
-        private bool CardHolds(World world, in PhasedBattleRow b, BattleSide s, bool attacker, BattleCardDef c)
-        {
-            int men = Math.Max(1, s.Men);
-            switch (c.Condition)
-            {
-                case CardCondition.Infantry:
-                    return Fx.FromRatio(s.Units[0] + s.Units[1 + (int)RegimentKind.Spearmen] + s.Units[1 + (int)RegimentKind.HeavyInfantry], men) >= c.Threshold;
-                case CardCondition.Cavalry:
-                    return Fx.FromRatio(s.Units[1 + (int)RegimentKind.LightCavalry] + s.Units[1 + (int)RegimentKind.HeavyCavalry], men) >= c.Threshold;
-                case CardCondition.Archers:
-                    return Fx.FromRatio(s.Units[1 + (int)RegimentKind.Archers], men) >= c.Threshold;
-                case CardCondition.LightCavalry:
-                    return Fx.FromRatio(s.Units[1 + (int)RegimentKind.LightCavalry], men) >= c.Threshold;
-                case CardCondition.Terrain:
-                    ref CountyRow cr = ref world.Counties.Get(b.County);
-                    int t = cr.Terrain < _rules.TerrainDefense.Length ? _rules.TerrainDefense[cr.Terrain] : 0;
-                    return !attacker && Fx.FromInt(t) > c.Threshold;
-                case CardCondition.Martial:
-                    return Fx.FromInt(s.Martial) >= c.Threshold;
-                case CardCondition.Knights:
-                    return Fx.FromInt(s.Knights.Count) > c.Threshold;
-                default:
-                    return true;
-            }
-        }
-
-        /// <summary>
-        /// The hand of a side in a phase (16 §2.5.2): <see cref="AttackRules.HandSize"/> distinct cards of that phase, drawn
-        /// deterministically from the battle id, the phase and the side. Writes card indexes into <paramref name="into"/>;
-        /// returns their number.
-        /// </summary>
-        public int Hand(World world, int battleId, int phase, bool attacker, Span<int> into)
-        {
-            if (world is null)
-            {
-                throw new ArgumentNullException(nameof(world));
-            }
-
-            Span<int> pool = stackalloc int[Math.Max(1, Atk.Cards.Count)];
-            int n = 0;
-            for (int i = 0; i < Atk.Cards.Count; i++)
-            {
-                if ((Atk.Cards[i].PhaseMask & (1 << phase)) != 0)
-                {
-                    pool[n++] = i;
-                }
-            }
-
-            var rng = Rng.For(world.Seed, StreamHand, (ulong)battleId, (ulong)phase, attacker ? 1UL : 2UL);
-            int take = Math.Min(Math.Min(Atk.HandSize, n), into.Length);
-            for (int k = 0; k < take; k++)
-            {
-                int j = k + rng.NextInt(n - k);
-                int tmp = pool[k];
-                pool[k] = pool[j];
-                pool[j] = tmp;
-                into[k] = pool[k];
-            }
-
-            // Shown in catalogue order (a total order of the hand).
-            for (int x = 1; x < take; x++)
-            {
-                int v = into[x];
-                int y = x - 1;
-                while (y >= 0 && into[y] > v)
-                {
-                    into[y + 1] = into[y];
-                    y--;
-                }
-
-                into[y + 1] = v;
-            }
-
-            return take;
+            PhasedBattleRow b = world.Wars.Ext.Attack.Battles[i];
+            BattleSetup? setup = Setup(world, b);
+            return setup == null ? 0 : DiceBattle.Hand(setup, round, attacker, b.Dice.LostUnit(attacker), into);
         }
 
         /// <summary>The side of <paramref name="who"/> in a battle (an owner of a held army); none when not fighting there.</summary>
@@ -513,8 +561,9 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// Checks command 40: the author fights in the battle, the phase is current, the card is in the hand (or
-        /// «auto»/«retreat» — retreat in the melee only), no card was played yet in this phase. Null when valid.
+        /// Checks command 40 (19 §10.6): the author fights in the battle, it is not decided, <paramref name="phase"/> is the
+        /// current round, the card is in the hand, or «hold_line», «auto», «retreat» (in «Сеча» and «Перелом»). Null when
+        /// valid; an old card or an old battle is refused harmlessly (the commander plays the round).
         /// </summary>
         public string? CheckCard(World world, CharacterId author, int battleId, int phase, string card)
         {
@@ -536,27 +585,27 @@ namespace MK.Sim.War
                 return "the author does not fight in this battle";
             }
 
-            if ((int)b.Phase != phase)
+            if (b.Dice.Decided)
             {
-                return "not the current phase";
+                return "the battle is decided";
             }
 
-            if (card == "auto")
+            if (b.Dice.Round != phase)
+            {
+                return "not the current round";
+            }
+
+            if (card == "auto" || card == "hold_line")
             {
                 return null;
             }
 
-            if (b.Card(side == WarSide.Attacker, phase) != NoCard)
-            {
-                return "a card was already played in this phase";
-            }
-
             if (card == "retreat")
             {
-                return b.Phase == BattlePhase.Melee ? null : "retreat only in the melee";
+                return phase >= 1 ? null : "retreat only from «Сеча»";
             }
 
-            int idx = Atk.Cards.FindIndex(c => c.Id == card);
+            int idx = Atk.CardIndex(card);
             if (idx < 0)
             {
                 return "unknown card";
@@ -575,20 +624,42 @@ namespace MK.Sim.War
             return "the card is not in the hand";
         }
 
-        /// <summary>Applies command 40 that passed <see cref="CheckCard"/>; «auto» scores the rest of the battle at once.</summary>
+        /// <summary>Applies command 40 that passed <see cref="CheckCard"/>: the round is rolled now (19 §5.7).</summary>
         public void PlayCard(World world, CharacterId author, int battleId, int phase, string card)
         {
-            AttackState s = world.Wars.Ext.Attack;
-            int i = s.BattleIndex(battleId);
-            PhasedBattleRow b = s.Battles[i];
-            bool attacker = BattleSideOf(world, battleId, author) == WarSide.Attacker;
-            sbyte code = card == "auto" ? AutoCard : card == "retreat" ? RetreatCard : (sbyte)Atk.Cards.FindIndex(c => c.Id == card);
-            if (code == AutoCard)
+            if (world is null || card is null)
             {
-                b.PhaseEnds = world.Date;
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(card));
             }
 
-            b.SetCard(attacker, phase, code);
+            AttackState s = world.Wars.Ext.Attack;
+            int i = s.BattleIndex(battleId);
+            if (i < 0)
+            {
+                return;
+            }
+
+            PhasedBattleRow b = s.Battles[i];
+            BattleSetup? setup = Setup(world, b);
+            if (setup == null || b.Dice.Decided)
+            {
+                return;
+            }
+
+            bool attacker = BattleSideOf(world, battleId, author) == WarSide.Attacker;
+            if (card == "retreat")
+            {
+                DiceRoundRecord rec = DiceBattle.Retreat(setup, ref b.Dice, attacker);
+                world.Wars.Log.Dice(b.Id).Rounds.Add(rec);
+                b.SetCard(attacker, Math.Min(2, phase), RetreatCard);
+                AfterRoll(world, ref b);
+            }
+            else
+            {
+                int code = card == "auto" ? NoCard : card == "hold_line" ? DiceBattle.HoldLine(setup) : Atk.CardIndex(card);
+                Roll(world, setup, ref b, attacker, code, false);
+            }
+
             s.Battles[i] = b;
         }
     }

@@ -216,15 +216,17 @@ public class WarFlowTests
         Assert.Equal(r1.AttackerLosses, r2.AttackerLosses);
         Assert.Equal(r1.DefenderLosses, r2.DefenderLosses);
 
-        // Losses inside 05 §14.6 corridors.
+        // Losses inside the corridors of 19 §5.8 (the winner never loses more than the beaten side).
         int winnerMen = r1.AttackerWon ? r1.AttackerMen : r1.DefenderMen;
         int loserMen = r1.AttackerWon ? r1.DefenderMen : r1.AttackerMen;
         int winnerLoss = r1.AttackerWon ? r1.AttackerLosses : r1.DefenderLosses;
         int loserLoss = r1.AttackerWon ? r1.DefenderLosses : r1.AttackerLosses;
-        Assert.InRange(winnerLoss, (winnerMen * 8 / 100) - 1, (winnerMen * 20 / 100) + 1);
-        Assert.InRange(loserLoss, (loserMen * 25 / 100) - 1, (loserMen * 60 / 100) + 1);
+        Assert.InRange(winnerLoss, 0, Math.Min(loserLoss, (winnerMen * 20 / 100) + 1));
+        Assert.InRange(loserLoss, (loserMen * 20 / 100) - 1, loserMen);
         Assert.InRange(r1.Score, Fx.Zero, Fx.FromInt(25));
-        Assert.Equal(3 + 2 + WarMath.MeleeDays(R, r1.Chance), r1.Days);
+        Assert.Equal(3 + 2 + DiceBattle.MeleeDays(R.Attacks, r1.Chance), r1.Days);
+        Assert.NotNull(r1.Dice);
+        Assert.InRange(r1.Dice!.Rounds.Count, 1, 3);
 
         // Losses are recorded at the owners: levy lost + scattered = levy losses; the loser retreats or is gone.
         World w = w1.W;

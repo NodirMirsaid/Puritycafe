@@ -222,12 +222,13 @@ public class AttackTests
     }
 
     [Fact]
-    public void PhasedBattle_PausesForTheCard_ThenEnds_AutobattleIsInstant()
+    public void PhasedBattle_CardRollsTheRound_ThenEndsOnItsDay_NeverIsInstant()
     {
         (WarWorld x, ArmyId raid) = RaidAtA2();
         x.W.Characters.Get(x.A).Flags |= CharacterFlags.Player;
         Logic(x).RaidDaily(x.W);
         x.W.Characters.Get(x.B).Flags &= ~CharacterFlags.Player; // the raider fights as the AI
+        x.W.Wars.Ext.Attack.SetCardMode(x.A, "all"); // a small battle goes to the table only with «Все мои» (19 §5.1)
         ArmyId mine = x.Army(x.A, x.A2, 1200);
         var deaths = new List<CharacterId>();
 
@@ -242,53 +243,70 @@ public class AttackTests
         Assert.Empty(x.W.Wars.Log.Battles);
         List<PendingBattleView> pending = WarThreats.Battles(x.W, x.A);
         Assert.Single(pending);
-        Assert.Equal(BattlePhase.Clash, pending[0].Phase);
+        PhasedBattleRow row = x.W.Wars.Ext.Attack.Battles[0];
+        int round = row.Dice.Round;
         Assert.False(pending[0].Played);
 
         int id = pending[0].Id;
         List<CardView> hand = WarThreats.Hand(x.W, TestPaths.Balance, id, x.A);
-        Assert.Equal(Atk.HandSize, hand.Count);
-        Assert.NotNull(new BattleCardCommand(x.A, id, 0, "retreat").Validate(x.W, TestPaths.Balance));
-        Assert.NotNull(new BattleCardCommand(x.A, id, 1, hand[0].Id).Validate(x.W, TestPaths.Balance));
-        Assert.NotNull(new BattleCardCommand(x.B, id + 1, 0, hand[0].Id).Validate(x.W, TestPaths.Balance));
-        var play = new BattleCardCommand(x.A, id, 0, hand[0].Id);
+        Assert.InRange(hand.Count, 1, Atk.HandSize);
+        Assert.All(hand, c => Assert.InRange(c.Value, 0, 100));
+        Assert.NotNull(new BattleCardCommand(x.A, id, round + 1, hand[0].Id).Validate(x.W, TestPaths.Balance));
+        Assert.NotNull(new BattleCardCommand(x.B, id + 1, round, hand[0].Id).Validate(x.W, TestPaths.Balance));
+        if (round == 0)
+        {
+            Assert.NotNull(new BattleCardCommand(x.A, id, 0, "retreat").Validate(x.W, TestPaths.Balance));
+        }
+
+        // The card rolls its round at once (19 §5.7): the commander answers, the dice are in the record.
+        var play = new BattleCardCommand(x.A, id, round, hand[0].Id);
         Assert.Null(play.Validate(x.W, TestPaths.Balance));
         play.Apply(x.W, TestPaths.Balance);
-        Assert.True(WarThreats.Battles(x.W, x.A)[0].Played);
+        bool aAttacks = pending[0].Attacker;
+        PhasedBattleRow after = x.W.Wars.Ext.Attack.Battles[0];
+        Assert.Equal(hand[0].Index, after.Card(aAttacks, Math.Min(2, round)));
+        Assert.True(after.Card(!aAttacks, Math.Min(2, round)) >= 0);
+        Assert.True(after.Dice.Decided || after.Dice.Round == round + 1);
+        DiceRecord live = Assert.IsType<DiceRecord>(x.W.Wars.Log.LiveDice(id));
+        Assert.Single(live.Rounds);
         Assert.NotNull(play.Validate(x.W, TestPaths.Balance));
 
-        bool aAttacks = pending[0].Attacker;
         for (int d = 0; d < 30 && x.W.Wars.Ext.Attack.Battles.Count > 0; d++)
         {
             x.W.Date = x.W.Date.AddDays(1);
             Logic(x).PhasedDaily(x.W, deaths);
-            if (x.W.Wars.Ext.Attack.Battles.Count > 0 && x.W.Wars.Ext.Attack.Battles[0].Phase == BattlePhase.Melee)
-            {
-                // The clash was scored: the AI side played the best card of its own hand, the player the chosen one.
-                PhasedBattleRow b = x.W.Wars.Ext.Attack.Battles[0];
-                Assert.True(b.Card(!aAttacks, 0) >= 0);
-                Assert.Equal(hand[0].Index, b.Card(aAttacks, 0));
-                Assert.Equal(WarExt.NoCard, b.Card(aAttacks, 1));
-            }
         }
 
         Assert.Empty(x.W.Wars.Ext.Attack.Battles);
         Assert.Empty(x.W.Wars.Ext.Attack.BattleArmies);
-        Assert.Single(x.W.Wars.Log.Battles);
-        Assert.True(Count(x, WarEventKind.BattlePhase) >= 2);
+        BattleReport rep = Assert.Single(x.W.Wars.Log.Battles);
+        Assert.NotNull(rep.Dice);
+        Assert.Equal(0, rep.Dice!.ReportIndex);
+        Assert.True(rep.Dice.Rounds.Count >= 1);
+        Assert.Null(x.W.Wars.Log.LiveDice(id));
+        Assert.Equal(1, Count(x, WarEventKind.DiceCards));
+        Assert.Equal(rep.Dice.Rounds.Count, Count(x, WarEventKind.DiceRound));
 
-        // «Автобой» (command 41): the next battle is fought at once.
+        // «Никогда» (command 62, or the old 41 on): the next battle is fought at once on the same rules.
         (WarWorld y, _) = RaidAtA2();
         y.W.Characters.Get(y.A).Flags |= CharacterFlags.Player;
         y.W.Characters.Get(y.B).Flags &= ~CharacterFlags.Player;
-        var auto = new SetAutoBattleCommand(y.A, true);
-        Assert.Null(auto.Validate(y.W, TestPaths.Balance));
-        auto.Apply(y.W, TestPaths.Balance);
+        var never = new SetCardBattlesCommand(y.A, "never");
+        Assert.Null(never.Validate(y.W, TestPaths.Balance));
+        Assert.NotNull(new SetCardBattlesCommand(y.A, "some").Validate(y.W, TestPaths.Balance));
+        never.Apply(y.W, TestPaths.Balance);
+        Assert.Equal("never", y.W.Wars.Ext.Attack.CardMode(y.A));
+        new SetAutoBattleCommand(y.A, false).Apply(y.W, TestPaths.Balance);
+        Assert.Equal("all", y.W.Wars.Ext.Attack.CardMode(y.A));
+        new SetAutoBattleCommand(y.A, true).Apply(y.W, TestPaths.Balance);
+        Assert.Equal("never", y.W.Wars.Ext.Attack.CardMode(y.A));
         Logic(y).RaidDaily(y.W);
         y.Army(y.A, y.A2, 1200);
         Logic(y).FightRaid(y.W, 0, y.A2, deaths);
         Assert.Empty(y.W.Wars.Ext.Attack.Battles);
-        Assert.Single(y.W.Wars.Log.Battles);
+        BattleReport instant = Assert.Single(y.W.Wars.Log.Battles);
+        Assert.NotNull(instant.Dice);
+        Assert.True(instant.Dice!.Rounds.Count >= 1);
     }
 
     [Fact]

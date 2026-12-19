@@ -100,7 +100,7 @@ public class HostLeaderTests
         Assert.True(h.Step >= 2, "the 870-04 step is not applied");
 
         // Ivar is gone (ASC 870–871 no longer name him in the south; Dublin, AU 871): off every army and off the map.
-        Assert.False(OnAnyArmy(w, imar));
+        Assert.False(OnAnyArmy(w, imar), "Ivar on an army: " + Others(w, imar, h.Army) + " host " + h.Army + " formed " + h.Formed + " prisoner " + w.Wars.PrisonerIndex(imar));
         Assert.True(w.Characters.Get(imar).Location.IsNone);
         if (h.Formed)
         {
@@ -114,8 +114,11 @@ public class HostLeaderTests
         }
 
         // Ivar never stands with the host after he left (never at Ashdown, 871).
-        sim.AdvanceTo(GameDate.FromYmd(871, 2, 1));
-        Assert.False(OnAnyArmy(w, imar));
+        for (GameDate d = GameDate.FromYmd(870, 4, 4); d <= GameDate.FromYmd(871, 2, 1); d = d.AddDays(1))
+        {
+            sim.AdvanceTo(d);
+            Assert.False(OnAnyArmy(w, imar), "Ivar on an army on " + d + ": " + Others(w, imar, ArmyId.None) + " host " + w.Wars.Ext.Attack.Host.Army + " loc " + w.Characters.Get(imar).Location);
+        }
     }
 
     [Fact]

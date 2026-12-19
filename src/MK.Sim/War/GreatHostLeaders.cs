@@ -60,17 +60,23 @@ namespace MK.Sim.War
         }
 
         // A man the schedule has taken off the map (Ívarr to the north in 870, Halfdan to the Tyne in 875).
-        private bool IsGone(World world, CharacterId id)
+        private bool IsGone(World world, CharacterId id) => IsGoneFromHost(world, Atk, id);
+
+        /// <summary>
+        /// True when the schedule of the Great Army (19 §4.6) has taken <paramref name="id"/> off the map by today (Ívarr in
+        /// 870, Halfdan in 875): he commands no army and serves in none.
+        /// </summary>
+        public static bool IsGoneFromHost(World world, AttackRules atk, CharacterId id)
         {
-            if (Atk.HostLeaders.Count == 0 || id.IsNone || !world.Characters.Contains(id))
+            if (world is null || atk is null || atk.HostLeaders.Count == 0 || id.IsNone || !world.Characters.Contains(id))
             {
                 return false;
             }
 
             ulong key = world.Characters.Get(id).ContentKey;
-            for (int i = 0; i < Atk.HostLeaders.Count; i++)
+            for (int i = 0; i < atk.HostLeaders.Count; i++)
             {
-                HostLeaderStep st = Atk.HostLeaders[i];
+                HostLeaderStep st = atk.HostLeaders[i];
                 if (st.From > world.Date)
                 {
                     break;
@@ -78,7 +84,7 @@ namespace MK.Sim.War
 
                 for (int g = 0; g < st.Gone.Count; g++)
                 {
-                    if (KeyHash(st.Gone[g]) == key)
+                    if (GoneHash(st.Gone[g]) == key)
                     {
                         return true;
                     }
@@ -86,6 +92,22 @@ namespace MK.Sim.War
             }
 
             return false;
+        }
+
+        private static readonly Dictionary<string, ulong> GoneHashes = new Dictionary<string, ulong>(StringComparer.Ordinal);
+
+        private static ulong GoneHash(string key)
+        {
+            lock (GoneHashes)
+            {
+                if (!GoneHashes.TryGetValue(key, out ulong h))
+                {
+                    h = Fnv1a64.Hash(key);
+                    GoneHashes[key] = h;
+                }
+
+                return h;
+            }
         }
 
         // The host passes to a new leader whole (19 §4.6): its army, the forage parties, and the war of its campaign.
