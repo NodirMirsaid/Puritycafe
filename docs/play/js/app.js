@@ -10,6 +10,7 @@ import { initFeedback } from './feedback.js';
 import { initMusic } from './music.js';
 import { initWar, warState, afterState, onMapTap, dragHooks, WAR_ACT, selectArmy, clearSel, W as WAR } from './war/index.js';
 import { startHints } from './war/onboard.js';
+import { maybeTutorial, startTour } from './tutorial.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
@@ -779,7 +780,8 @@ export const ACT = {
     await openSheet(d.sheet, '');
   },
   async 'rp-me'() { if (!(await openCharacterSheet(''))) await openSheet('character', ''); },
-  async 'rp-intro'() { closeWindow(); if (S.rp) await S.rp.openIntro({ onDone: () => refreshRpHud(true) }); },
+  async 'rp-intro'() { closeWindow(); if (S.rp) await S.rp.openIntro({ onDone: async () => { await refreshRpHud(true); setTimeout(maybeTutorial, 600); } }); else setTimeout(maybeTutorial, 600); },
+  tutorial() { closeSheet(); setTimeout(startTour, 300); },
   async 'rp-succeed'(d) {
     closeWindow();
     if (S.rp && await S.rp.openWhoNow({ onDone: () => refreshRpHud(true) })) return;
