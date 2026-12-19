@@ -38,7 +38,8 @@ async function rollDice(root) {
 }
 
 // ── Части стола ────────────────────────────────────────────────────────────────
-const beads = (m, start, tone) => {
+const beads = (m0, start, tone) => {
+  const m = m0 == null ? m0 : Math.max(0, m0); // Дух не уходит ниже нуля на виду: разгромленный — 0
   const n = Math.max(start || 0, m || 0, 1);
   let h = '';
   for (let i = 0; i < n; i++) h += `<i class="${i < (m || 0) ? 'on' : ''}"></i>`;
