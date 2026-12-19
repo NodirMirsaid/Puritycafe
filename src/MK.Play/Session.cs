@@ -151,6 +151,7 @@ namespace MK.Play
             var s = new Session(options, lw, sim, balance, handover);
             s.IndexContent(load);
             s.AttachViews(balanceRoot);
+            s.UpdateFogMemory();
             s._yearGold = lw.World.Rulers.Contains(player) ? lw.World.Rulers.Get(player).Gold : Fx.Zero;
             s.AddChronicle(lw.World.Date, "start", "Начало правления: " + s.Name(player) + ", " + s.TitleName(lw.World.Characters.Get(player).PrimaryTitle) + ".", CountyId.None);
             return s;
@@ -249,6 +250,8 @@ namespace MK.Play
 
             Sim.Tick();
             _handover.Update(World);
+            // the fog memory (MapRelations.cs) lives day by day, so a replayed save rebuilds it the same
+            UpdateFogMemory();
             Collect(step);
         }
 

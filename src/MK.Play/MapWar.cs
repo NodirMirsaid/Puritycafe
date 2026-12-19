@@ -12,17 +12,22 @@ namespace MK.Play
     /// <summary>
     /// The war map of 19 §2 and the contract §10.1 («Ратный стол», ступень С0): relation with «Угроза», reconnaissance
     /// (<c>vis</c>), banner labels, leaders, the player's pins, stacks and battle seals. Read-only and outside the hash: the
-    /// fog is recomputed on every request from the hashed state (§2.4), nothing is remembered.
+    /// fog is recomputed on every request from the hashed state (§2.4); only the counties once seen are remembered, day by
+    /// day (MapRelations.cs).
     /// </summary>
     public sealed partial class Session
     {
         private int[] _fogHops = Array.Empty<int>();
         private readonly Queue<int> _fogQueue = new Queue<int>();
 
-        /// <summary>Land steps (0..4) from the player's land, armies and the armies of allies, −1 beyond (19 §2.4).</summary>
+        /// <summary>
+        /// Land steps (0..4) from the land of the player and of the allies, the player's armies and the armies of allies, −1
+        /// beyond (19 §2.4). Also refreshes the relation of every county (<see cref="ComputeCountyRel"/>).
+        /// </summary>
         private void ComputeFog()
         {
             World w = World;
+            ComputeCountyRel();
             int n = w.Counties.SlotCount;
             if (_fogHops.Length != n)
             {
@@ -37,7 +42,8 @@ namespace MK.Play
             _fogQueue.Clear();
             foreach (CountyId c in w.Counties)
             {
-                if (MyCounty(c))
+                byte rel = CountyRel(c.Index);
+                if (rel == RelMine || rel == RelAlly)
                 {
                     Seed(c.Index);
                 }
@@ -97,8 +103,8 @@ namespace MK.Play
 
         /// <summary>
         /// Relation of one army to the player (19 §2.2): <c>mine</c>, <c>enemy</c> (a war with the player or with an ally whose war
-        /// the player fights), <c>ally</c>, <c>threat</c> (a raid on the player's realm or a neighbour of it, the Great Army and its
-        /// foragers while not at war with the player), <c>neutral</c>.
+        /// the player fights), <c>ally</c>, <c>threat</c> (a raid on the player's realm or a neighbour of it, the Great Army, the
+        /// other bands of its leader's realm and its foragers while not at war with the player), <c>neutral</c>.
         /// </summary>
         internal string ArmyRelation(ArmyId id, in ArmyRow a)
         {
@@ -111,6 +117,13 @@ namespace MK.Play
             World w = World;
             MK.Sim.War.AttackState s = w.Wars.Ext.Attack;
             if (s.Host.Formed && s.Host.Army == id)
+            {
+                return "threat";
+            }
+
+            // the other bands of the Great Army's realm (its levy at York, a split-off host) are the same threat
+            CharacterId host = HostTop();
+            if (!host.IsNone && w.Characters.Contains(a.Owner) && WarQueries.TopLiege(w, a.Owner) == host)
             {
                 return "threat";
             }
@@ -400,7 +413,6 @@ namespace MK.Play
         private void WriteWarMap(JsonOut o)
         {
             World w = World;
-            ComputeFog();
             var spotted = new HashSet<ulong>();
             if (w.Characters.Contains(Player))
             {
@@ -567,6 +579,12 @@ namespace MK.Play
 
             o.Obj().Prop("id", H(id.Packed)).Prop("owner", H(a.Owner.Packed)).Prop("ownerName", Name(a.Owner)).Prop("realm", RealmKey(a.Owner))
                 .Prop("rel", m.Rel).Prop("vis", m.Vis);
+            string? war = ArmyWar(a);
+            if (war != null)
+            {
+                o.Prop("war", war);
+            }
+
             if (exact)
             {
                 o.Prop("men", a.Men);
@@ -766,7 +784,10 @@ namespace MK.Play
                     continue;
                 }
 
+                CharacterId attOwner = att.IsNone ? CharacterId.None : w.Armies.Get(att).Owner;
+                CharacterId defOwner = def.IsNone ? CharacterId.None : w.Armies.Get(def).Owner;
                 o.Obj().Prop("key", "p" + Ru.Int(b.Id)).Prop("id", b.Id).Prop("county", CountyKey(b.County)).Prop("phased", true).Prop("mine", mine)
+                    .Prop("war", BattleWar(b.War, mine)).Prop("title", BattleTitle(b.County, attOwner, defOwner))
                     .Prop("round", (int)b.Phase).Prop("roundRu", RoundRu((int)b.Phase));
                 SealSide(o, "att", att);
                 SealSide(o, "def", def);
@@ -795,6 +816,7 @@ namespace MK.Play
                 }
 
                 o.Obj().Prop("key", "l" + Ru.Int(i)).Key("id").Null().Prop("county", CountyKey(r.County)).Prop("phased", false).Prop("mine", mine)
+                    .Prop("war", BattleWar(r.War, mine)).Prop("title", BattleTitle(r.County, r.AttackerLead, r.DefenderLead))
                     .Prop("logFrom", i).Prop("until", Ru.Date(until));
                 o.Key("att").Obj().Key("army").Null().Prop("label", Name(r.AttackerLead)).Prop("rel", Relation(r.AttackerLead)).End();
                 o.Key("def").Obj().Key("army").Null().Prop("label", Name(r.DefenderLead)).Prop("rel", Relation(r.DefenderLead)).End();
@@ -803,6 +825,21 @@ namespace MK.Play
 
             o.End();
         }
+
+        // Whose war a battle is of: «mine» when the player fights that war (or his men fight a raid), else «others».
+        private string BattleWar(WarId war, bool mine)
+        {
+            if (mine)
+            {
+                return "mine";
+            }
+
+            return !war.IsNone && World.Wars.Wars.Contains(war) && WarQueries.SideOf(World, war, Player) != WarSide.None ? "mine" : "others";
+        }
+
+        /// <summary>«Битва — Эшдаун: Уэссекс — Великое войско» (the realms of the two leaders; the place in the nominative).</summary>
+        internal string BattleTitle(CountyId county, CharacterId att, CharacterId def) =>
+            "Битва — " + CountyName(county) + ": " + SideName(att) + " — " + SideName(def);
 
         // A report of a phased battle still listed as running (its seal is the phased one).
         private bool IsPhasedReport(BattleReport r)
