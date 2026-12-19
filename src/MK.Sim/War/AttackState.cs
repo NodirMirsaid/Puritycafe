@@ -227,8 +227,60 @@ namespace MK.Sim.War
         /// <summary>Day number of the battle's end (19 §5.7 <c>End</c>): the outcome is applied then, or earlier when broken.</summary>
         public int EndDay;
 
+        /// <summary>
+        /// The round whose hands are frozen in <see cref="HandA"/> and <see cref="HandD"/> (−1: none yet). The hand is drawn
+        /// when the round opens and does not change overnight (a «Подмога» card arriving, a noble falling ill).
+        /// </summary>
+        public sbyte HandRound;
+
+        /// <summary>Frozen hand of the attacker: up to 8 card indexes, one byte each as index + 1 (0 ends the hand).</summary>
+        public ulong HandA;
+
+        /// <summary>Frozen hand of the defender, as <see cref="HandA"/>.</summary>
+        public ulong HandD;
+
+        /// <summary>
+        /// The card committed when the round opened by the side that picks first because the other one scouts it (19 §5.5);
+        /// <see cref="FirstSide"/> says whose. The scouting side sees this card on the table.
+        /// </summary>
+        public sbyte FirstCard;
+
+        /// <summary>Side of <see cref="FirstCard"/>: 1 attacker, 2 defender, 0 none (nobody scouts).</summary>
+        public byte FirstSide;
+
         /// <summary>The attacker crossed a river into the battle.</summary>
         public readonly bool River => Dice.Has(DiceFlags.River);
+
+        /// <summary>The frozen hand of a side as card indexes; the number written.</summary>
+        public readonly int FrozenHand(bool attacker, Span<int> into)
+        {
+            ulong h = attacker ? HandA : HandD;
+            int n = 0;
+            for (int k = 0; k < 8 && n < into.Length; k++)
+            {
+                int v = (int)((h >> (8 * k)) & 0xFF);
+                if (v == 0)
+                {
+                    break;
+                }
+
+                into[n++] = v - 1;
+            }
+
+            return n;
+        }
+
+        /// <summary>Packs a hand (card indexes 0…127) for <see cref="HandA"/> or <see cref="HandD"/>.</summary>
+        public static ulong PackHand(ReadOnlySpan<int> hand)
+        {
+            ulong h = 0;
+            for (int k = 0; k < hand.Length && k < 8; k++)
+            {
+                h |= (ulong)(byte)(hand[k] + 1) << (8 * k);
+            }
+
+            return h;
+        }
 
         /// <summary>Card of a side in a phase.</summary>
         public readonly sbyte Card(bool attacker, int phase) => attacker
@@ -290,6 +342,11 @@ namespace MK.Sim.War
             hash.Append(P2);
             Dice.AppendTo(hash);
             hash.Append(EndDay);
+            hash.Append((byte)HandRound);
+            hash.Append(HandA);
+            hash.Append(HandD);
+            hash.Append((byte)FirstCard);
+            hash.Append(FirstSide);
         }
     }
 

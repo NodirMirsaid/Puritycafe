@@ -222,6 +222,47 @@ public class AttackTests
     }
 
     [Fact]
+    public void PhasedBattle_ScoutingSide_SeesTheEnemyCardActuallyPlayed_AndTheHandIsFrozen()
+    {
+        (WarWorld x, ArmyId raid) = RaidAtA2();
+        x.W.Characters.Get(x.A).Flags |= CharacterFlags.Player;
+        Logic(x).RaidDaily(x.W);
+        x.W.Characters.Get(x.B).Flags &= ~CharacterFlags.Player;
+        x.W.Wars.Ext.Attack.SetCardMode(x.A, "all");
+        x.W.Characters.Get(x.A).Martial = 20; // ours scouts (≥ enemy + 3, 19 §5.5)
+        x.W.Characters.Get(x.B).Martial = 1;
+        x.Army(x.A, x.A2, 1200, 0, x.A);
+        var deaths = new List<CharacterId>();
+        Logic(x).FightRaid(x.W, 0, x.A2, deaths);
+        PendingBattleView pend = Assert.Single(WarThreats.Battles(x.W, x.A));
+        bool att = pend.Attacker;
+        int id = pend.Id;
+        int rounds = 0;
+        while (x.W.Wars.Ext.Attack.Battles.Count > 0 && !x.W.Wars.Ext.Attack.Battles[0].Dice.Decided && rounds < 3)
+        {
+            PhasedBattleRow row = x.W.Wars.Ext.Attack.Battles[0];
+            int round = row.Dice.Round;
+            int known = WarExt.KnownEnemyCard(row, att);
+            Assert.True(known >= 0, "the scouting side sees the enemy card of round " + round);
+            Assert.Equal(WarExt.NoCard, WarExt.KnownEnemyCard(row, !att)); // the enemy does not see ours in advance
+
+            // The hand is frozen when the round opens: the same cards before and after a night.
+            List<CardView> hand = WarThreats.Hand(x.W, TestPaths.Balance, id, x.A);
+            x.W.Date = x.W.Date.AddDays(1);
+            List<CardView> later = WarThreats.Hand(x.W, TestPaths.Balance, id, x.A);
+            Assert.Equal(hand.Select(c => c.Index), later.Select(c => c.Index));
+
+            var play = new BattleCardCommand(x.A, id, round, hand[0].Id);
+            Assert.Null(play.Validate(x.W, TestPaths.Balance));
+            play.Apply(x.W, TestPaths.Balance);
+            Assert.Equal(known, x.W.Wars.Ext.Attack.Battles[0].Card(!att, Math.Min(2, round)));
+            rounds++;
+        }
+
+        Assert.True(rounds >= 1);
+    }
+
+    [Fact]
     public void PhasedBattle_CardRollsTheRound_ThenEndsOnItsDay_NeverIsInstant()
     {
         (WarWorld x, ArmyId raid) = RaidAtA2();

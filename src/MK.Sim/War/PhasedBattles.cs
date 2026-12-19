@@ -242,6 +242,8 @@ namespace MK.Sim.War
 
             row.Phase = (BattlePhase)Math.Min(2, (int)row.Dice.Round);
             row.PhaseEnds = RoundEnds(Atk, row, row.Dice.Round);
+            row.HandRound = -1;
+            OpenRound(setup, ref row);
 
             GameDate hold = new GameDate(row.EndDay).AddDays(1);
             for (int k = 0; k < 2; k++)
@@ -392,14 +394,69 @@ namespace MK.Sim.War
             int cd;
             bool autoMe = auto || card < 0;
             int mine = card;
-            if (autoMe)
+            if (b.HandRound != round)
             {
-                mine = DiceBattle.Choose(setup, b.Dice, attacker, NoCard);
+                OpenRound(setup, ref b);
             }
 
-            int other = DiceBattle.Choose(setup, b.Dice, !attacker, DiceBattle.Scouts(setup, !attacker) ? mine : NoCard);
+            // The side picking first committed its card when the round opened (the other one scouts it, 19 §5.5); with
+            // nobody scouting the attacker picks first, as in an instant battle.
+            bool firstA = b.FirstSide != 2;
+            int committed = b.FirstSide == 0 ? int.MinValue : b.FirstCard;
+            if (autoMe)
+            {
+                if (firstA == attacker)
+                {
+                    mine = committed != int.MinValue ? committed : DiceBattle.Choose(setup, b.Dice, attacker, NoCard);
+                }
+                else
+                {
+                    int first = committed != int.MinValue ? committed : DiceBattle.Choose(setup, b.Dice, !attacker, NoCard);
+                    mine = DiceBattle.Choose(setup, b.Dice, attacker, first);
+                    ca = attacker ? mine : first;
+                    cd = attacker ? first : mine;
+                    RollAndLog(world, setup, ref b, attacker, autoMe, auto, ca, cd, round);
+                    return;
+                }
+            }
+
+            int other = firstA != attacker && committed != int.MinValue ? committed : DiceBattle.Choose(setup, b.Dice, !attacker, mine);
             ca = attacker ? mine : other;
             cd = attacker ? other : mine;
+            RollAndLog(world, setup, ref b, attacker, autoMe, auto, ca, cd, round);
+        }
+
+        // Freezes both hands of the round now open and the card of the side that picks first when the other scouts it.
+        private void OpenRound(BattleSetup setup, ref PhasedBattleRow b)
+        {
+            int round = b.Dice.Round;
+            b.HandRound = (sbyte)round;
+            Span<int> hand = stackalloc int[8];
+            int n = DiceBattle.Hand(setup, round, true, b.Dice.LostUnit(true), hand);
+            b.HandA = PhasedBattleRow.PackHand(hand.Slice(0, n));
+            n = DiceBattle.Hand(setup, round, false, b.Dice.LostUnit(false), hand);
+            b.HandD = PhasedBattleRow.PackHand(hand.Slice(0, n));
+            b.FirstSide = 0;
+            b.FirstCard = NoCard;
+            if (b.Dice.Decided)
+            {
+                return;
+            }
+
+            if (DiceBattle.Scouts(setup, true))
+            {
+                b.FirstSide = 2;
+                b.FirstCard = (sbyte)Math.Max(-1, DiceBattle.Choose(setup, b.Dice, false, NoCard));
+            }
+            else if (DiceBattle.Scouts(setup, false))
+            {
+                b.FirstSide = 1;
+                b.FirstCard = (sbyte)Math.Max(-1, DiceBattle.Choose(setup, b.Dice, true, NoCard));
+            }
+        }
+
+        private void RollAndLog(World world, BattleSetup setup, ref PhasedBattleRow b, bool attacker, bool autoMe, bool auto, int ca, int cd, int round)
+        {
             DiceRoundRecord rec = DiceBattle.RollRound(setup, ref b.Dice, ca, cd);
             rec.AutoA = attacker ? autoMe : true;
             rec.AutoD = attacker ? true : autoMe;
@@ -428,12 +485,13 @@ namespace MK.Sim.War
             }
 
             world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.BattlePhase, b.War, b.County, setup.A.Source.Lead, setup.D.Source.Lead, p));
-            AfterRoll(world, ref b);
+            AfterRoll(world, setup, ref b);
         }
 
-        // The next round opens with its schedule, or the decided battle waits for its day.
-        private void AfterRoll(World world, ref PhasedBattleRow b)
+        // The next round opens with its schedule (and its frozen hands), or the decided battle waits for its day.
+        private void AfterRoll(World world, BattleSetup setup, ref PhasedBattleRow b)
         {
+            OpenRound(setup, ref b);
             if (b.Dice.Decided)
             {
                 int ended = b.Dice.EndedRound;
@@ -536,8 +594,27 @@ namespace MK.Sim.War
             }
 
             PhasedBattleRow b = world.Wars.Ext.Attack.Battles[i];
+            if (b.HandRound == round)
+            {
+                return b.FrozenHand(attacker, into);
+            }
+
             BattleSetup? setup = Setup(world, b);
             return setup == null ? 0 : DiceBattle.Hand(setup, round, attacker, b.Dice.LostUnit(attacker), into);
+        }
+
+        /// <summary>
+        /// The card the enemy of <paramref name="attacker"/> committed for the current round because this side scouts it
+        /// (19 §5.5): its index, or −1 when it is not known (nobody scouts, or the enemy scouts us instead).
+        /// </summary>
+        public static int KnownEnemyCard(in PhasedBattleRow b, bool attacker)
+        {
+            if (b.Dice.Decided || b.HandRound != b.Dice.Round)
+            {
+                return NoCard;
+            }
+
+            return b.FirstSide == (attacker ? 2 : 1) ? b.FirstCard : NoCard;
         }
 
         /// <summary>The side of <paramref name="who"/> in a battle (an owner of a held army); none when not fighting there.</summary>
@@ -657,7 +734,7 @@ namespace MK.Sim.War
                 DiceRoundRecord rec = DiceBattle.Retreat(setup, ref b.Dice, attacker);
                 world.Wars.Log.Dice(b.Id).Rounds.Add(rec);
                 b.SetCard(attacker, Math.Min(2, phase), RetreatCard);
-                AfterRoll(world, ref b);
+                AfterRoll(world, setup, ref b);
             }
             else
             {

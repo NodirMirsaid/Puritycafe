@@ -83,9 +83,11 @@ namespace MK.Play
                     o.Null();
                 }
 
-                DiceSide foe = s.Side(!att);
-                bool known = DiceBattle.Scouts(s, att) && foe.Tendency != CardStance.None;
-                o.Key("enemyCard").Obj().Prop("known", known).Prop("stance", known ? DiceBattle.StanceId(foe.Tendency) : null).End();
+                // Scouting (19 §5.5): the enemy committed its card when the round opened, and this is the card it will play.
+                int foeCard = WarExt.KnownEnemyCard(row, att);
+                BattleCardDef? fc = foeCard >= 0 && foeCard < s.Rules.Attacks.Cards.Count ? s.Rules.Attacks.Cards[foeCard] : null;
+                o.Key("enemyCard").Obj().Prop("known", fc != null).Prop("stance", fc != null && fc.Stance != CardStance.None ? DiceBattle.StanceId(fc.Stance) : null)
+                    .Prop("id", fc?.Id).Prop("nameRu", fc?.NameRu).Prop("stanceRu", fc != null && fc.Stance != CardStance.None ? DiceBattle.StanceRu(fc.Stance) : null).End();
                 o.Prop("canRetreat", !st.Decided && st.Round >= 1);
                 Fx p = DiceBattle.Odds(s, st, true, 0, DiceBattle.NoCard);
                 Fx lo = DiceBattle.Odds(s, st, att, -1, DiceBattle.NoCard);
