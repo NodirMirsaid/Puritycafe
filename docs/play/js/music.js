@@ -139,6 +139,10 @@ class Director {
     }
   }
   onWindow(e) {
+    // окно смерти закрыто (тап «Продолжить») — сцена не обрывается, а уходит в хвост 1,5 с (10 §6.1)
+    const deathWas = this.deathWin;
+    this.deathWin = !!e && e.kind === 'death';
+    if (deathWas && !this.deathWin) this.endMoment(1.5);
     if (!e) { this.battleWin = false; this.duck(false); return; }
     if (e.kind === 'battle_start') { this.battleWin = true; this.seen.battle = wall(); }
     else this.battleWin = false;
@@ -150,12 +154,18 @@ class Director {
     if (cmd.kind === 'choose_event_option') this.sting('decision', true);
     else this.sfx('seal');
   }
-  duck(on) { if (this.eng && on !== this.duckOn) { this.duckOn = on; this.eng.setDuck(on ? -6 : 0, on ? 0.1 : 0.35); } }
+  // Весть приглушает музыку на −6 дБ (10 §11.2), но не Великий момент (10 §6.1): желание помним до конца сцены
+  duck(on) {
+    this.duckWant = !!on;
+    const eff = this.duckWant && !this.moment;
+    if (this.eng && eff !== !!this.duckOn) { this.duckOn = eff; this.eng.setDuck(eff ? -6 : 0, eff ? 0.1 : 0.35); }
+  }
 
   // ── Стингеры и печати (шина SFX) ──
   sting(id, user) {
     this.stings[id] = (this.stings[id] || 0) + 1;
     if (!this.eng || (!this.prefs.sfx && !this.aud) || document.hidden) return;
+    if (this.moment) return; // Великий момент не перебивается знаками (10 §6.1: сцена — четыре блока подряд)
     const now = this.ctx.currentTime;
     if (now - this.lastSting < 1.2) return; // не чаще 1 раза в 1,2 с (10 §5.7)
     if (!user && now - this.lastEventSting < 6) return; // событийные — не подряд без 6 с (10 §5.10)
@@ -188,7 +198,17 @@ class Director {
     const piece = compose(this.trad, what, this.seed++);
     const h = this.eng.play(piece, now + 1.3, { bus: 'music' });
     this.moment = { h, end: now + 1.3 + piece.dur, title: piece.meta.title };
+    this.duck(this.duckWant); // открытая Весть сцену не приглушает
     this.note('Великий момент: ' + what);
+  }
+  // конец сцены раньше срока: хвост fade с, затем тишина 3–5 с и снова музыка состояния (10 §5.6 «Великий момент → любое»)
+  endMoment(fade) {
+    if (!this.moment || !this.eng) return;
+    this.eng.stop(this.moment.h, fade);
+    this.moment = null;
+    this.next = this.ctx.currentTime + fade + rand(3, 5);
+    this.duck(this.duckWant);
+    this.note('Великий момент: хвост ' + fade + ' с');
   }
 
   // ── Прослушивание традиций из «Ещё» ──
@@ -247,7 +267,7 @@ class Director {
   direct() {
     const now = this.ctx.currentTime;
     if (this.aud) { if (now < this.aud.end + 1) return; this.stopAudition(); }
-    if (this.moment) { if (now < this.moment.end) return; this.moment = null; this.next = now + rand(3, 5); }
+    if (this.moment) { if (now < this.moment.end) return; this.moment = null; this.next = now + rand(3, 5); this.duck(this.duckWant); }
     if (!this.S.st) return; // стартовый экран — тишина
     // состояние музыки: желаемое (по игре) с антидребезгом — вниз не раньше мин. длительности (10 §5.3, §5.6)
     const want = this.mood();
@@ -263,10 +283,18 @@ class Director {
           this.eng.stop(this.cur.h, m === 'tension' ? 3 : 1.5);
           this.next = now + (m === 'tension' ? 2 : 1.4);
           if (m === 'war' || m === 'battle') this.sting('alarm', true);
-        } else {
-          // вниз: хвост 5 с, затем тишина 8–15 с (10 §5.6 «Война → Мир»)
+        } else if (prev === 'war' && m === 'peace') {
+          // «Война → Мир»: хвост 5 с, затем тишина 8–15 с — запланированная пауза (10 §5.6)
           this.eng.stop(this.cur.h, 5);
           this.next = now + 5 + rand(8, 15);
+        } else if (prev === 'battle') {
+          // «Битва → предыдущее»: уход ≈ 2 с под знак исхода, предыдущее состояние через 3–6 с (10 §5.6)
+          this.eng.stop(this.cur.h, 2);
+          this.next = now + rand(3, 6);
+        } else {
+          // прочие спуски (Война → Напряжение, Напряжение → Мир): уход 4 с, тишина 2–4 с — без дыр > 8 с (10 AC-08)
+          this.eng.stop(this.cur.h, 4);
+          this.next = now + rand(6, 8);
         }
         this.cur = null;
       } else if (PRI[m] > PRI[prev]) this.next = Math.min(this.next, now + 1); // тревога не ждёт конца тишины
