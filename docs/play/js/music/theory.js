@@ -146,10 +146,12 @@ export const PSALM_TONES = {
   8: { final: 0, tenor: 5, inton: [0, 2, 5], mediant: [5, 7, 5, 4, 5], term: [5, 2, 4, 2, 0], mode: 'mixolydian' },
 };
 
-/** Стих псалма: число слогов речитатива на теноре варьируется, как в настоящем пении (длина полустиший). */
+/** Стих псалма: число слогов речитатива на теноре — по длине полустиший. syll — диапазон [от, до] (случайно) или
+ *  { n1, n2 } — ровно столько речитативных слогов в первом и втором полустишии (по тексту стиха). */
 export function psalmVerse(r, tone, finalMidi, syll = [6, 10]) {
   const T = PSALM_TONES[tone];
-  const n1 = r.int(syll[0], syll[1]), n2 = r.int(syll[0], syll[1]);
+  const fixed = syll && !Array.isArray(syll);
+  const n1 = fixed ? syll.n1 : r.int(syll[0], syll[1]), n2 = fixed ? syll.n2 : r.int(syll[0], syll[1]);
   const deg = [...T.inton, ...Array(n1).fill(T.tenor), ...T.mediant, ...Array(n2).fill(T.tenor), ...T.term];
   // ритм речитатива: ровные слоги, удлинение на каденциях (медианта и окончание)
   const marks = [];

@@ -8,20 +8,26 @@
 // Запреты 10 §1.3 соблюдаются составом: ни оркестра, ни синтезаторных пэдов, ни волынок, бойрана, uilleann и
 // тин-вистла, ни органа в церкви (тем более византийской), ни поздних мелодий.
 
-import { rng, hz, scale, genLine, organum as organumRaw, psalmVerse, transposeInScale, MODES, inMode } from './theory.js';
+import { rng, hz, scale, genLine, organum as organumRaw, psalmVerse, PSALM_TONES, transposeInScale, MODES, inMode } from './theory.js';
 
-// ── Тексты (гласные для хора, 10 §9.2: только исторические тексты общественного достояния) ──
+// ── Тексты (гласные для хора, 10 §9.2: только исторические тексты общественного достояния, без сокращений) ──
+// '*' — граница полустиший псалмового стиха (медианта тона). Греческие тексты — в средневековом произношении (§9.2:
+// «произношение — историческое»): итацизм η, ει, οι, υ → i, ου → u, придыхание не звучит.
 const TEXTS = {
   kyrie: 'Kyrie eleison', // литания процессии (греческий возглас латинского обряда) [A]
-  ps109: 'Dixit Dominus Domino meo sede a dextris meis donec ponam inimicos tuos scabellum pedum tuorum', // Пс. 109:1 (Вульгата) [A]
-  gloria: 'Gloria Patri et Filio et Spiritui Sancto sicut erat in principio et nunc et semper', // малое славословие [A]
-  ps120: 'Levavi oculos meos in montes unde veniet auxilium mihi', // Пс. 120:1 [A]
-  ps116: 'Laudate Dominum omnes gentes laudate eum omnes populi', // Пс. 116:1 [A]
-  exsultet: 'Exsultet iam angelica turba caelorum exsultent divina mysteria', // Exsultet, начало (текст) [A]; мелодия — новая [C]
-  phos: 'Phos hilaron hagias doxes athanatou Patros ouraniou hagiou makaros Iesou Christe', // «Φῶς ἱλαρόν» (транслит.) [A]
-  trisagion: 'Hagios ho Theos hagios ischyros hagios athanatos eleison hemas', // Трисвятое (транслит.) [A]
-  requiem: 'Requiem aeternam dona eis Domine et lux perpetua luceat eis', // интроит заупокойной мессы (текст) [A]
-  profundis: 'De profundis clamavi ad te Domine Domine exaudi vocem meam', // Пс. 129:1 [A]
+  ps109: 'Dixit Dominus Domino meo: * Sede a dextris meis, donec ponam inimicos tuos scabellum pedum tuorum.', // Пс. 109:1 (Вульгата) [A]
+  ps109ant: 'Dixit Dominus Domino meo: Sede a dextris meis.', // антифон к Пс. 109 (воскресная вечерня) [A]
+  gloria: 'Gloria Patri, et Filio, et Spiritui Sancto. * Sicut erat in principio, et nunc, et semper, et in saecula saeculorum. Amen.', // малое славословие [A]
+  ps120: 'Levavi oculos meos in montes, unde veniet auxilium mihi.', // Пс. 120:1 [A]
+  ps116: 'Laudate Dominum, omnes gentes; laudate eum, omnes populi.', // Пс. 116:1 [A]
+  // краткий респонсорий повечерия на Пс. 30:6: R. — кантор, повтор R. — схола, V. — кантор, вторая половина R. — схола [A — текст]
+  inmanusR: 'In manus tuas, Domine, commendo spiritum meum.',
+  inmanusV: 'Redemisti nos, Domine, Deus veritatis.',
+  inmanusR2: 'Commendo spiritum meum.',
+  phos: 'Fos ilaron agias doxis athanatu Patros, uraniu, agiu, makaros, Iisu Christe', // «Φῶς ἱλαρόν» [A], произношение [B]
+  trisagion: 'Agios o Theos, agios ischiros, agios athanatos, eleison imas', // Трисвятое «Ἅγιος ὁ Θεός» [A], произношение [B]
+  requiem: 'Requiem aeternam dona eis, Domine, et lux perpetua luceat eis.', // интроит заупокойной мессы (текст) [A]
+  profundis: 'De profundis clamavi ad te, Domine: Domine, exaudi vocem meam.', // Пс. 129:1 [A]
 };
 export function vowels(text) {
   const out = [];
@@ -51,7 +57,7 @@ export const TRADITIONS = {
     // «Земля и колокол»: шаг вверх на кварту и медленное нисхождение по ступеням (10 §3.1) — мелодия наша [C]
     motif: [0, 5, 7, 5, 3, 2, 0],
     lead: 'lyre', base: 12, leadLo: 9, leadHi: 26, rhythm: 'free',
-    peace: [['air', 3], ['chant', 2]], chant: 'psalm', organum: true, text: 'ps109', anti: 'gloria',
+    peace: [['air', 3], ['chant', 2]], chant: 'psalm', organum: true, text: 'ps109', anti: 'ps109ant',
     drum: 'shield', horn: 'horn', bell: 'handbell', knell: 'bell', drone: 'choir',
     spaces: { air: 'hall', chant: 'church', pulse: 'hall', death: 'church' },
     sources: ['Лира типа Саттон-Ху/Таплоу (реконструкция) [A/B]; «hearpe» в поэзии [A]', 'Рог и ручной колокол [B]'],
@@ -93,7 +99,7 @@ export const TRADITIONS = {
     // «Площадь и колокол»: восходящая квинта и тритоновая «искра» си (10 §3.4) [C]
     motif: [0, 7, 6, 7, 4, 2, 0],
     lead: 'choir', base: 0, leadLo: -2, leadHi: 12, rhythm: 'lilt',
-    peace: [['chant', 1]], chant: 'responsory', text: 'exsultet',
+    peace: [['chant', 1]], chant: 'responsory', text: 'inmanusR',
     drum: null, horn: null, bell: 'bell', knell: 'bell', drone: 'choir',
     spaces: { air: 'hall', chant: 'church', pulse: 'church', death: 'church' },
     sources: ['Беневентанский распев (свитки Exultet, X–XI вв.) [A] — здесь стиль, мелодии новые [C]', 'Вне юга в эпохе I — только хор, бурдон и колокол (10 §3.4: инструменты — с эпохи II) [B]'],
@@ -303,9 +309,12 @@ function air(s, r, o = {}) {
 function chant(s, r, o = {}) {
   const T = s.T;
   const kind = o.kind || T.chant;
-  const text = vowels(TEXTS[o.text || T.text]);
+  // слоги текста по порядку; когда нот больше, чем слогов, последний слог тянется (мелизм), текст не идёт по кругу
+  let text = [];
   let vi = 0;
-  const vow = () => text[vi++ % text.length];
+  const setText = (key) => { text = vowels(TEXTS[key]); vi = 0; };
+  const vow = () => text[Math.min(vi++, text.length - 1)];
+  setText(o.text || T.text);
   let t = 0.8;
   const sources = [];
   const lineOf = (notes, style, perSyl = 1) => {
@@ -319,18 +328,23 @@ function chant(s, r, o = {}) {
     return { notes: out, len: bt };
   };
   const neumatic = (len, start, end, peak, lo, hi) => genLine(r, s.sc(lo, hi), { len, start: s.final + start, end: s.final + end, peak: s.final + peak, leapP: 0.22, maxLeap: 7, peakAt: r.range(0.3, 0.6), repeatP: 0.35 });
+  const syl = (key) => vowels(TEXTS[key]).length;
   if (kind === 'psalm') {
-    // антифон: новая мелодия [C]
-    const anti = neumatic(r.int(10, 14), 0, 0, 7, -2, 12);
-    text.length = 0; text.push(...vowels(TEXTS[T.anti || 'gloria']));
-    const A = lineOf(anti, 'chant', 2);
+    // антифон «Dixit Dominus… Sede a dextris meis» — новая силлабическая мелодия [C], по ноте на слог
+    const antiKey = T.anti || 'ps109ant';
+    const anti = neumatic(syl(antiKey), 0, 0, 7, -2, 12);
+    setText(antiKey);
+    const A = lineOf(anti, 'chant', 1);
     s.add({ t, v: 'line', i: 'choir', notes: A.notes, g: 0.5, n: 4, pan: 0 });
     t += A.len + s.b(1.5);
-    text.length = 0; text.push(...vowels(TEXTS[T.text]));
-    vi = 0;
     const tone = s.mode === 'dorian' ? 1 : 8;
-    for (let v = 0; v < 2; v++) {
-      const verse = psalmVerse(r, tone, s.final, [5, 9]);
+    // стих псалма, затем малое славословие на тот же тон; речитатив на теноре — по слогам каждого полустишия
+    const verses = [T.text, 'gloria'];
+    for (let v = 0; v < verses.length; v++) {
+      const [h1, h2] = TEXTS[verses[v]].split('*').map((x) => vowels(x).length);
+      const P = PSALM_TONES[tone];
+      const verse = psalmVerse(r, tone, s.final, { n1: Math.max(1, h1 - P.inton.length - P.mediant.length), n2: Math.max(1, h2 - P.term.length) });
+      setText(verses[v]); // текст каждого стиха — с начала
       const pm = verse.map((x) => x.m);
       let bt = 0; const pr = [], org = [];
       const om = T.organum ? organumRaw(pm, s.final, 5, s.mode) : null;
@@ -345,13 +359,12 @@ function chant(s, r, o = {}) {
       if (om && v === 1) s.add({ t, v: 'line', i: 'choir', notes: org, g: 0.34, n: 2, pan: 0.2, organal: true });
       t += bt + s.b(1.5);
     }
-    sources.push('Псалмовый тон ' + tone + ': каркас формулы (интонация, тенор, медианта, окончание) — «Commemoratio brevis», ≈ 900 [A/B]; каденции — по поздним записям [B/C]',
-      'Органум в кварту во втором стихе — «Musica enchiriadis», IX в. [A]; правило границы упрощено [B]',
-      'Антифон — новая мелодия [C]; тексты — Пс. 109:1 и малое славословие (Вульгата), гласными [A]');
+    sources.push('Псалмовый тон ' + tone + ': каркас формулы (интонация, тенор, медианта, окончание) — «Commemoratio brevis», ≈ 900 [A/B]; высоты каденций — наша реконструкция [C]',
+      'Органум в кварту в славословии — «Musica enchiriadis», IX в. [A]; правило границы упрощено [B]',
+      'Антифон — новая мелодия [C]; тексты — антифон и стих Пс. 109:1, малое славословие полностью (Вульгата, литургия), гласными [A]');
     if (r.chance(0.5)) {
-      text.length = 0; text.push(...vowels(TEXTS[T.anti || 'gloria']));
-      vi = 0;
-      const A2 = lineOf(anti, 'chant', 2);
+      setText(antiKey);
+      const A2 = lineOf(anti, 'chant', 1);
       s.add({ t, v: 'line', i: 'choir', notes: A2.notes, g: 0.5, n: 4, pan: 0 });
       t += A2.len;
     }
@@ -364,16 +377,18 @@ function chant(s, r, o = {}) {
     }
     sources.push('Антифон в стиле офисов островных святых — новая мелодия в ладу ' + s.mode + ' [C]', 'Текст — ' + (T.text === 'ps120' ? 'Пс. 120:1' : 'Пс. 116:1') + ' (Вульгата), гласными [A]');
   } else if (kind === 'responsory') {
-    // кантор запевает, схола отвечает; повторяющаяся каденционная формула — черта беневентанского распева [B]
+    // краткий респонсорий: кантор запевает R., схола повторяет, кантор — V., схола — вторая половина R.; каждая часть —
+    // со своего текста, по ноте на слог; повторяющаяся каденционная формула — черта беневентанского распева [B]
     const cad = [4, 2, 4, 0].map((x) => s.snap(s.final + x));
-    for (let p = 0; p < 4; p++) {
-      const solo = p % 2 === 0;
-      const ph = [...neumatic(r.int(7, 10), solo ? 4 : 7, 4, solo ? 9 : 11, -1, 12).slice(0, -1), ...cad];
-      const A = lineOf(ph, 'chant', solo ? 1 : 2);
+    const parts = [['inmanusR', true], ['inmanusR', false], ['inmanusV', true], ['inmanusR2', false]];
+    for (const [key, solo] of parts) {
+      setText(key);
+      const ph = [...neumatic(Math.max(3, syl(key) - cad.length + 1), solo ? 4 : 7, 4, solo ? 9 : 11, -1, 12).slice(0, -1), ...cad];
+      const A = lineOf(ph, 'chant', 1);
       s.add({ t, v: 'line', i: solo ? 'cantor' : 'choir', notes: A.notes, g: solo ? 0.5 : 0.48, n: solo ? 1 : 5, pan: solo ? 0.1 : -0.1 });
       t += A.len + s.b(solo ? 0.8 : 1.6);
     }
-    sources.push('Чередование кантора и схолы, повторяющаяся каденционная формула — черты беневентанского распева [B]', 'Мелодия — новая в ладу ' + s.mode + ' [C]; текст — начало Exsultet, гласными [A]');
+    sources.push('Чередование кантора и схолы, повторяющаяся каденционная формула — черты беневентанского распева [B]', 'Мелодия — новая в ладу ' + s.mode + ' [C]; текст — краткий респонсорий повечерия «In manus tuas» на Пс. 30:6 (Вульгата), гласными [A — текст]; что так пели в Беневенто эпохи I, не утверждаем [C]');
   } else {
     // echos: мелизматический распев в гласе, антифонно (правый и левый клирос) [A], тихий исон на финале [B]
     for (let p = 0; p < 4; p++) {
@@ -382,7 +397,7 @@ function chant(s, r, o = {}) {
       s.add({ t, v: 'line', i: 'choir', notes: A.notes, g: 0.48, n: 4, pan: p % 2 ? 0.35 : -0.35 });
       t += A.len + s.b(1.2);
     }
-    sources.push('Антифонное пение двух клиросов [A]; исон — деликатно, для эпохи I тише [B]', 'Мелодия — новая, ' + (s.mode === 'echos1' ? '1-й глас (финал D)' : '4-й плагальный (финал C)') + ', диатоника [C]; текст — «Φῶς ἱλαρόν», гласными [A]');
+    sources.push('Антифонное пение двух клиросов [A]; исон — деликатно, для эпохи I тише [B]', 'Мелодия — новая, ' + (s.mode === 'echos1' ? '1-й глас (финал D)' : '4-й плагальный (финал C)') + ', диатоника [C]; текст — «Φῶς ἱλαρόν», гласными в средневековом произношении [A/B]');
   }
   // бурдон хора: в Византии — исон; в латинских распевах бурдона нет (кроме тихого гула в Италии — 10 §3.4 «монодия + бурдон»)
   if (T.drone === 'ison') s.add({ t: 0.6, v: 'drone', i: 'ison', ms: [s.final - 12 + 12], d: t, g: 0.14, pan: 0 });
