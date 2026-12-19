@@ -537,7 +537,9 @@ namespace MK.Play
             bool forage = raid >= 0 && w.Wars.Ext.Raids[raid].Forage;
             CharacterId lead = ArmyLead(a);
             CharacterId co = rumor ? CharacterId.None : CoLead(id, a);
-            string menText = MenText(a.Men, m.Vis);
+            // In muster the banner shows everyone called (on the road included), as the army sheet does: «· 0» read as broken.
+            int pending = a.State == ArmyState.Mustering ? ArmyUnits.PendingMen(w, id, -1) : 0;
+            string menText = MenText(a.Men + pending, m.Vis);
             string leadName = co.IsNone ? Name(lead) : Name(lead) + " и " + Name(co);
             string label = rumor ? "? · по вестям" : leadName + " · " + menText;
             int battle = BattleOf(id);
