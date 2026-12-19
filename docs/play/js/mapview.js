@@ -537,6 +537,16 @@ export class MapView {
       }
       if (!moved) break;
     }
+    // подписи соседних стягов из разных групп (идущие войска, соседние графства): если таблички легли бы друг на друга,
+    // правая уходит на ряд ниже — как в веере стопки
+    if (!small) {
+      const solo = placed.filter((p) => !p.chip).sort((x, y) => x.x - y.x);
+      for (let i = 0; i < solo.length; i++) for (let j = i + 1; j < solo.length; j++) {
+        const A = solo[i], B = solo[j];
+        if (B.x - A.x >= 132) break;
+        if (Math.abs(A.y - B.y) < 30 && (A.row || 0) === (B.row || 0) && !(A.fan && B.fan && A.ax === B.ax && A.ay === B.ay)) { B.row = 1 - (A.row || 0); B.plateMax = B.plateMax || 132; }
+      }
+    }
     // рисуем: чужие снизу, мои сверху, выбранное последним
     placed.sort((x, y) => (ORDER[y.a.rel] - ORDER[x.a.rel]) || ((x.id === this.selArmy) - (y.id === this.selArmy)));
     const pulse = 0.5 + 0.5 * Math.sin(sec * Math.PI * 2 / 1.2);
