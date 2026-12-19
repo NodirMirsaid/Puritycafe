@@ -81,8 +81,11 @@ public class WorldHashTests
     //   three nobles and the kind flags on ArmyRow, the step of the Great Army's schedule of leaders, the resting shires
     //   of «Стража края». Golden change: EmptyWorld 5013357391711368708 -> 16308820678676823417; FixtureWorld
     //   12881393142868476589 -> 14252297085559061562 (docs/dev/war-ratny-stol-sim.md).
-    private const ulong EmptyGolden = 16308820678676823417UL;
-    private const ulong FixtureGolden = 14252297085559061562UL;
+    //   Part 2 (the dice, still v12): the table state of phased battles (DiceState, end day) and the «Все мои» list of
+    //   command 62 in AttackState. EmptyWorld 16308820678676823417 -> 8045340592208416793; FixtureWorld
+    //   14252297085559061562 -> 4972090959550232288.
+    private const ulong EmptyGolden = 8045340592208416793UL;
+    private const ulong FixtureGolden = 4972090959550232288UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()
