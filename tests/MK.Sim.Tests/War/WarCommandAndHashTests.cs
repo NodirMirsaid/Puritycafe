@@ -34,7 +34,7 @@ public class WarCommandAndHashTests
         Assert.Equal(1, x.W.Wars.Wars.Count);
         Assert.True(x.W.Armies.Count >= 1);
 
-        // A mustering army takes no orders; a second muster is refused.
+        // 19 §10.6: a mustering army keeps an order (it marches at 30 %); a second muster is refused.
         ArmyId first = default;
         foreach (ArmyId id in x.W.Armies)
         {
@@ -45,7 +45,7 @@ public class WarCommandAndHashTests
         sim.Submit(new MoveArmyCommand(x.A, first, ArmyOrder.Move, x.A2, ArmyId.None));
         sim.Submit(new RaiseArmyCommand(x.A));
         sim.Tick();
-        Assert.Equal("the army is still mustering", sim.Journal.Entries[3].Reason);
+        Assert.Equal(CommandStatus.Applied, sim.Journal.Entries[3].Status);
         Assert.Equal("armies are already in the field", sim.Journal.Entries[4].Reason);
 
         // After the muster: a siege order on a friendly county is refused, on B1 accepted; another ruler cannot order.

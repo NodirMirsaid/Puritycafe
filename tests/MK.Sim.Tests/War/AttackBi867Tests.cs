@@ -159,15 +159,31 @@ public class AttackBi867Tests
         Assert.Equal("feudal", TestPaths.Balance.Government(w.Rulers.Get(wessex).Government).Id);
     }
 
+    /// <summary>
+    /// 19 §4.6: the Great Army stands at York on 1.1.867 in every mode (it took York in November 866, ASC 867 [A]) under
+    /// Ívarr with Halfdan and Ubba among its nobles, as cards (≈ 3 000); outside the Chronicle the historical camps only
+    /// weigh its choice and Wessex weighs ×0,2 before the autumn of 870.
+    /// </summary>
     [Fact]
-    public void GreatArmy_IsOffOutsideTheChronicle()
+    public void GreatArmy_StandsAtYork_OnDay0_InEveryMode()
     {
-        LoadedWorld lw = WorldLoaderTests.LoadBi867(867);
-        var sim = new Simulation(lw.World, TestPaths.Balance, new LifeSettings(TestPaths.Demography, new LifeOptions { Mode = HistoryMode.Free }, lw.Life));
-        Assert.False(sim.World.Wars.ChronicleMode);
-        Assert.False(sim.Warfare!.Ext(sim.World).HostActive(sim.World));
-        sim.AdvanceTo(GameDate.FromYmd(869, 1, 1));
-        Assert.DoesNotContain(sim.World.Wars.Log.Events, e => e.Kind == WarEventKind.HostTarget);
+        foreach (HistoryMode mode in new[] { HistoryMode.Free, HistoryMode.Chronicle })
+        {
+            LoadedWorld lw = WorldLoaderTests.LoadBi867(867);
+            var sim = new Simulation(lw.World, TestPaths.Balance, new LifeSettings(TestPaths.Demography, new LifeOptions { Mode = mode }, lw.Life));
+            World w = sim.World;
+            Assert.True(sim.Warfare!.Ext(w).HostActive(w));
+            HostRow h = w.Wars.Ext.Attack.Host;
+            Assert.True(h.Formed);
+            ArmyRow a = w.Armies.Get(h.Army);
+            Assert.Equal(Rivers.Resolve(w, "cty.york"), a.Location);
+            Assert.Equal(Character(w, "ch.imar"), a.Owner);
+            Assert.Equal(Character(w, "ch.imar"), a.Commander);
+            Assert.Equal(Character(w, "ch.halfdan"), a.Noble0);
+            Assert.Equal(Character(w, "ch.ubba"), a.Noble1);
+            Assert.Equal(2940, a.Men);
+            Assert.Equal(11, ArmyUnits.Count(w, h.Army));
+        }
     }
 
     [Fact]

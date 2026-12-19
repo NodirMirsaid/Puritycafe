@@ -160,7 +160,9 @@ namespace MK.Sim.Commands
 
             foreach (ArmyId id in world.Armies)
             {
-                if (world.Armies.Get(id).Owner == Author)
+                // 19 §10.6: the household (двор) and the guard of a shire are not «войско в поле».
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (a.Owner == Author && (a.Flags & (ArmyFlags.Household | ArmyFlags.Guard)) == 0)
                 {
                     return "armies are already in the field";
                 }
@@ -255,7 +257,7 @@ namespace MK.Sim.Commands
             }
 
             ArmyRow a = world.Armies.Get(Army);
-            if (a.State == ArmyState.Mustering)
+            if (a.State == ArmyState.Mustering && !rules.Catalog.Enabled)
             {
                 return "the army is still mustering";
             }
@@ -297,6 +299,16 @@ namespace MK.Sim.Commands
                         if (Order == ArmyOrder.Siege && WarQueries.HostileWar(world, Author, County, out _).IsNone)
                         {
                             return "county is not hostile";
+                        }
+
+                        // 19 §10.6: in peace the household and the guard move only on their own land.
+                        if ((a.Flags & (ArmyFlags.Household | ArmyFlags.Guard)) != 0 && !world.Wars.IsAtWar(Author))
+                        {
+                            CharacterId h = WarQueries.CountyHolder(world, County);
+                            if (h.IsNone || WarQueries.TopLiege(world, h) != Author)
+                            {
+                                return "in peace the household stays on its own land";
+                            }
                         }
 
                         return null;
@@ -353,7 +365,7 @@ namespace MK.Sim.Commands
                 a.WaypointIndex = 0;
             }
 
-            if (Order == ArmyOrder.None && a.NextCounty.IsNone)
+            if (Order == ArmyOrder.None && a.NextCounty.IsNone && a.State != ArmyState.Mustering)
             {
                 a.State = ArmyState.Idle;
             }
@@ -596,6 +608,21 @@ namespace MK.Sim.Commands
                     return new OfferPeaceCommand(author, WarId.FromPacked(WarCommandChecks.U(args, "war", line)), WarCommandChecks.E<PeaceKind>(args, "kind", line));
                 case nameof(CommandType.DisbandArmy):
                     return new DisbandArmyCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)));
+                case nameof(CommandType.AssignCommander):
+                    return new AssignCommanderCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)), CharacterId.FromPacked(WarCommandChecks.U(args, "character", line)));
+                case nameof(CommandType.AssignNoble):
+                    return new AssignNobleCommand(
+                        author,
+                        ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)),
+                        (int)WarCommandChecks.U(args, "slot", line),
+                        CharacterId.FromPacked(WarCommandChecks.U(args, "character", line)),
+                        (int)WarCommandChecks.U(args, "unit", line));
+                case nameof(CommandType.MergeArmies):
+                    return new MergeArmiesCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)), ArmyId.FromPacked(WarCommandChecks.U(args, "other", line)));
+                case nameof(CommandType.SplitArmy):
+                    return new SplitArmyCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)), ArmyDeckCommands.ParseIds(args.TryGetValue("units", out string? u) ? u : string.Empty));
+                case nameof(CommandType.MusterHousehold):
+                    return new MusterHouseholdCommand(author);
                 default:
                     return WarExtCommandCodec.Decode(author, type, args, line);
             }

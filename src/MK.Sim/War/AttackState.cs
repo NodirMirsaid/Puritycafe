@@ -80,6 +80,27 @@ namespace MK.Sim.War
         public GameDate Until { get; }
     }
 
+    /// <summary>A shire resting after «Стража края» (19 §10.6): no new guard there until <see cref="Until"/>.</summary>
+    public readonly struct GuardRestRow
+    {
+        /// <summary>Creates a record.</summary>
+        public GuardRestRow(CountyId county, CharacterId owner, GameDate until)
+        {
+            County = county;
+            Owner = owner;
+            Until = until;
+        }
+
+        /// <summary>The county.</summary>
+        public CountyId County { get; }
+
+        /// <summary>The ruler.</summary>
+        public CharacterId Owner { get; }
+
+        /// <summary>End of the rest.</summary>
+        public GameDate Until { get; }
+    }
+
     /// <summary>Kind of an offer of the AI to a player (АП8).</summary>
     public enum OfferKind : byte
     {
@@ -323,6 +344,9 @@ namespace MK.Sim.War
         /// <summary>Forage parties sent in the current campaign.</summary>
         public int Forages;
 
+        /// <summary>Steps of the schedule of leaders applied (19 §4.6, <c>great_host.leaders</c>).</summary>
+        public int Step;
+
         /// <summary>Appends the row to a hash.</summary>
         public readonly void AppendTo(XxHash64 hash)
         {
@@ -333,6 +357,7 @@ namespace MK.Sim.War
             hash.Append(War.Packed);
             hash.Append(Formed);
             hash.Append(Forages);
+            hash.Append(Step);
         }
     }
 
@@ -348,6 +373,9 @@ namespace MK.Sim.War
 
         /// <summary>Local levies in the field.</summary>
         public List<LocalLevyRow> LocalLevies { get; } = new List<LocalLevyRow>();
+
+        /// <summary>Shires resting after «Стража края» (19 §10.6, command 37 in peace), in insertion order.</summary>
+        public List<GuardRestRow> GuardRests { get; } = new List<GuardRestRow>();
 
         /// <summary>Pending offers to players.</summary>
         public List<PeaceOfferRow> Offers { get; } = new List<PeaceOfferRow>();
@@ -381,7 +409,7 @@ namespace MK.Sim.War
 
         /// <summary>True when nothing is recorded.</summary>
         public bool IsEmpty => Burnt.Count == 0 && LocalLevies.Count == 0 && Offers.Count == 0 && OfferCooldowns.Count == 0 && Battles.Count == 0
-            && BattleArmies.Count == 0 && AutoBattle.Count == 0 && Blocks.Count == 0 && !Host.Formed && BoughtPeace.Count == 0 && Eyed.Count == 0;
+            && BattleArmies.Count == 0 && AutoBattle.Count == 0 && Blocks.Count == 0 && !Host.Formed && BoughtPeace.Count == 0 && Eyed.Count == 0 && GuardRests.Count == 0;
 
         /// <summary>True when the army is a local levy.</summary>
         public bool IsLocalLevy(ArmyId army)
@@ -507,6 +535,13 @@ namespace MK.Sim.War
             }
 
             AppendMods(hash, Eyed);
+            hash.Append(GuardRests.Count);
+            for (int i = 0; i < GuardRests.Count; i++)
+            {
+                hash.Append(GuardRests[i].County.Packed);
+                hash.Append(GuardRests[i].Owner.Packed);
+                hash.Append(GuardRests[i].Until);
+            }
         }
 
         private static void AppendMods(XxHash64 hash, List<OpinionMod> list)

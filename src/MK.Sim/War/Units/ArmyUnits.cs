@@ -33,6 +33,18 @@ namespace MK.Sim.War
     /// </summary>
     public static class ArmyUnits
     {
+        [ThreadStatic]
+        private static List<int>? _idx;
+
+        [ThreadStatic]
+        private static List<ArmyId>? _touched;
+
+        [ThreadStatic]
+        private static List<CharacterId>? _people;
+
+        /// <summary>Scratch list of people for the daily passes (one per thread; not state).</summary>
+        internal static List<CharacterId> PeopleScratch => _people ??= new List<CharacterId>();
+
         /// <summary>«Бессрочно»: the end of service of a card without a term.</summary>
         public static readonly GameDate Forever = new GameDate(GameDate.MaxDays);
 
@@ -229,7 +241,8 @@ namespace MK.Sim.War
             }
 
             List<ArmyUnitRow> u = world.Wars.Units;
-            var idx = new List<int>();
+            List<int> idx = _idx ??= new List<int>();
+            idx.Clear();
             long total = 0;
             int men = 0;
             for (int i = 0; i < u.Count; i++)
@@ -248,8 +261,8 @@ namespace MK.Sim.War
                 return 0;
             }
 
-            var take = new int[idx.Count];
-            var rem = new long[idx.Count];
+            Span<int> take = idx.Count <= 64 ? stackalloc int[idx.Count] : new int[idx.Count];
+            Span<long> rem = idx.Count <= 64 ? stackalloc long[idx.Count] : new long[idx.Count];
             int given = 0;
             for (int k = 0; k < idx.Count; k++)
             {
@@ -459,14 +472,16 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// At most <see cref="UnitCatalog.MaxCards"/> cards (19 §4.1): equal cards (kind, origin, leader, pool, arrival) fold
-        /// together; then the smallest card goes into another card of its kind and pool — the combined «Сводный фирд» (no origin,
+        /// At most <see cref="UnitCatalog.MaxCards"/> cards (19 §4.1): the smallest card goes into another card of its kind and pool — the combined «Сводный фирд» (no origin,
         /// no leader) — or of its pool.
         /// </summary>
-        public static void Compact(World world, WarRules rules, ArmyId army)
+        public static void Compact(World world, WarRules rules, ArmyId army) => Compact(world, rules, army, false);
+
+        /// <summary>Like <see cref="Compact(World, WarRules, ArmyId)"/>; with <paramref name="foldEqual"/> equal cards fold first (merging armies).</summary>
+        public static void Compact(World world, WarRules rules, ArmyId army, bool foldEqual)
         {
             List<ArmyUnitRow> u = world.Wars.Units;
-            for (int i = 0; i < u.Count; i++)
+            for (int i = 0; i < u.Count && foldEqual; i++)
             {
                 if (u[i].Army != army)
                 {
@@ -569,7 +584,7 @@ namespace MK.Sim.War
                 return;
             }
 
-            Compact(world, rules, into);
+            Compact(world, rules, into, true);
             Recount(world, into);
             if (world.Armies.Contains(from))
             {
@@ -763,7 +778,8 @@ namespace MK.Sim.War
 
             int gone = 0;
             List<ArmyUnitRow> u = world.Wars.Units;
-            var touched = new List<ArmyId>();
+            List<ArmyId> touched = _touched ??= new List<ArmyId>();
+            touched.Clear();
             for (int i = 0; i < u.Count; i++)
             {
                 ArmyUnitRow r = u[i];

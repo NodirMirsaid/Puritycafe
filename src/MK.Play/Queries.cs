@@ -278,7 +278,7 @@ namespace MK.Play
             }
 
             ArmyRow a = w.Armies.Get(id);
-            o.Obj().Prop("id", H(id.Packed)).Prop("owner", H(a.Owner.Packed)).Prop("ownerName", Name(a.Owner)).Prop("rel", Relation(a.Owner))
+            o.Obj().Prop("id", H(id.Packed)).Prop("owner", H(a.Owner.Packed)).Prop("ownerName", Name(a.Owner)).Prop("rel", ArmyRelation(id, a))
                 .Prop("men", a.Men).Prop("levy", a.LevyMen).Prop("spearmen", a.Spearmen).Prop("heavyInfantry", a.HeavyInfantry).Prop("archers", a.Archers)
                 .Prop("lightCavalry", a.LightCavalry).Prop("heavyCavalry", a.HeavyCavalry).Prop("siegeEngines", a.SiegeEngines)
                 .Prop("commander", Name(a.Commander)).Prop("martial", w.Characters.Contains(a.Commander) ? w.Characters.Get(a.Commander).Martial : 0)
@@ -303,6 +303,7 @@ namespace MK.Play
             }
 
             o.Prop("inBattle", a.State == ArmyState.Fighting || InPhasedBattle(id));
+            WriteArmyDeck(o, id, a);
 
             if (Rules != null)
             {

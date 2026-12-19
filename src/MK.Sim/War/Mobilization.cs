@@ -329,7 +329,7 @@ namespace MK.Sim.War
             }
 
             ArmyRow a = world.Armies.Get(army);
-            var carried = new List<CharacterId>();
+            List<CharacterId> carried = ArmyUnits.PeopleScratch;
             ArmyUnits.Carried(world, army, carried);
             int pending = ArmyUnits.PendingMen(world, army, -1);
             ArmyUnits.Delete(world, army);
@@ -629,11 +629,26 @@ namespace MK.Sim.War
                     }
                 }
 
+                if (p == 0)
+                {
+                    // 19 §4.5: the household standing at the capital joins the first army (men-at-arms go to the first army).
+                    ArmyId household = HouseholdAt(world, ruler, points[0]);
+                    if (!household.IsNone)
+                    {
+                        MergeInto(world, rules, army, household);
+                    }
+                }
+
                 ref ArmyRow a = ref world.Armies.Get(army);
                 a.ReadyOn = ArmyUnits.LastReady(world, army);
                 int slots = NobleSlots(world, cat, ruler, army);
                 int n = 0;
-                if (!bishop.IsNone && n < slots && !IsNoble(world, bishop) && bishop != a.Commander)
+                while (n < slots && !a.GetNoble(n).IsNone)
+                {
+                    n++;
+                }
+
+                if (!bishop.IsNone && n < slots && !IsNoble(world, bishop))
                 {
                     a.SetNoble(n++, bishop);
                     nobles.Remove(bishop);
@@ -641,7 +656,7 @@ namespace MK.Sim.War
 
                 while (n < slots && nobles.Count > 0)
                 {
-                    if (nobles[0] != a.Commander)
+                    if (!a.Carries(nobles[0]) && !IsNoble(world, nobles[0]))
                     {
                         a.SetNoble(n++, nobles[0]);
                     }
@@ -805,7 +820,8 @@ namespace MK.Sim.War
                 k.RecountMen();
             }
 
-            var home = new List<CharacterId>();
+            List<CharacterId> home = HomeScratch;
+            home.Clear();
             CharacterId spare = CharacterId.None;
             if (!WarQueries.IsFitForWar(world, k.Commander, 0)
                 || (WarQueries.IsFitForWar(world, o.Commander, 0) && world.Characters.Get(o.Commander).Martial > world.Characters.Get(k.Commander).Martial))
@@ -819,15 +835,9 @@ namespace MK.Sim.War
             }
 
             int slots = NobleSlots(world, rules.Catalog, k.Owner, keep);
-            var candidates = new List<CharacterId>();
-            for (int i = 0; i < 3; i++)
+            for (int ci = 0; ci < 4; ci++)
             {
-                candidates.Add(o.GetNoble(i));
-            }
-
-            candidates.Add(spare);
-            foreach (CharacterId c in candidates)
-            {
+                CharacterId c = ci < 3 ? o.GetNoble(ci) : spare;
                 if (c.IsNone || k.Carries(c))
                 {
                     continue;
@@ -860,6 +870,99 @@ namespace MK.Sim.War
             SendHome(world, home);
             PlacePeople(world, keep);
             SyncRaisedLevy(world, owner);
+        }
+
+        [ThreadStatic]
+        private static List<CharacterId>? _home;
+
+        private static List<CharacterId> HomeScratch => _home ??= new List<CharacterId>();
+
+        /// <summary>The standing household (двор) of <paramref name="ruler"/> at <paramref name="county"/>, free to join a muster; none.</summary>
+        public static ArmyId HouseholdAt(World world, CharacterId ruler, CountyId county)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            foreach (ArmyId id in world.Armies)
+            {
+                ref ArmyRow a = ref world.Armies.Get(id);
+                if (a.Owner == ruler && (a.Flags & ArmyFlags.Household) != 0 && a.Location == county && a.NextCounty.IsNone
+                    && a.State != ArmyState.Fighting && a.State != ArmyState.Retreating)
+                {
+                    return id;
+                }
+            }
+
+            return ArmyId.None;
+        }
+
+        /// <summary>
+        /// Forms the household of <paramref name="ruler"/> at his capital (19 §4.6, command 61): the free men-at-arms as cards
+        /// (the first spear or heavy kind is the court, <c>u.hired</c>), standing, flagged <see cref="ArmyFlags.Household"/>.
+        /// Returns the army (none when there is nobody to muster).
+        /// </summary>
+        public static ArmyId MusterHousehold(World world, WarRules rules, CharacterId ruler)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            CountyId cap = WarQueries.Capital(world, ruler);
+            if (!world.Counties.Contains(cap) || !world.Rulers.Contains(ruler))
+            {
+                return ArmyId.None;
+            }
+
+            var free = new int[6];
+            int total = 0;
+            for (int k = 0; k < 6; k++)
+            {
+                free[k] = Math.Max(0, MenAtArmsAvailable(rules, world.Rulers.Get(ruler), (RegimentKind)k) - MenAtArmsInField(world, ruler, (RegimentKind)k));
+                total += free[k];
+            }
+
+            if (total <= 0)
+            {
+                return ArmyId.None;
+            }
+
+            var row = new ArmyRow
+            {
+                Owner = ruler,
+                Commander = WarQueries.IsFitForWar(world, ruler, rules.CommanderMinAge) && !IsCommanding(world, ruler) ? ruler : CharacterId.None,
+                Location = cap,
+                State = ArmyState.Idle,
+                Supply = Fx16.One,
+                ArrivedOn = world.Date,
+                ReadyOn = world.Date,
+                BusyUntil = world.Date,
+                WaypointIndex = 4,
+                Flags = ArmyFlags.Household,
+            };
+            ArmyId army = world.Armies.Create(row);
+            for (int k = 0; k < 6; k++)
+            {
+                if (free[k] > 0)
+                {
+                    int pool = UnitClass.Of((RegimentKind)k);
+                    ArmyUnits.Add(world, rules, army, ArmyUnits.DefaultKind(world, rules, army, pool), pool, free[k], cap, ruler, world.Date, UnitFlags.None);
+                }
+            }
+
+            // The heir rides with the king («вторая персона», secundarius: Asser 29, 38).
+            CharacterId heir = MK.Sim.Life.Succession.Preview(world, ruler).Main;
+            ref ArmyRow a = ref world.Armies.Get(army);
+            if (!heir.IsNone && heir != a.Commander && WarQueries.IsFitForWar(world, heir, rules.KnightMinAge) && !world.Characters.Get(heir).IsFemale && !IsNoble(world, heir))
+            {
+                a.SetNoble(0, heir);
+            }
+
+            PlacePeople(world, army);
+            SyncRaisedLevy(world, ruler);
+            return army;
         }
 
         /// <summary>True when <paramref name="id"/> is among the nobles (знать) of an army.</summary>
@@ -903,7 +1006,7 @@ namespace MK.Sim.War
             }
 
             CountyId at = world.Armies.Get(army).Location;
-            var people = new List<CharacterId>();
+            List<CharacterId> people = ArmyUnits.PeopleScratch;
             ArmyUnits.Carried(world, army, people);
             foreach (CharacterId id in people)
             {

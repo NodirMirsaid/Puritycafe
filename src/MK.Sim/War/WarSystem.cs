@@ -78,6 +78,11 @@ namespace MK.Sim.War
                 Ext(world).Daily(world);
             }
 
+            if (_rules.Attacks.HostLeaders.Count > 0 && world.Wars.Ext.Attack.Host.Formed)
+            {
+                Ext(world).HostSchedule(world);
+            }
+
             if (active)
             {
                 Musters(world, _rules);
@@ -108,6 +113,47 @@ namespace MK.Sim.War
             }
         }
 
+        /// <summary>
+        /// Day 0 of a new game (19 §4.6): the household (двор) of every independent king with men-at-arms stands at his
+        /// capital — one card per kind of men-at-arms, the king leads, his heir is the first noble; the Great Army stands at
+        /// its start county. Runs once, on a world with no armies and no cards; no-op without <c>units.yaml</c>.
+        /// </summary>
+        public void SetupDay0(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (!_rules.Catalog.Enabled || world.Wars.NextUnitId != 1 || world.Armies.Count > 0 || world.Wars.Units.Count > 0)
+            {
+                return;
+            }
+
+            WarExt ext = Ext(world);
+            ext.SetupHostDay0(world);
+            var rulers = new List<CharacterId>();
+            foreach (CharacterId id in world.Rulers)
+            {
+                rulers.Add(id);
+            }
+
+            rulers.Sort((a, b) => a.Index.CompareTo(b.Index));
+            foreach (CharacterId id in rulers)
+            {
+                if (!WarQueries.IsLiving(world, id) || !world.Characters.Get(id).Liege.IsNone || (int)world.TopTier(id) < _rules.Catalog.HouseholdMinTier
+                    || world.Rulers.Get(id).TotalRegiments <= 0 || ext.IsHostLeader(world, id))
+                {
+                    continue;
+                }
+
+                MusterHousehold(world, id);
+            }
+        }
+
+        /// <summary>Forms the household of <paramref name="ruler"/> (see <see cref="Mobilization.MusterHousehold"/>).</summary>
+        public ArmyId MusterHousehold(World world, CharacterId ruler) => Mobilization.MusterHousehold(world, _rules, ruler);
+
         /// <summary>The end-of-day consistency step (see <see cref="Clean"/>).</summary>
         public void RunCleanup(World world)
         {
@@ -134,11 +180,11 @@ namespace MK.Sim.War
         // the cards still on the road become «Подмога», which follows it and joins it in the same county.
         private static void Musters(World world, WarRules rules)
         {
-            List<ArmyId> ids = null!;
+            List<ArmyId> ids = MusterScratch;
+            ids.Clear();
             bool cards = rules.Catalog.Enabled && world.Wars.Units.Count > 0;
             if (cards)
             {
-                ids = new List<ArmyId>();
                 foreach (ArmyId id in world.Armies)
                 {
                     ids.Add(id);
@@ -189,6 +235,11 @@ namespace MK.Sim.War
                 }
             }
         }
+
+        [ThreadStatic]
+        private static List<ArmyId>? _musterScratch;
+
+        private static List<ArmyId> MusterScratch => _musterScratch ??= new List<ArmyId>();
 
         // The main army marches; its cards still on the road stay as «Подмога» under the best of their leaders.
         private static void Depart(World world, WarRules rules, ArmyId id)

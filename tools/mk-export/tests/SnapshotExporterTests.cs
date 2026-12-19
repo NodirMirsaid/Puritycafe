@@ -59,7 +59,10 @@ public class SnapshotExporterTests
         Assert.Equal(13, root.GetProperty("timeline").GetProperty("dates").GetArrayLength());
         foreach (JsonElement r in root.GetProperty("timeline").GetProperty("rulers").EnumerateArray())
         {
-            Assert.Equal(13 - r.GetProperty("first").GetInt32(), r.GetProperty("gold").GetArrayLength());
+            // A ruler's series runs from its first sample while it rules (19 §4.6: kings lead their households from day 0,
+            // so a king may fall in the first year, like Ælla and Osberht at York in 867, ASC [A]).
+            int len = r.GetProperty("gold").GetArrayLength();
+            Assert.InRange(len, 1, 13 - r.GetProperty("first").GetInt32());
         }
 
         // Every county has map coordinates inside the 760 × 885 view and a holder or an explicit null.
