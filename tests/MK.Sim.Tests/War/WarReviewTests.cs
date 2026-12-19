@@ -81,10 +81,15 @@ public class WarReviewTests
         // 19 §4.4: the nobles are kept on the army (chosen at the muster); this army is made by hand, so it is given its noble.
         x.W.Armies.Get(mine).SetNoble(0, x.Knight);
 
-        // 1000 levy each (100 power); A's knight: + 12 × 10 = 120. A2 is A's county: no walls for B, plains.
-        // R = 220 / 100 = 2,2 → 4,84 / 5,84 = 0,8288.
+        // 1000 levy each (100 power); A's noble: + 12 × 10 = 120. A2 is A's county: no walls for B, plains.
+        // R = 220 / 100 = 2,2 → «Числом» round(5 · log2 2,2) = 6 (19 §5.2); the dice odds at 8 : 8 give ≈ 87 %.
         Fx chance = ai.Forecast(x.W, war, WarSide.Attacker, x.A1, x.A2);
-        Assert.InRange(chance, Fx.FromRatio(8280, 10000), Fx.FromRatio(8295, 10000));
+        Assert.InRange(chance, Fx.FromRatio(80, 100), Fx.FromRatio(92, 100));
+
+        // Without the noble the forces are even: the chance falls under 60 %.
+        x.W.Armies.Get(mine).SetNoble(0, CharacterId.None);
+        Fx bare = ai.Forecast(x.W, war, WarSide.Attacker, x.A1, x.A2);
+        Assert.True(bare < Fx.FromRatio(60, 100) && bare < chance);
     }
 
     [Fact]

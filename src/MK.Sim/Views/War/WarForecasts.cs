@@ -20,6 +20,14 @@ namespace MK.Sim.Views.WarViews
             OwnAdvantage = ownAdvantage;
             EnemyAdvantage = enemyAdvantage;
             Raid = raid;
+            Dice = null;
+        }
+
+        /// <summary>Creates a forecast from the dice (19 §5.10).</summary>
+        public BattleForecastView(DiceForecast dice, int ownMen, int enemyMen, bool raid)
+            : this(dice is null ? Fx.Zero : dice.Chance, ownMen, enemyMen, dice?.Setup.A.ModStatic ?? 0, dice?.Setup.D.ModStatic ?? 0, raid)
+        {
+            Dice = dice;
         }
 
         /// <summary>Win chance of the attacking side.</summary>
@@ -45,6 +53,31 @@ namespace MK.Sim.Views.WarViews
 
         /// <summary>The band in words.</summary>
         public string LabelRu => WarForecasts.BandRu(Band);
+
+        /// <summary>The dice forecast behind the chance (19 §5.10): bands, chips, Дух, days; null for an empty side.</summary>
+        public DiceForecast? Dice { get; }
+    }
+
+    /// <summary>
+    /// The one forecast of the game (19 §5.10): the exact odds of «Ратный стол» for a battle as it would start now, with the
+    /// bands of a bad sign and of a good card in «Сшибка», the setup (chips, Дух, decks) and the days.
+    /// </summary>
+    public sealed class DiceForecast
+    {
+        /// <summary>The attacker's chance.</summary>
+        public Fx Chance { get; set; }
+
+        /// <summary>With «Дурной знак» in «Сшибка».</summary>
+        public Fx ChanceLo { get; set; }
+
+        /// <summary>With +3 and «Благой знак» in «Сшибка».</summary>
+        public Fx ChanceHi { get; set; }
+
+        /// <summary>The days of the battle by 19 §5.7.</summary>
+        public int Days { get; set; }
+
+        /// <summary>The setup (the attacker is <see cref="BattleSetup.A"/>).</summary>
+        public BattleSetup Setup { get; set; } = new BattleSetup();
     }
 
     /// <summary>Siege forecast (16 §2.6): days left, stores, breach, and the three ways of the fork.</summary>
@@ -268,9 +301,34 @@ namespace MK.Sim.Views.WarViews
                 return new BattleForecastView(mine.Men > 0 ? Fx.One : Fx.Zero, mine.Men, theirs.Men, 0, 0, raid);
             }
 
-            Battles.Advantages(world, rules, war, at, mine, theirs, defSide, false, out int aa, out int da);
-            Battles.AttackModifiers(world, rules, war, at, mine, theirs, false, ref aa, ref da);
-            return new BattleForecastView(Battles.Chance(rules, mine, theirs, aa, da), mine.Men, theirs.Men, aa, da, raid);
+            DiceForecast d = Dice(world, rules, war, at, mine, theirs, defSide);
+            return new BattleForecastView(d, mine.Men, theirs.Men, raid);
+        }
+
+        /// <summary>
+        /// The dice forecast (19 §5.10) of <paramref name="attacker"/> attacking <paramref name="defender"/> at
+        /// <paramref name="at"/> (<paramref name="defenderSide"/> — the defender's war side): the same setup and the same exact
+        /// odds as the battle itself; unknown stances count as no sign. Used by the AI, the army sheet and the table.
+        /// </summary>
+        public static DiceForecast Dice(World world, WarRules rules, WarId war, CountyId at, BattleSide attacker, BattleSide defender, WarSide defenderSide)
+        {
+            if (world is null || rules is null || attacker is null || defender is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : rules is null ? nameof(rules) : nameof(attacker));
+            }
+
+            BattleSetup s = DiceBuild.Build(world, rules, war, at, attacker, defender, defenderSide, DiceKey.Phased(world.Seed, 0), 0, false);
+            DiceState st = DiceBattle.Start(s);
+            Fx p = DiceBattle.Odds(s, st, true, 0, DiceBattle.NoCard);
+            int melee = DiceBattle.MeleeDays(rules.Attacks, p);
+            return new DiceForecast
+            {
+                Chance = p,
+                ChanceLo = DiceBattle.Odds(s, st, true, -1, DiceBattle.NoCard),
+                ChanceHi = DiceBattle.Odds(s, st, true, 1, DiceBattle.NoCard),
+                Days = s.Skirmish ? Math.Max(1, melee / 2) : rules.Attacks.ClashDays + melee + rules.Attacks.PursuitDays,
+                Setup = s,
+            };
         }
 
         /// <summary>Forecast of the siege of <paramref name="county"/>; null when nobody besieges it.</summary>
