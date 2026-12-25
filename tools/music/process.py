@@ -11,7 +11,8 @@
   1) вырезка [start, end] (если задана), моно для одного голоса или одного инструмента («mono»: true);
   2) срез тишины в начале и в конце (порог −50 dBFS);
   3) громкость по EBU R128: два прохода loudnorm к −18 LUFS, пик не выше −2 dBTP, сверху — лимитер на −2,5 dBFS
-     (чтобы после AAC пик остался ниже −1 dBFS);
+     (чтобы после AAC пик остался ниже −1 dBFS). Моно меряется как двойное моно (dual_mono): браузер играет его
+     одинаково в оба канала, и без этого моно-запись звучала бы на 3 LU громче стерео при тех же «−18 LUFS»;
   4) короткие нарастание и затухание (по умолчанию 0,3 с и 2,5 с; длиннее, если пьеса обрезана посередине);
   5) AAC в .m4a (+faststart, чтобы играть до полной загрузки): 96 кбит/с стерео или 64 кбит/с моно, 44,1 кГц.
 """
@@ -61,12 +62,14 @@ def process(t, src_dir, tmp):
     chain = ','.join([sil, 'areverse', sil, 'areverse'] + ([t['filter']] if t.get('filter') else []))
     run(['ffmpeg', '-v', 'error', '-y'] + pre + ['-i', src, '-vn', '-ac', ch, '-ar', '44100', '-af', chain, '-c:a', 'pcm_f32le', wav])
     dur = duration(wav)
-    m = run(['ffmpeg', '-hide_banner', '-nostats', '-i', wav, '-af', f'loudnorm=I={TARGET_I}:TP={TARGET_TP}:LRA={TARGET_LRA}:print_format=json', '-f', 'null', '-'])
+    # моно в браузере звучит в обоих каналах (L = R = M): меряем и выравниваем его как двойное моно
+    dm = ':dual_mono=true' if ch == '1' else ''
+    m = run(['ffmpeg', '-hide_banner', '-nostats', '-i', wav, '-af', f'loudnorm=I={TARGET_I}:TP={TARGET_TP}:LRA={TARGET_LRA}{dm}:print_format=json', '-f', 'null', '-'])
     js = json.loads(re.findall(r'\{[^{}]*"input_i"[^{}]*\}', m.stderr, re.S)[-1])
     fi = t.get('fadeIn', 1.5 if t.get('start') else 0.3)
     fo = t.get('fadeOut', 4.0 if t.get('end') else 2.5)
     ln = (f'loudnorm=I={TARGET_I}:TP={TARGET_TP}:LRA={TARGET_LRA}:measured_I={js["input_i"]}:measured_TP={js["input_tp"]}'
-          f':measured_LRA={js["input_lra"]}:measured_thresh={js["input_thresh"]}:offset={js["target_offset"]}:linear=true')
+          f':measured_LRA={js["input_lra"]}:measured_thresh={js["input_thresh"]}:offset={js["target_offset"]}:linear=true{dm}')
     af = f'{ln},aresample=44100,alimiter=limit={t.get("limit", 0.75)}:level=false:attack=3:release=80,afade=t=in:d={fi},afade=t=out:st={max(0, dur - fo):.3f}:d={fo}'
     rate = t.get('kbps', 64 if t.get('mono') else 96)
     out = os.path.join(OUT, t['file'])
@@ -77,7 +80,7 @@ def process(t, src_dir, tmp):
     if size >= MAX_BYTES:
         sys.exit(f'{t["id"]}: {size} байт ≥ 4 МБ — укоротите или снизьте битрейт')
     # итоговая громкость — для записки и проверки
-    m2 = run(['ffmpeg', '-hide_banner', '-nostats', '-i', out, '-af', 'ebur128=peak=true', '-f', 'null', '-'])
+    m2 = run(['ffmpeg', '-hide_banner', '-nostats', '-i', out, '-af', 'ebur128=peak=true' + (':dualmono=true' if ch == '1' else ''), '-f', 'null', '-'])
     I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', m2.stderr)[-1])
     tp = re.findall(r'Peak:\s+(-?[\d.]+|-inf) dBFS', m2.stderr)
     notes = []
@@ -130,7 +133,7 @@ def main():
     man = {
         'v': 1,
         'note': 'Записи с Викисклада под открытыми лицензиями; список правится в tools/music/sources.json, файлы собирает tools/music/process.py. Подробности — docs/dev/music-open.md.',
-        'loudness': {'targetLufs': TARGET_I, 'truePeak': TARGET_TP},
+        'loudness': {'targetLufs': TARGET_I, 'truePeak': TARGET_TP, 'mono': 'dual-mono'},
         'crossfade': 2.5,
         'tracks': tracks,
     }

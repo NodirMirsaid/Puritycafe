@@ -3,7 +3,8 @@
  "note": "Записи с Викисклада под открытыми лицензиями; список правится в tools/music/sources.json, файлы собирает tools/music/process.py. Подробности — docs/dev/music-open.md.",
  "loudness": {
   "targetLufs": -18.0,
-  "truePeak": -2.0
+  "truePeak": -2.0,
+  "mono": "dual-mono"
  },
  "crossfade": 2.5,
  "tracks": [
@@ -266,12 +267,12 @@
    "changes": "звук взят из видео (перекодировка Викисклада); сведено в моно; срезана тишина по краям, громкость выровнена (EBU R128, −18 LUFS), AAC 64 кбит/с",
    "file": "irish/gradh-gan-fhios.m4a",
    "dur": 243.3,
-   "bytes": 2001865,
-   "lufs": -18.2,
-   "truePeak": -0.6,
+   "bytes": 2001978,
+   "lufs": -18.1,
+   "truePeak": -1.9,
    "kbps": 64,
    "channels": 1,
-   "inputLufs": -19.58
+   "inputLufs": -16.57
   },
   {
    "id": "give-me-your-hand",
@@ -372,12 +373,12 @@
    "changes": "взята перекодировка Викисклада в MP3; сведено в моно; срезана тишина по краям, громкость выровнена (EBU R128, −18 LUFS), AAC 64 кбит/с",
    "file": "irish/rop-tu-mo-baile.m4a",
    "dur": 96.7,
-   "bytes": 801803,
+   "bytes": 802162,
    "lufs": -18.0,
-   "truePeak": -2.0,
+   "truePeak": -2.1,
    "kbps": 64,
    "channels": 1,
-   "inputLufs": -29.28
+   "inputLufs": -26.27
   },
   {
    "id": "chominciamento-di-gioia",
@@ -535,13 +536,13 @@
    "uploader": "Dwsolo (перенос с английской Википедии)",
    "changes": "взята перекодировка Викисклада в MP3; взят отрывок 0:00–1:04 с затуханием 2.5 с; сведено в моно; взят только начальный распев, многоголосные вариации исполнителя (2007) после него не взяты; срезана тишина по краям, громкость выровнена (EBU R128, −18 LUFS), AAC 64 кбит/с",
    "file": "byzantine/apolytikion-pentecost.m4a",
-   "dur": 63.2,
-   "bytes": 519521,
-   "lufs": -18.0,
-   "truePeak": -2.3,
+   "dur": 63.17,
+   "bytes": 519862,
+   "lufs": -17.9,
+   "truePeak": -4.6,
    "kbps": 64,
    "channels": 1,
-   "inputLufs": -26.42
+   "inputLufs": -23.41
   },
   {
    "id": "schola-kyrie",
@@ -667,12 +668,12 @@
    "changes": "взята перекодировка Викисклада в MP3; взят отрывок 0:00–2:55 с затуханием 4 с; сведено в моно; срезана тишина по краям, громкость выровнена (EBU R128, −18 LUFS), AAC 64 кбит/с",
    "file": "church/dies-irae.m4a",
    "dur": 174.3,
-   "bytes": 1432966,
-   "lufs": -18.5,
-   "truePeak": -2.0,
+   "bytes": 1432786,
+   "lufs": -18.3,
+   "truePeak": -2.2,
    "kbps": 64,
    "channels": 1,
-   "inputLufs": -26.08
+   "inputLufs": -23.07
   },
   {
    "id": "breves-dies-hominis",
@@ -693,12 +694,12 @@
    "changes": "взята перекодировка Викисклада в MP3; взят отрывок 0:00–2:50 с затуханием 4 с; сведено в моно; срезана тишина по краям, громкость выровнена (EBU R128, −18 LUFS), AAC 64 кбит/с",
    "file": "church/breves-dies-hominis.m4a",
    "dur": 168.9,
-   "bytes": 1389178,
-   "lufs": -18.9,
+   "bytes": 1389740,
+   "lufs": -18.4,
    "truePeak": -4.2,
    "kbps": 64,
    "channels": 1,
-   "inputLufs": -28.97
+   "inputLufs": -25.97
   }
  ]
 }

@@ -62,6 +62,24 @@ const LIC = /^(Public domain|CC0 1\.0|CC BY [1-4]\.[05]|CC BY-SA [1-4]\.[05])$/;
     for (const f of fs.readdirSync(p)) ok(tracks.some((t) => t.file === d + '/' + f), 'файл вне списка: ' + d + '/' + f);
   }
   ok(total < 35 * 1024 * 1024, 'всего ' + (total / 1048576).toFixed(1) + ' МБ ≥ 35 МБ');
+  // громкость так, как запись слышна: браузер играет моно в оба канала (L = R = M), поэтому моно меряется после такого
+  // раскладывания (иначе «−18 LUFS» моно-записи звучат на 3 LU громче стерео). Нужен ffmpeg; без него — пропуск
+  const { spawnSync } = require('child_process');
+  if (!spawnSync('ffmpeg', ['-version']).error) {
+    const loud = [];
+    for (const t of tracks) {
+      const f = path.join(AUD, t.file || '');
+      if (!fs.existsSync(f)) continue;
+      const af = (t.channels === 1 ? 'pan=stereo|c0=c0|c1=c0,' : '') + 'ebur128';
+      const r = spawnSync('ffmpeg', ['-nostats', '-hide_banner', '-i', f, '-af', af, '-f', 'null', '-'], { encoding: 'utf8' });
+      const m = [...String(r.stderr).matchAll(/^\s+I:\s+(-?[\d.]+) LUFS/gm)].pop();
+      if (!ok(!!m, t.id + ': ffmpeg не измерил громкость')) continue;
+      const I = Number(m[1]);
+      loud.push(I);
+      ok(Math.abs(I - -18) <= 1.5, t.id + ': громкость как слышна ' + I + ' LUFS, а не −18 ± 1,5' + (t.channels === 1 ? ' (моно звучит в обоих каналах)' : ''));
+    }
+    if (loud.length) log('громкость как слышна: от ' + Math.min(...loud) + ' до ' + Math.max(...loud) + ' LUFS');
+  } else log('ffmpeg не найден — громкость как слышна не проверена');
   const per = {};
   for (const t of tracks) per[t.trad] = (per[t.trad] || 0) + 1;
   log('записей ' + tracks.length + ', ' + (total / 1048576).toFixed(1) + ' МБ; по традициям ' + JSON.stringify(per));
@@ -225,6 +243,18 @@ const LIC = /^(Public domain|CC0 1\.0|CC BY [1-4]\.[05]|CC BY-SA [1-4]\.[05])$/;
   for (const t of tracks) ok(credits.ids.includes(t.id), '«Музыка — откуда»: нет записи ' + t.id);
   ok(credits.links.every((n) => n >= 1), 'у каждой записи ссылка на источник');
   ok(credits.trad === 6, 'выбор традиции: «По державе» и пять традиций, а кнопок ' + credits.trad);
+  // громкость: ползунок «Громкость» листа «Ещё» меняет общий уровень и запоминается
+  const vol = async (v) => {
+    await page.evaluate((x) => { const el = document.getElementById('mk-music-vol'); el.value = String(x); el.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+    await page.waitForTimeout(700);
+    return page.evaluate(() => { const D = window.api.director; return { vol: D.prefs.vol, gain: D.bus ? D.bus.gain.value : null, saved: JSON.parse(localStorage.getItem('mk.play.audio.v2') || '{}').vol }; });
+  };
+  let v = await vol(20);
+  ok(Math.abs(v.vol - 0.2) < 1e-6 && v.saved === 0.2 && v.gain != null && Math.abs(v.gain - Math.pow(0.2, 1.6)) < 0.02, 'громкость 20 %: ' + JSON.stringify(v));
+  v = await vol(0);
+  ok(v.gain != null && v.gain < 0.005, 'громкость 0 — тишина: ' + JSON.stringify(v));
+  v = await vol(70);
+  ok(v.gain != null && Math.abs(v.gain - Math.pow(0.7, 1.6)) < 0.02, 'громкость 70 %: ' + JSON.stringify(v));
   // выключение — тишина
   await page.evaluate(() => window.ACT['music-toggle']());
   await page.waitForTimeout(2500);
