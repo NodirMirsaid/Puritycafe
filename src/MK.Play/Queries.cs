@@ -43,6 +43,7 @@ namespace MK.Play
                 case "siege": QSiege(o, County(args.Str("id"))); break;
                 case "muster_plan": QMusterPlan(o); break;
                 case "settings": return _settings.ToJson();
+                case "diplomacy": QDiplomacy(o); break;
                 default:
                     if (view.StartsWith("rp.", StringComparison.Ordinal))
                     {
@@ -71,6 +72,7 @@ namespace MK.Play
                 case "danegeld": FDanegeld(o, CharacterId.FromPacked(ParseH(args.Str("raider")))); break;
                 case "interaction": FInteraction(o, args); break;
                 case "tax_level_quote": FTaxLevelQuote(o, args.Str("level")); break;
+                case "alliance_quote": FAlliance(o, Pid(args.Str("partner"))); break;
                 case "act_cost":
                     if (!RpOff(o))
                     {

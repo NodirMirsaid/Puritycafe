@@ -55,6 +55,8 @@ namespace MK.Play
                 case "rp.bonds": RpBonds(o, string.IsNullOrEmpty(args.Str("id")) ? ruler : Pid(args.Str("id"))); break;
                 case "rp.schemes": RpSchemes(o); break;
                 case "rp.secrets": RpSecrets(o); break;
+                case "rp.intrigue": RpIntrigue(o); break;
+                case "rp.scheme_targets": RpSchemeTargets(o, args.Str("scheme"), Pid(args.Str("third"))); break;
                 case "rp.event": RpEvent(o, args.Int("instance", -1)); break;
                 case "rp.vow_offer": RpVowOffer(o); break;
                 case "rp.who_now": RpWhoNow(o); break;
@@ -556,7 +558,7 @@ namespace MK.Play
             World w = World;
             if ((args.Str("action") ?? string.Empty).StartsWith("sch.", StringComparison.Ordinal))
             {
-                FScheme(o, args.Str("action")!, Pid(args.Str("target")));
+                FScheme(o, args.Str("action")!, Pid(args.Str("target")), Pid(args.Str("third")));
                 return;
             }
 
@@ -674,12 +676,25 @@ namespace MK.Play
                             any = true;
                         }
 
-                        string? why = SchemeSystem.CanStart(w, me, target, CharacterId.None, kind);
+                        List<CharacterId>? thirds = kind == SchemeKinds.Undermine ? ThirdOptions(target) : null;
+                        string? why = SchemeWhy(kind, target, CharacterId.None, thirds);
                         o.Obj().Prop("action", "sch." + SchemeKinds.All[kind]).Prop("labelRu", SchemeKinds.NameRu[kind]).Prop("available", why == null)
-                            .Prop("costRu", SchemeSystem.Months[kind] + " мес.").Prop("verdict", "scheme").Prop("scheme", true);
+                            .Prop("costRu", SchemeSystem.Months[kind] > 0 ? SchemeSystem.Months[kind] + " мес." : "без срока").Prop("verdict", "scheme").Prop("scheme", true);
                         if (why != null)
                         {
-                            o.Prop("whyRu", RpReasonRu(why));
+                            o.Prop("whyRu", why);
+                        }
+
+                        if (thirds != null)
+                        {
+                            // «в чьих глазах»: the order needs a third person (command 52, field «third»).
+                            o.Prop("needsArg", "third").Prop("needsThird", true).Key("thirdOptions").Arr();
+                            foreach (CharacterId t in thirds)
+                            {
+                                o.Obj().Prop("id", H(t.Packed)).Prop("nameRu", Name(t)).Prop("rankRu", RankRu(t)).End();
+                            }
+
+                            o.End();
                         }
 
                         o.End();
@@ -695,38 +710,60 @@ namespace MK.Play
             o.End().End();
         }
 
-        private static readonly int[] PlayerSchemes = { SchemeKinds.Befriend, SchemeKinds.Sway, SchemeKinds.FindSecret };
+        private static readonly int[] PlayerSchemes = { SchemeKinds.Befriend, SchemeKinds.Sway, SchemeKinds.FindSecret, SchemeKinds.Undermine };
 
         /// <summary>Forecast of starting a scheme (S4 for a «Замысел»): chance, risk, months, the seal of the deed.</summary>
-        private void FScheme(JsonOut o, string action, CharacterId target)
+        private void FScheme(JsonOut o, string action, CharacterId target, CharacterId third)
         {
             World w = World;
             CharacterId me = Player;
             int kind = SchemeKinds.IndexOf(action);
-            string? why = SchemeSystem.CanStart(w, me, target, CharacterId.None, kind);
+            string? why = SchemeSystem.CanStart(w, me, target, third, kind);
             o.Obj().Prop("action", action);
             if (why != null || kind < 0)
             {
-                o.Prop("verdict", "no").Prop("verdictRu", RpReasonRu(why ?? "rp.unknown_kind")).Prop("blocked", why).Key("reasons").Arr().End().Key("marks").Arr().End().End();
+                string whyRu = kind == SchemeKinds.Undermine && third.IsNone ? SchemeWhy(kind, target, third, ThirdOptions(target)) ?? "Выберите, в чьих глазах подорвать доверие" : SchemeReasonRu(why ?? "rp.unknown_kind", kind);
+                o.Prop("verdict", "no").Prop("verdictRu", whyRu).Prop("blocked", why).Prop("blockedRu", whyRu).Key("reasons").Arr().End().Key("marks").Arr().End().End();
                 return;
             }
 
             bool hostile = SchemeKinds.IsHostile(kind);
             ref CharacterRow mr = ref w.Characters.Get(me);
             ref CharacterRow tr = ref w.Characters.Get(target);
-            int skill = hostile ? mr.Intrigue : mr.Diplomacy;
-            int defence = tr.Intrigue + ((tr.Flags & CharacterFlags.Ruler) != 0 && tr.Liege.IsNone ? 10 : 0);
-            var probe = new SchemeRow { Owner = me, Target = target, Kind = (byte)kind, Power = (short)skill, Defence = (short)defence };
-            int chance = SchemeSystem.Chance(w, probe);
-            int risk = hostile ? Math.Max(5, Math.Min(80, 20 + defence - mr.Intrigue)) : 0;
+            // The same draft the sim would start (20 §6.2): the suspicious and the guarded, a friend at the target's court count.
+            SchemeRow draft = SchemeSystem.Draft(w, me, target, third, kind);
+            int chance = SchemeChance(draft);
+            int risk = draft.Risk;
+            bool open = draft.Months == 0;
             string tName = Name(target);
-            o.Prop("verdict", "scheme").Prop("verdictRu", "Замысел · шанс ≈ " + chance + " %").Prop("chancePct", chance).Prop("riskPct", risk)
-                .Prop("months", (int)SchemeSystem.Months[kind]);
+            o.Prop("verdict", "scheme").Prop("verdictRu", open ? "Замысел · " + OpenEndedRu : "Замысел · шанс ≈ " + chance + " %").Prop("chancePct", chance).Prop("riskPct", risk);
+            if (open)
+            {
+                o.Key("months").Null();
+            }
+            else
+            {
+                o.Prop("months", (int)draft.Months);
+            }
+
+            o.Prop("monthsRu", SchemeTermRu(draft.Months));
             o.Key("reasons").Arr();
             o.Obj().Prop("textRu", hostile ? "Ваша Тень " + mr.Intrigue + " против его Тени " + tr.Intrigue : "Ваше Слово " + mr.Diplomacy).Prop("v", 0).End();
-            o.Obj().Prop("textRu", "Срок ≈ " + SchemeSystem.Months[kind] + " мес.; на полпути — решение").Prop("v", 0).End();
+            o.Obj().Prop("textRu", open ? SchemeWhatRu(kind) : "Срок ≈ " + draft.Months + " мес.; на полпути — решение").Prop("v", 0).End();
             if (hostile)
             {
+                SchemeDefence def = SchemeSystem.DefenceOf(w, target);
+                if (def.Total > def.Skill)
+                {
+                    o.Obj().Prop("textRu", "Цель бережётся" + (def.Crown > 0 ? " · государь +" + def.Crown : string.Empty) + (def.Suspicion > 0 ? " · мнительность +" + def.Suspicion : string.Empty)
+                        + (def.Guard > 0 ? " · покои укреплены +" + def.Guard : string.Empty)).Prop("v", 0).End();
+                }
+
+                if (draft.Power > mr.Intrigue)
+                {
+                    o.Obj().Prop("textRu", "Ваш друг при том дворе: к вашей Тени +" + (draft.Power - mr.Intrigue)).Prop("v", 0).End();
+                }
+
                 o.Obj().Prop("textRu", "Риск раскрытия ≈ " + risk + " %").Prop("v", -risk / 10).End();
             }
 
@@ -748,7 +785,7 @@ namespace MK.Play
                 CandlePreview(o, me, cost);
             }
 
-            o.Prop("onSuccessRu", SchemeSuccessRu(kind, tName)).Prop("onFailRu", hostile ? "Раскроется — " + tName + " запомнит это надолго" : "Не выйдет — время потрачено");
+            o.Prop("onSuccessRu", SchemeSuccessRu(kind, tName, Name(third))).Prop("onFailRu", hostile ? SchemeFailRu(kind, tName, Name(third)) : open ? null : "Не выйдет — время потрачено");
             o.Key("cost").Obj().End().End();
         }
 
@@ -837,9 +874,17 @@ namespace MK.Play
 
         private void RpSchemes(JsonOut o)
         {
+            o.Obj();
+            WriteMySchemes(o);
+            WriteSchemesAgainst(o);
+            o.Prop("againstEmptyRu", NothingHeardRu()).End();
+        }
+
+        private void WriteMySchemes(JsonOut o)
+        {
             World w = World;
             CharacterId me = Player;
-            o.Obj().Key("mine").Arr();
+            o.Key("mine").Arr();
             foreach (SchemeRow s in w.Roleplay.Schemes)
             {
                 if (s.Owner != me)
@@ -848,7 +893,7 @@ namespace MK.Play
                 }
 
                 bool hostile = SchemeKinds.IsHostile(s.Kind);
-                int chance = SchemeSystem.Chance(w, s);
+                int chance = SchemeChance(s);
                 string tName = Name(s.Target);
                 o.Obj().Prop("id", s.Id).Prop("scheme", "sch." + SchemeKinds.All[s.Kind]).Prop("nameRu", SchemeKinds.NameRu[s.Kind]).Prop("labelRu", SchemeKinds.NameRu[s.Kind])
                     .Prop("kind", hostile ? "hostile" : "personal");
@@ -869,7 +914,8 @@ namespace MK.Play
                     o.Key("riskPct").Null();
                 }
 
-                o.Prop("months", Math.Max((int)s.Months, (int)s.Elapsed)).Prop("monthsLeft", Math.Max(0, s.Months - s.Elapsed)).Prop("decision", s.Midpoint == 1);
+                o.Prop("months", Math.Max((int)s.Months, (int)s.Elapsed)).Prop("monthsLeft", Math.Max(0, s.Months - s.Elapsed))
+                    .Prop("monthsLeftRu", s.Months == 0 ? OpenEndedRu : "≈ " + Math.Max(1, s.Months - s.Elapsed) + " мес.").Prop("decision", s.Midpoint == 1);
                 string? tag = hostile ? "deceive" : s.Kind == SchemeKinds.Befriend ? "social" : null;
                 o.Key("mark");
                 if (tag != null)
@@ -881,7 +927,7 @@ namespace MK.Play
                     o.Null();
                 }
 
-                o.Prop("onSuccessRu", SchemeSuccessRu(s.Kind, tName)).Prop("onFailRu", hostile ? "Раскроется — " + tName + " запомнит это надолго" : null);
+                o.Prop("onSuccessRu", SchemeSuccessRu(s.Kind, tName, Name(s.Third))).Prop("onFailRu", hostile ? SchemeFailRu(s.Kind, tName, Name(s.Third)) : null);
                 o.Key("choices").Arr();
                 o.Obj().Prop("choice", "hasten").Prop("labelRu", "Ускорить").Prop("effRu", "−3 мес., риск +15").End();
                 o.Obj().Prop("choice", "wait").Prop("labelRu", "Выждать").Prop("effRu", "всё как есть").End();
@@ -891,6 +937,12 @@ namespace MK.Play
             }
 
             o.End();
+        }
+
+        private void WriteSchemesAgainst(JsonOut o)
+        {
+            World w = World;
+            CharacterId me = Player;
             o.Key("against").Arr();
             foreach (SchemeRow s in w.Roleplay.Schemes)
             {
@@ -918,21 +970,24 @@ namespace MK.Play
                     o.Null();
                 }
 
-                o.Prop("whyRu", known ? "Тайна сговора в ваших руках" : "Соглядатаи слышат шёпот при дворе")
+                o.Prop("whyRu", known ? "Тайна сговора в ваших руках" : HasSpymaster() ? "Соглядатаи слышат шёпот при дворе" : "При дворе шепчутся, а вслушаться некому: место Соглядатая пусто")
                     .Prop("targetRu", "Цель — вы")
                     .Prop("progressPct", pct)
                     .Prop("strengthRu", s.Elapsed * 3 >= s.Months * 2 ? "близок к цели" : s.Elapsed * 3 >= s.Months ? "набирает силу" : "едва начат").End();
             }
 
-            o.End().End();
+            o.End();
         }
 
-        private static string SchemeSuccessRu(int kind, string target) => kind switch
+        private static string SchemeFailRu(int kind, string target, string third)
+            => "Раскроется — " + target + " запомнит это надолго" + (kind == SchemeKinds.Undermine ? ", а " + third + " запомнит вашу ложь" : string.Empty);
+
+        private static string SchemeSuccessRu(int kind, string target, string third) => kind switch
         {
-            SchemeKinds.Sway => target + " станет к вам теплее",
+            SchemeKinds.Sway => target + " с каждым месяцем теплее к вам: " + Signed(SchemeSystem.SwayStep) + ", до " + Signed(SchemeSystem.SwayMax),
             SchemeKinds.Befriend => "Нить «Друг» с " + target + ": расположение и свеча легче",
             SchemeKinds.Match => "Сватовство состоится",
-            SchemeKinds.Undermine => "Двор охладеет к " + target,
+            SchemeKinds.Undermine => third + " поверит худым слухам. О ком слухи: " + target,
             SchemeKinds.FindSecret => "Одна из тайн " + target + " — ваша (если она есть)",
             SchemeKinds.Conspiracy => "Сговор созреет",
             _ => target + " не переживёт замысла",
@@ -974,9 +1029,16 @@ namespace MK.Play
 
         private void RpSecrets(JsonOut o)
         {
+            o.Obj();
+            WriteSecretsAndHooks(o);
+            o.End();
+        }
+
+        private void WriteSecretsAndHooks(JsonOut o)
+        {
             World w = World;
             CharacterId me = Player;
-            o.Obj().Key("secrets").Arr();
+            o.Key("secrets").Arr();
             foreach (SecretRow s in w.Roleplay.Secrets)
             {
                 if (!s.IsKnownBy(me) || s.Revealed)
@@ -1031,7 +1093,7 @@ namespace MK.Play
                 }
             }
 
-            o.End().End();
+            o.End();
         }
 
         // ------------------------------------------------------------------ rp.event (S13R)

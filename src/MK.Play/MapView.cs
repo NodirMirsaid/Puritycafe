@@ -331,7 +331,7 @@ namespace MK.Play
                 WarSide side = WarQueries.SideOf(w, id, Player);
                 o.Obj().Prop("id", H(id.Packed)).Prop("attacker", Name(row.Attacker)).Prop("defender", Name(row.Defender))
                     .Prop("attackerRealm", RealmKey(row.Attacker)).Prop("defenderRealm", RealmKey(row.Defender))
-                    .Prop("mine", side != WarSide.None).Prop("lead", row.Attacker == Player || row.Defender == Player)
+                    .Prop("mine", side != WarSide.None).Prop("ours", side != WarSide.None).Prop("lead", row.Attacker == Player || row.Defender == Player)
                     .Prop("cb", Ru.Cb(row.CasusBelli));
                 if (side != WarSide.None && Rules != null)
                 {
