@@ -42,14 +42,23 @@ namespace MK.Play
     /// </summary>
     public sealed partial class Session
     {
-        /// <summary>Save format version.</summary>
-        public const int SaveVersion = 2;
+        /// <summary>
+        /// Save format version: 2 — the war of cards and dice (19), 3 — the quieter pace of «Вести» (docs/dev/event-pace.md;
+        /// the journal is the same, the rules that replay it are not).
+        /// </summary>
+        public const int SaveVersion = 3;
 
         /// <summary>The honest notice shown when a save of older rules is replayed by the new ones (19 §11.2).</summary>
         public const string OldRulesWarning = "Сохранение сделано до переделки войны: летопись пересчитана по новым правилам, ход событий мог измениться";
 
+        /// <summary>The notice for a save of version 2: only the pace of «Вести» changed since (docs/dev/event-pace.md).</summary>
+        public const string OldPaceWarning = "Сохранение сделано, когда Вести приходили чаще: летопись пересчитана по новым правилам, ход событий мог измениться";
+
         /// <summary>True when the loaded save was made by older rules (save version or hash layout below the current).</summary>
         public bool LoadedOldRules { get; private set; }
+
+        /// <summary>The notice for the loaded save of older rules: what changed since that save (empty when the rules are current).</summary>
+        public string LoadedOldRulesWarning { get; private set; } = string.Empty;
 
         private readonly List<JournalLine> _journal = new List<JournalLine>();
         private readonly Dictionary<string, CountyId> _countyById = new Dictionary<string, CountyId>(StringComparer.Ordinal);
@@ -381,7 +390,10 @@ namespace MK.Play
             }
 
             hashMatches = Hex(s.World.ComputeHash()) == v.Str("hash");
-            s.LoadedOldRules = v.Int("version", 1) < SaveVersion || v.Int("hashLayout", 0) < World.HashLayoutVersion;
+            int version = v.Int("version", 1);
+            bool oldLayout = v.Int("hashLayout", 0) < World.HashLayoutVersion;
+            s.LoadedOldRules = version < SaveVersion || oldLayout;
+            s.LoadedOldRulesWarning = !s.LoadedOldRules ? string.Empty : version >= 2 && !oldLayout ? OldPaceWarning : OldRulesWarning;
             return s;
         }
 

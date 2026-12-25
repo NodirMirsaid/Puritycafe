@@ -348,3 +348,7 @@ body.has-overlay #toasts { top: calc(8px + env(safe-area-inset-top)); }
 .saves__acts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
 .saves__acts .mk-btn { min-height: 44px; flex: 1 1 auto; min-width: 0; padding: 6px 10px; }
 .saves__acts .mk-btn--tertiary { flex: 0 0 auto; }
+
+/* «Музыка — откуда» (js/music.js): список записей с исполнителем, лицензией и ссылкой */
+.mk-credits { margin: 4px 0 10px; padding-left: 20px; font: 400 13px/18px var(--font-ui); color: var(--ink); }
+.mk-credits li { margin: 6px 0; } .mk-credits small { color: var(--ink-muted); } .mk-credits a { color: inherit; text-decoration: underline; }

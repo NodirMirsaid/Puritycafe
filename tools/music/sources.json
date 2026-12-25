@@ -1,0 +1,510 @@
+{
+ "about": "Записи музыки игры: откуда, под какой лицензией и что с ними сделано. Правится руками; tools/music/process.py собирает по нему docs/play/audio/music/. Подробности и отвергнутые записи — docs/dev/music-open.md.",
+ "tracks": [
+  {
+   "id": "estampie-retrove",
+   "trad": "english",
+   "moods": [
+    "war",
+    "battle"
+   ],
+   "title": "Estampie «Retrove»",
+   "titleRu": "Эстампи «Ретрове»",
+   "performer": "концертная запись, опубликовал участник Викисклада Metzner",
+   "origin": "английская инструментальная пьеса из Робертсбриджского кодекса (Британская библиотека, Add. MS 28550)",
+   "date": "первая треть XIV века",
+   "recorded": "концерт, около 1990 года",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Estampie_Retrove_Robertsbridge.ogg",
+   "uploader": "Metzner",
+   "file_src": "Estampie_Retrove_Robertsbridge.ogg"
+  },
+  {
+   "id": "gibbons-fantasia",
+   "trad": "english",
+   "moods": [
+    "peace"
+   ],
+   "title": "Fantasia à 3 No. 1",
+   "titleRu": "Фантазия на три голоса № 1",
+   "performer": "Phillip W. Serna, консорт виол",
+   "origin": "Орландо Гиббонс (1583–1625), Англия",
+   "date": "около 1620 года",
+   "recorded": "2020, студия Dwarf Star Audio (Плейнфилд, Иллинойс), для диска «Size Matt’reth Not»",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Orlando_Gibbons_(bap.1583-1625)_-_Fantasia_%C3%A03_No.1_(1620).ogg",
+   "uploader": "Phillipwserna",
+   "file_src": "Orlando_Gibbons_(bap.1583-1625)_-_Fantasia_à3_No.1_(1620).ogg"
+  },
+  {
+   "id": "dowland-king-of-denmark",
+   "trad": "english",
+   "moods": [
+    "peace",
+    "great"
+   ],
+   "title": "The King of Denmark’s Galliard",
+   "titleRu": "Гальярда короля Дании",
+   "performer": "Phillip W. Serna, консорт виол",
+   "origin": "Джон Дауленд (1563–1626), сборник «Lachrimae» (1604), Англия",
+   "date": "1604",
+   "recorded": "2020, запись исполнителя",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:John_Dowland_(1563-1626)_-_The_King_of_Denmark_Galliard_%C3%A05,_Lachrimae,_No.11_for_Treble,_Tenor_%26_Bass_Viols_with_Great_Bass_Violone_in_G.ogg",
+   "uploader": "Phillipwserna",
+   "file_src": "John_Dowland_(1563-1626)_-_The_King_of_Denmark_Galliard_à5,_Lachrimae,_No.11_for_Treble,_Tenor_&_Bass_Viols_with_Great_Bass_Violone_in_G.ogg"
+  },
+  {
+   "id": "pastime-with-good-company",
+   "trad": "english",
+   "moods": [
+    "great",
+    "peace"
+   ],
+   "title": "Pastime with Good Company",
+   "titleRu": "«Досуг в доброй компании»",
+   "performer": "хор dwsChorale",
+   "origin": "приписывается королю Генриху VIII, Англия",
+   "date": "около 1513 года",
+   "recorded": "запись хора, опубликована в английской Википедии",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Henry_VIII_pastime_with_good_company_performed_by_the_dwsChorale.ogg",
+   "uploader": "dwsChorale (перенос с английской Википедии)",
+   "file_src": "Henry_VIII_pastime_with_good_company_performed_by_the_dwsChorale.ogg"
+  },
+  {
+   "id": "tallis-lamentations",
+   "trad": "english",
+   "moods": [
+    "death"
+   ],
+   "title": "Lamentations of Jeremiah I",
+   "titleRu": "Плач Иеремии, часть I",
+   "performer": "The Tudor Consort (Новая Зеландия), дирижёр Аластер Кэри",
+   "origin": "Томас Таллис (около 1505–1585), Англия",
+   "date": "около 1560–1570 годов",
+   "recorded": "30 ноября 2005, концерт в церкви Мадонна-деи-Монти (Рим)",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:The_Tudor_Consort_-_07_-_Thomas_Tallis_-_Lamentations_I.ogg",
+   "uploader": "The Tudor Consort",
+   "file_src": "The_Tudor_Consort_-_07_-_Thomas_Tallis_-_Lamentations_I.ogg",
+   "end": 165
+  },
+  {
+   "id": "tallis-loquebantur",
+   "trad": "english",
+   "moods": [
+    "great"
+   ],
+   "title": "Loquebantur variis linguis",
+   "titleRu": "«Говорили на разных языках»",
+   "performer": "The Tudor Consort (Новая Зеландия)",
+   "origin": "Томас Таллис (около 1505–1585), Англия",
+   "date": "середина XVI века",
+   "recorded": "запись хора, опубликована в Free Music Archive (2010)",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:The_Tudor_Consort_-_Thomas_Tallis_-_Loquebantur_variis_linguis.ogg",
+   "uploader": "The Tudor Consort",
+   "file_src": "The_Tudor_Consort_-_Thomas_Tallis_-_Loquebantur_variis_linguis.ogg",
+   "end": 150
+  },
+  {
+   "id": "mist-covered-mountains",
+   "trad": "scottish",
+   "moods": [
+    "peace",
+    "death"
+   ],
+   "title": "The Mist Covered Mountains (Chì mi na mòrbheanna)",
+   "titleRu": "«Горы в тумане»",
+   "performer": "оркестр волынщиков United States Air Force Reserve Band",
+   "origin": "шотландская горская мелодия (песня Джона Камерона, 1856)",
+   "date": "традиционная, в этом виде — XIX век",
+   "recorded": "2002, альбом «Glorious Past, Boundless Future»",
+   "licence": "Public domain",
+   "licenceUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:The_Mist_Covered_Mountains_-_Pipe_Band_-_United_States_Air_Force_Reserve_Band.mp3",
+   "uploader": "запись ВВС США (работа федерального правительства США)",
+   "file_src": "The_Mist_Covered_Mountains_-_Pipe_Band_-_United_States_Air_Force_Reserve_Band.mp3"
+  },
+  {
+   "id": "skye-boat-song",
+   "trad": "scottish",
+   "moods": [
+    "peace"
+   ],
+   "title": "The Skye Boat Song",
+   "titleRu": "«Песня лодки на Скай»",
+   "performer": "Clan Stewart Pipe Band",
+   "origin": "шотландский традиционный напев, записан Энни Маклауд в 1870-х",
+   "date": "традиционная, записана в XIX веке",
+   "recorded": "2003, Pandora Records (лицензия EFF OAL ≈ CC BY-SA 2.0)",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Skye_Boat_Song.ogg",
+   "uploader": "Pandora Records",
+   "file_src": "Skye_Boat_Song.ogg"
+  },
+  {
+   "id": "scotland-the-brave",
+   "trad": "scottish",
+   "moods": [
+    "war",
+    "battle"
+   ],
+   "title": "Scotland the Brave",
+   "titleRu": "«Храбрая Шотландия»",
+   "performer": "оркестр волынщиков United States Air Force Reserve Band",
+   "origin": "шотландский марш для волынок",
+   "date": "традиционная, известна с начала XX века",
+   "recorded": "1995, альбом «…For Heroes Proved»",
+   "licence": "Public domain",
+   "licenceUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:Scotland_the_Brave_-_United_States_Air_Force_Pipe_Band.oga",
+   "uploader": "запись ВВС США (работа федерального правительства США)",
+   "file_src": "Scotland_the_Brave_-_United_States_Air_Force_Pipe_Band.oga"
+  },
+  {
+   "id": "gradh-gan-fhios",
+   "trad": "irish",
+   "moods": [
+    "peace",
+    "death"
+   ],
+   "title": "Grádh gan fhios",
+   "titleRu": "«Тайная любовь»",
+   "performer": "Simon Chadwick, старинная ирландская арфа с металлическими струнами",
+   "origin": "старая ирландская арфовая пьеса (по преданию — одного из братьев Коннеллан); записана Эдвардом Бантингом в 1792 году",
+   "date": "конец XVII — начало XVIII века",
+   "recorded": "2021, видео исполнителя на YouTube (лицензия CC BY)",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Gr%C3%A1dh_gan_fhios_-_Love_in_Secret._Old_Irish_harp_tune_played_by_Simon_Chadwick_2021.webm",
+   "uploader": "RoyZuo (перенос с YouTube)",
+   "file_src": "Grádh_gan_fhios_-_Love_in_Secret._Old_Irish_harp_tune_played_by_Simon_Chadwick_2021.webm.240p.vp9.webm",
+   "mono": true
+  },
+  {
+   "id": "give-me-your-hand",
+   "trad": "irish",
+   "moods": [
+    "peace"
+   ],
+   "title": "Give Me Your Hand (Tabhair dom do lámh)",
+   "titleRu": "«Дай мне руку»",
+   "performer": "Dancing Willow (блокфлейта, виола да гамба)",
+   "origin": "ирландская арфовая пьеса, приписывается Руаири Дал О Кахану",
+   "date": "XVII век",
+   "recorded": "2007, демо-диск ансамбля",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Dancing_Willow_-_Demo-CD_2007_06_-_Give_me_your_hand.ogg",
+   "uploader": "Dancing Willow",
+   "file_src": "Dancing_Willow_-_Demo-CD_2007_06_-_Give_me_your_hand.ogg",
+   "end": 140
+  },
+  {
+   "id": "drowsy-maggie",
+   "trad": "irish",
+   "moods": [
+    "war"
+   ],
+   "title": "Drowsy Maggie",
+   "titleRu": "«Сонная Мэгги», рил",
+   "performer": "Dancing Willow",
+   "origin": "ирландский народный рил",
+   "date": "традиционная, известна с XIX века",
+   "recorded": "2007, демо-диск ансамбля",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Dancing_Willow_-_Demo-CD_2007_05_-_Drowsy_Maggie.ogg",
+   "uploader": "Dancing Willow",
+   "file_src": "Dancing_Willow_-_Demo-CD_2007_05_-_Drowsy_Maggie.ogg",
+   "end": 120
+  },
+  {
+   "id": "wind-that-shakes-the-barley",
+   "trad": "irish",
+   "moods": [
+    "war",
+    "battle"
+   ],
+   "title": "The Wind That Shakes the Barley",
+   "titleRu": "«Ветер, что колышет ячмень», рил",
+   "performer": "Dancing Willow",
+   "origin": "ирландский народный рил",
+   "date": "традиционная, известна с XIX века",
+   "recorded": "2007, демо-диск ансамбля",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Dancing_Willow_-_Demo-CD_2007_01_-_The_wind_that_shakes_that_Barley.ogg",
+   "uploader": "Dancing Willow",
+   "file_src": "Dancing_Willow_-_Demo-CD_2007_01_-_The_wind_that_shakes_that_Barley.ogg"
+  },
+  {
+   "id": "rop-tu-mo-baile",
+   "trad": "irish",
+   "moods": [
+    "great",
+    "peace"
+   ],
+   "title": "Rop tú mo baile",
+   "titleRu": "«Будь мне видением»",
+   "performer": "Gareth Hughes, голос",
+   "origin": "древнеирландский текст гимна; мелодия — ирландская народная «Slane», записана в начале XX века",
+   "date": "текст — раннесредневековый (рукописи позднее), мелодия — традиционная",
+   "recorded": "18 марта 2005, запись исполнителя",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Rop_tu_mo_baile.ogg",
+   "uploader": "Garzo",
+   "file_src": "Rop_tu_mo_baile.ogg",
+   "mono": true
+  },
+  {
+   "id": "chominciamento-di-gioia",
+   "trad": "italian",
+   "moods": [
+    "war",
+    "battle",
+    "great"
+   ],
+   "title": "Chominciamento di gioia",
+   "titleRu": "«Начало радости», эстампи",
+   "performer": "концертная запись на фестивале FIMAM 2008 (Кордон, Франция), опубликовал участник Викисклада Ririkuku",
+   "origin": "итальянская инструментальная пьеса из Лондонской рукописи (Британская библиотека, Add. MS 29987, № 78)",
+   "date": "XIV век (треченто)",
+   "recorded": "2008, концерт",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Chominciamento_de_Gioia1.ogg",
+   "uploader": "Ririkuku",
+   "file_src": "Chominciamento_de_Gioia1.ogg",
+   "end": 150
+  },
+  {
+   "id": "saltarello-villalba",
+   "trad": "italian",
+   "moods": [
+    "war",
+    "peace"
+   ],
+   "title": "Saltarello",
+   "titleRu": "Сальтарелло",
+   "performer": "Emilio Villalba, клавишная виола по фреске Сиенской капеллы",
+   "origin": "анонимная итальянская пьеса",
+   "date": "XIV век",
+   "recorded": "2019, видео исполнителя на YouTube (лицензия CC BY)",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Emilio_Villalba.-_Viola_de_teclas_medieval_(Nickelharpa)._Saltarello.webm",
+   "uploader": "Ser Amantio di Nicolao (перенос с YouTube)",
+   "file_src": "Emilio_Villalba.-_Viola_de_teclas_medieval_(Nickelharpa)._Saltarello.webm.360p.mpeg4.mov"
+  },
+  {
+   "id": "saltarello-mainerio",
+   "trad": "italian",
+   "moods": [
+    "peace",
+    "great"
+   ],
+   "title": "Saltarello",
+   "titleRu": "Сальтарелло",
+   "performer": "Ernst’s Early Music Project (Эрнст Штольц: виолы; орган — виртуальный, Hauptwerk)",
+   "origin": "Джорджо Майнерио (около 1535–1582), «Il primo libro de balli», Венеция",
+   "date": "1578",
+   "recorded": "2011, видео исполнителя на YouTube (лицензия CC BY)",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Saltarello_-_Giorgio_Mainerio_(c.1535-1582)_-_viol_consort_%26_organ.webm",
+   "uploader": "перенос с YouTube",
+   "file_src": "Saltarello_-_Giorgio_Mainerio_(c.1535-1582)_-_viol_consort_&_organ.webm.240p.vp9.webm"
+  },
+  {
+   "id": "strochnoy-pentecost",
+   "trad": "byzantine",
+   "moods": [
+    "peace",
+    "great"
+   ],
+   "title": "Стихира Пятидесятницы, строчный распев",
+   "titleRu": "",
+   "performer": "запись участника Викисклада Upupka",
+   "origin": "русский строчный распев — многоголосие, выросшее из византийской церковной традиции (не греческий распев)",
+   "date": "XVI–XVII века",
+   "recorded": "20 мая 2015",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Strochnoy_chant_of_Pentacost.ogg",
+   "uploader": "Upupka",
+   "file_src": "Strochnoy_chant_of_Pentacost.ogg",
+   "end": 120
+  },
+  {
+   "id": "demestvenny-easter",
+   "trad": "byzantine",
+   "moods": [
+    "great",
+    "peace",
+    "death"
+   ],
+   "title": "Стихира Пасхи, демественный распев",
+   "titleRu": "",
+   "performer": "запись участника Викисклада Upupka",
+   "origin": "русский демественный распев — наследник византийской церковной традиции (не греческий распев)",
+   "date": "XVI–XVII века",
+   "recorded": "20 мая 2015",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Demestvenny_chant_of_Easter.ogg",
+   "uploader": "Upupka",
+   "file_src": "Demestvenny_chant_of_Easter.ogg",
+   "end": 130
+  },
+  {
+   "id": "apolytikion-pentecost",
+   "trad": "byzantine",
+   "moods": [
+    "peace",
+    "great"
+   ],
+   "title": "Apolytikion tis Pentikostis",
+   "titleRu": "Отпустительный тропарь Пятидесятницы «Благословен еси, Христе Боже наш»",
+   "performer": "David W. Solomons (поёт и записывает сам)",
+   "origin": "византийский тропарь, греческий церковный распев",
+   "date": "текст — средневековый византийский; напев — в нынешней греческой традиции, точнее не датируется",
+   "recorded": "запись автора, опубликована в английской Википедии 7 июля 2007",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Apolytikion_tis_Pentikostis_arranged_and_performed_by_David_W_Solomons.ogg",
+   "uploader": "Dwsolo (перенос с английской Википедии)",
+   "file_src": "Apolytikion_tis_Pentikostis_arranged_and_performed_by_David_W_Solomons.ogg",
+   "end": 63.7,
+   "fadeOut": 2.5,
+   "mono": true,
+   "note": "взят только начальный распев, многоголосные вариации исполнителя (2007) после него не взяты"
+  },
+  {
+   "id": "schola-kyrie",
+   "trad": "church",
+   "moods": [
+    "peace"
+   ],
+   "title": "Kyrie eleison",
+   "titleRu": "«Господи, помилуй»",
+   "performer": "Schola Gregoriana (Ольтажев, Польша), руководитель ксёндз Дариуш Смолярек",
+   "origin": "григорианский распев, вечерня «de Confessore non Pontifice»",
+   "date": "средневековый римский распев",
+   "recorded": "2007, Фонд «Caecilianum» и семинария паллотинцев (разрешение правообладателя на свободные лицензии)",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Schola_Gregoriana-Kyrie_eleison.ogg",
+   "uploader": "Schola Gregoriana",
+   "file_src": "Schola_Gregoriana-Kyrie_eleison.ogg"
+  },
+  {
+   "id": "schola-pater-noster",
+   "trad": "church",
+   "moods": [
+    "peace"
+   ],
+   "title": "Pater noster",
+   "titleRu": "«Отче наш»",
+   "performer": "Schola Gregoriana (Ольтажев, Польша), руководитель ксёндз Дариуш Смолярек",
+   "origin": "григорианский распев",
+   "date": "средневековый римский распев",
+   "recorded": "2007, Фонд «Caecilianum» и семинария паллотинцев",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Schola_Gregoriana-Pater_Noster.ogg",
+   "uploader": "Schola Gregoriana",
+   "file_src": "Schola_Gregoriana-Pater_Noster.ogg"
+  },
+  {
+   "id": "schola-magnificat",
+   "trad": "church",
+   "moods": [
+    "great",
+    "peace"
+   ],
+   "title": "Antiphona et Magnificat",
+   "titleRu": "Антифон и «Величит душа моя»",
+   "performer": "Schola Gregoriana (Ольтажев, Польша), руководитель ксёндз Дариуш Смолярек",
+   "origin": "григорианский распев, вечерня",
+   "date": "средневековый римский распев",
+   "recorded": "2007, Фонд «Caecilianum» и семинария паллотинцев",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Schola_Gregoriana-Antiphona_et_Magnificat.ogg",
+   "uploader": "Schola Gregoriana",
+   "file_src": "Schola_Gregoriana-Antiphona_et_Magnificat.ogg",
+   "end": 120
+  },
+  {
+   "id": "tudor-resurrexi",
+   "trad": "church",
+   "moods": [
+    "great"
+   ],
+   "title": "Introitus «Resurrexi»",
+   "titleRu": "Вход «Я воскрес»",
+   "performer": "The Tudor Consort (Новая Зеландия)",
+   "origin": "григорианский распев, вход пасхальной мессы",
+   "date": "средневековый римский распев",
+   "recorded": "запись хора, 2010",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:The_Tudor_Consort_-_02_-_Introit_-_Resurrexi_et_Adhuc_Tecum_Sum.ogg",
+   "uploader": "The Tudor Consort",
+   "file_src": "The_Tudor_Consort_-_02_-_Introit_-_Resurrexi_et_Adhuc_Tecum_Sum.ogg",
+   "end": 120
+  },
+  {
+   "id": "dies-irae",
+   "trad": "church",
+   "moods": [
+    "death"
+   ],
+   "title": "Dies irae",
+   "titleRu": "«День гнева»",
+   "performer": "Membeth, голос",
+   "origin": "секвенция заупокойной мессы, григорианский распев",
+   "date": "XIII век",
+   "recorded": "2010, запись исполнителя",
+   "licence": "Public domain",
+   "licenceUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:Dies.irae.ogg",
+   "uploader": "Membeth (передал в общественное достояние)",
+   "file_src": "Dies.irae.ogg",
+   "end": 175,
+   "mono": true
+  },
+  {
+   "id": "breves-dies-hominis",
+   "trad": "church",
+   "moods": [
+    "death"
+   ],
+   "title": "Breves dies hominis",
+   "titleRu": "«Кратки дни человека»",
+   "performer": "Makemi, голос",
+   "origin": "кондукт школы Нотр-Дам (Леонин или Перотин), Париж",
+   "date": "конец XII — начало XIII века",
+   "recorded": "2006, живая запись исполнителя",
+   "licence": "Public domain",
+   "licenceUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:Breves_dies_hominis.ogg",
+   "uploader": "Makemi (передала в общественное достояние)",
+   "file_src": "Breves_dies_hominis.ogg",
+   "mono": true,
+   "end": 170,
+   "limit": 0.6
+  }
+ ]
+}

@@ -46,7 +46,8 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   const watch = (p) => {
     p.on('console', (m) => { if (m.type() === 'error') results.errors.push('console: ' + m.text()); });
     p.on('pageerror', (e) => results.errors.push('pageerror: ' + (e.stack || e.message)));
-    p.on('requestfailed', (r) => results.errors.push('requestfailed: ' + r.url()));
+    // музыка играет из Blob в памяти (js/music.js); его чтение, прерванное перезагрузкой или сменой записи, — не сбой сети
+    p.on('requestfailed', (r) => { if (r.url().startsWith('blob:') && (r.failure() || {}).errorText === 'net::ERR_ABORTED') return; results.errors.push('requestfailed: ' + r.url()); });
   };
   watch(page);
   let n = 0;

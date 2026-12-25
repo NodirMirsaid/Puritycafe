@@ -40,8 +40,122 @@ namespace MK.Sim.Events
         /// <summary>RNG stream of scope picks ("EVNTPICK").</summary>
         public const ulong StreamPick = 0x45564E54_5049434BUL;
 
-        /// <summary>[ИГРА] Months between two system «Вести» (05 §3: «1 Весть на 1,2–2 года» with the historical nodes between).</summary>
-        public const int SystemGapMonths = 9;
+        /// <summary>
+        /// [ИГРА] Months between two system «Вести» (05 §3: «1 Весть на 1,2–2 года» with the historical nodes between). Was 9
+        /// before the pace review (docs/dev/event-pace.md: «играть не успеваешь»).
+        /// </summary>
+        public const int SystemGapMonths = 12;
+
+        /// <summary>
+        /// [ИГРА] Days between any two non-historical «Вести» of the player — a system one and a court one share this gap
+        /// (docs/dev/event-pace.md). Before, the two streams did not see each other and could open windows in the same month.
+        /// </summary>
+        public const int NonHistoricalGapDays = 150;
+
+        /// <summary>[ИГРА] Days after a historical «Весть» fired when no non-historical one opens (the turning point is heard alone).</summary>
+        public const int QuietAfterHistoricalDays = 60;
+
+        /// <summary>
+        /// [ИГРА] Days a historical personal episode (<see cref="EventDef.Episode"/>) keeps after any other «Весть» of the player
+        /// fired, while its own window allows (docs/dev/event-pace.md). The date stays inside the window the content gives
+        /// (<c>from</c>…<c>until</c>): when fewer days than this are left, it opens at once. Historical nodes keep their dates.
+        /// </summary>
+        public const int HistoricalSpacingDays = 90;
+
+        /// <summary>
+        /// True when a historical «Весть» <paramref name="d"/> may open now: always for a historical node; for a personal
+        /// episode when no «Весть» of the owner waits for an answer and the last one fired <see cref="HistoricalSpacingDays"/>
+        /// days ago — or when its window closes sooner than that.
+        /// </summary>
+        public static bool HistoricalMayOpen(World world, EventDef d, CharacterId owner, GameDate date)
+        {
+            if (world is null || d is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(d));
+            }
+
+            if (!d.Episode || (d.Until != null && d.Until.Value - date < HistoricalSpacingDays))
+            {
+                return true;
+            }
+
+            EventState s = world.Events;
+            for (int i = 0; i < s.Active.Count; i++)
+            {
+                if (s.Active[i].Owner == owner)
+                {
+                    return false;
+                }
+            }
+
+            for (int i = s.History.Count - 1; i >= 0; i--)
+            {
+                EventRecordRow h = s.History[i];
+                if (date - h.Fired >= HistoricalSpacingDays + 400)
+                {
+                    break; // the rows further back are older still (see QuietForNonHistorical)
+                }
+
+                if (h.Owner == owner && date - h.Fired < HistoricalSpacingDays)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// True when a non-historical «Весть» (system or court) may open for <paramref name="owner"/> now: none of the owner's
+        /// «Вести» is waiting for an answer, no historical one fired in the last <see cref="QuietAfterHistoricalDays"/> days and
+        /// the last system and court ones are <see cref="NonHistoricalGapDays"/> days behind. Historical «Вести» keep their dates.
+        /// </summary>
+        public static bool QuietForNonHistorical(World world, CharacterId owner, GameDate date)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            EventState s = world.Events;
+            for (int i = 0; i < s.Active.Count; i++)
+            {
+                if (s.Active[i].Owner == owner)
+                {
+                    return false;
+                }
+            }
+
+            if (s.LastSystemFired.Days > 0 && date - s.LastSystemFired < NonHistoricalGapDays)
+            {
+                return false;
+            }
+
+            if (world.RoleplayEnabled)
+            {
+                GameDate court = world.Roleplay.Director.LastCourtEvent;
+                if (court.Days > 0 && date - court < NonHistoricalGapDays)
+                {
+                    return false;
+                }
+            }
+
+            for (int i = s.History.Count - 1; i >= 0; i--)
+            {
+                EventRecordRow h = s.History[i];
+                if (date - h.Fired >= QuietAfterHistoricalDays + 400)
+                {
+                    break; // history is in the order of answers and a window is days long, so the rows further back are older still
+                }
+
+                if (h.Owner == owner && date - h.Fired < QuietAfterHistoricalDays && (world.EventCatalog.Find(h.Def)?.Historical ?? false))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
 
         /// <summary>Monthly check: fires due «Вести» for the player's character and applies the timed county modifiers.</summary>
         public static void Monthly(World world, BalanceTables balance, GameDate date)
@@ -72,6 +186,11 @@ namespace MK.Sim.Events
                 if (d.DefKind == EventDefKind.Court)
                 {
                     // Court «Вести» come only from the director of the role-play layer (18 §8.5).
+                    continue;
+                }
+
+                if (d.Historical ? !HistoricalMayOpen(world, d, player, date) : !QuietForNonHistorical(world, player, date))
+                {
                     continue;
                 }
 

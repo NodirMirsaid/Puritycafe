@@ -289,12 +289,13 @@ function applyState(st) {
   renderHud();
   renderAlerts();
   afterState(st);
+  let held = false; // встало ли окно: если все «паузы» хода ушли вестью сверху, часы не останавливаются
   for (const e of st.events || []) {
     // открылся несыгранный круг, а стол закрыт — стол на этом круге (19 §10.7)
-    if (e.kind === 'battle_round') { if (!(S.winOpen && S.winCur && S.winCur.kind === 'battle_start')) pushWindow({ ...e, kind: 'battle_start', mode: 'pause' }); continue; }
+    if (e.kind === 'battle_round') { if (!(S.winOpen && S.winCur && S.winCur.kind === 'battle_start')) held = pushWindow({ ...e, kind: 'battle_start', mode: 'pause' }) || held; else held = true; continue; }
     if (e.kind === 'year') { S.years.unshift(e); if (S.years.length > 30) S.years.pop(); }
     if (e.kind === 'death' && e.handover) { S.rulerId = null; }
-    if (e.mode === 'pause') pushWindow(e);
+    if (e.mode === 'pause') held = pushWindow(e) || held;
     else if (e.mode === 'toast') toast(e.title + (e.text ? ': ' + e.text : ''), e.kind === 'command' ? 'bad' : e.kind === 'built' ? 'good' : 'info', e);
   }
   // Ролевые тосты: «X запомнит это», вехи Зарока, Поводы. Вести двора приходят обычным окном «event» (АП1) и
@@ -303,14 +304,14 @@ function applyState(st) {
     for (const t of st.rpToasts || []) toast(t.textRu, t.kind === 'refused' ? 'bad' : t.kind === 'memory' || t.kind === 'occasion' ? 'info' : 'good', t.person ? { person: t.person } : null);
     if ((st.rpToasts || []).length || (st.events || []).length) refreshRpHud(false);
   }
-  if (st.paused) setRunning(false);
+  if (st.paused && (held || S.winOpen || S.windows.length || !(st.events || []).some((e) => e.mode === 'pause'))) setRunning(false);
   if ((st.events || []).some((e) => e.kind === 'year')) autosave(true);
   else if (S.running) autosave(false); // пока часы идут — не чаще раза в 30 с
   const now = performance.now();
   if (now - S.adviceAt > (S.running ? 1500 : 600)) refreshAdvice(false);
   if (S.sheet && now - S.sheetAt > 1200 && !S.sheet.noRefresh) refreshSheet();
   renderBadges();
-  if (S.music) S.music.onState(st); // музыка: состояние, традиция, знаки событий
+  if (S.music) S.music.onState(st); // музыка: настроение (мир, война, скорбь, торжество) и традиция
 }
 
 export function setRunning(on) {
@@ -493,15 +494,24 @@ function fatal(e) {
 
 // ── Окна (автопаузы, Вести, битва, набег, смерть) ─────────────────────────────
 const MERGE_KINDS = new Set(['enemy_near', 'raid_rumor', 'mustered', 'built', 'occupied']);
+// Темп (docs/dev/event-pace.md): окна, которые только сообщают (решения не ждут), встают окном не чаще раза в
+// CALM_GAP_MS и не поверх другого окна — иначе это весть сверху (тап открывает то же место), а часы идут дальше.
+// Весть с выбором, враг в наших землях, битва, смерть, война, свиток мира и развилка осады — всегда окном.
+const CALM_KINDS = new Set(['peace', 'ruler_ill', 'supply_red', 'built', 'occupied', 'mustered', 'siege_ended', 'birth', 'year', 'raid_rumor']);
+const CALM_GAP_MS = 20000;
+// true — окно встало в очередь (часы стоят), false — показано вестью
 export function pushWindow(e) {
   // одна и та же тревога (враг у границы — по каждому отряду) не должна останавливать время окном за окном:
   // первое окно, остальные — вестью сверху (тап по ней открывает то же место)
-  if (MERGE_KINDS.has(e.kind) && ((S.winOpen && S.winCur && S.winCur.kind === e.kind) || S.windows.some((w) => w.kind === e.kind))) {
+  const busy = S.winOpen || S.windows.length > 0;
+  const calm = CALM_KINDS.has(e.kind) && !e.user && (busy || performance.now() - (S.winClosedAt || -1e9) < CALM_GAP_MS);
+  if (calm || (MERGE_KINDS.has(e.kind) && ((S.winOpen && S.winCur && S.winCur.kind === e.kind) || S.windows.some((w) => w.kind === e.kind)))) {
     toast(e.title + (e.text ? ': ' + e.text : ''), 'info', e);
-    return;
+    return false;
   }
   S.windows.push(e);
   if (!S.winOpen) showWindow();
+  return true;
 }
 export function openWindow(e) { e.user = true; S.windows.unshift(e); if (!S.winOpen) showWindow(); else { S.winStack = true; showWindow(); } }
 
@@ -509,6 +519,7 @@ async function showWindow() {
   const e = S.windows.shift();
   const box = $('#window');
   if (!e) {
+    if (S.winOpen) S.winClosedAt = performance.now();
     S.winOpen = false; box.hidden = true; box.innerHTML = ''; $('#scrim').hidden = !S.sheet;
     if (S.music) S.music.onWindow(null);
     syncOverlay();
@@ -523,7 +534,7 @@ async function showWindow() {
   }
   S.winOpen = true;
   S.winCur = e;
-  if (S.music) S.music.onWindow(e.kind === 'battle_tale' || e.kind === 'battle_log' ? { ...e, kind: 'battle_start' } : e); // Весть — знак и приглушение, битва (и Ратный стол) — музыка битвы
+  if (S.music) S.music.onWindow(e.kind === 'battle_tale' || e.kind === 'battle_log' ? { ...e, kind: 'battle_start' } : e); // Весть — приглушение, битва (и Ратный стол) — музыка битвы
   if (S.running) { S.wasRunning = true; }
   S.resumeAfter = e.user ? (S.running || !!S.resumeAfter) : false;
   setRunning(false);
