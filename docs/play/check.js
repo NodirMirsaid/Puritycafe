@@ -288,7 +288,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     await c2.close();
   }
 
-  // ── Меню державы и двора (20 §8.5, волна M1) — на живом хосте, в своём контексте (своё localStorage) ──────────────
+  // ── Меню державы и двора (20 §8.5, волны M1 и M2) — на живом хосте, в своём контексте (своё localStorage) ──────────────
   // Касания — настоящие (page.tap: цель видна и не закрыта). Мир готовят приказы MK.host.submit и ход часов. Чего мир не
   // дал за отведённый срок, то пишется в results.skipped с причиной и не считается пройденным.
   async function menusPass() {
@@ -361,11 +361,19 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     };
     // I7: «Над вами» и пустое место Соглядатая — на образцах ответов (?menufix=1): живой мир их сам не даёт. Идёт рядом, своей страницей.
     const spyless = async () => {
-      const { c3, openTab, text, has, mshot } = await party('?nosw&menufix=1', (p) => p.route('**/fixtures-court.json', (r) => {
+      const { c3, openTab, text, has, mshot, lint } = await party('?nosw&menufix=1', (p) => p.route('**/fixtures-realm.json', (r) => {
+        // V6: вассал с расположением −60 (в живой партии такого на старте нет; счёт хоста проверяет PowerMenusM2HostTests)
+        const f = JSON.parse(fs.readFileSync(path.join(DOCS, 'play', 'js', 'menus', 'fixtures-realm.json'), 'utf8')), v = f.query.vassals.vassals.find((x) => x.autonomy === 'ordinary');
+        Object.assign(v, { nameRu: 'Обиженный', op: -60, opZone: 'enemy', opZoneRu: 'Враг', taxMult: 0.6, arrears: true, taxMultRu: 'недоимки ×0,60', sharePct: 12, paid: Math.round(v.gross * 12) / 100 });
+        return r.fulfill({ json: f });
+      }).then(() => p.route('**/fixtures-court.json', (r) => {
         const f = JSON.parse(fs.readFileSync(path.join(DOCS, 'play', 'js', 'menus', 'fixtures-court.json'), 'utf8')), q = f.query['rp.intrigue'];
         q.spymaster = null; q.against = [];
         return r.fulfill({ json: f });
-      }));
+      })));
+      await openTab('realm', 'vassals');
+      const sore = await text('#sheet-body .mrow--vassal.mrow--bad'); await lint('недоимки'); await c3.pages()[0].evaluate(() => document.querySelector('#sheet-body .mrow--vassal.mrow--bad').scrollIntoView({ block: 'center' })); await mshot('menu-vassals-arrears');
+      ok('V6', /Обиженный/.test(sore) && /недоимки ×0,60/.test(sore) && /· 12 %/.test(sore) && /платит меньше: расположение −60/.test(sore), sore);
       await openTab('court', 'schemes'); await mshot('menu-schemes-nospy');
       const t = await text('#sheet-body'), r = [/Над вами/i.test(t), /Некому слушать/.test(t), await has('#sheet-body [data-act=court-witan]')];
       await c3.close();
@@ -422,13 +430,20 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       ok('IA3', old.titles === 'realm/domain' && old.council === 'court/witan' && old.laws === 'court/witan' && laws, [old, laws]);
       ok('IA4', /Соглядатай/.test(await text('#court-seat-Spymaster')) && !/Дозорный/.test(await text('#sheet-body')));
       await lint('witan'); await mshot('menu-witan');
-      // Витан: «Назначить» появляется с выбором другого человека; перед «Поручить» сказано, что даст задача
+      // Витан: «Назначить» появляется с выбором другого человека; у каждой задачи — строка с тем, что она даст, а не список системы
+      await tapEl('[data-fold="witan:Treasurer"] > summary');
       const seat = await e3(() => {
-        const s = document.querySelector('#seat-Treasurer'), b = document.querySelector('#court-seat-Treasurer .seat__do'), t = document.querySelector('#teff-Treasurer');
-        const r = [b.hidden, t.textContent]; s.selectedIndex = (s.selectedIndex + 1) % s.options.length; s.dispatchEvent(new Event('change', { bubbles: true })); r.push(b.hidden);
-        return r.concat(document.querySelector('#tcty-Spymaster') ? 'графство у Дозора' : '');
+        const s = document.querySelector('#seat-Treasurer'), b = document.querySelector('#court-seat-Treasurer .seat__do'), t = [...document.querySelectorAll('.ctask')];
+        const r = [b.hidden, t.every((x) => /[А-Яа-я]{4}/.test(x.querySelector('.ctask__e').textContent)) && t.length]; s.selectedIndex = (s.selectedIndex + 1) % s.options.length; s.dispatchEvent(new Event('change', { bubbles: true })); r.push(b.hidden);
+        return r.concat([...document.querySelectorAll('#sheet-body select')].filter((x) => !/^seat-/.test(x.id)).length, t.filter((x) => x.querySelector('.ctask__lands')).map((x) => x.dataset.task).join());
       });
-      ok('witan_seat', seat[0] === true && /[А-Яа-я]{4}/.test(seat[1]) && seat[2] === false && !seat[3], seat);
+      ok('witan_seat', seat[0] === true && seat[1] === 8 && seat[2] === false && seat[3] === 0 && seat[4] === 'Develop,Defend,Levy', seat);
+      // задача о земле: другое графство меняет слова итога, приказ уходит с ним, строка становится нынешней
+      await tapEl('#court-seat-Treasurer [data-act=task-pick][data-task=Develop]'); await tapEl('#court-seat-Treasurer [data-task=Develop] [data-act=task-land][data-county="cty.exeter"]');
+      const effect = await text('#court-seat-Treasurer [data-task=Develop] .ctask__e'); await lint('витан: задача'); await mshot('menu-witan-task');
+      await tapEl('#court-seat-Treasurer [data-act=task]'); await pause(500);
+      const sat = (await query('council')).seats.find((x) => x.seat.toLowerCase() === 'treasurer');
+      ok('witan_task', /Эксетер/.test(effect) && sat.effectRu === effect && /поручено/.test(await text('#court-seat-Treasurer .ctask.is-on')) && await has('#court-seat-Treasurer .ctask.is-on[data-task=Develop]'), [effect, sat]);
 
       // ── Пожаловать: окно с прогнозом, у столицы — особое предупреждение; «Отмена» ничего не меняет ──
       const seats0 = V.vassals.length, asked = [];
@@ -516,7 +531,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       await belt('court', 'diplomacy');
       await e3(() => document.querySelectorAll('#sheet-body details').forEach((d) => { d.open = true; }));
       const groups = { ally: 'ally', neighbour: 'neighbour', foe: 'foe', far: 'far' };
-      const drawn = await e3(() => [...document.querySelectorAll('#sheet-body .crow[data-act=court-person]')].map((r) => ({ id: r.dataset.id, g: (/crow--(\w+)/.exec(r.className) || [])[1] })));
+      const drawn = await e3(() => [...document.querySelectorAll('#sheet-body .crow[data-act=court-person]:not(.crow--free)')].map((r) => ({ id: r.dataset.id, g: (/crow--(\w+)/.exec(r.className) || [])[1] })));
       ok('D1', drawn.length === DP.rulers.length && DP.rulers.every((r) => groups[r.group] && drawn.filter((x) => x.id === r.id && x.g === r.group).length === 1), [drawn.length, DP.rulers.length]);
       const nb = DP.rulers.find((r) => r.group === 'neighbour' && !r.alliance && !r.allianceCheck.ok) || DP.rulers.find((r) => r.group === 'neighbour' && !r.alliance);
       await tapEl(`.crow[data-id="${nb.id}"]`); await pause(400);
@@ -707,8 +722,114 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       await c3.close();
     };
 
-    const parts = await Promise.allSettled([orders(), looks(), spyless()]);
-    parts.forEach((r, n) => { if (r.status === 'rejected') { act('menu_block_' + ['orders', 'looks', 'spyless'][n], false); log('блок меню оборвался:', r.reason && (r.reason.stack || r.reason.message)); } });
+    // ── Партия 3: правила волны M2 — удел и элдормен, вольный Корнуолл, родня за рубежом, Соглядатай, АП7 ──
+    const rules = async () => {
+      const { c3, e3, pause, query, mshot, tapEl, text, has, clear, openTab, runUntil, lint, at } = await party('?nosw');
+      // хост говорит со страницей: все вести ролевого слоя — в __rp, приказы — в __sent
+      await e3(() => { MK.__rp = []; MK.__sent = []; const a = MK.host.advance.bind(MK.host), s = MK.host.submit.bind(MK.host);
+        MK.host.advance = async (...x) => { const r = await a(...x); MK.__rp.push(...((r && r.rpToasts) || []).map((t) => t.textRu)); return r; }; MK.host.submit = (c) => { MK.__sent.push(c); return s(c); }; });
+
+      // D2: родня — с первого дня в «Союзниках», и на листе государя то же
+      const DP = await query('diplomacy'), kin = DP.rulers.find((r) => r.nameRu === 'Бургред');
+      await openTab('court', 'diplomacy');
+      const row = await text(`#sheet-body [data-sec=ally] .crow[data-id="${kin.id}"]`), relKin = await e3(() => MK.st.map.counties.filter((c) => c.rel === 'ally').length);
+      await tapEl(`.crow[data-id="${kin.id}"]`); await pause(400);
+      const pact = await text('.ctreaty'); await lint('родич', '.ctreaty'); await mshot('menu-ruler-kin');
+      ok('D2', kin.alliance && kin.alliance.kind === 'marriage' && /брачный союз с 853/.test(row) && row.includes(kin.alliance.helpRu) && /Брачный союз с 853/.test(pact) && relKin === kin.counties, [row, pact, relKin]);
+
+      // Корнуолл: вольный во «Вассалах», в «Дипломатии», на листе человека и в листе графства — теми же словами
+      const V = await query('vassals'), free = V.vassals.find((v) => v.autonomy === 'free');
+      await openTab('court', 'diplomacy');
+      const inDip = await text('#sheet-body [data-sec=free]');
+      await openTab('realm', 'vassals'); await e3((id) => document.querySelector(`#sheet-body [data-id="${id}"]`).scrollIntoView({ block: 'center' }), free.id);
+      const card = await text(`#sheet-body [data-id="${free.id}"]`); await mshot('menu-vassals-free');
+      ok('cornwall_card', free.nameRu === 'Дунгарт' && /вольный/.test(card) && /· 10 %/.test(card) && card.includes(free.noteRu) && free.noteReliability === 'B' && await has(`#sheet-body [data-id="${free.id}"] .relchip--B`) && (free.free.consents || (card.includes(free.sendsLevyRu) && /нужно расположение \+25/.test(card))), card);
+      ok('cornwall_diplomacy', DP.freeVassals.length === 1 && !DP.rulers.some((r) => r.id === free.id) && /Дунгарт/.test(inDip) && /вольный вассал/.test(inDip) && inDip.toLowerCase().includes(free.free.consentRu.toLowerCase()), inDip);
+      await tapEl(`#sheet-body [data-id="${free.id}"] .mrow__tap`); await pause(400);
+      const terms = await text('.mland'); await lint('вольный вассал', '.mland'); await mshot('menu-vassal-free');
+      ok('cornwall_terms', free.free.termsRu.length === 4 && free.free.termsRu.every((t) => terms.includes(t)), terms);
+      await clear(); await e3(() => MK.openSheet('county', 'cty.cornwall', 'hold')); await pause(600);
+      const land = await text('#sheet'); await lint('Корнуолл'); await mshot('menu-county-cornwall');
+      ok('cornwall_county', /Вам здесь строить нельзя/i.test(land) && /вольный вассал/.test(land) && land.includes(free.noteRu) && !(await has('#sheet-body [data-act=build], #sheet-body [data-act=found], #sheet-body [data-act=tenure], #sheet-body .slot--empty')), land);
+      await clear(); await e3(() => MK.ACT['tax-ask']({ level: 'Banners' })); await pause(400);
+      ok('cornwall_pact', /Вольных Ряд не касается: Дунгарт/.test(await text('#window')), await text('#window')); await lint('Ряд', '#window'); await mshot('menu-pact'); await clear();
+      // V6 на живом мире: доля на карточке — ставка Ряда на множитель хоста, а не равная — с причиной
+      const base = V.contract.options.find((o) => o.key === V.contract.current).taxPct;
+      ok('dues_live', V.contract.opinionSteps.length === 4 && V.vassals.every((v) => Math.abs(v.sharePct - (v.free ? v.free.taxPct : base) * v.taxMult) <= 1 && (v.taxMult === 1) === !v.taxMultRu), V.vassals.map((v) => [v.sharePct, v.taxMult, v.taxMultRu]));
+
+      // Витан, собранный сам: Воевода — мирянин и мужчина, Духовник — из духовных, если они есть при дворе, вольный вассал не сидит нигде
+      const C = await query('council'), sits = async (k) => { const m = C.seats.find((x) => x.seat.toLowerCase() === k); return { name: m.memberRu, p: (await query('character', { id: m.member })) }; };
+      const marshal = await sits('marshal'), chaplain = await sits('chaplain'), clergy = async (x) => { const q = await query('rp.character', { id: x.p.id }); return q.person ? q.person.clergy : null; };
+      let priests = 0; for (const x of C.candidates) if ((await query('character', { id: x.id })).clergy) priests++; // духовных при дворе на старте может не быть — тогда мирянин-мужчина
+      await openTab('court', 'witan'); await mshot('menu-witan-start');
+      ok('council_fill', C.seats.every((x) => x.member && x.member !== '0' && x.member !== free.id) && marshal.p.sex !== 'f' && !marshal.p.female && (await clergy(marshal)) === false && ((await clergy(chaplain)) === true || (!priests && chaplain.p.sex !== 'f' && !chaplain.p.female))
+        && (await text('#court-seat-Marshal')).includes(marshal.name) && (await text('#court-seat-Chaplain')).includes(chaplain.name), [marshal.name, chaplain.name, await clergy(marshal), await clergy(chaplain), priests]);
+
+      // I8: «Беречь двор» — защита двора выше ровно на половину Тени Соглядатая
+      await openTab('court', 'schemes');
+      const guard = async () => Number((/Защита двора (\d+)/.exec(await text('#sheet-body')) || [])[1]), g0 = await guard(), spy = (await query('rp.intrigue')).spymaster;
+      await tapEl('[data-fold="schemes:spy"] > summary');
+      const said = await text('.cspyfold [data-task=GuardCourt]'); await lint('Соглядатай'); await mshot('menu-schemes-spy');
+      await tapEl('.cspyfold [data-act=task-pick][data-task=GuardCourt]'); await tapEl('.cspyfold [data-task=GuardCourt] [data-act=task]'); await pause(500);
+      const g1 = await guard(), half = Math.floor(spy.skill / 2); await mshot('menu-schemes-guard');
+      await openTab('court', 'witan');
+      ok('I8', spy.tasks.length === 3 && half > 0 && said.includes('Защита двора +' + half) && g1 === g0 + half && await has('#court-seat-Spymaster .ctask.is-on[data-task=GuardCourt]') && (await query('rp.intrigue')).spymaster.task === 'GuardCourt', [g0, g1, spy.skill, said]);
+
+      // O5: прогноз на кнопке = окно = счёт после приказа
+      await openTab('realm', 'domain');
+      const chi = async () => { const d = await query('domain'); return [...d.direct.counties, ...d.abstract.counties].find((c) => c.id === 'cty.chichester'); };
+      const D0 = await query('domain'), act0 = (await chi()).tenureAction, net0 = (await query('realm_works')).monthlyNet;
+      const btnT = '#sheet-body [data-act=tenure][data-county="cty.chichester"]', label = await text(btnT);
+      await tapEl(btnT); await pause(300);
+      const win = await text('#window'); await lint('взять в удел', '#window'); await mshot('menu-tenure-take');
+      const q = await e3(() => MK.host.forecast('tenure_quote', { county: 'cty.chichester', tenure: 'direct' }));
+      const ru2 = (n) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(2).replace('.', ',');
+      await tapEl('#window [data-act=tenure-go]'); await pause(600);
+      const D1 = await query('domain'), net1 = (await query('realm_works')).monthlyNet; await mshot('menu-tenure-done');
+      const placed = await has('#sheet-body [data-sec=direct] [data-id="cty.chichester"]'), mark = await has('#sheet .tab[data-tab=domain] .mbadge'), used = /Удел 5 из 4/.test(await text('#sheet-body'));
+      const sent = await e3(() => MK.__sent.find((c) => c.kind === 'set_county_tenure'));
+      await clear(); await e3(() => MK.openSheet('county', 'cty.chichester', 'hold')); await pause(600);
+      const plus = await e3(() => [...document.querySelectorAll('#sheet-body .slot--empty')].some((b) => !b.disabled)); await lint('взятое графство');
+      ok('O5', D0.limit.used === 4 && D0.limit.max === 4 && /Взять в удел/.test(label) && act0.deltaTotal === q.deltaTotal && /×0,85/.test(win) && win.includes(ru2(q.deltaTotal)) && Math.abs(q.deltaDomain + q.deltaCounty + q.deltaOther - q.deltaTotal) <= 0.021
+        && sent && sent.tenure === 'direct' && D1.limit.used === 5 && used && placed && mark && plus, { label, win, q, sent, used, placed, mark, plus });
+      ok('tenure_forecast', Math.abs(net1 - net0 - q.deltaTotal) <= 0.1, [net0, net1, q.deltaTotal]); // месячный итог державы — с одним знаком
+      // O6: снова сменить нельзя — и на листе графства, и во «Владениях» сказано, с какого дня; столицу не отдают
+      const why = (sel) => e3((s) => { const b = document.querySelector(s); return b && [b.disabled, (b.querySelector('.mk-btn__reason') || {}).textContent || '']; }, sel);
+      const onSheet = await why('#sheet-body [data-act=tenure]'); await openTab('realm', 'domain');
+      const again = await why(btnT), cap = await why('#sheet-body [data-act=tenure][data-county="cty.winchester"]'); await lint('удел сверх предела');
+      ok('O6', again && again[0] && /снова можно с \d+ [а-я]+ 868/.test(again[1]) && onSheet && onSheet[1] === again[1] && cap && cap[0] && cap[1] === 'Столицу не отдают', [again, onSheet, cap]);
+
+      // АП7: строки в «Когда останавливать время», окно «Раскрыт замысел», свой замысел на полпути — окном
+      await openTab('settings', '');
+      const mode = (k) => text(`#sheet-body [data-act=auto][data-k=${k}]`), m0 = [await mode('plot_found'), await mode('scheme_mid')];
+      await e3(() => document.querySelector('#sheet-body [data-k=plot_found]').scrollIntoView({ block: 'center' })); await mshot('menu-settings-plots');
+      await tapEl('#sheet-body [data-act=auto][data-k=scheme_mid]'); await tapEl('#sheet-body [data-act=auto][data-k=scheme_mid]'); // «только сообщить» → «молчать» → «остановить время»
+      const set = await query('settings');
+      ok('ap7_settings', /Остановить время/.test(m0[0]) && /Только сообщить/.test(m0[1]) && set.scheme_mid === 'pause' && set.plot_found === 'pause', [m0, set.scheme_mid, set.plot_found]);
+      await clear();
+      await e3((v) => { MK.applyState({ ...MK.st, rpToasts: [], events: [{ kind: 'plot_found', mode: 'pause', date: MK.st.dateText, title: 'Раскрыт замысел против вас', text: 'Подорвать доверие — ' + v.nameRu + '. Соглядатай узнал о нём раньше, чем замысел дошёл до половины.', who: v.id, whoRu: v.nameRu, byGuard: true }] }); }, V.vassals.find((v) => !v.free));
+      await pause(500);
+      const foundWin = [await e3(() => document.querySelector('#window').dataset.kind), await text('#window')]; await lint('раскрыт замысел', '#window'); await mshot('menu-plot-found');
+      await tapEl('#window [data-act=plot-open]'); await pause(500);
+      ok('ap7_window', foundWin[0] === 'plot_found' && /Беречь двор/.test(foundWin[1]) && (await at()) === 'court/schemes' && !(await e3(() => MK.running)), [foundWin, await at()]);
+      // «Сыскать тайну» у того, за кем тайн нет: полпути — окном АП7, исход — «Ничего не нашли», а не «удался»
+      await clear();
+      const goal = (await query('rp.scheme_targets', { scheme: 'sch.find_secret' })).groups.flatMap((g) => g.rows).filter((r) => r.ok).sort((a, b) => b.chancePct - a.chancePct)[0];
+      const begun = goal && await e3((id) => MK.host.submit({ kind: 'start_scheme', scheme: 'sch.find_secret', target: id, third: null }).then((r) => r.status), goal.id);
+      if (begun === 'queued') {
+        await runUntil(() => MK.__rp.some((t) => /^(Ничего не нашли|Замысел (не )?удался|Раскрыт замысел: Сыскать)/.test(t)), '0868-06-01', 3);
+        const said2 = await e3(() => MK.__rp.filter((t) => /Ничего не нашли|удался|Раскрыт замысел/.test(t))), halfway = await e3(() => (MK.winKinds || {}).scheme_mid || 0);
+        ok('ap7_midpoint', halfway >= 1 || said2.some((t) => /Раскрыт/.test(t)), [halfway, said2]);
+        if (said2.some((t) => t === 'Ничего не нашли: ' + goal.nameRu)) ok('nothing_found', !said2.some((t) => /Замысел удался: Сыскать/.test(t)), said2); else skip('nothing_found', 'замысел кончился иначе: ' + said2.join('; '));
+      } else skip('ap7_midpoint', 'некого выведывать');
+      await clear(); await openTab('court', 'schemes');
+      await e3((n) => MK.applyState({ ...MK.st, events: [], rpToasts: [{ kind: 'scheme', textRu: 'Ничего не нашли: ' + n, person: null }] }), goal ? goal.nameRu : 'Вульфхер'); await pause(200);
+      ok('nothing_toast', await has('.toast--info') && /Ничего не нашли/.test(await text('.toast--info'))); await mshot('menu-nothing-found');
+      await c3.close();
+    };
+
+    const parts = await Promise.allSettled([orders(), looks(), spyless(), rules()]);
+    parts.forEach((r, n) => { if (r.status === 'rejected') { act('menu_block_' + ['orders', 'looks', 'spyless', 'rules'][n], false); log('блок меню оборвался:', r.reason && (r.reason.stack || r.reason.message)); } });
     ok('G1', !G.mute.length, G.mute); ok('G3', !G.latin.length, G.latin); ok('G4', !G.wide.length, G.wide); ok('touch44', !G.low.length, G.low);
     log('меню державы и двора:', Object.keys(results.actions).filter((k) => k.startsWith('menu_') && results.actions[k]).length, 'да, пропущено', Object.keys(results.skipped).length, 'за', Math.round((Date.now() - t0) / 1000), 'с');
   }

@@ -518,7 +518,15 @@
       "building": 1,
       "freeSites": 0,
       "treasurerHere": true,
-      "tenureAction": null
+      "tenureAction": {
+       "to": "abstract",
+       "ok": false,
+       "reasonRu": "Столицу не отдают",
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -2.52,
+       "forecastRu": "Удел станет 3 из 4. С графства +0,65 вместо +3,4. Двор, бурги и сюзерен: +0,2. Итог: −2,5 зол./мес. Людей в сборе: −357. Строить там вы больше не сможете."
+      }
      },
      {
       "id": "cty.dorchester",
@@ -535,7 +543,15 @@
       "building": 0,
       "freeSites": 0,
       "treasurerHere": false,
-      "tenureAction": null
+      "tenureAction": {
+       "to": "abstract",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -1.89,
+       "forecastRu": "Удел станет 3 из 4. С графства +0,49 вместо +2,5. Двор, бурги и сюзерен: +0,15. Итог: −1,9 зол./мес. Людей в сборе: −285. Строить там вы больше не сможете."
+      }
      },
      {
       "id": "cty.exeter",
@@ -552,7 +568,15 @@
       "building": 1,
       "freeSites": 0,
       "treasurerHere": false,
-      "tenureAction": null
+      "tenureAction": {
+       "to": "abstract",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -1.51,
+       "forecastRu": "Удел станет 3 из 4. С графства +0,39 вместо +2. Двор, бурги и сюзерен: +0,12. Итог: −1,5 зол./мес. Людей в сборе: −438. Строить там вы больше не сможете."
+      }
      },
      {
       "id": "cty.canterbury",
@@ -569,7 +593,15 @@
       "building": 0,
       "freeSites": 0,
       "treasurerHere": false,
-      "tenureAction": null
+      "tenureAction": {
+       "to": "abstract",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -3.15,
+       "forecastRu": "Удел станет 3 из 4. С графства +0,81 вместо +4,2. Двор, бурги и сюзерен: +0,26. Итог: −3,1 зол./мес. Людей в сборе: −428. Строить там вы больше не сможете."
+      }
      }
     ]
    },
@@ -592,7 +624,15 @@
       "building": 0,
       "freeSites": 0,
       "treasurerHere": false,
-      "tenureAction": null
+      "tenureAction": {
+       "to": "direct",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -0.73,
+       "forecastRu": "Удел станет 5 из 4: доход удела ×0,85 вместо ×1,00 (с остальных земель −1,8). С графства +1,4 вместо +0,35. Двор, бурги и сюзерен: +0,06. Итог: −0,73 зол./мес. Людей в сборе: +341. Власть в графстве −10."
+      }
      },
      {
       "id": "cty.essex",
@@ -609,7 +649,15 @@
       "building": 0,
       "freeSites": 0,
       "treasurerHere": false,
-      "tenureAction": null
+      "tenureAction": {
+       "to": "direct",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -1.21,
+       "forecastRu": "Удел станет 5 из 4: доход удела ×0,85 вместо ×1,00 (с остальных земель −1,8). С графства +0,69 вместо +0,17. Двор, бурги и сюзерен: +0,1. Итог: −1,2 зол./мес. Людей в сборе: +112. Власть в графстве −10."
+      }
      }
     ]
    },
@@ -1166,7 +1214,29 @@
     },
     "canChange": false,
     "reasonRu": "Не хватает престижа: 0 из 200",
-    "cooldownUntil": null
+    "cooldownUntil": null,
+    "opinionSteps": [
+     {
+      "opinionRu": "от +50",
+      "mult": 1.1,
+      "multRu": "×1,10"
+     },
+     {
+      "opinionRu": "от 0 до +49",
+      "mult": 1,
+      "multRu": "×1,00"
+     },
+     {
+      "opinionRu": "от −49 до −1",
+      "mult": 0.85,
+      "multRu": "×0,85"
+     },
+     {
+      "opinionRu": "−50 и ниже",
+      "mult": 0.6,
+      "multRu": "×0,60"
+     }
+    ]
    },
    "vassals": [
     {
@@ -1204,7 +1274,12 @@
       "ценят при дворе +5",
       "противный нрав −11"
      ],
-     "noteRu": null
+     "noteRu": null,
+     "taxMultRu": null,
+     "autonomy": "ordinary",
+     "autonomyRu": null,
+     "free": null,
+     "noteReliability": null
     },
     {
      "id": "4294967310",
@@ -1220,7 +1295,7 @@
      ],
      "subVassals": 0,
      "gross": 1.3,
-     "paid": 0.26,
+     "paid": 0.28,
      "sharePct": 20,
      "taxMult": 1,
      "arrears": false,
@@ -1241,7 +1316,12 @@
       "одна вера +10",
       "место в витане +10"
      ],
-     "noteRu": null
+     "noteRu": null,
+     "taxMultRu": null,
+     "autonomy": "ordinary",
+     "autonomyRu": null,
+     "free": null,
+     "noteReliability": null
     },
     {
      "id": "4294967306",
@@ -1256,18 +1336,18 @@
       }
      ],
      "subVassals": 0,
-     "gross": 1.89,
-     "paid": 0.38,
-     "sharePct": 20,
+     "gross": 1.97,
+     "paid": 0.2,
+     "sharePct": 10,
      "taxMult": 1,
      "arrears": false,
      "net": 1.21,
      "gold": 35,
      "levyOwn": 567,
-     "levyToUs": 141,
-     "levyPct": 25,
-     "sendsLevy": true,
-     "sendsLevyRu": null,
+     "levyToUs": 0,
+     "levyPct": 0,
+     "sendsLevy": false,
+     "sendsLevyRu": "людей не даёт: согласия нет",
      "powerPct": 18,
      "strongHand": false,
      "op": 23,
@@ -1277,7 +1357,25 @@
       "одна вера +10",
       "ценят при дворе +10"
      ],
-     "noteRu": "Подчинение номинальное: в 867 году Корнуолл, вероятно, лишь признавал верховенство Уэссекса."
+     "noteRu": "подчинение номинальное: в 867 г. Корнуолл, вероятно, лишь признавал верховенство Уэссекса",
+     "taxMultRu": null,
+     "autonomy": "free",
+     "autonomyRu": "вольный",
+     "free": {
+      "consents": false,
+      "have": 23,
+      "need": 25,
+      "taxPct": 10,
+      "levyPct": 15,
+      "consentRu": "Людей не даст: расположение +23, нужно +25",
+      "termsRu": [
+       "Подать наименьшая, 10 %, при любом Ряде",
+       "Люди — только по согласию: при расположении от +25",
+       "Войны и союзы — свои, но не против державы сюзерена, его союзников и его перемирий",
+       "Сюзерен не ставит у него своих людей и не строит на его земле"
+      ]
+     },
+     "noteReliability": "B"
     },
     {
      "id": "4294967446",
@@ -1293,7 +1391,7 @@
      ],
      "subVassals": 0,
      "gross": 1.21,
-     "paid": 0.24,
+     "paid": 0.25,
      "sharePct": 20,
      "taxMult": 1,
      "arrears": false,
@@ -1312,7 +1410,12 @@
      "opWhyRu": [
       "одна вера +10"
      ],
-     "noteRu": null
+     "noteRu": null,
+     "taxMultRu": null,
+     "autonomy": "ordinary",
+     "autonomyRu": null,
+     "free": null,
+     "noteReliability": null
     }
    ],
    "badge": {
@@ -1328,7 +1431,8 @@
    "goldDelta": 0.87,
    "menDelta": -246,
    "prestigeCost": 200,
-   "textRu": "Налог 20 → 30 %, люди 25 → 15 %: +0,9 зол./мес, −246 чел."
+   "textRu": "Налог 20 → 30 %, люди 25 → 15 %: +0,9 зол./мес, −246 чел.",
+   "noteRu": "Вольных Ряд не касается: Дунгарт"
   },
   "tax_level_quote:Banners": {
    "ok": false,
@@ -1336,7 +1440,32 @@
    "goldDelta": -0.87,
    "menDelta": 369,
    "prestigeCost": 200,
-   "textRu": "Налог 20 → 10 %, люди 25 → 40 %: −0,9 зол./мес, +369 чел."
+   "textRu": "Налог 20 → 10 %, люди 25 → 40 %: −0,9 зол./мес, +369 чел.",
+   "noteRu": "Вольных Ряд не касается: Дунгарт"
+  },
+  "tenure_quote:cty.chichester": {
+   "ok": true,
+   "reasonRu": null,
+   "county": "cty.chichester",
+   "nameRu": "Сассекс и Суррей",
+   "tenure": "direct",
+   "availableOn": null,
+   "availableOnRu": null,
+   "domainBefore": 4,
+   "domainAfter": 5,
+   "limit": 4,
+   "multiplierBefore": 1,
+   "multiplierAfter": 0.85,
+   "countyBefore": 0.35,
+   "countyAfter": 1.37,
+   "deltaDomain": -1.82,
+   "deltaCounty": 1.03,
+   "deltaOther": 0.06,
+   "deltaTotal": -0.73,
+   "controlHit": 10,
+   "deltaLevy": 341,
+   "cooldownMonths": 12,
+   "textRu": "Удел станет 5 из 4: доход удела ×0,85 вместо ×1,00 (с остальных земель −1,8). С графства +1,4 вместо +0,35. Двор, бурги и сюзерен: +0,06. Итог: −0,73 зол./мес. Людей в сборе: +341. Власть в графстве −10."
   }
  }
 }

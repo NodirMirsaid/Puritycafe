@@ -34,7 +34,8 @@
      "opFromUs": 23,
      "alliance": {
       "kind": "pact",
-      "since": "0867-01-02"
+      "since": "0867-01-02",
+      "helpRu": "должен вступиться, если на вас нападут, и идти в ваш поход"
      },
      "truceUntil": null,
      "atWarWithUs": false,
@@ -810,7 +811,64 @@
    "badge": {
     "count": 0,
     "dot": true
-   }
+   },
+   "freeVassals": [
+    {
+     "id": "4294967306",
+     "nameRu": "Дунгарт",
+     "titleRu": "правитель Корнуолла",
+     "ours": true,
+     "liege": "4294967302",
+     "liegeRu": "Этельред",
+     "liegeRealmRu": "Уэссекс",
+     "opToUs": 23,
+     "opToUsZone": "warm",
+     "opToUsZoneRu": "Расположен",
+     "opWhyRu": [
+      "Одна вера +10",
+      "Общий нрав: Храбрый +8",
+      "Нрав в чести при дворе +5"
+     ],
+     "autonomy": "free",
+     "autonomyRu": "вольный",
+     "free": {
+      "consents": false,
+      "have": 23,
+      "need": 25,
+      "taxPct": 10,
+      "levyPct": 15,
+      "consentRu": "Людей не даст: расположение +23, нужно +25",
+      "termsRu": [
+       "Подать наименьшая, 10 %, при любом Ряде",
+       "Люди — только по согласию: при расположении от +25",
+       "Войны и союзы — свои, но не против державы сюзерена, его союзников и его перемирий",
+       "Сюзерен не ставит у него своих людей и не строит на его земле"
+      ]
+     },
+     "wars": [],
+     "allies": [],
+     "person": {
+      "id": "4294967306",
+      "name": "Дунгарт",
+      "key": "ch.dungarth",
+      "culture": "cornish",
+      "house": "4294967301",
+      "father": null,
+      "mother": null,
+      "married": false,
+      "ruler": true,
+      "portrait": "ch.dungarth",
+      "age": 29,
+      "rankRu": "правитель Корнуолла",
+      "alive": true,
+      "female": false,
+      "sex": "m",
+      "clergy": false,
+      "title": "Корнуолл",
+      "generated": false
+     }
+    }
+   ]
   },
   "rp.intrigue": {
    "spymaster": {
@@ -818,7 +876,28 @@
     "nameRu": "Этельвульф",
     "skill": 7,
     "task": "Watch",
-    "taskRu": "Дозор"
+    "taskRu": "Дозор",
+    "tasks": [
+     {
+      "task": "Watch",
+      "ru": "Дозор",
+      "effectRu": "Набеги заранее не увидит: нужна Тень 10",
+      "current": true
+     },
+     {
+      "task": "GuardCourt",
+      "ru": "Беречь двор",
+      "effectRu": "Защита двора +3; недобрый замысел против вас раскроет до полпути с шансом 14 % в месяц",
+      "current": false
+     },
+     {
+      "task": "FindSecrets",
+      "ru": "Искать тайны",
+      "effectRu": "Каждый месяц шанс 7 % узнать тайну при дворе или у вассала, если она есть",
+      "current": false
+     }
+    ],
+    "effectRu": "Набеги заранее не увидит: нужна Тень 10"
    },
    "defence": {
     "value": 12,
@@ -1154,7 +1233,8 @@
     "count": 2,
     "dot": true,
     "fresh": []
-   }
+   },
+   "secretsEmptyRu": "Чужих тайн вы не знаете. Поручите Соглядатаю искать их."
   },
   "rp.scheme_targets:sch.befriend": {
    "scheme": "sch.befriend",

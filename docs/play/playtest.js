@@ -472,8 +472,8 @@ async function councilFlow(P) {
   const seat = await P.ev(() => { const s = [...document.querySelectorAll('#sheet-body .seat')].find((x) => /Казначей/.test(x.innerText)); return s ? s.innerText : ''; });
   if (/место пусто/.test(seat)) await P.tap('#sheet-body [data-act=appoint][data-seat=Treasurer]', 'Дума: назначить казначея');
   await sleep(700);
-  const task = await P.find('#task-Treasurer');
-  if (task) { await task.selectOption('Develop'); P.decisions.push({ t: Date.now() - P.t0, date: P.dateIso, what: 'Дума: задача «Обустраивать»' }); }
+  // задача — строка выбора; уже порученная «Обустраивать» раскрывает выбор графства той же кнопкой
+  await P.tap('#court-seat-Treasurer [data-act=task-pick][data-task=Develop]', 'Дума: задача «Обустраивать»');
   const ok = await P.tap('#sheet-body [data-act=task][data-seat=Treasurer]', 'Дума: поручить');
   await sleep(800);
   const after = await P.ev(() => { const s = [...document.querySelectorAll('#sheet-body .seat')].find((x) => /Казначей/.test(x.innerText)); return s ? s.innerText.replace(/\s+/g, ' ') : ''; });

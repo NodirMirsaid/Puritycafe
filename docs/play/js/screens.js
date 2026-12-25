@@ -3,8 +3,8 @@ import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, m
 import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js';
 import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
-import { realmSheet, countyTenure, countySub, countyLocked, planBtn, domainLimitRu, indexSection, KIND_RU, incomeRow, incomeWarn, REALM_WINDOWS } from './menus/realm.js';
-import { courtSheet } from './menus/court.js';
+import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, incomeRow, incomeWarn, REALM_WINDOWS } from './menus/realm.js';
+import { courtSheet, COURT_WINDOWS } from './menus/court.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -70,6 +70,7 @@ const ageRu = (f) => (f.alive ? yrs(f.age) : f.age > 0 && f.age < 120 ? '† в 
 export const AUTO_KINDS = [
   ['АП1', 'event', 'Весть ждёт решения', true], ['АП2', 'war_declared', 'Нам объявили войну'],
   ['АП4', 'death', 'Смерть в семье и правителя'], ['АП5', 'battle_start', 'Начало битвы: карты'], ['АП6', 'battle', 'Итог битвы'],
+  ['АП7', 'plot_found', 'Раскрыт замысел против вас'], ['АП7', 'scheme_mid', 'Ваш замысел на полпути'],
   ['АП8', 'offer', 'Свиток: предложение мира'], ['АП8', 'peace', 'Мир заключён'],
   ['АП9', 'siege_fork', 'Развилка осады'], ['АП10', 'built', 'Стройка завершена'], ['АП11', 'birth', 'Рождение'], ['АП12', 'supply_red', 'Голод в войске'],
   ['АП13', 'raid_rumor', 'Слух о набеге'], ['АП13', 'enemy_near', 'Враг у границы'], ['АП13', 'raid', 'Набег на наши земли'],
@@ -92,6 +93,7 @@ export const SHEETS = {
     const st = S.st;
     const mc = st.map.counties.find((c) => c.id === id) || {};
     const tenure = await countyTenure(q, mc); // наш удел, под элдорменом или у вассала: строим только в уделе
+    const vassal = await countyVassal(q, tenure);
     tab = tab || (q.mine ? 'hold' : 'over');
     const tabs = [['hold', 'Поселения'], ['war', q.mine ? 'Войска' : 'Как напасть?'], ['over', 'Обзор']];
     let body = '';
@@ -106,16 +108,16 @@ export const SHEETS = {
     } else if (tab === 'hold') {
       if (!cs) body += '<p class="note">Сведений о поселениях нет.</p>';
       else {
-        if (tenure && tenure !== 'direct') body += countyLocked(q, tenure);
+        if (tenure && tenure !== 'direct') body += countyLocked(q, tenure, vassal);
         for (const h of cs.holdings || []) body += holdingBlock(h, tenure === 'direct');
         if (tenure === 'direct' && (cs.freeSites || []).length) {
           body += section('Свободные места', cs.freeSites.map((f) => {
             const qt = f.quote || {};
-            return `<div class="opt"><div><div class="opt__name">${esc(f.nameRu)} <small>${esc(kindRu(f.kind))}</small></div><div class="opt__sub">${qt.allowed ? num(qt.price) + ' зол., ' + num(qt.months) + ' мес.' : esc(qt.refusalRu || 'Сейчас нельзя')}</div></div>
-              ${btn('Основать', 'found', { site: f.site, county: id, place: f.place, type: cap(f.kind), name: f.nameRu }, '', '', !qt.allowed)}</div>`;
+            return `<div class="opt"><div><div class="opt__name">${esc(f.nameRu)} <small>${esc(kindRu(f.kind))}</small></div><div class="opt__sub">${qt.price ? num(qt.price) + ' зол., ' + num(qt.months) + ' мес.' : ''}</div></div>
+              ${btn('Основать', 'found', { site: f.site, county: id, place: f.place, type: cap(f.kind), name: f.nameRu }, '', qt.allowed ? '' : qt.refusalRu || 'Сейчас нельзя', !qt.allowed)}</div>`;
           }).join(''));
         }
-        if (tenure === 'direct') body += `<div class="chips"><span class="note">Управляющий строит сам:</span><button class="chip${cs.autoBuild ? ' is-on' : ''}" data-act="autobuild" data-county="${esc(id)}" data-on="${cs.autoBuild ? 0 : 1}">${cs.autoBuild ? 'да' : 'нет'}</button></div>`;
+        if (tenure === 'direct') body += `<div class="chips"><span class="note">Управляющий строит сам:</span><button class="chip${cs.autoBuild ? ' is-on' : ''}" data-act="autobuild" data-county="${esc(id)}" data-on="${cs.autoBuild ? 0 : 1}">${cs.autoBuild ? 'да' : 'нет'}</button></div>` + (q.tenureAction ? section('Чья рука', tenureBtn(id, q.tenureAction)) : '');
       }
     } else {
       if (mc.siege) body += section('Осада', meter(mc.siege.p || 0, mc.siege.mine ? 'наша осада' : 'осаждают') + btn('Открыть осаду', 'open', { sheet: 'siege', target: id }, mc.siege.fork ? 'primary' : ''));
@@ -142,7 +144,7 @@ export const SHEETS = {
       }
     }
     const dev = 'Обжитость ' + num(q.development) + (mc.devUp ? ' ↑' : '');
-    return { title: q.name, sub: q.realmName, subHtml: tenure ? countySub(q, tenure, dev) : '', tabs, tab, body };
+    return { title: q.name, sub: q.realmName, subHtml: tenure ? countySub(q, tenure, dev, vassal) : '', tabs, tab, body };
   },
 
   // ── S3 Владение: слоты и что можно строить ──
@@ -426,7 +428,7 @@ export function win(kicker, title, parts, tone) {
 export const close = (label = 'Дальше', primary = true, auto = true) => btn(label, 'win-close', auto ? { auto: 1 } : {}, primary ? 'primary' : '');
 
 export const WINDOWS = {
-  ...REALM_WINDOWS,
+  ...REALM_WINDOWS, ...COURT_WINDOWS,
   async generic(e) {
     const tone = e.kind === 'death' || e.kind === 'supply_red' || e.kind === 'occupied' ? 'bad' : e.won ? 'good' : '';
     let actions = close();

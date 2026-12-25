@@ -330,9 +330,12 @@ function applyState(st) {
   // Ролевые тосты: «X запомнит это», вехи Зарока, Поводы. Вести двора приходят обычным окном «event» (АП1) и
   // открываются как окно разговора S13R, поэтому rpEvents здесь не дублируются.
   if (S.rp) {
-    for (const t of st.rpToasts || []) toast(t.textRu, t.kind === 'refused' || /^(Замысел не удался|Сговор против вас)/.test(t.textRu) ? 'bad' : t.kind === 'memory' || t.kind === 'occasion' ? 'info' : 'good',
-      // замысел на полпути ждёт решения: тост ведёт к «Решить сейчас», а не на лист цели (20 §1.5)
-      t.kind === 'scheme' && /половине пути/.test(t.textRu) ? { due: true } : t.person ? { person: t.person } : null, t.kind === 'scheme' && /половине пути/.test(t.textRu) ? { keep: true } : {}); // ждёт решения — итоги приказов её не вытесняют
+    for (const t of st.rpToasts || []) {
+      // замысел на полпути ждёт решения: тост ведёт к «Решить сейчас», а не на лист цели (20 §1.5); раскрытый замысел — в «Замыслы»
+      const scheme = t.kind === 'scheme', due = scheme && /половине пути/.test(t.textRu), found = scheme && /^Раскрыт замысел/.test(t.textRu), none = scheme && /^Ничего не нашли/.test(t.textRu);
+      const tone = t.kind === 'refused' || found || /^(Замысел не удался|Сговор против вас)/.test(t.textRu) ? 'bad' : none || t.kind === 'memory' || t.kind === 'occasion' ? 'info' : 'good';
+      toast(t.textRu, tone, due ? { due: true } : found ? { plots: true } : t.person ? { person: t.person } : null, due ? { keep: true } : none || found ? { ms: 7000 } : {}); // ждёт решения — итоги приказов её не вытесняют
+    }
     if ((st.rpToasts || []).length || (st.events || []).length) refreshRpHud(false);
   }
   if (st.paused && (held || S.winOpen || S.windows.length || !(st.events || []).some((e) => e.mode === 'pause'))) setRunning(false);
@@ -508,6 +511,7 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
   if (ev && ev.kind === 'year') { el.dataset.act = 'open'; el.dataset.sheet = 'chronicle'; }
   else if (ev && ev.kind === 'battle_phase' && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
   else if (ev && ev.due) el.dataset.act = 'court-due';
+  else if (ev && ev.plots) el.dataset.act = 'court-plots';
   else if (ev && ev.person) { el.dataset.act = 'open'; el.dataset.sheet = 'character'; el.dataset.target = ev.person; }
   else if (ev && ev.kind === 'raid_rumor' && ev.army) { el.dataset.act = 'raid'; el.dataset.army = ev.army; }
   else if (ev && ev.kind === 'built') { el.dataset.act = 'menu-go'; el.dataset.tab = 'works'; } // «Стройка завершена» → все стройки
@@ -925,10 +929,9 @@ export const ACT = {
     const sel = $('#seat-' + d.seat); if (!sel || !sel.value) return;
     if (await submit({ kind: 'appoint_council', seat: d.seat, character: sel.value }, 'Место в витане занято')) refreshSheet();
   },
+  // что поручить и где — на самой кнопке (строки задач в menus/court.js); что это даст, сказано в строке
   async task(d) {
-    const sel = $('#task-' + d.seat); const cty = $('#tcty-' + d.seat);
-    if (!sel) return;
-    if (await submit({ kind: 'set_council_task', seat: d.seat, task: sel.value, county: cty ? cty.value : '' }, 'Задача поручена')) { if (S.sheet) S.sheet.prefill = null; refreshSheet(); }
+    if (await submit({ kind: 'set_council_task', seat: d.seat, task: d.task, county: d.county || '' }, 'Поручено: ' + (d.name || 'задача'))) { if (S.sheet) S.sheet.prefill = null; if (S.fold) S.fold['schemes:spy'] = false; await refreshSheet(); }
   },
   async marry(d) {
     const f = await S.host.forecast('marriage', { a: d.a, b: d.b });

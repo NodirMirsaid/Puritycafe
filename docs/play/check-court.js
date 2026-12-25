@@ -93,7 +93,8 @@ async function lint(P, name, root) {
     await P.shot('menu-me');
     await lint(P, 'Я: полоса', '[data-screen=S9R] .court-tabs');
     await P.tap('[data-screen=S9R] .court-tab[data-tab=diplomacy]');
-    check('D1: «Дипломатия» за два касания, все государи на месте', await P.ev(() => document.querySelectorAll('#sheet-body .crow[data-act=court-person]').length) === fix.query.diplomacy.rulers.length);
+    check('D1: «Дипломатия» за два касания, все государи на месте', await P.ev(() => document.querySelectorAll('#sheet-body .crow[data-act=court-person]:not(.crow--free)').length) === fix.query.diplomacy.rulers.length);
+    check('вольные вассалы — своим разделом', await P.ev(() => document.querySelectorAll('#sheet-body [data-sec=free] .crow--free').length) === fix.query.diplomacy.freeVassals.length && /вольный вассал/.test(await P.text('#sheet-body [data-sec=free]')));
     check('G5: подсказка при первом входе', await P.has('.mhint[data-hint=diplomacy]'));
     await P.shot('menu-diplomacy');
     await P.tap('[data-act=hint-ok]');

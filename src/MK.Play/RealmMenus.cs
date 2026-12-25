@@ -564,7 +564,7 @@ namespace MK.Play
             o.End();
             CharacterId holder = WarQueries.CountyHolder(w, c);
             bool female = w.Characters.Contains(holder) && (w.Characters.Get(holder).Flags & CharacterFlags.Female) != 0;
-            o.Prop("lockedRu", own ? null : tenure == "abstract" ? "под элдорменом — строить нельзя, пока не в уделе" : "у вассала " + Name(holder) + " — строит " + (female ? "она сама" : "он сам")).End();
+            o.Prop("lockedRu", own ? null : tenure == "abstract" ? "под элдорменом — строить нельзя, пока не в уделе" : VassalContracts.IsFree(w, holder) ? "вольный вассал " + Name(holder) + " — на его земле вы не строите" : "у вассала " + Name(holder) + " — строит " + (female ? "она сама" : "он сам")).End();
         }
 
         private void WriteWorksHolding(JsonOut o, HoldingId h)
@@ -874,7 +874,7 @@ namespace MK.Play
                 .Prop("multiplierBefore", q.MultiplierBefore, 2).Prop("multiplierAfter", q.MultiplierAfter, 2)
                 .Prop("countyBefore", q.CountyBefore, 2).Prop("countyAfter", q.CountyAfter, 2)
                 .Prop("deltaDomain", q.DeltaDomain, 2).Prop("deltaCounty", q.DeltaCounty, 2).Prop("deltaOther", TenureRest(q), 2).Prop("deltaTotal", q.DeltaTotal, 2)
-                .Prop("controlHit", q.ControlHit).Prop("deltaLevy", q.LevyAfter - q.LevyBefore)
+                .Prop("controlHit", q.ControlHit).Prop("deltaLevy", q.LevyAfter - q.LevyBefore).Prop("cooldownMonths", Balance.Economy.TenureCooldownMonths)
                 .Prop("textRu", TenureTextRu(q, to)).End();
         }
 
@@ -1194,9 +1194,20 @@ namespace MK.Play
             o.Key("cost").Obj().Prop("prestige", Balance.Economy.ContractChangePrestigeCost, 0).Prop("have", Fx.FromInt(r.Prestige.FloorToInt()), 0).End();
             o.Prop("canChange", can).Prop("reasonRu", can ? null : reason).Prop("cooldownYears", Balance.Economy.ContractChangeCooldownYears);
             bool waiting = r.TaxLevelChanged && World.Date < ContractFreeOn(r);
-            PropOrNull(o, "cooldownUntil", waiting ? ContractFreeOn(r) : (GameDate?)null).End();
+            PropOrNull(o, "cooldownUntil", waiting ? ContractFreeOn(r) : (GameDate?)null);
+
+            // 20 §4.3: why two vassals under one contract pay different shares — the steps of the rule itself, not numbers of the page.
+            EconomyConstants e = Balance.Economy;
+            o.Key("opinionSteps").Arr();
+            OpinionStep(o, "от " + Signed(e.VassalTaxWarmFrom), e.VassalTaxWarm);
+            OpinionStep(o, "от 0 до " + Signed(e.VassalTaxWarmFrom - 1), Fx.One);
+            OpinionStep(o, "от " + Signed(e.VassalTaxColdTo + 1) + " до " + Signed(-1), e.VassalTaxCool);
+            OpinionStep(o, Signed(e.VassalTaxColdTo) + " и ниже", e.VassalTaxCold);
+            o.End().End();
             return can;
         }
+
+        private static void OpinionStep(JsonOut o, string opinionRu, Fx mult) => o.Obj().Prop("opinionRu", opinionRu).Prop("mult", mult, 2).Prop("multRu", "×" + Times(mult)).End();
 
         // «Ряд не касается вольных: Дунгарт»; null without free vassals.
         private string? FreeExemptRu()

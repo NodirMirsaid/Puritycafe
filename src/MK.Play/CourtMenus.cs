@@ -332,7 +332,8 @@ namespace MK.Play
             o.Key("alliance");
             if (AllianceWith(e.Id, out bool marriage, out GameDate since))
             {
-                o.Obj().Prop("kind", marriage ? "marriage" : "pact").Prop("since", since.ToString()).Prop("sinceRu", Ru.Date(since)).End();
+                o.Obj().Prop("kind", marriage ? "marriage" : "pact").Prop("since", since.ToString()).Prop("sinceRu", Ru.Date(since))
+                    .Prop("helpRu", marriage && Rules is { } war && war.Ext.MarriageDefensiveOnly ? "должен вступиться, если на вас нападут; в ваш поход идти не обязан" : "должен вступиться, если на вас нападут, и идти в ваш поход").End();
             }
             else
             {

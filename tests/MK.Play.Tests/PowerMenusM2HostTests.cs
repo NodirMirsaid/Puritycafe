@@ -153,6 +153,25 @@ public class PowerMenusM2HostTests
         Assert.Equal("Вольных Ряд не касается: Дунгарт", q.GetProperty("noteRu").GetString());
     }
 
+    // The words the screens of M2 need: the steps of the dues, the cooldown of the tenure order, the help of an ally, a seat without a task.
+    [Fact]
+    public void Screens_GetTheRulesFromTheHost_NotFromThePage()
+    {
+        Session s = SessionTests.NewGame();
+        JsonElement[] steps = Q(s, "vassals").GetProperty("contract").GetProperty("opinionSteps").EnumerateArray().ToArray();
+        Assert.Equal(new[] { "от +50 ×1,10", "от 0 до +49 ×1,00", "от −49 до −1 ×0,85", "−50 и ниже ×0,60" }, steps.Select(x => x.GetProperty("opinionRu").GetString() + " " + x.GetProperty("multRu").GetString()));
+        Assert.Equal(12, F(s, "tenure_quote", "{\"county\":\"cty.chichester\",\"tenure\":\"direct\"}").GetProperty("cooldownMonths").GetInt32());
+
+        JsonElement allied = Q(s, "diplomacy").GetProperty("rulers").EnumerateArray().Single(r => r.GetProperty("alliance").ValueKind != JsonValueKind.Null).GetProperty("alliance");
+        Assert.Equal("marriage", allied.GetProperty("kind").GetString());
+        Assert.Contains("если на вас нападут", allied.GetProperty("helpRu").GetString());
+        NoLatin(allied);
+
+        Assert.Equal("Без задачи", Q(s, "rp.intrigue").GetProperty("spymaster").GetProperty("effectRu").GetString());
+        JsonElement cornwall = Q(s, "realm_works").GetProperty("counties").EnumerateArray().Single(c => c.GetProperty("county").GetString() == "cty.cornwall");
+        Assert.Equal("вольный вассал Дунгарт — на его земле вы не строите", cornwall.GetProperty("lockedRu").GetString());
+    }
+
     [Fact]
     public void Intrigue_TasksOfTheSpymaster_AndTheirOrder()
     {
@@ -167,6 +186,15 @@ public class PowerMenusM2HostTests
         Assert.Equal("GuardCourt", now.GetProperty("spymaster").GetProperty("task").GetString());
         Assert.Equal("Беречь двор", now.GetProperty("spymaster").GetProperty("taskRu").GetString());
         Assert.Equal("GuardCourt", now.GetProperty("spymaster").GetProperty("tasks").EnumerateArray().Single(t => t.GetProperty("current").GetBoolean()).GetProperty("task").GetString());
+        // the council view names every task it can be given (once it failed on the two new ones)
+        foreach ((string seat, string task) in new[] { ("Spymaster", "FindSecrets"), ("Spymaster", "Watch"), ("Chaplain", "Church"), ("Treasurer", "Taxes"), ("Spymaster", "GuardCourt") })
+        {
+            Assert.Contains("queued", s.Submit("{\"kind\":\"set_council_task\",\"seat\":\"" + seat + "\",\"task\":\"" + task + "\"}"));
+            s.Advance(1);
+            JsonElement sits = Q(s, "council").GetProperty("seats").EnumerateArray().Single(x => string.Equals(x.GetProperty("seat").GetString(), seat, System.StringComparison.OrdinalIgnoreCase));
+            Assert.Equal(task, sits.GetProperty("task").GetString(), ignoreCase: true);
+        }
+
         SchemeDefence d = SchemeSystem.DefenceOf(s.World, s.Player);
         Assert.True(d.Watch > 0);
         Assert.Equal(before + d.Watch, now.GetProperty("defence").GetProperty("value").GetInt32());

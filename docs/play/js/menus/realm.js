@@ -1,6 +1,6 @@
 // Меню державы (спека 20): Казна (§1.2), S26 «Стройки» (§2), S27 «Владения» (§3), S28 «Вассалы» (§4), «Указатель» (§1.4).
 // Только отображение: числа, причины и прогнозы — из запросов realm_works, domain, vassals (контракт §8.3).
-import { S, esc, num, submit, closeWindow, openWindow, openSheet, refreshSheet, isStalled } from '../app.js';
+import { S, esc, num, signed, countyName, submit, closeWindow, openWindow, openSheet, refreshSheet, isStalled } from '../app.js';
 import { btn, win, close, dateRu, yearsRu, stallRu, firstWorkDay } from '../screens.js';
 import { menuQuery, menuForecast, errorNote, summary, section, fold, mrow, linkRow, bar, sortOf, sortChips, hint, hintSeen, setHint,
   gold, goldS, goldPair, pct, count, opBadge, faceHtml, fillFaces, lastTab, registerBadge, visit, tabBadge, badgeHtml } from './common.js';
@@ -156,12 +156,17 @@ function countyRow(c, share) {
   const own = c.tenure === 'direct';
   const [raw, take] = goldPair(c.raw, c.take);
   const works = [nw('власть ' + pct(c.control)), count(c.holdings, 'поселение', 'поселения', 'поселений'), c.building ? count(c.building, 'стройка', 'стройки', 'строек') : '', own && c.freeSites ? nw('свободных мест: ' + num(c.freeSites)) : ''].filter(Boolean).join(' · ');
-  return mrow({ title: shortName(c.nameRu) + (c.capital ? ' ★' : ''), tag: c.capital ? 'столица' : '', id: c.id, act: 'open', data: { sheet: 'county', target: c.id, tab: 'hold' },
-    lines: [own ? `вам <b class="good">${goldS(c.take)}</b> зол./мес` : `сбор ${raw} зол./мес → вам <b class="good">${take}</b> · ${pct(share)}`, devLine(c), works + (c.treasurerHere ? ' · ' + nw('обустраивает Казначей') : '')] });
+  return mrow({ title: shortName(c.nameRu) + (c.capital ? ' ★' : ''), tag: c.capital ? 'столица' : '', id: c.id, act: 'open', data: { sheet: 'county', target: c.id, tab: 'hold' }, foot: tenureBtn(c.id, c.tenureAction),
+    lines: [own ? `вам <b class="good">${goldS(c.take)}</b> зол./мес` : `сбор ${raw} зол./мес → вам <b class="good">${take}</b> · ${nw(pct(share))}`, devLine(c), works + (c.treasurerHere ? ' · ' + nw('обустраивает Казначей') : '')] });
 }
+// «Взять в удел» / «Поставить элдормена» (§3.4): что выйдет или почему нельзя — на самой кнопке, слова и числа хоста
+const TENURE_RU = { direct: 'Взять в удел', abstract: 'Поставить элдормена' };
+export const tenureBtn = (id, a) => (a ? btn(TENURE_RU[a.to] + (a.ok ? '…' : ''), 'tenure', { county: id, to: a.to }, '', a.ok ? `доход державы ${goldS(a.deltaTotal)} зол./мес` : a.reasonRu || 'Сейчас нельзя', !a.ok) : '');
 const DOMAIN_SORT = { income: (a, b) => b.take - a.take || byName(a, b), dev: (a, b) => b.dev - a.dev || byName(a, b), name: byName };
 async function domainTab(out) {
-  const q = out.q = await Q.domain();
+  const [q, vq] = await Promise.all([Q.domain(), Q.vassals()]);
+  out.q = q;
+  const land = new Map((vq.vassals || []).map((v) => [String(v.id), v])); // кто из вассалов вольный и кто в недоимках
   if (q.error) {
     const r = await S.host.query('realm', {}).catch(() => ({})); // пожаловать землю можно и без сводки
     return errorNote('о владениях') + grantsBlock(r.grants, true);
@@ -169,15 +174,15 @@ async function domainTab(out) {
   const l = q.limit, sort = DOMAIN_SORT[sortOf('domain', 'income')] || DOMAIN_SORT.income;
   const inVas = q.vassals.reduce((s, v) => s + v.counties.length, 0);
   let body = summary(`Удел <b>${num(l.used)} из ${num(l.max)}</b>${l.multiplier < 1 ? ` · доход удела ${mult(l.multiplier)}` : ''}`, `${esc((q.titlesRu || []).map((t, i) => (i ? t : t[0].toUpperCase() + t.slice(1))).join(', '))} · графств ${num(q.counties)}${q.abstract.counties.length ? ' · ' + nw('под элдорменами ' + num(q.abstract.counties.length)) : ''}${inVas ? ' · ' + nw('у вассалов ' + num(inVas)) : ''}`)
-    + (l.overLimit ? `<p class="note bad mwarn"><i class="mk-i mk-i--warning"></i> Удел сверх предела: каждое ваше графство даёт лишь ${mult(l.multiplier)} дохода. Лишнее можно пожаловать — см. ниже.</p>` : '')
-    + hint('domain', 'Свой удел — земли, которыми правите сами: весь доход ваш, строить можно. Удел не бесконечен: сверх предела доход падает. Лишнее графство можно пожаловать верному человеку.')
+    + (l.overLimit ? `<p class="note bad mwarn"><i class="mk-i mk-i--warning"></i> Удел сверх предела: каждое ваше графство даёт лишь ${mult(l.multiplier)} дохода. Лишнее графство можно отдать элдормену или пожаловать.</p>` : '')
+    + hint('domain', 'Свой удел — земли, которыми правите сами: весь доход ваш, строить можно. Удел не бесконечен: сверх предела доход падает. Лишнее можно отдать элдормену — он платит долю, но строить там нельзя.')
     + fold('domain:limit', '<span class="mfold__t"><small>Откуда предел удела</small></span>', `<p class="note">Предел: ${esc(l.formulaRu)}. ${l.nextMultiplier != null && !l.overLimit && l.used >= l.max ? `Ещё одно графство в уделе — и доход всего удела станет ${mult(l.nextMultiplier)}. ` : ''}Деление земли на удел, элдорменов и вассалов — условность игры.</p>`, { cls: 'mfold--thin' })
     + fold('domain:words', '<span class="mfold__t"><small>Что значат слова</small></span>', '<p class="note"><b>Обжитость</b> — сколько земли распахано и заселено: чем больше, тем выше сбор и ополчение. <b>Власть</b> — насколько графство вас слушается: при 50 % придёт лишь половина сбора и людей. <b>Предел</b> — сколько графств можно держать самому без потерь.</p>', { cls: 'mfold--thin' })
     + sortChips('domain', 'income', [['income', 'Доход'], ['dev', 'Обжитость'], ['name', 'Имя']]);
   body += section('Свой удел', q.direct.counties.slice().sort(sort).map((c) => countyRow(c)).join('') || '<p class="note">Своей земли нет.</p>', { count: q.direct.counties.length, note: goldS(q.direct.income) + ' зол./мес', id: 'direct' });
-  if (q.abstract.counties.length) body += section('Под элдорменами', '<p class="note">Шир ведёт элдормен — имя его в источниках не сохранилось. Вам идёт доля по Ряду, строить там нельзя.</p>' + q.abstract.counties.slice().sort(sort).map((c) => countyRow(c, q.abstract.sharePct)).join(''), { count: q.abstract.counties.length, note: goldS(q.abstract.income) + ' зол./мес', id: 'abstract' });
-  body += section('У вассалов', q.vassals.length ? q.vassals.map((v) => mrow({ title: v.nameRu, tag: v.titleRu, id: (v.counties[0] || {}).id, act: 'menu-go', data: go('vassals', { focus: v.id }),
-    lines: [`${v.counties.map((c) => `${esc(shortName(c.nameRu))} · Обжитость ${num(c.dev)}`).join('<br>')}`, `платит вам <b class="good">${gold(v.paid)}</b> зол./мес · ${pct(v.sharePct)}`] })).join('') + linkRow('Все вассалы', '', 'menu-go', go('vassals'))
+  if (q.abstract.counties.length) body += section('Под элдорменами', '<p class="note">Шир ведёт элдормен — имя его в источниках не сохранилось. Вам идёт доля по Ряду, строить там нельзя. Хотите строить — возьмите графство в удел.</p>' + q.abstract.counties.slice().sort(sort).map((c) => countyRow(c, q.abstract.sharePct)).join(''), { count: q.abstract.counties.length, note: goldS(q.abstract.income) + ' зол./мес', id: 'abstract' });
+  body += section('У вассалов', q.vassals.length ? q.vassals.map((v) => mrow({ title: v.nameRu, tag: v.titleRu + ((land.get(String(v.id)) || {}).autonomyRu ? ' · ' + land.get(String(v.id)).autonomyRu : ''), id: (v.counties[0] || {}).id, act: 'menu-go', data: go('vassals', { focus: v.id }),
+    lines: [`${v.counties.map((c) => `${esc(shortName(c.nameRu))} · Обжитость ${num(c.dev)}`).join('<br>')}`, `платит вам <b class="good">${gold(v.paid)}</b> зол./мес · ${nw(pct(v.sharePct))}`, (land.get(String(v.id)) || {}).taxMultRu ? duesLine(land.get(String(v.id))) : ''] })).join('') + linkRow('Все вассалы', '', 'menu-go', go('vassals'))
     : '<p class="note">Вассалов нет: вся земля в вашей руке или под элдорменами.</p>', { count: q.vassals.length ? inVas : null, note: q.vassals.length ? goldS(q.vassals.reduce((s, v) => s + v.paid, 0)) + ' зол./мес' : '', id: 'vassals' });
   return body + grantsBlock(q.grants);
 }
@@ -193,16 +198,32 @@ function grantsBlock(grants, open) {
 
 // ── S28 «Вассалы» ────────────────────────────────────────────────────────────
 const opLine = (v) => opBadge(v.op, v.opZoneRu, v.opZone) + ((v.opWhyRu || []).length ? ` <small class="opwhy">${esc(v.opWhyRu.slice(0, 3).join(', '))}</small>` : '');
-const payLine = (v) => { const [g, p] = goldPair(v.gross, v.paid); return `Хозяйство ${g}/мес → вам <b class="good">${p} · ${pct(v.sharePct)}</b>`; };
-const levyLine = (v) => (v.sendsLevy === false ? `Ополчение ${num(v.levyOwn)} → <b class="bad">${esc(v.sendsLevyRu || 'не шлёт')}</b>` : `Ополчение ${num(v.levyOwn)} → вам <b>${num(v.levyToUs)} · ${pct(v.levyPct)}</b>`);
-function pactBlock(c) {
+const payLine = (v) => { const [g, p] = goldPair(v.gross, v.paid); return `Хозяйство ${g} → ${nw(`вам <b class="good">${p} · ${pct(v.sharePct)}</b>`)}`; };
+// Вольный даёт людей по согласию: слово хоста и рядом — чего не хватает
+const levyLine = (v) => {
+  if (v.sendsLevy === false) return `Ополчение ${num(v.levyOwn)} → <b class="bad">${esc(v.sendsLevyRu || 'не шлёт')}</b>${v.free && !v.free.consents ? ` <small>нужно расположение ${signed(v.free.need)}, сейчас ${signed(v.free.have)}</small>` : ''}`;
+  return `Ополчение ${num(v.levyOwn)} → ${nw(`вам <b>${num(v.levyToUs)} · ${pct(v.levyPct)}</b>`)}${v.free ? ' <small>по своему согласию</small>' : ''}`;
+};
+/** Почему доля не та, что по Ряду (§4.3): недоимки или охотная уплата — от расположения к вам. */
+const duesLine = (v) => (v.taxMultRu ? `<span class="mtag${v.arrears ? '' : ' mtag--good'}">${esc(v.taxMultRu)}</span> <small>${v.arrears ? 'платит меньше' : 'платит больше'}: расположение ${signed(v.op)}</small>` : '');
+const freeLine = (v) => (v.autonomyRu ? `<span class="mtag mtag--free">${esc(v.autonomyRu)}</span> <small>подать наименьшая при любом Ряде</small>` : '');
+const noteLine = (v) => (v.noteRu ? `<small class="mnoteline"><i class="mk-i mk-i--info" aria-hidden="true"></i><span>${esc(v.noteRu)}${relMark(v.noteReliability)}</span></small>` : '');
+const REL_RU = { A: 'летопись или грамота того времени', B: 'вывод историков', C: 'предание' };
+const relMark = (r) => (r ? ` <span class="relchip relchip--${esc(r)}" role="img" aria-label="надёжность: ${esc(REL_RU[r] || '')}">${esc(r)}</span>` : '');
+/** «Отчего доля у всех разная»: ставка по Ряду и ступени расположения — числа хоста (contract.opinionSteps). */
+function duesFold(c, free) {
+  const base = (c.options.find((o) => o.key === c.current) || {}).taxPct;
+  if (!(c.opinionSteps || []).length || base == null) return '';
+  return fold('vassals:dues', '<span class="mfold__t"><small>Отчего доля у всех разная</small></span>', `<p class="note">По Ряду вассал отдаёт ${pct(base)} хозяйства. Обиженный платит не всё, преданный — с лихвой:</p><ul class="mdues">${c.opinionSteps.map((x) => `<li><span>расположение ${esc(x.opinionRu)}</span><b>${esc(x.multRu)} = ${pct(base * x.mult)}</b></li>`).join('')}</ul>${free.length ? `<p class="note">Вольный платит наименьшую долю — ${pct(free[0].free.taxPct)}. С лихвой не платит, но обиженный задолжает и он.</p>` : ''}`, { cls: 'mfold--thin' });
+}
+function pactBlock(c, free) {
   const cards = c.options.map((o) => {
     const on = o.key === c.current;
     const inner = `<b class="mpact__t">${esc(o.ru)}</b><span>налог ${pct(o.taxPct)}</span><span>людей ${pct(o.levyPct)}</span><span class="mpact__d">${on ? '✓ действует' : `${goldS(o.goldDelta)} зол./мес<br>${o.menDelta > 0 ? '+' : o.menDelta < 0 ? '−' : ''}${num(Math.abs(o.menDelta))} чел.`}</span>`;
     return on ? `<div class="mpact__c is-on" aria-current="true">${inner}</div>` : `<button type="button" class="mpact__c" data-act="tax-ask" data-level="${esc(o.key)}"${c.canChange ? '' : ' disabled'}>${inner}${c.canChange ? '<span class="mpact__go">Сменить ›</span>' : `<span class="mk-btn__reason">${esc(c.reasonRu || 'Сейчас нельзя')}</span>`}</button>`;
   }).join('');
   const until = c.cooldownUntil ? ` Снова можно с ${esc(dateRu(c.cooldownUntil))}.` : '';
-  return section('Ряд: ' + ((c.options.find((o) => o.key === c.current) || {}).ru || PACT_RU[c.current] || ''), `<div class="mpact">${cards}</div><p class="note">Ряд — уговор: сколько вассалы и элдормены отдают серебром, сколько людьми. Сменить — ${num(c.cost.prestige)} престижа (у вас ${num(c.cost.have)}), не чаще раза в пять лет.${until}</p>`, { id: 'pact' });
+  return section('Ряд: ' + ((c.options.find((o) => o.key === c.current) || {}).ru || PACT_RU[c.current] || ''), `<div class="mpact">${cards}</div><p class="note">Ряд — уговор: сколько вассалы и элдормены отдают серебром, сколько людьми. Сменить — ${num(c.cost.prestige)} престижа (у вас ${num(c.cost.have)}), не чаще раза в пять лет.${until}${free.length ? ` Вольных Ряд не касается: ${esc(free.map((v) => v.nameRu).join(', '))}.` : ''}</p>${duesFold(c, free)}`, { id: 'pact' });
 }
 const VAS_SORT = { power: (a, b) => b.powerPct - a.powerPct || byName(a, b), paid: (a, b) => b.paid - a.paid || byName(a, b), op: (a, b) => a.op - b.op || byName(a, b) };
 async function vassalsTab(out) {
@@ -210,18 +231,20 @@ async function vassalsTab(out) {
   if (q.error) return errorNote('о вассалах');
   const s = q.summary, list = q.vassals.slice().sort(VAS_SORT[sortOf('vassals', 'power')] || VAS_SORT.power);
   let body = list.length ? summary(`Вассалы платят <b>${gold(s.paid)} зол./мес</b> — ${pct(s.pctOfGross)} дохода`, `и дают ${num(s.levyToUs)} чел. — ${pct(s.pctOfLevy)} вашего ополчения`)
-    + hint('vassals', 'Каждый вассал отдаёт вам долю своего хозяйства и часть людей. Сколько — решает Ряд: «Казна» берёт больше серебра, «Знамёна» — больше людей.')
+    + hint('vassals', 'Каждый вассал отдаёт вам долю своего хозяйства и часть людей. Сколько — решает Ряд: «Казна» берёт больше серебра, «Знамёна» — больше людей. Обиженный вассал платит не всё.')
     : summary('У вас нет вассалов', 'Пожалуйте графство верному человеку — он будет платить долю и водить людей.') + linkRow('Пожаловать', 'Владения', 'menu-go', go('domain'));
-  if (list.length || (s.abstract && s.abstract.counties)) body += pactBlock(q.contract);
+  if (list.length || (s.abstract && s.abstract.counties)) body += pactBlock(q.contract, list.filter((v) => v.free));
   if (list.length) {
     body += section('Вассалы', sortChips('vassals', 'power', [['power', 'Сила'], ['paid', 'Платит'], ['op', 'Расположение']]) + list.map((v) => mrow({ title: v.nameRu, tag: v.titleRu, id: v.id, lead: faceHtml(v.id, v.nameRu), act: 'open', data: { sheet: 'character', target: v.id }, cls: 'mrow--vassal', tone: v.op <= -50 ? 'bad' : '',
-      lines: [v.minor ? '<b>Малолетний, правит опекун</b>' : '', payLine(v), levyLine(v),
+      lines: [freeLine(v), v.minor ? '<b>Малолетний, правит опекун</b>' : '', payLine(v), duesLine(v), levyLine(v),
         `<span class="mprog">${bar(v.powerPct, `сила ${v.powerPct} % вашей`)}<span>сила ${pct(v.powerPct)} вашей</span></span>`,
-        v.strongHand ? '<span class="mtag">Сильная рука</span> <small>у него немалая доля против вашего ополчения</small>' : '', opLine(v), v.noteRu ? `<small class="mnoteline"><i class="mk-i mk-i--info"></i> ${esc(v.noteRu)}</small>` : ''] })).join(''), { count: list.length, id: 'list' });
+        v.strongHand ? '<span class="mtag">Сильная рука</span> <small>людей немало и против ваших</small>' : '', opLine(v), noteLine(v)] })).join(''), { count: list.length, note: 'хозяйство — зол./мес', id: 'list' });
   }
-  if (s.abstract && s.abstract.counties) body += '<div class="mlinks">' + linkRow('Под элдорменами', `${count(s.abstract.counties, 'шир', 'шира', 'широв')} · ${gold(s.abstract.income)} зол./мес · ${pct(s.abstract.sharePct)}`, 'menu-go', go('domain')) + '</div>';
+  if (s.abstract && s.abstract.counties) body += '<div class="mlinks">' + linkRow('Под элдорменами', `${count(s.abstract.counties, 'шир', 'шира', 'широв')} · ${gold(s.abstract.income)} зол./мес · ${pct(s.abstract.sharePct).replace(' ', '\u00a0')}`, 'menu-go', go('domain')) + '</div>';
   return body;
 }
+/** Что значит «вольный» (§9.5): условия — слова хоста. */
+export const termsList = (f) => `<ul class="mterms">${(f.termsRu || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
 /** Блок «Земля и подати» на листе своего вассала (S9R); null — не наш вассал или сведений нет. Те же числа, что во «Вассалах». */
 export async function landBlock(id) {
   const q = await Q.vassals();
@@ -231,8 +254,9 @@ export async function landBlock(id) {
   el.className = 'rp-sec mland';
   el.innerHTML = `<h3 class="rp-sec__title"><span>Земля и подати</span></h3>
     <p class="mland__p"><b>${v.counties.map((c) => esc(c.nameRu)).join(', ')}</b> · ${v.subVassals ? 'своих вассалов: ' + num(v.subVassals) : 'своих вассалов нет'}</p>
-    <p class="mland__p">${payLine(v)}</p><p class="mland__p">${levyLine(v)}</p>
-    <p class="mland__p">Казна ${num(v.gold)} зол. · сила ${pct(v.powerPct)} вашей</p>${v.noteRu ? `<p class="mland__p"><small>${esc(v.noteRu)}</small></p>` : ''}
+    <p class="mland__p">${payLine(v)} <small>зол./мес</small></p>${v.taxMultRu ? `<p class="mland__p">${duesLine(v)}</p>` : ''}<p class="mland__p">${levyLine(v)}</p>
+    <p class="mland__p">Казна ${num(v.gold)} зол. · сила ${pct(v.powerPct)} вашей</p>
+    ${v.free ? `<p class="mland__p"><span class="mtag mtag--free">${esc(v.autonomyRu)}</span> вассал:</p>${termsList(v.free)}` : ''}${v.noteRu ? `<p class="mland__p">${noteLine(v)}</p>` : ''}
     ${linkRow('Все вассалы', 'Держава › Вассалы', 'menu-go', go('vassals', { focus: v.id }))}`;
   return el;
 }
@@ -250,12 +274,22 @@ export async function countyTenure(q, mc) {
   }
   return mc.domain ? 'direct' : 'vassal';
 }
+/** Вассал, что держит графство, — из «Вассалов»; null — не вассальное или сведений нет. */
+export async function countyVassal(q, tenure) {
+  if (tenure !== 'vassal') return null;
+  const v = await Q.vassals();
+  return (!v.error && v.vassals.find((x) => String(x.id) === String(q.holder))) || null;
+}
 /** Подзаголовок листа графства — ссылка на строку во «Владениях». */
-export const countySub = (q, tenure, dev) => `<button type="button" class="lnk msub" data-act="menu-go" data-tab="domain" data-focus="${esc(q.id)}">${tenure === 'direct' ? 'наш удел' : tenure === 'abstract' ? 'под элдорменом' : 'у вассала ' + esc(q.holderName || '')} ›</button> · ${dev}`;
+export const countySub = (q, tenure, dev, v) => `<button type="button" class="lnk msub" data-act="menu-go" data-tab="domain" data-focus="${esc(q.id)}">${tenure === 'direct' ? 'наш удел' : tenure === 'abstract' ? 'под элдорменом' : (v && v.free ? 'вольный вассал ' : 'у вассала ') + esc(q.holderName || '')} ›</button> · ${dev}`;
 /** Одна строка вместо кнопок стройки: почему здесь не строим мы. */
-export const countyLocked = (q, tenure) => (tenure === 'abstract'
-  ? mrow({ title: 'Строить здесь нельзя', lines: ['Шир под элдорменом. Строить можно только в своём уделе.'], lead: '<i class="mk-i mk-i--lock"></i>', act: 'menu-go', data: go('domain', { focus: q.id }) })
-  : mrow({ title: 'Строит держатель: ' + (q.holderName || ''), lines: ['Земля вассала. Он платит вам долю и сам решает, что строить.'], lead: '<i class="mk-i mk-i--lock"></i>', act: 'menu-go', data: go('vassals', { focus: q.holder }) }));
+export function countyLocked(q, tenure, v) {
+  const lead = '<i class="mk-i mk-i--lock"></i>';
+  if (tenure === 'abstract') return mrow({ title: 'Строить здесь нельзя', lines: ['Шир под элдорменом. Строить можно только в своём уделе.'], lead, act: 'menu-go', data: go('domain', { focus: q.id }), foot: tenureBtn(q.id, q.tenureAction) });
+  if (v && v.free) return mrow({ title: 'Вам здесь строить нельзя', lead, act: 'menu-go', data: go('vassals', { focus: q.holder }),
+    lines: [`${esc(shortName(q.name))} держит ${esc(q.holderName || '')} — <b>${esc(v.autonomyRu)}</b> вассал. На его земле вы не строите и своих людей не ставите: строит он сам.`, `Вам идёт подать — ${pct(v.sharePct)} его хозяйства.`, noteLine(v)] });
+  return mrow({ title: 'Строит держатель: ' + (q.holderName || ''), lines: ['Земля вассала. Он платит вам долю и сам решает, что строить.'], lead, act: 'menu-go', data: go('vassals', { focus: q.holder }) });
+}
 /** Кнопка «В план» для линии, которой мешают только деньги или очередь (§2.2). */
 export const planBtn = (o, holding) => (o.planAllowed == null || o.allowed || !['NoGold', 'QueueFull'].includes(o.refusal) ? ''
   : btn('В план', 'plan-build', { holding, line: o.line, name: o.nameRu }, '', o.planAllowed ? '' : o.planReasonRu || 'Сейчас нельзя', !o.planAllowed));
@@ -284,11 +318,32 @@ export const REALM_WINDOWS = {
         + kv([['Кому', `<b>${esc(q.toRu || '')}</b>`], ...(q.rows || []).map((r) => [r.nameRu, esc(r.textRu)])]),
       actions: btn(q.capital ? 'Да, отдать столицу' : 'Да, пожаловать', 'grant-go', { title: e.title, to: e.to, name: shortName(q.titleRu) }, q.capital ? 'danger' : 'primary', q.ok ? '' : q.reasonRu || 'Сейчас нельзя', !q.ok) + close('Отмена', false, false) });
   },
+  // S4 «Взять в удел» / «Поставить элдормена» (§3.4): итог первым, под ним — из чего он сложен; всё — ответ tenure_quote
+  async confirm_tenure(e) {
+    const q = await menuForecast('tenure_quote', { county: e.county, tenure: e.to });
+    if (q.error || q.domainAfter == null) return win('Земля', TENURE_RU[e.to] || '', { html: q.reasonRu ? `<p class="note">${esc(q.reasonRu)}</p>` : errorNote('о графстве'), actions: close('Закрыть', true) });
+    const take = e.to === 'direct', name = countyName(e.county), tone = (n) => (n <= -0.005 ? 'bad' : n >= 0.005 ? 'good' : '');
+    const g2 = (n) => (n > 0 ? '+' : '') + gold(n, 2); // до сотых: слагаемые на экране складываются в итог
+    const line = (ru, was, d) => `<li><span>${ru}${was ? `<small>${was}</small>` : ''}</span><b class="${tone(d)}">${g2(d)}</b></li>`;
+    const over = q.domainAfter > q.limit;
+    const parts = [line(`С графства ${esc(name)}`, `${gold(q.countyAfter, 2)} вместо ${gold(q.countyBefore, 2)}`, q.deltaCounty),
+      Math.abs(q.deltaDomain) >= 0.005 ? line('С остального удела', q.multiplierAfter !== q.multiplierBefore ? `доход удела ${mult(q.multiplierAfter)} вместо ${mult(q.multiplierBefore)}` : '', q.deltaDomain) : '',
+      Math.abs(q.deltaOther) >= 0.005 ? line('Двор, бурги и сюзерен', '', q.deltaOther) : ''].join('');
+    return win(take ? 'Шир — под вашу руку' : 'Шир — под руку элдормена', `${TENURE_RU[e.to]}: ${name}`, {
+      html: `<p class="mtotal">Доход державы <b class="${tone(q.deltaTotal)}">${g2(q.deltaTotal)} зол./мес</b></p><ul class="mledger">${parts}</ul>`
+        + (over ? `<p class="note bad mwarn"><i class="mk-i mk-i--warning"></i> <span>Удел станет больше предела: каждое ваше графство будет давать ${mult(q.multiplierAfter)} дохода.</span></p>` : '')
+        + kv([['Цена', 'без платы'], ['Удел', `${num(q.domainBefore)} → ${num(q.domainAfter)} <small>предел ${num(q.limit)}</small>`],
+          q.deltaLevy ? ['Людей в сборе', `<b class="${q.deltaLevy < 0 ? 'bad' : 'good'}">${signed(q.deltaLevy)}</b>`] : null,
+          q.controlHit ? ['Власть в графстве', `<b class="bad">−${num(q.controlHit)}</b> <small>шир привыкает к новой руке</small>`] : null,
+          ['Стройки', take ? 'сможете строить здесь сами' : '<span class="bad">строить здесь вы больше не сможете</span>'],
+          ['Когда', `на следующий день, доход — с ближайшего счёта${q.cooldownMonths ? `; снова сменить — через ${num(q.cooldownMonths)} мес.` : ''}`]]),
+      actions: btn(take ? 'Да, взять в удел' : 'Да, поставить элдормена', 'tenure-go', { county: e.county, to: e.to, name }, q.deltaTotal < 0 ? '' : 'primary', q.ok ? '' : q.reasonRu || 'Сейчас нельзя', !q.ok) + close('Отмена', false, false) });
+  },
   async confirm_tax(e) {
     const q = await menuForecast('tax_level_quote', { level: e.level });
     if (q.error) return win('Ряд с вассалами', 'Сменить Ряд', { html: errorNote('о Ряде'), actions: close('Закрыть', true) });
     return win('Ряд с вассалами', 'Ряд: ' + (PACT_RU[e.level] || ''), {
-      html: kv([['Цена', `${num(q.prestigeCost)} престижа <small>у вас ${num(S.st.hud.prestige)}</small>`], ['Что изменится', esc(q.textRu || '')], ['Когда', 'с ближайшего месячного счёта; снова сменить можно через пять лет']]),
+      html: kv([['Цена', `${num(q.prestigeCost)} престижа <small>у вас ${num(S.st.hud.prestige)}</small>`], ['Что изменится', esc(q.textRu || '') + (q.noteRu ? `<br><small>${esc(q.noteRu)}</small>` : '')], ['Когда', 'с ближайшего месячного счёта; снова сменить можно через пять лет']]),
       actions: btn('Сменить Ряд', 'tax-go', { level: e.level }, 'primary', q.ok ? '' : q.reasonRu || 'Сейчас нельзя', !q.ok) + close('Отмена', false, false) });
   },
 };
@@ -299,6 +354,13 @@ export const REALM_ACT = {
   async 'menu-go'(d) { if (S.rpOpen && S.rp) S.rp.closeAll(); await openSheet(d.sheet || 'realm', '', d.tab || null, d.focus ? { focus: d.focus } : null); },
   async 'tax-ask'(d) { await openWindow({ kind: 'confirm_tax', level: d.level }); },
   async 'tax-go'(d) { await submit({ kind: 'set_tax_level', level: d.level }, 'Ряд изменён: ' + (PACT_RU[d.level] || '')); closeWindow(); await refreshSheet(); },
+  async tenure(d) { await openWindow({ kind: 'confirm_tenure', county: d.county, to: d.to }); },
+  async 'tenure-go'(d) {
+    const ok = await submit({ kind: 'set_county_tenure', county: d.county, tenure: d.to }, d.to === 'direct' ? `Взято в удел: ${d.name}. Теперь здесь строите вы.` : `${d.name}: шир ведёт элдормен.`);
+    closeWindow(); if (!ok) return;
+    if (S.sheet && S.sheet.kind === 'realm') { S.sheet.prefill = { focus: d.county }; S.sheet.focused = false; } // графство ушло в другой раздел: показать, где оно теперь
+    await refreshSheet();
+  },
   async 'grant-go'(d) {
     const ok = await submit({ kind: 'grant_title', title: d.title, recipient: d.to }, `Пожаловано: ${d.name || 'графство'}. Цвет на карте сменится.`);
     closeWindow(); if (ok) await refreshSheet();

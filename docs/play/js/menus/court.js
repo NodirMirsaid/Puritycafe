@@ -1,11 +1,12 @@
 // Лист «Двор» (20 §1.3): Я · Витан (с «Законами») · S29 Дипломатия · S30 Замыслы, и блок «Держава и договоры»
 // на листе чужого правителя. Только отображение и приказы; все числа и отказы — из ответов хоста (договор 20 §8.3).
-import { S, esc, num, dec, signed, submit, toast, openSheet, closeSheet, refreshSheet, openCharacterSheet } from '../app.js';
-import { SHEETS, btn } from '../screens.js';
+import { S, esc, num, dec, signed, submit, toast, openSheet, closeSheet, closeWindow, refreshSheet, openCharacterSheet } from '../app.js';
+import { SHEETS, btn, win, close } from '../screens.js';
 import { h, pushLayer, years } from '../rp/core.js';
 import { renderSchemes } from '../rp/schemes.js';
 import { WHOIS_ACT } from '../war/whois.js';
 import { sinceRu } from '../war/relations.js';
+import { termsList } from './realm.js';
 import { MENU_FIX, fixtures, menuQuery, menuForecast, NO_ANSWER, errorNote, summary, section, fold, hint, opBadge, faceHtml, fillFaces,
   lastTab, registerBadge, visit, tabBadge, badgeHtml, menuBadges } from './common.js';
 
@@ -37,16 +38,34 @@ export async function openCourt(tab, prefill) {
 // ── Витан и Законы (перенесены из Державы) ───────────────────────────────────────
 const SEATS = [
   ['Treasurer', 'Казначей', 'stewardship', 'Хозяйство', [['Develop', 'Обустраивать графство', true], ['Taxes', 'Собирать подати', false]]],
-  ['Marshal', 'Воевода', 'martial', 'Меч', [['Defend', 'Укрепить рубеж', true], ['Levy', 'Сбор ополчения', false]]],
+  ['Marshal', 'Воевода', 'martial', 'Меч', [['Defend', 'Укрепить рубеж', true], ['Levy', 'Сбор ополчения', true]]],
   ['Envoy', 'Посланник', 'diplomacy', 'Слово', []],
-  ['Spymaster', 'Соглядатай', 'intrigue', 'Тень', [['Watch', 'Дозор', false]]],
+  ['Spymaster', 'Соглядатай', 'intrigue', 'Тень', [['Watch', 'Дозор', false], ['GuardCourt', 'Беречь двор', false], ['FindSecrets', 'Искать тайны', false]]],
   ['Chaplain', 'Духовник', 'learning', 'Книга', [['Church', 'Ладить с церковью', false]]]];
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const shortLand = (n) => String(n || '').replace(/\s*\(.*\)\s*$/, '');
+/**
+ * Задачи места — строками выбора: имя, что даст (слова хоста) и отметка нынешней. Касание раскрывает строку: где
+ * (для задач о земле) и «Поручить». tasks: [{ task, ru, land, effects: [[графство | '', слова]] }]; now — { task, county }.
+ */
+function taskRows(seat, tasks, now, lands, open) {
+  return `<div class="ctasks" role="group" aria-label="Что поручить">${tasks.map((t) => {
+    const on = t.task === now.task, at = t.land ? ((on && lands.find((l) => l.id === now.county)) || lands[0] || {}).id || '' : '';
+    const eff = (t.effects.find(([c]) => !t.land || c === at) || [])[1] || '', weak = /не действует|не увидит/.test(eff);
+    const body = `<i class="ctask__m" aria-hidden="true">${on ? '✓' : ''}</i><span class="ctask__t"><b>${esc(t.ru)}</b>${on ? ' <em>поручено</em>' : ''}<small class="ctask__e${weak ? ' bad' : ''}">${esc(eff)}</small></span>`;
+    if (on && !t.land) return `<div class="ctask is-on" data-task="${esc(t.task)}" aria-current="true"><div class="ctask__b">${body}</div></div>`;
+    const shown = open === t.task;
+    return `<div class="ctask${on ? ' is-on' : ''}${shown ? ' is-open' : ''}" data-task="${esc(t.task)}"${on ? ' aria-current="true"' : ''} data-effects="${esc(JSON.stringify(t.effects))}">
+      <button type="button" class="ctask__b" data-act="task-pick" data-seat="${seat}" data-task="${esc(t.task)}" aria-expanded="${shown}">${body}<i class="ctask__go" aria-hidden="true">▾</i></button>
+      <div class="ctask__more"${shown ? '' : ' hidden'}>${t.land ? `<div class="ctask__lands" role="group" aria-label="В каком графстве">${lands.map((l) => `<button type="button" class="chip${l.id === at ? ' is-on' : ''}" aria-pressed="${l.id === at}" data-act="task-land" data-county="${esc(l.id)}">${esc(shortLand(l.name))}<small>обжитость ${num(l.dev)}</small></button>`).join('')}</div>` : ''}
+      ${btn('Поручить', 'task', { seat, task: t.task, county: at, name: t.ru }, 'primary', on ? 'сейчас: ' + shortLand((lands.find((l) => l.id === now.county) || {}).name) : '')}</div></div>`;
+  }).join('')}</div>`;
+}
 export async function witanBody(cur) {
   const c = await S.host.query('council', {});
   if (!c || c.error) return errorNote('о Витане');
-  const pre = (cur && cur.prefill) || {};
-  let body = '<p class="note">Витан — совет знати и епископов при короле. В нём пять мест: член витана с задачей сам работает каждый месяц.</p>';
+  const pre = (cur && cur.prefill) || {}, lands = c.domain || [];
+  let body = '<p class="note">Витан — совет знати и епископов при короле. Член витана с задачей сам работает каждый месяц.</p>';
   for (const [seat, ru, skill, skillRu, tasks] of SEATS) {
     const sv = (c.seats || []).find((x) => cap(x.seat) === seat) || {};
     const has = !!sv.member && sv.member !== '0';
@@ -55,23 +74,22 @@ export async function witanBody(cur) {
     const now = all.find((x) => x.id === sv.member);
     if (now && !cands.includes(now)) cands.unshift(now);
     const mood = has && c.opinions && c.opinions[sv.member];
-    const effect = sv.effectRu && sv.effectRu !== sv.taskRu && tasks.length ? ' — ' + esc(sv.effectRu) : '';
     const face = has ? faceHtml(sv.member, sv.memberRu, 44) : '<span class="cface cface--none" aria-hidden="true"><b>?</b></span>';
     const who = `${face}<span class="crow__t"><b>${has ? esc(sv.memberRu) : 'место пусто'}</b>${has ? `<small>${skillRu} ${num(sv.skill)}${now && now.age != null ? ' · ' + years(now.age) : ''}</small>` : ''}${mood && mood.op != null ? `<span class="crow__op">к вам ${opBadge(mood.op, mood.opZoneRu, mood.opZone)}</span>` : ''}</span>`;
-    body += `<div class="seat" id="court-seat-${seat}"><div class="seat__head"><b>${ru}</b></div>
+    const task = cap(sv.task), at = lands.find((l) => l.id === sv.target || l.packed === sv.target);
+    const busy = has && tasks.some(([t]) => t === task);
+    body += `<div class="seat" id="court-seat-${seat}"><div class="seat__head"><b>${ru}</b>${has && tasks.length && !busy ? '<small class="seat__idle"><i class="mk-i mk-i--warning mk-i--16" aria-hidden="true"></i>без дела — поручите ниже</small>' : ''}</div>
       ${seat === 'Spymaster' ? '<p class="note cgloss">В игре — тот, кто слушает двор.</p>' : ''}
-      ${has ? `<button type="button" class="crow seat__who" data-act="court-person" data-id="${esc(sv.member)}">${who}<i class="crow__go" aria-hidden="true">›</i></button>` : `<div class="crow seat__who">${who}</div>`}
-      ${tasks.length ? `<p class="note">${esc(sv.taskRu || '')}${effect}</p>` : ''}
-      ${cands.length ? `<select id="seat-${seat}" aria-label="${ru}: кого назначить" data-member="${esc(has ? sv.member : '')}">${cands.map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)} · ${years(x.age)} · ${skillRu} ${x[skill]}</option>`).join('')}</select>` : ''}
-      ${cands.length ? `<div class="seat__do"${now ? ' hidden' : ''}>${btn('Назначить', 'appoint', { seat }, 'primary')}</div>` : '<p class="note">Назначить некого.</p>'}`;
+      ${has ? `<button type="button" class="crow seat__who" data-act="court-person" data-id="${esc(sv.member)}">${who}<i class="crow__go" aria-hidden="true">›</i></button>` : `<div class="crow seat__who">${who}</div>`}`;
     if (tasks.length && has) {
-      const curTask = pre.seat === seat ? pre.task : cap(sv.task);
-      body += `<select id="task-${seat}" aria-label="${ru}: задача">${tasks.map(([t, n, land]) => `<option value="${t}"${land ? ' data-land="1"' : ''}${t === curTask ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
-      if (tasks.some((t) => t[2])) body += `<select id="tcty-${seat}" aria-label="${ru}: графство">${(c.domain || []).map((d) => `<option value="${esc(d.id)}">${esc(d.name)} · Обжитость ${d.dev}</option>`).join('')}</select>`;
-      // что даст задача — до приказа; слова хоста по каждой задаче и графству
-      body += `<p class="note seat__eff" id="teff-${seat}" data-effects="${esc(JSON.stringify((c.taskEffects || []).filter((x) => cap(x.seat) === seat).map((x) => [cap(x.task), x.county || '', x.effectRu])))}" aria-live="polite"></p>`;
-      body += btn('Поручить', 'task', { seat }, pre.seat === seat ? 'primary' : '');
+      const eff = (c.taskEffects || []).filter((x) => cap(x.seat) === seat);
+      body += taskRows(seat, tasks.map(([t, n, land]) => ({ task: t, ru: n, land, effects: eff.filter((x) => cap(x.task) === t).map((x) => [x.county || '', x.effectRu]) })),
+        { task, county: at && at.id }, lands, pre.seat === seat && pre.task !== task ? pre.task : null);
     }
+    // человек на месте меняется редко: список — под строкой, а у пустого места он открыт сразу
+    body += cands.length ? fold('witan:' + seat, `<span class="mfold__t"><small>${has ? 'Назначить другого' : 'Кого назначить'}</small></span>`,
+      `<select id="seat-${seat}" aria-label="${ru}: кого назначить" data-member="${esc(has ? sv.member : '')}">${cands.map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)} · ${years(x.age)} · ${skillRu} ${x[skill]}</option>`).join('')}</select>
+      <div class="seat__do"${now ? ' hidden' : ''}>${btn('Назначить', 'appoint', { seat }, 'primary')}</div>`, { cls: 'mfold--thin seat__fold', open: !has }) : '<p class="note">Назначить некого.</p>';
     body += '</div>';
   }
   return body;
@@ -83,31 +101,29 @@ export async function lawsBody() {
   return `<dl class="kv">${row('Закон наследования', esc(d.lawRu))}${row('Наследник', d.heir && d.heir !== '0' ? `<button class="lnk" data-act="court-person" data-id="${esc(d.heir)}">${esc(d.heirName + ', ' + years(d.heirAge))}</button>` : '<span class="bad">нет</span>')}${row('Путь', esc(d.routeRu || ''))}</dl>`
     + btn('Если я умру…', 'open', { sheet: 'ifidie', target: '' }, 'gilded');
 }
-/** Списки Витана: «Назначить» появляется, когда выбран другой человек; графство — только для задач о земле; под ними — что даст задача. */
+/** «Назначить» появляется, когда в списке выбран другой человек. */
 function wireWitan(root) {
   for (const [seat] of SEATS) {
     const who = root.querySelector('#seat-' + seat), b = root.querySelector(`[data-act=appoint][data-seat=${seat}]`);
-    if (who && b) {
-      const sync = () => { b.closest('.seat__do').hidden = who.value === who.dataset.member; };
-      who.addEventListener('change', sync); sync();
-    }
-    const task = root.querySelector('#task-' + seat), land = root.querySelector('#tcty-' + seat), eff = root.querySelector('#teff-' + seat);
-    if (task) {
-      const list = eff ? JSON.parse(eff.dataset.effects || '[]') : [];
-      const sync = () => {
-        const o = task.selectedOptions[0], needs = !!(o && o.dataset.land);
-        if (land) land.hidden = !needs;
-        const x = list.find(([t, cty]) => t === task.value && (!needs || !land || cty === land.value));
-        if (eff) { eff.hidden = !x; eff.textContent = x ? 'Итог: ' + x[2] : ''; }
-      };
-      task.addEventListener('change', sync); if (land) land.addEventListener('change', sync); sync();
-    }
+    if (!who || !b) continue;
+    const sync = () => { b.closest('.seat__do').hidden = who.value === who.dataset.member; };
+    who.addEventListener('change', sync); sync();
   }
 }
 
 // ── S29 Дипломатия ───────────────────────────────────────────────────────────
 const HINT_DIP = 'Здесь все государи за вашими рубежами: кто союзник, кто враг, кто с кем воюет. Коснитесь имени — откроется, что он о вас думает и что можно ему предложить.';
 function allianceRu(a) { return a ? `${a.kind === 'marriage' ? 'брачный' : 'договорной'} союз${a.since ? ' с ' + yearOf(a.since) + ' года' : ''}` : ''; }
+/** Вольный вассал (§9.5): в чужие державы не входит, но ведёт свои войны и союзы. */
+function freeRow(r) {
+  const f = r.free || {}, facts = [r.ours ? 'ваш вольный вассал' : 'вольный вассал: ' + esc(r.liegeRealmRu || r.liegeRu || '')];
+  facts.push((r.wars || []).length ? '<b class="bad">воюет: ' + r.wars.map((w) => esc(w.nameRu)).join(', ') + '</b>' : 'войн не ведёт');
+  if ((r.allies || []).length) facts.push('в союзе: ' + r.allies.map((a) => esc(a.nameRu)).join(', '));
+  return `<button class="crow crow--free" type="button" data-act="court-person" data-id="${esc(r.id)}">${faceHtml(r.id, r.nameRu)}
+    <span class="crow__t"><b>${esc(r.nameRu)}</b><small class="crow__title">${esc(r.titleRu || '')}</small><small>${facts.join(' · ')}</small>
+      <span class="crow__op">к вам ${opBadge(r.opToUs, r.opToUsZoneRu, r.opToUsZone)}</span>${r.ours && f.consentRu ? `<small class="crow__ask${f.consents ? ' good' : ''}">${esc(low(f.consentRu))}</small>` : ''}</span>
+    <i class="crow__go" aria-hidden="true">›</i></button>`;
+}
 function rulerRow(r) {
   const facts = [];
   if (r.atWarWithUs) facts.push('<b class="bad">воюет с вами</b>');
@@ -120,7 +136,7 @@ function rulerRow(r) {
     : r.allianceCheck.reasonRu ? `<small class="crow__ask">союз: ${esc(low(low(r.allianceCheck.reasonRu).replace(/^он[аи]? не хо[чт]\S*: /, '')))}</small>` : '';
   return `<button class="crow crow--${esc(r.group)}" type="button" data-act="court-person" data-id="${esc(r.id)}">${faceHtml(r.id, r.nameRu)}
     <span class="crow__t"><b>${esc(r.nameRu)}</b><small class="crow__title">${esc(r.titleRu || r.realmRu || '')}</small>
-      <small>${facts.join(' · ')}</small>
+      <small>${facts.join(' · ')}</small>${r.alliance && r.alliance.helpRu ? `<small>${esc(r.alliance.helpRu)}</small>` : ''}
       <span class="crow__op">к вам ${opBadge(r.opToUs, r.opToUsZoneRu, r.opToUsZone)}<small>от вас ${signed(r.opFromUs)}</small></span>${ask}</span>
     <i class="crow__go" aria-hidden="true">›</i></button>`;
 }
@@ -138,6 +154,8 @@ async function diplomacyBody() {
   if ((q.ourWars || []).length) body += section('Наши войны', q.ourWars.map((w) => `<button class="crow crow--war" type="button" data-act="open" data-sheet="war" data-target="${esc(w.id)}"><span class="cface cface--war" aria-hidden="true"><i class="mk-i mk-i--war"></i></span>
     <span class="crow__t"><b>${esc(w.nameRu)}</b><small>против: ${esc(w.enemyRu)}</small>${w.scorePct != null ? `<small>перевес <b class="${w.scorePct < 0 ? 'bad' : 'good'}">${signed(w.scorePct)} %</b></small>` : ''}</span><i class="crow__go" aria-hidden="true">›</i></button>`).join(''), { count: q.ourWars.length, id: 'ours' });
   body += section('Союзники', ally.map(rulerRow).join('') || '<p class="note">Союзников нет. Союз даёт брак или договор: соседу нужно быть к вам расположенным (+25 и выше).</p>', { count: ally.length || null, id: 'ally' });
+  const free = q.freeVassals || [];
+  if (free.length) body += section('Вольные вассалы', free.map(freeRow).join('') + (free[0].free ? fold('diplomacy:free', '<span class="mfold__t"><small>Что значит «вольный»</small></span>', termsList(free[0].free), { cls: 'mfold--thin' }) : ''), { count: free.length, id: 'free' });
   if (near.length) body += section('Соседи', near.map(rulerRow).join(''), { count: near.length, id: 'near' });
   if (foe.length) body += section('Угрозы и недруги', foe.map(rulerRow).join(''), { count: foe.length, id: 'foe' });
   if (far.length) body += fold('diplomacy:far', `<span class="mfold__t"><b>Дальние</b><small>${num(far.length)} ${far.length === 1 ? 'государь' : 'государей'} за чужими землями</small></span>`, far.map(rulerRow).join(''));
@@ -169,7 +187,7 @@ async function treatiesBlock(c) {
   const lines = [`${esc(r.realmRu)} · графств ${num(r.counties)} · ${r.borders ? 'граничит с вами' : 'не граничит с вами'}`,
     [r.faithRu ? 'вера: ' + esc(r.faithRu) : '', r.cultureRu ? 'обычай: ' + esc(r.cultureRu) : ''].filter(Boolean).join(' · ')];
   if (r.atWarWithUs) lines.push('<b class="bad">Вы воюете друг с другом</b>');
-  lines.push(r.alliance ? `<b class="good">${esc(cap(allianceRu(r.alliance)))}</b>` : 'Союза нет');
+  lines.push(r.alliance ? `<b class="good">${esc(cap(allianceRu(r.alliance)))}</b>${r.alliance.helpRu ? ': ' + esc(r.alliance.helpRu) : ''}` : 'Союза нет');
   const d = r.danegeld;
   lines.push((r.truceUntil ? 'Перемирие до ' + esc(dayRu(r.truceUntil)) : 'Перемирия нет') + ' · '
     + (d && d.paidTimes ? `откуп платили раз: ${num(d.paidTimes)}${d.lastOn ? ', последний — ' + esc(dayRu(d.lastOn)) : ''}${d.nextMult > 1 ? `; следующий дороже в ${dec(d.nextMult)} раза` : ''}` : 'откуп ему не платили'));
@@ -181,7 +199,7 @@ async function treatiesBlock(c) {
     : cb.county ? btn('Как напасть? ›', 'howattack', { county: cb.county }, 'danger', cb.any ? '' : 'сначала притязание') : '';
   const wed = match && !match.error && match.subjectBlockerRu;
   return box(`<ul class="ctreaty__l">${lines.filter(Boolean).map((x) => `<li>${x}</li>`).join('')}</ul>
-    ${btn('Предложить союз', 'ally', { id }, ac.ok ? 'primary' : '', ac.ok ? 'он согласен' : low(ac.reasonRu) || 'сейчас нельзя', !ac.ok)}
+    ${btn(r.alliance && ac.ok ? 'Скрепить союз договором' : 'Предложить союз', 'ally', { id }, ac.ok ? 'primary' : '', ac.ok ? 'он согласен' : low(ac.reasonRu) || 'сейчас нельзя', !ac.ok)}
     <div class="cgrid">${deed('gift', 'Дар')}${deed('feast', 'Пир')}${btn('Сватать ›', 'court-wed', { id }, '', wed ? low(wed) : 'через Сваху', !!wed)}${war}</div>
     <p class="note">${why}${!cb.any && cb.county && !r.atWarWithUs ? ` <button class="lnk" data-act="howattack" data-county="${esc(cb.county)}">Готовить притязание ›</button>` : ''}</p>`);
 }
@@ -215,8 +233,9 @@ async function schemesBody() {
   el.innerHTML = hint('schemes', HINT_SCH)
     + `<div class="cspy">${spy ? faceHtml(spy.id, spy.nameRu, 44) : '<span class="cface cface--none" aria-hidden="true"><b>?</b></span>'}
       <div class="cspy__t"><b>${spy ? 'Соглядатай: ' + esc(spy.nameRu) : 'Место Соглядатая пусто'}</b><small>${spy ? `Тень ${num(spy.skill)} · ${esc(spy.taskRu ? low(spy.taskRu) : 'без задачи')}` : 'двор никто не слушает'}</small></div>
-      <button class="lnk" data-act="court-witan" data-seat="Spymaster">${spy ? 'Поручить ›' : 'Назначить ›'}</button></div>`
+      <button class="lnk" data-act="court-witan" data-seat="Spymaster">${spy ? 'В витан ›' : 'Назначить ›'}</button></div>`
     + (def.value != null ? `<p class="note cline">Защита двора <b>${num(def.value)}</b>${parts ? ' = ' + parts : ''}. Чем она выше, тем труднее чужому замыслу против вас.</p>` : '')
+    + (spy && (spy.tasks || []).length ? fold('schemes:spy', `<span class="mfold__t"><b>Что делает Соглядатай</b><small>${esc((spy.tasks.find((t) => t.current) || {}).effectRu || 'без дела — выберите задачу')}</small></span>`, taskRows('Spymaster', spy.tasks.map((t) => ({ task: t.task, ru: t.ru, land: false, effects: [['', t.effectRu]] })), { task: spy.task }, [], null), { cls: 'cspyfold' }) : '')
     + btn('＋ Начать замысел', 'scheme-pick', {}, 'primary', open ? '' : (kinds.find((k) => k.reasonRu) || {}).reasonRu || 'сейчас нельзя', !open)
     + `<p class="note cslots">Места: ${[slot(sl.personal, 'дружеский'), slot(sl.hostile, 'недобрый')].filter(Boolean).join(' · ')}</p>`;
   el.append(...renderSchemes(q, { rp: S.rp, submit: csubmit, refresh: () => refreshSheet(), split: true, onWitan: () => COURT_ACT['court-witan']({ seat: 'Spymaster' }), onHook: useHook, onDrop: dropScheme }));
@@ -298,12 +317,41 @@ export async function courtSheet(target, tab, cur) {
 }
 function reach(root, sel) { const el = root.querySelector(sel); if (el) root.scrollTop += el.getBoundingClientRect().top - root.getBoundingClientRect().top - 6; }
 
+// АП7 (20 §6.4 п. 6): раскрыт замысел против вас; свой замысел ждёт решения. Вид — от автопаузы, слова — хоста
+const plotWin = (e, kicker, foot, label, data, tone) => {
+  const el = win(kicker + ' · ' + (e.date || S.st.dateText), e.title, { html: `<div class="cplot">${faceHtml(e.who, e.whoRu, 64)}<div><b>${esc(e.whoRu || '')}</b><p>${esc(e.text || '')}</p></div></div><p class="note">${foot}</p>`, actions: btn(label, 'plot-open', data, 'primary') + close('Позже', false) }, tone);
+  fillFaces(el);
+  return el;
+};
+export const COURT_WINDOWS = {
+  plot_found: async (e) => plotWin(e, 'Двор', e.byGuard ? 'Вам помогла задача «Беречь двор».' : 'Кто бережёт двор, узнаёт о таком раньше: поручите это Соглядатаю.', 'К замыслам', {}, 'bad'),
+  scheme_mid: async (e) => plotWin(e, 'Ваш замысел', 'Пока не решите, дело идёт своим чередом.', 'Решить сейчас', { due: 1 }, ''),
+};
+
 export const COURT_ACT = {
   async 'court-tab'(d) {
     if (S.sheet && S.sheet.kind === 'court' && d.tab !== 'me') { S.sheet.tab = d.tab; S.sheet.target = ''; S.sheet.prefill = null; await refreshSheet(true); return; }
     await openCourt(d.tab);
   },
-  async 'court-witan'(d) { await openCourt('witan', { seat: d.seat, task: d.seat === 'Spymaster' ? 'Watch' : null }); },
+  async 'court-witan'(d) { await openCourt('witan', { seat: d.seat }); },
+  /** Строка задачи: раскрыть её и свернуть соседние. */
+  'task-pick'(d, el) {
+    const row = el.closest('.ctask'), open = !row.classList.contains('is-open');
+    for (const r of row.parentElement.children) {
+      const on = r === row && open, more = r.querySelector('.ctask__more');
+      r.classList.toggle('is-open', on); if (more) { more.hidden = !on; r.querySelector('.ctask__b').setAttribute('aria-expanded', String(on)); }
+    }
+  },
+  /** Графство задачи: итог в строке и приказ на кнопке — уже о нём. */
+  'task-land'(d, el) {
+    const row = el.closest('.ctask'), x = JSON.parse(row.dataset.effects || '[]').find(([c]) => c === d.county);
+    row.querySelectorAll('.ctask__lands .chip').forEach((b) => { b.classList.toggle('is-on', b === el); b.setAttribute('aria-pressed', String(b === el)); });
+    row.querySelector('[data-act=task]').dataset.county = d.county;
+    if (x) row.querySelector('.ctask__e').textContent = x[1];
+  },
+  async 'court-plots'(d, el) { if (el && el.classList.contains('toast')) el.remove(); await openCourt('schemes'); },
+  // из окна АП7: часы не пускаем — игрок идёт решать
+  async 'plot-open'(d) { S.holdAfterWin = true; closeWindow(); await openCourt('schemes', d.due ? { due: true } : null); },
   async 'court-due'(d, el) { if (el) el.remove(); await openCourt('schemes', { due: true }); },
   // лист человека открывается поверх «Двора»: закрыли — вернулись к той же строке
   async 'court-person'(d) { if (S.rp && await S.rp.openCharacter(d.id)) return; await openSheet('character', d.id); },

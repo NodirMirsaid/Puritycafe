@@ -78,7 +78,7 @@ export function renderSchemes(data, { rp, submit, refresh, split = false, onWita
   if (court.length) out.push(section('При дворе и у вассалов', h('ul', { class: 'rp-courtplots' }, court.map((x) => h('li', {},
     h('b', {}, x.ownerRu, ' → ', x.targetRu), h('span', {}, x.kindRu, ' · ', x.progressPct + ' %'),
     h('div', { class: 'rp-quill', role: 'img', 'aria-label': `Пройдено ${x.progressPct} %` }, h('span', { style: `width:${x.progressPct}%` })))))));
-  if (restSecrets.length || !dueSecrets.length) out.push(section('Тайны в руках', ...(restSecrets.length ? restSecrets.map(secretRow) : [note('Чужих тайн вы не знаете.')])));
+  if (restSecrets.length || !dueSecrets.length) out.push(section('Тайны в руках', ...(restSecrets.length ? restSecrets.map(secretRow) : [note(data.secretsEmptyRu || 'Чужих тайн вы не знаете.')])));
   const hooks = (data.hooks || []).map((x) => hookRow(x.over, x, x.labelRu + (x.strong ? ' — крепкий рычаг' : ' — сгорит, когда пустите'), hookBtn(x)));
   const over = (data.hooksOverMe || []).map((x) => hookRow(x.holder, x, `${x.labelRu} над вами`, null));
   out.push(section('Рычаги', note('Рычаг — то, чем можно надавить на человека: Услуга сгорает после раза, Узда остаётся.'), ...(hooks.length || over.length ? [hooks.length ? h('div', { class: 'rp-hookbox' }, h('h4', {}, 'Ваши'), hooks) : null, over.length ? h('div', { class: 'rp-hookbox is-over' }, h('h4', {}, 'Над вами'), over) : null].filter(Boolean)

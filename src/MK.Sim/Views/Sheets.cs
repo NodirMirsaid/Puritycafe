@@ -16,7 +16,7 @@ namespace MK.Sim.Views
         private static readonly string[] StallCodes = { "none", "gold", "raid", "siege", "debt", "waiting" };
         private static readonly string[] SeatCodes = { "envoy", "marshal", "treasurer", "spymaster", "chaplain" };
         private static readonly string[] SeatRu = { "Посланник", "Воевода", "Казначей", "Соглядатай", "Духовник" };
-        private static readonly string[] TaskCodes = { "none", "develop", "taxes", "defend", "levy", "watch", "church" };
+        private static readonly string[] TaskCodes = { "none", "develop", "taxes", "defend", "levy", "watch", "church", "guardCourt", "findSecrets" };
         private static readonly string[] TaskRu = { "Без задачи", "Обустраивать графство", "Собирать подати", "Укрепить рубеж", "Сбор ополчения", "Дозор", "Ладить с церковью", "Беречь двор", "Искать тайны" };
         private static readonly string[] DebtCodes = { "none", "empty", "debt", "deep", "limit" };
 
@@ -387,6 +387,11 @@ namespace MK.Sim.Views
             if (world is null || b is null)
             {
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
+            }
+
+            if (task == CouncilTask.None)
+            {
+                return TaskRu[0]; // no seat to ask: «Без задачи», whoever sits there
             }
 
             CouncilSeatKind kind = Works.Council.SeatOf(task);

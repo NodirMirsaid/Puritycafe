@@ -109,10 +109,45 @@ body:has(#rp-root.is-open) .toasts { z-index: 80; }
 /* ── Витан: место — карточкой человека; «Назначить» — когда выбран другой ── */
 .seat__who { margin-top: 6px; }
 .seat__do[hidden] { display: none; }
-.seat__eff { margin: 6px 0 0; color: var(--ink); }
 .rp-pick__role { font-style: italic; }
 .rp-pick__more { margin: 2px 0 8px !important; }
 .rp-conf .rp-seg__b { min-height: 48px; flex-wrap: wrap; align-content: center; }
 .rp-conf .rp-seg__b:disabled { opacity: 1; background: rgba(74, 50, 33, .1); color: var(--ink-muted); cursor: default; }
 .rp-conf .rp-seg__b .mk-btn__reason { flex-basis: 100%; font-size: 11px; line-height: 13px; text-align: center; }
 .rp-conf__short { margin-top: 6px; margin-bottom: 0; padding: 0 18px; }
+
+/* ── Задачи витана: строки выбора вместо выпадающих списков. Нынешняя — с «✓» и словом, а не одним цветом ── */
+.seat { padding: 12px 0; }
+.seat__head > b { font: 700 17px/22px var(--font-display); }
+.seat__idle { display: inline-flex; align-items: center; gap: 4px; color: var(--rubric); font: 600 12.5px/17px var(--font-ui); }
+.ctasks { border-radius: 4px; background: rgba(255, 252, 240, .4); box-shadow: inset 0 0 0 1px rgba(138, 98, 32, .38); overflow: hidden; }
+.ctask + .ctask { border-top: 1px solid rgba(138, 98, 32, .28); }
+.ctask__b { display: flex; width: 100%; min-height: 48px; align-items: flex-start; gap: 10px; padding: 8px 10px; border: 0; background: none; text-align: left; color: var(--ink); font: 400 13px/17px var(--font-ui); }
+button.ctask__b { cursor: pointer; }
+button.ctask__b:active { background: rgba(201, 154, 59, .18); }
+.ctask__m { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--pigment-gold-shadow); font: 700 13px/20px var(--font-ui); text-align: center; }
+.ctask.is-on .ctask__m { background: var(--positive-ink); color: var(--on-primary); box-shadow: none; }
+.ctask__t { flex: 1; min-width: 0; }
+.ctask__t b { font: 600 14.5px/20px var(--font-ui); }
+.ctask__t em { font: 600 12px/17px var(--font-ui); color: var(--positive-ink); }
+.ctask__e { display: block; color: var(--ink-muted); font-variant-numeric: lining-nums tabular-nums; }
+.ctask__e.bad { color: var(--bad); }
+.ctask__go { flex: none; align-self: center; font: 400 15px/20px var(--font-ui); color: var(--pigment-gold-shadow); }
+.ctask.is-open .ctask__go { transform: rotate(180deg); }
+.ctask.is-on, .ctask.is-open { background: rgba(201, 154, 59, .13); }
+.ctask__more { padding: 0 10px 10px 40px; }
+.ctask__more[hidden] { display: none; }
+.ctask__lands { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ctask__lands .chip { display: inline-flex; flex-direction: column; align-items: center; min-height: 44px; padding: 4px 10px; color: var(--ink); }
+.ctask__lands .chip small { font: 400 11.5px/14px var(--font-ui); opacity: .85; }
+.ctask__lands .chip.is-on { color: var(--on-primary); }
+.sheet .ctask__more .mk-btn { margin-top: 0; }
+.sheet .seat__fold > select { width: 100%; margin: 0; }
+.sheet .seat__fold > .seat__do { margin: 6px 0; }
+.cspyfold { margin-top: 10px; }
+.mfold.cspyfold > .ctasks { margin: 10px 12px 12px; }
+.crow--free { box-shadow: inset 3px 0 0 var(--pigment-lapis), inset 0 0 0 1px rgba(138, 98, 32, .38); }
+.cplot { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; }
+.cplot .cface { width: 60px; height: 72px; }
+.cplot b { font: 700 18px/22px var(--font-display); }
+.cplot p { margin: 2px 0 0; font: 400 15px/21px var(--font-narrative); font-variant-numeric: lining-nums; }
