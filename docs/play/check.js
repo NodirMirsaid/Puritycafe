@@ -596,7 +596,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   if (why) await shot('s1-advice-why');
   // «Итог года» — тихое окно (docs/dev/event-pace.md): рядом с другим окном он уходит вестью. Ждём сам итог, а не окно,
   // иначе проверка гнала партию на сто лет вперёд
-  const yearsBefore = await ev(() => MK.years.length ? MK.years[0].date || MK.st.date : MK.st.date);
+  const yearsBefore = await ev(() => MK.st.date);
   await playUntil((d0) => (MK.winKinds && MK.winKinds.year) || Number(MK.st.date.slice(0, 4)) > Number(String(d0).slice(0, 4)) + 1, 240000, 'итог года', yearsBefore);
   await ev(() => MK.host.configure({ year: 'toast' }));
 
