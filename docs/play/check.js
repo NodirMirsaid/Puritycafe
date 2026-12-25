@@ -3,7 +3,7 @@
 // действий 17 §6 через интерфейс, снимает каждый экран, сохраняет и продолжает после перезагрузки (AC-P-30), затем играет
 // долгую партию на скорости 5 (автопаузы решаются по умолчанию) до 1453 г. или конца рода. Требование — ноль ошибок консоли.
 //
-//   node docs/play/check.js [--to 1453] [--min-years 200] [--shots docs/dev/screens/play-integ] [--war-only]
+//   node docs/play/check.js [--to 1453] [--min-years 200] [--shots docs/dev/screens/play-integ] [--war-only | --menus-only]
 //
 // Нужен собранный docs/play (tools/mk-web/build.sh) и пакет playwright. Корень сайта — docs/ (карта и дизайн-система рядом).
 'use strict';
@@ -288,9 +288,356 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     await c2.close();
   }
 
-  // --war-only: только стенд Ратного стола (быстрая проверка экранов войны)
-  if (process.argv.includes('--war-only')) {
-    await warFixturePass();
+  // ── Меню державы и двора (20 §8.5, волна M1) — на живом хосте, в своём контексте (своё localStorage) ──────────────
+  // Касания — настоящие (page.tap: цель видна и не закрыта). Мир готовят приказы MK.host.submit и ход часов. Чего мир не
+  // дал за отведённый срок, то пишется в results.skipped с причиной и не считается пройденным.
+  async function menusPass() {
+    const t0 = Date.now();
+    results.skipped = {};
+    const G = { mute: [], latin: [], wide: [], low: [] }; // AC-G1, G3, G4 и цели касания — копятся со всех листов
+    const ok = (k, v, info) => { act('menu_' + k, !!v); if (!v && info !== undefined) log('   ', k + ':', typeof info === 'string' ? info : JSON.stringify(info)); };
+    const skip = (k, why) => { results.skipped['menu_' + k] = why; log('пропущено', 'menu_' + k, '—', why); };
+    // одна партия — одна страница со своим localStorage; две идут рядом, чтобы блок укладывался примерно в минуту
+    const party = async (qs, patch) => {
+      const c3 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ru-RU' });
+      const p = await c3.newPage();
+      watch(p);
+      if (patch) await patch(p);
+      const e3 = (f, a) => p.evaluate(f, a);
+      const pause = (ms) => p.waitForTimeout(ms);
+      const query = (view, args) => e3(([v, a]) => MK.host.query(v, a), [view, args || {}]);
+      const mshot = async (name) => { await pause(200); await p.screenshot({ path: path.join(SHOTS, name + '.png') }); results.shots.push(name + '.png'); };
+      const tapEl = async (sel) => { const l = p.locator(sel).filter({ visible: true }).first(); await l.scrollIntoViewIfNeeded({ timeout: 5000 }); await pause(90); await l.tap({ timeout: 5000 }); await pause(330); };
+      const text = (sel) => e3((s) => { const x = [...document.querySelectorAll(s)].find((n) => n.offsetParent !== null && !n.closest('.is-closing')); return x ? x.innerText : ''; }, sel);
+      const has = (sel) => e3((s) => [...document.querySelectorAll(s)].some((n) => n.offsetParent !== null && !n.closest('.is-closing')), sel);
+      const clear = async () => { await e3(() => { for (let i = 0; i < 6 && MK.winOpen; i++) MK.ACT['win-close'](); MK.rp.closeAll(); MK.ACT['close-sheet'](); }); await pause(260); };
+      // меню: кнопка пояса, затем вкладка — два касания (IA1)
+      const belt = async (sheet, tab) => { await clear(); await tapEl(`[data-act=belt][data-sheet=${sheet}]`); await tapEl(sheet === 'court' ? `.court-tab[data-tab=${tab}]` : `#sheet .tab[data-tab=${tab}]`); await pause(150); };
+      const openTab = (sheet, tab) => e3(([s, t]) => MK.ACT['menu-go']({ sheet: s, tab: t }), [sheet, tab]).then(() => pause(330));
+      const ready = async () => {
+        await p.waitForFunction(() => window.MK && MK.st && MK.map && MK.rp && MK.rp.court && !document.querySelector('#game').hidden, null, { timeout: 180000 });
+        await pause(700);
+        await e3(() => { MK.ui.resume = 'stop'; });
+        await clear();
+      };
+      const start = async (qs) => { await p.goto(url + qs); await p.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 }); await p.tap('#btn-start'); await ready(); };
+      // часы идут до условия или до срока; окна решаются по умолчанию, как в долгой партии
+      const runUntil = async (cond, until, batch = 5) => {
+        await clear();
+        await e3((b) => { window.__mkAutoConfirm = true; MK.autoplay = true; MK.turbo = true; MK.turboBatch = b; MK.setSpeed(5); MK.setRunning(true); }, batch);
+        const from = Date.now(); let hit = false;
+        while (Date.now() - from < 25000) {
+          const s = await e3(() => ({ date: MK.st.date, run: MK.running, win: MK.winOpen, over: MK.st.gameOver }));
+          hit = cond ? await e3(cond) : false;
+          if (hit || s.over || s.date >= until) break;
+          if (!s.win && await e3(() => MK.rpOpen && !MK.rpEventPage)) { await e3(() => MK.rp.closeAll()); continue; }
+          if (!s.run && !s.win) await e3(() => MK.setRunning(true));
+          await pause(80);
+        }
+        for (let i = 0; i < 60; i++) {
+          await e3(() => { MK.wasRunning = false; MK.resumeAfter = false; MK.setRunning(false); if (MK.winOpen) MK.resolveNow(); }); // тост живёт 4 с: окно того же дня решаем сразу
+          if (await e3(() => !MK.pending && !MK.winOpen && !MK.running)) break;
+          await pause(120);
+        }
+        await e3(() => { window.__mkAutoConfirm = false; MK.autoplay = false; MK.turbo = false; });
+        return hit;
+      };
+      // AC-G1, G3, G4 на открытом листе: причина у каждой погашенной кнопки, без латиницы, полоса и лист помещаются
+      const lint = async (name, root = '#sheet') => {
+        const r = await e3((sel) => {
+          const el = [...document.querySelectorAll(sel)].find((x) => x.offsetParent !== null && !x.closest('.is-closing')); if (!el) return { mute: ['нет ' + sel], latin: [], wide: [], low: [] };
+          const vis = (b) => b.offsetParent !== null && b.getBoundingClientRect().height > 0;
+          const btns = [...el.querySelectorAll('button')].filter(vis), strips = [...document.querySelectorAll('.court-tabs, #sheet .tabs')].filter(vis);
+          return { mute: btns.filter((b) => b.disabled && !((b.querySelector('.mk-btn__reason') || {}).textContent || '').trim()).map((b) => b.textContent.trim().slice(0, 40)),
+            latin: [...(el.innerText.match(/\b[A-Za-z]{4,}\b/g) || []), ...(el.innerText.match(/не моделируется|undefined|\bNaN\b|\[object/g) || [])],
+            wide: [...(el.scrollWidth > el.clientWidth + 1 ? ['лист'] : []), ...strips.filter((s) => s.scrollWidth > s.clientWidth).map(() => 'вкладки')],
+            low: btns.filter((b) => { const q = b.getBoundingClientRect(); return q.height < 43.5 || q.width < 43.5; }).map((b) => b.textContent.trim().slice(0, 30)) };
+        }, root);
+        for (const k of Object.keys(G)) for (const x of r[k]) G[k].push(name + ': ' + x);
+      };
+      const at = () => e3(() => MK.sheet && [MK.sheet.kind, (document.querySelector('#sheet .tab.is-on') || { dataset: {} }).dataset.tab].join('/'));
+      await start(qs);
+      return { c3, p, e3, pause, query, mshot, tapEl, text, has, clear, belt, openTab, ready, runUntil, lint, at };
+    };
+    // I7: «Над вами» и пустое место Соглядатая — на образцах ответов (?menufix=1): живой мир их сам не даёт. Идёт рядом, своей страницей.
+    const spyless = async () => {
+      const { c3, openTab, text, has, mshot } = await party('?nosw&menufix=1', (p) => p.route('**/fixtures-court.json', (r) => {
+        const f = JSON.parse(fs.readFileSync(path.join(DOCS, 'play', 'js', 'menus', 'fixtures-court.json'), 'utf8')), q = f.query['rp.intrigue'];
+        q.spymaster = null; q.against = [];
+        return r.fulfill({ json: f });
+      }));
+      await openTab('court', 'schemes'); await mshot('menu-schemes-nospy');
+      const t = await text('#sheet-body'), r = [/Над вами/i.test(t), /Некому слушать/.test(t), await has('#sheet-body [data-act=court-witan]')];
+      await c3.close();
+      ok('I7', r.every(Boolean), r);
+    };
+
+    const line = (t, re) => (t.income.find((x) => re.test(x.name)) || { value: NaN }).value;
+    const near = (a, b, n) => Math.abs(a - b) <= 0.01 + 0.0051 * n; // слагаемые округлены до сотых каждое
+
+    // ── Партия 2: только смотрим, мир не меняется ──
+    const looks = async () => {
+      const { c3, e3, pause, query, mshot, tapEl, text, clear, openTab, lint, at } = await party('?nosw');
+      const D = await query('domain'), V = await query('vassals'), T = await query('treasury');
+      // AC-G2: одно число во Владениях, в Казне и в Войске
+      await openTab('realm', 'treasury'); await lint('treasury'); await mshot('menu-treasury');
+      const g2 = [await text('#sheet-body')];
+      await e3(() => MK.openSheet('armies', '')); await pause(500); g2.push(await text('#sheet-body'));
+      ok('G2', T.domainCounties === D.limit.used && T.domainLimit === D.limit.max && g2.every((s) => new RegExp(`Удел[\\s\\S]{0,12}${D.limit.used} из ${D.limit.max}`).test(s)) && !g2.some((s) => /в уделе/i.test(s)), g2.map((s) => (/Удел[\s\S]{0,20}/.exec(s) || [''])[0]));
+
+      // ── Вассалы ──
+      await openTab('realm', 'vassals');
+      const cards = () => e3(() => [...document.querySelectorAll('#sheet-body .mrow--vassal')].map((c) => ({ id: c.dataset.id, t: c.innerText })));
+      const v1 = await cards();
+      ok('V1', v1.length === 4 && ['Дунгарт', 'Этельвульф', 'Эанвульф', 'Вульфхер'].every((n) => v1.some((c) => c.t.includes(n))) && v1.every((c) => /вам [\d,]+ · \d+ %/.test(c.t) && /Ополчение [\d\s]+ → вам [\d\s]+ · \d+ %/.test(c.t)), v1);
+      const v3 = await e3(() => [...document.querySelectorAll('#sheet-body .mpact__c')].map((c) => ({ t: c.innerText.replace(/\s+/g, ' '), off: c.disabled === true, why: (c.querySelector('.mk-btn__reason') || {}).textContent || '' })));
+      ok('V3', V.contract.options.map((o) => o.taxPct + '/' + o.levyPct).join() === '20/25,30/15,10/40' && V.contract.options.every((o, i) => v3[i] && v3[i].t.includes(`налог ${o.taxPct} %`) && v3[i].t.includes(`людей ${o.levyPct} %`)) && v3.filter((c) => c.off).length === 2 && v3.filter((c) => c.off).every((c) => /престижа: 0 из 200/.test(c.why)), v3);
+      const order = async (k) => { await tapEl(`#sheet-body .msort [data-key=${k}]`); return (await cards()).map((c) => c.id); };
+      const sorted = (ids, f) => ids.length === V.vassals.length && ids.every((id, i) => !i || V.vassals.find((v) => v.id === ids[i - 1])[f] >= V.vassals.find((v) => v.id === id)[f]);
+      ok('V4', sorted(await order('paid'), 'paid') && sorted(await order('power'), 'powerPct'));
+      const first = (await cards())[0], payRe = /вам ([\d,]+) · (\d+) %/, menRe = /→ вам ([\d\s]+) · (\d+) %/g;
+      await tapEl('#sheet-body .mrow--vassal .mrow__tap'); await pause(400);
+      const land = await text('.mland');
+      ok('V5', /Земля и подати/i.test(land) && String(payRe.exec(land)) === String(payRe.exec(first.t)) && String([...land.matchAll(menRe)].pop()) === String([...first.t.matchAll(menRe)].pop()), [land, first.t]);
+      await lint('лист вассала', '[data-screen=S9R] .mland'); await mshot('menu-vassal-card');
+
+      // ── Листы графств: чья рука ──
+      const cty = {};
+      for (const id of ['cty.wilton', 'cty.chichester', 'cty.winchester']) {
+        await clear(); await e3((c) => MK.openSheet('county', c, 'hold'), id); await pause(600);
+        cty[id] = { t: await text('#sheet'), build: await e3(() => document.querySelectorAll('#sheet-body [data-act=build], #sheet-body [data-act=found], #sheet-body .slot--empty').length) };
+        await mshot('menu-county-' + id.slice(4));
+      }
+      ok('W6', cty['cty.wilton'].build === 0 && /Строит держатель/.test(cty['cty.wilton'].t) && cty['cty.chichester'].build === 0 && /Строить здесь нельзя/.test(cty['cty.chichester'].t), cty);
+      ok('O4', /под элдорменом/.test(cty['cty.chichester'].t) && /наш удел/.test(cty['cty.winchester'].t) && /\+\s*строить/.test(cty['cty.winchester'].t) && cty['cty.winchester'].build > 0, cty);
+
+      // ── Прежние адреса и Указатель ──
+      const old = {};
+      for (const t of ['titles', 'council', 'laws']) { await clear(); await e3((x) => MK.openSheet('realm', x), t); await pause(900); old[t] = await at(); }
+      const laws = await e3(() => { const a = document.querySelector('#court-laws'), b = document.querySelector('#sheet-body'); if (!a) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return x.top < y.bottom - 40 && x.bottom > y.top; });
+      ok('IA3', old.titles === 'realm/domain' && old.council === 'court/witan' && old.laws === 'court/witan' && laws, [old, laws]);
+      ok('IA4', /Соглядатай/.test(await text('#court-seat-Spymaster')) && !/Дозорный/.test(await text('#sheet-body')));
+      await lint('witan'); await mshot('menu-witan');
+      const index = () => e3(() => MK.ACT.belt({ sheet: 'settings' })).then(() => pause(330));
+      await clear(); await tapEl('[data-act=belt][data-sheet=settings]');
+      const rows = await e3(() => [...document.querySelectorAll('[data-sec=index] .mlink')].map((b) => ({ sheet: b.dataset.sheet, tab: b.dataset.tab || '' })));
+      await e3(() => document.querySelector('[data-sec=index]').scrollIntoView()); await mshot('menu-index'); await lint('index', '[data-sec=index]');
+      const went = [];
+      for (let i = 0; i < rows.length; i++) {
+        if (i) await index();
+        await tapEl(`[data-sec=index] .mlink >> nth=${i}`); await pause(60);
+        const now = await at(), want = rows[i].sheet + (rows[i].tab ? '/' + rows[i].tab : '');
+        if (now && (rows[i].tab ? now === want : now.startsWith(rows[i].sheet + '/'))) went.push(want); else log('    указатель:', want, '→', now);
+      }
+      ok('IA2', rows.length === 9 && went.length === 9, [rows, went]);
+      await c3.close();
+    };
+
+    // ── Партия 1: приказы и ход времени ──
+    const orders = async () => {
+      const { c3, p, e3, pause, query, mshot, tapEl, text, has, clear, belt, openTab, ready, runUntil, lint, at } = await party('?nosw');
+      await e3(() => localStorage.removeItem('mk.hints'));
+
+      // ── Первый день: пять меню за два касания, подсказки, числа ──
+      const MENUS = [['realm', 'works', /Стройки \d из \d/], ['realm', 'domain', /Удел \d+ из \d+/], ['realm', 'vassals', /Вассалы платят/], ['court', 'diplomacy', /союзов \d+/], ['court', 'schemes', /Защита двора/]];
+      const opened = [], hints = [];
+      for (const [sheet, tab, sign] of MENUS) {
+        await belt(sheet, tab);
+        if (sign.test(await text('#sheet-body'))) opened.push(tab);
+        if (await has(`.mhint[data-hint=${tab}]`)) hints.push(tab);
+        await lint(tab);
+        await mshot('menu-' + tab);
+        if (await has('.mhint')) await tapEl('.mhint [data-act=hint-ok]');
+      }
+      ok('IA1', opened.length === 5, opened);
+      const D = await query('domain'), V = await query('vassals'), W = await query('realm_works'), T = await query('treasury'), DP = await query('diplomacy');
+      await openTab('realm', 'domain');
+      const own = /Удел (\d+) из (\d+)/.exec(await text('#sheet-body')) || [];
+      ok('O1', own[1] && Number(own[1]) === D.limit.used && Number(own[2]) === D.limit.max, own);
+      const inVas = V.vassals.reduce((s, v) => s + v.counties.length, 0);
+      ok('O2', D.direct.counties.length === 4 && D.abstract.counties.map((c) => c.id).sort().join() === 'cty.chichester,cty.essex' && inVas === 4 && D.counties === 10, [D.direct.counties.length, D.abstract.counties.map((c) => c.id), inVas, D.counties]);
+      const takes = (l) => l.reduce((s, c) => s + c.take, 0);
+      ok('O3', near(takes(D.direct.counties), line(T, /свой удел/i), 4) && near(takes(D.abstract.counties), line(T, /элдорменами/i), 2), [takes(D.direct.counties), takes(D.abstract.counties), T.income]);
+
+      // ── Дипломатия ──
+      await belt('court', 'diplomacy');
+      await e3(() => document.querySelectorAll('#sheet-body details').forEach((d) => { d.open = true; }));
+      const groups = { ally: 'ally', neighbour: 'neighbour', foe: 'foe', far: 'far' };
+      const drawn = await e3(() => [...document.querySelectorAll('#sheet-body .crow[data-act=court-person]')].map((r) => ({ id: r.dataset.id, g: (/crow--(\w+)/.exec(r.className) || [])[1] })));
+      ok('D1', drawn.length === DP.rulers.length && DP.rulers.every((r) => groups[r.group] && drawn.filter((x) => x.id === r.id && x.g === r.group).length === 1), [drawn.length, DP.rulers.length]);
+      const nb = DP.rulers.find((r) => r.group === 'neighbour' && !r.alliance && !r.allianceCheck.ok) || DP.rulers.find((r) => r.group === 'neighbour' && !r.alliance);
+      await tapEl(`.crow[data-id="${nb.id}"]`); await pause(400);
+      const ally = await e3(() => { const b = document.querySelector('.ctreaty [data-act=ally]'); return b && { off: b.disabled, why: (b.querySelector('.mk-btn__reason') || {}).textContent || '' }; });
+      ok('D3', ally && (!ally.off || /[А-Яа-я]{3}/.test(ally.why)), ally);
+      await lint('правитель', '.ctreaty'); await mshot('menu-ruler');
+      if (await has('.ctreaty [data-act=howattack]')) {
+        await tapEl('.ctreaty [data-act=howattack]'); await pause(500);
+        const war = await at(), county = await e3(() => MK.sheet && MK.sheet.target);
+        ok('D5', war === 'county/war' && DP.rulers.find((r) => r.id === nb.id) && (await e3((c) => (MK.st.map.counties.find((x) => x.id === c) || {}).mine, county)) === false, [war, county]);
+      } else ok('D5', false, 'нет кнопки «Как напасть?»');
+      const willing = DP.rulers.find((r) => r.allianceCheck.ok);
+      if (willing) {
+        await belt('court', 'diplomacy');
+        await e3(() => document.querySelectorAll('#sheet-body details').forEach((d) => { d.open = true; }));
+        await tapEl(`.crow[data-id="${willing.id}"]`); await tapEl('.ctreaty [data-act=ally]'); await mshot('menu-diplomacy-ask');
+        await tapEl('[data-screen=court-ask] .mk-btn--primary'); await pause(500);
+        await belt('court', 'diplomacy');
+        const al = await text('#sheet-body [data-sec=ally]');
+        ok('D4', al.includes(willing.nameRu) && /договорной союз/.test(al), al);
+        await mshot('menu-diplomacy-ally');
+        const rel = await e3(() => MK.st.map.counties.filter((c) => c.rel === 'ally').map((c) => c.id));
+        const mapped = (await query('diplomacy')).rulers.find((r) => r.id === willing.id);
+        ok('D6_ally', rel.length > 0 && rel.length === mapped.counties, [rel, mapped.counties]);
+      } else { skip('D4', 'никто не расположен на +25'); skip('D6_ally', 'нет союзника'); }
+
+      // ── Замыслы ──
+      await clear(); await e3(() => MK.ACT['rp-schemes']({})); await pause(500);
+      ok('I1', opened.includes('schemes') && (await at()) === 'court/schemes', await at());
+      // от вкладки: «＋», вид, цель, «Да» — четыре касания
+      await tapEl('[data-act=scheme-pick]'); await mshot('menu-schemes-wizard'); await lint('мастер', '[data-screen=S30-pick]');
+      const near0 = [await text('.rp-pick')];
+      await tapEl('.rp-pick [data-kind=befriend]');
+      const tg = await e3(() => [...document.querySelectorAll('.rp-pick__row')].map((x) => x.innerText)); near0.push(...tg); await mshot('menu-schemes-target'); await lint('цели', '[data-screen=S30-pick]');
+      await tapEl('.rp-pick__row:not([disabled])'); near0.push(await text('.rp-pick')); await mshot('menu-schemes-confirm');
+      const said = (/(\d+)\s*%/.exec(await text('.rp-pick__three')) || [])[1];
+      await tapEl('.rp-pick [data-go]'); await pause(500);
+      let mine = (await query('rp.intrigue')).mine;
+      ok('I2', tg.length > 0 && tg.every((t) => /\d+ %/.test(t)) && mine.length === 1 && /Сблизиться/.test(await text('#sheet-body')), [tg.length, mine]);
+      const said4 = [[said, mine[0] && mine[0].chancePct]];
+      // недобрый замысел: двое, приказ уходит с третьим; цель — самая подозрительная из доступных
+      const sus = (await query('rp.scheme_targets', { scheme: 'sch.undermine' })).groups.flatMap((g) => g.rows).filter((r) => r.ok).sort((a, b) => a.chancePct - b.chancePct)[0];
+      await tapEl('[data-act=scheme-pick]'); await tapEl('.rp-pick [data-kind=undermine]');
+      near0.push(await text('.rp-pick'));
+      await tapEl(`.rp-pick__row[data-id="${sus.id}"]`);
+      const third = /В чьих глазах/i.test(await text('.rp-pick')); await mshot('menu-schemes-third');
+      await e3(() => { MK.__sent = []; const s = MK.host.submit.bind(MK.host); MK.host.submit = (c) => { MK.__sent.push(c); return s(c); }; });
+      await tapEl('.rp-pick__list .crow'); near0.push(await text('.rp-pick'));
+      const said2 = (/(\d+)\s*%/.exec(await text('.rp-pick__three')) || [])[1];
+      await tapEl('.rp-pick [data-go]'); await pause(500);
+      const cmd = await e3(() => MK.__sent.find((c) => c.kind === 'start_scheme'));
+      ok('I3', third && cmd && /undermine/.test(cmd.scheme) && cmd.third && cmd.third !== cmd.target, cmd);
+      mine = (await query('rp.intrigue')).mine;
+      said4.push([said2, (mine.find((m) => /undermine/.test(m.scheme || m.action || '') || m.hostile) || mine[1] || {}).chancePct]);
+      ok('I4', mine.length === 2 && said4.every(([a, b]) => a != null && Number(a) === b), said4);
+      await openTab('court', 'schemes'); await lint('замыслы идут'); await mshot('menu-schemes-mine');
+      near0.push(await text('#sheet-body'));
+      const sway = await query('rp.scheme_targets', { scheme: 'sch.sway' });
+      near0.push(...sway.groups.flatMap((g) => g.rows).map((r) => r.monthsRu));
+      ok('I5', !near0.some((t) => /≈ 0/.test(t)), near0.find((t) => /≈ 0/.test(t)));
+
+      // ── Стройки ──
+      await openTab('realm', 'works');
+      const head = async () => Number((/Стройки (\d) из \d/.exec(await text('#sheet-body')) || [])[1]);
+      const inWhere = await e3(() => document.querySelectorAll('#sheet-body [data-sec=where] > .mfold').length);
+      ok('W7', inWhere === D.direct.counties.length && W.counties.filter((c) => c.tenure === 'direct').map((c) => c.county).sort().join() === D.direct.counties.map((c) => c.id).sort().join(), inWhere);
+      const h0 = await head();
+      await tapEl('#sheet-body [data-act=build]'); await pause(250);
+      const asked = await e3(() => MK.winOpen && document.querySelector('#window').dataset.kind); await mshot('menu-works-confirm');
+      await tapEl('#window [data-act=build-go]'); await pause(500);
+      const run1 = (await query('realm_works')).projects;
+      ok('W1', h0 === W.queue.active && (await head()) === run1.length, [h0, run1.length]);
+      ok('W2', asked === 'confirm_build' && run1.length === 1 && (await text('#sheet-body [data-sec=run]')).toLowerCase().includes(run1[0].nameRu.toLowerCase()), [asked, run1]);
+      await mshot('menu-works-run');
+      // W3: стройка с линией ≠ 0 (прежде отмена всегда называла линию 0)
+      const pickLine = async (want) => { // свободное владение и линия, как их видит игрок в листе владения
+        for (const c of (await query('realm_works')).counties.filter((x) => x.tenure === 'direct')) for (const h of c.holdings) {
+          const o = ((await query('holding', { id: h.id })).options || []).find(want); if (o) return { h, o };
+        }
+        return null;
+      };
+      const buildVia = async (x) => { await clear(); await e3((id) => MK.openSheet('holding', id), x.h.id); await pause(450); await tapEl(`#sheet-body [data-act=build][data-line="${x.o.line}"]:not([disabled])`); await tapEl('#window [data-act=build-go]'); await pause(400); };
+      const second = await pickLine((o) => o.allowed && o.line > 0);
+      if (second) {
+        await buildVia(second);
+        const pr = (await query('realm_works')).projects.find((x) => x.line === second.o.line && x.holding === second.h.id);
+        await openTab('realm', 'works');
+        const btnSel = `#sheet-body [data-act=cancel-build][data-holding="${second.h.id}"][data-line="${second.o.line}"]`;
+        const label = await text(btnSel), n = Number((/вернём (\d+)/.exec(label) || [])[1]);
+        const g0 = Number((await query('treasury_sheet')).gold);
+        await tapEl(btnSel);
+        const dlg = await e3(() => (document.querySelector('.win__text') && [...document.querySelectorAll('.win__text')].pop().textContent) || ''); await mshot('menu-works-stop');
+        await e3(() => { MK.__sent = []; }); // подмена submit выше: приказ виден проверке
+        await tapEl('[data-ok]'); await pause(500);
+        const g1 = Number((await query('treasury_sheet')).gold), left = await e3(() => MK.st.works.projects.length), sent = await e3(() => MK.__sent.find((c) => c.kind === 'cancel_construction'));
+        ok('W3', pr && pr.line !== 0 && n === pr.refund && n > 0 && Math.abs(g1 - g0 - n) < 0.011 && left === 1 && sent && sent.line === second.o.line && dlg.includes(`Вернётся ${n} зол.`) && !/не вернётся/i.test(dlg), { label, dlg, g0, g1, left, sent });
+      } else skip('W3', 'нет доступной линии, кроме первой');
+      // W4: заполнить очередь (или остаться без денег) — и положить следующую стройку в план
+      for (let i = 0; i < 3; i++) { const x = await pickLine((o) => o.allowed); if (!x) break; await buildVia(x); }
+      const wait = await pickLine((o) => !o.allowed && ['NoGold', 'QueueFull'].includes(o.refusal) && o.planAllowed);
+      if (wait) {
+        await clear(); await e3((id) => MK.openSheet('holding', id), wait.h.id); await pause(450);
+        await tapEl(`#sheet-body [data-act=plan-build][data-line="${wait.o.line}"]`);
+        const stay = await at(); await openTab('realm', 'works');
+        const pl = await e3(() => { const l = document.querySelector('#sheet-body .mplan'); return l ? { head: l.closest('.sec').querySelector('h3').innerText.replace(/\s+/g, ' '), rows: [...l.querySelectorAll('li')].map((x) => x.innerText) } : null; });
+        await e3(() => { const l = document.querySelector('#sheet-body .mplan'); if (l) l.scrollIntoView({ block: 'center' }); }); await mshot('menu-works-plan'); await lint('план');
+        await tapEl('#sheet-body .mplan [data-act=unplan-build]');
+        ok('W4', /^holding/.test(stay) && pl && /1/.test(pl.head) && /3/.test(pl.head) && pl.rows.length === 1 && pl.rows[0].includes(wait.h.nameRu) && (await query('realm_works')).plan.length === 0, [wait.o.refusal, pl]);
+      } else skip('W4', 'нет линии с «мало денег» или «очередь полна», годной в план');
+
+      // ── Месяц прошёл: счета сходятся ──
+      await runUntil(null, '0867-02-03');
+      const T2 = await query('treasury'), V2 = await query('vassals');
+      const paid = V2.vassals.reduce((s, v) => s + v.paid, 0), inc = T2.income.reduce((s, x) => s + x.value, 0);
+      ok('V2', T2.preview === false && near(paid, line(T2, /^вассалы/i), V2.vassals.length) && Math.abs(inc - T2.gross) <= 0.0101 + 0.005 * T2.income.length, [T2.date, paid, inc, T2.gross, T2.income]);
+
+      // ── Замысел на полпути; чужие войны; стройка встала ──
+      const due = await runUntil(() => !!document.querySelector('.toast[data-act=court-due]'), '0867-12-01', 2);
+      if (due && await has('.toast[data-act=court-due]')) {
+        await p.waitForFunction(() => { const b = document.querySelector('#badge-court'); return b && !b.hidden && Number(b.textContent) >= 1; }, null, { timeout: 4000 }).catch(() => {});
+        const n0 = await e3(() => Number(document.querySelector('#badge-court').textContent)), wait0 = await e3(() => MK.st.pending || 0);
+        await tapEl('.toast[data-act=court-due]'); await pause(500);
+        const seen = await has('#court-due'); await mshot('menu-schemes-due'); await lint('решить сейчас');
+        await tapEl('#court-due .rp-scheme__choices .mk-btn:not([disabled])'); await pause(600);
+        const q = await query('rp.intrigue'), n1 = await e3(() => (document.querySelector('#badge-court').hidden ? 0 : Number(document.querySelector('#badge-court').textContent) || 0));
+        ok('I6', seen && n0 >= 1 && q.due.length === 0 && n1 === n0 - 1 && n0 - wait0 === 1, { seen, n0, n1, wait0, due: q.due.length });
+      } else skip('I6', 'замысел не дошёл до половины к декабрю 867');
+      // казна пустеет: пиры и дары тратят остаток, три стройки берут больше дохода
+      if ((await query('realm_works')).queue.active > 0) {
+        const rich = async () => Number((await query('treasury_sheet')).gold);
+        const court = (await query('rp.scheme_targets', { scheme: 'sch.sway' })).groups.flatMap((g) => g.rows);
+        for (let i = 0; i < court.length && await rich() > 10; i++) await e3(([id, arg]) => MK.host.submit({ kind: 'interact', action: 'gift', target: id, arg, hook: null }).then(() => MK.host.advance(1)), [court[i].id, (await rich()) >= 50 ? 50 : (await rich()) >= 25 ? 25 : 10]);
+        const stood = await runUntil(async () => (await MK.host.query('realm_works', {})).projects.some((x) => x.stall && !['none', 'waiting', ''].includes(String(x.stall).toLowerCase())), '0868-03-01', 5);
+        if (stood) {
+          await e3(() => MK.applyState(MK.st)); await pause(700);
+          const bd = await e3(() => { const b = document.querySelector('#badge-realm'); return b.hidden ? 0 : Number(b.textContent); });
+          await tapEl('[data-act=belt][data-sheet=realm]'); await pause(300);
+          const tb = await text('#sheet .tab[data-tab=works] .mbadge');
+          await openTab('realm', 'works'); await mshot('menu-works-stalled'); await lint('стоит');
+          ok('W8', bd >= 1 && Number(tb) >= 1 && /Стоит:/.test(await text('#sheet-body')), [bd, tb]);
+        } else skip('W8', 'ни одна стройка не встала до марта 868');
+      } else skip('W8', 'к этому дню не строится ничего');
+      const other = (await query('diplomacy')).otherWars;
+      if (!other.length) await runUntil(async () => (await MK.host.query('diplomacy', {})).otherWars.length > 0, '0869-01-01', 5);
+      const wars = (await query('diplomacy')).otherWars;
+      if (wars.length) {
+        await openTab('court', 'diplomacy');
+        const shown = await e3(() => document.querySelectorAll('#sheet-body .cother').length);
+        ok('D6_wars', shown === wars.length && wars.every((w) => w.ours === false), [shown, wars]); await lint('чужие войны');
+        await e3(() => { const w = document.querySelector('#sheet-body .cother'); if (w) w.scrollIntoView({ block: 'center' }); }); await mshot('menu-diplomacy-others');
+      } else skip('D6_wars', 'до 869 г. чужих войн не случилось');
+
+      // ── «Вся держава» и подсказки переживают перезагрузку ──
+      await openTab('realm', 'works');
+      await e3(() => { MK.__sent = []; });
+      await tapEl('#sheet-body [data-act=auto-realm]'); await pause(400);
+      const auto = await e3(() => MK.__sent.find((c) => c.kind === 'set_build_automation'));
+      await e3(() => MK.autosave(true)); await clear();
+      await p.reload(); await p.waitForSelector('#btn-continue:not([hidden])', { timeout: 180000 }); await p.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 }); await p.tap('#btn-continue'); await ready();
+      const again = [];
+      for (const [sheet, tab] of MENUS) { await openTab(sheet, tab); if (await has('.mhint')) again.push(tab); if (tab === 'works') ok('W5', auto && auto.county === null && auto.on === true && (await query('realm_works')).autoBuild.realm === true && await has('#sheet-body [data-act=auto-realm][data-on="0"]'), auto); }
+      ok('G5', hints.length === 5 && again.length === 0, [hints, again]);
+      await c3.close();
+    };
+
+    const parts = await Promise.allSettled([orders(), looks(), spyless()]);
+    parts.forEach((r, n) => { if (r.status === 'rejected') { act('menu_block_' + ['orders', 'looks', 'spyless'][n], false); log('блок меню оборвался:', r.reason && (r.reason.stack || r.reason.message)); } });
+    ok('G1', !G.mute.length, G.mute); ok('G3', !G.latin.length, G.latin); ok('G4', !G.wide.length, G.wide); ok('touch44', !G.low.length, G.low);
+    log('меню державы и двора:', Object.keys(results.actions).filter((k) => k.startsWith('menu_') && results.actions[k]).length, 'да, пропущено', Object.keys(results.skipped).length, 'за', Math.round((Date.now() - t0) / 1000), 'с');
+  }
+
+  // --war-only: только стенд Ратного стола; --menus-only: только меню державы и двора (быстрые проверки экранов)
+  if (process.argv.includes('--war-only') || process.argv.includes('--menus-only')) {
+    if (process.argv.includes('--war-only')) await warFixturePass(); else await menusPass();
     fs.writeFileSync(path.join(SHOTS, 'check-result.json'), JSON.stringify(results, null, 2));
     await browser.close(); srv.close();
     const bad = Object.entries(results.actions).filter(([, v]) => !v).map(([k]) => k);
@@ -435,6 +782,9 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await ev(() => MK.map.fit(MK.st.map.counties.filter((c) => c.mine).map((c) => c.id)));
   await page.waitForTimeout(1500);
   await shot('s1-map-vassal-shade');
+
+  // ── Меню державы и двора (20 §8.5): блок после S6, своя партия ────────────
+  await menusPass();
 
   // ── 4. Сваха (S15): женить наследника ────────────────────────────────────
   await ev(() => MK.openSheet('matchmaker', ''));

@@ -68,9 +68,9 @@ const opHtml = (x, why = true) => (x && x.op != null
 const ageRu = (f) => (f.alive ? yrs(f.age) : f.age > 0 && f.age < 120 ? '† в ' + yrs(f.age) : '†');
 
 export const AUTO_KINDS = [
-  ['АП1', 'event', 'Весть ждёт решения', true], ['АП2', 'war_declared', 'Нам объявили войну'], ['АП3', null, 'Крамола (пока не моделируется)'],
+  ['АП1', 'event', 'Весть ждёт решения', true], ['АП2', 'war_declared', 'Нам объявили войну'],
   ['АП4', 'death', 'Смерть в семье и правителя'], ['АП5', 'battle_start', 'Начало битвы: карты'], ['АП6', 'battle', 'Итог битвы'],
-  ['АП7', null, 'Замысел раскрыт (пока не моделируется)'], ['АП8', 'offer', 'Свиток: предложение мира'], ['АП8', 'peace', 'Мир заключён'],
+  ['АП8', 'offer', 'Свиток: предложение мира'], ['АП8', 'peace', 'Мир заключён'],
   ['АП9', 'siege_fork', 'Развилка осады'], ['АП10', 'built', 'Стройка завершена'], ['АП11', 'birth', 'Рождение'], ['АП12', 'supply_red', 'Голод в войске'],
   ['АП13', 'raid_rumor', 'Слух о набеге'], ['АП13', 'enemy_near', 'Враг у границы'], ['АП13', 'raid', 'Набег на наши земли'],
   ['АП14', 'ap14', 'Новый совет'], ['—', 'year', 'Итог года'], ['—', 'mustered', 'Войско собрано'], ['—', 'occupied', 'Осада и потеря графства'], ['—', 'command', 'Приказ не исполнен'],
@@ -370,14 +370,14 @@ export const SHEETS = {
       const ruNow = { pause: 'Остановить время', toast: 'Только сообщить', off: 'Молчать' };
       return `<button class="seg__b is-on seg__b--${esc(cur)}" data-act="auto" data-k="${k}" data-m="${next}"${locked ? ' disabled' : ''} aria-label="${esc(ruNow[cur] || cur)}: сменить">${esc(ruNow[cur] || cur)}<small>${locked ? 'всегда' : 'сменить'}</small></button>`;
     };
-    // игроку — без служебных номеров АП и без строк «пока не моделируется»
+    // игроку — без служебных номеров АП
     const resume = S.ui.resume === 'stop' ? 'stop' : 'go';
     const resumeBtn = `<button class="seg__b is-on seg__b--${resume === 'go' ? 'toast' : 'pause'}" data-act="auto" data-k="resume" data-m="${resume === 'go' ? 'stop' : 'go'}">${resume === 'go' ? 'Идёт дальше' : 'Стоит, пока не пустите'}<small>сменить</small></button>`;
     let body = section('Как играть', btn('Как играть — показать за минуту', 'tutorial', {}, 'primary', 'кто вы, что делать, где что на экране'));
     // «Сохранения» — первым в «Ещё»: три слота и автосохранение (js/saves.js)
     body += section('Сохранения', btn('Сохранения…', 'saves', {}, 'primary', 'три слота: сохранить сюда, загрузить, стереть; там же автосохранение'));
     body += indexSection();
-    body += section('Когда останавливать время', '<table class="tbl tbl--set">' + `<tr><td><b>После окна автопаузы время</b><br><small class="muted">если часы шли, когда пришла весть</small></td><td>${resumeBtn}</td></tr>` + AUTO_KINDS.filter(([, k]) => k).map(([, k, n, locked]) => `<tr><td>${esc(n)}</td><td>${seg(k, locked)}</td></tr>`).join('') + '</table><p class="note">Весть, которая ждёт решения, и смерть правителя всегда останавливают время: без вашего решения оно не идёт.</p>');
+    body += section('Когда останавливать время', '<table class="tbl tbl--set">' + `<tr><td><b>После окна автопаузы время</b><br><small class="muted">если часы шли, когда пришла весть</small></td><td>${resumeBtn}</td></tr>` + AUTO_KINDS.map(([, k, n, locked]) => `<tr><td>${esc(n)}</td><td>${seg(k, locked)}</td></tr>`).join('') + '</table><p class="note">Весть, которая ждёт решения, и смерть правителя всегда останавливают время: без вашего решения оно не идёт.</p>');
     body += section('Партия', `<p class="note">Уэссекс, 867 · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Игра сама сохраняется: на каждой паузе, после каждого приказа и раз в полминуты, пока идёт время.</p>`
       + btn('Новая игра', 'new-game', {}, 'danger')
       + `<details class="why"><summary>Для разработчика</summary><p class="note">Зерно ${esc(S.opts && S.opts.seed)} · хеш мира ${esc(S.st.hash)}</p></details>`);

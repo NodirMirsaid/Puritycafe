@@ -87,21 +87,21 @@ async function lint(P, name, root) {
     // ── 1. Образцы: все разделы ──
     let P = await boot(browser, url, '?nosw&menufix=1');
     await P.page.waitForFunction(() => MK.cache && MK.cache['rp.intrigue'] && MK.cache.diplomacy, null, { timeout: 10000 }).catch(() => {});
-    check('значок «Двор» = сумма дел', (await P.text('#badge-court')).trim() === String(fix['rp.intrigue'].badge.count + fix.diplomacy.badge.count + await P.ev(() => MK.st.pending || 0)));
+    check('значок «Двор» = сумма дел', (await P.text('#badge-court')).trim() === String(fix.query['rp.intrigue'].badge.count + fix.query.diplomacy.badge.count + await P.ev(() => MK.st.pending || 0)));
     await P.tap('[data-act=belt][data-sheet=court]');
     check('«Двор» открывает «Я» по умолчанию', await P.has('[data-screen=S9R] .court-tabs .is-on[data-tab=me]'));
     await P.shot('menu-me');
     await lint(P, 'Я: полоса', '[data-screen=S9R] .court-tabs');
     await P.tap('[data-screen=S9R] .court-tab[data-tab=diplomacy]');
-    check('D1: «Дипломатия» за два касания, все государи на месте', await P.ev(() => document.querySelectorAll('#sheet-body .crow[data-act=court-person]').length) === fix.diplomacy.rulers.length);
-    check('G5: подсказка при первом входе', await P.has('.chint[data-hint=diplomacy]'));
+    check('D1: «Дипломатия» за два касания, все государи на месте', await P.ev(() => document.querySelectorAll('#sheet-body .crow[data-act=court-person]').length) === fix.query.diplomacy.rulers.length);
+    check('G5: подсказка при первом входе', await P.has('.mhint[data-hint=diplomacy]'));
     await P.shot('menu-diplomacy');
-    await P.tap('[data-act=court-hint]');
-    await P.tap('.cfar summary');
+    await P.tap('[data-act=hint-ok]');
+    await P.tap('[data-fold="diplomacy:far"] summary');
     await lint(P, 'Дипломатия', '#sheet');
-    check('D6: чужих войн столько, сколько в ответе', await P.ev(() => document.querySelectorAll('.cother').length) === fix.diplomacy.otherWars.length);
-    check('точка гаснет, когда вкладку открыли', !(await P.has('.court-tab[data-tab=diplomacy] .court-tab__dot')));
-    const near = fix.diplomacy.rulers.find((r) => r.group === 'neighbour' && !r.alliance);
+    check('D6: чужих войн столько, сколько в ответе', await P.ev(() => document.querySelectorAll('.cother').length) === fix.query.diplomacy.otherWars.length);
+    check('точка гаснет, когда вкладку открыли', !(await P.has('.court-tab[data-tab=diplomacy] .mbadge--dot')));
+    const near = fix.query.diplomacy.rulers.find((r) => r.group === 'neighbour' && !r.alliance);
     await P.tap(`.crow[data-id="${near.id}"]`);
     check('D3: «Предложить союз» видна, отказ — с причиной', await P.ev(() => { const b = __q('[data-screen=S9R] [data-act=ally]'); return !!b && (!b.disabled || /[а-яё]/i.test(b.querySelector('.mk-btn__reason').textContent)); }));
     await P.shot('menu-ruler');
@@ -113,7 +113,7 @@ async function lint(P, name, root) {
     check('D5: «Как напасть?» открывает его графство', await P.ev((c) => MK.sheet && MK.sheet.kind === 'county' && MK.sheet.tab === 'war' && MK.sheet.target === c, near.casusBelli.county));
     await P.clear();
     // союз с тем, кто согласен: окно → «Да» → приказ идёт живому хосту
-    const yes = fix.diplomacy.rulers.find((r) => r.allianceCheck.ok);
+    const yes = fix.query.diplomacy.rulers.find((r) => r.allianceCheck.ok);
     await P.ev((id) => MK.rp.openCharacter(id), yes.id); await P.page.waitForTimeout(700);
     await P.tap('[data-screen=S9R] [data-act=ally]');
     check('D4: окно союза: цена, что изменится, когда', /Без платы|без платы/.test(await P.text('[data-screen=court-ask]')) && /Когда/i.test(await P.text('[data-screen=court-ask]')));
@@ -131,7 +131,7 @@ async function lint(P, name, root) {
     await P.ev(() => MK.ACT['rp-schemes']()); await P.page.waitForTimeout(700);
     check('I1: действие «Замыслы» открывает вкладку', await P.has('#sheet:not([hidden]) .court-tab.is-on[data-tab=schemes]'));
     await P.shot('menu-schemes');
-    await P.tap('[data-act=court-hint]');
+    await P.tap('[data-act=hint-ok]');
     await lint(P, 'Замыслы', '#sheet');
     check('I7: «над вами» нарисовано', /Над вами/.test(await P.text('#sheet-body')) && /Услуга над вами/.test(await P.text('#sheet-body')));
     check('I6: «Решить сейчас» первым разделом', await P.ev(() => { const s = [...document.querySelectorAll('#sheet-body .rp-sec')]; return s[0] && s[0].id === 'court-due' && /Решить сейчас \(2\)/i.test(s[0].innerText); }));
@@ -163,12 +163,12 @@ async function lint(P, name, root) {
     check('I6: тост на полпути ведёт к «Решить сейчас»', await P.ev(() => { const d = __q('#court-due'); if (!d) return false; const b = d.getBoundingClientRect(), s = document.querySelector('#sheet-body').getBoundingClientRect(); return b.top < s.bottom - 60 && b.top > s.top - 60; }));
     await P.tap('#court-due .rp-scheme__choices .mk-btn--gilded');
     await P.tap('#court-due .rp-secret__c');
-    check('I6: после решений дел нет', !(await P.has('#court-due')) && !(await P.has('.court-tab[data-tab=schemes] .court-tab__n')));
+    check('I6: после решений дел нет', !(await P.has('#court-due')) && !(await P.has('.court-tab[data-tab=schemes] .mbadge')));
     // память вкладки и Витан
     await P.clear();
     await P.tap('[data-act=belt][data-sheet=court]');
     check('«Двор» помнит последнюю вкладку', await P.has('.court-tab.is-on[data-tab=schemes]'));
-    check('G5: подсказка не возвращается', !(await P.has('.chint')));
+    check('G5: подсказка не возвращается', !(await P.has('.mhint')));
     await P.tap('[data-act=court-witan][data-seat=Spymaster]');
     check('IA4: в Витане место «Соглядатай»', /Соглядатай/.test(await P.text('#court-seat-Spymaster')) && !/Дозорный/.test(await P.text('#sheet-body')));
     check('Законы внизу Витана', /Закон наследования/i.test(await P.text('#court-laws')));
@@ -178,7 +178,7 @@ async function lint(P, name, root) {
 
     // ── 2. Образцы: пусто, место Соглядатая пусто, идёт война; недобрый замысел свободен ──
     P = await boot(browser, url, '?nosw&menufix=1', (f) => {
-      const d = f.diplomacy, q = f['rp.intrigue'];
+      const d = f.query.diplomacy, q = f.query['rp.intrigue'];
       d.envoy = null; d.summary = { wars: 1, allies: 0, truces: 0 }; d.otherWars = []; d.ourWars = [{ id: 7, nameRu: 'Война с Йорком', enemyRu: 'Ивар', scorePct: -12 }];
       d.rulers.forEach((r) => { if (r.group === 'ally') { r.group = 'neighbour'; r.alliance = null; r.allianceCheck = { ok: true, reasonRu: null }; } if (r.group === 'foe') { r.atWarWithUs = true; r.warId = 7; r.truceUntil = null; } });
       q.spymaster = null; q.due = []; q.mine = []; q.against = []; q.court = []; q.secrets = []; q.hooks = []; q.hooksOverMe = []; q.slots.hostile.used = 0; q.badge = { count: 0, dot: false };
@@ -224,7 +224,7 @@ async function lint(P, name, root) {
     for (const [tab, view] of [['diplomacy', 'diplomacy'], ['schemes', 'rp.intrigue']]) {
       const known = await P.ev((v) => MK.host.query(v, {}).then((r) => !r.error, () => false), view);
       await P.ev((t) => MK.ACT.open({ sheet: 'court', tab: t }), tab); await P.page.waitForTimeout(700);
-      const lines = await P.ev(() => document.querySelectorAll('#sheet-body .cerr').length);
+      const lines = await P.ev(() => document.querySelectorAll('#sheet-body .mnote[role=status]').length);
       check(`живой хост, ${tab}: ${known ? 'данные' : 'одна честная строка'}`, lines === (known ? 0 : 1), known ? '' : 'вид ' + view + ' сборке ещё не известен');
       if (!known) R.notes.push(view + ': хост этот вид ещё не знает');
       await P.shot('live-' + tab);

@@ -6,25 +6,14 @@
 .court-tab { position: relative; flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 46px; padding: 8px 3px; white-space: nowrap; }
 .court-tab .mk-i { width: 15px; height: 15px; opacity: .8; }
 .court-tab.is-on { font-weight: 700; }
-.court-tab__n { min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--accent-primary); color: var(--on-primary); font: 700 11px/17px var(--font-ui); text-align: center; }
-.court-tab__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pigment-gold-shadow); box-shadow: 0 0 0 2px var(--bg-sheet), 0 0 0 3px var(--pigment-gold-shadow); margin-left: 2px; }
+.court-tab .mbadge { right: 0; }
+.court-tab .mbadge--dot { right: 4px; }
 
 /* ── Общее ── */
-.chint { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px 10px; border-radius: 3px; background: rgba(59, 82, 119, .09); box-shadow: inset 3px 0 0 var(--pigment-woad); }
-.chint p { margin: 0; font: 400 13px/18px var(--font-ui); }
-.sheet .chint .mk-btn { flex: none; min-width: 0; margin: 0; padding-left: 12px; padding-right: 12px; }
-.cerr { display: flex; gap: 8px; align-items: flex-start; padding: 10px 0; }
-.cerr .mk-i { flex: none; margin-top: 1px; color: var(--pigment-woad); }
-.csum { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; padding: 8px 10px; border-radius: 3px; background: rgba(138, 98, 32, .1); font: 500 13.5px/20px var(--font-ui); }
-.csum b { font: 700 16px/20px var(--font-display); color: var(--rubric); }
 .cline { color: var(--ink); }
-.cline .lnk { margin-left: 6px; }
 .cgloss { font-style: italic; margin: 2px 0; }
 .sheet[data-kind="court"] select { width: 100%; }
 
-.cface { flex: none; display: grid; place-items: center; width: 44px; height: 52px; border-radius: 4px; overflow: hidden; background: var(--bg-sheet-alt); box-shadow: 0 0 0 1px var(--pigment-gold-shadow); }
-.cface svg { width: 100%; height: 100%; display: block; }
-.cface b { font: 700 20px/1 var(--font-display); color: var(--ink-muted); }
 .cface--war { color: var(--rubric); background: none; }
 
 /* ── Строка-карточка: вся площадь — касание ── */
@@ -45,12 +34,6 @@
 .crow--ally { box-shadow: inset 3px 0 0 var(--pigment-verdigris), inset 0 0 0 1px rgba(138, 98, 32, .38); }
 .crow--foe, .crow--war { box-shadow: inset 3px 0 0 var(--rubric), inset 0 0 0 1px rgba(138, 98, 32, .38); }
 .crow.is-off { opacity: .7; cursor: default; }
-.cfar { margin-top: 12px; }
-.cfar > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; }
-.cfar > summary::-webkit-details-marker { display: none; }
-.cfar > summary .sec__title { margin: 0; }
-.cfar > summary::after { content: "▸"; margin-left: 8px; color: var(--rubric); }
-.cfar[open] > summary::after { content: "▾"; }
 .cother { padding: 8px 10px; margin-bottom: 6px; border-radius: 3px; background: rgba(110, 90, 68, .1); box-shadow: inset 0 0 0 1px rgba(110, 90, 68, .4); }
 .cother p { display: flex; gap: 8px; margin: 0; font: 400 14px/19px var(--font-narrative); }
 .cother p .mk-i { flex: none; margin-top: 2px; color: #6E5A44; }
@@ -118,3 +101,7 @@ body:has(#rp-root.is-open) .toasts { z-index: 80; }
 .rp-head__close { width: 44px; height: 44px; }
 .cschemes .rp-note .rp-link { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; font-style: normal; }
 .cschemes .rp-note { flex-wrap: wrap; align-items: center; }
+
+/* Ноль в книжных цифрах похож на букву «о»: где число решает — ровные цифры */
+.rp-conf__out, .rp-conf__reasons, .ctreaty__l, .win__text { font-variant-numeric: lining-nums; }
+.ctreaty .note .lnk { display: flex; align-items: center; min-height: 44px; }

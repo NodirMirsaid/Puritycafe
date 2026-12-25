@@ -32,8 +32,8 @@ const ALERT_ICON = { red: 'warning', orange: 'war', yellow: 'hourglass', purple:
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const num = (n) => (n == null || n === '' ? '—' : Math.round(Number(n)).toLocaleString('ru-RU'));
-export const dec = (n, d = 1) => (n == null || n === '' ? '—' : Number(n).toLocaleString('ru-RU', { maximumFractionDigits: d }));
+export const num = (n) => (n == null || n === '' ? '—' : Math.round(Number(n)).toLocaleString('ru-RU').replace('-', '−'));
+export const dec = (n, d = 1) => (n == null || n === '' ? '—' : Number(n).toLocaleString('ru-RU', { maximumFractionDigits: d }).replace('-', '−'));
 export const signed = (n) => (n == null || !Number.isFinite(Number(n)) ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(Number(n)).toLocaleString('ru-RU', { maximumFractionDigits: 1 }));
 
 export const S = {
@@ -328,9 +328,9 @@ function applyState(st) {
   // Ролевые тосты: «X запомнит это», вехи Зарока, Поводы. Вести двора приходят обычным окном «event» (АП1) и
   // открываются как окно разговора S13R, поэтому rpEvents здесь не дублируются.
   if (S.rp) {
-    for (const t of st.rpToasts || []) toast(t.textRu, t.kind === 'refused' ? 'bad' : t.kind === 'memory' || t.kind === 'occasion' ? 'info' : 'good',
+    for (const t of st.rpToasts || []) toast(t.textRu, t.kind === 'refused' || /^(Замысел не удался|Сговор против вас)/.test(t.textRu) ? 'bad' : t.kind === 'memory' || t.kind === 'occasion' ? 'info' : 'good',
       // замысел на полпути ждёт решения: тост ведёт к «Решить сейчас», а не на лист цели (20 §1.5)
-      t.kind === 'scheme' && /половине пути/.test(t.textRu) ? { due: true } : t.person ? { person: t.person } : null);
+      t.kind === 'scheme' && /половине пути/.test(t.textRu) ? { due: true } : t.person ? { person: t.person } : null, t.kind === 'scheme' && /половине пути/.test(t.textRu) ? { keep: true } : {}); // ждёт решения — итоги приказов её не вытесняют
     if ((st.rpToasts || []).length || (st.events || []).length) refreshRpHud(false);
   }
   if (st.paused && (held || S.winOpen || S.windows.length || !(st.events || []).some((e) => e.mode === 'pause'))) setRunning(false);

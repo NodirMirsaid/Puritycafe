@@ -206,12 +206,17 @@ namespace MK.Play
             string culture = r.Culture >= 1 && r.Culture <= MK.Content.Validation.ReferenceData.Cultures.Count ? MK.Content.Validation.ReferenceData.Cultures[r.Culture - 1] : string.Empty;
             bool english = culture == "anglo_saxon" || culture == "anglo_danish";
 
-            // The ealdorman of a shire (ASC s.a. 860) becomes an earl under Cnut (from 1016).
+            // The ealdorman of a shire (ASC s.a. 860) becomes an earl under Cnut (from 1016). He is a king's man:
+            // whoever holds land with no king over him is «правитель».
+            bool sworn = WarQueries.TopLiege(w, holder) != holder;
             string rank = tier >= TitleTier.Kingdom ? (female ? "королева" : "король")
                 : female ? "госпожа"
-                : english ? (w.Date.Year < 1016 ? "элдормен" : "эрл")
+                : english && sworn ? (w.Date.Year < 1016 ? "элдормен" : "эрл")
                 : "правитель";
-            string land = LandName(TitleName(title));
+            // A Welsh king is named by his kingdom, «Гвент», and not by the later county in brackets.
+            string name = TitleName(title);
+            int cut = name.IndexOf(" (", StringComparison.Ordinal);
+            string land = culture == "welsh" && cut > 0 ? name.Substring(0, cut) : LandName(name);
             string? of = Genitive(land);
             return of != null ? rank + " " + of : rank + " · " + land;
         }
@@ -228,6 +233,18 @@ namespace MK.Play
         // Only the forms that are safe to build; null for the rest, and the caller names the land in the nominative.
         private static string? Genitive(string land)
         {
+            // «Восточная Англия» → «Восточной Англии», «Восточный Мит» → «Восточного Мита».
+            int gap = land.IndexOf(' ');
+            if (gap > 2 && land.IndexOf(' ', gap + 1) < 0)
+            {
+                string adj = land.Substring(0, gap), stem = adj.Substring(0, adj.Length - 2);
+                string? noun = Genitive(land.Substring(gap + 1));
+                return noun == null ? null
+                    : adj.EndsWith("ная", StringComparison.Ordinal) ? stem + "ой " + noun
+                    : adj.EndsWith("ный", StringComparison.Ordinal) ? stem + "ого " + noun
+                    : null;
+            }
+
             if (land.Length < 3 || land.IndexOf(' ') >= 0 || land.IndexOf('-') >= 0 || land.IndexOf(',') >= 0)
             {
                 return null;

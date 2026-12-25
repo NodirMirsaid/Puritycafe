@@ -109,7 +109,10 @@ export function openConfirm(rp, { a, f, c, me, target }) {
     h('input', { type: 'checkbox', disabled: !f.hook.available, onchange: (e) => { useHook = e.target.checked; } }),
     icon('lock', 'mk-i--16'), h('span', {}, f.hook.available ? 'Пустить в ход Услугу (+50)' : f.hook.textRu)) : null;
   const verb = VERB[a.action] || a.labelRu;
-  const go = h('button', { class: `mk-btn ${f.verdict === 'no' ? 'mk-btn--secondary' : 'mk-btn--primary'} mk-btn--block`, type: 'button' }, f.verdict === 'no' ? verb + ' всё равно' : verb);
+  // правило не пускает (не «откажет», а «нельзя») — кнопка погашена с той же причиной; у дара сумму ещё можно сменить
+  const no = f.blocked && !a.needsArg ? f.blockedRu || f.verdictRu || 'сейчас нельзя' : '';
+  const go = h('button', { class: `mk-btn ${f.verdict === 'no' ? 'mk-btn--secondary' : 'mk-btn--primary'} mk-btn--block`, type: 'button', disabled: !!no },
+    no ? [h('span', {}, verb), h('span', { class: 'mk-btn__reason' }, no)] : f.verdict === 'no' ? verb + ' всё равно' : verb);
   go.addEventListener('click', async () => {
     const r = a.action.startsWith('sch.') ? await api.submit({ kind: 'start_scheme', scheme: a.action, target, third: null })
       : await api.submit({ kind: 'interact', action: a.action, target, arg, hook: useHook ? target : null });

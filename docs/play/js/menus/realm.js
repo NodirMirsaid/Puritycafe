@@ -100,7 +100,8 @@ function projectRow(p) {
   const bad = isStalled(p.stall);
   const when = bad ? `<b class="bad">Стоит: ${esc(p.stallRu || stallRu(p.stall))}</b>`
     : p.done ? 'готово ' + esc(p.readyOnRu || dateRu(p.readyOn)) : `заказано · работы с ${esc(firstWorkDay(S.st.date))}, готово ${esc(p.readyOnRu || dateRu(p.readyOn))}`;
-  return mrow({ title: p.nameRu, tag: where(p.holdingRu, p.countyRu), tone: bad ? 'bad' : '', act: 'open', data: { sheet: 'holding', target: p.holding }, id: p.id,
+  return mrow({ title: p.nameRu, tag: where(p.holdingRu, p.countyRu), tone: bad ? 'bad' : '', act: 'open', id: p.id,
+    data: p.holding ? { sheet: 'holding', target: p.holding } : { sheet: 'county', target: p.county, tab: 'hold' }, // у закладки владения ещё нет
     lead: `<i class="mk-i mk-i--${bad ? 'warning' : 'hourglass'}"></i>`,
     lines: [`<span class="mprog">${bar(100 * p.done / (p.total || 1), `сделано ${p.done} из ${p.total} месяцев`)}<span>${num(p.done)} из ${num(p.total)} мес.</span></span>`, when, `${gold(p.monthly)} зол./мес · уплачено ${num(p.paid)}`],
     foot: btn(`Остановить, вернём ${num(p.refund)} зол.`, 'cancel-build', { holding: p.holding, line: p.line, name: p.nameRu, refund: num(p.refund), paid: num(p.paid) }, 'danger') });
@@ -120,7 +121,7 @@ function countyWorks(c, q) {
   const run = q.projects.filter((p) => p.county === c.county).length, opts = c.holdings.reduce((s, h) => s + (h.optionsAllowed || 0), 0);
   const auto = (q.autoBuild.counties || []).find((x) => x.county === c.county);
   const inner = c.holdings.map((h) => `<button type="button" class="mhold" data-act="open" data-sheet="holding" data-target="${esc(h.id)}"><span class="mhold__b"><b>${esc(h.nameRu)}</b><small>${esc(h.kindRu || KIND_RU[String(h.kind).toLowerCase()] || '')}${h.optionsAllowed ? ' · можно строить: ' + num(h.optionsAllowed) : ''}</small></span>${slotsHtml(h.slots)}<i aria-hidden="true">›</i></button>`).join('')
-    + (c.freeSites || []).map((f) => `<div class="opt"><div><div class="opt__name">＋ ${esc(f.nameRu)}</div><div class="opt__sub">новое владение: ${esc(KIND_RU[String(f.type).toLowerCase()] || '')} · ${num(f.price)} зол.</div></div>${btn('Основать', 'found-place', { county: c.county, place: f.place, type: f.type, name: f.nameRu }, '', f.allowed ? '' : f.reasonRu || 'Сейчас нельзя', !f.allowed)}</div>`).join('')
+    + (c.freeSites || []).map((f) => `<div class="opt"><div><div class="opt__name">＋ ${esc(f.nameRu)}</div><div class="opt__sub">новое владение: ${esc(KIND_RU[String(f.type).toLowerCase()] || '')} · ${num(f.price)} зол.</div></div>${btn('Основать', 'found-place', { county: c.county, site: f.site, place: f.place, type: f.type, name: f.nameRu }, '', f.allowed ? '' : f.reasonRu || 'Сейчас нельзя', !f.allowed)}</div>`).join('')
     + (q.autoBuild.realm ? '<p class="note">Управляющий строит сам по всей державе.</p>' : toggle(auto && auto.on, 'autobuild', { county: c.county }, 'Управляющий строит сам', 'только в этом графстве'));
   return fold('works:' + c.county, `<span class="mfold__t"><b>${esc(shortName(c.nameRu))}${c.capital ? ' ★' : ''}</b><small>${c.capital ? 'столица · ' : ''}${count(c.holdings.length, 'владение', 'владения', 'владений')}${run ? ' · строится ' + run : ''}${opts ? ' · можно: ' + opts : ''}</small></span>`, inner, { data: { county: c.county } });
 }
@@ -146,7 +147,7 @@ async function worksTab(out) {
 const devLine = (c) => `Обжитость ${num(c.dev)} из ${num(c.devLimit)}${c.devPerYear ? ` <span class="nw ${c.devPerYear > 0 ? 'good' : 'bad'}">${c.devPerYear > 0 ? '↑' : '↓'} ${Math.abs(c.devPerYear).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} в год</span>` : ''}`;
 function countyRow(c, share) {
   const own = c.tenure === 'direct';
-  const works = [nw('власть ' + pct(c.control)), count(c.holdings, 'владение', 'владения', 'владений'), c.building ? count(c.building, 'стройка', 'стройки', 'строек') : '', own && c.freeSites ? 'свободных мест: ' + num(c.freeSites) : ''].filter(Boolean).join(' · ');
+  const works = [nw('власть ' + pct(c.control)), count(c.holdings, 'владение', 'владения', 'владений'), c.building ? count(c.building, 'стройка', 'стройки', 'строек') : '', own && c.freeSites ? nw('свободных мест: ' + num(c.freeSites)) : ''].filter(Boolean).join(' · ');
   return mrow({ title: shortName(c.nameRu) + (c.capital ? ' ★' : ''), tag: c.capital ? 'столица' : '', id: c.id, act: 'open', data: { sheet: 'county', target: c.id, tab: 'hold' },
     lines: [own ? `вам <b class="good">${goldS(c.take)}</b> зол./мес` : `сбор ${gold(c.raw)} зол./мес → вам <b class="good">${gold(c.take)}</b> · ${pct(share)}`, devLine(c), works + (c.treasurerHere ? ' · ' + nw('обустраивает Казначей') : '')] });
 }
@@ -275,13 +276,7 @@ export const REALM_ACT = {
   async 'auto-realm'(d) { await submit({ kind: 'set_build_automation', county: null, on: d.on === '1' }, d.on === '1' ? 'Управляющий строит сам по всей державе' : 'Стройки — по вашему слову'); await refreshSheet(); },
   async 'plan-build'(d) { await submit({ kind: 'plan_construction', holding: d.holding, line: Number(d.line), remove: false }, `В плане: ${d.name || 'стройка'}. Начнётся само, когда будут место и деньги.`); await refreshSheet(); },
   async 'unplan-build'(d) { await submit({ kind: 'plan_construction', holding: d.holding, line: Number(d.line), remove: true }, `Убрано из плана: ${d.name || 'стройка'}`); await refreshSheet(); },
-  // окно основания считает прогноз по номеру места; сводка знает место по имени — номер берём из листа графства
-  async 'found-place'(d) {
-    const cs = await S.host.query('county_sheet', { id: d.county });
-    const f = (cs.freeSites || []).find((x) => x.place === d.place);
-    if (f) await openWindow({ kind: 'confirm_found', site: Number(f.site), county: d.county, place: d.place, type: d.type, name: d.name });
-    else await openSheet('county', d.county, 'hold');
-  },
+  async 'found-place'(d) { await openWindow({ kind: 'confirm_found', site: Number(d.site), county: d.county, place: d.place, type: d.type, name: d.name }); },
 };
 /** Совет «сверх предела удела» ведёт к графству, которое даёт меньше всех. */
 export async function weakestCounty() { const d = await Q.domain(); return d.error ? '' : ((d.direct.counties.filter((c) => !c.capital).sort((a, b) => a.take - b.take)[0]) || {}).id || ''; }

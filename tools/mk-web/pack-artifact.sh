@@ -8,7 +8,7 @@ OUT=${1:?out dir}; ENV=${2:?env}; LABEL=${3:-$ENV}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); D="$ROOT/docs"
 rm -rf "$OUT"; mkdir -p "$OUT"
 cp -r "$D/play" "$OUT/play"
-( cd "$OUT/play" && rm -f check.js check-court.js js/menus/fixtures-court.json check-music.js check-pace.js check-rp-integ.js playtest.js js/rp/playtest-rp.js js/rp/check-rp.js js/rp/fixtures.json rp.html map/preview.html map/atlas.html .gitignore )
+( cd "$OUT/play" && rm -f check.js check-court.js js/menus/fixtures-court.json js/menus/fixtures-realm.json check-music.js check-pace.js check-rp-integ.js playtest.js js/rp/playtest-rp.js js/rp/check-rp.js js/rp/fixtures.json rp.html map/preview.html map/atlas.html .gitignore )
 mv "$OUT/play/_framework" "$OUT/play/framework"
 sed -i "s#\.\./_framework/#../framework/#" "$OUT/play/js/worker.js"
 mkdir -p "$OUT/design-system/components/PortraitGen" "$OUT/design-system/assets/Initials/insular" "$OUT/design-system/assets/Initials/wessex"

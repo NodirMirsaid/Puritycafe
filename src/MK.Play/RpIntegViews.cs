@@ -153,12 +153,10 @@ namespace MK.Play
             bool female = (r.Flags & CharacterFlags.Female) != 0;
             if (!r.PrimaryTitle.IsNone && w.Titles.Contains(r.PrimaryTitle))
             {
-                TitleTier tier = w.Titles.Get(r.PrimaryTitle).Tier;
-                string who = (r.Flags & CharacterFlags.Clergy) != 0 ? (female ? "аббатиса" : "епископ")
-                    : tier >= TitleTier.Kingdom ? (female ? "королева" : "король")
-                    : tier == TitleTier.Duchy ? (female ? "госпожа" : "элдормен")
-                    : (female ? "госпожа" : "тэн");
-                return who + " · " + TitleName(r.PrimaryTitle);
+                // One style on every screen (20 §0.6): the same words as in «Вассалы» and «Владения».
+                return (r.Flags & CharacterFlags.Clergy) != 0 ? (female ? "аббатиса" : "епископ") + " · " + TitleName(r.PrimaryTitle)
+                    : c == HostTop() ? "вождь Великого войска"
+                    : TitleRu(c, r.PrimaryTitle);
             }
 
             CharacterId me = Player;
