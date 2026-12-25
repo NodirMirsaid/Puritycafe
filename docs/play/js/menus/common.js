@@ -1,9 +1,9 @@
 // Общее для меню державы и двора (спека 20 §1.6–1.7): карточка-строка, сводная строка, подсказка, разделы, значки
 // и кэш запросов. Экраны — realm.js (Стройки, Владения, Вассалы) и court.js (Дипломатия, Замыслы).
-// Зависит только от S и esc: другие модули отсюда не нужны, чтобы оба меню подключались независимо.
-import { S, esc } from '../app.js';
+import { S, UI_KEY, esc, signed } from '../app.js';
+import { portrait } from '../art.js';
+import { zoneOf } from '../rp/core.js';
 
-const UI_KEY = 'mk.play.ui.v1'; // тот же ключ, что в app.js: S.ui хранится целиком
 const HINT_KEY = 'mk.hints';
 export const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); } catch (e) { /* приватный режим */ } };
 
@@ -19,14 +19,12 @@ export const count = (n, one, few, many) => Math.round(n).toLocaleString('ru-RU'
 
 // ── Запросы: ответ живёт, пока не сменился день и не отдан приказ; последний лежит в S.cache[имя] ──
 export const MENU_FIX = new URLSearchParams(location.search).get('menufix') === '1';
-const fixFiles = MENU_FIX ? [new URL('./fixtures-realm.json', import.meta.url).href] : [];
+// Образцы для вёрстки (?menufix=1): { query: { 'имя' | 'имя:значение': ответ }, forecast: … }. В сборку для игроков не входят.
 let fixLoaded = null;
-/** Свой файл фикстур для ?menufix=1: { query: { имя: ответ }, forecast: { 'имя' | 'имя:значение': ответ } }. */
-export function addFixtures(url) { if (MENU_FIX) { fixFiles.push(url); fixLoaded = null; } }
+export const fixtures = () => (fixLoaded = fixLoaded || Promise.all(['realm', 'court'].map((n) => fetch(new URL(`./fixtures-${n}.json`, import.meta.url)).then((r) => (r.ok ? r.json() : {}), () => ({})))));
 async function fixture(part, name, args) {
-  if (!fixLoaded) fixLoaded = Promise.all(fixFiles.map((u) => fetch(u).then((r) => r.json())));
   const keys = [...Object.values(args || {}).map((v) => name + ':' + v), name];
-  for (const f of await fixLoaded) for (const k of keys) if (f[part] && f[part][k] !== undefined) return JSON.parse(JSON.stringify(f[part][k]));
+  for (const f of await fixtures()) for (const k of keys) if (f[part] && f[part][k] !== undefined) return JSON.parse(JSON.stringify(f[part][k]));
   return undefined;
 }
 const mem = new Map();
@@ -48,6 +46,7 @@ export function menuQuery(name, args = {}) {
 }
 export const menuForecast = (name, args = {}) => ask('forecast', name, args);
 /** Одна честная строка вместо сломанного экрана. what — «о стройках», «о вассалах»… */
+export const NO_ANSWER = 'Сведений нет: игра не ответила. Закройте лист и откройте его снова.';
 export const errorNote = (what) => `<p class="note mnote" role="status">Сведений ${esc(what)} сейчас нет: летописец не ответил. Закройте лист и откройте его снова.</p>`;
 
 // ── Кирпичи экрана (строки HTML; всё, что пришло с хоста, экранирует вызывающий или сам кирпич — см. подписи) ──
@@ -77,6 +76,34 @@ export const linkRow = (label, right, act, data) => `<button type="button" class
 /** Полоса доли 0–100 с подписью: цвет не единственный знак. */
 export const bar = (p, label = '') => { const v = Math.max(0, Math.min(100, Math.round(Number(p) || 0))); return `<span class="mbar" role="img" aria-label="${esc(label || v + ' %')}"><i style="width:${v}%"></i></span>`; };
 
+// ── Расположение: знак, число, слово. Слово — от хоста, зона — тоже, а без неё — по числу ──
+const OP_ARROW = { enemy: 'is-down', cold: 'is-down', neutral: 'is-flat', warm: 'is-up', devoted: 'is-up' };
+export const opBadge = (v, ru, zone) => { const z = OP_ARROW[zone] ? zone : zoneOf(v); return `<span class="rp-op rp-op--${z}"><i class="rp-op__arrow ${OP_ARROW[z]}" aria-hidden="true"></i><b>${signed(v)}</b><span class="rp-op__zone">${esc(ru || '')}</span></span>`; };
+
+// ── Лица: договор отдаёт имя, а портрет рисуют по человеку — берём его из запроса character один раз в год ──
+const people = new Map();
+const faceKey = (id) => String((S.st && S.st.date) || '').slice(0, 4) + '|' + id;
+const faceSvg = (id, px) => { const p = people.get(faceKey(id)); return p ? portrait(p, px) || '' : ''; };
+/** Место под лицо; пока человека не знаем — первая буква имени. Рисует fillFaces, когда строка видна. */
+export const faceHtml = (id, name, px = 48) => `<span class="cface" data-face="${esc(id)}" data-px="${px}" aria-hidden="true">${faceSvg(id, px) || `<b>${esc((name || '?')[0])}</b>`}</span>`;
+const watchers = new WeakMap(); // у листа и у мастера замысла — свои наблюдатели
+export function fillFaces(root) {
+  if (watchers.has(root)) watchers.get(root).disconnect();
+  const w = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { w.unobserve(e.target); fillFace(e.target); } }, { rootMargin: '120px' });
+  watchers.set(root, w);
+  root.querySelectorAll('.cface[data-face]').forEach((el) => { if (!el.querySelector('svg')) w.observe(el); });
+}
+async function fillFace(el) {
+  const id = el.dataset.face, key = faceKey(id);
+  if (!people.has(key)) {
+    const c = await S.host.query('character', { id }).catch(() => null); // нет ответа — останется буква
+    if (people.size > 300) people.clear();
+    people.set(key, c && !c.error && c.id ? c : null);
+  }
+  const svg = faceSvg(id, Number(el.dataset.px) || 48);
+  if (svg) el.innerHTML = svg;
+}
+
 // ── Сортировка: выбор помнит S.ui.sort[меню] ──
 export const sortOf = (menu, def) => ((S.ui.sort || {})[menu]) || def;
 export const sortChips = (menu, def, opts) => `<div class="msort" role="group" aria-label="Порядок"><span>Порядок:</span>${opts.map(([k, ru]) => { const on = sortOf(menu, def) === k; return `<button type="button" class="chip${on ? ' is-on' : ''}" aria-pressed="${on}" data-act="menu-sort" data-menu="${esc(menu)}" data-key="${esc(k)}">${esc(ru)}</button>`; }).join('')}</div>`;
@@ -96,9 +123,10 @@ const BADGES = [];
 const LIVE = new Map(); // вкладка → последний ответ { count, dot }
 /**
  * Значок вкладки: belt — 'realm' | 'court', tab — id вкладки, query — запрос, чьё поле badge читаем (обновляется раз
- * в месяц и при открытии), live(st) — число прямо из состояния, если оно известно без запроса (важнее ответа).
+ * в месяц и при открытии), live(st) — число прямо из состояния, если оно известно без запроса (важнее ответа),
+ * on() — есть ли у вкладки что спрашивать (без ролевого слоя замыслов нет).
  */
-export function registerBadge({ belt, tab, query = null, args = {}, live = null }) { BADGES.push({ belt, tab, query, args, live }); }
+export function registerBadge({ belt, tab, query = null, args = {}, live = null, on = () => true }) { BADGES.push({ belt, tab, query, args, live, on }); }
 const seenMap = () => S.ui.seen || {};
 /** Запомнить значок из свежего ответа запроса; dot погас — следующая возможность снова зажжёт точку. */
 export function noteBadge(tab, badge) {
@@ -106,7 +134,9 @@ export function noteBadge(tab, badge) {
   LIVE.set(tab, b);
   if (!b.dot && seenMap()[tab]) { S.ui.seen = { ...seenMap() }; delete S.ui.seen[tab]; saveUi(); }
 }
-/** Вкладку открыли: точка гаснет. */
+/** Вкладку открыли: запомнить её, взять значок из свежего ответа и погасить точку. */
+export function visit(belt, tab, badge) { rememberTab(belt, tab); if (badge) { noteBadge(tab, badge); markSeen(tab); } paintBelt(belt); }
+/** Точка «есть возможность» гаснет до новой возможности. */
 export function markSeen(tab) { if (seenMap()[tab] || !(LIVE.get(tab) || {}).dot) return; S.ui.seen = { ...seenMap(), [tab]: 1 }; saveUi(); }
 /** { count, dot } вкладки с учётом «уже видел». */
 export function tabBadge(tab) {
@@ -123,6 +153,7 @@ export function paintBelt(belt) {
   el.hidden = !n && !dot;
   el.textContent = n || '';
   el.classList.toggle('mk-badge--dot', dot);
+  if (dot) el.setAttribute('aria-label', 'есть возможность'); else el.removeAttribute('aria-label');
 }
 let pulse = '', pulsing = false, pulsedAt = 0;
 /** Зовёт renderBadges (app.js) на каждом состоянии: рисует значки, а раз в месяц и после приказа обновляет запросы. */
@@ -133,7 +164,7 @@ export function menuBadges(st, force) {
   // на скорости 5 месяц длится полторы секунды: новые запросы — не раньше, чем пришли прежние, и не чаще раза в 1,5 с
   if (!st || (at === pulse && !force) || pulsing || (S.running && performance.now() - pulsedAt < 1500)) return;
   pulse = at; pulsing = true; pulsedAt = performance.now();
-  Promise.all(BADGES.filter((b) => b.query).map((b) => menuQuery(b.query, b.args).then((q) => { if (!q.error) { noteBadge(b.tab, q.badge); paintBelt(b.belt); } }))).finally(() => { pulsing = false; });
+  Promise.all(BADGES.filter((b) => b.query && b.on()).map((b) => menuQuery(b.query, b.args).then((q) => { if (!q.error) { noteBadge(b.tab, q.badge); paintBelt(b.belt); } }))).finally(() => { pulsing = false; });
 }
 
 /** Действия, общие для обоих меню: подключаются в app.js рядом с WAR_ACT. */

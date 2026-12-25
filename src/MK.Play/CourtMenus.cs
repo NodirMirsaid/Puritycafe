@@ -259,7 +259,7 @@ namespace MK.Play
                 .Prop("faithRu", NameOfId(MK.Content.Validation.ReferenceData.Faiths, c.Faith, FaithRu))
                 .Prop("cultureRu", NameOfId(MK.Content.Validation.ReferenceData.Cultures, c.Culture, CultureRu))
                 .Prop("group", e.Group).Prop("host", e.Host)
-                .Prop("opToUs", e.Opinion).Prop("opToUsZoneRu", ZoneUiRu(e.Opinion));
+                .Prop("opToUs", e.Opinion).Prop("opToUsZone", ZoneUi(e.Opinion)).Prop("opToUsZoneRu", ZoneUiRu(e.Opinion));
             WriteWhy(o, e.Id);
             o.Prop("opFromUs", OpinionOf(Player, e.Id));
             o.Key("alliance");

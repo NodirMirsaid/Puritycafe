@@ -1,9 +1,9 @@
 // Меню державы (спека 20): Казна (§1.2), S26 «Стройки» (§2), S27 «Владения» (§3), S28 «Вассалы» (§4), «Указатель» (§1.4).
 // Только отображение: числа, причины и прогнозы — из запросов realm_works, domain, vassals (контракт §8.3).
-import { S, esc, num, submit, closeWindow, openWindow, openSheet, refreshSheet, medallion, isStalled } from '../app.js';
+import { S, esc, num, submit, closeWindow, openWindow, openSheet, refreshSheet, isStalled } from '../app.js';
 import { btn, win, close, dateRu, yearsRu, stallRu, firstWorkDay } from '../screens.js';
 import { menuQuery, menuForecast, errorNote, summary, section, fold, mrow, linkRow, bar, sortOf, sortChips, hint, hintSeen, setHint,
-  gold, goldS, pct, count, lastTab, rememberTab, registerBadge, noteBadge, markSeen, tabBadge, badgeHtml, paintBelt } from './common.js';
+  gold, goldS, pct, count, opBadge, faceHtml, fillFaces, lastTab, registerBadge, visit, tabBadge, badgeHtml } from './common.js';
 
 const TABS = [['treasury', 'Казна'], ['domain', 'Владения'], ['vassals', 'Вассалы'], ['works', 'Стройки']];
 const DEBT_RU = { none: 'нет', empty: 'казна пуста', debt: 'долг', deep: 'глубокий долг', limit: 'предел долга' };
@@ -33,10 +33,8 @@ export async function realmSheet(target, tab, cur = {}) {
   const id = BODY[want] ? want : lastTab('realm', 'treasury');
   const cache = {};
   const body = await BODY[id](cache);
-  if (cache.q && !cache.q.error) { noteBadge(id, cache.q.badge); markSeen(id); }
-  if (S.sheet === cur) rememberTab('realm', id);
-  paintBelt('realm');
-  return { title: 'Держава', sub: S.st.hud.realmName, tabs: TABS.map(([k, ru]) => [k, ru, badgeHtml(tabBadge(k))]), tab: id, body, banner: movedNote(cur), after: (el) => focusRow(el, cur) };
+  if (S.sheet === cur) visit('realm', id, cache.q && !cache.q.error ? cache.q.badge : null);
+  return { title: 'Держава', sub: S.st.hud.realmName, tabs: TABS.map(([k, ru]) => [k, ru, badgeHtml(tabBadge(k))]), tab: id, body, banner: movedNote(cur), after: (el) => { focusRow(el, cur); fillFaces(el); } };
 }
 
 // Первые три входа: куда делись «Витан» и «Законы» (§1.2)
@@ -184,18 +182,9 @@ function grantsBlock(grants, open) {
 }
 
 // ── S28 «Вассалы» ────────────────────────────────────────────────────────────
-const zone = (v) => (v <= -51 ? 'enemy' : v <= -11 ? 'cold' : v <= 10 ? 'neutral' : v <= 50 ? 'warm' : 'devoted');
-const ARROW = { enemy: 'is-down', cold: 'is-down', neutral: 'is-flat', warm: 'is-up', devoted: 'is-up' };
-const opLine = (v) => { const z = zone(v.op); return `<span class="rp-op rp-op--${z}"><i class="rp-op__arrow ${ARROW[z]}" aria-hidden="true"></i><b>${v.op > 0 ? '+' : v.op < 0 ? '−' : ''}${Math.abs(v.op)}</b><span class="rp-op__zone">${esc(v.opZoneRu || '')}</span></span>${(v.opWhyRu || []).length ? ` <small class="opwhy">${esc(v.opWhyRu.slice(0, 3).join(', '))}</small>` : ''}`; };
+const opLine = (v) => opBadge(v.op, v.opZoneRu, v.opZone) + ((v.opWhyRu || []).length ? ` <small class="opwhy">${esc(v.opWhyRu.slice(0, 3).join(', '))}</small>` : '');
 const payLine = (v) => `Хозяйство ${gold(v.gross)}/мес → вам <b class="good">${gold(v.paid)} · ${pct(v.sharePct)}</b>`;
 const levyLine = (v) => (v.sendsLevy === false ? `Ополчение ${num(v.levyOwn)} → <b class="bad">${esc(v.sendsLevyRu || 'не шлёт')}</b>` : `Ополчение ${num(v.levyOwn)} → вам <b>${num(v.levyToUs)} · ${pct(v.levyPct)}</b>`);
-// Лицо — то же, что на листе персонажа: ключ портрета знает запрос character
-const faces = new Map();
-async function faceOf(v) {
-  const k = v.id + '|' + v.age;
-  if (!faces.has(k)) faces.set(k, await S.host.query('character', { id: v.id }).then((c) => (c && !c.error ? c : null), () => null));
-  return medallion(faces.get(k) || { id: v.id, name: v.nameRu, age: v.age, ruler: true, title: v.titleRu }, 44);
-}
 function pactBlock(c) {
   const cards = c.options.map((o) => {
     const on = o.key === c.current;
@@ -215,8 +204,7 @@ async function vassalsTab(out) {
     : summary('У вас нет вассалов', 'Пожалуйте графство верному человеку — он будет платить долю и водить людей.') + linkRow('Пожаловать', 'Владения', 'menu-go', go('domain'));
   if (list.length || (s.abstract && s.abstract.counties)) body += pactBlock(q.contract);
   if (list.length) {
-    const pics = await Promise.all(list.map(faceOf));
-    body += section('Вассалы', sortChips('vassals', 'power', [['power', 'Сила'], ['paid', 'Платит'], ['op', 'Расположение']]) + list.map((v, i) => mrow({ title: v.nameRu, tag: v.titleRu, id: v.id, lead: pics[i], act: 'open', data: { sheet: 'character', target: v.id }, cls: 'mrow--vassal', tone: v.op <= -50 ? 'bad' : '',
+    body += section('Вассалы', sortChips('vassals', 'power', [['power', 'Сила'], ['paid', 'Платит'], ['op', 'Расположение']]) + list.map((v) => mrow({ title: v.nameRu, tag: v.titleRu, id: v.id, lead: faceHtml(v.id, v.nameRu), act: 'open', data: { sheet: 'character', target: v.id }, cls: 'mrow--vassal', tone: v.op <= -50 ? 'bad' : '',
       lines: [v.minor ? '<b>Малолетний, правит опекун</b>' : '', payLine(v), levyLine(v),
         `<span class="mprog">${bar(v.powerPct, `сила ${v.powerPct} % вашей`)}<span>сила ${pct(v.powerPct)} вашей</span></span>`,
         v.strongHand ? '<span class="mtag">Сильная рука</span>' : '', opLine(v), v.noteRu ? `<small class="mnoteline"><i class="mk-i mk-i--info"></i> ${esc(v.noteRu)}</small>` : ''] })).join(''), { count: list.length, id: 'list' });

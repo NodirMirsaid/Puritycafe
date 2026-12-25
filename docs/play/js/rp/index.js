@@ -13,6 +13,7 @@ import { openEvent } from './event.js';
 import { openActions } from './actions.js';
 import { openWeb } from './web.js';
 import { openSchemes } from './schemes.js';
+import { openSchemePick } from './schemepick.js';
 import { openAnnals } from './annals.js';
 import { openWhoNow } from './succession.js';
 
@@ -35,6 +36,9 @@ export async function createRp({ host, mode = 'live', fixturesUrl, toastSink, ro
     openActions: (target, o) => openActions(rp, target, o),
     openWeb: (id) => openWeb(rp, id),
     openSchemes: () => openSchemes(rp),
+    openSchemePick: (o) => openSchemePick(rp, o),
+    /** Крючки листа «Двор» (js/menus/court.js) — ставит игра; на стенде rp.html их нет. */
+    court: null,
     openAnnals: (o) => openAnnals(rp, o),
     openWhoNow: (o) => openWhoNow(rp, o),
     closeAll, closeTop, layers,

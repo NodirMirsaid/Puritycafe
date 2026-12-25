@@ -14,6 +14,7 @@ import { maybeTutorial, startTour } from './tutorial.js';
 import { MENU_ACT, menuBadges } from './menus/common.js';
 import { REALM_ACT, landBlock, weakestCounty } from './menus/realm.js';
 import { SAVES_ACT, anySaves, migrateSaves, openSaves, closeSaves } from './saves.js';
+import { COURT_ACT, courtHooks, openCourt } from './menus/court.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
@@ -25,7 +26,7 @@ const MAX_BATCH = 30;
 const SAVE_KEY = 'mk.play.save.v2';
 // ручные сохранения — три слота «Сохранения» (js/saves.js); прежнее одно «Сохранить сейчас» переезжает в слот 1
 const SET_KEY = 'mk.play.settings.v2';
-const UI_KEY = 'mk.play.ui.v1';
+export const UI_KEY = 'mk.play.ui.v1';
 const SEASON = { winter: 'зима', spring: 'весна', summer: 'лето', autumn: 'осень' };
 const ALERT_ICON = { red: 'warning', orange: 'war', yellow: 'hourglass', purple: 'seal', green: 'check' };
 
@@ -183,7 +184,7 @@ async function resumePending() {
 // В игре данные всегда живые (виды rp.* симуляции); фикстуры — только для стенда rp.html и проверки check-rp.js.
 // Если сборка симуляции ролевого модуля не знает (rp.character отвечает ошибкой), остаются прежние листы.
 async function bootRp() {
-  if (S.rp) { S.rp.closeAll(); await refreshRpHud(true); return; }
+  if (S.rp) { S.rp.closeAll(); menuBadges(S.st, true); await refreshRpHud(true); return; }
   try {
     const { createRp } = await import('./rp/index.js');
     // Зарок, поступки и замыслы — тоже приказы: при стоящих часах их день проживается сразу (см. applyNow),
@@ -196,6 +197,7 @@ async function bootRp() {
     if (!rp.available) return;
     S.rp = rp;
     rp.landBlock = landBlock; // «Земля и подати» на листе своего вассала (20 §4.1)
+    rp.court = courtHooks();
     document.body.classList.add('has-rp');
     document.addEventListener('rp:open-sheet', (e) => { S.rp.closeAll(); openSheet(e.detail.sheet, e.detail.target || ''); });
     document.addEventListener('rp:layers', (e) => {
@@ -206,6 +208,7 @@ async function bootRp() {
       if (open) setRunning(false);
       else { refreshRpHud(); if (S.sheet) refreshSheet(); }
     });
+    menuBadges(S.st, true);
     await refreshRpHud(true);
   } catch (e) {
     console.warn('rp layer off:', e && e.message);
@@ -325,7 +328,9 @@ function applyState(st) {
   // Ролевые тосты: «X запомнит это», вехи Зарока, Поводы. Вести двора приходят обычным окном «event» (АП1) и
   // открываются как окно разговора S13R, поэтому rpEvents здесь не дублируются.
   if (S.rp) {
-    for (const t of st.rpToasts || []) toast(t.textRu, t.kind === 'refused' ? 'bad' : t.kind === 'memory' || t.kind === 'occasion' ? 'info' : 'good', t.person ? { person: t.person } : null);
+    for (const t of st.rpToasts || []) toast(t.textRu, t.kind === 'refused' ? 'bad' : t.kind === 'memory' || t.kind === 'occasion' ? 'info' : 'good',
+      // замысел на полпути ждёт решения: тост ведёт к «Решить сейчас», а не на лист цели (20 §1.5)
+      t.kind === 'scheme' && /половине пути/.test(t.textRu) ? { due: true } : t.person ? { person: t.person } : null);
     if ((st.rpToasts || []).length || (st.events || []).length) refreshRpHud(false);
   }
   if (st.paused && (held || S.winOpen || S.windows.length || !(st.events || []).some((e) => e.mode === 'pause'))) setRunning(false);
@@ -395,8 +400,7 @@ function renderBadges() {
   const st = S.st; if (!st) return;
   const b = (id, n) => { const el = $(id); el.hidden = !n; el.textContent = n || ''; };
   b('#badge-army', (st.threats || []).length + st.map.armies.filter((a) => a.rel === 'mine' && a.state === 'Mustering').length);
-  b('#badge-court', st.pending || 0);
-  menuBadges(st); // «Держава»: Стройки + Владения + Вассалы (20 §1.6)
+  menuBadges(st); // «Держава»: Стройки + Владения + Вассалы; «Двор»: Я + Дипломатия + Замыслы (20 §1.6)
 }
 
 function renderClock() {
@@ -499,6 +503,7 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
     + (opt.action ? `<button class="mk-btn mk-btn--primary toast__btn" data-act="${esc(opt.action.act)}">${esc(opt.action.label)}</button>` : '');
   if (ev && ev.kind === 'year') { el.dataset.act = 'open'; el.dataset.sheet = 'chronicle'; }
   else if (ev && ev.kind === 'battle_phase' && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
+  else if (ev && ev.due) el.dataset.act = 'court-due';
   else if (ev && ev.person) { el.dataset.act = 'open'; el.dataset.sheet = 'character'; el.dataset.target = ev.person; }
   else if (ev && ev.kind === 'raid_rumor' && ev.army) { el.dataset.act = 'raid'; el.dataset.army = ev.army; }
   else if (ev && ev.kind === 'built') { el.dataset.act = 'menu-go'; el.dataset.tab = 'works'; } // «Стройка завершена» → все стройки
@@ -693,8 +698,9 @@ export async function refreshSheet(reset) {
   const banner = $('#sheet-banner');
   banner.innerHTML = r.banner || ''; banner.hidden = !r.banner;
   const tabs = $('#sheet-tabs');
-  tabs.hidden = !r.tabs;
-  tabs.innerHTML = (r.tabs || []).map(([id, label, badge]) => `<button class="tab${id === cur.tab ? ' is-on' : ''}" data-act="tab" data-tab="${esc(id)}">${esc(label)}${badge || ''}</button>`).join('');
+  tabs.hidden = !r.tabs && !r.tabsHtml;
+  tabs.classList.toggle('court-tabs', !!r.tabsHtml);
+  tabs.innerHTML = r.tabsHtml || (r.tabs || []).map(([id, label, badge]) => `<button class="tab${id === cur.tab ? ' is-on' : ''}" data-act="tab" data-tab="${esc(id)}">${esc(label)}${badge || ''}</button>`).join('');
   if (typeof r.body === 'string') body.innerHTML = r.body; else { body.innerHTML = ''; body.append(r.body); }
   body.scrollTop = top;
   $('#sheet').dataset.kind = kind;
@@ -812,7 +818,8 @@ function onTap(t) {
 
 export const ACT = {
   async open(d) {
-    if ((d.sheet === 'character' || d.sheet === 'court') && await openCharacterSheet(d.target || '')) return;
+    if (d.sheet === 'court') { await openCourt(d.tab || d.target || ''); return; }
+    if (d.sheet === 'character' && await openCharacterSheet(d.target || '')) return;
     await openSheet(d.sheet, d.target || '', d.tab || null);
   },
   async alert(d) {
@@ -822,7 +829,7 @@ export const ACT = {
   },
   async belt(d) {
     if (S.sheet && S.sheet.kind === d.sheet) { closeSheet(); return; }
-    if (d.sheet === 'court' && await openCharacterSheet('')) return;
+    if (d.sheet === 'court') { await openCourt(); return; }
     await openSheet(d.sheet, '');
   },
   async 'rp-me'() { if (!(await openCharacterSheet(''))) await openSheet('character', ''); },
@@ -835,7 +842,7 @@ export const ACT = {
   },
   async 'rp-annals'() { closeSheet(); if (S.rp) await S.rp.openAnnals(); },
   async 'rp-web'() { closeSheet(); if (S.rp) await S.rp.openWeb(''); },
-  async 'rp-schemes'() { closeSheet(); if (S.rp) await S.rp.openSchemes(); },
+  async 'rp-schemes'() { await openCourt('schemes'); },
   async tab(d) { if (!S.sheet) return; S.sheet.tab = d.tab; await refreshSheet(true); },
   'close-sheet'() { closeSheet(); },
   'win-close'() { closeWindow(); },
@@ -976,8 +983,7 @@ function autosave(force) {
   });
   return saveChain;
 }
-Object.assign(ACT, WAR_ACT, SAVES_ACT);
-Object.assign(ACT, MENU_ACT, REALM_ACT);
+Object.assign(ACT, WAR_ACT, SAVES_ACT, MENU_ACT, REALM_ACT, COURT_ACT);
 S.continueSaved = continueSaved;
 S.ACT = ACT;
 S.applyNowWar = applyNow;

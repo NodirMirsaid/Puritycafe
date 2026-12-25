@@ -512,7 +512,7 @@ namespace MK.Sim.Views
 
         // Council seats in the order «Совет» names them, with the task a seat is advised to take (play/fix).
         private static readonly CouncilSeatKind[] SeatOrder = { CouncilSeatKind.Treasurer, CouncilSeatKind.Marshal, CouncilSeatKind.Spymaster, CouncilSeatKind.Chaplain, CouncilSeatKind.Envoy };
-        private static readonly string[] SeatRu = { "Казначея", "Воеводы", "Дозорного", "Духовника", "Посланника" };
+        private static readonly string[] SeatRu = { "Казначея", "Воеводы", "Соглядатая", "Духовника", "Посланника" };
         private static readonly CouncilTask[] SeatTask = { CouncilTask.Develop, CouncilTask.Defend, CouncilTask.Watch, CouncilTask.Church, CouncilTask.None };
         private static readonly string[] TaskRu = { "обустраивать графство", "укрепить рубеж", "нести дозор", "ладить с церковью", string.Empty };
 

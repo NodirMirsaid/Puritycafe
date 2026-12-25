@@ -4,6 +4,7 @@ import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js'
 import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
 import { realmSheet, countyTenure, countySub, countyLocked, planBtn, domainLimitRu, indexSection, REALM_WINDOWS } from './menus/realm.js';
+import { courtSheet } from './menus/court.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -15,9 +16,6 @@ export function btn(label, act, data, kind = '', reason = '', disabled = false) 
 }
 const KIND_RU = { town: 'город', castle: 'бург', temple: 'обитель', Town: 'город', Castle: 'бург', Temple: 'обитель' };
 const SUPPLY_RU = { green: 'сытно', yellow: 'впроголодь', red: 'голод' };
-const SEATS = [['Treasurer', 'Казначей', [['Develop', 'Обустраивать графство', true], ['Taxes', 'Собирать подати', false]]],
-  ['Marshal', 'Воевода', [['Defend', 'Укрепить рубеж', true], ['Levy', 'Сбор ополчения', false]]],
-  ['Envoy', 'Посланник', []], ['Spymaster', 'Дозорный', [['Watch', 'Дозор', true]]], ['Chaplain', 'Духовник', [['Church', 'Ладить с церковью', false]]]];
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 // Стройки засчитывают месяц работ 1-го числа (месячный расчёт). Первое 1-е число после даты iso, плюс k месяцев.
@@ -85,7 +83,7 @@ function meter(v, label) {
 const effects = (list) => (list || []).map((t) => `<li>${esc(t)}</li>`).join('');
 
 // Прежние адреса «Державы» (20 §1.2): советы, тосты и проверки открывают их по-старому.
-export const SHEET_ALIAS = { 'realm/titles': ['realm', 'domain'], 'realm/council': ['court', 'witan'], 'realm/laws': ['court', 'witan', { sect: 'laws' }] };
+export const SHEET_ALIAS = { 'realm/titles': ['realm', 'domain'], 'realm/council': ['court', 'witan'], 'realm/laws': ['court', 'witan', { laws: true }] };
 
 export const SHEETS = {
   // ── S2 Графство: Владения (стройки), Войска (фирд края, «Как напасть?»), Обзор ──
@@ -297,36 +295,8 @@ export const SHEETS = {
     return { title: q.name + (q.player ? ' (вы)' : ''), sub: (q.title || '') + (q.alive ? ' · ' + yrs(q.age) : ''), face: portrait(q, 72, q.alive ? 'calm' : 'grief'), body };
   },
 
-  // ── Двор: «Витан» и ниже «Законы» (20 §1.3) ──
-  async court(target, tab, cur) {
-    tab = tab || target;
-    if (tab !== 'witan') return SHEETS.character('');
-    let body = '';
-    const c = await S.host.query('council', {});
-    const pre = (cur && cur.prefill) || {};
-    body += '<p class="note">Витан — совет знати и епископов при короле. В нём пять мест: член витана с задачей сам работает каждый месяц.</p>';
-    for (const [seat, ru, tasks] of SEATS) {
-      const sv = (c.seats || []).find((x) => cap(x.seat) === seat) || {};
-      const cands = (c.candidates || []).filter((x) => !x.seat || x.seat === seat);
-      const skillKey = { Treasurer: 'stewardship', Marshal: 'martial', Envoy: 'diplomacy', Spymaster: 'intrigue', Chaplain: 'learning' }[seat];
-      cands.sort((a, b) => b[skillKey] - a[skillKey]);
-      body += `<div class="seat"><div class="seat__head"><b>${ru}</b><small>${sv.memberRu ? esc(sv.memberRu) + ' · умение ' + num(sv.skill) : 'место пусто'}</small></div>${sv.member && c.opinions && c.opinions[sv.member] && c.opinions[sv.member].op != null ? `<p class="seat__op">${opHtml(c.opinions[sv.member])}</p>` : ''}
-        <p class="note">${esc(sv.taskRu || '')}${sv.effectRu && sv.effectRu !== sv.taskRu ? ' — ' + esc(sv.effectRu) : ''}</p>
-        <select id="seat-${seat}">${cands.slice(0, 12).map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)} · ${yrs(x.age)} · умение ${x[skillKey]}</option>`).join('')}</select>
-        ${btn('Назначить', 'appoint', { seat })}`;
-      if (tasks.length && sv.member && sv.member !== '0') {
-        const curTask = pre.seat === seat ? pre.task : cap(sv.task);
-        body += `<select id="task-${seat}">${tasks.map(([t, n]) => `<option value="${t}"${t === curTask ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
-        if (tasks.some((t) => t[2])) body += `<select id="tcty-${seat}">${(c.domain || []).map((d) => `<option value="${esc(d.id)}">${esc(d.name)} · Обжитость ${d.dev}</option>`).join('')}</select>`;
-        body += btn('Поручить', 'task', { seat }, pre.seat === seat ? 'primary' : '');
-      }
-      body += '</div>';
-    }
-    const d = await S.host.query('ifidie', {});
-    body += section('Законы', `<dl class="kv">${row('Закон наследования', esc(d.lawRu))}${row('Наследник', d.heir && d.heir !== '0' ? link(d.heirName + ', ' + d.heirAge, 'character', d.heir) : '<span class="bad">нет</span>')}${row('Путь', esc(d.routeRu || ''))}</dl>` + btn('Если я умру…', 'open', { sheet: 'ifidie', target: '' }, 'gilded')).replace('<section class="sec"', '<section class="sec" data-sec="laws"');
-    const after = (el) => { const l = cur && cur.prefill && cur.prefill.sect === 'laws' && el.querySelector('[data-sec=laws]'); if (l) l.scrollIntoView({ block: 'start' }); };
-    return { title: 'Витан', sub: S.st.hud.realmName, tab, body, noRefresh: true, after };
-  },
+  // ── Двор (20 §1.3): Я · Витан с «Законами» · Дипломатия (S29) · Замыслы (S30) — js/menus/court.js ──
+  court: courtSheet,
 
   // ── S15 Сваха ──
   async matchmaker(id) {

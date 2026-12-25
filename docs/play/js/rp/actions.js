@@ -64,7 +64,8 @@ export async function openActions(rp, target, { focus, self = false } = {}) {
         f.reasons.slice(0, 3).map((r) => h('span', { class: r.v > 0 ? 'mk-good' : r.v < 0 ? 'mk-bad' : '' }, r.textRu + (r.v && !/[+−-]\d+$/.test(r.textRu) ? ' ' + signed(r.v) : '')))) : null,
       (a.mark || (f && f.marks && f.marks[0])) ? h('span', { class: 'rp-act__mark' }, markSeal(a.mark || f.marks[0], { size: 24 }),
         h('i', {}, (a.mark || f.marks[0]).innerRu)) : null);
-    if (a.available) row.addEventListener('click', () => openConfirm(rp, { a, f, c, me, target }));
+    // «Подорвать доверие» нужен третий — «в чьих глазах»: его спрашивает мастер замысла (20 §6.1)
+    if (a.available) row.addEventListener('click', () => { if (rp.court && a.action === 'sch.undermine') { close(); rp.openSchemePick({ scheme: a.action, target }); } else openConfirm(rp, { a, f, c, me, target }); });
     return row;
   };
   const sheet = h('section', { class: 'rp-sheet mk-vellum', 'data-screen': 'S19', 'aria-label': 'Действия: ' + p.name },

@@ -262,8 +262,6 @@ namespace MK.Play
             return (v < Fx.Zero ? "−" : v > Fx.Zero ? "+" : string.Empty) + t;
         }
 
-        private static string Signed(int v) => (v < 0 ? "−" : v > 0 ? "+" : string.Empty) + Ru.Int(Math.Abs(v));
-
         private static JsonOut PropOrNull(JsonOut o, string name, GameDate? d)
             => o.Prop(name, d?.ToString()).Prop(name + "Ru", d.HasValue ? Ru.Date(d.Value) : null);
 

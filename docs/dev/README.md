@@ -31,6 +31,7 @@ dotnet run --project tools/mk-export/src -- --pack bi-867 --years 20 --seed 42  
 python3 -m http.server 8767 -d docs & node docs/prototype/check.js http://127.0.0.1:8767/prototype/   # проверка прототипа (Playwright), затем пережать PNG в 128 цветов
 tools/mk-web/build.sh && node docs/play/check.js        # играбельный прототип в браузере (WASM, нужен wasm-tools): сборка docs/play, проход S0–S18 со снимками и долгая партия до 1453 (docs/dev/play-integ.md)
 node docs/play/check-rp-integ.js                        # ролевой проход в браузере 390×844: вступление → Зарок → 3 года Вестей → листы, действия, замысел → смерть → «Теперь вы — …» (docs/dev/rp-integ.md)
+node docs/play/check-court.js --shots <папка>            # лист «Двор» (20 §1.3, §5, §6) 390×844: вкладки, Дипломатия, союз, «Держава и договоры», Замыслы и мастер — на образцах ответов (?menufix=1) и на живом хосте
 ```
 
 Ключи `mk-sim` спринта 3:

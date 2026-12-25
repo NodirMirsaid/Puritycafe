@@ -148,9 +148,14 @@ export async function openCharacter(rp, id) {
       : [h('button', { class: 'mk-btn mk-btn--primary rp-bar__main', type: 'button', onclick: () => rp.openActions(p.id) }, 'Действия'),
         h('button', { class: 'mk-btn mk-btn--gilded', type: 'button', onclick: () => rp.openWeb(p.id) }, 'Нити')]);
 
+  // Лист своего правителя — вкладка «Я» Двора: под шапкой та же полоса, что в листе «Двор» (20 §1.3).
+  // У чужого государя — «Держава и договоры» (20 §5.1). Оба даёт игра через rp.court; на стенде rp.html их нет.
+  const strip = self && rp.court ? rp.court.tabs() : null;
+  const treaties = !self && rp.court ? await rp.court.treaties(c).catch(() => null) : null;
+
   const page = h('article', { class: 'rp-page rp-s9 mk-vellum', 'data-screen': 'S9R', 'aria-label': 'Лист: ' + p.name },
-    head(p.name, p.rankRu, { onClose: () => close() }),
-    h('div', { class: 'rp-page__body' }, hero, mk.rule('knot'), traits, generated,
+    head(p.name, p.rankRu, { onClose: () => close() }), strip,
+    h('div', { class: 'rp-page__body' }, hero, treaties, mk.rule('knot'), traits, generated,
       section(null, edu, skills), vowBlock, land, toYou, wants, close4, fam, selfActs, h('div', { class: 'rp-endmark' }, h('span', { class: 'mk-endmark' }))),
     bar);
   close = pushLayer(page, { kind: 'screen', name: 'character' });
