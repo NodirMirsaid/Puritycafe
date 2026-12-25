@@ -27,6 +27,7 @@
     <p class="mk-illum start__text" data-style="insular" data-lines="3">Этельред I, король западных саксов. Осенью великое войско данов взяло Эофорвик; за Темзой — Мерсия Бургреда, на западе — валлийские князья. Удержи род и землю — до 1453 года, если хватит наследников.</p>
     <button id="btn-start" class="mk-btn mk-btn--primary mk-btn--block" data-act="start" disabled>Начать правление</button>
     <button id="btn-continue" class="mk-btn mk-btn--secondary mk-btn--block" data-act="continue" hidden>Продолжить летопись</button>
+    <button id="btn-load" class="mk-btn mk-btn--tertiary mk-btn--block" data-act="load-menu" hidden>Загрузить…</button>
     <details class="start__opts">
       <summary>Условия летописи</summary>
       <label class="opt__row"><input type="radio" name="mode" value="chronicle" checked><span><b>Летопись</b> — исторические смерти и рождения в свой срок</span></label>
@@ -98,6 +99,9 @@
     </div>
   </div>
   <button class="fitbtn" data-act="fit" aria-label="Показать свою державу"><i class="mk-i mk-i--map"></i></button>
+  <!-- «Кто есть кто»: легенда цветов карты; «Сохранения»: слоты в одно касание с карты -->
+  <button class="fitbtn fitbtn--legend" data-act="legend" aria-label="Кто есть кто: цвета карты"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#2E5FA8" stroke="#E0B12E" stroke-width="1.6"/><rect x="14" y="2.5" width="10" height="8.5" rx="1" fill="#2F7D4F" stroke="#F4ECD8" stroke-width="1"/><path d="M2 15 H12 V24 L7 20.5 L2 24 Z" fill="#A3201B" stroke="#1E1612" stroke-width="1"/><path d="M14 15 H24 L19 25 Z" fill="#7C7468" stroke="#3B2A1C" stroke-width="1"/></svg></button>
+  <button class="fitbtn fitbtn--save" data-act="saves" aria-label="Сохранения: закладки летописи"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 H18 a1 1 0 0 1 1 1 V19 H7 a2 2 0 0 0 0 4 H19" fill="none" stroke="#3B2A1C" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 3 V21" stroke="#3B2A1C" stroke-width="1.6"/><path d="M5 3 H18 a1 1 0 0 1 1 1 V19 H7 a2 2 0 0 0 -2 2 Z" fill="#EFE3C8" stroke="#3B2A1C" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 3 V12 L13 10.2 L15 12 V3 Z" fill="#B2472F" stroke="#6E1F12" stroke-width="0.9"/></svg></button>
 
   <div id="scrim" class="scrim" hidden></div>
   <section id="sheet" class="sheet mk-bottomsheet mk-vellum" hidden>

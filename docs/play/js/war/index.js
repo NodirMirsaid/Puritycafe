@@ -6,6 +6,8 @@ import { normMap, warModeOf, stripOrder, travelDays, graphOf, REL, numRu, normAr
 import { cardHtml, miniBanner } from './army.js';
 import { fxBattle, fxSubmitCard } from './table.js';
 import { hint as onboardHint } from './onboard.js';
+import { relationsOf, armyVisible } from './relations.js';
+import { warPills, WHOIS_ACT } from './whois.js';
 
 const Q = new URLSearchParams(location.search);
 export const W = {
@@ -95,6 +97,8 @@ export function warState(st) {
   try { st.war = normMap(src, { stat: S.static, names: S.names, ruler: S.ruler, capital: null }); } catch (e) { console.error(e); st.war = null; }
   if (st.war && sc) st.war.fixture = W.scene;
   if (st.war && sc && sc.date) st.war.dateText = sc.date;
+  // кто есть кто: отношения графств и держав, зоны войны, туман (контракт хоста или вывод из нынешних полей)
+  try { st.rel = relationsOf({ ...src, war: st.war }, S.static); } catch (e) { console.error(e); st.rel = null; }
   return st.war;
 }
 
@@ -154,17 +158,20 @@ function chip(a) {
 function renderStrip(st) {
   const el = $('#warstrip'); const w = st.war;
   const mineN = w.armies.filter((a) => a.rel === 'mine').length;
+  // строка войн под HUD: «⚔ Идёт война: …» и «Чужая война: …» — всегда, в мире и в войне
+  const pills = warPills(st);
   if (!W.mode && !W.open) {
-    el.innerHTML = `<button class="warstrip__tag" data-act="war-strip" data-on="1"><i class="mk-i mk-i--war mk-i--16"></i> Войска (${mineN})</button>`;
+    el.innerHTML = `<div class="warbar"><button class="warstrip__tag" data-act="war-strip" data-on="1"><i class="mk-i mk-i--war mk-i--16"></i> Войска (${mineN})</button>${pills}</div>`;
     el.dataset.state = 'tag';
     return;
   }
-  const o = stripOrder(w, S.static);
+  // туман: войска в «неведомых» графствах не видны ни на карте, ни в ленте
+  const o = stripOrder({ ...w, armies: w.armies.filter((a) => armyVisible(a, st.rel)) }, S.static);
   W.foes = o.foes;
   const me = S.ruler ? portrait(S.ruler, 40, 'calm', { frame: false }) : '';
   const alerts = [...document.querySelectorAll('#alerts > *')].slice(0, 2).map((n) => { const c = n.cloneNode(true); c.classList.add('wchip', 'wchip--alert'); return c.outerHTML; }).join('');
   el.dataset.state = 'row';
-  el.innerHTML = `<div class="warstrip__row">
+  el.innerHTML = (pills ? `<div class="warbar warbar--over">${pills}</div>` : '') + `<div class="warstrip__row">
     <button class="wme" data-act="war-me" aria-label="Я: где правитель">${me}<span>Я</span></button>
     <span class="warstrip__sep"></span>
     ${o.mine.map(chip).join('')}${o.ally.map(chip).join('')}
@@ -387,6 +394,7 @@ async function pickPerson(el, cmd, where) {
 }
 
 export const WAR_ACT = {
+  ...WHOIS_ACT,
   'war-strip'(d) { W.open = d.on === '1'; afterState(S.st); },
   'war-me'() {
     const t = meTarget(); if (!t) return;

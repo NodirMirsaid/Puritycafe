@@ -65,29 +65,67 @@ namespace MK.Play
             return t.IsNone ? Name(top) : TitleName(t);
         }
 
-        /// <summary>Relation of an army owner to the player: mine, enemy, ally, neutral.</summary>
+        /// <summary>
+        /// Relation of a character (an army owner, a county holder) to the player: <c>mine</c> (the player's realm),
+        /// <c>enemy</c> (on the other side of a war the player fights — the player's own war or an ally's war the player
+        /// joined; vassals count through their liege), <c>ally</c> (on the player's side of a war, or bound to the player's
+        /// realm by an alliance of the sim, by treaty or by marriage), <c>neutral</c>.
+        /// </summary>
         internal string Relation(CharacterId owner)
         {
+            if (owner.IsNone || !World.Characters.Contains(owner))
+            {
+                return "neutral";
+            }
+
             if (owner == Player || InMyRealm(owner))
             {
                 return "mine";
             }
 
-            if (!WarQueries.EnemyWar(World, Player, owner).IsNone)
+            World w = World;
+            bool ally = false;
+            foreach (WarId war in w.Wars.Wars)
             {
-                return "enemy";
+                WarSide mySide = WarQueries.SideOf(w, war, Player);
+                if (mySide == WarSide.None)
+                {
+                    continue;
+                }
+
+                WarSide their = WarQueries.SideOf(w, war, owner);
+                if (their == WarQueries.Opposite(mySide))
+                {
+                    return "enemy";
+                }
+
+                ally |= their == mySide;
             }
 
-            foreach (WarId w in World.Wars.Wars)
+            return ally || Allied(owner) ? "ally" : "neutral";
+        }
+
+        // An alliance of the sim (05 §15.3) between the top of the player's realm and the top of the owner's realm.
+        private bool Allied(CharacterId owner)
+        {
+            List<AllianceRecord> list = World.Wars.Ext.Alliances;
+            if (list.Count == 0 || !World.Characters.Contains(Player))
             {
-                WarSide mySide = World.Wars.DirectSide(w, Player);
-                if (mySide != WarSide.None && WarQueries.SideOf(World, w, owner) == mySide)
+                return false;
+            }
+
+            CharacterId me = WarQueries.TopLiege(World, Player);
+            CharacterId them = WarQueries.TopLiege(World, owner);
+            for (int i = 0; i < list.Count; i++)
+            {
+                AllianceRecord al = list[i];
+                if ((al.A == me && al.B == them) || (al.A == them && al.B == me))
                 {
-                    return "ally";
+                    return true;
                 }
             }
 
-            return "neutral";
+            return false;
         }
 
         /// <summary>Shortest path (inclusive of both ends) by repeated first steps of the war pathfinder; days in <paramref name="days"/>.</summary>
@@ -228,6 +266,9 @@ namespace MK.Play
         private void WriteMap(JsonOut o)
         {
             World w = World;
+            ComputeFog();
+            ComputeContactCapitals();
+            ComputeWarZones();
             o.Obj();
             o.Key("counties").Arr();
             // «Гарь» first year, «пепелище» after (16 §1.10, K-04): from the burnt rows of the raids; smoke where a raid pillages now.
@@ -255,7 +296,14 @@ namespace MK.Play
                 o.Obj().Prop("id", CountyKey(c)).Prop("realm", RealmKey(holder)).Prop("holder", H(holder.Packed))
                     .Prop("mine", InMyRealm(holder)).Prop("domain", holder == Player)
                     .Prop("vassal", !holder.IsNone && !w.Characters.Get(holder).Liege.IsNone)
-                    .Prop("dev", w.Counties.Get(c).Development);
+                    .Prop("dev", w.Counties.Get(c).Development)
+                    .Prop("fog", FogOf(c)).Prop("rel", RelNames[CountyRel(c.Index)]);
+                string? zone = c.Index < _warZone.Length ? ZoneName(_warZone[c.Index]) : null;
+                if (zone != null)
+                {
+                    o.Prop("war", zone);
+                }
+
                 if (!cw.Occupier.IsNone)
                 {
                     o.Prop("occ", RealmKey(cw.Occupier));
@@ -311,10 +359,15 @@ namespace MK.Play
                     o.Prop("score", WarDiplomacy.ScoreFor(w, Rules, id, side), 0);
                 }
 
+                WriteSideRealms(o, "attackers", id, WarSide.Attacker);
+                WriteSideRealms(o, "defenders", id, WarSide.Defender);
+                WriteFront(o, id);
+                o.Prop("started", row.Started.ToString()).Prop("title", WarTitle(row));
                 o.End();
             }
 
             o.End();
+            WriteRealms(o);
             o.End();
         }
 

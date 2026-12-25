@@ -415,12 +415,10 @@ export const SHEETS = {
     const resume = S.ui.resume === 'stop' ? 'stop' : 'go';
     const resumeBtn = `<button class="seg__b is-on seg__b--${resume === 'go' ? 'toast' : 'pause'}" data-act="auto" data-k="resume" data-m="${resume === 'go' ? 'stop' : 'go'}">${resume === 'go' ? 'Идёт дальше' : 'Стоит, пока не пустите'}<small>сменить</small></button>`;
     let body = section('Как играть', btn('Как играть — показать за минуту', 'tutorial', {}, 'primary', 'кто вы, что делать, где что на экране'));
+    // «Сохранения» — первым в «Ещё»: три слота и автосохранение (js/saves.js)
+    body += section('Сохранения', btn('Сохранения…', 'saves', {}, 'primary', 'три слота: сохранить сюда, загрузить, стереть; там же автосохранение'));
     body += section('Когда останавливать время', '<table class="tbl tbl--set">' + `<tr><td><b>После окна автопаузы время</b><br><small class="muted">если часы шли, когда пришла весть</small></td><td>${resumeBtn}</td></tr>` + AUTO_KINDS.filter(([, k]) => k).map(([, k, n, locked]) => `<tr><td>${esc(n)}</td><td>${seg(k, locked)}</td></tr>`).join('') + '</table><p class="note">Весть, которая ждёт решения, и смерть правителя всегда останавливают время: без вашего решения оно не идёт.</p>');
-    let manual = null;
-    try { manual = JSON.parse(localStorage.getItem('mk.play.save.manual.v1') || 'null'); } catch (e) { manual = null; }
     body += section('Партия', `<p class="note">Уэссекс, 867 · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Игра сама сохраняется: на каждой паузе, после каждого приказа и раз в полминуты, пока идёт время.</p>`
-      + btn('Сохранить сейчас', 'save', {}, 'primary', manual && manual.date ? 'ваше сохранение сейчас — ' + dateRu(manual.date) : 'запомнить этот день, чтобы потом к нему вернуться')
-      + btn(manual && manual.date ? 'Вернуться к ' + dateRu(manual.date) : 'Вернуться к сохранению', 'load', {}, '', manual ? 'всё, что было после, пропадёт' : 'сначала «Сохранить сейчас»', !manual)
       + btn('Новая игра', 'new-game', {}, 'danger')
       + `<details class="why"><summary>Для разработчика</summary><p class="note">Зерно ${esc(S.opts && S.opts.seed)} · хеш мира ${esc(S.st.hash)}</p></details>`);
     if (S.music) body += S.music.settingsHtml({ btn, section, esc }); // «Музыка и звук», «Послушать традиции» (js/music.js)

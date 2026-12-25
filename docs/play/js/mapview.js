@@ -5,6 +5,14 @@
 import { mountMap, REALM_COLORS } from '../map/index.js';
 import { drawBanner, drawArmyDot, drawPin, drawBattleSeal, drawStackChip, drawArmy } from '../map/glyphs.js';
 import { REL, KIND, thousands } from './war/contract.js';
+import { REL_EDGE, armyVisible, fogOf } from './war/relations.js';
+
+// Подпись печати битвы: место из названия хоста («Битва — Линкольн: A — B» → «Битва — Линкольн»), без скобок;
+// стороны видны цветами половин печати, чья война — второй строкой. Полное название — в листе битвы.
+const sealLabel = (b, mine) => {
+  const t = String(b.title || '').split(':')[0].replace(/\s*\([^)]*\)/g, '').trim();
+  return t || (mine ? 'Битва' : 'Чужая битва');
+};
 import { portrait } from './art.js';
 
 const SUPPLY = { green: '#4E7A3A', yellow: '#B8862B', red: '#A8321F' };
@@ -185,6 +193,12 @@ export class MapView {
     }
     const sig = JSON.stringify(owners);
     if (sig !== this.ownersSig) { this.ownersSig = sig; this.map.setRealmOwners(owners); }
+    // туман войны (контракт: counties[].fog): нет поля у хоста — карта открыта целиком
+    const R = st.rel || null;
+    this.rel = R;
+    const fogSig = R && R.fog ? JSON.stringify(R.fog) : '';
+    if (fogSig !== this.fogSig) { this.fogSig = fogSig; this.map.setFog(R && R.fog ? { ...R.fog } : null); }
+    this.relSig = R && R.counties ? [...R.counties].map(([id, o]) => id + ':' + o.rel + ':' + (o.war || '') + ':' + (o.fog || '')).join('|') : '';
     // сезон: акварель «перетекает» (А-13)
     if (st.season && st.season !== this.season) { this.season = st.season; this.map.setSeason(st.season); }
     // подпалины набегов: главное место графства
@@ -305,11 +319,11 @@ export class MapView {
   pushArmies() {
     const list = [];
     for (const [id, p] of this.armyPos) {
-      const a = p.a; if (!a) continue;
+      const a = p.a; if (!a || !armyVisible(a, this.rel)) continue;
       const color = (REL[a.rel] || REL.neutral).fill;
       list.push({ id, u: p.u, v: p.v, trail: p.trail.length >= 4 ? p.trail.concat([p.u, p.v]) : [], color, label: '', noFigure: true });
     }
-    this.armySig = list.length;
+    this.armySig = list.length + '|' + (this.fogSig || '').length;
     this.map.setArmies(list);
   }
 
@@ -345,6 +359,9 @@ export class MapView {
     const os = Math.max(0.7, Math.min(1.5, 0.45 + 0.22 * ppk));
     // режим похода: достижимые графства тонируются по дням пути (19 §3.1)
     if (this.reach) this.drawReach(g, ppk);
+    else this.drawRelationsCached(g, ppk);
+    const R = this.rel;
+    const hidden = (id) => fogOf(R, id) === 'unknown';
 
     // кольца бургов: двойной частокол вокруг места
     const mineC = new Set(st.map.counties.filter((c) => c.mine).map((c) => c.id));
@@ -359,7 +376,7 @@ export class MapView {
 
     // строительные леса и молот: наши стройки всегда, чужие — при приближении
     for (const w of (st.works && st.works.projects) || []) {
-      if (!w.place || (!w.mine && ppk < 3)) continue;
+      if (!w.place || (!w.mine && (ppk < 3 || hidden(w.county || this.siteCounty.get(w.place))))) continue;
       const p = S(w.place); if (!p) continue;
       g.save(); g.translate(p[0] + 12 * os, p[1] - 12 * os); g.scale(os, os);
       this.scaffold(g, 0, 0, w.total ? w.done / w.total : 0, w.mine, w.stall && w.stall !== 'None' && w.stall !== 'Waiting', sec);
@@ -369,7 +386,7 @@ export class MapView {
 
     // осады: кольцо с долей хода, развилка пульсирует
     for (const c of st.map.counties) {
-      if (!c.siege) continue;
+      if (!c.siege || (!c.siege.mine && hidden(c.id))) continue;
       const p = S(c.id); if (!p) continue;
       const r = 22, pr = Math.max(0, Math.min(1, c.siege.p || 0));
       g.save();
@@ -384,7 +401,7 @@ export class MapView {
 
     // play/fix K-04/V-16: дым над грабежом, гарь первый год, пепелище потом; V-06 стрелка Обжитости; V-11 знак перекрытой реки
     for (const c of st.map.counties) {
-      if (!(c.pillage || c.burnt || c.ashes || c.devUp || c.blocked)) continue;
+      if (!(c.pillage || c.burnt || c.ashes || c.devUp || c.blocked) || hidden(c.id)) continue;
       const p = S(c.id); if (!p) continue;
       if (c.pillage || c.burnt || c.ashes) {
         g.save();
@@ -452,9 +469,7 @@ export class MapView {
     this.drawWar(g, sec, ppk, S, W2S);
   }
 
-  drawReach(g, ppk) {
-    const R = this.reach; if (!R || !R.days) return;
-    const v = this.map.view;
+  countyPaths() {
     if (!this.cpaths) {
       this.cpaths = new Map();
       for (const c of this.pack.counties) {
@@ -462,7 +477,106 @@ export class MapView {
         for (const poly of c.polys || []) for (const ring of poly) { if (!ring || ring.length < 6) continue; path.moveTo(ring[0], ring[1]); for (let i = 2; i < ring.length; i += 2) path.lineTo(ring[i], ring[i + 1]); path.closePath(); }
         this.cpaths.set(c.id, path);
       }
+      // общие границы графств: кромка отношения рисуется по ним изнутри графства
+      this.epaths = new Map();
+      for (const e of this.pack.edges || []) {
+        if (!e.pts || e.pts.length < 4) continue;
+        const path = new Path2D(); path.moveTo(e.pts[0], e.pts[1]); for (let i = 2; i < e.pts.length; i += 2) path.lineTo(e.pts[i], e.pts[i + 1]);
+        for (const id of [e.a, e.b]) { if (!id) continue; if (!this.epaths.has(id)) this.epaths.set(id, []); this.epaths.get(id).push({ other: id === e.a ? e.b : e.a, path }); }
+      }
     }
+    return this.cpaths;
+  }
+
+  // Слой отношений меняется редко (смена владельцев, войны, туман) — рисуем его в запасной холст и перерисовываем,
+  // только когда сдвинулся вид или пришли новые отношения
+  drawRelationsCached(g, ppk) {
+    if (!this.rel || !this.rel.counties) return;
+    const v = this.map.view;
+    const key = v.cx.toFixed(2) + ',' + v.cy.toFixed(2) + ',' + v.ppk.toFixed(4) + ',' + this.over.width + 'x' + this.over.height + ',' + this.relSig;
+    if (!this.relCv) { this.relCv = document.createElement('canvas'); this.relKey = ''; }
+    const cv = this.relCv;
+    if (key !== this.relKey) {
+      this.relKey = key;
+      if (cv.width !== this.over.width || cv.height !== this.over.height) { cv.width = this.over.width; cv.height = this.over.height; }
+      const c = cv.getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+      c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.drawRelations(c, ppk);
+    }
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, 0); g.restore();
+  }
+
+  // «Кто есть кто» на карте (жалоба владельца): кромка графства изнутри цветом отношения — своё синим, союзники зелёным,
+  // враги алым с лёгкой заливкой, угроза рыжим пунктиром; чужие — без кромки. Акварель держав под кромкой остаётся.
+  // Зона войны: косая штриховка — моя война алая, чужая бурая; плюс знак скрещённых клинков (не только цвет).
+  // Туман: в «неведомом» графстве ни кромки, ни штриховки; в «слыхали» — бледнее.
+  drawRelations(g, ppk) {
+    const R = this.rel; if (!R || !R.counties) return;
+    const paths = this.countyPaths();
+    const v = this.map.view;
+    const band = Math.max(3, Math.min(9, 2 + ppk * 1.6));
+    g.save();
+    g.transform(v.ppk, 0, 0, v.ppk, this.w / 2 - v.cx * v.ppk, this.h / 2 - v.cy * v.ppk);
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    for (const [id, o] of R.counties) {
+      const path = paths.get(id); if (!path || o.fog === 'unknown') continue;
+      const col = REL_EDGE[o.rel];
+      const dim = o.fog === 'heard' ? 0.55 : 1;
+      if (!col && !o.war) continue;
+      g.save();
+      g.clip(path, 'evenodd');
+      if (o.rel === 'enemy') { g.globalAlpha = 0.12 * dim; g.fillStyle = col; g.fill(path, 'evenodd'); }
+      if (col) {
+        for (const e of this.epaths.get(id) || []) {
+          const other = R.counties.get(e.other);
+          if (other && other.rel === o.rel && other.fog !== 'unknown') continue;
+          g.globalAlpha = 0.78 * dim; g.strokeStyle = col; g.lineWidth = (band * 2) / v.ppk;
+          g.setLineDash(o.rel === 'threat' ? [6 / v.ppk, 4 / v.ppk] : []);
+          g.stroke(e.path);
+        }
+        g.setLineDash([]);
+      }
+      if (o.war) {
+        // штриховка в экранных пикселях, клип графства остаётся
+        g.save();
+        g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        g.globalAlpha = (o.war === 'mine' ? 0.42 : 0.34) * dim;
+        g.strokeStyle = o.war === 'mine' ? '#B8261B' : '#6E5A44'; g.lineWidth = o.war === 'mine' ? 1.6 : 1.3;
+        g.beginPath();
+        const step = o.war === 'mine' ? 9 : 12;
+        for (let x = -this.h; x < this.w; x += step) { g.moveTo(x, this.h); g.lineTo(x + this.h, 0); }
+        g.stroke();
+        g.restore();
+      }
+      g.restore();
+    }
+    g.restore();
+    // знак зоны войны у места графства (под стягами): алые клинки — наша война, бурые — чужая
+    if (ppk >= 0.9) for (const [id, o] of R.counties) {
+      if (!o.war || o.fog === 'unknown') continue;
+      const p = this.screenOf(id); if (!p) continue;
+      this.warMark(g, p[0] - 30, p[1] + 2, o.war === 'mine');
+    }
+  }
+
+  // Скрещённые клинки на пергаментном кружке Ø18: знак зоны войны (форма, а не только цвет)
+  warMark(g, x, y, mine) {
+    g.save(); g.translate(x, y);
+    g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.fillStyle = 'rgba(244,236,216,0.95)'; g.fill();
+    g.lineWidth = 1.2; g.strokeStyle = mine ? '#8E1C14' : '#5A4A3A'; g.stroke();
+    g.strokeStyle = mine ? '#A3201B' : '#6E5A44'; g.lineCap = 'round';
+    for (const d of [1, -1]) {
+      g.lineWidth = 1.8; g.beginPath(); g.moveTo(-4.5 * d, -4.5); g.lineTo(4 * d, 4); g.stroke();
+      g.lineWidth = 1.4; g.beginPath(); g.moveTo(1.5 * d, 5.2); g.lineTo(5.2 * d, 1.5); g.stroke();
+    }
+    g.restore();
+  }
+
+  drawReach(g, ppk) {
+    const R = this.reach; if (!R || !R.days) return;
+    const v = this.map.view;
+    this.countyPaths();
     g.save();
     g.transform(v.ppk, 0, 0, v.ppk, this.w / 2 - v.cx * v.ppk, this.h / 2 - v.cy * v.ppk);
     for (const [id, d] of R.days) {
@@ -522,8 +636,9 @@ export class MapView {
     this.armyHits = []; this.sealHits = []; this.pinHits = []; this.chipHits = [];
     const ORDER = { mine: 0, ally: 1, enemy: 2, threat: 2, neutral: 3 };
     const items = [];
+    const RL = this.rel;
     for (const [id, p] of this.armyPos) {
-      const a = p.a; if (!a) continue;
+      const a = p.a; if (!a || !armyVisible(a, RL)) continue;
       const s = W2S(p.u, p.v);
       if (s[0] < -80 || s[1] < -120 || s[0] > this.w + 80 || s[1] > this.h + 120) continue;
       items.push({ id, a, sx: s[0], sy: s[1], moving: !!a.next && (a.t || 0) > 0.03 });
@@ -593,7 +708,7 @@ export class MapView {
       const a = it.a, R = REL[a.rel] || REL.neutral;
       const isMeArmy = !!(w && w.me && w.me.army === a.id);
       if (small) {
-        const r = drawArmyDot(g, it.x, it.y, { fill: R.fill, edge: R.edge, edgeW: R.edgeW, dashed: R.dashed, text: a.vis === 'rumor' ? '?' : thousands(a.men != null ? a.men : Number(String(a.menText || '').replace(/\D/g, '')) || null), star: isMeArmy });
+        const r = drawArmyDot(g, it.x, it.y, { rel: a.rel, fill: R.fill, edge: R.edge, edgeW: R.edgeW, dashed: R.dashed, text: a.vis === 'rumor' ? '?' : thousands(a.men != null ? a.men : Number(String(a.menText || '').replace(/\D/g, '')) || null), star: isMeArmy });
         this.armyHits.push({ id: a.id, rel: a.rel, ...r, fx: it.x, fy: it.y });
         continue;
       }
@@ -601,7 +716,8 @@ export class MapView {
       if (a.vis !== 'rumor') drawArmy(g, it.x - 14, it.y + 1, { color: R.fill, scale: 0.72, phase: a.status && a.status.icon === 'march' && !still ? sec * 0.9 : 0.2, figures: 2 });
       const heirHere = !!(w && w.heir && w.heir.army === a.id);
       const r = drawBanner(g, it.x, it.y, {
-        fill: R.fill, edge: R.edge, edgeW: R.edgeW, shape: R.shape, dashed: R.dashed, mine: a.rel === 'mine',
+        fill: R.fill, edge: R.edge, edgeW: R.edgeW, shape: R.shape, dashed: R.dashed, mine: a.rel === 'mine', rel: a.rel,
+        war: RL && RL.armyWar ? RL.armyWar.get(a.id) || null : a.war || null,
         label: a.label, sub: a.host ? 'Великое войско' : '', rumor: a.vis === 'rumor',
         pips: a.vis === 'rumor' ? [] : (a.pips || []).map((k) => { const K = KIND[k] || {}; return { band: K.band, ink: K.ink, mark: K.cls === 'heavy_infantry' ? 'heavy' : K.cls === 'spearmen' ? 'spear' : K.cls === 'archers' ? 'bow' : 'dot' }; }),
         nobles: a.nobles ? { n: a.nobles.n, slots: a.nobles.slots, heir: heirHere } : null,
@@ -612,10 +728,11 @@ export class MapView {
         ring: a.rel === 'mine' ? '#E0B12E' : '#F4ECD8',
         plateDy: it.row ? 24 : 0, plateMax: it.fan ? it.plateMax : null,
       });
-      this.armyHits.push({ id: a.id, rel: a.rel, x: r.x, y: r.y, w: r.w, h: r.h, fx: it.x, fy: it.y, label: a.label, plateH: r.plate.h, plateFont: a.rel === 'mine' ? 13 : 12 });
+      this.armyHits.push({ id: a.id, rel: a.rel, x: r.x, y: r.y, w: r.w, h: r.h, fx: it.x, fy: it.y, label: a.label, plateH: r.plate.h, plate: r.plate, plateFont: a.rel === 'mine' ? 13 : 12 });
     }
     // печати битв
     for (const b of (w && w.battles) || []) {
+      if (!b.mine && b.war !== 'mine' && fogOf(RL, b.county) === 'unknown') continue;
       const p = S(b.county); if (!p) continue;
       const here = placed.some((it) => !it.chip && Math.hypot(it.ax - p[0], it.ay - p[1]) < 4);
       let x = p[0], y = here ? p[1] - 124 : p[1] - 30;
@@ -627,7 +744,12 @@ export class MapView {
         if (c) { g.save(); g.strokeStyle = 'rgba(30,22,16,0.5)'; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(x + c[0], y + c[1] + 20); g.stroke(); g.restore(); x += c[0]; y += c[1]; }
       }
       const att = REL[(b.att && b.att.rel) || 'mine'] || REL.mine, def = REL[(b.def && b.def.rel) || 'enemy'] || REL.enemy;
-      const r = drawBattleSeal(g, x, y, { phased: b.phased, pulse: still ? 0.7 : 0.5 + 0.5 * Math.sin(sec * Math.PI), attColor: att.fill, attEdge: att.edge, defColor: def.fill, defEdge: def.edge, label: 'Битва · ' + (b.roundRu || (b.phased ? 'Сеча' : 'итог')) });
+      // чья битва: наша — алая печать «наша война», чужая — серая «не наша»; место — из названия от хоста
+      // хост: war — чьей войны битва (наша война, даже если наших людей в сече нет); mine — наши люди в сече
+      const mineB = b.war === 'mine' || b.war === 'others' ? b.war === 'mine' : b.mine !== false;
+      const round = b.roundRu || (b.phased ? 'Сеча' : 'итог');
+      const r = drawBattleSeal(g, x, y, { phased: b.phased, mine: mineB, pulse: still ? 0.7 : 0.5 + 0.5 * Math.sin(sec * Math.PI), attColor: att.fill, attEdge: att.edge, defColor: def.fill, defEdge: def.edge,
+        label: sealLabel(b, mineB), sub: (mineB ? 'наша война · ' : 'не наша · ') + round });
       this.sealHits.push({ ...r, b });
     }
     // булавки двора: правитель и наследник не при войске

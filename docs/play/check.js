@@ -118,12 +118,32 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     if (calm < 3) log('часы не встали перед сохранением');
     return calm >= 3;
   }
+  // «Кто есть кто» (жалоба владельца): пока идёт партия, строка войн честна — есть наша война → алая «Идёт война»,
+  // есть чужая → бурая «Чужая война»; отдельно ловим чужую войну Великого войска с Нортумбрией (весна 867)
+  const whoisSeen = { mine: 0, mineMiss: 0, others: 0, othersMiss: 0, othersRed: 0, gaNorth: 0, gaNorthPill: 0, firstMine: null, firstGaNorth: null };
+  async function whois() {
+    const w = await ev(() => {
+      const R = MK.st && MK.st.rel; if (!R) return null;
+      const pillO = document.querySelector('#warstrip .wpill--others'), pillM = document.querySelector('#warstrip .wpill--mine');
+      const north = new Set(['kgd.northumbria', 'cty.bamburgh']);
+      const ga = (MK.st.war && MK.st.war.armies || []).filter((a) => a.host).map((a) => a.realm);
+      const gaNorth = R.otherWars.some((x) => { const s = [...x.attackers, ...x.defenders]; return s.some((k) => north.has(k)) && s.some((k) => ga.includes(k) || k === 'cty.york'); });
+      const bg = pillO ? getComputedStyle(pillO).backgroundColor : '';
+      const m = /(\d+), (\d+), (\d+)/.exec(bg);
+      return { date: MK.st.date, mine: R.myWars.length, others: R.otherWars.length, pillM: !!pillM, pillO: !!pillO, red: !!(m && Number(m[1]) > 150 && Number(m[2]) < 80), gaNorth };
+    });
+    if (!w) return;
+    if (w.mine) { whoisSeen.mine++; if (!w.pillM) whoisSeen.mineMiss++; if (!whoisSeen.firstMine) whoisSeen.firstMine = w.date; }
+    if (w.others) { whoisSeen.others++; if (!w.pillO) whoisSeen.othersMiss++; if (w.red) whoisSeen.othersRed++; }
+    if (w.gaNorth) { whoisSeen.gaNorth++; if (w.pillO) whoisSeen.gaNorthPill++; if (!whoisSeen.firstGaNorth) whoisSeen.firstGaNorth = w.date; }
+  }
   async function playUntil(cond, maxMs, label, arg2) {
     const t0 = Date.now();
     await ev(() => { MK.setSpeed(5); MK.turbo = true; MK.turboBatch = 10; });
     for (;;) {
       await settle();
       if (await ev(cond, arg2)) { await ev(() => MK.setRunning(false)); return true; }
+      await whois(); // после условия: проверка строки войн не сдвигает миг, когда шаг проверки останавливает часы
       if (await ev(() => MK.st.gameOver)) return false;
       if (Date.now() - t0 > maxMs) { await ev(() => MK.setRunning(false)); log('не дождались: ' + label); return false; }
       if (!(await ev(() => MK.running || !!MK.fork))) await ev(() => MK.setRunning(true));
@@ -297,6 +317,38 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await shot('s1-map-hud-advice');
   step('S1: карта из запечённых слоёв, HUD с подписями, «Совет»');
 
+  // ── Кто есть кто: стяги и фишки цветом отношения, легенда, туман (жалоба владельца) ──
+  {
+    // табличка стяга: своё — синий тон, угроза (Великое войско) — рыжий; фишки ленты тоже разного цвета
+    const rel = await ev(() => {
+      const cv = document.querySelector('#map .map__over'); const g = cv.getContext('2d'); const k = cv.width / cv.clientWidth;
+      const px = (h) => { const p = h.plate; if (!p) return null; const d = g.getImageData(Math.round((p.x + 3) * k), Math.round((p.y + p.h / 2) * k), 1, 1).data; return [d[0], d[1], d[2]]; };
+      const hit = (r) => MK.map.armyHits.find((h) => h.rel === r);
+      const chip = (r) => { const c = document.querySelector('#warstrip .wchip--' + r); return c ? getComputedStyle(c).backgroundColor : null; };
+      return { mine: hit('mine') ? px(hit('mine')) : null, threat: hit('threat') ? px(hit('threat')) : null, neutral: hit('neutral') ? px(hit('neutral')) : null, chipMine: chip('mine'), chipThreat: chip('threat'), rels: [...new Set(MK.map.armyHits.map((h) => h.rel))] };
+    });
+    results.whoisBanners = rel;
+    const blue = (c) => !!c && c[2] > c[0] + 25;
+    const orange = (c) => !!c && c[0] > c[2] + 50 && c[0] > 100;
+    act('whois_banner_colors', blue(rel.mine) && orange(rel.threat) && (!rel.chipMine || rel.chipMine !== rel.chipThreat));
+    // легенда «Кто есть кто» — у карты, одно касание
+    await page.tap('.fitbtn--legend');
+    await page.waitForTimeout(500);
+    await shot('whois-legend');
+    const lg = await ev(() => { const p = document.querySelector('#mkpop[data-kind=legend]'); return p ? { rows: p.querySelectorAll('.lg__row').length, text: p.innerText } : null; });
+    act('whois_legend', !!lg && lg.rows >= 9 && /Союзники/.test(lg.text) && /Враги/.test(lg.text) && /Угроза/.test(lg.text) && /Чужие/.test(lg.text) && /Неведомо/.test(lg.text));
+    await clickIn('#mkpop [data-act=pop-close]');
+    // туман: хост прислал fog — свои графства известны, неведомое есть, рендерер его рисует; нет fog — пропуск
+    const fog = await ev(() => {
+      const cs = MK.st.map.counties; if (!cs.some((c) => c.fog)) return null;
+      return { unknown: cs.filter((c) => c.fog === 'unknown').length, mineFogged: cs.filter((c) => c.mine && c.fog !== 'known').length, rendered: !!MK.map.fogSig, mineRel: cs.filter((c) => c.mine && MK.st.rel.fog[c.id] !== 'known').length };
+    });
+    results.whoisFog = fog;
+    if (fog) act('whois_fog', fog.unknown > 0 && fog.mineFogged === 0 && fog.mineRel === 0 && fog.rendered);
+    else log('туман: хост не прислал counties[].fog — проверка тумана пропущена');
+    await whois();
+  }
+
   // ── 1. Стройка: «Совет» → S2 → S3 → S4 → молот на карте ─────────────────
   // в режиме войны (Великое войско в ≤ 4 переходах, 19 §2.6) советы свёрнуты в «?» ленты — раскрываем, как игрок
   if (await ev(() => document.body.classList.contains('is-warmode') && !document.body.classList.contains('is-advice'))) await click('#warstrip [data-act=war-help]');
@@ -423,6 +475,9 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   act('raise_army', raised);
   await playUntil(() => MK.st.map.armies.some((a) => a.rel === 'mine' && a.state !== 'Mustering'), 120000, 'сбор войска');
   await settle();
+  // строка войн под HUD — снимок на стоящих часах (снимок во время хода сдвигал бы дни приказов проверки)
+  await whois();
+  if (await ev(() => !!document.querySelector('#warstrip .wpill'))) await shot('whois-war-bar');
   if (wooed) act('marry', await ev(async () => { const c = await MK.host.query('character', {}); const f = (c.family || []); const m = await MK.host.query('matchmaker', {}); return f.length > 0 && (!!m.subjectBlockerRu || true); }));
 
   // ── 7. Поход в три касания (19 §3.1): стяг → графство → «Выступить» ──
@@ -528,6 +583,8 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   await page.waitForTimeout(900);
   await shot('s16-if-i-die');
   await closeSheet();
+  await whois();
+  if (await ev(() => !!document.querySelector('#warstrip .wpill'))) await shot('whois-war-bar-later');
   const why = await ev(() => { const b = document.querySelector('#advice-why'); if (b && !b.hidden) { b.click(); return true; } return false; });
   if (why) await shot('s1-advice-why');
   await playUntil(() => MK.winKinds && MK.winKinds.year, 240000, 'итог года');
@@ -548,6 +605,39 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   act('save_continue', loaded.ok && saved.saveHash === saved.hash && loaded.hash === saved.hash && loaded.date === saved.date);
   await shot('s1-after-continue');
   await settle();
+
+  // ── «Сохранения»: кнопка у карты → слот 2 → перезагрузка → «Загрузить…» → слот 2 → тот же день и хеш ──
+  {
+    await stopClock();
+    await page.tap('.fitbtn--save');
+    await page.waitForTimeout(600);
+    const open = await ev(() => ({ open: !!document.querySelector('#saves .saves'), running: MK.running, slots: document.querySelectorAll('#saves .saves__row').length }));
+    await clickIn('#saves [data-act=save-slot][data-slot="2"]');
+    await page.waitForTimeout(800);
+    await shot('saves-slot2-saved');
+    const s2 = await ev(() => { const v = JSON.parse(localStorage.getItem('mk.play.save.slot.2') || 'null'); return { date: MK.st.date, hash: MK.st.hash, v: v && { date: v.date, hash: v.hash, savedAt: v.savedAt, ruler: v.ruler, realm: v.realm, dateText: v.dateText }, toast: [...document.querySelectorAll('#toasts .toast')].map((t) => t.textContent).join(' | ') }; });
+    await clickIn('#saves [data-act=saves-close]');
+    // старое одно «Сохранить сейчас» переезжает в слот 1 при запуске
+    await ev(() => { localStorage.removeItem('mk.play.save.slot.1'); localStorage.setItem('mk.play.save.manual.v1', localStorage.getItem('mk.play.save.slot.2')); });
+    await page.reload();
+    await page.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 });
+    await page.waitForSelector('#btn-load:not([hidden])', { timeout: 30000 });
+    const mig = await ev(() => ({ slot1: !!localStorage.getItem('mk.play.save.slot.1'), old: !!localStorage.getItem('mk.play.save.manual.v1') }));
+    await shot('s0-load-button');
+    await click('#btn-load');
+    await page.waitForTimeout(500);
+    await shot('s0-saves-list');
+    await clickIn('#saves [data-act=load-slot][data-slot="2"]');
+    await page.waitForFunction(() => window.MK && MK.st && MK.map && !document.querySelector('#game').hidden, null, { timeout: 180000 });
+    await page.waitForTimeout(1500);
+    const l2 = await ev(() => ({ date: MK.st.date, hash: MK.st.hash, ok: MK.loadHashOk }));
+    results.saveSlots = { open, s2, mig, l2 };
+    act('saves_sheet_pauses', open.open && !open.running && open.slots >= 4);
+    act('saves_slot_meta', !!s2.v && s2.v.date === s2.date && !!s2.v.savedAt && !!s2.v.ruler && !!s2.v.dateText && /Сохранено: .+ · слот 2/.test(s2.toast));
+    act('saves_migrate_manual', mig.slot1 && !mig.old);
+    act('saves_slot2_reload', l2.ok && l2.date === s2.date && l2.hash === s2.hash);
+    await settle();
+  }
 
   // ── Сохранение старых правил войны (19 §11.2): окно с «Продолжить» / «Начать заново», без красной вести ──
   {
@@ -573,6 +663,13 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     await page.waitForTimeout(1500);
     await settle();
   }
+
+  // строка войн: наша война видна алой, чужие — бурыми (не алыми); война Великого войска с Нортумбрией — чужая
+  results.whois = whoisSeen;
+  log('кто есть кто:', JSON.stringify(whoisSeen));
+  act('whois_war_banner', whoisSeen.mine > 0 && whoisSeen.mineMiss === 0);
+  act('whois_others_chip', whoisSeen.others > 0 && whoisSeen.othersMiss === 0 && whoisSeen.othersRed === 0);
+  act('whois_others_ga_northumbria', whoisSeen.gaNorth > 0 && whoisSeen.gaNorthPill === whoisSeen.gaNorth);
 
   // ── Стенд Ратного стола (?warfix=1): приёмка 19 §13 П1–П4, П6, П7 на фикстурах ────
   await warFixturePass();

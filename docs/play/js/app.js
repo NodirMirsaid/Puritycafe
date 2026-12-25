@@ -5,12 +5,13 @@ import { Host } from './host.js';
 import { MapView } from './mapview.js';
 import * as mk from '../../design-system/components/mk.js';
 import { portrait, medallion, plateFor, BADGE_ICON, remember } from './art.js';
-import { SHEETS, WINDOWS, AUTO_KINDS, firstWorkDay, finishRu, dateRu as dateRuIso } from './screens.js';
+import { SHEETS, WINDOWS, AUTO_KINDS, firstWorkDay, finishRu } from './screens.js';
 import { initFeedback } from './feedback.js';
 import { initMusic } from './music.js';
 import { initWar, warState, afterState, onMapTap, dragHooks, WAR_ACT, selectArmy, clearSel, W as WAR } from './war/index.js';
 import { startHints } from './war/onboard.js';
 import { maybeTutorial, startTour } from './tutorial.js';
+import { SAVES_ACT, anySaves, migrateSaves, openSaves, closeSaves } from './saves.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
@@ -20,7 +21,7 @@ export const SPEEDS = [0, 2.0, 1.0, 0.6, 0.25, 0.05];
 export const isStalled = (stall) => { const s = String(stall || '').toLowerCase(); return !!s && s !== 'none' && s !== 'waiting'; };
 const MAX_BATCH = 30;
 const SAVE_KEY = 'mk.play.save.v2';
-const MANUAL_KEY = 'mk.play.save.manual.v1'; // «Сохранить сейчас» — отдельно от автосохранения, чтобы «Вернуться» имело смысл
+// ручные сохранения — три слота «Сохранения» (js/saves.js); прежнее одно «Сохранить сейчас» переезжает в слот 1
 const SET_KEY = 'mk.play.settings.v2';
 const UI_KEY = 'mk.play.ui.v1';
 const SEASON = { winter: 'зима', spring: 'весна', summer: 'лето', autumn: 'осень' };
@@ -73,7 +74,9 @@ async function main() {
     status.textContent = 'Летопись готова.';
     S.bootMs = boot.bootMs;
     $('#btn-start').disabled = false;
+    migrateSaves();
     $('#btn-continue').hidden = !localStorage.getItem(SAVE_KEY);
+    $('#btn-load').hidden = !anySaves();
     let auto = false;
     try { auto = sessionStorage.getItem('mk.play.autostart') === '1'; sessionStorage.removeItem('mk.play.autostart'); } catch (e) { /* */ }
     if (auto) await startNew();
@@ -118,6 +121,7 @@ async function setup(r, fresh) {
   S.years = [];
   S.windows = [];
   S.ruler = null; S.rulerId = null;
+  closeSaves({ resume: false });
   $('#start').hidden = true;
   $('#game').hidden = false;
   if (!S.map) S.map = await MapView.create($('#map'), { onTap, onDrag: dragHooks });
@@ -872,21 +876,9 @@ export const ACT = {
     localStorage.setItem(SET_KEY, JSON.stringify(s));
     refreshSheet();
   },
-  async save() {
-    try { localStorage.setItem(MANUAL_KEY, await S.host.save()); } catch (e) { toast('Сохранить не удалось: нет места', 'bad'); return; }
-    await autosave(true);
-    toast('Сохранено: ' + S.st.dateText, 'good');
-    refreshSheet();
-  },
-  async load() {
-    const save = localStorage.getItem(MANUAL_KEY);
-    if (!save) { toast('Сохранения нет: сначала «Сохранить сейчас»', 'bad'); return; }
-    let when = '';
-    try { when = JSON.parse(save).date || ''; } catch (e) { /* старое сохранение */ }
-    if (!(await confirm2('Вернуться к сохранению' + (when ? ' от ' + dateRuIso(when) : '') + '? Всё, что было после, пропадёт.', 'Вернуться'))) return;
-    closeSheet();
-    await continueSaved(save);
-  },
+  // прежние «Сохранить сейчас» и «Вернуться к…» — теперь лист «Сохранения» (три слота и автосохранение)
+  save() { openSaves(); },
+  load() { openSaves(); },
   async 'new-game'() { if (S.st && !S.st.gameOver && !(await confirm2('Начать заново? Текущая партия останется в сохранении до первого автосохранения.'))) return; location.reload(); },
   'order-cancel'() { exitOrder(); },
   async 'order-confirm'() { await confirmOrder(); },
@@ -938,7 +930,8 @@ function autosave(force) {
   });
   return saveChain;
 }
-Object.assign(ACT, WAR_ACT);
+Object.assign(ACT, WAR_ACT, SAVES_ACT);
+S.continueSaved = continueSaved;
 S.ACT = ACT;
 S.applyNowWar = applyNow;
 S.refreshWar = () => { if (!S.st) return; warState(S.st); if (S.map) S.map.setState(S.st); afterState(S.st); };
@@ -1023,7 +1016,7 @@ function bindUi() {
     if (!S.st || e.target.closest('input, textarea, select')) return;
     if (e.code === 'Space') { e.preventDefault(); if (!S.winOpen) ACT.play(); }
     else if (/^Digit[1-5]$/.test(e.code)) { setSpeed(Number(e.code.slice(5))); }
-    else if (e.code === 'Escape') { if (S.order) exitOrder(); else if (S.sheet) closeSheet(); }
+    else if (e.code === 'Escape') { if (document.querySelector('#saves')) closeSaves(); else if (S.order) exitOrder(); else if (S.sheet) closeSheet(); }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(true); });
   window.addEventListener('pagehide', () => { autosave(true); });
