@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Записи музыки: исходники с Викисклада → docs/play/audio/music/<традиция>/<slug>.m4a и tracks.json.
+"""Записи музыки: исходники с Викисклада → docs/play/audio/music/<традиция>/<slug>.mp3 и tracks.json.
 
     python3 tools/music/process.py --src <каталог исходников> [--only id,id] [--dry]
 
@@ -11,11 +11,12 @@
   1) вырезка [start, end] (если задана), моно для одного голоса или одного инструмента («mono»: true);
   2) срез тишины в начале и в конце (порог −50 dBFS);
   3) громкость по EBU R128: два прохода loudnorm к −18 LUFS, пик не выше −2 dBTP, сверху — лимитер на −2,5 dBFS
-     (чтобы после AAC пик остался ниже −1 dBFS). Моно меряется как двойное моно (dual_mono): браузер играет его
+     (чтобы после сжатия пик остался ниже −1 dBFS). Моно меряется как двойное моно (dual_mono): браузер играет его
      одинаково в оба канала, и без этого моно-запись звучала бы на 3 LU громче стерео при тех же «−18 LUFS»;
   4) короткие нарастание и затухание (по умолчанию 0,3 с и 2,5 с; длиннее, если пьеса обрезана посередине);
-  5) AAC в .m4a (+faststart, чтобы играть до полной загрузки): 96 кбит/с стерео или 64 кбит/с моно, 44,1 кГц.
+  5) MP3 (LAME; .m4a сервис артефактов не принимает): 112 кбит/с стерео или 64 кбит/с моно, 44,1 кГц.
 """
+from concurrent.futures import ThreadPoolExecutor
 import argparse, json, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -71,10 +72,10 @@ def process(t, src_dir, tmp):
     ln = (f'loudnorm=I={TARGET_I}:TP={TARGET_TP}:LRA={TARGET_LRA}:measured_I={js["input_i"]}:measured_TP={js["input_tp"]}'
           f':measured_LRA={js["input_lra"]}:measured_thresh={js["input_thresh"]}:offset={js["target_offset"]}:linear=true{dm}')
     af = f'{ln},aresample=44100,alimiter=limit={t.get("limit", 0.75)}:level=false:attack=3:release=80,afade=t=in:d={fi},afade=t=out:st={max(0, dur - fo):.3f}:d={fo}'
-    rate = t.get('kbps', 64 if t.get('mono') else 96)
+    rate = t.get('kbps', 64 if t.get('mono') else 112)
     out = os.path.join(OUT, t['file'])
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', af, '-ac', ch, '-ar', '44100', '-c:a', 'aac', '-b:a', f'{rate}k', '-movflags', '+faststart', '-map_metadata', '-1',
+    run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', af, '-ac', ch, '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', f'{rate}k', '-id3v2_version', '3', '-map_metadata', '-1',
          '-metadata', 'title=' + t['title'], '-metadata', 'artist=' + t['performer'], '-metadata', 'comment=' + t['licence'] + ' — ' + t['source'], out])
     size = os.path.getsize(out)
     if size >= MAX_BYTES:
@@ -95,7 +96,7 @@ def process(t, src_dir, tmp):
         notes.append('сведено в моно')
     if t.get('note'):
         notes.append(t['note'])
-    notes.append(f'срезана тишина по краям, громкость выровнена (EBU R128, −18 LUFS), AAC {rate} кбит/с')
+    notes.append(f'срезана тишина по краям, громкость выровнена (EBU R128, −18 LUFS), MP3 {rate} кбит/с')
     t['changes'] = '; '.join(notes)
     return {'dur': round(duration(out), 2), 'bytes': size, 'lufs': I, 'truePeak': float(tp[-1]) if tp and tp[-1] != '-inf' else None, 'kbps': rate, 'channels': int(ch), 'inputLufs': float(js['input_i'])}
 
@@ -115,13 +116,18 @@ def main():
     tracks = []
     with tempfile.TemporaryDirectory() as tmp:
         for t in spec['tracks']:
-            t['file'] = t['trad'] + '/' + t['id'] + '.m4a'
+            t['file'] = t['trad'] + '/' + t['id'] + '.mp3'
+        todo = [t for t in spec['tracks'] if not (a.dry or (only and t['id'] not in only))]
+        with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as ex:  # ffmpeg — отдельные процессы, считаются разом
+            done = dict(zip([t['id'] for t in todo], ex.map(lambda t: process(t, a.src, tmp), todo)))
+        for t in spec['tracks']:
+            t['file'] = t['trad'] + '/' + t['id'] + '.mp3'
             if (only and t['id'] not in only) or a.dry:
                 meas = {k: old.get(t['id'], {}).get(k) for k in ('dur', 'bytes', 'lufs', 'truePeak', 'kbps', 'channels', 'inputLufs')}
                 if 'changes' in old.get(t['id'], {}):
                     t['changes'] = old[t['id']]['changes']
             else:
-                meas = process(t, a.src, tmp)
+                meas = done[t['id']]
                 print(f'{t["id"]:32s} {meas["dur"]:7.1f} s {meas["bytes"] / 1048576:5.2f} MB  {meas["lufs"]:6.1f} LUFS (было {meas["inputLufs"]:.1f})  пик {meas["truePeak"]}')
             row = {k: t[k] for k in FIELDS if k in t}
             row['file'] = t['file']

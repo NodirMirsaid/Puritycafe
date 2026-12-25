@@ -46,7 +46,7 @@ const LIC = /^(Public domain|CC0 1\.0|CC BY [1-4]\.[05]|CC BY-SA [1-4]\.[05])$/;
     ok(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(t.source || ''), tag + ': источник не страница файла Викисклада: ' + t.source);
     ok(!/(^|[^X])IX в/.test(t.date || ''), tag + ': дата выдаёт запись за IX век');
     const f = path.join(AUD, t.file || '');
-    ok(/^[a-z]+\/[a-z0-9-]+\.m4a$/.test(t.file || '') && t.file.startsWith(t.trad + '/'), tag + ': файл не <традиция>/<slug>.m4a: ' + t.file);
+    ok(/^[a-z]+\/[a-z0-9-]+\.mp3$/.test(t.file || '') && t.file.startsWith(t.trad + '/'), tag + ': файл не <традиция>/<slug>.mp3: ' + t.file);
     if (ok(fs.existsSync(f), tag + ': нет файла ' + t.file)) {
       const sz = fs.statSync(f).size;
       total += sz;
@@ -61,7 +61,7 @@ const LIC = /^(Public domain|CC0 1\.0|CC BY [1-4]\.[05]|CC BY-SA [1-4]\.[05])$/;
     if (!fs.statSync(p).isDirectory()) continue;
     for (const f of fs.readdirSync(p)) ok(tracks.some((t) => t.file === d + '/' + f), 'файл вне списка: ' + d + '/' + f);
   }
-  ok(total < 35 * 1024 * 1024, 'всего ' + (total / 1048576).toFixed(1) + ' МБ ≥ 35 МБ');
+  ok(total < 40 * 1024 * 1024, 'всего ' + (total / 1048576).toFixed(1) + ' МБ ≥ 40 МБ');
   // громкость так, как запись слышна: браузер играет моно в оба канала (L = R = M), поэтому моно меряется после такого
   // раскладывания (иначе «−18 LUFS» моно-записи звучат на 3 LU громче стерео). Нужен ffmpeg; без него — пропуск
   const { spawnSync } = require('child_process');
@@ -125,7 +125,7 @@ const LIC = /^(Public domain|CC0 1\.0|CC BY [1-4]\.[05]|CC BY-SA [1-4]\.[05])$/;
     if (p === '/test.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<!doctype html><meta charset="utf-8"><body><div id="sheet"></div></body>'); return; }
     const file = path.join(DOCS, p);
     if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
-    const type = file.endsWith('.js') ? 'text/javascript' : file.endsWith('.json') ? 'application/json' : file.endsWith('.m4a') ? 'audio/mp4' : 'application/octet-stream';
+    const type = file.endsWith('.js') ? 'text/javascript' : file.endsWith('.json') ? 'application/json' : file.endsWith('.mp3') ? 'audio/mpeg' : 'application/octet-stream';
     const size = fs.statSync(file).size;
     const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
     if (m) {
