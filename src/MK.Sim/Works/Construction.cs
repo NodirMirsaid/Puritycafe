@@ -581,11 +581,14 @@ namespace MK.Sim.Works
             return payer == ruler || (payer.IsNone && p.StartedBy == ruler) ? BuildRefusal.None : BuildRefusal.NoSuchConstruction;
         }
 
+        /// <summary>Whole gold that comes back when <paramref name="p"/> is cancelled: a share of what was paid (16 §1.6.2 [ИГРА]).</summary>
+        public static int RefundOf(BalanceTables b, BuildProject p) => (p.Paid * b.Works.CancelRefundShare).FloorToInt();
+
         /// <summary>Cancels a checked project: 50 % of the paid gold comes back (16 §1.6.2 [ИГРА]).</summary>
         public static Fx Cancel(World world, BalanceTables b, CharacterId ruler, int index)
         {
             BuildProject p = world.Works.Projects[index];
-            Fx refund = Fx.FromInt((p.Paid * b.Works.CancelRefundShare).FloorToInt());
+            Fx refund = Fx.FromInt(RefundOf(b, p));
             world.Works.Projects.RemoveAt(index);
             if (refund > Fx.Zero && world.Rulers.Contains(ruler))
             {

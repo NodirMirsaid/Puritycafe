@@ -439,7 +439,8 @@ function holdingBlock(h, mine, full) {
   // под слотами — полная строка о каждой стройке: что, сколько сделано, когда пойдут работы и когда готово
   for (const s of (h.slots || []).filter((x) => x.monthsTotal > 0)) html += `<p class="note buildline"><b>${esc(s.buildingRu || s.lineRu || 'Стройка')}</b> · ${s.monthsDone}/${s.monthsTotal} мес. · ${buildStatus(s.monthsDone, s.monthsTotal, s.stall).replace(/^<small class="muted">|<\/small>$/g, '')}</p>`;
   if (mine && !full) html += h.kind === 'temple' ? btn('Строить', 'open', { sheet: 'holding', target: h.id }, '') : `<div class="grid2">${btn('Строить', 'open', { sheet: 'holding', target: h.id }, '')}${btn(h.burh ? 'Бург: роспись' : 'Бург: стены и гайды', 'burh', { holding: h.id, name: h.nameRu, burh: h.burh ? 1 : 0 }, '', h.burh ? 'гайды и гарнизон' : 'сначала вал и частокол')}</div>`;
-  if (mine && full && (h.slots || []).some((s) => s.monthsTotal > 0)) html += btn('Остановить стройку', 'cancel-build', { holding: h.id }, 'danger');
+  // у каждой стройки — своя кнопка: приказ называет линию, а возврат на ней — тот, что вернёт хост
+  if (mine && full) for (const s of (h.slots || []).filter((x) => x.monthsTotal > 0)) html += btn('Остановить: ' + (s.buildingRu || s.lineRu || 'стройка'), 'cancel-build', { holding: h.id, line: s.line, name: s.buildingRu || s.lineRu || 'стройка', refund: num(s.refund || 0), paid: num(s.paid || 0) }, 'danger', 'вернётся ' + num(s.refund || 0) + ' зол. из ' + num(s.paid || 0) + ' уплаченных');
   return html + '</div>';
 }
 

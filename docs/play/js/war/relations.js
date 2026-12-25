@@ -162,10 +162,11 @@ export function relationsOf(st, stat) {
   return { counties: out, fog: fogMap, realms, wars, myWars, otherWars, armyWar, realmName, relOfRealm, myRealms };
 }
 
-// Видно ли войско при тумане: свои и союзные — всегда; прочие — не в «неведомом» графстве.
+// Видно ли войско при тумане: свои и союзные — всегда; Великое войско — хотя бы по слухам, всегда (19 §2); набег
+// хост шлёт, только когда его заметили; прочие — не в «неведомом» графстве.
 export function armyVisible(a, R) {
   if (!R || !R.fog || !a) return true;
-  if (a.rel === 'mine' || a.rel === 'ally') return true;
+  if (a.rel === 'mine' || a.rel === 'ally' || a.host || a.vis === 'rumor') return true;
   const f = R.fog[a.loc];
   const g = a.next ? R.fog[a.next] : null;
   return (f && f !== 'unknown') || (g && g !== 'unknown') || (!f && !R.counties.has(a.loc));

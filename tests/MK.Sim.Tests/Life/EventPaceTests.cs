@@ -82,6 +82,31 @@ public class EventPaceTests
         Assert.InRange(plain, 1, 10 * 12 / 4);
     }
 
+    /// <summary>The spacing may move an episode inside its window, never past the death of the king it is about (23 April 871).</summary>
+    [Theory]
+    [InlineData(867UL)]
+    [InlineData(869UL)]
+    [InlineData(870UL)]
+    public void LastWordOfTheKing_ComesBeforeHisDeath(ulong seed)
+    {
+        var (lw, sim) = NewSim(seed);
+        sim.AdvanceTo(GameDate.FromYmd(871, 4, 22));
+        Assert.Contains(Fired(lw.World), x => x.Def.Id == "ev.p_aethelred_last_871");
+    }
+
+    /// <summary>A window shorter than <see cref="EventEngine.ShortWindowDays"/> (the winter of Athelney) does not wait for the spacing.</summary>
+    [Fact]
+    public void ShortWindow_IsNotSpaced()
+    {
+        var (lw, sim) = NewSim(42);
+        sim.AdvanceTo(GameDate.FromYmd(867, 4, 3)); // ev.h_eoforwic_867 has just fired
+        var king = lw.Character("ch.aethelred_i");
+        EventDef athelney = lw.World.EventCatalog.Defs.Single(d => d.Id == "ev.p_athelney_winter_878");
+        EventDef raven = lw.World.EventCatalog.Defs.Single(d => d.Id == "ev.p_raven_banner_878");
+        Assert.True(EventEngine.HistoricalMayOpen(lw.World, athelney, king, GameDate.FromYmd(867, 4, 3)));
+        Assert.False(EventEngine.HistoricalMayOpen(lw.World, raven, king, GameDate.FromYmd(867, 4, 3)));
+    }
+
     [Fact]
     public void Eoforwic_StillComesInApril867()
     {

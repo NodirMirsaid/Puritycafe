@@ -62,6 +62,9 @@ namespace MK.Sim.Events
         /// </summary>
         public const int HistoricalSpacingDays = 90;
 
+        /// <summary>[ИГРА] An episode whose whole window is shorter than this never waits for <see cref="HistoricalSpacingDays"/>.</summary>
+        public const int ShortWindowDays = 150;
+
         /// <summary>
         /// True when a historical «Весть» <paramref name="d"/> may open now: always for a historical node; for a personal
         /// episode when no «Весть» of the owner waits for an answer and the last one fired <see cref="HistoricalSpacingDays"/>
@@ -74,7 +77,9 @@ namespace MK.Sim.Events
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(d));
             }
 
-            if (!d.Episode || (d.Until != null && d.Until.Value - date < HistoricalSpacingDays))
+            // A short window (the winter of Athelney) has no room to wait in: the spacing would eat most of its chances.
+            bool shortWindow = d.From != null && d.Until != null && d.Until.Value - d.From.Value < ShortWindowDays;
+            if (!d.Episode || shortWindow || (d.Until != null && d.Until.Value - date < HistoricalSpacingDays))
             {
                 return true;
             }

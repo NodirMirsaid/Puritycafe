@@ -78,7 +78,7 @@ namespace MK.Play
                 return "neutral";
             }
 
-            if (owner == Player || InMyRealm(owner))
+            if (owner == Player)
             {
                 return "mine";
             }
@@ -100,6 +100,12 @@ namespace MK.Play
                 }
 
                 ally |= their == mySide;
+            }
+
+            // After the wars: a vassal who fights the player for his independence is an enemy, not «ours».
+            if (InMyRealm(owner))
+            {
+                return "mine";
             }
 
             return ally || Allied(owner) ? "ally" : "neutral";

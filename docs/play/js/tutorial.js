@@ -34,6 +34,8 @@ export function startTour() {
 function end(skip) {
   if (box) { box.remove(); box = null; }
   put({ tour: skip ? 'skipped' : 'done' });
+  if (wasRunning && !S.winOpen && S.setRunning) S.setRunning(true); // время шло до показа — идёт и дальше
+  wasRunning = false;
   if (!st().stepsDone) showSteps();
 }
 function draw() {
@@ -90,7 +92,7 @@ function check() {
   if (!S.st) return;
   if (S.running) mark('time');
   if (((S.st.works && S.st.works.projects) || []).some((p) => p.mine)) mark('build');
-  if ((S.st.date || '') >= '868-03-01') mark('year');
+  if ((S.st.date || '') >= '0868-03-01') mark('year');
 }
 function renderSteps() {
   if (!panel) return;

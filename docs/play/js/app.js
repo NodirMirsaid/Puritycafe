@@ -101,16 +101,32 @@ async function continueSaved(fromSlot) {
   const save = fromSlot || localStorage.getItem(SAVE_KEY);
   if (!save) return;
   $('#start-status').textContent = 'Переписываем летопись по журналу приказов…';
-  const r = await S.host.load(PACK, save);
   const meta = JSON.parse(save);
+  // пока летопись переписывается, партия на экране заперта: приказ или ▶ ушли бы уже в загруженную игру
+  setLoading(true);
+  let r;
+  try {
+    if (S.st) { setRunning(false); for (let i = 0; i < 150 && (S.pending || S.submitting); i++) await sleep(20); }
+    r = await S.host.load(PACK, save);
+  } catch (e) { setLoading(false); throw e; }
   S.opts = { pack: meta.pack, seed: meta.seed, mode: meta.mode, difficulty: meta.difficulty };
   // сохранение старых правил (19 §11.2): хеш не может совпасть — вместо красной вести окно с выбором; оно встаёт
   // первым, раньше Вести, что ждала ответа в сохранении (setup открывает её в resumePending)
   S.firstWindow = r.oldRules ? { kind: 'old_rules', mode: 'pause', title: 'Летопись пересчитана', text: String(r.warning || '').replace(/\.$/, ''), date: r.state.dateText } : null;
-  await setup(r, false);
+  try { await setup(r, false); } finally { setLoading(false); }
   if (!r.oldRules) toast(r.hashMatches ? 'Летопись восстановлена: ' + r.state.dateText : 'Внимание: хеш сохранения не совпал', r.hashMatches ? 'good' : 'bad');
   S.loadHashOk = !!r.hashMatches;
   S.loadOldRules = !!r.oldRules;
+}
+
+function setLoading(on) {
+  S.loading = on;
+  let el = $('#loading');
+  if (on && !el && !$('#game').hidden) {
+    el = document.createElement('div'); el.id = 'loading'; el.className = 'loading'; el.setAttribute('role', 'status');
+    el.innerHTML = '<p class="loading__t mk-vellum">Переписываем летопись…<small>это займёт несколько секунд</small></p>';
+    document.body.append(el);
+  } else if (!on && el) el.remove();
 }
 
 async function setup(r, fresh) {
@@ -119,7 +135,12 @@ async function setup(r, fresh) {
   S.names = {};
   for (const c of r.static.counties || []) { S.names[c.id] = c.name.replace(/\s*\(.*\)\s*$/, ''); if (c.packed) S.packed[c.packed] = c.id; }
   S.years = [];
-  S.windows = [];
+  // окна, приказ на карте и «ждёт хода» прежней партии в новую не переходят
+  S.windows = []; S.winCur = null; S.winStack = false; S.winClosedAt = 0; S.answered = new Set();
+  S.winOpen = false; { const w = $('#window'); w.hidden = true; w.innerHTML = ''; $('#scrim').hidden = true; }
+  if (S.order) exitOrder();
+  if (S.sheet) closeSheet();
+  S.wasRunning = false; S.resumeAfter = false; S.fork = null; S.callPlay = false;
   S.ruler = null; S.rulerId = null;
   closeSaves({ resume: false });
   $('#start').hidden = true;
@@ -218,7 +239,7 @@ export function countyKey(packedOrKey) { return S.packed[packedOrKey] || packedO
 function frame(now) {
   const dt = S.lastFrame ? Math.min(0.25, (now - S.lastFrame) / 1000) : 0;
   S.lastFrame = now;
-  if (S.st && !S.winOpen && !S.rpOpen) {
+  if (S.st && !S.winOpen && !S.rpOpen && !S.loading) {
     if (S.fork) {
       if (!S.pending) stepDays(MAX_BATCH);
     } else if (S.running) {
@@ -315,7 +336,7 @@ function applyState(st) {
 }
 
 export function setRunning(on) {
-  if (on && S.st && S.st.gameOver) on = false;
+  if (on && ((S.st && S.st.gameOver) || S.loading)) on = false;
   if (on && !S.running && S.adviceTop === 'A-03' && S.host) S.host.query('advice_done', { id: 'A-03' }).catch(() => {});
   S.running = on;
   if (!on) { S.acc = 0; S.fork = null; autosave(false); }
@@ -685,7 +706,7 @@ const NO_STEP = new Set(['choose_event_option']);
  * если дальше без хода часов ничего не будет (стройка, поход, сбор). Возвращает true, если приказ принят и не отвергнут.
  */
 export async function submit(cmd, okText, opt = {}) {
-  if (S.submitting) return false; // двойное касание: второй такой же приказ не уходит
+  if (S.submitting || S.loading) return false; // двойное касание: второй такой же приказ не уходит
   S.submitting = true;
   try {
     const r = await S.host.submit(cmd);
@@ -855,7 +876,11 @@ export const ACT = {
     closeWindow();
     await refreshSheet();
   },
-  async 'cancel-build'(d) { if (!(await confirm2('Остановить стройку? Задаток не вернётся.'))) return; await submit({ kind: 'cancel_construction', holding: d.holding }, 'Стройка остановлена'); refreshSheet(); },
+  async 'cancel-build'(d) {
+    if (!(await confirm2(`Остановить «${d.name || 'стройку'}»? Вернётся ${d.refund || 0} зол. из ${d.paid || 0} уплаченных. Сделанное пропадёт.`, 'Остановить'))) return;
+    await submit({ kind: 'cancel_construction', holding: d.holding, line: Number(d.line) }, `Стройка остановлена: ${d.name || ''}. В казну вернулось ${d.refund || 0} зол.`);
+    refreshSheet();
+  },
   async autobuild(d) { await submit({ kind: 'set_build_automation', county: d.county, on: d.on === '1' }, d.on === '1' ? 'Управляющий строит сам' : 'Стройки — по вашему слову'); refreshSheet(); },
   async burh(d) { await openWindow({ kind: 'burh', holding: d.holding, name: d.name, burh: d.burh }); },
   async 'burh-go'(d) { const v = Number($('#burh-hides').value); if (await submit({ kind: 'set_burh_hides', holding: d.holding, hides: v }, 'Роспись бурга утверждена: ' + num(v) + ' гайд')) { closeWindow(); refreshSheet(); } },
@@ -899,8 +924,8 @@ export const ACT = {
   'speed-pick'(d) { closePicker(); setSpeed(Number(d.n)); if (!S.running) setRunning(true); },
   fork() { if (S.fork) { S.fork = null; setRunning(false); return; } S.fork = { days: 0, limit: 730 }; S.running = false; renderClock(); },
   fit() { const mine = S.st.map.counties.filter((c) => c.mine).map((c) => c.id); S.map.fit(mine); },
-  start() { startNew().catch(startError); },
-  continue() { continueSaved().catch(startError); },
+  start() { if (!S.loading) startNew().catch(startError); },
+  continue() { if (!S.loading) continueSaved().catch(startError); },
   'go-on'() { closeWindow(); },
 };
 

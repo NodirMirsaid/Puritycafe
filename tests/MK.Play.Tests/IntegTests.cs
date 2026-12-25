@@ -46,6 +46,37 @@ public class IntegTests
         Assert.True(advice.GetArrayLength() > 0, "the «Совет» is never empty at the start (PR-1)");
     }
 
+    /// <summary>«Остановить стройку» works for every line, not only line 0, and gives back exactly what the button promised.</summary>
+    [Fact]
+    public void CancelConstruction_AnyLine_RefundsWhatTheSheetPromised()
+    {
+        Session s = SessionTests.NewGame();
+        JsonElement county = J(s.Query("county_sheet", "{\"id\":\"cty.winchester\"}"));
+        (string Holding, int Line) pick = county.GetProperty("holdings").EnumerateArray()
+            .SelectMany(h => h.GetProperty("options").EnumerateArray().Where(o => o.GetProperty("allowed").GetBoolean() && o.GetProperty("line").GetInt32() > 0)
+                .Select(o => (h.GetProperty("id").GetString()!, o.GetProperty("line").GetInt32()))).First();
+        string order = "\"holding\":\"" + pick.Holding + "\",\"line\":" + pick.Line;
+        Assert.Contains("queued", s.Submit("{\"kind\":\"start_construction\"," + order + "}"));
+        Run(s, 1);
+
+        JsonElement slot = J(s.Query("county_sheet", "{\"id\":\"cty.winchester\"}")).GetProperty("holdings").EnumerateArray()
+            .Where(h => h.GetProperty("id").GetString() == pick.Holding).SelectMany(h => h.GetProperty("slots").EnumerateArray())
+            .Single(x => x.GetProperty("monthsTotal").GetInt32() > 0);
+        Assert.Equal(pick.Line, slot.GetProperty("line").GetInt32());
+        int refund = slot.GetProperty("refund").GetInt32();
+        Assert.True(refund > 0, slot.ToString());
+
+        // Without the line the order is an error, never a silent «line 0».
+        Assert.Contains("rejected", s.Submit("{\"kind\":\"cancel_construction\",\"holding\":\"" + pick.Holding + "\"}"));
+        double before = Gold(s);
+        Assert.Contains("queued", s.Submit("{\"kind\":\"cancel_construction\"," + order + "}"));
+        Run(s, 1);
+        Assert.Equal(before + refund, Gold(s), 1);
+        Assert.DoesNotContain(J(s.State()).GetProperty("works").GetProperty("projects").EnumerateArray(), x => x.GetProperty("mine").GetBoolean());
+    }
+
+    private static double Gold(Session s) => double.Parse(J(s.Query("treasury", "{}")).GetProperty("gold").ToString(), System.Globalization.CultureInfo.InvariantCulture);
+
     [Fact]
     public void FirstActions_BuildAppointMarryAnswer()
     {

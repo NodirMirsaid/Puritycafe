@@ -163,6 +163,8 @@ namespace MK.Sim.Views
             slot.MonthsDone = p.MonthsTotal - p.MonthsLeft;
             slot.BuildingRu = Forecasts.LevelName(b, p.Line, p.Level);
             slot.Stall = Stall(p.Stall);
+            slot.Paid = p.Paid.ToString(2);
+            slot.Refund = Construction.RefundOf(b, p);
         }
 
         /// <summary>
@@ -221,6 +223,8 @@ namespace MK.Sim.Views
                     MonthsTotal = p.MonthsTotal,
                     Monthly = p.Monthly.ToString(2),
                     Stall = Stall(p.Stall),
+                    Paid = p.Paid.ToString(2),
+                    Refund = Construction.RefundOf(b, p),
                 });
             }
 

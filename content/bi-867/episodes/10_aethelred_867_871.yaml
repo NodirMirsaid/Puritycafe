@@ -334,7 +334,7 @@
   chain_step: 1
   trigger:
     from: "0870-12-01"
-    until: "0871-12-31"
+    until: "0871-04-20"
     once: true
     conditions:
       - { kind: player_is, character: ch.aethelred_i }
@@ -391,7 +391,7 @@
   chain_step: 2
   trigger:
     from: "0871-01-01"
-    until: "0871-12-31"
+    until: "0871-04-20"
     once: true
     conditions:
       - { kind: player_is, character: ch.aethelred_i }
@@ -495,7 +495,7 @@
   text_ru: "При Меретуне вы дважды за день гнали данов, но к вечеру они удержали поле. Среди павших — епископ Шерборна Хеахмунд: он был в вашем войске и пал в бою. Кафедра пуста второй раз за четыре года, а клирики спрашивают, угодно ли Богу, чтобы пастыри брали щит."
   trigger:
     from: "0871-01-01"
-    until: "0871-12-31"
+    until: "0871-04-20"
     once: true
     conditions:
       - { kind: player_is, character: ch.aethelred_i }
@@ -547,7 +547,7 @@
   text_ru: "Силы оставляют вас. Ваши сыновья малы, войско данов в Рединге, а брат Альфред рядом — двадцатидвухлетний, болезненный и упрямый. Витан соберётся у вашего ложа. Что услышат от короля: имя преемника, просьбу за сыновей или только исповедь?"
   trigger:
     from: "0870-12-01"
-    until: "0871-12-31"
+    until: "0871-04-20"
     once: true
     conditions:
       - { kind: player_is, character: ch.aethelred_i }

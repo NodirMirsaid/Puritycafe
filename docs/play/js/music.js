@@ -81,6 +81,7 @@ class Deck {
     this.el.preload = 'none';
     this.el.setAttribute('playsinline', '');
     this.track = null; this.mood = null; this.level = 0; this.fadeEnd = 0; this.started = false; this.token = 0;
+    this.blessed = false; // элемент хоть раз заиграл из касания — дальше iOS пускает его и без касания
     this.g = null;
     if (D.ctx) {
       try {
@@ -157,6 +158,8 @@ class Director {
       // iOS после звонка или блокировки: контекст 'interrupted'/'suspended', элемент на паузе — вернуть можно только из касания
       if (document.hidden) return true;
       if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {});
+      this.bless();
+      if (this.needGesture) { this.needGesture = false; this.next = Math.min(this.next, wall() + 0.3); }
       if (this.cur && this.cur.el.paused && this.cur.track && (this.prefs.music || this.aud)) this.resume(this.cur);
       return true;
     }
@@ -173,8 +176,7 @@ class Director {
         } catch (e) { this.ctx = null; this.bus = null; }
       }
       this.decks = [new Deck(this, 'A'), new Deck(this, 'B')];
-      const sil = silentUrl();
-      if (sil) for (const d of this.decks) { d.el.src = sil; const p = d.el.play(); if (p && p.then) p.then(() => d.el.pause()).catch(() => {}); }
+      this.bless();
       this.applyLevels(0);
       this.next = wall() + 1.5; // первая пьеса — после короткой тишины
       this.timer = setInterval(() => this.tick(), 400);
@@ -186,6 +188,18 @@ class Director {
       return false;
     }
   }
+  // беззвучный клип на деке, которую касание ещё не «разблокировало»; отказали — повторит следующее касание
+  bless() {
+    this.sil = this.sil || silentUrl();
+    if (!this.sil) return;
+    for (const d of this.decks) {
+      if (d.blessed || d.track) continue;
+      d.el.src = this.sil;
+      const p = d.el.play();
+      if (p && p.then) p.then(() => { d.blessed = true; if (!d.track) d.el.pause(); }).catch(() => {}); else d.blessed = true;
+    }
+  }
+  needsTouch() { return !this.decks || this.needGesture || (this.ctx && this.ctx.state !== 'running') || this.decks.some((d) => !d.blessed && !d.track) || !!(this.cur && this.cur.el.paused && this.cur.track); }
   // продолжить деку после паузы; если её переход так и не начался — доделать его (нарастание, уход старой)
   resume(d) {
     const p = d.el.play();
@@ -217,9 +231,9 @@ class Director {
     this.cond = { war: atWar || hostileIn || (st.threats || []).length > 0 };
     if (this.cond.war) this.seenWar = wall();
     for (const e of st.events || []) {
-      if (e.mode !== 'pause') continue;
-      if (e.kind === 'death' && (e.handover || e.gameOver)) this.startMoment('death', e.handover ? 'heir' : '');
-      else if ((e.kind === 'battle' || e.kind === 'peace') && e.won && !(this.moment && this.moment.mood === 'death')) this.startMoment('great');
+      // мир и итог боя могут прийти вестью, без остановки времени (docs/dev/event-pace.md), — торжество звучит всё равно
+      if (e.kind === 'death' && e.mode === 'pause' && (e.handover || e.gameOver)) this.startMoment('death', e.handover ? 'heir' : '');
+      else if ((e.kind === 'battle' || e.kind === 'battle_report' || e.kind === 'peace') && e.won && !(this.moment && this.moment.mood === 'death')) this.startMoment('great');
     }
   }
   onWindow(e) {
@@ -269,10 +283,12 @@ class Director {
   loadUrl(track) {
     const hit = this.blobs.get(track.id);
     if (hit) { this.blobs.delete(track.id); this.blobs.set(track.id, hit); return hit; }
+    // нет сети — не «битый файл»: такую ошибку помечаем (net), запись останется в списке
+    const net = (e) => { e.net = true; throw e; };
     const pr = fetch(new URL(track.file, BASE).href).then((r) => {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.blob();
-    }).then((b) => URL.createObjectURL(b));
+      if (!r.ok) { const e = new Error('HTTP ' + r.status); e.net = r.status !== 404 && r.status !== 410; throw e; }
+      return r.blob().catch(net);
+    }, net).then((b) => URL.createObjectURL(b));
     pr.catch(() => this.blobs.delete(track.id));
     this.blobs.set(track.id, pr);
     // старые — прочь, кроме тех, что сейчас стоят в деках
@@ -305,7 +321,8 @@ class Director {
     const go = () => {
       if (tok !== idle.token) return;
       idle.onStart = null;
-      idle.started = true;
+      idle.started = true; idle.blessed = true;
+      this.netWait = 0;
       idle.fade(1, fade);
       if (this.prev && this.prev !== idle && this.prev.track) this.prev.stop(fade);
       this.prev = null;
@@ -315,8 +332,8 @@ class Director {
       if (tok !== idle.token) return;
       // свернули вкладку, пока запись грузилась (pause() прервал play()): не ошибка — продолжится, когда вернутся
       if (e && e.name === 'AbortError') { idle.wasPlaying = true; this.note('запуск прерван паузой'); return; }
-      if (e && e.name === 'NotAllowedError') { this.note('нужно касание'); this.needGesture = true; idle.track = null; this.cur = this.prev; this.prev = null; return; }
-      this.trackFailed(idle, e && e.message);
+      if (e && e.name === 'NotAllowedError') { this.note('нужно касание'); this.needGesture = true; idle.blessed = false; idle.track = null; if (this.moment) this.moment.played = false; this.cur = this.prev; this.prev = null; return; }
+      this.trackFailed(idle, e && e.message, !!(e && e.net));
     };
     this.loadUrl(track).then((url) => {
       if (tok !== idle.token) return;
@@ -327,11 +344,12 @@ class Director {
       if (p && p.then) p.then(go).catch(fail); else go();
     }).catch(fail);
   }
-  trackFailed(deck, why) {
+  trackFailed(deck, why, net) {
     const t = deck.track;
     if (!t) return;
     this.counts.errors++;
-    this.bad.add(t.id);
+    if (net) { this.netWait = Math.min(60, (this.netWait || 7.5) * 2); this.netUntil = wall() + this.netWait; } // сеть пропала — ждём 15, 30, 60 с
+    else this.bad.add(t.id);
     this.note('не играет ' + t.id + ': ' + (why || ''));
     deck.track = null; deck.started = false; deck.level = 0; deck.onStart = null;
     // новая не пошла — звучащая остаётся главной (её ещё не начали гасить), иначе — тишина и новый выбор
@@ -365,6 +383,7 @@ class Director {
     if (!this.prefs.music && !this.aud) return;
     if (!this.S.st && !this.aud) return; // стартовый экран — тишина
     const now = wall();
+    if (this.needGesture || now < (this.netUntil || 0)) return; // ждём касания или сети; звучащая играет дальше
     if (this.next === Infinity && !(this.moment && this.moment.mood === 'death' && this.deathWin)) this.next = now + 1;
     const m = this.mood();
     const trad = this.aud && this.aud.trad ? this.aud.trad : this.tradition();
@@ -516,7 +535,9 @@ export function initMusic({ S, ACT, refreshSheet }) {
     };
     S.music = api;
     // касание — разрешение на звук. Слушатель не снимается: iOS после звонка/блокировки возвращает звук только из касания
-    const gesture = () => { if (!D.decks || (D.ctx && D.ctx.state !== 'running') || (D.cur && D.cur.el.paused && D.cur.track)) D.unlock(); };
+    // pointerdown пальцем для iOS — ещё не касание (звук откажут): ждём touchend/click; мышь — можно сразу
+    const gesture = (e) => { if (e && e.type === 'pointerdown' && e.pointerType && e.pointerType !== 'mouse') return; if (D.needsTouch()) D.unlock(); };
+    if (typeof window !== 'undefined') window.addEventListener('online', () => { D.netUntil = 0; D.netWait = 0; });
     for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) document.addEventListener(ev, gesture, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => {
       if (!D.decks) return;

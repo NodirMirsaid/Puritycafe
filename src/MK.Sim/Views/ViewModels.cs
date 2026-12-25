@@ -188,6 +188,12 @@ namespace MK.Sim.Views
 
         /// <summary>Stall reason of the project (<c>none</c>, <c>gold</c>, <c>raid</c>, <c>siege</c>, <c>debt</c>, <c>waiting</c>; empty when no project).</summary>
         public string Stall { get; set; } = string.Empty;
+
+        /// <summary>Gold already paid for the project.</summary>
+        public string Paid { get; set; } = "0";
+
+        /// <summary>Whole gold that comes back when the project is cancelled now (16 §1.6.2).</summary>
+        public int Refund { get; set; }
     }
 
     /// <summary>Holding sheet (S3).</summary>
@@ -328,6 +334,12 @@ namespace MK.Sim.Views
 
         /// <summary>Stall reason.</summary>
         public string Stall { get; set; } = string.Empty;
+
+        /// <summary>Gold already paid.</summary>
+        public string Paid { get; set; } = "0";
+
+        /// <summary>Whole gold that comes back when the project is cancelled now (16 §1.6.2).</summary>
+        public int Refund { get; set; }
     }
 
     /// <summary>Treasury tab of S6.</summary>

@@ -127,7 +127,8 @@ namespace MK.Play
                 case "start_construction":
                     return new StartConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"));
                 case "cancel_construction":
-                    return new CancelConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"));
+                    // without the line the order would silently name line 0 (the market) and fail for every other building
+                    return v["line"].IsNull ? Fail(ref error, "line") : new CancelConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"));
                 case "found_holding":
                     {
                         CountyId c = s.County(v.Str("county"));

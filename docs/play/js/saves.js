@@ -74,7 +74,7 @@ export function closeSaves({ resume = true } = {}) {
   const was = P.open && P.inGame && P.wasRunning;
   P.open = false; P.wasRunning = false;
   document.body.classList.remove('has-saves');
-  if (resume && was && S.st && !S.winOpen) setRunning(true);
+  if (resume && was && S.st) { if (S.winOpen) S.wasRunning = true; else setRunning(true); } // под листом встало окно — время пойдёт после него
 }
 
 function row(n) {
@@ -109,7 +109,13 @@ function render() {
 
 async function loadRaw(raw, what) {
   closeSaves({ resume: false });
-  if (S.continueSaved) await S.continueSaved(raw);
+  try { if (S.continueSaved) await S.continueSaved(raw); }
+  catch (e) {
+    console.warn('save load:', e && e.message);
+    const why = 'Это сохранение не читается: ' + String((e && e.message) || e).split('\n')[0] + '. Прежняя партия цела.';
+    if (S.st) toast(why, 'bad'); else $('#start-status').textContent = why;
+    return;
+  }
   if (what) toast('Загружено: ' + what, 'good');
 }
 

@@ -326,7 +326,13 @@ namespace MK.Play
         }
 
         /// <summary>A war's short title: «Мерсия — Великое войско» (the sides of the two leaders; no case forms are made).</summary>
-        internal string WarTitle(in WarRow row) => SideName(row.Attacker) + " — " + SideName(row.Defender);
+        internal string WarTitle(in WarRow row)
+        {
+            // a war inside one realm (a vassal against his liege) is told by the leaders' names, not «Уэссекс — Уэссекс»
+            string a = SideName(row.Attacker);
+            string d = SideName(row.Defender);
+            return a == d ? Name(row.Attacker) + " — " + Name(row.Defender) : a + " — " + d;
+        }
 
         /// <summary>Top of the realm whose ruler leads the Great Army (its host formed), none otherwise.</summary>
         internal CharacterId HostTop()

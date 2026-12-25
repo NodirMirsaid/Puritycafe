@@ -141,12 +141,16 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   async function playUntil(cond, maxMs, label, arg2) {
     const t0 = Date.now();
     await ev(() => { MK.setSpeed(5); MK.turbo = true; MK.turboBatch = 10; });
+    // условие стережёт сама страница: пока проверка спрашивает снаружи, турбо успевает прогнать десятки лет
+    await ev(`(() => { clearInterval(window.__mkGuard); const c = ${cond}; const a = ${JSON.stringify(arg2 === undefined ? null : arg2)};
+      let busy = false; window.__mkGuard = setInterval(async () => { if (busy || !MK.running) return; busy = true; try { if (await c(a)) MK.setRunning(false); } catch (e) { /* ещё не готово */ } busy = false; }, 20); })()`);
+    const guardOff = () => ev(() => clearInterval(window.__mkGuard));
     for (;;) {
       await settle();
-      if (await ev(cond, arg2)) { await ev(() => MK.setRunning(false)); return true; }
+      if (await ev(cond, arg2)) { await guardOff(); await ev(() => MK.setRunning(false)); log('  … ' + label + ' — ' + await ev(() => MK.st.date) + ', ' + Math.round((Date.now() - t0) / 1000) + ' с'); return true; }
       await whois(); // после условия: проверка строки войн не сдвигает миг, когда шаг проверки останавливает часы
-      if (await ev(() => MK.st.gameOver)) return false;
-      if (Date.now() - t0 > maxMs) { await ev(() => MK.setRunning(false)); log('не дождались: ' + label); return false; }
+      if (await ev(() => MK.st.gameOver)) { await guardOff(); return false; }
+      if (Date.now() - t0 > maxMs) { await guardOff(); await ev(() => MK.setRunning(false)); log('не дождались: ' + label); return false; }
       if (!(await ev(() => MK.running || !!MK.fork))) await ev(() => MK.setRunning(true));
       await page.waitForTimeout(150);
     }
@@ -529,7 +533,9 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     await page.waitForTimeout(900);
     await shot('s7-enemy-army-attack');
     await clickIn('#sheet-body [data-act=attack]');
-    await playUntil(() => MK.winKinds && (MK.winKinds.battle || MK.winKinds.battle_start), 120000, 'битва');
+    // не дольше двух игровых лет: враг мог уйти, а мир — наступить
+    const y0 = await ev(() => Number(MK.st.date.slice(0, 4)));
+    await playUntil((y) => (MK.winKinds && (MK.winKinds.battle || MK.winKinds.battle_start)) || Number(MK.st.date.slice(0, 4)) > y + 2, 120000, 'битва', y0);
   }
   act('attack', !!(await ev(() => MK.winKinds && (MK.winKinds.battle || MK.winKinds.battle_start))) || fought);
   const war = await ev(() => (MK.st.map.wars.find((w) => w.mine) || {}).id);
@@ -588,7 +594,10 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   if (await ev(() => !!document.querySelector('#warstrip .wpill'))) await shot('whois-war-bar-later');
   const why = await ev(() => { const b = document.querySelector('#advice-why'); if (b && !b.hidden) { b.click(); return true; } return false; });
   if (why) await shot('s1-advice-why');
-  await playUntil(() => MK.winKinds && MK.winKinds.year, 240000, 'итог года');
+  // «Итог года» — тихое окно (docs/dev/event-pace.md): рядом с другим окном он уходит вестью. Ждём сам итог, а не окно,
+  // иначе проверка гнала партию на сто лет вперёд
+  const yearsBefore = await ev(() => MK.years.length ? MK.years[0].date || MK.st.date : MK.st.date);
+  await playUntil((d0) => (MK.winKinds && MK.winKinds.year) || Number(MK.st.date.slice(0, 4)) > Number(String(d0).slice(0, 4)) + 1, 240000, 'итог года', yearsBefore);
   await ev(() => MK.host.configure({ year: 'toast' }));
 
   // ── Сохранить → перезагрузить → «Продолжить» (AC-P-30) ──────────────────
