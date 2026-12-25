@@ -132,13 +132,31 @@ namespace MK.Sim.War
         private void Leaders(World world)
         {
             _leaders.Clear();
+            AddLeaders(world, _leaders);
+        }
+
+        private static void AddLeaders(World world, List<CharacterId> into)
+        {
             foreach (CharacterId id in world.Characters)
             {
                 if (WarQueries.IsLiving(world, id) && world.Characters.Get(id).Liege.IsNone && world.Indexes.TitlesOf(world, id).Length > 0)
                 {
-                    _leaders.Add(id);
+                    into.Add(id);
                 }
             }
+        }
+
+        /// <summary>Living rulers with a title and no liege, in slot order: the parties of wars and alliances (20 §5.4). Pure read.</summary>
+        public static IEnumerable<CharacterId> IndependentRulers(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            var list = new List<CharacterId>();
+            AddLeaders(world, list);
+            return list;
         }
 
         private static int TierOf(World world, CharacterId id)

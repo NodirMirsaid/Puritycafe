@@ -217,6 +217,12 @@ namespace MK.Play
             new KeyValuePair<string, string>("author does not lead the siege", "Осаду ведёт не наше войско"),
             new KeyValuePair<string, string>("author does not lead a side", "Мир заключает только глава стороны"),
             new KeyValuePair<string, string>("the enemy player decides", "Решает другой игрок"),
+            new KeyValuePair<string, string>("the partner refuses", "Он не хочет союза: мало расположения к вам"),
+            new KeyValuePair<string, string>("too many alliances", "Союзов уже слишком много"),
+            new KeyValuePair<string, string>("already allied", "Вы уже в союзе"),
+            new KeyValuePair<string, string>("only independent rulers conclude alliances", "Союз заключают только независимые правители"),
+            new KeyValuePair<string, string>("at war", "Вы воюете друг с другом"),
+            new KeyValuePair<string, string>("unknown partner", "Такого правителя нет"),
         };
 
         /// <summary>Russian refusal for an engine reason (English, for logs); unknown reasons get a generic line.</summary>

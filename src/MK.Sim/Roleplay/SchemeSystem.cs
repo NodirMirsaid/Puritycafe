@@ -7,6 +7,34 @@ using MK.Sim.State;
 
 namespace MK.Sim.Roleplay
 {
+    /// <summary>Parts of the defence against schemes (18 §7.1).</summary>
+    public readonly struct SchemeDefence
+    {
+        /// <summary>Creates the parts.</summary>
+        public SchemeDefence(int skill, int crown, int suspicion, int guard)
+        {
+            Skill = skill;
+            Crown = crown;
+            Suspicion = suspicion;
+            Guard = guard;
+        }
+
+        /// <summary>Intrigue («Тень») of the target.</summary>
+        public int Skill { get; }
+
+        /// <summary>An independent ruler is guarded: +10.</summary>
+        public int Crown { get; }
+
+        /// <summary>The coping «Мнительный»: +10.</summary>
+        public int Suspicion { get; }
+
+        /// <summary>The guard is doubled for a while (the deed of the timid): +15.</summary>
+        public int Guard { get; }
+
+        /// <summary>The sum.</summary>
+        public int Total => Skill + Crown + Suspicion + Guard;
+    }
+
     /// <summary>
     /// Schemes (18 §7.1–§7.2, §7.6): start (command 52, AI, effect <c>start_scheme</c>), monthly progress with discovery rolls
     /// (<c>RPSCHM</c>), one midpoint decision, the outcome. Power, defence, chance and risk by the integer formulas of §7.1.
@@ -15,6 +43,12 @@ namespace MK.Sim.Roleplay
     {
         /// <summary>Decision codes of command 53.</summary>
         public const byte Hasten = 1, Wait = 2, LieLow = 3, Abandon = 4;
+
+        /// <summary>Power of a friend of the owner at the target's court.</summary>
+        public const int FriendBonus = 5;
+
+        /// <summary>Opinion an open-ended sway adds each month, and its ceiling.</summary>
+        public const int SwayStep = 5, SwayMax = 40;
 
         /// <summary>Months of each kind (sway: open-ended, 0).</summary>
         public static readonly byte[] Months = { 0, 6, 6, 9, 6, 12, 12 };
@@ -51,34 +85,24 @@ namespace MK.Sim.Roleplay
             return n;
         }
 
-        /// <summary>Starts a scheme; returns the rejection code, or null when started.</summary>
-        public static string? Start(World w, CharacterId owner, CharacterId target, CharacterId third, int kind)
+        /// <summary>
+        /// The scheme as it would start today (id 0, not added to the world): power, defence, risk and months by 18 §7.1. The
+        /// one source of these numbers for <see cref="Start"/> and for the forecast. Pure read; the kind and the people are valid.
+        /// </summary>
+        public static SchemeRow Draft(World w, CharacterId owner, CharacterId target, CharacterId third, int kind)
         {
-            string? why = CanStart(w, owner, target, third, kind);
-            if (why != null)
-            {
-                return why;
-            }
-
             ref CharacterRow o = ref w.Characters.Get(owner);
-            ref CharacterRow t = ref w.Characters.Get(target);
             int skill = kind == SchemeKinds.Conspiracy ? (o.Intrigue + o.Diplomacy) / 2 : SchemeKinds.IsHostile(kind) ? o.Intrigue : o.Diplomacy;
-            int power = skill + (FriendAtCourt(w, owner, target) ? 5 : 0);
-            int defence = t.Intrigue + ((t.Flags & CharacterFlags.Ruler) != 0 && t.Liege.IsNone ? 10 : 0) + (Rp.HasTrait(w, target, "tr.cope_suspicious") ? 10 : 0);
-            if (w.Roleplay.InnerOf(target)?.GuardUntil >= w.Date)
-            {
-                defence += 15;
-            }
-
+            int power = skill + (FriendAtCourt(w, owner, target) ? FriendBonus : 0);
+            int defence = DefenceOf(w, target).Total;
             int risk = SchemeKinds.IsHostile(kind) ? RpMath.Clamp(20 + defence - o.Intrigue, 5, 80) : 0;
             if (kind == SchemeKinds.Eliminate)
             {
                 risk = Math.Max(30, risk);
             }
 
-            var s = new SchemeRow
+            return new SchemeRow
             {
-                Id = w.Roleplay.NextSchemeId++,
                 Owner = owner,
                 Target = target,
                 Third = third,
@@ -89,6 +113,30 @@ namespace MK.Sim.Roleplay
                 Defence = (short)defence,
                 Risk = (short)risk,
             };
+        }
+
+        /// <summary>Defence of <paramref name="target"/> against schemes, by its parts (18 §7.1). Pure read.</summary>
+        public static SchemeDefence DefenceOf(World w, CharacterId target)
+        {
+            ref CharacterRow t = ref w.Characters.Get(target);
+            return new SchemeDefence(
+                t.Intrigue,
+                (t.Flags & CharacterFlags.Ruler) != 0 && t.Liege.IsNone ? 10 : 0,
+                Rp.HasTrait(w, target, "tr.cope_suspicious") ? 10 : 0,
+                w.Roleplay.InnerOf(target)?.GuardUntil >= w.Date ? 15 : 0);
+        }
+
+        /// <summary>Starts a scheme; returns the rejection code, or null when started.</summary>
+        public static string? Start(World w, CharacterId owner, CharacterId target, CharacterId third, int kind)
+        {
+            string? why = CanStart(w, owner, target, third, kind);
+            if (why != null)
+            {
+                return why;
+            }
+
+            SchemeRow s = Draft(w, owner, target, third, kind);
+            s.Id = w.Roleplay.NextSchemeId++;
             w.Roleplay.Schemes.Add(s);
             w.RpLog.Metrics.SchemesStarted++;
             if (kind == SchemeKinds.Eliminate)
@@ -275,7 +323,7 @@ namespace MK.Sim.Roleplay
                     }
                 }
 
-                w.Roleplay.SetRegard(s.Target, s.Owner, RegardKind.Sway, Math.Min(40, cur + 5), w.Date.AddYears(1));
+                w.Roleplay.SetRegard(s.Target, s.Owner, RegardKind.Sway, Math.Min(SwayMax, cur + SwayStep), w.Date.AddYears(1));
                 return false;
             }
 
