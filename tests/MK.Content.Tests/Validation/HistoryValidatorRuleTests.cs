@@ -389,4 +389,17 @@ public class HistoryValidatorRuleTests
 
     [Fact]
     public void M09_SpouseNotReciprocal() => Check("VAL-M09", f => f.Char("ch.father", c => c with { Spouses = new SpouseLink[0] }), DiagnosticSeverity.Warning);
+
+    // ------------------------------------------------------------------ 20 §9.5: autonomy of a vassal
+
+    [Fact]
+    public void M05_AutonomyNeedsItsOwnClaim()
+    {
+        ValidationFixture f = Valid();
+        int i = f.Assignments.FindIndex(a => a.County == "cty.two");
+        f.Assignments[i] = f.Assignments[i] with { Autonomy = VassalAutonomyKind.Free };
+        AssertFires("VAL-M05", f);
+        f.Assignments[i] = f.Assignments[i] with { Claims = f.Assignments[i].Claims.Append(Cl("autonomy", "free", Reliability.B)).ToArray() };
+        AssertClean("VAL-M05", f);
+    }
 }

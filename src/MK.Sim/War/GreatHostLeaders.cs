@@ -362,6 +362,12 @@ namespace MK.Sim.War
         private bool HostSpares(World world, CharacterId raider, CharacterId holder)
             => world.Wars.ChronicleMode && HostActive(world) && IsHostHouse(world, raider) && Spared(world, raider, WarQueries.TopLiege(world, holder));
 
+        // The same window for the kin of the spared realm (19 §4.6, 20 §5.4): in the Chronicle an alliance does not draw Wessex into a
+        // war with the host before its day. The one call the sources record — Burgred's, to Nottingham in 868 (ASC 868 [A]) — comes
+        // as its own Весть (ev.h_burgred_call_868).
+        private bool HostCallWaits(World world, CharacterId partner, CharacterId enemy)
+            => world.Wars.ChronicleMode && HostActive(world) && IsHostHouse(world, enemy) && Spared(world, enemy, partner);
+
         // The realm of the spared title (Wessex: the holder of kgd.wessex, at the top of its realm).
         private bool IsSpareRealm(World world, CharacterId realm)
         {

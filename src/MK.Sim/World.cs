@@ -29,9 +29,10 @@ namespace MK.Sim
         /// <c>CountyWarRow</c>) and the «Вести» with the player's line (play/sim-life v8, tag 15). v11 (rp/integ) adds the
         /// role-play state of rp/sim (tag 16, written only when <see cref="RoleplayEnabled"/>). v12 (19 «Ратный стол»: карты и
         /// кости) adds the unit cards of armies (<c>WarState.Units</c>), three nobles and the kind flags on every army, the
-        /// step of the schedule of the Great Army's leaders and the resting shires of «Стража края».
+        /// step of the schedule of the Great Army's leaders and the resting shires of «Стража края». v13 (20 «Меню державы», волна
+        /// M2) adds the day of the last tenure order to every county and the autonomy of the vassal to every ruler.
         /// </summary>
-        public const int HashLayoutVersion = 12;
+        public const int HashLayoutVersion = 13;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -136,6 +137,12 @@ namespace MK.Sim
         /// </summary>
         public bool RoleplayEnabled { get; set; }
 
+        /// <summary>
+        /// The balance tables this world is played with, for the rules that get only the world (role-play layer): set by the
+        /// world loader and by <see cref="Simulation"/>, not hashed, never changed by the game. Null in a hand-built world.
+        /// </summary>
+        public MK.Sim.Balance.BalanceTables? Tables { get; set; }
+
         /// <summary>The role-play state (hashed, tag 16, only when <see cref="RoleplayEnabled"/>).</summary>
         public MK.Sim.Roleplay.RoleplayState Roleplay { get; } = new MK.Sim.Roleplay.RoleplayState();
 
@@ -196,13 +203,21 @@ namespace MK.Sim
             Characters.Delete(id);
         }
 
-        /// <summary>Sets the liege of <paramref name="id"/> and updates the vassal index.</summary>
+        /// <summary>
+        /// Sets the liege of <paramref name="id"/> and updates the vassal index. Autonomy (20 §9.5) is a term with one liege: under
+        /// another one, or without any, the vassal is ordinary; only the succession of the liege carries it over (<c>Succession</c>).
+        /// </summary>
         public void SetLiege(CharacterId id, CharacterId liege)
         {
             ref CharacterRow c = ref Characters.Get(id);
             if (c.Liege == liege)
             {
                 return;
+            }
+
+            if (Rulers.Contains(id))
+            {
+                Rulers.Get(id).Autonomy = VassalAutonomy.Ordinary;
             }
 
             if (Characters.Contains(c.Liege))

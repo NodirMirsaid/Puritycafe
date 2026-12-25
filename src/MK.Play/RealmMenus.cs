@@ -78,6 +78,12 @@ namespace MK.Play
             {
                 if (Sim.Economy.TryGetLedger(v, out RealmLedger vl))
                 {
+                    // His opinion crossed a threshold of 20 §4.3 since the first of the month: the next payment is another one.
+                    if (vl.Gross > Fx.Zero && vl.TaxMultiplier != VassalContracts.TaxMultiplier(w, Balance, v, Player))
+                    {
+                        return false;
+                    }
+
                     paid += vl.PaidToLiege;
                 }
             }
@@ -326,6 +332,13 @@ namespace MK.Play
         }
 
         private static string Num1(Fx v, int decimals) => v.ToString(decimals).Replace('.', ',');
+
+        // «0,60», «1,10»: a multiplier always shows its two decimals.
+        private static string Times(Fx v)
+        {
+            int pct = (v * 100).RoundToInt();
+            return (pct / 100) + "," + (pct % 100).ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+        }
 
         private static string Signed(Fx v, int decimals)
         {
@@ -654,7 +667,7 @@ namespace MK.Play
             o.End().End();
 
             o.Key("vassals").Arr();
-            List<VassalBook> vassals = VassalBooks(books, money.Vassals, sharePct);
+            List<VassalBook> vassals = VassalBooks(books, money.Vassals);
             foreach (VassalBook v in vassals)
             {
                 o.Obj().Prop("id", H(v.Id.Packed)).Prop("nameRu", Name(v.Id)).Prop("titleRu", TitleRu(v.Id)).Prop("paid", OfCents(v.Paid), 2).Prop("sharePct", v.SharePct);
@@ -748,9 +761,121 @@ namespace MK.Play
                     .Prop("dev", (int)row.Development).Prop("devLimit", DevelopmentGrowthSystem.Limit(Balance, row, w.Date.Year)).Prop("devPerYear", DevelopmentGrowthSystem.YearlyDelta(w, Balance, c, w.Date.Year), 2)
                     .Prop("control", (int)row.Control).Prop("raw", mine[i].Raw, 2).Prop("take", OfCents(cents[i]), 2)
                     .Prop("holdings", Construction.HoldingsIn(w, c)).Prop("building", building).Prop("freeSites", free)
-                    .Prop("treasurerHere", treasurer.Task == CouncilTask.Develop && treasurer.Target == c && !treasurer.Member.IsNone)
-                    .Key("tenureAction").Null().End();
+                    .Prop("treasurerHere", treasurer.Task == CouncilTask.Develop && treasurer.Target == c && !treasurer.Member.IsNone);
+                WriteTenureAction(o, c, isAbstract ? CountyTenure.Direct : CountyTenure.Abstract);
+                o.End();
             }
+        }
+
+        // ------------------------------------------------------------------ the tenure of a county (20 §3.4)
+
+        /// <summary>The word of the wire for a tenure: «direct» — the domain, «abstract» — under an ealdorman.</summary>
+        internal static bool TenureArg(string? word, out CountyTenure tenure)
+        {
+            tenure = word == "abstract" ? CountyTenure.Abstract : CountyTenure.Direct;
+            return word == "direct" || word == "abstract";
+        }
+
+        private static string TenureKey(CountyTenure t) => t == CountyTenure.Abstract ? "abstract" : "direct";
+
+        /// <summary>The refusal of <c>set_county_tenure</c> with its numbers, by the check of the command itself; null when it can be ordered.</summary>
+        private string? TenureReasonRu(CountyId county, CountyTenure tenure)
+        {
+            string? why = new SetCountyTenureCommand(Player, county, tenure).Validate(World, Balance);
+            if (why == null)
+            {
+                return null;
+            }
+
+            if (why.StartsWith("the tenure was changed lately", StringComparison.Ordinal) && SetCountyTenureCommand.AvailableOn(World, Balance, county) is GameDate free)
+            {
+                return "Меняли недавно: снова можно с " + Ru.Date(free);
+            }
+
+            return why.StartsWith("the domain is at its absolute cap", StringComparison.Ordinal)
+                ? "Удел на пределе державы: " + Ru.Int(Balance.Economy.DomainLimitAbsoluteMax)
+                : Ru.Reason(why);
+        }
+
+        /// <summary>
+        /// «Удел станет 5 из 4: доход удела ×0,85 (−1,8). С графства +1,4 вместо +0,3. Итог: −0,7 зол./мес.»: the parts add up to the total.
+        /// </summary>
+        private string TenureTextRu(in TenureQuote q, CountyTenure to)
+        {
+            Fx rest = TenureRest(q);
+            string t = "Удел станет " + Ru.Int(q.DomainAfter) + " из " + Ru.Int(q.Limit)
+                + (q.MultiplierAfter != q.MultiplierBefore ? ": доход удела ×" + Times(q.MultiplierAfter) + " вместо ×" + Times(q.MultiplierBefore) : string.Empty)
+                + (Cents(q.DeltaDomain) != 0 ? " (с остальных земель " + SmallGold(q.DeltaDomain) + ")" : string.Empty)
+                + ". С графства " + SmallGold(q.CountyAfter) + " вместо " + SmallGold(q.CountyBefore) + ".";
+            if (Cents(rest) != 0)
+            {
+                t += " Двор, бурги и сюзерен: " + SmallGold(rest) + ".";
+            }
+
+            t += " Итог: " + SmallGold(q.DeltaTotal) + " зол./мес.";
+            if (q.LevyAfter != q.LevyBefore)
+            {
+                t += " Людей в сборе: " + Signed(q.LevyAfter - q.LevyBefore) + ".";
+            }
+
+            if (q.ControlHit > 0)
+            {
+                t += " Власть в графстве −" + Ru.Int(q.ControlHit) + ".";
+            }
+
+            return to == CountyTenure.Abstract ? t + " Строить там вы больше не сможете." : t;
+        }
+
+        private static Fx TenureRest(in TenureQuote q) => q.DeltaTotal - q.DeltaDomain - q.DeltaCounty;
+
+        /// <summary><c>tenureAction</c> of a county the player holds: what the button orders, why it cannot, what it brings. Null for other counties.</summary>
+        internal void WriteTenureAction(JsonOut o, CountyId county, CountyTenure to)
+        {
+            o.Key("tenureAction");
+            if (Construction.CountyHolder(World, county) != Player)
+            {
+                o.Null();
+                return;
+            }
+
+            string? why = TenureReasonRu(county, to);
+            TenureQuote q = TenureQuote.Of(World, Balance, Player, county, to);
+            o.Obj().Prop("to", TenureKey(to)).Prop("ok", why == null).Prop("reasonRu", why);
+            PropOrNull(o, "availableOn", SetCountyTenureCommand.AvailableOn(World, Balance, county));
+            o.Prop("deltaTotal", q.DeltaTotal, 2).Prop("forecastRu", TenureTextRu(q, to)).End();
+        }
+
+        /// <summary>The forecast before <c>set_county_tenure</c>: the difference of two ledgers, today's and the one with the order done.</summary>
+        private void FTenureQuote(JsonOut o, string? countyKey, string? tenure)
+        {
+            if (NoRuler(o))
+            {
+                return;
+            }
+
+            CountyId county = County(countyKey);
+            if (county.IsNone || !World.Counties.Contains(county) || !TenureArg(tenure, out CountyTenure to))
+            {
+                o.Obj().Prop("error", "county or tenure").End();
+                return;
+            }
+
+            string? why = TenureReasonRu(county, to);
+            o.Obj().Prop("ok", why == null).Prop("reasonRu", why).Prop("county", countyKey).Prop("nameRu", LandName(CountyName(county))).Prop("tenure", TenureKey(to));
+            if (Construction.CountyHolder(World, county) != Player)
+            {
+                o.End();
+                return;
+            }
+
+            TenureQuote q = TenureQuote.Of(World, Balance, Player, county, to);
+            PropOrNull(o, "availableOn", SetCountyTenureCommand.AvailableOn(World, Balance, county));
+            o.Prop("domainBefore", q.DomainBefore).Prop("domainAfter", q.DomainAfter).Prop("limit", q.Limit)
+                .Prop("multiplierBefore", q.MultiplierBefore, 2).Prop("multiplierAfter", q.MultiplierAfter, 2)
+                .Prop("countyBefore", q.CountyBefore, 2).Prop("countyAfter", q.CountyAfter, 2)
+                .Prop("deltaDomain", q.DeltaDomain, 2).Prop("deltaCounty", q.DeltaCounty, 2).Prop("deltaOther", TenureRest(q), 2).Prop("deltaTotal", q.DeltaTotal, 2)
+                .Prop("controlHit", q.ControlHit).Prop("deltaLevy", q.LevyAfter - q.LevyBefore)
+                .Prop("textRu", TenureTextRu(q, to)).End();
         }
 
         /// <summary>Counties held by <paramref name="who"/> or by anyone below in the liege chain.</summary>
@@ -777,10 +902,17 @@ namespace MK.Play
             public RealmLedger Ledger;
             public long Paid;
             public int SharePct;
+            public Fx Mult;
         }
 
+        // The rate of a vassal without income yet, with his opinion.
+        private int RatePctOf(CharacterId v)
+            => (VassalContracts.TaxRate(Balance, World.Rulers.Get(Player), VassalContracts.IsFree(World, v)) * VassalContracts.TaxMultiplier(World, Balance, v, Player) * 100).RoundToInt();
+
+        private Fx LevyShareOf(CharacterId v, VassalContract level) => Rules != null ? VassalContracts.LevyShare(World, Balance, Rules, v, Player, level) : Fx.Zero;
+
         /// <summary>Direct vassals with land (or with a payment), in slot order; the rounded payments add up to <paramref name="total"/>.</summary>
-        private List<VassalBook> VassalBooks(EconomySystem books, long total, int ratePct)
+        private List<VassalBook> VassalBooks(EconomySystem books, long total)
         {
             World w = World;
             var list = new List<VassalBook>();
@@ -793,7 +925,7 @@ namespace MK.Play
                     continue;
                 }
 
-                list.Add(new VassalBook { Id = v, Ledger = l, SharePct = l.Gross > Fx.Zero ? Pct(l.PaidToLiege, l.Gross) : ratePct });
+                list.Add(new VassalBook { Id = v, Ledger = l, SharePct = l.Gross > Fx.Zero ? Pct(l.PaidToLiege, l.Gross) : RatePctOf(v), Mult = has && l.Gross > Fx.Zero ? l.TaxMultiplier : VassalContracts.TaxMultiplier(w, Balance, v, Player) });
                 paid.Add(l.PaidToLiege);
             }
 
@@ -821,9 +953,8 @@ namespace MK.Play
             books.TryGetLedger(Player, out RealmLedger l);
             RealmMoney money = MoneyOf(l);
             int ratePct = ShareRatePct(r);
-            List<VassalBook> list = VassalBooks(books, money.Vassals, ratePct);
+            List<VassalBook> list = VassalBooks(books, money.Vassals);
             Fx mine = Rules != null ? Mobilization.RealmLevy(w, Balance, Rules, Player) : Fx.Zero;
-            Fx share = Rules != null ? Rules.VassalLevyShare[(int)r.TaxLevel] : Fx.Zero;
 
             var levy = new Dictionary<ulong, Fx>();
             var op = new Dictionary<ulong, int>();
@@ -834,11 +965,9 @@ namespace MK.Play
                 Fx men = Rules != null ? Mobilization.RealmLevy(w, Balance, Rules, v.Id) : Fx.Zero;
                 levy[v.Id.Packed] = men;
                 op[v.Id.Packed] = w.RoleplayEnabled ? RoleplayOpinion.Total(w, v.Id, Player) : 0;
-                if (Mobilization.SendsLevy(w, v.Id, Player))
-                {
-                    levySum += men * share;
-                    levyMen += (men * share).FloorToInt();
-                }
+                Fx sent = men * LevyShareOf(v.Id, r.TaxLevel);
+                levySum += sent;
+                levyMen += sent.FloorToInt();
             }
 
             // Strongest, best payer or most offended first; ties by slot.
@@ -862,7 +991,7 @@ namespace MK.Play
             foreach (VassalBook v in list)
             {
                 angry += w.RoleplayEnabled && op[v.Id.Packed] <= -50 ? 1 : 0;
-                WriteVassal(o, v, levy[v.Id.Packed], mine, share);
+                WriteVassal(o, v, levy[v.Id.Packed], mine, LevyShareOf(v.Id, r.TaxLevel));
             }
 
             o.End();
@@ -894,12 +1023,14 @@ namespace MK.Play
                 sub += w.Characters.Get(s).IsAlive && !w.Characters.Get(s).PrimaryTitle.IsNone ? 1 : 0;
             }
 
-            bool sends = Mobilization.SendsLevy(w, v.Id, Player);
+            bool free = VassalContracts.IsFree(w, v.Id);
+            bool sends = share > Fx.Zero;
             bool strong = mine > Fx.Zero && levy >= mine * Balance.Economy.StrongHandShare;
-            o.Prop("subVassals", sub).Prop("gross", v.Ledger.Gross, 2).Prop("paid", OfCents(v.Paid), 2).Prop("sharePct", v.SharePct).Prop("taxMult", Fx.One, 1).Prop("arrears", false)
+            o.Prop("subVassals", sub).Prop("gross", v.Ledger.Gross, 2).Prop("paid", OfCents(v.Paid), 2).Prop("sharePct", v.SharePct).Prop("taxMult", v.Mult, 2).Prop("arrears", v.Mult < Fx.One)
+                .Prop("taxMultRu", v.Mult < Fx.One ? "недоимки ×" + Times(v.Mult) : v.Mult > Fx.One ? "платит охотно ×" + Times(v.Mult) : null)
                 .Prop("net", v.Ledger.NetWithWar - v.Ledger.War.Construction, 2).Prop("gold", w.Rulers.Contains(v.Id) ? w.Rulers.Get(v.Id).Gold : Fx.Zero, 1)
                 .Prop("levyOwn", levy.FloorToInt()).Prop("levyToUs", sends ? (levy * share).FloorToInt() : 0).Prop("levyPct", sends ? (share * 100).RoundToInt() : 0)
-                .Prop("sendsLevy", sends).Prop("sendsLevyRu", sends ? null : "не шлёт: воюет с вами").Prop("powerPct", Pct(levy, mine)).Prop("strongHand", strong);
+                .Prop("sendsLevy", sends).Prop("sendsLevyRu", sends ? null : Mobilization.SendsLevy(w, v.Id, Player) ? "людей не даёт: согласия нет" : "не шлёт: воюет с вами").Prop("powerPct", Pct(levy, mine)).Prop("strongHand", strong);
             if (w.RoleplayEnabled)
             {
                 var reasons = new List<OpinionReason>();
@@ -921,14 +1052,49 @@ namespace MK.Play
                 o.Key("op").Null().Key("opZone").Null().Key("opZoneRu").Null().Key("opWhyRu").Arr().End();
             }
 
+            string? source = null;
             string? note = age < 16 ? "малолетний, правит опекун" : null;
+            WriteAutonomy(o, v.Id, free);
             if (cornwall && c.Culture >= 1 && MK.Content.Validation.ReferenceData.Cultures[c.Culture - 1] == "cornish")
             {
                 // 20 §4.6: Dungarth is «rex Cerniu» in the Annales Cambriae (s.a. 875); his submission to Wessex is an inference.
-                note = (note != null ? note + "; " : string.Empty) + "подчинение номинальное: Корнуолл, вероятно, лишь признавал верховенство Уэссекса";
+                note = (note != null ? note + "; " : string.Empty) + "подчинение номинальное: в 867 г. Корнуолл, вероятно, лишь признавал верховенство Уэссекса";
+                source = "B";
             }
 
-            o.Prop("noteRu", note).End();
+            o.Prop("noteRu", note).Prop("noteReliability", source).End();
+        }
+
+        /// <summary>
+        /// The standing of a vassal under his liege (20 §9.5): <c>autonomy</c>, and for a free one <c>free</c> with the rule of consent and
+        /// what the liege may not do. The middle level is not in play and is never written.
+        /// </summary>
+        internal void WriteAutonomy(JsonOut o, CharacterId vassal, bool free)
+        {
+            o.Prop("autonomy", free ? "free" : "ordinary").Prop("autonomyRu", free ? "вольный" : null).Key("free");
+            if (!free)
+            {
+                o.Null();
+                return;
+            }
+
+            CharacterId liege = World.Characters.Get(vassal).Liege;
+            RulerRow lord = World.Rulers.Get(liege);
+            int have = VassalContracts.Opinion(World, Balance, vassal, liege);
+            int need = Rules != null ? Rules.FreeVassalConsentOpinion : 0;
+            bool agrees = Rules != null && VassalContracts.Consents(World, Balance, Rules, vassal, liege);
+            int tax = (VassalContracts.TaxRate(Balance, lord, true) * 100).RoundToInt();
+            int levy = Rules != null ? (VassalContracts.FreeLevyShare(Rules) * 100).RoundToInt() : 0;
+            o.Obj().Prop("consents", agrees).Prop("have", have).Prop("need", need).Prop("taxPct", tax).Prop("levyPct", levy)
+                .Prop("consentRu", agrees
+                    ? "Согласен дать людей: расположение " + Signed(have) + ", нужно " + Signed(need) + " — пришлёт " + Ru.Int(levy) + " % своего сбора"
+                    : "Людей не даст: расположение " + Signed(have) + ", нужно " + Signed(need));
+            o.Key("termsRu").Arr();
+            o.Str("Подать наименьшая, " + Ru.Int(tax) + " %, при любом Ряде");
+            o.Str("Люди — только по согласию: при расположении от " + Signed(need));
+            o.Str("Войны и союзы — свои, но не против державы сюзерена, его союзников и его перемирий");
+            o.Str("Сюзерен не ставит у него своих людей и не строит на его земле");
+            o.End().End();
         }
 
         // ------------------------------------------------------------------ the contract («Ряд», 05 §11.2)
@@ -944,7 +1110,7 @@ namespace MK.Play
             {
                 if (books.TryGetLedger(v, out RealmLedger vl))
                 {
-                    gold += EconomyMath.VassalShare(Balance, vl.Gross, then) - EconomyMath.VassalShare(Balance, vl.Gross, r);
+                    gold += VassalContracts.TaxShare(w, Balance, vl.Gross, v, Player, level, out _) - VassalContracts.TaxShare(w, Balance, vl.Gross, v, Player, r.TaxLevel, out _);
                 }
             }
 
@@ -959,6 +1125,7 @@ namespace MK.Play
                 return;
             }
 
+            // A free vassal gives men by consent and by his own share: the Ряд does not touch him.
             Fx shared = Fx.Zero;
             foreach (CountyId c in w.Counties)
             {
@@ -970,7 +1137,7 @@ namespace MK.Play
 
             foreach (CharacterId v in w.Indexes.VassalsOf(w, Player))
             {
-                shared += Mobilization.SendsLevy(w, v, Player) ? Mobilization.RealmLevy(w, Balance, Rules, v) : Fx.Zero;
+                shared += Mobilization.SendsLevy(w, v, Player) && !VassalContracts.IsFree(w, v) ? Mobilization.RealmLevy(w, Balance, Rules, v) : Fx.Zero;
             }
 
             Fx now = Mobilization.RealmLevy(w, Balance, Rules, Player);
@@ -1031,6 +1198,21 @@ namespace MK.Play
             return can;
         }
 
+        // «Ряд не касается вольных: Дунгарт»; null without free vassals.
+        private string? FreeExemptRu()
+        {
+            var names = new List<string>();
+            foreach (CharacterId v in World.Indexes.VassalsOf(World, Player))
+            {
+                if (World.Characters.Get(v).IsAlive && VassalContracts.IsFree(World, v))
+                {
+                    names.Add(Name(v));
+                }
+            }
+
+            return names.Count == 0 ? null : "Вольных Ряд не касается: " + string.Join(", ", names);
+        }
+
         /// <summary>«Налог 20 → 30 %, люди 25 → 15 %: +0,9 зол./мес, −250 чел.» before the order <c>set_tax_level</c>.</summary>
         private void FTaxLevelQuote(JsonOut o, string? name)
         {
@@ -1054,7 +1236,7 @@ namespace MK.Play
                     : "Налог " + Ru.Int(TaxRatePct(r, r.TaxLevel)) + " → " + Ru.Int(TaxRatePct(r, k)) + " %, люди " + Ru.Int(LevyRatePct(r.TaxLevel)) + " → " + Ru.Int(LevyRatePct(k))
                         + " %: " + Signed(gold, 1) + " зол./мес, " + Signed(men) + " чел.";
                 o.Obj().Prop("level", k.ToString()).Prop("levelRu", ContractRu(k)).Prop("ok", why == null).Prop("reasonRu", why).Prop("goldDelta", gold, 2).Prop("menDelta", men)
-                    .Prop("prestigeCost", Balance.Economy.ContractChangePrestigeCost, 0).Prop("textRu", text).End();
+                    .Prop("prestigeCost", Balance.Economy.ContractChangePrestigeCost, 0).Prop("textRu", text).Prop("noteRu", FreeExemptRu()).End();
                 return;
             }
 
@@ -1117,7 +1299,7 @@ namespace MK.Play
                 Fx hisMult = EconomyMath.DomainLimitMultiplier(e, (ruled ? v.DomainCounties : 0) + 1, EconomyMath.DomainLimit(e, man.Stewardship, tier));
                 Fx his = EconomyMath.DomainIncome(e, (ruled ? v.DomainRaw : Fx.Zero) + raw, man.Stewardship, hisMult);
                 his += ruled ? (his * v.DomainBonus) + v.VassalIncome : Fx.Zero;
-                tax = EconomyMath.VassalShare(Balance, his, me) - (ruled && man.Liege == Player ? v.PaidToLiege : Fx.Zero) - (own ? Fx.Zero : EconomyMath.VassalShare(Balance, raw, me));
+                tax = VassalContracts.TaxShare(w, Balance, his, to, Player, out _) - (ruled && man.Liege == Player ? v.PaidToLiege : Fx.Zero) - (own ? Fx.Zero : EconomyMath.VassalShare(Balance, raw, me));
 
                 Fx gross = l.Gross + domain + tax;
                 net = gross - l.Gross - EconomyMath.CourtUpkeep(e, gross, me.Court, l.Tier) + EconomyMath.CourtUpkeep(e, l.Gross, me.Court, l.Tier);
@@ -1128,7 +1310,7 @@ namespace MK.Play
                 }
 
                 CharacterId liege = w.Characters.Get(Player).Liege;
-                net -= l.PaidToLiege > Fx.Zero && w.Rulers.Contains(liege) ? EconomyMath.VassalShare(Balance, gross, w.Rulers.Get(liege)) - l.PaidToLiege : Fx.Zero;
+                net -= l.PaidToLiege > Fx.Zero && w.Rulers.Contains(liege) ? VassalContracts.TaxShare(w, Balance, gross, Player, liege, out _) - l.PaidToLiege : Fx.Zero;
             }
 
             bool female = (w.Characters.Get(to).Flags & CharacterFlags.Female) != 0;
@@ -1151,7 +1333,7 @@ namespace MK.Play
 
             if (own && Rules != null)
             {
-                Row("Войско", "с графства придёт не всё ополчение, а доля по Ряду — " + Ru.Int((Rules.VassalLevyShare[(int)me.TaxLevel] * 100).RoundToInt()) + " %");
+                Row("Войско", VassalContracts.IsFree(w, to) ? "он вольный вассал: людей с графства даст, только если согласен" : "с графства придёт не всё ополчение, а доля по Ряду — " + Ru.Int((Rules.VassalLevyShare[(int)me.TaxLevel] * 100).RoundToInt()) + " %");
             }
 
             if (own)

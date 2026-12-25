@@ -74,7 +74,7 @@ namespace MK.Sim.War
                 return "target title does not exist";
             }
 
-            bool independent = world.Characters.Get(attacker).Liege.IsNone;
+            bool independent = VassalContracts.ActsFreely(world, attacker); // no liege, or a free vassal (20 §9.5)
             switch (cb)
             {
                 case CasusBelli.DeJure:
@@ -202,6 +202,15 @@ namespace MK.Sim.War
             if (world.Wars.HasTruce(attacker, defender, world.Date))
             {
                 return "truce with the defender";
+            }
+
+            if (cb != CasusBelli.Independence && cb != CasusBelli.Overthrow)
+            {
+                string? bond = VassalContracts.CheckOwnWar(world, attacker, WarQueries.TopLiege(world, defender));
+                if (bond != null)
+                {
+                    return bond;
+                }
             }
 
             if (!WarQueries.EnemyWar(world, attacker, defender).IsNone)

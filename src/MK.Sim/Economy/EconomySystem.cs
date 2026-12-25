@@ -56,6 +56,12 @@ namespace MK.Sim.Economy
         /// <summary>Paid to the liege.</summary>
         public Fx PaidToLiege;
 
+        /// <summary>
+        /// Multiplier of <see cref="PaidToLiege"/> by the opinion of the liege (20 §4.3, <see cref="VassalContracts.TaxMultiplier"/>):
+        /// below 1 are arrears («недоимки»). 0 for a ruler without a liege.
+        /// </summary>
+        public Fx TaxMultiplier;
+
         /// <summary>Retinue upkeep.</summary>
         public Fx RetinueUpkeep;
 
@@ -473,7 +479,7 @@ namespace MK.Sim.Economy
                 CharacterId liege = world.Characters.Get(l.Ruler).Liege;
                 if (IsActor(liege) && liege != l.Ruler)
                 {
-                    Fx share = EconomyMath.VassalShare(_balance, l.Gross, world.Rulers.Get(liege));
+                    Fx share = VassalContracts.TaxShare(world, _balance, l.Gross, l.Ruler, liege, out l.TaxMultiplier);
                     l.PaidToLiege = share;
                     _ledgers[liege.Index].VassalIncome += share;
                 }

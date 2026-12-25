@@ -73,6 +73,7 @@ namespace MK.Sim.War
             int monthIdx = (world.Date.Year * 12) + world.Date.Month;
             _scratchA.Clear();
             _scratchA.AddRange(_leaders);
+            AddFreeVassals(world, _scratchA);
             for (int i = 0; i < _scratchA.Count; i++)
             {
                 CharacterId r = _scratchA[i];
@@ -94,6 +95,18 @@ namespace MK.Sim.War
             if (_x.RevoltEnabled)
             {
                 AiRevolts(world);
+            }
+        }
+
+        // Free vassals choose their wars like the rulers without a liege (20 §9.5); the peace with the liege is kept by CheckDeclare.
+        private static void AddFreeVassals(World world, List<CharacterId> into)
+        {
+            foreach (CharacterId id in world.Rulers)
+            {
+                if (VassalContracts.IsFree(world, id) && WarQueries.IsLiving(world, id) && world.Indexes.TitlesOf(world, id).Length > 0)
+                {
+                    into.Add(id);
+                }
             }
         }
 
@@ -286,8 +299,9 @@ namespace MK.Sim.War
             for (int i = 0; i < _scratchA.Count; i++)
             {
                 CharacterId v = _scratchA[i];
-                if (TierOf(world, v) < _x.RevoltMinTier)
+                if (TierOf(world, v) < _x.RevoltMinTier || VassalContracts.IsFree(world, v))
                 {
+                    // 20 §9.5: a free vassal already rules himself and does not rise for independence.
                     continue;
                 }
 

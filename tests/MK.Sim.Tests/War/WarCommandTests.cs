@@ -53,7 +53,7 @@ public class WarCommandTests
             ref CharacterRow c = ref w.Characters.Get(id);
             if (id != king && id != besides && c.IsAlive && !c.IsFemale && (c.Court == king || c.Liege == king)
                 && (c.Flags & (CharacterFlags.Prisoner | CharacterFlags.Clergy)) == 0 && WarQueries.IsFitForWar(w, id, R.CommanderMinAge)
-                && !Mobilization.IsNoble(w, id))
+                && !Mobilization.IsNoble(w, id) && !MK.Sim.Economy.VassalContracts.IsFree(w, id))
             {
                 return id;
             }
@@ -177,6 +177,11 @@ public class WarCommandTests
         Assert.Equal("no noble to lead the card", Check(w, new AssignNobleCommand(king, court, 1, CharacterId.None, 5)));
         Assert.Equal("not of your court or vassals", Check(w, new AssignNobleCommand(king, court, 1, Ch(w, "ch.burgred"), 0)));
         Assert.Equal("the card is not of this army", Check(w, new AssignNobleCommand(king, court, 1, alfred, 99999)));
+
+        // 20 §9.5: the free vassal serves by consent only.
+        CharacterId dungarth = Ch(w, "ch.dungarth");
+        Assert.True(MK.Sim.Economy.VassalContracts.IsFree(w, dungarth));
+        Assert.Equal("a free vassal does not agree to serve", Check(w, new AssignNobleCommand(king, court, 1, dungarth, 0)));
 
         CharacterId man = Courtier(w, king, alfred);
         Assert.False(man.IsNone, "no courtier fit for war");

@@ -138,6 +138,11 @@ namespace MK.Sim.Economy
                     return c;
                 }
 
+                if (VassalContracts.IsFree(world, c))
+                {
+                    break; // 20 §9.5: the liege does not build in the land of a free vassal
+                }
+
                 c = world.Characters.Get(c).Liege;
             }
 

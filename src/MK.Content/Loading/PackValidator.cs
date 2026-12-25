@@ -466,6 +466,11 @@ namespace MK.Content.Loading
                         Error(a, LoadCodes.Required, "held_by_liege: true requires liege");
                     }
 
+                    if (a.Autonomy != null && (a.Holder == null || a.Liege == null))
+                    {
+                        Error(a, LoadCodes.BadValue, "autonomy needs both holder and liege: it is a term between a vassal and its liege (20 §9.5)");
+                    }
+
                     Ref(a, "holder", a.Holder, Characters, "character");
                     Ref(a, "liege", a.Liege, Characters, "character");
                     Ref(a, "dejure_duchy", a.DejureDuchy, Titles, "title");

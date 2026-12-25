@@ -321,6 +321,19 @@ public class LoaderDiagnosticsTests
         AssertHasError(diags, LoadCodes.Required);   // held_by_liege without liege
     }
 
+    [Theory]
+    [InlineData("  liege: ch.alfred\n  autonomy: loose\n", LoadCodes.BadValue)]
+    [InlineData("  autonomy: free\n", LoadCodes.BadValue)] // a term between a vassal and his liege: no liege, no term (20 §9.5)
+    public void Autonomy_IsStrict(string lines, string code)
+    {
+        using var t = new TempContent();
+        t.Write("pack/characters.yaml", GoodCharacter);
+        t.Write("pack/assignments.yaml", "- county: cty.a\n  holder: ch.alfred\n" + lines
+            + "  holdings: [ castle ]\n  claims: [ { field: holder, reliability: A, sources: [ { src: src.asc, locus: \"s.a. 871\" } ] } ]\n  review: { state: draft }\n");
+        IReadOnlyList<Diagnostic> diags = t.Load().Diagnostics.Items;
+        Assert.True(diags.Any(d => d.Severity == DiagnosticSeverity.Error && d.Code == code && (d.Path + d.Message).Contains("autonomy", StringComparison.Ordinal)), string.Join("\n", diags));
+    }
+
     [Fact]
     public void PlaceAndCounty_ReferencesAndCoordinates()
     {

@@ -287,7 +287,7 @@ namespace MK.Sim.Loading
                 _options = options;
                 _era = pack.Manifest.Era;
                 _date = pack.Manifest.StartDate;
-                _w = new World(options.Seed, _date);
+                _w = new World(options.Seed, _date) { Tables = balance };
                 _r = new LoadedWorld(_w, pack.Manifest, report);
             }
 
@@ -312,6 +312,7 @@ namespace MK.Sim.Loading
                 FinishDynasties();
                 _w.RebuildIndexes();
                 SetUpRealms();
+                SetUpAlliances();
                 Life.SuccessionLoader.AssignDayZero(_w, _balance.Succession); // DYN-02: laws by realm culture
                 PrepareLife();
                 SetUpWarbands();
@@ -1336,6 +1337,28 @@ namespace MK.Sim.Loading
                     }
                 }
 
+                // The terms of a vassal with his liege (20 §9.5, assignments.yaml «autonomy»).
+                foreach (AssignmentRecord a in _pack.Assignments)
+                {
+                    if (a.Autonomy == null || a.Autonomy == VassalAutonomyKind.Ordinary || !string.Equals(a.Era, _era, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    if (a.Autonomy == VassalAutonomyKind.Wide)
+                    {
+                        throw Fail(a, "autonomy 'wide' is reserved: the simulation has no rules for it yet (20 §9.5)");
+                    }
+
+                    CharacterId vassal = Live(a.Holder);
+                    if (vassal.IsNone || !_w.Rulers.Contains(vassal) || _w.Characters.Get(vassal).Liege != Live(a.Liege))
+                    {
+                        throw Fail(a, "autonomy: the holder is not a direct vassal of " + a.Liege + " on " + _date);
+                    }
+
+                    _w.Rulers.Get(vassal).Autonomy = VassalAutonomy.Free;
+                }
+
                 // Counties without an attested holder that would overload the liege's domain become abstract holdings
                 // (ADR-S3-01); then the starting retinue and treasury (11 §6.6.1, §10.3, §10.4). See Economy/RealmSetup.
                 foreach (CountyId c in RealmSetup.AssignAbstractTenure(_w, _balance, _unattested))
@@ -1345,6 +1368,40 @@ namespace MK.Sim.Loading
 
                 RealmSetup.SetUpTreasuries(_w, _balance, _start, _date);
                 RealmSetup.SetUpGreatWorks(_w, _balance, _r.County);
+            }
+
+            // Marriage alliances of day 0 (05 §15.3, 20 §5.4): the couples of the content bind their kin before the first monthly
+            // step, with the day of the wedding from the spouse link (Æthelswith and Burgred of Mercia: 853).
+            private void SetUpAlliances()
+            {
+                if (_balance.War == null)
+                {
+                    return;
+                }
+
+                var wedding = new Dictionary<CharacterId, GameDate>();
+                foreach (CharacterRecord c in _pack.Characters)
+                {
+                    CharacterId id = _r.Character(c.Id);
+                    if (id.IsNone || !_w.Characters.Get(id).IsAlive || _w.Characters.Get(id).PrimarySpouse.IsNone)
+                    {
+                        continue;
+                    }
+
+                    foreach (SpouseLink link in c.Spouses)
+                    {
+                        GameDate? from = link.From?.DefaultGameDate;
+                        if (from != null && Live(link.Id) == _w.Characters.Get(id).PrimarySpouse && from.Value <= _date)
+                        {
+                            wedding[id] = from.Value;
+                            break;
+                        }
+                    }
+                }
+
+                MK.Sim.War.WarExt.Of(_w, _balance, _balance.War).SeedAlliances(
+                    _w,
+                    (a, b) => wedding.TryGetValue(a, out GameDate d) || wedding.TryGetValue(b, out d) ? d : (GameDate?)null);
             }
 
             private static ushort IndexOf(IReadOnlyList<string> list, string? id)

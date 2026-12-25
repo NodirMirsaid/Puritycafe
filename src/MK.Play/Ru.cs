@@ -224,6 +224,19 @@ namespace MK.Play
             new KeyValuePair<string, string>("only independent rulers conclude alliances", "Союз заключают только независимые правители"),
             new KeyValuePair<string, string>("at war", "Вы воюете друг с другом"),
             new KeyValuePair<string, string>("unknown partner", "Такого правителя нет"),
+            new KeyValuePair<string, string>("a liege and his free vassal need no alliance", "Он ваш вольный вассал: союз между вами не нужен"),
+            new KeyValuePair<string, string>("the liege is at war with the partner", "Сюзерен воюет с этим правителем"),
+            new KeyValuePair<string, string>("a free vassal keeps peace", "Вольный вассал не воюет с державой своего сюзерена"),
+            new KeyValuePair<string, string>("the target is an ally of the liege", "Это союзник сюзерена"),
+            new KeyValuePair<string, string>("the liege has a truce with the target", "У сюзерена с ним перемирие"),
+            new KeyValuePair<string, string>("a free vassal does not agree to serve", "Вольный вассал не согласен служить в вашем войске"),
+            new KeyValuePair<string, string>("author does not hold the county", "Графство не ваше"),
+            new KeyValuePair<string, string>("the county is already held this way", "Графство и так держат этим образом"),
+            new KeyValuePair<string, string>("the county is occupied or besieged", "Графство занято врагом"),
+            new KeyValuePair<string, string>("the capital stays in the domain", "Столицу не отдают"),
+            new KeyValuePair<string, string>("a construction of the author runs", "Идёт ваша стройка: доведите или остановите её"),
+            new KeyValuePair<string, string>("the domain is at its absolute cap", "Удел на пределе державы"),
+            new KeyValuePair<string, string>("the tenure was changed lately", "Меняли недавно"),
         };
 
         /// <summary>Russian refusal for an engine reason (English, for logs); unknown reasons get a generic line.</summary>

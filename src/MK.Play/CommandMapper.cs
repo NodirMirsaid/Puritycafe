@@ -180,6 +180,13 @@ namespace MK.Play
                         return new SetCouncilTaskCommand(me, seat2, task, s.County(v.Str("county")));
                     }
 
+                case "set_county_tenure":
+                    {
+                        CountyId c = s.County(v.Str("county"));
+                        return c.IsNone ? Fail(ref error, "county")
+                            : Session.TenureArg(v.Str("tenure"), out CountyTenure tenure) ? new SetCountyTenureCommand(me, c, tenure) : Fail(ref error, "tenure");
+                    }
+
                 case "choose_event_option":
                     return new ChooseEventOptionCommand(me, v.Int("instance", -1), v.Int("option", -1));
                 case "choose_vow":

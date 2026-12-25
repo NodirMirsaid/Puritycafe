@@ -36,6 +36,14 @@
           ],
           "pattern": "^ch\\.[a-z0-9_.-]+$"
         },
+        "autonomy": {
+          "description": "Самостоятельность вассала под сюзереном (20 §9.5). Нужен claim с полем autonomy. wide зарезервирован: симуляция его пока не принимает.",
+          "enum": [
+            "ordinary",
+            "wide",
+            "free"
+          ]
+        },
         "dejure_duchy": {
           "type": [
             "string",

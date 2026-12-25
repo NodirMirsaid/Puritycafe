@@ -20,6 +20,8 @@ namespace MK.Play
             { "war_declared", "pause" },   // АП2
             { "battle_start", "pause" },   // АП5
             { "battle_phase", "toast" },   // play/fix P1-13: вторая и третья фазы — без паузы, карту выбирает полководец
+            { "plot_found", "pause" },     // АП7 «Раскрыт замысел против вас» (20 §6.4)
+            { "scheme_mid", "toast" },     // АП7 «решение на полпути»: по умолчанию весть сверху — решение ждёт до конца срока; настройка ставит паузу
             { "offer", "pause" },          // АП8
             { "built", "toast" },          // АП10
             { "raid_rumor", "toast" },     // АП13 «Слух»

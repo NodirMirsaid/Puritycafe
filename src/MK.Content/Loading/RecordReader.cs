@@ -710,6 +710,7 @@ namespace MK.Content.Loading
                 HeldByLiege = m["held_by_liege"].AsBool() ?? false,
                 Unorganized = m["unorganized"].AsBool() ?? false,
                 Liege = m["liege"].AsString(),
+                Autonomy = m["autonomy"].AsEnum(("ordinary", VassalAutonomyKind.Ordinary), ("wide", VassalAutonomyKind.Wide), ("free", VassalAutonomyKind.Free)),
                 DejureDuchy = m["dejure_duchy"].AsString(),
                 Culture = m["culture"].AsString(),
                 Faith = m["faith"].AsString(),

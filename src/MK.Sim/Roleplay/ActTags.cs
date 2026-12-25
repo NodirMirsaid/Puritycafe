@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MK.Content.Model;
+using MK.Core;
 using MK.Core.Entities;
 using MK.Sim.Commands;
 using MK.Sim.State;
@@ -96,8 +97,17 @@ namespace MK.Sim.Roleplay
                         return 0;
                     }
 
-                    VassalContract cur = world.Rulers.Get(tax.Author).TaxLevel;
-                    return tax.Level > cur ? Of("take.dues") : tax.Level < cur ? Of("give.gift") : 0;
+                    // The dues themselves, not the order of the enum: «Знамёна» take less than «Равновесие» (governments.csv).
+                    if (world.Tables == null)
+                    {
+                        return 0;
+                    }
+
+                    ref RulerRow r = ref world.Rulers.Get(tax.Author);
+                    Fx[] rates = world.Tables.Government(r.Government).VassalTax;
+                    Fx now = rates[(int)r.TaxLevel];
+                    Fx then = rates[(int)tax.Level];
+                    return then > now ? Of("take.dues") : then < now ? Of("give.gift") : 0;
                 }
 
                 case GrantTitleCommand _:

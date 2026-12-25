@@ -402,6 +402,11 @@ namespace MK.Content.Validation.Rules
                 {
                     ctx.Error(a, field, "assignment needs a source claim on '" + field + "'");
                 }
+
+                if (a.Autonomy != null && !ValidationContext.HasClaim(a, "autonomy"))
+                {
+                    ctx.Error(a, "autonomy", "autonomy of a vassal needs a source claim on 'autonomy' (20 §9.5)");
+                }
             }
         }
     }

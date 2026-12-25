@@ -16,10 +16,10 @@ namespace MK.Sim.Roleplay
     public static class RoleplayAi
     {
         /// <summary>Cooldown ids (18 §18.2 style: 900+).</summary>
-        public const ushort CdMove = 900, CdAsk = 901, CdHostile = 902;
+        public const ushort CdMove = 900, CdAsk = 901, CdHostile = 902, CdPlotted = 903;
 
-        /// <summary>Score threshold of a move.</summary>
-        public const int Threshold = 30;
+        /// <summary>Score of a plot whose ambition is just at the threshold (18 §10.5: 50 − 10).</summary>
+        private const int PlotScore = 40;
 
         /// <summary>R7 daily.</summary>
         public static void Daily(World w)
@@ -56,7 +56,8 @@ namespace MK.Sim.Roleplay
             int[] ax = Rp.Axes(w, me);
             Rng rng = Rng.For(w.Seed, Rp.StreamAi, me.Packed, (ulong)w.Date.Days);
             AiMove best = AiMove.None;
-            int bestScore = Threshold;
+            RoleplayRules rules = Spies.Rules(w);
+            int bestScore = rules.MoveThreshold;
             CharacterId bestTarget = CharacterId.None;
             CharacterId third = CharacterId.None;
             ref CharacterRow r = ref w.Characters.Get(me);
@@ -93,7 +94,7 @@ namespace MK.Sim.Roleplay
             {
                 int s = ax[TraitCatalog.Vengefulness] + ax[TraitCatalog.Cruelty] / 2 - ax[TraitCatalog.Honour] / 2 + 20;
                 CharacterId c3 = w.Characters.Get(enemy).Liege;
-                if (Rp.Living(w, c3) && c3 != me && (enemy != ruler || AgainstPlayer(w) < 2))
+                if (Rp.Living(w, c3) && c3 != me && (enemy != ruler || PlayerOpen(w, ruler, rules)))
                 {
                     Consider(AiMove.Undermine, s, enemy, c3);
                 }
@@ -116,7 +117,7 @@ namespace MK.Sim.Roleplay
             }
 
             // Ambition (§9.4): kin and vassals of the player's ruler reaching for the crown.
-            if (Rp.Living(w, liege) && hostileFree && (liege != ruler || AgainstPlayer(w) < 2) && !Secrets.Bridled(w, liege, me))
+            if (Rp.Living(w, liege) && hostileFree && (liege != ruler || PlayerOpen(w, ruler, rules)) && !Secrets.Bridled(w, liege, me))
             {
                 int amb = (ax[TraitCatalog.Greed] + ax[TraitCatalog.Boldness] - ax[TraitCatalog.Honour]) / 4;
                 ref CharacterRow lr = ref w.Characters.Get(liege);
@@ -137,9 +138,11 @@ namespace MK.Sim.Roleplay
                 }
 
                 amb += -RoleplayOpinion.Total(w, me, liege) / 2;
-                if (amb >= 50)
+                // The score counts from the threshold, so a lower one also makes the plot as likely as it was at the old one.
+                int plot = liege == ruler ? rules.PlotAmbitionPlayer : rules.PlotAmbition;
+                if (amb >= plot)
                 {
-                    Consider(AiMove.Conspiracy, amb - 10, liege, CharacterId.None);
+                    Consider(AiMove.Conspiracy, amb - plot + PlotScore, liege, CharacterId.None);
                 }
             }
 
@@ -256,7 +259,11 @@ namespace MK.Sim.Roleplay
             w.Roleplay.SetCooldown(me, CharacterId.None, CdMove, w.Date.AddDays(30));
             if (move == AiMove.Undermine || move == AiMove.Conspiracy || move == AiMove.FindSecret || move == AiMove.Eliminate)
             {
-                w.Roleplay.SetCooldown(me, CharacterId.None, CdHostile, w.Date.AddYears(3));
+                w.Roleplay.SetCooldown(me, CharacterId.None, CdHostile, w.Date.AddYears(Spies.Rules(w).HostileCooldownYears));
+                if (target == ruler)
+                {
+                    w.Roleplay.SetCooldown(ruler, CharacterId.None, CdPlotted, w.Date.AddMonths(Spies.Rules(w).AgainstPlayerGapMonths));
+                }
             }
         }
 
@@ -272,6 +279,10 @@ namespace MK.Sim.Roleplay
 
             return false;
         }
+
+        // Whether one more hostile scheme may start against the player's ruler (20 §6.4 п. 5): not too many at once, not one after another.
+        private static bool PlayerOpen(World w, CharacterId ruler, RoleplayRules rules)
+            => AgainstPlayer(w) < rules.AgainstPlayerMax && w.Roleplay.CooldownUntil(ruler, CharacterId.None, CdPlotted) <= w.Date;
 
         private static int AgainstPlayer(World w)
         {

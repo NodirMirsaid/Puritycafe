@@ -63,6 +63,9 @@ namespace MK.Sim.Balance
         /// </summary>
         public MK.Sim.Works.WorksRules Works { get; set; } = MK.Sim.Works.WorksRules.Default;
 
+        /// <summary>Numbers of the role-play layer (<c>roleplay.yaml</c>, 20 §6.4); the built-in defaults equal the file.</summary>
+        public MK.Sim.Roleplay.RoleplayRules Roleplay { get; set; } = new MK.Sim.Roleplay.RoleplayRules();
+
         /// <summary>Holding types (<c>holdings.csv</c>) in file order.</summary>
         public IReadOnlyList<HoldingTypeDef> Holdings { get; }
 
@@ -169,6 +172,27 @@ namespace MK.Sim.Balance
 
         /// <summary>Share of the liege's levy from which a vassal is shown as a «Сильная рука» (05 §11.5: 0.20). Only a label: no rule reads it yet.</summary>
         public Fx StrongHandShare { get; set; }
+
+        /// <summary>Opinion from which a vassal pays <see cref="VassalTaxWarm"/> (20 §4.3: +50).</summary>
+        public int VassalTaxWarmFrom { get; set; } = 50;
+
+        /// <summary>Tax multiplier of a warm vassal (1.10).</summary>
+        public Fx VassalTaxWarm { get; set; } = Fx.One;
+
+        /// <summary>Tax multiplier of a cool vassal, opinion below 0 and above <see cref="VassalTaxColdTo"/> (0.85).</summary>
+        public Fx VassalTaxCool { get; set; } = Fx.One;
+
+        /// <summary>Opinion down to which the vassal is only cool; at or below it <see cref="VassalTaxCold"/> (−50).</summary>
+        public int VassalTaxColdTo { get; set; } = -50;
+
+        /// <summary>Tax multiplier of a hostile vassal (0.60).</summary>
+        public Fx VassalTaxCold { get; set; } = Fx.One;
+
+        /// <summary>Months between two orders on the tenure of one county (20 §3.4: 12).</summary>
+        public int TenureCooldownMonths { get; set; }
+
+        /// <summary>Control lost by a county taken into the domain (20 §3.4: 10).</summary>
+        public int TenureTakeControlHit { get; set; }
 
         /// <summary>Upkeep of raised levy, gold per man per month before the price index (11 §6.6.2).</summary>
         public Fx LevyUpkeepPerMan { get; set; }

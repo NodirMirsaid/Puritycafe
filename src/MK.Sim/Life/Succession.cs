@@ -206,6 +206,7 @@ namespace MK.Sim.Life
             TitleTier deadTop = held.Count > 0 ? world.TopTier(dead) : TitleTier.None;
             CharacterId deadLiege = LifeRules.IsLiving(world, world.Characters.Get(dead).Liege) ? world.Characters.Get(dead).Liege : CharacterId.None;
             CharacterId main = plan.Main;
+            VassalAutonomy deadAutonomy = world.Rulers.Contains(dead) ? world.Rulers.Get(dead).Autonomy : VassalAutonomy.Ordinary;
 
             // Top tier held before the inheritance, per heir (decides who changes liege).
             var prevTop = new TitleTier[heirs.Count];
@@ -283,7 +284,13 @@ namespace MK.Sim.Life
                     }
                 }
 
+                // 20 §9.5: the death of the liege does not touch the terms of a vassal who passes to the heir.
+                VassalAutonomy terms = world.Rulers.Contains(v) ? world.Rulers.Get(v).Autonomy : VassalAutonomy.Ordinary;
                 SetLiegeSafe(world, v, liege == v ? CharacterId.None : liege);
+                if (terms != VassalAutonomy.Ordinary && !world.Characters.Get(v).Liege.IsNone)
+                {
+                    world.Rulers.Get(v).Autonomy = terms;
+                }
             }
 
             // Courtiers of the dead move to the court of the main heir.
@@ -334,6 +341,7 @@ namespace MK.Sim.Life
                 world.Armies.Delete(aid);
             }
 
+            bool ownRealm = world.Rulers.Contains(main);
             MoveTreasury(world, dead, heirs, main, deadTop, economy);
 
             // Primary titles and the ruler flag of everyone whose holdings changed.
@@ -353,6 +361,21 @@ namespace MK.Sim.Life
                 if (!plan.To[i].IsNone)
                 {
                     UpdatePrimary(world, plan.To[i]);
+                }
+            }
+
+            // 20 §9.5: the terms of the dead vassal pass with his primary title to the heir who holds it from the same liege; an
+            // heir of a higher rank, a part of a divided land and an escheat to the liege are ordinary.
+            if (world.Rulers.Contains(main))
+            {
+                ref CharacterRow mr = ref world.Characters.Get(main);
+                if (deadAutonomy != VassalAutonomy.Ordinary && !deadLiege.IsNone && mr.Liege == deadLiege && mr.PrimaryTitle == plan.Primary)
+                {
+                    world.Rulers.Get(main).Autonomy = deadAutonomy;
+                }
+                else if (!ownRealm)
+                {
+                    world.Rulers.Get(main).Autonomy = VassalAutonomy.Ordinary;
                 }
             }
 

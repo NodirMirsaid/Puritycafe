@@ -45,6 +45,12 @@ namespace MK.Sim.State
 
         /// <summary>Духовник «Ладить с церковью»: piety +0,1/month per 5 learning.</summary>
         Church = 6,
+
+        /// <summary>Соглядатай «Беречь двор» (20 §6.4): the court is better guarded, a hostile scheme may be found before its midpoint.</summary>
+        GuardCourt = 7,
+
+        /// <summary>Соглядатай «Искать тайны» (20 §6.4): each month a chance to learn a secret of the court or of a direct vassal.</summary>
+        FindSecrets = 8,
     }
 
     /// <summary>One council seat on <see cref="RulerRow"/>: the member, the task and the target county of a county task.</summary>

@@ -143,6 +143,9 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="SetCardBattlesCommand"/> (19 §5.1): «Карты в бою» big | all | never.</summary>
         SetCardBattles = 62,
+
+        /// <summary><see cref="SetCountyTenureCommand"/> (20 §3.4): «Взять в удел» / «Поставить элдормена».</summary>
+        SetCountyTenure = 63,
     }
 
     /// <summary>Outcome of a command.</summary>
@@ -252,6 +255,12 @@ namespace MK.Sim.Commands
                         author,
                         TitleId.FromPacked(ParseULong(Arg(args, "title", line))),
                         CharacterId.FromPacked(ParseULong(Arg(args, "recipient", line))));
+                    break;
+                case nameof(CommandType.SetCountyTenure):
+                    cmd = new SetCountyTenureCommand(
+                        author,
+                        CountyId.FromPacked(ParseULong(Arg(args, "county", line))),
+                        ParseEnum<State.CountyTenure>(Arg(args, "tenure", line)));
                     break;
                 default:
                     cmd = WarCommandCodec.Decode(author, parts[3], args, line)

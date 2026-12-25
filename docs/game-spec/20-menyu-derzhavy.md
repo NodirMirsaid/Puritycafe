@@ -855,6 +855,21 @@
 - **Прогноз `interaction` для дара**: `opinion: { now, allianceNeed }` и `sums: [{ gold, ok, reasonRu, after }]`.
 - **`council.taskEffects`**: `[{ seat, task, county, effectRu }]` — что даст каждая задача нынешнего члена витана.
 
+**Волна M2: что отдаёт хост** (все ключи есть всегда, пустое — `null`)
+- **`domain.direct|abstract.counties[].tenureAction` и `county.tenureAction`**: `{ to: "direct"|"abstract", ok, reasonRu, availableOn, availableOnRu, deltaTotal, forecastRu }`; у чужого графства в `county` — `null`.
+- **`tenure_quote` `{county, tenure}`**: `{ ok, reasonRu, county, nameRu, tenure, availableOn, availableOnRu, domainBefore, domainAfter, limit, multiplierBefore, multiplierAfter, countyBefore, countyAfter, deltaDomain, deltaCounty, deltaOther, deltaTotal, controlHit, deltaLevy, textRu }`. `deltaDomain + deltaCounty + deltaOther = deltaTotal` (`deltaOther` — двор, бурги, сюзерен). Чужое графство: только `ok … tenure`. Неверные поля: `{ error }`.
+- **`vassals.vassals[]`**: `taxMult`, `arrears`, `taxMultRu` («недоимки ×0,60», «платит охотно ×1,10», иначе `null`); `sharePct` уже с множителем; `sendsLevyRu` («не шлёт: воюет с вами», «людей не даёт: согласия нет»); `autonomy` (`"ordinary"|"free"`), `autonomyRu` («вольный» или `null`), `free`; `noteRu`, `noteReliability` (`"B"` или `null`).
+- **`free`** (и в `vassals`, и в `diplomacy.freeVassals`): `null` или `{ consents, have, need, taxPct, levyPct, consentRu, termsRu: [строки] }`.
+- **`tax_level_quote.noteRu`**: «Вольных Ряд не касается: Дунгарт» или `null`.
+- **`diplomacy.freeVassals[]`**: `{ id, nameRu, titleRu, ours, liege, liegeRu, liegeRealmRu, opToUs, opToUsZone, opToUsZoneRu, opWhyRu, autonomy, autonomyRu, free, wars: [{ id, nameRu }], allies: [{ id, nameRu, realmRu }], person }`. В `rulers` вольных нет: удар по их земле — война с сюзереном.
+- **`rp.intrigue.spymaster`** += `task`, `taskRu`, `effectRu`, `tasks: [{ task, ru, effectRu, current }]` (`Watch`, `GuardCourt`, `FindSecrets`). **`rp.intrigue.defence.parts`** += «Соглядатай» и «Соглядатай бережёт двор». **`rp.intrigue.secretsEmptyRu`** — что делать, когда тайн нет. `court[]` показывает и замыслы, замеченные на «Беречь двор».
+- **`council.taskEffects`** += `GuardCourt`, `FindSecrets`.
+- **Настройки автопауз (АП7)**: `plot_found` (по умолчанию `pause`), `scheme_mid` (по умолчанию `toast`). События `Advance().events[]`: `{ kind: "plot_found"|"scheme_mid", mode, date, day, title, text, who, whoRu, scheme, schemeRu, byGuard }`. При `toast` о том же говорит `rpToasts`, событие не приходит.
+- **Замысел «Сыскать тайну» без тайны**: `rpToasts` «Ничего не нашли: <имя>».
+- **`load`**: сохранение версии 3 — новое предупреждение о правилах державы.
+
+**Вольный вассал (§9.5), правила симуляции.** Подать — наименьшая из трёх ставок уклада сюзерена. Люди — при расположении к сюзерену от `war.yaml free_vassal_consent_opinion` (+25), наименьшая доля; тогда же он и его люди служат в войске сюзерена. Войны и союзы свои, но не против державы сюзерена, его союзников и его перемирий; в войны сюзерена он не вступает, сюзерен его защищает. ИИ ведёт его как независимого, войну за независимость он не начинает. Смена Ряда его не касается. Смерть сюзерена не меняет положения; положение умершего вольного переходит к наследнику его главного титула при том же сюзерене; при новом сюзерене или без него оно обычное. Уровень `wide` («широкий») есть только в модели данных: загрузчик мира его не принимает, на экранах его нет.
+
 **Команды**
 
 | kind | поля | статус |

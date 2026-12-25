@@ -61,6 +61,7 @@ namespace MK.Sim.Balance
             }
 
             LoadWorks(directory, tables); // construction.yaml, innovations_867.yaml (play/sim-build); defaults when absent
+            LoadRoleplay(directory, tables); // roleplay.yaml (20 §6.4); defaults when absent
             return tables;
         }
 
@@ -171,6 +172,19 @@ namespace MK.Sim.Balance
             e.ContractChangeCooldownYears = contract.Int("change_cooldown_years", 0, 1000);
             e.StrongHandShare = contract.Fraction("strong_hand_share");
             contract.Done();
+
+            Map dues = root.Sub("vassal_tax_opinion");
+            e.VassalTaxWarmFrom = dues.Int("warm_from", 1, 100);
+            e.VassalTaxWarm = dues.NonNegative("warm");
+            e.VassalTaxCool = dues.Fraction("cool");
+            e.VassalTaxColdTo = dues.Int("cold_to", -100, -1);
+            e.VassalTaxCold = dues.Fraction("cold");
+            dues.Done();
+
+            Map tenure = root.Sub("tenure");
+            e.TenureCooldownMonths = tenure.Int("cooldown_months", 0, 1200);
+            e.TenureTakeControlHit = tenure.Int("take_control_hit", 0, 100);
+            tenure.Done();
 
             Map expenses = root.Sub("expenses");
             e.LevyUpkeepPerMan = expenses.NonNegative("levy_upkeep_per_man");

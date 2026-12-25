@@ -76,6 +76,7 @@ namespace MK.Sim
             World = world ?? throw new ArgumentNullException(nameof(world));
             Balance = balance ?? throw new ArgumentNullException(nameof(balance));
             World.RebuildIndexes();
+            World.Tables = balance;
             Economy = new EconomySystem(balance);
             BudgetAi = new BudgetAiSystem(balance, Economy);
             if (life != null)

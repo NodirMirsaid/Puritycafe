@@ -42,7 +42,8 @@ namespace MK.Sim.War
         /// <summary>
         /// Full levy of a realm (05 §14.1): <c>Σ ополчение графств удела + доля вассалов по Ряду</c>. Counties in abstract
         /// tenure (ADR-S3-01) give the vassal share of their levy, like their income; each vassal gives its own realm levy ×
-        /// the share of the liege's contract (05 §11.2), except a vassal at war with the liege (independence).
+        /// the share of the liege's contract (05 §11.2), except a vassal at war with the liege (independence) and a free vassal,
+        /// who sends the smallest share and only by consent (20 §9.5, <see cref="VassalContracts.LevyShare"/>).
         /// </summary>
         public static Fx RealmLevy(World world, BalanceTables balance, WarRules rules, CharacterId ruler) => RealmLevy(world, balance, rules, ruler, 0);
 
@@ -317,7 +318,8 @@ namespace MK.Sim.War
             ReadOnlySpan<CharacterId> vassals = world.Indexes.VassalsOf(world, ruler);
             for (int i = 0; i < vassals.Length; i++)
             {
-                if (!SendsLevy(world, vassals[i], ruler))
+                Fx his = VassalContracts.LevyShare(world, balance, rules, vassals[i], ruler, ruRow.TaxLevel);
+                if (his <= Fx.Zero)
                 {
                     continue;
                 }
@@ -325,7 +327,7 @@ namespace MK.Sim.War
                 Fx v = RealmLevy(world, balance, rules, vassals[i], 1);
                 if (v > Fx.Zero)
                 {
-                    men[0] += v * rate * share;
+                    men[0] += v * his * share;
                     CountyId vc = WarQueries.Capital(world, vassals[i]);
                     Fx vd = Fx.Zero;
                     if (world.Counties.Contains(vc) && pf.Reachable(vc))
@@ -334,7 +336,7 @@ namespace MK.Sim.War
                         vd = pf.Distance(vc);
                     }
 
-                    parts[0].Add(new MusterPart(world.Counties.Contains(vc) ? vc : CountyId.None, v * rate * share, vd, vassals[i]));
+                    parts[0].Add(new MusterPart(world.Counties.Contains(vc) ? vc : CountyId.None, v * his * share, vd, vassals[i]));
                 }
             }
 
@@ -574,7 +576,7 @@ namespace MK.Sim.War
             foreach (CharacterId id in world.Characters)
             {
                 ref CharacterRow c = ref world.Characters.Get(id);
-                bool ofRealm = id == ruler || c.Court == ruler || c.Liege == ruler;
+                bool ofRealm = id == ruler || VassalContracts.Serves(world, rules, id, ruler);
                 // A queen or a lady of the court does not lead the fyrd (ASC 867–899); a woman ruler leads her own (Æthelflæd).
                 bool mayLead = !c.IsFemale || id == ruler;
                 if (ofRealm && mayLead && WarQueries.IsFitForWar(world, id, rules.CommanderMinAge) && !IsCommanding(world, id) && !WarExt.IsGoneFromHost(world, rules.Attacks, id))
@@ -631,7 +633,7 @@ namespace MK.Sim.War
             foreach (CharacterId id in world.Characters)
             {
                 ref CharacterRow c = ref world.Characters.Get(id);
-                bool ofRealm = id != ruler && (c.Court == ruler || c.Liege == ruler);
+                bool ofRealm = id != ruler && VassalContracts.Serves(world, rules, id, ruler);
                 if (ofRealm && !c.IsFemale && (c.Flags & CharacterFlags.Clergy) == 0 && c.Prowess > 0
                     && WarQueries.IsFitForWar(world, id, rules.KnightMinAge) && !IsCommanding(world, id))
                 {
@@ -897,7 +899,7 @@ namespace MK.Sim.War
             foreach (CharacterId id in world.Characters)
             {
                 ref CharacterRow c = ref world.Characters.Get(id);
-                if (c.Location != county || id == ruler || c.IsFemale || (c.Court != ruler && c.Liege != ruler))
+                if (c.Location != county || id == ruler || c.IsFemale || !VassalContracts.Serves(world, rules, id, ruler))
                 {
                     continue;
                 }
@@ -1202,16 +1204,17 @@ namespace MK.Sim.War
             ReadOnlySpan<CharacterId> vassals = world.Indexes.VassalsOf(world, ruler);
             for (int i = 0; i < vassals.Length; i++)
             {
-                if (SendsLevy(world, vassals[i], ruler))
+                Fx his = VassalContracts.LevyShare(world, balance, rules, vassals[i], ruler, contract);
+                if (his > Fx.Zero)
                 {
-                    sum += RealmLevy(world, balance, rules, vassals[i], depth + 1) * rate;
+                    sum += RealmLevy(world, balance, rules, vassals[i], depth + 1) * his;
                 }
             }
 
             return sum;
         }
 
-        /// <summary>A living vassal sends its share to the liege, unless it is at war with it (a war of independence, 05 §15.5).</summary>
+        /// <summary>A living vassal may send its share to the liege, unless it is at war with it (a war of independence, 05 §15.5); how much — <see cref="VassalContracts.LevyShare"/>.</summary>
         public static bool SendsLevy(World world, CharacterId vassal, CharacterId liege)
             => WarQueries.IsLiving(world, vassal) && (world.Wars.Wars.Count == 0 || WarQueries.EnemyWar(world, vassal, liege).IsNone);
     }

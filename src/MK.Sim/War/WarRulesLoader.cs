@@ -87,6 +87,7 @@ namespace MK.Sim.Balance
             }
 
             share.Done();
+            w.FreeVassalConsentOpinion = levy.Int("free_vassal_consent_opinion", -100, 100);
             w.LevyDevelopmentPerPoint = levy.NonNegative("development_per_point");
             w.MusterPoints = levy.Int("muster_points", 1, 10);
             w.MusterDaysMin = levy.Int("muster_days_min", 0, 365);

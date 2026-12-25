@@ -2015,7 +2015,7 @@ namespace MK.Play
             for (; _rpToastCursor < toasts.Count; _rpToastCursor++)
             {
                 RpToast t = toasts[_rpToastCursor];
-                if (_replaying)
+                if (_replaying || (t.Plot != null && _settings.Mode(PlotKey(t.Plot.Value)) != "toast"))
                 {
                     continue;
                 }

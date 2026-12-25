@@ -41,6 +41,8 @@ namespace MK.Sim.Works
                 case CouncilTask.Levy:
                     return CouncilSeatKind.Marshal;
                 case CouncilTask.Watch:
+                case CouncilTask.GuardCourt:
+                case CouncilTask.FindSecrets:
                     return CouncilSeatKind.Spymaster;
                 case CouncilTask.Church:
                     return CouncilSeatKind.Chaplain;
@@ -129,46 +131,61 @@ namespace MK.Sim.Works
             return false;
         }
 
+        // Seats in the order they are filled: the two seats that ask for a man of a certain kind come first, or an earlier seat
+        // could take the only one (20, волна M2: the king's wife must not be Воевода while a grown man is at hand).
+        private static readonly CouncilSeatKind[] FillOrder =
+        {
+            CouncilSeatKind.Marshal, CouncilSeatKind.Chaplain, CouncilSeatKind.Envoy, CouncilSeatKind.Treasurer, CouncilSeatKind.Spymaster,
+        };
+
         /// <summary>
-        /// Fills every vacant (or no longer valid) seat with the most skilled free candidate: vassals, then children, then the spouse;
-        /// ties by the lower handle. With <paramref name="assignTasks"/> a filled seat without a task gets the default task
-        /// (<see cref="DefaultTask"/>); the player's council starts without tasks (17 §6 action 7: the player sets them).
+        /// Fills every vacant (or no longer valid) seat with the best free candidate: vassals, children and the spouse; for Воевода
+        /// and Духовник also the people of the court while nobody of the wished kind is among them. First the wished kind of
+        /// person (<see cref="Fitness"/>), then the skill, ties by the lower handle. A free vassal is not called to the council of
+        /// his liege (20 §9.5). Only the automatic choice prefers: a command may seat anybody <see cref="CheckMember"/> allows.
+        /// With <paramref name="assignTasks"/> a filled seat without a task gets the default task (<see cref="DefaultTask"/>); the
+        /// player's council starts without tasks (17 §6 action 7: the player sets them).
         /// </summary>
         public static void AutoAppoint(World world, BalanceTables b, CharacterId ruler, bool assignTasks = true)
         {
             ref RulerRow r = ref world.Rulers.Get(ruler);
             for (int s = 0; s < Seats; s++)
             {
-                var kind = (CouncilSeatKind)s;
+                CouncilSeatKind kind = FillOrder[s];
                 CouncilSeat seat = r.GetSeat(kind);
                 if (SeatValid(world, b, ruler, seat))
                 {
                     continue;
                 }
 
-                CharacterId best = CharacterId.None;
-                int bestSkill = -1;
-                Consider(world, b, ruler, r, kind, world.Indexes.VassalsOf(world, ruler), ref best, ref bestSkill);
-                Consider(world, b, ruler, r, kind, world.Indexes.ChildrenOf(world, ruler), ref best, ref bestSkill);
+                var pick = new Pick { Who = CharacterId.None, Fit = -1, Skill = -1 };
+                Consider(world, b, ruler, r, kind, world.Indexes.VassalsOf(world, ruler), ref pick);
+                Consider(world, b, ruler, r, kind, world.Indexes.ChildrenOf(world, ruler), ref pick);
                 CharacterId spouse = world.Characters.Contains(ruler) ? world.Characters.Get(ruler).PrimarySpouse : CharacterId.None;
                 if (!spouse.IsNone)
                 {
-                    ConsiderOne(world, b, ruler, r, kind, spouse, ref best, ref bestSkill);
+                    ConsiderOne(world, b, ruler, r, kind, spouse, ref pick);
                 }
 
-                seat.Member = best;
-                if (best.IsNone)
+                if (pick.Fit < BestFit(kind))
+                {
+                    foreach (CharacterId c in world.Characters)
+                    {
+                        if (world.Characters.Get(c).Court == ruler)
+                        {
+                            ConsiderOne(world, b, ruler, r, kind, c, ref pick);
+                        }
+                    }
+                }
+
+                seat.Member = pick.Who;
+                if (pick.Who.IsNone || (seat.Task != CouncilTask.None && SeatOf(seat.Task) != kind))
                 {
                     seat.Task = CouncilTask.None;
                     seat.Target = CountyId.None;
                 }
-                else if (seat.Task != CouncilTask.None && SeatOf(seat.Task) != kind)
-                {
-                    seat.Task = CouncilTask.None;
-                    seat.Target = CountyId.None;
-                }
 
-                if (!best.IsNone && assignTasks && seat.Task == CouncilTask.None)
+                if (!pick.Who.IsNone && assignTasks && seat.Task == CouncilTask.None)
                 {
                     seat.Task = DefaultTask(kind);
                     seat.Target = NeedsCounty(seat.Task) ? DefaultTarget(world, b, ruler, seat.Task) : CountyId.None;
@@ -178,26 +195,53 @@ namespace MK.Sim.Works
             }
         }
 
-        private static void Consider(World world, BalanceTables b, CharacterId ruler, in RulerRow r, CouncilSeatKind kind, ReadOnlySpan<CharacterId> list, ref CharacterId best, ref int bestSkill)
+        /// <summary>
+        /// How well a person fits the seat before the skill is looked at (history of the 9th century): Воевода — a layman (2), then a
+        /// cleric (1), then a woman (0), for the host was led by the king and the ealdormen (ASC); Духовник — a cleric (2), then a man (1), then a
+        /// woman (0). The other seats ask for skill only (0).
+        /// </summary>
+        public static int Fitness(in CharacterRow member, CouncilSeatKind seat)
         {
-            for (int i = 0; i < list.Length; i++)
+            switch (seat)
             {
-                ConsiderOne(world, b, ruler, r, kind, list[i], ref best, ref bestSkill);
+                case CouncilSeatKind.Marshal: return member.IsFemale ? 0 : (member.Flags & CharacterFlags.Clergy) != 0 ? 1 : 2;
+                case CouncilSeatKind.Chaplain: return (member.Flags & CharacterFlags.Clergy) != 0 ? 2 : member.IsFemale ? 0 : 1;
+                default: return 0;
             }
         }
 
-        private static void ConsiderOne(World world, BalanceTables b, CharacterId ruler, in RulerRow r, CouncilSeatKind kind, CharacterId c, ref CharacterId best, ref int bestSkill)
+        private static int BestFit(CouncilSeatKind seat) => seat == CouncilSeatKind.Marshal || seat == CouncilSeatKind.Chaplain ? 2 : 0;
+
+        private struct Pick
         {
-            if (CheckMember(world, b, ruler, c) != null || SitsElsewhere(r, c, kind))
+            public CharacterId Who;
+            public int Fit;
+            public int Skill;
+        }
+
+        private static void Consider(World world, BalanceTables b, CharacterId ruler, in RulerRow r, CouncilSeatKind kind, ReadOnlySpan<CharacterId> list, ref Pick best)
+        {
+            for (int i = 0; i < list.Length; i++)
+            {
+                ConsiderOne(world, b, ruler, r, kind, list[i], ref best);
+            }
+        }
+
+        private static void ConsiderOne(World world, BalanceTables b, CharacterId ruler, in RulerRow r, CouncilSeatKind kind, CharacterId c, ref Pick best)
+        {
+            if (CheckMember(world, b, ruler, c) != null || SitsElsewhere(r, c, kind) || VassalContracts.IsFree(world, c))
             {
                 return;
             }
 
-            int skill = Skill(world.Characters.Get(c), kind);
-            if (skill > bestSkill || (skill == bestSkill && c.CompareTo(best) < 0))
+            ref CharacterRow row = ref world.Characters.Get(c);
+            int fit = Fitness(row, kind);
+            int skill = Skill(row, kind);
+            if (fit > best.Fit || (fit == best.Fit && (skill > best.Skill || (skill == best.Skill && c.CompareTo(best.Who) < 0))))
             {
-                best = c;
-                bestSkill = skill;
+                best.Who = c;
+                best.Fit = fit;
+                best.Skill = skill;
             }
         }
 

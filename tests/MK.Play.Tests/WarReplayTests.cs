@@ -255,7 +255,7 @@ public class WarReplayTests
     [Theory]
     [InlineData(867UL, "0874")]
     [InlineData(868UL, "0874")]
-    [InlineData(869UL, "0874")]
+    [InlineData(874UL, "0874")] // was 869: by the rules of волна M2 (20 §8.1) its war has no round left open between days; 874 has 35 rounds
     public void TableWar_SavesInAndAfterBattles_ReplayAndGoOnAsTheSameWorld(ulong seed, string until)
     {
         Session s = SessionTests.NewGame(seed);

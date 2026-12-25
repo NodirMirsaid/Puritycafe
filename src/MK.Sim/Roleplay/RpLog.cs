@@ -52,6 +52,56 @@ namespace MK.Sim.Roleplay
 
         /// <summary>Occasion action word (null when none).</summary>
         public string? Occasion { get; internal set; }
+
+        /// <summary>The kind of the <see cref="PlotNote"/> this toast repeats: the host shows one of the two (АП7). Null for other toasts.</summary>
+        public PlotNoteKind? Plot { get; internal set; }
+    }
+
+    /// <summary>What the player must hear about a scheme (20 §6.4 п. 6, АП7).</summary>
+    public enum PlotNoteKind
+    {
+        /// <summary>A hostile scheme against the player's ruler was found.</summary>
+        Found,
+
+        /// <summary>A scheme of the player's ruler reached its midpoint and waits for his decision.</summary>
+        Midpoint,
+    }
+
+    /// <summary>One such note, in the order it happened (not hashed).</summary>
+    public readonly struct PlotNote
+    {
+        /// <summary>Creates a note.</summary>
+        public PlotNote(GameDate date, PlotNoteKind kind, int scheme, int schemeKind, CharacterId owner, CharacterId target, bool byGuard)
+        {
+            Date = date;
+            Kind = kind;
+            Scheme = scheme;
+            SchemeKind = schemeKind;
+            Owner = owner;
+            Target = target;
+            ByGuard = byGuard;
+        }
+
+        /// <summary>Date.</summary>
+        public GameDate Date { get; }
+
+        /// <summary>Kind.</summary>
+        public PlotNoteKind Kind { get; }
+
+        /// <summary>Scheme id.</summary>
+        public int Scheme { get; }
+
+        /// <summary>Scheme kind (<see cref="SchemeKinds"/>).</summary>
+        public int SchemeKind { get; }
+
+        /// <summary>Whose scheme.</summary>
+        public CharacterId Owner { get; }
+
+        /// <summary>Its target.</summary>
+        public CharacterId Target { get; }
+
+        /// <summary>Found by the spymaster on «Беречь двор».</summary>
+        public bool ByGuard { get; }
     }
 
     /// <summary>Counters of the role-play layer for the AC-RP metrics (18 §16; mk-sim report).</summary>
@@ -68,6 +118,15 @@ namespace MK.Sim.Roleplay
 
         /// <summary>Schemes against the player's ruler started.</summary>
         public int SchemesAgainstPlayer;
+
+        /// <summary>Hostile schemes against the player's ruler that were found (20 §6.4).</summary>
+        public int AgainstPlayerDiscovered;
+
+        /// <summary>Of which by the spymaster on «Беречь двор».</summary>
+        public int FoundByGuard;
+
+        /// <summary>Secrets the player's spymaster learned on «Искать тайны».</summary>
+        public int SecretsFound;
 
         /// <summary>«Устранить» started.</summary>
         public int Eliminations;
@@ -139,6 +198,9 @@ namespace MK.Sim.Roleplay
         /// <summary>Instances of role-play «Вести» fired (court and breaking), in order.</summary>
         public List<int> RpEvents { get; } = new List<int>();
 
+        /// <summary>Notes about schemes for the autopause АП7, in date order.</summary>
+        public List<PlotNote> Plots { get; } = new List<PlotNote>();
+
         /// <summary>Metrics.</summary>
         public RpMetrics Metrics { get; } = new RpMetrics();
 
@@ -149,9 +211,9 @@ namespace MK.Sim.Roleplay
         }
 
         /// <summary>Adds a toast.</summary>
-        public void Toast(GameDate date, string kind, string text, CharacterId person, string? occasion = null)
+        public void Toast(GameDate date, string kind, string text, CharacterId person, string? occasion = null, PlotNoteKind? plot = null)
         {
-            Toasts.Add(new RpToast { Date = date, Kind = kind, TextRu = text, Person = person, Occasion = occasion });
+            Toasts.Add(new RpToast { Date = date, Kind = kind, TextRu = text, Person = person, Occasion = occasion, Plot = plot });
         }
     }
 }

@@ -72,6 +72,7 @@ namespace MK.Play
                 case "danegeld": FDanegeld(o, CharacterId.FromPacked(ParseH(args.Str("raider")))); break;
                 case "interaction": FInteraction(o, args); break;
                 case "tax_level_quote": FTaxLevelQuote(o, args.Str("level")); break;
+                case "tenure_quote": FTenureQuote(o, args.Str("county"), args.Str("tenure")); break;
                 case "grant_quote": FGrantQuote(o, args.Str("title"), Pid(args.Str("to"))); break;
                 case "alliance_quote": FAlliance(o, Pid(args.Str("partner"))); break;
                 case "act_cost":
@@ -142,6 +143,7 @@ namespace MK.Play
                 .Prop("mine", InMyRealm(holder)).Prop("domain", holder == Player && row.Tenure == CountyTenure.Direct).Prop("tenure", MK.Sim.Views.Sheets.TenureOf(w, Player, c))
                 .Prop("development", row.Development).Prop("devProgress", row.DevelopmentProgress, 2).Prop("control", row.Control)
                 .Prop("income", EconomyMath.CountyIncome(w, Balance, c), 2);
+            WriteTenureAction(o, c, row.Tenure == CountyTenure.Abstract ? CountyTenure.Direct : CountyTenure.Abstract);
             if (Rules != null)
             {
                 o.Prop("fort", WarQueries.FortLevel(w, Rules, c)).Prop("garrison", WarQueries.Garrison(w, Rules, c))

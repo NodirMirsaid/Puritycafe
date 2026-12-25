@@ -17,7 +17,7 @@ namespace MK.Sim.Views
         private static readonly string[] SeatCodes = { "envoy", "marshal", "treasurer", "spymaster", "chaplain" };
         private static readonly string[] SeatRu = { "Посланник", "Воевода", "Казначей", "Соглядатай", "Духовник" };
         private static readonly string[] TaskCodes = { "none", "develop", "taxes", "defend", "levy", "watch", "church" };
-        private static readonly string[] TaskRu = { "Без задачи", "Обустраивать графство", "Собирать подати", "Укрепить рубеж", "Сбор ополчения", "Дозор", "Ладить с церковью" };
+        private static readonly string[] TaskRu = { "Без задачи", "Обустраивать графство", "Собирать подати", "Укрепить рубеж", "Сбор ополчения", "Дозор", "Ладить с церковью", "Беречь двор", "Искать тайны" };
         private static readonly string[] DebtCodes = { "none", "empty", "debt", "deep", "limit" };
 
         /// <summary>Stall code of a project.</summary>
@@ -394,6 +394,11 @@ namespace MK.Sim.Views
             return Effect(world, b, ruler, kind, seat, Works.Council.Skill(world.Characters.Get(member), kind), true);
         }
 
+        private static int Percent(Fx share) => (share * 100).RoundToInt();
+
+        /// <summary>Russian name of a council task: the word of the seat, the forecast and «Замыслы».</summary>
+        public static string TaskName(CouncilTask task) => TaskRu[(int)task];
+
         private static string Effect(World world, BalanceTables b, CharacterId ruler, CouncilSeatKind kind, in CouncilSeat seat, int skill, bool valid)
         {
             if (!valid)
@@ -419,6 +424,15 @@ namespace MK.Sim.Views
                     return target + ": ополчение +" + (b.Works.Council.MarshalLevyPct * 100).RoundToInt() + " %";
                 case CouncilTask.Watch:
                     return skill >= b.Works.Council.SpymasterSpotIntrigue ? "Набеги видны заранее" : "Набеги заранее не увидит: нужна Тень " + b.Works.Council.SpymasterSpotIntrigue;
+                case CouncilTask.GuardCourt:
+                {
+                    MK.Sim.Roleplay.RoleplayRules rp = b.Roleplay;
+                    return "Защита двора +" + (skill / rp.GuardDefenceDiv) + "; недобрый замысел против вас раскроет до полпути с шансом "
+                        + Percent(MK.Sim.Roleplay.Spies.GuardChance(rp, skill)) + " % в месяц";
+                }
+
+                case CouncilTask.FindSecrets:
+                    return "Каждый месяц шанс " + Percent(MK.Sim.Roleplay.Spies.SeekChance(b.Roleplay, skill)) + " % узнать тайну при дворе или у вассала, если она есть";
                 case CouncilTask.Church:
                     return "Благочестие +" + Forecasts.Ru(b.Works.Council.ChaplainPietyPer5 * (skill / 5), 2) + " в месяц";
                 default:

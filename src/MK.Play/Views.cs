@@ -259,7 +259,7 @@ namespace MK.Play
 
             // What each task would give with the present member of its seat, before «Поручить»: the line the seat shows after the order.
             o.Key("taskEffects").Arr();
-            foreach (CouncilTask task in new[] { CouncilTask.Develop, CouncilTask.Taxes, CouncilTask.Defend, CouncilTask.Levy, CouncilTask.Watch, CouncilTask.Church })
+            foreach (CouncilTask task in new[] { CouncilTask.Develop, CouncilTask.Taxes, CouncilTask.Defend, CouncilTask.Levy, CouncilTask.Watch, CouncilTask.GuardCourt, CouncilTask.FindSecrets, CouncilTask.Church })
             {
                 CouncilSeatKind kind = Council.SeatOf(task);
                 CouncilSeat seat = w.Rulers.Contains(Player) ? w.Rulers.Get(Player).GetSeat(kind) : default;

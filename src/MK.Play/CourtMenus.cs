@@ -5,9 +5,11 @@ using MK.Core;
 using MK.Core.Entities;
 using MK.Sim;
 using MK.Sim.Commands;
+using MK.Sim.Economy;
 using MK.Sim.Life;
 using MK.Sim.Roleplay;
 using MK.Sim.State;
+using MK.Sim.Views;
 using MK.Sim.Views.WarViews;
 using MK.Sim.War;
 using MK.Sim.Works;
@@ -219,6 +221,7 @@ namespace MK.Play
             }
 
             o.End();
+            WriteFreeVassals(o);
             o.Key("otherWars").Arr();
             foreach (WarId id in others)
             {
@@ -251,6 +254,67 @@ namespace MK.Play
 
             o.Obj().Prop("id", H(seat.Member.Packed)).Prop("nameRu", Name(seat.Member)).Prop("skill", Council.Skill(w.Characters.Get(seat.Member), kind));
             return true;
+        }
+
+        /// <summary>
+        /// <c>freeVassals</c> of «diplomacy» (20 §9.5): rulers under a liege who keep their own wars and alliances — ours first. They are no
+        /// row of <c>rulers</c>: an attack on their land is a war with the liege.
+        /// </summary>
+        private void WriteFreeVassals(JsonOut o)
+        {
+            World w = World;
+            var list = new List<CharacterId>();
+            foreach (CharacterId id in w.Rulers)
+            {
+                if (id != Player && VassalContracts.IsFree(w, id) && WarQueries.IsLiving(w, id))
+                {
+                    list.Add(id);
+                }
+            }
+
+            list.Sort((a, b) =>
+            {
+                bool mineA = w.Characters.Get(a).Liege == Player;
+                bool mineB = w.Characters.Get(b).Liege == Player;
+                return mineA != mineB ? (mineA ? -1 : 1) : a.Packed.CompareTo(b.Packed);
+            });
+            o.Key("freeVassals").Arr();
+            foreach (CharacterId id in list)
+            {
+                CharacterId liege = w.Characters.Get(id).Liege;
+                int op = OpinionOf(id, Player);
+                o.Obj().Prop("id", H(id.Packed)).Prop("nameRu", Name(id)).Prop("titleRu", TitleRu(id)).Prop("ours", liege == Player)
+                    .Prop("liege", H(liege.Packed)).Prop("liegeRu", Name(liege)).Prop("liegeRealmRu", SideName(liege))
+                    .Prop("opToUs", op).Prop("opToUsZone", ZoneUi(op)).Prop("opToUsZoneRu", ZoneUiRu(op));
+                WriteWhy(o, id);
+                WriteAutonomy(o, id, true);
+                o.Key("wars").Arr();
+                foreach (WarId war in w.Wars.Wars)
+                {
+                    WarRow row = w.Wars.Wars.Get(war);
+                    if (row.Attacker == id || row.Defender == id)
+                    {
+                        o.Obj().Prop("id", H(war.Packed)).Prop("nameRu", WarTitle(row)).End();
+                    }
+                }
+
+                o.End();
+                o.Key("allies").Arr();
+                foreach (AllianceRecord a in w.Wars.Ext.Alliances)
+                {
+                    if (a.A == id || a.B == id)
+                    {
+                        CharacterId ally = a.A == id ? a.B : a.A;
+                        o.Obj().Prop("id", H(ally.Packed)).Prop("nameRu", Name(ally)).Prop("realmRu", SideName(ally)).End();
+                    }
+                }
+
+                o.End();
+                PersonProp(o, "person", id);
+                o.End();
+            }
+
+            o.End();
         }
 
         private void WriteRuler(JsonOut o, RulerEntry e)
@@ -493,13 +557,8 @@ namespace MK.Play
 
             if (why == "too many alliances")
             {
-                int mine = 0;
-                int his = 0;
-                foreach (AllianceRecord a in w.Wars.Ext.Alliances)
-                {
-                    mine += a.A == Player || a.B == Player ? 1 : 0;
-                    his += a.A == partner || a.B == partner ? 1 : 0;
-                }
+                int mine = WarExt.AllianceCount(w.Wars.Ext, Player);
+                int his = WarExt.AllianceCount(w.Wars.Ext, partner);
 
                 bool own = Rules == null || mine >= Rules.Ext.AllianceMax;
                 return (own ? "У вас уже " : "У соседа уже ") + Ru.Plural(own ? mine : his, "союз", "союза", "союзов");
@@ -556,6 +615,17 @@ namespace MK.Play
 
         private string NothingHeardRu() => HasSpymaster() ? "Соглядатаи ничего не слышали" : "Некому слушать: место Соглядатая пусто";
 
+        private static readonly CouncilTask[] SpyTasks = { CouncilTask.Watch, CouncilTask.GuardCourt, CouncilTask.FindSecrets };
+
+        // «Чужих тайн вы не знаете» with what to do about it (20 §6.5).
+        private string NoSecretsRu()
+        {
+            const string None = "Чужих тайн вы не знаете.";
+            return !HasSpymaster() ? None + " Искать их некому: место Соглядатая пусто."
+                : World.Rulers.Get(Player).GetSeat(CouncilSeatKind.Spymaster).Task == CouncilTask.FindSecrets ? None + " Соглядатай ищет их."
+                : None + " Поручите Соглядатаю искать их.";
+        }
+
         private void RpIntrigue(JsonOut o)
         {
             World w = World;
@@ -569,7 +639,14 @@ namespace MK.Play
             if (SeatPerson(o, "spymaster", CouncilSeatKind.Spymaster))
             {
                 CouncilTask task = w.Rulers.Get(me).GetSeat(CouncilSeatKind.Spymaster).Task;
-                o.Prop("task", task.ToString()).Prop("taskRu", task == CouncilTask.Watch ? "Дозор" : "Без задачи").End();
+                CharacterId spy = w.Rulers.Get(me).GetSeat(CouncilSeatKind.Spymaster).Member;
+                o.Prop("task", task.ToString()).Prop("taskRu", Sheets.TaskName(task)).Prop("effectRu", Sheets.TaskEffectRu(w, Balance, me, spy, task, CountyId.None)).Key("tasks").Arr();
+                foreach (CouncilTask t in SpyTasks)
+                {
+                    o.Obj().Prop("task", t.ToString()).Prop("ru", Sheets.TaskName(t)).Prop("effectRu", Sheets.TaskEffectRu(w, Balance, me, spy, t, CountyId.None)).Prop("current", t == task).End();
+                }
+
+                o.End().End();
             }
 
             SchemeDefence d = SchemeSystem.DefenceOf(w, me);
@@ -578,6 +655,8 @@ namespace MK.Play
             DefencePart(o, "государь", d.Crown, false);
             DefencePart(o, "мнительность", d.Suspicion, false);
             DefencePart(o, "покои укреплены", d.Guard, false);
+            DefencePart(o, "Соглядатай", d.Spymaster, false);
+            DefencePart(o, "Соглядатай бережёт двор", d.Watch, false);
             o.End().End();
 
             int personal = 0;
@@ -639,8 +718,9 @@ namespace MK.Play
             o.Key("court").Arr();
             foreach (SchemeRow s in w.Roleplay.Schemes)
             {
-                // Only what the player really knows (18 §7.3): the owner's plot is in his hands. The sim is not touched.
-                if (s.Owner == me || s.Target == me || !SchemeKinds.IsHostile(s.Kind) || !(OfMyCourt(s.Owner) || OfMyCourt(s.Target)) || !KnowsOfScheme(s, me))
+                // Only what the player really knows (18 §7.3): the owner's plot is in his hands, or the
+                // spymaster on «Беречь двор» has noticed the scheme (20 §6.2). The sim is not touched.
+                if (s.Owner == me || s.Target == me || !SchemeKinds.IsHostile(s.Kind) || !(OfMyCourt(s.Owner) || OfMyCourt(s.Target)) || !(KnowsOfScheme(s, me) || Spies.Noticed(w, me, s)))
                 {
                     continue;
                 }
@@ -654,6 +734,7 @@ namespace MK.Play
             WriteSchemesAgainst(o);
             o.Prop("againstEmptyRu", NothingHeardRu());
             WriteSecretsAndHooks(o);
+            o.Prop("secretsEmptyRu", NoSecretsRu());
 
             // «fresh»: exposed plots without a decision. The screen adds the ones the player has not looked at yet to the count.
             o.Key("badge").Obj().Prop("count", due).Prop("dot", (personal == 0 || hostile == 0) && HasSpymaster()).Key("fresh").Arr();

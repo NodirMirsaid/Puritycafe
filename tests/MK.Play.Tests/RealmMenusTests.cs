@@ -81,7 +81,10 @@ public class RealmMenusTests
         foreach (JsonElement c in domain.GetProperty("direct").GetProperty("counties").EnumerateArray().Concat(domain.GetProperty("abstract").GetProperty("counties").EnumerateArray()))
         {
             Keys(c, "id nameRu tenure capital dev devLimit devPerYear control raw take holdings building freeSites treasurerHere tenureAction");
-            Assert.True(IsNull(c, "tenureAction"), "no button for an order the sim does not know yet");
+            JsonElement act = c.GetProperty("tenureAction");
+            Keys(act, "to ok reasonRu availableOn availableOnRu deltaTotal forecastRu");
+            Assert.Equal(c.GetProperty("tenure").GetString() == "direct" ? "abstract" : "direct", act.GetProperty("to").GetString());
+            Assert.Equal(act.GetProperty("ok").GetBoolean(), IsNull(act, "reasonRu"));
         }
 
         foreach (JsonElement v in domain.GetProperty("vassals").EnumerateArray())
@@ -98,9 +101,10 @@ public class RealmMenusTests
         Assert.Equal(new[] { "Balance", "Treasury", "Banners" }, vassals.GetProperty("contract").GetProperty("options").EnumerateArray().Select(x => x.GetProperty("key").GetString()));
         foreach (JsonElement v in vassals.GetProperty("vassals").EnumerateArray())
         {
-            Keys(v, "id nameRu titleRu age minor counties subVassals gross paid sharePct taxMult arrears net gold levyOwn levyToUs levyPct sendsLevy sendsLevyRu powerPct strongHand op opZone opZoneRu opWhyRu noteRu");
-            Assert.Equal(1m, N(v, "taxMult"));
-            Assert.False(v.GetProperty("arrears").GetBoolean());
+            Keys(v, "id nameRu titleRu age minor counties subVassals gross paid sharePct taxMult taxMultRu arrears net gold levyOwn levyToUs levyPct sendsLevy sendsLevyRu powerPct strongHand op opZone opZoneRu opWhyRu autonomy autonomyRu free noteRu noteReliability");
+            Assert.Equal(v.GetProperty("op").GetInt32() < 0, v.GetProperty("arrears").GetBoolean());
+            Assert.Equal(N(v, "taxMult") == 1m, IsNull(v, "taxMultRu"));
+            Assert.Equal(v.GetProperty("autonomy").GetString() == "free", !IsNull(v, "free"));
             Assert.InRange(v.GetProperty("opWhyRu").GetArrayLength(), 1, 3);
         }
 
@@ -397,7 +401,7 @@ public class RealmMenusTests
         Assert.Equal("Treasury", after.GetProperty("contract").GetProperty("current").GetString());
         Assert.InRange(Shared(after) - shared - N(q, "goldDelta"), -0.021m, 0.021m);
         Assert.Equal(levy + q.GetProperty("menDelta").GetInt32(), Q(s, "treasury").GetProperty("levyAvailable").GetInt32());
-        Assert.All(after.GetProperty("vassals").EnumerateArray(), v => Assert.Equal(30, v.GetProperty("sharePct").GetInt32()));
+        Assert.All(after.GetProperty("vassals").EnumerateArray(), v => Assert.Equal(v.GetProperty("autonomy").GetString() == "free" ? 10 : 30, v.GetProperty("sharePct").GetInt32())); // 20 §9.5: the Ряд does not touch a free vassal
         Assert.False(after.GetProperty("contract").GetProperty("canChange").GetBoolean());
         Assert.StartsWith("Ряд меняли недавно: снова можно с ", after.GetProperty("contract").GetProperty("reasonRu").GetString());
         Assert.StartsWith("0872-01-", after.GetProperty("contract").GetProperty("cooldownUntil").GetString());

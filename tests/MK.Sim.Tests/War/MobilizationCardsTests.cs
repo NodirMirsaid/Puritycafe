@@ -129,10 +129,14 @@ public class MobilizationCardsTests
         // 19 §13 П5 «Ополчения разные»: kinds by holdings and culture, no card of a handful of men.
         Simulation sim = Sim(out World w);
         CharacterId king = Wessex(w);
-        Mobilization.Raise(w, TestPaths.Balance, R, king);
-        var kinds = new HashSet<string>();
         CountyId cornwall = Rivers.Resolve(w, "cty.cornwall");
         CharacterId dungarth = WarQueries.CountyHolder(w, cornwall);
+
+        // 20 §9.5: a free vassal gives his men by consent only — here he is well disposed.
+        w.Roleplay.SetRegard(dungarth, king, MK.Sim.Roleplay.RegardKind.Sway, 40, w.Date.AddYears(1));
+        Assert.True(MK.Sim.Economy.VassalContracts.Consents(w, TestPaths.Balance, R, dungarth, king));
+        Mobilization.Raise(w, TestPaths.Balance, R, king);
+        var kinds = new HashSet<string>();
         bool cornish = false;
         foreach (ArmyUnitRow u in w.Wars.Units)
         {

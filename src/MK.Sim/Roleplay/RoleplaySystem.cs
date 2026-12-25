@@ -45,6 +45,7 @@ namespace MK.Sim.Roleplay
             Discord.Monthly(world);
             VowSystem.Monthly(world);
             SchemeSystem.Monthly(world);
+            Spies.Monthly(world);
             CourtEventDirector.Monthly(world, ctx.Balance);
         }
 

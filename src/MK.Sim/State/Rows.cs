@@ -320,6 +320,12 @@ namespace MK.Sim.State
         /// <summary>«Доверить стройки» for this county (16 §1.9, SetBuildAutomation 36): the treasurer AI builds here for the holder.</summary>
         public bool AutoBuild;
 
+        /// <summary>
+        /// Day of the last change of <see cref="Tenure"/> by its holder's order (command 63, 20 §3.4);
+        /// <c>default</c> (year 1) when it was never changed by an order. Only SetCountyTenure writes it.
+        /// </summary>
+        public MK.Core.GameDate TenureChangedOn;
+
         /// <summary>Holding in slot <paramref name="slot"/> (0..4).</summary>
         public readonly HoldingId GetHolding(int slot)
         {
@@ -369,6 +375,7 @@ namespace MK.Sim.State
             hash.Append((byte)Tenure);
             hash.Append((byte)Region);
             hash.Append(AutoBuild);
+            hash.Append(TenureChangedOn);
         }
     }
 

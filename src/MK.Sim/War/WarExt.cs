@@ -200,7 +200,13 @@ namespace MK.Sim.War
             }
 
             string? fa = WarQueries.FaithFamily(a.Faith);
-            o += fa != null && fa == WarQueries.FaithFamily(b.Faith) ? _x.OpinionSameFaithFamily : _x.OpinionOtherFaithFamily;
+            string? fb = WarQueries.FaithFamily(b.Faith);
+            if (fa != null && fb != null)
+            {
+                // An unknown faith is no other faith (hand-built worlds): since 20 §4.3 this opinion moves the dues too.
+                o += fa == fb ? _x.OpinionSameFaithFamily : _x.OpinionOtherFaithFamily;
+            }
+
             if (a.Culture == b.Culture)
             {
                 o += _x.OpinionSameCulture;
@@ -382,7 +388,7 @@ namespace MK.Sim.War
                 return "target title does not exist";
             }
 
-            bool independent = world.Characters.Get(attacker).Liege.IsNone;
+            bool independent = VassalContracts.ActsFreely(world, attacker);
             WarExtState e = world.Wars.Ext;
             switch (cb)
             {
@@ -541,7 +547,7 @@ namespace MK.Sim.War
 
         // ---------------------------------------------------------------- alliances and calls to arms (05 §15.3)
 
-        private void SyncAlliances(World world)
+        private void SyncAlliances(World world, Func<CharacterId, CharacterId, MK.Core.GameDate?>? since = null)
         {
             WarExtState e = world.Wars.Ext;
 
@@ -557,9 +563,9 @@ namespace MK.Sim.War
 
                 CharacterId rx = KinRealm(world, x);
                 CharacterId ry = KinRealm(world, y);
-                if (rx.IsNone || ry.IsNone || rx == ry)
+                if (rx.IsNone || ry.IsNone || rx == ry || WarQueries.TopLiege(world, rx) == WarQueries.TopLiege(world, ry))
                 {
-                    continue;
+                    continue; // one realm: a free vassal needs no alliance with his own liege (20 §9.5)
                 }
 
                 CharacterId a = rx.Index < ry.Index ? rx : ry;
@@ -572,7 +578,7 @@ namespace MK.Sim.War
 
                 if (!dup)
                 {
-                    _wanted.Add(new AllianceRecord(a, b, true, world.Date));
+                    _wanted.Add(new AllianceRecord(a, b, true, since?.Invoke(x, y) ?? world.Date));
                 }
             }
 
@@ -592,7 +598,8 @@ namespace MK.Sim.War
                 }
                 else if (alive)
                 {
-                    keep = world.Characters.Get(al.A).Liege.IsNone && world.Characters.Get(al.B).Liege.IsNone;
+                    keep = VassalContracts.ActsFreely(world, al.A) && VassalContracts.ActsFreely(world, al.B)
+                        && WarQueries.TopLiege(world, al.A) != WarQueries.TopLiege(world, al.B);
                 }
 
                 if (!keep)
@@ -616,6 +623,17 @@ namespace MK.Sim.War
             }
         }
 
+        /// <summary>True when an alliance (by marriage or treaty) stands between the two rulers.</summary>
+        public static bool AreAllied(World world, CharacterId a, CharacterId b)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            return Allied(world.Wars.Ext, a, b);
+        }
+
         private static bool Allied(WarExtState e, CharacterId a, CharacterId b)
         {
             for (int i = 0; i < e.Alliances.Count; i++)
@@ -630,37 +648,101 @@ namespace MK.Sim.War
             return false;
         }
 
-        private static int AllianceCount(WarExtState e, CharacterId who)
+        /// <summary>Allies of <paramref name="who"/>: a kinsman bound by a treaty too (two records) is one ally.</summary>
+        public static int AllianceCount(WarExtState e, CharacterId who)
         {
+            if (e is null)
+            {
+                throw new ArgumentNullException(nameof(e));
+            }
+
             int n = 0;
             for (int i = 0; i < e.Alliances.Count; i++)
             {
-                if (e.Alliances[i].A == who || e.Alliances[i].B == who)
+                AllianceRecord a = e.Alliances[i];
+                if (a.A != who && a.B != who)
                 {
-                    n++;
+                    continue;
                 }
+
+                bool twice = false;
+                for (int k = 0; a.Marriage && k < e.Alliances.Count; k++)
+                {
+                    AllianceRecord t = e.Alliances[k];
+                    twice |= !t.Marriage && ((t.A == a.A && t.B == a.B) || (t.A == a.B && t.B == a.A));
+                }
+
+                n += twice ? 0 : 1;
             }
 
             return n;
         }
 
-        // The independent ruler the person is close kin of (self, father or grandfather; the nearest titled one must be independent).
+        // The ruler a person's marriage binds (05 §15.3: brothers, sisters and children of the ruler, and the ruler himself; the
+        // father's father as before): a titled person binds only himself, then the parents, the father's father, then the brothers
+        // and sisters (children of the father or of the mother; the lowest slot of several). The ruler must decide on alliances
+        // himself (no liege, or a free vassal, 20 §9.5): a vassal's family binds no alliance of its liege.
         private static CharacterId KinRealm(World world, CharacterId id)
         {
-            CharacterId cur = id;
-            for (int depth = 0; depth < 3 && !cur.IsNone; depth++)
+            if (Rules(world, id))
             {
-                if (WarQueries.IsLiving(world, cur) && world.Indexes.TitlesOf(world, cur).Length > 0)
-                {
-                    // 05 §15.3: only the close kin of the ruler of the realm bind it; a vassal's family binds no alliance of its liege.
-                    return world.Characters.Get(cur).Liege.IsNone ? cur : CharacterId.None;
-                }
-
-                CharacterId f = world.Characters.Get(cur).Father;
-                cur = world.Characters.Contains(f) ? f : CharacterId.None;
+                return VassalContracts.ActsFreely(world, id) ? id : CharacterId.None;
             }
 
-            return CharacterId.None;
+            ref CharacterRow c = ref world.Characters.Get(id);
+            CharacterId father = world.Characters.Contains(c.Father) ? c.Father : CharacterId.None;
+            CharacterId mother = world.Characters.Contains(c.Mother) ? c.Mother : CharacterId.None;
+            bool byFather = Rules(world, father);
+            bool byMother = Rules(world, mother);
+            if (byFather || byMother)
+            {
+                return byFather && VassalContracts.ActsFreely(world, father) ? father : byMother && VassalContracts.ActsFreely(world, mother) ? mother : CharacterId.None;
+            }
+
+            CharacterId elder = father.IsNone ? CharacterId.None : world.Characters.Get(father).Father;
+            if (Rules(world, elder))
+            {
+                return VassalContracts.ActsFreely(world, elder) ? elder : CharacterId.None;
+            }
+
+            CharacterId best = CharacterId.None;
+            for (int side = 0; side < 2; side++)
+            {
+                CharacterId parent = side == 0 ? father : mother;
+                if (parent.IsNone)
+                {
+                    continue;
+                }
+
+                ReadOnlySpan<CharacterId> kids = world.Indexes.ChildrenOf(world, parent);
+                for (int i = 0; i < kids.Length; i++)
+                {
+                    if (kids[i] != id && Rules(world, kids[i]) && VassalContracts.ActsFreely(world, kids[i]) && (best.IsNone || kids[i].Index < best.Index))
+                    {
+                        best = kids[i];
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        // A living holder of some title.
+        private static bool Rules(World world, CharacterId id)
+            => !id.IsNone && WarQueries.IsLiving(world, id) && world.Indexes.TitlesOf(world, id).Length > 0;
+
+        /// <summary>
+        /// The marriage alliances that stand on day 0 (05 §15.3, 20 §5.4), with the day of the wedding as their start when the
+        /// content knows it: <paramref name="since"/> gives the wedding day of a couple, or null (then the start is today).
+        /// </summary>
+        public void SeedAlliances(World world, Func<CharacterId, CharacterId, MK.Core.GameDate?> since)
+        {
+            if (world is null || since is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(since));
+            }
+
+            SyncAlliances(world, since);
         }
 
         /// <summary>Checks a treaty alliance proposal: null when it can be concluded.</summary>
@@ -671,9 +753,22 @@ namespace MK.Sim.War
                 return "unknown partner";
             }
 
-            if (!world.Characters.Get(author).Liege.IsNone || !world.Characters.Get(partner).Liege.IsNone)
+            if (!VassalContracts.ActsFreely(world, author) || !VassalContracts.ActsFreely(world, partner))
             {
                 return "only independent rulers conclude alliances";
+            }
+
+            // 20 §9.5: a free vassal's own policy stays within the peace with his liege.
+            CharacterId authorTop = WarQueries.TopLiege(world, author);
+            CharacterId partnerTop = WarQueries.TopLiege(world, partner);
+            if (authorTop == partnerTop)
+            {
+                return "a liege and his free vassal need no alliance";
+            }
+
+            if ((authorTop != author || partnerTop != partner) && !WarQueries.EnemyWar(world, authorTop, partnerTop).IsNone)
+            {
+                return "the liege is at war with the partner";
             }
 
             WarExtState e = world.Wars.Ext;
@@ -740,9 +835,10 @@ namespace MK.Sim.War
                     }
 
                     // 05 §15.3: a partner allied to both leaders stays out without penalty (no war against its other ally).
-                    bool bound = !world.Characters.Get(partner).Liege.IsNone || world.Wars.HasTruce(partner, enemy, world.Date)
+                    // 20 §9.5: a free vassal comes too, but never against his liege's realm, its allies or its truces.
+                    bool bound = !VassalContracts.ActsFreely(world, partner) || VassalContracts.CheckOwnWar(world, partner, WarQueries.TopLiege(world, enemy)) != null || world.Wars.HasTruce(partner, enemy, world.Date)
                         || partner == enemy || (world.Characters.Get(partner).Flags & CharacterFlags.Player) != 0
-                        || Allied(e, partner, enemy);
+                        || Allied(e, partner, enemy) || HostCallWaits(world, partner, enemy);
                     if (bound)
                     {
                         continue;
@@ -755,7 +851,7 @@ namespace MK.Sim.War
                     else
                     {
                         world.EnsureRuler(partner).Prestige -= _x.RefusePrestige;
-                        e.Opinions.Add(new OpinionMod(caller, partner, -_x.RefuseOpinion, world.Date.AddYears(_x.RefuseOpinionYears)));
+                        e.Opinions.Add(new OpinionMod(caller, partner, _x.RefuseOpinion, world.Date.AddYears(_x.RefuseOpinionYears)));
                         e.Alliances.RemoveAt(i);
                     }
                 }

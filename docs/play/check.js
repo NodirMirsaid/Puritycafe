@@ -389,7 +389,11 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       await openTab('realm', 'vassals');
       const cards = () => e3(() => [...document.querySelectorAll('#sheet-body .mrow--vassal')].map((c) => ({ id: c.dataset.id, t: c.innerText })));
       const v1 = await cards();
-      ok('V1', v1.length === 4 && ['Дунгарт', 'Этельвульф', 'Эанвульф', 'Вульфхер'].every((n) => v1.some((c) => c.t.includes(n))) && v1.every((c) => /вам [\d,]+ · \d+ %/.test(c.t) && /Ополчение [\d\s]+ → вам [\d\s]+ · \d+ %/.test(c.t)), v1);
+      ok('V1', v1.length === 4 && ['Дунгарт', 'Этельвульф', 'Эанвульф', 'Вульфхер'].every((n) => v1.some((c) => c.t.includes(n))) && v1.every((c) => {
+        // вольный вассал (20 §9.5) без согласия людей не даёт: карточка говорит это словами хоста, а не долей
+        const v = V.vassals.find((x) => x.id === c.id);
+        return /вам [\d,]+ · \d+ %/.test(c.t) && (v.autonomy === 'free' && !v.sendsLevy ? c.t.includes(v.sendsLevyRu) : /Ополчение [\d\s]+ → вам [\d\s]+ · \d+ %/.test(c.t));
+      }), v1);
       const v3 = await e3(() => [...document.querySelectorAll('#sheet-body .mpact__c')].map((c) => ({ t: c.innerText.replace(/\s+/g, ' '), off: c.disabled === true, why: (c.querySelector('.mk-btn__reason') || {}).textContent || '' })));
       ok('V3', V.contract.options.map((o) => o.taxPct + '/' + o.levyPct).join() === '20/25,30/15,10/40' && V.contract.options.every((o, i) => v3[i] && v3[i].t.includes(`налог ${o.taxPct} %`) && v3[i].t.includes(`людей ${o.levyPct} %`)) && v3.filter((c) => c.off).length === 2 && v3.filter((c) => c.off).every((c) => /престижа: 0 из 200/.test(c.why)), v3);
       const order = async (k) => { await tapEl(`#sheet-body .msort [data-key=${k}]`); return (await cards()).map((c) => c.id); };

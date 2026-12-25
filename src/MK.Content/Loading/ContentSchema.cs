@@ -66,7 +66,7 @@ namespace MK.Content.Loading
         /// <summary><c>assignments.yaml</c> entries.</summary>
         public static readonly IReadOnlyList<string> Assignment = new[]
         {
-            "county", "holder", "held_by_liege", "unorganized", "liege", "dejure_duchy", "culture", "faith", "holdings",
+            "county", "holder", "held_by_liege", "unorganized", "liege", "autonomy", "dejure_duchy", "culture", "faith", "holdings",
             "border_decision", "claims", "review",
         };
 

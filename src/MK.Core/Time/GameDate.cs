@@ -168,6 +168,16 @@ namespace MK.Core
             return FromYmd(ny, m, d);
         }
 
+        /// <summary>Same day of the month <paramref name="months"/> later; a day the month does not have maps to its last day.</summary>
+        public GameDate AddMonths(int months)
+        {
+            Deconstruct(out int y, out int m, out int d);
+            int index = checked((y * 12) + (m - 1) + months);
+            int ny = index / 12;
+            int nm = (index % 12) + 1;
+            return FromYmd(ny, nm, Math.Min(d, DaysInMonth(ny, nm)));
+        }
+
         /// <summary>Whole years between birth and this date (age on this date).</summary>
         public int YearsSince(GameDate birth)
         {

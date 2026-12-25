@@ -132,8 +132,8 @@ namespace MK.Sim.Economy
         }
 
         /// <summary>
-        /// Vassal share (11 §6.3): <c>Валовый_доход_вассала × Ставка(Ряд сеньора, уклад сеньора)</c>. The opinion,
-        /// privilege and remoteness multipliers need systems that do not exist yet and are 1.
+        /// Share of an unnamed holder of a county in abstract tenure (11 §6.3): <c>Валовый_доход × Ставка(Ряд сеньора, уклад сеньора)</c>.
+        /// There is no person behind it, so no opinion and no autonomy; a real vassal pays <see cref="VassalContracts.TaxShare(World, BalanceTables, Fx, CharacterId, CharacterId, out Fx)"/>.
         /// </summary>
         public static Fx VassalShare(BalanceTables b, Fx vassalGross, in RulerRow liege)
         {

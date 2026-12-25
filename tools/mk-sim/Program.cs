@@ -57,6 +57,9 @@ public static class Program
                               action every 3 months, marries the unmarried heir)
           --rp-bot <mode>     with --player: --autoplay choosing options by nature (18 §14.9): in_trait | against |
                               mixed | history | random | first; the summary gets the role-play metrics (AC-RP)
+          --watch             «наблюдатель»: the settings of the game itself (player ch.aethelred_i without commands, historical
+                              deaths, the player's too, soft AI) and <out>/watch.csv — realms, treasuries, wars, revolts of
+                              vassals, the fate of Wessex and of Cornwall by seed (20 §4.3)
           --quiet             do not print the treasury table
           -h, --help          this help
 
@@ -91,6 +94,7 @@ public static class Program
         bool checkInvariants = false;
         string? player = null;
         bool autoplay = false;
+        bool watch = false;
         RpBotMode rpMode = RpBotMode.First;
         for (int i = 0; i < args.Length; i++)
         {
@@ -125,6 +129,7 @@ public static class Program
                     case "--life": lifeMode = Next(); break;
                     case "--historical-deaths": historicalDeaths = true; break;
                     case "--quiet": quiet = true; break;
+                    case "--watch": watch = true; break;
                     case "--difficulty": difficulty = Next(); break;
                     case "--no-ai-wars": noAiWars = true; break;
                     case "--check-invariants": checkInvariants = true; break;
@@ -139,6 +144,13 @@ public static class Program
             {
                 return Fail(ex.Message);
             }
+        }
+
+        if (watch)
+        {
+            player ??= "ch.aethelred_i";
+            difficulty ??= "soft";
+            historicalDeaths = true;
         }
 
         if (scenario == null)
@@ -206,6 +218,7 @@ public static class Program
         {
             Mode = lifeMode == "free" ? HistoryMode.Free : lifeMode == "off" ? HistoryMode.Off : HistoryMode.Chronicle,
             HistoricalDeaths = historicalDeaths,
+            PlayerHistoricalDeath = watch,
         };
         if (balance.War != null)
         {
@@ -239,6 +252,7 @@ public static class Program
         var demo = new StringBuilder("seed,year,date,living,births,deaths,historical_births,arrivals,marriages,pregnancies,dynasties_alive,unnamed_born,title_transfers,successions,landed_rulers,vacant_titles,remarriages,time_persons,married_adults,unmarried_adults\n");
         var decades = new StringBuilder("seed,decade,births,deaths,historical_births,arrivals,marriages,title_transfers,successions,remarriages,time_persons,by_partition,by_primogeniture,by_seniority,via_dynasty,via_liege,via_dejure_above,via_election,via_female_line,vacated\n");
         var warExt = new StringBuilder();
+        var watchCsv = new StringBuilder(WatchReport.Header);
         var demoSummary = new StringBuilder();
         var warSummary = new StringBuilder();
         bool insane = false;
@@ -295,6 +309,7 @@ public static class Program
             }
 
             summary.Append(Inv(seed).PadRight(6)).Append("0x").Append(Hex(r.Day0Hash)).Append("  0x").Append(Hex(r.FinalHash)).Append("  ").Append(r.EndDate).Append('\n');
+            watchCsv.Append(r.WatchCsv);
             demo.Append(r.Demography);
             decades.Append(r.Decades);
             demoSummary.Append(r.DemographySummary);
@@ -330,6 +345,11 @@ public static class Program
         }
 
         summary.Append('\n').Append(first!.Table).Append(first.Check);
+        if (watch)
+        {
+            File.WriteAllText(Path.Combine(outDir, "watch.csv"), watchCsv.ToString(), new UTF8Encoding(false));
+        }
+
         File.WriteAllText(Path.Combine(outDir, "hashes.csv"), hashes.ToString(), new UTF8Encoding(false));
         if (demography != null)
         {
@@ -495,6 +515,7 @@ public static class Program
         public string BattlesCsv = string.Empty;
         public string WarSummary = string.Empty;
         public string WarExtCsv = string.Empty;
+        public string WatchCsv = string.Empty;
         public string WarExtSummary = string.Empty;
         public int MaxSharePct;
         public string InvariantReport = string.Empty;
@@ -555,6 +576,7 @@ public static class Program
 
         var demo = new Demography(seed, w);
         var warReport = new WarReport(seed, w);
+        var watcher = new WatchReport(lw, seed);
         var gold = new List<string[]>();
         var dates = new List<string>();
         Snapshot(lw, seed, acc, csv, realms, gold, dates);
@@ -574,6 +596,7 @@ public static class Program
 
             if (w.Date.Day == 1)
             {
+                watcher.Month(w);
                 if (acc.Length < w.Characters.SlotCount)
                 {
                     Array.Resize(ref acc, Math.Max(w.Characters.SlotCount, acc.Length * 2));
@@ -634,6 +657,7 @@ public static class Program
         r.Demography = demo.Csv.ToString();
         r.Decades = demo.DecadesCsv();
         r.WarExtCsv = warReport.Csv;
+        r.WatchCsv = watcher.Line(w);
         r.WarExtSummary = warReport.Summary() + WarReport.GoldSummary(w);
         r.MaxSharePct = warReport.MaxSharePct;
         r.Sane = demo.Sane(out string verdict);

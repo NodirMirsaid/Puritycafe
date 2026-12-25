@@ -13,7 +13,7 @@ namespace MK.Play
 {
     /// <summary>
     /// Autopauses of the merged streams (17 §3.3): АП1 a Весть with a choice, АП5 a battle phase waiting for the player's
-    /// card, АП8 an offer of the AI, АП10 a finished construction, АП13 the alert ladder of a raid («Слух» → «Замечены» →
+    /// card, АП7 a found plot and a scheme at its midpoint, АП8 an offer of the AI, АП10 a finished construction, АП13 the alert ladder of a raid («Слух» → «Замечены» →
     /// «Грабят»). They read the world after each day; the host remembers what it already announced (not hashed, rebuilt on
     /// load because the replay is silent).
     /// </summary>
@@ -21,6 +21,7 @@ namespace MK.Play
     {
         private readonly HashSet<int> _eventsSeen = new HashSet<int>();
         private readonly HashSet<long> _phasesSeen = new HashSet<long>();
+        private int _plotCursor;
         private readonly HashSet<string> _offersSeen = new HashSet<string>(System.StringComparer.Ordinal);
         private readonly Dictionary<ulong, AlertStage> _ladder = new Dictionary<ulong, AlertStage>();
         private readonly Dictionary<int, BuildMemo> _projects = new Dictionary<int, BuildMemo>();
@@ -82,6 +83,7 @@ namespace MK.Play
         {
             CollectEvents(step);
             CollectPhasedBattles(step);
+            CollectPlots(step);
             CollectOffers(step);
             CollectLadder(step);
             CollectBuilt(step);
@@ -144,6 +146,35 @@ namespace MK.Play
                 }
 
                 Emit(step, "battle_round", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": новый круг — выберите карту.").Prop("battle", id).Prop("county", key).Prop("phase", phase).Prop("round", round));
+            }
+        }
+
+        private static string PlotKey(MK.Sim.Roleplay.PlotNoteKind k) => k == MK.Sim.Roleplay.PlotNoteKind.Found ? "plot_found" : "scheme_mid";
+
+        /// <summary>
+        /// АП7 (20 §6.4 п. 6). In the mode «toast» the toast of the role-play layer speaks for the note (<see cref="WriteRp"/>), so that
+        /// the same thing is not said twice; «pause» stops the clock with an event; «off» is silent.
+        /// </summary>
+        private void CollectPlots(StepEvents step)
+        {
+            List<MK.Sim.Roleplay.PlotNote> plots = World.RpLog.Plots;
+            for (; _plotCursor < plots.Count; _plotCursor++)
+            {
+                MK.Sim.Roleplay.PlotNote n = plots[_plotCursor];
+                string kind = PlotKey(n.Kind);
+                bool found = n.Kind == MK.Sim.Roleplay.PlotNoteKind.Found;
+                if (_settings.Mode(kind) == "toast" || (found ? n.Target : n.Owner) != Player)
+                {
+                    continue;
+                }
+
+                string scheme = MK.Sim.Roleplay.SchemeKinds.NameRu[n.SchemeKind];
+                CharacterId who = found ? n.Owner : n.Target;
+                string text = found
+                    ? scheme + " — " + Name(n.Owner) + (n.ByGuard ? ". Соглядатай узнал о нём раньше, чем замысел дошёл до половины." : ". Замысел расстроен.")
+                    : scheme + " — " + Name(n.Target) + ". Половина пути позади: ускорить, выждать, затаиться или бросить?";
+                Emit(step, kind, o => o.Prop("title", found ? "Раскрыт замысел против вас" : "Замысел ждёт решения").Prop("text", text)
+                    .Prop("who", H(who.Packed)).Prop("whoRu", Name(who)).Prop("scheme", n.Scheme).Prop("schemeRu", scheme).Prop("byGuard", n.ByGuard));
             }
         }
 

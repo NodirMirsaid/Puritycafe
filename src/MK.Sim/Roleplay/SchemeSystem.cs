@@ -11,8 +11,10 @@ namespace MK.Sim.Roleplay
     public readonly struct SchemeDefence
     {
         /// <summary>Creates the parts.</summary>
-        public SchemeDefence(int skill, int crown, int suspicion, int guard)
+        public SchemeDefence(int skill, int crown, int suspicion, int guard, int spymaster, int watch)
         {
+            Spymaster = spymaster;
+            Watch = watch;
             Skill = skill;
             Crown = crown;
             Suspicion = suspicion;
@@ -31,8 +33,14 @@ namespace MK.Sim.Roleplay
         /// <summary>The guard is doubled for a while (the deed of the timid): +15.</summary>
         public int Guard { get; }
 
+        /// <summary>The spymaster of the ruler: half of his intrigue, whatever he is busy with (18 §7.1, 20 §6.4).</summary>
+        public int Spymaster { get; }
+
+        /// <summary>The spymaster on «Беречь двор»: half of his intrigue once more (20 §8.5, И8).</summary>
+        public int Watch { get; }
+
         /// <summary>The sum.</summary>
-        public int Total => Skill + Crown + Suspicion + Guard;
+        public int Total => Skill + Crown + Suspicion + Guard + Spymaster + Watch;
     }
 
     /// <summary>
@@ -119,11 +127,15 @@ namespace MK.Sim.Roleplay
         public static SchemeDefence DefenceOf(World w, CharacterId target)
         {
             ref CharacterRow t = ref w.Characters.Get(target);
+            int shadow = Spies.ShadowOf(w, target);
+            RoleplayRules rules = Spies.Rules(w);
             return new SchemeDefence(
                 t.Intrigue,
                 (t.Flags & CharacterFlags.Ruler) != 0 && t.Liege.IsNone ? 10 : 0,
                 Rp.HasTrait(w, target, "tr.cope_suspicious") ? 10 : 0,
-                w.Roleplay.InnerOf(target)?.GuardUntil >= w.Date ? 15 : 0);
+                w.Roleplay.InnerOf(target)?.GuardUntil >= w.Date ? 15 : 0,
+                shadow / rules.SpymasterDefenceDiv,
+                Spies.OnTask(w, target, CouncilTask.GuardCourt) ? shadow / rules.GuardDefenceDiv : 0);
         }
 
         /// <summary>Starts a scheme; returns the rejection code, or null when started.</summary>
@@ -329,11 +341,19 @@ namespace MK.Sim.Roleplay
 
             if (SchemeKinds.IsHostile(s.Kind) && s.Months > 0)
             {
-                Rng rng = Rng.For(w.Seed, Rp.StreamScheme, (ulong)s.Id, s.Elapsed);
-                int perMonth1000 = s.Risk * 1000 / Math.Max(1, (int)s.Months);
-                if (rng.NextInt(1000) < perMonth1000)
+                // «Беречь двор» (20 §6.4): the spymaster of the target may find the scheme until its midpoint.
+                if (s.Midpoint == 0 && Spies.GuardFinds(w, s))
                 {
-                    Discovered(w, s);
+                    Discovered(w, s, true);
+                    return true;
+                }
+
+                Rng rng = Rng.For(w.Seed, Rp.StreamScheme, (ulong)s.Id, s.Elapsed);
+                // Risk is the chance in percent over the whole term, the roll is monthly (18 §7.1): Risk / Months % each month. (Up to
+                // layout 12 the numerator was ten times 100 too big, and every hostile scheme was found in its first month.)
+                if (rng.NextInt(100 * Math.Max(1, (int)s.Months)) < s.Risk)
+                {
+                    Discovered(w, s, false);
                     return true;
                 }
             }
@@ -343,7 +363,8 @@ namespace MK.Sim.Roleplay
                 s.Midpoint = 1;
                 if (s.Owner == ruler)
                 {
-                    w.RpLog.Toast(w.Date, "scheme", "Замысел на половине пути: ускорить, выждать или затаиться?", s.Target);
+                    w.RpLog.Toast(w.Date, "scheme", "Замысел на половине пути: ускорить, выждать или затаиться?", s.Target, null, PlotNoteKind.Midpoint);
+                    w.RpLog.Plots.Add(new PlotNote(w.Date, PlotNoteKind.Midpoint, s.Id, s.Kind, s.Owner, s.Target, false));
                 }
                 else
                 {
@@ -372,6 +393,7 @@ namespace MK.Sim.Roleplay
         {
             CharacterId ruler = Rp.Ruler(w);
             bool mine = s.Owner == ruler;
+            bool nothing = false; // «Сыскать тайну» done well where there is nothing to find (20 §6.4)
             switch (s.Kind)
             {
                 case SchemeKinds.Befriend:
@@ -421,6 +443,8 @@ namespace MK.Sim.Roleplay
                                 Secrets.Decide(w, found, s.Owner, found.Severity >= 2 ? Secrets.Hold : Secrets.Keep);
                             }
                         }
+
+                        nothing = found == null;
                     }
 
                     break;
@@ -461,14 +485,25 @@ namespace MK.Sim.Roleplay
 
             if (mine)
             {
-                w.RpLog.Toast(w.Date, "scheme", (ok ? "Замысел удался: " : "Замысел не удался: ") + SchemeKinds.NameRu[s.Kind], s.Target);
+                w.RpLog.Toast(w.Date, "scheme", nothing ? NothingFoundRu + ": " + Rp.NameOf(w, s.Target) : (ok ? "Замысел удался: " : "Замысел не удался: ") + SchemeKinds.NameRu[s.Kind], s.Target);
             }
         }
 
-        private static void Discovered(World w, SchemeRow s)
+        /// <summary>Outcome of «Сыскать тайну» against a person without secrets.</summary>
+        public const string NothingFoundRu = "Ничего не нашли";
+
+        private static void Discovered(World w, SchemeRow s, bool byGuard)
         {
             w.RpLog.Metrics.SchemesDiscovered++;
             CharacterId ruler = Rp.Ruler(w);
+            bool against = s.Target == ruler;
+            if (against)
+            {
+                w.RpLog.Metrics.AgainstPlayerDiscovered++;
+                w.RpLog.Metrics.FoundByGuard += byGuard ? 1 : 0;
+                w.RpLog.Plots.Add(new PlotNote(w.Date, PlotNoteKind.Found, s.Id, s.Kind, s.Owner, s.Target, byGuard));
+            }
+
             Rp.AddMemory(w, s.Target, s.Owner, MemoryKinds.K("scheme_discovered"));
             if (s.Kind == SchemeKinds.Undermine && Rp.Living(w, s.Third))
             {
@@ -491,7 +526,7 @@ namespace MK.Sim.Roleplay
 
             if (s.Target == ruler || s.Owner == ruler)
             {
-                w.RpLog.Toast(w.Date, "scheme", "Раскрыт замысел: " + SchemeKinds.NameRu[s.Kind] + " — " + Rp.NameOf(w, s.Owner), s.Owner);
+                w.RpLog.Toast(w.Date, "scheme", "Раскрыт замысел: " + SchemeKinds.NameRu[s.Kind] + " — " + Rp.NameOf(w, s.Owner), s.Owner, null, against ? PlotNoteKind.Found : (PlotNoteKind?)null);
                 w.RpLog.Annal(w.Date, ruler, s.Owner, "Раскрыт замысел " + Rp.NameOf(w, s.Owner) + " против " + Rp.NameOf(w, s.Target), false, false, 2, 0, Rp.ReignNo(w));
             }
         }

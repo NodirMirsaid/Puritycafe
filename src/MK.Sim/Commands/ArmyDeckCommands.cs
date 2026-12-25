@@ -4,6 +4,7 @@ using System.Globalization;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Sim.Balance;
+using MK.Sim.Economy;
 using MK.Sim.State;
 using MK.Sim.War;
 
@@ -47,6 +48,11 @@ namespace MK.Sim.Commands
             if (who != author && c.Court != author && c.Liege != author)
             {
                 return "not of your court or vassals";
+            }
+
+            if (who != author && !VassalContracts.Serves(world, rules, who, author))
+            {
+                return "a free vassal does not agree to serve";
             }
 
             if ((c.Flags & CharacterFlags.Prisoner) != 0)

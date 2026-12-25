@@ -643,6 +643,19 @@ namespace MK.Content.Model
         Temple,
     }
 
+    /// <summary>Autonomy of a vassal under its liege on day 0 (20 §9.5): how far the submission goes.</summary>
+    public enum VassalAutonomyKind
+    {
+        /// <summary>Обычный: the contract of the realm applies in full (default).</summary>
+        Ordinary,
+
+        /// <summary>Широкий: reserved for a later wave; the world loader refuses it until its rules exist.</summary>
+        Wide,
+
+        /// <summary>Вольный: nominal submission (smallest dues, levy by consent, own foreign policy).</summary>
+        Free,
+    }
+
     /// <summary>County → holder → liege at the pack start date (12 §4.2.6).</summary>
     public sealed record AssignmentRecord : IHistoricalRecord
     {
@@ -666,6 +679,9 @@ namespace MK.Content.Model
 
         /// <summary>Liege character ID.</summary>
         public string? Liege { get; init; }
+
+        /// <summary>Autonomy of the holder under <see cref="Liege"/> (20 §9.5); null = ordinary. Needs a claim on <c>autonomy</c>.</summary>
+        public VassalAutonomyKind? Autonomy { get; init; }
 
         /// <summary>De jure duchy title ID.</summary>
         public string? DejureDuchy { get; init; }

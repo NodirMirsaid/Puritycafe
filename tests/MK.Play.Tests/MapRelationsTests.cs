@@ -59,7 +59,8 @@ public class MapRelationsTests
             Assert.Equal("unknown", c[far].GetProperty("fog").GetString());
         }
 
-        Assert.Equal("heard", c["cty.york"].GetProperty("fog").GetString());
+        // «heard» without the eyes of the ally: Mercia, allied since 853 (20 §5.4), borders York and tells us of it
+        Assert.Equal(allied ? "known" : "heard", c["cty.york"].GetProperty("fog").GetString());
 
         // realms: ours, and the Great Army's realm marked as a threat while not at war with us; nobody is at war yet
         JsonElement wessex = Realm(map, "kgd.wessex");
@@ -210,6 +211,7 @@ public class MapRelationsTests
     {
         Session s = SessionTests.NewGame();
         CharacterId burgred = Holder(s, "cty.tamworth");
+        s.World.Wars.Ext.Alliances.Clear(); // without the marriage alliance of 853 (20 §5.4), which binds the realms from day 0
         Assert.Equal("heard", Counties(Map(s))["cty.tamworth"].GetProperty("fog").GetString());
         // test setup: a treaty alliance of the sim between Æthelred and Burgred
         s.World.Wars.Ext.Alliances.Add(new AllianceRecord(s.Player, burgred, false, s.World.Date));

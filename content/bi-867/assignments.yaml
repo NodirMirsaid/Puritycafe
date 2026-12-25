@@ -88,6 +88,7 @@
 - county: cty.cornwall
   holder: ch.dungarth
   liege: ch.aethelred_i
+  autonomy: free
   dejure_duchy: dch.wessex_west
   culture: cornish
   faith: chr_united
@@ -100,6 +101,13 @@
       sources:
         - { src: src.ac, locus: "s.a. 875" }
       note: "Дунгарт — «король Керниу» (AC s.a. 875: утонул); на 1.1.867 жив; верховенство Уэссекса — B (битва при Хингстон-Дауне 838)"
+    - field: autonomy
+      value: free
+      reliability: B
+      sources:
+        - { src: src.ac, locus: "s.a. 875" }
+        - { src: src.asc, locus: "s.a. 838 [проверить]" }
+      note: "Подчинение номинальное: ещё в 875 г. Дунгарт назван королём Керниу, а верховенство Уэссекса выводят из победы при Хингстон-Дауне (838) — B. Степень самостоятельности в источниках не описана: «вольный вассал» — игровая передача этого положения (20 §9.5, решение владельца)"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 
 - county: cty.reading

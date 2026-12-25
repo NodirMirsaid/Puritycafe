@@ -135,6 +135,12 @@ namespace MK.Sim.State
         /// <summary>Men-at-arms lost, siege engines.</summary>
         public int SiegeEnginesLost;
 
+        /// <summary>
+        /// Autonomy under the current liege (20 §9.5). Ordinary for everybody but the vassals the content marks; meaningless
+        /// (and reset) without a liege. Part of the world hash since layout 13.
+        /// </summary>
+        public VassalAutonomy Autonomy;
+
         /// <summary>Highest construction queue size (11 §5.1: 3 projects at once, +1 «Зодчий земли»).</summary>
         public const int ConstructionSlots = 4;
 
@@ -275,6 +281,7 @@ namespace MK.Sim.State
             hash.Append(LightCavalryLost);
             hash.Append(HeavyCavalryLost);
             hash.Append(SiegeEnginesLost);
+            hash.Append((byte)Autonomy);
         }
     }
 

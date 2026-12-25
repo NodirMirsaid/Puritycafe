@@ -304,6 +304,7 @@ public class CourtMenusTests
         Session s = SessionTests.NewGame();
         CharacterId gwent = WarQueries.TopLiege(s.World, Holder(s, "cty.gwent"));
         CharacterId mercia = Holder(s, "cty.tamworth");
+        s.World.Wars.Ext.Alliances.Clear(); // the marriage of 853 makes Burgred an ally from day 0 (20 §5.4); here he is a foe
         GameDate now = s.World.Date;
         s.World.Wars.Truces.Add(new Truce(s.Player, mercia, now.AddDays(100)));
         s.World.Wars.Ext.Grievances.Add(new Grievance(s.Player, mercia, now.AddYears(2)));
@@ -508,7 +509,10 @@ public class CourtMenusTests
         Session s = SessionTests.NewGame();
         int before = Ask(s, "rp.intrigue").GetProperty("defence").GetProperty("value").GetInt32();
         CharacterRow me = s.World.Characters.Get(s.Player);
-        Assert.Equal(me.Intrigue + 10, before);
+        CouncilSeat spy = s.World.Rulers.Get(s.Player).GetSeat(CouncilSeatKind.Spymaster);
+        int shadow = spy.Member.IsNone ? 0 : s.World.Characters.Get(spy.Member).Intrigue;
+        Assert.True(shadow > 1, "no spymaster on day 0");
+        Assert.Equal(me.Intrigue + 10 + (shadow / 2), before); // 20 §6.4: half of the spymaster's «Тень» always guards his ruler
         s.World.Roleplay.EnsureInner(s.Player).GuardUntil = s.World.Date.AddYears(2);
         JsonElement d = Ask(s, "rp.intrigue").GetProperty("defence");
         Assert.Equal(before + 15, d.GetProperty("value").GetInt32());
@@ -632,6 +636,7 @@ public class CourtMenusTests
         Session s = SessionTests.NewGame();
         CharacterId a = Holder(s, "cty.tamworth");
         s.World.Rulers.Get(s.Player).Gold = Fx.FromInt(200);
+        s.World.Wars.Ext.Alliances.Clear(); // the forecast names the threshold of an alliance only while there is none (20 §5.4)
         JsonElement f = Quote(s, "interaction", "{\"action\":\"gift\",\"target\":\"" + Id(a) + "\",\"arg\":" + gold + "}");
         JsonElement sum = f.GetProperty("sums").EnumerateArray().Single((x) => x.GetProperty("gold").GetInt32() == gold);
         Assert.True(sum.GetProperty("ok").GetBoolean());

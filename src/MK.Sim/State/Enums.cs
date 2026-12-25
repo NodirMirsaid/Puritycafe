@@ -120,6 +120,22 @@ namespace MK.Sim.State
         Banners = 2,
     }
 
+    /// <summary>
+    /// Autonomy of a vassal under its liege (20 §9.5, Самостоятельность вассала), kept on the vassal's own
+    /// <see cref="RulerRow"/>. The rules live in <see cref="MK.Sim.Economy.VassalContracts"/>.
+    /// </summary>
+    public enum VassalAutonomy : byte
+    {
+        /// <summary>Обычный: the Ряд of the realm applies in full (default).</summary>
+        Ordinary = 0,
+
+        /// <summary>Широкий: reserved, not used by any rule yet; the world loader refuses it.</summary>
+        Wide = 1,
+
+        /// <summary>Вольный: smallest dues, levy only by consent, own wars and alliances, no hand of the liege inside.</summary>
+        Free = 2,
+    }
+
     /// <summary>Court splendour (Пышность двора, 11 §6.6.4). The default value is the spec default.</summary>
     public enum CourtPomp : byte
     {

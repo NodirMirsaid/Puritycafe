@@ -521,11 +521,11 @@ namespace MK.Sim.War
             int max = Math.Max(1, rules.Catalog.MaxCards);
             for (int guard = 0; guard < 64 && Count(world, army) > max; guard++)
             {
-                // The smallest card folds first; the thegns of a shire (the select men, 19 §4.2) only when nothing else is left.
+                // The smallest card folds first; a card alone in its kind and the thegns of a shire (the select men, 19 §4.2) only when nothing else is left.
                 int small = -1;
                 for (int i = 0; i < u.Count; i++)
                 {
-                    if (u[i].Army == army && (small < 0 || FoldOrder(rules, u[i]) < FoldOrder(rules, u[small])))
+                    if (u[i].Army == army && (small < 0 || FoldOrder(rules, u, i) < FoldOrder(rules, u, small)))
                     {
                         small = i;
                     }
@@ -571,11 +571,20 @@ namespace MK.Sim.War
             }
         }
 
-        private static long FoldOrder(WarRules rules, in ArmyUnitRow u)
+        private static long FoldOrder(WarRules rules, List<ArmyUnitRow> units, int index)
         {
+            ArmyUnitRow u = units[index];
             UnitSetDef saxon = rules.Catalog.Sets.Count > 0 ? rules.Catalog.Sets[0] : null!;
             bool select = saxon != null && u.Kind == saxon.Role[UnitCatalog.Thegns];
-            return (select ? 1L << 32 : 0L) + u.Men;
+
+            // The only card of its kind (the Cornish among the fyrds of Wessex) keeps its name while others can fold together.
+            bool alone = true;
+            for (int i = 0; i < units.Count && alone; i++)
+            {
+                alone = i == index || units[i].Army != u.Army || units[i].Kind != u.Kind || units[i].Pool != u.Pool || units[i].Arrived != u.Arrived;
+            }
+
+            return (select ? 1L << 33 : 0L) + (alone ? 1L << 32 : 0L) + u.Men;
         }
 
         private static bool Same(in ArmyUnitRow a, in ArmyUnitRow b)

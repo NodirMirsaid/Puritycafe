@@ -49,6 +49,9 @@ namespace MK.Sim.War
         /// <summary>Vassal levy share by <see cref="VassalContract"/> (05 §11.2).</summary>
         public Fx[] VassalLevyShare { get; set; } = new Fx[3];
 
+        /// <summary>Opinion of the liege from which a free vassal sends men and serves in the field (20 §9.5).</summary>
+        public int FreeVassalConsentOpinion { get; set; } = 25;
+
         /// <summary>Levy bonus per development point (05 §14.1: 1 %).</summary>
         public Fx LevyDevelopmentPerPoint { get; set; }
 

@@ -18,7 +18,8 @@ namespace MK.Sim.Roleplay
         public const ulong StreamTrait = 0x52505452_41495400UL, StreamStart = 0x52505354_41525400UL, StreamEdu = 0x52504544_55000000UL,
             StreamAdult = 0x52504144_554C5400UL, StreamAccept = 0x52504143_43000000UL, StreamScheme = 0x52505343_484D0000UL,
             StreamGate = 0x52504741_54450000UL, StreamPick = 0x52505049_434B0000UL, StreamBind = 0x52504249_4E440000UL,
-            StreamBreak = 0x52504252_4B000000UL, StreamSeize = 0x52505345_495A4500UL, StreamAi = 0x52504149_00000000UL;
+            StreamBreak = 0x52504252_4B000000UL, StreamSeize = 0x52505345_495A4500UL, StreamAi = 0x52504149_00000000UL,
+            StreamSpy = 0x52505350_59000000UL;
 
         /// <summary>Full-detail budget (18 §1.1).</summary>
         public const int FullBudget = 400;
