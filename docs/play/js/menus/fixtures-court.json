@@ -1,0 +1,3776 @@
+{
+ "noteRu": "ОБРАЗЦЫ ДЛЯ ВЁРСТКИ (?menufix=1), не данные игры: форма — договор 20 §8.3; люди, возраст и расположение — со старта партии, договоры, замыслы и тайны — условные.",
+ "diplomacy": {
+  "envoy": {
+   "id": "4294967356",
+   "nameRu": "Вигстан",
+   "skill": 8
+  },
+  "summary": {
+   "wars": 0,
+   "allies": 1,
+   "truces": 1
+  },
+  "ourWars": [],
+  "rulers": [
+   {
+    "id": "4294967320",
+    "nameRu": "Эдмунд",
+    "titleRu": "король · Восточная Англия",
+    "realmRu": "Восточная Англия",
+    "counties": 3,
+    "borders": true,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "ally",
+    "opToUs": 28,
+    "opToUsZoneRu": "Расположен",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Ценят при дворе: нрав по обычаю +10",
+     "Общий нрав: Ревностный +8"
+    ],
+    "opFromUs": 23,
+    "alliance": {
+     "kind": "pact",
+     "since": "0867-01-02"
+    },
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Вы уже в союзе"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.thetford"
+    }
+   },
+   {
+    "id": "4294967321",
+    "nameRu": "Ивар",
+    "titleRu": "тэн · Йорк",
+    "realmRu": "Йорк",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "foe",
+    "opToUs": -7,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Чужая вера −20",
+     "Общий нрав: Храбрый +8",
+     "Ценят при дворе: нрав по обычаю +5"
+    ],
+    "opFromUs": -7,
+    "alliance": null,
+    "truceUntil": "0872-01-01",
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": {
+     "paidTimes": 1,
+     "lastOn": "0867-01-01",
+     "nextMult": 1.5,
+     "truceUntil": "0872-01-01"
+    },
+    "grievance": true,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение −7, нужно +25"
+    },
+    "casusBelli": {
+     "any": true,
+     "bestRu": "Возмездие",
+     "prepRu": null,
+     "county": "cty.york"
+    }
+   },
+   {
+    "id": "4294967311",
+    "nameRu": "Бургред",
+    "titleRu": "король · Мерсия",
+    "realmRu": "Мерсия",
+    "counties": 8,
+    "borders": true,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "neighbour",
+    "opToUs": 20,
+    "opToUsZoneRu": "Расположен",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Ценят при дворе: нрав по обычаю +10"
+    ],
+    "opFromUs": 20,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +20, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.london"
+    }
+   },
+   {
+    "id": "4294967317",
+    "nameRu": "Элла",
+    "titleRu": "король · Нортумбрия",
+    "realmRu": "Нортумбрия",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 28,
+    "opToUsZoneRu": "Расположен",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Ценят при дворе: нрав по обычаю +10",
+     "Общий нрав: Прямодушный +8"
+    ],
+    "opFromUs": 13,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": true,
+     "reasonRu": null
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.ripon"
+    }
+   },
+   {
+    "id": "4294967327",
+    "nameRu": "Константин",
+    "titleRu": "король · Королевство пиктов",
+    "realmRu": "Королевство пиктов",
+    "counties": 6,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 26,
+    "opToUsZoneRu": "Расположен",
+    "opWhyRu": [
+     "Общий нрав: Прямодушный +16",
+     "Одна вера +10"
+    ],
+    "opFromUs": 36,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": true,
+     "reasonRu": null
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.forteviot"
+    }
+   },
+   {
+    "id": "4294967340",
+    "nameRu": "Элисе",
+    "titleRu": "тэн · Брекнокшир",
+    "realmRu": "Брекнокшир",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 23,
+    "opToUsZoneRu": "Расположен",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Общий нрав: Ревностный +8",
+     "Ценят при дворе: нрав по обычаю +5"
+    ],
+    "opFromUs": 23,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +23, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.brycheiniog"
+    }
+   },
+   {
+    "id": "4294967349",
+    "nameRu": "Кенн Фаэлад",
+    "titleRu": "элдормен · Муму",
+    "realmRu": "Муму",
+    "counties": 2,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 18,
+    "opToUsZoneRu": "Расположен",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Общий нрав: Храбрый +8"
+    ],
+    "opFromUs": 23,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +18, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.cashel"
+    }
+   },
+   {
+    "id": "4294967331",
+    "nameRu": "Артгал",
+    "titleRu": "король · Алт-Клут",
+    "realmRu": "Алт-Клут",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 15,
+    "opToUsZoneRu": "Расположен",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Ценят при дворе: нрав по обычаю +5"
+    ],
+    "opFromUs": 15,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +15, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.dumbarton"
+    }
+   },
+   {
+    "id": "4294967333",
+    "nameRu": "Родри",
+    "titleRu": "элдормен · Гвинед",
+    "realmRu": "Гвинед",
+    "counties": 2,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 15,
+    "opToUsZoneRu": "Расположен",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Ценят при дворе: нрав по обычаю +5"
+    ],
+    "opFromUs": 5,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +15, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.gwynedd"
+    }
+   },
+   {
+    "id": "4294967316",
+    "nameRu": "Осберхт",
+    "titleRu": "тэн · Бамбург (Нортумберленд)",
+    "realmRu": "Бамбург (Нортумберленд)",
+    "counties": 4,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 12,
+    "opToUsZoneRu": "Расположен",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Ценят при дворе: нрав по обычаю +10",
+     "Противный нрав: Прямодушный −8"
+    ],
+    "opFromUs": 2,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +12, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.bamburgh"
+    }
+   },
+   {
+    "id": "4294967347",
+    "nameRu": "Фланн мак Конайнг",
+    "titleRu": "тэн · Восточный Мит",
+    "realmRu": "Восточный Мит",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 10,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10"
+    ],
+    "opFromUs": 15,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +10, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.brega"
+    }
+   },
+   {
+    "id": "4294967348",
+    "nameRu": "Кербалл",
+    "titleRu": "тэн · Килкенни и Лиишь",
+    "realmRu": "Килкенни и Лиишь",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 10,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10"
+    ],
+    "opFromUs": 10,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +10, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.osraige"
+    }
+   },
+   {
+    "id": "4294967350",
+    "nameRu": "Дунлайнг",
+    "titleRu": "элдормен · Лагин",
+    "realmRu": "Лагин",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 10,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10"
+    ],
+    "opFromUs": 5,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +10, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.laigin"
+    }
+   },
+   {
+    "id": "4294967351",
+    "nameRu": "Конхобар",
+    "titleRu": "элдормен · Коннахта",
+    "realmRu": "Коннахта",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 10,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10"
+    ],
+    "opFromUs": 10,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +10, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.connacht"
+    }
+   },
+   {
+    "id": "4294967338",
+    "nameRu": "Гвгон",
+    "titleRu": "тэн · Кередигион и Истрад-Тиви",
+    "realmRu": "Кередигион и Истрад-Тиви",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 7,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Противный нрав: Храбрый −8",
+     "Ценят при дворе: нрав по обычаю +5"
+    ],
+    "opFromUs": 2,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +7, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.seisyllwg"
+    }
+   },
+   {
+    "id": "4294967341",
+    "nameRu": "Хивел ап Рис",
+    "titleRu": "тэн · Гламорган",
+    "realmRu": "Гламорган",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 7,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Противный нрав: Прямодушный −8",
+     "Ценят при дворе: нрав по обычаю +5"
+    ],
+    "opFromUs": -3,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +7, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.glywysing"
+    }
+   },
+   {
+    "id": "4294967342",
+    "nameRu": "Брохвайл",
+    "titleRu": "тэн · Гвент (Монмутшир)",
+    "realmRu": "Гвент (Монмутшир)",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 7,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Противный нрав: Храбрый −8",
+     "Ценят при дворе: нрав по обычаю +5"
+    ],
+    "opFromUs": 2,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +7, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.gwent"
+    }
+   },
+   {
+    "id": "4294967344",
+    "nameRu": "Аэд Финдлиах",
+    "titleRu": "король · Эриу",
+    "realmRu": "Эриу",
+    "counties": 2,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 2,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Противный нрав: Ревностный −8"
+    ],
+    "opFromUs": 2,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +2, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.ailech"
+    }
+   },
+   {
+    "id": "4294967346",
+    "nameRu": "Доннхад",
+    "titleRu": "элдормен · Миде",
+    "realmRu": "Миде",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 2,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Противный нрав: Храбрый −8"
+    ],
+    "opFromUs": 2,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +2, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.mide"
+    }
+   },
+   {
+    "id": "4294967352",
+    "nameRu": "Летлобар",
+    "titleRu": "тэн · Даун и Антрим",
+    "realmRu": "Даун и Антрим",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": 2,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Одна вера +10",
+     "Противный нрав: Прямодушный −8"
+    ],
+    "opFromUs": 2,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение +2, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.ulaid"
+    }
+   },
+   {
+    "id": "4294967339",
+    "nameRu": "Хивайдд",
+    "titleRu": "тэн · Дивед (Пембрукшир)",
+    "realmRu": "Дивед (Пембрукшир)",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": -1,
+    "opToUsZoneRu": "Ровно",
+    "opWhyRu": [
+     "Противный нрав: Храбрый −16",
+     "Одна вера +10",
+     "Ценят при дворе: нрав по обычаю +5"
+    ],
+    "opFromUs": -11,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение −1, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.dyfed"
+    }
+   },
+   {
+    "id": "4294967324",
+    "nameRu": "Амлаиб",
+    "titleRu": "тэн · Дублин",
+    "realmRu": "Дублин",
+    "counties": 1,
+    "borders": false,
+    "faithRu": null,
+    "cultureRu": null,
+    "group": "far",
+    "opToUs": -15,
+    "opToUsZoneRu": "Неприязнь",
+    "opWhyRu": [
+     "Чужая вера −20",
+     "Ценят при дворе: нрав по обычаю +5"
+    ],
+    "opFromUs": -15,
+    "alliance": null,
+    "truceUntil": null,
+    "atWarWithUs": false,
+    "warId": null,
+    "danegeld": null,
+    "grievance": false,
+    "ourClaims": [],
+    "allianceCheck": {
+     "ok": false,
+     "reasonRu": "Он не хочет: расположение −15, нужно +25"
+    },
+    "casusBelli": {
+     "any": false,
+     "bestRu": null,
+     "prepRu": "Притязание готовят ≈ 27 мес.",
+     "county": "cty.dublin"
+    }
+   }
+  ],
+  "otherWars": [
+   {
+    "id": 1,
+    "attackerRu": "Йорк",
+    "defenderRu": "Нортумбрия",
+    "since": "0866-11-01",
+    "ours": false
+   }
+  ],
+  "badge": {
+   "count": 0,
+   "dot": true
+  }
+ },
+ "alliance_quote": {
+  "4294967320": {
+   "ok": false,
+   "reasonRu": "Вы уже в союзе",
+   "need": 25,
+   "have": 28,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967321": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение −7, нужно +25",
+   "need": 25,
+   "have": -7,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967311": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +20, нужно +25",
+   "need": 25,
+   "have": 20,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967317": {
+   "ok": true,
+   "reasonRu": null,
+   "need": 25,
+   "have": 28,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967327": {
+   "ok": true,
+   "reasonRu": null,
+   "need": 25,
+   "have": 26,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967340": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +23, нужно +25",
+   "need": 25,
+   "have": 23,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967349": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +18, нужно +25",
+   "need": 25,
+   "have": 18,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967331": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +15, нужно +25",
+   "need": 25,
+   "have": 15,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967333": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +15, нужно +25",
+   "need": 25,
+   "have": 15,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967316": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +12, нужно +25",
+   "need": 25,
+   "have": 12,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967347": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +10, нужно +25",
+   "need": 25,
+   "have": 10,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967348": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +10, нужно +25",
+   "need": 25,
+   "have": 10,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967350": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +10, нужно +25",
+   "need": 25,
+   "have": 10,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967351": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +10, нужно +25",
+   "need": 25,
+   "have": 10,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967338": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +7, нужно +25",
+   "need": 25,
+   "have": 7,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967341": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +7, нужно +25",
+   "need": 25,
+   "have": 7,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967342": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +7, нужно +25",
+   "need": 25,
+   "have": 7,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967344": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +2, нужно +25",
+   "need": 25,
+   "have": 2,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967346": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +2, нужно +25",
+   "need": 25,
+   "have": 2,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967352": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение +2, нужно +25",
+   "need": 25,
+   "have": 2,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967339": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение −1, нужно +25",
+   "need": 25,
+   "have": -1,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  },
+  "4294967324": {
+   "ok": false,
+   "reasonRu": "Он не хочет: расположение −15, нужно +25",
+   "need": 25,
+   "have": -15,
+   "textRu": "Без платы. Он придёт, когда на вас нападут, и позовёт вас в свои войны. Отказ от зова стоит престижа и рвёт союз."
+  }
+ },
+ "rp.intrigue": {
+  "spymaster": {
+   "id": "4294967310",
+   "nameRu": "Этельвульф",
+   "skill": 7,
+   "task": "Watch",
+   "taskRu": "Дозор"
+  },
+  "defence": {
+   "value": 12,
+   "parts": [
+    {
+     "ru": "Тень короля",
+     "v": 2
+    },
+    {
+     "ru": "государь",
+     "v": 10
+    }
+   ]
+  },
+  "slots": {
+   "personal": {
+    "used": 0,
+    "max": 1
+   },
+   "hostile": {
+    "used": 1,
+    "max": 1
+   }
+  },
+  "kinds": [
+   {
+    "scheme": "sch.befriend",
+    "ru": "Сблизиться",
+    "hostile": false,
+    "needsThird": false,
+    "ok": true,
+    "reasonRu": null
+   },
+   {
+    "scheme": "sch.sway",
+    "ru": "Склонить",
+    "hostile": false,
+    "needsThird": false,
+    "ok": true,
+    "reasonRu": null
+   },
+   {
+    "scheme": "sch.find_secret",
+    "ru": "Сыскать тайну",
+    "hostile": true,
+    "needsThird": false,
+    "ok": false,
+    "reasonRu": "место недоброго замысла занято"
+   },
+   {
+    "scheme": "sch.undermine",
+    "ru": "Подорвать доверие",
+    "hostile": true,
+    "needsThird": true,
+    "ok": false,
+    "reasonRu": "место недоброго замысла занято"
+   }
+  ],
+  "due": [
+   {
+    "type": "scheme_mid",
+    "schemeId": 5
+   },
+   {
+    "type": "secret",
+    "secretId": 7
+   }
+  ],
+  "court": [
+   {
+    "owner": "4294967447",
+    "ownerRu": "Вульфхер",
+    "target": "4294967446",
+    "targetRu": "Эанвульф",
+    "kindRu": "Подорвать доверие",
+    "progressPct": 60
+   }
+  ],
+  "mine": [
+   {
+    "id": 5,
+    "scheme": "sch.find_secret",
+    "labelRu": "Сыскать тайну",
+    "kind": "hostile",
+    "target": {
+     "id": "4294967447",
+     "name": "Вульфхер",
+     "key": "ch.wulfhere_wil",
+     "culture": "anglo_saxon",
+     "house": null,
+     "father": null,
+     "mother": null,
+     "married": false,
+     "ruler": true,
+     "portrait": "ch.wulfhere_wil",
+     "age": 29,
+     "rankRu": "тэн · Уилтон (Уилтшир)",
+     "alive": true,
+     "female": false,
+     "sex": "m",
+     "clergy": false,
+     "title": "Уилтон (Уилтшир)",
+     "generated": false
+    },
+    "third": null,
+    "chancePct": 50,
+    "riskPct": 20,
+    "monthsLeft": 3,
+    "months": 6,
+    "decision": true,
+    "skillRu": "Тень 2 против Тени 2",
+    "mark": {
+     "trait": "tr.straight",
+     "traitRu": "Прямодушный",
+     "mode": "against",
+     "cracks": 1,
+     "relief": false,
+     "innerRu": "Прямодушный в вас: «Рыться в чужих сундуках? Не так меня учили.»"
+    },
+    "onSuccessRu": "Одна из его тайн — ваша (если она есть)",
+    "onFailRu": "Раскроется — он запомнит навсегда (−3)",
+    "choices": [
+     {
+      "choice": "hasten",
+      "labelRu": "Ускорить",
+      "effRu": "−3 мес., риск +15"
+     },
+     {
+      "choice": "wait",
+      "labelRu": "Выждать",
+      "effRu": "всё как есть"
+     },
+     {
+      "choice": "lie_low",
+      "labelRu": "Затаиться",
+      "effRu": "+3 мес., риск −15"
+     },
+     {
+      "choice": "abandon",
+      "labelRu": "Бросить",
+      "effRu": "без последствий"
+     }
+    ],
+    "nameRu": "Сыскать тайну"
+   }
+  ],
+  "against": [
+   {
+    "id": 9,
+    "scheme": "sch.undermine",
+    "labelRu": "Подорвать доверие",
+    "ownerKnown": false,
+    "owner": null,
+    "suspect": null,
+    "whyRu": "Соглядатаи слышат шёпот при дворе",
+    "strengthRu": "набирает силу",
+    "progressPct": 40,
+    "targetRu": "Цель — вы"
+   }
+  ],
+  "secrets": [
+   {
+    "id": 7,
+    "about": {
+     "id": "8589935201",
+     "key": null,
+     "name": "Осрик",
+     "portrait": null,
+     "age": 34,
+     "rankRu": "Тэн, рив королевского удела",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "thegn"
+    },
+    "secret": "embezzlement",
+    "labelRu": "Казнокрадство",
+    "severity": "medium",
+    "severityRu": "средняя",
+    "decided": false,
+    "inYourAnnalsRu": "в летописи этой партии",
+    "howRu": "Узнали, когда король сверял счёт удела",
+    "choices": [
+     {
+      "choice": "hold",
+      "labelRu": "Держать в руке",
+      "effRu": "Услуга над Осриком",
+      "mark": {
+       "trait": "tr.straight",
+       "traitRu": "Прямодушный",
+       "mode": "against",
+       "cracks": 1,
+       "relief": false,
+       "innerRu": "Прямодушный в вас: «Держать человека его грехом — та же ложь, только долгая.»"
+      }
+     },
+     {
+      "choice": "reveal",
+      "labelRu": "Разгласить",
+      "effRu": "Снять с места без пени",
+      "mark": {
+       "trait": "tr.straight",
+       "traitRu": "Прямодушный",
+       "mode": "in",
+       "cracks": 0,
+       "relief": true,
+       "innerRu": "Прямодушный в вас: «Пусть все знают — так честнее.»"
+      }
+     },
+     {
+      "choice": "keep",
+      "labelRu": "Сохранить",
+      "effRu": "Он будет благодарен (+2)"
+     }
+    ]
+   }
+  ],
+  "hooks": [
+   {
+    "over": {
+     "id": "8589935201",
+     "key": null,
+     "name": "Осрик",
+     "portrait": null,
+     "age": 34,
+     "rankRu": "Тэн, рив королевского удела",
+     "alive": true,
+     "sex": "m",
+     "culture": "anglo_saxon",
+     "rank": "thegn"
+    },
+    "strong": false,
+    "labelRu": "Услуга",
+    "cooldownRu": null
+   },
+   {
+    "over": {
+     "id": "4294967446",
+     "name": "Эанвульф",
+     "key": "ch.eanwulf_som",
+     "culture": "anglo_saxon",
+     "house": null,
+     "father": null,
+     "mother": null,
+     "married": false,
+     "ruler": true,
+     "portrait": "ch.eanwulf_som",
+     "age": 41,
+     "rankRu": "тэн · Сомертон (Сомерсет)",
+     "alive": true,
+     "female": false,
+     "sex": "m",
+     "clergy": false,
+     "title": "Сомертон (Сомерсет)",
+     "generated": false
+    },
+    "strong": true,
+    "labelRu": "Узда",
+    "cooldownRu": "до 875"
+   }
+  ],
+  "hooksOverMe": [
+   {
+    "holder": {
+     "id": "4294967311",
+     "name": "Бургред",
+     "key": "ch.burgred",
+     "culture": "anglo_saxon",
+     "house": "4294967302",
+     "father": null,
+     "mother": null,
+     "married": true,
+     "ruler": true,
+     "portrait": "ch.burgred",
+     "age": 46,
+     "rankRu": "король · Мерсия",
+     "alive": true,
+     "female": false,
+     "sex": "m",
+     "clergy": false,
+     "title": "Мерсия",
+     "generated": false
+    },
+    "strong": false,
+    "labelRu": "Услуга"
+   }
+  ],
+  "badge": {
+   "count": 2,
+   "dot": true
+  }
+ },
+ "rp.scheme_targets": {
+  "sch.befriend": {
+   "scheme": "sch.befriend",
+   "needsThird": false,
+   "groups": [
+    {
+     "key": "court",
+     "ru": "При дворе",
+     "rows": [
+      {
+       "id": "4294967304",
+       "nameRu": "Альфред",
+       "age": 17,
+       "chancePct": 70,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967305",
+       "nameRu": "Этельсвит",
+       "age": 28,
+       "chancePct": 57,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967303",
+       "nameRu": "Вульфтрит",
+       "age": 24,
+       "chancePct": 42,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967371",
+       "nameRu": "Эска",
+       "age": 18,
+       "chancePct": 66,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967357",
+       "nameRu": "Эадред",
+       "age": 18,
+       "chancePct": 54,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967362",
+       "nameRu": "Экгберхт",
+       "age": 18,
+       "chancePct": 54,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967373",
+       "nameRu": "Эадвеальд",
+       "age": 19,
+       "chancePct": 42,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      }
+     ]
+    },
+    {
+     "key": "vassal",
+     "ru": "Вассалы",
+     "rows": [
+      {
+       "id": "4294967306",
+       "nameRu": "Дунгарт",
+       "age": 29,
+       "chancePct": 52,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967310",
+       "nameRu": "Этельвульф",
+       "age": 26,
+       "chancePct": 78,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967446",
+       "nameRu": "Эанвульф",
+       "age": 41,
+       "chancePct": 40,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967447",
+       "nameRu": "Вульфхер",
+       "age": 29,
+       "chancePct": 38,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      }
+     ]
+    },
+    {
+     "key": "ruler",
+     "ru": "Правители",
+     "rows": [
+      {
+       "id": "4294967311",
+       "nameRu": "Бургред",
+       "age": 46,
+       "chancePct": 52,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967320",
+       "nameRu": "Эдмунд",
+       "age": 25,
+       "chancePct": 54,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967321",
+       "nameRu": "Ивар",
+       "age": 36,
+       "chancePct": 46,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967317",
+       "nameRu": "Элла",
+       "age": 29,
+       "chancePct": 54,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967316",
+       "nameRu": "Осберхт",
+       "age": 37,
+       "chancePct": 40,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967333",
+       "nameRu": "Родри",
+       "age": 46,
+       "chancePct": 40,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967338",
+       "nameRu": "Гвгон",
+       "age": 29,
+       "chancePct": 38,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967339",
+       "nameRu": "Хивайдд",
+       "age": 29,
+       "chancePct": 37,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967340",
+       "nameRu": "Элисе",
+       "age": 29,
+       "chancePct": 52,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967341",
+       "nameRu": "Хивел ап Рис",
+       "age": 29,
+       "chancePct": 38,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967342",
+       "nameRu": "Брохвайл",
+       "age": 29,
+       "chancePct": 38,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967327",
+       "nameRu": "Константин",
+       "age": 31,
+       "chancePct": 63,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967331",
+       "nameRu": "Артгал",
+       "age": 39,
+       "chancePct": 40,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967344",
+       "nameRu": "Аэд Финдлиах",
+       "age": 41,
+       "chancePct": 37,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967352",
+       "nameRu": "Летлобар",
+       "age": 29,
+       "chancePct": 37,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967347",
+       "nameRu": "Фланн мак Конайнг",
+       "age": 29,
+       "chancePct": 49,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967346",
+       "nameRu": "Доннхад",
+       "age": 29,
+       "chancePct": 37,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967324",
+       "nameRu": "Амлаиб",
+       "age": 36,
+       "chancePct": 44,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967350",
+       "nameRu": "Дунлайнг",
+       "age": 35,
+       "chancePct": 39,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967348",
+       "nameRu": "Кербалл",
+       "age": 44,
+       "chancePct": 39,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967349",
+       "nameRu": "Кенн Фаэлад",
+       "age": 29,
+       "chancePct": 51,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967351",
+       "nameRu": "Конхобар",
+       "age": 56,
+       "chancePct": 39,
+       "riskPct": 0,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      }
+     ]
+    }
+   ]
+  },
+  "sch.sway": {
+   "scheme": "sch.sway",
+   "needsThird": false,
+   "groups": [
+    {
+     "key": "court",
+     "ru": "При дворе",
+     "rows": [
+      {
+       "id": "4294967304",
+       "nameRu": "Альфред",
+       "age": 17,
+       "chancePct": 59,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967305",
+       "nameRu": "Этельсвит",
+       "age": 28,
+       "chancePct": 53,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967303",
+       "nameRu": "Вульфтрит",
+       "age": 24,
+       "chancePct": 56,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967371",
+       "nameRu": "Эска",
+       "age": 18,
+       "chancePct": 53,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967357",
+       "nameRu": "Эадред",
+       "age": 18,
+       "chancePct": 65,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967362",
+       "nameRu": "Экгберхт",
+       "age": 18,
+       "chancePct": 50,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967373",
+       "nameRu": "Эадвеальд",
+       "age": 19,
+       "chancePct": 50,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      }
+     ]
+    },
+    {
+     "key": "vassal",
+     "ru": "Вассалы",
+     "rows": [
+      {
+       "id": "4294967306",
+       "nameRu": "Дунгарт",
+       "age": 29,
+       "chancePct": 53,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967310",
+       "nameRu": "Этельвульф",
+       "age": 26,
+       "chancePct": 50,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967446",
+       "nameRu": "Эанвульф",
+       "age": 41,
+       "chancePct": 65,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967447",
+       "nameRu": "Вульфхер",
+       "age": 29,
+       "chancePct": 65,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      }
+     ]
+    },
+    {
+     "key": "ruler",
+     "ru": "Правители",
+     "rows": [
+      {
+       "id": "4294967311",
+       "nameRu": "Бургред",
+       "age": 46,
+       "chancePct": 23,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967320",
+       "nameRu": "Эдмунд",
+       "age": 25,
+       "chancePct": 20,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967321",
+       "nameRu": "Ивар",
+       "age": 36,
+       "chancePct": 26,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967317",
+       "nameRu": "Элла",
+       "age": 29,
+       "chancePct": 35,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967316",
+       "nameRu": "Осберхт",
+       "age": 37,
+       "chancePct": 32,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967333",
+       "nameRu": "Родри",
+       "age": 46,
+       "chancePct": 32,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967338",
+       "nameRu": "Гвгон",
+       "age": 29,
+       "chancePct": 32,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967339",
+       "nameRu": "Хивайдд",
+       "age": 29,
+       "chancePct": 23,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967340",
+       "nameRu": "Элисе",
+       "age": 29,
+       "chancePct": 35,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967341",
+       "nameRu": "Хивел ап Рис",
+       "age": 29,
+       "chancePct": 20,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967342",
+       "nameRu": "Брохвайл",
+       "age": 29,
+       "chancePct": 29,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967327",
+       "nameRu": "Константин",
+       "age": 31,
+       "chancePct": 23,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967331",
+       "nameRu": "Артгал",
+       "age": 39,
+       "chancePct": 20,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967344",
+       "nameRu": "Аэд Финдлиах",
+       "age": 41,
+       "chancePct": 17,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967352",
+       "nameRu": "Летлобар",
+       "age": 29,
+       "chancePct": 23,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967347",
+       "nameRu": "Фланн мак Конайнг",
+       "age": 29,
+       "chancePct": 23,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967346",
+       "nameRu": "Доннхад",
+       "age": 29,
+       "chancePct": 26,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967324",
+       "nameRu": "Амлаиб",
+       "age": 36,
+       "chancePct": 20,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967350",
+       "nameRu": "Дунлайнг",
+       "age": 35,
+       "chancePct": 29,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967348",
+       "nameRu": "Кербалл",
+       "age": 44,
+       "chancePct": 26,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967349",
+       "nameRu": "Кенн Фаэлад",
+       "age": 29,
+       "chancePct": 20,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967351",
+       "nameRu": "Конхобар",
+       "age": 56,
+       "chancePct": 20,
+       "riskPct": 0,
+       "months": null,
+       "monthsRu": "без срока — пока не бросите",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      }
+     ]
+    }
+   ]
+  },
+  "sch.find_secret": {
+   "scheme": "sch.find_secret",
+   "needsThird": false,
+   "groups": [
+    {
+     "key": "court",
+     "ru": "При дворе",
+     "rows": [
+      {
+       "id": "4294967304",
+       "nameRu": "Альфред",
+       "age": 17,
+       "chancePct": 44,
+       "riskPct": 22,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967305",
+       "nameRu": "Этельсвит",
+       "age": 28,
+       "chancePct": 38,
+       "riskPct": 24,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967303",
+       "nameRu": "Вульфтрит",
+       "age": 24,
+       "chancePct": 41,
+       "riskPct": 23,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967371",
+       "nameRu": "Эска",
+       "age": 18,
+       "chancePct": 38,
+       "riskPct": 24,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967357",
+       "nameRu": "Эадред",
+       "age": 18,
+       "chancePct": 50,
+       "riskPct": 20,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967362",
+       "nameRu": "Экгберхт",
+       "age": 18,
+       "chancePct": 35,
+       "riskPct": 25,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967373",
+       "nameRu": "Эадвеальд",
+       "age": 19,
+       "chancePct": 35,
+       "riskPct": 25,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      }
+     ]
+    },
+    {
+     "key": "vassal",
+     "ru": "Вассалы",
+     "rows": [
+      {
+       "id": "4294967306",
+       "nameRu": "Дунгарт",
+       "age": 29,
+       "chancePct": 38,
+       "riskPct": 24,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967310",
+       "nameRu": "Этельвульф",
+       "age": 26,
+       "chancePct": 35,
+       "riskPct": 25,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967446",
+       "nameRu": "Эанвульф",
+       "age": 41,
+       "chancePct": 50,
+       "riskPct": 20,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967447",
+       "nameRu": "Вульфхер",
+       "age": 29,
+       "chancePct": 50,
+       "riskPct": 20,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": false,
+       "reasonRu": "этот замысел уже идёт",
+       "thirdOptions": null
+      }
+     ]
+    },
+    {
+     "key": "ruler",
+     "ru": "Правители",
+     "rows": [
+      {
+       "id": "4294967311",
+       "nameRu": "Бургред",
+       "age": 46,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967320",
+       "nameRu": "Эдмунд",
+       "age": 25,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967321",
+       "nameRu": "Ивар",
+       "age": 36,
+       "chancePct": 11,
+       "riskPct": 33,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967317",
+       "nameRu": "Элла",
+       "age": 29,
+       "chancePct": 20,
+       "riskPct": 30,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967316",
+       "nameRu": "Осберхт",
+       "age": 37,
+       "chancePct": 17,
+       "riskPct": 31,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967333",
+       "nameRu": "Родри",
+       "age": 46,
+       "chancePct": 17,
+       "riskPct": 31,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967338",
+       "nameRu": "Гвгон",
+       "age": 29,
+       "chancePct": 17,
+       "riskPct": 31,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967339",
+       "nameRu": "Хивайдд",
+       "age": 29,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967340",
+       "nameRu": "Элисе",
+       "age": 29,
+       "chancePct": 20,
+       "riskPct": 30,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967341",
+       "nameRu": "Хивел ап Рис",
+       "age": 29,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967342",
+       "nameRu": "Брохвайл",
+       "age": 29,
+       "chancePct": 14,
+       "riskPct": 32,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967327",
+       "nameRu": "Константин",
+       "age": 31,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967331",
+       "nameRu": "Артгал",
+       "age": 39,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967344",
+       "nameRu": "Аэд Финдлиах",
+       "age": 41,
+       "chancePct": 5,
+       "riskPct": 36,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967352",
+       "nameRu": "Летлобар",
+       "age": 29,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967347",
+       "nameRu": "Фланн мак Конайнг",
+       "age": 29,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967346",
+       "nameRu": "Доннхад",
+       "age": 29,
+       "chancePct": 11,
+       "riskPct": 33,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967324",
+       "nameRu": "Амлаиб",
+       "age": 36,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967350",
+       "nameRu": "Дунлайнг",
+       "age": 35,
+       "chancePct": 14,
+       "riskPct": 32,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967348",
+       "nameRu": "Кербалл",
+       "age": 44,
+       "chancePct": 11,
+       "riskPct": 33,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967349",
+       "nameRu": "Кенн Фаэлад",
+       "age": 29,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      },
+      {
+       "id": "4294967351",
+       "nameRu": "Конхобар",
+       "age": 56,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": null
+      }
+     ]
+    }
+   ]
+  },
+  "sch.undermine": {
+   "scheme": "sch.undermine",
+   "needsThird": true,
+   "groups": [
+    {
+     "key": "court",
+     "ru": "При дворе",
+     "rows": [
+      {
+       "id": "4294967304",
+       "nameRu": "Альфред",
+       "age": 17,
+       "chancePct": 44,
+       "riskPct": 22,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        },
+        {
+         "id": "4294967373",
+         "nameRu": "Эадвеальд"
+        }
+       ]
+      },
+      {
+       "id": "4294967305",
+       "nameRu": "Этельсвит",
+       "age": 28,
+       "chancePct": 38,
+       "riskPct": 24,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        },
+        {
+         "id": "4294967373",
+         "nameRu": "Эадвеальд"
+        }
+       ]
+      },
+      {
+       "id": "4294967303",
+       "nameRu": "Вульфтрит",
+       "age": 24,
+       "chancePct": 41,
+       "riskPct": 23,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        },
+        {
+         "id": "4294967373",
+         "nameRu": "Эадвеальд"
+        }
+       ]
+      },
+      {
+       "id": "4294967371",
+       "nameRu": "Эска",
+       "age": 18,
+       "chancePct": 38,
+       "riskPct": 24,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        },
+        {
+         "id": "4294967373",
+         "nameRu": "Эадвеальд"
+        }
+       ]
+      },
+      {
+       "id": "4294967357",
+       "nameRu": "Эадред",
+       "age": 18,
+       "chancePct": 50,
+       "riskPct": 20,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        },
+        {
+         "id": "4294967373",
+         "nameRu": "Эадвеальд"
+        }
+       ]
+      },
+      {
+       "id": "4294967362",
+       "nameRu": "Экгберхт",
+       "age": 18,
+       "chancePct": 35,
+       "riskPct": 25,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967373",
+         "nameRu": "Эадвеальд"
+        }
+       ]
+      },
+      {
+       "id": "4294967373",
+       "nameRu": "Эадвеальд",
+       "age": 19,
+       "chancePct": 35,
+       "riskPct": 25,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "vassal",
+     "ru": "Вассалы",
+     "rows": [
+      {
+       "id": "4294967306",
+       "nameRu": "Дунгарт",
+       "age": 29,
+       "chancePct": 38,
+       "riskPct": 24,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967310",
+       "nameRu": "Этельвульф",
+       "age": 26,
+       "chancePct": 35,
+       "riskPct": 25,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967446",
+       "nameRu": "Эанвульф",
+       "age": 41,
+       "chancePct": 50,
+       "riskPct": 20,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967447",
+       "nameRu": "Вульфхер",
+       "age": 29,
+       "chancePct": 50,
+       "riskPct": 20,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "ruler",
+     "ru": "Правители",
+     "rows": [
+      {
+       "id": "4294967311",
+       "nameRu": "Бургред",
+       "age": 46,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967320",
+       "nameRu": "Эдмунд",
+       "age": 25,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967321",
+       "nameRu": "Ивар",
+       "age": 36,
+       "chancePct": 11,
+       "riskPct": 33,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967317",
+       "nameRu": "Элла",
+       "age": 29,
+       "chancePct": 20,
+       "riskPct": 30,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967316",
+       "nameRu": "Осберхт",
+       "age": 37,
+       "chancePct": 17,
+       "riskPct": 31,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967333",
+       "nameRu": "Родри",
+       "age": 46,
+       "chancePct": 17,
+       "riskPct": 31,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967338",
+       "nameRu": "Гвгон",
+       "age": 29,
+       "chancePct": 17,
+       "riskPct": 31,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967339",
+       "nameRu": "Хивайдд",
+       "age": 29,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967340",
+       "nameRu": "Элисе",
+       "age": 29,
+       "chancePct": 20,
+       "riskPct": 30,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967341",
+       "nameRu": "Хивел ап Рис",
+       "age": 29,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967342",
+       "nameRu": "Брохвайл",
+       "age": 29,
+       "chancePct": 14,
+       "riskPct": 32,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967327",
+       "nameRu": "Константин",
+       "age": 31,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967331",
+       "nameRu": "Артгал",
+       "age": 39,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967344",
+       "nameRu": "Аэд Финдлиах",
+       "age": 41,
+       "chancePct": 5,
+       "riskPct": 36,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967352",
+       "nameRu": "Летлобар",
+       "age": 29,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967347",
+       "nameRu": "Фланн мак Конайнг",
+       "age": 29,
+       "chancePct": 8,
+       "riskPct": 34,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967346",
+       "nameRu": "Доннхад",
+       "age": 29,
+       "chancePct": 11,
+       "riskPct": 33,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967324",
+       "nameRu": "Амлаиб",
+       "age": 36,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967350",
+       "nameRu": "Дунлайнг",
+       "age": 35,
+       "chancePct": 14,
+       "riskPct": 32,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967348",
+       "nameRu": "Кербалл",
+       "age": 44,
+       "chancePct": 11,
+       "riskPct": 33,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967349",
+       "nameRu": "Кенн Фаэлад",
+       "age": 29,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      },
+      {
+       "id": "4294967351",
+       "nameRu": "Конхобар",
+       "age": 56,
+       "chancePct": 5,
+       "riskPct": 35,
+       "months": 6,
+       "monthsRu": "≈ 6 мес.",
+       "ok": true,
+       "reasonRu": null,
+       "thirdOptions": [
+        {
+         "id": "4294967304",
+         "nameRu": "Альфред"
+        },
+        {
+         "id": "4294967305",
+         "nameRu": "Этельсвит"
+        },
+        {
+         "id": "4294967303",
+         "nameRu": "Вульфтрит"
+        },
+        {
+         "id": "4294967371",
+         "nameRu": "Эска"
+        },
+        {
+         "id": "4294967357",
+         "nameRu": "Эадред"
+        },
+        {
+         "id": "4294967362",
+         "nameRu": "Экгберхт"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

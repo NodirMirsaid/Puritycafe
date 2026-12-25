@@ -1,0 +1,120 @@
+/* Лист «Двор» (20 §1.3, §5, §6): полоса вкладок, строки государей, замыслы и мастер замысла. Значения — из tokens.css. */
+
+/* ── Полоса вкладок: одна в листе «Двор» и на листе своего правителя ── */
+.court-tabs { flex: none; display: flex; gap: 0; overflow: hidden; border-bottom: 1px solid rgba(138, 98, 32, .45); }
+.rp-s9 > .court-tabs { position: relative; z-index: 2; margin: 0 14px; background: none; }
+.court-tab { position: relative; flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 46px; padding: 8px 3px; white-space: nowrap; }
+.court-tab .mk-i { width: 15px; height: 15px; opacity: .8; }
+.court-tab.is-on { font-weight: 700; }
+.court-tab__n { min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--accent-primary); color: var(--on-primary); font: 700 11px/17px var(--font-ui); text-align: center; }
+.court-tab__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pigment-gold-shadow); box-shadow: 0 0 0 2px var(--bg-sheet), 0 0 0 3px var(--pigment-gold-shadow); margin-left: 2px; }
+
+/* ── Общее ── */
+.chint { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px 10px; border-radius: 3px; background: rgba(59, 82, 119, .09); box-shadow: inset 3px 0 0 var(--pigment-woad); }
+.chint p { margin: 0; font: 400 13px/18px var(--font-ui); }
+.sheet .chint .mk-btn { flex: none; min-width: 0; margin: 0; padding-left: 12px; padding-right: 12px; }
+.cerr { display: flex; gap: 8px; align-items: flex-start; padding: 10px 0; }
+.cerr .mk-i { flex: none; margin-top: 1px; color: var(--pigment-woad); }
+.csum { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; padding: 8px 10px; border-radius: 3px; background: rgba(138, 98, 32, .1); font: 500 13.5px/20px var(--font-ui); }
+.csum b { font: 700 16px/20px var(--font-display); color: var(--rubric); }
+.cline { color: var(--ink); }
+.cline .lnk { margin-left: 6px; }
+.cgloss { font-style: italic; margin: 2px 0; }
+.sheet[data-kind="court"] select { width: 100%; }
+
+.cface { flex: none; display: grid; place-items: center; width: 44px; height: 52px; border-radius: 4px; overflow: hidden; background: var(--bg-sheet-alt); box-shadow: 0 0 0 1px var(--pigment-gold-shadow); }
+.cface svg { width: 100%; height: 100%; display: block; }
+.cface b { font: 700 20px/1 var(--font-display); color: var(--ink-muted); }
+.cface--war { color: var(--rubric); background: none; }
+
+/* ── Строка-карточка: вся площадь — касание ── */
+.crow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; margin: 0 0 6px; padding: 8px 8px 8px 10px; border: 0; border-radius: 3px; text-align: left; cursor: pointer; color: var(--ink);
+  background: rgba(255, 252, 240, .55); box-shadow: inset 0 0 0 1px rgba(138, 98, 32, .38); font: 400 13px/17px var(--font-ui); }
+.crow:active { background: rgba(255, 252, 240, .95); }
+.crow:focus-visible { outline: 2px solid var(--focus-ring-sheet); outline-offset: 1px; }
+.crow__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.crow__t > b { font: 700 16px/20px var(--font-narrative); }
+.crow__t > b small { font: 400 12.5px/16px var(--font-ui); color: var(--ink-muted); }
+.crow__t > small { font: 400 12.5px/16px var(--font-ui); color: var(--ink-muted); }
+.crow__title { font-style: italic !important; }
+.crow__op { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; font: 400 12.5px/17px var(--font-ui); }
+.crow__op small { font-size: 12.5px; color: var(--ink-muted); }
+.crow__ask { display: inline-flex; align-items: center; gap: 3px; }
+.crow .good { color: var(--positive-ink); } .crow .bad { color: var(--bad); }
+.crow__go { flex: none; font: 400 22px/1 var(--font-display); color: var(--pigment-gold-shadow); }
+.crow--ally { box-shadow: inset 3px 0 0 var(--pigment-verdigris), inset 0 0 0 1px rgba(138, 98, 32, .38); }
+.crow--foe, .crow--war { box-shadow: inset 3px 0 0 var(--rubric), inset 0 0 0 1px rgba(138, 98, 32, .38); }
+.crow.is-off { opacity: .7; cursor: default; }
+.cfar { margin-top: 12px; }
+.cfar > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; }
+.cfar > summary::-webkit-details-marker { display: none; }
+.cfar > summary .sec__title { margin: 0; }
+.cfar > summary::after { content: "▸"; margin-left: 8px; color: var(--rubric); }
+.cfar[open] > summary::after { content: "▾"; }
+.cother { padding: 8px 10px; margin-bottom: 6px; border-radius: 3px; background: rgba(110, 90, 68, .1); box-shadow: inset 0 0 0 1px rgba(110, 90, 68, .4); }
+.cother p { display: flex; gap: 8px; margin: 0; font: 400 14px/19px var(--font-narrative); }
+.cother p .mk-i { flex: none; margin-top: 2px; color: #6E5A44; }
+.cother small { display: block; font: 400 12.5px/16px var(--font-ui); color: var(--ink-muted); }
+
+/* ── «Держава и договоры» на листе чужого правителя ── */
+.ctreaty__l { list-style: none; margin: 0 0 6px; padding: 0; font: 400 14px/20px var(--font-narrative); }
+.ctreaty__l .good { color: var(--positive-ink); } .ctreaty__l .bad { color: var(--bad); }
+.ctreaty .mk-btn { height: auto; min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
+.ctreaty .btn__label { display: flex; flex-direction: column; align-items: center; }
+.ctreaty .mk-btn__reason { margin-top: 1px; }
+.ctreaty .mk-btn:not([disabled]) .mk-btn__reason { color: inherit; opacity: .8; }
+.ctreaty .cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.ctreaty .cgrid .mk-btn { min-width: 0; padding-left: 6px; padding-right: 6px; }
+
+/* ── S30 Замыслы ── */
+.cspy { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.cspy__t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cspy__t b { font: 700 15px/19px var(--font-narrative); }
+.cspy__t small { font: 400 12.5px/17px var(--font-ui); color: var(--ink-muted); }
+.cslots { text-align: center; }
+.cschemes .rp-sec { margin-top: 16px; }
+.cschemes .rp-sec.is-due { padding: 8px 8px 1px; border-radius: 4px; background: rgba(163, 40, 29, .07); box-shadow: inset 0 0 0 1px rgba(163, 40, 29, .4); }
+.cschemes .rp-suspect__btn, .rp-schemes .rp-suspect__btn { --_h: 44px; }
+.rp-scheme__drop { min-height: 44px; }
+.rp-courtplots { list-style: none; margin: 0; padding: 0; }
+.rp-courtplots li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 8px 0; border-bottom: 1px dotted rgba(138, 98, 32, .4); font: 400 13px/18px var(--font-ui); }
+.rp-courtplots li b { font: 700 15px/19px var(--font-narrative); }
+.rp-courtplots .rp-quill { flex-basis: 100%; }
+.rp-hookbox h4 { margin: 8px 0 2px; font: 600 12px/16px var(--font-ui); color: var(--ink-muted); }
+.rp-hookrow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-bottom: 1px dotted rgba(138, 98, 32, .4); }
+.rp-hookrow small { display: flex; align-items: center; gap: 4px; }
+.rp-hookbox.is-over .rp-hookrow { padding-left: 8px; box-shadow: inset 3px 0 0 var(--rubric); }
+.cpurposes { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.cpurposes .mk-btn { height: auto; min-height: 52px; padding-top: 6px; padding-bottom: 6px; }
+.cpurposes .btn__label { display: flex; flex-direction: column; align-items: center; }
+.cpurposes small { font: 400 12px/16px var(--font-ui); }
+
+/* ── Мастер замысла ── */
+.rp-pick { max-height: 90% !important; }
+.rp-pick .rp-acthead { flex: none; }
+.rp-pick__about { font: 400 14px/19px var(--font-narrative); }
+.rp-pick__kind.is-hostile { box-shadow: inset 3px 0 0 var(--pigment-murex), inset 0 0 0 1px rgba(74, 26, 62, .4); }
+.rp-pick .mk-btn__reason { color: var(--rubric); font-size: 12.5px; line-height: 16px; }
+.rp-pick__sort { margin: 4px 0 8px !important; }
+.rp-pick__sort .rp-seg__b { min-height: 44px; }
+.rp-pick__nums { display: flex; flex-wrap: wrap; gap: 0 12px; font: 400 13px/18px var(--font-ui); color: var(--ink-muted); }
+.rp-pick__nums b { color: var(--ink); }
+.rp-pick__nums .is-risk b { color: var(--rubric); }
+.rp-pick__list { margin-top: 8px; }
+.rp-pick__conf { display: flex; flex-direction: column; }
+.rp-pick__three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 4px 0 6px; text-align: center; }
+.rp-pick__three > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 4px; border-radius: 3px; background: rgba(138, 98, 32, .1); }
+.rp-pick__three b { font: 700 18px/22px var(--font-display); }
+.rp-pick__three small { font: 400 11.5px/15px var(--font-ui); color: var(--ink-muted); }
+.rp-pick__three .is-risk b { color: var(--rubric); }
+.rp-pick__no { font-size: 13px !important; }
+
+/* Итог приказа виден и поверх листов ролевого слоя (#toasts лежит рядом с #game, а не внутри) */
+.toasts { position: fixed; }
+body:has(#rp-root.is-open) .toasts { z-index: 80; }
+
+/* Варианты развилки: слово и последствие — по левому краю */
+.cschemes .rp-scheme__choices .btn__label { align-items: flex-start; text-align: left; }
+.rp-head__close { width: 44px; height: 44px; }
+.cschemes .rp-note .rp-link { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; font-style: normal; }
+.cschemes .rp-note { flex-wrap: wrap; align-items: center; }

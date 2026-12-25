@@ -3,6 +3,7 @@ import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, m
 import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js';
 import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
+import { courtSheet } from './menus/court.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -16,7 +17,7 @@ const KIND_RU = { town: 'город', castle: 'бург', temple: 'обител�
 const SUPPLY_RU = { green: 'сытно', yellow: 'впроголодь', red: 'голод' };
 const SEATS = [['Treasurer', 'Казначей', [['Develop', 'Обустраивать графство', true], ['Taxes', 'Собирать подати', false]]],
   ['Marshal', 'Воевода', [['Defend', 'Укрепить рубеж', true], ['Levy', 'Сбор ополчения', false]]],
-  ['Envoy', 'Посланник', []], ['Spymaster', 'Дозорный', [['Watch', 'Дозор', true]]], ['Chaplain', 'Духовник', [['Church', 'Ладить с церковью', false]]]];
+  ['Envoy', 'Посланник', []], ['Spymaster', 'Соглядатай', [['Watch', 'Дозор', true]]], ['Chaplain', 'Духовник', [['Church', 'Ладить с церковью', false]]]];
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 // Стройки засчитывают месяц работ 1-го числа (месячный расчёт). Первое 1-е число после даты iso, плюс k месяцев.
@@ -335,9 +336,8 @@ export const SHEETS = {
     return { title: q.name + (q.player ? ' (вы)' : ''), sub: (q.title || '') + (q.alive ? ' · ' + yrs(q.age) : ''), face: portrait(q, 72, q.alive ? 'calm' : 'grief'), body };
   },
 
-  async court() {
-    return SHEETS.character('');
-  },
+  // ── Двор (20 §1.3): Я · Витан с «Законами» · Дипломатия (S29) · Замыслы (S30) — js/menus/court.js ──
+  court: courtSheet,
 
   // ── S15 Сваха ──
   async matchmaker(id) {
