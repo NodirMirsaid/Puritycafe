@@ -347,6 +347,8 @@ function applyState(st) {
 
 export function setRunning(on) {
   if (on && ((S.st && S.st.gameOver) || S.loading)) on = false;
+  // под открытым окном часы не идут: «идут» с окном поверх оставили бы приказ окна (круг битвы) в очереди навсегда — время пойдёт, когда окно закроют
+  if (on && S.winOpen) { S.resumeAfter = true; on = false; }
   if (on && !S.running && S.adviceTop === 'A-03' && S.host) S.host.query('advice_done', { id: 'A-03' }).catch(() => {});
   S.running = on;
   if (!on) { S.acc = 0; S.fork = null; autosave(false); }

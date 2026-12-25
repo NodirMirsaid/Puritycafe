@@ -938,8 +938,8 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     await page.waitForTimeout(900);
     const card = await ev(() => !document.querySelector('#armycard').hidden && !!MK.map.reach);
     await shot('s1-war-select');
-    // касание 2: соседнее графство по суше
-    const to = await ev((id) => { const a = MK.st.war.armies.find((x) => x.id === id); const c = MK.static.counties.find((x) => x.id === a.loc); const adj = (c && c.adj || []).filter((e) => !e.sea).map((e) => e.to); const mine = adj.filter((t) => (MK.st.map.counties.find((k) => k.id === t) || {}).mine); return (mine[0] || adj[0] || 'cty.reading'); }, army);
+    // касание 2: соседнее графство по суше, где не стоит другой стяг: касание стяга выбрало бы его, а не графство
+    const to = await ev((id) => { const a = MK.st.war.armies.find((x) => x.id === id); const c = MK.static.counties.find((x) => x.id === a.loc); const land = (c && c.adj || []).filter((e) => !e.sea).map((e) => e.to); const free = land.filter((t) => !MK.st.map.armies.some((x) => x.loc === t)); const adj = free.length ? free : land; const mine = adj.filter((t) => (MK.st.map.counties.find((k) => k.id === t) || {}).mine); return (mine[0] || adj[0] || 'cty.reading'); }, army);
     // соседнее графство может лежать за краем экрана (Кентербери → Чичестер): сначала показать его, выбор стяга остаётся
     await ev((c) => MK.map.focusId(c), to);
     await page.waitForTimeout(900);
