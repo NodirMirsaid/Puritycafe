@@ -846,6 +846,15 @@
 ```
 При `needsThird` у строки `thirdOptions: [{ "id", "nameRu" }]`. У «Склонить» `months: null`, `monthsRu: "без срока — пока не бросите"`.
 
+**Дополнения M1 после обзора**
+- **Прогноз `grant_quote` `{title, to}`** → `{ ok, reasonRu, title, titleRu, to, toRu, capital, used, usedAfter, max, domainDelta, taxDelta, netDelta, warnRu, rows: [{ nameRu, textRu }] }`. Окно S4 «Пожаловать графство» рисует `rows`; `warnRu` — только у столицы.
+- **`build_quote`, `found_quote`, `realm_works.best.quote`**: `netBefore`, `netAfter` (доход в месяц до и после заказа), `brokeOn`, `brokeOnRu` — день, когда казна не выдержит и работы встанут, или `null`.
+- **`rp.intrigue.badge.fresh`**: номера раскрытых замыслов против нас, по которым решать нечего. `count` — только дела, что ждут решения; веб прибавляет те `fresh`, которых игрок ещё не видел (`S.ui.seenIds`).
+- **`rp.intrigue.hooks[].purposes`**: `[{ purpose, ok, reasonRu }]` — проверка команды `use_hook` по каждой цели, кроме `marry` (брак идёт через Сваху).
+- **`rp.scheme_targets`**: у строк и у `thirdOptions` ещё `roleRu`, `near`, `op`, `opZone`, `opZoneRu`.
+- **Прогноз `interaction` для дара**: `opinion: { now, allianceNeed }` и `sums: [{ gold, ok, reasonRu, after }]`.
+- **`council.taskEffects`**: `[{ seat, task, county, effectRu }]` — что даст каждая задача нынешнего члена витана.
+
 **Команды**
 
 | kind | поля | статус |

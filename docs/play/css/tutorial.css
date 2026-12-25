@@ -12,7 +12,8 @@
 .tut__p { margin: 0 0 12px; font: 17px/1.45 "Alegreya", Georgia, serif; }
 .tut__acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .tut__acts .mk-btn { min-height: 44px; flex: 1 1 auto; }
-.tutsteps { position: fixed; left: 8px; bottom: 150px; z-index: 900; max-width: min(320px, calc(100vw - 80px)); border-radius: 12px; padding: 0; box-shadow: 0 3px 12px rgba(0, 0, 0, .35); }
+.tutsteps { position: fixed; left: 8px; bottom: calc(var(--dock-h, 142px) + 8px); z-index: 900; max-width: min(320px, calc(100vw - 80px)); border-radius: 12px; padding: 0; box-shadow: 0 3px 12px rgba(0, 0, 0, .35); }
+.has-overlay .tutsteps, .has-card .tutsteps { display: none; } /* лист, окно и карточка войска важнее */
 .tutsteps__head { display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 12px; border: 0; background: none; font: 600 15px/1.2 "Noto Sans", system-ui, sans-serif; color: inherit; cursor: pointer; }
 .tutsteps__head span { color: var(--accent-primary, #a8322a); }
 .tutsteps__list, .tutsteps__x { display: none; }

@@ -84,7 +84,7 @@ namespace MK.Sim.Roleplay
                     else if (pb.SlotOf(cat.PairOf(tr)) >= 0)
                     {
                         t -= 8 * mul;
-                        named ??= "Противный нрав: " + cat.NameOf(cat.PairOf(tr));
+                        named ??= "Несхожий нрав: " + cat.NameOf(cat.PairOf(tr));
                     }
                 }
 
@@ -104,7 +104,7 @@ namespace MK.Sim.Roleplay
                     }
                 }
 
-                Add(ref total, into, 2, RpMath.Clamp(c, -15, 15), c >= 0 ? "Ценят при дворе: нрав по обычаю" : "Нрав не по обычаю");
+                Add(ref total, into, 2, RpMath.Clamp(c, -15, 15), c >= 0 ? "Нрав в чести при дворе" : "Нрав не по обычаю");
             }
 
             // 3. Faith: same +10, same family 0, other −20; clergy judge virtues and vices ±5.

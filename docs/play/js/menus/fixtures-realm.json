@@ -105,7 +105,11 @@
      ],
      "holding": "4294967319",
      "planAllowed": true,
-     "planReasonRu": null
+     "planReasonRu": null,
+     "netBefore": 10.48,
+     "netAfter": 5.65,
+     "brokeOn": null,
+     "brokeOnRu": null
     }
    },
    "counties": [
@@ -119,7 +123,7 @@
        "id": "4294967296",
        "nameRu": "Винтанчестер",
        "kind": "Town",
-       "kindRu": "Город",
+       "kindRu": "Торг",
        "slots": [
         {
          "line": 2,
@@ -156,7 +160,7 @@
        "id": "4294967298",
        "nameRu": "Хамвик",
        "kind": "Town",
-       "kindRu": "Город",
+       "kindRu": "Торг",
        "slots": [
         null,
         null,
@@ -194,7 +198,7 @@
        "id": "4294967302",
        "nameRu": "Дорчестер",
        "kind": "Town",
-       "kindRu": "Город",
+       "kindRu": "Торг",
        "slots": [
         null,
         null,
@@ -270,7 +274,7 @@
        "id": "4294967308",
        "nameRu": "Эксетер",
        "kind": "Town",
-       "kindRu": "Город",
+       "kindRu": "Торг",
        "slots": [
         {
          "line": 0,
@@ -288,7 +292,7 @@
        "id": "4294967309",
        "nameRu": "Эксминстер",
        "kind": "Castle",
-       "kindRu": "Бург",
+       "kindRu": "Усадьба",
        "slots": [
         null,
         null,
@@ -345,7 +349,7 @@
        "id": "4294967319",
        "nameRu": "Кентербери",
        "kind": "Town",
-       "kindRu": "Город",
+       "kindRu": "Торг",
        "slots": [
         null,
         null,
@@ -364,7 +368,7 @@
        "id": "4294967320",
        "nameRu": "Рочестер",
        "kind": "Town",
-       "kindRu": "Город",
+       "kindRu": "Торг",
        "slots": [
         null,
         null,
@@ -383,7 +387,7 @@
        "id": "4294967321",
        "nameRu": "Сандвич",
        "kind": "Town",
-       "kindRu": "Город",
+       "kindRu": "Торг",
        "slots": [
         null,
         null,
@@ -406,7 +410,7 @@
        "type": "Temple",
        "price": 100,
        "allowed": false,
-       "reasonRu": "Нет места для владения"
+       "reasonRu": "Нет места для поселения"
       }
      ],
      "lockedRu": null

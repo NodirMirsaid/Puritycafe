@@ -32,11 +32,16 @@
 .wfoe__n { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #F4ECD8; color: #A3201B; font: 800 11px/18px var(--font-ui); text-align: center; box-shadow: 0 0 0 1px #A3201B; }
 @keyframes wfoe { 50% { box-shadow: 0 0 0 4px rgba(224, 177, 46, .35); } }
 .wbtn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(201, 154, 59, .7); background: transparent; color: #F4ECD8; font: 700 18px/1 var(--font-ui); }
+.wbtn--word { width: auto; padding: 0 14px; border-radius: 22px; font: 600 13px/18px var(--font-ui); }
+.wbtn--word[aria-pressed="true"] { background: rgba(201, 154, 59, .28); }
 .mban { flex: none; display: block; }
 /* режим войны: полоса рода, тревоги и Совет — в ленте; тосты — вниз, один */
 .is-strip #hud-circle { display: none !important; }
 .is-warmode #alerts { display: none !important; }
 .is-warmode:not(.is-advice) #advice { display: none !important; }
+/* свёрнутый «Совет» остаётся на виду: слово, а не «?» в конце ленты */
+.advice-open { display: none; align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid var(--pigment-gold-shadow); border-radius: 22px; background: var(--bg-sheet); color: var(--rubric); font: 700 14px/18px var(--font-ui); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); cursor: pointer; }
+.is-warmode:not(.is-advice) .advice-open { display: block; }
 .is-strip .hint { top: calc(var(--strip-b, 184px) + 8px); }
 .is-strip .toasts { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); flex-direction: column-reverse; }
 .is-strip .toasts > :nth-child(n+2) { display: none; }

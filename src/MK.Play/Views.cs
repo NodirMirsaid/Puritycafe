@@ -111,11 +111,11 @@ namespace MK.Play
                 case "build_quote":
                     {
                         HoldingId h = HoldingId.FromPacked(ParseH(args.Str("holding")));
-                        return w.Holdings.Contains(h) ? Dto(Forecasts.BuildQuote(w, Balance, Player, h, args.Int("line"))) : Err("no holding");
+                        return w.Holdings.Contains(h) ? Dto(WithIncome(Forecasts.BuildQuote(w, Balance, Player, h, args.Int("line")))) : Err("no holding");
                     }
 
                 case "found_quote":
-                    return Dto(Forecasts.FoundQuote(w, Balance, Player, args.Int("site")));
+                    return Dto(WithIncome(Forecasts.FoundQuote(w, Balance, Player, args.Int("site"))));
                 case "burh":
                     {
                         HoldingId h = HoldingId.FromPacked(ParseH(args.Str("holding")));
@@ -252,6 +252,26 @@ namespace MK.Play
                     o.Key(H(m.Packed)).Obj();
                     OpinionProps(o, m);
                     o.End();
+                }
+            }
+
+            o.End();
+
+            // What each task would give with the present member of its seat, before «Поручить»: the line the seat shows after the order.
+            o.Key("taskEffects").Arr();
+            foreach (CouncilTask task in new[] { CouncilTask.Develop, CouncilTask.Taxes, CouncilTask.Defend, CouncilTask.Levy, CouncilTask.Watch, CouncilTask.Church })
+            {
+                CouncilSeatKind kind = Council.SeatOf(task);
+                CouncilSeat seat = w.Rulers.Contains(Player) ? w.Rulers.Get(Player).GetSeat(kind) : default;
+                if (!Council.SeatValid(w, Balance, Player, seat))
+                {
+                    continue;
+                }
+
+                foreach (CountyId c in Council.NeedsCounty(task) ? OwnDomain() : new List<CountyId> { CountyId.None })
+                {
+                    o.Obj().Prop("seat", kind.ToString()).Prop("task", task.ToString()).Prop("county", c.IsNone ? null : CountyKey(c))
+                        .Prop("effectRu", Sheets.TaskEffectRu(w, Balance, Player, seat.Member, task, c)).End();
                 }
             }
 

@@ -55,11 +55,23 @@ export async function openOpinion(api, a, b, anchor) {
 
 /** S9R: лист персонажа. id пустой — свой правитель. */
 export async function openCharacter(rp, id) {
-  const api = rp.api;
-  const c = await api.query('rp.character', id ? { id } : {});
+  const c = await rp.api.query('rp.character', id ? { id } : {});
   if (!c || c.error) { rp.toast('Лист недоступен: ' + (c && c.error), 'bad'); return null; }
+  let close, page = await characterPage(rp, c, () => close());
+  const refresh = async () => {
+    const n = await rp.api.query('rp.character', { id: c.person.id });
+    if (!n || n.error) return;
+    const next = await characterPage(rp, n, () => close()), top = page.querySelector('.rp-page__body').scrollTop;
+    page.replaceWith(next); page = next;
+    page.querySelector('.rp-page__body').scrollTop = top;
+  };
+  close = pushLayer(page, { kind: 'screen', name: 'character', refresh });
+  mk.illuminate(page);
+  return page;
+}
+async function characterPage(rp, c, close) {
+  const api = rp.api;
   const p = c.person, self = !!c.self;
-  let close;
   const openOther = (q) => { if (q && q.id !== p.id) rp.openCharacter(q.id); };
 
   const facts = h('div', { class: 'rp-hero__facts' },
@@ -113,10 +125,13 @@ export async function openCharacter(rp, id) {
       h('button', { class: 'rp-link rp-link--more', type: 'button', onclick: (e) => openOpinion(api, p.id, rp.playerId(), e.currentTarget) }, 'Все причины и Зарубки →'));
   }
   const land = !self && rp.landBlock ? await rp.landBlock(p.id).catch(() => null) : null; // свой вассал: подать и люди
+  // повод зовёт к делу: если дело сейчас нельзя, кнопка гаснет с той же причиной, что и в «Действиях»
+  const deed = !self && c.occasion ? await api.query('rp.interactions', { target: p.id }).then((q) => (q.groups || []).flatMap((g) => g.actions || []).find((a) => a.action === c.occasion.action), () => null) : null;
+  const noDeed = deed && !deed.available ? deed.whyRu || 'Сейчас нельзя' : '';
   const wants = !self && (c.wants || c.occasion) ? h('div', { class: 'rp-wants' },
     c.wants ? h('p', {}, h('span', { class: 'rp-wants__k' }, 'Хочет'), c.wants.textRu.replace(/^Хочет /, '')) : null,
     c.occasion ? h('div', { class: 'rp-occasion' }, h('span', { class: 'rp-wants__k' }, 'Повод'), h('span', { class: 'rp-occasion__t' }, c.occasion.textRu),
-      h('button', { class: 'mk-btn mk-btn--secondary rp-occasion__btn', type: 'button', onclick: () => rp.openActions(p.id, { focus: c.occasion.action }) }, 'Решить')) : null) : null;
+      h('button', { class: 'mk-btn mk-btn--secondary rp-occasion__btn', type: 'button', disabled: !!noDeed, onclick: () => rp.openActions(p.id, { focus: c.occasion.action }) }, h('span', { class: 'btn__label' }, 'Решить', noDeed ? h('span', { class: 'mk-btn__reason' }, noDeed) : null))) : null) : null;
 
   const bonds = (c.bonds || []).slice(0, 4);
   const close4 = bonds.length ? section(self ? 'Близкие' : 'Нити', h('ul', { class: 'rp-bonds' }, bonds.map((b) => h('li', {},
@@ -158,7 +173,5 @@ export async function openCharacter(rp, id) {
     h('div', { class: 'rp-page__body' }, hero, treaties, mk.rule('knot'), traits, generated,
       section(null, edu, skills), vowBlock, land, toYou, wants, close4, fam, selfActs, h('div', { class: 'rp-endmark' }, h('span', { class: 'mk-endmark' }))),
     bar);
-  close = pushLayer(page, { kind: 'screen', name: 'character' });
-  mk.illuminate(page);
   return page;
 }

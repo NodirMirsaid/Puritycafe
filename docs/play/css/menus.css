@@ -153,3 +153,11 @@ button.mpact__c:not(:disabled) { cursor: pointer; }
 .mland__p { margin: 3px 0; font: 400 14px/20px var(--font-ui); font-variant-numeric: tabular-nums; }
 .mland__p small { font: italic 400 13px/18px var(--font-narrative); color: var(--ink-muted); }
 @media (prefers-reduced-motion: reduce) { .mrow.is-focus { animation: none; } }
+
+/* «‹ Стройки»: назад к листу, откуда открыли графство или поселение */
+.msback { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; padding: 0 14px 0 6px; border: 0; background: none; cursor: pointer; font: 600 14px/18px var(--font-ui); color: var(--rubric); }
+.msback span { text-decoration: underline; text-underline-offset: 3px; }
+.msback i { font: 700 20px/20px var(--font-display); }
+#hold-build.is-focus { animation: mfocus 2.4s ease-out 1; box-shadow: 0 0 0 2px var(--metal-gold); border-radius: 3px; }
+.mwarn--strong { padding: 10px 12px; box-shadow: inset 0 0 0 2px var(--accent-primary); font-size: 15px; line-height: 21px; }
+@media (prefers-reduced-motion: reduce) { #hold-build.is-focus { animation: none; } }

@@ -491,7 +491,8 @@ async function grantFlow(P) {
   await P.tapHandle(sums[0], 'Владения: раскрыть графство');
   await sleep(500);
   await P.shot('s6-titles-grant');
-  const ok = await P.tap('#sheet-body [data-fold^="grant:"][open] [data-act=grant]', 'Владения: пожаловать');
+  let ok = await P.tap('#sheet-body [data-fold^="grant:"][open] [data-act=grant]', 'Владения: пожаловать');
+  if (ok) { await sleep(500); await P.shot('s6-grant-confirm'); ok = await P.tap('#window [data-act=grant-go]', 'Окно «Пожаловать»: да'); }
   await P.closeSheet();
   if (ok) {
     await P.ensureRunning(true); await sleep(2500); await P.ensureRunning(false);

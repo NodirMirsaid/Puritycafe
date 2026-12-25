@@ -24,7 +24,10 @@ namespace MK.Play
         private const string OpenEndedRu = "без срока — пока не бросите";
         private const int TruceSoonDays = 183;
 
-        // Names of 03 §6.1–§6.2 and §7 for the ids the packs use.
+        // Opinion of a friend (18 §5.1, reason 6: RoleplayOpinion).
+        private const int FriendOpinion = 40;
+
+        // Names of 03 §6.1–§6.2 and §7 for the ids the packs use; the screen writes «вера: единая церковь · обычай: англосаксонский».
         private static readonly Dictionary<string, string> FaithRu = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["chr_united"] = "единая церковь",
@@ -35,21 +38,21 @@ namespace MK.Play
 
         private static readonly Dictionary<string, string> CultureRu = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["anglo_saxon"] = "англосаксонская",
-            ["norse_danish"] = "датская",
-            ["norse_gaelic"] = "норвежско-гэльская",
-            ["pictish_gaelic"] = "пиктская и гэльская",
-            ["cumbric"] = "кумбрийская",
-            ["welsh"] = "валлийская",
-            ["cornish"] = "корнская",
-            ["irish"] = "ирландская",
-            ["anglo_danish"] = "англо-датская",
-            ["scottish_gaelic"] = "гэльская",
-            ["norman"] = "нормандская",
-            ["norwegian"] = "норвежская",
-            ["danish"] = "датская",
-            ["breton"] = "бретонская",
-            ["frankish"] = "франкская",
+            ["anglo_saxon"] = "англосаксонский",
+            ["norse_danish"] = "датский",
+            ["norse_gaelic"] = "норвежско-гэльский",
+            ["pictish_gaelic"] = "пиктский и гэльский",
+            ["cumbric"] = "кумбрийский",
+            ["welsh"] = "валлийский",
+            ["cornish"] = "корнский",
+            ["irish"] = "ирландский",
+            ["anglo_danish"] = "англо-датский",
+            ["scottish_gaelic"] = "гэльский",
+            ["norman"] = "нормандский",
+            ["norwegian"] = "норвежский",
+            ["danish"] = "датский",
+            ["breton"] = "бретонский",
+            ["frankish"] = "франкский",
         };
 
         // The wars «Как напасть?» names first: the ones that rest on a right, then the bare ones.
@@ -542,7 +545,7 @@ namespace MK.Play
         private static string SchemeWhatRu(int kind) => kind switch
         {
             SchemeKinds.Sway => "Каждый месяц расположение " + Signed(SchemeSystem.SwayStep) + ", до " + Signed(SchemeSystem.SwayMax),
-            SchemeKinds.Befriend => "Удастся — станете друзьями",
+            SchemeKinds.Befriend => "Удастся — станете друзьями: расположение " + Signed(FriendOpinion) + ", и ему можно открыться, когда на душе тяжело",
             SchemeKinds.FindSecret => "Удастся — узнаете одну тайну этого человека, если она есть",
             SchemeKinds.Undermine => "Удастся — третий, кого вы назовёте, поверит худым слухам о цели",
             _ => SchemeKinds.NameRu[kind],
@@ -580,7 +583,7 @@ namespace MK.Play
             int personal = 0;
             int hostile = 0;
             var mids = new List<int>();
-            int exposed = 0;
+            var exposed = new List<int>();
             foreach (SchemeRow s in w.Roleplay.Schemes)
             {
                 if (s.Owner == me)
@@ -594,7 +597,11 @@ namespace MK.Play
                 }
                 else if (s.Target == me && SchemeKinds.IsHostile(s.Kind) && KnowsOfScheme(s, me))
                 {
-                    exposed++;
+                    // Its secret may already wait among «Ждут решения»: one matter is counted once.
+                    if (!PlotIsDue(s.Owner))
+                    {
+                        exposed.Add(s.Id);
+                    }
                 }
             }
 
@@ -647,7 +654,67 @@ namespace MK.Play
             WriteSchemesAgainst(o);
             o.Prop("againstEmptyRu", NothingHeardRu());
             WriteSecretsAndHooks(o);
-            o.Key("badge").Obj().Prop("count", due + exposed).Prop("dot", (personal == 0 || hostile == 0) && HasSpymaster()).End();
+
+            // «fresh»: exposed plots without a decision. The screen adds the ones the player has not looked at yet to the count.
+            o.Key("badge").Obj().Prop("count", due).Prop("dot", (personal == 0 || hostile == 0) && HasSpymaster()).Key("fresh").Arr();
+            foreach (int id in exposed)
+            {
+                o.Num(id);
+            }
+
+            o.End().End();
+            o.End();
+        }
+
+        private bool PlotIsDue(CharacterId owner)
+        {
+            foreach (SecretRow s in World.Roleplay.Secrets)
+            {
+                if (s.About == owner && s.Kind == SecretKinds.Plot && s.IsKnownBy(Player) && !s.Revealed && s.Decision == 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// What the hook may be used for, by the check of command 56 (18 §7.5). A marriage needs a second person and goes through «Сваха».
+        /// A plot of his the player does not know of stays unknown: the answer is the same whether there is one or not.
+        /// </summary>
+        private void HookPurposes(JsonOut o, HookRow h)
+        {
+            World w = World;
+            bool plot = false;
+            foreach (SchemeRow s in w.Roleplay.Schemes)
+            {
+                plot |= s.Owner == h.Over && s.Target == Player && SchemeKinds.IsHostile(s.Kind) && KnowsOfScheme(s, Player);
+            }
+
+            o.Key("purposes").Arr();
+            foreach (string p in UseHookCommand.Purposes)
+            {
+                if (p == "marry")
+                {
+                    continue;
+                }
+
+                string? why = new UseHookCommand(Player, h.Over, p, 0UL).Validate(w, Balance);
+                string? ru = why == null ? null
+                    : why.StartsWith("rp.hook_cooldown", StringComparison.Ordinal) ? "Рычаг недавно пускали: снова можно с " + Ru.Date(h.CooldownUntil)
+                    : why.Contains("a favour is not enough", StringComparison.Ordinal) ? "Услуги мало — нужна Узда"
+                    : why.Contains("no war to join", StringComparison.Ordinal) ? "Нет вашей войны, куда его позвать"
+                    : why.Contains("no claim on", StringComparison.Ordinal) ? "На ваши земли он не притязает"
+                    : p == "leave_plot" ? null : RpReasonRu(why);
+                if (p == "leave_plot" && ru == null && !plot)
+                {
+                    ru = "О его замысле против вас вам ничего не известно";
+                }
+
+                o.Obj().Prop("purpose", p).Prop("ok", ru == null).Prop("reasonRu", ru).End();
+            }
+
             o.End();
         }
 
@@ -708,11 +775,22 @@ namespace MK.Play
             }
 
             bool needsThird = kind == SchemeKinds.Undermine;
+            _wizardHeir = HeirOf(Player);
             o.Obj().Prop("scheme", SchemeKinds.All[kind]).Prop("needsThird", needsThird).Key("groups").Arr();
             TargetGroup(o, "court", "При дворе", court, kind, third);
             TargetGroup(o, "vassal", "Вассалы", vassals, kind, third);
             TargetGroup(o, "ruler", "Правители", rulers, kind, third);
             o.End().End();
+        }
+
+        private CharacterId _wizardHeir = CharacterId.None;
+
+        /// <summary>Who he is to us, and how he is disposed: the line under the name in the lists of the wizard.</summary>
+        private void WriteWho(JsonOut o, CharacterId c)
+        {
+            string who = WhoRu(c, _wizardHeir, out bool near);
+            int op = RoleplayOpinion.Total(World, c, Player);
+            o.Prop("roleRu", who).Prop("near", near).Prop("op", op).Prop("opZone", ZoneUi(op)).Prop("opZoneRu", ZoneUiRu(op));
         }
 
         private void TargetGroup(JsonOut o, string key, string ru, List<CharacterId> people, int kind, CharacterId third)
@@ -733,6 +811,7 @@ namespace MK.Play
                 string? why = SchemeWhy(kind, id, third, options);
                 o.Obj().Prop("id", H(id.Packed)).Prop("nameRu", Name(id)).Prop("rankRu", RankRu(id)).Prop("age", LifeRules.Age(w.Characters.Get(id), w.Date))
                     .Prop("chancePct", chance).Prop("riskPct", (int)s.Risk);
+                WriteWho(o, id);
                 if (s.Months > 0)
                 {
                     o.Prop("months", (int)s.Months);
@@ -753,7 +832,9 @@ namespace MK.Play
                     o.Arr();
                     foreach (CharacterId t in options)
                     {
-                        o.Obj().Prop("id", H(t.Packed)).Prop("nameRu", Name(t)).Prop("rankRu", RankRu(t)).End();
+                        o.Obj().Prop("id", H(t.Packed)).Prop("nameRu", Name(t)).Prop("rankRu", RankRu(t));
+                        WriteWho(o, t);
+                        o.End();
                     }
 
                     o.End();

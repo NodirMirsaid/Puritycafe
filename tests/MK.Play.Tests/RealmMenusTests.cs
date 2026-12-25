@@ -473,4 +473,115 @@ public class RealmMenusTests
         Run(s, 1);
         Assert.True(Q(s, "realm_works").GetProperty("autoBuild").GetProperty("realm").GetBoolean());
     }
+
+    /// <summary>An order shows in the monthly balance the next day, and a cancelled one leaves it at once, on every screen.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(40)]
+    public void MonthlyNet_CountsTheWorksOfToday(int day)
+    {
+        Session s = SessionTests.NewGame();
+        s.World.Rulers.Get(s.Player).Gold = Fx.FromInt(1000);
+        Run(s, day);
+        decimal before = N(Q(s, "treasury"), "monthly");
+        for (int i = 0; i < 2; i++)
+        {
+            JsonElement pick = J(s.Forecast("build_quote", "{" + Order(Options(s).First(o => o.GetProperty("allowed").GetBoolean() && o.GetProperty("line").GetInt32() > 0)) + "}"));
+            Assert.Equal(before, decimal.Parse(pick.GetProperty("netBefore").GetString()!, System.Globalization.CultureInfo.InvariantCulture));
+            decimal after = decimal.Parse(pick.GetProperty("netAfter").GetString()!, System.Globalization.CultureInfo.InvariantCulture);
+            Assert.True(IsNull(pick, "brokeOn"));
+            Assert.Contains("queued", s.Submit("{\"kind\":\"start_construction\"," + Order(pick) + "}"));
+            Run(s, 1);
+            Assert.InRange(N(Q(s, "treasury"), "monthly") - after, -0.02m, 0.02m);
+            CheckInvariants(s, null);
+            before = N(Q(s, "treasury"), "monthly");
+        }
+
+        JsonElement p = Q(s, "realm_works").GetProperty("projects")[0];
+        s.Submit("{\"kind\":\"cancel_construction\"," + Order(p) + "}");
+        Run(s, 1);
+        Assert.InRange(N(Q(s, "treasury"), "monthly") - before - N(p, "monthly"), -0.02m, 0.02m);
+        Run(s, 31);
+        CheckInvariants(s, false);
+    }
+
+    /// <summary>The day the quote names is the day the works stop for want of gold.</summary>
+    [Fact]
+    public void BuildQuote_NamesTheDayTheMoneyEnds()
+    {
+        Session s = SessionTests.NewGame();
+        s.World.Rulers.Get(s.Player).Gold = Fx.FromInt(1000);
+        for (int i = 0; i < 2; i++)
+        {
+            s.Submit("{\"kind\":\"start_construction\"," + Order(Options(s).Where(o => o.GetProperty("allowed").GetBoolean()).MaxBy(o => o.GetProperty("price").GetInt32())) + "}");
+            Run(s, 1);
+        }
+
+        Run(s, 31);
+        JsonElement pick = Options(s).Where(o => o.GetProperty("allowed").GetBoolean()).MaxBy(o => o.GetProperty("price").GetInt32());
+        decimal after = decimal.Parse(J(s.Forecast("build_quote", "{" + Order(pick) + "}")).GetProperty("netAfter").GetString()!, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(after < 0m, "the third work must eat the income: " + after);
+        s.World.Rulers.Get(s.Player).Gold = Fx.FromInt(pick.GetProperty("deposit").GetInt32() + (int)(-after * 2.5m));
+        JsonElement q = J(s.Forecast("build_quote", "{" + Order(pick) + "}"));
+        string stop = q.GetProperty("brokeOn").GetString()!;
+        Assert.False(IsNull(q, "brokeOnRu"));
+        Assert.Contains("queued", s.Submit("{\"kind\":\"start_construction\"," + Order(pick) + "}"));
+        while (!Q(s, "realm_works").GetProperty("projects").EnumerateArray().Any(x => x.GetProperty("stall").GetString() == "gold"))
+        {
+            Run(s, 1);
+            Assert.True(string.CompareOrdinal(J(s.State()).GetProperty("date").GetString(), stop) <= 0, "no stop by " + stop);
+        }
+
+        Assert.Equal(stop[..7], J(s.State()).GetProperty("date").GetString()![..7]);
+    }
+
+    /// <summary>The confirmation of a grant tells the domain, the income and the balance as they will be, for every land and man on offer.</summary>
+    [Fact]
+    public void Grant_ForecastComesTrue_AndTheCapitalIsWarnedOf()
+    {
+        Session probe = SessionTests.NewGame();
+        JsonElement grants = Q(probe, "domain").GetProperty("grants");
+        int checkedOnes = 0;
+        foreach (JsonElement g in grants.EnumerateArray())
+        {
+            foreach (JsonElement to in g.GetProperty("to").EnumerateArray().Take(2))
+            {
+                Session s = SessionTests.NewGame();
+                Run(s, 31);
+                string title = g.GetProperty("title").GetString()!;
+                ulong hash = s.World.ComputeHash();
+                JsonElement f = J(s.Forecast("grant_quote", "{\"title\":\"" + title + "\",\"to\":\"" + to.GetProperty("id").GetString() + "\"}"));
+                Assert.Equal(hash, s.World.ComputeHash());
+                Keys(f, "ok reasonRu title titleRu to toRu capital used usedAfter max domainDelta taxDelta netDelta warnRu rows");
+                Assert.True(f.GetProperty("ok").GetBoolean());
+                Assert.Equal(g.GetProperty("capital").GetBoolean(), !IsNull(f, "warnRu"));
+                JsonElement before = Q(s, "treasury");
+                Assert.Contains("queued", s.Submit("{\"kind\":\"grant_title\",\"title\":\"" + title + "\",\"recipient\":\"" + to.GetProperty("id").GetString() + "\"}"));
+                Run(s, 1);
+                JsonElement after = Q(s, "treasury");
+                Assert.Equal(f.GetProperty("usedAfter").GetInt32(), after.GetProperty("domainCounties").GetInt32());
+                Assert.InRange(LineOf(after, "domain") - LineOf(before, "domain") - N(f, "domainDelta"), -0.05m, 0.05m);
+                Assert.InRange(LineOf(after, "vassals") + LineOf(after, "abstract") - LineOf(before, "vassals") - LineOf(before, "abstract") - N(f, "taxDelta"), -0.05m, 0.05m);
+                Assert.InRange(N(after, "monthly") - N(before, "monthly") - N(f, "netDelta"), -0.1m, 0.1m);
+                checkedOnes++;
+            }
+        }
+
+        Assert.True(checkedOnes >= 4);
+        Assert.True(J(probe.Forecast("grant_quote", "{}")).TryGetProperty("error", out _));
+    }
+
+    /// <summary>The witan says what a task gives before the order, in the words the seat shows after it.</summary>
+    [Fact]
+    public void Council_TaskEffectIsKnownBeforeTheOrder()
+    {
+        Session s = SessionTests.NewGame();
+        JsonElement c = Q(s, "council");
+        JsonElement e = c.GetProperty("taskEffects").EnumerateArray().First(x => x.GetProperty("task").GetString() == "Taxes");
+        Assert.Contains("queued", s.Submit("{\"kind\":\"set_council_task\",\"seat\":\"Treasurer\",\"task\":\"Taxes\"}"));
+        Run(s, 1);
+        JsonElement seat = Q(s, "council").GetProperty("seats").EnumerateArray().Single(x => x.GetProperty("seat").GetString() == "treasurer");
+        Assert.Equal(e.GetProperty("effectRu").GetString(), seat.GetProperty("effectRu").GetString());
+        Assert.All(c.GetProperty("taskEffects").EnumerateArray(), x => Assert.DoesNotMatch("[A-Za-z]", x.GetProperty("effectRu").GetString()!));
+    }
 }

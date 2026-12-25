@@ -221,6 +221,42 @@ namespace MK.Sim.Roleplay
             return d.Id == "task" ? (ushort)(d.Kind * 4 + Math.Max(0, Math.Min(2, arg)) + 1000 - 1000) : (ushort)d.Kind;
         }
 
+        /// <summary>The day the action is free again after <c>rp.cooldown</c> (a pure read for the view: the same row <see cref="Check"/> asks).</summary>
+        public static GameDate FreeOn(World w, CharacterId author, InteractionDef d, CharacterId target, int arg)
+        {
+            CharacterId t = d.Self || d.Id == "feast" || d.Id == "coping" ? author : target;
+            return w.Roleplay.CooldownUntil(author, d.SelfCooldown ? CharacterId.None : t, CooldownWhat(d, w, arg));
+        }
+
+        /// <summary>
+        /// The opinion of <paramref name="target"/> about <paramref name="author"/> after a gift of <paramref name="gold"/>: the memory
+        /// <see cref="Outcome"/> leaves, weighed as <see cref="Rp.AddMemory"/> and <see cref="Rp.MemorySum"/> weigh it. A pure read.
+        /// </summary>
+        public static int OpinionAfterGift(World w, CharacterId author, CharacterId target, int gold)
+        {
+            int now = RoleplayOpinion.Total(w, target, author);
+            PersonalityRow? p = Rp.Living(w, target) ? w.Roleplay.PersonalityOf(target) : null;
+            if (p == null || p.Detail != RpDetail.Full)
+            {
+                // Only people of full detail keep memories.
+                return now;
+            }
+
+            int v = MemoryKinds.All[MemoryKinds.K(GiftMemory(w, target, gold))].Valence;
+            v = RpMath.Clamp(v + (v > 0 && Rp.Depth(w, target, "tr.miserly") > 0 ? 1 : 0), -3, 3);
+            List<MemoryRow> all = w.Roleplay.Memories;
+            int sum = 0;
+            for (int i = w.Roleplay.FirstMemoryOf(target, author); i < all.Count && all[i].Holder == target && all[i].Subject == author; i++)
+            {
+                sum += Rp.MemoryValue(w, all[i], w.Date);
+            }
+
+            return RpMath.Clamp(now - RpMath.Clamp(sum, -60, 60) + RpMath.Clamp(sum + (v * 8), -60, 60), -100, 100);
+        }
+
+        private static string GiftMemory(World w, CharacterId target, int gold)
+            => gold == 10 && Rp.HasTrait(w, target, "tr.haughty") ? "gift_scorned" : gold >= 50 ? "rich_gift" : "gift";
+
         /// <summary>Why the action cannot be sent (rejection code), or null.</summary>
         public static string? Check(World w, CharacterId author, InteractionDef? d, CharacterId target, int arg)
         {
@@ -660,15 +696,7 @@ namespace MK.Sim.Roleplay
                         w.Rulers.Get(t).Gold += Fx.FromInt(g);
                     }
 
-                    if (g == 10 && Rp.HasTrait(w, t, "tr.haughty"))
-                    {
-                        Mem(w, t, a, "gift_scorned");
-                    }
-                    else
-                    {
-                        Mem(w, t, a, g >= 50 ? "rich_gift" : "gift");
-                    }
-
+                    Mem(w, t, a, GiftMemory(w, t, g));
                     break;
                 }
 

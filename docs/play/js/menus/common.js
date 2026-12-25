@@ -7,11 +7,14 @@ import { zoneOf } from '../rp/core.js';
 const HINT_KEY = 'mk.hints';
 export const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); } catch (e) { /* приватный режим */ } };
 
-// ── Числа и слова (§1.7): золото — один знак после запятой, проценты — целые ──
-const fmt1 = (n) => Math.abs(Number(n)).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// ── Числа и слова (§1.7): золото — один знак после запятой, меньше одного золотого — два; проценты — целые ──
+const digits = (n) => (Math.abs(Number(n)) < 0.995 && Math.abs(Number(n)) >= 0.005 ? 2 : 1);
+const fmt1 = (n, d = digits(n)) => Math.abs(Number(n)).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
 const isNum = (n) => n != null && n !== '' && Number.isFinite(Number(n));
-export const gold = (n) => (isNum(n) ? (Number(n) < -0.049 ? '−' : '') + fmt1(n) : '—');
-export const goldS = (n) => (isNum(n) ? (Number(n) > 0.049 ? '+' : Number(n) < -0.049 ? '−' : '') + fmt1(n) : '—');
+export const gold = (n, d) => (isNum(n) ? (Number(n) <= -0.005 ? '−' : '') + fmt1(n, d) : '—');
+export const goldS = (n) => (isNum(n) ? (Number(n) >= 0.005 ? '+' : Number(n) <= -0.005 ? '−' : '') + fmt1(n) : '—');
+/** Сумма и доля от неё — с одной точностью: «1,73 → 0,35», иначе проценты рядом с ними не сходятся. */
+export const goldPair = (a, b) => { const d = Math.max(digits(a), digits(b)); return [gold(a, d), gold(b, d)]; };
 export const pct = (n) => (isNum(n) ? Math.round(Number(n)) + ' %' : '—');
 export const plural = (n, one, few, many) => { const a = Math.abs(Math.round(n)) % 100, b = a % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many; };
 /** «2 графства», «5 графств» */
@@ -128,6 +131,11 @@ const LIVE = new Map(); // вкладка → последний ответ { co
  */
 export function registerBadge({ belt, tab, query = null, args = {}, live = null, on = () => true }) { BADGES.push({ belt, tab, query, args, live, on }); }
 const seenMap = () => S.ui.seen || {};
+// «fresh» — номера новостей, которые надо увидеть, но решать нечего (раскрытый замысел): новая считается, пока вкладку не открыли
+const seenIds = (tab) => ((S.ui.seenIds || {})[tab]) || [];
+const unseen = (tab, b) => (b.fresh || []).filter((id) => !seenIds(tab).includes(id)).length;
+/** Новая партия или загрузка: «уже видел» относится к прежней партии, как и ответы хоста. */
+export function resetBadges() { LIVE.clear(); mem.clear(); people.clear(); S.cache = {}; pulse = ''; S.ui.seen = {}; S.ui.seenIds = {}; saveUi(); }
 /** Запомнить значок из свежего ответа запроса; dot погас — следующая возможность снова зажжёт точку. */
 export function noteBadge(tab, badge) {
   const b = badge || { count: 0, dot: false };
@@ -137,12 +145,17 @@ export function noteBadge(tab, badge) {
 /** Вкладку открыли: запомнить её, взять значок из свежего ответа и погасить точку. */
 export function visit(belt, tab, badge) { rememberTab(belt, tab); if (badge) { noteBadge(tab, badge); markSeen(tab); } paintBelt(belt); }
 /** Точка «есть возможность» гаснет до новой возможности. */
-export function markSeen(tab) { if (seenMap()[tab] || !(LIVE.get(tab) || {}).dot) return; S.ui.seen = { ...seenMap(), [tab]: 1 }; saveUi(); }
+export function markSeen(tab) {
+  const b = LIVE.get(tab) || {};
+  if (unseen(tab, b)) { S.ui.seenIds = { ...(S.ui.seenIds || {}), [tab]: b.fresh.slice() }; saveUi(); }
+  if (seenMap()[tab] || !b.dot) return;
+  S.ui.seen = { ...seenMap(), [tab]: 1 }; saveUi();
+}
 /** { count, dot } вкладки с учётом «уже видел». */
 export function tabBadge(tab) {
   const b = LIVE.get(tab) || { count: 0, dot: false }, reg = BADGES.find((x) => x.tab === tab);
   const n = reg && reg.live && S.st ? reg.live(S.st) : null;
-  return { count: n != null ? n : b.count || 0, dot: !!b.dot && !seenMap()[tab] };
+  return { count: n != null ? n : (b.count || 0) + unseen(tab, b), dot: !!b.dot && !seenMap()[tab] };
 }
 export const badgeHtml = (b) => (b && b.count ? `<span class="mbadge" aria-label="ждут решения: ${esc(b.count)}">${esc(b.count)}</span>` : b && b.dot ? '<span class="mbadge mbadge--dot" role="img" aria-label="есть новая возможность"></span>' : '');
 /** Значок кнопки пояса: сумма чисел вкладок, а без чисел — точка. */

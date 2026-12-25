@@ -18,14 +18,18 @@ const TOUR = [
   { t: null, h: 'Готово', p: () => 'Начните с «Первых шагов» — список внизу слева. Каждое дело — пара касаний.' },
 ];
 const STEPS = [
-  ['build', 'Постройте что-нибудь', 'Нажмите «Сделать» в Совете — он предложит выгодную стройку'],
+  ['build', 'Постройте что-нибудь', 'Нажмите «Сделать» в Совете внизу экрана — он предложит выгодную стройку'],
   ['time', 'Пустите время ▶', 'Кнопка внизу справа. Пауза — та же кнопка'],
   ['foe', 'Найдите врага', 'Коснитесь Ивара в ленте войск сверху'],
   ['realm', 'Загляните в Державу', 'Кнопка «Держава» внизу'],
   ['year', 'Доживите до весны 868 года', 'Просто играйте: время само дойдёт'],
 ];
 
+/** «Первые шаги» ещё не пройдены и не скрыты: «Совет» на карте открыт и в войну (см. war/index.js). */
+export const learning = () => !st().stepsDone;
+
 let box = null, i = 0, wasRunning = false;
+const spot = (s) => { const el = s.t ? document.querySelector(s.t) : null; return el && !el.hidden && el.getBoundingClientRect().width ? el : null; };
 export function maybeTutorial() { if (!robot() && !st().tour) startTour(); else if (!robot() && !st().stepsDone) showSteps(); }
 export function startTour() {
   wasRunning = !!S.running; if (S.running && S.setRunning) S.setRunning(false);
@@ -38,19 +42,20 @@ function end(skip) {
   wasRunning = false;
   if (!st().stepsDone) showSteps();
 }
-function draw() {
+function draw(dir = 1) {
   if (!box) {
     box = document.createElement('div'); box.className = 'tut'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     document.body.append(box);
     box.addEventListener('click', (e) => {
       const b = e.target.closest('[data-tut]'); if (!b) return; e.stopPropagation();
       const k = b.dataset.tut;
-      if (k === 'skip') end(true); else if (k === 'back') { i = Math.max(0, i - 1); draw(); } else { i++; if (i >= TOUR.length) end(false); else draw(); }
+      if (k === 'skip') end(true); else if (k === 'back') { i = Math.max(0, i - 1); draw(-1); } else { i++; if (i >= TOUR.length) end(false); else draw(); }
     });
   }
-  let s = TOUR[i];
-  let el = s.t ? document.querySelector(s.t) : null;
-  while (s.t && (!el || el.hidden || !el.getBoundingClientRect().width) && i < TOUR.length - 1) { i++; s = TOUR[i]; el = s.t ? document.querySelector(s.t) : null; }
+  // шаг о том, чего сейчас нет на экране, пропускаем — и не считаем; «Назад» его тоже перескакивает
+  const shown = TOUR.filter((x) => !x.t || spot(x));
+  while (!shown.includes(TOUR[i])) i += dir;
+  const s = TOUR[i], el = spot(s), at = shown.indexOf(s), last = shown.length - 1;
   const name = (S.st && S.st.hud && S.st.hud.name) || 'Этельред';
   let hole = '', pos = 'mid';
   if (el && s.t) {
@@ -62,10 +67,10 @@ function draw() {
   }
   const first = i === 0;
   box.innerHTML = `${hole || '<div class="tut__dim"></div>'}<article class="tut__card tut__card--${pos} mk-vellum">
-    <div class="tut__kicker">${first ? 'Первый раз?' : 'Шаг ' + i + ' из ' + (TOUR.length - 1)}</div>
+    <div class="tut__kicker">${first ? 'Первый раз?' : 'Шаг ' + at + ' из ' + last}</div>
     <h2 class="tut__h">${esc(s.h)}</h2><p class="tut__p">${esc(s.p(name))}</p>
     <div class="tut__acts">${first ? '<button class="mk-btn mk-btn--primary mk-btn--block" data-tut="next">Покажите, как играть</button><button class="mk-btn mk-btn--tertiary mk-btn--block" data-tut="skip">Я разберусь сам</button>'
-      : `<button class="mk-btn mk-btn--secondary" data-tut="back">Назад</button><button class="mk-btn mk-btn--primary" data-tut="next">${i === TOUR.length - 1 ? 'Начать играть' : 'Дальше'}</button><button class="mk-btn mk-btn--tertiary" data-tut="skip">Пропустить</button>`}</div></article>`;
+      : `<button class="mk-btn mk-btn--secondary" data-tut="back">Назад</button><button class="mk-btn mk-btn--primary" data-tut="next">${at === last ? 'Начать играть' : 'Дальше'}</button><button class="mk-btn mk-btn--tertiary" data-tut="skip">Пропустить</button>`}</div></article>`;
 }
 
 // ── «Первые шаги»: список с галочками, сам замечает сделанное ─────────────────────────────────────────
@@ -97,7 +102,7 @@ function check() {
 function renderSteps() {
   if (!panel) return;
   const d = done(), n = STEPS.filter((x) => d[x[0]]).length;
-  if (n === STEPS.length) { put({ stepsDone: 1 }); close(); toast('Вы освоились! Дальше подскажет Совет внизу экрана.', 'good'); return; }
+  if (n === STEPS.length) { put({ stepsDone: 1 }); close(); toast('Вы освоились! Дальше подскажет «Совет»: на войне его открывает кнопка «Совет» в ленте войск.', 'good'); return; }
   panel.innerHTML = `<button class="tutsteps__head" aria-expanded="${panel.classList.contains('is-open')}"><b>Первые шаги</b> <span>${n} из ${STEPS.length}</span></button>
     <ol class="tutsteps__list">${STEPS.map(([k, t, h]) => `<li class="${d[k] ? 'is-done' : ''}"><b>${d[k] ? '✓ ' : ''}${esc(t)}</b><small>${esc(h)}</small></li>`).join('')}</ol>
     <button class="tutsteps__x mk-btn mk-btn--tertiary" data-tut-x>Скрыть список</button>`;

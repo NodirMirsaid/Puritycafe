@@ -121,7 +121,7 @@ namespace MK.Play
             {
                 foreach ((int Trait, int Depth, RpBasis Basis, string? NoteRu) x in pdef.Traits)
                 {
-                    if (x.Trait == t && !string.IsNullOrEmpty(x.NoteRu))
+                    if (x.Trait == t && !string.IsNullOrEmpty(x.NoteRu) && !EventAhead(pdef))
                     {
                         note = x.NoteRu;
                     }
@@ -360,8 +360,9 @@ namespace MK.Play
             }
 
             PersonalityDef? def = w.RpContent.Find(r.ContentKey);
-            o.Prop("interpretationRu", def != null && def.InterpretationRu.Length > 0 ? def.InterpretationRu : def == null ? "Человек этой партии: нрав выпал при рождении, в источниках его нет" : "Нравы — интерпретация составителей");
-            o.Prop("traitBasisRu", def != null && def.BasisRu.Length > 0 ? def.BasisRu : null);
+            bool ahead = EventAhead(def);
+            o.Prop("interpretationRu", ahead ? "Нравы — интерпретация составителей" : def != null && def.InterpretationRu.Length > 0 ? def.InterpretationRu : def == null ? "Человек этой партии: нрав выпал при рождении, в источниках его нет" : "Нравы — интерпретация составителей");
+            o.Prop("traitBasisRu", !ahead && def != null && def.BasisRu.Length > 0 ? def.BasisRu : null);
             o.Prop("generated", def == null && Loaded.ContentId(c).Length == 0);
             if (def == null && Loaded.ContentId(c).Length == 0)
             {
@@ -371,6 +372,11 @@ namespace MK.Play
             Debug(o, c, 0, 0);
             o.End();
         }
+
+        // People whose note tells of one deed of a known year: before it the note would foretell what this game may never see.
+        private static readonly Dictionary<string, int> DeedYear = new Dictionary<string, int>(StringComparer.Ordinal) { ["ch.wulfhere_wil"] = 878 };
+
+        private bool EventAhead(PersonalityDef? def) => def != null && DeedYear.TryGetValue(def.CharacterId, out int year) && World.Date.Year < year;
 
         private bool IsHistoricalVow(CharacterId c, VowDef v)
         {
@@ -564,9 +570,10 @@ namespace MK.Play
 
             InteractionDef? d = Interactions.Find(args.Str("action") ?? string.Empty);
             InteractionForecast f = Interactions.Forecast(w, Player, d, Pid(args.Str("target")), args.Int("arg", 0), Pid(args.Str("hook")));
-            o.Obj().Prop("action", args.Str("action")).Prop("verdict", VerdictUi(f.Verdict)).Prop("verdictRu", f.Blocked != null ? RpReasonRu(f.Blocked) : VerdictRu(VerdictUi(f.Verdict)))
+            string? blockedRu = f.Blocked == null ? null : InteractionWhyRu(f.Blocked, d, Pid(args.Str("target")), args.Int("arg", 0));
+            o.Obj().Prop("action", args.Str("action")).Prop("verdict", VerdictUi(f.Verdict)).Prop("verdictRu", blockedRu ?? VerdictRu(VerdictUi(f.Verdict)))
                 .Prop("score", f.Score).Prop("chancePct", f.ChancePermille / 10)
-                .Prop("gold", f.Gold).Prop("prestige", f.Prestige).Prop("blocked", f.Blocked).Prop("blockedRu", f.Blocked == null ? null : RpReasonRu(f.Blocked));
+                .Prop("gold", f.Gold).Prop("prestige", f.Prestige).Prop("blocked", f.Blocked).Prop("blockedRu", blockedRu);
             o.Key("cost").Obj();
             if (f.Gold > 0)
             {
@@ -606,8 +613,59 @@ namespace MK.Play
 
             o.End();
             o.Prop("onSuccessRu", f.OnSuccessRu).Prop("onFailRu", f.OnFailRu);
+            if (d != null && d.Id == "gift")
+            {
+                GiftSums(o, d, Pid(args.Str("target")));
+            }
+
             Debug(o, Player, f.Cost.Stress, f.Cost.Integrity);
             o.End();
+        }
+
+        private static readonly int[] Gifts = { 10, 25, 50, 100 };
+
+        /// <summary>
+        /// The sums of a gift with what each one brings: <c>opinion</c> {now, allianceNeed} and <c>sums</c> [{gold, ok, reasonRu, after}].
+        /// <c>allianceNeed</c> is null for a man no alliance is offered to (not a sovereign, or an ally already).
+        /// </summary>
+        private void GiftSums(JsonOut o, InteractionDef d, CharacterId target)
+        {
+            World w = World;
+            bool known = Rp.Living(w, target);
+            o.Key("opinion").Obj().Prop("now", known ? RoleplayOpinion.Total(w, target, Player) : 0);
+            bool sovereign = known && Rules != null && w.Indexes.TitlesOf(w, target).Length > 0 && MK.Sim.War.WarQueries.TopLiege(w, target) == target && !AllianceWith(target, out _, out _);
+            if (sovereign)
+            {
+                o.Prop("allianceNeed", Rules!.Ext.AiAllianceAccept);
+            }
+            else
+            {
+                o.Key("allianceNeed").Null();
+            }
+
+            o.End().Key("sums").Arr();
+            for (int i = 0; i < Gifts.Length; i++)
+            {
+                string? why = Interactions.Check(w, Player, d, target, Gifts[i]);
+                o.Obj().Prop("gold", Gifts[i]).Prop("ok", why == null).Prop("reasonRu", why == null ? null : InteractionWhyRu(why, d, target, Gifts[i]))
+                    .Prop("after", known ? Interactions.OpinionAfterGift(w, Player, target, Gifts[i]) : 0).End();
+            }
+
+            o.End();
+        }
+
+        /// <summary>The refusal with its numbers: until when it is too early, how much gold is short.</summary>
+        private string InteractionWhyRu(string why, InteractionDef? d, CharacterId target, int arg)
+        {
+            World w = World;
+            if (d != null && why.StartsWith("rp.cooldown", StringComparison.Ordinal))
+            {
+                return "Недавно уже было: снова можно с " + Ru.Date(Interactions.FreeOn(w, Player, d, target, arg));
+            }
+
+            return d != null && why.StartsWith("rp.no_gold", StringComparison.Ordinal) && w.Rulers.Contains(Player)
+                ? "Не хватает золота: нужно " + Ru.Int(Interactions.GoldOf(w, d, target, arg)) + ", в казне " + Ru.Int(w.Rulers.Get(Player).Gold.FloorToInt())
+                : RpReasonRu(why);
         }
 
         // ------------------------------------------------------------------ rp.interactions (S19)
@@ -638,7 +696,7 @@ namespace MK.Play
                         any = true;
                     }
 
-                    int arg = d.Id == "gift" ? 25 : d.Id == "coping" ? FirstCoping(me) : 0;
+                    int arg = d.Id == "gift" ? Gifts[0] : d.Id == "coping" ? FirstCoping(me) : 0;
                     string? why = Interactions.Check(w, me, d, target, arg);
                     int gold = Interactions.GoldOf(w, d, target, arg);
                     o.Obj().Prop("action", d.Id).Prop("labelRu", d.LabelRu).Prop("available", why == null)
@@ -646,7 +704,7 @@ namespace MK.Play
                         .Prop("self", d.Self || d.Id == "feast" || d.Id == "coping");
                     if (why != null)
                     {
-                        o.Prop("whyRu", RpReasonRu(why));
+                        o.Prop("whyRu", InteractionWhyRu(why, d, target, arg));
                     }
 
                     if (d.Id == "gift")
@@ -929,15 +987,29 @@ namespace MK.Play
 
                 o.Prop("onSuccessRu", SchemeSuccessRu(s.Kind, tName, Name(s.Third))).Prop("onFailRu", hostile ? SchemeFailRu(s.Kind, tName, Name(s.Third)) : null);
                 o.Key("choices").Arr();
-                o.Obj().Prop("choice", "hasten").Prop("labelRu", "Ускорить").Prop("effRu", "−3 мес., риск +15").End();
+                (int hm, int hr) = After(s, SchemeSystem.Hasten);
+                (int lm, int lr) = After(s, SchemeSystem.LieLow);
+                o.Obj().Prop("choice", "hasten").Prop("labelRu", "Ускорить").Prop("effRu", DecisionRu(hm, hr, hostile)).End();
                 o.Obj().Prop("choice", "wait").Prop("labelRu", "Выждать").Prop("effRu", "всё как есть").End();
-                o.Obj().Prop("choice", "lie_low").Prop("labelRu", "Затаиться").Prop("effRu", "+3 мес., риск −15").End();
+                o.Obj().Prop("choice", "lie_low").Prop("labelRu", "Затаиться").Prop("effRu", DecisionRu(lm, lr, hostile)).End();
                 o.Obj().Prop("choice", "abandon").Prop("labelRu", "Бросить").Prop("effRu", "без последствий").End();
                 o.End().End();
             }
 
             o.End();
         }
+
+        /// <summary>What the sim itself makes of the choice at the midpoint: months and risk against the present ones.</summary>
+        private (int Months, int Risk) After(SchemeRow s, byte choice)
+        {
+            var copy = new SchemeRow { Id = s.Id, Owner = s.Owner, Target = s.Target, Third = s.Third, Kind = s.Kind, Months = s.Months, Elapsed = s.Elapsed, Risk = s.Risk, Midpoint = s.Midpoint };
+            SchemeSystem.Decide(World, copy, choice);
+            return (copy.Months - s.Months, copy.Risk - s.Risk);
+        }
+
+        // A friendly scheme is never discovered (SchemeSystem rolls for hostile ones only): it has no risk to speak of.
+        private static string DecisionRu(int months, int risk, bool hostile)
+            => (months == 0 ? "срок тот же" : Signed(months) + " мес.") + (!hostile ? string.Empty : risk == 0 ? ", риск тот же" : ", риск " + Signed(risk));
 
         private void WriteSchemesAgainst(JsonOut o)
         {
@@ -985,9 +1057,9 @@ namespace MK.Play
         private static string SchemeSuccessRu(int kind, string target, string third) => kind switch
         {
             SchemeKinds.Sway => target + " с каждым месяцем теплее к вам: " + Signed(SchemeSystem.SwayStep) + ", до " + Signed(SchemeSystem.SwayMax),
-            SchemeKinds.Befriend => "Нить «Друг» с " + target + ": расположение и свеча легче",
+            SchemeKinds.Befriend => target + " станет вам другом: расположение " + Signed(FriendOpinion) + ", и ему можно открыться, когда на душе тяжело",
             SchemeKinds.Match => "Сватовство состоится",
-            SchemeKinds.Undermine => third + " поверит худым слухам. О ком слухи: " + target,
+            SchemeKinds.Undermine => "Худым слухам поверят. О ком: " + target + ". Кто поверит: " + third,
             SchemeKinds.FindSecret => "Одна из тайн " + target + " — ваша (если она есть)",
             SchemeKinds.Conspiracy => "Сговор созреет",
             _ => target + " не переживёт замысла",
@@ -1077,7 +1149,9 @@ namespace MK.Play
                 {
                     o.Obj();
                     PersonProp(o, "over", h.Over);
-                    o.Prop("strong", h.Strong).Prop("labelRu", h.Strong ? "Узда" : "Услуга").Prop("cooldownRu", h.CooldownUntil > w.Date ? "до " + h.CooldownUntil.Year : null).End();
+                    o.Prop("strong", h.Strong).Prop("labelRu", h.Strong ? "Узда" : "Услуга").Prop("cooldownRu", h.CooldownUntil > w.Date ? "до " + h.CooldownUntil.Year : null);
+                    HookPurposes(o, h);
+                    o.End();
                 }
             }
 
@@ -1256,7 +1330,7 @@ namespace MK.Play
 
             o.End();
             PersonalityDef? def = w.RpContent.Find(KeyOf(me));
-            o.Prop("interpretationRu", def?.InterpretationRu ?? "Нравы человека этой партии — их сложила игра, а не летопись");
+            o.Prop("interpretationRu", EventAhead(def) ? "Нравы — интерпретация составителей" : def?.InterpretationRu ?? "Нравы человека этой партии — их сложила игра, а не летопись");
             o.Key("predecessor");
             if (!pre.IsNone && w.Characters.Contains(pre))
             {

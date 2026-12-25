@@ -11,8 +11,8 @@ import { initMusic } from './music.js';
 import { initWar, warState, afterState, onMapTap, dragHooks, WAR_ACT, selectArmy, clearSel, W as WAR } from './war/index.js';
 import { startHints } from './war/onboard.js';
 import { maybeTutorial, startTour } from './tutorial.js';
-import { MENU_ACT, menuBadges } from './menus/common.js';
-import { REALM_ACT, landBlock, weakestCounty } from './menus/realm.js';
+import { MENU_ACT, menuBadges, resetBadges } from './menus/common.js';
+import { REALM_ACT, landBlock, weakestCounty, newcomer } from './menus/realm.js';
 import { SAVES_ACT, anySaves, migrateSaves, openSaves, closeSaves } from './saves.js';
 import { COURT_ACT, courtHooks, openCourt } from './menus/court.js';
 
@@ -80,6 +80,7 @@ async function main() {
     migrateSaves();
     $('#btn-continue').hidden = !localStorage.getItem(SAVE_KEY);
     $('#btn-load').hidden = !anySaves();
+    if (!localStorage.getItem(SAVE_KEY) && !anySaves()) newcomer();
     let auto = false;
     try { auto = sessionStorage.getItem('mk.play.autostart') === '1'; sessionStorage.removeItem('mk.play.autostart'); } catch (e) { /* */ }
     if (auto) await startNew();
@@ -145,6 +146,7 @@ async function setup(r, fresh) {
   if (S.sheet) closeSheet();
   S.wasRunning = false; S.resumeAfter = false; S.fork = null; S.callPlay = false;
   S.ruler = null; S.rulerId = null;
+  resetBadges(); // «уже видел» прежней партии новой не касается
   closeSaves({ resume: false });
   $('#start').hidden = true;
   $('#game').hidden = false;
@@ -650,18 +652,29 @@ async function autoResolve(e) {
 export async function openSheet(kind, target, tab, prefill) {
   const to = SHEET_ALIAS[kind + '/' + (tab || target || '')];
   if (to) { [kind, tab] = to; target = ''; prefill = prefill || to[2]; }
+  const from = S.sheet;
   S.sheet = { kind, target: target || '', tab: tab || null, prefill: prefill || null };
-  if (S.map) {
-    S.map.select(kind === 'county' || kind === 'siege' ? target : null);
-    S.map.selArmy = kind === 'army' ? target : null;
+  // лист графства или поселения, открытый из другого листа, помнит дорогу назад
+  if (from && ['county', 'holding'].includes(kind) && from.kind !== kind && ['realm', 'court', 'county'].includes(from.kind)) {
+    const on = document.querySelector('#sheet-tabs .tab.is-on');
+    S.sheet.back = { cur: from, top: $('#sheet-body').scrollTop, ru: from.kind === 'county' || !on ? $('#sheet-title').textContent : (on.firstChild && on.firstChild.nodeType === 3 ? on.firstChild.textContent : on.innerText.replace(/\s*\d+$/, '')) };
   }
-  document.querySelectorAll('.belt .mk-belt__btn').forEach((b) => b.classList.toggle('is-on', b.dataset.sheet === kind));
-  await refreshSheet(true);
+  await showSheet(0);
   // «Сначала осмотритесь: откройте графство» (A-01) исполнен, как только своё графство открыто: дальше Совет зовёт строить
   if (kind === 'county' && S.adviceTop === 'A-01' && S.st && (S.st.map.counties.find((c) => c.id === target) || {}).mine) {
     try { await S.host.query('advice_done', { id: 'A-01' }); } catch (e) { /* совет — подсказка */ }
     await refreshAdvice(true);
   }
+}
+
+async function showSheet(top) {
+  const { kind, target } = S.sheet;
+  if (S.map) {
+    S.map.select(kind === 'county' || kind === 'siege' ? target : null);
+    S.map.selArmy = kind === 'army' ? target : null;
+  }
+  document.querySelectorAll('.belt .mk-belt__btn').forEach((b) => b.classList.toggle('is-on', b.dataset.sheet === kind));
+  await refreshSheet(true, top);
 }
 
 export function closeSheet() {
@@ -673,7 +686,7 @@ export function closeSheet() {
   syncOverlay();
 }
 
-export async function refreshSheet(reset) {
+export async function refreshSheet(reset, at = 0) {
   if (!S.sheet) return;
   S.sheetAt = performance.now();
   const cur = S.sheet;
@@ -688,7 +701,7 @@ export async function refreshSheet(reset) {
   if (S.sheet !== cur) return;
   if (r.tab) cur.tab = r.tab;
   const body = $('#sheet-body');
-  const top = reset ? 0 : body.scrollTop;
+  const top = reset ? at : body.scrollTop;
   // выпадающий список или поле (ползунок громкости) в руках у игрока — не пересоздаём лист под пальцем
   const focused = document.activeElement && body.contains(document.activeElement) && (document.activeElement.tagName === 'SELECT' || document.activeElement.tagName === 'INPUT');
   if (focused && !reset) return;
@@ -696,15 +709,16 @@ export async function refreshSheet(reset) {
   if (r.subHtml) $('#sheet-sub').innerHTML = r.subHtml; else $('#sheet-sub').textContent = r.sub || '';
   $('#sheet-face').innerHTML = r.face || '';
   const banner = $('#sheet-banner');
-  banner.innerHTML = r.banner || ''; banner.hidden = !r.banner;
+  const back = cur.back ? `<button type="button" class="msback" data-act="sheet-back"><i aria-hidden="true">‹</i><span>${esc(cur.back.ru)}</span></button>` : '';
+  banner.innerHTML = back + (r.banner || ''); banner.hidden = !banner.innerHTML;
   const tabs = $('#sheet-tabs');
   tabs.hidden = !r.tabs && !r.tabsHtml;
   tabs.classList.toggle('court-tabs', !!r.tabsHtml);
   tabs.innerHTML = r.tabsHtml || (r.tabs || []).map(([id, label, badge]) => `<button class="tab${id === cur.tab ? ' is-on' : ''}" data-act="tab" data-tab="${esc(id)}">${esc(label)}${badge || ''}</button>`).join('');
   if (typeof r.body === 'string') body.innerHTML = r.body; else { body.innerHTML = ''; body.append(r.body); }
-  body.scrollTop = top;
   $('#sheet').dataset.kind = kind;
   $('#sheet').hidden = false;
+  body.scrollTop = top; // после показа: у скрытого листа прокрутка не меняется, и он открывался бы там, где закрыли прежний
   $('#scrim').hidden = false;
   cur.noRefresh = !!r.noRefresh;
   if (r.after) r.after(body);
@@ -878,7 +892,11 @@ export const ACT = {
   async respond(d) { closeWindow(); await submit({ kind: 'respond_peace', from: d.from, war: d.war, accept: d.accept === '1' }, d.accept === '1' ? 'Мир принят' : 'Отказ отправлен'); },
   async danegeld(d) { if (d.close) closeWindow(); await submit({ kind: 'pay_danegeld', raider: d.raider }, 'Откуп уплачен: войско уходит'); refreshSheet(); },
   async tax(d) { await submit({ kind: 'set_tax_level', level: d.level }, 'Уговор изменён'); refreshSheet(); },
-  async grant(d) { if (await submit({ kind: 'grant_title', title: d.title, recipient: d.to }, 'Графство пожаловано — цвет на карте сменится')) refreshSheet(); },
+  async grant(d) { await openWindow({ kind: 'confirm_grant', title: d.title, to: d.to }); }, // приказ отдаёт grant-go (menus/realm.js) — после прогноза
+  /** «+ строить» в листе поселения: ведёт к списку ниже. */
+  'hold-build'() { const el = $('#hold-build'); if (!el) return; el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.remove('is-focus'); void el.offsetWidth; el.classList.add('is-focus'); },
+  /** «‹ Стройки»: назад к листу, из которого открыли этот, — та же вкладка, раскрытое и место прокрутки. */
+  async 'sheet-back'() { const b = S.sheet && S.sheet.back; if (!b) return; S.sheet = b.cur; await showSheet(b.top); },
   async build(d) { await openWindow({ kind: 'confirm_build', holding: d.holding, line: Number(d.line) }); },
   async found(d) { await openWindow({ kind: 'confirm_found', site: Number(d.site), county: d.county, place: d.place, type: d.type, name: d.name }); },
   async 'build-go'(d) {
@@ -888,7 +906,7 @@ export const ACT = {
     await refreshSheet();
   },
   async 'found-go'(d) {
-    await submit({ kind: 'found_holding', county: d.county, place: d.place, type: d.type }, 'Закладка нового владения: ' + (d.name || '') + '. Деньги уплачены, работы — с 1-го числа.',
+    await submit({ kind: 'found_holding', county: d.county, place: d.place, type: d.type }, 'Закладка нового поселения: ' + (d.name || '') + '. Деньги уплачены, работы — с 1-го числа.',
       { needsTime: 'Время стоит: пока часы не идут, работы не движутся.' });
     closeWindow();
     await refreshSheet();

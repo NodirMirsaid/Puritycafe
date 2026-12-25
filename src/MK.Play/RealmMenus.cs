@@ -115,9 +115,53 @@ namespace MK.Play
             return list;
         }
 
-        /// <summary>The monthly balance without one-off gold: the number of the HUD, the Treasury and «Стройки».</summary>
+        /// <summary>
+        /// The balance of the coming month without one-off gold: the number of the HUD, the Treasury and «Стройки». The book knows the
+        /// works of its own day only, so the payments are counted from the works of today: an order shows at once, a finished or
+        /// cancelled work costs nothing.
+        /// </summary>
         private Fx MonthlyNet(EconomySystem books, Fx fallback)
-            => books.TryGetLedger(Player, out RealmLedger l) ? l.NetWithWar - l.War.Construction : fallback;
+        {
+            if (!books.TryGetLedger(Player, out RealmLedger l))
+            {
+                return fallback;
+            }
+
+            Fx works = Fx.Zero;
+            foreach (BuildProject p in World.Works.Projects)
+            {
+                works += Construction.PayerOf(World, p) == Player && !IsHindered(p.Stall) ? p.Monthly : Fx.Zero;
+            }
+
+            return l.NetWithWar - l.War.Construction + l.ConstructionSpend - works;
+        }
+
+        /// <summary>Adds to a quote what the monthly payment does to the balance and when the treasury would be empty.</summary>
+        private BuildQuoteView WithIncome(BuildQuoteView q)
+        {
+            World w = World;
+            if (q.Months <= 0 || !w.Rulers.Contains(Player) || !Fx.TryParse(q.Monthly, out Fx monthly))
+            {
+                return q;
+            }
+
+            RulerRow r = w.Rulers.Get(Player);
+            Fx before = MonthlyNet(Books(out _), r.LastBalance);
+            Fx after = before - monthly;
+            q.NetBefore = before.ToString(2);
+            q.NetAfter = after.ToString(2);
+            Fx left = r.Gold - Fx.FromInt(q.Deposit);
+            if (after < Fx.Zero && left + (after * q.Months) < Fx.Zero)
+            {
+                // Month n is paid while the purse and the income of the month cover it (16 §1.6.1).
+                int paid = left > Fx.Zero ? (left / -after).FloorToInt() : 0;
+                GameDate stop = Construction.FirstOfMonthAfter(w.Date, paid + 1);
+                q.BrokeOn = stop.ToString();
+                q.BrokeOnRu = Ru.Date(stop);
+            }
+
+            return q;
+        }
 
         /// <summary>The three sources of income in hundredths of gold; their sum is the rounded gross.</summary>
         private struct RealmMoney
@@ -233,6 +277,16 @@ namespace MK.Play
         // Only the forms that are safe to build; null for the rest, and the caller names the land in the nominative.
         private static string? Genitive(string land)
         {
+            // Irish names do not decline («Муму» is Munster); the Picts give the king his people, not a land.
+            switch (land)
+            {
+                case "Муму": return "Мунстера (Муму)";
+                case "Миде": return "Миде";
+                case "Эриу": return "Эриу";
+                case "Алт-Клут": return "Алт-Клута";
+                case "Королевство пиктов": return "пиктов";
+            }
+
             // «Восточная Англия» → «Восточной Англии», «Восточный Мит» → «Восточного Мита».
             int gap = land.IndexOf(' ');
             if (gap > 2 && land.IndexOf(' ', gap + 1) < 0)
@@ -278,6 +332,9 @@ namespace MK.Play
             string t = Num1(Fx.Abs(v), decimals);
             return (v < Fx.Zero ? "−" : v > Fx.Zero ? "+" : string.Empty) + t;
         }
+
+        // Less than one gold keeps two decimals, or the sum would contradict its parts (20 §1.7).
+        private static string SmallGold(Fx v) => Signed(v, Fx.Abs(v) < Fx.One ? 2 : 1);
 
         private static JsonOut PropOrNull(JsonOut o, string name, GameDate? d)
             => o.Prop(name, d?.ToString()).Prop(name + "Ru", d.HasValue ? Ru.Date(d.Value) : null);
@@ -342,7 +399,7 @@ namespace MK.Play
             o.Key("best");
             if (Sheets.BestInvestment(w, Balance, Player, out HoldingId best, out int line))
             {
-                BuildQuoteView q = Forecasts.BuildQuote(w, Balance, Player, best, line);
+                BuildQuoteView q = WithIncome(Forecasts.BuildQuote(w, Balance, Player, best, line));
                 canStart = q.Allowed && active < max;
                 o.Obj().Prop("holding", H(best.Packed)).Prop("holdingRu", HoldingRu(best)).Prop("county", CountyKey(w.Holdings.Get(best).County))
                     .Prop("countyRu", ShortName(CountyName(w.Holdings.Get(best).County))).Key("quote");
@@ -444,7 +501,7 @@ namespace MK.Play
                         break;
                     case BuildRefusal.NoGold: wait = "ждёт денег"; break;
                     case BuildRefusal.QueueFull: wait = "ждёт свободного места"; break;
-                    case BuildRefusal.AlreadyBuilding: wait = "ждёт конца стройки в этом владении"; break;
+                    case BuildRefusal.AlreadyBuilding: wait = "ждёт конца стройки в этом поселении"; break;
                     case BuildRefusal.EnemyInCounty: wait = "ждёт, пока уйдёт враг"; break;
                     default: wait = "уйдёт из плана: " + LowerFirst(q.RefusalRu.Length > 0 ? q.RefusalRu : "здесь больше не строят"); break;
                 }
@@ -1002,6 +1059,114 @@ namespace MK.Play
             }
 
             o.Obj().Prop("error", "level").End();
+        }
+
+        // ------------------------------------------------------------------ grant_quote
+
+        /// <summary>
+        /// What <c>grant_title</c> would change (20 §0 «прогноз до приказа»): the domain against its limit, the income of the domain, the
+        /// share of the new vassal, the balance; <c>rows</c> [{nameRu, textRu}] are the lines of the confirmation, <c>warnRu</c> is
+        /// set for the capital, which the command allows to give away.
+        /// </summary>
+        private void FGrantQuote(JsonOut o, string? titleKey, CharacterId to)
+        {
+            World w = World;
+            if (NoRuler(o))
+            {
+                return;
+            }
+
+            TitleId title = Title(titleKey);
+            if (title.IsNone || !w.Titles.Contains(title) || !w.Characters.Contains(to))
+            {
+                o.Obj().Prop("error", "title or recipient").End();
+                return;
+            }
+
+            EconomyConstants e = Balance.Economy;
+            string? why = new GrantTitleCommand(Player, title, to).Validate(w, Balance);
+            CountyId county = w.Titles.Get(title).Tier == TitleTier.County ? RealmSetup.CountyOfTitle(w, title) : CountyId.None;
+            bool land = w.Counties.Contains(county);
+            bool own = land && w.Counties.Get(county).Tenure == CountyTenure.Direct;
+            bool capital = land && county == RealmSetup.CapitalOf(w, Player);
+            DomainLimitNow(out int used, out int max, out Fx mult);
+            int usedAfter = used - (own ? 1 : 0);
+            Fx multAfter = EconomyMath.DomainLimitMultiplier(e, usedAfter, max);
+            Fx domain = Fx.Zero;
+            Fx tax = Fx.Zero;
+            Fx net = Fx.Zero;
+            RulerRow me = w.Rulers.Get(Player);
+            EconomySystem books = Books(out _);
+            if (land && books.TryGetLedger(Player, out RealmLedger l))
+            {
+                var rows = new List<CountyIncomeRow>();
+                books.CountiesOf(Player, rows);
+                Fx raw = Fx.Zero;
+                foreach (CountyIncomeRow row in rows)
+                {
+                    raw += row.County == county && row.Kind != CountyIncomeKind.Holding ? row.Raw : Fx.Zero;
+                }
+
+                Fx income = EconomyMath.DomainIncome(e, l.DomainRaw - (own ? raw : Fx.Zero), w.Characters.Get(Player).Stewardship, multAfter);
+                domain = income + (income * l.DomainBonus) - l.DomainIncome;
+
+                // The land joins what he holds already, under his own limit and stewardship.
+                bool ruled = books.TryGetLedger(to, out RealmLedger v);
+                CharacterRow man = w.Characters.Get(to);
+                TitleTier tier = ruled && v.Tier > TitleTier.County ? v.Tier : TitleTier.County;
+                Fx hisMult = EconomyMath.DomainLimitMultiplier(e, (ruled ? v.DomainCounties : 0) + 1, EconomyMath.DomainLimit(e, man.Stewardship, tier));
+                Fx his = EconomyMath.DomainIncome(e, (ruled ? v.DomainRaw : Fx.Zero) + raw, man.Stewardship, hisMult);
+                his += ruled ? (his * v.DomainBonus) + v.VassalIncome : Fx.Zero;
+                tax = EconomyMath.VassalShare(Balance, his, me) - (ruled && man.Liege == Player ? v.PaidToLiege : Fx.Zero) - (own ? Fx.Zero : EconomyMath.VassalShare(Balance, raw, me));
+
+                Fx gross = l.Gross + domain + tax;
+                net = gross - l.Gross - EconomyMath.CourtUpkeep(e, gross, me.Court, l.Tier) + EconomyMath.CourtUpkeep(e, l.Gross, me.Court, l.Tier);
+                for (int s = 0; own && s < CountyRow.HoldingSlots; s++)
+                {
+                    HoldingId h = w.Counties.Get(county).GetHolding(s);
+                    net += w.Holdings.Contains(h) ? Fortifications.BurhUpkeep(w, Balance, w.Holdings.Get(h)) : Fx.Zero;
+                }
+
+                CharacterId liege = w.Characters.Get(Player).Liege;
+                net -= l.PaidToLiege > Fx.Zero && w.Rulers.Contains(liege) ? EconomyMath.VassalShare(Balance, gross, w.Rulers.Get(liege)) - l.PaidToLiege : Fx.Zero;
+            }
+
+            bool female = (w.Characters.Get(to).Flags & CharacterFlags.Female) != 0;
+            o.Obj().Prop("ok", why == null).Prop("reasonRu", why == null ? null : Ru.Reason(why)).Prop("title", titleKey).Prop("titleRu", TitleName(title))
+                .Prop("to", H(to.Packed)).Prop("toRu", Name(to)).Prop("capital", capital).Prop("used", used).Prop("usedAfter", usedAfter).Prop("max", max)
+                .Prop("domainDelta", domain, 2).Prop("taxDelta", tax, 2).Prop("netDelta", net, 2)
+                .Prop("warnRu", capital ? "Это ваша столица. Дохода с неё и строек в ней у вас больше не будет, а главным городом державы она останется — уже в чужих руках." : null);
+            o.Key("rows").Arr();
+            void Row(string name, string text) => o.Obj().Prop("nameRu", name).Prop("textRu", text).End();
+            if (own)
+            {
+                Row("Удел", Ru.Int(used) + " из " + Ru.Int(max) + " → " + Ru.Int(usedAfter) + " из " + Ru.Int(max)
+                    + (mult < Fx.One ? "; доход удела ×" + Num1(mult, 2) + " → ×" + Num1(multAfter, 2) : string.Empty));
+            }
+
+            if (land)
+            {
+                Row("Доход", (own ? "удел " + SmallGold(domain) + ", подать " : "подать ") + SmallGold(tax) + " → за месяц " + SmallGold(net) + " зол.");
+            }
+
+            if (own && Rules != null)
+            {
+                Row("Войско", "с графства придёт не всё ополчение, а доля по Ряду — " + Ru.Int((Rules.VassalLevyShare[(int)me.TaxLevel] * 100).RoundToInt()) + " %");
+            }
+
+            if (own)
+            {
+                int works = 0;
+                foreach (BuildProject p in w.Works.Projects)
+                {
+                    works += p.County == county ? 1 : 0;
+                }
+
+                Row("Стройки", "строить там будет " + (female ? "она" : "он") + ", не вы" + (works > 0 ? "; начатое (" + Ru.Int(works) + ") перейдёт с землёй, уплаченное не вернётся" : string.Empty));
+            }
+
+            Row("Назад", "вернуть нельзя: приказа отнять землю у вассала нет");
+            o.End().End();
         }
 
         // ------------------------------------------------------------------ shared with «realm»

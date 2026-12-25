@@ -1,6 +1,6 @@
 // S19 — личные действия (18 §15.3, §6): вкладки-намерения, у каждого действия цена, откат, прогноз согласия с причинами
 // и печать нрава; тап — подтверждение (S4) с полным прогнозом, свечой, исходами и рычагом. Команда 51 `interact`.
-import { h, mk, icon, portrait, traitMedal, markSeal, candleMeter, candlePos, pushLayer, signed, opinionBadge, closeLayer } from './core.js';
+import { h, mk, icon, portrait, traitMedal, markSeal, candleMeter, candlePos, pushLayer, refreshLayers, signed, opinionBadge } from './core.js';
 import { openOpinion } from './sheet.js';
 
 const GROUP_ICON = { friendship: 'emblem-people', family: 'emblem-legacy', power: 'emblem-council', peace: 'piety', secret: 'emblem-plot', trait: 'seal' };
@@ -19,19 +19,23 @@ function verdictPill(f) {
 /** Открыть меню действий над персонажем target; focus — сразу подтверждение этого действия. */
 export async function openActions(rp, target, { focus, self = false } = {}) {
   const api = rp.api;
-  const c = await api.query('rp.character', { id: target });
+  let c = await api.query('rp.character', { id: target });
   if (!c || c.error) return null;
-  const me = await api.query('rp.character', {});
+  let me = await api.query('rp.character', {});
   const p = c.person;
   if (self || c.self) return openSelfActions(rp, c, focus);
-  const q = await api.query('rp.interactions', { target });
-  const groups = (q.groups || []).filter((g) => g.actions && g.actions.length);
+  let groups = [], forecasts = {};
+  const load = async () => {
+    const q = await api.query('rp.interactions', { target }), fresh = {};
+    const list = (q.groups || []).filter((g) => g.actions && g.actions.length);
+    await Promise.all(list.flatMap((g) => g.actions.filter((a) => a.available).map(async (a) => {
+      fresh[a.action] = await api.forecast('interaction', { action: a.action, target, arg: 0, hook: null });
+    })));
+    groups = list; forecasts = fresh;
+  };
+  await load();
   let close, showOff = false, active = groups.findIndex((g) => g.actions.some((a) => a.action === focus));
   if (active < 0) active = 0;
-  const forecasts = {};
-  await Promise.all(groups.flatMap((g) => g.actions.filter((a) => a.available).map(async (a) => {
-    forecasts[a.action] = await api.forecast('interaction', { action: a.action, target, arg: 0, hook: null });
-  })));
 
   const list = h('div', { class: 'rp-acts' });
   const tabs = h('div', { class: 'mk-tabs rp-tabs', role: 'tablist' });
@@ -68,17 +72,24 @@ export async function openActions(rp, target, { focus, self = false } = {}) {
     if (a.available) row.addEventListener('click', () => { if (rp.court && a.action === 'sch.undermine') { close(); rp.openSchemePick({ scheme: a.action, target }); } else openConfirm(rp, { a, f, c, me, target }); });
     return row;
   };
+  const traits = h('div', { class: 'rp-acthead__traits' });
+  const renderTraits = () => traits.replaceChildren(...[
+    c.opinionOfPlayer ? opinionBadge(c.opinionOfPlayer.total, { zone: c.opinionOfPlayer.zone, onTap: (el) => openOpinion(api, p.id, me.person.id, el) }) : null,
+    ...(c.traits || []).map((t) => h('span', { class: 'rp-chip' }, traitMedal(t, { size: 20 }), t.depthRu))].filter(Boolean));
   const sheet = h('section', { class: 'rp-sheet mk-vellum', 'data-screen': 'S19', 'aria-label': 'Действия: ' + p.name },
     h('span', { class: 'mk-bottomsheet__handle' }),
     h('header', { class: 'rp-acthead' }, portrait(p, { size: 's', round: true }),
       h('div', { class: 'rp-acthead__t' }, h('span', { class: 'rp-acthead__k' }, 'Действия'), h('h2', {}, p.name), h('p', {}, p.rankRu)),
       h('button', { class: 'rp-head__close', type: 'button', 'aria-label': 'Закрыть', onclick: () => close() }, icon('close'))),
-    h('div', { class: 'rp-acthead__traits' },
-      c.opinionOfPlayer ? opinionBadge(c.opinionOfPlayer.total, { zone: c.opinionOfPlayer.zone, onTap: (el) => openOpinion(api, p.id, me.person.id, el) }) : null,
-      (c.traits || []).map((t) => h('span', { class: 'rp-chip' }, traitMedal(t, { size: 20 }), t.depthRu))),
-    tabs, h('div', { class: 'rp-sheet__body' }, list));
-  render();
-  close = pushLayer(sheet, { kind: 'sheet', name: 'actions' });
+    traits, tabs, h('div', { class: 'rp-sheet__body' }, list));
+  renderTraits(); render();
+  close = pushLayer(sheet, { kind: 'sheet', name: 'actions', refresh: async () => {
+    const [c1, me1] = await Promise.all([api.query('rp.character', { id: target }), api.query('rp.character', {}), load()]);
+    if (c1 && !c1.error) c = c1;
+    if (me1 && !me1.error) me = me1;
+    active = Math.max(0, Math.min(active, groups.length - 1));
+    renderTraits(); render();
+  } });
   if (focus) {
     const a = groups.flatMap((g) => g.actions).find((x) => x.action === focus && x.available);
     if (a) openConfirm(rp, { a, f: forecasts[a.action], c, me, target });
@@ -86,64 +97,83 @@ export async function openActions(rp, target, { focus, self = false } = {}) {
   return sheet;
 }
 
-/** Подтверждение (S4): весь прогноз до решения. */
+/** Подтверждение (S4): весь прогноз до решения. Смена суммы или поручения перерисовывает его по новому ответу хоста. */
 export function openConfirm(rp, { a, f, c, me, target }) {
   const api = rp.api;
-  let close, arg = a.needsArg === 'gift_amount' ? 25 : 0, useHook = false;
   f = f || { reasons: [], marks: [] };
-  const total = f.score;
-  const argRow = a.needsArg === 'gift_amount' ? h('div', { class: 'rp-seg', role: 'radiogroup', 'aria-label': 'Сумма дара' },
-    [10, 25, 50, 100].map((n) => h('button', { class: `rp-seg__b${n === arg ? ' is-on' : ''}`, type: 'button', onclick: (e) => {
-      arg = n; for (const b of e.currentTarget.parentNode.children) b.classList.toggle('is-on', b === e.currentTarget);
-    } }, icon('gold', 'mk-i--16'), String(n)))) :
-    a.needsArg === 'task_kind' ? h('div', { class: 'rp-seg', role: 'radiogroup', 'aria-label': 'Поручение' },
-      ['Посольство', 'Объезд', 'Сыск'].map((n, i) => h('button', { class: `rp-seg__b${i === arg ? ' is-on' : ''}`, type: 'button', onclick: (e) => {
-        arg = i; for (const b of e.currentTarget.parentNode.children) b.classList.toggle('is-on', b === e.currentTarget);
-      } }, n))) : null;
-  const cd = f.candle;
-  const candleRow = cd && (cd.burnFrom !== cd.burnTo || cd.from !== cd.to) ? h('div', { class: 'rp-conf__candle' },
-    h('span', { class: 'rp-conf__k' }, 'Свеча души'),
-    candleMeter({ level: cd.from, burnPermille: cd.burnFrom, labelRu: '' }, { compact: true, preview: { at: candlePos(cd.to, cd.burnTo), worse: candlePos(cd.to, cd.burnTo) > candlePos(cd.from, cd.burnFrom) } }),
-    h('small', {}, candlePos(cd.to, cd.burnTo) > candlePos(cd.from, cd.burnFrom) ? 'прогорит' : 'станет легче')) : null;
-  const hook = f.hook ? h('label', { class: `rp-hook${f.hook.available ? '' : ' is-off'}` },
-    h('input', { type: 'checkbox', disabled: !f.hook.available, onchange: (e) => { useHook = e.target.checked; } }),
-    icon('lock', 'mk-i--16'), h('span', {}, f.hook.available ? 'Пустить в ход Услугу (+50)' : f.hook.textRu)) : null;
   const verb = VERB[a.action] || a.labelRu;
-  // правило не пускает (не «откажет», а «нельзя») — кнопка погашена с той же причиной; у дара сумму ещё можно сменить
-  const no = f.blocked && !a.needsArg ? f.blockedRu || f.verdictRu || 'сейчас нельзя' : '';
-  const go = h('button', { class: `mk-btn ${f.verdict === 'no' ? 'mk-btn--secondary' : 'mk-btn--primary'} mk-btn--block`, type: 'button', disabled: !!no },
-    no ? [h('span', {}, verb), h('span', { class: 'mk-btn__reason' }, no)] : f.verdict === 'no' ? verb + ' всё равно' : verb);
-  go.addEventListener('click', async () => {
+  const sumOf = (n) => (f.sums || []).find((s) => s.gold === n);
+  let close, useHook = false, seq = 0;
+  // сумма по умолчанию — та, на которую хватает казны
+  let arg = a.needsArg === 'gift_amount' ? ((f.sums || []).some((s) => s.ok) && !(sumOf(25) || {}).ok ? f.sums.find((s) => s.ok).gold : 25) : 0;
+  const pick = async (n) => {
+    arg = n; draw();
+    const at = ++seq, r = await api.forecast('interaction', { action: a.action, target, arg: n, hook: null }).catch(() => null);
+    if (at !== seq || !r || r.error || r.verdict === 'unknown') return;
+    f = r; draw();
+  };
+  const seg = (label, opts) => h('div', { class: 'rp-seg', role: 'radiogroup', 'aria-label': label }, opts.map(([n, ru, gold]) => {
+    const no = gold && sumOf(n) && !sumOf(n).ok;
+    return h('button', { class: `rp-seg__b${n === arg ? ' is-on' : ''}`, type: 'button', role: 'radio', 'aria-checked': n === arg ? 'true' : 'false', disabled: !!no, onclick: () => pick(n) },
+      gold ? icon('gold', 'mk-i--16') : null, ru, no ? h('small', { class: 'mk-btn__reason' }, /золот/i.test(sumOf(n).reasonRu || '') ? 'мало золота' : 'нельзя') : null);
+  }));
+  const go = async () => {
     const r = a.action.startsWith('sch.') ? await api.submit({ kind: 'start_scheme', scheme: a.action, target, third: null })
       : await api.submit({ kind: 'interact', action: a.action, target, arg, hook: useHook ? target : null });
     if (r.status === 'rejected') { rp.toast(r.reason || 'Сейчас нельзя', 'bad'); return; }
     close();
     rp.toast(a.action.startsWith('sch.') ? 'Замысел задуман: ' + a.labelRu.toLowerCase() + '. С ходом времени он появится в «Замыслах»' : f.verdict === 'no' ? 'Приказ отдан. Ответ придёт с гонцом' : 'Сделано: ' + a.labelRu.toLowerCase(), f.verdict === 'no' ? 'info' : 'good');
-  });
-  const body = h('section', { class: 'rp-sheet rp-conf mk-vellum', 'data-screen': 'S4-rp', 'aria-label': 'Подтверждение: ' + a.labelRu },
-    h('span', { class: 'mk-bottomsheet__handle' }),
-    h('header', { class: 'rp-conf__head' },
-      h('div', { class: 'rp-conf__faces' }, portrait(me.person, { size: 'xs', round: true }), h('span', { class: 'rp-conf__arrow' }), portrait(c.person, { size: 'xs', round: true })),
-      h('h2', {}, a.labelRu), h('p', {}, c.person.name + ' · ' + c.person.rankRu)),
-    h('div', { class: `rp-conf__verdict ${VERDICT_CLASS[f.verdict] || ''}` },
-      h('span', { class: 'rp-conf__vlabel' }, f.verdict === 'free' || f.verdict === 'sure' || f.verdict === 'scheme' ? '' : 'Согласится?'),
-      h('b', {}, f.verdictRu || '—'), f.verdict === 'unlikely' && f.chancePct != null ? h('span', { class: 'rp-conf__pct' }, `≈ ${f.chancePct} %`) : null),
-    argRow,
-    f.reasons && f.reasons.length ? h('ul', { class: 'rp-why__list rp-conf__reasons' }, f.reasons.map((r) => h('li', { class: 'rp-why__row' }, h('span', {}, r.textRu),
-      h('b', { class: r.v > 0 ? 'mk-good' : r.v < 0 ? 'mk-bad' : '' }, r.v ? signed(r.v) : ''))),
-      total != null ? h('li', { class: 'rp-why__row is-total' }, h('span', {}, 'Итог'), h('b', {}, signed(total))) : null) : null,
-    (f.marks || []).map((m) => h('div', { class: `rp-conf__mark ${m.mode === 'in' ? 'is-in' : 'is-against'}` }, markSeal(m, { size: 34 }),
-      h('p', {}, h('b', {}, m.mode === 'in' ? 'В нраве' : m.cracks > 1 ? 'Против нрава — две трещины' : 'Против нрава — трещина'), h('br'), h('i', {}, m.innerRu)))),
-    candleRow,
-    h('dl', { class: 'rp-conf__out' },
-      Object.keys(f.cost || {}).length ? [h('dt', {}, 'Цена'), h('dd', {}, Object.entries(f.cost).map(([k, v]) => `${v} ${k === 'gold' ? 'золота' : k === 'prestige' ? 'престижа' : k}`).join(', '))] : null,
-      f.onSuccessRu && f.onSuccessRu !== '—' ? [h('dt', { class: 'mk-good' }, f.verdict === 'free' || f.verdict === 'sure' ? 'Итог' : f.verdict === 'scheme' ? 'Если удастся' : 'Если согласится'), h('dd', {}, f.onSuccessRu)] : null,
-      f.onFailRu && f.onFailRu !== '—' ? [h('dt', { class: 'mk-bad' }, f.verdict === 'scheme' ? 'Если сорвётся' : 'Если откажет'), h('dd', {}, f.onFailRu)] : null),
-    (f.remembers || []).length ? h('div', { class: 'rp-conf__mem' }, f.remembers.map((r) => h('span', { class: r.valence > 0 ? 'mk-good' : 'mk-bad' },
-      portrait(r.person, { size: 'xs', round: true, cls: 'rp-portrait--tiny' }), `${r.person.name} запомнит: «${r.textRu}»`))) : null,
-    hook,
-    h('footer', { class: 'rp-conf__foot' }, go, h('button', { class: 'mk-btn mk-btn--tertiary mk-btn--block', type: 'button', onclick: () => close() }, 'Отмена')));
+    await refreshLayers(); // лист человека и «Действия» под окном: новое расположение и новые отказы
+    if (rp.court && rp.court.changed) rp.court.changed();
+  };
+  const parts = () => {
+    const sum = a.needsArg === 'gift_amount' ? sumOf(arg) : null, short = sum && (f.sums || []).find((s) => !s.ok);
+    const argRow = a.needsArg === 'gift_amount' ? seg('Сумма дара', [10, 25, 50, 100].map((n) => [n, String(n), true]))
+      : a.needsArg === 'task_kind' ? seg('Поручение', ['Посольство', 'Объезд', 'Сыск'].map((n, i) => [i, n])) : null;
+    const cd = f.candle;
+    const candleRow = cd && (cd.burnFrom !== cd.burnTo || cd.from !== cd.to) ? h('div', { class: 'rp-conf__candle' },
+      h('span', { class: 'rp-conf__k' }, 'Свеча души'),
+      candleMeter({ level: cd.from, burnPermille: cd.burnFrom, labelRu: '' }, { compact: true, preview: { at: candlePos(cd.to, cd.burnTo), worse: candlePos(cd.to, cd.burnTo) > candlePos(cd.from, cd.burnFrom) } }),
+      h('small', {}, candlePos(cd.to, cd.burnTo) > candlePos(cd.from, cd.burnFrom) ? 'прогорит' : 'станет легче')) : null;
+    const hook = f.hook ? h('label', { class: `rp-hook${f.hook.available ? '' : ' is-off'}` },
+      h('input', { type: 'checkbox', checked: useHook, disabled: !f.hook.available, onchange: (e) => { useHook = e.target.checked; } }),
+      icon('lock', 'mk-i--16'), h('span', {}, f.hook.available ? 'Пустить в ход Услугу (+50)' : f.hook.textRu)) : null;
+    // правило не пускает (не «откажет», а «нельзя») — кнопка погашена с той же причиной; у дара причина своя у каждой суммы
+    const no = sum ? (sum.ok ? '' : sum.reasonRu || 'сейчас нельзя') : f.blocked && !a.needsArg ? f.blockedRu || f.verdictRu || 'сейчас нельзя' : '';
+    const cost = sum ? `${sum.gold} золота` : Object.entries(f.cost || {}).map(([k, v]) => `${v} ${k === 'gold' ? 'золота' : k === 'prestige' ? 'престижа' : k}`).join(', ');
+    const op = f.opinion, idle = !!(sum && sum.ok && op && sum.after === op.now); // память о даре хранят не все
+    const gain = idle ? `к вам ${signed(op.now)} — дар этого не изменит` : sum && op ? `к вам ${signed(op.now)} → ${signed(sum.after)}${op.allianceNeed != null ? `; для союза нужно ${signed(op.allianceNeed)}` : ''}` : f.onSuccessRu && f.onSuccessRu !== '—' ? f.onSuccessRu : '';
+    const goBtn = h('button', { class: `mk-btn ${f.verdict === 'no' || idle ? 'mk-btn--secondary' : 'mk-btn--primary'} mk-btn--block`, type: 'button', disabled: !!no, onclick: go },
+      no ? [h('span', {}, verb), h('span', { class: 'mk-btn__reason' }, no)] : f.verdict === 'no' ? verb + ' всё равно' : verb);
+    return [
+      h('span', { class: 'mk-bottomsheet__handle' }),
+      h('header', { class: 'rp-conf__head' },
+        h('div', { class: 'rp-conf__faces' }, portrait(me.person, { size: 'xs', round: true }), h('span', { class: 'rp-conf__arrow' }), portrait(c.person, { size: 'xs', round: true })),
+        h('h2', {}, a.labelRu), h('p', {}, c.person.name + ' · ' + c.person.rankRu)),
+      h('div', { class: `rp-conf__verdict ${VERDICT_CLASS[f.verdict] || ''}` },
+        h('span', { class: 'rp-conf__vlabel' }, f.verdict === 'free' || f.verdict === 'sure' || f.verdict === 'scheme' ? '' : 'Согласится?'),
+        h('b', {}, f.verdictRu || '—'), f.verdict === 'unlikely' && f.chancePct != null ? h('span', { class: 'rp-conf__pct' }, `≈ ${f.chancePct} %`) : null),
+      argRow, short ? h('p', { class: 'rp-note rp-conf__short' }, short.reasonRu) : null,
+      f.reasons && f.reasons.length ? h('ul', { class: 'rp-why__list rp-conf__reasons' }, f.reasons.map((r) => h('li', { class: 'rp-why__row' }, h('span', {}, r.textRu),
+        h('b', { class: r.v > 0 ? 'mk-good' : r.v < 0 ? 'mk-bad' : '' }, r.v ? signed(r.v) : ''))),
+        f.score != null ? h('li', { class: 'rp-why__row is-total' }, h('span', {}, 'Итог'), h('b', {}, signed(f.score))) : null) : null,
+      ...(f.marks || []).map((m) => h('div', { class: `rp-conf__mark ${m.mode === 'in' ? 'is-in' : 'is-against'}` }, markSeal(m, { size: 34 }),
+        h('p', {}, h('b', {}, m.mode === 'in' ? 'В нраве' : m.cracks > 1 ? 'Против нрава — две трещины' : 'Против нрава — трещина'), h('br'), h('i', {}, m.innerRu)))),
+      candleRow,
+      h('dl', { class: 'rp-conf__out' },
+        cost ? [h('dt', {}, 'Цена'), h('dd', { 'data-cost': '1' }, cost)] : null,
+        gain ? [h('dt', { class: idle ? '' : 'mk-good' }, sum || f.verdict === 'free' || f.verdict === 'sure' ? 'Итог' : f.verdict === 'scheme' ? 'Если удастся' : 'Если согласится'), h('dd', { 'data-gain': '1' }, gain)] : null,
+        f.onFailRu && f.onFailRu !== '—' ? [h('dt', { class: 'mk-bad' }, f.verdict === 'scheme' ? 'Если сорвётся' : 'Если откажет'), h('dd', {}, f.onFailRu)] : null),
+      (f.remembers || []).length ? h('div', { class: 'rp-conf__mem' }, f.remembers.map((r) => h('span', { class: r.valence > 0 ? 'mk-good' : 'mk-bad' },
+        portrait(r.person, { size: 'xs', round: true, cls: 'rp-portrait--tiny' }), `${r.person.name} запомнит: «${r.textRu}»`))) : null,
+      hook,
+      h('footer', { class: 'rp-conf__foot' }, goBtn, h('button', { class: 'mk-btn mk-btn--tertiary mk-btn--block', type: 'button', onclick: () => close() }, 'Отмена'))].filter(Boolean);
+  };
+  const body = h('section', { class: 'rp-sheet rp-conf mk-vellum', 'data-screen': 'S4-rp', 'aria-label': 'Подтверждение: ' + a.labelRu });
+  const draw = () => body.replaceChildren(...parts());
+  draw();
   close = pushLayer(body, { kind: 'sheet', name: 'confirm' });
+  if (a.needsArg === 'gift_amount') pick(arg); // прогноз списка считан для суммы 0
   return body;
 }
 

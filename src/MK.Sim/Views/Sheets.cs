@@ -381,6 +381,19 @@ namespace MK.Sim.Views
             return v;
         }
 
+        /// <summary>What the task would give with <paramref name="member"/> in its seat, before the order: the line of <see cref="Council"/>.</summary>
+        public static string TaskEffectRu(World world, BalanceTables b, CharacterId ruler, CharacterId member, CouncilTask task, CountyId target)
+        {
+            if (world is null || b is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
+            }
+
+            CouncilSeatKind kind = Works.Council.SeatOf(task);
+            var seat = new CouncilSeat { Member = member, Task = task, Target = target };
+            return Effect(world, b, ruler, kind, seat, Works.Council.Skill(world.Characters.Get(member), kind), true);
+        }
+
         private static string Effect(World world, BalanceTables b, CharacterId ruler, CouncilSeatKind kind, in CouncilSeat seat, int skill, bool valid)
         {
             if (!valid)
@@ -405,7 +418,7 @@ namespace MK.Sim.Views
                 case CouncilTask.Levy:
                     return target + ": ополчение +" + (b.Works.Council.MarshalLevyPct * 100).RoundToInt() + " %";
                 case CouncilTask.Watch:
-                    return skill >= b.Works.Council.SpymasterSpotIntrigue ? "Набеги видны заранее" : "Дозор слаб: нужно Коварство " + b.Works.Council.SpymasterSpotIntrigue;
+                    return skill >= b.Works.Council.SpymasterSpotIntrigue ? "Набеги видны заранее" : "Набеги заранее не увидит: нужна Тень " + b.Works.Council.SpymasterSpotIntrigue;
                 case CouncilTask.Church:
                     return "Благочестие +" + Forecasts.Ru(b.Works.Council.ChaplainPietyPer5 * (skill / 5), 2) + " в месяц";
                 default:

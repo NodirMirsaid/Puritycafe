@@ -226,7 +226,7 @@ namespace MK.Play
                 now.Add(p.Id);
                 if (!_projects.ContainsKey(p.Id))
                 {
-                    string name = p.Kind == ProjectKind.Found ? "Новое владение" : Forecasts.LevelName(Balance, p.Line, p.Level);
+                    string name = p.Kind == ProjectKind.Found ? "Новое поселение" : Forecasts.LevelName(Balance, p.Line, p.Level);
                     _projects[p.Id] = new BuildMemo(name, p.County, p.Holding, p.Line, p.Level, p.Kind);
                 }
             }

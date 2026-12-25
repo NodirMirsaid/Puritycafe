@@ -72,6 +72,7 @@ namespace MK.Play
                 case "danegeld": FDanegeld(o, CharacterId.FromPacked(ParseH(args.Str("raider")))); break;
                 case "interaction": FInteraction(o, args); break;
                 case "tax_level_quote": FTaxLevelQuote(o, args.Str("level")); break;
+                case "grant_quote": FGrantQuote(o, args.Str("title"), Pid(args.Str("to"))); break;
                 case "alliance_quote": FAlliance(o, Pid(args.Str("partner"))); break;
                 case "act_cost":
                     if (!RpOff(o))

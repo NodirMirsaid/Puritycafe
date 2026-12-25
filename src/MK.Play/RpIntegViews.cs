@@ -151,11 +151,16 @@ namespace MK.Play
             World w = World;
             ref CharacterRow r = ref w.Characters.Get(c);
             bool female = (r.Flags & CharacterFlags.Female) != 0;
+            if (r.IsAlive && c == HostTop())
+            {
+                // The army is led by the man, with land or without it (after 878 its leader may hold none).
+                return "вождь Великого войска";
+            }
+
             if (!r.PrimaryTitle.IsNone && w.Titles.Contains(r.PrimaryTitle))
             {
                 // One style on every screen (20 §0.6): the same words as in «Вассалы» and «Владения».
                 return (r.Flags & CharacterFlags.Clergy) != 0 ? (female ? "аббатиса" : "епископ") + " · " + TitleName(r.PrimaryTitle)
-                    : c == HostTop() ? "вождь Великого войска"
                     : TitleRu(c, r.PrimaryTitle);
             }
 
@@ -172,6 +177,48 @@ namespace MK.Play
             }
 
             return female ? "при дворе" : "тэн при дворе";
+        }
+
+        private static readonly string[] SeatWordRu = { "посланник", "воевода", "казначей", "соглядатай", "духовник" };
+
+        /// <summary>
+        /// Who the person is to the player in a list of names (the wizard of a scheme): kinship, «наследник», the seat in the witan and
+        /// the land, joined; <paramref name="near"/> — the family and the witan, whom the lists show first.
+        /// </summary>
+        private string WhoRu(CharacterId c, CharacterId heir, out bool near)
+        {
+            World w = World;
+            ref CharacterRow r = ref w.Characters.Get(c);
+            bool female = (r.Flags & CharacterFlags.Female) != 0;
+            var parts = new List<string>();
+            string? kin = KinRu(c, Player, female);
+            if (kin != null)
+            {
+                parts.Add(kin);
+            }
+
+            if (c == heir)
+            {
+                parts.Add(female ? "наследница" : "наследник");
+            }
+
+            bool seated = false;
+            for (int k = 0; w.Rulers.Contains(Player) && k < RulerRow.CouncilSeats; k++)
+            {
+                if (MK.Sim.Works.Council.SeatValid(w, Balance, Player, w.Rulers.Get(Player).GetSeat((CouncilSeatKind)k)) && w.Rulers.Get(Player).GetSeat((CouncilSeatKind)k).Member == c)
+                {
+                    parts.Add(SeatWordRu[k]);
+                    seated = true;
+                }
+            }
+
+            near = kin != null || seated;
+            if (parts.Count == 0 || !r.PrimaryTitle.IsNone || (r.Flags & CharacterFlags.Clergy) != 0)
+            {
+                parts.Add(RankRu(c));
+            }
+
+            return string.Join(" · ", parts);
         }
 
         private string? KinRu(CharacterId c, CharacterId me, bool female)

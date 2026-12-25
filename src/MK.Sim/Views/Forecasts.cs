@@ -33,12 +33,12 @@ namespace MK.Sim.Views
             ["NotOwner"] = "Не ваш удел",
             ["MaxLevel"] = "Высший уровень",
             ["NoSuchConstruction"] = "Нет такой стройки",
-            ["NoFreeSlot"] = "Нет места для владения",
+            ["NoFreeSlot"] = "Нет места для поселения",
             ["PlaceNotAttested"] = "Места нет в росписи",
             ["NotBurh"] = "Это не бург",
             ["OutOfRange"] = "Число вне пределов",
             ["PlanFull"] = "План полон",
-            ["NoSuchHolding"] = "Нет такого владения",
+            ["NoSuchHolding"] = "Нет такого поселения",
             ["AlreadyBuilding"] = "Здесь уже строят",
             ["NeedEra"] = "Откроется в следующей эпохе",
             ["NoBuildingSlot"] = "Нет свободного слота",
@@ -69,7 +69,7 @@ namespace MK.Sim.Views
                     }
                 }
 
-                return kinds.Count > 0 ? "Здесь так не строят — строят во владениях: " + string.Join(", ", kinds) : RefusalText("NotEligible");
+                return kinds.Count > 0 ? "Здесь так не строят — только в поселениях: " + string.Join(", ", kinds) : RefusalText("NotEligible");
             }
 
             if (line == b.Works.MintLine && Construction.MintsOf(world, b, ruler) >= b.Works.MintMaxPerRealm)
@@ -195,7 +195,7 @@ namespace MK.Sim.Views
             v.NameRu = def != null ? def.NameRu : string.Empty;
             if (def != null)
             {
-                v.EffectsRu.Add("Новое владение: " + KindRu(def.Kind) + ", налог +" + Ru(b.Holding(def.Kind).Tax, 2) + " зол./мес");
+                v.EffectsRu.Add("Новое поселение: " + KindRu(def.Kind) + ", налог +" + Ru(b.Holding(def.Kind).Tax, 2) + " зол./мес");
             }
 
             return v;
@@ -233,7 +233,7 @@ namespace MK.Sim.Views
         {
             if (s.FortU > Fx.Zero)
             {
-                lines.Add(s.Burh ? "Бург: U = " + Ru(s.FortU, 1) + " + Полнота" : "Укрепления U = " + Ru(s.FortU, 1));
+                lines.Add(s.Burh ? "Укрепления бурга: сила " + Ru(s.FortU, s.FortU == Fx.FromInt(s.FortU.FloorToInt()) ? 0 : 1) + ", а с людьми на стенах — больше" : "Укрепления: сила " + Ru(s.FortU, s.FortU == Fx.FromInt(s.FortU.FloorToInt()) ? 0 : 1));
             }
 
             if (s.Garrison > 0)
@@ -385,8 +385,8 @@ namespace MK.Sim.Views
         {
             switch (k)
             {
-                case HoldingKind.Castle: return "тун";
-                case HoldingKind.Town: return "город";
+                case HoldingKind.Castle: return "усадьба";
+                case HoldingKind.Town: return "торг";
                 case HoldingKind.Temple: return "обитель";
                 case HoldingKind.Hillfort: return "городище";
                 case HoldingKind.Camp: return "стан";

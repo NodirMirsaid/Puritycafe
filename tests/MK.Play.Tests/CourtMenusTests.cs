@@ -516,4 +516,175 @@ public class CourtMenusTests
         SchemeRow draft = SchemeSystem.Draft(s.World, Holder(s, "cty.tamworth"), s.Player, CharacterId.None, SchemeKinds.FindSecret);
         Assert.Equal(before + 15, draft.Defence);
     }
+
+    /// <summary>The leader of the Great Army is named by his army on every screen, also when he holds no land.</summary>
+    [Fact]
+    public void GreatArmyLeader_WithoutLand_IsStillItsLeader()
+    {
+        Session s = SessionTests.NewGame();
+        World w = s.World;
+        CharacterId host = Pid(Assert.Single(Ask(s, "diplomacy").GetProperty("rulers").EnumerateArray(), (r) => r.GetProperty("host").GetBoolean()).GetProperty("id"));
+        foreach (TitleId t in w.Indexes.TitlesOf(w, host).ToArray())
+        {
+            w.SetTitleHolder(t, CharacterId.None);
+        }
+
+        w.Characters.Get(host).PrimaryTitle = TitleId.None;
+        JsonElement row = Assert.Single(Ask(s, "diplomacy").GetProperty("rulers").EnumerateArray(), (r) => Pid(r.GetProperty("id")) == host);
+        Assert.Equal("вождь Великого войска", row.GetProperty("titleRu").GetString());
+        Assert.Equal("вождь Великого войска", row.GetProperty("person").GetProperty("rankRu").GetString());
+        Assert.Equal("вождь Великого войска", Ask(s, "rp.character", "{\"id\":\"" + Id(host) + "\"}").GetProperty("person").GetProperty("rankRu").GetString());
+    }
+
+    private static Dictionary<string, JsonElement> Purposes(Session s)
+        => Assert.Single(Ask(s, "rp.intrigue").GetProperty("hooks").EnumerateArray()).GetProperty("purposes").EnumerateArray().ToDictionary((p) => p.GetProperty("purpose").GetString()!);
+
+    /// <summary>The purposes of a hook are judged by the command itself, and an unknown plot is not given away.</summary>
+    [Fact]
+    public void Hook_PurposesComeFromTheCommand_AndAnUnknownPlotStaysUnknown()
+    {
+        Session s = SessionTests.NewGame();
+        World w = s.World;
+        CharacterId a = Holder(s, "cty.tamworth");
+        var hook = new HookRow { Holder = s.Player, Over = a };
+        w.Roleplay.Hooks.Add(hook);
+        Dictionary<string, JsonElement> p = Purposes(s);
+        CheckIntrigue(Ask(s, "rp.intrigue"));
+        Assert.Equal(new[] { "join_war", "leave_plot", "oath", "yield_claim" }, p.Keys.Order(StringComparer.Ordinal));
+        foreach (string k in new[] { "oath", "join_war", "yield_claim" })
+        {
+            Assert.Equal(new UseHookCommand(s.Player, a, k, 0UL).Validate(w, s.Balance) == null, p[k].GetProperty("ok").GetBoolean());
+        }
+
+        Assert.True(p["oath"].GetProperty("ok").GetBoolean());
+        Assert.Contains("Узда", p["yield_claim"].GetProperty("reasonRu").GetString());
+
+        // his plot exists, the command would take it, the player has not heard of it: the same answer as without a plot
+        string quiet = p["leave_plot"].GetRawText();
+        w.Roleplay.Schemes.Add(new SchemeRow { Id = 910, Owner = a, Target = s.Player, Kind = SchemeKinds.Undermine, Months = 9, Elapsed = 1 });
+        Assert.Null(new UseHookCommand(s.Player, a, "leave_plot", 0UL).Validate(w, s.Balance));
+        Assert.Equal(quiet, Purposes(s)["leave_plot"].GetRawText());
+        Secrets.Create(w, a, SecretKinds.Plot).AddKnower(s.Player);
+        Assert.True(Purposes(s)["leave_plot"].GetProperty("ok").GetBoolean());
+
+        hook.CooldownUntil = w.Date.AddYears(3);
+        Assert.All(Purposes(s).Values, (x) => Assert.False(x.GetProperty("ok").GetBoolean()));
+        CheckIntrigue(Ask(s, "rp.intrigue"));
+    }
+
+    /// <summary>One matter is one point of the badge: a plot whose secret waits for a decision is not counted again.</summary>
+    [Fact]
+    public void Badge_ExposedPlotIsCountedOnce_AndIsFreshOnlyAfterItsSecretIsDecided()
+    {
+        Session s = SessionTests.NewGame();
+        World w = s.World;
+        CharacterId a = Holder(s, "cty.tamworth");
+        w.Roleplay.Schemes.Add(new SchemeRow { Id = 911, Owner = a, Target = s.Player, Kind = SchemeKinds.Undermine, Months = 9, Elapsed = 1 });
+        SecretRow plot = Secrets.Create(w, a, SecretKinds.Plot);
+        plot.AddKnower(s.Player);
+        JsonElement b = Ask(s, "rp.intrigue").GetProperty("badge");
+        Assert.Equal(1, b.GetProperty("count").GetInt32());
+        Assert.Empty(b.GetProperty("fresh").EnumerateArray());
+        plot.Decision = Secrets.Hold;
+        b = Ask(s, "rp.intrigue").GetProperty("badge");
+        Assert.Equal(0, b.GetProperty("count").GetInt32());
+        Assert.Equal(911, Assert.Single(b.GetProperty("fresh").EnumerateArray()).GetInt32());
+    }
+
+    /// <summary>A friendly scheme cannot be discovered: its choices speak of months only, as its risk is null.</summary>
+    [Fact]
+    public void Midpoint_OfAFriendlyScheme_HasNoRisk()
+    {
+        Session s = SessionTests.NewGame();
+        s.World.Roleplay.Schemes.Add(new SchemeRow { Id = 913, Owner = s.Player, Target = Holder(s, "cty.tamworth"), Kind = SchemeKinds.Befriend, Months = 6, Elapsed = 3, Risk = 0, Midpoint = 1 });
+        JsonElement mine = Assert.Single(Ask(s, "rp.intrigue").GetProperty("mine").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, mine.GetProperty("riskPct").ValueKind);
+        Assert.All(mine.GetProperty("choices").EnumerateArray(), (c) => Assert.DoesNotContain("риск", c.GetProperty("effRu").GetString()));
+    }
+
+    /// <summary>«Ускорить» and «Затаиться» say what the sim will do, also near the end and at the limits of risk.</summary>
+    [Theory]
+    [InlineData(12, 6, 40, "−3 мес., риск +15", "+3 мес., риск −15")]
+    [InlineData(6, 4, 75, "−1 мес., риск +5", "+3 мес., риск −15")]
+    [InlineData(5, 4, 80, "срок тот же, риск тот же", "+3 мес., риск −15")]
+    [InlineData(9, 5, 5, "−3 мес., риск +15", "+3 мес., риск тот же")]
+    public void Midpoint_ChoicesTellWhatTheSimDoes(int months, int elapsed, int risk, string hasten, string lieLow)
+    {
+        Session s = SessionTests.NewGame();
+        var row = new SchemeRow { Id = 912, Owner = s.Player, Target = Holder(s, "cty.tamworth"), Kind = SchemeKinds.FindSecret, Months = (byte)months, Elapsed = (byte)elapsed, Risk = (short)risk, Midpoint = 1 };
+        s.World.Roleplay.Schemes.Add(row);
+        ulong hash = s.World.ComputeHash();
+        Dictionary<string, string?> eff = Assert.Single(Ask(s, "rp.intrigue").GetProperty("mine").EnumerateArray()).GetProperty("choices").EnumerateArray()
+            .ToDictionary((c) => c.GetProperty("choice").GetString()!, (c) => c.GetProperty("effRu").GetString());
+        Assert.Equal(hash, s.World.ComputeHash());
+        Assert.Equal(hasten, eff["hasten"]);
+        Assert.Equal(lieLow, eff["lie_low"]);
+    }
+
+    /// <summary>The opinion promised for each sum of a gift is the opinion after it; a sum above the treasury and a second gift are refused up front.</summary>
+    [Theory]
+    [InlineData(10)]
+    [InlineData(25)]
+    [InlineData(50)]
+    [InlineData(100)]
+    public void Gift_PromisedOpinionComesTrue(int gold)
+    {
+        Session s = SessionTests.NewGame();
+        CharacterId a = Holder(s, "cty.tamworth");
+        s.World.Rulers.Get(s.Player).Gold = Fx.FromInt(200);
+        JsonElement f = Quote(s, "interaction", "{\"action\":\"gift\",\"target\":\"" + Id(a) + "\",\"arg\":" + gold + "}");
+        JsonElement sum = f.GetProperty("sums").EnumerateArray().Single((x) => x.GetProperty("gold").GetInt32() == gold);
+        Assert.True(sum.GetProperty("ok").GetBoolean());
+        Assert.Equal(s.Rules!.Ext.AiAllianceAccept, f.GetProperty("opinion").GetProperty("allianceNeed").GetInt32());
+        Assert.Contains("queued", s.Submit("{\"kind\":\"interact\",\"action\":\"gift\",\"target\":\"" + Id(a) + "\",\"arg\":" + gold + "}"));
+        s.Advance(1);
+        int now = RoleplayOpinion.Total(s.World, a, s.Player);
+        Assert.InRange(now - sum.GetProperty("after").GetInt32(), -1, 1);
+        Assert.NotEqual(f.GetProperty("opinion").GetProperty("now").GetInt32(), now);
+        Assert.Equal(now, Ask(s, "diplomacy").GetProperty("rulers").EnumerateArray().Single((r) => Pid(r.GetProperty("id")) == a).GetProperty("opToUs").GetInt32());
+
+        JsonElement again = Ask(s, "rp.interactions", "{\"target\":\"" + Id(a) + "\"}").GetProperty("groups").EnumerateArray().SelectMany((g) => g.GetProperty("actions").EnumerateArray())
+            .Single((x) => x.GetProperty("action").GetString() == "gift");
+        Assert.False(again.GetProperty("available").GetBoolean());
+        Assert.Contains("868", again.GetProperty("whyRu").GetString());
+
+        s.World.Rulers.Get(s.Player).Gold = Fx.FromInt(30);
+        CharacterId b = Holder(s, "cty.wilton");
+        JsonElement[] sums = Quote(s, "interaction", "{\"action\":\"gift\",\"target\":\"" + Id(b) + "\",\"arg\":25}").GetProperty("sums").EnumerateArray().ToArray();
+        Assert.Equal(new[] { true, true, false, false }, sums.Select((x) => x.GetProperty("ok").GetBoolean()));
+        Assert.Equal("Не хватает золота: нужно 50, в казне 30", sums[2].GetProperty("reasonRu").GetString());
+    }
+
+    /// <summary>The lists of the wizard say who a person is; the family and the witan are marked as near.</summary>
+    [Fact]
+    public void Wizard_RowsSayWhoThePersonIs()
+    {
+        Session s = SessionTests.NewGame();
+        List<JsonElement> rows = Rows(Targets(s, "undermine"));
+        foreach (JsonElement r in rows.Concat(rows.SelectMany((x) => x.GetProperty("thirdOptions").EnumerateArray())))
+        {
+            HasKeys(r, "roleRu near op opZone opZoneRu");
+            Assert.Equal(RoleplayOpinion.Total(s.World, Pid(r.GetProperty("id")), s.Player), r.GetProperty("op").GetInt32());
+        }
+
+        Assert.Contains(rows, (r) => r.GetProperty("near").GetBoolean() && r.GetProperty("roleRu").GetString()!.StartsWith("брат", StringComparison.Ordinal));
+        Assert.Contains(rows, (r) => r.GetProperty("near").GetBoolean() && r.GetProperty("roleRu").GetString()!.Contains("казначей", StringComparison.Ordinal));
+        Assert.Contains(rows, (r) => !r.GetProperty("near").GetBoolean() && r.GetProperty("roleRu").GetString() == "король Мерсии");
+        Assert.DoesNotContain(Ask(s, "diplomacy").GetProperty("rulers").EnumerateArray(), (r) => r.GetProperty("titleRu").GetString()!.Contains("· Муму", StringComparison.Ordinal));
+    }
+
+    /// <summary>The note on a man does not tell in 867 what he did in 878.</summary>
+    [Fact]
+    public void Note_DoesNotForetellADeed()
+    {
+        Session s = SessionTests.NewGame();
+        CharacterId wulfhere = Holder(s, "cty.wilton");
+        string args = "{\"id\":\"" + Id(wulfhere) + "\"}";
+        string sheet = s.Query("rp.character", args);
+        Assert.Equal("Нравы — интерпретация составителей", J(sheet).GetProperty("interpretationRu").GetString());
+        Assert.DoesNotContain("878", sheet);
+        Assert.DoesNotContain("вопреки клятве", sheet);
+    }
+
+    private static JsonElement J(string json) => JsonDocument.Parse(json).RootElement;
 }

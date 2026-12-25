@@ -114,6 +114,18 @@ namespace MK.Sim.Views
         /// <summary>Why it cannot be planned, in Russian (null when it can; a founding has no plan).</summary>
         public string? PlanReasonRu { get; set; }
 
+        /// <summary>The monthly balance now and while this construction is paid (2 decimals); null where the host does not count it.</summary>
+        public string? NetBefore { get; set; }
+
+        /// <summary>See <see cref="NetBefore"/>.</summary>
+        public string? NetAfter { get; set; }
+
+        /// <summary>The day the works would stop because the treasury is empty (YYYY-MM-DD); null when the money lasts to the end.</summary>
+        public string? BrokeOn { get; set; }
+
+        /// <summary><see cref="BrokeOn"/> in Russian.</summary>
+        public string? BrokeOnRu { get; set; }
+
         /// <summary>2–3 effect lines in Russian.</summary>
         public List<string> EffectsRu { get; set; } = new List<string>();
     }

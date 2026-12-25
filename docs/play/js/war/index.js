@@ -8,12 +8,14 @@ import { fxBattle, fxSubmitCard } from './table.js';
 import { hint as onboardHint } from './onboard.js';
 import { relationsOf, armyVisible } from './relations.js';
 import { warPills, WHOIS_ACT } from './whois.js';
+import { learning } from '../tutorial.js';
 
 const Q = new URLSearchParams(location.search);
 export const W = {
   fx: null,            // фикстуры стенда (?warfix=1)
   scene: Q.get('scene') || 'reading',
   mode: false,         // режим войны (§2.6)
+  advice: null,        // «Совет» на войне: null — пока игрок не решил сам (см. learning)
   open: false,         // лента раскрыта вне войны
   sel: null,           // { army, march, to, plan, q }
   armyQ: new Map(),    // кэш ответа army для карточки
@@ -106,6 +108,7 @@ export function afterState(st) {
   const w = st.war; if (!w) return;
   W.mode = warModeOf(st, w) || !!W.fx;
   document.body.classList.toggle('is-warmode', W.mode);
+  if (W.advice == null) document.body.classList.toggle('is-advice', learning()); // новичку «Совет» виден и на войне; дальше — как решил игрок
   document.body.classList.toggle('is-strip', W.mode || W.open);
   renderStrip(st);
   // выбранное войско исчезло (распущено, разбито) — карточка сходит
@@ -124,6 +127,7 @@ function layout() {
   if (strip.dataset.state === 'tag' && circ && !circ.hidden && circ.offsetHeight) top = Math.round(circ.getBoundingClientRect().bottom) + 2;
   strip.style.top = top + 'px';
   document.body.style.setProperty('--strip-b', (top + (strip.hidden ? 0 : strip.offsetHeight)) + 'px');
+  if (dock) document.body.style.setProperty('--dock-h', Math.round(window.innerHeight - dock.getBoundingClientRect().top) + 'px');
   S.map.inset.top = top + (strip.hidden ? 0 : strip.offsetHeight);
   S.map.inset.bottom = !card.hidden ? card.offsetHeight : dock ? Math.round(window.innerHeight - dock.getBoundingClientRect().top) : 140;
 }
@@ -138,6 +142,7 @@ function buildDom() {
   card.id = 'armycard'; card.className = 'armycard mk-vellum'; card.hidden = true; card.setAttribute('aria-label', 'Карточка войска');
   game.append(card);
   window.addEventListener('resize', layout);
+  if (window.ResizeObserver) new ResizeObserver(layout).observe(document.querySelector('.dock')); // «Совет» раскрылся — «Первые шаги» и камера знают
 }
 
 // ── Ратная лента (§2.6) ───────────────────────────────────────────────────────
@@ -180,7 +185,7 @@ function renderStrip(st) {
     ${alerts}
     <span class="warstrip__sep"></span>
     <button class="wbtn" data-act="war-fit" aria-label="Показать все войска">⤢</button>
-    <button class="wbtn" data-act="war-help" aria-label="Совет">?</button>
+    ${W.mode ? `<button class="wbtn wbtn--word" data-act="war-help" aria-pressed="${document.body.classList.contains('is-advice')}">Совет</button>` : ''}
     ${!W.mode ? '<button class="wbtn" data-act="war-strip" data-on="0" aria-label="Свернуть ленту">×</button>' : ''}
   </div>`;
 }
@@ -417,7 +422,7 @@ export const WAR_ACT = {
     if (!pts.length) { const mine = S.st.map.counties.filter((c) => c.mine).map((c) => c.id); S.map.fit(mine); return; }
     S.map.fitPoints(pts);
   },
-  'war-help'() { document.body.classList.toggle('is-advice', !document.body.classList.contains('is-advice')); },
+  'war-help'() { W.advice = !document.body.classList.contains('is-advice'); document.body.classList.toggle('is-advice', W.advice); renderStrip(S.st); layout(); },
   'war-chip'(d) { selectArmy(d.army); },
   async 'war-go'(d) { await go(d.kind || null); },
   'war-cancel'() { clearSel(); },

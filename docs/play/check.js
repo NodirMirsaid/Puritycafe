@@ -377,7 +377,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
 
     // ── Партия 2: только смотрим, мир не меняется ──
     const looks = async () => {
-      const { c3, e3, pause, query, mshot, tapEl, text, clear, openTab, lint, at } = await party('?nosw');
+      const { c3, e3, pause, query, mshot, tapEl, text, has, clear, openTab, lint, at } = await party('?nosw');
       const D = await query('domain'), V = await query('vassals'), T = await query('treasury');
       // AC-G2: одно число во Владениях, в Казне и в Войске
       await openTab('realm', 'treasury'); await lint('treasury'); await mshot('menu-treasury');
@@ -418,6 +418,55 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       ok('IA3', old.titles === 'realm/domain' && old.council === 'court/witan' && old.laws === 'court/witan' && laws, [old, laws]);
       ok('IA4', /Соглядатай/.test(await text('#court-seat-Spymaster')) && !/Дозорный/.test(await text('#sheet-body')));
       await lint('witan'); await mshot('menu-witan');
+      // Витан: «Назначить» появляется с выбором другого человека; перед «Поручить» сказано, что даст задача
+      const seat = await e3(() => {
+        const s = document.querySelector('#seat-Treasurer'), b = document.querySelector('#court-seat-Treasurer .seat__do'), t = document.querySelector('#teff-Treasurer');
+        const r = [b.hidden, t.textContent]; s.selectedIndex = (s.selectedIndex + 1) % s.options.length; s.dispatchEvent(new Event('change', { bubbles: true })); r.push(b.hidden);
+        return r.concat(document.querySelector('#tcty-Spymaster') ? 'графство у Дозора' : '');
+      });
+      ok('witan_seat', seat[0] === true && /[А-Яа-я]{4}/.test(seat[1]) && seat[2] === false && !seat[3], seat);
+
+      // ── Пожаловать: окно с прогнозом, у столицы — особое предупреждение; «Отмена» ничего не меняет ──
+      const seats0 = V.vassals.length, asked = [];
+      for (const g of (await query('domain')).grants.filter((x) => x.to.length).slice(0, 6)) {
+        await e3(([t, to]) => MK.ACT.grant({ title: t, to }), [g.title, g.to[0].id]); await pause(300);
+        const w = await text('#window'), warned = await has('#window .mwarn--strong');
+        asked.push([g.capital === true, warned, /Удел|Доход/.test(w) && /Назад/.test(w)]);
+        if (g.capital) { await lint('пожаловать столицу', '#window'); await mshot('menu-grant-capital'); } else if (asked.length === 1) { await lint('пожаловать', '#window'); await mshot('menu-grant'); }
+        await tapEl('#window [data-act=win-close]');
+      }
+      ok('grant_forecast', asked.length > 0 && asked.some((x) => x[0]) && asked.every(([capital, warned, said]) => said && capital === warned) && (await query('vassals')).vassals.length === seats0, asked);
+
+      // ── Лист открывается с начала, а «‹» возвращает на прежнее место ──
+      await openTab('realm', 'works');
+      await tapEl('#sheet-body [data-sec=where] > .mfold > summary'); await tapEl('#sheet-body [data-sec=where] .mhold');
+      const deep = await e3(() => ({ kind: MK.sheet.kind, top: document.querySelector('#sheet-body').scrollTop, was: MK.sheet.back && MK.sheet.back.top }));
+      await tapEl('#sheet-body .slot--empty'); await pause(700);
+      const jumped = await e3(() => { const a = document.querySelector('#hold-build').getBoundingClientRect(), b = document.querySelector('#sheet-body').getBoundingClientRect(); return document.querySelector('#hold-build').classList.contains('is-focus') && a.top < b.bottom - 100 && a.top > b.top - 40; });
+      const label = await text('#sheet-banner [data-act=sheet-back]'); await mshot('menu-holding');
+      await tapEl('#sheet-banner [data-act=sheet-back]');
+      const home = await e3(() => ({ top: document.querySelector('#sheet-body').scrollTop, open: !!document.querySelector('#sheet-body [data-sec=where] > .mfold[open]') }));
+      ok('back', deep.kind === 'holding' && deep.top === 0 && /Стройки/.test(label) && (await at()) === 'realm/works' && home.open && deep.was > 0 && Math.abs(home.top - deep.was) < 3, [deep, label, home]);
+      ok('slot_plus', jumped);
+      await e3(() => { document.querySelector('#sheet-body').scrollTop = 9999; }); await e3(() => MK.ACT['close-sheet']());
+      await tapEl('[data-act=belt][data-sheet=settings]');
+      ok('sheet_from_top', await e3(() => document.querySelector('#sheet-body').scrollTop === 0));
+
+      // ── Новичок: «Совет» виден и на войне, показ считает только показанное, «Первые шаги» листам не мешают ──
+      await clear();
+      const advice = () => e3(() => ({ war: document.body.classList.contains('is-warmode'), box: getComputedStyle(document.querySelector('#advice')).display !== 'none', pill: getComputedStyle(document.querySelector('.advice-open')).display !== 'none' }));
+      const a0 = await advice();
+      await e3(() => { window.__mkTutorial = true; MK.ACT.tutorial(); }); await pause(700);
+      const tour = [];
+      for (let i = 0; i < 12 && await has('.tut__kicker'); i++) { const k = await text('.tut__kicker'), m = /Шаг (\d+) из (\d+)/i.exec(k); if (m) tour.push([Number(m[1]), Number(m[2]), await text('.tut__h')]); await tapEl('.tut [data-tut=next]'); }
+      ok('tour_count', tour.length > 3 && tour.every(([n, all], i) => n === i + 1 && all === tour.length) && tour.some((x) => /Не знаете, что делать/i.test(x[2])), tour);
+      const steps = [await has('.tutsteps__head')]; await mshot('menu-newcomer');
+      await e3(() => MK.openSheet('settings', '')); await pause(300); steps.push(await has('.tutsteps__head')); await clear();
+      ok('steps_yield', steps[0] && !steps[1], steps);
+      await tapEl('.tutsteps__head'); await tapEl('.tutsteps__x'); await e3(() => MK.applyState(MK.st)); await pause(200);
+      const a1 = await advice(); let a2 = null;
+      if (a1.war) { await tapEl('.advice-open'); a2 = await advice(); }
+      ok('advice_seen', a0.box && (!a1.war || (a1.pill && !a1.box && a2.box)), [a0, a1, a2]);
       const index = () => e3(() => MK.ACT.belt({ sheet: 'settings' })).then(() => pause(330));
       await clear(); await tapEl('[data-act=belt][data-sheet=settings]');
       const rows = await e3(() => [...document.querySelectorAll('[data-sec=index] .mlink')].map((b) => ({ sheet: b.dataset.sheet, tab: b.dataset.tab || '' })));
@@ -490,6 +539,30 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
         ok('D6_ally', rel.length > 0 && rel.length === mapped.counties, [rel, mapped.counties]);
       } else { skip('D4', 'никто не расположен на +25'); skip('D6_ally', 'нет союзника'); }
 
+      // дар: цена и расположение — по выбранной сумме; лист, список и хост после дара говорят одно число
+      const opOf = async (id) => (await query('diplomacy')).rulers.find((r) => r.id === id).opToUs;
+      const num1 = (s) => { const m = /[+−-]?\d+/.exec(String(s).replace(/\s/g, '')); return m ? Number(m[0].replace('−', '-')) : NaN; };
+      let poor = null;
+      for (const r of (await query('diplomacy')).rulers) { const f = await e3((id) => MK.host.forecast('interaction', { action: 'gift', target: id, arg: 25, hook: null }), r.id); if (f.sums && f.sums[1].ok && f.sums[1].after !== f.opinion.now) { poor = { r, f }; break; } }
+      if (poor) {
+        await belt('court', 'diplomacy'); await e3(() => document.querySelectorAll('#sheet-body details').forEach((d) => { d.open = true; }));
+        await tapEl(`.crow[data-id="${poor.r.id}"]`); await tapEl('.ctreaty [data-deed=gift]'); await pause(400);
+        const said = [];
+        for (const [i, s] of poor.f.sums.entries()) {
+          const off = await e3((n) => { const b = document.querySelectorAll('[data-screen="S4-rp"] .rp-seg__b')[n]; return [b.disabled, (b.querySelector('.mk-btn__reason') || {}).textContent || '']; }, i);
+          if (!s.ok) { said.push(off[0] && !!off[1]); continue; }
+          await tapEl(`[data-screen="S4-rp"] .rp-seg__b >> nth=${i}`); await pause(250);
+          said.push((await text('[data-screen="S4-rp"] [data-cost]')) === s.gold + ' золота' && num1((await text('[data-screen="S4-rp"] [data-gain]')).split('→')[1]) === s.after);
+        }
+        await tapEl('[data-screen="S4-rp"] .rp-seg__b >> nth=1'); await pause(250); await lint('дар', '[data-screen="S4-rp"]'); await mshot('menu-gift');
+        await tapEl('[data-screen="S4-rp"] .rp-conf__foot .mk-btn'); await pause(900);
+        await e3(() => MK.rp.closeTop()); await pause(300);
+        const now = await opOf(poor.r.id), sheet = num1(await text('[data-screen=S9R] .rp-hero__op .rp-op b')), again = await e3(() => { const b = document.querySelector('.ctreaty [data-deed=gift]'); return b.disabled && b.querySelector('.mk-btn__reason').textContent; });
+        await e3(() => MK.rp.closeTop()); await pause(600);
+        const list = num1(await text(`.crow[data-id="${poor.r.id}"] .rp-op b`));
+        ok('gift_one_truth', said.every(Boolean) && now === poor.f.sums[1].after && sheet === now && list === now && /снова можно с \d/.test(again || ''), { said, now, sheet, list, again, want: poor.f.sums });
+      } else skip('gift_one_truth', 'нет государя, который запомнит дар');
+
       // ── Замыслы ──
       await clear(); await e3(() => MK.ACT['rp-schemes']({})); await pause(500);
       ok('I1', opened.includes('schemes') && (await at()) === 'court/schemes', await at());
@@ -508,6 +581,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       const sus = (await query('rp.scheme_targets', { scheme: 'sch.undermine' })).groups.flatMap((g) => g.rows).filter((r) => r.ok).sort((a, b) => a.chancePct - b.chancePct)[0];
       await tapEl('[data-act=scheme-pick]'); await tapEl('.rp-pick [data-kind=undermine]');
       near0.push(await text('.rp-pick'));
+      for (let i = 0; i < 4 && await has('.rp-pick__more'); i++) await tapEl('.rp-pick__more'); // прочие люди — под «Показать остальных»
       await tapEl(`.rp-pick__row[data-id="${sus.id}"]`);
       const third = /В чьих глазах/i.test(await text('.rp-pick')); await mshot('menu-schemes-third');
       await e3(() => { MK.__sent = []; const s = MK.host.submit.bind(MK.host); MK.host.submit = (c) => { MK.__sent.push(c); return s(c); }; });
@@ -774,7 +848,14 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   const before = await ev(() => JSON.stringify(MK.st.map.counties.filter((c) => c.vassal).map((c) => c.id)));
   await ev(() => { const d = document.querySelector('#sheet-body details'); if (d) d.open = true; });
   await shot('s6-titles-grant');
-  const granted = await clickIn('#sheet-body [data-act=grant]');
+  const askedGrant = await clickIn('#sheet-body [data-act=grant]');
+  await page.waitForSelector('#window[data-kind=confirm_grant]', { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(400);
+  // сперва прогноз: пока игрок не подтвердил, земля его, а в окне — предел, доход и «назад нельзя»
+  act('grant_asks_first', askedGrant && await ev((b) => /Удел[\s\S]*Доход[\s\S]*Назад/.test((document.querySelector('#window[data-kind=confirm_grant]') || {}).innerText || '')
+    && JSON.stringify(MK.st.map.counties.filter((c) => c.vassal).map((c) => c.id)) === b, before));
+  await shot('s6-grant-confirm');
+  const granted = await clickIn('#window [data-act=grant-go]');
   await closeSheet();
   await ev(() => MK.setRunning(true)); await page.waitForTimeout(1200); await ev(() => MK.setRunning(false)); await settle();
   const after = await ev(() => JSON.stringify(MK.st.map.counties.filter((c) => c.vassal).map((c) => c.id)));

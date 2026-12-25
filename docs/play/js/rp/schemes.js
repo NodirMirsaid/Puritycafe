@@ -28,7 +28,7 @@ export function renderSchemes(data, { rp, submit, refresh, split = false, onWita
     return h('div', { class: `rp-scheme rp-scheme--${x.kind}${x.decision ? ' is-decision' : ''}`, 'data-scheme': x.id },
       h('div', { class: 'rp-scheme__top' }, portrait(x.target, { size: 's', round: true, onTap: () => rp.openCharacter(x.target.id) }),
         h('div', { class: 'rp-scheme__t' }, h('span', { class: 'rp-scheme__kind' }, x.kind === 'hostile' ? 'Враждебный замысел' : 'Личный замысел'),
-          h('b', {}, x.labelRu, ' → ', x.target.name), x.third ? h('small', {}, 'в глазах: ', x.third.name) : null, h('small', {}, x.skillRu || ''))),
+          h('b', {}, x.labelRu, ' → ', x.target.name), x.third ? h('small', {}, 'кто поверит: ', x.third.name) : null, h('small', {}, x.skillRu || ''))),
       h('div', { class: 'rp-scheme__nums' },
         h('div', {}, dial(x.chancePct, 'chance'), h('small', {}, 'шанс')),
         h('div', {}, dial(x.riskPct, 'risk'), h('small', {}, x.riskPct == null ? 'не раскрыть' : 'риск')),
@@ -81,7 +81,7 @@ export function renderSchemes(data, { rp, submit, refresh, split = false, onWita
   if (restSecrets.length || !dueSecrets.length) out.push(section('Тайны в руках', ...(restSecrets.length ? restSecrets.map(secretRow) : [note('Чужих тайн вы не знаете.')])));
   const hooks = (data.hooks || []).map((x) => hookRow(x.over, x, x.labelRu + (x.strong ? ' — крепкий рычаг' : ' — сгорит, когда пустите'), hookBtn(x)));
   const over = (data.hooksOverMe || []).map((x) => hookRow(x.holder, x, `${x.labelRu} над вами`, null));
-  out.push(section('Рычаги', ...(hooks.length || over.length ? [hooks.length ? h('div', { class: 'rp-hookbox' }, h('h4', {}, 'Ваши'), hooks) : null, over.length ? h('div', { class: 'rp-hookbox is-over' }, h('h4', {}, 'Над вами'), over) : null].filter(Boolean)
+  out.push(section('Рычаги', note('Рычаг — то, чем можно надавить на человека: Услуга сгорает после раза, Узда остаётся.'), ...(hooks.length || over.length ? [hooks.length ? h('div', { class: 'rp-hookbox' }, h('h4', {}, 'Ваши'), hooks) : null, over.length ? h('div', { class: 'rp-hookbox is-over' }, h('h4', {}, 'Над вами'), over) : null].filter(Boolean)
     : [note('Рычагов нет')])));
   return out;
 }

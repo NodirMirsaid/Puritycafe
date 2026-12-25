@@ -138,6 +138,8 @@ async function lint(P, name, root) {
     await P.tap('.rp-hookrow .mk-btn:not([disabled])');
     await lint(P, 'Окно рычага', '[data-screen=court-hook]');
     await P.shot('menu-schemes-hook');
+    const want = fix.query['rp.intrigue'].hooks.find((x) => !x.cooldownRu).purposes, drawn = await P.ev(() => [...__q('[data-screen=court-hook]').querySelectorAll('.cpurposes .mk-btn')].map((b) => [!b.disabled, (b.querySelector('.mk-btn__reason') || {}).textContent || '']));
+    check('рычаг: что можно и почему нельзя — ответ хоста', drawn.length === want.length && want.every((p, i) => drawn[i][0] === p.ok && drawn[i][1].toLowerCase() === (p.reasonRu || '').toLowerCase()), JSON.stringify(drawn));
     await P.ev(() => MK.rp.closeAll()); await P.page.waitForTimeout(400);
     await P.tap('[data-act=scheme-pick]');
     check('занятый вид погашен с причиной', /место недоброго замысла занято/.test(await P.text('[data-kind=find_secret][disabled]')));
@@ -181,9 +183,15 @@ async function lint(P, name, root) {
       const d = f.query.diplomacy, q = f.query['rp.intrigue'];
       d.envoy = null; d.summary = { wars: 1, allies: 0, truces: 0 }; d.otherWars = []; d.ourWars = [{ id: 7, nameRu: 'Война с Йорком', enemyRu: 'Ивар', scorePct: -12 }];
       d.rulers.forEach((r) => { if (r.group === 'ally') { r.group = 'neighbour'; r.alliance = null; r.allianceCheck = { ok: true, reasonRu: null }; } if (r.group === 'foe') { r.atWarWithUs = true; r.warId = 7; r.truceUntil = null; } });
-      q.spymaster = null; q.due = []; q.mine = []; q.against = []; q.court = []; q.secrets = []; q.hooks = []; q.hooksOverMe = []; q.slots.hostile.used = 0; q.badge = { count: 0, dot: false };
+      q.spymaster = null; q.due = []; q.mine = []; q.against = []; q.court = []; q.secrets = []; q.hooks = []; q.hooksOverMe = []; q.slots.hostile.used = 0; q.badge = { count: 0, dot: false, fresh: [99] };
       q.kinds.forEach((k) => { k.ok = true; k.reasonRu = null; });
     });
+    const wait = await P.ev(() => MK.st.pending || 0), own = fix.query.diplomacy.badge.count;
+    await P.page.waitForFunction((n) => (Number(document.querySelector('#badge-court').textContent) || 0) === n, wait + own + 1, { timeout: 6000 }).catch(() => {});
+    const fresh0 = await P.ev(() => Number(document.querySelector('#badge-court').textContent) || 0);
+    await P.ev(() => MK.ACT.open({ sheet: 'court', tab: 'schemes' })); await P.page.waitForTimeout(700);
+    const fresh1 = await P.ev(() => Number(document.querySelector('#badge-court').textContent) || 0);
+    check('раскрытый замысел считается, пока его не увидели', fresh0 === wait + own + 1 && fresh1 === fresh0 - 1, fresh0 + ' → ' + fresh1);
     await P.ev(() => MK.ACT.open({ sheet: 'court', tab: 'diplomacy' })); await P.page.waitForTimeout(700);
     const dip = await P.text('#sheet-body');
     check('пусто: союзников нет, наша война сверху', /Союзников нет/.test(dip) && /Наши войны/i.test(dip) && !/Чужие войны/i.test(dip));

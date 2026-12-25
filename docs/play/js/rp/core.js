@@ -145,7 +145,7 @@ export function root() {
   return ROOT;
 }
 /** Слой: kind screen (во весь экран), sheet (нижний лист), pop (поповер), window (окно Вести). Возвращает закрыватель. */
-export function pushLayer(el, { kind = 'sheet', onClose, scrim = true, name } = {}) {
+export function pushLayer(el, { kind = 'sheet', onClose, scrim = true, name, refresh = null } = {}) {
   const r = root();
   const wrap = h('div', { class: `rp-layer rp-layer--${kind}`, 'data-rp': name || kind });
   const closeFn = () => closeLayer(wrap);
@@ -160,7 +160,7 @@ export function pushLayer(el, { kind = 'sheet', onClose, scrim = true, name } = 
   }
   wrap.append(el);
   r.append(wrap);
-  stack.push({ wrap, onClose });
+  stack.push({ wrap, onClose, refresh });
   r.classList.add('is-open');
   document.dispatchEvent(new CustomEvent('rp:layers', { detail: { open: stack.length } }));
   return closeFn;
@@ -178,6 +178,8 @@ export function closeLayer(wrap) {
 export function closeTop() { if (stack.length) closeLayer(stack[stack.length - 1].wrap); }
 export function closeAll() { while (stack.length) closeLayer(stack[stack.length - 1].wrap); }
 export const layers = () => stack.length;
+/** Приказ исполнен: открытые листы перечитывают свои данные — расположение на них то же, что в списках. */
+export async function refreshLayers() { for (const s of [...stack]) if (s.refresh && stack.includes(s)) await s.refresh().catch((e) => console.warn('rp refresh:', e && e.message)); }
 
 /** Шапка листа: назад/закрыть, рубрика, подзаголовок. */
 export function head(title, sub, { onClose, back = false, gilt = false } = {}) {

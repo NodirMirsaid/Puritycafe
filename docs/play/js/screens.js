@@ -3,7 +3,7 @@ import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, m
 import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js';
 import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
-import { realmSheet, countyTenure, countySub, countyLocked, planBtn, domainLimitRu, indexSection, REALM_WINDOWS } from './menus/realm.js';
+import { realmSheet, countyTenure, countySub, countyLocked, planBtn, domainLimitRu, indexSection, KIND_RU, incomeRow, incomeWarn, REALM_WINDOWS } from './menus/realm.js';
 import { courtSheet } from './menus/court.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
@@ -14,7 +14,7 @@ export function btn(label, act, data, kind = '', reason = '', disabled = false) 
   const cls = 'mk-btn mk-btn--block ' + (kind === 'primary' ? 'mk-btn--primary' : kind === 'danger' ? 'mk-btn--danger' : kind === 'gilded' ? 'mk-btn--gilded' : 'mk-btn--secondary');
   return `<button class="${cls}" data-act="${act}"${attrs}${disabled ? ' disabled' : ''}><span class="btn__label">${esc(label)}${reason ? `<span class="mk-btn__reason">${esc(reason)}</span>` : ''}</span></button>`;
 }
-const KIND_RU = { town: 'город', castle: 'бург', temple: 'обитель', Town: 'город', Castle: 'бург', Temple: 'обитель' };
+const kindRu = (k) => KIND_RU[String(k || '').toLowerCase()] || k;
 const SUPPLY_RU = { green: 'сытно', yellow: 'впроголодь', red: 'голод' };
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -93,25 +93,25 @@ export const SHEETS = {
     const mc = st.map.counties.find((c) => c.id === id) || {};
     const tenure = await countyTenure(q, mc); // наш удел, под элдорменом или у вассала: строим только в уделе
     tab = tab || (q.mine ? 'hold' : 'over');
-    const tabs = [['hold', 'Владения'], ['war', q.mine ? 'Войска' : 'Как напасть?'], ['over', 'Обзор']];
+    const tabs = [['hold', 'Поселения'], ['war', q.mine ? 'Войска' : 'Как напасть?'], ['over', 'Обзор']];
     let body = '';
     if (tab === 'over') {
       body += `<dl class="kv">${row('Держатель', link(q.holderName || '—', 'character', q.holder))}${row('Держава', esc(q.realmName))}${row('Местность', esc(q.terrain))}
-        ${row('Обжитость', num(q.development) + (mc.devUp ? ' <b class="good">↑</b>' : '') + (cs ? ` <small>из ${num(cs.developmentLimit)}, +${dec(cs.growthPerYear, 2)} в год${mc.devUp ? ' — обустраивает Казначей' : ''}</small>` : ''))}${row('Контроль', num(q.control) + ' %')}
+        ${row('Обжитость', num(q.development) + (mc.devUp ? ' <b class="good">↑</b>' : '') + (cs ? ` <small>из ${num(cs.developmentLimit)}, +${dec(cs.growthPerYear, 2)} в год${mc.devUp ? ' — обустраивает Казначей' : ''}</small>` : ''))}${row('Власть', num(q.control) + ' %')}
         ${row('Доход', dec(q.income, 2) + ' зол./мес')}${row('Ополчение', num(q.levy))}${row('Прокорм', num(q.supply) + ' воинов')}
         ${row('Укрепления', num(q.fort) + ' · гарнизон ' + num(q.garrison))}${cs && cs.siege ? row('Осада', cs.siege.noWalls ? 'без стен — займут за ' + num(cs.siege.days) + ' дн.' : 'около ' + num(cs.siege.days) + ' дн.') : ''}</dl>`;
       if (mc.pillage) body += '<p class="note bad">Набег: ватага грабит графство прямо сейчас — над полями дым.</p>';
       else if (mc.burnt) body += '<p class="note bad">Земля разорена набегом: гарь, поля пусты, Обжитость упала.</p>';
       else if (mc.ashes) body += '<p class="note">Пепелище после набега: земля оправляется.</p>';
     } else if (tab === 'hold') {
-      if (!cs) body += '<p class="note">Сведений о владениях нет.</p>';
+      if (!cs) body += '<p class="note">Сведений о поселениях нет.</p>';
       else {
         if (tenure && tenure !== 'direct') body += countyLocked(q, tenure);
         for (const h of cs.holdings || []) body += holdingBlock(h, tenure === 'direct');
         if (tenure === 'direct' && (cs.freeSites || []).length) {
           body += section('Свободные места', cs.freeSites.map((f) => {
             const qt = f.quote || {};
-            return `<div class="opt"><div><div class="opt__name">${esc(f.nameRu)} <small>${esc(KIND_RU[f.kind] || f.kind)}</small></div><div class="opt__sub">${qt.allowed ? num(qt.price) + ' зол., ' + num(qt.months) + ' мес.' : esc(qt.refusalRu || 'Сейчас нельзя')}</div></div>
+            return `<div class="opt"><div><div class="opt__name">${esc(f.nameRu)} <small>${esc(kindRu(f.kind))}</small></div><div class="opt__sub">${qt.allowed ? num(qt.price) + ' зол., ' + num(qt.months) + ' мес.' : esc(qt.refusalRu || 'Сейчас нельзя')}</div></div>
               ${btn('Основать', 'found', { site: f.site, county: id, place: f.place, type: cap(f.kind), name: f.nameRu }, '', '', !qt.allowed)}</div>`;
           }).join(''));
         }
@@ -154,14 +154,21 @@ export const SHEETS = {
     const busy = (h.slots || []).some((s) => s.monthsTotal > 0);
     // своя причина линии (не тот род владения, не та эпоха) приходит от хоста вместо «Здесь уже строят» (BUILD-09)
     const waitsBusy = (o) => busy && !o.allowed && o.refusal === 'AlreadyBuilding';
-    if (busy) body += '<p class="note">Здесь уже строят. Следующую стройку в этом владении можно заказать, когда закончится нынешняя.</p>';
+    // причина стоит внутри блока выбора: к нему прокручивают, и серые кнопки не остаются без объяснения
+    let why = '';
+    if (busy) why += '<p class="note">Здесь уже строят. Следующую стройку здесь можно заказать, когда закончится нынешняя.</p>';
+    // места заняты по всей державе: это сказано один раз сверху, а у строк остаются цена, срок и польза
+    const full = (h.options || []).find((o) => o.refusal === 'QueueFull');
+    if (full) why += `<p class="note mwarn"><i class="mk-i mk-i--info"></i> <span>${esc(full.refusalRu || 'Все места для строек заняты')}. Стройку можно положить в план: начнётся сама, когда освободится место и хватит денег.</span></p>`;
+    const costs = (o) => `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}`;
+    const optSub = (o) => (o.allowed || waitsBusy(o) || o.refusal === 'QueueFull' ? costs(o) : o.refusal === 'NoGold' ? `${costs(o)}<br><span class="bad">${esc(o.refusalRu || 'Не хватает денег')}</span>` : esc(o.refusalRu || 'Сейчас нельзя'));
     const buildingOf = (o) => (h.slots || []).find((s) => s.monthsTotal > 0 && s.line === o.line);
-    body += section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => { const b = buildingOf(o); return `<div class="opt${b ? ' opt--building' : ''}"><div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
-      <div class="opt__sub">${b ? `<b class="good">Заказано · строится ${b.monthsDone}/${b.monthsTotal} мес.</b>` : o.allowed || waitsBusy(o) ? `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}` : esc(o.refusalRu || 'Сейчас нельзя')}</div></div>
-      ${b ? '' : planBtn(o, id) || btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`; }).join('') || '<p class="note">Строить нечего.</p>');
+    body += '<div id="hold-build">' + why + section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => { const b = buildingOf(o); return `<div class="opt${b ? ' opt--building' : ''}"><div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
+      <div class="opt__sub">${b ? `<b class="good">Заказано · строится ${b.monthsDone}/${b.monthsTotal} мес.</b>` : optSub(o)}</div></div>
+      ${b ? '' : planBtn(o, id) || btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`; }).join('') || '<p class="note">Строить нечего.</p>') + '</div>';
     const locks = (h.options || []).filter((o) => o.lockRu);
     if (locks.length) body += section('Закрыто до новшеств', locks.map((o) => `<div class="opt"><div><div class="opt__name"><span class="lock"><i class="mk-i mk-i--lock"></i>${esc(o.lockRu.split(':')[0])}</span></div><div class="opt__sub">${esc(o.lockRu.split(':').slice(1).join(':').trim())}</div></div>${btn('Закрыто', 'build', { holding: id, line: o.line }, '', '', true)}</div>`).join(''));
-    return { title: h.nameRu, sub: (KIND_RU[h.kind] || h.kind) + ' · налог ' + dec(h.tax, 2) + ' зол./мес', body };
+    return { title: h.nameRu, sub: kindRu(h.kind) + ' · налог ' + dec(h.tax, 2) + ' зол./мес', body };
   },
 
   // ── S6 Держава: Казна · Владения · Вассалы · Стройки (js/menus/realm.js) ──
@@ -393,9 +400,9 @@ function holdingBlock(h, mine, full) {
   const slots = (h.slots || []).slice(0, 4).map((s) => {
     if (s.monthsTotal > 0) return `<div class="slot slot--build${isStalled(s.stall) ? ' is-stalled' : ''}"><b>${esc(s.buildingRu || s.lineRu || 'стройка')}</b><small>${s.monthsDone}/${s.monthsTotal} мес.</small><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${Math.round(100 * s.monthsDone / s.monthsTotal)}%"></div></div>${slotStatus(s.monthsDone, s.stall)}</div>`;
     if (s.line >= 0 && s.level > 0) return `<div class="slot"><b>${esc(s.lineRu)}</b><small>${esc(s.levelRu || 'ур. ' + s.level)}</small></div>`;
-    return mine ? `<button class="slot slot--empty" data-act="open" data-sheet="holding" data-target="${esc(h.id)}">+<small>строить</small></button>` : '<div class="slot"><small>пусто</small></div>';
+    return mine ? `<button class="slot slot--empty" ${full ? 'data-act="hold-build"' : `data-act="open" data-sheet="holding" data-target="${esc(h.id)}"`}>+<small>строить</small></button>` : '<div class="slot"><small>пусто</small></div>';
   }).join('');
-  let html = `<div class="hold"><div class="hold__head"><b>${esc(h.nameRu)}</b><small>${esc(KIND_RU[h.kind] || h.kind)} · налог ${dec(h.tax, 2)} · гарнизон ${num(h.garrison)}</small></div><div class="slots">${slots}</div>`;
+  let html = `<div class="hold"><div class="hold__head"><b>${esc(h.nameRu)}</b><small>${esc(kindRu(h.kind))} · налог ${dec(h.tax, 2)} · гарнизон ${num(h.garrison)}</small></div><div class="slots">${slots}</div>`;
   // под слотами — полная строка о каждой стройке: что, сколько сделано, когда пойдут работы и когда готово
   for (const s of (h.slots || []).filter((x) => x.monthsTotal > 0)) html += `<p class="note buildline"><b>${esc(s.buildingRu || s.lineRu || 'Стройка')}</b> · ${s.monthsDone}/${s.monthsTotal} мес. · ${buildStatus(s.monthsDone, s.monthsTotal, s.stall).replace(/^<small class="muted">|<\/small>$/g, '')}</p>`;
   if (mine && !full) html += h.kind === 'temple' ? btn('Строить', 'open', { sheet: 'holding', target: h.id }, '') : `<div class="grid2">${btn('Строить', 'open', { sheet: 'holding', target: h.id }, '')}${btn(h.burh ? 'Бург: роспись' : 'Бург: стены и гайды', 'burh', { holding: h.id, name: h.nameRu, burh: h.burh ? 1 : 0 }, '', h.burh ? 'гайды и гарнизон' : 'сначала вал и частокол')}</div>`;
@@ -484,14 +491,14 @@ export const WINDOWS = {
     // первый месяц работ засчитают 1-го числа: срок готовности из прогноза минус (срок − 1) месяцев
     const start = q.readyOn ? firstWorkDay(S.st.date) : '';
     const paused = !S.running && !S.resumeAfter;
-    const html = q.error ? `<p class="note bad">${esc(q.error)}</p>` : `<dl class="kv">${row('Сразу', num(q.deposit) + ' зол. задатка')}${row('Потом', dec(q.monthly, 2) + ' зол. в месяц · всего ' + num(q.price) + ' зол.')}${row('Работы', num(q.months) + ' мес.' + (start ? ': с ' + esc(start) : '') + ', готово ' + esc(dateRu(q.readyOn)))}${q.paybackYears ? row('Окупится', 'примерно за ' + yearsRu(q.paybackYears)) : ''}</dl><ul class="factors">${effects(q.effectsRu)}</ul>`
+    const html = q.error ? `<p class="note bad">${esc(q.error)}</p>` : `<dl class="kv">${row('Сразу', num(q.deposit) + ' зол. задатка')}${row('Потом', dec(q.monthly, 2) + ' зол. в месяц · всего ' + num(q.price) + ' зол.')}${row('Работы', num(q.months) + ' мес.' + (start ? ': с ' + esc(start) : '') + ', готово ' + esc(dateRu(q.readyOn)))}${q.paybackYears ? row('Окупится', 'примерно за ' + yearsRu(q.paybackYears)) : ''}${incomeRow(q).map(([k, v]) => row(k, v)).join('')}</dl>${incomeWarn(q)}<ul class="factors">${effects(q.effectsRu)}</ul>`
       + (q.allowed ? (paused ? '<p class="note">Время сейчас стоит: задаток спишут сразу, а работы пойдут, когда пустите часы ▶.</p>' : '') : `<p class="note bad">${esc(q.refusalRu)}</p>`);
-    return win('Стройка', q.nameRu || 'Стройка', { html, actions: btn('Начать стройку', 'build-go', { holding: e.holding, line: e.line, name: q.nameRu || '', deposit: num(q.deposit) }, 'primary', '', !q.allowed) + close('Отмена', false, false) });
+    return win('Стройка', q.nameRu || 'Стройка', { html, actions: btn('Начать стройку', 'build-go', { holding: e.holding, line: e.line, name: q.nameRu || '', deposit: num(q.deposit) }, q.brokeOn ? '' : 'primary', q.allowed ? '' : q.refusalRu || 'Сейчас нельзя', !q.allowed) + close('Отмена', false, false) });
   },
   async confirm_found(e) {
     const q = await S.host.forecast('found_quote', { site: e.site });
-    const html = `<dl class="kv">${row('Цена', num(q.price) + ' зол.')}${row('Срок', num(q.months) + ' мес.')}</dl><ul class="factors">${effects(q.effectsRu)}</ul>${q.allowed ? '' : `<p class="note bad">${esc(q.refusalRu)}</p>`}`;
-    return win('Новое владение', e.name, { html, actions: btn('Основать', 'found-go', { county: e.county, place: e.place, type: e.type, name: e.name || '' }, 'primary', '', !q.allowed) + close('Отмена', false) });
+    const html = `<dl class="kv">${row('Цена', num(q.price) + ' зол.')}${row('Срок', num(q.months) + ' мес.')}${incomeRow(q).map(([k, v]) => row(k, v)).join('')}</dl>${incomeWarn(q)}<ul class="factors">${effects(q.effectsRu)}</ul>${q.allowed ? '' : `<p class="note bad">${esc(q.refusalRu)}</p>`}`;
+    return win('Новое поселение', e.name, { html, actions: btn('Основать', 'found-go', { county: e.county, place: e.place, type: e.type, name: e.name || '' }, q.brokeOn ? '' : 'primary', q.allowed ? '' : q.refusalRu || 'Сейчас нельзя', !q.allowed) + close('Отмена', false) });
   },
 
   // S5 Бург: ползунок гайд и прогноз
