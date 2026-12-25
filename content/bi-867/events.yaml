@@ -60,6 +60,7 @@
     conditions:
       - { kind: player_holds, title: kgd.wessex }
       - { kind: alive, character: ch.burgred }
+      - { kind: host_camp, character: ch.burgred, county: cty.nottingham }
   expires_days: 45
   default_option: b
   options:

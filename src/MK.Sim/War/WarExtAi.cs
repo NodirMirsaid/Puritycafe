@@ -158,14 +158,16 @@ namespace MK.Sim.War
             Fx alarm = AlarmOf(world, r);
             Fx leagueWeight = alarm >= _x.LeagueThreshold ? Fx.One + _x.LeagueAiWeight : Fx.One;
 
-            // Neighbour realms in leader order.
+            // Neighbour realms in leader order. A free vassal looks only across his own land border (20 §9.5): the AI does not lead
+            // his wars over the sea or through the land of a liege who has no part in them.
+            bool landOnly = VassalContracts.IsFree(world, r);
             _cands.Clear();
             int evaluated = 0;
             for (int i = 0; i < _leaders.Count && evaluated < _x.AiMaxCandidates; i++)
             {
                 CharacterId d = _leaders[i];
                 if (d == r || !WarQueries.IsLiving(world, d) || world.Wars.HasTruce(r, d, world.Date) || !WarQueries.EnemyWar(world, r, d).IsNone
-                    || !WarDiplomacy.BordersRealms(world, r, d))
+                    || !WarDiplomacy.BordersRealms(world, r, d, landOnly))
                 {
                     continue;
                 }

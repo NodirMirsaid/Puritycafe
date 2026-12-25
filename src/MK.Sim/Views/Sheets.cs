@@ -420,7 +420,11 @@ namespace MK.Sim.Views
             switch (seat.Task)
             {
                 case CouncilTask.Develop:
-                    return "Обжитость: " + target + " +" + Forecasts.Ru(b.Works.Council.TreasurerDevelopPerPoint * skill, 2) + " к росту в год";
+                {
+                    Fx gain = world.Counties.Contains(seat.Target) ? DevelopmentGrowthSystem.TreasurerGain(world, b, seat.Target, world.Date.Year, skill) : Fx.Zero;
+                    return gain > Fx.Zero ? "Обжитость: " + target + " +" + Forecasts.Ru(gain, 2) + " к росту в год" : "Обжитость: " + target + " на пределе, задача ничего не прибавит";
+                }
+
                 case CouncilTask.Taxes:
                     return "Доход удела +" + Forecasts.Ru(b.Works.Council.TreasurerTaxPerPoint * skill * 100, 1) + " %";
                 case CouncilTask.Defend:

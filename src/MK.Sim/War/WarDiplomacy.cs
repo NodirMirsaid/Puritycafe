@@ -75,6 +75,11 @@ namespace MK.Sim.War
             }
 
             bool independent = VassalContracts.ActsFreely(world, attacker); // no liege, or a free vassal (20 §9.5)
+            if ((cb == CasusBelli.Conquest || cb == CasusBelli.Subjugation) && VassalContracts.IsFree(world, attacker))
+            {
+                return "a free vassal starts no conquest";
+            }
+
             switch (cb)
             {
                 case CasusBelli.DeJure:
@@ -646,6 +651,7 @@ namespace MK.Sim.War
                 {
                     ref CountyRow cr = ref world.Counties.Get(c);
                     cr.Tenure = CountyTenure.Direct;
+                    cr.TenureChangedOn = default; // the cooldown of 20 §3.4 is on the orders of one holder
                     cr.Control = (byte)Math.Min(cr.Control, rules.ConquestControl);
                 }
             }
@@ -774,8 +780,16 @@ namespace MK.Sim.War
         }
 
         /// <summary>Some county of the realm of <paramref name="a"/> is linked (land or sea) to a county of the realm of <paramref name="b"/>.</summary>
-        public static bool BordersRealms(World world, CharacterId a, CharacterId b)
+        public static bool BordersRealms(World world, CharacterId a, CharacterId b) => BordersRealms(world, a, b, false);
+
+        /// <summary>The same; with <paramref name="landOnly"/> a sea crossing does not count.</summary>
+        public static bool BordersRealms(World world, CharacterId a, CharacterId b, bool landOnly)
         {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
             foreach (CountyId c in world.Counties)
             {
                 CharacterId h = WarQueries.CountyHolder(world, c);
@@ -788,7 +802,7 @@ namespace MK.Sim.War
                 for (int i = 0; i < links.Length; i++)
                 {
                     CountyId n = links[i].To;
-                    if (!world.Counties.Contains(n))
+                    if (!world.Counties.Contains(n) || (landOnly && links[i].Kind != Map.LinkKind.Land))
                     {
                         continue;
                     }

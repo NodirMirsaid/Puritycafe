@@ -224,6 +224,7 @@ namespace MK.Sim.Events
                     }
                 }
 
+                OpenHostCamps(world, balance, d);
                 Fire(world, d, player, date, scope, actors);
                 if (!d.Historical)
                 {
@@ -510,6 +511,9 @@ namespace MK.Sim.Events
                     return d.DefKind == EventDefKind.Court
                         ? !MK.Sim.Roleplay.CourtEventDirector.WarAtTheGates(world, player)
                         : !world.Wars.IsAtWar(player);
+                case "host_camp":
+                    // The Great Army stands in the named county, or can come there today (OpenHostCamps brings it when the «Весть» opens).
+                    return balance.War != null && WarExt.Of(world, balance, balance.War).HostCamps(world, ByKey(world, c.Character), c.County);
                 case "heathen_threat":
                     return HeathenThreat(world, player, ref scope);
                 case "coastal_county":
@@ -938,15 +942,25 @@ namespace MK.Sim.Events
             }
         }
 
-        // «Призыв» of an ally (17 §6.2 №3): the player joins the side of a war the ally leads (the first by war handle), when not in
-        // it already and not bound by a truce with the other leader.
-        internal static bool JoinWar(World world, BalanceTables balance, CharacterId owner, CharacterId ally)
+        /// <summary>
+        /// The war a «Призыв» of <paramref name="ally"/> brings <paramref name="owner"/> into (17 §6.2 №3): a war the ally leads, when the
+        /// owner is not in it already and has no truce with the other leader; the war with the Great Army first, else the first by war
+        /// handle. None when there is nothing to join. Pure read: the badge of the option and the effect ask the same.
+        /// </summary>
+        public static WarId JoinableWar(World world, CharacterId owner, CharacterId ally)
         {
-            if (ally.IsNone || ally == owner || balance.War == null)
+            if (world is null)
             {
-                return false;
+                throw new ArgumentNullException(nameof(world));
             }
 
+            WarId first = WarId.None;
+            if (ally.IsNone || ally == owner)
+            {
+                return first;
+            }
+
+            WarId host = WarExt.HostWarOn(world, ally);
             foreach (WarId w in world.Wars.Wars)
             {
                 WarRow row = world.Wars.Wars.Get(w);
@@ -962,22 +976,52 @@ namespace MK.Sim.Events
                     continue;
                 }
 
-                world.Wars.Participants.Add(new WarParticipant(w, owner, side));
-                int str = Mobilization.FullStrength(world, balance, balance.War, owner);
-                ref WarRow wr = ref world.Wars.Wars.Get(w);
-                if (side == WarSide.Attacker)
+                if (w == host)
                 {
-                    wr.AttackerStrength += str;
-                }
-                else
-                {
-                    wr.DefenderStrength += str;
+                    return w;
                 }
 
-                return true;
+                first = first.IsNone ? w : first;
             }
 
-            return false;
+            return first;
+        }
+
+        // The owner joins the side of the ally in the war of JoinableWar.
+        internal static bool JoinWar(World world, BalanceTables balance, CharacterId owner, CharacterId ally)
+        {
+            WarId w = balance.War == null ? WarId.None : JoinableWar(world, owner, ally);
+            if (w.IsNone)
+            {
+                return false;
+            }
+
+            WarSide side = world.Wars.Wars.Get(w).Attacker == ally ? WarSide.Attacker : WarSide.Defender;
+            world.Wars.Participants.Add(new WarParticipant(w, owner, side));
+            int str = Mobilization.FullStrength(world, balance, balance.War!, owner);
+            ref WarRow wr = ref world.Wars.Wars.Get(w);
+            if (side == WarSide.Attacker)
+            {
+                wr.AttackerStrength += str;
+            }
+            else
+            {
+                wr.DefenderStrength += str;
+            }
+
+            return true;
+        }
+
+        // The day a «Весть» about a camp of the Great Army opens, the army is there (condition «host_camp»).
+        private static void OpenHostCamps(World world, BalanceTables balance, EventDef d)
+        {
+            foreach (EventTermDef c in d.Conditions)
+            {
+                if (c.Kind == "host_camp" && balance.War != null)
+                {
+                    WarExt.Of(world, balance, balance.War).OpenHostCamp(world, ByKey(world, c.Character), c.County);
+                }
+            }
         }
 
         // Timed county modifiers act on the 1st of the month (Контроль in points, Обжитость in tenths of a point).

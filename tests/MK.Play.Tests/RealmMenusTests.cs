@@ -123,7 +123,7 @@ public class RealmMenusTests
         Assert.Equal(new[] { "Чичестер", "Эссекс" }, d.GetProperty("abstract").GetProperty("counties").EnumerateArray().Select(x => x.GetProperty("nameRu").GetString()));
         Assert.Equal(4, d.GetProperty("vassals").GetArrayLength());
         Assert.Contains(d.GetProperty("vassals").EnumerateArray(), v => v.GetProperty("titleRu").GetString() == "элдормен Уилтшира");
-        Assert.Equal("3 + хозяйство/10, король +1, не больше 10", d.GetProperty("limit").GetProperty("formulaRu").GetString());
+        Assert.Equal("3 + 0 за ваше умение «Хозяйство» (4: по одному за каждые 10) + 1 за титул короля = 4. Больше 10 не бывает", d.GetProperty("limit").GetProperty("formulaRu").GetString());
         Assert.Equal(4, Q(s, "realm").GetProperty("domain").GetInt32());
 
         // Every county view and the map name the tenure alike; the domain is the direct part only.

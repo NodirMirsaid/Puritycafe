@@ -390,6 +390,7 @@ namespace MK.Content.Model
             ["in_player_house"] = new[] { new EventArgSpec("character", EventArgType.Character, true) },
             ["at_war"] = new[] { new EventArgSpec("character", EventArgType.Character, false) },
             ["at_peace"] = new EventArgSpec[0],
+            ["host_camp"] = new[] { new EventArgSpec("character", EventArgType.Character, true), new EventArgSpec("county", EventArgType.CountyRef, true) },
             ["heathen_threat"] = new EventArgSpec[0],
             ["coastal_county"] = new EventArgSpec[0],
             ["levy_in_field"] = new[] { new EventArgSpec("days", EventArgType.Int, true) },

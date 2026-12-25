@@ -361,7 +361,7 @@ namespace MK.Play
 
             PersonalityDef? def = w.RpContent.Find(r.ContentKey);
             bool ahead = EventAhead(def);
-            o.Prop("interpretationRu", ahead ? "Нравы — интерпретация составителей" : def != null && def.InterpretationRu.Length > 0 ? def.InterpretationRu : def == null ? "Человек этой партии: нрав выпал при рождении, в источниках его нет" : "Нравы — интерпретация составителей");
+            o.Prop("interpretationRu", ahead ? "Нравы — интерпретация составителей" : def != null && def.InterpretationRu.Length > 0 ? def.InterpretationRu : def == null ? (Loaded.ContentId(c).Length == 0 ? "Человек этой партии: нрав выпал при рождении, в источниках его нет" : "Нрав в источниках не описан: в этой партии он выпал случайно") : "Нравы — интерпретация составителей");
             o.Prop("traitBasisRu", !ahead && def != null && def.BasisRu.Length > 0 ? def.BasisRu : null);
             o.Prop("generated", def == null && Loaded.ContentId(c).Length == 0);
             if (def == null && Loaded.ContentId(c).Length == 0)
@@ -1060,7 +1060,7 @@ namespace MK.Play
             SchemeKinds.Befriend => target + " станет вам другом: расположение " + Signed(FriendOpinion) + ", и ему можно открыться, когда на душе тяжело",
             SchemeKinds.Match => "Сватовство состоится",
             SchemeKinds.Undermine => "Худым слухам поверят. О ком: " + target + ". Кто поверит: " + third,
-            SchemeKinds.FindSecret => "Одна из тайн " + target + " — ваша (если она есть)",
+            SchemeKinds.FindSecret => "Узнаете одну из тайн, если они есть. Чью: " + target,
             SchemeKinds.Conspiracy => "Сговор созреет",
             _ => target + " не переживёт замысла",
         };
@@ -1106,6 +1106,68 @@ namespace MK.Play
             o.End();
         }
 
+        /// <summary>«Против вас» or the name of the man a found plot aims at, while it goes on; null for other secrets.</summary>
+        private string? PlotAimRu(SecretRow s)
+        {
+            if (s.Kind != SecretKinds.Plot)
+            {
+                return null;
+            }
+
+            CharacterId aim = CharacterId.None;
+            foreach (SchemeRow x in World.Roleplay.Schemes)
+            {
+                aim = x.Owner == s.About && SchemeKinds.IsHostile(x.Kind) ? x.Target : aim;
+            }
+
+            // A found plot is over: the man it aimed at is the one who remembers finding it on that day.
+            foreach (CharacterId k in s.KnownBy)
+            {
+                aim = aim.IsNone && FoundPlotOf(k, s.About, s.Created) ? k : aim;
+            }
+
+            return aim.IsNone ? null : aim == Player ? "Против вас" : "Против кого: " + Name(aim);
+        }
+
+        /// <summary>True when <paramref name="who"/> remembers finding a scheme of <paramref name="owner"/> against himself; <paramref name="on"/> asks for that very day.</summary>
+        private bool FoundPlotOf(CharacterId who, CharacterId owner, GameDate? on = null)
+        {
+            World w = World;
+            if (who.IsNone || owner.IsNone)
+            {
+                return false;
+            }
+
+            List<MemoryRow> all = w.Roleplay.Memories;
+            int kind = MemoryKinds.K("scheme_discovered");
+            for (int i = w.Roleplay.FirstMemoryOf(who, owner); i < all.Count && all[i].Holder == who && all[i].Subject == owner; i++)
+            {
+                if (all[i].Kind == kind && (on == null || all[i].Date == on.Value))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>True when the player knows that <paramref name="member"/> has plotted against him: he found the scheme or holds its secret.</summary>
+        internal bool PlottedAgainstMe(CharacterId member)
+        {
+            if (!World.RoleplayEnabled || member.IsNone || member == Player)
+            {
+                return false;
+            }
+
+            bool known = FoundPlotOf(Player, member);
+            foreach (SecretRow s in World.Roleplay.Secrets)
+            {
+                known |= s.About == member && s.IsKnownBy(Player) && PlotAimRu(s) == "Против вас";
+            }
+
+            return known;
+        }
+
         private void WriteSecretsAndHooks(JsonOut o)
         {
             World w = World;
@@ -1124,13 +1186,13 @@ namespace MK.Play
                 PersonEx(o, s.About);
                 o.Prop("secret", SecretKinds.All[s.Kind]).Prop("labelRu", SecretKinds.NameRu[s.Kind])
                     .Prop("severity", s.Severity >= 2 ? "heavy" : "medium").Prop("severityRu", s.Severity >= 2 ? "тяжкая" : "средняя").Prop("decided", s.Decision != 0)
-                    .Prop("decisionRu", s.Decision == Secrets.Hold ? "Держите в руке: Узда или Услуга над " + who : s.Decision == Secrets.Keep ? "Сохранили тайну: " + who + " благодарен" : s.Decision != 0 ? "Разглашено" : null)
-                    .Prop("inYourAnnalsRu", "в летописи этой партии").Prop("howRu", "Узнали в " + s.Created.Year.ToString(System.Globalization.CultureInfo.InvariantCulture) + " году");
+                    .Prop("decisionRu", s.Decision == Secrets.Hold ? "Держите в руке. Рычаг: " + (s.Severity >= 2 ? "Узда" : "Услуга") + ", на ком: " + who : s.Decision == Secrets.Keep ? "Сохранили тайну: " + who + " благодарен" : s.Decision != 0 ? "Разглашено" : null)
+                    .Prop("againstRu", PlotAimRu(s)).Prop("inYourAnnalsRu", "в летописи этой партии").Prop("howRu", "Узнали в " + s.Created.Year.ToString(System.Globalization.CultureInfo.InvariantCulture) + " году");
                 o.Key("choices").Arr();
                 string[] choice = { "hold", "reveal", "keep" };
                 string[] label = { "Держать в руке", "Разгласить", "Сохранить" };
                 string[] tag = { "deceive", "truth", "mercy" };
-                string[] eff = { (s.Severity >= 2 ? "Узда" : "Услуга") + " над " + who, "Тайна станет известна всем", who + " будет благодарен" };
+                string[] eff = { "Рычаг: " + (s.Severity >= 2 ? "Узда" : "Услуга") + ", на ком: " + who, "Тайна станет известна всем", who + " будет благодарен" };
                 for (int i = 0; i < 3; i++)
                 {
                     o.Obj().Prop("choice", choice[i]).Prop("labelRu", label[i]).Prop("effRu", eff[i]).Key("mark");
@@ -1562,7 +1624,7 @@ namespace MK.Play
 
         /// <summary>
         /// A memory the new ruler holds about the predecessor, told from the new ruler's side (view text only): the catalogue
-        /// templates speak to the doer («ты помог ему»), here the doer is the predecessor and «он» is you.
+        /// templates speak to the doer («вы помогли ему»), here the doer is the predecessor and «он» is you.
         /// </summary>
         private static string MemoryToYouRu(MemoryRow m, string who)
         {

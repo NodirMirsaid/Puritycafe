@@ -75,7 +75,7 @@ export async function witanBody(cur) {
     if (now && !cands.includes(now)) cands.unshift(now);
     const mood = has && c.opinions && c.opinions[sv.member];
     const face = has ? faceHtml(sv.member, sv.memberRu, 44) : '<span class="cface cface--none" aria-hidden="true"><b>?</b></span>';
-    const who = `${face}<span class="crow__t"><b>${has ? esc(sv.memberRu) : 'место пусто'}</b>${has ? `<small>${skillRu} ${num(sv.skill)}${now && now.age != null ? ' · ' + years(now.age) : ''}</small>` : ''}${mood && mood.op != null ? `<span class="crow__op">к вам ${opBadge(mood.op, mood.opZoneRu, mood.opZone)}</span>` : ''}</span>`;
+    const who = `${face}<span class="crow__t"><b>${has ? esc(sv.memberRu) : 'место пусто'}</b>${has ? `<small>${skillRu} ${num(sv.skill)}${now && now.age != null ? ' · ' + years(now.age) : ''}</small>` : ''}${mood && mood.op != null ? `<span class="crow__op">к вам ${opBadge(mood.op, mood.opZoneRu, mood.opZone)}</span>` : ''}${mood && mood.plottedRu ? `<small class="bad seat__plot"><i class="mk-i mk-i--warning mk-i--16" aria-hidden="true"></i>${esc(mood.plottedRu)}</small>` : ''}</span>`;
     const task = cap(sv.task), at = lands.find((l) => l.id === sv.target || l.packed === sv.target);
     const busy = has && tasks.some(([t]) => t === task);
     body += `<div class="seat" id="court-seat-${seat}"><div class="seat__head"><b>${ru}</b>${has && tasks.length && !busy ? '<small class="seat__idle"><i class="mk-i mk-i--warning mk-i--16" aria-hidden="true"></i>без дела — поручите ниже</small>' : ''}</div>
@@ -89,7 +89,7 @@ export async function witanBody(cur) {
     // человек на месте меняется редко: список — под строкой, а у пустого места он открыт сразу
     body += cands.length ? fold('witan:' + seat, `<span class="mfold__t"><small>${has ? 'Назначить другого' : 'Кого назначить'}</small></span>`,
       `<select id="seat-${seat}" aria-label="${ru}: кого назначить" data-member="${esc(has ? sv.member : '')}">${cands.map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)} · ${years(x.age)} · ${skillRu} ${x[skill]}</option>`).join('')}</select>
-      <div class="seat__do"${now ? ' hidden' : ''}>${btn('Назначить', 'appoint', { seat }, 'primary')}</div>`, { cls: 'mfold--thin seat__fold', open: !has }) : '<p class="note">Назначить некого.</p>';
+      <div class="seat__do"${now ? ' hidden' : ''}><p class="note seat__eff" role="status"></p>${btn('Назначить', 'appoint', { seat, ru }, 'primary')}</div>`, { cls: 'mfold--thin seat__fold', open: !has || !!(mood && mood.plottedRu) }) : '<p class="note">Назначить некого.</p>';
     body += '</div>';
   }
   return body;
@@ -106,7 +106,20 @@ function wireWitan(root) {
   for (const [seat] of SEATS) {
     const who = root.querySelector('#seat-' + seat), b = root.querySelector(`[data-act=appoint][data-seat=${seat}]`);
     if (!who || !b) continue;
-    const sync = () => { b.closest('.seat__do').hidden = who.value === who.dataset.member; };
+    // до приказа: что даст та же задача с другим человеком и как он к вам — слова хоста (appoint_quote)
+    let seq = 0;
+    const eff = b.closest('.seat__do').querySelector('.seat__eff');
+    const sync = async () => {
+      const same = who.value === who.dataset.member, at = ++seq;
+      b.closest('.seat__do').hidden = same;
+      eff.textContent = '';
+      if (same) return;
+      b.dataset.name = who.selectedOptions[0].textContent.split(' · ')[0];
+      const q = await menuForecast('appoint_quote', { seat, character: who.value });
+      if (at !== seq || q.error) return;
+      eff.innerHTML = [q.taskRu ? `<b>${esc(q.taskRu)}</b>: ${q.nowRu && q.nowRu !== q.thenRu ? `${esc(low(q.nowRu))} → ${esc(low(q.thenRu))}` : esc(low(q.thenRu)) + (q.nowRu ? ' — как и сейчас' : '')}` : '',
+        q.op != null ? `к вам ${opBadge(q.op, q.opZoneRu, q.opZone)}` : '', q.plottedRu ? `<b class="bad">${esc(q.plottedRu)}</b>` : ''].filter(Boolean).join('<br>');
+    };
     who.addEventListener('change', sync); sync();
   }
 }
@@ -124,11 +137,13 @@ function freeRow(r) {
       <span class="crow__op">к вам ${opBadge(r.opToUs, r.opToUsZoneRu, r.opToUsZone)}</span>${r.ours && f.consentRu ? `<small class="crow__ask${f.consents ? ' good' : ''}">${esc(low(f.consentRu))}</small>` : ''}</span>
     <i class="crow__go" aria-hidden="true">›</i></button>`;
 }
+const bordersRu = (r) => (r.borders ? (r.bySea ? 'через море' : 'граничит') : 'не граничит');
 function rulerRow(r) {
   const facts = [];
   if (r.atWarWithUs) facts.push('<b class="bad">воюет с вами</b>');
   if (r.alliance) facts.push(`<b class="good">${esc(allianceRu(r.alliance))}</b>`);
-  facts.push(r.borders ? 'граничит' : 'не граничит');
+  for (const w of r.wars || []) facts.push(`<b>${w.withUs ? 'воюет рядом с вами' : 'воюет'}: ${esc(w.textRu)}</b>`);
+  facts.push(bordersRu(r));
   if (r.grievance) facts.push('<span class="bad">есть обида</span>');
   if (r.truceUntil) facts.push('перемирие до ' + esc(dayRu(r.truceUntil)));
   const ask = r.alliance || r.atWarWithUs || !r.allianceCheck ? '' : r.allianceCheck.ok
@@ -184,9 +199,10 @@ async function treatiesBlock(c) {
   const [acts, match] = await Promise.all([S.rp.api.query('rp.interactions', { target: id }).catch(() => null), S.host.query('matchmaker', { id }).catch(() => null)]);
   const find = (a) => ((acts && acts.groups) || []).flatMap((g) => g.actions || []).find((x) => x.action === a);
   const deed = (a, label) => { const x = find(a); return x ? btn(label, 'court-deed', { id, deed: a }, '', x.available ? x.costRu || '' : x.whyRu || 'сейчас нельзя', !x.available) : ''; };
-  const lines = [`${esc(r.realmRu)} · графств ${num(r.counties)} · ${r.borders ? 'граничит с вами' : 'не граничит с вами'}`,
+  const lines = [`${esc(r.realmRu)} · графств ${num(r.counties)} · ${r.borders ? (r.bySea ? 'от вас через море' : 'граничит с вами') : 'не граничит с вами'}`,
     [r.faithRu ? 'вера: ' + esc(r.faithRu) : '', r.cultureRu ? 'обычай: ' + esc(r.cultureRu) : ''].filter(Boolean).join(' · ')];
   if (r.atWarWithUs) lines.push('<b class="bad">Вы воюете друг с другом</b>');
+  if ((r.wars || []).length) lines.push(`Воюет: ${r.wars.map((w) => esc(w.textRu)).join(', ')}`);
   lines.push(r.alliance ? `<b class="good">${esc(cap(allianceRu(r.alliance)))}</b>${r.alliance.helpRu ? ': ' + esc(r.alliance.helpRu) : ''}` : 'Союза нет');
   const d = r.danegeld;
   lines.push((r.truceUntil ? 'Перемирие до ' + esc(dayRu(r.truceUntil)) : 'Перемирия нет') + ' · '
@@ -232,8 +248,8 @@ async function schemesBody() {
   const parts = (def.parts || []).map((p) => `${esc(p.ru)} ${num(p.v)}`).join(' + ');
   el.innerHTML = hint('schemes', HINT_SCH)
     + `<div class="cspy">${spy ? faceHtml(spy.id, spy.nameRu, 44) : '<span class="cface cface--none" aria-hidden="true"><b>?</b></span>'}
-      <div class="cspy__t"><b>${spy ? 'Соглядатай: ' + esc(spy.nameRu) : 'Место Соглядатая пусто'}</b><small>${spy ? `Тень ${num(spy.skill)} · ${esc(spy.taskRu ? low(spy.taskRu) : 'без задачи')}` : 'двор никто не слушает'}</small></div>
-      <button class="lnk" data-act="court-witan" data-seat="Spymaster">${spy ? 'В витан ›' : 'Назначить ›'}</button></div>`
+      <div class="cspy__t"><b>${spy ? 'Соглядатай: ' + esc(spy.nameRu) : 'Место Соглядатая пусто'}</b><small>${spy ? `Тень ${num(spy.skill)} · ${esc(spy.taskRu ? low(spy.taskRu) : 'без задачи')}` : 'двор никто не слушает'}</small>${spy && spy.lastRu ? `<small>${esc(spy.lastRu)}</small>` : ''}${spy && spy.plottedRu ? `<small class="bad">${esc(spy.plottedRu)}: сам на себя он не донесёт</small>` : ''}</div>
+      <button class="lnk" data-act="court-witan" data-seat="Spymaster">${spy ? (spy.plottedRu ? 'Назначить другого ›' : 'В витан ›') : 'Назначить ›'}</button></div>`
     + (def.value != null ? `<p class="note cline">Защита двора <b>${num(def.value)}</b>${parts ? ' = ' + parts : ''}. Чем она выше, тем труднее чужому замыслу против вас.</p>` : '')
     + (spy && (spy.tasks || []).length ? fold('schemes:spy', `<span class="mfold__t"><b>Что делает Соглядатай</b><small>${esc((spy.tasks.find((t) => t.current) || {}).effectRu || 'без дела — выберите задачу')}</small></span>`, taskRows('Spymaster', spy.tasks.map((t) => ({ task: t.task, ru: t.ru, land: false, effects: [['', t.effectRu]] })), { task: spy.task }, [], null), { cls: 'cspyfold' }) : '')
     + btn('＋ Начать замысел', 'scheme-pick', {}, 'primary', open ? '' : (kinds.find((k) => k.reasonRu) || {}).reasonRu || 'сейчас нельзя', !open)

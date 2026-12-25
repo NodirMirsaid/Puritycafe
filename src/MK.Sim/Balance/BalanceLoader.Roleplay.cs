@@ -51,6 +51,7 @@ namespace MK.Sim.Balance
             r.AgainstPlayerMax = ai.Int("against_player_max", 0, 20);
             r.AgainstPlayerGapMonths = ai.Int("against_player_gap_months", 0, 240);
             r.HostileCooldownYears = ai.Int("hostile_cooldown_years", 0, 100);
+            r.SameTargetYears = ai.Int("same_target_years", 0, 100);
             ai.Done();
             root.Done();
             return r;

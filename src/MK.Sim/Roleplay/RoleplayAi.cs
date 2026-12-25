@@ -11,7 +11,7 @@ namespace MK.Sim.Roleplay
     /// Personal moves of AI characters by nature (18 §10.2–§10.5, R7): each full-detail adult acts on the day
     /// <c>1 + Index % 28</c> of a month, at most once a month; ambitious kin plot, the pious clergy ask, rivals undermine, the
     /// sociable befriend, the generous give. Requests to the player ≤ 1 per 2 years per person and ≤ 3 a year; hostile schemes
-    /// ≤ 1 per 3 years per person, ≤ 2 at a time against the player; «Устранить» ≤ 1 per 25 years.
+    /// ≤ 1 per 3 years per person and of one kind against one person ≤ 1 per 10 years, ≤ 2 at a time against the player; «Устранить» ≤ 1 per 25 years.
     /// </summary>
     public static class RoleplayAi
     {
@@ -94,18 +94,19 @@ namespace MK.Sim.Roleplay
             {
                 int s = ax[TraitCatalog.Vengefulness] + ax[TraitCatalog.Cruelty] / 2 - ax[TraitCatalog.Honour] / 2 + 20;
                 CharacterId c3 = w.Characters.Get(enemy).Liege;
-                if (Rp.Living(w, c3) && c3 != me && (enemy != ruler || PlayerOpen(w, ruler, rules)))
+                if (Rp.Living(w, c3) && c3 != me && (enemy != ruler || PlayerOpen(w, ruler, rules)) && Fresh(w, me, enemy, SchemeKinds.Undermine))
                 {
                     Consider(AiMove.Undermine, s, enemy, c3);
                 }
 
                 if (!Rp.Clergy(w, enemy) && enemy != ruler && Rp.Depth(w, me, "tr.pitiless") > 0 && (Rp.Depth(w, me, "tr.sly") > 0 || Rp.Depth(w, me, "tr.irascible") > 0)
-                    && Rp.Depth(w, me, "tr.straight") == 0 && Rp.Depth(w, me, "tr.devout") < 2 && (w.Roleplay.LastEliminate.Days == 0 || w.Roleplay.LastEliminate.AddYears(25) <= w.Date))
+                    && Rp.Depth(w, me, "tr.straight") == 0 && Rp.Depth(w, me, "tr.devout") < 2 && (w.Roleplay.LastEliminate.Days == 0 || w.Roleplay.LastEliminate.AddYears(25) <= w.Date) && Fresh(w, me, enemy, SchemeKinds.Eliminate))
                 {
                     Consider(AiMove.Eliminate, ax[TraitCatalog.Cruelty] + ax[TraitCatalog.Vengefulness] - 20, enemy, CharacterId.None);
                 }
 
-                if (Rp.Depth(w, me, "tr.sly") > 0)
+                // The player's ruler has the same rest from searches as from the other plots (20 §6.4 п. 5).
+                if (Rp.Depth(w, me, "tr.sly") > 0 && (enemy != ruler || PlayerOpen(w, ruler, rules)) && Fresh(w, me, enemy, SchemeKinds.FindSecret))
                 {
                     Consider(AiMove.FindSecret, 25 + ax[TraitCatalog.Rationality] / 2, enemy, CharacterId.None);
                 }
@@ -117,7 +118,7 @@ namespace MK.Sim.Roleplay
             }
 
             // Ambition (§9.4): kin and vassals of the player's ruler reaching for the crown.
-            if (Rp.Living(w, liege) && hostileFree && (liege != ruler || PlayerOpen(w, ruler, rules)) && !Secrets.Bridled(w, liege, me))
+            if (Rp.Living(w, liege) && hostileFree && (liege != ruler || PlayerOpen(w, ruler, rules)) && !Secrets.Bridled(w, liege, me) && Fresh(w, me, liege, SchemeKinds.Conspiracy))
             {
                 int amb = (ax[TraitCatalog.Greed] + ax[TraitCatalog.Boldness] - ax[TraitCatalog.Honour]) / 4;
                 ref CharacterRow lr = ref w.Characters.Get(liege);
@@ -260,12 +261,21 @@ namespace MK.Sim.Roleplay
             if (move == AiMove.Undermine || move == AiMove.Conspiracy || move == AiMove.FindSecret || move == AiMove.Eliminate)
             {
                 w.Roleplay.SetCooldown(me, CharacterId.None, CdHostile, w.Date.AddYears(Spies.Rules(w).HostileCooldownYears));
+                w.Roleplay.SetCooldown(me, target, (ushort)(300 + KindOf(move)), w.Date.AddYears(Spies.Rules(w).SameTargetYears));
                 if (target == ruler)
                 {
                     w.Roleplay.SetCooldown(ruler, CharacterId.None, CdPlotted, w.Date.AddMonths(Spies.Rules(w).AgainstPlayerGapMonths));
                 }
             }
         }
+
+        // The kind of the scheme a hostile move starts.
+        private static int KindOf(AiMove move)
+            => move == AiMove.Undermine ? SchemeKinds.Undermine : move == AiMove.FindSecret ? SchemeKinds.FindSecret : move == AiMove.Eliminate ? SchemeKinds.Eliminate : SchemeKinds.Conspiracy;
+
+        // The same man does not try the same thing against the same person year after year (roleplay.yaml same_target_years).
+        private static bool Fresh(World w, CharacterId me, CharacterId target, int kind)
+            => w.Roleplay.CooldownUntil(me, target, (ushort)(300 + kind)) <= w.Date;
 
         private static bool HasScheme(World w, CharacterId me, bool hostile)
         {

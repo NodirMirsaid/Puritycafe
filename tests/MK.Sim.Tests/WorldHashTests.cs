@@ -2,6 +2,7 @@ using MK.Core;
 using MK.Core.Entities;
 using MK.Sim;
 using MK.Sim.State;
+using MK.Sim.War;
 
 namespace MK.Sim.Tests;
 
@@ -85,12 +86,12 @@ public class WorldHashTests
     //   command 62 in AttackState. EmptyWorld 16308820678676823417 -> 8045340592208416793; FixtureWorld
     //   14252297085559061562 -> 4972090959550232288.
     // Layout v13 (20 «Меню державы», wave M2): RulerRow.Autonomy (§9.5) and CountyRow.TenureChangedOn (§3.4). Golden change:
-    //   EmptyWorld 8045340592208416793 -> 912629811986403684; FixtureWorld 4972090959550232288 -> 9438397821231740422.
+    //   EmptyWorld 8045340592208416793 -> 8513427410448264299; FixtureWorld 4972090959550232288 -> 13535103255913210443.
     //   Scenario goldens: synthetic final 0xFBF5338E76ED4DC0 -> 0x6E7081C6C1263DD5 (layout, vassal tax by opinion); bi-867
     //   seed 42 day 0 0xEBA8B23AC9E0E7EE -> 0xFFA515E8064B31DC (layout, Cornwall free, the marriage alliance of 853), the
     //   years also by the vassal tax, the court's defence and the spies' tasks (balance/CHANGELOG.md, layout 13).
-    private const ulong EmptyGolden = 912629811986403684UL;
-    private const ulong FixtureGolden = 9438397821231740422UL;
+    private const ulong EmptyGolden = 8513427410448264299UL;
+    private const ulong FixtureGolden = 13535103255913210443UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()
@@ -132,6 +133,8 @@ public class WorldHashTests
             (w, h) => w.Counties.Get(h.B).Tenure = CountyTenure.Abstract,
             (w, h) => w.Counties.Get(h.B).TenureChangedOn = w.Date,
             (w, h) => w.EnsureRuler(h.King).Autonomy = VassalAutonomy.Free,
+            (w, h) => w.EnsureRuler(h.King).AutonomyTitle = w.Counties.Get(h.B).Title,
+            (w, h) => w.Wars.Ext.Broken.Add(new BrokenAlliance(h.King, h.Vassal, GameDate.FromYmd(853, 1, 1), GameDate.FromYmd(877, 1, 1))),
             (w, h) => w.Counties.Get(h.B).Region = EconomicRegion.MiddleEast,
             (w, h) => w.EnsureRuler(h.King).Md12 = Fx.FromInt(3),
             (w, h) => w.EnsureRuler(h.King).DebtStage = DebtStage.Debt,

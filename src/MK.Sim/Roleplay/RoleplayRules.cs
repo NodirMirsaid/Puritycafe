@@ -27,7 +27,7 @@ namespace MK.Sim.Roleplay
         public int PlotAmbition { get; set; } = 50;
 
         /// <summary>The same against the player's ruler.</summary>
-        public int PlotAmbitionPlayer { get; set; } = 22;
+        public int PlotAmbitionPlayer { get; set; } = 20;
 
         /// <summary>Hostile schemes against the player's ruler at a time.</summary>
         public int AgainstPlayerMax { get; set; } = 2;
@@ -37,5 +37,8 @@ namespace MK.Sim.Roleplay
 
         /// <summary>Years between two hostile schemes of one person.</summary>
         public int HostileCooldownYears { get; set; } = 3;
+
+        /// <summary>Years before one AI character starts a hostile scheme of the same kind against the same person again, whatever came of the last one.</summary>
+        public int SameTargetYears { get; set; } = 10;
     }
 }

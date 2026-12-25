@@ -186,7 +186,7 @@ namespace MK.Sim.Commands
                 return "recipient outranks or equals the author";
             }
 
-            return null;
+            return VassalContracts.GrantRefusal(world, Recipient);
         }
 
         /// <inheritdoc/>
@@ -208,6 +208,7 @@ namespace MK.Sim.Commands
                 if (world.Counties.Contains(county))
                 {
                     world.Counties.Get(county).Tenure = CountyTenure.Direct;
+                    world.Counties.Get(county).TenureChangedOn = default; // a new holder, a new count (20 §3.4)
                 }
             }
 

@@ -23,6 +23,7 @@
             "in_player_house",
             "at_war",
             "at_peace",
+            "host_camp",
             "heathen_threat",
             "coastal_county",
             "levy_in_field",

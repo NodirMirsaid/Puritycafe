@@ -141,6 +141,12 @@ namespace MK.Sim.State
         /// </summary>
         public VassalAutonomy Autonomy;
 
+        /// <summary>
+        /// The title the terms of <see cref="Autonomy"/> belong to (Cornwall): they hold while the vassal holds it, and end with it
+        /// (<see cref="World.SetTitleHolder"/>). None for an ordinary vassal. Part of the world hash since layout 13.
+        /// </summary>
+        public TitleId AutonomyTitle;
+
         /// <summary>Highest construction queue size (11 §5.1: 3 projects at once, +1 «Зодчий земли»).</summary>
         public const int ConstructionSlots = 4;
 
@@ -282,6 +288,7 @@ namespace MK.Sim.State
             hash.Append(HeavyCavalryLost);
             hash.Append(SiegeEnginesLost);
             hash.Append((byte)Autonomy);
+            hash.Append(AutonomyTitle.Packed);
         }
     }
 

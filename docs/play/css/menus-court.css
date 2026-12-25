@@ -94,7 +94,10 @@
 
 /* Итог приказа виден и поверх листов ролевого слоя (#toasts лежит рядом с #game, а не внутри) */
 .toasts { position: fixed; }
-body:has(#rp-root.is-open) .toasts { z-index: 80; }
+body:has(#rp-root.is-open) .toasts { z-index: 80; top: calc(8px + env(safe-area-inset-top)); bottom: auto; }
+.seat__plot { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.seat__eff { margin: 6px 0; }
+.seat__eff:empty { display: none; }
 
 /* Варианты развилки: слово и последствие — по левому краю */
 .cschemes .rp-scheme__choices .btn__label { align-items: flex-start; text-align: left; }

@@ -18,6 +18,7 @@ namespace MK.Play
         {
             { "event", "pause" },          // АП1 (нельзя выключить)
             { "war_declared", "pause" },   // АП2
+            { "ally_war", "toast" },       // 20 §5.3: на союзника напали — весть сверху, вступаться он не обязан
             { "battle_start", "pause" },   // АП5
             { "battle_phase", "toast" },   // play/fix P1-13: вторая и третья фазы — без паузы, карту выбирает полководец
             { "plot_found", "pause" },     // АП7 «Раскрыт замысел против вас» (20 §6.4)
@@ -125,6 +126,13 @@ namespace MK.Play
         private readonly HashSet<ulong> _musterAlerted = new HashSet<ulong>();
         private readonly HashSet<int> _forkAlerted = new HashSet<int>();
         private int _handoverSeen;
+        private readonly List<CharacterId> _allies = new List<CharacterId>();
+        private int _spyToastCursor;
+        private CharacterId _spyMember;
+        private CouncilTask _spyTask;
+        private GameDate _spySince;
+        private GameDate _spyFoundOn;
+        private string? _spyFoundRu;
         private Fx _yearGold;
         private int _yearStartChronicle;
 
@@ -183,9 +191,53 @@ namespace MK.Play
             CollectHandover(step);
             CollectState(step);
             CollectStreams(step);
+            CollectSpy();
+            RememberAllies();
             if (w.Date.Day == 1 && w.Date.Month == 1)
             {
                 YearSummary(step);
+            }
+        }
+
+        /// <summary>
+        /// Since when the present spymaster has his present task, and his last find (20 §6.4): read from the world and the log every day, a
+        /// replay of the journal reads the same. View only.
+        /// </summary>
+        private void CollectSpy()
+        {
+            World w = World;
+            CouncilSeat seat = w.Rulers.Contains(Player) ? w.Rulers.Get(Player).GetSeat(CouncilSeatKind.Spymaster) : default;
+            if (seat.Member != _spyMember || seat.Task != _spyTask)
+            {
+                _spyMember = seat.Member;
+                _spyTask = seat.Task;
+                _spySince = w.Date;
+                _spyFoundRu = null;
+            }
+
+            List<MK.Sim.Roleplay.RpToast> toasts = w.RpLog.Toasts;
+            for (; _spyToastCursor < toasts.Count; _spyToastCursor++)
+            {
+                MK.Sim.Roleplay.RpToast t = toasts[_spyToastCursor];
+                if (t.Kind == MK.Sim.Roleplay.Spies.FoundToast)
+                {
+                    _spyFoundOn = w.Date;
+                    _spyFoundRu = Name(t.Person);
+                }
+            }
+        }
+
+        // The allies of the player on this day: at the death of the ruler the next day tells which alliances ended with him.
+        private void RememberAllies()
+        {
+            _allies.Clear();
+            foreach (AllianceRecord a in World.Wars.Ext.Alliances)
+            {
+                CharacterId ally = a.A == Player ? a.B : a.B == Player ? a.A : CharacterId.None;
+                if (!ally.IsNone && !_allies.Contains(ally))
+                {
+                    _allies.Add(ally);
+                }
             }
         }
 
@@ -284,6 +336,13 @@ namespace MK.Play
                                 WarId war = e.War;
                                 Emit(step, "war_declared", o => o.Prop("title", "Война!").Prop("text", Name(attacker) + " объявил нам войну" + (Ru.Cb(cb) == "война" ? string.Empty : " (" + Ru.Cb(cb) + ")") + ". Ополчение сходится по ширам: первые через неделю, дальние — за месяц и больше.")
                                     .Prop("war", H(war.Packed)).Prop("attacker", H(attacker.Packed)).Prop("attackerName", Name(attacker)).Prop("cb", Ru.Cb(cb)));
+                            }
+                            else if (!mineA && AllianceWith(e.B, out _, out _))
+                            {
+                                CharacterId attacker = e.A;
+                                CharacterId ally = e.B;
+                                Emit(step, "ally_war", o => o.Prop("title", "На союзника напали").Prop("text", Name(ally) + " (" + SideName(ally) + "). Войну объявил " + Name(attacker) + ". Вступаться вы не обязаны.")
+                                    .Prop("ally", H(ally.Packed)).Prop("attacker", H(attacker.Packed)));
                             }
 
                             break;
@@ -477,6 +536,15 @@ namespace MK.Play
             int age = LifeRules.Age(d, World.Date);
             bool female = (d.Flags & CharacterFlags.Female) != 0;
             int counties = CountiesHeld(heir, CountyTenure.Direct);
+            var ended = new List<CharacterId>();
+            foreach (CharacterId ally in _allies)
+            {
+                if (ally != heir && WarQueries.IsLiving(World, ally) && !AllianceWith(ally, out _, out _))
+                {
+                    ended.Add(ally);
+                }
+            }
+
             AddChronicle(World.Date, "succession", "Правление наследует " + Name(heir) + ".", CountyId.None);
             Emit(step, "death", o =>
             {
@@ -484,7 +552,13 @@ namespace MK.Play
                     .Prop("text", Name(dead) + (female ? " скончалась" : " скончался") + " в возрасте " + Ru.YearsGen(age) + ". Власть наследует " + Name(heir) + ".")
                     .Prop("heir", H(heir.Packed)).Prop("heirName", Name(heir)).Prop("age", age).Prop("counties", counties)
                     .Prop("gold", World.Rulers.Contains(heir) ? World.Rulers.Get(heir).Gold : Fx.Zero, 0)
-                    .Prop("wars", CountWars(heir)).Prop("handover", true);
+                    .Prop("wars", CountWars(heir)).Prop("handover", true).Key("endedAlliances").Arr();
+                foreach (CharacterId ally in ended)
+                {
+                    o.Obj().Prop("id", H(ally.Packed)).Prop("nameRu", Name(ally)).Prop("realmRu", SideName(ally)).End();
+                }
+
+                o.End().Prop("endedRu", ended.Count == 0 ? null : "Союзы были у покойного, не у державы: они кончились. Брачный союз вернётся сам, если и новый государь в родстве с тем домом; договорной нужно предложить снова.");
             }, true);
         }
 

@@ -1356,7 +1356,8 @@ namespace MK.Sim.Loading
                         throw Fail(a, "autonomy: the holder is not a direct vassal of " + a.Liege + " on " + _date);
                     }
 
-                    _w.Rulers.Get(vassal).Autonomy = VassalAutonomy.Free;
+                    TitleId terms = _r.Title(a.County);
+                    _w.SetAutonomy(vassal, VassalAutonomy.Free, terms);
                 }
 
                 // Counties without an attested holder that would overload the liege's domain become abstract holdings

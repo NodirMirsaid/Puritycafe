@@ -77,6 +77,34 @@ namespace MK.Sim.War
         public GameDate Since { get; }
     }
 
+    /// <summary>
+    /// A marriage alliance broken by a refused call to arms (05 §15.3): the marriage still stands, but the two rulers are no allies
+    /// again before <see cref="Until"/>; then the alliance is counted from the wedding as before.
+    /// </summary>
+    public readonly struct BrokenAlliance
+    {
+        /// <summary>Creates a record.</summary>
+        public BrokenAlliance(CharacterId a, CharacterId b, GameDate since, GameDate until)
+        {
+            A = a;
+            B = b;
+            Since = since;
+            Until = until;
+        }
+
+        /// <summary>First ruler (as in the <see cref="AllianceRecord"/>).</summary>
+        public CharacterId A { get; }
+
+        /// <summary>Second ruler.</summary>
+        public CharacterId B { get; }
+
+        /// <summary>The day the alliance was counted from.</summary>
+        public GameDate Since { get; }
+
+        /// <summary>The day it may stand again.</summary>
+        public GameDate Until { get; }
+    }
+
     /// <summary>A temporary opinion modifier of one ruler on another (refusal of a call to arms, a raid).</summary>
     public readonly struct OpinionMod
     {
@@ -351,6 +379,9 @@ namespace MK.Sim.War
         /// <summary>Alliances in creation order.</summary>
         public List<AllianceRecord> Alliances { get; } = new List<AllianceRecord>();
 
+        /// <summary>Marriage alliances broken by a refusal, in order of the refusals.</summary>
+        public List<BrokenAlliance> Broken { get; } = new List<BrokenAlliance>();
+
         /// <summary>Opinion modifiers.</summary>
         public List<OpinionMod> Opinions { get; } = new List<OpinionMod>();
 
@@ -450,7 +481,7 @@ namespace MK.Sim.War
 
         /// <summary>True when nothing is recorded.</summary>
         public bool IsEmpty => Claims.Count == 0 && Prep.Count == 0 && Alliances.Count == 0 && Opinions.Count == 0 && Grievances.Count == 0
-            && Alarm.Count == 0 && Cooldowns.Count == 0 && Companies.Count == 0 && Raids.Count == 0 && Danegeld.Count == 0 && RaidedLately.Count == 0
+            && Alarm.Count == 0 && Cooldowns.Count == 0 && Companies.Count == 0 && Raids.Count == 0 && Danegeld.Count == 0 && RaidedLately.Count == 0 && Broken.Count == 0
             && Attack.IsEmpty;
 
         /// <summary>True if <paramref name="who"/> has a claim (any) on <paramref name="title"/>.</summary>
@@ -568,6 +599,15 @@ namespace MK.Sim.War
             }
 
             AppendMods(hash, RaidedLately);
+            hash.Append(Broken.Count);
+            for (int i = 0; i < Broken.Count; i++)
+            {
+                hash.Append(Broken[i].A.Packed);
+                hash.Append(Broken[i].B.Packed);
+                hash.Append(Broken[i].Since);
+                hash.Append(Broken[i].Until);
+            }
+
             Attack.AppendTo(hash);
         }
 

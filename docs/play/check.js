@@ -438,6 +438,10 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
         return r.concat([...document.querySelectorAll('#sheet-body select')].filter((x) => !/^seat-/.test(x.id)).length, t.filter((x) => x.querySelector('.ctask__lands')).map((x) => x.dataset.task).join());
       });
       ok('witan_seat', seat[0] === true && seat[1] === 8 && seat[2] === false && seat[3] === 0 && seat[4] === 'Develop,Defend,Levy', seat);
+      const pick = await e3(() => { const x = document.querySelector('#seat-Treasurer'); return [x.value, x.selectedOptions[0].textContent.split(' · ')[0]]; });
+      const quote = await e3((c) => MK.host.forecast('appoint_quote', { seat: 'Treasurer', character: c }), pick[0]); await pause(300);
+      const eff = (await text('#court-seat-Treasurer .seat__eff')).toLowerCase();
+      ok('witan_preview', quote.nameRu === pick[1] && eff.includes(quote.taskRu.toLowerCase()) && eff.includes(quote.thenRu.toLowerCase()) && /к вам/.test(eff), [eff, quote]);
       // задача о земле: другое графство меняет слова итога, приказ уходит с ним, строка становится нынешней
       await tapEl('#court-seat-Treasurer [data-act=task-pick][data-task=Develop]'); await tapEl('#court-seat-Treasurer [data-task=Develop] [data-act=task-land][data-county="cty.exeter"]');
       const effect = await text('#court-seat-Treasurer [data-task=Develop] .ctask__e'); await lint('витан: задача'); await mshot('menu-witan-task');
@@ -676,7 +680,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       // ── Замысел на полпути; чужие войны; стройка встала ──
       const due = await runUntil(() => !!document.querySelector('.toast[data-act=court-due]'), '0867-12-01', 2);
       if (due && await has('.toast[data-act=court-due]')) {
-        await p.waitForFunction(() => { const b = document.querySelector('#badge-court'); return b && !b.hidden && Number(b.textContent) >= 1; }, null, { timeout: 4000 }).catch(() => {});
+        await p.waitForFunction(() => { const b = document.querySelector('#badge-court'); return b && !b.hidden && Number(b.textContent) >= 1 + (MK.st.pending || 0); }, null, { timeout: 4000 }).catch(() => {});
         const n0 = await e3(() => Number(document.querySelector('#badge-court').textContent)), wait0 = await e3(() => MK.st.pending || 0);
         await tapEl('.toast[data-act=court-due]'); await pause(500);
         const seen = await has('#court-due'); await mshot('menu-schemes-due'); await lint('решить сейчас');
@@ -747,7 +751,14 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       ok('cornwall_diplomacy', DP.freeVassals.length === 1 && !DP.rulers.some((r) => r.id === free.id) && /Дунгарт/.test(inDip) && /вольный вассал/.test(inDip) && inDip.toLowerCase().includes(free.free.consentRu.toLowerCase()), inDip);
       await tapEl(`#sheet-body [data-id="${free.id}"] .mrow__tap`); await pause(400);
       const terms = await text('.mland'); await lint('вольный вассал', '.mland'); await mshot('menu-vassal-free');
-      ok('cornwall_terms', free.free.termsRu.length === 4 && free.free.termsRu.every((t) => terms.includes(t)), terms);
+      ok('cornwall_terms', free.free.termsRu.length === 6 && free.free.termsRu.every((t) => terms.includes(t)) && /^Вольность держится на титуле: /.test(free.free.termsRu[5]), terms);
+      // человек открылся поверх списка: назад — тот же список на том же месте; у несогласного — «Задобрить» прямо на карточке
+      const listAt = await e3(() => document.querySelector('#sheet-body').scrollTop);
+      await e3(() => MK.rp.closeAll()); await pause(500);
+      ok('vassal_back', (await at()) === 'realm/vassals' && listAt > 0 && (await e3(() => document.querySelector('#sheet-body').scrollTop)) === listAt, [await at(), listAt]);
+      const sweet = V.vassals.filter((v) => v.arrears || (v.free && !v.free.consents && !v.free.fights)).map((v) => v.id);
+      const sweetUi = await e3(() => [...document.querySelectorAll('#sheet-body [data-act=court-deed][data-deed=gift]')].map((b) => b.dataset.id));
+      ok('vassal_sweeten', sweet.sort().join() === sweetUi.sort().join(), [sweet, sweetUi]);
       await clear(); await e3(() => MK.openSheet('county', 'cty.cornwall', 'hold')); await pause(600);
       const land = await text('#sheet'); await lint('Корнуолл'); await mshot('menu-county-cornwall');
       ok('cornwall_county', /Вам здесь строить нельзя/i.test(land) && /вольный вассал/.test(land) && land.includes(free.noteRu) && !(await has('#sheet-body [data-act=build], #sheet-body [data-act=found], #sheet-body [data-act=tenure], #sheet-body .slot--empty')), land);

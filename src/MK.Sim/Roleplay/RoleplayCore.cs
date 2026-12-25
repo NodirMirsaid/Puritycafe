@@ -321,7 +321,7 @@ namespace MK.Sim.Roleplay
                 return MemoryKinds.All[m.Kind].TextRu.Replace("{год}", year);
             }
 
-            return m.Valence >= 0 ? "в " + year + " ты сделал ему добро" : "в " + year + " ты его обидел";
+            return m.Valence >= 0 ? "в " + year + " вы сделали ему добро" : "в " + year + " вы его обидели";
         }
 
         /// <summary>

@@ -217,7 +217,7 @@ namespace MK.Sim
 
             if (Rulers.Contains(id))
             {
-                Rulers.Get(id).Autonomy = VassalAutonomy.Ordinary;
+                SetAutonomy(id, VassalAutonomy.Ordinary, TitleId.None);
             }
 
             if (Characters.Contains(c.Liege))
@@ -250,9 +250,29 @@ namespace MK.Sim
             return id;
         }
 
-        /// <summary>Sets the holder of <paramref name="title"/> and updates the held-titles index.</summary>
+        /// <summary>
+        /// Sets the terms of the vassal <paramref name="id"/> with his liege (20 §9.5) and the title they belong to; ordinary terms
+        /// belong to none.
+        /// </summary>
+        public void SetAutonomy(CharacterId id, VassalAutonomy autonomy, TitleId title)
+        {
+            ref RulerRow r = ref Rulers.Get(id);
+            r.Autonomy = autonomy;
+            r.AutonomyTitle = autonomy == VassalAutonomy.Ordinary ? TitleId.None : title;
+        }
+
+        /// <summary>
+        /// Sets the holder of <paramref name="title"/> and updates the held-titles index. Terms of autonomy (20 §9.5) belong to the
+        /// title, not to the man: who loses it is an ordinary vassal from then on; only an inheritance carries them over (<c>Succession</c>).
+        /// </summary>
         public void SetTitleHolder(TitleId title, CharacterId holder)
         {
+            CharacterId old = Titles.Get(title).Holder;
+            if (old != holder && Rulers.Contains(old) && Rulers.Get(old).AutonomyTitle == title)
+            {
+                SetAutonomy(old, VassalAutonomy.Ordinary, TitleId.None);
+            }
+
             Indexes.RemoveTitle(this, title);
             Titles.Get(title).Holder = holder;
             Indexes.AddTitle(this, title);

@@ -27,7 +27,7 @@ export function renderSchemes(data, { rp, submit, refresh, split = false, onWita
     const done = x.months ? Math.round(((x.months - x.monthsLeft) / x.months) * 100) : 0;
     return h('div', { class: `rp-scheme rp-scheme--${x.kind}${x.decision ? ' is-decision' : ''}`, 'data-scheme': x.id },
       h('div', { class: 'rp-scheme__top' }, portrait(x.target, { size: 's', round: true, onTap: () => rp.openCharacter(x.target.id) }),
-        h('div', { class: 'rp-scheme__t' }, h('span', { class: 'rp-scheme__kind' }, x.kind === 'hostile' ? 'Враждебный замысел' : 'Личный замысел'),
+        h('div', { class: 'rp-scheme__t' }, h('span', { class: 'rp-scheme__kind' }, x.kind === 'hostile' ? 'Недобрый замысел' : 'Дружеский замысел'),
           h('b', {}, x.labelRu, ' → ', x.target.name), x.third ? h('small', {}, 'кто поверит: ', x.third.name) : null, h('small', {}, x.skillRu || ''))),
       h('div', { class: 'rp-scheme__nums' },
         h('div', {}, dial(x.chancePct, 'chance'), h('small', {}, 'шанс')),
@@ -53,7 +53,7 @@ export function renderSchemes(data, { rp, submit, refresh, split = false, onWita
       h('button', { class: 'mk-btn mk-btn--secondary rp-suspect__btn', type: 'button', onclick: () => rp.openActions(x.suspect.id, { focus: 'task' }) }, 'Сыск')) : null);
   const secretRow = (x) => h('div', { class: 'rp-secret', 'data-secret': x.id },
     h('div', { class: 'rp-secret__top' }, h('span', { class: 'rp-letter', 'aria-hidden': 'true' }, mk.seal('', { size: 'sm' })),
-      h('div', { class: 'rp-scheme__t' }, h('b', {}, x.about.name, ' · ', x.labelRu), h('small', {}, `Тяжесть: ${x.severityRu} · ${x.inYourAnnalsRu}`), x.howRu ? h('small', {}, x.howRu) : null)),
+      h('div', { class: 'rp-scheme__t' }, h('b', {}, x.about.name, ' · ', x.labelRu), x.againstRu ? h('small', { class: x.againstRu === 'Против вас' ? 'mk-bad' : '' }, x.againstRu) : null, h('small', {}, `Тяжесть: ${x.severityRu} · ${x.inYourAnnalsRu}`), x.howRu ? h('small', {}, x.howRu) : null)),
     x.decided ? h('p', { class: 'rp-secret__done' }, icon('check', 'mk-i--16'), x.decisionRu) :
       h('div', { class: 'rp-secret__choices' }, (x.choices || []).map((c) => h('button', { class: `rp-secret__c${c.mark ? (c.mark.mode === 'in' ? ' is-in' : ' is-against') : ''}`, type: 'button',
         onclick: () => decide({ kind: 'secret_decision', secret: x.id, choice: c.choice }, c) },

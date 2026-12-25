@@ -775,7 +775,15 @@ namespace MK.Sim.Views
                 case "garrison": return new EffectBadge("garrison", n + " гарнизона");
                 case "health": return new EffectBadge("health", n + " здоровья");
                 case "marry": return new EffectBadge("marriage", "Брак: " + names.Of(EventEngine.ByKey(world, t.Character)) + " и " + names.Of(EventEngine.ByKey(world, t.Character2)));
-                case "join_war": return new EffectBadge("war", "Вступить в войну на стороне " + names.Of(EventEngine.ByKey(world, t.Character)));
+                case "join_war":
+                {
+                    // The badge promises a war only while there is one to join (the same check as the effect).
+                    CharacterId ally = EventEngine.ByKey(world, t.Character);
+                    return EventEngine.JoinableWar(world, inst.Owner, ally).IsNone
+                        ? new EffectBadge("peace", "Война уже кончилась: вступать не во что")
+                        : new EffectBadge("war", "Вы вступаете в войну. Союзник: " + names.Of(ally));
+                }
+
                 case "start_war": return new EffectBadge("war", "Объявить войну");
                 case "peace": return new EffectBadge("peace", t.Choice == "concede" ? "Мир с уступкой" : "Белый мир");
                 case "battle_edge": return new EffectBadge("edge", "Перевес в битве " + n + " (" + t.B.ToString(CultureInfo.InvariantCulture) + " дн.)");

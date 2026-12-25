@@ -12,7 +12,7 @@ import { initWar, warState, afterState, onMapTap, dragHooks, WAR_ACT, selectArmy
 import { startHints } from './war/onboard.js';
 import { maybeTutorial, startTour } from './tutorial.js';
 import { MENU_ACT, menuBadges, resetBadges } from './menus/common.js';
-import { REALM_ACT, landBlock, weakestCounty, newcomer } from './menus/realm.js';
+import { REALM_ACT, landBlock, countyToGive, newcomer } from './menus/realm.js';
 import { SAVES_ACT, anySaves, migrateSaves, openSaves, closeSaves } from './saves.js';
 import { COURT_ACT, courtHooks, openCourt } from './menus/court.js';
 
@@ -475,7 +475,7 @@ async function doAdvice(a) {
       return openSheet('armies', '');
     case 'S6':
       if (k === 'seat') { const seat = SEAT_BY_ID[Number(id)] || 'Treasurer'; return openSheet('court', '', 'witan', { seat, task: SEAT_TASK[seat] }); }
-      if (a.id === 'A-09') return openSheet('realm', '', 'domain', { focus: await weakestCounty() });
+      if (a.id === 'A-09') return openSheet('realm', '', 'domain', { focus: await countyToGive() });
       return openSheet('realm', 'treasury');
     case 'S7': return k === 'army' ? openSheet('army', id) : openSheet('armies', '');
     case 'S8': {
@@ -759,7 +759,7 @@ export async function submit(cmd, okText, opt = {}) {
       toast(opt.needsTime, 'info', null, { action: { act: 'play-on', label: 'Пустить время ▶' }, ms: 9000, keep: true });
     }
     const text = typeof okText === 'function' ? okText(st) : okText;
-    if (text) toast(text, 'good', null, { ms: 7000, keep: true });
+    if (text) toast(text, 'good', null, { ms: document.body.classList.contains('has-overlay') || S.rpOpen ? 2500 : 7000, keep: true }); // поверх листа итог не задерживается
     S.adviceQuiet = performance.now() + 4000; // смена «Совета» сразу после приказа — без всплывающего тоста поверх итога
     S.adviceAt = 0;
     refreshAdvice(true);
@@ -927,7 +927,7 @@ export const ACT = {
   async 'burh-go'(d) { const v = Number($('#burh-hides').value); if (await submit({ kind: 'set_burh_hides', holding: d.holding, hides: v }, 'Роспись бурга утверждена: ' + num(v) + ' гайд')) { closeWindow(); refreshSheet(); } },
   async appoint(d) {
     const sel = $('#seat-' + d.seat); if (!sel || !sel.value) return;
-    if (await submit({ kind: 'appoint_council', seat: d.seat, character: sel.value }, 'Место в витане занято')) refreshSheet();
+    if (await submit({ kind: 'appoint_council', seat: d.seat, character: sel.value }, `${d.ru || 'Место'} теперь — ${d.name || 'назначен'}`)) refreshSheet();
   },
   // что поручить и где — на самой кнопке (строки задач в menus/court.js); что это даст, сказано в строке
   async task(d) {

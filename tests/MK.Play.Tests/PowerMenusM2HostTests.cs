@@ -131,7 +131,10 @@ public class PowerMenusM2HostTests
         Assert.False(free.GetProperty("consents").GetBoolean());
         Assert.Equal(10, free.GetProperty("have").GetInt32());
         Assert.Equal(25, free.GetProperty("need").GetInt32());
-        Assert.Equal(4, free.GetProperty("termsRu").GetArrayLength());
+        Assert.False(free.GetProperty("fights").GetBoolean());
+        JsonElement terms = free.GetProperty("termsRu"); // 20 §9.5: dues, men, his own defence, war and alliances, the land, the title the terms hang on
+        Assert.Equal(6, terms.GetArrayLength());
+        Assert.StartsWith("Вольность держится на титуле: ", terms[5].GetString());
         Assert.Equal("людей не даёт: согласия нет", row.GetProperty("sendsLevyRu").GetString());
         Assert.Equal(0, row.GetProperty("levyToUs").GetInt32());
         NoLatin(row);
@@ -241,6 +244,151 @@ public class PowerMenusM2HostTests
 
         Assert.Equal(stops, seen);
         Assert.Equal(mode == "toast", toast);
+    }
+
+    private static JsonElement Ruler(Session s, CharacterId who) => Q(s, "diplomacy").GetProperty("rulers").EnumerateArray().Single(r => r.GetProperty("id").GetString() == Id(who));
+
+    // 20 §9.5: a free vassal with a war of his own keeps his men; the rows and the terms say so.
+    [Fact]
+    public void Cornwall_AtWarHimself_KeepsHisMen()
+    {
+        Session s = SessionTests.NewGame();
+        CharacterId d = Holder(s, "cty.cornwall");
+        SetOpinion(s, d, 40);
+        CharacterId far = s.Loaded.Character("ch.rhodri_mawr");
+        WarDiplomacy.Declare(s.World, s.Balance, s.Balance.War!, d, CasusBelli.Claim, s.World.Characters.Get(far).PrimaryTitle, far);
+        JsonElement row = Q(s, "vassals").GetProperty("vassals").EnumerateArray().Single(x => x.GetProperty("id").GetString() == Id(d));
+        Assert.True(row.GetProperty("free").GetProperty("fights").GetBoolean());
+        Assert.False(row.GetProperty("free").GetProperty("consents").GetBoolean());
+        Assert.Equal("не шлёт: воюет сам, люди при нём", row.GetProperty("sendsLevyRu").GetString());
+        Assert.Equal(0, row.GetProperty("levyToUs").GetInt32());
+        NoLatin(row);
+        SetOpinion(s, far, 90);
+        Assert.Equal("С ним воюет ваш вольный вассал", F(s, "alliance_quote", "{\"partner\":\"" + Id(far) + "\"}").GetProperty("reasonRu").GetString());
+    }
+
+    // 20 §3.4: what the picker says before the order is what the seat gives after it.
+    [Fact]
+    public void Appoint_TheForecastIsWhatTheSeatGivesAfterwards()
+    {
+        Session s = SessionTests.NewGame();
+        foreach (string task in new[] { "Taxes", "Develop" })
+        {
+            Assert.Contains("queued", s.Submit("{\"kind\":\"set_council_task\",\"seat\":\"Treasurer\",\"task\":\"" + task + "\"" + (task == "Develop" ? ",\"county\":\"cty.winchester\"" : string.Empty) + "}"));
+            s.Advance(1);
+            JsonElement council = Q(s, "council");
+            string who = council.GetProperty("candidates").EnumerateArray().First(c => c.GetProperty("seat").ValueKind == JsonValueKind.Null
+                && F(s, "appoint_quote", "{\"seat\":\"Treasurer\",\"character\":\"" + c.GetProperty("id").GetString() + "\"}").GetProperty("ok").GetBoolean()).GetProperty("id").GetString()!;
+            string hash = Hash(s);
+            JsonElement q = F(s, "appoint_quote", "{\"seat\":\"Treasurer\",\"character\":\"" + who + "\"}");
+            Assert.Equal(hash, Hash(s));
+            NoLatin(q);
+            string Gives() => Q(s, "council").GetProperty("taskEffects").EnumerateArray().Single(x => x.GetProperty("task").GetString() == task
+                && (task != "Develop" || x.GetProperty("county").GetString() == "cty.winchester")).GetProperty("effectRu").GetString()!;
+            Assert.Equal(Gives(), q.GetProperty("nowRu").GetString());
+            Assert.Contains("queued", s.Submit("{\"kind\":\"appoint_council\",\"seat\":\"Treasurer\",\"character\":\"" + who + "\"}"));
+            s.Advance(1);
+            Assert.Equal(q.GetProperty("thenRu").GetString(), Gives());
+        }
+
+        JsonElement no = F(s, "appoint_quote", "{\"seat\":\"Treasurer\",\"character\":\"" + Id(Holder(s, "cty.tamworth")) + "\"}");
+        Assert.False(no.GetProperty("ok").GetBoolean());
+        NoLatin(no);
+        Assert.True(F(s, "appoint_quote", "{\"seat\":\"x\",\"character\":\"1\"}").TryGetProperty("error", out _));
+    }
+
+    // 20 §5.3: the wars of the others are seen in Diplomacy, and an attack on an ally comes as a toast by default.
+    [Fact]
+    public void WarOfAnAlly_IsToldOnce_AndStandsInDiplomacy()
+    {
+        Session s = SessionTests.NewGame();
+        CharacterId ally = s.Loaded.Character("ch.burgred");
+        CharacterId foe = s.Loaded.Character("ch.edmund_ea");
+        Assert.NotEqual(JsonValueKind.Null, Ruler(s, ally).GetProperty("alliance").ValueKind);
+        Assert.Equal(0, Ruler(s, foe).GetProperty("wars").GetArrayLength());
+        WarDiplomacy.Declare(s.World, s.Balance, s.Balance.War!, foe, CasusBelli.Retaliation, s.World.Characters.Get(ally).PrimaryTitle, ally);
+        JsonElement his = Assert.Single(Ruler(s, ally).GetProperty("wars").EnumerateArray());
+        Assert.Equal("defender", his.GetProperty("side").GetString());
+        Assert.EndsWith("(обороняется)", his.GetProperty("textRu").GetString());
+        Assert.False(his.GetProperty("withUs").GetBoolean());
+        Assert.EndsWith("(нападает)", Assert.Single(Ruler(s, foe).GetProperty("wars").EnumerateArray()).GetProperty("textRu").GetString());
+        NoLatin(his);
+        int told = 0;
+        for (int day = 0; day < 5; day++)
+        {
+            foreach (JsonElement e in J(s.Advance(1)).GetProperty("events").EnumerateArray().Where(e => e.GetProperty("kind").GetString() == "ally_war"))
+            {
+                told++;
+                Assert.Equal("toast", e.GetProperty("mode").GetString());
+                Assert.Equal(Id(ally), e.GetProperty("ally").GetString());
+                Assert.Contains("не обязаны", e.GetProperty("text").GetString());
+                NoLatin(e);
+            }
+        }
+
+        Assert.Equal(1, told);
+    }
+
+    // The forecast of the alliance tells its two limits; the death of the ruler says which alliances ended with him.
+    [Fact]
+    public void Alliance_SaysHowLongItLives_AndTheHandoverSaysWhatEnded()
+    {
+        Session s = SessionTests.NewGame();
+        CharacterId partner = s.Loaded.Character("ch.rhodri_mawr");
+        JsonElement q = F(s, "alliance_quote", "{\"partner\":\"" + Id(partner) + "\"}");
+        Assert.Contains("Вы вступаться за него не обязаны", q.GetProperty("textRu").GetString());
+        Assert.Contains("пока живы оба государя", q.GetProperty("textRu").GetString());
+        s.World.Wars.Ext.Alliances.Add(new AllianceRecord(s.Player, partner, false, s.World.Date));
+        s.Advance(1);
+        MK.Sim.Life.LifeRules.Kill(s.World, s.Player, s.World.Date, MK.Sim.Life.LifeEventKind.Death, s.World.LifeLog, s.Balance);
+        JsonElement? death = null;
+        for (int day = 0; day < 3 && death == null; day++)
+        {
+            foreach (JsonElement e in J(s.Advance(1)).GetProperty("events").EnumerateArray())
+            {
+                death = e.GetProperty("kind").GetString() == "death" && e.TryGetProperty("handover", out _) ? e : death;
+            }
+        }
+
+        Assert.NotNull(death);
+        Assert.Contains(death.Value.GetProperty("endedAlliances").EnumerateArray(), a => a.GetProperty("id").GetString() == Id(partner));
+        Assert.StartsWith("Союзы были у покойного", death.Value.GetProperty("endedRu").GetString());
+        NoLatin(death.Value);
+    }
+
+    [Fact]
+    public void Diplomacy_TellsWhoIsAcrossTheSea()
+    {
+        Session s = SessionTests.NewGame();
+        Assert.False(Ruler(s, s.Loaded.Character("ch.burgred")).GetProperty("bySea").GetBoolean());
+        JsonElement[] all = Q(s, "diplomacy").GetProperty("rulers").EnumerateArray().ToArray();
+        Assert.Contains(all, r => r.GetProperty("bySea").GetBoolean());
+        Assert.DoesNotContain(all, r => r.GetProperty("bySea").GetBoolean() && !r.GetProperty("borders").GetBoolean());
+    }
+
+    // 20 §6.4: the find of the spymaster is told, and a member of the council caught in a plot against the ruler is marked on every screen.
+    [Fact]
+    public void Spymaster_TellsWhatHeFound_AndThePlotterIsMarked()
+    {
+        Session s = SessionTests.NewGame();
+        Assert.Contains("queued", s.Submit("{\"kind\":\"set_council_task\",\"seat\":\"Spymaster\",\"task\":\"FindSecrets\"}"));
+        s.Advance(1);
+        Assert.Contains("пока ничего не нашёл", Q(s, "rp.intrigue").GetProperty("spymaster").GetProperty("lastRu").GetString());
+
+        CharacterId spy = s.World.Rulers.Get(s.Player).GetSeat(CouncilSeatKind.Spymaster).Member;
+        Assert.Equal(JsonValueKind.Null, Q(s, "council").GetProperty("opinions").GetProperty(Id(spy)).GetProperty("plottedRu").ValueKind);
+        s.World.Roleplay.Schemes.Clear();
+        SchemeRow plot = SchemeSystem.Draft(s.World, spy, s.Player, CharacterId.None, SchemeKinds.Conspiracy);
+        plot.Id = s.World.Roleplay.NextSchemeId++;
+        s.World.Roleplay.Schemes.Add(plot);
+        var secret = new SecretRow { Id = s.World.Roleplay.NextSecretId++, About = spy, Kind = SecretKinds.Plot, Severity = 2, Created = s.World.Date };
+        secret.AddKnower(s.Player);
+        s.World.Roleplay.Secrets.Add(secret);
+        JsonElement i = Q(s, "rp.intrigue");
+        Assert.Equal("уличён в замысле против вас", i.GetProperty("spymaster").GetProperty("plottedRu").GetString());
+        Assert.Contains(i.GetProperty("secrets").EnumerateArray(), x => x.GetProperty("againstRu").GetString() == "Против вас");
+        Assert.Equal("уличён в замысле против вас", Q(s, "council").GetProperty("opinions").GetProperty(Id(spy)).GetProperty("plottedRu").GetString());
+        NoLatin(i);
     }
 
     [Fact]

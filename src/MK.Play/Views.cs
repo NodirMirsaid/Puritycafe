@@ -249,7 +249,7 @@ namespace MK.Play
                 CharacterId m = sv.Member == 0 ? CharacterId.None : CharacterId.FromPacked(sv.Member);
                 if (!m.IsNone && w.Characters.Contains(m))
                 {
-                    o.Key(H(m.Packed)).Obj();
+                    o.Key(H(m.Packed)).Obj().Prop("plottedRu", PlottedAgainstMe(m) ? PlottedRu : null);
                     OpinionProps(o, m);
                     o.End();
                 }

@@ -74,6 +74,7 @@ namespace MK.Play
             public int Order = 3;
             public int Opinion;
             public bool Borders;
+            public bool BySea;
             public bool Host;
             public bool Grievance;
             public WarId War = WarId.None;
@@ -121,6 +122,7 @@ namespace MK.Play
             {
                 e.Opinion = OpinionOf(e.Id, Player);
                 e.Borders = WarDiplomacy.BordersRealms(w, Player, e.Id);
+                e.BySea = e.Borders && !WarDiplomacy.BordersRealms(w, Player, e.Id, true);
                 e.Host = e.Id == host;
                 e.War = WarQueries.EnemyWar(w, Player, e.Id);
                 e.AllianceWhy = new ProposeAllianceCommand(Player, e.Id).Validate(w, Balance);
@@ -322,7 +324,7 @@ namespace MK.Play
             World w = World;
             CharacterRow c = w.Characters.Get(e.Id);
             o.Obj().Prop("id", H(e.Id.Packed)).Prop("nameRu", Name(e.Id)).Prop("titleRu", RankRu(e.Id)).Prop("realmRu", SideName(e.Id))
-                .Prop("counties", e.Counties.Count).Prop("borders", e.Borders)
+                .Prop("counties", e.Counties.Count).Prop("borders", e.Borders).Prop("bySea", e.BySea)
                 .Prop("faithRu", NameOfId(MK.Content.Validation.ReferenceData.Faiths, c.Faith, FaithRu))
                 .Prop("cultureRu", NameOfId(MK.Content.Validation.ReferenceData.Cultures, c.Culture, CultureRu))
                 .Prop("group", e.Group).Prop("host", e.Host)
@@ -342,6 +344,7 @@ namespace MK.Play
 
             o.Prop("truceUntil", e.HasTruce ? e.TruceUntil.ToString() : null).Prop("truceUntilRu", e.HasTruce ? Ru.Date(e.TruceUntil) : null)
                 .Prop("atWarWithUs", !e.War.IsNone).Prop("warId", e.War.IsNone ? null : H(e.War.Packed));
+            WriteWarsOf(o, e.Id);
             WritePaid(o, e);
             o.Prop("grievance", e.Grievance);
             o.Key("ourClaims").Arr();
@@ -357,6 +360,36 @@ namespace MK.Play
             o.Key("allianceCheck").Obj().Prop("ok", e.AllianceWhy == null).Prop("reasonRu", AllianceReasonRu(e.AllianceWhy, e.Id)).End();
             WriteCasusBelli(o, e);
             PersonProp(o, "person", e.Id);
+            o.End();
+        }
+
+        /// <summary>
+        /// <c>wars</c> of a ruler with others than the player: against whom, and whether he attacks or defends («Великое войско
+        /// (обороняется)»). A war he fights on our side is there too; a war against us has its own mark.
+        /// </summary>
+        private void WriteWarsOf(JsonOut o, CharacterId who)
+        {
+            World w = World;
+            o.Key("wars").Arr();
+            foreach (WarId id in w.Wars.Wars)
+            {
+                WarSide side = WarQueries.SideOf(w, id, who);
+                WarSide ours = WarQueries.SideOf(w, id, Player);
+                if (side == WarSide.None || ours == WarQueries.Opposite(side))
+                {
+                    continue;
+                }
+
+                WarRow row = w.Wars.Wars.Get(id);
+                CharacterId lead = side == WarSide.Attacker ? row.Attacker : row.Defender;
+                CharacterId enemy = side == WarSide.Attacker ? row.Defender : row.Attacker;
+                string against = SideName(enemy) == SideName(who) ? Name(enemy) : SideName(enemy);
+                bool own = WarQueries.TopLiege(w, lead) == WarQueries.TopLiege(w, who);
+                string role = !own ? "помогает: " + SideName(lead) : side == WarSide.Attacker ? "нападает" : "обороняется";
+                o.Obj().Prop("id", H(id.Packed)).Prop("vsRu", against).Prop("side", side == WarSide.Attacker ? "attacker" : "defender").Prop("withUs", ours == side)
+                    .Prop("textRu", against + " (" + role + ")").End();
+            }
+
             o.End();
         }
 
@@ -584,9 +617,10 @@ namespace MK.Play
             }
 
             // What WarExt.OnDeclared does with a treaty ally: he is called to both sides, joins at this opinion, else the treaty
-            // breaks. The player himself is not called to an ally's wars in the sim, so the text does not promise it.
+            // breaks. The player himself is not called to an ally's wars in the sim: the text says that he owes nothing. The
+            // alliance lives as long as both men (WarExt.SyncAlliances).
             string call = Rules != null ? Signed(Rules.Ext.CallMinOpinion) : "0";
-            o.Prop("textRu", "Без платы. Союзник встанет за вас и в обороне, и в войне, которую начнёте вы, — если его расположение в тот день не ниже " + call + ". Иначе откажется, и союз порвётся.");
+            o.Prop("textRu", "Без платы. Союзник встанет за вас и в обороне, и в войне, которую начнёте вы, — если его расположение в тот день не ниже " + call + ". Иначе откажется, и союз порвётся. Вы вступаться за него не обязаны. Союз действует, пока живы оба государя.");
             o.End();
         }
 
@@ -627,6 +661,52 @@ namespace MK.Play
                 : None + " Поручите Соглядатаю искать их.";
         }
 
+        internal const string PlottedRu = "уличён в замысле против вас";
+
+        /// <summary>What «Искать тайны» has brought so far: the last find with its day, or since when nothing; null for the other tasks.</summary>
+        private string? SpyLastRu(CouncilTask task)
+        {
+            if (task != CouncilTask.FindSecrets)
+            {
+                return null;
+            }
+
+            return _spyFoundRu != null ? "Последняя находка: " + _spyFoundRu + ", " + Ru.Date(_spyFoundOn)
+                : _spyTask == task && _spySince.Days > 0 ? "Ищет с " + Ru.Date(_spySince) + ", пока ничего не нашёл" : "Только что взялся за поиски";
+        }
+
+        /// <summary>
+        /// <c>appoint_quote</c> {seat, character}: what the present task of the seat gives now and what it would give with another man on it
+        /// (the effect lines of the seat itself), how he is disposed to the player, and the check of the order.
+        /// </summary>
+        private void FAppoint(JsonOut o, string? seatName, CharacterId who)
+        {
+            World w = World;
+            if (NoRuler(o))
+            {
+                return;
+            }
+
+            if (!Enum.TryParse(seatName, true, out CouncilSeatKind kind) || !w.Characters.Contains(who))
+            {
+                o.Obj().Prop("error", "seat or character").End();
+                return;
+            }
+
+            CouncilSeat seat = w.Rulers.Get(Player).GetSeat(kind);
+            bool valid = Council.SeatValid(w, Balance, Player, seat);
+            string? why = new AppointCouncilCommand(Player, kind, who).Validate(w, Balance);
+            // The order keeps the task of the seat; an idle seat takes its first task (AppointCouncilCommand.Apply).
+            CouncilTask task = seat.Task == CouncilTask.None ? Council.DefaultTask(kind) : seat.Task;
+            CountyId target = seat.Task != CouncilTask.None ? seat.Target : Council.NeedsCounty(task) ? Council.DefaultTarget(w, Balance, Player, task) : CountyId.None;
+            o.Obj().Prop("ok", why == null).Prop("reasonRu", why == null ? null : Ru.Reason(why)).Prop("nameRu", Name(who)).Prop("taskRu", task == CouncilTask.None ? null : Sheets.TaskName(task))
+                .Prop("nowRu", seat.Task == CouncilTask.None || !valid ? null : Sheets.TaskEffectRu(w, Balance, Player, seat.Member, seat.Task, seat.Target))
+                .Prop("thenRu", task == CouncilTask.None ? null : Sheets.TaskEffectRu(w, Balance, Player, who, task, target))
+                .Prop("plottedRu", PlottedAgainstMe(who) ? PlottedRu : null);
+            OpinionProps(o, who);
+            o.End();
+        }
+
         private void RpIntrigue(JsonOut o)
         {
             World w = World;
@@ -641,6 +721,7 @@ namespace MK.Play
             {
                 CouncilTask task = w.Rulers.Get(me).GetSeat(CouncilSeatKind.Spymaster).Task;
                 CharacterId spy = w.Rulers.Get(me).GetSeat(CouncilSeatKind.Spymaster).Member;
+                o.Prop("lastRu", SpyLastRu(task)).Prop("plottedRu", PlottedAgainstMe(spy) ? PlottedRu : null);
                 o.Prop("task", task.ToString()).Prop("taskRu", Sheets.TaskName(task)).Prop("effectRu", Sheets.TaskEffectRu(w, Balance, me, spy, task, CountyId.None)).Key("tasks").Arr();
                 foreach (CouncilTask t in SpyTasks)
                 {

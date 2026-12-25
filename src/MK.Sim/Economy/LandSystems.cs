@@ -84,6 +84,27 @@ namespace MK.Sim.Economy
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
             }
 
+            return YearlyDelta(world, b, county, year, TreasurerGrowth(world, b, county, world.Counties.Get(county)));
+        }
+
+        /// <summary>
+        /// What the Treasurer of <paramref name="skill"/> adds to the growth of a year by «Обустраивать графство»: the growth with the
+        /// task minus the growth without it, by the very sum of <see cref="YearlyDelta(World, BalanceTables, CountyId, int)"/>, so the
+        /// forecast names what then comes and not the bare 0,24 per point (20 §8.4).
+        /// </summary>
+        public static Fx TreasurerGain(World world, BalanceTables b, CountyId county, int year, int skill)
+        {
+            if (world is null || b is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
+            }
+
+            return YearlyDelta(world, b, county, year, b.Works.Council.TreasurerDevelopPerPoint * skill) - YearlyDelta(world, b, county, year, Fx.Zero);
+        }
+
+        // «treasurer»: К of 16 §1.11.
+        private static Fx YearlyDelta(World world, BalanceTables b, CountyId county, int year, Fx treasurer)
+        {
             EconomyConstants e = b.Economy;
             ref CountyRow c = ref world.Counties.Get(county);
             int limit = Limit(b, c, year);
@@ -100,7 +121,7 @@ namespace MK.Sim.Economy
 
             // 16 §1.11: К — the Treasurer's «Обустраивать графство» (0,24 × stewardship a year); Р — spread from land
             // neighbours at least 10 points ahead (0,05 each).
-            sum += TreasurerGrowth(world, b, county, c) + SpreadGrowth(world, b, county, c);
+            sum += treasurer + SpreadGrowth(world, b, county, c);
             Fx room = Fx.One - Fx.FromRatio(c.Development, limit);
             return sum * b.Terrain(c.Terrain).DevelopmentGrowth * e.EraGrowthAt(year, c.Region) * room;
         }

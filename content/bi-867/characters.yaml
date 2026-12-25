@@ -577,7 +577,7 @@
       reliability: B
       sources:
         - { src: src.ac, locus: "s.a. 875" }
-        - { src: src.asc, locus: "s.a. 838 [проверить]" }
+        - { src: src.asc, locus: "s.a. 835 [= 838]" }
       note: "Король Керниу (A); верховенство Уэссекса после Хингстон-Дауна (838) — B"
   review: { state: ai_draft, authored_by: "agent:A-DATA" }
 

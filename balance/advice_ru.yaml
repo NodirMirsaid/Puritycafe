@@ -17,7 +17,7 @@ advice:
   - {id: A-05, rule: heir_unmarried, class: first, screen: S15, text: "{heir} в возрасте и холост. Наследнику нужна жена и союз"}
   - {id: A-07, rule: war_no_army, class: first, screen: S4, text: "Идёт война, а войско не собрано. Созовите знамёна: ополчение сходится за 30–60 дней"}
   - {id: A-08, rule: army_idle, class: first, screen: S7, text: "Войско стоит. Ведите его к цели: тап по армии, затем по графству"}
-  - {id: A-09, rule: over_domain_limit, class: first, screen: S6, text: "Вы держите слишком много земли сами ({counties} при пределе {limit}). Пожалуйте графство вассалу"}
+  - {id: A-09, rule: over_domain_limit, class: first, screen: S6, text: "Вы держите слишком много земли сами ({counties} при пределе {limit}). Поставьте в одном из графств элдормена или пожалуйте его"}
   - {id: A-11, rule: raid_spotted, class: orange, screen: S12, text: "Набежчики в наших землях. Фирд края может успеть — или откупитесь"}
   - {id: A-13, rule: war_losing, class: orange, screen: S8, dismiss_months: 6, text: "Война складывается не в нашу пользу. Мир можно купить"}
   - {id: A-14, rule: levy_overdue, class: orange, screen: S7, dismiss_months: 3, text: "Ополчение больше двух месяцев в поле: тэны ропщут. Распустите фирд"}

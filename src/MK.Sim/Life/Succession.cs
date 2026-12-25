@@ -207,6 +207,7 @@ namespace MK.Sim.Life
             CharacterId deadLiege = LifeRules.IsLiving(world, world.Characters.Get(dead).Liege) ? world.Characters.Get(dead).Liege : CharacterId.None;
             CharacterId main = plan.Main;
             VassalAutonomy deadAutonomy = world.Rulers.Contains(dead) ? world.Rulers.Get(dead).Autonomy : VassalAutonomy.Ordinary;
+            TitleId termsTitle = world.Rulers.Contains(dead) ? world.Rulers.Get(dead).AutonomyTitle : TitleId.None;
 
             // Top tier held before the inheritance, per heir (decides who changes liege).
             var prevTop = new TitleTier[heirs.Count];
@@ -286,10 +287,11 @@ namespace MK.Sim.Life
 
                 // 20 §9.5: the death of the liege does not touch the terms of a vassal who passes to the heir.
                 VassalAutonomy terms = world.Rulers.Contains(v) ? world.Rulers.Get(v).Autonomy : VassalAutonomy.Ordinary;
+                TitleId ofTitle = world.Rulers.Contains(v) ? world.Rulers.Get(v).AutonomyTitle : TitleId.None;
                 SetLiegeSafe(world, v, liege == v ? CharacterId.None : liege);
                 if (terms != VassalAutonomy.Ordinary && !world.Characters.Get(v).Liege.IsNone)
                 {
-                    world.Rulers.Get(v).Autonomy = terms;
+                    world.SetAutonomy(v, terms, ofTitle);
                 }
             }
 
@@ -364,19 +366,21 @@ namespace MK.Sim.Life
                 }
             }
 
-            // 20 §9.5: the terms of the dead vassal pass with his primary title to the heir who holds it from the same liege; an
-            // heir of a higher rank, a part of a divided land and an escheat to the liege are ordinary.
-            if (world.Rulers.Contains(main))
+            // 20 §9.5: the terms of the dead vassal belong to a title (Cornwall) and pass with it to the heir who holds it from the
+            // same liege, when it is his chief title or he has the chief title of the dead man too. An heir of a higher rank and an
+            // escheat to the liege are ordinary, and so is everybody else who inherits.
+            CharacterId next = world.Titles.Contains(termsTitle) ? world.Titles.Get(termsTitle).Holder : CharacterId.None;
+            bool pass = deadAutonomy != VassalAutonomy.Ordinary && !deadLiege.IsNone && next != dead && world.Rulers.Contains(next)
+                && world.Characters.Get(next).Liege == deadLiege
+                && (world.Characters.Get(next).PrimaryTitle == termsTitle || world.Characters.Get(next).PrimaryTitle == plan.Primary);
+            if (pass)
             {
-                ref CharacterRow mr = ref world.Characters.Get(main);
-                if (deadAutonomy != VassalAutonomy.Ordinary && !deadLiege.IsNone && mr.Liege == deadLiege && mr.PrimaryTitle == plan.Primary)
-                {
-                    world.Rulers.Get(main).Autonomy = deadAutonomy;
-                }
-                else if (!ownRealm)
-                {
-                    world.Rulers.Get(main).Autonomy = VassalAutonomy.Ordinary;
-                }
+                world.SetAutonomy(next, deadAutonomy, termsTitle);
+            }
+
+            if (world.Rulers.Contains(main) && !ownRealm && !(pass && next == main))
+            {
+                world.SetAutonomy(main, VassalAutonomy.Ordinary, TitleId.None);
             }
 
             // 17 §7.1: the player's flag follows the main heir (after the primary titles are settled).

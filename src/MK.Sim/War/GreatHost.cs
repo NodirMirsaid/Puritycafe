@@ -472,16 +472,85 @@ namespace MK.Sim.War
                 return;
             }
 
-            TitleId title = world.Counties.Get(bestCamp).Title;
-            WarId war = WarDiplomacy.Declare(world, Bal, _rules, leader, CasusBelli.GreatHost, title, best);
+            StartCampaign(world, best, bestCamp, bestValue);
+        }
+
+        private void StartCampaign(World world, CharacterId prey, CountyId camp, Fx value)
+        {
+            AttackState s = world.Wars.Ext.Attack;
+            CharacterId leader = s.Host.Leader;
+            TitleId title = world.Counties.Get(camp).Title;
+            WarId war = WarDiplomacy.Declare(world, Bal, _rules, leader, CasusBelli.GreatHost, title, prey);
             ref WarRow w = ref world.Wars.Wars.Get(war);
             w.AttackerStrength += world.Armies.Get(s.Host.Army).Men;
             s.Host.War = war;
-            s.Host.Target = best;
-            s.Host.Camp = bestCamp;
+            s.Host.Target = prey;
+            s.Host.Camp = camp;
             s.Host.Forages = 0;
-            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.HostTarget, war, bestCamp, leader, best, bestValue));
+            world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.HostTarget, war, camp, leader, prey, value));
             DriveHost(world);
+        }
+
+        /// <summary>The war of the Great Army against <paramref name="realm"/>, none when it has none now.</summary>
+        public static WarId HostWarOn(World world, CharacterId realm)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            WarId war = world.Wars.Ext.Attack.Host.War;
+            return !war.IsNone && !realm.IsNone && world.Wars.Wars.Contains(war) && world.Wars.Wars.Get(war).Defender == realm ? war : WarId.None;
+        }
+
+        /// <summary>
+        /// Whether the Great Army stands in <paramref name="county"/> of <paramref name="realm"/> or can come there now: a Весть that
+        /// tells of its camp (ASC 868 [A]: Nottingham) needs the camp in the game too. It is at war with the realm already, or it is
+        /// formed, free of other wars and able to walk there.
+        /// </summary>
+        public bool HostCamps(World world, CharacterId realm, CountyId county)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (!HostActive(world) || !WarQueries.IsLiving(world, realm) || world.Adjacency == null)
+            {
+                return false;
+            }
+
+            if (!HostWarOn(world, realm).IsNone)
+            {
+                return true;
+            }
+
+            HostRow h = world.Wars.Ext.Attack.Host;
+            bool free = h.War.IsNone || !world.Wars.Wars.Contains(h.War);
+            if (!free || !h.Formed || !world.Armies.Contains(h.Army) || !WarQueries.IsLiving(world, h.Leader) || !world.Counties.Contains(county)
+                || !WarQueries.InRealmOf(world, WarQueries.CountyHolder(world, county), realm) || !world.Characters.Get(realm).Liege.IsNone || h.Leader == realm)
+            {
+                return false;
+            }
+
+            _pf.Run(world.Adjacency, _rules.Travel, world.Armies.Get(h.Army).Location);
+            return _pf.Reachable(county);
+        }
+
+        /// <summary>
+        /// Brings the Great Army to the camp of <see cref="HostCamps"/> when it has no war with the realm: the campaign of the
+        /// chronicle opens on its own day, also when the men of the game made peace the year before (the host broke its word often).
+        /// The outcome stays open. False when there was nothing to do.
+        /// </summary>
+        public bool OpenHostCamp(World world, CharacterId realm, CountyId county)
+        {
+            if (!HostCamps(world, realm, county) || !HostWarOn(world, realm).IsNone)
+            {
+                return false;
+            }
+
+            StartCampaign(world, realm, county, Fx.Zero);
+            return true;
         }
 
         // The host marches on its camp county and besieges it; once taken it winters there.

@@ -642,14 +642,15 @@ namespace MK.Play
 
             DomainLimitNow(out int used, out int max, out Fx mult);
             TitleTier tier = w.TopTier(Player);
-            string formula = Ru.Int(e.DomainLimitBase) + " + хозяйство/" + Ru.Int(e.DomainLimitStewardshipDivisor);
+            string formula = Ru.Int(e.DomainLimitBase) + " + " + Ru.Int(me.Stewardship / e.DomainLimitStewardshipDivisor) + " за ваше умение «Хозяйство» (" + Ru.Int(me.Stewardship)
+                + ": по одному за каждые " + Ru.Int(e.DomainLimitStewardshipDivisor) + ")";
             int rank = e.DomainLimitRankBonus[(int)tier];
             if (rank != 0)
             {
-                formula += ", " + (tier == TitleTier.Empire ? "император" : tier == TitleTier.Kingdom ? "король" : tier == TitleTier.Duchy ? "владетель края" : "владетель шира") + " " + Signed(rank);
+                formula += (rank > 0 ? " + " : " − ") + Ru.Int(Math.Abs(rank)) + " за титул " + (tier == TitleTier.Empire ? "императора" : tier == TitleTier.Kingdom ? "короля" : tier == TitleTier.Duchy ? "владетеля края" : "владетеля шира");
             }
 
-            formula += ", не больше " + Ru.Int(e.DomainLimitAbsoluteMax);
+            formula += " = " + Ru.Int(max) + ". Больше " + Ru.Int(e.DomainLimitAbsoluteMax) + " не бывает";
             o.Key("limit").Obj().Prop("used", used).Prop("max", max).Prop("abs", e.DomainLimitAbsoluteMax).Prop("multiplier", mult, 2)
                 .Prop("nextMultiplier", EconomyMath.DomainLimitMultiplier(e, used + 1, max), 2).Prop("overLimit", used > max).Prop("stewardship", (int)me.Stewardship)
                 .Prop("formulaRu", formula)
@@ -1030,7 +1031,8 @@ namespace MK.Play
                 .Prop("taxMultRu", v.Mult < Fx.One ? "недоимки ×" + Times(v.Mult) : v.Mult > Fx.One ? "платит охотно ×" + Times(v.Mult) : null)
                 .Prop("net", v.Ledger.NetWithWar - v.Ledger.War.Construction, 2).Prop("gold", w.Rulers.Contains(v.Id) ? w.Rulers.Get(v.Id).Gold : Fx.Zero, 1)
                 .Prop("levyOwn", levy.FloorToInt()).Prop("levyToUs", sends ? (levy * share).FloorToInt() : 0).Prop("levyPct", sends ? (share * 100).RoundToInt() : 0)
-                .Prop("sendsLevy", sends).Prop("sendsLevyRu", sends ? null : Mobilization.SendsLevy(w, v.Id, Player) ? "людей не даёт: согласия нет" : "не шлёт: воюет с вами").Prop("powerPct", Pct(levy, mine)).Prop("strongHand", strong);
+                .Prop("sendsLevy", sends).Prop("sendsLevyRu", sends ? null : !Mobilization.SendsLevy(w, v.Id, Player) ? "не шлёт: воюет с вами" : VassalContracts.FightsHimself(w, v.Id) ? "не шлёт: воюет сам, люди при нём" : "людей не даёт: согласия нет").Prop("powerPct", Pct(levy, mine)).Prop("strongHand", strong)
+                .Prop("strongHandRu", strong ? "его ополчение — не меньше " + Ru.Int((Balance.Economy.StrongHandShare * 100).RoundToInt()) + " % вашего" : null);
             if (w.RoleplayEnabled)
             {
                 var reasons = new List<OpinionReason>();
@@ -1082,18 +1084,21 @@ namespace MK.Play
             RulerRow lord = World.Rulers.Get(liege);
             int have = VassalContracts.Opinion(World, Balance, vassal, liege);
             int need = Rules != null ? Rules.FreeVassalConsentOpinion : 0;
-            bool agrees = Rules != null && VassalContracts.Consents(World, Balance, Rules, vassal, liege);
+            bool fights = VassalContracts.FightsHimself(World, vassal);
+            bool agrees = !fights && Rules != null && VassalContracts.Consents(World, Balance, Rules, vassal, liege);
             int tax = (VassalContracts.TaxRate(Balance, lord, true) * 100).RoundToInt();
             int levy = Rules != null ? (VassalContracts.FreeLevyShare(Rules) * 100).RoundToInt() : 0;
-            o.Obj().Prop("consents", agrees).Prop("have", have).Prop("need", need).Prop("taxPct", tax).Prop("levyPct", levy)
-                .Prop("consentRu", agrees
+            o.Obj().Prop("consents", agrees).Prop("fights", fights).Prop("have", have).Prop("need", need).Prop("taxPct", tax).Prop("levyPct", levy)
+                .Prop("consentRu", fights ? "Людей не даст: воюет сам, люди при нём" : agrees
                     ? "Согласен дать людей: расположение " + Signed(have) + ", нужно " + Signed(need) + " — пришлёт " + Ru.Int(levy) + " % своего сбора"
                     : "Людей не даст: расположение " + Signed(have) + ", нужно " + Signed(need));
             o.Key("termsRu").Arr();
             o.Str("Подать наименьшая, " + Ru.Int(tax) + " %, при любом Ряде");
-            o.Str("Люди — только по согласию: при расположении от " + Signed(need));
-            o.Str("Войны и союзы — свои, но не против державы сюзерена, его союзников и его перемирий");
-            o.Str("Сюзерен не ставит у него своих людей и не строит на его земле");
+            o.Str("Люди — только по согласию: при расположении от " + Signed(need) + " и пока он не воюет сам");
+            o.Str("Нападут на его землю — бьётся сам, всем своим ополчением, рядом с сюзереном");
+            o.Str("Войны и союзы — свои, но он не завоёвывает чужих земель и не воюет ни с державой сюзерена, ни с его союзниками, ни с теми, с кем у сюзерена перемирие");
+            o.Str("Сюзерен не ставит у него своих людей, не строит на его земле и не жалует ему своей");
+            o.Str("Вольность держится на титуле: " + TitleName(World.Rulers.Get(vassal).AutonomyTitle) + ". Потеряет его — станет обычным вассалом");
             o.End().End();
         }
 
@@ -1344,7 +1349,7 @@ namespace MK.Play
 
             if (own && Rules != null)
             {
-                Row("Войско", VassalContracts.IsFree(w, to) ? "он вольный вассал: людей с графства даст, только если согласен" : "с графства придёт не всё ополчение, а доля по Ряду — " + Ru.Int((Rules.VassalLevyShare[(int)me.TaxLevel] * 100).RoundToInt()) + " %");
+                Row("Войско", "с графства придёт не всё ополчение, а доля по Ряду — " + Ru.Int((Rules.VassalLevyShare[(int)me.TaxLevel] * 100).RoundToInt()) + " %");
             }
 
             if (own)

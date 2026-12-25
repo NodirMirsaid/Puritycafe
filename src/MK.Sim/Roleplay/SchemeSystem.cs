@@ -464,7 +464,7 @@ namespace MK.Sim.Roleplay
                         }
 
                         Rp.AddBond(w, s.Owner, s.Target, Rp.Rival, -40, Rp.ArcIndex("rivals"), 1);
-                        w.RpLog.Annal(w.Date, ruler, s.Owner, "Сговор " + Rp.NameOf(w, s.Owner) + " против " + Rp.NameOf(w, s.Target) + " набрал силу", false, false, 2, 0, Rp.ReignNo(w));
+                        w.RpLog.Annal(w.Date, ruler, s.Owner, "Сговор набрал силу: " + Rp.NameOf(w, s.Owner) + ", цель — " + Rp.NameOf(w, s.Target), false, false, 2, 0, Rp.ReignNo(w));
                         if (s.Target == ruler)
                         {
                             w.RpLog.Toast(w.Date, "scheme", "Сговор против вас набрал силу: " + Rp.NameOf(w, s.Owner), s.Owner);
@@ -527,7 +527,7 @@ namespace MK.Sim.Roleplay
             if (s.Target == ruler || s.Owner == ruler)
             {
                 w.RpLog.Toast(w.Date, "scheme", "Раскрыт замысел: " + SchemeKinds.NameRu[s.Kind] + " — " + Rp.NameOf(w, s.Owner), s.Owner, null, against ? PlotNoteKind.Found : (PlotNoteKind?)null);
-                w.RpLog.Annal(w.Date, ruler, s.Owner, "Раскрыт замысел " + Rp.NameOf(w, s.Owner) + " против " + Rp.NameOf(w, s.Target), false, false, 2, 0, Rp.ReignNo(w));
+                w.RpLog.Annal(w.Date, ruler, s.Owner, "Раскрыт замысел: " + Rp.NameOf(w, s.Owner) + ", цель — " + Rp.NameOf(w, s.Target), false, false, 2, 0, Rp.ReignNo(w));
             }
         }
 

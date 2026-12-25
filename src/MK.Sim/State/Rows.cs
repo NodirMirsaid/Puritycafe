@@ -322,7 +322,8 @@ namespace MK.Sim.State
 
         /// <summary>
         /// Day of the last change of <see cref="Tenure"/> by its holder's order (command 63, 20 §3.4);
-        /// <c>default</c> (year 1) when it was never changed by an order. Only SetCountyTenure writes it.
+        /// <c>default</c> (year 1) when it was never changed by an order. SetCountyTenure writes it; a county taken in a war or
+        /// granted to a new holder starts clean.
         /// </summary>
         public MK.Core.GameDate TenureChangedOn;
 

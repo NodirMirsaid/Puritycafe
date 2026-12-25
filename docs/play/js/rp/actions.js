@@ -143,6 +143,7 @@ export function openConfirm(rp, { a, f, c, me, target }) {
     const cost = sum ? `${sum.gold} золота` : Object.entries(f.cost || {}).map(([k, v]) => `${v} ${k === 'gold' ? 'золота' : k === 'prestige' ? 'престижа' : k}`).join(', ');
     const op = f.opinion, idle = !!(sum && sum.ok && op && sum.after === op.now); // память о даре хранят не все
     const gain = idle ? `к вам ${signed(op.now)} — дар этого не изменит` : sum && op ? `к вам ${signed(op.now)} → ${signed(sum.after)}${op.allianceNeed != null ? `; для союза нужно ${signed(op.allianceNeed)}` : ''}` : f.onSuccessRu && f.onSuccessRu !== '—' ? f.onSuccessRu : '';
+    const cheaper = sum && sum.ok && !idle && (f.sums || []).find((s) => s.gold < sum.gold && s.ok && s.after === sum.after);
     const goBtn = h('button', { class: `mk-btn ${f.verdict === 'no' || idle ? 'mk-btn--secondary' : 'mk-btn--primary'} mk-btn--block`, type: 'button', disabled: !!no, onclick: go },
       no ? [h('span', {}, verb), h('span', { class: 'mk-btn__reason' }, no)] : f.verdict === 'no' ? verb + ' всё равно' : verb);
     return [
@@ -153,7 +154,7 @@ export function openConfirm(rp, { a, f, c, me, target }) {
       h('div', { class: `rp-conf__verdict ${VERDICT_CLASS[f.verdict] || ''}` },
         h('span', { class: 'rp-conf__vlabel' }, f.verdict === 'free' || f.verdict === 'sure' || f.verdict === 'scheme' ? '' : 'Согласится?'),
         h('b', {}, f.verdictRu || '—'), f.verdict === 'unlikely' && f.chancePct != null ? h('span', { class: 'rp-conf__pct' }, `≈ ${f.chancePct} %`) : null),
-      argRow, short ? h('p', { class: 'rp-note rp-conf__short' }, short.reasonRu) : null,
+      argRow, cheaper ? h('p', { class: 'rp-note' }, `Столько же даст и дар в ${cheaper.gold} золота.`) : null, short ? h('p', { class: 'rp-note rp-conf__short' }, short.reasonRu) : null,
       f.reasons && f.reasons.length ? h('ul', { class: 'rp-why__list rp-conf__reasons' }, f.reasons.map((r) => h('li', { class: 'rp-why__row' }, h('span', {}, r.textRu),
         h('b', { class: r.v > 0 ? 'mk-good' : r.v < 0 ? 'mk-bad' : '' }, r.v ? signed(r.v) : ''))),
         f.score != null ? h('li', { class: 'rp-why__row is-total' }, h('span', {}, 'Итог'), h('b', {}, signed(f.score))) : null) : null,

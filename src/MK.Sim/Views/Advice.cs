@@ -297,7 +297,8 @@ namespace MK.Sim.Views
 
                     CountyId best = Works.Council.DefaultTarget(world, b, player, CouncilTask.Develop);
                     values["county"] = world.Counties.Contains(best) ? Sheets.TitleName(world, world.Counties.Get(best).Title) : string.Empty;
-                    values["growth"] = Forecasts.Ru(b.Works.Council.TreasurerDevelopPerPoint * Works.Council.SeatSkill(world, b, player, CouncilSeatKind.Treasurer), 2);
+                    values["growth"] = Forecasts.Ru(world.Counties.Contains(best)
+                        ? DevelopmentGrowthSystem.TreasurerGain(world, b, best, world.Date.Year, Works.Council.SeatSkill(world, b, player, CouncilSeatKind.Treasurer)) : Fx.Zero, 2);
                     Target(v, "seat", (ulong)CouncilSeatKind.Treasurer);
                     return true;
                 }

@@ -616,11 +616,57 @@ namespace MK.Sim.War
                     have |= e.Alliances[i].A == _wanted[w].A && e.Alliances[i].B == _wanted[w].B;
                 }
 
-                if (!have && AllianceCount(e, _wanted[w].A) < _x.AllianceMax && AllianceCount(e, _wanted[w].B) < _x.AllianceMax)
+                if (have || AllianceCount(e, _wanted[w].A) >= _x.AllianceMax || AllianceCount(e, _wanted[w].B) >= _x.AllianceMax)
                 {
-                    e.Alliances.Add(_wanted[w]);
+                    continue;
+                }
+
+                // A refused call keeps the kinsmen apart for the years of the grudge; then the alliance has its old day again.
+                int broken = BrokenIndex(e, _wanted[w].A, _wanted[w].B);
+                if (broken >= 0 && e.Broken[broken].Until > world.Date)
+                {
+                    continue;
+                }
+
+                // 20 §9.5: no alliance over the head of a free vassal who is at war with the other side.
+                if (!VassalContracts.AtWarAcross(world, _wanted[w].A, _wanted[w].B).IsNone)
+                {
+                    continue;
+                }
+
+                e.Alliances.Add(broken < 0 ? _wanted[w] : new AllianceRecord(_wanted[w].A, _wanted[w].B, true, e.Broken[broken].Since));
+                if (broken >= 0)
+                {
+                    e.Broken.RemoveAt(broken);
                 }
             }
+
+            for (int i = e.Broken.Count - 1; i >= 0; i--)
+            {
+                bool wanted = false;
+                for (int w = 0; w < _wanted.Count; w++)
+                {
+                    wanted |= _wanted[w].A == e.Broken[i].A && _wanted[w].B == e.Broken[i].B;
+                }
+
+                if ((!wanted && e.Broken[i].Until <= world.Date) || !WarQueries.IsLiving(world, e.Broken[i].A) || !WarQueries.IsLiving(world, e.Broken[i].B))
+                {
+                    e.Broken.RemoveAt(i);
+                }
+            }
+        }
+
+        private static int BrokenIndex(WarExtState e, CharacterId a, CharacterId b)
+        {
+            for (int i = 0; i < e.Broken.Count; i++)
+            {
+                if (e.Broken[i].A == a && e.Broken[i].B == b)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>True when an alliance (by marriage or treaty) stands between the two rulers.</summary>
@@ -771,6 +817,13 @@ namespace MK.Sim.War
                 return "the liege is at war with the partner";
             }
 
+            // The same peace from the other side: a ruler makes no ally of the man his free vassal is fighting.
+            CharacterId fighting = VassalContracts.AtWarAcross(world, author, partner);
+            if (!fighting.IsNone)
+            {
+                return WarQueries.TopLiege(world, fighting) == author ? "a free vassal of the author is at war with the partner" : "a free vassal of the partner is at war with the author";
+            }
+
             WarExtState e = world.Wars.Ext;
             for (int i = 0; i < e.Alliances.Count; i++)
             {
@@ -814,6 +867,7 @@ namespace MK.Sim.War
         public void OnDeclared(World world, WarId war)
         {
             WarExtState e = world.Wars.Ext;
+            DefendOwnLand(world, war);
             WarRow w = world.Wars.Wars.Get(war);
             for (int side = 0; side < 2; side++)
             {
@@ -853,6 +907,10 @@ namespace MK.Sim.War
                         world.EnsureRuler(partner).Prestige -= _x.RefusePrestige;
                         e.Opinions.Add(new OpinionMod(caller, partner, _x.RefuseOpinion, world.Date.AddYears(_x.RefuseOpinionYears)));
                         e.Alliances.RemoveAt(i);
+                        if (al.Marriage)
+                        {
+                            e.Broken.Add(new BrokenAlliance(al.A, al.B, al.Since, world.Date.AddYears(_x.RefuseOpinionYears)));
+                        }
                     }
                 }
             }
@@ -862,6 +920,30 @@ namespace MK.Sim.War
             if (alarm >= _x.LeagueThreshold)
             {
                 JoinLeague(world, war, w, alarm);
+            }
+        }
+
+        // 20 §9.5: a free vassal whose land is the goal of the war fights beside his liege with his whole levy, whatever he thinks of
+        // him. (The defender of the war is the top of the realm; the other vassals send their share to him.)
+        private void DefendOwnLand(World world, WarId war)
+        {
+            for (int i = 0; i < world.Wars.Targets.Count; i++)
+            {
+                if (world.Wars.Targets[i].War != war)
+                {
+                    continue;
+                }
+
+                CharacterId holder = WarQueries.CountyHolder(world, world.Wars.Targets[i].County);
+                CharacterId defender = world.Wars.Wars.Get(war).Defender;
+                if (!VassalContracts.IsFree(world, holder) || world.Wars.DirectSide(war, holder) != WarSide.None || !WarQueries.InRealmOf(world, holder, defender))
+                {
+                    continue;
+                }
+
+                Join(world, war, holder, WarSide.Defender);
+                ref WarRow w = ref world.Wars.Wars.Get(war);
+                w.DefenderStrength = Mobilization.FullStrength(world, Bal, _rules, defender) + Mobilization.FullStrength(world, Bal, _rules, holder); // his men are his own now
             }
         }
 

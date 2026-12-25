@@ -3,8 +3,9 @@ import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, m
 import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js';
 import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
-import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, incomeRow, incomeWarn, REALM_WINDOWS } from './menus/realm.js';
+import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, kindOnce, incomeRow, incomeWarn, REALM_WINDOWS } from './menus/realm.js';
 import { courtSheet, COURT_WINDOWS } from './menus/court.js';
+import { menuQuery } from './menus/common.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -69,6 +70,7 @@ const ageRu = (f) => (f.alive ? yrs(f.age) : f.age > 0 && f.age < 120 ? '† в 
 
 export const AUTO_KINDS = [
   ['АП1', 'event', 'Весть ждёт решения', true], ['АП2', 'war_declared', 'Нам объявили войну'],
+  ['АП2', 'ally_war', 'На союзника напали'],
   ['АП4', 'death', 'Смерть в семье и правителя'], ['АП5', 'battle_start', 'Начало битвы: карты'], ['АП6', 'battle', 'Итог битвы'],
   ['АП7', 'plot_found', 'Раскрыт замысел против вас'], ['АП7', 'scheme_mid', 'Ваш замысел на полпути'],
   ['АП8', 'offer', 'Свиток: предложение мира'], ['АП8', 'peace', 'Мир заключён'],
@@ -86,6 +88,13 @@ const effects = (list) => (list || []).map((t) => `<li>${esc(t)}</li>`).join('')
 // Прежние адреса «Державы» (20 §1.2): советы, тосты и проверки открывают их по-старому.
 export const SHEET_ALIAS = { 'realm/titles': ['realm', 'domain'], 'realm/council': ['court', 'witan'], 'realm/laws': ['court', 'witan', { laws: true }] };
 
+/** «Сбор 3,24 → вам 2,9 зол./мес»: сбор шира и то, что из него доходит до вас, — та же строка, что во «Владениях». */
+async function countyTake(q) {
+  const d = q.mine ? await menuQuery('domain') : null;
+  const c = d && !d.error && [...d.direct.counties, ...d.abstract.counties].find((x) => x.id === q.id);
+  return dec(q.income, 2) + (c ? ` → вам <b>${dec(c.take, 2)}</b>` : '') + ' зол./мес';
+}
+
 export const SHEETS = {
   // ── S2 Графство: Владения (стройки), Войска (фирд края, «Как напасть?»), Обзор ──
   async county(id, tab) {
@@ -100,7 +109,7 @@ export const SHEETS = {
     if (tab === 'over') {
       body += `<dl class="kv">${row('Держатель', link(q.holderName || '—', 'character', q.holder))}${row('Держава', esc(q.realmName))}${row('Местность', esc(q.terrain))}
         ${row('Обжитость', num(q.development) + (mc.devUp ? ' <b class="good">↑</b>' : '') + (cs ? ` <small>из ${num(cs.developmentLimit)}, +${dec(cs.growthPerYear, 2)} в год${mc.devUp ? ' — обустраивает Казначей' : ''}</small>` : ''))}${row('Власть', num(q.control) + ' %')}
-        ${row('Доход', dec(q.income, 2) + ' зол./мес')}${row('Ополчение', num(q.levy))}${row('Прокорм', num(q.supply) + ' воинов')}
+        ${row('Сбор', await countyTake(q))}${row('Ополчение', num(q.levy))}${row('Прокорм', num(q.supply) + ' воинов')}
         ${row('Укрепления', num(q.fort) + ' · гарнизон ' + num(q.garrison))}${cs && cs.siege ? row('Осада', cs.siege.noWalls ? 'без стен — займут за ' + num(cs.siege.days) + ' дн.' : 'около ' + num(cs.siege.days) + ' дн.') : ''}</dl>`;
       if (mc.pillage) body += '<p class="note bad">Набег: ватага грабит графство прямо сейчас — над полями дым.</p>';
       else if (mc.burnt) body += '<p class="note bad">Земля разорена набегом: гарь, поля пусты, Обжитость упала.</p>';
@@ -170,7 +179,7 @@ export const SHEETS = {
       ${b ? '' : planBtn(o, id) || btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`; }).join('') || '<p class="note">Строить нечего.</p>') + '</div>';
     const locks = (h.options || []).filter((o) => o.lockRu);
     if (locks.length) body += section('Закрыто до новшеств', locks.map((o) => `<div class="opt"><div><div class="opt__name"><span class="lock"><i class="mk-i mk-i--lock"></i>${esc(o.lockRu.split(':')[0])}</span></div><div class="opt__sub">${esc(o.lockRu.split(':').slice(1).join(':').trim())}</div></div>${btn('Закрыто', 'build', { holding: id, line: o.line }, '', '', true)}</div>`).join(''));
-    return { title: h.nameRu, sub: kindRu(h.kind) + ' · налог ' + dec(h.tax, 2) + ' зол./мес', body };
+    return { title: h.nameRu, sub: [kindOnce(h.nameRu, kindRu(h.kind)), 'налог '].filter(Boolean).join(' · ') + dec(h.tax, 2) + ' зол./мес', body };
   },
 
   // ── S6 Держава: Казна · Владения · Вассалы · Стройки (js/menus/realm.js) ──
@@ -404,7 +413,7 @@ function holdingBlock(h, mine, full) {
     if (s.line >= 0 && s.level > 0) return `<div class="slot"><b>${esc(s.lineRu)}</b><small>${esc(s.levelRu || 'ур. ' + s.level)}</small></div>`;
     return mine ? `<button class="slot slot--empty" ${full ? 'data-act="hold-build"' : `data-act="open" data-sheet="holding" data-target="${esc(h.id)}"`}>+<small>строить</small></button>` : '<div class="slot"><small>пусто</small></div>';
   }).join('');
-  let html = `<div class="hold"><div class="hold__head"><b>${esc(h.nameRu)}</b><small>${esc(kindRu(h.kind))} · налог ${dec(h.tax, 2)} · гарнизон ${num(h.garrison)}</small></div><div class="slots">${slots}</div>`;
+  let html = `<div class="hold"><div class="hold__head"><b>${esc(h.nameRu)}</b><small>${[esc(kindOnce(h.nameRu, kindRu(h.kind))), 'налог ' + dec(h.tax, 2)].filter(Boolean).join(' · ')} · гарнизон ${num(h.garrison)}</small></div><div class="slots">${slots}</div>`;
   // под слотами — полная строка о каждой стройке: что, сколько сделано, когда пойдут работы и когда готово
   for (const s of (h.slots || []).filter((x) => x.monthsTotal > 0)) html += `<p class="note buildline"><b>${esc(s.buildingRu || s.lineRu || 'Стройка')}</b> · ${s.monthsDone}/${s.monthsTotal} мес. · ${buildStatus(s.monthsDone, s.monthsTotal, s.stall).replace(/^<small class="muted">|<\/small>$/g, '')}</p>`;
   if (mine && !full) html += h.kind === 'temple' ? btn('Строить', 'open', { sheet: 'holding', target: h.id }, '') : `<div class="grid2">${btn('Строить', 'open', { sheet: 'holding', target: h.id }, '')}${btn(h.burh ? 'Бург: роспись' : 'Бург: стены и гайды', 'burh', { holding: h.id, name: h.nameRu, burh: h.burh ? 1 : 0 }, '', h.burh ? 'гайды и гарнизон' : 'сначала вал и частокол')}</div>`;
@@ -591,7 +600,7 @@ export const WINDOWS = {
     if (!e.handover) return WINDOWS.generic(e);
     const acc = await S.host.query('accession', {}).catch(() => null);
     const heir = await S.host.query('character', {});
-    const html = acc && !acc.error ? `<dl class="kv">${row('Правил', yrs(acc.years))}${row('Наследник', esc(acc.newRulerName) + ', ' + yrs(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}</dl>${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
+    const html = acc && !acc.error ? `<dl class="kv">${row('Правил', yrs(acc.years))}${row('Наследник', esc(acc.newRulerName) + ', ' + yrs(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}${(e.endedAlliances || []).length ? row('Союзы кончились', esc(e.endedAlliances.map((a) => `${a.nameRu} (${a.realmRu})`).join(', '))) : ''}</dl>${e.endedRu ? `<p class="note">${esc(e.endedRu)}</p>` : ''}${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
     const el = win('Смерть правителя · ' + (e.date || ''), e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html, actions: btn('Продолжить правление: ' + (e.heirName || heir.name), S.rp ? 'rp-succeed' : 'win-close', { target: e.heir || '', auto: 1 }, 'primary') }, 'bad');
     el.insertAdjacentHTML('afterbegin', '');
     const face = document.createElement('div');

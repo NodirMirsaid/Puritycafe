@@ -16,13 +16,23 @@ namespace MK.Sim.Economy
     /// A free vassal (<see cref="VassalAutonomy.Free"/>, «вольный») keeps his liege nominally: he pays the lowest rate any Ряд
     /// of the liege's government has, whatever the liege chooses; he brings men only by consent (his opinion of the liege is at
     /// least <see cref="WarRules.FreeVassalConsentOpinion"/>), and then the smallest levy share; he declares wars and makes
-    /// alliances himself, but never against his liege, the liege's realm or its allies, nor against a truce of the liege; the
-    /// liege neither puts him or his men to service without that consent nor builds in his land.
+    /// alliances himself, but no conquests and never against his liege, the liege's realm or its allies, nor against a truce of the
+    /// liege; the liege neither puts him or his men to service without that consent nor builds in his land.
+    /// </para>
+    /// <para>
+    /// The terms belong to a title (<see cref="RulerRow.AutonomyTitle"/>, Cornwall), not to the man: without it he is an ordinary
+    /// vassal. While he holds it, land he won himself stands under the same terms; a county of the liege's he does not take
+    /// (<see cref="GrantRefusal"/>), so the terms never spread over the liege's own land. When his land is the goal of a war, he
+    /// fights beside his liege with his whole levy (<see cref="WarExt.OnDeclared"/>); a man at war on his own account sends his liege
+    /// nobody, because the same men cannot march twice.
     /// </para>
     /// </summary>
     public static class VassalContracts
     {
-        /// <summary>True when <paramref name="id"/> has a living liege and stands under it as a free vassal (20 §9.5).</summary>
+        /// <summary>
+        /// True when <paramref name="id"/> has a living liege and stands under it as a free vassal (20 §9.5): he still holds the title
+        /// the terms belong to.
+        /// </summary>
         public static bool IsFree(World world, CharacterId id)
         {
             if (world is null)
@@ -30,8 +40,64 @@ namespace MK.Sim.Economy
                 throw new ArgumentNullException(nameof(world));
             }
 
-            return world.Rulers.Contains(id) && world.Rulers.Get(id).Autonomy == VassalAutonomy.Free
-                && world.Characters.Contains(id) && WarQueries.IsLiving(world, world.Characters.Get(id).Liege);
+            if (!world.Rulers.Contains(id) || world.Rulers.Get(id).Autonomy != VassalAutonomy.Free || !world.Characters.Contains(id))
+            {
+                return false;
+            }
+
+            TitleId terms = world.Rulers.Get(id).AutonomyTitle;
+            return world.Titles.Contains(terms) && world.Titles.Get(terms).Holder == id && WarQueries.IsLiving(world, world.Characters.Get(id).Liege);
+        }
+
+        /// <summary>Why <paramref name="who"/> takes no county from his liege; null when he may. The terms of Cornwall do not spread to land of the liege.</summary>
+        public static string? GrantRefusal(World world, CharacterId who)
+            => IsFree(world, who) ? "a free vassal takes no land from his liege" : null;
+
+        /// <summary>
+        /// True when the free vassal <paramref name="vassal"/> fights a war of his own or his land is attacked: his men are in his own
+        /// armies, so none go to the liege's muster (20 §9.5).
+        /// </summary>
+        public static bool FightsHimself(World world, CharacterId vassal)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            return IsFree(world, vassal) && world.Wars.IsAtWar(vassal);
+        }
+
+        /// <summary>
+        /// A free vassal of the realm of one ruler who is at war with the other (either way round), else none: the two rulers make no
+        /// alliance over his head.
+        /// </summary>
+        public static CharacterId AtWarAcross(World world, CharacterId a, CharacterId b)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (world.Wars.Wars.Count == 0)
+            {
+                return CharacterId.None;
+            }
+
+            foreach (CharacterId v in world.Rulers)
+            {
+                if (!IsFree(world, v))
+                {
+                    continue;
+                }
+
+                CharacterId top = WarQueries.TopLiege(world, v);
+                if ((top == a && v != b && !WarQueries.EnemyWar(world, v, b).IsNone) || (top == b && v != a && !WarQueries.EnemyWar(world, v, a).IsNone))
+                {
+                    return v;
+                }
+            }
+
+            return CharacterId.None;
         }
 
         /// <summary>True when <paramref name="id"/> decides on wars and alliances himself: he has no liege, or he is a free vassal.</summary>
@@ -149,7 +215,8 @@ namespace MK.Sim.Economy
 
         /// <summary>
         /// Share of its own levy that <paramref name="vassal"/> sends to <paramref name="liege"/> under Ряд <paramref name="contract"/>: 0 while
-        /// it is at war with the liege; a free vassal sends the smallest share of the three Ряды when he consents, else nothing.
+        /// it is at war with the liege; a free vassal sends the smallest share of the three Ряды when he consents and has no war
+        /// himself, else nothing.
         /// </summary>
         public static Fx LevyShare(World world, BalanceTables? balance, WarRules rules, CharacterId vassal, CharacterId liege, VassalContract contract)
         {
@@ -168,7 +235,7 @@ namespace MK.Sim.Economy
                 return rules.VassalLevyShare[(int)contract];
             }
 
-            return Consents(world, balance, rules, vassal, liege) ? FreeLevyShare(rules) : Fx.Zero;
+            return !world.Wars.IsAtWar(vassal) && Consents(world, balance, rules, vassal, liege) ? FreeLevyShare(rules) : Fx.Zero;
         }
 
         /// <summary>Levy share of a consenting free vassal: the smallest of the three Ряды.</summary>

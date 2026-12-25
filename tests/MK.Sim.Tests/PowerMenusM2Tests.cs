@@ -660,6 +660,279 @@ public class PowerMenusM2Tests
         Assert.False(VassalContracts.IsFree(w2, son));
     }
 
+    // ---------------------------------------------------------------- 9.5: the terms belong to Cornwall
+
+    [Fact]
+    public void FreeTerms_BelongToTheTitle_NotToTheMan()
+    {
+        var (lw, _, w) = New();
+        CharacterId king = Wessex(lw);
+        CharacterId d = Dungarth(lw);
+        TitleId cornwall = w.Characters.Get(d).PrimaryTitle;
+        Assert.Equal(cornwall, w.Rulers.Get(d).AutonomyTitle);
+
+        // Land he takes himself stands with him under the same terms.
+        TitleId gwent = w.Counties.Get(lw.County("cty.gwent")).Title;
+        WarDiplomacy.TransferTitle(w, R, gwent, d);
+        Assert.True(VassalContracts.IsFree(w, d));
+
+        // Without Cornwall he is an ordinary vassal, whatever else he holds.
+        WarDiplomacy.TransferTitle(w, R, cornwall, king);
+        Assert.Equal(d, w.Titles.Get(gwent).Holder);
+        Assert.False(VassalContracts.IsFree(w, d));
+        Assert.Equal(VassalAutonomy.Ordinary, w.Rulers.Get(d).Autonomy);
+        Assert.Equal(TitleId.None, w.Rulers.Get(d).AutonomyTitle);
+
+        // Neither the new holder nor the old one with the title given back has the old terms.
+        Assert.False(VassalContracts.IsFree(w, king));
+        WarDiplomacy.TransferTitle(w, R, cornwall, d);
+        Assert.False(VassalContracts.IsFree(w, d));
+    }
+
+    [Fact]
+    public void FreeVassal_TakesNoLandFromHisLiege()
+    {
+        var (lw, _, w) = New();
+        CharacterId king = Wessex(lw);
+        CharacterId d = Dungarth(lw);
+        CountyId land = Of(w, king, CountyTenure.Abstract);
+        TitleId title = w.Counties.Get(land).Title;
+        Assert.Equal("a free vassal takes no land from his liege", new GrantTitleCommand(king, title, d).Validate(w, B));
+        Assert.Null(new GrantTitleCommand(king, title, lw.Character("ch.aethelwulf_brk")).Validate(w, B));
+        w.SetAutonomy(d, VassalAutonomy.Ordinary, TitleId.None);
+        Assert.Null(new GrantTitleCommand(king, title, d).Validate(w, B));
+    }
+
+    [Fact]
+    public void FreeVassal_StartsNoConquest_ButPressesAClaim()
+    {
+        var (lw, _, w) = New();
+        CharacterId d = Dungarth(lw);
+        TitleId target = w.Characters.Get(lw.Character("ch.rhodri_mawr")).PrimaryTitle;
+        TitleId county = w.Counties.Get(lw.County("cty.gwent")).Title;
+        Assert.Equal("a free vassal starts no conquest", WarDiplomacy.CheckDeclare(w, R, d, CasusBelli.Conquest, county, out _));
+        Assert.Equal("a free vassal starts no conquest", WarDiplomacy.CheckDeclare(w, R, d, CasusBelli.Subjugation, target, out _));
+        w.Wars.Ext.Claims.Add(new ClaimRecord(d, target, true, w.Date));
+        Assert.Null(WarDiplomacy.CheckDeclare(w, R, d, CasusBelli.Claim, target, out _));
+    }
+
+    [Fact]
+    public void FreeVassal_DefendsHisOwnLand_WithHisWholeLevy()
+    {
+        var (lw, _, w) = New();
+        CharacterId king = Wessex(lw);
+        CharacterId d = Dungarth(lw);
+        SetOpinion(w, d, king, -60); // no consent is asked when the war is about his own land
+        int whole = Mobilization.FullStrength(w, B, R, d);
+        TitleId cornwall = w.Characters.Get(d).PrimaryTitle;
+        WarId war = WarDiplomacy.Declare(w, B, R, lw.Character("ch.imar"), CasusBelli.Conquest, cornwall, king);
+        Assert.Equal(WarSide.Defender, w.Wars.DirectSide(war, d));
+        Assert.True(w.Wars.Wars.Get(war).DefenderStrength >= Mobilization.FullStrength(w, B, R, king) + whole);
+
+        // A war about another county is not his.
+        var (lw2, _, w2) = New();
+        TitleId reading = w2.Counties.Get(lw2.County("cty.reading")).Title;
+        WarId other = WarDiplomacy.Declare(w2, B, R, lw2.Character("ch.imar"), CasusBelli.Conquest, reading, Wessex(lw2));
+        Assert.Equal(WarSide.None, w2.Wars.DirectSide(other, Dungarth(lw2)));
+    }
+
+    [Fact]
+    public void FreeVassal_AtWarHimself_SendsNobody_TheMenAreNotCountedTwice()
+    {
+        var (lw, _, w) = New();
+        CharacterId king = Wessex(lw);
+        CharacterId d = Dungarth(lw);
+        SetOpinion(w, d, king, 60);
+        Assert.True(VassalContracts.LevyShare(w, B, R, d, king, VassalContract.Balance) > Fx.Zero);
+        Assert.False(VassalContracts.FightsHimself(w, d));
+        int with = Mobilization.RealmLevyMen(w, B, R, king);
+
+        CharacterId far = lw.Character("ch.rhodri_mawr");
+        WarDiplomacy.Declare(w, B, R, d, CasusBelli.Claim, w.Characters.Get(far).PrimaryTitle, far);
+        Assert.True(VassalContracts.FightsHimself(w, d));
+        Assert.Equal(Fx.Zero, VassalContracts.LevyShare(w, B, R, d, king, VassalContract.Balance));
+        Assert.True(Mobilization.RealmLevyMen(w, B, R, king) < with);
+        var plan = new List<MusterPlanRow>();
+        Mobilization.Plan(w, B, R, king, plan);
+        Assert.DoesNotContain(plan, p => p.Vassal == d);
+    }
+
+    [Fact]
+    public void NoAlliance_OverTheHeadOfAFreeVassalAtWar()
+    {
+        var (lw, _, w) = New();
+        CharacterId king = Wessex(lw);
+        CharacterId d = Dungarth(lw);
+        CharacterId far = lw.Character("ch.rhodri_mawr");
+        SetOpinion(w, far, king, 80);
+        SetOpinion(w, king, far, 80);
+        WarExt x = WarExt.Of(w, B, R);
+        Assert.Null(x.CheckAlliance(w, king, far));
+        WarDiplomacy.Declare(w, B, R, d, CasusBelli.Claim, w.Characters.Get(far).PrimaryTitle, far);
+        Assert.Equal("a free vassal of the author is at war with the partner", x.CheckAlliance(w, king, far));
+        Assert.Equal("a free vassal of the partner is at war with the author", x.CheckAlliance(w, far, king));
+    }
+
+    [Fact]
+    public void RefusedMarriageCall_KeepsTheKinsmenApartForTheYearsOfTheGrudge()
+    {
+        var (lw, _, w) = New(player: false);
+        CharacterId wessex = Wessex(lw);
+        CharacterId mercia = lw.Character("ch.burgred");
+        SetOpinion(w, wessex, mercia, -90);
+        WarExt x = WarExt.Of(w, B, R);
+        WarId war = WarDiplomacy.Declare(w, B, R, lw.Character("ch.edmund_ea"), CasusBelli.Retaliation, w.Characters.Get(mercia).PrimaryTitle, mercia);
+        Assert.Equal(WarSide.None, w.Wars.DirectSide(war, wessex));
+        Assert.False(WarExt.AreAllied(w, wessex, mercia));
+        BrokenAlliance b = Assert.Single(w.Wars.Ext.Broken);
+        Assert.Equal(853, b.Since.Year);
+        Assert.Equal(w.Date.AddYears(R.Ext.RefuseOpinionYears), b.Until);
+
+        // The marriage goes on, the alliance does not come back next month…
+        w.Date = GameDate.FromYmd(867, 2, 1);
+        x.Monthly(w);
+        Assert.False(WarExt.AreAllied(w, wessex, mercia));
+
+        // …but when the grudge is over, with its old day.
+        w.Date = b.Until.AddMonths(1);
+        x.Monthly(w);
+        AllianceRecord a = Assert.Single(w.Wars.Ext.Alliances, r => (r.A == wessex && r.B == mercia) || (r.A == mercia && r.B == wessex));
+        Assert.Equal(853, a.Since.Year);
+        Assert.Empty(w.Wars.Ext.Broken);
+    }
+
+    [Fact]
+    public void TenureCooldown_IsOfTheHolder_AndEndsWithHim()
+    {
+        var (lw, _, w) = New();
+        CharacterId king = Wessex(lw);
+        CountyId land = Of(w, king, CountyTenure.Direct);
+        TitleId title = w.Counties.Get(land).Title;
+        w.Counties.Get(land).TenureChangedOn = w.Date;
+        WarDiplomacy.TransferTitle(w, R, title, lw.Character("ch.burgred"));
+        Assert.Equal(0, w.Counties.Get(land).TenureChangedOn.Days);
+
+        WarDiplomacy.TransferTitle(w, R, title, king);
+        w.Counties.Get(land).TenureChangedOn = w.Date;
+        var grant = new GrantTitleCommand(king, title, lw.Character("ch.aethelwulf_brk"));
+        Assert.Null(grant.Validate(w, B));
+        grant.Apply(w, B);
+        Assert.Equal(0, w.Counties.Get(land).TenureChangedOn.Days);
+    }
+
+    [Theory]
+    [InlineData(1UL)]
+    [InlineData(11UL)]
+    [InlineData(42UL)]
+    public void CallOfBurgred868_OpensOnlyWithAWarToJoin(ulong seed)
+    {
+        var (lw, sim, w) = New(seed);
+        CharacterId king = Wessex(lw);
+        CharacterId mercia = lw.Character("ch.burgred");
+        int id = -1;
+        for (int day = 0; day < 700 && id < 0; day++)
+        {
+            sim.AdvanceDays(1);
+            foreach (MK.Sim.Events.EventInstance i in w.Events.Active)
+            {
+                id = w.EventCatalog.Find(i.Def)!.Id == "ev.h_burgred_call_868" ? i.Id : id;
+            }
+        }
+
+        Assert.True(id >= 0, "the call does not come");
+        WarId war = MK.Sim.Events.EventEngine.JoinableWar(w, king, mercia);
+        Assert.False(war.IsNone);
+        Assert.Equal(WarSide.Defender, w.Wars.DirectSide(war, mercia));
+        Assert.Equal(war, WarExt.HostWarOn(w, mercia)); // the Great Army at Nottingham, not some other quarrel
+        sim.Submit(new ChooseEventOptionCommand(king, id, 0));
+        sim.AdvanceDays(1);
+        Assert.Equal(WarSide.Defender, w.Wars.DirectSide(war, king));
+    }
+
+    // ---------------------------------------------------------------- the spymaster and the plots
+
+    [Fact]
+    public void Spymaster_DoesNotReportOnHimself()
+    {
+        var (lw, _, w) = New();
+        CharacterId king = Wessex(lw);
+        CharacterId spy = lw.Character("ch.alfred");
+        SeatSpymaster(w, king, spy, 50, CouncilTask.FindSecrets);
+        QuietAi(w);
+        var own = new SecretRow { Id = 1, About = spy, Kind = 1, Severity = 1, Created = w.Date };
+        w.Roleplay.Secrets.Add(own);
+        for (int m = 0; m < 60; m++)
+        {
+            Spies.Monthly(w);
+            w.Date = w.Date.AddMonths(1);
+        }
+
+        Assert.False(own.IsKnownBy(king));
+
+        SeatSpymaster(w, king, spy, 50, CouncilTask.GuardCourt); // 100 % a month against anybody else
+        SchemeRow mine = Plot(w, spy, king, 77);
+        SchemeRow other = Plot(w, lw.Character("ch.aethelwulf_brk"), king, 78);
+        mine.Elapsed = other.Elapsed = 5;
+        Assert.False(Spies.GuardFinds(w, mine));
+        Assert.False(Spies.Noticed(w, king, mine));
+        Assert.True(Spies.GuardFinds(w, other));
+        Assert.True(Spies.Noticed(w, king, other));
+    }
+
+    [Fact]
+    [Trait("Category", "slow")]
+    public void Plots_TheSameManDoesNotTryTheSameAgainForTenYears()
+    {
+        var last = new Dictionary<(ulong, ulong, int), GameDate>();
+        var (_, sim, w) = New(5003);
+        var seen = new HashSet<int>();
+        int years = B.Roleplay!.SameTargetYears;
+        Assert.Equal(10, years);
+        for (int day = 0; day < 15 * 365; day++)
+        {
+            sim.AdvanceDays(1);
+            CharacterId ruler = PlayerControl.Current(w);
+            foreach (SchemeRow s in w.Roleplay.Schemes)
+            {
+                if (s.Owner == ruler || !SchemeKinds.IsHostile(s.Kind) || !seen.Add(s.Id))
+                {
+                    continue;
+                }
+
+                var key = (s.Owner.Packed, s.Target.Packed, (int)s.Kind);
+                Assert.True(!last.TryGetValue(key, out GameDate at) || at.AddYears(years) <= w.Date, $"{SchemeKinds.NameRu[s.Kind]} again after {at} on {w.Date}");
+                last[key] = w.Date;
+            }
+        }
+
+        Assert.NotEmpty(last);
+    }
+
+    // ---------------------------------------------------------------- the forecast of the Treasurer
+
+    [Theory]
+    [InlineData("cty.winchester", 8)]
+    [InlineData("cty.chichester", 8)]
+    [InlineData("cty.winchester", 15)]
+    public void TreasurerDevelop_ForecastIsTheChangeOfTheYearlyGrowth(string county, int skill)
+    {
+        var (lw, _, w) = New();
+        CharacterId king = Wessex(lw);
+        CharacterId man = lw.Character("ch.alfred");
+        CountyId land = lw.County(county);
+        w.Characters.Get(man).Stewardship = (byte)skill;
+        ref RulerRow r = ref w.Rulers.Get(king);
+        r.SetSeat(CouncilSeatKind.Treasurer, new CouncilSeat { Member = man, Task = CouncilTask.None });
+        Fx before = DevelopmentGrowthSystem.YearlyDelta(w, B, land, w.Date.Year);
+        string told = MK.Sim.Views.Sheets.TaskEffectRu(w, B, king, man, CouncilTask.Develop, land);
+        r.SetSeat(CouncilSeatKind.Treasurer, new CouncilSeat { Member = man, Task = CouncilTask.Develop, Target = land });
+        Fx gain = DevelopmentGrowthSystem.YearlyDelta(w, B, land, w.Date.Year) - before;
+        Assert.True(gain > Fx.Zero);
+        Assert.Contains(" +" + MK.Sim.Views.Forecasts.Ru(gain, 2) + " к росту в год", told, StringComparison.Ordinal);
+        Assert.NotEqual(B.Works.Council.TreasurerDevelopPerPoint * skill, gain); // not the bare number of the table
+        Assert.Equal(told, MK.Sim.Views.Sheets.TaskEffectRu(w, B, king, man, CouncilTask.Develop, land)); // the same line after the order
+    }
+
     [Fact]
     public void Loader_RefusesTheReservedLevel()
     {

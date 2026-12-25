@@ -12,6 +12,9 @@ namespace MK.Sim.Roleplay
     /// </summary>
     public static class Spies
     {
+        /// <summary>Kind of the note «Соглядатай узнал тайну».</summary>
+        public const string FoundToast = "spy_secret";
+
         private static readonly RoleplayRules Defaults = new RoleplayRules();
 
         /// <summary>Numbers of the role-play layer of this world (<c>roleplay.yaml</c>, the defaults in a hand-built world).</summary>
@@ -31,10 +34,17 @@ namespace MK.Sim.Roleplay
         /// <summary>Monthly chance of «Искать тайны» for a spymaster of intrigue <paramref name="shadow"/>.</summary>
         public static Fx SeekChance(RoleplayRules rules, int shadow) => Fx.Min(Fx.One, rules.SeekPerPoint * shadow);
 
-        /// <summary>Whether the spymaster of the target, on «Беречь двор», finds the hostile scheme <paramref name="s"/> this month.</summary>
+        /// <summary>True when <paramref name="who"/> is the spymaster of <paramref name="ruler"/>: he does not report on himself.</summary>
+        public static bool IsSpymaster(World w, CharacterId ruler, CharacterId who)
+            => !who.IsNone && w.Rulers.Contains(ruler) && w.Rulers.Get(ruler).GetSeat(CouncilSeatKind.Spymaster).Member == who;
+
+        /// <summary>
+        /// Whether the spymaster of the target, on «Беречь двор», finds the hostile scheme <paramref name="s"/> this month. His own scheme
+        /// he does not find.
+        /// </summary>
         public static bool GuardFinds(World w, SchemeRow s)
         {
-            if (!OnTask(w, s.Target, CouncilTask.GuardCourt))
+            if (!OnTask(w, s.Target, CouncilTask.GuardCourt) || IsSpymaster(w, s.Target, s.Owner))
             {
                 return false;
             }
@@ -49,7 +59,7 @@ namespace MK.Sim.Roleplay
         /// </summary>
         public static bool Noticed(World w, CharacterId ruler, SchemeRow s)
         {
-            if (!OnTask(w, ruler, CouncilTask.GuardCourt))
+            if (!OnTask(w, ruler, CouncilTask.GuardCourt) || IsSpymaster(w, ruler, s.Owner))
             {
                 return false;
             }
@@ -111,7 +121,7 @@ namespace MK.Sim.Roleplay
                         if (ruler == Rp.Ruler(w))
                         {
                             w.RpLog.Metrics.SecretsFound++;
-                            w.RpLog.Toast(w.Date, "secret", "Соглядатай узнал тайну: " + Rp.NameOf(w, s.About), s.About);
+                            w.RpLog.Toast(w.Date, FoundToast, "Соглядатай узнал тайну: " + Rp.NameOf(w, s.About), s.About);
                         }
 
                         break;
@@ -120,10 +130,11 @@ namespace MK.Sim.Roleplay
             }
         }
 
-        // A secret of a living person of the court or of a direct vassal, unknown to the ruler, that still has room for one who knows.
+        // A secret of a living person of the court or of a direct vassal, unknown to the ruler, that still has room for one who knows;
+        // the spymaster keeps his own secrets.
         private static bool CanLearn(World w, CharacterId ruler, SecretRow s)
         {
-            if (s.Revealed || s.About == ruler || !Rp.Living(w, s.About) || s.IsKnownBy(ruler) || !s.KnownBy[3].IsNone)
+            if (s.Revealed || s.About == ruler || IsSpymaster(w, ruler, s.About) || !Rp.Living(w, s.About) || s.IsKnownBy(ruler) || !s.KnownBy[3].IsNone)
             {
                 return false;
             }

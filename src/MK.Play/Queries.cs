@@ -75,6 +75,7 @@ namespace MK.Play
                 case "tenure_quote": FTenureQuote(o, args.Str("county"), args.Str("tenure")); break;
                 case "grant_quote": FGrantQuote(o, args.Str("title"), Pid(args.Str("to"))); break;
                 case "alliance_quote": FAlliance(o, Pid(args.Str("partner"))); break;
+                case "appoint_quote": FAppoint(o, args.Str("seat"), Pid(args.Str("character"))); break;
                 case "act_cost":
                     if (!RpOff(o))
                     {
