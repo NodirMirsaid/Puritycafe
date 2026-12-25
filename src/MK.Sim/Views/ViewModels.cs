@@ -105,6 +105,15 @@ namespace MK.Sim.Views
         /// <summary>Payback in years of an income line (empty when it has no tax effect).</summary>
         public string PaybackYears { get; set; } = string.Empty;
 
+        /// <summary>Holding the building stands in (0 for a founding).</summary>
+        public ulong Holding { get; set; }
+
+        /// <summary>True when PlanConstruction (35) would be accepted now («В план», 20 §2.2).</summary>
+        public bool PlanAllowed { get; set; }
+
+        /// <summary>Why it cannot be planned, in Russian (null when it can; a founding has no plan).</summary>
+        public string? PlanReasonRu { get; set; }
+
         /// <summary>2–3 effect lines in Russian.</summary>
         public List<string> EffectsRu { get; set; } = new List<string>();
     }
@@ -257,6 +266,9 @@ namespace MK.Sim.Views
 
         /// <summary>Holder handle.</summary>
         public ulong Holder { get; set; }
+
+        /// <summary>How the viewer holds the county (<see cref="Sheets.TenureOf"/>): <c>direct</c>, <c>abstract</c>, <c>vassal</c>; null outside the viewer's realm.</summary>
+        public string? Tenure { get; set; }
 
         /// <summary>Holder name.</summary>
         public string HolderRu { get; set; } = string.Empty;

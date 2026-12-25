@@ -25,6 +25,7 @@ domain:
 vassal_contract:
   change_prestige_cost: 200              # 05 §11.2: смена Ряда — 200 престижа
   change_cooldown_years: 5               # 05 §11.2: не чаще раза в 5 лет
+  strong_hand_share: 0.20                # 05 §11.5, 20 §4.2: «Сильная рука» — от 20 % ополчения сюзерена (пока только метка)
 
 expenses:
   levy_upkeep_per_man: 0.002             # 11 §6.6.2, §19: × Индекс цен, только в сборе

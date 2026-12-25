@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using MK.Core;
 using MK.Core.Entities;
 using MK.Sim;
-using MK.Sim.Economy;
 using MK.Sim.State;
 using MK.Sim.War;
 
@@ -12,33 +11,6 @@ namespace MK.Play
     /// <summary>Read-only views of the play shell (17 §9.2): HUD, map state, alerts. Outside the world hash.</summary>
     public sealed partial class Session
     {
-        private EconomySystem? _previewEconomy;
-        private int _previewDay = -1;
-        private Fx _previewNet;
-
-        /// <summary>
-        /// play/fix (AC-P-02): before the first monthly pulse there is no ledger and the HUD showed «±0/мес». A private
-        /// economy instance computes the coming month on the current state (read-only: the world already has every ruler
-        /// entry after loading, so <see cref="EconomySystem.Compute"/> adds nothing); cached per day, outside the hash.
-        /// </summary>
-        private Fx PreviewNet(Fx fallback)
-        {
-            if (!World.Rulers.Contains(Player))
-            {
-                return fallback;
-            }
-
-            if (_previewDay != World.Date.Days)
-            {
-                _previewEconomy ??= new EconomySystem(Balance);
-                _previewEconomy.Compute(World, World.Date);
-                _previewNet = _previewEconomy.TryGetLedger(Player, out RealmLedger p) ? p.Net : fallback;
-                _previewDay = World.Date.Days;
-            }
-
-            return _previewNet;
-        }
-
         /// <summary>Realm key of a character: the content id of the primary title of its top liege.</summary>
         internal string RealmKey(CharacterId holder)
         {
@@ -233,7 +205,8 @@ namespace MK.Play
             ref CharacterRow p = ref w.Characters.Get(Player);
             RulerRow r = w.Rulers.Contains(Player) ? w.Rulers.Get(Player) : default;
             // «/мес» в HUD — месячный итог без разовых задатков строек (иначе после заказа «−64/мес» при «В месяц 4,83»; UAT BUILD-07)
-            Fx delta = Sim.Economy.TryGetLedger(Player, out RealmLedger l) ? l.NetWithWar - l.War.Construction : PreviewNet(r.LastBalance);
+            // До первого месячного счёта книги нет — считается ближайший месяц на сегодняшнем мире (AC-P-02: было «±0/мес»).
+            Fx delta = MonthlyNet(Books(out _), r.LastBalance);
             int ready = 0;
             int raised = 0;
             int mustering = 0;
@@ -300,7 +273,7 @@ namespace MK.Play
                 CharacterId holder = WarQueries.CountyHolder(w, c);
                 CountyWarRow cw = w.Wars.PeekCounty(c.Index);
                 o.Obj().Prop("id", CountyKey(c)).Prop("realm", RealmKey(holder)).Prop("holder", H(holder.Packed))
-                    .Prop("mine", InMyRealm(holder)).Prop("domain", holder == Player)
+                    .Prop("mine", InMyRealm(holder)).Prop("domain", holder == Player && w.Counties.Get(c).Tenure == CountyTenure.Direct).Prop("tenure", MK.Sim.Views.Sheets.TenureOf(w, Player, c))
                     .Prop("vassal", !holder.IsNone && !w.Characters.Get(holder).Liege.IsNone)
                     .Prop("dev", w.Counties.Get(c).Development)
                     .Prop("fog", FogOf(c)).Prop("rel", RelNames[CountyRel(c.Index)]);

@@ -169,6 +169,7 @@ namespace MK.Sim.Balance
             Map contract = root.Sub("vassal_contract");
             e.ContractChangePrestigeCost = contract.NonNegative("change_prestige_cost");
             e.ContractChangeCooldownYears = contract.Int("change_cooldown_years", 0, 1000);
+            e.StrongHandShare = contract.Fraction("strong_hand_share");
             contract.Done();
 
             Map expenses = root.Sub("expenses");

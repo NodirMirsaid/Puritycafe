@@ -93,7 +93,10 @@ namespace MK.Sim.Views
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
             }
 
-            var v = new BuildQuoteView { Line = line };
+            var v = new BuildQuoteView { Line = line, Holding = holding.Packed };
+            BuildRefusal plan = Construction.CheckPlan(world, b, ruler, holding, line);
+            v.PlanAllowed = plan == BuildRefusal.None;
+            v.PlanReasonRu = v.PlanAllowed ? null : PlanRefusalRu(b, plan);
             BuildRefusal r = Construction.CheckBuild(world, b, ruler, holding, line, out BuildQuote q);
             if (!world.Holdings.Contains(holding) || line < 0 || line >= b.Buildings.Count)
             {
@@ -180,7 +183,7 @@ namespace MK.Sim.Views
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
             }
 
-            var v = new BuildQuoteView { Line = -1 };
+            var v = new BuildQuoteView { Line = -1, PlanReasonRu = "Основание в план не кладут" };
             BuildRefusal r = Construction.CheckFound(world, b, ruler, site, out BuildQuote q);
             if (q.Months == 0 && world.Sites.Get(site) != null)
             {
@@ -196,6 +199,21 @@ namespace MK.Sim.Views
             }
 
             return v;
+        }
+
+        // CheckPlan says AlreadyBuilding only for an entry that is in the plan already.
+        private static string PlanRefusalRu(BalanceTables b, BuildRefusal r)
+        {
+            switch (r)
+            {
+                case BuildRefusal.AlreadyBuilding: return "Уже в плане";
+                case BuildRefusal.PlanFull: return "План полон (" + b.Works.PlanSize.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+                default:
+                    {
+                        string t = RefusalText(Construction.Code(r));
+                        return t.Length > 0 ? t : "Сейчас нельзя";
+                    }
+            }
         }
 
         private static void Fill(BuildQuoteView v, in BuildQuote q, BuildRefusal r)

@@ -1211,8 +1211,8 @@ namespace MK.Sim.War
             return sum;
         }
 
-        // A living vassal sends its share to the liege, unless it is at war with it (a war of independence, 05 §15.5).
-        private static bool SendsLevy(World world, CharacterId vassal, CharacterId liege)
+        /// <summary>A living vassal sends its share to the liege, unless it is at war with it (a war of independence, 05 §15.5).</summary>
+        public static bool SendsLevy(World world, CharacterId vassal, CharacterId liege)
             => WarQueries.IsLiving(world, vassal) && (world.Wars.Wars.Count == 0 || WarQueries.EnemyWar(world, vassal, liege).IsNone);
     }
     /// <summary>A contingent of the muster plan (19 §3.3, §4.5): where it gathers, how many, in how many days, which cards.</summary>

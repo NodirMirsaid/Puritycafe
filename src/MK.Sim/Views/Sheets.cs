@@ -29,6 +29,31 @@ namespace MK.Sim.Views
         /// <summary>Name of a character (see <see cref="ViewNames"/>).</summary>
         public static string CharacterName(World world, CharacterId c) => ViewNames.Character(world, c);
 
+        /// <summary>
+        /// How <paramref name="viewer"/> holds <paramref name="county"/> (20 §3.1): <c>direct</c> — the own domain, <c>abstract</c> — the
+        /// own title under an unnamed ealdorman, <c>vassal</c> — a vassal's; null outside the viewer's realm.
+        /// </summary>
+        public static string? TenureOf(World world, CharacterId viewer, CountyId county)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            CharacterId holder = Construction.CountyHolder(world, county);
+            if (holder.IsNone)
+            {
+                return null;
+            }
+
+            if (holder == viewer)
+            {
+                return world.Counties.Get(county).Tenure == CountyTenure.Abstract ? "abstract" : "direct";
+            }
+
+            return WarQueries.InRealmOf(world, holder, viewer) ? "vassal" : null;
+        }
+
         /// <summary>County sheet (S2) as seen by <paramref name="viewer"/>.</summary>
         public static CountyView County(World world, BalanceTables b, CharacterId viewer, CountyId county)
         {
@@ -45,6 +70,7 @@ namespace MK.Sim.Views
                 NameRu = TitleName(world, c.Title),
                 Holder = holder.Packed,
                 HolderRu = CharacterName(world, holder),
+                Tenure = TenureOf(world, viewer, county),
                 Development = c.Development,
                 DevelopmentLimit = DevelopmentGrowthSystem.Limit(b, c, world.Date.Year),
                 GrowthPerYear = DevelopmentGrowthSystem.YearlyDelta(world, b, county, world.Date.Year).ToString(2),
