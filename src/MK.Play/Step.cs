@@ -474,7 +474,7 @@ namespace MK.Play
             ref CharacterRow d = ref World.Characters.Get(dead);
             int age = LifeRules.Age(d, World.Date);
             bool female = (d.Flags & CharacterFlags.Female) != 0;
-            int counties = DomainCount(heir);
+            int counties = CountiesHeld(heir, CountyTenure.Direct);
             AddChronicle(World.Date, "succession", "Правление наследует " + Name(heir) + ".", CountyId.None);
             Emit(step, "death", o =>
             {
@@ -660,11 +660,10 @@ namespace MK.Play
                 }
             }
 
-            int counties = DomainCount(Player);
+            List<CountyId> dom = OwnDomain();
+            int counties = dom.Count;
             int realm = WarDiplomacy.RealmCounties(w, Player);
             int dev = 0;
-            var dom = new List<CountyId>();
-            Mobilization.DomainCounties(w, Player, dom);
             foreach (CountyId c in dom)
             {
                 dev += w.Counties.Get(c).Development;

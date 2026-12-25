@@ -109,6 +109,38 @@ namespace MK.Sim.Economy
         public readonly Fx NetWithWar => Net + War.Net + War.Construction;
     }
 
+    /// <summary>How a county pays its ruler (20 §3.1, §3.3).</summary>
+    public enum CountyIncomeKind : byte
+    {
+        /// <summary>A county of the domain: the whole income with the ruler's multipliers.</summary>
+        Direct = 0,
+
+        /// <summary>A county in abstract tenure: the vassal share of the contract.</summary>
+        Abstract = 1,
+
+        /// <summary>A holding owned in a county of another holder: domain income, but the county is not in the domain.</summary>
+        Holding = 2,
+    }
+
+    /// <summary>What one county gives to one ruler in a month (20 §3.3): its part of the <see cref="RealmLedger"/>.</summary>
+    public struct CountyIncomeRow
+    {
+        /// <summary>County.</summary>
+        public CountyId County;
+
+        /// <summary>Who takes the income.</summary>
+        public CharacterId Ruler;
+
+        /// <summary>Kind.</summary>
+        public CountyIncomeKind Kind;
+
+        /// <summary>Tax × control before the ruler's multipliers.</summary>
+        public Fx Raw;
+
+        /// <summary>The part that reaches the ruler: Σ over Direct and Holding = <see cref="RealmLedger.DomainIncome"/>, Σ over Abstract = <see cref="RealmLedger.AbstractIncome"/>.</summary>
+        public Fx Take;
+    }
+
     /// <summary>
     /// Monthly realm economy, run on the 1st of every month (07 §4.3 step 5, 11 §2.1): county and domain
     /// income, abstract holdings (ADR-S3-01), vassal shares bottom-up through the liege tree, retinue / raised levy /
@@ -128,6 +160,7 @@ namespace MK.Sim.Economy
         private CharacterId[] _projectPayer = new CharacterId[32];
         private readonly List<int> _actors = new List<int>();
         private readonly List<int> _order = new List<int>();
+        private readonly List<CountyIncomeRow> _counties = new List<CountyIncomeRow>(256);
         private GameDate _date;
 
         /// <summary>Creates the system.</summary>
@@ -160,6 +193,45 @@ namespace MK.Sim.Economy
 
             ledger = default;
             return false;
+        }
+
+        /// <summary>
+        /// Income of <paramref name="ruler"/> by county from the last <see cref="Compute"/> or <see cref="Preview"/>, in county slot
+        /// order (appended to a cleared <paramref name="into"/>).
+        /// </summary>
+        public void CountiesOf(CharacterId ruler, List<CountyIncomeRow> into)
+        {
+            if (into is null)
+            {
+                throw new ArgumentNullException(nameof(into));
+            }
+
+            into.Clear();
+            for (int i = 0; i < _counties.Count; i++)
+            {
+                if (_counties[i].Ruler == ruler)
+                {
+                    into.Add(_counties[i]);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Income of <paramref name="ruler"/> by county if the pulse ran on today's world (20 §3.3): a pure function by the same
+        /// code as the ledger, so the sums equal <see cref="RealmLedger.DomainIncome"/> and <see cref="RealmLedger.AbstractIncome"/>.
+        /// </summary>
+        public static List<CountyIncomeRow> CountyBreakdown(World world, BalanceTables balance, CharacterId ruler)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            var economy = new EconomySystem(balance);
+            economy.Preview(world, world.Date);
+            var rows = new List<CountyIncomeRow>();
+            economy.CountiesOf(ruler, rows);
+            return rows;
         }
 
         /// <summary>
@@ -202,6 +274,25 @@ namespace MK.Sim.Economy
             }
 
             EnsureRulers(world);
+            ComputeLedgers(world, date);
+        }
+
+        /// <summary>
+        /// The ledgers of a pulse on <paramref name="date"/> for the screens: like <see cref="Compute"/>, but the world stays
+        /// untouched — a title holder without a ruler entry simply has no ledger yet.
+        /// </summary>
+        public void Preview(World world, GameDate date)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            ComputeLedgers(world, date);
+        }
+
+        private void ComputeLedgers(World world, GameDate date)
+        {
             EconomyConstants e = _balance.Economy;
             Fx priceIndex = e.PriceIndexAt(date.Year);
             PriceIndex = priceIndex;
@@ -212,6 +303,7 @@ namespace MK.Sim.Economy
             Array.Clear(_has, 0, _has.Length);
             Array.Clear(_depth, 0, _depth.Length);
             Array.Clear(_available, 0, _available.Length);
+            _counties.Clear();
 
             // 1. Economic actors: live characters with a ruler entry.
             foreach (CharacterId r in world.Rulers)
@@ -245,6 +337,8 @@ namespace MK.Sim.Economy
                     {
                         _ledgers[holder.Index].DomainCounties++;
                     }
+
+                    AddCountyIncome(cid, holder, isAbstract ? CountyIncomeKind.Abstract : CountyIncomeKind.Direct, Fx.Zero);
                 }
 
                 Fx control = EconomyMath.ControlFactor(c);
@@ -273,11 +367,13 @@ namespace MK.Sim.Economy
                     {
                         // The unnamed holder keeps the holding (and its piety) and pays the vassal share (05 §10.1, 11 §6.3).
                         _ledgers[owner.Index].AbstractRaw += tax;
+                        AddCountyIncome(cid, owner, CountyIncomeKind.Abstract, tax);
                         continue;
                     }
 
                     ref RealmLedger lo = ref _ledgers[owner.Index];
                     lo.DomainRaw += tax;
+                    AddCountyIncome(cid, owner, owner == holder ? CountyIncomeKind.Direct : CountyIncomeKind.Holding, tax);
                     lo.PietyGain += _balance.Holding(h.Kind).PietyToOwner + Fortifications.HoldingPiety(_balance, h);
                     lo.BurhUpkeep += Fortifications.BurhUpkeep(world, _balance, h);
                     int mint = _balance.Works.MintLine >= 0 ? Construction.LevelOf(h, _balance.Works.MintLine) : 0;
@@ -336,6 +432,24 @@ namespace MK.Sim.Economy
                 _actors.Add(r.Index);
             }
 
+            // 3b. The same multipliers county by county (20 §3.3).
+            for (int i = 0; i < _counties.Count; i++)
+            {
+                CountyIncomeRow row = _counties[i];
+                ref RealmLedger l = ref _ledgers[row.Ruler.Index];
+                if (row.Kind == CountyIncomeKind.Abstract)
+                {
+                    row.Take = EconomyMath.VassalShare(_balance, row.Raw, world.Rulers.Get(row.Ruler));
+                }
+                else
+                {
+                    row.Take = EconomyMath.DomainIncome(e, row.Raw, world.Characters.Get(row.Ruler).Stewardship, l.DomainLimitMultiplier);
+                    row.Take += row.Take * l.DomainBonus;
+                }
+
+                _counties[i] = row;
+            }
+
             // 4. Bottom-up: vassals (deeper) first, so a liege's gross includes its vassals' shares. Order: depth
             //    descending, then slot ascending (a total order; bucket pass instead of a comparison sort, which
             //    would allocate a delegate every month).
@@ -391,6 +505,23 @@ namespace MK.Sim.Economy
             //    rules (paused from «Долг»; an AI pays only above its reserve); +0,5 prestige a month while paid; a
             //    complete work gives its prestige and piety every month. Works are visited in table order.
             ComputeGreatWorks(world, priceIndex);
+        }
+
+        // Rows of one county are neighbours: the search looks back only inside the county.
+        private void AddCountyIncome(CountyId county, CharacterId ruler, CountyIncomeKind kind, Fx raw)
+        {
+            for (int i = _counties.Count - 1; i >= 0 && _counties[i].County == county; i--)
+            {
+                CountyIncomeRow row = _counties[i];
+                if (row.Ruler == ruler && row.Kind == kind)
+                {
+                    row.Raw += raw;
+                    _counties[i] = row;
+                    return;
+                }
+            }
+
+            _counties.Add(new CountyIncomeRow { County = county, Ruler = ruler, Kind = kind, Raw = raw });
         }
 
         private void ComputeProjects(World world, GameDate date)

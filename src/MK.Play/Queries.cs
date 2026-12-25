@@ -16,7 +16,7 @@ namespace MK.Play
     {
         /// <summary>
         /// Answers a sheet query: <c>static</c>, <c>county</c>, <c>army</c>, <c>path</c>, <c>war</c>, <c>character</c>,
-        /// <c>treasury</c>, <c>realm</c>, <c>chronicle</c>, <c>raid</c>, <c>siege</c>, <c>settings</c> and the role-play views
+        /// <c>treasury</c>, <c>realm</c>, <c>realm_works</c>, <c>domain</c>, <c>vassals</c> (20 §8.3), <c>chronicle</c>, <c>raid</c>, <c>siege</c>, <c>settings</c> and the role-play views
         /// <c>rp.*</c> (18 §18.7). Unknown views return
         /// <c>{"error":...}</c>.
         /// </summary>
@@ -35,6 +35,9 @@ namespace MK.Play
                 case "character": QCharacter(o, string.IsNullOrEmpty(args.Str("id")) ? Player : CharacterId.FromPacked(ParseH(args.Str("id")))); break;
                 case "treasury": QTreasury(o); break;
                 case "realm": QRealm(o); break;
+                case "realm_works": QRealmWorks(o); break;
+                case "domain": QDomain(o); break;
+                case "vassals": QVassals(o, args.Str("sort")); break;
                 case "chronicle": QChronicle(o, args.Bool("all")); break;
                 case "raid": QRaid(o, ArmyId.FromPacked(ParseH(args.Str("id")))); break;
                 case "siege": QSiege(o, County(args.Str("id"))); break;
@@ -67,6 +70,7 @@ namespace MK.Play
                 case "siege": QSiege(o, County(args.Str("county"))); break;
                 case "danegeld": FDanegeld(o, CharacterId.FromPacked(ParseH(args.Str("raider")))); break;
                 case "interaction": FInteraction(o, args); break;
+                case "tax_level_quote": FTaxLevelQuote(o, args.Str("level")); break;
                 case "act_cost":
                     if (!RpOff(o))
                     {
@@ -132,7 +136,7 @@ namespace MK.Play
             CountyWarRow cw = w.Wars.PeekCounty(c.Index);
             o.Obj().Prop("id", CountyKey(c)).Prop("name", CountyName(c)).Prop("terrain", Ru.Terrain(Balance.Terrain(row.Terrain).Id))
                 .Prop("holder", H(holder.Packed)).Prop("holderName", Name(holder)).Prop("realm", RealmKey(holder)).Prop("realmName", RealmName(holder))
-                .Prop("mine", InMyRealm(holder)).Prop("domain", holder == Player)
+                .Prop("mine", InMyRealm(holder)).Prop("domain", holder == Player && row.Tenure == CountyTenure.Direct).Prop("tenure", MK.Sim.Views.Sheets.TenureOf(w, Player, c))
                 .Prop("development", row.Development).Prop("devProgress", row.DevelopmentProgress, 2).Prop("control", row.Control)
                 .Prop("income", EconomyMath.CountyIncome(w, Balance, c), 2);
             if (Rules != null)
@@ -837,45 +841,58 @@ namespace MK.Play
             RulerRow r = w.Rulers.Contains(Player) ? w.Rulers.Get(Player) : default;
             o.Obj().Prop("gold", r.Gold, 0).Prop("prestige", r.Prestige, 0).Prop("piety", r.Piety, 0).Prop("md12", r.Md12, 1)
                 .Prop("contract", r.TaxLevel.ToString()).Prop("debt", r.DebtStage.ToString());
-            if (Sim.Economy.TryGetLedger(Player, out RealmLedger l))
+            EconomySystem books = Books(out bool preview);
+            if (books.TryGetLedger(Player, out RealmLedger l))
             {
+                // 20 §4.4: VassalIncome of the ledger holds the abstract tenures too — each source has its own line, their sum is the gross.
+                RealmMoney money = MoneyOf(l);
                 o.Key("income").Arr();
-                Line(o, "Свои графства (удел)", l.DomainIncome);
-                Line(o, "Вассалы", l.VassalIncome);
-                Line(o, "Держания без хозяина", l.AbstractIncome);
+                Line(o, "domain", "Свой удел", OfCents(money.Domain));
+                Line(o, "vassals", "Вассалы", OfCents(money.Vassals));
+                Line(o, "abstract", "Под элдорменами", OfCents(money.Abstract));
                 // разовые деньги месяца (они в «Итого», но не в месячном прогнозе): возврат за стройки, война в плюс
-                if (l.War.Construction > Fx.Zero)
+                if (!preview && l.War.Construction > Fx.Zero)
                 {
-                    Line(o, "Возврат за стройки (разово)", l.War.Construction);
+                    Line(o, "refund", "Возврат за стройки (разово)", l.War.Construction);
                 }
 
-                if (l.War.Net > Fx.Zero)
+                if (!preview && l.War.Net > Fx.Zero)
                 {
-                    Line(o, "Война: добыча и выкупы (разово)", l.War.Net);
+                    Line(o, "war", "Война: добыча и выкупы (разово)", l.War.Net);
                 }
 
                 o.End();
                 o.Key("expenses").Arr();
-                Line(o, "Дружина", l.RetinueUpkeep);
-                Line(o, "Ополчение в поле", l.LevyUpkeep);
-                Line(o, "Бурги", l.BurhUpkeep);
-                Line(o, "Двор", l.CourtUpkeep);
-                Line(o, "Стройки", l.ConstructionSpend + l.GreatWorkSpend);
-                Line(o, "Сюзерену", l.PaidToLiege);
+                Line(o, "retinue", "Дружина", l.RetinueUpkeep);
+                Line(o, "levy", "Ополчение в поле", l.LevyUpkeep);
+                Line(o, "burhs", "Бурги", l.BurhUpkeep);
+                Line(o, "court", "Двор", l.CourtUpkeep);
+                Line(o, "works", "Стройки", l.ConstructionSpend + l.GreatWorkSpend);
+                Line(o, "liege", "Сюзерену", l.PaidToLiege);
                 // задаток платится в день приказа: без этой строки «Итого» не сходилось со слагаемыми (UAT BUILD-07)
-                if (l.War.Construction < Fx.Zero)
+                if (!preview && l.War.Construction < Fx.Zero)
                 {
-                    Line(o, "Задатки строек (разово)", -l.War.Construction);
+                    Line(o, "deposit", "Задатки строек (разово)", -l.War.Construction);
                 }
 
-                if (l.War.Net < Fx.Zero)
+                if (!preview && l.War.Net < Fx.Zero)
                 {
-                    Line(o, "Война: наёмники и откупы (разово)", -l.War.Net);
+                    Line(o, "war", "Война: наёмники и откупы (разово)", -l.War.Net);
                 }
 
                 o.End();
-                o.Prop("gross", l.Gross, 1).Prop("net", l.NetWithWar, 1).Prop("monthly", l.NetWithWar - l.War.Construction, 1).Prop("war", l.War.Net, 1)
-                    .Prop("domainCounties", l.DomainCounties).Prop("domainLimit", l.DomainLimit);
+                o.Prop("preview", preview).Prop("gross", OfCents(money.Gross), 2).Prop("monthly", MonthlyNet(books, r.LastBalance), 2);
+                if (!preview)
+                {
+                    // The result of the last month exists only after a pulse; a preview is a forecast («прогноз» on the sheet).
+                    o.Prop("net", l.NetWithWar, 2).Prop("war", l.War.Net, 2);
+                }
+            }
+
+            if (w.Characters.Contains(Player))
+            {
+                DomainLimitNow(out int used, out int max, out Fx mult);
+                o.Prop("domainCounties", used).Prop("domainLimit", max).Prop("domainMultiplier", mult, 2);
             }
 
             if (Rules != null)
@@ -895,37 +912,23 @@ namespace MK.Play
             o.End();
         }
 
-        private static void Line(JsonOut o, string name, Fx v) => o.Obj().Prop("name", name).Prop("value", v, 1).End();
+        private static void Line(JsonOut o, string key, string name, Fx v) => o.Obj().Prop("key", key).Prop("name", name).Prop("value", v, 2).End();
 
         private void QRealm(JsonOut o)
         {
             World w = World;
-            o.Obj().Prop("ruler", Name(Player)).Prop("realm", RealmName(Player)).Prop("counties", WarDiplomacy.RealmCounties(w, Player)).Prop("domain", DomainCount(Player));
+            o.Obj().Prop("ruler", Name(Player)).Prop("realm", RealmName(Player)).Prop("counties", WarDiplomacy.RealmCounties(w, Player)).Prop("domain", CountiesHeld(Player, CountyTenure.Direct));
             o.Key("titles").Arr();
             ReadOnlySpan<TitleId> titles = w.Indexes.TitlesOf(w, Player);
             TitleId primary = w.Characters.Get(Player).PrimaryTitle;
-            var grantable = new List<TitleId>();
             for (int i = 0; i < titles.Length; i++)
             {
                 TitleRow t = w.Titles.Get(titles[i]);
                 o.Obj().Prop("id", Loaded.ContentId(titles[i])).Prop("name", TitleName(titles[i])).Prop("tier", (int)t.Tier).Prop("primary", titles[i] == primary).End();
-                if (titles[i] != primary && t.Tier < w.TopTier(Player))
-                {
-                    grantable.Add(titles[i]);
-                }
             }
 
             o.End();
-            var people = new List<CharacterId>();
-            foreach (CharacterId c in w.Characters)
-            {
-                CharacterRow cr = w.Characters.Get(c);
-                if (c != Player && cr.IsAlive && (cr.Liege == Player || cr.Court == Player) && (cr.Flags & CharacterFlags.Clergy) == 0 && LifeRules.Age(cr, w.Date) >= 16)
-                {
-                    people.Add(c);
-                }
-            }
-
+            List<CharacterId> people = AdultsOfRealm();
             o.Key("vassals").Arr();
             foreach (CharacterId c in people)
             {
@@ -939,39 +942,7 @@ namespace MK.Play
             }
 
             o.End();
-            // play/fix: the capital goes last and is marked — granting it away moves the court and its works out of reach.
-            CountyId capital = MK.Sim.Economy.RealmSetup.CapitalOf(w, Player);
-            TitleId capitalTitle = w.Counties.Contains(capital) ? w.Counties.Get(capital).Title : TitleId.None;
-            grantable.Sort((x, y) => (x == capitalTitle).CompareTo(y == capitalTitle) != 0 ? (x == capitalTitle).CompareTo(y == capitalTitle) : x.CompareTo(y));
-            o.Key("grants").Arr();
-            foreach (TitleId t in grantable)
-            {
-                o.Obj().Prop("title", Loaded.ContentId(t)).Prop("titleName", TitleName(t)).Prop("capital", t == capitalTitle);
-                o.Key("to").Arr();
-                int n = 0;
-                foreach (CharacterId c in people)
-                {
-                    if (n >= 6)
-                    {
-                        break;
-                    }
-
-                    string? why = new MK.Sim.Commands.GrantTitleCommand(Player, t, c).Validate(w, Balance);
-                    if (why == null)
-                    {
-                        CharacterRow cr = w.Characters.Get(c);
-                        o.Obj().Prop("id", H(c.Packed)).Prop("name", Name(c)).Prop("age", LifeRules.Age(cr, w.Date)).Prop("stewardship", cr.Stewardship).Prop("landed", !cr.PrimaryTitle.IsNone);
-                        OpinionProps(o, c);
-                        o.End();
-                        n++;
-                    }
-                }
-
-                o.End();
-                o.End();
-            }
-
-            o.End();
+            WriteGrants(o, people);
             o.End();
         }
 

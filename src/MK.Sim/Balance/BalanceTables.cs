@@ -167,6 +167,9 @@ namespace MK.Sim.Balance
         /// <summary>Minimum years between contract changes (05 §11.2: 5).</summary>
         public int ContractChangeCooldownYears { get; set; }
 
+        /// <summary>Share of the liege's levy from which a vassal is shown as a «Сильная рука» (05 §11.5: 0.20). Only a label: no rule reads it yet.</summary>
+        public Fx StrongHandShare { get; set; }
+
         /// <summary>Upkeep of raised levy, gold per man per month before the price index (11 §6.6.2).</summary>
         public Fx LevyUpkeepPerMan { get; set; }
 

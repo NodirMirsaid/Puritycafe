@@ -199,6 +199,7 @@ namespace MK.Play
             new KeyValuePair<string, string>("author is dead", "Правитель мёртв"),
             new KeyValuePair<string, string>("the realms do not border", "Державы не граничат"),
             new KeyValuePair<string, string>("target realm is not small enough", "Цель недостаточно мала для покорения"),
+            new KeyValuePair<string, string>("contract already at", "Такой Ряд уже действует"),
             new KeyValuePair<string, string>("contract", "Ряд меняли недавно"),
             new KeyValuePair<string, string>("attacker has no claim", "Нет притязания: его готовят ≈ 27 месяцев"),
             new KeyValuePair<string, string>("the attacker's customs do not allow conquest", "Обычаи не позволяют завоевать без притязания"),

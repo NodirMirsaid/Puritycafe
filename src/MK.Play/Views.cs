@@ -257,9 +257,7 @@ namespace MK.Play
 
             o.End();
             o.Key("domain").Arr();
-            var dom = new List<CountyId>();
-            Mobilization.DomainCounties(w, Player, dom);
-            foreach (CountyId c in dom)
+            foreach (CountyId c in OwnDomain())
             {
                 o.Obj().Prop("id", CountyKey(c)).Prop("packed", H(c.Packed)).Prop("name", CountyName(c)).Prop("dev", w.Counties.Get(c).Development).End();
             }
