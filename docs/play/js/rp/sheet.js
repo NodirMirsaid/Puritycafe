@@ -112,6 +112,7 @@ export async function openCharacter(rp, id) {
         h('span', { class: 'rp-reasons__t' }, (r.textRu || '').replace(/^Помнит: в \d+ (— )?/, 'Помнит: ')), h('b', { class: r.v > 0 ? 'mk-good' : 'mk-bad' }, signed(r.v))))),
       h('button', { class: 'rp-link rp-link--more', type: 'button', onclick: (e) => openOpinion(api, p.id, rp.playerId(), e.currentTarget) }, 'Все причины и Зарубки →'));
   }
+  const land = !self && rp.landBlock ? await rp.landBlock(p.id).catch(() => null) : null; // свой вассал: подать и люди
   const wants = !self && (c.wants || c.occasion) ? h('div', { class: 'rp-wants' },
     c.wants ? h('p', {}, h('span', { class: 'rp-wants__k' }, 'Хочет'), c.wants.textRu.replace(/^Хочет /, '')) : null,
     c.occasion ? h('div', { class: 'rp-occasion' }, h('span', { class: 'rp-wants__k' }, 'Повод'), h('span', { class: 'rp-occasion__t' }, c.occasion.textRu),
@@ -150,7 +151,7 @@ export async function openCharacter(rp, id) {
   const page = h('article', { class: 'rp-page rp-s9 mk-vellum', 'data-screen': 'S9R', 'aria-label': 'Лист: ' + p.name },
     head(p.name, p.rankRu, { onClose: () => close() }),
     h('div', { class: 'rp-page__body' }, hero, mk.rule('knot'), traits, generated,
-      section(null, edu, skills), vowBlock, toYou, wants, close4, fam, selfActs, h('div', { class: 'rp-endmark' }, h('span', { class: 'mk-endmark' }))),
+      section(null, edu, skills), vowBlock, land, toYou, wants, close4, fam, selfActs, h('div', { class: 'rp-endmark' }, h('span', { class: 'mk-endmark' }))),
     bar);
   close = pushLayer(page, { kind: 'screen', name: 'character' });
   mk.illuminate(page);

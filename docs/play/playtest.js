@@ -484,13 +484,14 @@ async function councilFlow(P) {
 
 async function grantFlow(P) {
   await sleep(600);
-  const sums = await P.page.$$('#sheet-body details.why summary');
-  if (!sums.length) { P.note('Держава → Титулы: пожаловать некого или нечего'); await P.closeSheet(); return false; }
+  await P.tap('#sheet-body [data-fold=grants]:not([open]) > summary', 'Владения: пожаловать графство', false); await sleep(400);
+  const sums = await P.page.$$('#sheet-body [data-fold^="grant:"] > summary');
+  if (!sums.length) { P.note('Держава → Владения: пожаловать некого или нечего'); await P.closeSheet(); return false; }
   const before = await P.ev(() => MK.st.map.counties.filter((c) => c.vassal).map((c) => c.id).join(','));
-  await P.tapHandle(sums[0], 'Титулы: раскрыть графство');
+  await P.tapHandle(sums[0], 'Владения: раскрыть графство');
   await sleep(500);
   await P.shot('s6-titles-grant');
-  const ok = await P.tap('#sheet-body details[open] [data-act=grant]', 'Титулы: пожаловать');
+  const ok = await P.tap('#sheet-body [data-fold^="grant:"][open] [data-act=grant]', 'Владения: пожаловать');
   await P.closeSheet();
   if (ok) {
     await P.ensureRunning(true); await sleep(2500); await P.ensureRunning(false);
@@ -648,15 +649,17 @@ async function handleScreen(P, adv) {
     case 'holding': return buildFlow(P, /Частокол|Ограда|вал/i.test(adv) ? /вал|частокол|ограда|стен/i : null);
     case 'realm':
       if (/Дума|Витан/.test(tab)) return councilFlow(P);
-      if (/Титулы/.test(tab)) return grantFlow(P);
+      if (/Титулы|Владения/.test(tab)) return grantFlow(P);
       if (/Казна/.test(tab)) {
         await P.shot('s6-treasury');
-        const ok = await P.tap('#sheet-body [data-act=build]', 'Казна: лучшее вложение — строить');
+        await P.tap('#sheet-body .mlink[data-tab=works]', 'Казна → Стройки'); await sleep(700);
+        const ok = await P.tap('#sheet-body [data-act=build]', 'Стройки: лучшее вложение — строить');
         await sleep(700);
         if (ok) return handleScreen(P, 'build');
         await P.closeSheet(); return false;
       }
       await P.closeSheet(); return false;
+    case 'court': return councilFlow(P);
     case 'matchmaker': return marryFlow(P);
     case 'army': return armyFlow(P, { advice: adv });
     case 'armies': {
@@ -807,8 +810,8 @@ async function session(browser, url, seed, opts = {}) {
     }],
     [5, 'council', async () => {
       if (P.done['AC-P-11-appoint']) return;
-      await P.tap('.belt [data-sheet=realm]', 'пояс: Держава'); await sleep(700);
-      await P.tap('#sheet-tabs [data-tab=council]', 'Держава: Витан'); await sleep(700);
+      await P.tap('.belt [data-sheet=settings]', 'пояс: Ещё'); await sleep(700);
+      await P.tap('#sheet-body [data-act=menu-go][data-tab=witan]', 'Указатель: Витан и законы'); await sleep(700);
       await councilFlow(P);
     }],
     [6, 'marry', async () => {
@@ -819,7 +822,7 @@ async function session(browser, url, seed, opts = {}) {
     [8, 'grant', async () => {
       if (P.done['AC-P-12']) return;
       await P.tap('.belt [data-sheet=realm]', 'пояс: Держава'); await sleep(700);
-      await P.tap('#sheet-tabs [data-tab=titles]', 'Держава: Титулы'); await sleep(700);
+      await P.tap('#sheet-tabs [data-tab=domain]', 'Держава: Владения'); await sleep(700);
       await grantFlow(P);
     }],
     [9.5, 'burh', async () => {
