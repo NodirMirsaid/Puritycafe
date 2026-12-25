@@ -5,12 +5,14 @@ import { Host } from './host.js';
 import { MapView } from './mapview.js';
 import * as mk from '../../design-system/components/mk.js';
 import { portrait, medallion, plateFor, BADGE_ICON, remember } from './art.js';
-import { SHEETS, WINDOWS, AUTO_KINDS, firstWorkDay, finishRu } from './screens.js';
+import { SHEETS, SHEET_ALIAS, WINDOWS, AUTO_KINDS, firstWorkDay, finishRu } from './screens.js';
 import { initFeedback } from './feedback.js';
 import { initMusic } from './music.js';
 import { initWar, warState, afterState, onMapTap, dragHooks, WAR_ACT, selectArmy, clearSel, W as WAR } from './war/index.js';
 import { startHints } from './war/onboard.js';
 import { maybeTutorial, startTour } from './tutorial.js';
+import { MENU_ACT, menuBadges } from './menus/common.js';
+import { REALM_ACT, landBlock, weakestCounty } from './menus/realm.js';
 import { SAVES_ACT, anySaves, migrateSaves, openSaves, closeSaves } from './saves.js';
 
 const PACK = 'bi-867';
@@ -193,6 +195,7 @@ async function bootRp() {
     const rp = await createRp({ host, mode: 'live', plateFor, toastSink: (t, tone) => toast(t, tone) });
     if (!rp.available) return;
     S.rp = rp;
+    rp.landBlock = landBlock; // «Земля и подати» на листе своего вассала (20 §4.1)
     document.body.classList.add('has-rp');
     document.addEventListener('rp:open-sheet', (e) => { S.rp.closeAll(); openSheet(e.detail.sheet, e.detail.target || ''); });
     document.addEventListener('rp:layers', (e) => {
@@ -393,7 +396,7 @@ function renderBadges() {
   const b = (id, n) => { const el = $(id); el.hidden = !n; el.textContent = n || ''; };
   b('#badge-army', (st.threats || []).length + st.map.armies.filter((a) => a.rel === 'mine' && a.state === 'Mustering').length);
   b('#badge-court', st.pending || 0);
-  b('#badge-realm', (st.works && st.works.projects || []).filter((p) => p.mine && isStalled(p.stall)).length);
+  menuBadges(st); // «Держава»: Стройки + Владения + Вассалы (20 §1.6)
 }
 
 function renderClock() {
@@ -453,13 +456,15 @@ async function doAdvice(a) {
     case 'S1': setRunning(true); return;
     case 'S2': return openSheet('county', countyKey(id), 'hold');
     case 'S4':
+      // «Лучшее вложение» — поверх «Строек»: после «Начать стройку» она видна в списке «Идут»
+      if (k === 'holding' && a.line >= 0) await openSheet('realm', '', 'works');
       if (k === 'holding' && a.line >= 0) return openWindow({ kind: 'confirm_build', holding: id, line: a.line });
       if (k === 'holding') return openSheet('holding', id);
       if (k === 'county') return openSheet('county', countyKey(id), 'hold');
       return openSheet('armies', '');
     case 'S6':
-      if (k === 'seat') { const seat = SEAT_BY_ID[Number(id)] || 'Treasurer'; return openSheet('realm', 'council', null, { seat, task: SEAT_TASK[seat] }); }
-      if (a.id === 'A-09') return openSheet('realm', 'titles');
+      if (k === 'seat') { const seat = SEAT_BY_ID[Number(id)] || 'Treasurer'; return openSheet('court', '', 'witan', { seat, task: SEAT_TASK[seat] }); }
+      if (a.id === 'A-09') return openSheet('realm', '', 'domain', { focus: await weakestCounty() });
       return openSheet('realm', 'treasury');
     case 'S7': return k === 'army' ? openSheet('army', id) : openSheet('armies', '');
     case 'S8': {
@@ -496,6 +501,7 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
   else if (ev && ev.kind === 'battle_phase' && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
   else if (ev && ev.person) { el.dataset.act = 'open'; el.dataset.sheet = 'character'; el.dataset.target = ev.person; }
   else if (ev && ev.kind === 'raid_rumor' && ev.army) { el.dataset.act = 'raid'; el.dataset.army = ev.army; }
+  else if (ev && ev.kind === 'built') { el.dataset.act = 'menu-go'; el.dataset.tab = 'works'; } // «Стройка завершена» → все стройки
   else if (ev && ev.county) { el.dataset.act = 'open'; el.dataset.sheet = 'county'; el.dataset.target = ev.county; }
   else if (ev && ev.army) { el.dataset.act = 'open'; el.dataset.sheet = 'army'; el.dataset.target = ev.army; }
   if (!el.dataset.act) el.addEventListener('click', (e) => { if (!e.target.closest('[data-act]')) el.remove(); });
@@ -637,6 +643,8 @@ async function autoResolve(e) {
 
 // ── Листы ─────────────────────────────────────────────────────────────────
 export async function openSheet(kind, target, tab, prefill) {
+  const to = SHEET_ALIAS[kind + '/' + (tab || target || '')];
+  if (to) { [kind, tab] = to; target = ''; prefill = prefill || to[2]; }
   S.sheet = { kind, target: target || '', tab: tab || null, prefill: prefill || null };
   if (S.map) {
     S.map.select(kind === 'county' || kind === 'siege' ? target : null);
@@ -680,11 +688,13 @@ export async function refreshSheet(reset) {
   const focused = document.activeElement && body.contains(document.activeElement) && (document.activeElement.tagName === 'SELECT' || document.activeElement.tagName === 'INPUT');
   if (focused && !reset) return;
   $('#sheet-title').textContent = r.title;
-  $('#sheet-sub').textContent = r.sub || '';
+  if (r.subHtml) $('#sheet-sub').innerHTML = r.subHtml; else $('#sheet-sub').textContent = r.sub || '';
   $('#sheet-face').innerHTML = r.face || '';
+  const banner = $('#sheet-banner');
+  banner.innerHTML = r.banner || ''; banner.hidden = !r.banner;
   const tabs = $('#sheet-tabs');
   tabs.hidden = !r.tabs;
-  tabs.innerHTML = (r.tabs || []).map(([id, label]) => `<button class="tab${id === cur.tab ? ' is-on' : ''}" data-act="tab" data-tab="${esc(id)}">${esc(label)}</button>`).join('');
+  tabs.innerHTML = (r.tabs || []).map(([id, label, badge]) => `<button class="tab${id === cur.tab ? ' is-on' : ''}" data-act="tab" data-tab="${esc(id)}">${esc(label)}${badge || ''}</button>`).join('');
   if (typeof r.body === 'string') body.innerHTML = r.body; else { body.innerHTML = ''; body.append(r.body); }
   body.scrollTop = top;
   $('#sheet').dataset.kind = kind;
@@ -967,6 +977,7 @@ function autosave(force) {
   return saveChain;
 }
 Object.assign(ACT, WAR_ACT, SAVES_ACT);
+Object.assign(ACT, MENU_ACT, REALM_ACT);
 S.continueSaved = continueSaved;
 S.ACT = ACT;
 S.applyNowWar = applyNow;
@@ -976,6 +987,7 @@ S.applyState = applyState;
 S.setRunning = setRunning;
 S.setSpeed = setSpeed;
 S.openSheet = openSheet;
+S.refreshSheet = refreshSheet;
 S.openWindow = openWindow;
 
 // play/fix: долгое нажатие на часы — выбор скорости из пяти (17 §3.2)

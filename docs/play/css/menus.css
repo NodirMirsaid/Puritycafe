@@ -1,0 +1,151 @@
+/* Меню державы и двора (спека 20 §1.6–1.7): общие кирпичи menus/common.js и экраны menus/realm.js.
+   Только токены дизайн-системы; цель касания — не меньше 44 px; цвет — никогда не единственный знак. */
+
+/* Вкладки со значками: четыре помещаются на 358 px без прокрутки */
+#sheet[data-kind="realm"] .tabs, #sheet[data-kind="court"] .tabs { gap: 0; justify-content: space-between; }
+#sheet[data-kind="realm"] .tab, #sheet[data-kind="court"] .tab { position: relative; padding: 12px 6px; font-size: 14px; }
+#sheet[data-kind="realm"] .tabs, #sheet[data-kind="court"] .tabs { padding-right: 8px; }
+/* значок — над правым углом слова: ширину вкладок он не меняет */
+.tab .mbadge { position: absolute; top: 2px; right: -8px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10.5px; line-height: 16px; }
+.tab .mbadge--dot { top: 6px; right: -4px; min-width: 9px; width: 9px; height: 9px; padding: 0; }
+.mbadge { flex: none; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-primary); color: var(--on-primary); font: 700 11px/18px var(--font-ui); text-align: center; }
+.mbadge--dot { min-width: 10px; width: 10px; height: 10px; padding: 0; background: var(--metal-gold); box-shadow: 0 0 0 1px var(--pigment-gold-shadow); transform: rotate(45deg); border-radius: 2px; }
+.belt .mk-badge--dot { top: 5px; right: 8px; }
+
+/* «Витан и законы теперь во Дворе» — первые три входа, над вкладками */
+.sheet__banner { flex: none; }
+.mmoved { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; margin-top: 6px; padding: 6px 12px; border: 0; border-radius: 3px; cursor: pointer; text-align: left;
+  background: rgba(201,154,59,.18); box-shadow: inset 3px 0 0 var(--metal-gold); font: 600 13px/18px var(--font-ui); color: var(--ink); }
+.msub { font-weight: 600; min-height: 44px; margin: -13px 0; }
+
+.nw { white-space: nowrap; }
+
+/* Сводная строка: главный вопрос вкладки — одной фразой */
+.msum { margin: 8px 0 4px; padding: 0 0 10px; border-bottom: 1px solid rgba(138,98,32,.35); }
+.msum__t { margin: 0; font: 400 18px/24px var(--font-narrative); color: var(--ink); }
+.msum__t b { font-weight: 700; color: var(--rubric); font-variant-numeric: lining-nums tabular-nums; }
+.msum__n { margin: 2px 0 0; font: 400 13px/18px var(--font-ui); color: var(--ink-muted); }
+.mempty { font: italic 400 15px/21px var(--font-narrative); color: var(--ink); }
+.mnote { padding: 14px 12px; border-radius: 3px; background: rgba(138,98,32,.08); font: italic 400 15px/21px var(--font-narrative); color: var(--ink); }
+.mwarn { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 3px; background: rgba(180,51,42,.08); }
+.mwarn .mk-i { flex: none; width: 18px; height: 18px; }
+
+/* Подсказка первого входа */
+.mhint { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 4px 10px; margin: 10px 0; padding: 10px 12px; border-radius: 3px; background: rgba(247,240,224,.75); box-shadow: inset 0 0 0 1px rgba(138,98,32,.4), inset 3px 0 0 var(--pigment-lapis); }
+.mhint p { flex: 1 1 100%; margin: 0; font: 400 14px/20px var(--font-narrative); color: var(--ink); }
+.sheet .mhint .mk-btn { margin: 4px 0 0 auto; min-width: 120px; }
+
+/* Раздел: заголовок, счёт и итог справа */
+.msec { margin-top: 18px; }
+.msec__t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.msec__n { font-weight: 600; color: var(--ink-muted); font-variant-numeric: lining-nums; }
+.msec__t small { font: 600 13px/18px var(--font-ui); letter-spacing: 0; color: var(--ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Карточка-строка */
+.mrow { margin: 8px 0; border-radius: 4px; background: rgba(255,250,238,.5); box-shadow: inset 0 0 0 1px rgba(138,98,32,.38); }
+.mrow__tap { display: flex; width: 100%; min-height: 48px; align-items: flex-start; gap: 10px; padding: 10px 10px 10px 12px; border: 0; background: none; text-align: left; color: var(--ink); font: 400 14px/20px var(--font-ui); }
+button.mrow__tap { cursor: pointer; }
+button.mrow__tap:active, .mlink:active, .mhold:active { background: rgba(201,154,59,.18); }
+.mrow__lead { flex: none; display: grid; place-items: center; min-width: 20px; }
+.mrow__lead .mk-i { width: 20px; height: 20px; margin-top: 1px; color: var(--pigment-gold-shadow); }
+.mrow__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mrow__t { font: 700 16px/21px var(--font-display); color: var(--ink); }
+.mrow__t small { display: block; font: 400 13px/17px var(--font-ui); color: var(--ink-muted); }
+.mrow__l { display: block; font-variant-numeric: tabular-nums; }
+.mrow__go { flex: none; align-self: center; font: 700 20px/20px var(--font-display); color: var(--pigment-gold-shadow); }
+.mrow__foot { padding: 0 12px 10px; }
+.sheet .mrow__foot .mk-btn { margin-top: 0; }
+.mrow--bad { box-shadow: inset 0 0 0 1px rgba(180,51,42,.55), inset 3px 0 0 var(--accent-primary); }
+.mrow--bad .mrow__lead .mk-i { color: var(--accent-primary); }
+.mrow.is-focus { animation: mfocus 2.4s ease-out 1; box-shadow: inset 0 0 0 2px var(--metal-gold); }
+@keyframes mfocus { 0%, 40% { background: rgba(230,180,44,.38); } }
+.mrow--vassal .mrow__lead { padding-top: 2px; }
+.mstar { font: 700 20px/22px var(--font-display); color: var(--pigment-gold-shadow); }
+.mtag { display: inline-block; padding: 1px 8px; border-radius: 3px; background: rgba(163,40,29,.1); color: var(--rubric); font: 600 12px/18px var(--font-ui); }
+.mnoteline { display: flex; gap: 6px; font: italic 400 13px/18px var(--font-narrative); color: var(--ink-muted); }
+.mnoteline .mk-i { flex: none; width: 14px; height: 14px; margin-top: 2px; }
+.mrow .rp-op { margin: 3px 0 1px; }
+
+/* Полоса хода и силы: число всегда рядом */
+.mprog { display: flex; align-items: center; gap: 10px; }
+.mprog > span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+.mbar { flex: 1 1 auto; max-width: 150px; height: 8px; border-radius: 4px; overflow: hidden; background: rgba(74,50,33,.14); box-shadow: inset 0 0 0 1px rgba(138,98,32,.5); }
+.mbar i { display: block; height: 100%; background: var(--metal-gold); }
+
+/* Строка-ссылка во всю ширину: Казна, Указатель */
+.mlink { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 8px; padding: 6px 2px; border: 0; border-bottom: 1px dotted rgba(138,98,32,.5); background: none; cursor: pointer; text-align: left; color: var(--ink); }
+.mlink b { flex: 1 1 auto; font: 600 16px/20px var(--font-display); }
+.mlink span { flex: 0 1 auto; font: 400 13px/18px var(--font-ui); color: var(--ink-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.mlink i { flex: none; font: 700 18px/20px var(--font-display); color: var(--pigment-gold-shadow); }
+.mlinks > .mlink:last-child { border-bottom: 0; }
+.mtbl td { padding: 0 4px; height: 36px; vertical-align: middle; font-size: 14px; }
+.mtbl td:has(.lnk) { height: 44px; }
+
+/* Порядок строк */
+.msort { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0; font: 400 13px/18px var(--font-ui); color: var(--ink-muted); }
+.msort .chip { color: var(--ink); }
+.msort .chip.is-on { color: var(--on-primary); }
+
+/* Переключатель управляющего: слово «да» или «нет», а не только цвет */
+.mswitch { display: flex; width: 100%; min-height: 56px; align-items: center; gap: 12px; margin: 8px 0; padding: 8px 12px; border: 0; border-radius: 4px; background: rgba(138,98,32,.07); box-shadow: inset 0 0 0 1px rgba(138,98,32,.35); text-align: left; cursor: pointer; color: var(--ink); }
+.mswitch__t { flex: 1; min-width: 0; }
+.mswitch__t b { display: block; font: 600 14px/19px var(--font-ui); }
+.mswitch__t small { display: block; font: 400 12.5px/17px var(--font-ui); color: var(--ink-muted); }
+.mswitch__s { flex: none; min-width: 48px; padding: 6px 10px; border-radius: 3px; text-align: center; font: 700 13px/18px var(--font-ui); background: var(--bg-sheet); box-shadow: inset 0 0 0 1px rgba(138,98,32,.6); }
+.mswitch.is-on .mswitch__s { background: var(--positive-ink); color: var(--on-primary); box-shadow: none; }
+
+/* Сворачиваемые разделы */
+.mfold { margin: 6px 0; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(138,98,32,.38); }
+.mfold > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 7px 12px; cursor: pointer; list-style: none; }
+.mfold > summary::-webkit-details-marker { display: none; }
+.mfold > summary::after { content: "▸"; margin-left: auto; font: 400 16px/20px var(--font-ui); color: var(--pigment-gold-shadow); }
+.mfold[open] > summary::after { content: "▾"; }
+.mfold[open] > summary { border-bottom: 1px solid rgba(138,98,32,.3); }
+.mfold > :not(summary) { margin-left: 12px; margin-right: 12px; width: auto; }
+.mfold > :last-child:not(summary) { margin-bottom: 12px; }
+.mfold > .mswitch { width: calc(100% - 24px); }
+.mfold__t { display: flex; flex-direction: column; min-width: 0; }
+.mfold__t b { font: 700 16px/21px var(--font-display); }
+.mfold__t small { font: 400 13px/18px var(--font-ui); color: var(--ink-muted); }
+.mfold--thin { box-shadow: none; margin: 0; }
+.mfold--thin > summary { min-height: 44px; padding: 0 2px; justify-content: flex-start; }
+.mfold--thin > summary::after { margin-left: 0; }
+.mfold--thin[open] > summary { border: 0; }
+.mfold--thin > .note { margin: 0 2px 6px; }
+.mfold--thin small { text-decoration: underline; text-decoration-color: rgba(59,42,28,.35); text-underline-offset: 3px; }
+.mhold { display: flex; width: calc(100% - 24px) !important; min-height: 52px; align-items: center; gap: 10px; padding: 6px 0; border: 0; border-bottom: 1px dotted rgba(138,98,32,.45); background: none; cursor: pointer; text-align: left; color: var(--ink); }
+.mhold__b { flex: 1; min-width: 0; }
+.mhold b { display: block; font: 600 14.5px/19px var(--font-ui); }
+.mhold small { font: 400 12.5px/17px var(--font-ui); color: var(--ink-muted); }
+.mhold > i { font: 700 18px/20px var(--font-display); color: var(--pigment-gold-shadow); }
+/* Четыре места владения: залито — построено, наполовину — строится, пусто — свободно */
+.mslots { flex: none; display: flex; gap: 3px; }
+.mslots i { width: 12px; height: 12px; border: 1.5px solid var(--pigment-ink-sepia); border-radius: 1px; }
+.mslots .is-on { background: var(--pigment-ink-sepia); }
+.mslots .is-run { background: linear-gradient(135deg, var(--pigment-ink-sepia) 50%, transparent 50%); }
+.sheet .mfold .opt .mk-btn { flex-basis: 116px; width: 116px; }
+
+.mplan { margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.mplan li { counter-increment: p; display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dotted rgba(138,98,32,.45); }
+.mplan li::before { content: counter(p) "."; font: 700 16px/20px var(--font-display); color: var(--rubric); }
+.mplan li > span { flex: 1; min-width: 0; font: 400 14px/19px var(--font-ui); }
+.mplan b { display: block; font-weight: 600; } .mplan small { color: var(--ink-muted); }
+.sheet .mplan .mk-btn { margin: 0; min-width: 88px; }
+.mlist li { padding: 8px 0; }
+
+/* Ряд: три уговора рядом, чтобы сравнить */
+.mpact { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mpact__c { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 44px; padding: 10px 4px; border: 0; border-radius: 4px; text-align: center; color: var(--ink); font: 400 13px/18px var(--font-ui); font-variant-numeric: tabular-nums;
+  background: rgba(255,250,238,.5); box-shadow: inset 0 0 0 1px rgba(138,98,32,.45); }
+button.mpact__c:not(:disabled) { cursor: pointer; }
+.mpact__t { font: 700 15px/20px var(--font-display); }
+.mpact__d { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(138,98,32,.35); align-self: stretch; font-weight: 600; }
+.mpact__c.is-on { box-shadow: inset 0 0 0 2px var(--pigment-gold-shadow); background: rgba(201,154,59,.2); }
+.mpact__c .mk-btn__reason { margin-top: 4px; color: var(--ink-muted); font: 400 12px/15px var(--font-ui); }
+.mpact__c:disabled { background: rgba(138,98,32,.06); }
+.mpact__go { margin-top: 4px; font-weight: 700; color: var(--rubric); }
+
+/* «Земля и подати» на листе своего вассала */
+.mland__p { margin: 3px 0; font: 400 14px/20px var(--font-ui); font-variant-numeric: tabular-nums; }
+.mland__p small { font: italic 400 13px/18px var(--font-narrative); color: var(--ink-muted); }
+@media (prefers-reduced-motion: reduce) { .mrow.is-focus { animation: none; } }

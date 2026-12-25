@@ -310,11 +310,11 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
   // ── Расположение с причиной в списках: вассалы и Дума (18 §13) ───────────
   await tap('[data-act=belt][data-sheet=realm]');
   await page.waitForSelector('#sheet[data-kind=realm]', { timeout: 10000 });
-  await tap('#sheet [data-act=tab][data-tab=titles]');
+  await tap('#sheet [data-act=tab][data-tab=vassals]');
   await page.waitForTimeout(700);
-  const vassalOps = await ev(() => document.querySelectorAll('#sheet-body .list .rp-op').length);
+  const vassalOps = await ev(() => document.querySelectorAll('#sheet-body .mrow .rp-op').length);
   await shot('realm-vassals-opinion');
-  await tap('#sheet [data-act=tab][data-tab=council]');
+  await ev(() => MK.openSheet('realm', 'council')); // прежний адрес: Витан теперь во Дворе
   await page.waitForTimeout(700);
   const seatOps = await ev(() => document.querySelectorAll('#sheet-body .seat__op .rp-op').length);
   await shot('council-opinion');

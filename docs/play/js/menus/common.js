@@ -124,15 +124,16 @@ export function paintBelt(belt) {
   el.textContent = n || '';
   el.classList.toggle('mk-badge--dot', dot);
 }
-let pulse = '';
+let pulse = '', pulsing = false, pulsedAt = 0;
 /** Зовёт renderBadges (app.js) на каждом состоянии: рисует значки, а раз в месяц и после приказа обновляет запросы. */
 export function menuBadges(st, force) {
   const belts = [...new Set(BADGES.map((x) => x.belt))];
   belts.forEach(paintBelt);
   const at = String((st && st.date) || '').slice(0, 7) + '|' + (S.orders || 0);
-  if (!st || (at === pulse && !force)) return;
-  pulse = at;
-  for (const b of BADGES) if (b.query) menuQuery(b.query, b.args).then((q) => { if (!q.error) { noteBadge(b.tab, q.badge); paintBelt(b.belt); } });
+  // на скорости 5 месяц длится полторы секунды: новые запросы — не раньше, чем пришли прежние, и не чаще раза в 1,5 с
+  if (!st || (at === pulse && !force) || pulsing || (S.running && performance.now() - pulsedAt < 1500)) return;
+  pulse = at; pulsing = true; pulsedAt = performance.now();
+  Promise.all(BADGES.filter((b) => b.query).map((b) => menuQuery(b.query, b.args).then((q) => { if (!q.error) { noteBadge(b.tab, q.badge); paintBelt(b.belt); } }))).finally(() => { pulsing = false; });
 }
 
 /** Действия, общие для обоих меню: подключаются в app.js рядом с WAR_ACT. */

@@ -3,6 +3,7 @@ import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, m
 import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js';
 import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
+import { realmSheet, countyTenure, countySub, countyLocked, planBtn, domainLimitRu, indexSection, REALM_WINDOWS } from './menus/realm.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -83,12 +84,16 @@ function meter(v, label) {
 }
 const effects = (list) => (list || []).map((t) => `<li>${esc(t)}</li>`).join('');
 
+// Прежние адреса «Державы» (20 §1.2): советы, тосты и проверки открывают их по-старому.
+export const SHEET_ALIAS = { 'realm/titles': ['realm', 'domain'], 'realm/council': ['court', 'witan'], 'realm/laws': ['court', 'witan', { sect: 'laws' }] };
+
 export const SHEETS = {
   // ── S2 Графство: Владения (стройки), Войска (фирд края, «Как напасть?»), Обзор ──
   async county(id, tab) {
     const [q, cs] = await Promise.all([S.host.query('county', { id }), S.host.query('county_sheet', { id }).catch(() => null)]);
     const st = S.st;
     const mc = st.map.counties.find((c) => c.id === id) || {};
+    const tenure = await countyTenure(q, mc); // наш удел, под элдорменом или у вассала: строим только в уделе
     tab = tab || (q.mine ? 'hold' : 'over');
     const tabs = [['hold', 'Владения'], ['war', q.mine ? 'Войска' : 'Как напасть?'], ['over', 'Обзор']];
     let body = '';
@@ -103,15 +108,16 @@ export const SHEETS = {
     } else if (tab === 'hold') {
       if (!cs) body += '<p class="note">Сведений о владениях нет.</p>';
       else {
-        for (const h of cs.holdings || []) body += holdingBlock(h, q.mine);
-        if (q.mine && (cs.freeSites || []).length) {
+        if (tenure && tenure !== 'direct') body += countyLocked(q, tenure);
+        for (const h of cs.holdings || []) body += holdingBlock(h, tenure === 'direct');
+        if (tenure === 'direct' && (cs.freeSites || []).length) {
           body += section('Свободные места', cs.freeSites.map((f) => {
             const qt = f.quote || {};
             return `<div class="opt"><div><div class="opt__name">${esc(f.nameRu)} <small>${esc(KIND_RU[f.kind] || f.kind)}</small></div><div class="opt__sub">${qt.allowed ? num(qt.price) + ' зол., ' + num(qt.months) + ' мес.' : esc(qt.refusalRu || 'Сейчас нельзя')}</div></div>
               ${btn('Основать', 'found', { site: f.site, county: id, place: f.place, type: cap(f.kind), name: f.nameRu }, '', '', !qt.allowed)}</div>`;
           }).join(''));
         }
-        if (q.mine && mc.domain) body += `<div class="chips"><span class="note">Управляющий строит сам:</span><button class="chip${cs.autoBuild ? ' is-on' : ''}" data-act="autobuild" data-county="${esc(id)}" data-on="${cs.autoBuild ? 0 : 1}">${cs.autoBuild ? 'да' : 'нет'}</button></div>`;
+        if (tenure === 'direct') body += `<div class="chips"><span class="note">Управляющий строит сам:</span><button class="chip${cs.autoBuild ? ' is-on' : ''}" data-act="autobuild" data-county="${esc(id)}" data-on="${cs.autoBuild ? 0 : 1}">${cs.autoBuild ? 'да' : 'нет'}</button></div>`;
       }
     } else {
       if (mc.siege) body += section('Осада', meter(mc.siege.p || 0, mc.siege.mine ? 'наша осада' : 'осаждают') + btn('Открыть осаду', 'open', { sheet: 'siege', target: id }, mc.siege.fork ? 'primary' : ''));
@@ -137,7 +143,8 @@ export const SHEETS = {
         body += section('Как напасть?', inner);
       }
     }
-    return { title: q.name, sub: q.mine ? (mc.domain ? 'наш удел' : 'наша держава') + ' · Обжитость ' + num(q.development) + (mc.devUp ? ' ↑' : '') : q.realmName, tabs, tab, body };
+    const dev = 'Обжитость ' + num(q.development) + (mc.devUp ? ' ↑' : '');
+    return { title: q.name, sub: q.realmName, subHtml: tenure ? countySub(q, tenure, dev) : '', tabs, tab, body };
   },
 
   // ── S3 Владение: слоты и что можно строить ──
@@ -153,72 +160,27 @@ export const SHEETS = {
     const buildingOf = (o) => (h.slots || []).find((s) => s.monthsTotal > 0 && s.line === o.line);
     body += section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => { const b = buildingOf(o); return `<div class="opt${b ? ' opt--building' : ''}"><div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
       <div class="opt__sub">${b ? `<b class="good">Заказано · строится ${b.monthsDone}/${b.monthsTotal} мес.</b>` : o.allowed || waitsBusy(o) ? `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}` : esc(o.refusalRu || 'Сейчас нельзя')}</div></div>
-      ${b ? '' : btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`; }).join('') || '<p class="note">Строить нечего.</p>');
+      ${b ? '' : planBtn(o, id) || btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`; }).join('') || '<p class="note">Строить нечего.</p>');
     const locks = (h.options || []).filter((o) => o.lockRu);
     if (locks.length) body += section('Закрыто до новшеств', locks.map((o) => `<div class="opt"><div><div class="opt__name"><span class="lock"><i class="mk-i mk-i--lock"></i>${esc(o.lockRu.split(':')[0])}</span></div><div class="opt__sub">${esc(o.lockRu.split(':').slice(1).join(':').trim())}</div></div>${btn('Закрыто', 'build', { holding: id, line: o.line }, '', '', true)}</div>`).join(''));
     return { title: h.nameRu, sub: (KIND_RU[h.kind] || h.kind) + ' · налог ' + dec(h.tax, 2) + ' зол./мес', body };
   },
 
-  // ── S6 Держава: Казна · Титулы · Витан · Законы ──
-  async realm(target, tab, cur) {
-    tab = tab || target || 'treasury';
-    const tabs = [['treasury', 'Казна'], ['titles', 'Титулы'], ['council', 'Витан'], ['laws', 'Законы']];
-    let body = '';
-    if (tab === 'treasury') {
-      const [t, ts] = await Promise.all([S.host.query('treasury', {}), S.host.query('treasury_sheet', {})]);
-      const monthly = t.monthly != null ? t.monthly : t.net;
-      body += `<dl class="kv">${row('Казна', num(t.gold) + ' зол. <small>' + signed(monthly != null ? monthly : (S.st.hud.goldDelta || 0)) + ' в месяц' + (monthly == null ? ' (прогноз)' : '') + '</small>')}${row('Престиж', num(t.prestige))}${row('Благочестие', num(t.piety))}${row('Долг', esc({ none: 'нет', empty: 'казна пуста', debt: 'долг', deep: 'глубокий долг', limit: 'предел долга' }[ts.debtStage] || ts.debtStage))}</dl>`;
-      body += section('Казна за месяц', '<table class="tbl">' + (t.income || []).map((l) => `<tr><td>${esc(l.name)}</td><td class="good">+${dec(l.value, 2)}</td></tr>`).join('') + (t.expenses || []).filter((l) => l.value).map((l) => `<tr><td>${esc(l.name)}</td><td class="bad">−${dec(l.value, 2)}</td></tr>`).join('') + `<tr><th>Итого${t.net == null ? ' (прогноз, учёт с первого месяца)' : ' за прошлый месяц'}</th><th>${signed(t.net != null ? t.net : (S.st.hud.goldDelta || 0))}</th></tr></table>`);
-      const queue = ts.queue || [];
-      if (queue.length) body += section('Стройки', '<ul class="list">' + queue.map((p) => `<li><b>${esc(p.nameRu || 'Стройка')}</b> — ${esc(countyName(countyKey(p.county)))} · ${p.monthsDone}/${p.monthsTotal} мес.<br>${buildStatus(p.monthsDone, p.monthsTotal, p.stall)}</li>`).join('') + '</ul>'
-        + (ts.queueSize ? `<p class="note">Одновременно — не больше ${num(ts.queueSize)} строек.</p>` : ''));
-      if (ts.bestInvestment && ts.bestInvestment.allowed) body += section('Лучшее вложение', `<p class="note">${esc(ts.bestInvestment.nameRu)}: ${num(ts.bestInvestment.price)} зол., окупится примерно за ${yearsRu(ts.bestInvestment.paybackYears)}.</p>` + btn('Строить', 'build', { holding: ts.bestInvestmentHolding, line: ts.bestInvestment.line }, 'primary'));
-      body += section('Уговор с вассалами', '<div class="chips">' + [['Balance', 'Равновесие'], ['Treasury', 'Казна'], ['Banners', 'Знамёна']].map(([k, n]) => `<button class="chip${t.contract === k ? ' is-on' : ''}" data-act="tax" data-level="${k}">${n}</button>`).join('') + '</div><p class="note">Казна — больше налога, меньше ополчения; Знамёна — наоборот.</p>');
-    } else if (tab === 'titles') {
-      const q = await S.host.query('realm', {});
-      body += `<dl class="kv">${row('Правитель', link(q.ruler, 'character', S.st.player))}${row('Графств', num(q.counties) + ' <small>(в уделе ' + num(q.domain) + ')</small>')}</dl>`;
-      if (q.vassals && q.vassals.length) body += section('Вассалы', '<ul class="list">' + q.vassals.map((v) => `<li>${link(v.name, 'character', v.id)} <small>${esc(v.title)} · графств ${v.counties}</small>${v.op != null ? '<br>' + opHtml(v) : ''}</li>`).join('') + '</ul>');
-      if (q.grants && q.grants.length) body += section('Пожаловать графство', '<p class="note">Пожалованное графство уходит вассалу: удел меньше, ропот тише, на карте — его оттенок.</p>' + q.grants.slice(0, 6).map((g) => `<details class="why"><summary>${esc(g.titleName)}${g.capital ? ' — столица' : ''}</summary>${g.capital ? '<p class="note bad">Это ваша столица: после пожалования строить в ней будет нельзя, двор переедет.</p>' : ''}${g.to.slice(0, 4).map((r) => btn('Пожаловать: ' + r.name + ', ' + r.age, 'grant', { title: g.title, to: r.id }, '', (r.landed ? 'уже с землёй' : 'безземельный') + ' · хозяйство ' + r.stewardship + (r.op != null ? ' · к вам ' + signed(r.op) + ' ' + (r.opZoneRu || '').toLowerCase() : ''))).join('')}</details>`).join(''));
-    } else if (tab === 'council') {
-      const c = await S.host.query('council', {});
-      const pre = (cur && cur.prefill) || {};
-      body += '<p class="note">Витан — совет знати и епископов при короле. В нём пять мест: член витана с задачей сам работает каждый месяц.</p>';
-      for (const [seat, ru, tasks] of SEATS) {
-        const sv = (c.seats || []).find((x) => cap(x.seat) === seat) || {};
-        const cands = (c.candidates || []).filter((x) => !x.seat || x.seat === seat);
-        const skillKey = { Treasurer: 'stewardship', Marshal: 'martial', Envoy: 'diplomacy', Spymaster: 'intrigue', Chaplain: 'learning' }[seat];
-        cands.sort((a, b) => b[skillKey] - a[skillKey]);
-        body += `<div class="seat"><div class="seat__head"><b>${ru}</b><small>${sv.memberRu ? esc(sv.memberRu) + ' · умение ' + num(sv.skill) : 'место пусто'}</small></div>${sv.member && c.opinions && c.opinions[sv.member] && c.opinions[sv.member].op != null ? `<p class="seat__op">${opHtml(c.opinions[sv.member])}</p>` : ''}
-          <p class="note">${esc(sv.taskRu || '')}${sv.effectRu && sv.effectRu !== sv.taskRu ? ' — ' + esc(sv.effectRu) : ''}</p>
-          <select id="seat-${seat}">${cands.slice(0, 12).map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)} · ${yrs(x.age)} · умение ${x[skillKey]}</option>`).join('')}</select>
-          ${btn('Назначить', 'appoint', { seat })}`;
-        if (tasks.length && sv.member && sv.member !== '0') {
-          const curTask = pre.seat === seat ? pre.task : cap(sv.task);
-          body += `<select id="task-${seat}">${tasks.map(([t, n]) => `<option value="${t}"${t === curTask ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
-          if (tasks.some((t) => t[2])) body += `<select id="tcty-${seat}">${(c.domain || []).map((d) => `<option value="${esc(d.id)}">${esc(d.name)} · Обжитость ${d.dev}</option>`).join('')}</select>`;
-          body += btn('Поручить', 'task', { seat }, pre.seat === seat ? 'primary' : '');
-        }
-        body += '</div>';
-      }
-    } else {
-      const d = await S.host.query('ifidie', {});
-      body += `<dl class="kv">${row('Закон наследования', esc(d.lawRu))}${row('Наследник', d.heir && d.heir !== '0' ? link(d.heirName + ', ' + d.heirAge, 'character', d.heir) : '<span class="bad">нет</span>')}${row('Путь', esc(d.routeRu || ''))}</dl>`;
-      body += btn('Если я умру…', 'open', { sheet: 'ifidie', target: '' }, 'gilded');
-    }
-    return { title: 'Держава', sub: S.st.hud.realmName, tabs, tab, body, noRefresh: tab === 'council' };
-  },
+  // ── S6 Держава: Казна · Владения · Вассалы · Стройки (js/menus/realm.js) ──
+  async realm(target, tab, cur) { return realmSheet(target, tab, cur); },
 
   async treasury() { return SHEETS.realm('treasury'); },
 
   // ── Войско (пояс): все наши войска, сбор знамён, войны ──
   async armies() {
     const t = await S.host.query('treasury', {});
+    const limit = await domainLimitRu(t);
     const plan = await S.host.query('muster_plan', {}).catch(() => null);
     S.musterPlan = plan;
     const mine = S.st.map.armies.filter((a) => a.rel === 'mine');
     // «Эксетер — 0 из 583, все подойдут через 7 дн.»: подошедшие из созванных (бьются только они) и срок последней карты
     let body = mine.length ? '<ul class="list">' + mine.map((a) => `<li>${link(countyName(a.loc) + ' — ' + (a.menText || num(a.men)), 'army', a.id)} <small>${esc(a.stateText)}${a.readyIn ? ', все подойдут через ' + a.readyIn + ' дн.' : ''}</small></li>`).join('') + '</ul>' : `<p class="note">Войско распущено по домам: знамёна созывают по ширам${plan && plan.ok ? ' за ' + musterDaysRu(plan) : ''}.</p>`;
-    body += `<dl class="kv">${row('Полная сила', num(t.fullStrength))}${row('Дружина', num(t.menAtArms))}${t.domainLimit != null ? row('Уделов', t.domainCounties + ' из ' + t.domainLimit) : ''}</dl>`;
+    body += `<dl class="kv">${row('Полная сила', num(t.fullStrength))}${row('Дружина', num(t.menAtArms))}${limit ? row('Удел', limit) : ''}</dl>`;
     body += btn('Созвать знамёна', 'raise', {}, 'primary', t.canRaise ? 'сбор ' + (musterDaysRu(plan) || 'по ширам') + ', содержание войска в поле дорого' : t.raiseReason, !t.canRaise);
     const threats = S.st.threats || [];
     if (threats.length) body += section('Набеги', threats.map((th) => btn(`${th.stageRu}: ${th.raiderName} → ${th.targetName}`, 'raid', { army: th.army }, 'primary', num(th.men) + ' воинов')).join(''));
@@ -335,8 +297,35 @@ export const SHEETS = {
     return { title: q.name + (q.player ? ' (вы)' : ''), sub: (q.title || '') + (q.alive ? ' · ' + yrs(q.age) : ''), face: portrait(q, 72, q.alive ? 'calm' : 'grief'), body };
   },
 
-  async court() {
-    return SHEETS.character('');
+  // ── Двор: «Витан» и ниже «Законы» (20 §1.3) ──
+  async court(target, tab, cur) {
+    tab = tab || target;
+    if (tab !== 'witan') return SHEETS.character('');
+    let body = '';
+    const c = await S.host.query('council', {});
+    const pre = (cur && cur.prefill) || {};
+    body += '<p class="note">Витан — совет знати и епископов при короле. В нём пять мест: член витана с задачей сам работает каждый месяц.</p>';
+    for (const [seat, ru, tasks] of SEATS) {
+      const sv = (c.seats || []).find((x) => cap(x.seat) === seat) || {};
+      const cands = (c.candidates || []).filter((x) => !x.seat || x.seat === seat);
+      const skillKey = { Treasurer: 'stewardship', Marshal: 'martial', Envoy: 'diplomacy', Spymaster: 'intrigue', Chaplain: 'learning' }[seat];
+      cands.sort((a, b) => b[skillKey] - a[skillKey]);
+      body += `<div class="seat"><div class="seat__head"><b>${ru}</b><small>${sv.memberRu ? esc(sv.memberRu) + ' · умение ' + num(sv.skill) : 'место пусто'}</small></div>${sv.member && c.opinions && c.opinions[sv.member] && c.opinions[sv.member].op != null ? `<p class="seat__op">${opHtml(c.opinions[sv.member])}</p>` : ''}
+        <p class="note">${esc(sv.taskRu || '')}${sv.effectRu && sv.effectRu !== sv.taskRu ? ' — ' + esc(sv.effectRu) : ''}</p>
+        <select id="seat-${seat}">${cands.slice(0, 12).map((x) => `<option value="${esc(x.id)}"${x.id === sv.member ? ' selected' : ''}>${esc(x.name)} · ${yrs(x.age)} · умение ${x[skillKey]}</option>`).join('')}</select>
+        ${btn('Назначить', 'appoint', { seat })}`;
+      if (tasks.length && sv.member && sv.member !== '0') {
+        const curTask = pre.seat === seat ? pre.task : cap(sv.task);
+        body += `<select id="task-${seat}">${tasks.map(([t, n]) => `<option value="${t}"${t === curTask ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+        if (tasks.some((t) => t[2])) body += `<select id="tcty-${seat}">${(c.domain || []).map((d) => `<option value="${esc(d.id)}">${esc(d.name)} · Обжитость ${d.dev}</option>`).join('')}</select>`;
+        body += btn('Поручить', 'task', { seat }, pre.seat === seat ? 'primary' : '');
+      }
+      body += '</div>';
+    }
+    const d = await S.host.query('ifidie', {});
+    body += section('Законы', `<dl class="kv">${row('Закон наследования', esc(d.lawRu))}${row('Наследник', d.heir && d.heir !== '0' ? link(d.heirName + ', ' + d.heirAge, 'character', d.heir) : '<span class="bad">нет</span>')}${row('Путь', esc(d.routeRu || ''))}</dl>` + btn('Если я умру…', 'open', { sheet: 'ifidie', target: '' }, 'gilded')).replace('<section class="sec"', '<section class="sec" data-sec="laws"');
+    const after = (el) => { const l = cur && cur.prefill && cur.prefill.sect === 'laws' && el.querySelector('[data-sec=laws]'); if (l) l.scrollIntoView({ block: 'start' }); };
+    return { title: 'Витан', sub: S.st.hud.realmName, tab, body, noRefresh: true, after };
   },
 
   // ── S15 Сваха ──
@@ -417,6 +406,7 @@ export const SHEETS = {
     let body = section('Как играть', btn('Как играть — показать за минуту', 'tutorial', {}, 'primary', 'кто вы, что делать, где что на экране'));
     // «Сохранения» — первым в «Ещё»: три слота и автосохранение (js/saves.js)
     body += section('Сохранения', btn('Сохранения…', 'saves', {}, 'primary', 'три слота: сохранить сюда, загрузить, стереть; там же автосохранение'));
+    body += indexSection();
     body += section('Когда останавливать время', '<table class="tbl tbl--set">' + `<tr><td><b>После окна автопаузы время</b><br><small class="muted">если часы шли, когда пришла весть</small></td><td>${resumeBtn}</td></tr>` + AUTO_KINDS.filter(([, k]) => k).map(([, k, n, locked]) => `<tr><td>${esc(n)}</td><td>${seg(k, locked)}</td></tr>`).join('') + '</table><p class="note">Весть, которая ждёт решения, и смерть правителя всегда останавливают время: без вашего решения оно не идёт.</p>');
     body += section('Партия', `<p class="note">Уэссекс, 867 · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Игра сама сохраняется: на каждой паузе, после каждого приказа и раз в полминуты, пока идёт время.</p>`
       + btn('Новая игра', 'new-game', {}, 'danger')
@@ -425,7 +415,7 @@ export const SHEETS = {
     body += section('Скорость', '<p class="note">Тап по часам — скорость +1, долгое нажатие — выбор из пяти: 1 — две секунды на день, 3 — месяц за 18 секунд, 5 — двадцать дней в секунду. Дни не пропускаются: если устройство не успевает, время идёт медленнее.</p>');
     // без перерисовки по часам: ползунок громкости иначе пересоздаётся каждые 1,2 с и обрывает перетаскивание;
     // переключатели и прослушивания перерисовывают лист сами, строку «Звучит…» музыка обновляет на месте
-    return { title: 'Ещё', sub: 'настройки и автопаузы', body, noRefresh: true };
+    return { title: 'Ещё', sub: 'все меню и настройки', body, noRefresh: true };
   },
 };
 
@@ -446,7 +436,7 @@ function holdingBlock(h, mine, full) {
 
 // ── Окна ─────────────────────────────────────────────────────────────────────
 const H = mk.h;
-function win(kicker, title, parts, tone) {
+export function win(kicker, title, parts, tone) {
   const el = H('article', { class: 'win mk-vellum' + (tone ? ' win--' + tone : '') });
   el.innerHTML = (parts.plate ? '' : '') + `<div class="win__kicker">${esc(kicker || '')}</div><h2 class="win__title">${esc(title || '')}</h2>`;
   if (parts.plate) el.prepend(mk.plate(parts.plate.id, { alt: parts.plate.alt || title, settle: false }));
@@ -456,9 +446,10 @@ function win(kicker, title, parts, tone) {
   if (parts.actions) el.insertAdjacentHTML('beforeend', `<div class="win__actions">${parts.actions}</div>`);
   return el;
 }
-const close = (label = 'Дальше', primary = true, auto = true) => btn(label, 'win-close', auto ? { auto: 1 } : {}, primary ? 'primary' : '');
+export const close = (label = 'Дальше', primary = true, auto = true) => btn(label, 'win-close', auto ? { auto: 1 } : {}, primary ? 'primary' : '');
 
 export const WINDOWS = {
+  ...REALM_WINDOWS,
   async generic(e) {
     const tone = e.kind === 'death' || e.kind === 'supply_red' || e.kind === 'occupied' ? 'bad' : e.won ? 'good' : '';
     let actions = close();
