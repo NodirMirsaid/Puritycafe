@@ -94,6 +94,7 @@
 
 /* Итог приказа виден и поверх листов ролевого слоя (#toasts лежит рядом с #game, а не внутри) */
 .toasts { position: fixed; }
+body.has-overlay.toasts-top.toasts-top #toasts { top: calc(8px + env(safe-area-inset-top)); bottom: auto; flex-direction: column; }
 body:has(#rp-root.is-open) .toasts { z-index: 80; top: calc(8px + env(safe-area-inset-top)); bottom: auto; }
 .seat__plot { display: flex; align-items: center; gap: 4px; font-weight: 700; }
 .seat__eff { margin: 6px 0; }

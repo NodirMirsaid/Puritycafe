@@ -633,7 +633,7 @@ namespace MK.Play
                         string place = CountyName(a.Location);
                         int men = a.Men;
                         ulong pid = id.Packed;
-                        Emit(step, "mustered", o => o.Prop("title", "Войско собрано").Prop("text", "В " + place + " стоит готовое войско: " + Ru.Men(men) + ". Тап по знамени — приказы.").Prop("army", H(pid)));
+                        Emit(step, "mustered", o => o.Prop("title", "Войско собрано").Prop("text", place + ", " + Ru.Men(men) + ". Тап по знамени — приказы.").Prop("army", H(pid)));
                     }
 
                     if (a.State != ArmyState.Mustering)

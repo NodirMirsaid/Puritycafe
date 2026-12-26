@@ -523,6 +523,13 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
   // не больше двух; итог приказа и подсказку «Пустить время» вытесняют последними
   while (box.children.length > 2) ([...box.children].reverse().find((t) => !t.dataset.keep) || box.lastChild).remove();
   setTimeout(() => el.remove(), opt.ms || 4200);
+  placeToasts();
+}
+
+// Весть не ложится на кнопки: если над листом или окном есть место, она стоит у верхнего края
+function placeToasts() {
+  const top = $('#window').hidden ? $('#sheet') : $('#window').firstElementChild;
+  document.body.classList.toggle('toasts-top', !!top && !top.hidden && top.getBoundingClientRect().top >= 84);
 }
 
 function fatal(e) {
@@ -800,7 +807,7 @@ function exitOrder() {
 }
 
 // «Метка» тестировщика и прочее, что живёт поверх карты, знают, открыт ли лист, окно или ролевая страница
-function syncOverlay() { document.body.classList.toggle('has-overlay', !!(S.sheet || S.winOpen || S.rpOpen)); }
+function syncOverlay() { document.body.classList.toggle('has-overlay', !!(S.sheet || S.winOpen || S.rpOpen)); requestAnimationFrame(placeToasts); }
 
 function showHint(text) { const h = $('#hint'); h.textContent = text || ''; h.hidden = !text; }
 
