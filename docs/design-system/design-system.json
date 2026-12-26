@@ -1,0 +1,290 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-17T04:39:09Z"
+ },
+ "title": "Medieval Kingdoms",
+ "namespace": "MedievalKingdoms",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Icons",
+  "Emblems"
+ ],
+ "assetGroups": {
+  "Icons": {
+   "name": "Icons",
+   "tile": "s",
+   "order": [
+    "gold.svg",
+    "prestige.svg",
+    "piety.svg",
+    "renown.svg",
+    "seal.svg",
+    "hourglass.svg",
+    "candle-discord.svg",
+    "war.svg",
+    "target-county.svg",
+    "target-army.svg",
+    "target-character.svg",
+    "menu.svg",
+    "close.svg",
+    "back.svg",
+    "collapse.svg",
+    "pause.svg",
+    "play.svg",
+    "skip.svg",
+    "info.svg",
+    "warning.svg",
+    "up.svg",
+    "down.svg",
+    "check.svg",
+    "cross.svg",
+    "lock.svg",
+    "quill.svg",
+    "map.svg"
+   ],
+   "files": {
+    "gold.svg": {
+     "name": "gold.svg",
+     "blob": "2256bc82f050e5fe8bf196f92d0e92b6",
+     "size": 353,
+     "type": "image/svg+xml"
+    },
+    "prestige.svg": {
+     "name": "prestige.svg",
+     "blob": "19df912d5a7886558322fab69a9f441a",
+     "size": 309,
+     "type": "image/svg+xml"
+    },
+    "piety.svg": {
+     "name": "piety.svg",
+     "blob": "3deea4ba0fc8c97a00fb6ca74a6747ed",
+     "size": 243,
+     "type": "image/svg+xml"
+    },
+    "renown.svg": {
+     "name": "renown.svg",
+     "blob": "b5ea042a22ac2cfa04bb36e46ca542ce",
+     "size": 2946,
+     "type": "image/svg+xml"
+    },
+    "seal.svg": {
+     "name": "seal.svg",
+     "blob": "1c800c38f98527728f961129af3fcb1b",
+     "size": 1052,
+     "type": "image/svg+xml"
+    },
+    "hourglass.svg": {
+     "name": "hourglass.svg",
+     "blob": "4e56e310f8da4594268bfdf953c8d6cc",
+     "size": 227,
+     "type": "image/svg+xml"
+    },
+    "candle-discord.svg": {
+     "name": "candle-discord.svg",
+     "blob": "d35db7782e0e9a501cb2038e86d692b6",
+     "size": 300,
+     "type": "image/svg+xml"
+    },
+    "war.svg": {
+     "name": "war.svg",
+     "blob": "db05ac2d905fdab0576db434374cb6d3",
+     "size": 574,
+     "type": "image/svg+xml"
+    },
+    "target-county.svg": {
+     "name": "target-county.svg",
+     "blob": "96ae27a03e3cc72e3fd1a46f995ae908",
+     "size": 189,
+     "type": "image/svg+xml"
+    },
+    "target-army.svg": {
+     "name": "target-army.svg",
+     "blob": "c68f1ce6e1904afb118de79f3475d56b",
+     "size": 168,
+     "type": "image/svg+xml"
+    },
+    "target-character.svg": {
+     "name": "target-character.svg",
+     "blob": "8b321d79e9a472244403f7cc403111f6",
+     "size": 180,
+     "type": "image/svg+xml"
+    },
+    "menu.svg": {
+     "name": "menu.svg",
+     "blob": "85e009e54a9c800e656cd66b8538bab3",
+     "size": 149,
+     "type": "image/svg+xml"
+    },
+    "close.svg": {
+     "name": "close.svg",
+     "blob": "ad1315349b4b377501564eb9c3798a3c",
+     "size": 196,
+     "type": "image/svg+xml"
+    },
+    "back.svg": {
+     "name": "back.svg",
+     "blob": "f8fc37480f926b4c969035d3a39bad7f",
+     "size": 138,
+     "type": "image/svg+xml"
+    },
+    "collapse.svg": {
+     "name": "collapse.svg",
+     "blob": "177065fdb29c1d0bab4c78cc0619e1af",
+     "size": 136,
+     "type": "image/svg+xml"
+    },
+    "pause.svg": {
+     "name": "pause.svg",
+     "blob": "5dbd22d347835df749ee2550daf24adc",
+     "size": 134,
+     "type": "image/svg+xml"
+    },
+    "play.svg": {
+     "name": "play.svg",
+     "blob": "34f0498618fe4bbf1892cbc0781423bf",
+     "size": 121,
+     "type": "image/svg+xml"
+    },
+    "skip.svg": {
+     "name": "skip.svg",
+     "blob": "dfdf7f1d59676c70f3a54607cd46d377",
+     "size": 147,
+     "type": "image/svg+xml"
+    },
+    "info.svg": {
+     "name": "info.svg",
+     "blob": "e3bddd1a47525a790bda77a2df71882f",
+     "size": 234,
+     "type": "image/svg+xml"
+    },
+    "warning.svg": {
+     "name": "warning.svg",
+     "blob": "6e3c7187e3ead3d6da78d0b979b6446a",
+     "size": 209,
+     "type": "image/svg+xml"
+    },
+    "up.svg": {
+     "name": "up.svg",
+     "blob": "c915f3739918a95fbd60aef32008a788",
+     "size": 113,
+     "type": "image/svg+xml"
+    },
+    "down.svg": {
+     "name": "down.svg",
+     "blob": "901f84cf05eac387afc280a78f524150",
+     "size": 113,
+     "type": "image/svg+xml"
+    },
+    "check.svg": {
+     "name": "check.svg",
+     "blob": "7adeb60e3574f5cdf41d92516c351255",
+     "size": 149,
+     "type": "image/svg+xml"
+    },
+    "cross.svg": {
+     "name": "cross.svg",
+     "blob": "5128473798aefd8658d15916b8a1d0da",
+     "size": 161,
+     "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "9453ade6e4ea749cae48b5dc31b4030f",
+     "size": 246,
+     "type": "image/svg+xml"
+    },
+    "quill.svg": {
+     "name": "quill.svg",
+     "blob": "7e0abd7db984a2bb022d116d31c4c663",
+     "size": 224,
+     "type": "image/svg+xml"
+    },
+    "map.svg": {
+     "name": "map.svg",
+     "blob": "e0563c8553b481c17710121ca77be2ca",
+     "size": 201,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Emblems": {
+   "name": "Emblems",
+   "tile": "m",
+   "order": [
+    "emblem-tiding.svg",
+    "emblem-deed.svg",
+    "emblem-plot.svg",
+    "emblem-council.svg",
+    "emblem-martial.svg",
+    "emblem-people.svg",
+    "emblem-legacy.svg",
+    "emblem-omen.svg"
+   ],
+   "files": {
+    "emblem-tiding.svg": {
+     "name": "emblem-tiding.svg",
+     "blob": "25c1da038ee761c199402bab2664007a",
+     "size": 955,
+     "type": "image/svg+xml"
+    },
+    "emblem-deed.svg": {
+     "name": "emblem-deed.svg",
+     "blob": "df66757357d122fb0b7edc237275e256",
+     "size": 1497,
+     "type": "image/svg+xml"
+    },
+    "emblem-plot.svg": {
+     "name": "emblem-plot.svg",
+     "blob": "a5c48b15b505c15f4dec0357d433bba1",
+     "size": 390,
+     "type": "image/svg+xml"
+    },
+    "emblem-council.svg": {
+     "name": "emblem-council.svg",
+     "blob": "1a4020db117ba977b5033f1a1ca023c7",
+     "size": 328,
+     "type": "image/svg+xml"
+    },
+    "emblem-martial.svg": {
+     "name": "emblem-martial.svg",
+     "blob": "0c6ff1b6bbda3816df2dd1c62b64cc3d",
+     "size": 302,
+     "type": "image/svg+xml"
+    },
+    "emblem-people.svg": {
+     "name": "emblem-people.svg",
+     "blob": "4a0893673206e4efd35cb0753a284745",
+     "size": 413,
+     "type": "image/svg+xml"
+    },
+    "emblem-legacy.svg": {
+     "name": "emblem-legacy.svg",
+     "blob": "77e879c2cccce5980c37a217873b050f",
+     "size": 256,
+     "type": "image/svg+xml"
+    },
+    "emblem-omen.svg": {
+     "name": "emblem-omen.svg",
+     "blob": "a22b8ffa50470d60f43da4e3a365d2ed",
+     "size": 389,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-17T04:39:09Z",
+  "via": "Claude Code",
+  "note": "Первая версия: токены 06/09, 27 компонентов, иконки и эмблемы, шрифты OFL"
+ }
+}

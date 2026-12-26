@@ -1,0 +1,35 @@
+# Названия эпохи — из 12 §5.2.1 (строки 1–2). Координаты центров заполняет GIS (12 §3), здесь не указаны.
+- id: cty.winchester
+  names:
+    - { lang: ang, text: "Wintanceaster", src: src.asc, reliability: A }
+    - { lang: ang, text: "Hamtunscir", reliability: A }
+    - { lang: ru, text: "Винчестер", modern: true }
+  ru_period: { ang: "Винтанчестер" }
+  center: { place: plc.winchester }
+  claims:
+    - field: names
+      value: "Wintanceaster"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "[проверить]" }
+    - field: center
+      value: plc.winchester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }
+
+- id: cty.wilton
+  names:
+    - { lang: ang, text: "Wiltun", reliability: A }
+    - { lang: ang, text: "Wiltunscir", reliability: A }
+    - { lang: ru, text: "Уилтон", modern: true }
+  ru_period: { ang: "Уилтун" }
+  claims:
+    - field: names
+      value: "Wiltun"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Битва при Уилтоне 871 г. (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }

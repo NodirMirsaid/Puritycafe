@@ -1,0 +1,157 @@
+/* Лист «Двор» (20 §1.3, §5, §6): полоса вкладок, строки государей, замыслы и мастер замысла. Значения — из tokens.css. */
+
+/* ── Полоса вкладок: одна в листе «Двор» и на листе своего правителя ── */
+.court-tabs { flex: none; display: flex; gap: 0; overflow: hidden; border-bottom: 1px solid rgba(138, 98, 32, .45); }
+.rp-s9 > .court-tabs { position: relative; z-index: 2; margin: 0 14px; background: none; }
+.court-tab { position: relative; flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 46px; padding: 8px 3px; white-space: nowrap; }
+.court-tab .mk-i { width: 15px; height: 15px; opacity: .8; }
+.court-tab.is-on { font-weight: 700; }
+.court-tab .mbadge { right: 0; }
+.court-tab .mbadge--dot { right: 4px; }
+
+/* ── Общее ── */
+.cline { color: var(--ink); }
+.cgloss { font-style: italic; margin: 2px 0; }
+.sheet[data-kind="court"] select { width: 100%; }
+
+.cface--war { color: var(--rubric); background: none; }
+
+/* ── Строка-карточка: вся площадь — касание ── */
+.crow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; margin: 0 0 6px; padding: 8px 8px 8px 10px; border: 0; border-radius: 3px; text-align: left; cursor: pointer; color: var(--ink);
+  background: rgba(255, 252, 240, .55); box-shadow: inset 0 0 0 1px rgba(138, 98, 32, .38); font: 400 13px/17px var(--font-ui); }
+.crow:active { background: rgba(255, 252, 240, .95); }
+.crow:focus-visible { outline: 2px solid var(--focus-ring-sheet); outline-offset: 1px; }
+.crow__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.crow__t > b { font: 700 16px/20px var(--font-narrative); }
+.crow__t > b small { font: 400 12.5px/16px var(--font-ui); color: var(--ink-muted); }
+.crow__t > small { font: 400 12.5px/16px var(--font-ui); color: var(--ink-muted); }
+.crow__title { font-style: italic !important; }
+.crow__op { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; font: 400 12.5px/17px var(--font-ui); }
+.crow__op small { font-size: 12.5px; color: var(--ink-muted); }
+.crow__ask { display: inline-flex; align-items: center; gap: 3px; }
+.crow .good { color: var(--positive-ink); } .crow .bad { color: var(--bad); }
+.crow__go { flex: none; font: 400 22px/1 var(--font-display); color: var(--pigment-gold-shadow); }
+.crow--ally { box-shadow: inset 3px 0 0 var(--pigment-verdigris), inset 0 0 0 1px rgba(138, 98, 32, .38); }
+.crow--foe, .crow--war { box-shadow: inset 3px 0 0 var(--rubric), inset 0 0 0 1px rgba(138, 98, 32, .38); }
+.crow.is-off { opacity: .7; cursor: default; }
+.cother { padding: 8px 10px; margin-bottom: 6px; border-radius: 3px; background: rgba(110, 90, 68, .1); box-shadow: inset 0 0 0 1px rgba(110, 90, 68, .4); }
+.cother p { display: flex; gap: 8px; margin: 0; font: 400 14px/19px var(--font-narrative); }
+.cother p .mk-i { flex: none; margin-top: 2px; color: #6E5A44; }
+.cother small { display: block; font: 400 12.5px/16px var(--font-ui); color: var(--ink-muted); }
+
+/* ── «Держава и договоры» на листе чужого правителя ── */
+.ctreaty__l { list-style: none; margin: 0 0 6px; padding: 0; font: 400 14px/20px var(--font-narrative); }
+.ctreaty__l .good { color: var(--positive-ink); } .ctreaty__l .bad { color: var(--bad); }
+.ctreaty .mk-btn { height: auto; min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
+.ctreaty .btn__label { display: flex; flex-direction: column; align-items: center; }
+.ctreaty .mk-btn__reason { margin-top: 1px; }
+.ctreaty .mk-btn:not([disabled]) .mk-btn__reason { color: inherit; opacity: .8; }
+.ctreaty .cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.ctreaty .cgrid .mk-btn { min-width: 0; padding-left: 6px; padding-right: 6px; }
+
+/* ── S30 Замыслы ── */
+.cspy { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.cspy__t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cspy__t b { font: 700 15px/19px var(--font-narrative); }
+.cspy__t small { font: 400 12.5px/17px var(--font-ui); color: var(--ink-muted); }
+.cslots { text-align: center; }
+.cschemes .rp-sec { margin-top: 16px; }
+.cschemes .rp-sec.is-due { padding: 8px 8px 1px; border-radius: 4px; background: rgba(163, 40, 29, .07); box-shadow: inset 0 0 0 1px rgba(163, 40, 29, .4); }
+.cschemes .rp-suspect__btn, .rp-schemes .rp-suspect__btn { --_h: 44px; }
+.rp-scheme__drop { min-height: 44px; }
+.rp-courtplots { list-style: none; margin: 0; padding: 0; }
+.rp-courtplots li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 8px 0; border-bottom: 1px dotted rgba(138, 98, 32, .4); font: 400 13px/18px var(--font-ui); }
+.rp-courtplots li b { font: 700 15px/19px var(--font-narrative); }
+.rp-courtplots .rp-quill { flex-basis: 100%; }
+.rp-hookbox h4 { margin: 8px 0 2px; font: 600 12px/16px var(--font-ui); color: var(--ink-muted); }
+.rp-hookrow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-bottom: 1px dotted rgba(138, 98, 32, .4); }
+.rp-hookrow small { display: flex; align-items: center; gap: 4px; }
+.rp-hookbox.is-over .rp-hookrow { padding-left: 8px; box-shadow: inset 3px 0 0 var(--rubric); }
+.cpurposes { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.cpurposes .mk-btn { height: auto; min-height: 52px; padding-top: 6px; padding-bottom: 6px; }
+.cpurposes .btn__label { display: flex; flex-direction: column; align-items: center; }
+.cpurposes small { font: 400 12px/16px var(--font-ui); }
+
+/* ── Мастер замысла ── */
+.rp-pick { max-height: 90% !important; }
+.rp-pick .rp-acthead { flex: none; }
+.rp-pick__about { font: 400 14px/19px var(--font-narrative); }
+.rp-pick__kind.is-hostile { box-shadow: inset 3px 0 0 var(--pigment-murex), inset 0 0 0 1px rgba(74, 26, 62, .4); }
+.rp-pick .mk-btn__reason { color: var(--rubric); font-size: 12.5px; line-height: 16px; }
+.rp-pick__sort { margin: 4px 0 8px !important; }
+.rp-pick__sort .rp-seg__b { min-height: 44px; }
+.rp-pick__nums { display: flex; flex-wrap: wrap; gap: 0 12px; font: 400 13px/18px var(--font-ui); color: var(--ink-muted); }
+.rp-pick__nums b { color: var(--ink); }
+.rp-pick__nums .is-risk b { color: var(--rubric); }
+.rp-pick__list { margin-top: 8px; }
+.rp-pick__conf { display: flex; flex-direction: column; }
+.rp-pick__three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 4px 0 6px; text-align: center; }
+.rp-pick__three > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 4px; border-radius: 3px; background: rgba(138, 98, 32, .1); }
+.rp-pick__three b { font: 700 18px/22px var(--font-display); }
+.rp-pick__three small { font: 400 11.5px/15px var(--font-ui); color: var(--ink-muted); }
+.rp-pick__three .is-risk b { color: var(--rubric); }
+.rp-pick__no { font-size: 13px !important; }
+
+/* Итог приказа виден и поверх листов ролевого слоя (#toasts лежит рядом с #game, а не внутри) */
+.toasts { position: fixed; }
+body.has-overlay.toasts-top.toasts-top #toasts { top: calc(8px + env(safe-area-inset-top)); bottom: auto; flex-direction: column; }
+body:has(#rp-root.is-open) .toasts { z-index: 80; top: calc(8px + env(safe-area-inset-top)); bottom: auto; }
+.seat__plot { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.seat__eff { margin: 6px 0; }
+.seat__eff:empty { display: none; }
+
+/* Варианты развилки: слово и последствие — по левому краю */
+.cschemes .rp-scheme__choices .btn__label { align-items: flex-start; text-align: left; }
+.rp-head__close { width: 44px; height: 44px; }
+.cschemes .rp-note .rp-link { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; font-style: normal; }
+.cschemes .rp-note { flex-wrap: wrap; align-items: center; }
+
+/* Ноль в книжных цифрах похож на букву «о»: где число решает — ровные цифры */
+.rp-conf__out, .rp-conf__reasons, .ctreaty__l, .win__text { font-variant-numeric: lining-nums; }
+.ctreaty .note .lnk { display: flex; align-items: center; min-height: 44px; }
+
+/* ── Витан: место — карточкой человека; «Назначить» — когда выбран другой ── */
+.seat__who { margin-top: 6px; }
+.seat__do[hidden] { display: none; }
+.rp-pick__role { font-style: italic; }
+.rp-pick__more { margin: 2px 0 8px !important; }
+.rp-conf .rp-seg__b { min-height: 48px; flex-wrap: wrap; align-content: center; }
+.rp-conf .rp-seg__b:disabled { opacity: 1; background: rgba(74, 50, 33, .1); color: var(--ink-muted); cursor: default; }
+.rp-conf .rp-seg__b .mk-btn__reason { flex-basis: 100%; font-size: 11px; line-height: 13px; text-align: center; }
+.rp-conf__short { margin-top: 6px; margin-bottom: 0; padding: 0 18px; }
+
+/* ── Задачи витана: строки выбора вместо выпадающих списков. Нынешняя — с «✓» и словом, а не одним цветом ── */
+.seat { padding: 12px 0; }
+.seat__head > b { font: 700 17px/22px var(--font-display); }
+.seat__idle { display: inline-flex; align-items: center; gap: 4px; color: var(--rubric); font: 600 12.5px/17px var(--font-ui); }
+.ctasks { border-radius: 4px; background: rgba(255, 252, 240, .4); box-shadow: inset 0 0 0 1px rgba(138, 98, 32, .38); overflow: hidden; }
+.ctask + .ctask { border-top: 1px solid rgba(138, 98, 32, .28); }
+.ctask__b { display: flex; width: 100%; min-height: 48px; align-items: flex-start; gap: 10px; padding: 8px 10px; border: 0; background: none; text-align: left; color: var(--ink); font: 400 13px/17px var(--font-ui); }
+button.ctask__b { cursor: pointer; }
+button.ctask__b:active { background: rgba(201, 154, 59, .18); }
+.ctask__m { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--pigment-gold-shadow); font: 700 13px/20px var(--font-ui); text-align: center; }
+.ctask.is-on .ctask__m { background: var(--positive-ink); color: var(--on-primary); box-shadow: none; }
+.ctask__t { flex: 1; min-width: 0; }
+.ctask__t b { font: 600 14.5px/20px var(--font-ui); }
+.ctask__t em { font: 600 12px/17px var(--font-ui); color: var(--positive-ink); }
+.ctask__e { display: block; color: var(--ink-muted); font-variant-numeric: lining-nums tabular-nums; }
+.ctask__e.bad { color: var(--bad); }
+.ctask__go { flex: none; align-self: center; font: 400 15px/20px var(--font-ui); color: var(--pigment-gold-shadow); }
+.ctask.is-open .ctask__go { transform: rotate(180deg); }
+.ctask.is-on, .ctask.is-open { background: rgba(201, 154, 59, .13); }
+.ctask__more { padding: 0 10px 10px 40px; }
+.ctask__more[hidden] { display: none; }
+.ctask__lands { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ctask__lands .chip { display: inline-flex; flex-direction: column; align-items: center; min-height: 44px; padding: 4px 10px; color: var(--ink); }
+.ctask__lands .chip small { font: 400 11.5px/14px var(--font-ui); opacity: .85; }
+.ctask__lands .chip.is-on { color: var(--on-primary); }
+.sheet .ctask__more .mk-btn { margin-top: 0; }
+.sheet .seat__fold > select { width: 100%; margin: 0; }
+.sheet .seat__fold > .seat__do { margin: 6px 0; }
+.cspyfold { margin-top: 10px; }
+.mfold.cspyfold > .ctasks { margin: 10px 12px 12px; }
+.crow--free { box-shadow: inset 3px 0 0 var(--pigment-lapis), inset 0 0 0 1px rgba(138, 98, 32, .38); }
+.cplot { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; }
+.cplot .cface { width: 60px; height: 72px; }
+.cplot b { font: 700 18px/22px var(--font-display); }
+.cplot p { margin: 2px 0 0; font: 400 15px/21px var(--font-narrative); font-variant-numeric: lining-nums; }

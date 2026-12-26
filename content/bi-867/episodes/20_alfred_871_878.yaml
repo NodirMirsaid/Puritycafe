@@ -1,0 +1,863 @@
+# Ролевые эпизоды (rp/history): Альфред, 871–878 — воцарение, годы войска, зима на Этелни, Эдингтон, Аллер и Ведмор.
+# Правила и пометки — см. 10_aethelred_867_871.yaml. Цепочка chn.winter_878 следует за источником шаг за шагом; если
+# симуляция пошла иначе (Киппенхам не взят, король не бежал), следующие шаги не запускаются (09 C.0.5).
+
+- id: ev.p_accession_871
+  kind: historical
+  title_ru: "Корона, которой не просил"
+  text_ru: "Брат похоронен в Уимборне. Витан единодушно отдаёт королевство вам; говорят, вы могли бы получить его с общего согласия ещё при жизни брата, если бы захотели. Вам едва за двадцать. Даны в Рединге, ваши люди изранены, а вы сомневаетесь, сможете ли один, без Божьей помощи, выдержать их натиск. С чем вы примете корону?"
+  trigger:
+    from: "0871-04-01"
+    until: "0871-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: reign_days_at_most, days: 90 }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Принять смиренно и просить Божьей помощи"
+      hint_ru: "Исторический зарок — отстоять королевство"
+      as_history: true
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.devout, mode: in }]
+      tags: [humble, faith.devout]
+      effects:
+        - { kind: vow, vow: historical }
+        - { kind: piety, amount: 20 }
+    - id: b
+      label_ru: "Взять корону как своё право и обещать победу"
+      hint_ru: "Слава сейчас — и счёт за неё потом"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      tags: [pride]
+      effects:
+        - { kind: vow, vow: shield_of_land }
+        - { kind: prestige, amount: 40 }
+    - id: c
+      label_ru: "Поклясться перед витаном беречь долю сыновей брата"
+      hint_ru: "Уговор Свинбеорга произнесён вслух"
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.sly, mode: against }]
+      tags: [truth]
+      effects:
+        - { kind: vow, vow: kin_unity }
+        - { kind: memory, holder: ch.aethelwold_aetheling, subject: player, valence: 1, class: long, reason_ru: "Дядя поклялся беречь нашу долю" }
+  claims:
+    - field: text_ru
+      value: "Альфред принимает королевство с согласия всех; при жизни брата мог бы с общего согласия получить его легко, если бы счёл достойным; считал, что без Божьей помощи один не выдержит натиска язычников"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 42" }
+      note: "Ассер подчёркивает законность и смирение — мотив панегирика"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_wilton_871
+  kind: historical
+  title_ru: "После Уилтона"
+  text_ru: "Через месяц после воцарения вы с малым войском бились с данами у Уилтона. Почти весь день гнали их — и проиграли, когда враг увидел, как мало вас. За этот год было девять битв, не считая стычек. Люди измучены. Даны готовы уйти, если с ними заключат мир."
+  trigger:
+    from: "0871-05-01"
+    until: "0872-03-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: heathen_threat }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Заключить мир с условием, что войско уйдёт"
+      hint_ru: "Передышка ценой гордости"
+      as_history: true
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.bold, mode: against }]
+      tags: [humble, war.avoid]
+      effects:
+        - { kind: prestige, amount: -20 }
+        - { kind: chronicle, text_ru: "После Уилтона король заключил с войском мир, и оно ушло", weight: 2 }
+    - id: b
+      label_ru: "Биться дальше, пока есть люди"
+      hint_ru: "Десятая битва может стать последней"
+      seals: [{ trait: tr.bold, mode: in, weight: big }, { trait: tr.timid, mode: against }]
+      tags: [war.fight]
+      effects:
+        - { kind: prestige, amount: 30 }
+        - { kind: discord, amount: 20 }
+    - id: c
+      label_ru: "Откупиться серебром и не торговаться"
+      hint_ru: "Казна пустеет, люди спят дома"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
+      effects:
+        - { kind: command, command: pay_danegeld }
+        - { kind: discord, amount: -10 }
+  claims:
+    - field: text_ru
+      value: "871: через месяц Альфред с малым войском при Уилтоне; долго гнал данов, но они удержали поле; девять битв за год; мир с условием ухода войска"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 42–43" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_burgred_exile_874
+  kind: historical
+  title_ru: "Шурин в изгнании"
+  text_ru: "Войско из Рептона изгнало Бургреда за море, на двадцать втором году его царствования. Король Мерсии ушёл в Рим, а его королевство даны отдали Кеолвульфу. Ваша сестра Этельсвит — жена изгнанника. Мерсия, родня и щит Уэссекса с севера, теперь в руках чужого ставленника."
+  trigger:
+    from: "0874-01-01"
+    until: "0875-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.ceolwulf_ii }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Послать Бургреду в Рим дары и утешение"
+      hint_ru: "Изгнанник не забудет"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.clement, mode: in }]
+      tags: [give.gift, mercy]
+      effects:
+        - { kind: gold, amount: -30 }
+        - { kind: memory, holder: ch.burgred, subject: player, valence: 2, class: eternal, reason_ru: "Шурин не забыл меня в изгнании" }
+    - id: b
+      label_ru: "Позвать сестру Этельсвит ко двору Уэссекса"
+      hint_ru: "Родная кровь под вашим кровом"
+      seals: [{ trait: tr.sociable, mode: in }]
+      tags: [social]
+      effects:
+        - { kind: thread, with: ch.aethelswith, arc: kin, tension: 20 }
+        - { kind: prestige, amount: 10 }
+    - id: c
+      label_ru: "Принять Кеолвульфа как данность и искать с ним уговора"
+      hint_ru: "Холодный расчёт; сестра поймёт не сразу"
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [deceive]
+      effects:
+        - { kind: opinion, of: ch.ceolwulf_ii, amount: 20, years: 10 }
+        - { kind: memory, holder: ch.aethelswith, subject: player, valence: -1, class: long, reason_ru: "Брат искал дружбы того, кто занял трон моего мужа" }
+  claims:
+    - field: text_ru
+      value: "874: войско из Линдси в Рептон, изгоняет Бургреда за море через 22 года царствования; он уходит в Рим, умирает и погребён в церкви Святой Марии при английской школе; Мерсию отдают Кеолвульфу"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+        - { src: src.asser, locus: "гл. 46" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Судьба Этельсвит в 874–888 гг. не известна — приглашение ко двору только выбор игрока [ИГРА]" }
+
+- id: ev.p_two_kings_coin_875
+  kind: historical
+  title_ru: "Монета на двоих"
+  text_ru: "Кеолвульф держит Мерсию по милости данов: хроника Уэссекса зовёт его неразумным королевским тэном. Но к вам приходят его монетчики: пусть серебро двух королевств будет одного веса и одного вида — с двумя сидящими правителями на обороте. Союз за спиной войска — или сделка с его ставленником?"
+  trigger:
+    from: "0875-01-01"
+    until: "0879-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.ceolwulf_ii }
+  expires_days: 45
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Чеканить общую монету с Кеолвульфом"
+      hint_ru: "Торговля крепнет; Мерсия ближе, чем кажется"
+      as_history: true
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [deceive, duty]
+      effects:
+        - { kind: gold, amount: 40 }
+        - { kind: thread, with: ch.ceolwulf_ii, arc: allies, tension: 20 }
+    - id: b
+      label_ru: "Отказать: с данским ставленником дел нет"
+      hint_ru: "Чистые руки и пустая казна"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.straight, mode: in }]
+      tags: [pride, truth]
+      effects:
+        - { kind: prestige, amount: 15 }
+        - { kind: opinion, of: ch.ceolwulf_ii, amount: -25, years: 10 }
+  claims:
+    - field: text_ru
+      value: "874: даны отдают Мерсию Кеолвульфу, «неразумному королевскому тэну»"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+    - field: text_ru
+      value: "Монеты одного типа («Два императора» — две сидящие фигуры на обороте; «Крест и ромб») с именами Альфреда и Кеолвульфа II — свидетельство согласованной чеканки"
+      reliability: B
+      sources:
+        - { src: src.blackburn_dumville1998, locus: "Blackburn, Keynes [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Инициатива монетчиков Кеолвульфа — сцена [ИГРА]; совместная чеканка — реконструкция класса B" }
+
+- id: ev.p_sea_fight_875
+  kind: historical
+  title_ru: "Семь кораблей"
+  text_ru: "Летом дозор доносит: семь кораблей данов у берега. У вас есть суда и люди, но море — не поле. Король может сам встать на палубу или послать вместо себя ривов и ждать вестей на берегу."
+  trigger:
+    from: "0875-04-01"
+    until: "0875-10-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: coastal_county }
+  expires_days: 20
+  default_option: b
+  options:
+    - id: a
+      label_ru: "Выйти в море самому"
+      hint_ru: "Один корабль взят, шесть бегут — если Бог даст"
+      as_history: true
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.timid, mode: against }]
+      tags: [war.fight]
+      effects:
+        - { kind: prestige, amount: 40 }
+        - { kind: health, amount: -5 }
+        - { kind: chronicle, text_ru: "Король сам вышел в море против семи кораблей", weight: 2 }
+    - id: b
+      label_ru: "Послать корабли под началом ривов"
+      hint_ru: "Король цел; слава — чужая"
+      seals: [{ trait: tr.timid, mode: in }, { trait: tr.bold, mode: against }]
+      tags: [war.avoid]
+      effects:
+        - { kind: prestige, amount: 10 }
+        - { kind: garrison, county: scope, amount: 60 }
+  claims:
+    - field: text_ru
+      value: "875: Альфред вышел в море, бился с семью кораблями, один захватил, остальные обратил в бегство"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+        - { src: src.asser, locus: "гл. 48" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_holy_ring_876
+  kind: historical
+  title_ru: "Клятва на кольце"
+  text_ru: "Войско Гутрума засело в Уэрхеме. Вы стоите против него с фирдом, и вожди просят мира: дадут заложников и поклянутся уйти. Хроника скажет, что они клялись на своём священном кольце — чего прежде не делали ни перед кем; Ассер — что на христианских мощах. Какой клятвы потребуете вы?"
+  chain: chn.wareham_876
+  chain_step: 1
+  trigger:
+    from: "0876-01-01"
+    until: "0877-06-30"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: alive, character: ch.guthrum }
+      - { kind: heathen_threat }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Клятвы на их святом кольце: пусть клянутся своим"
+      hint_ru: "Своё священное они нарушат труднее"
+      as_history: true
+      seals: [{ trait: tr.sly, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [deceive, faith.lax]
+      inner_ru: "Своё святое они не предадут так легко."
+      effects:
+        - { kind: prestige, amount: 20 }
+        - { kind: chronicle, text_ru: "В Уэрхеме даны поклялись королю на своём святом кольце", weight: 2 }
+    - id: b
+      label_ru: "Клятвы на христианских мощах"
+      hint_ru: "Бог свидетель; язычнику мощи — не святыня"
+      seals: [{ trait: tr.devout, mode: in }]
+      tags: [faith.devout]
+      inner_ru: "Пусть клянутся перед нашим Богом."
+      effects:
+        - { kind: piety, amount: 25 }
+    - id: c
+      label_ru: "Не верить клятвам: вдвое больше заложников"
+      hint_ru: "Меньше слов, больше залога"
+      seals: [{ trait: tr.doubter, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [faith.lax, deceive]
+      inner_ru: "Слова у них дёшевы. Возьму людей."
+      effects:
+        - { kind: prestige, amount: 10 }
+        - { kind: hook, holder: player, over: ch.guthrum, strength: weak, reason_ru: "Заложники Уэрхема" }
+  claims:
+    - field: text_ru
+      value: "876: войско ускользнуло в Уэрхем; король заключает мир, получает заложников; даны клянутся на священном кольце, чего прежде не делали"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+    - field: text_ru
+      value: "Ассер говорит о клятве на всех мощах, которым король доверял больше всего после Бога"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 49" }
+      note: "Расхождение источников — сознательно показано игроку"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_night_exodus_877
+  kind: historical
+  title_ru: "Ушли ночью"
+  text_ru: "Клятва не продержалась и до зимы. Ночью конное войско ускользнуло от вашего фирда и ушло в Эксетер. Ваши люди спрашивают: что делать с заложниками, которые остались у нас, — и что делать с самим собой, если поверил?"
+  chain: chn.wareham_876
+  chain_step: 2
+  trigger:
+    from: "0876-06-01"
+    until: "0877-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: fired, event: ev.p_holy_ring_876 }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Гнаться за ними до Эксетера"
+      hint_ru: "Осада у чужих стен"
+      as_history: true
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [war.fight, duty]
+      effects:
+        - { kind: battle_edge, amount: 1, days: 60 }
+        - { kind: memory, holder: player, subject: ch.guthrum, valence: -2, class: long, reason_ru: "В Уэрхеме он поклялся — и ушёл ночью" }
+    - id: b
+      label_ru: "Казнить заложников в назидание"
+      hint_ru: "Страх — или вечная кровная месть"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against, weight: big }]
+      tags: [cruel]
+      effects:
+        - { kind: prestige, amount: 20 }
+        - { kind: memory, holder: ch.guthrum, subject: player, valence: -3, class: eternal, reason_ru: "Саксонский король убил наших заложников" }
+        - { kind: piety, amount: -20 }
+    - id: c
+      label_ru: "Сберечь заложников и укрепить бурги"
+      hint_ru: "Терпение; заложники пригодятся"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.irascible, mode: against }]
+      tags: [mercy, forgive]
+      effects:
+        - { kind: garrison, county: capital, amount: 100 }
+        - { kind: hook, holder: player, over: ch.guthrum, strength: weak, reason_ru: "Его люди — у меня в заложниках" }
+  claims:
+    - field: text_ru
+      value: "876/877: нарушив мир, конное войско ночью ушло от фирда в Эксетер; король погнался, но не догнал до крепости"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 877" }
+        - { src: src.asser, locus: "гл. 49" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Судьба заложников в источниках не описана единообразно — выбор [ИГРА]" }
+
+- id: ev.p_exeter_hostages_877
+  kind: historical
+  title_ru: "Заложники Эксетера"
+  text_ru: "Даны заперты в Эксетере, их флот разбит бурей у Суонеджа. Вожди готовы дать столько заложников, сколько вы пожелаете, и клянутся крепче прежнего. В августе они уйдут в Мерсию. Поверите ли вы клятве во второй раз?"
+  chain: chn.wareham_876
+  chain_step: 3
+  trigger:
+    from: "0877-01-01"
+    until: "0877-10-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: fired, event: ev.p_night_exodus_877 }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Взять заложников, сколько хотите, и отпустить"
+      hint_ru: "Мир на время; войско уйдёт к соседу"
+      as_history: true
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.doubter, mode: against }]
+      tags: [mercy, faith.devout]
+      effects:
+        - { kind: hook, holder: player, over: ch.guthrum, strength: strong, reason_ru: "Заложники Эксетера" }
+        - { kind: chronicle, text_ru: "Войско дало заложников в Эксетере и ушло в Мерсию", weight: 1 }
+    - id: b
+      label_ru: "Держать осаду, пока не сдадутся голодом"
+      hint_ru: "Победа или зима под стенами"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
+      effects:
+        - { kind: command, command: siege_wait }
+        - { kind: discord, amount: 10 }
+  claims:
+    - field: text_ru
+      value: "877: даны в Эксетере; флот гибнет в буре у Суонеджа; войско даёт заложников, сколько король пожелал, и клянется; в августе уходит в Мерсию"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 877" }
+        - { src: src.asser, locus: "гл. 49–50" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_chippenham_878
+  kind: historical
+  title_ru: "Двенадцатая ночь"
+  text_ru: "Середина зимы, после Двенадцатой ночи. Войско Гутрума внезапно взяло Киппенхам, королевскую усадьбу, и растекается по Уэссексу. Многие ваши люди бегут за море, многие покоряются. С вами горстка верных. Лес и болота Сомерсета на западе."
+  chain: chn.winter_878
+  chain_step: 1
+  trigger:
+    from: "0878-01-01"
+    until: "0878-03-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: heathen_threat }
+      - { kind: alive, character: ch.guthrum }
+  expires_days: 7
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Уйти с малым отрядом в леса и болота"
+      hint_ru: "Король жив — королевство живо"
+      as_history: true
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [humble]
+      inner_ru: "Король жив — значит, жив и Уэссекс."
+      effects:
+        - { kind: prestige, amount: -40 }
+        - { kind: discord, amount: 30 }
+        - { kind: chronicle, text_ru: "Король с малым отрядом ушёл в леса и болота", weight: 3 }
+    - id: b
+      label_ru: "Биться с тем, что есть, до конца"
+      hint_ru: "Слава — и, верно, смерть"
+      seals: [{ trait: tr.bold, mode: in, weight: big }, { trait: tr.timid, mode: against }]
+      tags: [war.fight]
+      inner_ru: "Лучше пасть здесь, чем бежать в болота."
+      effects:
+        - { kind: prestige, amount: 50 }
+        - { kind: health, amount: -40 }
+    - id: c
+      label_ru: "Послать к Гутруму просить условий"
+      hint_ru: "Жизнь и корона данника"
+      seals: [{ trait: tr.timid, mode: in }, { trait: tr.haughty, mode: against, weight: big }]
+      tags: [war.avoid, humble]
+      inner_ru: "Жить данником — но жить."
+      effects:
+        - { kind: prestige, amount: -80 }
+        - { kind: integrity, amount: -10 }
+        - { kind: chronicle, text_ru: "Король покорился войску в Киппенхаме — иначе, чем было", weight: 3 }
+  claims:
+    - field: text_ru
+      value: "878: в середине зимы после Двенадцатой ночи войско внезапно пришло в Киппенхам; многие бежали за море, многие покорились; король с малым отрядом ушёл в леса и болота"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 52–53" }
+      note: "Был ли сам король в Киппенхаме, источники не говорят; «рождество в Киппенхаме» — допущение поздних историков, в текст не взято"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_wulfhere_flight_878
+  kind: historical
+  title_ru: "Элдормен ушёл"
+  text_ru: "В болота пришла весть: элдормен Уилтшира Вульфхер оставил вас и свою землю — без позволения, вопреки клятве, данной королю и его знати. Сейчас вы не можете его наказать. Но память короля долгая, и однажды витан спросит, что делать с его землями."
+  chain: chn.winter_878
+  chain_step: 2
+  trigger:
+    from: "0878-01-01"
+    until: "0878-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: chose, event: ev.p_chippenham_878, option: a }
+      - { kind: alive, character: ch.wulfhere_wil }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Объявить: его земли отойдут короне"
+      hint_ru: "Закон суров к клятвопреступнику"
+      as_history: true
+      seals: [{ trait: tr.straight, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [truth, cruel]
+      effects:
+        - { kind: add_trait, who: ch.wulfhere_wil, trait: tr.oathbreaker }
+        - { kind: thread, with: ch.wulfhere_wil, arc: dispossessed, tension: -30 }
+        - { kind: memory, holder: ch.wulfhere_wil, subject: player, valence: -3, class: eternal, reason_ru: "Король отнял мои земли за уход в худшую зиму" }
+    - id: b
+      label_ru: "Послать сказать: вернись — и будешь прощён"
+      hint_ru: "Милость может вернуть человека — или показать слабость"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.meek, mode: in }]
+      tags: [mercy, forgive]
+      effects:
+        - { kind: thread, with: ch.wulfhere_wil, arc: liegeman, tension: 20 }
+        - { kind: memory, holder: ch.wulfhere_wil, subject: player, valence: 2, class: long, reason_ru: "Король простил мне уход" }
+    - id: c
+      label_ru: "Отправить верных людей найти его"
+      hint_ru: "Тайный суд вне закона"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.straight, mode: against }]
+      tags: [cruel, deceive]
+      effects:
+        - { kind: secret, about: player, secret: violence, known_by: ch.aethelnoth_som }
+        - { kind: memory, holder: ch.wulfhere_wil, subject: player, valence: -3, class: eternal, reason_ru: "Король послал за моей головой" }
+  claims:
+    - field: text_ru
+      value: "Элдормен Вульфхер без позволения оставил своего господина короля Альфреда и свою страну, вопреки клятве, и лишился земель"
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 362" }
+        - { src: src.keynes1998, locus: "[проверить]" }
+      note: "Грамота Эдуарда 901 г. рассказывает об этом задним числом; дата ухода (зима 878) — вывод историков"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_athelney_winter_878
+  kind: historical
+  title_ru: "Зима в болотах"
+  text_ru: "Вы живёте в лесах и болотах Сомерсета с малым отрядом; рядом держится элдормен Этельнот. Еды мало. Ассер потом напишет, что король кормился набегами — на язычников, а порой и на христиан, покорившихся им. После Пасхи на острове Этелни можно поставить укрепление. Чем будет жить ваш отряд?"
+  chain: chn.winter_878
+  chain_step: 3
+  trigger:
+    from: "0878-01-15"
+    until: "0878-05-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: chose, event: ev.p_chippenham_878, option: a }
+  expires_days: 30
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Брать своё набегами, не разбирая, кто покорился врагу"
+      hint_ru: "Отряд сыт; память у деревень долгая"
+      as_history: true
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [cruel]
+      inner_ru: "Голод не спрашивает, чья это деревня."
+      effects:
+        - { kind: gold, amount: 30 }
+        - { kind: county_modifier, county: scope, modifier: control, amount: -5, months: 24 }
+    - id: b
+      label_ru: "Бить только данов, щадя своих"
+      hint_ru: "Голодно, но люди Сомерсета запомнят"
+      seals: [{ trait: tr.clement, mode: in }, { trait: tr.pitiless, mode: against }]
+      tags: [mercy]
+      inner_ru: "Свои — не добыча, даже в голод."
+      effects:
+        - { kind: county_modifier, county: scope, modifier: control, amount: 5, months: 24 }
+        - { kind: health, amount: -10 }
+    - id: c
+      label_ru: "Строить укрепление на Этелни и тайно звать фирд"
+      hint_ru: "Медленно и наверняка"
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
+      tags: [duty]
+      inner_ru: "Медленно. Но этот остров станет крепостью."
+      effects:
+        - { kind: thread, with: ch.aethelnoth_som, arc: sworn, tension: 20 }
+        - { kind: memory, holder: ch.aethelnoth_som, subject: player, valence: 2, class: eternal, reason_ru: "Мы строили Этелни вместе, когда у короля не было ничего" }
+  claims:
+    - field: text_ru
+      value: "878: король с малым отрядом в лесах и болотах Сомерсета; живёт набегами на язычников и покорившихся им христиан; после Пасхи ставит укрепление на Этелни"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 53, 55" }
+    - field: text_ru
+      value: "Элдормен Сомерсета Этельнот с малым отрядом держался в лесу рядом с королём"
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_burnt_loaves_legend
+  kind: historical
+  title_ru: "Хлебы у очага (предание)"
+  text_ru: "По позднему преданию, записанному больше чем через век, король в те дни скрывался у свинопаса. Жена хозяина, не зная, кто он, велела гостю смотреть за хлебами у огня. Он задумался — хлебы сгорели, и женщина отчитала его. Было ли так, неведомо. Но вот вы у чужого очага, и вас бранят как работника."
+  legend: true
+  trigger:
+    from: "0878-01-15"
+    until: "0878-05-31"
+    once: true
+    chance_pct: 50
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: fired, event: ev.p_athelney_winter_878 }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Принять упрёк молча"
+      hint_ru: "Смирение — тоже сила"
+      seals: [{ trait: tr.modest, mode: in }, { trait: tr.haughty, mode: against }]
+      tags: [humble]
+      effects:
+        - { kind: discord, amount: -15 }
+        - { kind: trait_xp, trait: tr.modest, amount: 10 }
+    - id: b
+      label_ru: "Открыться: перед ней король"
+      hint_ru: "Опасно — и гордо"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.modest, mode: against }]
+      tags: [pride]
+      effects:
+        - { kind: prestige, amount: 5 }
+        - { kind: discord, amount: 10 }
+    - id: c
+      label_ru: "Посмеяться над собой и помочь у печи"
+      hint_ru: "Смех греет в болотах"
+      seals: [{ trait: tr.sociable, mode: in }]
+      tags: [social]
+      effects:
+        - { kind: discord, amount: -20 }
+  claims:
+    - field: text_ru
+      value: "Рассказ о свинопасе, его жене и сгоревших хлебах — в Первом житии святого Неота (конец X — начало XI в.); у Ассера его нет"
+      reliability: C
+      is_assumption: true
+      sources:
+        - { src: src.vita_neoti, locus: "гл. 12 [проверить]" }
+        - { src: src.keynes_lapidge1983, locus: "с. 197–202 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:rp-history", notes: "Легенда класса C, помечена в тексте; вариант «как было» не ставится — исторического выбора нет" }
+
+- id: ev.p_raven_banner_878
+  kind: historical
+  title_ru: "Знамя Ворона"
+  text_ru: "Гонец из Девона: брат Ивара и Хальфдана высадился с двадцатью тремя кораблями и осадил королевских тэнов в крепости Кинвит, где нет воды. Осаждённые не стали ждать жажды — на рассвете ударили сами. Вождь данов убит с сотнями своих, взято знамя, которое зовут Ворон. Тэнов вёл элдормен Одда."
+  chain: chn.winter_878
+  chain_step: 4
+  trigger:
+    from: "0878-01-15"
+    until: "0878-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: fired, event: ev.p_athelney_winter_878 }
+      - { kind: alive, character: ch.odda_devon }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Наградить Одду, как никого прежде"
+      hint_ru: "Пусть все знают цену верности"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
+      effects:
+        - { kind: gold, amount: -40 }
+        - { kind: memory, holder: ch.odda_devon, subject: player, valence: 3, class: eternal, reason_ru: "Король наградил меня за Кинвит, когда сам жил в болотах" }
+    - id: b
+      label_ru: "Повесить знамя Ворона в церкви"
+      hint_ru: "Победа — Божья; люди ободрятся"
+      seals: [{ trait: tr.devout, mode: in }]
+      tags: [faith.devout]
+      effects:
+        - { kind: piety, amount: 20 }
+        - { kind: prestige, amount: 20 }
+    - id: c
+      label_ru: "Позвать Одду с его людьми на Этелни"
+      hint_ru: "Ядро будущего войска"
+      seals: [{ trait: tr.bold, mode: in }, { trait: tr.industrious, mode: in }]
+      tags: [war.fight, duty]
+      effects:
+        - { kind: thread, with: ch.odda_devon, arc: sworn, tension: 25 }
+        - { kind: battle_edge, amount: 1, days: 120 }
+  claims:
+    - field: text_ru
+      value: "878: брат Ивара и Хальфдана с 23 кораблями в Девоне; убит с 840 (вариант: 800) людьми; взято знамя Ворон"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+    - field: text_ru
+      value: "Осада крепости Кинвит без воды; осаждённые на рассвете внезапно ударили и победили"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 54" }
+    - field: text_ru
+      value: "Вождь девонцев — элдормен Одда"
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 3 [проверить]" }
+      note: "Имя вождя данов (Убба) хроника не даёт; в текст не взято"
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_egbert_stone_878
+  kind: historical
+  title_ru: "У Камня Экгберта"
+  text_ru: "На седьмой неделе после Пасхи вы выезжаете из болот к Камню Экгберта, к востоку от Селвуда. Туда сходятся люди Сомерсета, Уилтшира и той части Гэмпшира, что не ушла за море. Они видят вас живым — и радуются. Что они увидят теперь?"
+  chain: chn.winter_878
+  chain_step: 5
+  trigger:
+    from: "0878-04-01"
+    until: "0878-08-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: fired, event: ev.p_athelney_winter_878 }
+  expires_days: 10
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Проехать между ними, говорить с каждым"
+      hint_ru: "Король, которого видели в лицо"
+      as_history: true
+      seals: [{ trait: tr.sociable, mode: in }, { trait: tr.bold, mode: in }]
+      tags: [social, war.fight]
+      effects:
+        - { kind: command, command: raise_army }
+        - { kind: prestige, amount: 30 }
+    - id: b
+      label_ru: "Раздать всё оставшееся серебро"
+      hint_ru: "Дары перед битвой"
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
+      effects:
+        - { kind: command, command: raise_army }
+        - { kind: gold, amount: -50 }
+        - { kind: battle_edge, amount: 1, days: 30 }
+    - id: c
+      label_ru: "Говорить о каре Божьей и покаянии"
+      hint_ru: "Вера вместо обещаний"
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.sociable, mode: against }]
+      tags: [faith.devout, solitude]
+      effects:
+        - { kind: command, command: raise_army }
+        - { kind: piety, amount: 30 }
+  claims:
+    - field: text_ru
+      value: "878: на седьмой неделе после Пасхи король приехал к Камню Экгберта к востоку от Селвуда; к нему пришли люди Сомерсета, Уилтшира и части Гэмпшира, что осталась по эту сторону моря, и обрадовались ему"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 55" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_edington_terms_878
+  kind: historical
+  title_ru: "Четырнадцать дней у крепости"
+  text_ru: "При Этандуне вы сомкнули щиты и разбили войско. Уцелевших вы гнали до их укрепления и стоите под ним уже четырнадцать дней. Голод и страх сделали своё: вожди просят мира. Они дадут заложников, сами не возьмут ни одного, поклянутся уйти — а их король готов принять крещение."
+  chain: chn.winter_878
+  chain_step: 6
+  trigger:
+    from: "0878-05-01"
+    until: "0878-12-31"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: fired, event: ev.p_egbert_stone_878 }
+      - { kind: alive, character: ch.guthrum }
+  expires_days: 10
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Принять заложников и крещение их короля"
+      hint_ru: "Враг станет крестником"
+      as_history: true
+      seals: [{ trait: tr.clement, mode: in, weight: big }, { trait: tr.devout, mode: in }]
+      tags: [mercy, faith.devout]
+      effects:
+        - { kind: chronicle, text_ru: "После Этандуна войско дало заложников, и его король обещал креститься", weight: 3 }
+        - { kind: hook, holder: player, over: ch.guthrum, strength: strong, reason_ru: "Заложники и клятвы после Этандуна" }
+        - { kind: prestige, amount: 80 }
+    - id: b
+      label_ru: "Держать осаду до последнего человека"
+      hint_ru: "Кровь за Киппенхам"
+      seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against, weight: big }]
+      tags: [cruel]
+      effects:
+        - { kind: command, command: siege_wait }
+        - { kind: memory, holder: ch.guthrum, subject: player, valence: -3, class: eternal, reason_ru: "Он не принял нашей сдачи под стенами" }
+    - id: c
+      label_ru: "Взять большую дань и отпустить некрещёными"
+      hint_ru: "Серебро сейчас, война потом"
+      seals: [{ trait: tr.miserly, mode: in }, { trait: tr.devout, mode: against }]
+      tags: [refuse.ask, faith.lax]
+      effects:
+        - { kind: gold, amount: 120 }
+        - { kind: chronicle, text_ru: "Король взял с войска дань и отпустил его некрещёным — иначе, чем было", weight: 2 }
+  claims:
+    - field: text_ru
+      value: "878: битва при Этандуне (Эдингтон), сомкнутый строй щитов; осада укрепления 14 дней; даны дают заложников, не требуя своих, клянутся уйти; их король обещает принять крещение"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 56" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_aller_font_878
+  kind: historical
+  title_ru: "Купель в Аллере"
+  text_ru: "Три недели спустя король Гутрум и двадцать девять лучших людей его войска приходят в Аллер, близ Этелни. Ещё зимой он гнал вас по болотам. Теперь вам поднимать его из купели и давать ему новое имя. Христианское имя врага — Этельстан, как звали вашего старшего брата."
+  chain: chn.winter_878
+  chain_step: 7
+  trigger:
+    from: "0878-05-01"
+    until: "0879-06-30"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: chose, event: ev.p_edington_terms_878, option: a }
+  expires_days: 20
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Стать восприемником самому"
+      hint_ru: "Крестник — не раб и не друг; это узы"
+      as_history: true
+      seals: [{ trait: tr.devout, mode: in }, { trait: tr.clement, mode: in }]
+      tags: [faith.devout, mercy]
+      inner_ru: "Пусть Бог сделает из врага сына."
+      effects:
+        - { kind: thread, with: ch.guthrum, arc: godparent, tension: 25 }
+        - { kind: add_trait, who: ch.guthrum, trait: tr.neophyte }
+        - { kind: memory, holder: ch.guthrum, subject: player, valence: 2, class: eternal, reason_ru: "Он поднял меня из купели в Аллере" }
+    - id: b
+      label_ru: "Поручить обряд епископу и держаться в стороне"
+      hint_ru: "Честь сохранена, близости нет"
+      seals: [{ trait: tr.haughty, mode: in }, { trait: tr.clement, mode: against }]
+      tags: [pride, cruel]
+      inner_ru: "Окрестят и без меня. Довольно ему чести."
+      effects:
+        - { kind: add_trait, who: ch.guthrum, trait: tr.neophyte }
+        - { kind: thread, with: ch.guthrum, arc: godparent, tension: -10 }
+  claims:
+    - field: text_ru
+      value: "Через три недели Гутрум с 29 (вместе с ним — 30) лучшими людьми пришёл в Аллер близ Этелни; король стал его восприемником; крестильное имя — Этельстан"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878, 890" }
+        - { src: src.asser, locus: "гл. 56" }
+    - field: text_ru
+      value: "Старшего брата Альфреда звали Этельстан (король Кента при отце)"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }
+
+- id: ev.p_wedmore_gifts_878
+  kind: historical
+  title_ru: "Двенадцать дней в Ведморе"
+  text_ru: "На восьмой день в Ведморе с крестника снимают повязку миропомазания. Двенадцать дней Гутрум и его люди живут при вас, и вы должны почтить их дарами. Казна пуста после зимы в болотах. Ещё вчера эти люди жгли ваши поля; сегодня они — гости короля и его крестник."
+  chain: chn.winter_878
+  chain_step: 8
+  trigger:
+    from: "0878-05-01"
+    until: "0879-06-30"
+    once: true
+    conditions:
+      - { kind: player_is, character: ch.alfred }
+      - { kind: chose, event: ev.p_aller_font_878, option: a }
+  expires_days: 15
+  default_option: a
+  options:
+    - id: a
+      label_ru: "Одарить щедро, как подобает крёстному"
+      hint_ru: "Дорого — но дружба крестника дороже"
+      as_history: true
+      seals: [{ trait: tr.openhanded, mode: in }, { trait: tr.miserly, mode: against }]
+      tags: [give.gift]
+      effects:
+        - { kind: gold, amount: -60 }
+        - { kind: thread, with: ch.guthrum, arc: godparent, tension: 20 }
+        - { kind: opinion, of: ch.guthrum, amount: 30, years: 15 }
+    - id: b
+      label_ru: "Скромные дары: пусть помнят, кто победил"
+      hint_ru: "Казна цела, крестник холоднее"
+      seals: [{ trait: tr.miserly, mode: in }, { trait: tr.haughty, mode: in }]
+      tags: [refuse.ask, pride]
+      effects:
+        - { kind: gold, amount: -10 }
+        - { kind: memory, holder: ch.guthrum, subject: player, valence: -1, class: long, reason_ru: "В Ведморе крёстный дал понять, что мы — побеждённые" }
+    - id: c
+      label_ru: "Говорить о границе, пока они гости"
+      hint_ru: "Дело прежде пира"
+      seals: [{ trait: tr.industrious, mode: in }, { trait: tr.sociable, mode: against }]
+      tags: [duty, solitude]
+      effects:
+        - { kind: hook, holder: player, over: ch.guthrum, strength: weak, reason_ru: "Обещания, данные в Ведморе" }
+        - { kind: prestige, amount: 10 }
+  claims:
+    - field: text_ru
+      value: "Снятие повязки миропомазания (chrism-loosing) в Ведморе; Гутрум 12 дней при короле, который щедро почтил его и его людей дарами"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 56" }
+  review: { state: ai_draft, authored_by: "agent:rp-history" }

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/assignment.schema.json",
+  "title": "Назначения графств на дату старта (assignments.yaml)",
+  "description": "Графство → держатель → сюзерен на дату старта пакета (12 §4.2.6). Ровно одно из holder / held_by_liege / unorganized.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/assignment"
+  },
+  "$defs": {
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "county": {
+          "type": "string",
+          "pattern": "^cty\\.[a-z0-9_.-]+$"
+        },
+        "holder": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ch\\.[a-z0-9_.-]+$"
+        },
+        "held_by_liege": {
+          "type": "boolean"
+        },
+        "unorganized": {
+          "type": "boolean"
+        },
+        "liege": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ch\\.[a-z0-9_.-]+$"
+        },
+        "autonomy": {
+          "description": "Самостоятельность вассала под сюзереном (20 §9.5). Нужен claim с полем autonomy. wide зарезервирован: симуляция его пока не принимает.",
+          "enum": [
+            "ordinary",
+            "wide",
+            "free"
+          ]
+        },
+        "dejure_duchy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^dch\\.[a-z0-9_.-]+$"
+        },
+        "culture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "faith": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "holdings": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": {
+            "enum": [
+              "castle",
+              "town",
+              "temple"
+            ]
+          }
+        },
+        "border_decision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "county",
+        "holdings",
+        "claims",
+        "review"
+      ]
+    }
+  }
+}

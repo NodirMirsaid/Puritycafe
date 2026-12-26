@@ -1,0 +1,444 @@
+/* Medieval Kingdoms — компоненты «Живой летописи». Значения только из tokens.css; классы повторяют USS-классы UI Toolkit (mk-*). */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-ui); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+/* ── Подложки: переплёт и лист ─────────────────────────────── */
+.mk-binding { background-color: var(--bg-binding); color: var(--ink-light);
+  background-image: radial-gradient(120% 90% at 50% 0%, rgba(255, 230, 190, 0.05), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 7px); }
+.mk-sheet { background-color: var(--bg-sheet); color: var(--ink);
+  background-image: radial-gradient(140% 100% at 30% 20%, rgba(255, 255, 255, 0.18), transparent 55%),
+    repeating-linear-gradient(8deg, rgba(120, 90, 40, 0.035) 0 1px, transparent 1px 5px); }
+/* Контекст: переплёт или лист. Вложенный лист внутри переплёта получает свои цвета через наследование. */
+:root, .mk-sheet, .mk-banner, .mk-scroll:not(.mk-scroll--more) { --_fg: var(--ink); --_fg-muted: var(--ink-muted); --_good: var(--good); --_bad: var(--bad); --_link: var(--ink-link); --_focus: var(--focus-ring-sheet); --_well: var(--bg-sheet-alt); --_mark: var(--ink); --_danger: var(--accent-primary); --_disabled: var(--disabled-ink); }
+.mk-binding, .mk-toast, .mk-belt, .mk-clock, .mk-regalia__slot { --_fg: var(--ink-light); --_fg-muted: var(--ink-light-muted); --_good: var(--good-on-binding); --_bad: var(--bad-on-binding); --_link: var(--info-on-binding); --_focus: var(--focus-ring); --_well: var(--bg-binding-alt); --_mark: var(--ink-light); --_danger: var(--primary-on-binding); --_disabled: var(--ink-light-muted); }
+.mk-stage { padding: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; min-height: 100vh; }
+.mk-stage--center { align-items: center; justify-content: center; }
+.mk-col { display: flex; flex-direction: column; gap: var(--space-3); }
+.mk-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.mk-caption { font: 400 11px/14px var(--font-ui); color: var(--_fg-muted); }
+.mk-ornament { display: flex; align-items: center; gap: var(--space-2); color: var(--metal-brass); }
+.mk-ornament::before, .mk-ornament::after { content: ""; flex: 1; height: var(--border-hair); background: currentColor; }
+.mk-ornament > i { width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
+
+/* ── Иконки: маска + currentColor ─────────────────────────────── */
+.mk-i { display: inline-block; width: 24px; height: 24px; flex: none; background-color: currentColor;
+  -webkit-mask: var(--mk-icon) center / contain no-repeat; mask: var(--mk-icon) center / contain no-repeat; vertical-align: middle; }
+.mk-i--16 { width: 16px; height: 16px; } .mk-i--20 { width: 20px; height: 20px; } .mk-i--32 { width: 32px; height: 32px; } .mk-i--48 { width: 48px; height: 48px; }
+
+/* ── K01 Кнопка ─────────────────────────────── */
+.mk-btn { --_h: var(--control-h); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--_h); min-width: 88px; padding: 0 var(--space-4); border-radius: var(--radius-md); border: var(--border-control) solid transparent;
+  font: 500 13px/16px var(--font-ui); letter-spacing: 0.01em; cursor: pointer; background: none; color: inherit; text-decoration: none;
+  transition: transform var(--duration-instant) linear, filter var(--duration-instant) linear; }
+.mk-btn:active, .mk-btn.is-pressed { transform: scale(0.97); filter: brightness(0.9); }
+.mk-btn:focus-visible, .mk-btn.is-focus { outline: var(--border-control) solid var(--_focus); outline-offset: 2px; }
+.mk-btn--primary { --_h: var(--control-primary-h); padding: 0 var(--space-6) 0 var(--space-4); background: var(--accent-primary); color: var(--on-primary);
+  box-shadow: var(--shadow-emboss); font: 700 15px/18px var(--font-display); letter-spacing: 0.04em; }
+.mk-btn--primary .mk-btn__seal { width: 30px; height: 30px; margin-left: calc(-1 * var(--space-1)); color: var(--on-primary); opacity: 0.9; }
+.mk-btn--secondary { border-color: var(--metal-brass); color: var(--_fg); background: transparent; }
+.mk-btn--tertiary { min-width: 0; padding: 0 var(--space-2); color: var(--_link); text-decoration: underline dotted 1.5px; text-underline-offset: 4px; }
+.mk-btn--danger { border-color: var(--_danger); color: var(--_danger); }
+.mk-btn--icon { color: var(--_fg); }
+.mk-btn--icon { min-width: var(--target-min); width: var(--target-min); min-height: var(--target-min); padding: 0; border-radius: var(--radius-md); }
+.mk-btn--block { display: flex; width: 100%; }
+.mk-btn[disabled], .mk-btn.is-disabled { cursor: not-allowed; transform: none; filter: none; background: transparent; border-color: var(--state-disabled); color: var(--_disabled); box-shadow: none; }
+.mk-btn__reason { display: block; font: 400 11px/14px var(--font-ui); color: var(--_disabled); margin-top: var(--space-1); }
+[data-theme="contrast"] .mk-btn { border-width: var(--border-control); }
+[data-theme="contrast"] .mk-btn--primary { border-color: var(--on-primary); }
+
+/* ── K02 Кнопка удержания ─────────────────────────────── */
+.mk-hold { position: relative; }
+.mk-hold__ring { width: 30px; height: 30px; transform: rotate(-90deg); }
+.mk-hold__ring circle { fill: none; stroke-width: 3; }
+.mk-hold__ring .track { stroke: rgba(251, 244, 228, 0.3); }
+.mk-hold__ring .fill { stroke: var(--on-primary); stroke-dasharray: 75.4; stroke-dashoffset: calc(75.4 * (1 - var(--p, 0))); stroke-linecap: round; }
+.mk-btn--danger .mk-hold__ring .track { stroke: rgba(180, 51, 42, 0.25); }
+.mk-btn--danger .mk-hold__ring .fill { stroke: var(--accent-primary); }
+
+/* ── K03 Чип ─────────────────────────────── */
+.mk-chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); padding: 0; background: none; border: 0; cursor: pointer; font: 500 13px/16px var(--font-ui); color: var(--ink); }
+.mk-chip > span { display: inline-flex; align-items: center; gap: var(--space-1); height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-sm); border: var(--border-hair) solid var(--metal-brass); background: var(--bg-sheet); }
+.mk-chip.is-selected > span { background: var(--bg-binding-alt); color: var(--ink-light); border-color: var(--metal-gold); }
+.mk-chip.is-selected > span::before { content: ""; width: 14px; height: 14px; background: var(--metal-gold); -webkit-mask: var(--mk-icon-check) center/contain no-repeat; mask: var(--mk-icon-check) center/contain no-repeat; }
+
+/* ── K04 Вкладки с «закладкой» ─────────────────────────────── */
+.mk-tabs { display: flex; gap: var(--space-1); border-bottom: var(--border-hair) solid var(--metal-brass); overflow-x: auto; }
+.mk-tab { position: relative; min-height: var(--control-h); padding: 0 var(--space-4); background: none; border: 0; cursor: pointer; font: 500 13px/16px var(--font-ui); color: var(--_fg-muted); display: inline-flex; align-items: center; gap: var(--space-2); }
+.mk-tab.is-active { color: var(--_fg); }
+.mk-tab.is-active::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 18px; height: 16px; transform: translateX(-50%); background: var(--accent-primary);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+.mk-tab.is-active::before { content: ""; position: absolute; left: var(--space-3); right: var(--space-3); bottom: -1px; height: 2px; background: var(--metal-gold); }
+
+/* ── K06 Переключатель ─────────────────────────────── */
+.mk-toggle { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--target-min); cursor: pointer; font: 400 14px/20px var(--font-ui); }
+.mk-toggle__track { position: relative; width: 51px; height: 31px; border-radius: 16px; background: var(--state-disabled); border: var(--border-hair) solid var(--metal-brass); transition: background var(--duration-fast) var(--ease-out); }
+.mk-toggle__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 23px; height: 23px; border-radius: 50%; background: var(--bg-sheet); box-shadow: var(--shadow-emboss); transition: transform var(--duration-fast) var(--ease-out); }
+.mk-toggle.is-on .mk-toggle__track { background: var(--accent-positive); }
+.mk-toggle.is-on .mk-toggle__track::after { transform: translateX(20px); }
+.mk-toggle__state { font: 500 11px/14px var(--font-ui); color: var(--_fg-muted); min-width: 34px; }
+.mk-toggle.is-locked { cursor: not-allowed; }
+.mk-toggle.is-locked .mk-toggle__track { opacity: 0.55; }
+
+/* ── K10 Тост, K11 Баннер, K12 Значок-счётчик ─────────────────────────────── */
+.mk-toast { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-h); padding: 0 var(--space-2) 0 var(--space-4); border-radius: var(--radius-md); background: var(--bg-binding-alt); color: var(--ink-light); border: var(--border-hair) solid var(--metal-brass); box-shadow: var(--shadow-card); font: 400 14px/20px var(--font-ui); }
+.mk-toast .mk-btn--tertiary { color: var(--warning-on-binding); }
+.mk-banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: var(--border-control) solid; font: 400 14px/20px var(--font-ui); background: var(--bg-sheet); color: var(--ink); }
+.mk-banner b { display: block; font: 500 13px/16px var(--font-ui); margin-bottom: 2px; }
+.mk-banner--info { border-color: var(--accent-info); } .mk-banner--info > .mk-i { color: var(--accent-info); }
+.mk-banner--warning { border-color: var(--accent-warning); background: var(--bg-sheet-alt); } .mk-banner--warning > .mk-i { color: var(--warning-ink); }
+.mk-banner--danger { border-color: var(--accent-primary); } .mk-banner--danger > .mk-i { color: var(--accent-primary); }
+.mk-badge { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-primary); color: var(--on-primary); font: 600 11px/18px var(--font-ui); text-align: center; box-shadow: 0 0 0 2px var(--bg-binding); }
+.mk-badge--dot { min-width: 10px; width: 10px; height: 10px; padding: 0; }
+
+/* ── K13 Перо пишет (загрузка) ─────────────────────────────── */
+.mk-ink { display: inline-flex; align-items: flex-end; gap: var(--space-1); color: var(--ink-light-muted); font: 400 13px/16px var(--font-narrative); }
+.mk-ink__line { position: relative; width: 180px; height: 2px; background: rgba(205, 191, 163, 0.2); overflow: visible; }
+.mk-ink__line::before { content: ""; position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: var(--metal-gold); transform-origin: left; animation: mk-write 2.4s var(--ease-in-out) infinite; }
+.mk-ink__quill { position: absolute; top: -26px; left: 0; color: var(--metal-gold); animation: mk-quill 2.4s var(--ease-in-out) infinite; }
+@keyframes mk-write { from { transform: scaleX(0); } 80%, to { transform: scaleX(1); } }
+@keyframes mk-quill { from { transform: translateX(-4px) rotate(-4deg); } 40% { transform: translateX(70px) rotate(6deg); } 80%, to { transform: translateX(176px) rotate(-2deg); } }
+
+/* ── K20 Нижний лист, K21 Шапка экрана ─────────────────────────────── */
+.mk-bottomsheet { position: relative; border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-sheet); padding: var(--space-6) var(--space-4) var(--space-4); }
+.mk-bottomsheet__handle { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 36px; height: 14px; background: var(--accent-primary); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%); }
+.mk-bottomsheet__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.mk-header { display: flex; align-items: center; gap: var(--space-2); height: var(--header-h); padding: 0 var(--space-2); border-bottom: var(--border-hair) solid var(--metal-brass); }
+.mk-header__title { flex: 1; text-align: center; color: var(--ink-light); }
+.mk-header .mk-btn--secondary { min-width: 0; }
+
+/* ── K23 Карточка-разбор ─────────────────────────────── */
+.mk-breakdown { position: relative; width: 300px; padding: var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-md); border: var(--border-hair) solid var(--metal-brass); box-shadow: var(--shadow-card); }
+.mk-breakdown::after { content: ""; position: absolute; left: 32px; bottom: -8px; width: 16px; height: 16px; background: var(--bg-sheet); border-right: var(--border-hair) solid var(--metal-brass); border-bottom: var(--border-hair) solid var(--metal-brass); transform: rotate(45deg); }
+.mk-breakdown__def { margin: var(--space-1) 0 var(--space-2); font: 400 13px/18px var(--font-ui); color: var(--ink-muted); }
+.mk-breakdown__rows { margin: 0; padding: 0; list-style: none; }
+.mk-breakdown__rows li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 5px 0; border-top: var(--border-hair) dotted rgba(90, 78, 64, 0.45); font: 400 14px/18px var(--font-ui); }
+.mk-breakdown__total { display: flex; justify-content: space-between; margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border-control) solid var(--ink); font: 600 14px/16px var(--font-ui); }
+.mk-num { font: 600 14px/16px var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-good { color: var(--_good); } .mk-bad { color: var(--_bad); }
+.mk-good::before, .mk-bad::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 3px; background: currentColor; vertical-align: 0; }
+.mk-good::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); } .mk-bad::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.mk-term { color: var(--_link); text-decoration: underline dotted 1.5px; text-underline-offset: 3px; cursor: pointer; }
+.mk-stacked { position: absolute; }
+
+/* ── K30 Портрет, K31 Строка персонажа, K33 Черта ─────────────────────────────── */
+.mk-portrait { --_w: 64px; position: relative; width: var(--_w); height: calc(var(--_w) * 1.19); flex: none; }
+.mk-portrait--xs { --_w: 32px; } .mk-portrait--s { --_w: 44px; } .mk-portrait--l { --_w: 120px; }
+.mk-portrait__frame { position: absolute; inset: 0; border-radius: 46% 46% var(--radius-md) var(--radius-md) / 34% 34% var(--radius-md) var(--radius-md); border: var(--border-frame) solid var(--_rank, var(--metal-bronze)); overflow: hidden;
+  background: var(--_culture, var(--realm-wessex)); background-image: repeating-linear-gradient(45deg, rgba(255, 240, 210, 0.13) 0 3px, transparent 3px 9px), repeating-linear-gradient(-45deg, rgba(255, 240, 210, 0.13) 0 3px, transparent 3px 9px);
+  display: grid; place-items: center; box-shadow: var(--shadow-emboss); }
+.mk-portrait__mono { font: 700 calc(var(--_w) * 0.42)/1 var(--font-display); color: var(--ink-light); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+.mk-portrait--king { --_rank: var(--metal-gold); } .mk-portrait--duke { --_rank: var(--metal-gold); } .mk-portrait--regent { --_rank: var(--metal-silver); } .mk-portrait--count { --_rank: var(--metal-bronze); }
+.mk-portrait--king::before { content: ""; position: absolute; z-index: 2; top: calc(var(--_w) * -0.2); left: 50%; width: calc(var(--_w) * 0.42); height: calc(var(--_w) * 0.3); transform: translateX(-50%); background: var(--metal-gold);
+  -webkit-mask: var(--mk-icon-prestige) center/contain no-repeat; mask: var(--mk-icon-prestige) center/contain no-repeat; }
+.mk-portrait.is-dead .mk-portrait__frame { filter: sepia(0.9) saturate(0.6); }
+.mk-portrait__states { position: absolute; z-index: 2; right: -6px; top: 18%; display: flex; flex-direction: column; gap: 2px; }
+.mk-portrait__state { width: 20px; height: 20px; border-radius: var(--radius-medallion); background: var(--bg-binding); border: var(--border-hair) solid var(--metal-brass); display: grid; place-items: center; color: var(--ink-light); }
+.mk-portrait__candle { position: absolute; z-index: 2; left: -8px; bottom: -4px; width: 24px; height: 28px; border-radius: var(--radius-sm); background: var(--bg-binding); border: var(--border-hair) solid var(--metal-brass); display: grid; place-items: center; color: var(--warning-on-binding); }
+.mk-portrait__candle[data-level="2"] { color: var(--primary-on-binding); } .mk-portrait__candle[data-level="0"] { color: var(--ink-light-muted); }
+.mk-portrait__arms { position: absolute; z-index: 2; right: -6px; bottom: -6px; width: 24px; height: 28px; }
+.mk-charrow { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) var(--space-3); border-bottom: var(--border-hair) solid rgba(156, 123, 69, 0.45); }
+.mk-charrow__main { flex: 1; min-width: 0; }
+.mk-charrow__name { font: 500 15px/20px var(--font-display); }
+.mk-charrow__sub { font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+.mk-charrow__vals { display: flex; gap: var(--space-3); }
+.mk-medal { --_c: var(--state-disabled); position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; color: var(--ink-light); background: var(--bg-binding-alt); box-shadow: 0 0 0 2px var(--_c), var(--shadow-emboss); border-radius: var(--radius-medallion); }
+.mk-medal--good { --_c: var(--accent-positive); } .mk-medal--bad { --_c: var(--accent-primary); border-radius: var(--radius-sm); transform: rotate(45deg); }
+.mk-medal--bad > .mk-i { transform: rotate(-45deg); }
+.mk-medal--neutral { --_c: var(--metal-silver); clip-path: polygon(50% 0, 61% 10%, 75% 6%, 80% 20%, 94% 25%, 90% 39%, 100% 50%, 90% 61%, 94% 75%, 80% 80%, 75% 94%, 61% 90%, 50% 100%, 39% 90%, 25% 94%, 20% 80%, 6% 75%, 10% 61%, 0 50%, 10% 39%, 6% 25%, 20% 20%, 25% 6%, 39% 10%); box-shadow: inset 0 0 0 3px var(--_c); }
+[data-theme="deutan"] .mk-medal--good { --_c: var(--accent-info); } [data-theme="deutan"] .mk-medal--bad { --_c: var(--accent-warning); }
+
+/* ── K34 Валюта, K35/K36 шкалы ─────────────────────────────── */
+.mk-currency { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target-min); padding: 0 var(--space-2); border-radius: var(--radius-md); color: inherit; }
+.mk-currency__ico { width: 28px; height: 28px; border-radius: var(--radius-medallion); display: grid; place-items: center; background: var(--bg-binding-alt); box-shadow: 0 0 0 1.5px var(--metal-brass), var(--shadow-emboss); }
+.mk-currency__ico > .mk-i { width: 18px; height: 18px; }
+.mk-currency--gold .mk-currency__ico { color: var(--metal-gold); } .mk-currency--prestige .mk-currency__ico { color: var(--primary-on-binding); }
+.mk-currency--piety .mk-currency__ico { color: var(--info-on-binding); } .mk-currency--renown .mk-currency__ico { color: var(--positive-on-binding); }
+.mk-currency__val { font: 600 14px/16px var(--font-ui); font-variant-numeric: tabular-nums; }
+.mk-currency__delta { font: 500 11px/14px var(--font-ui); font-variant-numeric: tabular-nums; }
+.mk-meter { width: 100%; }
+.mk-meter__bar { position: relative; height: 10px; border-radius: 5px; background: var(--_well); border: var(--border-hair) solid var(--metal-brass); overflow: hidden; }
+.mk-meter__fill { position: absolute; inset: 0 auto 0 0; width: var(--v, 50%); background: var(--metal-gold); }
+.mk-meter__mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--_mark); }
+.mk-meter__legend { display: flex; justify-content: space-between; margin-top: var(--space-1); font: 400 11px/14px var(--font-ui); color: var(--_fg-muted); }
+.mk-warscore .mk-meter__bar { height: 14px; background: linear-gradient(90deg, var(--_bad) 0 50%, var(--_good) 50% 100%); }
+.mk-warscore__cover { position: absolute; top: 0; bottom: 0; background: var(--_well); }
+.mk-warscore__zero { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--metal-gold); }
+
+/* ── K39 Свитки, K49 Часы ─────────────────────────────── */
+.mk-scrolls { display: flex; flex-direction: column; gap: var(--space-2); }
+.mk-scroll { position: relative; width: var(--scroll-tile); height: var(--scroll-tile); border-radius: var(--radius-md); display: grid; place-items: center; background: var(--bg-sheet); color: var(--ink); border: var(--border-frame) solid var(--_c, var(--state-disabled)); box-shadow: var(--shadow-card); cursor: pointer; }
+.mk-scroll--urgent { --_c: var(--accent-primary); } .mk-scroll--urgent > .mk-i { color: var(--accent-primary); }
+.mk-scroll--important { --_c: var(--accent-warning); } .mk-scroll--important > .mk-i { color: var(--warning-ink); }
+.mk-scroll--info { --_c: var(--state-disabled); } .mk-scroll--info > .mk-i { color: var(--ink-muted); }
+.mk-scroll--more { background: var(--bg-binding-alt); color: var(--ink-light); border-color: var(--metal-brass); font: 600 14px/16px var(--font-ui); }
+.mk-scroll__tag { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); padding: 0 4px; border-radius: 3px; background: var(--bg-binding); color: var(--ink-light); font: 500 9px/13px var(--font-ui); white-space: nowrap; }
+.mk-clock { display: inline-flex; align-items: stretch; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--bg-binding-alt); border: var(--border-hair) solid var(--metal-brass); }
+.mk-clock__btn { min-width: var(--target-min); height: var(--control-h); border: 0; border-radius: 6px; background: transparent; color: var(--ink-light-muted); display: grid; place-items: center; cursor: pointer; }
+.mk-clock__btn--pause { min-width: var(--control-primary-h); }
+.mk-clock__btn.is-active { background: var(--bg-binding); color: var(--metal-gold); box-shadow: inset 0 0 0 1.5px var(--metal-gold); }
+.mk-clock__btn.is-auto { color: var(--metal-gold); }
+.mk-clock__btn.is-auto .mk-i { background: none; -webkit-mask: none; mask: none; outline: 2px solid currentColor; outline-offset: -5px; border-radius: 2px; }
+.mk-clock__btn--skip { min-width: var(--control-primary-h); color: var(--ink-light); }
+.mk-clock__speed { display: inline-flex; gap: 0; } .mk-clock__speed .mk-i { width: 13px; height: 18px; margin: 0 -2px; }
+.mk-clock__reason { display: block; text-align: center; font: 500 11px/14px var(--font-ui); color: var(--metal-gold); margin-top: 2px; }
+.mk-date { display: inline-flex; flex-direction: column; align-items: center; padding: 3px var(--space-3); color: var(--ink-light); }
+.mk-date b { font: 500 15px/18px var(--font-display); letter-spacing: 0.03em; }
+
+/* ── K43 Герб, K46 Крошки титулов ─────────────────────────────── */
+.mk-arms { width: 64px; height: 76px; flex: none; }
+.mk-arms .or { fill: var(--her-or); } .mk-arms .argent { fill: var(--her-argent); } .mk-arms .gules { fill: var(--her-gules); } .mk-arms .azure { fill: var(--her-azure); }
+.mk-arms .vert { fill: var(--her-vert); } .mk-arms .sable { fill: var(--her-sable); } .mk-arms .purpure { fill: var(--her-purpure); }
+.mk-arms .rim { fill: none; stroke: var(--metal-brass); stroke-width: 2.4; } .mk-arms .shade { fill: rgba(255, 245, 220, 0.16); }
+.mk-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); font: 500 13px/16px var(--font-ui); }
+.mk-crumbs a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target-min); padding: 0 var(--space-2); color: var(--ink-link); text-decoration: none; border-radius: var(--radius-sm); }
+.mk-crumbs a[aria-current] { color: var(--ink); font-weight: 600; }
+.mk-crumbs .sep { color: var(--metal-brass); font: 400 16px/1 var(--font-display); }
+
+/* ── Карта (B.2): 7 типов × 4 Молвы ─────────────────────────────── */
+.mk-card { --_t: var(--card-deed); --_on: var(--ink); --_r: var(--rarity-common); --_w: var(--hand-card-w); position: relative; width: var(--_w); height: calc(var(--_w) * 1.4); flex: none;
+  border-radius: var(--radius-lg); padding: 6px; display: flex; flex-direction: column; gap: 3px; background: var(--bg-sheet); color: var(--ink);
+  box-shadow: 0 0 0 2px var(--_r), var(--shadow-card); overflow: hidden; }
+.mk-card--lg { --_w: 220px; padding: 8px; gap: 5px; }
+.mk-card__head { display: flex; justify-content: space-between; align-items: flex-start; flex: none; height: calc(var(--_w) * 0.24 + 4px); }
+.mk-card__emblem { position: relative; width: calc(var(--_w) * 0.24); height: calc(var(--_w) * 0.24); display: grid; place-items: center; border-radius: var(--radius-medallion); background: var(--_t); color: var(--_on); box-shadow: 0 0 0 1.5px var(--_r), var(--shadow-emboss); }
+.mk-card__emblem .mk-i { width: 64%; height: 64%; }
+.mk-card__emblem b { position: absolute; right: -5px; bottom: -3px; min-width: 15px; height: 15px; padding: 0 2px; border-radius: 3px; background: var(--bg-binding); color: var(--ink-light); font: 700 11px/15px var(--font-display); text-align: center; }
+.mk-card--lg .mk-card__emblem b { min-width: 20px; height: 20px; font-size: 14px; line-height: 20px; }
+.mk-card__cost { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font: 600 max(11px, calc(var(--_w) * 0.09))/1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.mk-card__seals { display: flex; gap: 1px; color: var(--accent-primary); } .mk-card__seals .mk-i { width: max(14px, calc(var(--_w) * 0.12)); height: max(14px, calc(var(--_w) * 0.12)); }
+.mk-card__price { display: inline-flex; align-items: center; gap: 2px; } .mk-card__price .mk-i { width: 1em; height: 1em; color: var(--metal-brass); }
+.mk-card__price.is-short { color: var(--accent-primary); text-decoration: underline wavy 1px; text-underline-offset: 2px; }
+.mk-card__title { flex: none; margin: 0; font: 700 max(11px, calc(var(--_w) * 0.102))/1.12 var(--font-display); letter-spacing: 0; text-align: center; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mk-card__art { position: relative; flex: 1 1 auto; min-height: 38%; border-radius: 6px; background-color: var(--_t); color: var(--_on); display: grid; place-items: center; overflow: hidden;
+  background-image: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 4px), radial-gradient(90% 70% at 50% 30%, rgba(255, 246, 225, 0.28), transparent 70%); }
+.mk-card__art > .mk-i { width: 42%; height: 42%; opacity: 0.55; }
+.mk-card__target { position: absolute; left: 4px; bottom: 4px; width: max(20px, calc(var(--_w) * 0.15)); height: max(20px, calc(var(--_w) * 0.15)); border-radius: var(--radius-medallion); background: var(--bg-sheet); color: var(--ink); display: grid; place-items: center; box-shadow: 0 0 0 1px var(--metal-brass); }
+.mk-card__target .mk-i { width: 70%; height: 70%; }
+.mk-card__chronicle { position: absolute; right: 4px; top: 4px; padding: 1px 4px; border-radius: 3px; background: var(--bg-sheet); color: var(--accent-primary); font: 700 max(9px, calc(var(--_w) * 0.05))/1.4 var(--font-display); letter-spacing: 0.06em; box-shadow: 0 0 0 1px var(--accent-primary); }
+.mk-card__term-badge { position: absolute; right: 4px; bottom: 4px; display: inline-flex; align-items: center; gap: 1px; padding: 0 4px; height: 18px; border-radius: 9px; background: var(--bg-sheet); color: var(--ink); font: 600 11px/18px var(--font-ui); box-shadow: 0 0 0 1px var(--metal-brass); }
+.mk-card__term-badge .mk-i { width: 12px; height: 12px; }
+.mk-card__rules { display: none; margin: 0 1px; font: 400 13px/17px var(--font-ui); }
+.mk-card__foot { display: none; justify-content: space-between; align-items: center; gap: 4px; font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+.mk-card--lg .mk-card__art { min-height: 28%; } .mk-card--lg .mk-card__rules { display: block; } .mk-card--lg .mk-card__foot { display: flex; } .mk-card--lg .mk-card__term-badge { display: none; }
+.mk-card__term { display: inline-flex; align-items: center; gap: 1px; font-weight: 600; color: var(--ink); white-space: nowrap; } .mk-card__term .mk-i { width: 13px; height: 13px; }
+.mk-card--tiding { --_t: var(--card-tiding); --_on: var(--on-primary); } .mk-card--deed { --_t: var(--card-deed); --_on: var(--ink); }
+.mk-card--plot { --_t: var(--card-plot); --_on: var(--ink-light); } .mk-card--council { --_t: var(--card-council); --_on: var(--ink-light); }
+.mk-card--martial { --_t: var(--card-martial); --_on: var(--ink-light); } .mk-card--people { --_t: var(--card-people); --_on: var(--ink-light); }
+.mk-card--legacy { --_t: var(--card-legacy); --_on: var(--ink); } .mk-card--omen { --_t: var(--card-omen); --_on: var(--ink-light); }
+.mk-card--martial .mk-card__emblem { box-shadow: 0 0 0 2px var(--accent-primary), var(--shadow-emboss); }
+.mk-card--common { --_r: var(--rarity-common); }
+.mk-card--notable { --_r: var(--rarity-notable); box-shadow: 0 0 0 3px var(--_r), var(--shadow-card); }
+.mk-card--notable::after { content: ""; position: absolute; inset: 3px; border-radius: 10px; z-index: 2; border: 1.5px dotted var(--rarity-notable); pointer-events: none; }
+.mk-card--glorious { --_r: var(--rarity-glorious); box-shadow: 0 0 0 3px var(--_r), 0 0 0 4px var(--accent-primary), var(--shadow-card); }
+.mk-card--glorious::after { content: ""; position: absolute; inset: 3px; border-radius: 10px; border: 1px solid var(--accent-primary); pointer-events: none; }
+.mk-card--unique { --_r: var(--rarity-unique); background: var(--bg-sheet); box-shadow: 0 0 0 3px var(--rarity-unique), 0 0 0 4.5px var(--metal-gold), var(--shadow-card); }
+.mk-card--unique::after { content: ""; position: absolute; inset: 3px; border-radius: 10px; border: 1.5px double var(--metal-gold); pointer-events: none; }
+.mk-card--unique .mk-card__title { color: var(--rarity-unique); }
+.mk-card.is-unplayable { filter: saturate(0.4); }
+.mk-card.is-unplayable::before { content: ""; position: absolute; inset: 0; background: rgba(239, 227, 200, 0.35); z-index: 1; }
+.mk-card.is-selected { transform: translateY(-14px); box-shadow: 0 0 0 3px var(--metal-gold), 0 0 0 5px var(--focus-ring), var(--shadow-card); }
+.mk-card-back { width: var(--hand-card-w); height: calc(var(--hand-card-w) * 1.4); border-radius: var(--radius-lg); background: var(--bg-binding-alt); box-shadow: 0 0 0 2px var(--metal-brass), var(--shadow-card);
+  background-image: repeating-linear-gradient(45deg, rgba(201, 154, 59, 0.22) 0 1px, transparent 1px 10px), repeating-linear-gradient(-45deg, rgba(201, 154, 59, 0.22) 0 1px, transparent 1px 10px); display: grid; place-items: center; color: var(--metal-gold); }
+.mk-rarity-label { font: 500 11px/14px var(--font-ui); color: var(--_fg-muted); }
+
+/* ── Печати, Рука, Ряд Регалий ─────────────────────────────── */
+.mk-seals { display: inline-flex; align-items: center; gap: var(--space-1); }
+.mk-seals .mk-i { width: 30px; height: 30px; color: var(--accent-primary); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35)); }
+.mk-seals .mk-i.is-spent { color: transparent; background: none; -webkit-mask: none; mask: none; border: 2px dashed var(--metal-brass); border-radius: var(--radius-medallion); width: 26px; height: 26px; margin: 2px; }
+.mk-hand { position: relative; height: 250px; display: flex; justify-content: center; align-items: flex-end; }
+.mk-hand > .mk-card { position: absolute; bottom: 40px; left: 50%; margin-left: calc(var(--hand-card-w) / -2); transform-origin: 50% 100%;
+  transform: translate(calc(var(--i) * 84px), calc(var(--i) * var(--i) * 6px)) rotate(calc(var(--i) * 6deg)); }
+.mk-hand > .mk-card.is-selected { transform: translate(calc(var(--i) * 84px), -26px) rotate(0deg); z-index: 5; }
+.mk-regalia { display: flex; gap: var(--space-2); }
+.mk-regalia__slot { width: 64px; height: 64px; border-radius: var(--radius-md); background: var(--bg-binding-alt); border: var(--border-hair) solid var(--metal-brass); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--metal-gold); font: 500 9px/11px var(--font-ui); text-align: center; }
+.mk-regalia__slot span { color: var(--ink-light); padding: 0 2px; }
+.mk-regalia__slot.is-empty { border-style: dashed; color: var(--ink-light-muted); }
+.mk-regalia__slot.is-temp { box-shadow: 0 0 0 2px var(--metal-gold); }
+
+/* ── Событие (S-15): K22 + K37 + K38 + K47 ─────────────────────────────── */
+.mk-event { display: grid; grid-template-columns: 55fr 45fr; width: 100%; max-width: 780px; min-height: 340px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 0 2px var(--metal-brass), var(--shadow-card); }
+.mk-event.is-urgent { box-shadow: 0 0 0 3px var(--accent-primary), var(--shadow-card); }
+.mk-event__art { position: relative; min-height: 300px; background-color: var(--card-tiding); color: var(--on-primary);
+  background-image: repeating-linear-gradient(160deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 5px), radial-gradient(80% 60% at 60% 25%, rgba(255, 220, 160, 0.35), transparent 70%); display: flex; flex-direction: column; justify-content: flex-end; }
+.mk-event__mark { position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-primary); opacity: 0.12; }
+.mk-event__mark .mk-i { width: 180px; height: 180px; }
+.mk-event__figures { position: absolute; inset: var(--space-4) var(--space-4) auto; display: flex; justify-content: space-between; }
+.mk-event__plate { margin: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: rgba(30, 22, 15, 0.78); color: var(--ink-light); }
+.mk-event__chain { display: block; font: 500 11px/14px var(--font-ui); color: var(--warning-on-binding); }
+.mk-event__body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.mk-event__text { margin: 0; font: 400 15px/22px var(--font-narrative); color: var(--ink); }
+.mk-dropcap { float: left; margin: 2px 6px 0 0; font: 800 52px/44px var(--font-narrative); color: var(--accent-primary); text-shadow: 1px 1px 0 var(--metal-gold); }
+.mk-event__note { display: flex; gap: var(--space-2); align-items: center; font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+.mk-chronicle-seal { display: inline-grid; place-items: center; width: 40px; height: 40px; color: var(--accent-primary); position: relative; flex: none; }
+.mk-chronicle-seal .mk-i { width: 40px; height: 40px; }
+.mk-chronicle-seal b { position: absolute; font: 700 10px/1 var(--font-display); color: var(--on-primary); letter-spacing: 0.04em; }
+.mk-option { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: var(--control-primary-h); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--bg-sheet-alt); border: var(--border-hair) solid var(--metal-brass); text-align: left; font: 500 14px/18px var(--font-ui); color: var(--ink); cursor: pointer; }
+.mk-option:active { transform: scale(0.98); }
+.mk-option.is-against { border-left-width: var(--border-hair); }
+.mk-option[disabled] { background: transparent; color: var(--_disabled); border-style: dashed; cursor: not-allowed; }
+.mk-consequences { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font: 600 13px/16px var(--font-ui); font-variant-numeric: tabular-nums; }
+.mk-consequences > span { display: inline-flex; align-items: center; gap: 3px; }
+.mk-consequences .mk-i { width: 16px; height: 16px; }
+.mk-chance { font: 500 11px/14px var(--font-ui); color: var(--_fg-muted); }
+.mk-event__collapse { position: absolute; top: var(--space-2); right: var(--space-2); }
+
+/* ── K48 Рамка «момента» ─────────────────────────────── */
+.mk-moment { position: relative; width: 100%; max-width: 760px; padding: var(--space-8) var(--space-8) var(--space-6); text-align: center; color: var(--ink-light);
+  outline: var(--border-frame) solid var(--metal-gold); outline-offset: -14px; box-shadow: inset 0 0 0 20px var(--bg-binding), inset 0 0 0 21px var(--metal-brass); }
+.mk-moment__corner { position: absolute; width: 34px; height: 34px; color: var(--metal-gold); }
+.mk-moment__corner::before { content: ""; position: absolute; inset: 0; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 16%, 30% 30%, 16% 100%, 0 100%); }
+.mk-moment__corner::after { content: ""; position: absolute; left: 9px; top: 9px; width: 9px; height: 9px; background: var(--accent-primary); transform: rotate(45deg); }
+.mk-moment__corner.tl { top: 6px; left: 6px; } .mk-moment__corner.tr { top: 6px; right: 6px; transform: scaleX(-1); }
+.mk-moment__corner.bl { bottom: 6px; left: 6px; transform: scaleY(-1); } .mk-moment__corner.br { bottom: 6px; right: 6px; transform: scale(-1); }
+.mk-moment__kicker { font: 500 13px/16px var(--font-display); letter-spacing: 0.2em; color: var(--metal-gold); }
+.mk-moment__title { margin: var(--space-2) 0 var(--space-1); font: 700 28px/34px var(--font-display); letter-spacing: 0.02em; }
+.mk-moment__text { max-width: 520px; margin: var(--space-3) auto var(--space-4); font: 400 15px/22px var(--font-narrative); color: var(--ink-light-muted); }
+.mk-moment__cast { display: flex; justify-content: center; align-items: flex-end; gap: var(--space-8); margin: var(--space-4) 0; }
+.mk-moment__arrow { color: var(--metal-gold); font: 400 28px/1 var(--font-display); align-self: center; }
+
+/* ── Метки карты (K50) ─────────────────────────────── */
+.mk-map { position: relative; overflow: hidden; background: var(--map-sea); }
+.mk-map svg.mk-map__land { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mk-map__land .land { fill: var(--map-land); }
+.mk-map-realm { position: absolute; transform: translate(-50%, -50%); font: 500 26px/1 var(--font-display); letter-spacing: 0.15em; color: rgba(30, 26, 22, 0.72); white-space: nowrap; pointer-events: none; }
+.mk-map-county { position: absolute; transform: translate(-50%, -50%); font: 500 12px/14px var(--font-display); letter-spacing: 0.04em; color: var(--ink); white-space: nowrap;
+  text-shadow: 0 0 2px var(--map-land), 0 0 2px var(--map-land), 1px 1px 0 var(--map-land), -1px -1px 0 var(--map-land), 1px -1px 0 var(--map-land), -1px 1px 0 var(--map-land); }
+.mk-map-county::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--ink); vertical-align: 1px; }
+.mk-marker { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
+.mk-marker__flag { display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; border-radius: 4px; background: var(--bg-binding); color: var(--ink-light); font: 600 11px/14px var(--font-ui); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1.5px var(--_c, var(--metal-gold)), var(--shadow-card); }
+.mk-marker__flag svg { width: 18px; height: 22px; }
+.mk-marker__pole { width: 2px; height: 14px; background: var(--bg-binding); }
+.mk-marker--enemy { --_c: var(--primary-on-binding); }
+.mk-marker__route { position: absolute; height: 0; border-top: 3px dotted var(--accent-primary); transform-origin: 0 50%; }
+.mk-siege { position: absolute; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(var(--accent-primary) var(--p, 60%), rgba(30, 26, 22, 0.35) 0); display: grid; place-items: center; }
+.mk-siege::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--bg-binding); }
+.mk-siege .mk-i { position: relative; z-index: 1; width: 18px; height: 18px; color: var(--ink-light); }
+.mk-battle { position: absolute; transform: translate(-50%, -50%); width: 40px; height: 40px; display: grid; place-items: center; color: var(--on-primary); background: var(--accent-primary); clip-path: polygon(50% 0, 62% 30%, 98% 22%, 72% 50%, 98% 78%, 62% 70%, 50% 100%, 38% 70%, 2% 78%, 28% 50%, 2% 22%, 38% 30%); }
+.mk-battle .mk-i { width: 18px; height: 18px; }
+.mk-cluster { position: absolute; transform: translate(-50%, -50%); min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; background: var(--bg-binding); color: var(--ink-light); font: 600 12px/28px var(--font-ui); text-align: center; box-shadow: 0 0 0 1.5px var(--metal-gold); }
+
+/* ── HUD (S-05) ─────────────────────────────── */
+.mk-hud { position: relative; width: 844px; height: 390px; overflow: hidden; border-radius: 28px; box-shadow: 0 0 0 8px #0d0a07; }
+.mk-hud__top { position: absolute; inset: 0 0 auto; height: var(--hud-bar-h); display: flex; align-items: center; gap: 2px; padding: 0 var(--space-4) 0 44px; background: linear-gradient(180deg, rgba(43, 33, 24, 0.96), rgba(43, 33, 24, 0.88)); border-bottom: var(--border-hair) solid var(--metal-brass); color: var(--ink-light); }
+.mk-hud__top .mk-currency { min-height: var(--hud-bar-h); padding: 0 6px; } .mk-hud__top .mk-currency__ico { width: 24px; height: 24px; }
+.mk-hud__date { position: absolute; left: 50%; transform: translateX(-50%); top: 0; height: var(--hud-bar-h); display: flex; align-items: center; }
+.mk-hud__war { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--radius-md); background: var(--bg-binding-alt); box-shadow: 0 0 0 1.5px var(--good-on-binding); font: 600 12px/16px var(--font-ui); }
+.mk-hud__goals { position: absolute; left: 44px; top: 64px; width: 172px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); border: var(--border-hair) solid var(--metal-brass); box-shadow: var(--shadow-card); }
+.mk-hud__goals h4 { margin: 0 0 4px; font: 500 13px/16px var(--font-display); letter-spacing: 0.04em; }
+.mk-hud__goal { font: 400 12px/15px var(--font-ui); margin: 6px 0 2px; display: flex; justify-content: space-between; }
+.mk-hud__scrolls { position: absolute; right: 44px; top: 52px; }
+.mk-hud__modes { position: absolute; right: 44px; bottom: 76px; }
+.mk-hud__bottom { position: absolute; left: 44px; right: 44px; bottom: 12px; display: flex; align-items: flex-end; gap: var(--space-3); }
+.mk-belt { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--bg-binding-alt); border: var(--border-hair) solid var(--metal-brass); }
+.mk-belt__btn { position: relative; width: var(--control-h); height: var(--control-h); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--ink-light); font: 500 9px/11px var(--font-ui); }
+.mk-belt__btn .mk-i { width: 20px; height: 20px; color: var(--metal-gold); }
+.mk-hud__spacer { flex: 1; }
+
+/* ── Обложка и прочее ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .mk-ink__line::before, .mk-ink__quill { animation: none; }
+  .mk-ink__line::before { transform: scaleX(1); }
+  .mk-ink__quill { transform: translateX(176px); }
+  .mk-btn, .mk-toggle__track, .mk-toggle__track::after { transition: none; }
+}
+
+/* ── Буквицы (IlluminatedInitial): .mk-illum + components/initial.js; арт — assets/Initials ──── */
+@property --mk-ink { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --mk-fill { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --mk-ink-o { syntax: "<number>"; inherits: true; initial-value: 0; }
+.mk-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mk-illum { display: flow-root; margin: 0; font: 400 15px/22px var(--font-narrative); color: var(--_fg, var(--ink)); }
+.mk-initial { --n: 3; --w: 1; float: left; position: relative; display: block;
+  height: calc((var(--n) - 1) * 22px + 0.637em); width: calc(var(--w) * ((var(--n) - 1) * 22px + 0.637em));
+  height: calc((var(--n) - 1) * 1lh + 0.637em); width: calc(var(--w) * ((var(--n) - 1) * 1lh + 0.637em));
+  margin: calc((1lh - 1.361em) / 2 + 0.379em) 6px 0 0; }
+.mk-initial--4 { --n: 4; margin-right: 8px; }
+.mk-initial--5 { --n: 5; margin-right: 8px; }
+.mk-initial--4, .mk-initial--5 { --mk-ini-board: inline; --mk-ini-ground: var(--pigment-lapis); }
+.mk-initial > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Рубрика: запасной вариант, пока рисунок грузится или если буквы нет в наборе */
+.mk-initial__alt { display: none; font: 700 calc((var(--n) - 1) * 1lh * 1.12) / 1 var(--font-display); color: var(--rubric); text-shadow: 1px 1px 0 var(--pigment-gold); text-align: center; }
+.mk-initial.is-rubric > .mk-initial__alt { display: block; margin-top: -0.06em; }
+.mk-initial.is-rubric { width: auto; min-width: calc(((var(--n) - 1) * 1lh + 0.637em) * 0.7); }
+/* Капитель первого слова: Alegreya SC, rubric; на переплёте — золото */
+.mk-illum__lead { font-family: var(--font-display); font-weight: 500; letter-spacing: 0.04em; color: var(--rubric); }
+.mk-binding .mk-illum__lead { color: var(--metal-gold); }
+.mk-illum__quote { position: absolute; left: -0.55em; top: 0; font: 400 15px/22px var(--font-narrative); color: var(--rubric); }
+/* Инципит: буквица на 6 строк, хвост первого слова — display прописными */
+.mk-illum--incipit .mk-initial { --n: 6; --mk-ini-board: inline; --mk-ini-ground: var(--pigment-lapis); margin-right: 10px; }
+.mk-illum--incipit .mk-illum__lead { display: inline-block; font: 700 28px/34px var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink); text-shadow: 1px 1px 0 var(--pigment-gold); margin-bottom: 4px; }
+.mk-illum--incipit[data-style="insular"] .mk-illum__lead, .mk-illum--incipit[data-style="norse"] .mk-illum__lead { color: var(--rubric); text-shadow: 1px 1px 0 var(--pigment-orpiment); }
+.mk-illum--incipit .mk-illum__lead::after { content: ""; display: block; height: 0; }
+/* «Перо выводит» и блик золота: анимируются только opacity, transform и stroke-dashoffset */
+.mk-initial.is-inking { animation: mk-ink-draw var(--duration-ink-draw, 900ms) ease-in-out both; }
+@keyframes mk-ink-draw { 0% { --mk-ink: 1; --mk-ink-o: 1; --mk-fill: 0; } 62% { --mk-ink: 0; --mk-ink-o: 1; --mk-fill: 0; } 100% { --mk-ink: 0; --mk-ink-o: 0; --mk-fill: 1; } }
+.mk-initial.is-gilding { overflow: hidden; }
+.mk-initial.is-gilding::after { content: ""; position: absolute; inset: -10% -40%; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(110deg, transparent 38%, var(--pigment-gold-light) 50%, transparent 62%); opacity: 0;
+  animation: mk-gild var(--duration-gilding, 1200ms) ease-in-out 100ms both; }
+@keyframes mk-gild { 0% { transform: translateX(-60%); opacity: 0; } 40% { opacity: .7; } 100% { transform: translateX(60%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mk-initial.is-inking, .mk-initial.is-gilding::after { animation: none; }
+  .mk-initial.is-gilding::after { display: none; }
+}
+@media (forced-colors: active) {
+  .mk-initial > svg { display: none; }
+  .mk-initial > .mk-initial__alt { display: block; color: CanvasText; text-shadow: none; }
+  .mk-initial { width: auto; }
+}
+
+/* ── Гравюры (EngravingPlate): плита события, виньетка, концовка, картуш, фронтиспис ──
+   Источник — assets/Engravings/*.svg (ксилография, генератор _build/woodcut.py). Слои файла —
+   планы глубины, как оттиск доски: #l0 небо и фон, #l1 дальний план, #l2 средний, #l3 ближний,
+   #wash ручная раскраска; <img src="….svg#l1"> показывает один слой. Лист несёт свою бумагу в #l0. */
+.mk-engraving { position: relative; display: block; margin: 0; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; background-color: var(--bg-sheet); color: var(--engraving-ink); }
+.mk-engraving > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; user-select: none; pointer-events: none; }
+.mk-engraving > .mk-engraving__wash { mix-blend-mode: multiply; }
+.mk-engraving--plate { aspect-ratio: 16 / 9; }
+.mk-engraving--ruled::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  box-shadow: inset 0 0 0 1px var(--engraving-ink), inset 0 0 0 4px var(--bg-sheet), inset 0 0 0 4.5px var(--engraving-ink); }
+.mk-engraving--vignette { aspect-ratio: 1; width: 144px; flex: none; }
+.mk-engraving--tail { aspect-ratio: 3 / 1; width: 180px; margin-inline: auto; background: none; }
+.mk-engraving--cartouche { aspect-ratio: 5 / 3; width: 240px; flex: none; background: none; }
+.mk-engraving--frontis { aspect-ratio: 900 / 1950; max-width: 390px; }
+.mk-engraving--fill { position: absolute; inset: 0; width: auto; aspect-ratio: auto; }
+/* подпись на плите: подложка ≥ 70 % в нижних 30 % (там спокойная земля или вода) */
+.mk-engraving__caption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: var(--space-2) var(--space-3); background: rgba(30, 22, 15, 0.78); color: var(--ink-light); }
+.mk-engraving__caption h3 { margin: 0; font: 600 17px/22px var(--font-display); letter-spacing: 0.02em; }
+.mk-engraving__kicker { display: block; font: 500 11px/14px var(--font-ui); color: var(--warning-on-binding); }
+[data-theme="contrast"] .mk-engraving__caption { background: var(--scrim); }
+/* текст поверх картуша и ленты фронтисписа — HTML, не в SVG; ореол цвета листа отделяет буквы от штриха */
+.mk-engraving__label, .mk-engraving__ribbon, .mk-engraving__banner { text-shadow: 0 0 2px var(--bg-sheet), 0 0 3px var(--bg-sheet), 0 0 4px var(--bg-sheet); }
+.mk-engraving__label { position: absolute; inset: 30% 22% 31%; z-index: 2; display: grid; align-content: center; justify-items: center; text-align: center; color: var(--ink); }
+.mk-engraving__label b { font: 600 15px/18px var(--font-display); letter-spacing: 0.04em; }
+.mk-engraving__label span { font: 400 13px/16px var(--font-narrative); color: var(--ink-muted); }
+.mk-engraving__ribbon { position: absolute; z-index: 2; left: 31%; right: 31%; top: 76.5%; height: 11%; display: grid; place-items: center; font: 600 11px/1 var(--font-ui); letter-spacing: 0.08em; color: var(--ink); }
+.mk-engraving__banner { position: absolute; z-index: 2; left: 19%; right: 19%; top: 10.4%; height: 5.6%; display: grid; place-items: center; text-align: center; font: 700 21px/1 var(--font-display); letter-spacing: 0.06em; color: var(--ink); }
+/* «Чернила оседают»: доска печатается от неба к ближнему плану — каждый план проступает
+   из бледного оттиска (opacity) и чуть «прижимается» (scale), ближний — с проходом валика
+   (маска-градиент слева направо); раскраска расплывается последней. Только opacity,
+   transform и mask-position; ≈ 3,2 с всего. */
+@keyframes mk-ink-settle { from { opacity: 0; transform: scale(1.018); } 45% { opacity: 0.55; } to { opacity: 1; transform: none; } }
+@keyframes mk-ink-roll { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.mk-engraving.is-settling > img { animation: mk-ink-settle var(--motion-ink-settle, 1100ms) cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--_d, 0ms); transform-origin: 50% 55%; }
+.mk-engraving.is-settling > .mk-engraving__l1 { --_d: 450ms; }
+.mk-engraving.is-settling > .mk-engraving__l2 { --_d: 900ms; }
+.mk-engraving.is-settling > .mk-engraving__l3 { --_d: 1350ms;
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%); mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+  animation: mk-ink-settle 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 1350ms both, mk-ink-roll 1300ms ease-in-out 1350ms both; }
+.mk-engraving.is-settling > .mk-engraving__wash { --_d: 2200ms; animation-name: mk-wash-bloom; animation-duration: 1000ms; }
+@keyframes mk-wash-bloom { from { opacity: 0; } to { opacity: 1; } }
+.mk-engraving.is-settling .mk-engraving__caption, .mk-engraving.is-settling .mk-engraving__banner { animation: mk-wash-bloom 700ms ease-out 2000ms both; }
+/* в высоком контрасте раскраска выключена — остаётся линия */
+[data-theme="contrast"] .mk-engraving__wash { display: none; }
+/* Шапка Вести с гравюрой: одна колонка, плита 16:9 сверху */
+.mk-event--engraved { grid-template-columns: minmax(0, 1fr); max-width: 390px; min-height: 0; }
+.mk-event--engraved .mk-event__art { aspect-ratio: 16 / 9; min-height: 0; background: var(--bg-sheet); }
+@media (prefers-reduced-motion: reduce) {
+  .mk-engraving.is-settling > img, .mk-engraving.is-settling .mk-engraving__caption, .mk-engraving.is-settling .mk-engraving__banner { animation: none; opacity: 1; transform: none; }
+  .mk-engraving.is-settling > .mk-engraving__l3 { -webkit-mask-image: none; mask-image: none; }
+}

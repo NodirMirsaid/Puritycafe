@@ -1,0 +1,23 @@
+/* «Как играть»: затемнение с окном вокруг показываемого места, карточка с текстом; «Первые шаги» */
+.tut { position: fixed; inset: 0; z-index: 9500; }
+.tut__dim { position: absolute; inset: 0; background: rgba(20, 12, 4, .62); }
+.tut__hole { position: absolute; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(20, 12, 4, .62); outline: 3px solid #e8c46a; pointer-events: none; transition: all .25s; }
+.tut__card { position: absolute; left: 12px; right: 12px; max-width: 460px; margin: 0 auto; padding: 16px 16px 14px; border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .5); color: var(--ink, #2b1d0e); }
+.tut__card--mid { top: 50%; transform: translateY(-50%); }
+.tut__card--top { top: max(16px, env(safe-area-inset-top)); }
+.tut__card--bottom { bottom: max(16px, env(safe-area-inset-bottom)); }
+.tut__kicker { font: 600 12px/1.2 "Noto Sans", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-primary, #a8322a); }
+.tut__h { margin: 4px 0 6px; font: 600 22px/1.2 "Alegreya SC", Georgia, serif; }
+.tut__p { margin: 0 0 12px; font: 17px/1.45 "Alegreya", Georgia, serif; }
+.tut__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tut__acts .mk-btn { min-height: 44px; flex: 1 1 auto; }
+.tutsteps { position: fixed; left: 8px; bottom: calc(var(--dock-h, 142px) + 8px); z-index: 900; max-width: min(320px, calc(100vw - 80px)); border-radius: 12px; padding: 0; box-shadow: 0 3px 12px rgba(0, 0, 0, .35); }
+.has-overlay .tutsteps, .has-card .tutsteps { display: none; } /* лист, окно и карточка войска важнее */
+.tutsteps__head { display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 12px; border: 0; background: none; font: 600 15px/1.2 "Noto Sans", system-ui, sans-serif; color: inherit; cursor: pointer; }
+.tutsteps__head span { color: var(--accent-primary, #a8322a); }
+.tutsteps__list, .tutsteps__x { display: none; }
+.tutsteps.is-open .tutsteps__list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0 14px 6px 30px; font: 15px/1.3 "Noto Sans", system-ui, sans-serif; }
+.tutsteps.is-open .tutsteps__x { display: block; margin: 0 8px 8px auto; }
+.tutsteps__list small { display: block; color: var(--ink-muted, #6b5a40); font-size: 13px; }
+.tutsteps__list .is-done { opacity: .6; } .tutsteps__list .is-done b { color: var(--good, #2f6b3a); }

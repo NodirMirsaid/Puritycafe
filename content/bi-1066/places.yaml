@@ -1,0 +1,810 @@
+# Места пакета bi-1066: центры графств (12 §5.2, большинство — как в bi-867) и места цепочек H-07…H-09 (12 §5.9:
+# Фулфорд, Стамфорд-Бридж, Риккол, Певенси, Гастингс, Беркхамстед, Вестминстер). Координаты (lonlat) вносит GIS. ai_draft (агент bi1066).
+
+- id: plc.winchester
+  type: settlement
+  names:
+    - { lang: ang, text: "Wintanceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Винчестер", modern: true }
+  county: cty.winchester
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.wilton
+  type: settlement
+  names:
+    - { lang: ang, text: "Wiltun", src: src.asc, reliability: A }
+    - { lang: ru, text: "Уилтон", modern: true }
+  county: cty.wilton
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.dorchester
+  type: settlement
+  names:
+    - { lang: ang, text: "Dornwaraceaster", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Дорчестер", modern: true }
+  county: cty.dorchester
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.watts2004, locus: "Dorchester [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.somerton
+  type: settlement
+  names:
+    - { lang: ang, text: "Sumortun", src: src.asc, reliability: A }
+    - { lang: ru, text: "Сомертон", modern: true }
+  county: cty.somerton
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 733" }
+      note: "Центр графства — B (12 §5.2.1); королевская усадьба Чеддер — альтернатива"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.exeter
+  type: settlement
+  names:
+    - { lang: ang, text: "Escanceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Эксетер", modern: true }
+  county: cty.exeter
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.reading
+  type: settlement
+  names:
+    - { lang: ang, text: "Readingas", src: src.asc, reliability: A }
+    - { lang: ru, text: "Рединг", modern: true }
+  county: cty.reading
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Центр графства — B (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.chichester
+  type: settlement
+  names:
+    - { lang: ang, text: "Cisseceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Чичестер", modern: true }
+  county: cty.chichester
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 895" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.canterbury
+  type: settlement
+  names:
+    - { lang: ang, text: "Cantwaraburh", src: src.asc, reliability: A }
+    - { lang: ru, text: "Кентербери", modern: true }
+  county: cty.canterbury
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.colchester
+  type: settlement
+  names:
+    - { lang: ang, text: "Colneceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Колчестер", modern: true }
+  county: cty.essex
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 921" }
+      note: "Выбор Колчестера центром Эссекса для 867 г. — C (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.leicester
+  type: settlement
+  names:
+    - { lang: ang, text: "Ligoraceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Лестер", modern: true }
+  county: cty.leicester
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 918" }
+      note: "Кафедра Средних англов (A, 12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.tamworth
+  type: settlement
+  names:
+    - { lang: ang, text: "Tamaweorþig", src: src.asc, reliability: A }
+    - { lang: ru, text: "Тамуэрт", modern: true }
+  county: cty.tamworth
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 913" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.worcester
+  type: settlement
+  names:
+    - { lang: ang, text: "Weogornaceaster", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Вустер", modern: true }
+  county: cty.worcester
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.watts2004, locus: "Worcester [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.hereford
+  type: settlement
+  names:
+    - { lang: ang, text: "Hereford", src: src.asc, reliability: A }
+    - { lang: ru, text: "Херефорд", modern: true }
+  county: cty.hereford
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 914" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.chester
+  type: settlement
+  names:
+    - { lang: ang, text: "Legaceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Честер", modern: true }
+  county: cty.chester
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 894" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.lincoln
+  type: settlement
+  names:
+    - { lang: ang, text: "Lindcylene", src: src.asc, reliability: A }
+    - { lang: ru, text: "Линкольн", modern: true }
+  county: cty.lincoln
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 942" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.nottingham
+  type: settlement
+  names:
+    - { lang: ang, text: "Snotengaham", src: src.asc, reliability: A }
+    - { lang: ru, text: "Ноттингем", modern: true }
+  county: cty.nottingham
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.thetford
+  type: settlement
+  names:
+    - { lang: ang, text: "Þeodford", src: src.asc, reliability: A }
+    - { lang: ru, text: "Тетфорд", modern: true }
+  county: cty.thetford
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Центр графства — B (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.dommoc
+  type: settlement
+  names:
+    - { lang: la, text: "Dommoc", src: src.bede, reliability: A }
+    - { lang: ru, text: "Данвич", modern: true }
+  county: cty.dunwich
+  location_reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE II.15" }
+      note: "Тождество Доммока и Данвича — B (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.ely
+  type: monastery
+  names:
+    - { lang: ang, text: "Elig", src: src.bede, reliability: A }
+    - { lang: ru, text: "Или", modern: true }
+  county: cty.ely
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE IV.19" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.york
+  type: settlement
+  names:
+    - { lang: ang, text: "Eoforwic", src: src.asc, reliability: A }
+    - { lang: ru, text: "Йорк", modern: true }
+  county: cty.york
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.ripon
+  type: monastery
+  names:
+    - { lang: ang, text: "Hrypum", src: src.bede, reliability: A }
+    - { lang: ru, text: "Рипон", modern: true }
+  county: cty.ripon
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE III.25" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.bamburgh
+  type: settlement
+  names:
+    - { lang: ang, text: "Bebbanburh", src: src.asc, reliability: A }
+    - { lang: ru, text: "Бамбург", modern: true }
+  county: cty.bamburgh
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 547" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.carlisle
+  type: settlement
+  names:
+    - { lang: ang, text: "Luel", src: src.hsc, reliability: B }
+    - { lang: ru, text: "Карлайл", modern: true }
+  county: cty.carlisle
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE IV.29 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.dunbar
+  type: settlement
+  names:
+    - { lang: ang, text: "Dynbaer", src: src.vita_wilfridi, reliability: A }
+    - { lang: ru, text: "Данбар", modern: true }
+  county: cty.lothian
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.vita_wilfridi, locus: "гл. 38 [проверить]" }
+      note: "Выбор Данбара центром Лотиана — B (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.whithorn
+  type: monastery
+  names:
+    - { lang: ang, text: "Hwiterne", src: src.asc, reliability: A }
+    - { lang: la, text: "Candida Casa", src: src.bede, reliability: A }
+    - { lang: ru, text: "Уитхорн", modern: true }
+  county: cty.whithorn
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE III.4" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.aberffraw
+  type: settlement
+  names:
+    - { lang: wlm, text: "Aberffraw", src: src.owen_morgan2007, reliability: B }
+    - { lang: ru, text: "Аберфрау", modern: true }
+  county: cty.gwynedd
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.owen_morgan2007, locus: "Aberffraw" }
+      note: "Аберфрау как резиденция королей Гвинеда в IX в. — B (12 §5.2.2)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.llanbadarn
+  type: monastery
+  names:
+    - { lang: wlm, text: "Llanbadarn", src: src.owen_morgan2007, reliability: B }
+    - { lang: ru, text: "Ллан-Бадарн-Вавр", modern: true }
+  county: cty.seisyllwg
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.owen_morgan2007, locus: "Llanbadarn Fawr" }
+      note: "Центр графства — B (12 §5.2.2)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.mynyw
+  type: monastery
+  names:
+    - { lang: wlm, text: "Mynyw", src: src.owen_morgan2007, reliability: A }
+    - { lang: ru, text: "Сент-Дейвидс", modern: true }
+  county: cty.dyfed
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+      note: "Кафедра св. Давида (A как кафедра)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.llangorse
+  type: settlement
+  names:
+    - { lang: ang, text: "Brecenanmere", src: src.asc, reliability: A }
+    - { lang: ru, text: "Ллан-Горс (кранног)", modern: true }
+  county: cty.brycheiniog
+  location_reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 916" }
+      note: "Кранног на озере Ллан-Горс разрушен Этельфлед в 916 г.; отождествление «Brecenanmere» с кранногом — B"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.llandaf
+  type: monastery
+  names:
+    - { lang: wlm, text: "Llandaf", src: src.llandaff, reliability: B }
+    - { lang: ru, text: "Лландав", modern: true }
+  county: cty.glywysing
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+      note: "Кафедра — B как центр (12 §5.2.2)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.forteviot
+  type: settlement
+  names:
+    - { lang: sga, text: "Fothuirtabaicht", src: src.cka, reliability: A }
+    - { lang: ru, text: "Фортевиот", modern: true }
+  county: cty.forteviot
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
+      note: "Дворец, где умер Кинаэд мак Айлпин (858)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.kinrimund
+  type: monastery
+  names:
+    - { lang: sga, text: "Cennrígmonaid", src: src.au, reliability: A }
+    - { lang: ru, text: "Сент-Эндрюс", modern: true }
+  county: cty.fife
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 747" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.dunkeld
+  type: monastery
+  names:
+    - { lang: sga, text: "Dún Caillen", src: src.cka, reliability: B }
+    - { lang: ru, text: "Данкелд", modern: true }
+  county: cty.atholl
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
+      note: "Перенос мощей св. Колумбы ≈ 849 (B)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.burghead
+  type: settlement
+  names:
+    - { lang: ru, text: "Бургхед", modern: true }
+  county: cty.moray
+  location_reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Пиктская крепость; форма названия эпохи неизвестна (period_name_missing)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.dunadd
+  type: settlement
+  names:
+    - { lang: sga, text: "Dún Att", src: src.au, reliability: A }
+    - { lang: ru, text: "Дунадд", modern: true }
+  county: cty.argyll
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 683" }
+      note: "Как центр в IX в. — C (12 §5.2.3)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.iona
+  type: monastery
+  names:
+    - { lang: sga, text: "Í", src: src.au, reliability: A }
+    - { lang: ru, text: "Иона", modern: true }
+  county: cty.hebrides
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 825 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.ailech
+  type: settlement
+  names:
+    - { lang: sga, text: "Ailech", src: src.au, reliability: A }
+    - { lang: ru, text: "Гринан-Айлех", modern: true }
+  county: cty.ailech
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.downpatrick
+  type: monastery
+  names:
+    - { lang: sga, text: "Dún Lethglaise", src: src.au, reliability: A }
+    - { lang: ru, text: "Даунпатрик", modern: true }
+  county: cty.ulaid
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.armagh
+  type: monastery
+  names:
+    - { lang: sga, text: "Ard Macha", src: src.au, reliability: A }
+    - { lang: ru, text: "Арма", modern: true }
+  county: cty.airgialla
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 874" }
+      note: "Главная церковь Ирландии; аббат Фетгна (ум. 874)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.knowth
+  type: settlement
+  names:
+    - { lang: sga, text: "Cnogba", src: src.au, reliability: A }
+    - { lang: ru, text: "Науф", modern: true }
+  county: cty.brega
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.dun_na_sciath
+  type: settlement
+  names:
+    - { lang: sga, text: "Dún na Sciath", src: src.hogan1910, reliability: B }
+    - { lang: ru, text: "Дун-на-Скиат (Лох-Эннел)", modern: true }
+  county: cty.mide
+  location_reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "Dún na Sciath [проверить]" }
+      note: "Резиденция королей Миде — B (12 §5.2.4)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.dublin
+  type: longphort
+  names:
+    - { lang: sga, text: "Duiblinn", src: src.au, reliability: A }
+    - { lang: ru, text: "Дублин", modern: true }
+  county: cty.dublin
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 841" }
+      note: "Лонгфорт северян с 841 г."
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.cashel
+  type: settlement
+  names:
+    - { lang: sga, text: "Caisel", src: src.au, reliability: A }
+    - { lang: ru, text: "Кашел", modern: true }
+  county: cty.cashel
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.loch_lein
+  type: settlement
+  names:
+    - { lang: sga, text: "Loch Léin", src: src.hogan1910, reliability: B }
+    - { lang: ru, text: "Лох-Лейн (Килларни)", modern: true }
+  county: cty.iarmumu
+  location_reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "Loch Léin [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.cruachu
+  type: settlement
+  names:
+    - { lang: sga, text: "Crúachu", src: src.hogan1910, reliability: B }
+    - { lang: ru, text: "Раткроган", modern: true }
+  county: cty.connacht
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.hogan1910, locus: "Crúachu [проверить]" }
+      note: "Символический центр Коннахта (A как место)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.london
+  type: settlement
+  names:
+    - { lang: ang, text: "Lundenburh", src: src.asc, reliability: A }
+    - { lang: ru, text: "Лондон", modern: true }
+  county: cty.london
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 886" }
+        - { src: src.asc, locus: "s.a. 1016" }
+      note: "Город в римских стенах (Лунденбург) с 886 г. (12 §2.9 E3); центр графства в 1066 г."
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.westminster
+  type: monastery
+  names:
+    - { lang: ang, text: "Westmynster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Вестминстер", modern: true }
+  county: cty.london
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065 (рукописи C/D)" }
+        - { src: src.vita_ed, locus: "кн. I [проверить]" }
+      note: "Аббатство освящено в конце декабря 1065 г.; погребение Эдуарда 6.01.1066; коронация Вильгельма 25.12.1066 (12 §5.9)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.govan
+  type: holy_site
+  names:
+    - { lang: sga, text: "Govan", src: src.woolf2007, reliability: B }
+    - { lang: ru, text: "Гован", modern: true }
+  county: cty.dumbarton
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Церковный (и, вероятно, королевский) центр Стратклайда X–XI вв. по археологическим данным (B); форма эпохи — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.ferns
+  type: settlement
+  names:
+    - { lang: sga, text: "Ferna", src: src.au, reliability: A }
+    - { lang: ru, text: "Фернс", modern: true }
+  county: cty.laigin
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1072 [проверить]" }
+      note: "Центр королей Уи Хеннселайг (12 §5.2.4)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.fulford
+  type: battle_site
+  names:
+    - { lang: ang, text: "Fulford", src: src.jw, reliability: B }
+    - { lang: ru, text: "Фулфорд", modern: true }
+  county: cty.york
+  location_reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D)" }
+      note: "Битва 20.09.1066 у Йорка (12 §5.9); название места — у Иоанна Вустерского, точное поле — B"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.riccall
+  type: battle_site
+  names:
+    - { lang: ang, text: "Richale", src: src.jw, reliability: B }
+    - { lang: ru, text: "Риккол", modern: true }
+  county: cty.york
+  location_reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+        - { src: src.devries1999, locus: "[проверить]" }
+      note: "Стоянка норвежского флота на Узе в сентябре 1066 г. (12 §5.9)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.stamford_bridge
+  type: battle_site
+  names:
+    - { lang: ang, text: "Stanfordbrycg", src: src.asc, reliability: A }
+    - { lang: ru, text: "Стамфорд-Бридж", modern: true }
+  county: cty.york
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D/E)" }
+        - { src: src.jw, locus: "s.a. 1066" }
+      note: "Битва 25.09.1066 (12 §5.9); форма имени — по рукописям ASC [проверить написание]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.pevensey
+  type: settlement
+  names:
+    - { lang: ang, text: "Pefenesea", src: src.asc, reliability: A }
+    - { lang: ru, text: "Певенси", modern: true }
+  county: cty.chichester
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись D)" }
+        - { src: src.wpoit, locus: "II [проверить]" }
+      note: "Высадка Вильгельма 28.09.1066; береговая правка C04 (12 §5.9)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.hastings
+  type: battle_site
+  names:
+    - { lang: ang, text: "Hæstingas", src: src.asc, reliability: A }
+    - { lang: ru, text: "Гастингс (поле у Баттла)", modern: true }
+  county: cty.chichester
+  location_reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи D/E)" }
+        - { src: src.wpoit, locus: "II [проверить]" }
+        - { src: src.bayeux, locus: "[проверить]" }
+      note: "Битва 14.10.1066; поле — у аббатства Баттл (B, 12 §5.9); ASC D: «у седой яблони»"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: plc.berkhamsted
+  type: council_site
+  names:
+    - { lang: ang, text: "Beorhhamstede", src: src.asc, reliability: A }
+    - { lang: ru, text: "Беркхамстед", modern: true }
+  county: cty.london
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись D)" }
+      note: "Покорность Эдгара Этелинга, Эалдреда и лондонцев Вильгельму (12 §5.9). Хартфордшир в схеме 54 графств не выделен — привязка к cty.london [ИГРА, проверить]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

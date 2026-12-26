@@ -1,0 +1,19 @@
+# Де-юре-герцогство dch.wessex_core и игровая империя emp.bretwalda (12 §5.3) в образец не включены.
+- id: kgd.wessex
+  rank: kingdom
+  names_by_era:
+    "867": { ru: "Уэссекс", period: { lang: ang, text: "Westseaxe" } }
+  style_ru: "король"
+  exists: { "867": true }
+  dejure_parent: { "867": null }
+  capital: cty.winchester
+  holder_history:            # неполная: Этельбальд и Этельберхт (858–865) не включены в образец
+    - { holder: ch.aethelwulf, from: "0839", to: "0858", reliability: A }
+    - { holder: ch.aethelred_i, from: "0865", to: null, reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866–871" }
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }

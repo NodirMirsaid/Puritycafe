@@ -1,0 +1,99 @@
+# Пул англосаксонских имён образца (12 §1.5.1, §5.5). Только имена носителей, известных по источникам образца.
+# Окна first_attested..last_attested построены по известным носителям, а не по полной выборке PASE:
+# их нужно расширить при сверке [оценка]. frequency_band — [оценка].
+
+- name_period: "Æþelræd"
+  name_ru: "Этельред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 675
+  last_attested: 1016
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. V, гл. 24 [проверить]" }
+    - { src: src.asc, locus: "s.a. 1016" }
+  note: "Окно: от Этельреда Мерсийского (король с 675 г.) до Этельреда II (†1016)"
+  review: { state: ai_draft, authored_by: "agent:pipeline" }
+
+- name_period: "Ælfred"
+  name_ru: "Альфред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 849
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 1 [проверить]" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Окно: от рождения короля Альфреда до держателей Книги Страшного суда; ранние носители — по PASE [проверить]"
+  review: { state: ai_draft, authored_by: "agent:pipeline" }
+
+- name_period: "Æþelwulf"
+  name_ru: "Этельвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 825
+  last_attested: 871
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 825 [проверить]" }
+    - { src: src.asc, locus: "s.a. 871" }
+  note: "Окно по двум носителям в ASC (король Этельвульф; элдормен Беркшира, †871) — узкое, расширить по PASE"
+  review: { state: ai_draft, authored_by: "agent:pipeline" }
+
+- name_period: "Eadweard"
+  name_ru: "Эдуард"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 899
+  last_attested: 1066
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 899/901 [проверить]" }
+    - { src: src.asc, locus: "s.a. 1066" }
+  note: "Окно: от Эдуарда Старшего до Эдуарда Исповедника; ранние носители — по PASE [проверить]"
+  review: { state: ai_draft, authored_by: "agent:pipeline" }
+
+- name_period: "Æþelswiþ"
+  name_ru: "Этельсвит"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 853
+  last_attested: 888
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 853" }
+    - { src: src.asc, locus: "s.a. 888" }
+  review: { state: ai_draft, authored_by: "agent:pipeline" }
+
+- name_period: "Ealhswiþ"
+  name_ru: "Эалсвит"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 902
+  last_attested: 902
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 902 [проверить]" }
+  note: "Единственный носитель в выборке образца"
+  review: { state: ai_draft, authored_by: "agent:pipeline" }
+
+- name_period: "Æþelflæd"
+  name_ru: "Этельфлед"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 893
+  last_attested: 918
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - { src: src.asc, locus: "s.a. 918 (Мерсийский регистр) [проверить]" }
+  note: "Окно: от «Жизни Альфреда» Ассера (893) до смерти Этельфлед; расширить по PASE"
+  review: { state: ai_draft, authored_by: "agent:pipeline" }

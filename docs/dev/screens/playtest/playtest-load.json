@@ -1,0 +1,14 @@
+{
+  "net": "9 Мбит/с, RTT 170 мс, brotli",
+  "shellMs": 1962,
+  "coldReadyMs": 15020,
+  "coldMapMs": 24985,
+  "coldBytes": 8406590,
+  "coldRawBytes": 24215673,
+  "coldFiles": 204,
+  "warmReadyMs": 6135,
+  "warmMapMs": 10875,
+  "warmBytes": 0,
+  "warmFiles": 177,
+  "warmRevalidated": 177
+}

@@ -1,0 +1,806 @@
+# Пул ирландских имён (irish) пакета bi-867 (12 §1.5.1, §5.5). Поток s3/names, ai_draft.
+# Форма эпохи — древнеирландская форма «Анналов Ольстера» (именительный падеж); русская форма — как в characters.yaml.
+# Словарь-справочник для вычитки — src.ocorrain_maguire1981.
+# Окно first_attested..last_attested построено по конкретным носителям имени, названным в note
+# (первый и последний известный составителю носитель в источниках реестра), а не по полной выборке.
+# Поэтому окна узкие и подлежат расширению историком по справочникам (12 §1.5.1). frequency_band —
+# [оценка] составителя для всех записей. Имена без уверенного носителя в источниках не включались.
+# Цель §5.5 — 80 / 50. Женщины в анналах IX–X вв. упоминаются редко (некрологи королев): 6 имён.
+# Пул женских имён дополнять по «Banshenchas» (src.banshenchas) и генеалогиям при вычитке.
+
+# ---------------------------------------------------------------- мужские (52)
+
+- name_period: "Áed"
+  name_ru: "Аэд"
+  sex: m
+  culture: irish
+  first_attested: 598
+  last_attested: 1067
+  frequency_band: high
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 598 [проверить]" }
+    - { src: src.au, locus: "s.a. 879" }
+    - { src: src.au, locus: "s.a. 1067 [проверить]" }
+    - { src: src.ocorrain_maguire1981, locus: "s.v. Áed" }
+  note: "Аэд, сын Айнмуйреха (†598); Аэд Финдлиах (†879); Аэд Уа Конхобайр (†1067)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Niall"
+  name_ru: "Ниалл"
+  sex: m
+  culture: irish
+  first_attested: 778
+  last_attested: 1063
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 778" }
+    - { src: src.au, locus: "s.a. 846" }
+    - { src: src.au, locus: "s.a. 919" }
+    - { src: src.au, locus: "s.a. 1063 [проверить]" }
+  note: "Ниалл Фроссах (†778); Ниалл Кайлле (†846); Ниалл Глундуб (†919); Ниалл, сын Эохайда (†1063)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Máel Sechnaill"
+  name_ru: "Маэл Сехнайлл"
+  sex: m
+  culture: irish
+  first_attested: 862
+  last_attested: 1022
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 862" }
+    - { src: src.au, locus: "s.a. 1022" }
+  note: "Маэл Сехнайлл I (†862); Маэл Сехнайлл II (†1022); имя типа Máel + имя святого"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Flann"
+  name_ru: "Фланн"
+  sex: m
+  culture: irish
+  first_attested: 868
+  last_attested: 1056
+  frequency_band: high
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 868" }
+    - { src: src.au, locus: "s.a. 916" }
+    - { src: src.au, locus: "s.a. 1056 [проверить]" }
+  note: "Фланн, сын Конайнга (†868); Фланн Синна (†916); Фланн Майнистрех (†1056)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Donnchad"
+  name_ru: "Доннхад"
+  sex: m
+  culture: irish
+  first_attested: 877
+  last_attested: 1064
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 877" }
+    - { src: src.au, locus: "s.a. 944" }
+    - { src: src.au, locus: "s.a. 1064 [проверить]" }
+  note: "Доннхад, сын Аэдакана (†877); Доннхад Донн (†944); Доннхад, сын Бриана (†1064)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cerball"
+  name_ru: "Кербалл"
+  sex: m
+  culture: irish
+  first_attested: 888
+  last_attested: 909
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 888" }
+    - { src: src.au, locus: "s.a. 909" }
+    - { src: src.ocorrain_maguire1981, locus: "s.v. Cerball" }
+  note: "Кербалл, сын Дунлайнга, король Осрайге (†888); Кербалл, сын Муйрекана, король Лейнстера (†909)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Dúnlaing"
+  name_ru: "Дунлайнг"
+  sex: m
+  culture: irish
+  first_attested: 869
+  last_attested: 888
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 869" }
+    - { src: src.au, locus: "s.a. 888" }
+  note: "Дунлайнг, сын Муйрекана (†869); Дунлайнг, отец Кербалла (по отчеству)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Conchobar"
+  name_ru: "Конхобар"
+  sex: m
+  culture: irish
+  first_attested: 833
+  last_attested: 919
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 833 [проверить]" }
+    - { src: src.au, locus: "s.a. 882" }
+    - { src: src.au, locus: "s.a. 919 [проверить]" }
+  note: "Конхобар, сын Доннхада (†833); Конхобар, сын Тадга Мора (†882); Конхобар, сын Фланна (†919)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Lethlobar"
+  name_ru: "Летлобар"
+  sex: m
+  culture: irish
+  first_attested: 873
+  last_attested: 873
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 873" }
+  note: "Летлобар, сын Лойнгсеха, король Дал нАраиде (†873); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Fethgna"
+  name_ru: "Фетгна"
+  sex: m
+  culture: irish
+  first_attested: 874
+  last_attested: 874
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 874" }
+  note: "Фетгна, настоятель Армы (†874); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cenn Fáelad"
+  name_ru: "Кенн Фаэлад"
+  sex: m
+  culture: irish
+  first_attested: 679
+  last_attested: 872
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 679" }
+    - { src: src.au, locus: "s.a. 872" }
+  note: "Кенн Фаэлад, сын Айлилля, книжник (†679); Кенн Фаэлад, король Кашела (†872)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cormac"
+  name_ru: "Кормак"
+  sex: m
+  culture: irish
+  first_attested: 908
+  last_attested: 908
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 908" }
+    - { src: src.ocorrain_maguire1981, locus: "s.v. Cormac" }
+  note: "Кормак, сын Куйленнана, король-епископ Кашела (†908); окно узкое, расширить по справочнику"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Muiredach"
+  name_ru: "Муйредах"
+  sex: m
+  culture: irish
+  first_attested: 924
+  last_attested: 924
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 924" }
+    - { src: src.ocorrain_maguire1981, locus: "s.v. Muiredach" }
+  note: "Муйредах, сын Домналла, настоятель Монастербойса (†924); окно узкое, расширить по справочнику"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Domnall"
+  name_ru: "Домналл"
+  sex: m
+  culture: irish
+  first_attested: 642
+  last_attested: 980
+  frequency_band: high
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 642" }
+    - { src: src.au, locus: "s.a. 915" }
+    - { src: src.au, locus: "s.a. 980 [проверить]" }
+  note: "Домналл, сын Аэда (†642); Домналл, сын Аэда Финдлиаха (†915); Домналл Уа Нейлл (†980)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Diarmait"
+  name_ru: "Диармайт"
+  sex: m
+  culture: irish
+  first_attested: 565
+  last_attested: 1072
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 565" }
+    - { src: src.au, locus: "s.a. 929 [проверить]" }
+    - { src: src.au, locus: "s.a. 1072 [проверить]" }
+  note: "Диармайт, сын Кербалла (†565); Диармайт, сын Кербалла Осрайгского (†929); Диармайт, сын Маэл на мБо (†1072)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cellach"
+  name_ru: "Келлах"
+  sex: m
+  culture: irish
+  first_attested: 865
+  last_attested: 1129
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 865" }
+    - { src: src.au, locus: "s.a. 908 [проверить]" }
+    - { src: src.au, locus: "s.a. 1129 [проверить]" }
+  note: "Келлах, настоятель Ионы (†865); Келлах, сын Кербалла (†908); Келлах Армаский (†1129)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Fergal"
+  name_ru: "Фергал"
+  sex: m
+  culture: irish
+  first_attested: 722
+  last_attested: 966
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 722" }
+    - { src: src.au, locus: "s.a. 966 [проверить]" }
+  note: "Фергал, сын Маэл Дуйна (†722); Фергал Уа Руайрк (†966/967)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Muirchertach"
+  name_ru: "Муйрхертах"
+  sex: m
+  culture: irish
+  first_attested: 534
+  last_attested: 1119
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 534 [проверить]" }
+    - { src: src.au, locus: "s.a. 943" }
+    - { src: src.au, locus: "s.a. 1119 [проверить]" }
+  note: "Муйрхертах, сын Эрк (†534); Муйрхертах, сын Ниалла (†943); Муйрхертах Уа Бриайн (†1119)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Congalach"
+  name_ru: "Конгалах"
+  sex: m
+  culture: irish
+  first_attested: 956
+  last_attested: 956
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 956" }
+  note: "Конгалах Кногба (†956); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ruaidrí"
+  name_ru: "Руайдри"
+  sex: m
+  culture: irish
+  first_attested: 950
+  last_attested: 950
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 950" }
+  note: "Руайдри Уа Кананнайн (†950); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Tadg"
+  name_ru: "Тадг"
+  sex: m
+  culture: irish
+  first_attested: 956
+  last_attested: 1023
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 956 [проверить]" }
+    - { src: src.au, locus: "s.a. 1023 [проверить]" }
+  note: "Тадг, сын Катала (†956); Тадг, сын Бриана (†1023); Тадг Мор, отец Конхобара (по отчеству)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Brian"
+  name_ru: "Бриан"
+  sex: m
+  culture: irish
+  first_attested: 1014
+  last_attested: 1014
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 1014" }
+  note: "Бриан Борума (†1014); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Mathgamain"
+  name_ru: "Махгамайн"
+  sex: m
+  culture: irish
+  first_attested: 976
+  last_attested: 976
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 976" }
+  note: "Махгамайн, сын Кеннетига (†976); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cennétig"
+  name_ru: "Кеннетиг"
+  sex: m
+  culture: irish
+  first_attested: 951
+  last_attested: 951
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 951" }
+  note: "Кеннетиг, сын Лоркана (†951); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Lorcán"
+  name_ru: "Лоркан"
+  sex: m
+  culture: irish
+  first_attested: 864
+  last_attested: 864
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 864" }
+  note: "Лоркан, сын Катала, король Миде (ослеплён 864); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cathal"
+  name_ru: "Катал"
+  sex: m
+  culture: irish
+  first_attested: 742
+  last_attested: 973
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 742" }
+    - { src: src.au, locus: "s.a. 973 [проверить]" }
+  note: "Катал, сын Фингуйне (†742); Катал, сын Конхобара (†973)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Fínsnechta"
+  name_ru: "Финснехта"
+  sex: m
+  culture: irish
+  first_attested: 695
+  last_attested: 695
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 695" }
+  note: "Финснехта Пиролюбивый (†695); окно вне фильтра для 867 г. — запись для кодекса"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eochaid"
+  name_ru: "Эохайд"
+  sex: m
+  culture: irish
+  first_attested: 572
+  last_attested: 1004
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 572 [проверить]" }
+    - { src: src.au, locus: "s.a. 1004 [проверить]" }
+  note: "Эохайд, сын Домналла (†572); Эохайд Уа Фланнакайн (†1004)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Máel Ruanaid"
+  name_ru: "Маэл Руанайд"
+  sex: m
+  culture: irish
+  first_attested: 843
+  last_attested: 901
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 843 [проверить]" }
+    - { src: src.au, locus: "s.a. 901 [проверить]" }
+  note: "Маэл Руанайд, отец Маэл Сехнайлла I (†843); Маэл Руанайд, сын Фланна (†901)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Máel Fínnia"
+  name_ru: "Маэл Финниа"
+  sex: m
+  culture: irish
+  first_attested: 903
+  last_attested: 903
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 903" }
+  note: "Маэл Финниа, сын Фланнакана (†903); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Máel Brigte"
+  name_ru: "Маэл Бригте"
+  sex: m
+  culture: irish
+  first_attested: 927
+  last_attested: 927
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 927" }
+  note: "Маэл Бригте, сын Торнана, преемник Патрика и Колумбы (†927); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Máel Muad"
+  name_ru: "Маэл Муад"
+  sex: m
+  culture: irish
+  first_attested: 978
+  last_attested: 978
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 978" }
+  note: "Маэл Муад, сын Брана (†978); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Máel Mórda"
+  name_ru: "Маэл Морда"
+  sex: m
+  culture: irish
+  first_attested: 1014
+  last_attested: 1014
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 1014" }
+  note: "Маэл Морда, сын Мурхада (†1014); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Murchad"
+  name_ru: "Мурхад"
+  sex: m
+  culture: irish
+  first_attested: 727
+  last_attested: 1070
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 727" }
+    - { src: src.au, locus: "s.a. 1014" }
+    - { src: src.au, locus: "s.a. 1070 [проверить]" }
+  note: "Мурхад, сын Брана (†727); Мурхад, сын Бриана (†1014); Мурхад, сын Диармайта (†1070)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Colmán"
+  name_ru: "Колман"
+  sex: m
+  culture: irish
+  first_attested: 926
+  last_attested: 926
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 926 [проверить]" }
+    - { src: src.ocorrain_maguire1981, locus: "s.v. Colmán" }
+  note: "Колман, сын Айлилля, настоятель Клонмакнойса (†926); имя широко распространено, окно расширить по справочнику"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Dub dá Leithe"
+  name_ru: "Дуб да Лете"
+  sex: m
+  culture: irish
+  first_attested: 998
+  last_attested: 998
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 998" }
+  note: "Дуб да Лете, настоятель Армы (†998); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Suibne"
+  name_ru: "Суибне"
+  sex: m
+  culture: irish
+  first_attested: 891
+  last_attested: 891
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 891" }
+    - { src: src.au, locus: "s.a. 891 [проверить]" }
+  note: "Суибне, сын Маэл Умая, «лучший учитель у скоттов» (†891); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Dub Sláine"
+  name_ru: "Дуб Слане"
+  sex: m
+  culture: irish
+  first_attested: 891
+  last_attested: 891
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 891" }
+  note: "Один из трёх ирландских паломников при дворе Альфреда (Dubslane в ASC); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Macc Bethad"
+  name_ru: "Мак Бетад"
+  sex: m
+  culture: irish
+  first_attested: 891
+  last_attested: 1058
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 891" }
+    - { src: src.au, locus: "s.a. 1058 [проверить]" }
+  note: "Паломник Macbethath (ASC 891); Мак Бетад, сын Финдлайха, король Альбы (†1057/1058)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Feidlimid"
+  name_ru: "Федлимид"
+  sex: m
+  culture: irish
+  first_attested: 847
+  last_attested: 847
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 847" }
+  note: "Федлимид, сын Кримтана, король Кашела (†847); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ólchobar"
+  name_ru: "Олхобар"
+  sex: m
+  culture: irish
+  first_attested: 851
+  last_attested: 851
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 851" }
+  note: "Олхобар, сын Кинаэда, король Кашела (†851); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Tigernach"
+  name_ru: "Тигернах"
+  sex: m
+  culture: irish
+  first_attested: 865
+  last_attested: 865
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 865" }
+  note: "Тигернах, сын Фокартаха, король Лагоре (†865); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Flannacán"
+  name_ru: "Фланнакан"
+  sex: m
+  culture: irish
+  first_attested: 896
+  last_attested: 896
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 896" }
+  note: "Фланнакан, сын Келлаха, король Брега (†896); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Fáelán"
+  name_ru: "Фаэлан"
+  sex: m
+  culture: irish
+  first_attested: 942
+  last_attested: 942
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 942 [проверить]" }
+  note: "Фаэлан, сын Муйредаха, король Лейнстера (†942); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Úgaire"
+  name_ru: "Угайре"
+  sex: m
+  culture: irish
+  first_attested: 956
+  last_attested: 956
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 956" }
+  note: "Угайре, сын Тутала, король Лейнстера (†956); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Conaing"
+  name_ru: "Конайнг"
+  sex: m
+  culture: irish
+  first_attested: 849
+  last_attested: 849
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 849" }
+  note: "Конайнг, сын Фланна, король Брега (†849); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Fogartach"
+  name_ru: "Фогартах"
+  sex: m
+  culture: irish
+  first_attested: 724
+  last_attested: 724
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 724" }
+  note: "Фогартах, сын Ниалла (†724); окно вне фильтра для 867 г. — запись для кодекса"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Gilla Pátraic"
+  name_ru: "Гилла Патрайк"
+  sex: m
+  culture: irish
+  first_attested: 996
+  last_attested: 996
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 996" }
+  note: "Гилла Патрайк, сын Доннхада, король Осрайге (†996); имена на Gilla- — чаще с X в. (12 §5.5)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Bran"
+  name_ru: "Бран"
+  sex: m
+  culture: irish
+  first_attested: 795
+  last_attested: 795
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 795" }
+  note: "Бран Ардхенн, король Лейнстера (†795); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Muirgius"
+  name_ru: "Муйргиус"
+  sex: m
+  culture: irish
+  first_attested: 815
+  last_attested: 815
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 815" }
+  note: "Муйргиус, сын Томмалтаха, король Коннахта (†815); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cináed"
+  name_ru: "Кинаэд"
+  sex: m
+  culture: irish
+  first_attested: 851
+  last_attested: 851
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 851" }
+  note: "Кинаэд, сын Конайнга, утоплен Маэл Сехнайллом (851); окно узкое (то же имя — в пуле pictish_gaelic)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Artrí"
+  name_ru: "Артри"
+  sex: m
+  culture: irish
+  first_attested: 833
+  last_attested: 833
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 833 [проверить]" }
+  note: "Артри, сын Конхобара, настоятель Армы (†833); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+# ---------------------------------------------------------------- женские (6)
+
+- name_period: "Máel Muire"
+  name_ru: "Маэл Муйре"
+  sex: f
+  culture: irish
+  first_attested: 913
+  last_attested: 1021
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 913" }
+    - { src: src.au, locus: "s.a. 1021 [проверить]" }
+  note: "Маэл Муйре, дочь Кинаэда, королева (†913); Маэл Муйре, дочь Амлаиба (†1021)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Gormlaith"
+  name_ru: "Гормлайт"
+  sex: f
+  culture: irish
+  first_attested: 948
+  last_attested: 1030
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 948 [проверить]" }
+    - { src: src.au, locus: "s.a. 1030" }
+  note: "Гормлайт, дочь Фланна Синны (†948); Гормлайт, дочь Мурхада (†1030)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Lígach"
+  name_ru: "Лигах"
+  sex: f
+  culture: irish
+  first_attested: 923
+  last_attested: 923
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 923 [проверить]" }
+  note: "Лигах, дочь Фланна, королева (†923); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Uallach"
+  name_ru: "Уаллах"
+  sex: f
+  culture: irish
+  first_attested: 934
+  last_attested: 934
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 934" }
+  note: "Уаллах, дочь Муйнехана, «главная поэтесса Ирландии» (†934); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Órlaith"
+  name_ru: "Орлайт"
+  sex: f
+  culture: irish
+  first_attested: 941
+  last_attested: 941
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 941 [проверить]" }
+  note: "Орлайт, королева, убита Доннхадом (941); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Flann"
+  name_ru: "Фланн"
+  sex: f
+  culture: irish
+  first_attested: 891
+  last_attested: 891
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 891 [проверить]" }
+  note: "Женское имя: Фланн, дочь Дунлайнга, королева Тары (†891) [проверить]; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }

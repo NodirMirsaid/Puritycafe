@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/holding.schema.json",
+  "title": "Владения и свободные места зоны A (holdings.yaml, 16 §1.3)",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/holding"
+  },
+  "$defs": {
+    "holding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^hld\\.[a-z0-9_]+$" },
+        "county": { "type": "string", "pattern": "^cty\\.[a-z0-9_.-]+$" },
+        "place": { "type": "string", "pattern": "^plc\\.[a-z0-9_.-]+$" },
+        "type": { "enum": ["castle", "town", "temple"] },
+        "start": { "type": "boolean" },
+        "name_ru": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "enum": ["roman_town", "wic", "royal_vill", "minster", "see", "capital", "burh_site", "river", "coast", "mint_site"] }
+        },
+        "burh_hides": { "type": ["integer", "null"], "minimum": 1 },
+        "great_work": { "type": "boolean" },
+        "start_buildings": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z_]+:[1-4]$" }
+        },
+        "claims": { "$ref": "common.schema.json#/$defs/claims" },
+        "review": { "$ref": "common.schema.json#/$defs/review" }
+      },
+      "required": ["id", "county", "place", "type", "start", "name_ru", "claims", "review"]
+    }
+  }
+}

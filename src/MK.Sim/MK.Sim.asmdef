@@ -1,0 +1,19 @@
+{
+    "name": "MK.Sim",
+    "rootNamespace": "MK.Sim",
+    "references": [
+        "MK.Core",
+        "MK.Content"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "YamlDotNet.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

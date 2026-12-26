@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/MK.Content/MK.Content.csproj" />
+    <ProjectReference Include="../../tools/mk-validate/mk-validate.csproj" />
+  </ItemGroup>
+</Project>

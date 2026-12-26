@@ -1,0 +1,836 @@
+# Соседи 1066 г., связанные с цепочками H-07…H-09, добавлено потоком s4/r1066: Фландрия (родня Матильды и Юдифи),
+# Бретань (поход 1064 г. на гобелене из Байё), Понтьё (пленение Гарольда в 1064 г.), Франция (сюзерен Нормандии),
+# Дания (Свен II — двоюродный брат Гарольда; поход 1069–1070 гг.), Булонь (жена Евстахия II).
+# Все вне карты (location: null). Все записи — ai_draft (агент r1066).
+
+- id: ch.baldwin_v_fl
+  names:
+    period: { lang: la, text: "Balduinus" }
+    ru: "Балдуин"
+    regnal_ru: "Балдуин V"
+    en: "Baldwin V of Flanders"
+  sex: m
+  birth: { edtf: "1012~", rule: approx_year, is_assumption: true }
+  death: "1067-09-01"
+  father: ch.baldwin_iv_fl
+  spouses:
+    - { id: ch.adela_fr, type: marriage, from: "1028", reliability: A }
+  dynasty: dyn.flanders
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.baldwin_v_fl
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Balduinus"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+        - { src: src.wpoit, locus: "кн. I [проверить]" }
+    - field: birth
+      value: "1012~"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: death
+      value: "1067-09-01"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: father
+      value: "ch.baldwin_iv_fl"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: spouses
+      value: "ch.adela_fr"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "граф Фландрии (с 1035); опекун-регент короля Филиппа I (1060–1067)"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+      note: "Отец Матильды, единокровный брат Юдифи (жены Тостига)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.adela_fr
+  names:
+    period: { lang: la, text: "Adela" }
+    ru: "Адела Французская"
+    en: "Adela of France"
+  sex: f
+  birth: { edtf: "1009~", rule: approx_year, is_assumption: true }
+  death: "1079-01-08"
+  spouses:
+    - { id: ch.baldwin_v_fl, type: marriage, from: "1028", reliability: A }
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.baldwin_v_fl
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Adela"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+    - field: birth
+      value: "1009~"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: death
+      value: "1079-01-08"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+      note: "Умерла монахиней в Мессине (Фландрия)"
+    - field: spouses
+      value: "ch.baldwin_v_fl"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+    - field: start_states
+      value: "графиня Фландрии"
+      reliability: A
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+      note: "Дочь короля Роберта II; мать Матильды"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.baldwin_vi_fl
+  names:
+    period: { lang: la, text: "Balduinus" }
+    ru: "Балдуин"
+    regnal_ru: "Балдуин VI"
+    en: "Baldwin VI of Flanders (I of Hainaut)"
+  sex: m
+  birth: { edtf: "1030~", rule: approx_year, is_assumption: true }
+  death: "1070-07-17"
+  father: ch.baldwin_v_fl
+  mother: ch.adela_fr
+  spouses:
+    - { id: ch.richildis, type: marriage, from: "1051", reliability: A }
+  dynasty: dyn.flanders
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.baldwin_v_fl
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Balduinus"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: birth
+      value: "1030~"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: death
+      value: "1070-07-17"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: father
+      value: "ch.baldwin_v_fl"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: mother
+      value: "ch.adela_fr"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: spouses
+      value: "ch.richildis"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "граф Эно по праву жены, наследник Фландрии"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+      note: "Брат Матильды"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.richildis
+  names:
+    period: { lang: la, text: "Richildis" }
+    ru: "Рихильда"
+    en: "Richilde of Hainaut"
+  sex: f
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1086-03-15"
+  spouses:
+    - { id: ch.baldwin_vi_fl, type: marriage, from: "1051", reliability: A }
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.baldwin_v_fl
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Richildis"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1031 (вторично замужем в 1051 г.) [ДОП]"
+    - field: death
+      value: "1086-03-15"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: spouses
+      value: "ch.baldwin_vi_fl"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "графиня Эно"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+      note: "Вдова графа Германа Монсского"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.robert_frisian
+  names:
+    period: { lang: la, text: "Rotbertus" }
+    ru: "Роберт Фризский"
+    en: "Robert the Frisian"
+  codex_epithets: [ "Фриз" ]
+  sex: m
+  birth: { edtf: "1033~", rule: approx_year, is_assumption: true }
+  death: "1093-10-13"
+  father: ch.baldwin_v_fl
+  mother: ch.adela_fr
+  spouses:
+    - { id: ch.gertrude_saxony, type: marriage, from: "1063", reliability: A }
+  dynasty: dyn.flanders
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: null
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rotbertus"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: birth
+      value: "1033~"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: death
+      value: "1093-10-13"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: father
+      value: "ch.baldwin_v_fl"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: mother
+      value: "ch.adela_fr"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: spouses
+      value: "ch.gertrude_saxony"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "правит Голландией (Фрисландией) за малолетнего пасынка"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+      note: "Брат Матильды; граф Фландрии с 1071 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.gertrude_saxony
+  names:
+    period: { lang: la, text: "Gertrudis" }
+    ru: "Гертруда Саксонская"
+    en: "Gertrude of Saxony"
+  sex: f
+  birth: { edtf: "XXXX", game: "1030-07-01", rule: inferred, is_assumption: true }
+  death: "1113"
+  spouses:
+    - { id: ch.robert_frisian, type: marriage, from: "1063", reliability: A }
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.robert_frisian
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Gertrudis"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1030 [ДОП]"
+    - field: death
+      value: "1113"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: spouses
+      value: "ch.robert_frisian"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "вдова графа Флориса I Голландского, жена Роберта Фризского"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ida_boulogne
+  names:
+    period: { lang: la, text: "Ida" }
+    ru: "Ида Лотарингская"
+    en: "Ida of Lorraine, countess of Boulogne"
+  sex: f
+  birth: { edtf: "1040~", rule: approx_year, is_assumption: true }
+  death: "1113-04-13"
+  spouses:
+    - { id: ch.eustace_boulogne, type: marriage, reliability: A }
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.eustace_boulogne
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ida"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Eustace II [проверить]" }
+    - field: birth
+      value: "1040~"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Eustace II [проверить]" }
+    - field: death
+      value: "1113-04-13"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Eustace II [проверить]" }
+    - field: spouses
+      value: "ch.eustace_boulogne"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Eustace II [проверить]" }
+      note: "Брак около 1057 г. [проверить]"
+    - field: start_states
+      value: "графиня Булонская"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Eustace II [проверить]" }
+      note: "Дочь герцога Годфрида Бородатого; мать Годфрида Бульонского"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.conan_ii
+  names:
+    period: { lang: la, text: "Conanus" }
+    ru: "Конан"
+    regnal_ru: "Конан II"
+    en: "Conan II, duke of Brittany"
+  sex: m
+  birth: { edtf: "1033~", rule: approx_year, is_assumption: true }
+  death: "1066-12-11"
+  culture: breton
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.conan_ii
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Conanus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. I [проверить]" }
+        - { src: src.bayeux, locus: "«CONAN» [проверить]" }
+    - field: birth
+      value: "1033~"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: death
+      value: "1066-12-11"
+      reliability: B
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+      note: "Умер при осаде Шато-Гонтье; слух об отравлении — у позднейших продолжателей, не используется"
+    - field: start_states
+      value: "герцог Бретани"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. I [проверить]" }
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+      note: "Противник Вильгельма в походе 1064 г. (Доль, Динан — гобелен из Байё)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.hoel_ii
+  names:
+    period: { lang: la, text: "Hoelus" }
+    ru: "Хоэль"
+    regnal_ru: "Хоэль II"
+    en: "Hoël II, count of Cornouaille"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1084-04-13"
+  spouses:
+    - { id: ch.hawise_brittany, type: marriage, reliability: A }
+  culture: breton
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.hoel_ii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hoelus"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1031 [ДОП]"
+    - field: death
+      value: "1084-04-13"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: spouses
+      value: "ch.hawise_brittany"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "граф Корнуая"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+      note: "После смерти Конана II (11.12.1066) — герцог Бретани по праву жены"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.hawise_brittany
+  names:
+    period: { lang: la, text: "Hawisa" }
+    ru: "Авуаза"
+    en: "Hawise of Brittany"
+  sex: f
+  birth: { edtf: "XXXX", game: "1037-07-01", rule: inferred, is_assumption: true }
+  death: "1072-08-19"
+  spouses:
+    - { id: ch.hoel_ii, type: marriage, reliability: A }
+  culture: breton
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.hoel_ii
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hawisa"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1037 [ДОП]"
+    - field: death
+      value: "1072-08-19"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: spouses
+      value: "ch.hoel_ii"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "сестра герцога Конана II"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.eudo_penthievre
+  names:
+    period: { lang: la, text: "Eudo" }
+    ru: "Эд де Пентьевр"
+    en: "Eudo, count of Penthièvre"
+  sex: m
+  birth: { edtf: "0999~", rule: approx_year, is_assumption: true }
+  death: "1079-01-07"
+  culture: breton
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eudo"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: birth
+      value: "0999~"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: death
+      value: "1079-01-07"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "граф Пентьевра, дядя Конана II"
+      reliability: B
+      sources:
+        - { src: src.chedeville_tonnerre1987, locus: "[проверить стр.]" }
+      note: "Его сыновья (Бриан, Ален Рыжий) позднее служили Вильгельму в Англии; участие в 1066 г. не доказано"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.guy_ponthieu
+  names:
+    period: { lang: la, text: "Wido" }
+    ru: "Ги Понтьёский"
+    en: "Guy I, count of Ponthieu"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "1100-10-13"
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.guy_ponthieu
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wido"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. I [проверить]" }
+        - { src: src.bayeux, locus: "«WIDO» [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. I [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (граф с 1053) [ДОП]"
+    - field: death
+      value: "1100-10-13"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "граф Понтьё"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. I [проверить]" }
+        - { src: src.bayeux, locus: "[проверить]" }
+      note: "В 1064 г. задержал потерпевшего крушение Гарольда и выдал его Вильгельму; в Сен-Валери (Понтьё) флот ждал ветра в сентябре 1066 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.philip_i_fr
+  names:
+    period: { lang: la, text: "Philippus" }
+    ru: "Филипп"
+    regnal_ru: "Филипп I"
+    en: "Philip I of France"
+  sex: m
+  birth: "1052"
+  death: "1108-07-29"
+  mother: ch.anne_kiev
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.philip_i_fr
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Philippus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. I [проверить]" }
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+    - field: birth
+      value: "1052"
+      reliability: B
+      sources:
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+    - field: death
+      value: "1108-07-29"
+      reliability: B
+      sources:
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+    - field: mother
+      value: "ch.anne_kiev"
+      reliability: A
+      sources:
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "король франков (с 1060), под опекой Балдуина V"
+      reliability: A
+      sources:
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+      note: "Номинальный сюзерен герцога Нормандии; королевство в пакет не входит"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.anne_kiev
+  names:
+    period: { lang: orv, text: "Анна" }
+    ru: "Анна Ярославна"
+    en: "Anne of Kiev"
+  sex: f
+  birth: { edtf: "XXXX", game: "1030-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  father: ch.yaroslav
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.philip_i_fr
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Anna"
+      reliability: A
+      sources:
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+      note: "Кириллическая подпись «АНА РЪИНА» на грамоте 1063 г. для Сен-Креспена в Суассоне [проверить]"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1030 (брак 1051 г.) [ДОП]"
+    - field: father
+      value: "ch.yaroslav"
+      reliability: B
+      sources:
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+      note: "Французские источники: дочь «короля Руси»"
+    - field: start_states
+      value: "королева-мать"
+      reliability: B
+      sources:
+        - { src: src.fliche1912, locus: "[проверить стр.]" }
+      note: "Вдова Генриха I (†1060), с 1061 г. замужем за графом Раулем де Крепи; брак в данные не заведён. Сестра Елизаветы (Эллисив)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.sweyn_estridsen
+  names:
+    period: { lang: non, text: "Sveinn" }
+    ru: "Свен Эстридсен"
+    regnal_ru: "Свен II"
+    en: "Sweyn II Estridsen of Denmark"
+    epithet: "Ástríðarson"
+  sex: m
+  birth: { edtf: "1019~", rule: approx_year, is_assumption: true }
+  death: { edtf: "[1074..1076]", rule: interval_mid, is_assumption: true }
+  culture: danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.sweyn_estridsen
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Sveinn (Suein)"
+      reliability: A
+      sources:
+        - { src: src.adam_bremen, locus: "кн. III [проверить]" }
+        - { src: src.asc, locus: "s.a. 1069 [проверить]" }
+    - field: birth
+      value: "1019~"
+      reliability: B
+      sources:
+        - { src: src.adam_bremen, locus: "кн. III [проверить]" }
+    - field: death
+      value: "[1074..1076]"
+      reliability: B
+      sources:
+        - { src: src.adam_bremen, locus: "кн. III [проверить]" }
+      note: "Год смерти спорен (1074 или 1076)"
+    - field: start_states
+      value: "король данов (с 1047)"
+      reliability: A
+      sources:
+        - { src: src.adam_bremen, locus: "кн. III [проверить]" }
+      note: "Двоюродный брат Гарольда II: отец Свена, ярл Ульф, — брат Гиты [A]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.osbeorn_estridsen
+  names:
+    period: { lang: ang, text: "Osbearn" }
+    ru: "Асбьёрн (Осберн)"
+    en: "Osbeorn (Asbjørn) Estridsen"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.sweyn_estridsen
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Osbearn eorl"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1069 (рукописи D/E) [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1069 [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 [ДОП]"
+    - field: start_states
+      value: "брат короля Свена II"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1069 [проверить]" }
+        - { src: src.adam_bremen, locus: "[проверить]" }
+      note: "В 1069–1070 гг. возглавлял датский флот в Англии"
+  review: { state: ai_draft, authored_by: "agent:r1066" }

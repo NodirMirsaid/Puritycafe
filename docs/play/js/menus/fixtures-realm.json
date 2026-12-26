@@ -1,0 +1,1478 @@
+{
+ "query": {
+  "realm_works": {
+   "queue": {
+    "active": 2,
+    "max": 3
+   },
+   "gold": 64,
+   "monthlyNet": -3.1,
+   "autoBuild": {
+    "realm": false,
+    "counties": [
+     {
+      "county": "cty.winchester",
+      "on": false
+     },
+     {
+      "county": "cty.dorchester",
+      "on": false
+     },
+     {
+      "county": "cty.exeter",
+      "on": false
+     },
+     {
+      "county": "cty.canterbury",
+      "on": true
+     }
+    ]
+   },
+   "projects": [
+    {
+     "id": 12,
+     "holding": "4294967296",
+     "holdingRu": "Винтанчестер",
+     "county": "cty.winchester",
+     "countyRu": "Винчестер (Хэмпшир)",
+     "line": 2,
+     "level": 1,
+     "nameRu": "Новые полосы",
+     "done": 3,
+     "total": 12,
+     "monthly": 4.83,
+     "stall": "none",
+     "stallRu": null,
+     "readyOn": "0867-10-01",
+     "readyOnRu": "1 октября 867",
+     "paid": 34,
+     "refund": 17
+    },
+    {
+     "id": 13,
+     "holding": "4294967308",
+     "holdingRu": "Эксетер",
+     "county": "cty.exeter",
+     "countyRu": "Эксетер (Девон)",
+     "line": 0,
+     "level": 1,
+     "nameRu": "Торжище у ворот",
+     "done": 1,
+     "total": 12,
+     "monthly": 5.33,
+     "stall": "gold",
+     "stallRu": "в казне пусто",
+     "readyOn": "0867-12-01",
+     "readyOnRu": "1 декабря 867",
+     "paid": 27,
+     "refund": 13
+    }
+   ],
+   "plan": [
+    {
+     "index": 0,
+     "holding": "4294967303",
+     "holdingRu": "Шерборн",
+     "county": "cty.dorchester",
+     "countyRu": "Дорчестер (Дорсет)",
+     "line": 3,
+     "nameRu": "Деревянная церковь",
+     "price": 78,
+     "waitRu": "ждёт денег"
+    }
+   ],
+   "planSize": 3,
+   "best": {
+    "holding": "4294967319",
+    "holdingRu": "Кентербери",
+    "countyRu": "Кентербери (Кент)",
+    "quote": {
+     "lockRu": "",
+     "allowed": true,
+     "refusal": "",
+     "refusalRu": "",
+     "line": 0,
+     "level": 1,
+     "nameRu": "Торжище у ворот",
+     "price": 78,
+     "deposit": 20,
+     "monthly": "4.83",
+     "months": 12,
+     "readyOn": "0868-01-01",
+     "paybackYears": "18.2",
+     "effectsRu": [
+      "Налог +0,36 зол./мес"
+     ],
+     "holding": "4294967319",
+     "planAllowed": true,
+     "planReasonRu": null,
+     "netBefore": 10.48,
+     "netAfter": 5.65,
+     "brokeOn": null,
+     "brokeOnRu": null
+    }
+   },
+   "counties": [
+    {
+     "county": "cty.winchester",
+     "nameRu": "Винчестер (Хэмпшир)",
+     "tenure": "direct",
+     "capital": true,
+     "holdings": [
+      {
+       "id": "4294967296",
+       "nameRu": "Винтанчестер",
+       "kind": "Town",
+       "kindRu": "Торг",
+       "slots": [
+        {
+         "line": 2,
+         "level": 1,
+         "building": true
+        },
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 0,
+       "best": null
+      },
+      {
+       "id": "4294967297",
+       "nameRu": "Старый минстер",
+       "kind": "Temple",
+       "kindRu": "Обитель",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 4,
+       "best": {
+        "line": 2,
+        "nameRu": "Новые полосы",
+        "price": 78,
+        "paybackYears": 43.3
+       }
+      },
+      {
+       "id": "4294967298",
+       "nameRu": "Хамвик",
+       "kind": "Town",
+       "kindRu": "Торг",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 7,
+       "best": {
+        "line": 0,
+        "nameRu": "Торжище у ворот",
+        "price": 78,
+        "paybackYears": 18.2
+       }
+      }
+     ],
+     "freeSites": [
+      {
+       "place": "plc.portchester",
+       "nameRu": "Портчестер",
+       "type": "Castle",
+       "price": 120,
+       "allowed": false,
+       "reasonRu": "Мало Обжитости"
+      }
+     ],
+     "lockedRu": null
+    },
+    {
+     "county": "cty.dorchester",
+     "nameRu": "Дорчестер (Дорсет)",
+     "tenure": "direct",
+     "capital": false,
+     "holdings": [
+      {
+       "id": "4294967302",
+       "nameRu": "Дорчестер",
+       "kind": "Town",
+       "kindRu": "Торг",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 7,
+       "best": {
+        "line": 0,
+        "nameRu": "Торжище у ворот",
+        "price": 78,
+        "paybackYears": 18.2
+       }
+      },
+      {
+       "id": "4294967303",
+       "nameRu": "Шерборн",
+       "kind": "Temple",
+       "kindRu": "Обитель",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 4,
+       "best": {
+        "line": 2,
+        "nameRu": "Новые полосы",
+        "price": 78,
+        "paybackYears": 43.3
+       }
+      },
+      {
+       "id": "4294967304",
+       "nameRu": "Уимборн",
+       "kind": "Temple",
+       "kindRu": "Обитель",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 4,
+       "best": {
+        "line": 2,
+        "nameRu": "Новые полосы",
+        "price": 78,
+        "paybackYears": 43.3
+       }
+      }
+     ],
+     "freeSites": [
+      {
+       "place": "plc.wareham",
+       "nameRu": "Уэрем",
+       "type": "Town",
+       "price": 150,
+       "allowed": false,
+       "reasonRu": "Мало Обжитости"
+      }
+     ],
+     "lockedRu": null
+    },
+    {
+     "county": "cty.exeter",
+     "nameRu": "Эксетер (Девон)",
+     "tenure": "direct",
+     "capital": false,
+     "holdings": [
+      {
+       "id": "4294967308",
+       "nameRu": "Эксетер",
+       "kind": "Town",
+       "kindRu": "Торг",
+       "slots": [
+        {
+         "line": 0,
+         "level": 1,
+         "building": true
+        },
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 0,
+       "best": null
+      },
+      {
+       "id": "4294967309",
+       "nameRu": "Эксминстер",
+       "kind": "Castle",
+       "kindRu": "Усадьба",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 5,
+       "best": {
+        "line": 2,
+        "nameRu": "Новые полосы",
+        "price": 86,
+        "paybackYears": 47.8
+       }
+      },
+      {
+       "id": "4294967310",
+       "nameRu": "Кредитон",
+       "kind": "Temple",
+       "kindRu": "Обитель",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 4,
+       "best": {
+        "line": 2,
+        "nameRu": "Новые полосы",
+        "price": 86,
+        "paybackYears": 47.8
+       }
+      }
+     ],
+     "freeSites": [
+      {
+       "place": "plc.lydford",
+       "nameRu": "Лидфорд",
+       "type": "Castle",
+       "price": 120,
+       "allowed": false,
+       "reasonRu": "Мало Обжитости"
+      }
+     ],
+     "lockedRu": null
+    },
+    {
+     "county": "cty.canterbury",
+     "nameRu": "Кентербери (Кент)",
+     "tenure": "direct",
+     "capital": false,
+     "holdings": [
+      {
+       "id": "4294967319",
+       "nameRu": "Кентербери",
+       "kind": "Town",
+       "kindRu": "Торг",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 8,
+       "best": {
+        "line": 0,
+        "nameRu": "Торжище у ворот",
+        "price": 78,
+        "paybackYears": 18.2
+       }
+      },
+      {
+       "id": "4294967320",
+       "nameRu": "Рочестер",
+       "kind": "Town",
+       "kindRu": "Торг",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 8,
+       "best": {
+        "line": 0,
+        "nameRu": "Торжище у ворот",
+        "price": 78,
+        "paybackYears": 18.2
+       }
+      },
+      {
+       "id": "4294967321",
+       "nameRu": "Сандвич",
+       "kind": "Town",
+       "kindRu": "Торг",
+       "slots": [
+        null,
+        null,
+        null,
+        null
+       ],
+       "optionsAllowed": 7,
+       "best": {
+        "line": 0,
+        "nameRu": "Торжище у ворот",
+        "price": 78,
+        "paybackYears": 18.2
+       }
+      }
+     ],
+     "freeSites": [
+      {
+       "place": "plc.thanet",
+       "nameRu": "Минстер-ин-Танет",
+       "type": "Temple",
+       "price": 100,
+       "allowed": false,
+       "reasonRu": "Нет места для поселения"
+      }
+     ],
+     "lockedRu": null
+    },
+    {
+     "county": "cty.chichester",
+     "nameRu": "Чичестер (Сассекс и Суррей)",
+     "tenure": "abstract",
+     "capital": false,
+     "holdings": [],
+     "freeSites": [],
+     "lockedRu": "под элдорменом — строить нельзя, пока не в уделе"
+    },
+    {
+     "county": "cty.essex",
+     "nameRu": "Эссекс",
+     "tenure": "abstract",
+     "capital": false,
+     "holdings": [],
+     "freeSites": [],
+     "lockedRu": "под элдорменом — строить нельзя, пока не в уделе"
+    },
+    {
+     "county": "cty.wilton",
+     "nameRu": "Уилтон (Уилтшир)",
+     "tenure": "vassal",
+     "capital": false,
+     "holdings": [],
+     "freeSites": [],
+     "lockedRu": "у вассала Вульфхер — строит он сам"
+    },
+    {
+     "county": "cty.reading",
+     "nameRu": "Рединг (Беркшир)",
+     "tenure": "vassal",
+     "capital": false,
+     "holdings": [],
+     "freeSites": [],
+     "lockedRu": "у вассала Этельвульф — строит он сам"
+    },
+    {
+     "county": "cty.cornwall",
+     "nameRu": "Корнуолл",
+     "tenure": "vassal",
+     "capital": false,
+     "holdings": [],
+     "freeSites": [],
+     "lockedRu": "у вассала Дунгарт — строит он сам"
+    },
+    {
+     "county": "cty.somerton",
+     "nameRu": "Сомертон (Сомерсет)",
+     "tenure": "vassal",
+     "capital": false,
+     "holdings": [],
+     "freeSites": [],
+     "lockedRu": "у вассала Эанвульф — строит он сам"
+    }
+   ],
+   "vassalProjects": [
+    {
+     "payer": "4294967447",
+     "payerRu": "Вульфхер",
+     "countyRu": "Уилтон (Уилтшир)",
+     "holdingRu": "Уилтун",
+     "nameRu": "Новые полосы",
+     "done": 2,
+     "total": 12
+    }
+   ],
+   "badge": {
+    "count": 1,
+    "dot": true
+   }
+  },
+  "domain": {
+   "titlesRu": [
+    "король Уэссекса"
+   ],
+   "counties": 10,
+   "limit": {
+    "used": 4,
+    "max": 4,
+    "abs": 10,
+    "multiplier": 1,
+    "nextMultiplier": 0.85,
+    "overLimit": false,
+    "formulaRu": "3 + 0 за ваше умение «Хозяйство» (2: по одному за каждые 10) + 1 за титул короля = 4. Больше 10 не бывает"
+   },
+   "direct": {
+    "income": 11.66,
+    "counties": [
+     {
+      "id": "cty.winchester",
+      "nameRu": "Винчестер (Хэмпшир)",
+      "tenure": "direct",
+      "capital": true,
+      "dev": 8,
+      "devLimit": 45,
+      "devPerYear": 0.8,
+      "control": 100,
+      "raw": 3.24,
+      "take": 3.24,
+      "holdings": 3,
+      "building": 1,
+      "freeSites": 0,
+      "treasurerHere": true,
+      "tenureAction": {
+       "to": "abstract",
+       "ok": false,
+       "reasonRu": "Столицу не отдают",
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -2.52,
+       "forecastRu": "Удел станет 3 из 4. С графства +0,65 вместо +3,4. Двор, бурги и сюзерен: +0,2. Итог: −2,5 зол./мес. Людей в сборе: −357. Строить там вы больше не сможете."
+      }
+     },
+     {
+      "id": "cty.dorchester",
+      "nameRu": "Дорчестер (Дорсет)",
+      "tenure": "direct",
+      "capital": false,
+      "dev": 8,
+      "devLimit": 45,
+      "devPerYear": 0.08,
+      "control": 100,
+      "raw": 2.43,
+      "take": 2.43,
+      "holdings": 3,
+      "building": 0,
+      "freeSites": 0,
+      "treasurerHere": false,
+      "tenureAction": {
+       "to": "abstract",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -1.89,
+       "forecastRu": "Удел станет 3 из 4. С графства +0,49 вместо +2,5. Двор, бурги и сюзерен: +0,15. Итог: −1,9 зол./мес. Людей в сборе: −285. Строить там вы больше не сможете."
+      }
+     },
+     {
+      "id": "cty.exeter",
+      "nameRu": "Эксетер (Девон)",
+      "tenure": "direct",
+      "capital": false,
+      "dev": 8,
+      "devLimit": 45,
+      "devPerYear": 0.06,
+      "control": 100,
+      "raw": 1.94,
+      "take": 1.94,
+      "holdings": 3,
+      "building": 1,
+      "freeSites": 0,
+      "treasurerHere": false,
+      "tenureAction": {
+       "to": "abstract",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -1.51,
+       "forecastRu": "Удел станет 3 из 4. С графства +0,39 вместо +2. Двор, бурги и сюзерен: +0,12. Итог: −1,5 зол./мес. Людей в сборе: −438. Строить там вы больше не сможете."
+      }
+     },
+     {
+      "id": "cty.canterbury",
+      "nameRu": "Кентербери (Кент)",
+      "tenure": "direct",
+      "capital": false,
+      "dev": 8,
+      "devLimit": 45,
+      "devPerYear": 0.08,
+      "control": 100,
+      "raw": 4.05,
+      "take": 4.05,
+      "holdings": 3,
+      "building": 0,
+      "freeSites": 0,
+      "treasurerHere": false,
+      "tenureAction": {
+       "to": "abstract",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -3.15,
+       "forecastRu": "Удел станет 3 из 4. С графства +0,81 вместо +4,2. Двор, бурги и сюзерен: +0,26. Итог: −3,1 зол./мес. Людей в сборе: −428. Строить там вы больше не сможете."
+      }
+     }
+    ]
+   },
+   "abstract": {
+    "income": 0.52,
+    "sharePct": 20,
+    "counties": [
+     {
+      "id": "cty.chichester",
+      "nameRu": "Чичестер (Сассекс и Суррей)",
+      "tenure": "abstract",
+      "capital": false,
+      "dev": 8,
+      "devLimit": 45,
+      "devPerYear": 0.05,
+      "control": 100,
+      "raw": 1.73,
+      "take": 0.35,
+      "holdings": 3,
+      "building": 0,
+      "freeSites": 0,
+      "treasurerHere": false,
+      "tenureAction": {
+       "to": "direct",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -0.73,
+       "forecastRu": "Удел станет 5 из 4: доход удела ×0,85 вместо ×1,00 (с остальных земель −1,8). С графства +1,4 вместо +0,35. Двор, бурги и сюзерен: +0,06. Итог: −0,73 зол./мес. Людей в сборе: +341. Власть в графстве −10."
+      }
+     },
+     {
+      "id": "cty.essex",
+      "nameRu": "Эссекс",
+      "tenure": "abstract",
+      "capital": false,
+      "dev": 8,
+      "devLimit": 45,
+      "devPerYear": 0.07,
+      "control": 100,
+      "raw": 0.86,
+      "take": 0.17,
+      "holdings": 2,
+      "building": 0,
+      "freeSites": 0,
+      "treasurerHere": false,
+      "tenureAction": {
+       "to": "direct",
+       "ok": true,
+       "reasonRu": null,
+       "availableOn": null,
+       "availableOnRu": null,
+       "deltaTotal": -1.21,
+       "forecastRu": "Удел станет 5 из 4: доход удела ×0,85 вместо ×1,00 (с остальных земель −1,8). С графства +0,69 вместо +0,17. Двор, бурги и сюзерен: +0,1. Итог: −1,2 зол./мес. Людей в сборе: +112. Власть в графстве −10."
+      }
+     }
+    ]
+   },
+   "vassals": [
+    {
+     "id": "4294967447",
+     "nameRu": "Вульфхер",
+     "titleRu": "элдормен Уилтшира",
+     "paid": 0.35,
+     "sharePct": 20,
+     "counties": [
+      {
+       "id": "cty.wilton",
+       "nameRu": "Уилтон (Уилтшир)",
+       "dev": 8,
+       "raw": 1.73
+      }
+     ]
+    },
+    {
+     "id": "4294967310",
+     "nameRu": "Этельвульф",
+     "titleRu": "элдормен Беркшира",
+     "paid": 0.26,
+     "sharePct": 20,
+     "counties": [
+      {
+       "id": "cty.reading",
+       "nameRu": "Рединг (Беркшир)",
+       "dev": 8,
+       "raw": 1.3
+      }
+     ]
+    },
+    {
+     "id": "4294967306",
+     "nameRu": "Дунгарт",
+     "titleRu": "король Корнуолла",
+     "paid": 0.38,
+     "sharePct": 20,
+     "counties": [
+      {
+       "id": "cty.cornwall",
+       "nameRu": "Корнуолл",
+       "dev": 5,
+       "raw": 1.89
+      }
+     ]
+    },
+    {
+     "id": "4294967446",
+     "nameRu": "Эанвульф",
+     "titleRu": "элдормен Сомерсета",
+     "paid": 0.24,
+     "sharePct": 20,
+     "counties": [
+      {
+       "id": "cty.somerton",
+       "nameRu": "Сомертон (Сомерсет)",
+       "dev": 8,
+       "raw": 1.21
+      }
+     ]
+    }
+   ],
+   "grants": [
+    {
+     "title": "cty.dorchester",
+     "titleName": "Дорчестер (Дорсет)",
+     "capital": false,
+     "to": [
+      {
+       "id": "4294967303",
+       "name": "Вульфтрит",
+       "age": 24,
+       "stewardship": 4,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967304",
+       "name": "Альфред",
+       "age": 17,
+       "stewardship": 6,
+       "landed": false,
+       "op": 54,
+       "opZone": "devoted",
+       "opZoneRu": "Предан",
+       "opWhy": "Общий нрав: Ревностный"
+      },
+      {
+       "id": "4294967306",
+       "name": "Дунгарт",
+       "age": 29,
+       "stewardship": 4,
+       "landed": true,
+       "op": 23,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967310",
+       "name": "Этельвульф",
+       "age": 26,
+       "stewardship": 6,
+       "landed": true,
+       "op": 44,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Общий нрав: Храбрый"
+      },
+      {
+       "id": "4294967354",
+       "name": "Эльфстан",
+       "age": 18,
+       "stewardship": 2,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967355",
+       "name": "Эадвульф",
+       "age": 18,
+       "stewardship": 4,
+       "landed": false,
+       "op": 28,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      }
+     ]
+    },
+    {
+     "title": "cty.exeter",
+     "titleName": "Эксетер (Девон)",
+     "capital": false,
+     "to": [
+      {
+       "id": "4294967303",
+       "name": "Вульфтрит",
+       "age": 24,
+       "stewardship": 4,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967304",
+       "name": "Альфред",
+       "age": 17,
+       "stewardship": 6,
+       "landed": false,
+       "op": 54,
+       "opZone": "devoted",
+       "opZoneRu": "Предан",
+       "opWhy": "Общий нрав: Ревностный"
+      },
+      {
+       "id": "4294967306",
+       "name": "Дунгарт",
+       "age": 29,
+       "stewardship": 4,
+       "landed": true,
+       "op": 23,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967310",
+       "name": "Этельвульф",
+       "age": 26,
+       "stewardship": 6,
+       "landed": true,
+       "op": 44,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Общий нрав: Храбрый"
+      },
+      {
+       "id": "4294967354",
+       "name": "Эльфстан",
+       "age": 18,
+       "stewardship": 2,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967355",
+       "name": "Эадвульф",
+       "age": 18,
+       "stewardship": 4,
+       "landed": false,
+       "op": 28,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      }
+     ]
+    },
+    {
+     "title": "cty.chichester",
+     "titleName": "Чичестер (Сассекс и Суррей)",
+     "capital": false,
+     "to": [
+      {
+       "id": "4294967303",
+       "name": "Вульфтрит",
+       "age": 24,
+       "stewardship": 4,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967304",
+       "name": "Альфред",
+       "age": 17,
+       "stewardship": 6,
+       "landed": false,
+       "op": 54,
+       "opZone": "devoted",
+       "opZoneRu": "Предан",
+       "opWhy": "Общий нрав: Ревностный"
+      },
+      {
+       "id": "4294967306",
+       "name": "Дунгарт",
+       "age": 29,
+       "stewardship": 4,
+       "landed": true,
+       "op": 23,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967310",
+       "name": "Этельвульф",
+       "age": 26,
+       "stewardship": 6,
+       "landed": true,
+       "op": 44,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Общий нрав: Храбрый"
+      },
+      {
+       "id": "4294967354",
+       "name": "Эльфстан",
+       "age": 18,
+       "stewardship": 2,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967355",
+       "name": "Эадвульф",
+       "age": 18,
+       "stewardship": 4,
+       "landed": false,
+       "op": 28,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      }
+     ]
+    },
+    {
+     "title": "cty.canterbury",
+     "titleName": "Кентербери (Кент)",
+     "capital": false,
+     "to": [
+      {
+       "id": "4294967303",
+       "name": "Вульфтрит",
+       "age": 24,
+       "stewardship": 4,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967304",
+       "name": "Альфред",
+       "age": 17,
+       "stewardship": 6,
+       "landed": false,
+       "op": 54,
+       "opZone": "devoted",
+       "opZoneRu": "Предан",
+       "opWhy": "Общий нрав: Ревностный"
+      },
+      {
+       "id": "4294967306",
+       "name": "Дунгарт",
+       "age": 29,
+       "stewardship": 4,
+       "landed": true,
+       "op": 23,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967310",
+       "name": "Этельвульф",
+       "age": 26,
+       "stewardship": 6,
+       "landed": true,
+       "op": 44,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Общий нрав: Храбрый"
+      },
+      {
+       "id": "4294967354",
+       "name": "Эльфстан",
+       "age": 18,
+       "stewardship": 2,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967355",
+       "name": "Эадвульф",
+       "age": 18,
+       "stewardship": 4,
+       "landed": false,
+       "op": 28,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      }
+     ]
+    },
+    {
+     "title": "cty.essex",
+     "titleName": "Эссекс",
+     "capital": false,
+     "to": [
+      {
+       "id": "4294967303",
+       "name": "Вульфтрит",
+       "age": 24,
+       "stewardship": 4,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967304",
+       "name": "Альфред",
+       "age": 17,
+       "stewardship": 6,
+       "landed": false,
+       "op": 54,
+       "opZone": "devoted",
+       "opZoneRu": "Предан",
+       "opWhy": "Общий нрав: Ревностный"
+      },
+      {
+       "id": "4294967306",
+       "name": "Дунгарт",
+       "age": 29,
+       "stewardship": 4,
+       "landed": true,
+       "op": 23,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967310",
+       "name": "Этельвульф",
+       "age": 26,
+       "stewardship": 6,
+       "landed": true,
+       "op": 44,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Общий нрав: Храбрый"
+      },
+      {
+       "id": "4294967354",
+       "name": "Эльфстан",
+       "age": 18,
+       "stewardship": 2,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967355",
+       "name": "Эадвульф",
+       "age": 18,
+       "stewardship": 4,
+       "landed": false,
+       "op": 28,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      }
+     ]
+    },
+    {
+     "title": "cty.winchester",
+     "titleName": "Винчестер (Хэмпшир)",
+     "capital": true,
+     "to": [
+      {
+       "id": "4294967303",
+       "name": "Вульфтрит",
+       "age": 24,
+       "stewardship": 4,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967304",
+       "name": "Альфред",
+       "age": 17,
+       "stewardship": 6,
+       "landed": false,
+       "op": 54,
+       "opZone": "devoted",
+       "opZoneRu": "Предан",
+       "opWhy": "Общий нрав: Ревностный"
+      },
+      {
+       "id": "4294967306",
+       "name": "Дунгарт",
+       "age": 29,
+       "stewardship": 4,
+       "landed": true,
+       "op": 23,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967310",
+       "name": "Этельвульф",
+       "age": 26,
+       "stewardship": 6,
+       "landed": true,
+       "op": 44,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Общий нрав: Храбрый"
+      },
+      {
+       "id": "4294967354",
+       "name": "Эльфстан",
+       "age": 18,
+       "stewardship": 2,
+       "landed": false,
+       "op": 20,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      },
+      {
+       "id": "4294967355",
+       "name": "Эадвульф",
+       "age": 18,
+       "stewardship": 4,
+       "landed": false,
+       "op": 28,
+       "opZone": "warm",
+       "opZoneRu": "Расположен",
+       "opWhy": "Одна вера"
+      }
+     ]
+    }
+   ],
+   "badge": {
+    "count": 0,
+    "dot": false
+   }
+  },
+  "vassals": {
+   "summary": {
+    "paid": 1.23,
+    "pctOfGross": 9,
+    "levyToUs": 614,
+    "pctOfLevy": 22,
+    "abstract": {
+     "counties": 2,
+     "income": 0.52,
+     "sharePct": 20
+    }
+   },
+   "contract": {
+    "current": "Balance",
+    "options": [
+     {
+      "key": "Balance",
+      "ru": "Равновесие",
+      "taxPct": 20,
+      "levyPct": 25,
+      "goldDelta": 0,
+      "menDelta": 0
+     },
+     {
+      "key": "Treasury",
+      "ru": "Казна",
+      "taxPct": 30,
+      "levyPct": 15,
+      "goldDelta": 0.87,
+      "menDelta": -246
+     },
+     {
+      "key": "Banners",
+      "ru": "Знамёна",
+      "taxPct": 10,
+      "levyPct": 40,
+      "goldDelta": -0.87,
+      "menDelta": 369
+     }
+    ],
+    "cost": {
+     "prestige": 200,
+     "have": 0
+    },
+    "canChange": false,
+    "reasonRu": "Не хватает престижа: 0 из 200",
+    "cooldownUntil": null,
+    "opinionSteps": [
+     {
+      "opinionRu": "от +50",
+      "mult": 1.1,
+      "multRu": "×1,10"
+     },
+     {
+      "opinionRu": "от 0 до +49",
+      "mult": 1,
+      "multRu": "×1,00"
+     },
+     {
+      "opinionRu": "от −49 до −1",
+      "mult": 0.85,
+      "multRu": "×0,85"
+     },
+     {
+      "opinionRu": "−50 и ниже",
+      "mult": 0.6,
+      "multRu": "×0,60"
+     }
+    ]
+   },
+   "vassals": [
+    {
+     "id": "4294967447",
+     "nameRu": "Вульфхер",
+     "titleRu": "элдормен Уилтшира",
+     "age": 29,
+     "minor": false,
+     "counties": [
+      {
+       "id": "cty.wilton",
+       "nameRu": "Уилтон (Уилтшир)"
+      }
+     ],
+     "subVassals": 0,
+     "gross": 1.73,
+     "paid": 0.35,
+     "sharePct": 20,
+     "taxMult": 1,
+     "arrears": false,
+     "net": 1.08,
+     "gold": 35,
+     "levyOwn": 734,
+     "levyToUs": 183,
+     "levyPct": 25,
+     "sendsLevy": true,
+     "sendsLevyRu": null,
+     "powerPct": 23,
+     "strongHand": true,
+     "op": 4,
+     "opZone": "Neutral",
+     "opZoneRu": "Ровно",
+     "opWhyRu": [
+      "одна вера +10",
+      "ценят при дворе +5",
+      "противный нрав −11"
+     ],
+     "noteRu": null,
+     "taxMultRu": null,
+     "autonomy": "ordinary",
+     "autonomyRu": null,
+     "free": null,
+     "noteReliability": null,
+     "strongHandRu": "его ополчение — не меньше 20 % вашего"
+    },
+    {
+     "id": "4294967310",
+     "nameRu": "Этельвульф",
+     "titleRu": "элдормен Беркшира",
+     "age": 26,
+     "minor": false,
+     "counties": [
+      {
+       "id": "cty.reading",
+       "nameRu": "Рединг (Беркшир)"
+      }
+     ],
+     "subVassals": 0,
+     "gross": 1.3,
+     "paid": 0.28,
+     "sharePct": 20,
+     "taxMult": 1,
+     "arrears": false,
+     "net": 0.74,
+     "gold": 35,
+     "levyOwn": 648,
+     "levyToUs": 162,
+     "levyPct": 25,
+     "sendsLevy": true,
+     "sendsLevyRu": null,
+     "powerPct": 20,
+     "strongHand": true,
+     "op": 44,
+     "opZone": "Favourable",
+     "opZoneRu": "Расположен",
+     "opWhyRu": [
+      "общий нрав: храбрый +15",
+      "одна вера +10",
+      "место в витане +10"
+     ],
+     "noteRu": null,
+     "taxMultRu": null,
+     "autonomy": "ordinary",
+     "autonomyRu": null,
+     "free": null,
+     "noteReliability": null,
+     "strongHandRu": "его ополчение — не меньше 20 % вашего"
+    },
+    {
+     "id": "4294967306",
+     "nameRu": "Дунгарт",
+     "titleRu": "король Корнуолла",
+     "age": 29,
+     "minor": false,
+     "counties": [
+      {
+       "id": "cty.cornwall",
+       "nameRu": "Корнуолл"
+      }
+     ],
+     "subVassals": 0,
+     "gross": 1.97,
+     "paid": 0.2,
+     "sharePct": 10,
+     "taxMult": 1,
+     "arrears": false,
+     "net": 1.21,
+     "gold": 35,
+     "levyOwn": 567,
+     "levyToUs": 0,
+     "levyPct": 0,
+     "sendsLevy": false,
+     "sendsLevyRu": "людей не даёт: согласия нет",
+     "powerPct": 18,
+     "strongHand": false,
+     "op": 23,
+     "opZone": "Favourable",
+     "opZoneRu": "Расположен",
+     "opWhyRu": [
+      "одна вера +10",
+      "ценят при дворе +10"
+     ],
+     "noteRu": "подчинение номинальное: в 867 г. Корнуолл, вероятно, лишь признавал верховенство Уэссекса",
+     "taxMultRu": null,
+     "autonomy": "free",
+     "autonomyRu": "вольный",
+     "free": {
+      "consents": false,
+      "have": 23,
+      "need": 25,
+      "taxPct": 10,
+      "levyPct": 15,
+      "consentRu": "Людей не даст: расположение +23, нужно +25",
+      "termsRu": [
+       "Подать наименьшая, 10 %, при любом Ряде",
+       "Люди — только по согласию: при расположении от +25 и пока он не воюет сам",
+       "Нападут на его землю — бьётся сам, всем своим ополчением, рядом с сюзереном",
+       "Войны и союзы — свои, но он не завоёвывает чужих земель и не воюет ни с державой сюзерена, ни с его союзниками, ни с теми, с кем у сюзерена перемирие",
+       "Сюзерен не ставит у него своих людей, не строит на его земле и не жалует ему своей",
+       "Вольность держится на титуле: Корнуолл. Потеряет его — станет обычным вассалом"
+      ],
+      "fights": false
+     },
+     "noteReliability": "B",
+     "strongHandRu": null
+    },
+    {
+     "id": "4294967446",
+     "nameRu": "Эанвульф",
+     "titleRu": "элдормен Сомерсета",
+     "age": 41,
+     "minor": false,
+     "counties": [
+      {
+       "id": "cty.somerton",
+       "nameRu": "Сомертон (Сомерсет)"
+      }
+     ],
+     "subVassals": 0,
+     "gross": 1.21,
+     "paid": 0.25,
+     "sharePct": 20,
+     "taxMult": 1,
+     "arrears": false,
+     "net": 0.67,
+     "gold": 35,
+     "levyOwn": 514,
+     "levyToUs": 128,
+     "levyPct": 25,
+     "sendsLevy": true,
+     "sendsLevyRu": null,
+     "powerPct": 16,
+     "strongHand": false,
+     "op": 12,
+     "opZone": "Favourable",
+     "opZoneRu": "Расположен",
+     "opWhyRu": [
+      "одна вера +10"
+     ],
+     "noteRu": null,
+     "taxMultRu": null,
+     "autonomy": "ordinary",
+     "autonomyRu": null,
+     "free": null,
+     "noteReliability": null,
+     "strongHandRu": null
+    }
+   ],
+   "badge": {
+    "count": 0,
+    "dot": false
+   }
+  }
+ },
+ "forecast": {
+  "tax_level_quote:Treasury": {
+   "ok": false,
+   "reasonRu": "Не хватает престижа: 0 из 200",
+   "goldDelta": 0.87,
+   "menDelta": -246,
+   "prestigeCost": 200,
+   "textRu": "Налог 20 → 30 %, люди 25 → 15 %: +0,9 зол./мес, −246 чел.",
+   "noteRu": "Вольных Ряд не касается: Дунгарт"
+  },
+  "tax_level_quote:Banners": {
+   "ok": false,
+   "reasonRu": "Не хватает престижа: 0 из 200",
+   "goldDelta": -0.87,
+   "menDelta": 369,
+   "prestigeCost": 200,
+   "textRu": "Налог 20 → 10 %, люди 25 → 40 %: −0,9 зол./мес, +369 чел.",
+   "noteRu": "Вольных Ряд не касается: Дунгарт"
+  },
+  "tenure_quote:cty.chichester": {
+   "ok": true,
+   "reasonRu": null,
+   "county": "cty.chichester",
+   "nameRu": "Сассекс и Суррей",
+   "tenure": "direct",
+   "availableOn": null,
+   "availableOnRu": null,
+   "domainBefore": 4,
+   "domainAfter": 5,
+   "limit": 4,
+   "multiplierBefore": 1,
+   "multiplierAfter": 0.85,
+   "countyBefore": 0.35,
+   "countyAfter": 1.37,
+   "deltaDomain": -1.82,
+   "deltaCounty": 1.03,
+   "deltaOther": 0.06,
+   "deltaTotal": -0.73,
+   "controlHit": 10,
+   "deltaLevy": 341,
+   "cooldownMonths": 12,
+   "textRu": "Удел станет 5 из 4: доход удела ×0,85 вместо ×1,00 (с остальных земель −1,8). С графства +1,4 вместо +0,35. Двор, бурги и сюзерен: +0,06. Итог: −0,73 зол./мес. Людей в сборе: +341. Власть в графстве −10."
+  }
+ }
+}

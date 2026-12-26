@@ -1,0 +1,11 @@
+# Уклады, 11 §4.2 и §6.3. index = RulerRow.Government; 0 — феодальный (значение по умолчанию).
+# Ставки Казна/Равновесие/Знамёна: феодальный — 11 §6.3; прочие — «сдвиг по §4.2» (±10 п. от ставки Равновесия, как в примере канцелярии 45/35/25).
+# court_min — минимальная Пышность (11 §6.6.4: у «Канцелярии» не ниже «Достойного»); max_building_level — 11 §5.2 (Племенной и Кочевой — только ур. 1).
+index,id,vassal_tax_treasury,vassal_tax_balance,vassal_tax_banners,court_min,max_building_level,retinue_gold_mult,owner,source
+0,feudal,0.30,0.20,0.10,modest,4,1.0,economy_designer,11 §6.3 §4.2
+1,chancery,0.45,0.35,0.25,proper,4,1.0,economy_designer,11 §6.3 §4.2 §6.6.4 (минимум «Достойный»)
+2,iqta,0.40,0.30,0.20,modest,4,1.0,economy_designer,11 §4.2 (сдвиг §6.3)
+3,tribal,0.20,0.10,0.00,modest,1,0.7,economy_designer,11 §4.2 (сдвиг §6.3; дружина −30 % золота); §5.2 только ур. 1
+4,nomadic,0,0,0,modest,1,1.0,economy_designer,11 §4.2 (дань вместо налога — §7.5 позже); §5.2 только ур. 1
+5,republic,0.40,0.40,0.40,modest,4,1.0,economy_designer,11 §4.2 §6.3 (купеческие роды 40 %)
+6,theocracy,0.35,0.25,0.15,modest,4,1.0,economy_designer,11 §4.2 (сдвиг §6.3)

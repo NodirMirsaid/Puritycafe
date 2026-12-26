@@ -1,0 +1,538 @@
+# Де-юре-титулы пакета bi-1066 (12 §5.3, §5.9). Ранг — игровая модель; style_ru — историческое титулование держателя.
+# По 12 §5.9 королевства Уэссекс, Мерсия, Нортумбрия и Восточная Англия в 1066 г. не существуют: на их месте — эрлдомы
+# (титулы ранга «герцогство», style_ru = эрл), де-юре входящие в королевство Англия. Отдельные записи kgd.wessex/mercia/
+# northumbria/east_anglia в пакет 1066 не включены (exists_1066 = нет, де-юре-детей нет). Нормандия и Норвегия —
+# соседние державы для цепочек H-07…H-09: их титулы есть, графств вне Британских островов в пакете нет (вертикальный срез).
+
+- id: emp.bretwalda
+  rank: empire
+  names_by_era:
+    "1066": { ru: "Бретвальда (Британия)", period: { lang: ang, text: "Bretwalda" } }
+  style_ru: "—"
+  exists: { "1066": false }
+  dejure_parent: { "1066": null }
+  game_construct: true
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 829 [проверить]" }
+      note: "Термин хроники [B]; титул — игровая конструкция [ИГРА], в 1066 г. не существует (12 §5.3)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --------------------------------------------------------------------------------------------- королевства
+
+- id: kgd.england
+  rank: kingdom
+  names_by_era:
+    "1066": { ru: "Англия", period: { lang: ang, text: "Englaland" } }
+  style_ru: "король"
+  exists: { "1066": true }
+  dejure_parent: { "1066": emp.bretwalda }
+  capital: cty.winchester
+  holder_history:
+    - { holder: ch.edward_confessor, from: "1042-06", to: "1066-01-05", reliability: A }
+    - { holder: ch.harold_ii, from: "1066-01-06", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.harold_ii
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукописи C/D/E)" }
+        - { src: src.jw, locus: "s.a. 1066" }
+      note: "Эдуард умер 5.01.1066, погребён и Гарольд коронован 6.01.1066 (ASC, JW: коронация — архиепископом Эалдредом [B]). Эдуард — король после смерти Хардакнуда (июнь 1042) [A]"
+    - field: capital
+      value: cty.winchester
+      reliability: B
+      sources:
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Винчестер — казна и старая королевская резиденция; Вестминстер (cty.london) — место коронаций с 1066 г. Выбор столицы — [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: kgd.picts
+  rank: kingdom
+  names_by_era:
+    "1066": { ru: "Альба (королевство скоттов)", period: { lang: sga, text: "Alba" } }
+  style_ru: "король (rí Alban)"
+  exists: { "1066": true }
+  dejure_parent: { "1066": emp.bretwalda }
+  capital: cty.forteviot
+  holder_history:
+    - { holder: ch.lulach, from: "1057-08", to: "1058-03-17", reliability: B }
+    - { holder: ch.malcolm_iii, from: "1058-03", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.malcolm_iii
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1058" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Лулах убит Малькольмом 17.03.1058 (AU — год; день — [проверить]); ID титула kgd.picts сохранён из bi-867 (12 §5.3: имя по эпохе)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: kgd.cymru
+  rank: kingdom
+  names_by_era:
+    "1066": { ru: "Кимру (Уэльс)", period: { lang: wlm, text: "Cymry" } }
+  style_ru: "король"
+  exists: { "1066": false }
+  dejure_parent: { "1066": emp.bretwalda }
+  capital: cty.gwynedd
+  game_construct: true
+  claims:
+    - field: exists
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1063" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Объединение Грифида ап Лливелина (1055–1063) распалось после его гибели (1063); в 1066 г. титула нет — игровая конструкция (12 §5.3)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: kgd.isles
+  rank: kingdom
+  names_by_era:
+    "1066": { ru: "Острова (Мэн и Гебриды)", period: { lang: la, text: "Regnum Manniae et Insularum" } }
+  style_ru: "король островов"
+  exists: { "1066": true }
+  dejure_parent: { "1066": emp.bretwalda }
+  capital: cty.hebrides
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.chron_mann, locus: "s.a. 1066 [проверить]" }
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "12 §5.3: exists_1066 = да (B). Латинская форма — по заглавию «Хроники Мэна» (XIII в.), для 1066 г. — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: kgd.eriu
+  rank: kingdom
+  names_by_era:
+    "1066": { ru: "Эриу (верховная власть в Ирландии)", period: { lang: sga, text: "Ériu" } }
+  style_ru: "верховный король (rí Érenn)"
+  exists: { "1066": false }
+  dejure_parent: { "1066": emp.bretwalda }
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+        - { src: src.ocorrain1972, locus: "[проверить]" }
+      note: "Отступление от 12 §5.3 («да, оспаривается»): на 1.9.1066 ни один король не признан верховным всеми провинциями; сильнейший претендент — Диармайт мак Майл на мБо. Чтобы не выдавать претензию за держание, титул вакантен (exists: false); создание — деяние [ИГРА]. Решение — историку"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: kgd.norway
+  rank: kingdom
+  names_by_era:
+    "1066": { ru: "Норвегия", period: { lang: non, text: "Nóregr" } }
+  style_ru: "король"
+  exists: { "1066": true }
+  dejure_parent: { "1066": null }
+  holder_history:
+    - { holder: ch.harald_hardrada, from: "1046", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.harald_hardrada
+      reliability: A
+      sources:
+        - { src: src.adam_bremen, locus: "кн. III [проверить]" }
+        - { src: src.heimskringla, locus: "Сага о Харальде Суровом [проверить]" }
+        - { src: src.devries1999, locus: "[проверить]" }
+      note: "Соправитель Магнуса Доброго с 1046 г., единовластный король с 1047 г. [A]. Земли Норвегии вне карты вертикального среза; де-юре — только ярлство Оркни"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --------------------------------------------------------------------------------------------- Англия: эрлдомы (12 §5.9)
+
+- id: dch.wessex
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Уэссекс (эрлдом)", period: { lang: ang, text: "Westseaxe" } }
+  style_ru: "эрл"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.england }
+  capital: cty.winchester
+  holder_history:
+    - { holder: ch.godwine_earl, from: "1020~", to: "1053-04-15", reliability: B }
+    - { holder: ch.harold_ii, from: "1053", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.harold_ii
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1053" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Гарольд наследовал эрлдом отца в 1053 г. [A]; после коронации новый эрл Уэссекса не назначен — эрлдом остаётся за королём [B]. Эрлдом Годвина — с ≈ 1018–1020 [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.kent
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Кент и Юго-Восток (эрлдом Леофвине)", period: { lang: ang, text: "Cent" } }
+  style_ru: "эрл"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.england }
+  capital: cty.canterbury
+  holder_history:
+    - { holder: ch.leofwine, from: "1057~", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.leofwine
+      reliability: B
+      sources:
+        - { src: src.barlow2002, locus: "[проверить]" }
+        - { src: src.domesday, locus: "T.R.E., Кент, Эссекс, Мидлсекс, Хартфордшир, Суррей, Бакингемшир [проверить]" }
+      note: "Эрлдом Леофвине (≈ 1057–1066) — Кент и соседние ширы [B]; название титула по Кенту — [ИГРА]: собственного имени у эрлдома нет"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.mercia
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Мерсия (эрлдом)", period: { lang: ang, text: "Mierce" } }
+  style_ru: "эрл"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.england }
+  capital: cty.tamworth
+  holder_history:
+    - { holder: ch.leofric, to: "1057", reliability: A }
+    - { holder: ch.aelfgar, from: "1057", to: "1062~", reliability: B }
+    - { holder: ch.edwin, from: "1062~", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.edwin
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+        - { src: src.asc, locus: "s.a. 1065, 1066 (рукописи C/D)" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Леофрик † 1057, Эльфгар наследовал (ASC D 1057); Эдвин — эрл после смерти отца (≈ 1062, [проверить]). Начало эрлдома Леофрика — [проверить], не указано"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.east_anglia
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Восточная Англия (эрлдом)", period: { lang: ang, text: "Eastengle" } }
+  style_ru: "эрл"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.england }
+  capital: cty.thetford
+  holder_history:
+    - { holder: ch.gyrth, from: "1057~", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.gyrth
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 [проверить]" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Гирт — эрл Восточной Англии с ≈ 1057 г. (после перехода Эльфгара в Мерсию) [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.northumbria
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Нортумбрия (эрлдом)", period: { lang: ang, text: "Norþhymbre" } }
+  style_ru: "эрл"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.england }
+  capital: cty.york
+  holder_history:
+    - { holder: ch.siward, from: "1041~", to: "1055", reliability: B }
+    - { holder: ch.tostig, from: "1055", to: "1065-10", reliability: A }
+    - { holder: ch.morcar, from: "1065-10-28", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.morcar
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1065 (рукописи D/E)" }
+        - { src: src.jw, locus: "s.a. 1065" }
+      note: "Восстание нортумбрийцев в октябре 1065 г. низложило Тостига; Моркар избран ими и утверждён королём в Оксфорде в день свв. Симона и Иуды (28.10.1065) [A; день — по ASC, проверить рукопись]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --------------------------------------------------------------------------------------------- Альба, Стратклайд, острова
+
+- id: dch.pictland_south
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Альба к югу от Монта и Лотиан" }
+  style_ru: "мормэр"
+  exists: { "1066": false }
+  dejure_parent: { "1066": kgd.picts }
+  game_construct: true
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Игровая группировка (12 §5.3) [ИГРА]; в 1066 г. как держание не существует. Лотиан добавлен в де-юре Альбы 1066 г. (12 §5.9)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.pictland_north
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Альба к северу от Монта" }
+  style_ru: "мормэр"
+  exists: { "1066": false }
+  dejure_parent: { "1066": kgd.picts }
+  game_construct: true
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Игровая группировка (12 §5.3) [ИГРА]; в 1066 г. как держание не существует"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.strathclyde
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Стратклайд и Камбрия", period: { lang: sga, text: "Srath Clúaide" } }
+  style_ru: "король"
+  exists: { "1066": false }
+  dejure_parent: { "1066": kgd.picts }
+  capital: cty.dumbarton
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: B
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Королевство кумбрийцев к 1066 г. под королями скоттов [B]; отдельного держателя нет (12 §5.3: kgd.strathclyde exists_1066 = нет). Камбрия (Карлайл) и Галлоуэй включены в де-юре 1066 г. [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.orkney
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Ярлство Оркни", period: { lang: non, text: "Orkneyjar" } }
+  style_ru: "ярл"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.norway }
+  capital: cty.orkney
+  holder_history:
+    - { holder: ch.thorfinn, to: "[1057..1065]", reliability: B }
+    - { holder: ch.paul_orkney, from: "[1057..1065]", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.paul_orkney
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "гл. [проверить]" }
+        - { src: src.anderson1922, locus: "[проверить]" }
+      note: "12 §5.9: Оркни — норвежское ярлство. Пол и Эрленд правили совместно; титул записан на старшего (Пол) [ИГРА]; год смерти Торфинна — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.isles
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Гебриды и Мэн" }
+  style_ru: "король"
+  exists: { "1066": false }
+  dejure_parent: { "1066": kgd.isles }
+  game_construct: true
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.duffy1992, locus: "[проверить]" }
+      note: "Игровая группировка с одним графством [ИГРА]; держание — королевство Островов (kgd.isles)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --------------------------------------------------------------------------------------------- Уэльс
+
+- id: dch.gwynedd
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Гвинед и Поуис", period: { lang: wlm, text: "Gwynedd" } }
+  style_ru: "король"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.cymru }
+  capital: cty.gwynedd
+  holder_history:
+    - { holder: ch.gruffudd_ap_llywelyn, from: "1039", to: "1063-08-05", reliability: A }
+    - { holder: ch.bleddyn, from: "1063", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.bleddyn
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1063 [проверить]" }
+        - { src: src.jw, locus: "s.a. 1063 [проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "После гибели Грифида ап Лливелина (1063) Гвинед и Поуис — Бледдину и Ривалону ап Кинвин; ранг «герцогство» — игровой, в UI — король (12 §5.3)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.deheubarth
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Дехейбарт", period: { lang: wlm, text: "Deheubarth" } }
+  style_ru: "король"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.cymru }
+  capital: cty.seisyllwg
+  holder_history:
+    - { holder: ch.maredudd_ao, from: "1063~", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.maredudd_ao
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1072 [проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Маредид аб Овайн — король Дехейбарта ≈ 1063–1072 (12 §2.2.4) [B для начала правления]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.glywysing
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Морганнуг и Гвент" }
+  style_ru: "король"
+  exists: { "1066": false }
+  dejure_parent: { "1066": kgd.cymru }
+  game_construct: true
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Игровая группировка Брихейниога, Морганнуга и Гвента (12 §5.3) [ИГРА]; в 1066 г. единого держателя нет"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --------------------------------------------------------------------------------------------- Ирландия
+
+- id: dch.tuaiscert
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Север (Туаскерт)", period: { lang: sga, text: "Tuaiscert" } }
+  style_ru: "король (rí)"
+  exists: { "1066": false }
+  dejure_parent: { "1066": kgd.eriu }
+  capital: cty.ailech
+  game_construct: false
+  claims:
+    - field: exists
+      reliability: C
+      sources:
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Верховенство короля Айлеха над Уладом и Айргиаллой в 1066 г. не установлено; держание не моделируется (exists: false) до сверки 12 §2.2.5"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.mide
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Миде", period: { lang: sga, text: "Mide" } }
+  style_ru: "король (rí)"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.eriu }
+  capital: cty.mide
+  holder_history:
+    - { holder: ch.conchobar_umsl, from: "1030", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.conchobar_umsl
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1073" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Конхобар Уа Маэл Сехлайнн — король Миде ≈ 1030–1073 [B для начала]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.laigin
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Лейнстер (Лагин)", period: { lang: sga, text: "Laigin" } }
+  style_ru: "король (rí)"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.eriu }
+  capital: cty.laigin
+  holder_history:
+    - { holder: ch.diarmait_mmb, from: "1042", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.diarmait_mmb
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1072" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Король Лейнстера с 1042 г.; Дублин — под его сыном Мурхадом"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.mumu
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Мунстер (Муму)", period: { lang: sga, text: "Mumu" } }
+  style_ru: "король (rí)"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.eriu }
+  capital: cty.cashel
+  holder_history:
+    - { holder: ch.toirdelbach, from: "1063", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.toirdelbach
+      reliability: B
+      sources:
+        - { src: src.ai, locus: "s.a. 1063–1064 [проверить]" }
+        - { src: src.au, locus: "s.a. 1086" }
+      note: "Тойрделбах Уа Бриайн — король Мунстера после изгнания дяди Доннхада мак Бриайна (1063, окончательно 1064) [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dch.connachta
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Коннахт (Коннахта)", period: { lang: sga, text: "Connachta" } }
+  style_ru: "король (rí)"
+  exists: { "1066": true }
+  dejure_parent: { "1066": kgd.eriu }
+  capital: cty.connacht
+  holder_history:
+    - { holder: ch.aed_ua_conchobair, from: "1046", reliability: B }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.aed_ua_conchobair
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1067" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Аэд Уа Конхобайр — король Коннахта ≈ 1046–1067 [B для начала]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+# --------------------------------------------------------------------------------------------- Нормандия (сосед для H-08…H-09)
+
+- id: dch.normandy
+  rank: duchy
+  names_by_era:
+    "1066": { ru: "Нормандия", period: { lang: la, text: "Normannia" } }
+  style_ru: "герцог (comes / dux Normannorum)"
+  exists: { "1066": true }
+  dejure_parent: { "1066": null }
+  holder_history:
+    - { holder: ch.robert_i_nmd, from: "1027", to: "1035-07", reliability: A }
+    - { holder: ch.william_nmd, from: "1035-07", reliability: A }
+  game_construct: false
+  claims:
+    - field: holder_history
+      value: ch.william_nmd
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VI–VII [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Вильгельм наследовал отцу Роберту I (умер в Никее, июль 1035 г.). Де-юре-сюзерен — король Франции (вне пакета); графства Нормандии вне карты вертикального среза"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

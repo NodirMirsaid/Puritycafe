@@ -1,0 +1,279 @@
+# Карты отрядов (19 §4.2–4.3, «Ратный стол»): виды войск, из которых собирается колода войска. Числа — [ИГРА]/[оценка]
+# на шкале war.yaml (ополчение 10/10, копейщики 18/26 на 100 человек). Источники — по content/sources.yaml и 12; буква — надёжность.
+# Деление на «отборный» и «весь» фирд — модель Hollister, её оспаривает Abels: в кодексе «[ИГРА] — спорная модель».
+# Конница в Британии 867–1000 не выдаётся (14 §6.1): у конных видов окно from: 1000.
+# Правки — PR с меткой balance-change.
+schema: mk.balance.units/1
+owner: war_designer
+status: draft
+
+muster:
+  thegn_share: 0.15            # 19 §4.3: castle → Тэны 15 % + Фирд 85 %
+  town_share_max: 0.25         # [ИГРА] горожане — не больше четверти созыва графства: тело шира — тэны и фирд
+  temple_share_max: 0.15       # [ИГРА] люди церкви — не больше 15 %
+  min_card_men: 20             # [ИГРА] меньше 20 человек — не своя карта, а к фирду шира
+  ready_days_min: 7            # 19 §4.5: карта подходит к месту сбора за 7…40 дней по пути
+  ready_days_max: 40
+  march_share: 0.30            # 19 §4.5: войско с приказом выступает, когда подошли 30 % людей
+  max_cards: 12                # 19 §4.1: не больше 12 карт; мелкие одного вида сливаются в «Сводный фирд»
+  guard_days: 60               # 19 §3.3: «Стража края» в мирное время — 60 дней
+  guard_rest_days: 180         # после роспуска шир отдыхает 180 дней
+  household_min_tier: 3        # 19 §4.6: двор стоит на карте с 1.1.867 у независимых королей с дружиной
+
+nobles:
+  slots_king: 3                # 19 §4.1: король — 3 знатных, остальные — 2 (открытый вопрос §15.2: 3 или 4)
+  slots_other: 2
+
+traits:
+  - {id: shield_wall, ru: "Стена щитов"}
+  - {id: bodyguard, ru: "Телохранители"}
+  - {id: horse_march, ru: "Конный ход"}
+  - {id: oath, ru: "Клятва"}
+  - {id: armor, ru: "Доспех: потери ×0,8"}
+  - {id: term, ru: "Срок службы"}
+  - {id: home_ground, ru: "Своя земля"}
+  - {id: vow, ru: "Обет"}
+  - {id: on_walls, ru: "На стенах"}
+  - {id: ships, ru: "Корабли"}
+  - {id: loot, ru: "Добыча"}
+  - {id: ploughmen, ru: "Пахари"}
+
+region_traits:                 # 19 §4.3: свойство края по рельефу графства-источника
+  - {terrain: marsh, id: fen_wise, ru: "Знатоки болот"}
+  - {terrain: forest, id: forest_paths, ru: "Лесные тропы"}
+  - {terrain: coast, id: coast_watch, ru: "Береговая стража"}
+  - {terrain: hills, id: own_slopes, ru: "Свои склоны"}
+  - {terrain: mountains, id: own_slopes, ru: "Свои склоны"}
+
+kinds:
+  # --- Англосаксы
+  - id: u.hired
+    name_ru: "{court}"
+    class: heavy_infantry
+    stats: {attack: 30, defense: 30, pursuit: 5, screen: 10}
+    morale: 2
+    loss_mult: 0.8
+    serve_days: 0
+    max_per_army: 1
+    traits: shield_wall|bodyguard|horse_march|armor
+    grants: royal_banner|lid_charge
+    source: "ASC 871: «королевские тэны»; смены двора — Ассер гл. 100 (практика 880-х)"
+    rel: A
+  - id: u.thegns
+    name_ru: "Тэны {shire}"
+    class: heavy_infantry
+    stats: {attack: 24, defense: 26, pursuit: 5, screen: 10}
+    morale: 1
+    loss_mult: 0.8
+    serve_days: 90
+    traits: shield_wall|horse_march|oath|armor
+    grants: shield_wall
+    source: "Ине 51 (пеня за неявку в фирд); Abels 1998 («в поход верхом, бьются пешими»)"
+    rel: A/B
+  - id: u.fyrd
+    name_ru: "Фирд {shire}"
+    class: spearmen
+    stats: {attack: 16, defense: 22, pursuit: 0, screen: 10}
+    morale: 0
+    loss_mult: 1.0
+    serve_days: 60
+    traits: shield_wall|term
+    grants: hold_line
+    source: "ASC 845, 860 (ширы с элдорменами); ASC 893 («отслужили срок, съели припасы»)"
+    rel: A
+  - id: u.landfyrd
+    name_ru: "Весь край {shire}"
+    class: levy
+    stats: {attack: 8, defense: 10, pursuit: 0, screen: 5}
+    morale: -1
+    loss_mult: 1.3
+    serve_days: 30
+    traits: home_ground
+    grants: "-"
+    source: "Ине 51 (ceorl); ASC 878 («люди Сомерсета, Уилтшира и часть Хэмпшира»); деление фирда — спорная модель [ИГРА]"
+    rel: A
+  - id: u.church
+    name_ru: "Люди епископа {see}"
+    class: spearmen
+    stats: {attack: 14, defense: 20, pursuit: 0, screen: 5}
+    morale: 0
+    loss_mult: 1.0
+    serve_days: 60
+    traits: vow
+    grants: "-"
+    source: "ASC 845 (Эалхстан); ASC 871 (Хеахмунд пал при Меретуне); кафедры 867 — HBC 1986 (A/B), без кафедры — «Люди обители»"
+    rel: A
+  - id: u.town
+    name_ru: "Горожане {town}"
+    class: spearmen
+    stats: {attack: 12, defense: 18, pursuit: 0, screen: 10}
+    morale: 0
+    loss_mult: 1.1
+    serve_days: 60
+    traits: on_walls
+    grants: "-"
+    source: "[ИГРА]; система бургов — после 878 (Hill & Rumble 1996)"
+    rel: B
+  - id: u.bow
+    name_ru: "Лучники"
+    class: archers
+    stats: {attack: 22, defense: 8, pursuit: 0, screen: 15}
+    morale: 0
+    loss_mult: 1.0
+    serve_days: 60
+    max_per_army: 1
+    max_men: 100
+    traits: "-"
+    grants: arrow_rain
+    source: "лук в английских источниках IX в. почти не виден; 14 §6.1"
+    rel: B
+  # --- Великое войско и даны
+  - id: u.retinue
+    name_ru: "Ближняя дружина {leader}"
+    class: heavy_infantry
+    stats: {attack: 32, defense: 30, pursuit: 5, screen: 10}
+    morale: 2
+    loss_mult: 0.8
+    serve_days: 0
+    traits: shield_wall|bodyguard|horse_march|armor
+    grants: royal_banner|lid_charge        # 19 §7: «Королевский стяг» — если вожак дружины правитель
+    source: "ASC 878: брат Ивара и Хальфдана пал в Девоне и с ним 840 человек его войска (A); доля дружины — [оценка], модель heorðwerod"
+    rel: A/B
+  - id: u.crew
+    name_ru: "Корабельная дружина"
+    class: spearmen
+    stats: {attack: 20, defense: 24, pursuit: 5, screen: 15}
+    morale: 1
+    loss_mult: 1.0
+    serve_days: 0
+    traits: shield_wall|ships|horse_march
+    grants: crews_landing|to_ships
+    source: "кони в Восточной Англии — ASC 866; Девон 878: 23 корабля и 840 убитых — ASC; слово lið (B)"
+    rel: A
+  - id: u.n_bow
+    name_ru: "Стрелки с кораблей"
+    class: archers
+    stats: {attack: 25, defense: 10, pursuit: 0, screen: 15}
+    morale: 0
+    loss_mult: 1.0
+    serve_days: 0
+    max_per_army: 1
+    traits: ships
+    grants: arrow_rain
+    source: "[ИГРА]"
+    rel: "-"
+  - id: u.band
+    name_ru: "Ватага"
+    class: spearmen
+    stats: {attack: 16, defense: 18, pursuit: 5, screen: 15}
+    morale: 0
+    loss_mult: 1.1
+    serve_days: 0
+    traits: ships|loot
+    grants: "-"
+    source: "Энглфилд 871 — ASC; Ассер гл. 35"
+    rel: A
+  - id: u.settlers
+    name_ru: "Поселенцы"
+    class: levy
+    stats: {attack: 10, defense: 12, pursuit: 0, screen: 5}
+    morale: 0
+    loss_mult: 1.2
+    serve_days: 60
+    traits: ploughmen
+    grants: "-"
+    available: {region: britain, from: 876}
+    source: "ASC 876: «делили землю, пахали и кормились»"
+    rel: A
+  # --- Кельтские края (шаблоны; основание даёт историк, до тех пор без буквы)
+  - id: u.teulu
+    name_ru: "Дружина короля {realm}"
+    class: heavy_infantry
+    stats: {attack: 24, defense: 22, pursuit: 5, screen: 10}
+    morale: 1
+    loss_mult: 0.9
+    serve_days: 0
+    max_per_army: 1
+    traits: bodyguard
+    grants: lid_charge
+    source: "[ИГРА]"
+    rel: "-"
+  - id: u.celt_levy
+    name_ru: "Ополчение {shire}"
+    class: levy
+    stats: {attack: 8, defense: 10, pursuit: 0, screen: 5}
+    morale: -1
+    loss_mult: 1.2
+    serve_days: 60
+    traits: "-"
+    grants: "-"
+    source: "[ИГРА]"
+    rel: "-"
+  # --- Конница: в Британии до 1000 не выдаётся (14 §6.1); виды — для поздних эпох
+  - id: u.horse
+    name_ru: "Лёгкая конница"
+    class: light_cavalry
+    stats: {attack: 20, defense: 14, pursuit: 25, screen: 25}
+    morale: 0
+    loss_mult: 1.0
+    serve_days: 0
+    traits: horse_march
+    grants: run_down
+    available: {region: britain, from: 1000}
+    source: "14 §6.1"
+    rel: "-"
+  - id: u.knights
+    name_ru: "Тяжёлая конница"
+    class: heavy_cavalry
+    stats: {attack: 45, defense: 25, pursuit: 10, screen: 10}
+    morale: 1
+    loss_mult: 0.8
+    serve_days: 0
+    traits: horse_march|armor
+    grants: horse_charge
+    available: {region: britain, from: 1000}
+    source: "14 §6.1"
+    rel: "-"
+  - id: u.engines
+    name_ru: "Осадные машины"
+    class: siege_engines
+    stats: {attack: 0, defense: 5, pursuit: 0, screen: 0}
+    morale: 0
+    loss_mult: 1.0
+    serve_days: 0
+    traits: "-"
+    grants: "-"
+    source: "[ИГРА]"
+    rel: "-"
+
+sets:                          # 19 §4.3: какой вид даёт какое владение; первый набор без cultures — по умолчанию
+  - id: saxon
+    cultures: "-"
+    household: u.hired
+    thegns: u.thegns
+    fyrd: u.fyrd
+    landfyrd: u.landfyrd
+    church: u.church
+    town: u.town
+    archers: u.bow
+    raid: u.band
+  - id: norse
+    cultures: norse_danish|norse_gaelic|norwegian|danish
+    household: u.retinue
+    thegns: u.crew
+    fyrd: u.band
+    landfyrd: u.band
+    church: u.band
+    town: u.band
+    archers: u.n_bow
+    raid: u.band
+  - id: celtic
+    cultures: welsh|cornish|cumbric|irish|pictish_gaelic|scottish_gaelic|breton
+    household: u.teulu
+    thegns: u.celt_levy
+    fyrd: u.celt_levy
+    landfyrd: u.celt_levy
+    church: u.celt_levy
+    town: u.celt_levy
+    archers: u.bow
+    raid: u.band

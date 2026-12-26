@@ -1,0 +1,128 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Full pipeline (Linux): build, tests, content validation, golden tests, Release, mk-sim, format.
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore MedievalKingdoms.sln
+
+      - name: Build (Debug, overflow checks on)
+        run: dotnet build MedievalKingdoms.sln --no-restore -c Debug
+
+      - name: Test (Debug)
+        run: dotnet test MedievalKingdoms.sln --no-build -c Debug --logger "trx;LogFileName=test-results.trx"
+
+      - name: Validate content (mk-validate, bi-867)
+        run: dotnet run --project tools/mk-validate --no-build -c Debug -- content --pack bi-867 --errors-only
+
+      - name: Validate content (mk-validate, bi-1066)
+        run: dotnet run --project tools/mk-validate --no-build -c Debug -- content --pack bi-1066 --errors-only
+
+      - name: Golden tests (synthetic + bi-867 seed 42, 10 years)
+        run: dotnet test tests/MK.Sim.Tests --no-build -c Debug --filter "FullyQualifiedName~GoldenTests"
+
+      - name: Build (Release)
+        run: dotnet build MedievalKingdoms.sln --no-restore -c Release
+
+      - name: Test (Release)
+        run: dotnet test MedievalKingdoms.sln --no-build -c Release
+
+      - name: mk-sim smoke (bi-867, 10 years, 5 seeds, determinism check)
+        run: |
+          dotnet run --project tools/mk-sim --no-build -c Release -- --scenario bi-867 --years 10 --seeds 5 --out out/mk-sim --verify --quiet
+          golden=$(sed -n 's/^final: 0x//p' tests/MK.Sim.Tests/Golden/bi867_seed42_10y.txt)
+          actual=$(sed -n 's/^42,877,0877-01-01,0x//p' out/mk-sim/hashes.csv)
+          echo "golden=$golden mk-sim=$actual"
+          test -n "$golden" && test "$golden" = "$actual"
+
+      - name: mk-sim smoke (bi-1066, 10 years, 3 seeds, determinism check)
+        run: dotnet run --project tools/mk-sim --no-build -c Release -- --scenario bi-1066 --years 10 --seeds 3 --out out/mk-sim-1066 --verify --quiet
+
+      - name: Format check
+        run: dotnet format MedievalKingdoms.sln --verify-no-changes --no-restore
+
+      - name: Upload mk-sim output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mk-sim-bi-867
+          path: out/mk-sim
+          if-no-files-found: ignore
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/*.trx"
+          if-no-files-found: ignore
+
+  # R-10 (08 §15.3): the same world hashes on Linux and macOS. Release build of mk-sim on each OS,
+  # 5 seeds × 10 years with --verify (two runs per seed agree), seed 42 checked against the golden file.
+  golden-cross-platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build mk-sim (Release)
+        run: dotnet build tools/mk-sim -c Release
+
+      - name: mk-sim --verify and golden (bi-867, 10 years, 5 seeds)
+        shell: bash
+        run: |
+          dotnet run --project tools/mk-sim --no-build -c Release -- --scenario bi-867 --years 10 --seeds 5 --out out/mk-sim --verify --quiet
+          golden=$(sed -n 's/^final: 0x//p' tests/MK.Sim.Tests/Golden/bi867_seed42_10y.txt)
+          actual=$(sed -n 's/^42,877,0877-01-01,0x//p' out/mk-sim/hashes.csv)
+          echo "${{ matrix.os }}: golden=$golden mk-sim=$actual"
+          test -n "$golden" && test "$golden" = "$actual"
+
+      - name: Upload hashes
+        uses: actions/upload-artifact@v4
+        with:
+          name: hashes-${{ matrix.os }}
+          path: out/mk-sim/hashes.csv
+
+  # Every seed and year, not only the golden seed, must hash identically on both platforms.
+  compare-platform-hashes:
+    needs: golden-cross-platform
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hashes-*
+          path: hashes
+
+      - name: Compare hashes.csv (Linux vs macOS)
+        run: |
+          ls -R hashes
+          diff -u hashes/hashes-ubuntu-latest/hashes.csv hashes/hashes-macos-latest/hashes.csv

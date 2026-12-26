@@ -1,0 +1,722 @@
+# Мёртвые записи пакета bi-1066, добавленные потоком s4/r1066 (только генеалогия, 12 §2.0): родители и предки
+# персонажей S0–S2, нужные для связей родства. Все записи — ai_draft (агент r1066). Не включены лица, чьё родство
+# известно только по сагам или поздним генеалогиям (12 §1.3.3, §1.4.4): Сигурд Свинья, Сигурд Толстый как отец Торфинна,
+# Года (сестра Эдуарда; жива ли в 1066 г. — спорно по Domesday).
+
+- id: ch.aethelred_ii
+  names:
+    period: { lang: ang, text: "Æþelræd" }
+    ru: "Этельред"
+    regnal_ru: "Этельред II"
+    en: "Æthelred II"
+  codex_epithets: [ "Неразумный (позднее прозвище)" ]
+  sex: m
+  birth: { edtf: "[0966..0968]", rule: interval_mid, is_assumption: true }
+  death: "1016-04-23"
+  spouses:
+    - { id: ch.emma_nmd, type: marriage, from: "1002", to: "1016-04-23", reliability: A }
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelræd"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 978–1016" }
+    - field: birth
+      value: "[0966..0968]"
+      reliability: B
+      sources:
+        - { src: src.stenton1971, locus: "[проверить стр.]" }
+        - { src: src.odnb, locus: "Æthelred II [проверить]" }
+      note: "Год рождения — оценка историографии (около 966–968 гг.)"
+    - field: death
+      value: "1016-04-23"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016" }
+      note: "Умер в Лондоне в день св. Георгия (ASC)"
+    - field: spouses
+      value: "ch.emma_nmd"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1002" }
+        - { src: src.wjum, locus: "кн. V [проверить]" }
+      note: "Весной 1002 г. в Англию прибыла дочь Ричарда, «леди» (ASC)"
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись для генеалогии: отец Эдуарда Исповедника и Эдмунда Железнобокого" }
+
+- id: ch.emma_nmd
+  names:
+    period: { lang: la, text: "Emma" }
+    ru: "Эмма Нормандская"
+    en: "Emma of Normandy"
+  sex: f
+  birth: "XXXX"
+  death: "1052-03-06"
+  father: ch.richard_i_nmd
+  spouses:
+    - { id: ch.aethelred_ii, type: marriage, from: "1002", to: "1016-04-23", reliability: A }
+    - { id: ch.cnut, type: marriage, from: "1017", to: "1035-11-12", reliability: A }
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Emma (англ. Ælfgifu)"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1017, 1052 [проверить]" }
+      note: "В Англии носила также имя Ælfgifu"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1002" }
+      note: "Дата рождения неизвестна; запись мёртвая (12 §2.0)"
+    - field: death
+      value: "1052-03-06"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1052 (рукописи C/D) [проверить]" }
+    - field: father
+      value: "ch.richard_i_nmd"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1002" }
+        - { src: src.wjum, locus: "кн. IV–V [проверить]" }
+      note: "«Дочь Ричарда» (ASC); дочь герцога Ричарда I (Гийом Жюмьежский)"
+    - field: spouses
+      value: "ch.aethelred_ii"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1002" }
+    - field: spouses
+      value: "ch.cnut"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1017" }
+      note: "Кнут велел привезти вдову Этельреда в жёны до 1 августа 1017 г."
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: мать Эдуарда Исповедника; связывает Уэссекский и Нормандский дома (притязание Вильгельма)" }
+
+- id: ch.cnut
+  names:
+    period: { lang: non, text: "Knútr" }
+    ru: "Кнут"
+    regnal_ru: "Кнут Великий"
+    en: "Cnut"
+  codex_epithets: [ "Великий" ]
+  sex: m
+  birth: "XXXX"
+  death: "1035-11-12"
+  spouses:
+    - { id: ch.emma_nmd, type: marriage, from: "1017", to: "1035-11-12", reliability: A }
+  culture: danish
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Cnut"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016–1035" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1035" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1035-11-12"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1035 [проверить]" }
+      note: "Умер в Шафтсбери 12 ноября 1035 г."
+    - field: spouses
+      value: "ch.emma_nmd"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1017" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: второй муж Эммы Нормандской" }
+
+- id: ch.richard_i_nmd
+  names:
+    period: { lang: la, text: "Richardus" }
+    ru: "Ричард"
+    regnal_ru: "Ричард I"
+    en: "Richard I of Normandy"
+  codex_epithets: [ "Бесстрашный (позднее прозвище)" ]
+  sex: m
+  birth: { edtf: "0933~", rule: approx_year, is_assumption: true }
+  death: "0996"
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Richardus"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. IV [проверить]" }
+    - field: birth
+      value: "0933~"
+      reliability: B
+      sources:
+        - { src: src.bates1982, locus: "[проверить стр.]" }
+      note: "Год рождения — оценка (около 932–933 гг.)"
+    - field: death
+      value: "0996"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. IV [проверить]" }
+        - { src: src.bates1982, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Эммы и Ричарда II" }
+
+- id: ch.richard_ii_nmd
+  names:
+    period: { lang: la, text: "Richardus" }
+    ru: "Ричард"
+    regnal_ru: "Ричард II"
+    en: "Richard II of Normandy"
+  codex_epithets: [ "Добрый (позднее прозвище)" ]
+  sex: m
+  birth: "XXXX"
+  death: "1026"
+  father: ch.richard_i_nmd
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Richardus"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. V [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. V [проверить]" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1026"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. V [проверить]" }
+        - { src: src.bates1982, locus: "[проверить стр.]" }
+      note: "Умер в августе 1026 г. (день — 23 или 28 августа по разным традициям)"
+    - field: father
+      value: "ch.richard_i_nmd"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. IV–V [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: дед Вильгельма, брат Эммы" }
+
+- id: ch.ralph_hereford
+  names:
+    period: { lang: ang, text: "Raulf" }
+    ru: "Ральф"
+    en: "Ralph of Mantes, earl of Hereford"
+  codex_epithets: [ "Робкий (позднее прозвище)" ]
+  sex: m
+  birth: "XXXX"
+  death: "1057-12-21"
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Raulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1055 (рукописи C/D)" }
+      note: "«Raulf eorl» — эрл в Херефорде в 1055 г."
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1057-12-21"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D) [проверить]" }
+      note: "Умер 21 декабря 1057 г."
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.jw, locus: "s.a. 1055 [проверить]" }
+        - { src: src.barlow1970, locus: "[проверить стр.]" }
+      note: "Сын Годы, сестры Эдуарда Исповедника, и Дрого, графа Мантского; мать в данных не заведена (жива ли Года в 1066 г. — спорно)"
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Гарольда (будущего «Юасского»), племянник Эдуарда Исповедника" }
+
+- id: ch.baldwin_iv_fl
+  names:
+    period: { lang: la, text: "Balduinus" }
+    ru: "Балдуин"
+    regnal_ru: "Балдуин IV"
+    en: "Baldwin IV of Flanders"
+  codex_epithets: [ "Бородатый" ]
+  sex: m
+  birth: "XXXX"
+  death: "1035-05-30"
+  dynasty: dyn.flanders
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Balduinus"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1035-05-30"
+      reliability: B
+      sources:
+        - { src: src.nicholas1992, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Балдуина V и Юдифи (жены Тостига)" }
+
+- id: ch.uhtred_bam
+  names:
+    period: { lang: ang, text: "Uhtred" }
+    ru: "Утред"
+    en: "Uhtred of Bamburgh"
+  sex: m
+  birth: "XXXX"
+  death: "1016"
+  dynasty: dyn.bamburgh
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Uhtred"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1013, 1016" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1016"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1016" }
+        - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
+      note: "Убит по приказу Кнута (Турбрандом — по Симеону)"
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: дед Освульфа Бамбургского и (по матери) Госпатрика" }
+
+- id: ch.eadwulf_bam
+  names:
+    period: { lang: ang, text: "Eadwulf" }
+    ru: "Эадвульф"
+    en: "Eadwulf of Bamburgh"
+  sex: m
+  birth: "XXXX"
+  death: "1041"
+  father: ch.uhtred_bam
+  dynasty: dyn.bamburgh
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadwulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1041 (рукопись C) [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1041 [проверить]" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1041"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1041 (рукопись C) [проверить]" }
+      note: "Предательски убит при Хардакнуте (ASC C)"
+    - field: father
+      value: "ch.uhtred_bam"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Освульфа (ch.oswulf_bam)" }
+
+- id: ch.crinan
+  names:
+    period: { lang: sga, text: "Crínán" }
+    ru: "Кринан"
+    en: "Crínán of Dunkeld"
+  codex_epithets: [ "аббат Данкелда" ]
+  sex: m
+  birth: "XXXX"
+  death: "1045"
+  dynasty: dyn.dunkeld
+  culture: scottish_gaelic
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Crínán"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1045 [проверить]" }
+      note: "«Crinan ab Duine Callenn» — погиб в битве между скоттами"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1045 [проверить]" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1045"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1045 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Доннхада I, дед Малькольма III" }
+
+- id: ch.gille_coemgain
+  names:
+    period: { lang: sga, text: "Gille Coemgáin" }
+    ru: "Гилле Комгайн"
+    en: "Gille Coemgáin of Moray"
+    epithet: "mac Máel Brigti"
+  sex: m
+  birth: "XXXX"
+  death: "1032"
+  dynasty: dyn.moray
+  culture: scottish_gaelic
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Gille Coemgáin mac Máel Brigti"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1032 [проверить]" }
+      note: "Мормэр Морея; сожжён с пятьюдесятью людьми (AU)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1032 [проверить]" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1032"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1032 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Лулаха" }
+
+- id: ch.yaroslav
+  names:
+    period: { lang: orv, text: "Ꙗрославъ" }
+    ru: "Ярослав"
+    en: "Yaroslav the Wise"
+  codex_epithets: [ "Мудрый (позднее прозвище)" ]
+  sex: m
+  birth: { edtf: "0978~", rule: approx_year, is_assumption: true }
+  death: "1054-02-20"
+  culture: null
+  faith: chr_greek
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ꙗрославъ"
+      reliability: A
+      sources:
+        - { src: src.pvl, locus: "под 6562 (1054) г." }
+    - field: birth
+      value: "0978~"
+      reliability: B
+      sources:
+        - { src: src.pvl, locus: "под 6562 (1054) г." }
+      note: "Летопись: умер, «живъ всѣхъ лѣт 76» → около 978 г."
+    - field: death
+      value: "1054-02-20"
+      reliability: A
+      sources:
+        - { src: src.pvl, locus: "под 6562 (1054) г." }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Елизаветы (Эллисив), жены Харальда Сурового, и Анны, матери Филиппа I" }
+
+- id: ch.llywelyn_ap_seisyll
+  names:
+    period: { lang: wlm, text: "Llywelyn" }
+    ru: "Лливелин ап Сейсилл"
+    en: "Llywelyn ap Seisyll"
+    epithet: "ap Seisyll"
+  sex: m
+  birth: "XXXX"
+  death: "1023"
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Llywelyn ap Seisyll"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 1023 [проверить]" }
+        - { src: src.byt, locus: "s.a. 1023 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1023 [проверить]" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1023"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 1023 [проверить]" }
+        - { src: src.byt, locus: "s.a. 1023 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Грифида ап Лливелина" }
+
+- id: ch.gruffudd_ap_rhydderch
+  names:
+    period: { lang: wlm, text: "Gruffudd" }
+    ru: "Грифид ап Рихерх"
+    en: "Gruffudd ap Rhydderch"
+    epithet: "ap Rhydderch"
+  sex: m
+  birth: "XXXX"
+  death: "1055"
+  dynasty: dyn.rhydderch
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Gruffudd ap Rhydderch"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1055 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1055 [проверить]" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1055"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1055 [проверить]" }
+        - { src: src.ac, locus: "s.a. 1055 [проверить]" }
+      note: "Убит Грифидом ап Лливелином"
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Карадога ап Грифида" }
+
+- id: ch.brian_boruma
+  names:
+    period: { lang: sga, text: "Brian" }
+    ru: "Бриан Бору"
+    en: "Brian Bóruma"
+    epithet: "mac Cennétig"
+  codex_epithets: [ "Бору (Bóruma)" ]
+  sex: m
+  birth: { edtf: "0941~", rule: approx_year, is_assumption: true }
+  death: "1014-04-23"
+  dynasty: dyn.ua_briain
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Brian mac Cennétig"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1014" }
+    - field: birth
+      value: "0941~"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1014 [проверить]" }
+      note: "По анналам — на 88-м году жизни в 1014 г. [проверить]"
+    - field: death
+      value: "1014-04-23"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1014" }
+      note: "Убит при Клонтарфе в Страстную пятницу"
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: дед Тойрделбаха Уа Бриайна" }
+
+- id: ch.tadc_mac_briain
+  names:
+    period: { lang: sga, text: "Tadc" }
+    ru: "Тадг мак Бриайн"
+    en: "Tadc mac Briain"
+    epithet: "mac Briain"
+  sex: m
+  birth: "XXXX"
+  death: "1023"
+  father: ch.brian_boruma
+  dynasty: dyn.ua_briain
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Tadc mac Briain"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1023 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1023 [проверить]" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1023"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1023 [проверить]" }
+        - { src: src.ai, locus: "s.a. 1023 [проверить]" }
+    - field: father
+      value: "ch.brian_boruma"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1023 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: отец Тойрделбаха Уа Бриайна" }
+
+- id: ch.donnchad_mac_briain
+  names:
+    period: { lang: sga, text: "Donnchad" }
+    ru: "Доннхад мак Бриайн"
+    en: "Donnchad mac Briain"
+    epithet: "mac Briain"
+  sex: m
+  birth: "XXXX"
+  death: "1064"
+  father: ch.brian_boruma
+  dynasty: dyn.ua_briain
+  culture: irish
+  faith: chr_latin
+  start_states:
+    "1066": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Donnchad mac Briain"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1064 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1064 [проверить]" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "1064"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1064 [проверить]" }
+        - { src: src.ai, locus: "s.a. 1064 [проверить]" }
+      note: "Низложен Тойрделбахом в 1063 г., умер паломником в Риме"
+    - field: father
+      value: "ch.brian_boruma"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1064 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066", notes: "Мёртвая запись: соперник и дядя Тойрделбаха" }

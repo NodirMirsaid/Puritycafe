@@ -1,0 +1,317 @@
+# Персонажи Англии пакета bi-867 (поток s3/roster-en): дополнения к characters.yaml.
+# Правило заказчика: только лица, засвидетельствованные в источниках; при сомнении в существовании или в роли
+# на 1.1.867 лицо НЕ включается (кандидаты для проверки историком перечислены в docs/dev/s3-roster-en.md).
+# Лица, появляющиеся в источниках только после 1.1.867 (Хеахмунд, Экгберхт I, Кеолвульф II, Верферт и др.),
+# по 12 §2.1.9 — исторические пришельцы, а не персонажи дня 0.
+# Неизвестные даты рождения — по 12 §1.4.3 (rule: inferred, is_assumption: true). Все записи — ai_draft.
+
+# --- Уэссекский дом: мёртвые записи для генеалогии (12 §2.0) и для holder_history (ревью H-05) ---
+
+- id: ch.ecgberht_wsx
+  names:
+    period: { lang: ang, text: "Ecgbryht" }
+    ru: "Экгберхт"
+    en: "Ecgberht"
+  sex: m
+  birth: "XXXX"
+  death: "0839"
+  father: ch.ealhmund_kent
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ecgbryht"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 800 [= 802], 827 [= 829], 836 [= 839]" }
+      note: "Король Уэссекса; в ASC s.a. 827 (= 829 по исправленной хронологии) — восьмой «Bretwalda» (рук. A). Годы анналов ASC здесь сдвинуты (12 §1.4.1); исправлено ревью roster-en-rev (было «s.a. 802, 829»)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 836" }
+      note: "Дата рождения неизвестна; запись мёртвая (12 §2.0)"
+    - field: death
+      value: "0839"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 836" }
+      note: "ASC s.a. 836: правил 37 лет и 7 месяцев; по исправленной хронологии ASC за 830-е гг. смерть — 839 г. (12 §1.4.1, сдвиг анналов) [проверить]"
+    - field: start_states
+      value: "kgd.wessex 0802–0839 (holder_history)"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 800 [= 802], 836 [= 839]" }
+      note: "Вступил после смерти Беорхтрика (ASC s.a. 800, по исправленной хронологии — 802)"
+    - field: father
+      value: "ch.ealhmund_kent"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855 (генеалогия: «Ecgbryht Ealhmunding»)" }
+        - { src: src.asser, locus: "гл. 1" }
+      note: "Сын Эалхмунда по генеалогии ASC и Ассера; связь добавлена потоком s4/places-gen"
+  review: { state: ai_draft, authored_by: "agent:roster-en", notes: "Дед Этельреда I и Альфреда по отцу (12 §5.1: генеалогия до 2 колен)" }
+
+- id: ch.aethelstan_kent
+  names:
+    period: { lang: ang, text: "Æþelstan" }
+    ru: "Этельстан"
+    en: "Æthelstan (king in Kent)"
+  sex: m
+  birth: "XXXX"
+  death: { edtf: "[0851..0855]", rule: interval_mid, is_assumption: true }
+  father: ch.aethelwulf
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelstan"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 836, 851" }
+      note: "Получил от Этельвульфа Кент, Эссекс, Суррей и Суссекс (ASC s.a. 836 = 839); s.a. 851 — «король Этельстан» и элдормен Эалхере бьются на кораблях у Сандвича (Кент) и захватывают 9 кораблей"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 836" }
+      note: "Дата рождения неизвестна; запись мёртвая (12 §2.0)"
+    - field: death
+      value: "[0851..0855]"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 851, 855" }
+      note: "После 851 г. в источниках не упоминается; в распоряжениях Этельвульфа 855–856 гг. уже не фигурирует — смерть до 855 г. — допущение [C]"
+    - field: father
+      value: "ch.aethelwulf"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 836" }
+      note: "ASC: «his suna Æþelstane»; часть исследователей считала его братом Этельвульфа — альтернатива (B). Мать не установлена; Осбурга — маловероятно по хронологии, поэтому не указывается"
+  review: { state: ai_draft, authored_by: "agent:roster-en", notes: "Брат S0 (Этельред I, Альфред), мёртвая запись; титул подкоролевства Кент в пакете не моделируется" }
+
+- id: ch.aethelbald_wsx
+  names:
+    period: { lang: ang, text: "Æþelbald" }
+    ru: "Этельбальд"
+    en: "Æthelbald"
+  sex: m
+  birth: "XXXX"
+  death: "0860"
+  father: ch.aethelwulf
+  mother: ch.osburh
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelbald"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851, 855, 860" }
+        - { src: src.asser, locus: "гл. 12, 17–18 [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+      note: "Дата рождения неизвестна; в 851 г. уже взрослый (битва при Аклеа вместе с отцом); запись мёртвая"
+    - field: death
+      value: "0860"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860" }
+      note: "Похоронен в Шерборне; позднее перенесён в Солсбери — поздняя традиция, не используется"
+    - field: father
+      value: "ch.aethelwulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855" }
+        - { src: src.asser, locus: "гл. 12 [проверить]" }
+    - field: mother
+      value: "ch.osburh"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 2 [проверить]" }
+      note: "Ассер называет Осбургу матерью Альфреда; для старших сыновей — общепринятое допущение (B), как у ch.aethelred_i"
+    - field: start_states
+      value: "kgd.wessex 0858–0860 (holder_history)"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855, 860" }
+        - { src: src.asser, locus: "гл. 12–13, 17–18 [проверить]" }
+      note: "Фактический раздел 855/856–858: Этельбальд — на западе (заговор с епископом Эалхстаном и элдорменом Эанвульфом, Ассер гл. 12), Этельвульф — на востоке. В holder_history единоличное правление — с 858 г."
+  review: { state: ai_draft, authored_by: "agent:roster-en", notes: "Ревью H-05. Брак с Юдифью (вдовой отца, Ассер гл. 17) не задан: Юдифь в пакет не входит" }
+
+- id: ch.aethelberht_wsx
+  names:
+    period: { lang: ang, text: "Æþelbryht" }
+    ru: "Этельберхт"
+    en: "Æthelberht"
+  sex: m
+  birth: "XXXX"
+  death: "0865"
+  father: ch.aethelwulf
+  mother: ch.osburh
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867": { alive: false }
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelbryht"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855, 860, 866" }
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855" }
+      note: "Дата рождения неизвестна; запись мёртвая"
+    - field: death
+      value: "0865"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860, 866" }
+      note: "ASC s.a. 860: правил 5 лет; s.a. 866 (= осень 865 г.) — преемник Этельред; похоронен в Шерборне [проверить]"
+    - field: father
+      value: "ch.aethelwulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855" }
+    - field: mother
+      value: "ch.osburh"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 2 [проверить]" }
+      note: "Как у ch.aethelbald_wsx: общепринятое допущение (B)"
+    - field: start_states
+      value: "kgd.wessex 0860–0865 (holder_history)"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 855, 860" }
+      note: "С 858 г. — король Кента и восточных областей (ASC s.a. 855), с 860 г. — всего Уэссекса"
+  review: { state: ai_draft, authored_by: "agent:roster-en", notes: "Ревью H-05" }
+
+# --- Элдормены Уэссекса, живые на 1.1.867 (12 §2.1.1; назначения — assignments.yaml) ---
+
+- id: ch.eanwulf_som
+  names:
+    period: { lang: ang, text: "Eanwulf" }
+    ru: "Эанвульф"
+    en: "Eanwulf of Somerset"
+  sex: m
+  birth: { edtf: "XXXX", game: "0825-07-01", rule: inferred, is_assumption: true }
+  death: "0867"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.somerton
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eanwulf"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 845" }
+        - { src: src.asser, locus: "гл. 12" }
+      note: "ASC s.a. 845: «Eanulf aldorman mid Sumursætum» вместе с епископом Эалхстаном бьёт войско в устье Паррета; Ассер гл. 12 — «Summurtunensis pagae comes», участник заговора Этельбальда (856)"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 845" }
+      note: "Дата рождения неизвестна; игровая — первое упоминание в роли элдормена (845) − 20 лет (12 §1.4.3)"
+    - field: death
+      value: "0867"
+      reliability: B
+      sources:
+        - { src: src.aethelweard, locus: "кн. IV, гл. 2 [проверить]" }
+      note: "Этельвеард: умер в один год с епископом Эалхстаном, похоронен в Гластонбери. Год анналов 867 мог начаться осенью 866 г. — тогда смерть до старта [проверить]; день неизвестен → 1 июля 867 (12 §1.4.1)"
+    - field: start_states
+      value: "cty.somerton; сюзерен ch.aethelred_i"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 12" }
+        - { src: src.aethelweard, locus: "кн. IV, гл. 2 [проверить]" }
+      note: "Элдормен Сомерсета с 840-х гг. до смерти (Этельвеард называет его «dux» Сомерсета в год смерти) — B"
+  review: { state: ai_draft, authored_by: "agent:roster-en" }
+
+- id: ch.wulfhere_wil
+  names:
+    period: { lang: ang, text: "Wulfhere" }
+    ru: "Вульфхер"
+    en: "Wulfhere of Wiltshire"
+  sex: m
+  birth: { edtf: "XXXX", game: "0837-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_united
+  start_states:
+    "867":
+      alive: true
+      location: cty.wilton
+      liege: ch.aethelred_i
+      court: ch.aethelred_i
+  significance: { tier: S1 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wulfhere"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 362" }
+      note: "Грамота Эдуарда Старшего (901): земля в Уайли (Уилтшир) конфискована у элдормена (dux) Вульфхера, который «без позволения покинул и своего господина короля Альфреда, и свою страну» вопреки клятве"
+    - field: birth
+      value: "XXXX"
+      reliability: A
+      sources:
+        - { src: src.sawyer1968, locus: "S 362" }
+      note: "Дата рождения неизвестна; игровая — 30 лет на старте (держатель титула, 12 §1.4.3)"
+    - field: start_states
+      value: "cty.wilton; сюзерен ch.aethelred_i"
+      reliability: B
+      sources:
+        - { src: src.keynes1994, locus: "свидетельства dux Wulfhere в грамотах сыновей Этельвульфа [проверить страницу]" }
+        - { src: src.sawyer1968, locus: "S 362" }
+      note: "Отождествление с элдорменом Уилтшира и пребывание в должности на 1.1.867 — по спискам свидетелей грамот 850-х–870-х гг. и по уилтширскому поместью из S 362 (B); измена обычно относится к 878 г. (B)"
+  review: { state: ai_draft, authored_by: "agent:roster-en", notes: "Дата смерти неизвестна (после измены сведений нет)" }
