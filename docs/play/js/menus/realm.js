@@ -299,7 +299,7 @@ export const planBtn = (o, holding) => (o.planAllowed == null || o.allowed || ![
   : btn('В план', 'plan-build', { holding, line: o.line, name: o.nameRu }, '', o.planAllowed ? '' : o.planReasonRu || 'Сейчас нельзя', !o.planAllowed));
 
 // ── «Указатель» (§1.4): все меню, каждое в одно касание ──────────────────────
-const INDEX = [['Казна', 'Держава › Казна', 'realm', 'treasury'], ['Владения', 'Держава › Владения', 'realm', 'domain'], ['Вассалы', 'Держава › Вассалы', 'realm', 'vassals'], ['Стройки', 'Держава › Стройки', 'realm', 'works'],
+const INDEX = [['Главы и дела', 'что делать и что за это дают', 'chapters', ''], ['Казна', 'Держава › Казна', 'realm', 'treasury'], ['Владения', 'Держава › Владения', 'realm', 'domain'], ['Вассалы', 'Держава › Вассалы', 'realm', 'vassals'], ['Стройки', 'Держава › Стройки', 'realm', 'works'],
   ['Витан и законы', 'Двор › Витан', 'court', 'witan'], ['Дипломатия', 'Двор › Дипломатия', 'court', 'diplomacy'], ['Замыслы и тайны', 'Двор › Замыслы', 'court', 'schemes'], ['Войска и войны', 'Войско', 'armies', ''], ['Летопись', 'Летопись', 'chronicle', '']];
 export const indexSection = () => section('Указатель', '<div class="mlinks mindex">' + INDEX.map(([ru, where, sheet, tab]) => linkRow(ru, where, 'menu-go', { sheet, tab })).join('') + '</div>', { id: 'index' });
 

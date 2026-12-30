@@ -271,6 +271,8 @@ async function handleWindows(P, ctx = {}) {
     let ok = false;
     switch (kind) {
       case 'intro': ok = await W('[data-act=win-close]', 'вступление: взять бразды'); break;
+      // смена главы: «Глава окончена» → «Дальше — новая глава» → «За дело»
+      case 'chapter_turn': { if (await W('[data-chp=next]', 'глава окончена: дальше')) await sleep(900); ok = await W('.chp:not([hidden]) [data-act=win-close]', 'новая глава: за дело'); break; }
       case 'event': ok = await chooseEvent(P, txt); break;
       case 'raid': case 'raid_rumor': case 'enemy_near': ok = await answerRaid(P, kind, txt, ctx); break;
       case 'battle_start': ok = await playBattle(P, txt, ctx); break;
@@ -619,6 +621,8 @@ async function followAdvice(P, adv) {
     if (ok) { P.facts.adviceDismissed = (P.facts.adviceDismissed || 0) + 1; P.note('«Совет» повторял одно и то же («' + adv.slice(0, 60) + '») — отклонил ×'); }
     return ok;
   }
+  // рядом с указателем дела «Совет» — узкая строка: «Почему?» открывается касанием по тексту (21 «Завязка» §6)
+  if (!P.done.whyChecked && !(await P.find('#advice-why')) && (await P.find('#advice-text'))) { await P.tap('#advice-text', 'Совет: развернуть', false); await sleep(300); }
   if (!P.done.whyChecked && (await P.find('#advice-why'))) {
     await P.tap('#advice-why', 'Совет: почему?', false);
     await sleep(500);

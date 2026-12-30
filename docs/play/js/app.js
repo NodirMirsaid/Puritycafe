@@ -15,6 +15,9 @@ import { MENU_ACT, menuBadges, resetBadges } from './menus/common.js';
 import { REALM_ACT, landBlock, countyToGive, newcomer } from './menus/realm.js';
 import { SAVES_ACT, anySaves, migrateSaves, openSaves, closeSaves } from './saves.js';
 import { COURT_ACT, courtHooks, openCourt } from './menus/court.js';
+import { CHAPTER_ACT, chaptersState, chapterEvent, resetChapters, initChapters } from './chapters.js';
+import { PROLOGUE_ACT, openPrologue, wantPrologue } from './prologue.js';
+import { SFX_ACT, sfx, initSfx } from './sfx.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
@@ -71,6 +74,7 @@ async function main() {
   { let t = null; const el = $('#busy');
     S.host.onBusy = (n) => { if (!el) return; if (n > 0) { if (!t && el.hidden) t = setTimeout(() => { t = null; if (S.host.busy > 0) el.hidden = false; }, 300); } else { clearTimeout(t); t = null; el.hidden = true; } }; }
   initMusic({ S, ACT, refreshSheet }); // музыка (10): звук после касания, без Web Audio игра идёт как прежде
+  initSfx(); initChapters(); // звуки кнопок (js/sfx.js); указатель дела и «Совет» рядом с ним (js/chapters.js)
   const status = $('#start-status');
   try {
     const boot = await S.host.boot();
@@ -97,8 +101,12 @@ async function startNew() {
   const seedArg = Number(new URLSearchParams(location.search).get('seed'));
   S.opts = { pack: PACK, seed: Number.isInteger(seedArg) && seedArg > 0 ? seedArg : 867, mode, difficulty };
   $('#start-status').textContent = 'Открываем 867 год…';
-  const r = await S.host.init(S.opts);
-  await setup(r, true);
+  // пролог встаёт сразу по касанию (заставка), пока хост открывает 867 год; сцены — когда партия готова (js/prologue.js)
+  const pro = wantPrologue() ? openPrologue() : null;
+  try {
+    const r = await S.host.init(S.opts);
+    await setup(r, true, pro);
+  } catch (e) { if (pro) pro.abort(); throw e; }
 }
 
 async function continueSaved(fromSlot) {
@@ -133,8 +141,9 @@ function setLoading(on) {
   } else if (!on && el) el.remove();
 }
 
-async function setup(r, fresh) {
+async function setup(r, fresh, pro) {
   S.static = r.static;
+  resetChapters(); // указатель и данные дел прежней партии в новую не переходят
   S.packed = {};
   S.names = {};
   for (const c of r.static.counties || []) { S.names[c.id] = c.name.replace(/\s*\(.*\)\s*$/, ''); if (c.packed) S.packed[c.packed] = c.id; }
@@ -166,7 +175,13 @@ async function setup(r, fresh) {
   setRunning(false);
   await bootRp();
   if (S.firstWindow) { pushWindow(S.firstWindow); S.firstWindow = null; }
-  if (fresh) { if (!WAR.fx) pushWindow({ kind: 'intro', mode: 'pause', date: r.state.dateText, title: 'Уэссекс, 867 год' }); } else await resumePending();
+  if (fresh) {
+    // новая партия: пролог и титульный лист первой главы, затем показ экрана; без пролога (проверки, стенд, пакет без
+    // сцен) — прежнее окно «Уэссекс, 867 год»
+    const intro = () => { if (!WAR.fx) pushWindow({ kind: 'intro', mode: 'pause', date: r.state.dateText, title: 'Уэссекс, 867 год' }); };
+    if (pro) pro.begin(() => { refreshRpHud(true); setTimeout(maybeTutorial, 500); }).then((shown) => { if (!shown) intro(); }, () => intro());
+    else intro();
+  } else await resumePending();
   startHints();
   await refreshAdvice(true);
   autosave(true);
@@ -317,13 +332,16 @@ function applyState(st) {
   if (S.map) S.map.setState(st);
   renderHud();
   renderAlerts();
+  chaptersState(st); // указатель дела — до разметки пояса: от его высоты зависит низ карты
   afterState(st);
   let held = false; // встало ли окно: если все «паузы» хода ушли вестью сверху, часы не останавливаются
   for (const e of st.events || []) {
     // открылся несыгранный круг, а стол закрыт — стол на этом круге (19 §10.7)
     if (e.kind === 'battle_round') { if (!(S.winOpen && S.winCur && S.winCur.kind === 'battle_start')) held = pushWindow({ ...e, kind: 'battle_start', mode: 'pause' }) || held; else held = true; continue; }
+    if (chapterEvent(e)) continue; // «дело сделано» — весть с «Забрать»; смена главы — одно торжественное окно
     if (e.kind === 'year') { S.years.unshift(e); if (S.years.length > 30) S.years.pop(); }
     if (e.kind === 'death' && e.handover) { S.rulerId = null; }
+    if (e.kind === 'war_declared') sfx('horn');
     if (e.mode === 'pause') held = pushWindow(e) || held;
     else if (e.mode === 'toast') toast(e.title + (e.text ? ': ' + e.text : ''), e.kind === 'command' ? 'bad' : e.kind === 'built' ? 'good' : 'info', e);
   }
@@ -507,9 +525,10 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
   for (const old of [...box.children]) if (old.dataset.text === text) { n += Number(old.dataset.n || 1); old.remove(); }
   el.dataset.n = String(n);
   el.innerHTML = `<span class="toast__t">${esc(text)}${n > 1 ? ` <b class="toast__n">×${n}</b>` : ''}</span>`
-    + (opt.action ? `<button class="mk-btn mk-btn--primary toast__btn" data-act="${esc(opt.action.act)}">${esc(opt.action.label)}</button>` : '');
+    + (opt.action ? `<button class="mk-btn mk-btn--primary toast__btn" data-act="${esc(opt.action.act)}"${Object.entries(opt.action.data || {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${esc(opt.action.label)}</button>` : '');
   if (ev && ev.kind === 'year') { el.dataset.act = 'open'; el.dataset.sheet = 'chronicle'; }
   else if (ev && ev.kind === 'battle_phase' && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
+  else if (ev && ev.deed) { el.dataset.act = 'goal-open'; el.dataset.deed = ev.deed; el.classList.add('toast--deed'); } // «Дело сделано» → лист главы на этом деле
   else if (ev && ev.due) el.dataset.act = 'court-due';
   else if (ev && ev.plots) el.dataset.act = 'court-plots';
   else if (ev && ev.person) { el.dataset.act = 'open'; el.dataset.sheet = 'character'; el.dataset.target = ev.person; }
@@ -667,6 +686,7 @@ export async function openSheet(kind, target, tab, prefill) {
   if (to) { [kind, tab] = to; target = ''; prefill = prefill || to[2]; }
   const from = S.sheet;
   S.sheet = { kind, target: target || '', tab: tab || null, prefill: prefill || null };
+  if (!from || from.kind !== kind) sfx('page');
   // лист графства или поселения, открытый из другого листа, помнит дорогу назад
   if (from && ['county', 'holding'].includes(kind) && from.kind !== kind && ['realm', 'court', 'county'].includes(from.kind)) {
     const on = document.querySelector('#sheet-tabs .tab.is-on');
@@ -892,7 +912,7 @@ export const ACT = {
   async claim(d) { if (await submit({ kind: 'prepare_claim', title: d.title }, 'Писцы готовят притязание')) refreshSheet(); },
   async declare(d) {
     if (!(await confirm2('Объявить войну? Отступить без потерь будет нельзя.'))) return;
-    if (await submit({ kind: 'declare_war', cb: d.cb, target: d.target }, 'Война объявлена — созовите знамёна')) closeSheet();
+    if (await submit({ kind: 'declare_war', cb: d.cb, target: d.target }, 'Война объявлена — созовите знамёна')) { sfx('horn'); closeSheet(); }
   },
   // «Идти» из листа — тот же поход в три касания по карте (19 §3.1); осада — прежней полосой приказа
   order(d) { if (d.kind === 'Move') { closeSheet(); selectArmy(d.army); return; } enterOrder(d.army, d.kind); },
@@ -913,8 +933,9 @@ export const ACT = {
   async build(d) { await openWindow({ kind: 'confirm_build', holding: d.holding, line: Number(d.line) }); },
   async found(d) { await openWindow({ kind: 'confirm_found', site: Number(d.site), county: d.county, place: d.place, type: d.type, name: d.name }); },
   async 'build-go'(d) {
-    await submit({ kind: 'start_construction', holding: d.holding, line: Number(d.line) }, (st) => buildText(d, st),
+    const built = await submit({ kind: 'start_construction', holding: d.holding, line: Number(d.line) }, (st) => buildText(d, st),
       { needsTime: 'Время стоит: пока часы не идут, стройка не движется. Первый месяц работ засчитают 1-го числа.' });
+    if (built) sfx('coin'); // задаток уплачен
     closeWindow();
     await refreshSheet();
   },
@@ -1013,7 +1034,7 @@ function autosave(force) {
   });
   return saveChain;
 }
-Object.assign(ACT, WAR_ACT, SAVES_ACT, MENU_ACT, REALM_ACT, COURT_ACT);
+Object.assign(ACT, WAR_ACT, SAVES_ACT, MENU_ACT, REALM_ACT, COURT_ACT, CHAPTER_ACT, PROLOGUE_ACT, SFX_ACT);
 S.continueSaved = continueSaved;
 S.ACT = ACT;
 S.applyNowWar = applyNow;

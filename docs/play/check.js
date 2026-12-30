@@ -475,7 +475,8 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       await tapEl('[data-act=belt][data-sheet=settings]');
       ok('sheet_from_top', await e3(() => document.querySelector('#sheet-body').scrollTop === 0));
 
-      // ── Новичок: «Совет» виден и на войне, показ считает только показанное, «Первые шаги» листам не мешают ──
+      // ── Новичок: «Совет» виден и на войне, показ считает только показанное и кончается на указателе дела; указатель
+      //    один и листам не мешает (прежний список «Первые шаги» убран намеренно: 21 «Завязка» §6) ──
       await clear();
       const advice = () => e3(() => ({ war: document.body.classList.contains('is-warmode'), box: getComputedStyle(document.querySelector('#advice')).display !== 'none', pill: getComputedStyle(document.querySelector('.advice-open')).display !== 'none' }));
       const a0 = await advice();
@@ -483,10 +484,16 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       const tour = [];
       for (let i = 0; i < 12 && await has('.tut__kicker'); i++) { const k = await text('.tut__kicker'), m = /Шаг (\d+) из (\d+)/i.exec(k); if (m) tour.push([Number(m[1]), Number(m[2]), await text('.tut__h')]); await tapEl('.tut [data-tut=next]'); }
       ok('tour_count', tour.length > 3 && tour.every(([n, all], i) => n === i + 1 && all === tour.length) && tour.some((x) => /Не знаете, что делать/i.test(x[2])), tour);
-      const steps = [await has('.tutsteps__head')]; await mshot('menu-newcomer');
-      await e3(() => MK.openSheet('settings', '')); await pause(300); steps.push(await has('.tutsteps__head')); await clear();
-      ok('steps_yield', steps[0] && !steps[1], steps);
-      await tapEl('.tutsteps__head'); await tapEl('.tutsteps__x'); await e3(() => MK.applyState(MK.st)); await pause(200);
+      ok('tour_ends_on_goal', tour.length > 0 && /Не знаете, что делать/i.test(tour[tour.length - 1][2]), tour[tour.length - 1]);
+      // указатель дела: ровно один, на карте виден, под листом не торчит
+      const tracker = () => e3(() => { const g = document.querySelector('#goal'), r = g.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { n: document.querySelectorAll('#goal, .goal, .tutsteps').length, shown: !g.hidden && r.height > 0, onTop: !!top && g.contains(top) }; });
+      const steps = [await tracker()]; await mshot('menu-newcomer');
+      await e3(() => MK.openSheet('settings', '')); await pause(300); steps.push(await tracker()); await clear();
+      ok('one_tracker', steps[0].n === 1 && steps[0].shown && steps[0].onTop, steps[0]);
+      ok('steps_yield', steps[0].onTop && !steps[1].onTop, steps);
+      // «освоился» раньше ставил крестик на «Первых шагах»; теперь — три взятые награды (js/chapters.js → graduate). Здесь — прямо.
+      await e3(() => { const k = 'mk.play.tutorial.v1'; localStorage.setItem(k, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(k) || '{}'), { stepsDone: 1 }))); MK.applyState(MK.st); }); await pause(200);
       const a1 = await advice(); let a2 = null;
       if (a1.war) { await tapEl('.advice-open'); a2 = await advice(); }
       ok('advice_seen', a0.box && (!a1.war || (a1.pill && !a1.box && a2.box)), [a0, a1, a2]);
@@ -501,7 +508,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
         const now = await at(), want = rows[i].sheet + (rows[i].tab ? '/' + rows[i].tab : '');
         if (now && (rows[i].tab ? now === want : now.startsWith(rows[i].sheet + '/'))) went.push(want); else log('    указатель:', want, '→', now);
       }
-      ok('IA2', rows.length === 9 && went.length === 9, [rows, went]);
+      ok('IA2', rows.length === 10 && went.length === 10 && rows[0].sheet === 'chapters', [rows, went]); // десятая строка — «Главы и дела» (21 «Завязка»)
       await c3.close();
     };
 
@@ -839,8 +846,190 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       await c3.close();
     };
 
+    // ── Партия 5: «Завязка» — пролог, указатель дела, «Вести меня», награда, лист главы, смена главы (21 §6) ──
+    const zavyazka = async () => {
+      // проверки идут без пролога (как и без показа «Как играть»), пока сами не попросят: window.__mkPrologue
+      const { c3, p, e3, pause, query, mshot, tapEl, text, has, clear, openTab, ready, lint, at } = await party('?nosw', (pg) => pg.addInitScript(() => { window.__mkPrologue = true; }));
+      const pro = () => e3(() => (MK.prologue ? MK.prologue.state() : null));
+      const scene0 = () => p.waitForFunction(() => MK.prologue && MK.prologue.state().at === 0, null, { timeout: 60000 });
+
+      // «Пропустить»: видна, не меньше 44 px, ведёт сразу к титульному листу главы
+      ok('prologue_shown', await has('.pro__stage'));
+      await scene0();
+      const sk = await e3(() => { const b = document.querySelector('#prologue [data-pro=skip]'), r = b.getBoundingClientRect(); return { text: b.textContent.trim(), w: r.width, h: r.height, shown: !b.hidden }; });
+      await tapEl('#prologue [data-pro=skip]'); await pause(300);
+      ok('prologue_skip', sk.shown && sk.text === 'Пропустить' && sk.w >= 44 && sk.h >= 44 && (await pro()).chapter && await has('.pro__chapter [data-pro=go]'), sk);
+
+      // новая партия целиком: сцены листаются касанием, у каждой дата, название, одна–три строки и гравюра
+      await p.reload(); await p.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 }); await p.tap('#btn-start');
+      await p.waitForSelector('#prologue', { timeout: 3000 }); await ready(); await scene0();
+      const n = (await pro()).of, seen = [];
+      for (let i = 0; i < n; i++) {
+        await p.waitForFunction((k) => MK.prologue.state().at === k, i, { timeout: 5000 }); await pause(360);
+        seen.push(await e3(() => { const sc = document.querySelector('#prologue .pro__scene.is-on'), lines = [...sc.querySelectorAll('.pro__line')];
+          return { date: sc.querySelector('.pro__date').textContent.trim(), title: sc.querySelector('.pro__title').textContent.trim(), lines: lines.length, words: lines.reduce((a, x) => a + x.textContent.trim().split(/\s+/).length, 0), art: !!sc.querySelector('.mk-engraving img') }; }));
+        if (i === 0) {
+          await mshot('zav-prologue-scene'); await lint('zav-prologue', '.pro__stage');
+          await tapEl('#prologue [data-pro=src]');
+          const note = await text('.pro__note');
+          ok('prologue_source', (await pro()).at === 0 && /Откуда это известно/i.test(note) && /Надёжность [ABC]/.test(note), note.slice(0, 160));
+          await tapEl('.pro__note [data-pro=src]');
+        }
+        if (i < n - 1) { await p.touchscreen.tap(195, 560); await pause(60); }
+      }
+      // быстрый читатель — 300 слов в минуту; на касание и взгляд на гравюру — ещё секунда на сцену (обычный, 200 слов, — около 50 с)
+      const words = seen.reduce((a, x) => a + x.words + x.title.split(/\s+/).length + x.date.split(/\s+/).length, 0), readSec = Math.round(words / 300 * 60 + n);
+      ok('prologue_scenes', n >= 4 && n <= 5 && seen.every((x) => x.date && x.title && x.lines >= 1 && x.lines <= 3 && x.art) && new Set(seen.map((x) => x.title)).size === n, seen);
+      ok('prologue_under_40s', readSec < 40, `${words} слов, ${readSec} с`);
+      // последняя сцена называет ставку и отдаёт игрока главе одной кнопкой: касание мимо кнопки её не закрывает
+      await p.touchscreen.tap(195, 300); await pause(450);
+      const lastSc = await pro();
+      await mshot('zav-prologue-last');
+      await tapEl('#prologue [data-pro=chapter]'); await pause(700);
+      const q0 = await query('chapters');
+      const page1 = await e3(() => { const c = document.querySelector('.pro__chapter'); return { kicker: c.querySelector('.chp__kicker').textContent, title: c.querySelector('.chp__title').textContent, intro: c.querySelector('.chp__intro').textContent.length, deeds: c.querySelectorAll('.chp__deeds li').length, rewards: c.querySelectorAll('.chp__deeds li .rw').length, cap: c.querySelectorAll('.chp__deeds li.is-cap').length, btns: [...c.querySelectorAll('button')].map((b) => b.textContent.trim()) }; });
+      ok('chapter_opening', lastSc.at === n - 1 && !lastSc.chapter && page1.title === q0.chapter.titleRu && page1.kicker.includes(q0.chapter.numeral) && page1.kicker.includes(q0.chapter.yearsRu) && page1.intro > 40
+        && page1.deeds === q0.chapter.deeds.length && page1.rewards === page1.deeds && page1.cap === 1 && page1.btns.length === 1 && page1.btns[0] === 'За дело', page1);
+      await mshot('zav-chapter-opening'); await lint('zav-chapter-opening', '.pro__chapter');
+      await tapEl('.pro__chapter [data-pro=go]'); await pause(700);
+      ok('prologue_to_map', !(await has('.pro__stage')) && !(await e3(() => !!document.querySelector('#prologue'))) && !(await e3(() => MK.winOpen)) && await has('#goal'));
+
+      // ── Указатель дела: ровно один, показывает следующее дело хоста, счёт и награду ──
+      const goal = () => e3(() => { const g = document.querySelector('#goal'); return { mode: g.dataset.mode, deed: g.dataset.deed, text: g.innerText.replace(/\s+/g, ' '), n: document.querySelectorAll('#goal, .goal, .tutsteps').length, hidden: g.hidden }; });
+      const g0 = await goal(), d1 = q0.next;
+      ok('goal_next', g0.n === 1 && !g0.hidden && g0.mode === 'next' && g0.deed === d1.id && g0.text.includes(d1.titleRu) && g0.text.includes(d1.reward.textRu.split(',')[0]) && g0.text.includes(`${d1.have} из ${d1.need}`) && /Вести меня/.test(g0.text), [g0, d1.id]);
+      await mshot('zav-map-goal');
+      // карта не потеряла высоту: пояс с указателем и узким «Советом» не выше прежнего пояса с высокой карточкой «Совета»
+      const dock = () => e3(() => { const r = document.querySelector('.dock').getBoundingClientRect(); return { h: Math.round(r.height), inset: MK.map.inset.bottom, want: Math.round(innerHeight - r.top) }; });
+      const hNew = await dock();
+      await e3(() => { document.body.classList.remove('has-goal'); document.querySelector('#goal').hidden = true; }); await pause(250);
+      const hOld = await dock();
+      await e3(() => MK.applyState(MK.st)); await pause(250);
+      const hBack = await dock();
+      ok('map_height', hNew.h <= hOld.h && hBack.h === hNew.h && Math.abs(hNew.inset - hNew.want) <= 2, { new: hNew, old: hOld });
+
+      // ── «Вести меня» ведёт туда, куда велит подсказка хоста, и показывает, что нажать ──
+      const navOf = (d) => d.nav.sheet + '/' + (d.nav.tab || '');
+      await tapEl('#goal [data-act=goal-go]'); await pause(600);
+      ok('goal_leads', (await at()) === navOf(d1) && await has('.ch-guide') && await has('#sheet-body .ch-glow'), [await at(), navOf(d1)]);
+      await mshot('zav-lead-me');
+      // дело первой главы — занять трёх советников: делаем его теми же касаниями, что и игрок
+      for (let i = 0; i < d1.need; i++) {
+        await e3(() => { const seat = [...document.querySelectorAll('#sheet-body .seat')].find((x) => x.querySelector('.seat__idle')); if (seat) seat.querySelector('.ctask__b').click(); }); await pause(250);
+        await e3(() => { const b = [...document.querySelectorAll('#sheet-body [data-act=task]')].find((x) => x.offsetParent); if (b) b.click(); }); await pause(650);
+      }
+      await clear(); await pause(600);
+      const g1 = await goal();
+      // весть «Дело сделано» ждёт, пока уйдёт итог приказа («Поручено…»), и не вытесняет его
+      const order = await text('#toasts'), tooSoon = await has('#toasts .toast--deed');
+      await p.waitForSelector('#toasts .toast--deed [data-act=deed-claim]', { timeout: 9000 }).catch(() => null);
+      ok('goal_claimable', g1.n === 1 && g1.mode === 'claim' && g1.deed === d1.id && /Забрать/.test(g1.text) && g1.text.includes(d1.titleRu), g1);
+      ok('deed_done_toast', await has('#toasts .toast--deed [data-act=deed-claim]') && !(await e3(() => MK.winOpen)) && (!/Поручено/.test(order) || !tooSoon), [order, tooSoon, await text('#toasts')]);
+      await mshot('zav-deed-ready');
+
+      // ── Награда: приходит один раз, даже при двойном касании; печать и числа летят; повтор хост отклоняет ──
+      const hud = () => e3(() => ({ prestige: MK.st.hud.prestige, piety: MK.st.hud.piety, shown: document.querySelector('#hud-prestige').textContent.replace(/\s+/g, ' ').trim(), sfx: MK.sfxStats() }));
+      const h0 = await hud();
+      await e3(() => { const b = document.querySelector('#goal [data-act=deed-claim]'); b.click(); b.click(); });
+      await pause(520);
+      const fx = await e3(() => ({ stamp: !!document.querySelector('.ch-stamp'), fly: document.querySelectorAll('.ch-fly').length })); await mshot('zav-claim');
+      await pause(2900);
+      const h1 = await hud(), g2 = await goal(), rw = d1.reward;
+      ok('claim_reward', h1.prestige === h0.prestige + rw.prestige && h1.piety === h0.piety + rw.piety && h1.shown.startsWith(String(h1.prestige)) && g2.mode === 'next' && g2.deed !== d1.id, [h0.prestige, h1.prestige, h1.shown, rw, g2]);
+      ok('claim_fx', fx.stamp && fx.fly >= 1 && !(await has('.ch-stamp')), fx);
+      const twice = await e3((id) => MK.host.submit({ kind: 'claim_deed', deed: id }), d1.id);
+      await pause(300);
+      const h2 = await hud();
+      ok('claim_once', twice.status === 'rejected' && /уже получена/.test(twice.reason || '') && h2.prestige === h1.prestige && !(await has('#goal [data-act=deed-claim]')), [twice, h2.prestige]);
+      // звуки: печать прозвучала, тише музыки, а при выключенном звуке молчит
+      const lvl = await e3(() => { const d = MK.music && MK.music.director, on = MK.sfxLevel(), music = d ? d.masterLevel() : null; MK.ACT['sfx-toggle'](); const off = MK.sfxLevel(), b = MK.sfxStats().played.stamp || 0; MK.sfx('stamp'); const a = MK.sfxStats().played.stamp || 0; MK.ACT['sfx-toggle'](); return { on, music, off, mute: a === b, back: MK.sfxLevel() }; });
+      ok('sfx', (h1.sfx.played.stamp || 0) >= 1 && lvl.off === 0 && lvl.mute && lvl.back === lvl.on && (lvl.music == null || lvl.on <= lvl.music), [h1.sfx, lvl]);
+
+      // ── Лист «Главы и дела»: все дела с состоянием, счётом и наградой, «зачем» и «как», главное дело, справка, тизер ──
+      await clear(); await tapEl('#goal .goal__main'); await pause(500);
+      const q1 = await query('chapters');
+      const sh = await e3(() => { const b = document.querySelector('#sheet-body'), cards = [...b.querySelectorAll('.deed')];
+        return { kind: MK.sheet && MK.sheet.kind, cards: cards.map((c) => ({ id: c.dataset.deed, state: (c.querySelector('.deed__state') || {}).textContent || '', prog: !!c.querySelector('.deed__prog .mbar') && c.querySelector('.deed__prog').textContent.trim().length > 3, rw: !!c.querySelector('.deed__rwline .rw'), why: (c.querySelector('.deed__why') || {}).textContent || '', how: (c.querySelector('.deed__how') || {}).textContent || '', lead: !!c.querySelector('[data-act=deed-lead]'), claim: !!c.querySelector('[data-act=deed-claim]'), cap: c.classList.contains('deed--cap') && /Главное дело/i.test((c.querySelector('.deed__cap') || {}).textContent || ''), next: c.classList.contains('is-next') })),
+          hist: b.querySelectorAll('.chs__hist .hist').length, marks: [...b.querySelectorAll('.chs__hist .hist__m')].map((x) => x.textContent), src: [...b.querySelectorAll('.chs__hist .hist__s')].every((x) => /Источник: .{6,}/.test(x.textContent)), histHead: (b.querySelector('.chs__hist summary') || {}).textContent || '',
+          teaser: (b.querySelector('.teaser b') || {}).textContent || '', tabs: [...document.querySelectorAll('#sheet .tab')].map((t) => t.dataset.tab) }; });
+      const byId = Object.fromEntries(q1.chapter.deeds.map((d) => [d.id, d]));
+      ok('chapter_sheet', sh.kind === 'chapters' && sh.cards.length === q1.chapter.deeds.length && sh.cards.every((c) => byId[c.id] && c.state && c.prog && c.rw && c.why.length > 10 && c.how.length > 10 && c.lead === (byId[c.id].state === 'open') && c.claim === !!byId[c.id].claimable)
+        && sh.cards.filter((c) => c.cap).length === 1 && sh.cards.filter((c) => c.next).length === 1 && /получен/i.test(sh.cards.find((c) => c.id === d1.id).state), sh.cards.map((c) => [c.id, c.state, c.lead, c.claim, c.cap]));
+      ok('chapter_history', /Что было на самом деле/i.test(sh.histHead) && sh.hist === q1.chapter.history.length && sh.hist > 0 && sh.marks.length === sh.hist && sh.marks.every((m) => /^[ABC]$/.test(m)) && sh.src, [sh.hist, sh.marks]);
+      ok('chapter_teaser', !!q1.teaser && sh.teaser === q1.teaser.titleRu, sh.teaser);
+      await lint('chapters'); await mshot('zav-chapter-sheet');
+      // «Вести меня» в карточке дела — туда же, куда подсказка хоста
+      const d2 = q1.next;
+      await tapEl(`#sheet-body .deed[data-deed="${d2.id}"] [data-act=deed-lead]`); await pause(600);
+      ok('sheet_leads', (await at()) === navOf(d2) && await has('.ch-guide'), [await at(), navOf(d2)]);
+      await clear(); await openTab('chapters', 'king');
+      ok('kings_deeds', (await e3(() => document.querySelectorAll('#sheet-body .deed').length)) === q1.evergreen.deeds.length && q1.evergreen.deeds.length > 0);
+      await lint('chapters/king'); await mshot('zav-kings-deeds'); await clear();
+
+      // ── Смена главы: одно окно — «Глава окончена» (что успели, что было на самом деле), затем титульный лист новой ──
+      await e3(() => { window.__mkAutoConfirm = true; MK.autoplay = true; MK.shotHold = true; MK.turbo = true; MK.turboBatch = 5; MK.setSpeed(5); MK.setRunning(true); });
+      let turn = false;
+      for (const from = Date.now(); Date.now() - from < 90000;) {
+        const w = await e3(() => ({ wait: MK.waitShot, date: MK.st.date, over: !!MK.st.gameOver, run: MK.running, win: MK.winOpen, rp: MK.rpOpen && !MK.rpEventPage }));
+        if (w.wait === 'chapter_turn') { turn = true; break; }
+        if (w.over || w.date > '0870') break;
+        if (w.wait) await e3(() => MK.resolveNow()); else if (w.rp && !w.win) await e3(() => MK.rp.closeAll()); else if (!w.run && !w.win) await e3(() => MK.setRunning(true));
+        await pause(120);
+      }
+      await e3(() => { window.__mkAutoConfirm = false; MK.autoplay = false; MK.shotHold = false; MK.turbo = false; MK.waitShot = null; MK.wasRunning = false; MK.resumeAfter = false; }); await pause(500);
+      if (turn) {
+        const q2 = await query('chapters');
+        const end = await e3(() => { const w = document.querySelector('#window'), c = w.querySelector('.chp--end'), r = c.querySelector('.chp__head').getBoundingClientRect(), wr = w.getBoundingClientRect();
+          return { title: c.querySelector('.chp__title').textContent, score: c.querySelector('.chp__score').textContent, rows: c.querySelectorAll('.chp__done li').length, hist: c.querySelectorAll('.hist').length, headIn: r.top >= wr.top - 1, toasts: document.querySelectorAll('#toasts .toast--deed').length, auto: !!w.querySelector('[data-auto]'), next: !!c.querySelector('[data-chp=next]'), wins: MK.winCount }; });
+        const was = q2.past[q2.past.length - 1] || {};
+        ok('chapter_end', end.title === q0.chapter.titleRu && end.score.includes(`${was.done} из ${was.total}`) && end.rows === q0.chapter.deeds.length && end.hist > 0 && end.headIn && !end.toasts && end.auto && end.next, [end, was.done, was.total]);
+        await mshot('zav-chapter-end'); await lint('zav-chapter-end', '#window .chp--end');
+        await tapEl('#window [data-chp=next]'); await pause(500);
+        const open2 = await e3(() => { const c = [...document.querySelectorAll('#window .chp')].find((x) => !x.hidden); return { end: c.classList.contains('chp--end'), title: c.querySelector('.chp__title').textContent, deeds: c.querySelectorAll('.chp__deeds li').length, btns: [...c.querySelectorAll('button')].map((b) => b.textContent.trim()), wins: MK.winCount }; });
+        ok('chapter_next', !open2.end && open2.title === q2.chapter.titleRu && open2.deeds === q2.chapter.deeds.length && open2.btns.length === 1 && open2.btns[0] === 'За дело' && open2.wins === end.wins, open2);
+        await mshot('zav-chapter-next'); await lint('zav-chapter-next', '#window .chp:not([hidden])');
+        await tapEl('#window .chp:not([hidden]) [data-act=win-close]'); await pause(400);
+        for (let i = 0; i < 20 && await e3(() => MK.winOpen || MK.pending); i++) { await e3(() => { MK.setRunning(false); if (MK.winOpen) MK.resolveNow(); }); await pause(120); }
+        await e3(() => MK.setRunning(false)); await clear();
+        await openTab('chapters', 'past');
+        ok('past_chapters', (await e3(() => document.querySelectorAll('#sheet-body .pastch').length)) === q2.past.length && q2.past.length >= 1 && /Что было на самом деле/i.test(await text('#sheet-body')));
+        await lint('chapters/past'); await mshot('zav-past-chapters'); await clear();
+        // ── Наград накопилось много: указатель и лист берут их одной кнопкой, день проходит один, дважды не взять ──
+        const q3 = await query('chapters');
+        const ready3 = [...q3.chapter.deeds, ...(q3.carried || []), ...q3.evergreen.deeds].filter((d) => d.claimable);
+        if (ready3.length >= 3) {
+          const sum = ready3.reduce((a, d) => a + (d.reward.prestige || 0), 0), gold = ready3.reduce((a, d) => a + (d.reward.gold || 0), 0);
+          const g3 = await goal();
+          await mshot('zav-goal-claims');
+          await openTab('chapters', 'now');
+          const inSheet = await e3(() => { const b = document.querySelector('#sheet-body .chs__all [data-act=deed-claim-all]'); return b ? { h: Math.round(b.getBoundingClientRect().height), text: document.querySelector('#sheet-body .chs__all').textContent } : null; });
+          await mshot('zav-claim-all'); await clear();
+          const b3 = await e3(() => ({ p: MK.st.hud.prestige, gold: MK.st.hud.gold, date: MK.st.date, claims: MK.claims || 0 }));
+          await e3(() => { const b = document.querySelector('#goal [data-act=deed-claim-all]'); b.click(); b.click(); });
+          await p.waitForFunction((n) => (MK.claims || 0) > n && !MK.submitting, b3.claims, { timeout: 15000 }).catch(() => null);
+          await pause(600);
+          // взятая награда сама может закрыть следующее дело (престиж вырос) — поэтому смотрим на те дела, что ждали
+          const q4 = await query('chapters'), all4 = [...((q4.chapter || {}).deeds || []), ...(q4.carried || []), ...q4.evergreen.deeds];
+          const stuck = ready3.filter((d) => all4.some((x) => x.id === d.id && x.claimable && (x.round || 0) === (d.round || 0))).map((d) => d.id);
+          const a3 = await e3(() => ({ p: MK.st.hud.prestige, gold: MK.st.hud.gold, date: MK.st.date, claims: MK.claims || 0, left: MK.st.deeds.claimable, fx: (MK.lastCelebration || {}).deed }));
+          const days = Math.round((Date.parse('1' + a3.date.slice(1)) - Date.parse('1' + b3.date.slice(1))) / 864e5);
+          ok('claim_all', g3.mode === 'claims' && /Наград ждёт: \d+/.test(g3.text) && !!inSheet && inSheet.h >= 44 && !stuck.length && a3.claims - b3.claims === ready3.length && a3.p - b3.p >= sum && a3.p - b3.p <= sum + 3 && a3.gold - b3.gold >= gold && days === 1 && a3.fx === 'all', [g3, inSheet, b3, a3, sum, gold, days, stuck]);
+          await pause(1800);
+        } else skip('claim_all', 'к смене главы наград накопилось меньше трёх: ' + ready3.length);
+      } else skip('chapter_end', 'глава не сменилась за отведённое время');
+
+      // ── «Продолжить»: пролога нет, указатель на месте ──
+      await e3(() => MK.autosave(true)); await clear();
+      await p.reload(); await p.waitForSelector('#btn-continue:not([hidden])', { timeout: 180000 }); await p.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 }); await p.tap('#btn-continue');
+      const early = await p.waitForSelector('#prologue', { timeout: 1500 }).then(() => true, () => false);
+      await ready(); await pause(1200);
+      ok('prologue_not_on_continue', !early && !(await e3(() => !!document.querySelector('#prologue') || !!MK.prologue)) && (await goal()).n === 1 && !(await goal()).hidden, early);
+      await c3.close();
+    };
+
     const parts = await Promise.allSettled([orders(), looks(), spyless(), rules()]);
-    parts.forEach((r, n) => { if (r.status === 'rejected') { act('menu_block_' + ['orders', 'looks', 'spyless', 'rules'][n], false); log('блок меню оборвался:', r.reason && (r.reason.stack || r.reason.message)); } });
+    parts.push(...await Promise.allSettled([zavyazka()])); // после остальных и одна: в ней долгий прогон до конца главы
+    parts.forEach((r, n) => { if (r.status === 'rejected') { act('menu_block_' + ['orders', 'looks', 'spyless', 'rules', 'zavyazka'][n], false); log('блок меню оборвался:', r.reason && (r.reason.stack || r.reason.message)); } });
     ok('G1', !G.mute.length, G.mute); ok('G3', !G.latin.length, G.latin); ok('G4', !G.wide.length, G.wide); ok('touch44', !G.low.length, G.low);
     log('меню державы и двора:', Object.keys(results.actions).filter((k) => k.startsWith('menu_') && results.actions[k]).length, 'да, пропущено', Object.keys(results.skipped).length, 'за', Math.round((Date.now() - t0) / 1000), 'с');
   }

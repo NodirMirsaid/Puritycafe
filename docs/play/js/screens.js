@@ -6,6 +6,8 @@ import { normArmy } from './war/contract.js';
 import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, kindOnce, incomeRow, incomeWarn, REALM_WINDOWS } from './menus/realm.js';
 import { courtSheet, COURT_WINDOWS } from './menus/court.js';
 import { menuQuery } from './menus/common.js';
+import { chaptersSheet, CHAPTER_WINDOWS } from './chapters.js';
+import { sfxSettingsHtml } from './sfx.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -96,6 +98,8 @@ async function countyTake(q) {
 }
 
 export const SHEETS = {
+  // «Главы и дела» (21 «Завязка»): все дела главы, «Дела короля», прошлые главы — js/chapters.js
+  chapters: chaptersSheet,
   // ── S2 Графство: Владения (стройки), Войска (фирд края, «Как напасть?»), Обзор ──
   async county(id, tab) {
     const [q, cs] = await Promise.all([S.host.query('county', { id }), S.host.query('county_sheet', { id }).catch(() => null)]);
@@ -400,6 +404,7 @@ export const SHEETS = {
       + btn('Новая игра', 'new-game', {}, 'danger')
       + `<details class="why"><summary>Для разработчика</summary><p class="note">Зерно ${esc(S.opts && S.opts.seed)} · хеш мира ${esc(S.st.hash)}</p></details>`);
     if (S.music) body += S.music.settingsHtml({ btn, section, esc }); // «Музыка», «Послушать», «Музыка — откуда» (js/music.js)
+    if (S.music) body += sfxSettingsHtml(); // печать, монета, лист, рог — js/sfx.js
     body += section('Скорость', '<p class="note">Тап по часам — скорость +1, долгое нажатие — выбор из пяти: 1 — две секунды на день, 3 — месяц за 18 секунд, 5 — двадцать дней в секунду. Дни не пропускаются: если устройство не успевает, время идёт медленнее.</p>');
     // без перерисовки по часам: ползунок громкости иначе пересоздаётся каждые 1,2 с и обрывает перетаскивание;
     // переключатели и прослушивания перерисовывают лист сами, строку «Звучит…» музыка обновляет на месте
@@ -437,7 +442,7 @@ export function win(kicker, title, parts, tone) {
 export const close = (label = 'Дальше', primary = true, auto = true) => btn(label, 'win-close', auto ? { auto: 1 } : {}, primary ? 'primary' : '');
 
 export const WINDOWS = {
-  ...REALM_WINDOWS, ...COURT_WINDOWS,
+  ...REALM_WINDOWS, ...COURT_WINDOWS, ...CHAPTER_WINDOWS,
   async generic(e) {
     const tone = e.kind === 'death' || e.kind === 'supply_red' || e.kind === 'occupied' ? 'bad' : e.won ? 'good' : '';
     let actions = close();
