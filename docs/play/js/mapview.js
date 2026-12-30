@@ -531,9 +531,13 @@ export class MapView {
         for (const e of this.epaths.get(id) || []) {
           const other = R.counties.get(e.other);
           if (other && other.rel === o.rel && other.fog !== 'unknown') continue;
-          g.globalAlpha = 0.78 * dim; g.strokeStyle = col; g.lineWidth = (band * 2) / v.ppk;
+          // «Живой мир»: кромка светится изнутри графства — широкий мягкий ореол, полоса и яркая нить по самой границе
+          g.strokeStyle = col;
+          g.setLineDash([]);
+          g.globalAlpha = 0.2 * dim; g.lineWidth = (band * 3.6) / v.ppk; g.stroke(e.path);
           g.setLineDash(o.rel === 'threat' ? [6 / v.ppk, 4 / v.ppk] : []);
-          g.stroke(e.path);
+          g.globalAlpha = 0.62 * dim; g.lineWidth = (band * 1.7) / v.ppk; g.stroke(e.path);
+          g.globalAlpha = 0.95 * dim; g.lineWidth = (band * 0.7) / v.ppk; g.stroke(e.path);
         }
         g.setLineDash([]);
       }

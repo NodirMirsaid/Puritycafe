@@ -1023,6 +1023,8 @@ export function drawBanner(ctx, x, y, o) {
     ctx.fillStyle = o.fill; ctx.fill();
     ctx.restore();
   }
+  // тень полотнища на земле: стяг стоит над картой, а не нарисован на ней (без размытия — дёшево на каждый кадр)
+  ctx.save(); ctx.translate(3, 4); bannerPath(ctx, o.shape, x, top); ctx.fillStyle = 'rgba(8,10,14,0.34)'; ctx.fill(); ctx.restore();
   // полотнище
   bannerPath(ctx, o.shape, x, top);
   ctx.fillStyle = o.fill; ctx.fill();

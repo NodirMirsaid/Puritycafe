@@ -13,21 +13,26 @@
 
 import { buildAtlas, drawArmy, INK, INK_FADED, RUBRIC, SEA_LINE, VELLUM_LIGHT, rng } from './glyphs.js';
 import { ensureSeason } from './pack.js';
+import { paintSeason } from './paint.js';
 
 export const REALM_COLORS = {
-  'kgd.wessex': '#B2472F',      // киноварь
-  'kgd.mercia': '#4F74A0',      // лазурь
-  'kgd.northumbria': '#A08A2E', // охра-шафран
-  'kgd.east_anglia': '#7B5E9A', // фиолет (морель)
+  // «Живой мир»: цвета держав не спорят с цветами отношений (своё — синяя кромка, союз — зелёная, враг — алая)
+  'kgd.wessex': '#D9A938',      // золото
+  'kgd.mercia': '#8A68B8',      // фиолет (морель)
+  'kgd.northumbria': '#B8607E', // розовая краппа
+  'kgd.east_anglia': '#3E8FA0', // бирюза
   wales: '#3F8657',             // ярь-медянка
   cornwall_vassal: '#C07A2C',   // сурик
 };
 const FONT_SC = '"Alegreya SC", "Palatino Linotype", Georgia, serif';
 const FONT_IT = '"Alegreya", "Palatino Linotype", Georgia, serif';
-const RIVER_INK = '#38535C';
-const RIVER_WASH = '#9FB7B1';
+const RIVER_INK = '#1D4656';
+const RIVER_WASH = '#B4DDE2';
+const LABEL_LIGHT = '#F7ECD0';
+const LABEL_HALO = 'rgba(16,12,9,0.62)';
+const GOLD = '#E9C46A';
 const FOREST_INK = '#4A5A2E';
-const TABLE = '#3A2D22';
+const TABLE = '#120F0C';
 
 let fontsPromise = null;
 // Шрифты дизайн-системы (OFL): Alegreya SC — имена мест и держав, Alegreya Italic — реки, леса, моря.
@@ -81,6 +86,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     fog: null, owners: null, selected: null, armies: [], ink: new Map(), siteOverride: new Map(),
     showFrame: opts.frame !== false, labelsOn: opts.labels !== false, strictHistory: !!opts.strictHistory,
     dpr: Math.min(opts.maxDpr || 2, (typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1) || 1),
+    paint: opts.paint || null, // живописная подложка (paint.js); нет — прежняя акварель из пакета
   };
   const atlas = buildAtlas(opts.atlasScale || 3, 2048);
   const paper = paperTile();
@@ -164,20 +170,46 @@ export function createMapRenderer(canvas, pack, opts = {}) {
 
   function drawBase(g, V) {
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = TABLE; g.fillRect(0, 0, V.W, V.H);
-    const img = pack.images[`base_${V.season}`] instanceof Promise || !pack.images[`base_${V.season}`] ? pack.images.low : pack.images[`base_${V.season}`];
-    const pxk = img.width / pack.W;
+    g.fillStyle = S.paint ? '#0A121B' : TABLE; g.fillRect(0, 0, V.W, V.H);
+    const L = S.paint && S.paint.layers.get(V.season);
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     // только видимый кусок — дешевле на телефоне
     const su0 = clamp(V.u0, 0, pack.W), sv0 = clamp(V.v0, 0, pack.H), su1 = clamp(V.u1, 0, pack.W), sv1 = clamp(V.v1, 0, pack.H);
-    if (su1 > su0 && sv1 > sv0) {
-      g.drawImage(img, su0 * pxk, sv0 * pxk, (su1 - su0) * pxk, (sv1 - sv0) * pxk, V.x(su0), V.y(sv0), (su1 - su0) * V.k, (sv1 - sv0) * V.k);
+    const part = (img) => {
+      const pxk = img.width / pack.W;
+      if (su1 > su0 && sv1 > sv0) g.drawImage(img, su0 * pxk, sv0 * pxk, (su1 - su0) * pxk, (sv1 - sv0) * pxk, V.x(su0), V.y(sv0), (su1 - su0) * V.k, (sv1 - sv0) * V.k);
+    };
+    if (L) {
+      g.save();
+      g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * V.k, pack.H * V.k); g.clip();
+      part(L.sea);
+      // прибой: светлая кайма у берега; половину, что на суше, закроет слой суши
+      const zf = lwf(V) * V.dpr;
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      g.beginPath();
+      for (const r of pack.coast) if (inView(V, r.bb, 2)) trace(g, r.pts, V, false);
+      for (const [wd, al] of [[13, 0.10], [7.5, 0.16], [3.4, 0.5]]) { g.strokeStyle = `rgba(226,244,238,${al})`; g.lineWidth = wd * zf; g.stroke(); }
+      // суша: растр в разрешении данных, край — вектором берега
+      g.save();
+      g.setTransform(V.k, 0, 0, V.k, V.W / 2 - V.cx * V.k, V.H / 2 - V.cy * V.k);
+      g.clip(S.paint.landPath, 'nonzero');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      part(L.land);
+      // тень суши у кромки: берег чуть приподнят над водой
+      g.beginPath();
+      for (const r of pack.coast) if (inView(V, r.bb, 2)) trace(g, r.pts, V, false);
+      g.strokeStyle = 'rgba(40,34,20,0.22)'; g.lineWidth = 5 * zf; g.stroke();
+      g.restore();
+      g.restore();
+    } else {
+      const img = pack.images[`base_${V.season}`] instanceof Promise || !pack.images[`base_${V.season}`] ? pack.images.low : pack.images[`base_${V.season}`];
+      part(img);
     }
-    // зерно бумаги (умножение), сильнее при приближении
+    // зерно холста (умножение), сильнее при приближении
     g.save();
     g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * V.k, pack.H * V.k); g.clip();
     g.globalCompositeOperation = 'multiply';
-    g.globalAlpha = clamp(0.25 + V.ppk * 0.02, 0.25, 0.6);
+    g.globalAlpha = L ? clamp(0.14 + V.ppk * 0.02, 0.14, 0.4) : clamp(0.25 + V.ppk * 0.02, 0.25, 0.6);
     const pat = g.createPattern(paper, 'repeat');
     const ox = ((V.x(0) % 256) + 256) % 256, oy = ((V.y(0) % 256) + 256) % 256;
     pat.setTransform && pat.setTransform(new DOMMatrix([V.dpr, 0, 0, V.dpr, ox, oy]));
@@ -193,8 +225,8 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     pack.waterlines.forEach((wl, i) => {
       if (V.ppk < 1.6 && i >= 5) return;
       const g = i % 2 ? gb : ga;
-      const a = 0.62 * Math.pow(1 - i / (n + 1), 1.25);
-      g.strokeStyle = `rgba(70,104,110,${a.toFixed(3)})`;
+      const a = 0.34 * Math.pow(1 - i / (n + 1), 1.6);
+      g.strokeStyle = `rgba(214,240,236,${a.toFixed(3)})`;
       g.lineWidth = Math.max(0.5, (i === 0 ? 0.85 : 0.65) * zf * V.dpr);
       g.lineJoin = 'round'; g.lineCap = 'round';
       g.beginPath();
@@ -251,9 +283,9 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     caches.ms = performance.now() - t0;
   }
 
-  // Размыв королевств: лёгкая заливка + широкая акварельная лента внутри границы (14 §2.3 L12).
+  // Размыв королевств: прозрачная заливка цветом державы и светящаяся лента внутри её границы (14 §2.3 L12).
   function drawRealmWash(g, V) {
-    const band = clamp(2.2 + V.ppk * 1.2, 3, 16) * V.dpr;
+    const band = clamp(2.6 + V.ppk * 1.5, 4, 20) * V.dpr;
     for (const c of pack.counties) {
       const realm = ownerOf(c.id); const col = REALM_COLORS[realm];
       if (!col) continue;
@@ -261,15 +293,14 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       g.beginPath();
       for (const rings of c.polys) for (const ring of rings) trace(g, ring, V, true);
       g.clip('evenodd');
-      g.globalAlpha = 0.07; g.fillStyle = col; g.fillRect(0, 0, V.W, V.H);
-      g.globalCompositeOperation = 'multiply';
+      g.globalAlpha = 0.26; g.fillStyle = col; g.fillRect(0, 0, V.W, V.H);
       for (const e of pack.edges) {
         if (e.a !== c.id && e.b !== c.id) continue;
         const other = ownerOf(e.a === c.id ? e.b : e.a);
         if (other === realm) continue;
         if (!inView(V, e.bb, 20)) continue;
         g.strokeStyle = col; g.lineJoin = 'round'; g.lineCap = 'round';
-        for (const [wf, a] of [[2.0, 0.14], [1.25, 0.18], [0.6, 0.26]]) {
+        for (const [wf, a] of [[2.6, 0.14], [1.5, 0.2], [0.7, 0.42]]) {
           g.globalAlpha = a; g.lineWidth = band * wf;
           g.beginPath(); trace(g, e.pts, V, false); g.stroke();
         }
@@ -286,14 +317,15 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       const ra = ownerOf(e.a), rb = ownerOf(e.b);
       g.beginPath(); trace(g, e.pts, V, false);
       if (ra !== rb) {
-        // граница держав: «точка-тире» пером
-        g.strokeStyle = 'rgba(59,42,28,0.85)'; g.lineWidth = 1.15 * zf;
-        g.setLineDash([7 * zf, 2.2 * zf, 1 * zf, 2.2 * zf]); g.stroke();
+        // граница держав: тёмная нить и светлый пунктир поверх — читается на любом цвете земли
+        g.setLineDash([]); g.strokeStyle = 'rgba(20,14,10,0.6)'; g.lineWidth = 2.3 * zf; g.stroke();
+        g.strokeStyle = 'rgba(252,240,208,0.92)'; g.lineWidth = 1.0 * zf;
+        g.setLineDash([6 * zf, 3.4 * zf]); g.stroke();
       } else if (V.ppk >= 2.4) {
         // граница шира: мелкий пунктир; ненадёжная граница (класс C) — реже
         const rel = countyById.get(e.a)?.rel_boundary || 'B';
-        g.strokeStyle = 'rgba(59,42,28,0.55)'; g.lineWidth = 0.75 * zf;
-        g.setLineDash(rel === 'C' ? [0.6 * zf, 4.2 * zf] : [0.6 * zf, 2.6 * zf]); g.stroke();
+        g.strokeStyle = 'rgba(250,240,214,0.5)'; g.lineWidth = 0.9 * zf;
+        g.setLineDash(rel === 'C' ? [0.6 * zf, 4.6 * zf] : [0.6 * zf, 3 * zf]); g.stroke();
       }
     }
     g.setLineDash([]); g.restore();
@@ -311,15 +343,15 @@ export function createMapRenderer(canvas, pack, opts = {}) {
         if (V.ppk >= 3) {
           // двойная линия: чернильный кант + светлое полотно
           g.setLineDash(ruin ? [6 * zf, 3 * zf] : []);
-          g.strokeStyle = 'rgba(59,42,28,0.8)'; g.lineWidth = 2.3 * zf; g.stroke();
-          g.strokeStyle = 'rgba(244,233,206,0.95)'; g.lineWidth = 1.0 * zf; g.stroke();
+          g.strokeStyle = 'rgba(40,28,16,0.55)'; g.lineWidth = 2.4 * zf; g.stroke();
+          g.strokeStyle = 'rgba(238,220,176,0.95)'; g.lineWidth = 1.1 * zf; g.stroke();
         } else {
-          g.setLineDash([4 * zf, 2 * zf]); g.strokeStyle = 'rgba(59,42,28,0.7)'; g.lineWidth = 0.9 * zf; g.stroke();
+          g.setLineDash([4 * zf, 2 * zf]); g.strokeStyle = 'rgba(236,218,172,0.6)'; g.lineWidth = 0.9 * zf; g.stroke();
         }
       } else if (r.kind === 'herepath') {
         if (V.ppk < 2.2) continue;
         g.beginPath(); trace(g, r.pts, V, false);
-        g.setLineDash([0.3 * zf, 3.0 * zf]); g.strokeStyle = 'rgba(59,42,28,0.8)'; g.lineWidth = 1.5 * zf; g.stroke();
+        g.setLineDash([0.3 * zf, 3.0 * zf]); g.strokeStyle = 'rgba(236,218,172,0.8)'; g.lineWidth = 1.5 * zf; g.stroke();
       } else if (r.kind === 'dyke') {
         if (V.ppk < 1.8) continue;
         g.setLineDash(r.cond === 'ruin' ? [5 * zf, 2.5 * zf] : []);
@@ -330,7 +362,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       } else if (r.kind === 'sea_lane') {
         if (V.ppk < 1.2) continue;
         g.beginPath(); trace(g, r.pts, V, false);
-        g.setLineDash([1.5 * zf, 5 * zf]); g.strokeStyle = 'rgba(70,104,110,0.45)'; g.lineWidth = 0.9 * zf; g.stroke();
+        g.setLineDash([1.5 * zf, 5 * zf]); g.strokeStyle = 'rgba(214,240,236,0.4)'; g.lineWidth = 0.9 * zf; g.stroke();
       }
     }
     g.setLineDash([]); g.restore();
@@ -373,12 +405,9 @@ export function createMapRenderer(canvas, pack, opts = {}) {
         while (i1 < n - 1 && Math.round(width(A[i1]) * 4) / 4 === w0) i1++;
         g.beginPath(); g.moveTo(V.x(P[i0 * 2]), V.y(P[i0 * 2 + 1]));
         for (let i = i0 + 1; i <= i1; i++) g.lineTo(V.x(P[i * 2]), V.y(P[i * 2 + 1]));
-        if (w0 >= 2.2 * V.dpr) {
-          g.strokeStyle = RIVER_INK; g.lineWidth = w0 + 1.1 * V.dpr; g.stroke();
-          g.strokeStyle = RIVER_WASH; g.lineWidth = w0 - 0.6 * V.dpr; g.stroke();
-        } else {
-          g.strokeStyle = RIVER_INK; g.lineWidth = w0; g.stroke();
-        }
+        // река ловит свет: тёмное русло и светлая струя поверх
+        g.strokeStyle = 'rgba(22,58,74,0.7)'; g.lineWidth = w0 + 1.2 * V.dpr; g.stroke();
+        g.strokeStyle = w0 >= 1.6 * V.dpr ? RIVER_WASH : 'rgba(150,204,214,0.92)'; g.lineWidth = Math.max(0.7 * V.dpr, w0 - 0.3 * V.dpr); g.stroke();
         i0 = i1;
       }
     }
@@ -391,8 +420,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     g.beginPath();
     for (const r of pack.coast) if (inView(V, r.bb, 2)) trace(g, r.pts, V, false);
     // тень пера с морской стороны + основной штрих
-    g.strokeStyle = 'rgba(59,42,28,0.25)'; g.lineWidth = 2.6 * zf; g.stroke();
-    g.strokeStyle = INK; g.lineWidth = 1.15 * zf; g.stroke();
+    g.strokeStyle = 'rgba(10,34,46,0.75)'; g.lineWidth = 1.0 * zf; g.stroke();
     g.restore();
   }
 
@@ -520,6 +548,8 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       if (h.lod > z || h.u < V.u0 - pad || h.u > V.u1 + pad || h.v < V.v0 - pad || h.v > V.v1 + pad) continue;
       // play/fix K-02: низины Англии без «гор» — мелкие холмы ниже 120 м, большие ниже 200 м и гряды ниже 150 м не рисуем (Мидлендс — 100–200 м)
       if (h.h != null && ((h.k === 'hill_s' && h.h < 120) || (h.k === 'hill_l' && h.h < 200) || (h.k === 'ridge' && h.h < 150))) continue;
+      // живописная подложка сама показывает рельеф: знаки — только высокие холмы и горы
+      if (S.paint && h.k !== 'mount') continue;
       const x = V.x(h.u), y = V.y(h.v);
       if (inHole(x, y)) continue;
       items.push([h.v, 0, h, x, y]);
@@ -546,10 +576,15 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       if (type === 0) {
         const sc = gs * (0.48 + 0.78 * o.s) * (o.k === 'mount' ? 1.1 : 1);
         const sx = o.k === 'ridge' || o.k === 'moor' ? 1 : clamp(0.9 + (o.w - 1) * 0.35, 0.9, 1.25);
-        blit(g, `${o.k}.${o.var}.${season}`, x, y, sc, 1, sx);
+        blit(g, `${o.k}.${o.var}.${season}`, x, y, sc, S.paint ? (season === 'winter' ? 0.3 : 0.5) : 1, sx);
       } else if (type === 1) {
         // зимой голые ветви — тоньше и светлее, иначе массив леса читается как «щетина»
-        blit(g, `${o.species}.${o.variant}.${season}`, x, y, gs * 0.78 * o.scale * (z === 0 ? 1.25 : 1), season === 'winter' ? 0.7 : 1);
+        const ts = gs * 0.78 * o.scale * (z === 0 ? 1.25 : 1);
+        if (S.paint) { // объём: мягкая тень кроны на земле, к юго-востоку
+          g.beginPath(); g.ellipse(x + 2.6 * ts, y + 0.6 * ts, 5.2 * ts, 2.3 * ts, 0, 0, Math.PI * 2);
+          g.fillStyle = 'rgba(14,26,18,0.28)'; g.fill();
+        }
+        blit(g, `${o.species}.${o.variant}.${season}`, x, y, ts, season === 'winter' ? 0.8 : 1);
       } else if (type === 2) {
         blit(g, `${o.kind}.${o.variant}.${season}`, x, y, gs * 0.75);
       } else if (type === 4) {
@@ -565,6 +600,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   }
 
   function drawWaves(g, V) {
+    if (S.paint) return; // зыбь и прибой уже есть в живописной подложке и в линиях воды
     const gs = glyphScale(V);
     const z = V.z;
     for (const w of pack.waves) {
@@ -584,11 +620,11 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       g.beginPath();
       for (const rings of c.polys) for (const ring of rings) trace(g, ring, V, true);
       g.clip('evenodd');
-      g.fillStyle = f === 'heard' ? 'rgba(236,224,196,0.5)' : 'rgba(234,221,192,0.9)';
+      g.fillStyle = f === 'heard' ? 'rgba(22,30,40,0.38)' : 'rgba(18,22,30,0.82)';
       g.fillRect(0, 0, V.W, V.H);
       if (f === 'unknown') {
         // карандашная подготовка: редкая косая штриховка графитом
-        g.strokeStyle = 'rgba(110,104,96,0.22)'; g.lineWidth = 0.8 * V.dpr;
+        g.strokeStyle = 'rgba(200,210,220,0.12)'; g.lineWidth = 0.8 * V.dpr;
         const step = 7 * V.dpr;
         g.beginPath();
         for (let x = -V.H; x < V.W; x += step) { g.moveTo(x, V.H); g.lineTo(x + V.H, 0); }
@@ -663,16 +699,16 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   function labelStyle(l, V) {
     const zs = clamp(0.86 + 0.045 * V.ppk, 0.9, 1.45) * V.dpr;
     switch (l.kind) {
-      case 'realm': return { font: `500 ${Math.round(17 * zs * (V.z === 0 ? 1 : 1.25))}px ${FONT_SC}`, fill: RUBRIC, sp: 0.42, halo: 'rgba(244,233,206,0.55)' };
-      case 'county': return { font: `italic 400 ${Math.round(11.5 * zs)}px ${FONT_IT}`, fill: 'rgba(59,42,28,0.78)', sp: 0.12, halo: 'rgba(244,233,206,0.6)' };
-      case 'river': return { font: `italic 400 ${Math.round(11 * zs)}px ${FONT_IT}`, fill: RIVER_INK, sp: 0.1, halo: 'rgba(244,233,206,0.6)' };
-      case 'forest': return { font: `italic 600 ${Math.round(13 * zs)}px ${FONT_IT}`, fill: '#3E4A26', sp: 0.3, halo: 'rgba(244,233,206,0.9)' };
-      case 'sea': return { font: `italic 400 ${Math.round(19 * zs)}px ${FONT_IT}`, fill: '#3F6468', sp: 0.32, halo: null };
-      case 'sea_arm': return { font: `italic 400 ${Math.round(13 * zs)}px ${FONT_IT}`, fill: '#3F6468', sp: 0.2, halo: null };
-      case 'land': return { font: `400 ${Math.round(15 * zs)}px ${FONT_SC}`, fill: INK_FADED, sp: 0.3, halo: null };
-      case 'region': return { font: `italic 400 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: INK_FADED, sp: 0.22, halo: 'rgba(244,233,206,0.55)' };
-      case 'island': return { font: `italic 400 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: INK, sp: 0.12, halo: null };
-      default: return { font: `400 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: INK, sp: 0.1, halo: null };
+      case 'realm': return { font: `700 ${Math.round(18 * zs * (V.z === 0 ? 1 : 1.25))}px ${FONT_SC}`, fill: 'rgba(250,240,214,0.94)', sp: 0.46, halo: 'rgba(16,12,9,0.55)' };
+      case 'county': return { font: `italic 500 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: 'rgba(247,236,208,0.9)', sp: 0.12, halo: LABEL_HALO };
+      case 'river': return { font: `italic 500 ${Math.round(11.5 * zs)}px ${FONT_IT}`, fill: '#CDEBF0', sp: 0.1, halo: 'rgba(10,34,46,0.7)' };
+      case 'forest': return { font: `italic 600 ${Math.round(13 * zs)}px ${FONT_IT}`, fill: '#E2EDC4', sp: 0.3, halo: 'rgba(14,26,18,0.7)' };
+      case 'sea': return { font: `italic 400 ${Math.round(19 * zs)}px ${FONT_IT}`, fill: 'rgba(196,226,232,0.78)', sp: 0.32, halo: null };
+      case 'sea_arm': return { font: `italic 400 ${Math.round(13 * zs)}px ${FONT_IT}`, fill: 'rgba(196,226,232,0.82)', sp: 0.2, halo: null };
+      case 'land': return { font: `500 ${Math.round(15 * zs)}px ${FONT_SC}`, fill: 'rgba(247,236,208,0.78)', sp: 0.3, halo: LABEL_HALO };
+      case 'region': return { font: `italic 500 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: 'rgba(247,236,208,0.82)', sp: 0.22, halo: LABEL_HALO };
+      case 'island': return { font: `italic 500 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: LABEL_LIGHT, sp: 0.12, halo: LABEL_HALO };
+      default: return { font: `500 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: LABEL_LIGHT, sp: 0.1, halo: LABEL_HALO };
     }
   }
 
@@ -684,7 +720,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       if (l.county && fogOf(l.county) === 'unknown') continue;
       const st = labelStyle(l, V);
       g.font = st.font; g.fillStyle = st.fill;
-      if (st.halo) { g.strokeStyle = st.halo; g.lineWidth = 3 * V.dpr; }
+      if (st.halo) { g.strokeStyle = st.halo; g.lineWidth = 3.4 * V.dpr; }
       const fs = parseFloat(st.font.match(/(\d+)px/)[1]);
       const sp = st.sp * fs;
       if (l.path && l.path.length >= 4) {
@@ -720,8 +756,8 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       const size = (s.rank === 1 ? 14 : s.rank === 2 ? 12.5 : s.rank === 3 ? 11.5 : 10.5) * zs;
       const weight = s.rank <= 2 ? 700 : 500;
       g.font = `${weight} ${Math.round(size)}px ${FONT_SC}`;
-      g.fillStyle = o.fog === 'heard' ? INK_FADED : (s.rank === 1 ? RUBRIC : INK);
-      g.strokeStyle = 'rgba(244,233,206,0.75)'; g.lineWidth = 3 * V.dpr;
+      g.fillStyle = o.fog === 'heard' ? 'rgba(247,236,208,0.6)' : (s.rank === 1 ? '#FFDF94' : LABEL_LIGHT);
+      g.strokeStyle = 'rgba(16,12,9,0.72)'; g.lineWidth = 3.4 * V.dpr;
       const text = s.ru || s.name;
       const sp = size * 0.04;
       const w = spacedWidth(g, text, sp);
@@ -739,7 +775,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
         occ.push(r);
         // форма эпохи вторым рядом курсивом на крупном плане
         if (V.ppk >= 9 && s.name && s.name !== text) {
-          g.font = `italic 400 ${Math.round(size * 0.78)}px ${FONT_IT}`; g.fillStyle = INK_FADED;
+          g.font = `italic 400 ${Math.round(size * 0.78)}px ${FONT_IT}`; g.fillStyle = 'rgba(247,236,208,0.75)';
           const y2 = y + size * 0.95, w2 = g.measureText(s.name).width;
           const r2 = [x - w2 / 2, y2 - size * 0.7, x + w2 / 2, y2 + size * 0.2];
           if (!overlaps(occ, r2)) { drawSpaced(g, s.name, x, y2, 0, true); occ.push(r2); }
@@ -755,14 +791,33 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const c = countyById.get(S.selected); if (!c) return;
     g.save(); g.beginPath();
     for (const rings of c.polys) for (const ring of rings) trace(g, ring, V, true);
-    g.strokeStyle = 'rgba(201,168,92,0.95)'; g.lineWidth = 2.4 * V.dpr; g.setLineDash([6 * V.dpr, 3 * V.dpr]); g.stroke();
+    g.shadowColor = 'rgba(255,214,120,0.9)'; g.shadowBlur = 10 * V.dpr;
+    g.strokeStyle = 'rgba(255,226,150,0.98)'; g.lineWidth = 2.4 * V.dpr; g.setLineDash([6 * V.dpr, 3 * V.dpr]); g.stroke();
     g.restore();
   }
 
   // ---------------------------------------------------------------- рамка, картуш, роза ветров, масштаб (мировые координаты)
 
+  // «Живой мир»: за краем листа — не стол и не рамка, а тёмная мгла неведомого; у края карта тонет в ней мягко
+  function drawWorldEdge(g, V) {
+    const x0 = V.x(0), y0 = V.y(0), x1 = V.x(pack.W), y1 = V.y(pack.H), d = V.dpr;
+    const f = clamp(26 * V.k, 34 * d, 130 * d), C = '10,18,27';
+    g.save();
+    g.fillStyle = `rgb(${C})`;
+    g.beginPath(); g.rect(-2, -2, V.W + 4, V.H + 4); g.rect(x0, y0, x1 - x0, y1 - y0); g.fill('evenodd');
+    const band = (ax, ay, bx, by, rx, ry, rw, rh) => {
+      const gr = g.createLinearGradient(ax, ay, bx, by);
+      gr.addColorStop(0, `rgba(${C},1)`); gr.addColorStop(0.4, `rgba(${C},0.6)`); gr.addColorStop(1, `rgba(${C},0)`);
+      g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
+    };
+    band(0, y0, 0, y0 + f, x0, y0, x1 - x0, f); band(0, y1, 0, y1 - f, x0, y1 - f, x1 - x0, f);
+    band(x0, 0, x0 + f, 0, x0, y0, f, y1 - y0); band(x1, 0, x1 - f, 0, x1 - f, y0, f, y1 - y0);
+    g.restore();
+  }
+
   function drawOrnaments(g, V) {
     const k = V.k;
+    if (S.paint) { drawWorldEdge(g, V); compass(g, V.x(62), V.y(548), 30 * k, V.dpr); scaleBar(g, V, V.x(22), V.y(612), k, V.dpr); return; }
     const x0 = V.x(0), y0 = V.y(0), x1 = V.x(pack.W), y1 = V.y(pack.H);
     const d = V.dpr;
     // Рамка листа (14 §2.7): поле-кайма с островной плетёнкой (две ленты «над-под»), угловые медальоны
@@ -772,17 +827,17 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     g.save();
     g.lineJoin = 'miter';
     // поле каймы
-    g.fillStyle = '#E4D2A6';
+    g.fillStyle = '#231A12';
     g.beginPath();
     g.rect(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m);
     g.rect(x0 - inner, y0 - inner, x1 - x0 + 2 * inner, y1 - y0 + 2 * inner);
     g.fill('evenodd');
-    g.strokeStyle = INK; g.lineWidth = 2.2 * d; g.strokeRect(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m);
+    g.strokeStyle = '#C9A85C'; g.lineWidth = 2.2 * d; g.strokeRect(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m);
     g.lineWidth = 0.8 * d; g.strokeRect(x0 - m + 3 * d, y0 - m + 3 * d, x1 - x0 + 2 * m - 6 * d, y1 - y0 + 2 * m - 6 * d);
     g.strokeRect(x0, y0, x1 - x0, y1 - y0);
     g.strokeRect(x0 - inner, y0 - inner, x1 - x0 + 2 * inner, y1 - y0 + 2 * inner);
     // «лестница» по 10 км
-    g.fillStyle = INK;
+    g.fillStyle = '#C9A85C';
     const cell = 10 * k;
     if (cell > 3 * d) {
       for (let i = 0; i * 10 < pack.W; i++) if (i % 2 === 0) {
@@ -838,7 +893,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
 
   function cornerBoss(g, x, y, r, d) {
     g.save(); g.translate(x, y);
-    g.fillStyle = '#F2E7CB'; g.strokeStyle = INK; g.lineWidth = 1.2 * d;
+    g.fillStyle = '#2E2218'; g.strokeStyle = '#C9A85C'; g.lineWidth = 1.2 * d;
     g.fillRect(-r, -r, 2 * r, 2 * r); g.strokeRect(-r, -r, 2 * r, 2 * r);
     // ступенчатый крест (островной орнамент)
     const a = r * 0.28, b = r * 0.72;
@@ -875,10 +930,10 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     if (R < 8) return;
     g.save(); g.translate(x, y);
     // румбы — тонкие линии к краям (классические rhumb lines), едва видимые
-    g.strokeStyle = 'rgba(59,42,28,0.13)'; g.lineWidth = 0.6 * d;
+    g.strokeStyle = 'rgba(214,240,236,0.10)'; g.lineWidth = 0.6 * d;
     g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; g.moveTo(0, 0); g.lineTo(Math.cos(a) * R * 9, Math.sin(a) * R * 9); } g.stroke();
-    g.beginPath(); g.arc(0, 0, R * 0.92, 0, 7); g.fillStyle = 'rgba(244,233,206,0.85)'; g.fill();
-    g.lineWidth = 1 * d; g.strokeStyle = INK; g.stroke();
+    g.beginPath(); g.arc(0, 0, R * 0.92, 0, 7); g.fillStyle = 'rgba(20,16,12,0.72)'; g.fill();
+    g.lineWidth = 1 * d; g.strokeStyle = '#C9A85C'; g.stroke();
     g.beginPath(); g.arc(0, 0, R * 0.8, 0, 7); g.lineWidth = 0.5 * d; g.stroke();
     // 32 деления
     for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, r0 = R * 0.8, r1 = R * (i % 4 ? 0.86 : 0.92); g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke(); }
@@ -886,7 +941,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
       g.beginPath(); g.moveTo(0, 0); g.lineTo(ca * L, sa * L); g.lineTo(px * w, py * w); g.closePath(); g.fillStyle = colL; g.fill();
       g.beginPath(); g.moveTo(0, 0); g.lineTo(ca * L, sa * L); g.lineTo(-px * w, -py * w); g.closePath(); g.fillStyle = colR; g.fill();
-      g.lineWidth = 0.6 * d; g.strokeStyle = INK;
+      g.lineWidth = 0.6 * d; g.strokeStyle = '#3B2A1C';
       g.beginPath(); g.moveTo(px * w, py * w); g.lineTo(ca * L, sa * L); g.lineTo(-px * w, -py * w); g.stroke();
     };
     for (let i = 0; i < 8; i++) ray(Math.PI / 4 * i + Math.PI / 8, R * 0.5, R * 0.07, '#E9DCBC', '#B7A27E');
@@ -894,9 +949,9 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     for (let i = 0; i < 4; i++) ray(Math.PI / 2 * i, R * 0.78, R * 0.13, i === 3 ? RUBRIC : VELLUM_LIGHT, i === 3 ? '#7E2219' : INK);
     g.beginPath(); g.arc(0, 0, R * 0.06, 0, 7); g.fillStyle = '#C9A85C'; g.fill(); g.stroke();
     // север: «С» киноварью + лилия-капля
-    g.font = `700 ${Math.round(R * 0.32)}px ${FONT_SC}`; g.textAlign = 'center'; g.fillStyle = RUBRIC;
+    g.font = `700 ${Math.round(R * 0.32)}px ${FONT_SC}`; g.textAlign = 'center'; g.fillStyle = GOLD;
     g.fillText('С', 0, -R * 0.98 - R * 0.06);
-    g.font = `500 ${Math.round(R * 0.2)}px ${FONT_SC}`; g.fillStyle = INK;
+    g.font = `500 ${Math.round(R * 0.2)}px ${FONT_SC}`; g.fillStyle = LABEL_LIGHT;
     g.fillText('Ю', 0, R * 1.16); g.fillText('З', -R * 1.08, R * 0.07); g.fillText('В', R * 1.08, R * 0.07);
     g.restore();
   }
@@ -914,18 +969,18 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     g.lineTo(-w / 2 + r, h / 2); g.quadraticCurveTo(-w / 2 - r * 0.4, h / 2, -w / 2, h / 2 - r);
     g.lineTo(-w / 2, -h / 2 + r); g.quadraticCurveTo(-w / 2 - r * 0.4, -h / 2, -w / 2 + r, -h / 2);
     g.closePath();
-    g.fillStyle = 'rgba(244,233,206,0.94)'; g.fill();
-    g.lineWidth = 1.6 * d; g.strokeStyle = INK; g.stroke();
+    g.fillStyle = 'rgba(20,16,12,0.82)'; g.fill();
+    g.lineWidth = 1.6 * d; g.strokeStyle = '#C9A85C'; g.stroke();
     g.save(); g.scale(0.94, 0.88); g.lineWidth = 0.6 * d; g.stroke(); g.restore();
     // завитки свитка
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       g.beginPath(); g.arc(sx * (w / 2 - r * 0.2), sy * (h / 2 - r * 0.2), r * 0.55, 0, Math.PI * 1.6); g.lineWidth = 1 * d; g.stroke();
       g.beginPath(); g.arc(sx * (w / 2 - r * 0.2), sy * (h / 2 - r * 0.2), r * 0.22, 0, 7); g.fillStyle = '#C9A85C'; g.fill(); g.stroke();
     }
-    g.textAlign = 'center'; g.fillStyle = RUBRIC;
+    g.textAlign = 'center'; g.fillStyle = GOLD;
     g.font = `700 ${Math.round(h * 0.3)}px ${FONT_SC}`;
     drawSpaced(g, 'УЭССЕКС', 0, -h * 0.06, h * 0.06, false);
-    g.fillStyle = INK; g.font = `italic 400 ${Math.round(h * 0.15)}px ${FONT_IT}`;
+    g.fillStyle = LABEL_LIGHT; g.font = `italic 400 ${Math.round(h * 0.15)}px ${FONT_IT}`;
     drawSpaced(g, 'и соседние земли англов, бриттов и франков', 0, h * 0.16, 0, false);
     g.font = `500 ${Math.round(h * 0.14)}px ${FONT_SC}`;
     drawSpaced(g, 'лета 867 · Wesseaxna rice', 0, h * 0.35, h * 0.01, false);
@@ -936,10 +991,10 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const L = 100 * k; if (L < 40) return;
     g.save();
     const h = Math.max(3 * d, 2.2 * k);
-    g.lineWidth = 0.9 * d; g.strokeStyle = INK;
-    for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? VELLUM_LIGHT : INK; g.fillRect(x + i * L / 4, y, L / 4, h); }
+    g.lineWidth = 0.9 * d; g.strokeStyle = LABEL_LIGHT;
+    for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? VELLUM_LIGHT : '#1E1612'; g.fillRect(x + i * L / 4, y, L / 4, h); }
     g.strokeRect(x, y, L, h);
-    g.font = `500 ${Math.round(Math.max(9 * d, h * 2.6))}px ${FONT_SC}`; g.fillStyle = INK; g.textAlign = 'center';
+    g.font = `500 ${Math.round(Math.max(9 * d, h * 2.6))}px ${FONT_SC}`; g.fillStyle = LABEL_LIGHT; g.textAlign = 'center';
     for (const [t, v] of [[0, '0'], [0.5, '50'], [1, '100 км']]) g.fillText(v, x + t * L + (t === 1 ? 10 * d : 0), y - h * 0.8);
     g.restore();
   }
@@ -978,9 +1033,62 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       blit(g, `ship.${sh.kind}.${fr}`, V.x(u), V.y(v) + bob, gs * 0.95, 1, dir);
     }
     if (!reduced && S.ppk >= 3) smoke(g, V, sec, gs);
-    // птицы убраны: стая висела в экранных координатах посреди экрана, не на карте (метка владельца)
+    // небо «Живого мира»: тени облаков плывут над землёй и морем, стаи летят своим путём — всё в километрах карты,
+    // а не в пикселях экрана (прежняя стая висела посреди экрана — метка владельца)
+    if (S.paint) sky(g, V, sec);
     for (const a of S.armies) army(g, V, a, sec, gs);
     inkIn(g, V, t);
+    g.restore();
+  }
+
+  let cloudSprite = null;
+  function cloud() {
+    if (cloudSprite) return cloudSprite;
+    const c = makeCanvas(256, 160), cg = c.getContext('2d'), r = rng(4410);
+    for (let i = 0; i < 9; i++) {
+      const x = 50 + r() * 156, y = 46 + r() * 68, rad = 34 + r() * 44;
+      const gr = cg.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, 'rgba(8,16,30,0.5)'); gr.addColorStop(1, 'rgba(8,16,30,0)');
+      cg.fillStyle = gr; cg.fillRect(0, 0, 256, 160);
+    }
+    return (cloudSprite = c);
+  }
+  const CLOUDS = [[40, 90, 210, 0.9], [300, 250, 260, 0.7], [520, 60, 180, 1.1], [180, 430, 240, 0.8], [600, 380, 200, 1.0], [420, 560, 230, 0.75]];
+  const FLOCKS = [[80, 470, 1, -0.22, 5], [560, 240, -1, 0.16, 4], [330, 120, 1, 0.3, 6]];
+  function sky(g, V, sec) {
+    const k = S.ppk * S.dpr, t = reduced ? 0 : sec;
+    const spr = cloud();
+    g.save();
+    g.globalAlpha = clamp(0.5 - S.ppk * 0.03, 0.2, 0.46);
+    for (const [u0, v0, w, sp] of CLOUDS) {
+      const span = pack.W + 2 * w;
+      const u = ((u0 + t * 1.6 * sp) % span + span) % span - w, v = v0 + Math.sin(t * 0.02 + u0) * 8;
+      const x = V.x(u), y = V.y(v), cw = w * k, ch = w * 0.62 * k;
+      if (x > canvas.width || y > canvas.height || x + cw < 0 || y + ch < 0) continue;
+      g.drawImage(spr, x, y, cw, ch);
+    }
+    g.restore();
+    // стаи: пять-шесть «галочек» клином, машут крыльями; при «Уменьшить движение» стоят
+    if (S.ppk < 0.9) return;
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    const wing = clamp(2.4 + S.ppk * 0.5, 3, 7) * S.dpr;
+    for (const [u0, v0, dir, drift, n] of FLOCKS) {
+      const span = pack.W + 160;
+      const u = ((u0 + dir * t * 7) % span + span) % span - 80, v = v0 + drift * (u - u0) * 0.4 + Math.sin(t * 0.3 + u0) * 6;
+      const x = V.x(u), y = V.y(v);
+      if (x < -80 || y < -80 || x > canvas.width + 80 || y > canvas.height + 80) continue;
+      for (let i = 0; i < n; i++) {
+        const row = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
+        const bx = x - dir * row * wing * 2.3, by = y + side * row * wing * 1.5 + wing * 5; // тень стаи на земле — чуть ниже
+        const fl = Math.sin(t * 7 + i * 1.7) * 0.45;
+        for (const [oy, col, lw] of [[0, 'rgba(10,16,24,0.22)', 1.5], [-wing * 5, 'rgba(24,20,18,0.9)', 1.25]]) {
+          g.beginPath();
+          g.moveTo(bx - wing, by + oy - wing * (0.25 + fl)); g.quadraticCurveTo(bx - wing * 0.4, by + oy - wing * 0.5, bx, by + oy);
+          g.quadraticCurveTo(bx + wing * 0.4, by + oy - wing * 0.5, bx + wing, by + oy - wing * (0.25 + fl));
+          g.strokeStyle = col; g.lineWidth = lw * S.dpr; g.stroke();
+        }
+      }
+    }
     g.restore();
   }
 
@@ -1063,7 +1171,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const ox = W / 2 - (S.cx - V.cx) * S.ppk * S.dpr - (V.W / 2) * sc;
     const oy = H / 2 - (S.cy - V.cy) * S.ppk * S.dpr - (V.H / 2) * sc;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = TABLE; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = S.paint ? '#0A121B' : TABLE; ctx.fillRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = true;
     const dw = V.W * sc, dh = V.H * sc;
     ctx.drawImage(caches.base, ox, oy, dw, dh);
@@ -1096,7 +1204,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     get lastBuildMs() { return caches.ms; },
     setView, fitAll, panBy, zoomAt, screenToWorld, worldToScreen,
     async setSeason(season, { animate = true } = {}) {
-      await ensureSeason(pack, season);
+      if (S.paint) await paintSeason(S.paint, season); else await ensureSeason(pack, season);
       if (season === S.season) return;
       S._fadeRequested = animate && !reduced; S.season = season; caches.dirty = true; kick();
     },

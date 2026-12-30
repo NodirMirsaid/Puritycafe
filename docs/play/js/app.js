@@ -391,7 +391,11 @@ async function renderHud() {
   $('#hud-gold').innerHTML = (Math.abs(h.gold) >= 100000 ? short(h.gold) : num(h.gold)) + ' <small class="' + (h.goldDelta < 0 ? 'bad' : 'good') + '">' + (Math.abs(gd) >= 1000 ? (gd < 0 ? '−' : '+') + short(Math.abs(gd)) : signed(gd)) + '/мес</small>';
   // в поле — те, кто подошёл (бьются только они); идущие по дорогам — отдельно: «Войско · ещё 1,6 тыс. в пути»
   $('#hud-army').textContent = short(h.armyRaised);
-  $('#hud-army-l').textContent = h.armyComing ? 'Войско · ещё ' + short(h.armyComing) + ' в пути' : (h.armyRaised ? 'В поле · созыв до ' : 'Войско не созвано · до ') + short(h.armyTotal);
+  // «Живой мир»: в узкой полосе видно первое слово подписи, остальное («созыв до …», «ещё … в пути») остаётся в подписи
+  // для чтения с экрана и в разборе числа по долгому нажатию
+  { const full = h.armyComing ? 'Войско · ещё ' + short(h.armyComing) + ' в пути' : (h.armyRaised ? 'В поле · созыв до ' : 'Войско не созвано · до ') + short(h.armyTotal);
+    const cut = full.startsWith('Войско') ? 6 : full.indexOf(' · ');
+    $('#hud-army-l').innerHTML = esc(full.slice(0, cut)) + '<span class="hstat__more">' + esc(full.slice(cut)) + '</span>'; }
   $('#hud-prestige').innerHTML = num(h.prestige) + ' <small class="muted">· ' + num(h.piety) + '</small>';
   $('#hud').classList.toggle('is-war', !!h.atWar);
   const year = Number((st.date || '').slice(0, 4)) || 0;
@@ -904,7 +908,9 @@ export const ACT = {
     if (!S.windows.length && !S.winOpen) toast('Решений не ждут', 'info');
   },
   async 'advice-do'() { const a = S.advice[0]; if (a) await doAdvice(a); },
-  'advice-why'() { const w = $('#advice-whytext'); w.hidden = !w.hidden; },
+  'advice-why'() { const w = $('#advice-whytext'); w.hidden = !w.hidden; if (!w.hidden) $('#advice').classList.add('is-open'); },
+  // «Совет» — малая плашка: касание текста раскрывает её целиком («Почему?», «Не сейчас») и сворачивает обратно
+  'advice-toggle'() { $('#advice').classList.toggle('is-open'); },
   async 'advice-dismiss'() { const a = S.advice[0]; if (!a) return; await S.host.query('advice_dismiss', { id: a.id }); S.adviceTop = null; await refreshAdvice(true); },
   async 'raise-close'() { closeWindow(); await submit({ kind: 'raise_army' }, await raisedRu()); },
   async raise() { await submit({ kind: 'raise_army' }, await raisedRu()); refreshSheet(); },
