@@ -60,6 +60,10 @@ public static class Program
           --watch             «наблюдатель»: the settings of the game itself (player ch.aethelred_i without commands, historical
                               deaths, the player's too, soft AI) and <out>/watch.csv — realms, treasuries, wars, revolts of
                               vassals, the fate of Wessex and of Cornwall by seed (20 §4.3)
+          --pace              «темп первого часа» (21 «Завязка» §8): plays the game itself (the host, its commands and events) for
+                              --years (default 3 with --pace) on --seeds seeds with three players — passive, deeds, conquest — and
+                              writes <out>/pace.txt (moments the player sees and decides, the longest gap in game days and in
+                              seconds at 0.6 s a day), pace.csv and pace_hashes.csv; needs no --scenario
           --quiet             do not print the treasury table
           -h, --help          this help
 
@@ -95,6 +99,8 @@ public static class Program
         string? player = null;
         bool autoplay = false;
         bool watch = false;
+        bool pace = false;
+        bool yearsGiven = false;
         RpBotMode rpMode = RpBotMode.First;
         for (int i = 0; i < args.Length; i++)
         {
@@ -121,7 +127,8 @@ public static class Program
                     case "--content": content = Next(); break;
                     case "--balance": balanceDir = Next(); break;
                     case "--out": outDir = Next(); break;
-                    case "--years": years = int.Parse(Next(), CultureInfo.InvariantCulture); break;
+                    case "--years": years = int.Parse(Next(), CultureInfo.InvariantCulture); yearsGiven = true; break;
+                    case "--pace": pace = true; break;
                     case "--seeds": seeds = int.Parse(Next(), CultureInfo.InvariantCulture); break;
                     case "--seed-base": seedBase = ulong.Parse(Next(), CultureInfo.InvariantCulture); break;
                     case "--verify": verify = true; break;
@@ -144,6 +151,16 @@ public static class Program
             {
                 return Fail(ex.Message);
             }
+        }
+
+        if (pace)
+        {
+            if (seeds < 1 || seeds > 1000 || (yearsGiven && (years < 1 || years > 40)))
+            {
+                return Fail("--pace takes --seeds 1..1000 and --years 1..40");
+            }
+
+            return PaceReport.Execute(content, balanceDir, outDir, yearsGiven ? years : 3, seeds, seedBase, quiet);
         }
 
         if (watch)

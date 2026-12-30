@@ -125,7 +125,14 @@ namespace MK.Sim
             Daily.Add(Roleplay);
             Monthly.Add(Roleplay);
             Yearly.Add(Roleplay);
+
+            // «Главы» and «Дела» (21 «Завязка»): last in the day, so a deed sees everything the day did; silent until the host
+            // switches the deeds on.
+            LateDaily.Add(Deeds);
         }
+
+        /// <summary>«Главы» and «Дела» of the player's line (in <see cref="LateDaily"/>); idle until <see cref="MK.Sim.Deeds.DeedSystem.Enable"/>.</summary>
+        public MK.Sim.Deeds.DeedSystem Deeds { get; } = new MK.Sim.Deeds.DeedSystem();
 
         /// <summary>The role-play layer (doc 18, <c>MK.Sim.Roleplay</c>); a no-op when <see cref="World.RoleplayEnabled"/> is false.</summary>
         public MK.Sim.Roleplay.RoleplaySystem Roleplay { get; } = new MK.Sim.Roleplay.RoleplaySystem();

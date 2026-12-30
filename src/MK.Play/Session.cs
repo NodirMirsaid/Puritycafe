@@ -45,9 +45,10 @@ namespace MK.Play
         /// <summary>
         /// Save format version: 2 — the war of cards and dice (19), 3 — the quieter pace of «Вести» (docs/dev/event-pace.md;
         /// the journal is the same, the rules that replay it are not), 4 — the rules of the realm menus, волна M2 (20 §8.1: удел,
-        /// недоимки вассалов, вольный Корнуолл, родственные союзы, Соглядатай).
+        /// недоимки вассалов, вольный Корнуолл, родственные союзы, Соглядатай), 5 — «Главы» и «Дела» (21 «Завязка»: состояние дел в хеше,
+        /// команда «Забрать награду»; ход мира без этой команды прежний).
         /// </summary>
-        public const int SaveVersion = 4;
+        public const int SaveVersion = 5;
 
         /// <summary>The honest notice shown when a save of older rules is replayed by the new ones (19 §11.2).</summary>
         public const string OldRulesWarning = "Сохранение сделано до переделки войны: летопись пересчитана по новым правилам, ход событий мог измениться";
@@ -57,6 +58,9 @@ namespace MK.Play
 
         /// <summary>The notice for a save made before the rules of the realm menus (20 §8.1, волна M2).</summary>
         public const string OldRealmWarning = "Сохранение сделано до новых правил державы — о податях вассалов, вольном Корнуолле, союзах по родству и замыслах: летопись пересчитана, ход событий мог измениться";
+
+        /// <summary>The notice for a save made before «Главы» and «Дела» (21 «Завязка»): the world runs as before, only its hash is new.</summary>
+        public const string OldDeedsWarning = "Сохранение сделано до появления Глав и Дел: летопись пересчитана. Ход событий прежний; дела засчитаны по вашей летописи, награды за сделанное ждут вас";
 
         // The hash layout of the war of cards and dice (19): a save below it is older than that war.
         private const int WarLayout = 12;
@@ -163,9 +167,14 @@ namespace MK.Play
                 PlayerHistoricalDeath = options.Mode != "free",
             };
             var sim = new Simulation(lw.World, balance, new LifeSettings(demography, lifeOptions, lw.Life));
+
+            // «Главы» and «Дела» (21 «Завязка»): on from day 0 for the player's line.
+            MK.Sim.Deeds.DeedSystem.Enable(lw.World);
             var handover = new PlayerSuccession(player);
             var s = new Session(options, lw, sim, balance, handover);
             s.IndexContent(load);
+            s.IndexChapters(load);
+            s._deedCursor = lw.World.Deeds.Log.Count; // the opening of the first chapter is the start of the game, not news
             s.AttachViews(balanceRoot);
             s.UpdateFogMemory();
             s._yearGold = lw.World.Rulers.Contains(player) ? lw.World.Rulers.Get(player).Gold : Fx.Zero;
@@ -402,7 +411,7 @@ namespace MK.Play
             s.LoadedOldRules = version < SaveVersion || layout < World.HashLayoutVersion;
             s.LoadedOldRulesWarning = !s.LoadedOldRules ? string.Empty
                 : version < 2 || layout < WarLayout ? OldRulesWarning
-                : version == 2 ? OldPaceWarning : OldRealmWarning;
+                : version == 2 ? OldPaceWarning : version == 3 ? OldRealmWarning : OldDeedsWarning;
             return s;
         }
 

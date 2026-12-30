@@ -635,6 +635,9 @@ namespace MK.Sim.Loading
                 {
                     MK.Sim.Roleplay.RoleplaySetup.Enable(_w, MK.Sim.Roleplay.RoleplayContent.Compile(_pack.Traits, _pack.Personalities));
                 }
+
+                // «Главы» and «Дела» (21 «Завязка»): only the rules; the host switches them on for the game of a player.
+                _w.DeedCatalog = MK.Sim.Deeds.DeedCatalog.Compile(_pack.Chapters);
             }
 
             private void PrepareLife()

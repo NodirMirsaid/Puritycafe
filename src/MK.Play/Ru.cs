@@ -121,6 +121,11 @@ namespace MK.Play
 
         private static readonly KeyValuePair<string, string>[] Reasons =
         {
+            new KeyValuePair<string, string>("deed is not done", "Дело ещё не сделано"),
+            new KeyValuePair<string, string>("deed is already claimed", "Награда за это дело уже получена"),
+            new KeyValuePair<string, string>("unknown deed", "Такого дела нет"),
+            new KeyValuePair<string, string>("deeds are off", "В этой партии нет Глав и Дел"),
+            new KeyValuePair<string, string>("only the player claims a deed", "Награду берёт только сам правитель"),
             new KeyValuePair<string, string>("the shire is resting", "Шир отдыхает после стражи — ещё рано"),
             new KeyValuePair<string, string>("in peace the household stays on its own land", "В мирное время двор ходит только по своей земле"),
             new KeyValuePair<string, string>("army cards are not loaded", "Карты войска не загружены"),

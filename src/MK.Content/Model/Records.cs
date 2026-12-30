@@ -803,6 +803,12 @@ namespace MK.Content.Model
         /// </summary>
         public IReadOnlyList<EventRecord> Episodes { get; init; } = new EventRecord[0];
 
+        /// <summary>
+        /// «Главы» and «Дела» of the campaign, the pool «Дела короля» and the prologue scenes (<c>chapters.yaml</c>, 21 «Завязка»).
+        /// Validated by the loader itself (<see cref="MK.Content.Loading.ChapterReader"/>); not part of <see cref="AllRecords"/>.
+        /// </summary>
+        public IReadOnlyList<ChapterRecord> Chapters { get; init; } = new ChapterRecord[0];
+
         /// <summary>Trait catalogue of <c>personality.yaml</c> (<c>tr.*</c>, rp/history).</summary>
         public IReadOnlyList<TraitRecord> Traits { get; init; } = new TraitRecord[0];
 

@@ -42,6 +42,9 @@ namespace MK.Play
             { "siege_ended", "toast" },
             { "year", "toast" },
             { "command", "toast" },
+            { "deed_done", "toast" },      // 21 §6.4: дело сделано — весть сверху, время не встаёт
+            { "chapter_ended", "toast" },
+            { "chapter_opened", "toast" }, // страница вправе один раз показать окно главы сама
         };
 
         private static readonly string[] Locked = { "death_ruler", "event" };
@@ -192,6 +195,7 @@ namespace MK.Play
             CollectState(step);
             CollectStreams(step);
             CollectSpy();
+            CollectDeeds(step);
             RememberAllies();
             if (w.Date.Day == 1 && w.Date.Month == 1)
             {
@@ -788,6 +792,8 @@ namespace MK.Play
             o.Key("works");
             WriteWorks(o);
             o.Prop("pending", PendingDecisions());
+            o.Key("deeds");
+            WriteDeedsBrief(o);
             if (World.RoleplayEnabled && drainRp)
             {
                 WriteRp(o);

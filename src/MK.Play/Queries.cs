@@ -44,6 +44,8 @@ namespace MK.Play
                 case "muster_plan": QMusterPlan(o); break;
                 case "settings": return _settings.ToJson();
                 case "diplomacy": QDiplomacy(o); break;
+                case "chapters": QChapters(o); break;
+                case "prologue": QPrologue(o); break;
                 default:
                     if (view.StartsWith("rp.", StringComparison.Ordinal))
                     {

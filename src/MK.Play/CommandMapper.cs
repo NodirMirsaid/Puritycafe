@@ -25,6 +25,7 @@ namespace MK.Play
             "choose_vow", "abandon_vow", "interact", "start_scheme", "scheme_decision", "secret_decision", "set_guardian",
             "set_education_focus", "use_hook",
             "assign_commander", "assign_noble", "merge_armies", "split_army", "muster_household",
+            "claim_deed",
         };
 
         private static readonly string[] SchemeChoices = { "hasten", "wait", "lie_low", "abandon" };
@@ -185,6 +186,12 @@ namespace MK.Play
                         CountyId c = s.County(v.Str("county"));
                         return c.IsNone ? Fail(ref error, "county")
                             : Session.TenureArg(v.Str("tenure"), out CountyTenure tenure) ? new SetCountyTenureCommand(me, c, tenure) : Fail(ref error, "tenure");
+                    }
+
+                case "claim_deed":
+                    {
+                        string? deed = v.Str("deed");
+                        return string.IsNullOrEmpty(deed) ? Fail(ref error, "deed") : new ClaimDeedCommand(me, deed!);
                     }
 
                 case "choose_event_option":

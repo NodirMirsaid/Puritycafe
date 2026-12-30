@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/chapter.schema.json",
+  "title": "Главы, Дела, «Дела короля» и пролог кампании (chapters.yaml, 21 «Завязка»)",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/chapter"
+  },
+  "$defs": {
+    "deed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "area",
+        "title_ru",
+        "why_ru",
+        "how_ru",
+        "progress_ru",
+        "condition",
+        "need",
+        "nav",
+        "reward"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^deed\\.[a-z0-9_]+$"
+        },
+        "area": {
+          "enum": [
+            "land",
+            "people",
+            "war",
+            "dynasty",
+            "faith"
+          ]
+        },
+        "capstone": {
+          "type": "boolean"
+        },
+        "title_ru": {
+          "type": "string"
+        },
+        "why_ru": {
+          "type": "string"
+        },
+        "how_ru": {
+          "type": "string"
+        },
+        "progress_ru": {
+          "type": "string",
+          "pattern": "\\{have\\}"
+        },
+        "condition": {
+          "enum": [
+            "council_tasks",
+            "works_started",
+            "buildings",
+            "treaty_alliances",
+            "alliances",
+            "fort_counties",
+            "heir_married",
+            "ruler_married",
+            "keep_realm",
+            "army_men",
+            "host_battles_won",
+            "battles_won",
+            "wars_won",
+            "host_peace",
+            "gold",
+            "prestige",
+            "piety",
+            "realm_counties",
+            "capital_development",
+            "free_vassal_consents",
+            "building_line",
+            "children",
+            "loyal_vassals",
+            "family_married"
+          ]
+        },
+        "need": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "param": {
+          "type": "integer"
+        },
+        "relative": {
+          "type": "boolean"
+        },
+        "nav": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sheet"
+          ],
+          "properties": {
+            "sheet": {
+              "enum": [
+                "realm",
+                "court",
+                "armies",
+                "county",
+                "holding",
+                "character",
+                "chronicle",
+                "map"
+              ]
+            },
+            "tab": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "target": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "reward": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "prestige": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "piety": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gold": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "order",
+        "title_ru",
+        "review"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^chp\\.[a-z0-9_]+$"
+        },
+        "kind": {
+          "enum": [
+            "chapter",
+            "evergreen",
+            "prologue"
+          ]
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "numeral": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title_ru": {
+          "type": "string"
+        },
+        "years_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "$ref": "common.schema.json#/$defs/game_date"
+        },
+        "until": {
+          "$ref": "common.schema.json#/$defs/game_date"
+        },
+        "intro_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "teaser_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plate": {
+          "enum": [
+            "pl-867-01-longships",
+            "pl-867-02-shieldwall",
+            "pl-867-03-breach",
+            "pl-867-04-york",
+            "pl-867-05-witan",
+            "pl-867-06-scriptorium",
+            "pl-867-07-feast",
+            "pl-867-08-burial",
+            "pl-867-13-ruler-ill",
+            "pl-867-14-fyrd-home",
+            null
+          ]
+        },
+        "date_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deeds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deed"
+          }
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      }
+    }
+  }
+}

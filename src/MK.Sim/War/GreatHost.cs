@@ -28,6 +28,12 @@ namespace MK.Sim.War
         /// <summary>True when <paramref name="id"/> leads the Great Army now.</summary>
         public bool IsHostLeader(World world, CharacterId id) => HostActive(world) && !id.IsNone && world.Wars.Ext.Attack.Host.Leader == id;
 
+        /// <summary>
+        /// True when <paramref name="id"/> fights for the Great Army: its leader now or a man of its house (21 «Завязка»: a battle
+        /// «against the Great Army» is a battle against any of them).
+        /// </summary>
+        public bool IsOfHost(World world, CharacterId id) => HostActive(world) && !id.IsNone && (world.Wars.Ext.Attack.Host.Leader == id || IsHostHouse(world, id));
+
         // A member of the host's dynasty (by the content key of the dynasty of its house).
         private bool IsHostHouse(World world, CharacterId id)
         {

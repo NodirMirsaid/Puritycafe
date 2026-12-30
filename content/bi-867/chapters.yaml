@@ -1,0 +1,720 @@
+# «Главы» и «Дела» кампании Уэссекса с 1 января 867 г., пул «Дела короля» и пролог (21 «Завязка»).
+# Правила записи: docs/game-spec/21-zavyazka.md. Тексты intro_ru, why_ru, how_ru — игровые [ИГРА]: в них нет утверждений
+# о прошлом после 1 января 867 г. Что было на самом деле — только в claims (поле history или text_ru), каждое
+# с источником из content/sources.yaml и буквой надёжности: A — летопись или грамота того времени, B — поздний,
+# но надёжный автор или вывод историков, C — предание. Числа дел и наград — калибровка [ИГРА]. Все записи — ai_draft.
+
+# ---------------------------------------------------------------- пролог: сцены до первого дня
+- id: chp.prologue_landing
+  kind: prologue
+  order: 1
+  title_ru: "Войско с моря"
+  date_ru: "865 год"
+  text_ru: "Большое войско язычников пришло в землю восточных англов и встало там на зиму. Восточные англы дали ему коней и заключили с ним мир."
+  plate: pl-867-01-longships
+  claims:
+    - field: text_ru
+      value: "Большое войско пришло в землю восточных англов и зазимовало там; восточные англы дали ему коней и заключили мир"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "Статья хроники помечена 866 годом; год хрониста начинался осенью, поэтому приход войска относят к осени 865 г. [B]"
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+- id: chp.prologue_york
+  kind: prologue
+  order: 2
+  title_ru: "Йорк взят"
+  date_ru: "1 ноября 866 года"
+  text_ru: "Войско ушло на север, за Хамбер, и взяло Йорк. Нортумбрийцы в это время враждовали между собой: они прогнали короля Осберта и приняли Эллу, человека не королевского рода."
+  plate: pl-867-04-york
+  claims:
+    - field: text_ru
+      value: "Войско перешло Хамбер и взяло Йорк; у нортумбрийцев была усобица: они свергли короля Осберта и приняли Эллу, не королевского рода"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+    - field: text_ru
+      value: "День взятия Йорка — 1 ноября"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "«Historia regum», s.a. 867" }
+      note: "Хроника дня не называет; день — по поздней даремской традиции"
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+- id: chp.prologue_king
+  kind: prologue
+  order: 3
+  title_ru: "Кто вы"
+  date_ru: "Уэссекс, с 865 года"
+  text_ru: "Вы — Этельред, король западных саксов. Вы приняли королевство после смерти брата Этельберта. Рядом с вами младший брат Альфред: при дворе его зовут вторым после короля."
+  plate: pl-867-05-witan
+  claims:
+    - field: text_ru
+      value: "Этельред принял королевство западных саксов после смерти брата Этельберта"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866" }
+      note: "Статья 866 года по счёту хрониста — 865 г. по нашему [B]"
+    - field: text_ru
+      value: "Альфред — младший брат короля; Ассер называет его «secundarius» — вторым после короля"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29, 38, 42" }
+      note: "Точный смысл слова «secundarius» историки понимают по-разному: признанный наследник или первый помощник [B]"
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+- id: chp.prologue_kin
+  kind: prologue
+  order: 4
+  title_ru: "Сосед и родич"
+  date_ru: "Мерсия"
+  text_ru: "К северу от вас — Мерсия. Её король Бургред женат на вашей сестре Этельсвит. Между войском в Йорке и вашей землёй лежит его королевство."
+  plate: pl-867-07-feast
+  claims:
+    - field: text_ru
+      value: "Король Мерсии Бургред женат на Этельсвит, сестре Этельреда и Альфреда"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 9" }
+        - { src: src.asc, locus: "s.a. 853" }
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+- id: chp.prologue_stake
+  kind: prologue
+  order: 5
+  title_ru: "Что на кону"
+  date_ru: "Как было в настоящей истории"
+  text_ru: "В настоящей истории из четырёх английских королевств три не устоят перед этим войском: Нортумбрия, Восточная Англия, Мерсия. Устоит одно — ваше. В игре всё решаете вы, и кончиться может иначе."
+  plate: pl-867-02-shieldwall
+  claims:
+    - field: text_ru
+      value: "867: короли Нортумбрии Осберт и Элла убиты под Йорком. 869: убит король восточных англов Эдмунд, войско завладело его землёй. 874: войско изгнало короля Мерсии Бургреда. 878: Альфред разбил войско у Эдингтона"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867, 870, 874, 878" }
+      note: "«Три королевства из четырёх пали, устоял Уэссекс» — обобщение историков по этим статьям хроники [B]. Сцена говорит о будущем по отношению к дню старта и помечена как настоящая история"
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+# ---------------------------------------------------------------- глава I
+- id: chp.storm_from_north
+  kind: chapter
+  order: 1
+  numeral: "I"
+  title_ru: "Буря с севера"
+  years_ru: "867–868"
+  from: "0867-01-01"
+  until: "0868-12-31"
+  intro_ru: "Войско данов взяло Йорк и зимует там. Куда оно пойдёт весной, не знает никто. Пока оно далеко, приведите королевство в порядок: дайте работу советникам, начните стройку, договоритесь с соседом."
+  teaser_ru: "Войско не уйдёт за море. Понадобятся казна, верные люди и стены."
+  plate: pl-867-04-york
+  deeds:
+    - id: deed.council_at_work
+      area: people
+      title_ru: "Совет при деле"
+      why_ru: "Советник без поручения ничего не приносит. С поручением он каждый месяц даёт золото, людей или порядок."
+      how_ru: "Откройте «Двор», вкладку «Витан». Нажмите на советника и выберите ему дело. Нужно занять троих."
+      progress_ru: "Советников при деле: {have} из {need}"
+      condition: council_tasks
+      need: 3
+      nav: { sheet: court, tab: witan }
+      reward: { prestige: 5 }
+    - id: deed.first_works
+      area: land
+      title_ru: "Первая стройка"
+      why_ru: "Постройки дают доход и защиту на годы вперёд. Чем раньше начать, тем раньше они окупятся."
+      how_ru: "Откройте «Державу», вкладку «Стройки». Выберите своё графство и начните любую постройку, на которую хватает золота."
+      progress_ru: "Начато строек: {have} из {need}"
+      condition: works_started
+      need: 1
+      relative: true
+      nav: { sheet: realm, tab: works }
+      reward: { prestige: 5 }
+    - id: deed.pact_with_neighbour
+      area: people
+      title_ru: "Союз по договору"
+      why_ru: "Союзника можно позвать на войну, и он может позвать вас. Родство — хорошо, договор — надёжнее."
+      how_ru: "Откройте «Двор», вкладку «Дипломатия». Выберите соседнего короля — например, Бургреда Мерсийского, вашего зятя — и предложите союз."
+      progress_ru: "Союзов по договору: {have} из {need}"
+      condition: treaty_alliances
+      need: 1
+      nav: { sheet: court, tab: diplomacy }
+      reward: { prestige: 10 }
+    - id: deed.heir_wedding
+      area: dynasty
+      title_ru: "Женить наследника"
+      why_ru: "Если вы умрёте, править будет наследник. Его брак — это новая родня, новые союзники и будущие дети рода."
+      how_ru: "Откройте «Двор», вкладку «Я», найдите наследника и нажмите «Сватать». Выберите невесту — сваты уйдут в тот же день."
+      progress_ru: "Наследник женат: {have} из {need}"
+      condition: heir_married
+      need: 1
+      nav: { sheet: character, target: heir }
+      reward: { prestige: 10 }
+    - id: deed.strong_walls
+      area: war
+      title_ru: "Крепкие стены"
+      why_ru: "Графство с крепкими стенами не взять с ходу: врагу придётся стоять под ними месяцами, а вы успеете собрать войско."
+      how_ru: "Откройте «Державу», вкладку «Стройки». В своём графстве выберите «Залатать стены» или «Частокол и ров» и дождитесь конца работ: это около девяти месяцев."
+      progress_ru: "Новых укреплённых графств: {have} из {need}"
+      condition: fort_counties
+      need: 1
+      relative: true
+      nav: { sheet: realm, tab: works }
+      reward: { prestige: 15 }
+    - id: deed.known_name
+      area: people
+      capstone: true
+      title_ru: "Имя, которое знают"
+      why_ru: "Престиж — это вес вашего слова. За него созывают людей, меняют уговоры с вассалами и объявляют войны."
+      how_ru: "Престиж растёт сам понемногу и сразу — за каждое сделанное дело. Сделайте дела этой главы и заберите награды."
+      progress_ru: "Престиж: {have} из {need}"
+      condition: prestige
+      need: 75
+      nav: { sheet: character }
+      reward: { prestige: 30, gold: 20 }
+  claims:
+    - field: history
+      value: "Войско данов ушло из Восточной Англии за Хамбер и взяло Йорк."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Хроника числа не называет; 1 ноября 866 г. — по Симеону Даремскому [B]"
+    - field: history
+      value: "В 867 году короли Нортумбрии Осберт и Элла помирились и вместе пошли на штурм Йорка. Оба погибли, уцелевшие заключили с войском мир."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+    - field: history
+      value: "В 868 году войско встало на зиму в Ноттингеме, в Мерсии. Король Бургред попросил помощи у Этельреда и Альфреда. Западные саксы пришли к Ноттингему, но большой битвы не было: мерсийцы заключили с войском мир."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+        - { src: src.asser, locus: "гл. 30" }
+    - field: history
+      value: "В том же 868 году Альфред женился на знатной мерсиянке, дочери элдормена Этельреда Мукела."
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 29" }
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+# ---------------------------------------------------------------- глава II
+- id: chp.enemy_at_the_door
+  kind: chapter
+  order: 2
+  numeral: "II"
+  title_ru: "Враг у порога"
+  years_ru: "869–870"
+  from: "0869-01-01"
+  until: "0870-12-31"
+  intro_ru: "Войско ходит по Англии, как по своей земле, и зимует где хочет. Рано или поздно оно придёт к вам. Наполните казну, заручитесь верностью вассалов и поставьте стены там, где их ещё нет."
+  teaser_ru: "Когда войско перейдёт вашу границу, считать будут не годы, а дни и битвы."
+  plate: pl-867-01-longships
+  deeds:
+    - id: deed.cornwall_with_us
+      area: people
+      title_ru: "Вольный вассал за нас"
+      why_ru: "Вольный вассал даёт людей на войну, только если хорошо к вам относится. Его согласие — это лишние сотни копий."
+      how_ru: "Откройте «Державу», вкладку «Вассалы». Найдите вольного вассала — это король Корнуолла. Подарок или похвала поднимут его расположение до нужного."
+      progress_ru: "Вольных вассалов согласны дать людей: {have} из {need}"
+      condition: free_vassal_consents
+      need: 1
+      nav: { sheet: realm, tab: vassals }
+      reward: { prestige: 10 }
+    - id: deed.war_chest
+      area: land
+      title_ru: "Казна на чёрный день"
+      why_ru: "Война стоит дорого: войску в поле надо платить каждый месяц, а пустая казна останавливает стройки."
+      how_ru: "Откройте «Державу», вкладку «Казна», и посмотрите, откуда идёт золото. Копите: не начинайте новых строек, пока не наберётся запас."
+      progress_ru: "Золота в казне: {have} из {need}"
+      condition: gold
+      need: 200
+      nav: { sheet: realm, tab: treasury }
+      reward: { prestige: 10 }
+    - id: deed.kings_children
+      area: dynasty
+      title_ru: "Свой наследник"
+      why_ru: "Пока у короля нет детей, после него правит брат. Свой ребёнок — это будущее вашей ветви рода."
+      how_ru: "Если вы не женаты, откройте «Двор», вкладку «Я», и нажмите «Сватать». Дети рождаются сами — нужно время."
+      progress_ru: "Живых детей у правителя: {have} из {need}"
+      condition: children
+      need: 1
+      nav: { sheet: court, tab: me }
+      reward: { prestige: 15 }
+    - id: deed.loyal_men
+      area: people
+      title_ru: "Верные люди"
+      why_ru: "Довольный вассал исправно платит и приводит людей. Недовольный тянет с долей и ждёт вашей слабости."
+      how_ru: "Откройте «Державу», вкладку «Вассалы». У каждого видно расположение. Подарки, похвала и честный уговор поднимают его."
+      progress_ru: "Вассалов с расположением не ниже 20: {have} из {need}"
+      condition: loyal_vassals
+      param: 20
+      need: 3
+      nav: { sheet: realm, tab: vassals }
+      reward: { prestige: 15 }
+    - id: deed.house_of_god
+      area: faith
+      title_ru: "Божий дом"
+      why_ru: "Церковь приносит благочестие каждый месяц. Благочестивого короля охотнее слушают епископы и народ."
+      how_ru: "Откройте «Державу», вкладку «Стройки», и постройте «Деревянную церковь» в своём графстве. Работы идут около года."
+      progress_ru: "Новых церквей: {have} из {need}"
+      condition: building_line
+      param: 3
+      need: 1
+      relative: true
+      nav: { sheet: realm, tab: works }
+      reward: { piety: 15 }
+    - id: deed.shield_of_wessex
+      area: war
+      capstone: true
+      title_ru: "Щит Уэссекса"
+      why_ru: "Одна крепость прикрывает одно графство. Когда укреплённых мест несколько, врагу негде взять лёгкую добычу, а вам есть где собрать войско."
+      how_ru: "Откройте «Державу», вкладку «Стройки», и укрепите ещё два своих графства: «Залатать стены» или «Частокол и ров». Каждая стройка идёт около девяти месяцев."
+      progress_ru: "Новых укреплённых графств: {have} из {need}"
+      condition: fort_counties
+      need: 2
+      relative: true
+      nav: { sheet: realm, tab: works }
+      reward: { prestige: 50, piety: 10 }
+  claims:
+    - field: history
+      value: "В 869 году войско вернулось в Йорк и простояло там год."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 869" }
+    - field: history
+      value: "Затем войско прошло через Мерсию в Восточную Англию и встало на зиму в Тетфорде. Король Эдмунд сразился с ним; даны победили, убили короля и завладели всей его землёй."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Статья 870 года по счёту хрониста — осень 869 г. Подробности гибели Эдмунда известны только из позднего жития [C] и здесь не пересказаны"
+    - field: history
+      value: "В конце 870 года войско пришло в Рединг, на землю Уэссекса, и поставило вал между Темзой и Кеннетом."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 35" }
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+# ---------------------------------------------------------------- глава III
+- id: chp.year_of_battles
+  kind: chapter
+  order: 3
+  numeral: "III"
+  title_ru: "Год битв"
+  years_ru: "871"
+  from: "0871-01-01"
+  until: "0871-12-31"
+  intro_ru: "Пришло время, к которому вы готовились. Если враг на вашей земле — созывайте людей и ищите битвы там, где перевес ваш. Если его ещё нет — у вас есть лишние месяцы, не тратьте их зря."
+  teaser_ru: "Одной победой войну не кончить. Впереди долгие годы между миром и набегом."
+  plate: pl-867-02-shieldwall
+  deeds:
+    - id: deed.call_the_fyrd
+      area: war
+      title_ru: "Созвать войско"
+      why_ru: "Малый отряд не остановит войско. Вместе с ополчением графств вас будет в несколько раз больше."
+      how_ru: "Откройте «Войско». Когда идёт война, нажмите «Созвать знамёна». Люди сходятся не сразу: ближние за неделю, дальние за месяц."
+      progress_ru: "Воинов под вашим знаменем: {have} из {need}"
+      condition: army_men
+      need: 1500
+      nav: { sheet: armies }
+      reward: { prestige: 10 }
+    - id: deed.first_victory
+      area: war
+      title_ru: "Победа в поле"
+      why_ru: "Победа ломает врагу дух и даёт вам перевес в войне. Смотрите на прогноз перед боем: он честный."
+      how_ru: "Откройте «Войско», выберите армию и ведите её на врага слабее вас. Перед боем игра покажет прогноз."
+      progress_ru: "Выиграно битв: {have} из {need}"
+      condition: battles_won
+      need: 1
+      relative: true
+      nav: { sheet: armies }
+      reward: { prestige: 20 }
+    - id: deed.beat_the_host
+      area: war
+      title_ru: "Разбить данов"
+      why_ru: "Великое войско привыкло побеждать. Одна проигранная им битва покажет всей Англии, что его можно бить."
+      how_ru: "Дождитесь, когда от Великого войска отделится малый отряд за добычей, и ударьте по нему всем своим войском."
+      progress_ru: "Побед над Великим войском: {have} из {need}"
+      condition: host_battles_won
+      need: 1
+      relative: true
+      nav: { sheet: armies }
+      reward: { prestige: 40, piety: 10 }
+    - id: deed.line_goes_on
+      area: dynasty
+      title_ru: "Род не прервётся"
+      why_ru: "Король может погибнуть в любой битве. Если в роду есть женатые мужчины и дети, игра продолжится за наследника."
+      how_ru: "Откройте «Двор», вкладку «Я». Жените неженатых родичей: у каждого есть кнопка «Сватать»."
+      progress_ru: "Женатых в вашем роду: {have} из {need}"
+      condition: family_married
+      need: 2
+      nav: { sheet: court, tab: me }
+      reward: { prestige: 10 }
+    - id: deed.alms
+      area: faith
+      title_ru: "Молитва о победе"
+      why_ru: "Благочестие — доброе имя короля перед Церковью. Оно копится медленно, зато его не отнять в бою."
+      how_ru: "Благочестие растёт от церквей, от дел веры в событиях и от наград за дела. Посмотреть его можно в листе правителя."
+      progress_ru: "Благочестие: {have} из {need}"
+      condition: piety
+      need: 40
+      nav: { sheet: character }
+      reward: { prestige: 10 }
+    - id: deed.stand_fast
+      area: war
+      capstone: true
+      title_ru: "Устоять"
+      why_ru: "В такой год уцелеть — уже победа. Королевство, не потерявшее земли, сможет воевать дальше."
+      how_ru: "Дело засчитается в последний день года, если графств в державе не меньше, чем было в его начале. Мир с врагом — тоже способ устоять."
+      progress_ru: "Графств в державе: {have}, было {need}"
+      condition: keep_realm
+      need: 0
+      nav: { sheet: map }
+      reward: { prestige: 60, piety: 10 }
+  claims:
+    - field: history
+      value: "Через три дня после прихода войска в Рединг элдормен Этельвульф разбил отряд двух ярлов у Энглфилда. Ещё через четыре дня Этельред и Альфред напали на войско у Рединга и были отбиты; Этельвульф погиб."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 35–36" }
+    - field: history
+      value: "Через четыре дня после этого братья победили при Эшдауне: погибли король данов Багсек и пять ярлов. По Ассеру, Этельред задержался на мессе, а бой начал Альфред."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 37–39" }
+      note: "Исход и имена убитых — хроника [A]; рассказ о мессе — только у Ассера, придворного биографа Альфреда [B]"
+    - field: history
+      value: "Потом были битвы при Бейзинге и Меретуне, и поле оба раза осталось за данами. После Пасхи 871 года король Этельред умер, и королём стал Альфред."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+    - field: history
+      value: "Через месяц Альфред с малым войском бился у Уилтона, и поле осталось за данами. В тот же год западные саксы заключили с войском мир. Хроника насчитала за год девять больших битв."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asser, locus: "гл. 42" }
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+# ---------------------------------------------------------------- глава IV
+- id: chp.king_in_the_marsh
+  kind: chapter
+  order: 4
+  numeral: "IV"
+  title_ru: "Король в болотах"
+  years_ru: "872–878"
+  from: "0872-01-01"
+  until: "0878-12-31"
+  intro_ru: "Мир с войском — это передышка, а не конец. Используйте её: стены, союзники, наследники. Тот, кто отстроится между войнами, переживёт и следующую."
+  teaser_ru: "Отбиться мало. Надо устроить королевство так, чтобы врагу было незачем приходить."
+  plate: pl-867-03-breach
+  deeds:
+    - id: deed.three_walls
+      area: war
+      title_ru: "Пояс крепостей"
+      why_ru: "Войско живёт набегом: приходит туда, где слабо. Если крепости стоят по всей земле, ему некуда ударить."
+      how_ru: "Откройте «Державу», вкладку «Стройки», и укрепите стены ещё в двух своих графствах."
+      progress_ru: "Новых укреплённых графств: {have} из {need}"
+      condition: fort_counties
+      need: 2
+      relative: true
+      nav: { sheet: realm, tab: works }
+      reward: { prestige: 25 }
+    - id: deed.peace_with_host
+      area: war
+      title_ru: "Мир без позора"
+      why_ru: "Войну с Великим войском не обязательно выигрывать до конца. Мир, в котором вы ничего не отдали, — уже успех."
+      how_ru: "Когда идёт война с Великим войском, откройте «Войско», выберите эту войну и предложите мир. Чем лучше идут ваши дела, тем охотнее враг согласится."
+      progress_ru: "Войн с Великим войском кончено без поражения: {have} из {need}"
+      condition: host_peace
+      need: 1
+      relative: true
+      nav: { sheet: armies }
+      reward: { prestige: 25, piety: 10 }
+    - id: deed.heirs_of_the_house
+      area: dynasty
+      title_ru: "Дети короля"
+      why_ru: "Дети — это будущие короли, жёны союзников и воеводы. Род без детей кончается вместе с королём."
+      how_ru: "Если вы не женаты, откройте «Двор», вкладку «Я», и нажмите «Сватать». Дети рождаются сами — нужно время."
+      progress_ru: "Живых детей у правителя: {have} из {need}"
+      condition: children
+      need: 2
+      nav: { sheet: court, tab: me }
+      reward: { prestige: 15 }
+    - id: deed.rich_capital
+      area: land
+      title_ru: "Обжитая столица"
+      why_ru: "Обжитость — это люди, пашни и торг. Обжитое графство даёт больше золота и больше воинов."
+      how_ru: "Откройте «Двор», вкладку «Витан», и дайте Казначею дело «Обустраивать графство» в столице. Пашни и дороги ускоряют рост."
+      progress_ru: "Обжитость столицы выросла на {have} из {need}"
+      condition: capital_development
+      need: 2
+      relative: true
+      nav: { sheet: county, tab: hold, target: capital }
+      reward: { prestige: 15, gold: 20 }
+    - id: deed.two_allies
+      area: people
+      title_ru: "Не один в поле"
+      why_ru: "Против большого войска короли стоят порознь и падают порознь. Двое союзников — это вдвое больше мечей в нужный день."
+      how_ru: "Откройте «Двор», вкладку «Дипломатия». Предложите союз соседям или породнитесь с ними: брак тоже даёт союз."
+      progress_ru: "Союзников: {have} из {need}"
+      condition: alliances
+      need: 2
+      nav: { sheet: court, tab: diplomacy }
+      reward: { prestige: 10 }
+    - id: deed.own_edington
+      area: war
+      capstone: true
+      title_ru: "Решающая победа"
+      why_ru: "Одна большая победа над Великим войском меняет всё: после неё с вами говорят как с равным."
+      how_ru: "Соберите всё войско и союзников, дождитесь, когда прогноз боя с Великим войском станет в вашу пользу, и дайте битву."
+      progress_ru: "Побед над Великим войском: {have} из {need}"
+      condition: host_battles_won
+      need: 1
+      relative: true
+      nav: { sheet: armies }
+      reward: { prestige: 80, piety: 20 }
+  claims:
+    - field: history
+      value: "В 874 году войско изгнало короля Мерсии Бургреда; он ушёл за море, в Рим. Королём мерсийцев даны поставили Кеолвульфа."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 874" }
+    - field: history
+      value: "В 876 году войско проскользнуло мимо западных саксов в Уэрем. Заключили мир, даны дали заложников и клятву, но ночью ушли в Эксетер. В 877 году их флот погиб у Суониджа."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876, 877" }
+        - { src: src.asser, locus: "гл. 49" }
+    - field: history
+      value: "В январе 878 года войско внезапно напало на королевскую усадьбу в Чиппенхеме. Альфред с малым отрядом ушёл в леса и болота и к Пасхе поставил укрепление на Этелни."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 52–55" }
+    - field: history
+      value: "На седьмой неделе после Пасхи 878 года Альфред собрал людей Сомерсета, Уилтшира и части Хэмпшира, разбил войско при Эдингтоне и две недели осаждал его укрепление. Вождь данов Гутрум крестился; Альфред стал его крёстным отцом."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 55–56" }
+    - field: history
+      value: "Предание: скрываясь в болотах, король будто бы недоглядел за хлебами в хижине свинопаса, и хозяйка его отругала. Это легенда, записанная через сто лет и больше; современники о ней молчат."
+      reliability: C
+      sources:
+        - { src: src.vita_neoti, locus: "гл. 12 [проверить]" }
+      note: "Легенда. В хронике и у Ассера этого рассказа нет"
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+# ---------------------------------------------------------------- глава V
+- id: chp.burhs_and_ships
+  kind: chapter
+  order: 5
+  numeral: "V"
+  title_ru: "Бурги и корабли"
+  years_ru: "879–899"
+  from: "0879-01-01"
+  until: "0899-12-31"
+  intro_ru: "Теперь можно строить надолго. Укреплённые города, пристани, церкви и школы переживут вас. Королевство, которое вы оставите наследнику, — главное дело вашей жизни."
+  teaser_ru: "Дальше — только ваши собственные дела."
+  plate: pl-867-06-scriptorium
+  deeds:
+    - id: deed.ring_of_burhs
+      area: war
+      title_ru: "Кольцо бургов"
+      why_ru: "Когда укреплённое место есть в каждом краю, любой житель успеет за стены, а враг не найдёт лёгкой добычи."
+      how_ru: "Откройте «Державу», вкладку «Стройки», и укрепляйте стены в графствах одно за другим. Нужны ещё три."
+      progress_ru: "Новых укреплённых графств: {have} из {need}"
+      condition: fort_counties
+      need: 3
+      relative: true
+      nav: { sheet: realm, tab: works }
+      reward: { prestige: 30 }
+    - id: deed.harbour
+      area: land
+      title_ru: "Пристань"
+      why_ru: "Пристань приносит доход и помогает раньше заметить набег с моря."
+      how_ru: "Откройте «Державу», вкладку «Стройки», и постройте «Мостки» — первую ступень «Пристани» — в своём городе у воды."
+      progress_ru: "Новых пристаней: {have} из {need}"
+      condition: building_line
+      param: 5
+      need: 1
+      relative: true
+      nav: { sheet: realm, tab: works }
+      reward: { prestige: 15, gold: 20 }
+    - id: deed.greater_realm
+      area: land
+      title_ru: "Больше, чем получил"
+      why_ru: "Сильный король оставляет наследнику больше земли, чем принял сам."
+      how_ru: "Землю дают выигранная война, покорённый сосед или новый вассал. Откройте «Двор», вкладку «Дипломатия», и посмотрите, на кого у вас есть повод к войне."
+      progress_ru: "Графств прибавилось: {have} из {need}"
+      condition: realm_counties
+      need: 2
+      relative: true
+      nav: { sheet: court, tab: diplomacy }
+      reward: { prestige: 40 }
+    - id: deed.five_works
+      area: land
+      title_ru: "Строитель"
+      why_ru: "Каждая постройка работает на королевство каждый месяц. Пять построек — это заметно другой доход и другое войско."
+      how_ru: "Откройте «Державу», вкладку «Стройки», и стройте то, что выгоднее: игра показывает срок окупаемости."
+      progress_ru: "Новых построек: {have} из {need}"
+      condition: buildings
+      need: 5
+      relative: true
+      nav: { sheet: realm, tab: works }
+      reward: { prestige: 30 }
+    - id: deed.pious_king
+      area: faith
+      title_ru: "Король-благотворитель"
+      why_ru: "Церкви и обители хранят книги, учат людей и молятся за королевство."
+      how_ru: "Стройте церкви, выбирайте в событиях дела веры. Благочестие видно в листе правителя."
+      progress_ru: "Благочестие: {have} из {need}"
+      condition: piety
+      need: 150
+      nav: { sheet: character }
+      reward: { piety: 20, prestige: 15 }
+    - id: deed.great_name
+      area: people
+      capstone: true
+      title_ru: "Великое имя"
+      why_ru: "Так называют королей, которых помнят века спустя."
+      how_ru: "Престиж приносят победы, постройки, союзы и сделанные дела. Тратьте его с умом и копите."
+      progress_ru: "Престиж: {have} из {need}"
+      condition: prestige
+      need: 800
+      nav: { sheet: character }
+      reward: { prestige: 100, piety: 30 }
+  claims:
+    - field: history
+      value: "В 880 году войско ушло из Сайренсестера в Восточную Англию, осело там и поделило землю."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 880" }
+    - field: history
+      value: "В 886 году Альфред занял Лондон. Ему подчинились все англичане, кто не был под властью данов, а город он доверил элдормену Этельреду."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 886" }
+    - field: history
+      value: "Ассер пишет, что Альфред восстанавливал города и строил новые укрепления, и что не все их успели достроить к новому нападению."
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 91" }
+    - field: history
+      value: "Список бургов Уэссекса с числом гайд на каждый: с гайды — один человек на стену. Документ составлен после смерти Альфреда и описывает систему, которую начал он и продолжил его сын."
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "весь текст" }
+      note: "Содержание документа — [A]; отнесение начала системы ко времени Альфреда — вывод историков [B]"
+    - field: history
+      value: "Альфред и Гутрум заключили договор о границе между их землями и о равной цене жизни англичанина и дана."
+      reliability: A
+      sources:
+        - { src: src.alfred_guthrum, locus: "§1–2" }
+      note: "Текст договора сохранился [A]; год заключения не назван, между 878 и 890 [B]"
+    - field: history
+      value: "В 896 году Альфред велел строить длинные корабли почти вдвое длиннее данских — по собственному образцу."
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "статья 897 рукописи A" }
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }
+
+# ---------------------------------------------------------------- «Дела короля»: всегда открыты, после награды начинаются заново
+- id: chp.kings_deeds
+  kind: evergreen
+  order: 1
+  title_ru: "Дела короля"
+  intro_ru: "Эти дела не кончаются: сделали, забрали награду — и можно снова."
+  deeds:
+    - id: deed.king_builds
+      area: land
+      relative: true
+      title_ru: "Новая постройка"
+      why_ru: "Каждая постройка даёт доход, людей или защиту каждый месяц."
+      how_ru: "Откройте «Державу», вкладку «Стройки», начните постройку и дождитесь конца работ."
+      progress_ru: "Достроено: {have} из {need}"
+      condition: buildings
+      need: 1
+      nav: { sheet: realm, tab: works }
+      reward: { prestige: 10 }
+    - id: deed.king_saves
+      area: land
+      relative: true
+      title_ru: "Запас в казне"
+      why_ru: "Запас золота — это свобода: нанять людей, начать стройку, откупиться."
+      how_ru: "Копите. Доход видно в «Державе», на вкладке «Казна». Счёт идёт от самой пустой казны за это время."
+      progress_ru: "Прибавилось золота: {have} из {need}"
+      condition: gold
+      need: 120
+      nav: { sheet: realm, tab: treasury }
+      reward: { prestige: 10 }
+    - id: deed.king_capital
+      area: land
+      relative: true
+      title_ru: "Столица растёт"
+      why_ru: "Обжитое графство даёт больше золота и воинов."
+      how_ru: "Откройте «Двор», вкладку «Витан», и дайте Казначею дело «Обустраивать графство» в столице."
+      progress_ru: "Обжитость столицы выросла на {have} из {need}"
+      condition: capital_development
+      need: 1
+      nav: { sheet: court, tab: witan }
+      reward: { prestige: 5, gold: 5 }
+    - id: deed.king_weds
+      area: dynasty
+      relative: true
+      title_ru: "Свадьба в роду"
+      why_ru: "Каждый брак — новая родня, возможный союз и будущие дети рода."
+      how_ru: "Откройте «Двор», вкладку «Я». У неженатого родича нажмите «Сватать»."
+      progress_ru: "Новых браков в роду: {have} из {need}"
+      condition: family_married
+      need: 1
+      nav: { sheet: court, tab: me }
+      reward: { prestige: 10 }
+    - id: deed.king_allies
+      area: people
+      relative: true
+      title_ru: "Новый союзник"
+      why_ru: "Союзник придёт на помощь, когда на вас нападут."
+      how_ru: "Откройте «Двор», вкладку «Дипломатия», выберите правителя и предложите союз. Брак с его роднёй тоже даёт союз."
+      progress_ru: "Новых союзников: {have} из {need}"
+      condition: alliances
+      need: 1
+      nav: { sheet: court, tab: diplomacy }
+      reward: { prestige: 5 }
+    - id: deed.king_wins
+      area: war
+      relative: true
+      title_ru: "Победа в битве"
+      why_ru: "Победа в поле приближает конец войны на ваших условиях."
+      how_ru: "Откройте «Войско», ведите армию на врага слабее вас. Перед боем смотрите прогноз."
+      progress_ru: "Выиграно битв: {have} из {need}"
+      condition: battles_won
+      need: 1
+      nav: { sheet: armies }
+      reward: { prestige: 15 }
+    - id: deed.king_conquers
+      area: war
+      relative: true
+      title_ru: "Прирастить державу"
+      why_ru: "Новое графство — это новые воины и новый доход на все годы вперёд."
+      how_ru: "Откройте «Двор», вкладку «Дипломатия». У валлийских королей к западу есть повод к войне «покорение» — с ними можно воевать с первого дня. Объявить войну стоит престижа. Сначала сравните силы: игра покажет прогноз."
+      progress_ru: "Графств прибавилось: {have} из {need}"
+      condition: realm_counties
+      need: 1
+      nav: { sheet: court, tab: diplomacy }
+      reward: { prestige: 30, gold: 20 }
+    - id: deed.king_prays
+      area: faith
+      relative: true
+      title_ru: "Угодное Богу"
+      why_ru: "Благочестие — доброе имя короля перед Церковью."
+      how_ru: "Стройте церкви и выбирайте в событиях дела веры."
+      progress_ru: "Прибавилось благочестия: {have} из {need}"
+      condition: piety
+      need: 15
+      nav: { sheet: character }
+      reward: { prestige: 5, gold: 5 }
+  review: { state: ai_draft, authored_by: "agent:W-ZAVYAZKA" }

@@ -30,9 +30,10 @@ namespace MK.Sim
         /// role-play state of rp/sim (tag 16, written only when <see cref="RoleplayEnabled"/>). v12 (19 «Ратный стол»: карты и
         /// кости) adds the unit cards of armies (<c>WarState.Units</c>), three nobles and the kind flags on every army, the
         /// step of the schedule of the Great Army's leaders and the resting shires of «Стража края». v13 (20 «Меню державы», волна
-        /// M2) adds the day of the last tenure order to every county and the autonomy of the vassal to every ruler.
+        /// M2) adds the day of the last tenure order to every county and the autonomy of the vassal to every ruler. v14 (21 «Завязка»)
+        /// adds «Главы» and «Дела» of the player's line (tag 17, written only when <see cref="MK.Sim.Deeds.DeedState.Enabled"/>).
         /// </summary>
-        public const int HashLayoutVersion = 13;
+        public const int HashLayoutVersion = 14;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -157,6 +158,21 @@ namespace MK.Sim
 
         /// <summary>By-product of the role-play layer: chronicle lines, toasts and metrics (not hashed; rebuilt by journal replay).</summary>
         public MK.Sim.Roleplay.RpLog RpLog { get; } = new MK.Sim.Roleplay.RpLog();
+
+        /// <summary>«Главы» and «Дела» of the player's line (21 «Завязка»; hashed, tag 17, only when switched on by the host).</summary>
+        public MK.Sim.Deeds.DeedState Deeds { get; } = new MK.Sim.Deeds.DeedState();
+
+        /// <summary>
+        /// Chapters and deeds of the pack compiled for play (static content set by the loader). Not hashed: it never changes during
+        /// play; <see cref="MK.Sim.Deeds.DeedCatalog.Checksum"/> identifies it.
+        /// </summary>
+        public MK.Sim.Deeds.DeedCatalog DeedCatalog
+        {
+            get => _deedCatalog;
+            set => _deedCatalog = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        private MK.Sim.Deeds.DeedCatalog _deedCatalog = MK.Sim.Deeds.DeedCatalog.Empty;
 
         /// <summary>Derived reverse indexes (not hashed).</summary>
         public WorldIndexes Indexes { get; } = new WorldIndexes();
@@ -327,7 +343,8 @@ namespace MK.Sim
         /// works (tag 11, <see cref="MK.Sim.Economy.GreatWorkTable.AppendTo"/>), the war state with its war-ext part
         /// (tag 12, <see cref="WarState.AppendTo"/>), the construction state (tag 13, <see cref="MK.Sim.Works.WorksState.AppendTo"/>),
         /// the «Вести» with the player's line (tag 15, <see cref="MK.Sim.Events.EventState.AppendTo"/>; tag 14 is unused) and, when
-        /// <see cref="RoleplayEnabled"/>, the role-play state (tag 16, <see cref="MK.Sim.Roleplay.RoleplayState.AppendTo"/>).
+        /// <see cref="RoleplayEnabled"/>, the role-play state (tag 16, <see cref="MK.Sim.Roleplay.RoleplayState.AppendTo"/>) and, when
+        /// the deeds are on, «Главы» and «Дела» (tag 17, <see cref="MK.Sim.Deeds.DeedState.AppendTo"/>).
         /// Derived indexes are excluded.
         /// For each table: a tag, the slot count, every slot's generation and liveness, the row of every live
         /// slot (<see cref="IHashableRow.AppendTo"/>), and the free list (it determines future handles).
@@ -364,6 +381,12 @@ namespace MK.Sim
             {
                 hash.Append((byte)16);
                 Roleplay.AppendTo(hash);
+            }
+
+            if (Deeds.Enabled)
+            {
+                hash.Append((byte)17);
+                Deeds.AppendTo(hash);
             }
 
             return hash.Finish();

@@ -90,8 +90,13 @@ public class WorldHashTests
     //   Scenario goldens: synthetic final 0xFBF5338E76ED4DC0 -> 0x6E7081C6C1263DD5 (layout, vassal tax by opinion); bi-867
     //   seed 42 day 0 0xEBA8B23AC9E0E7EE -> 0xFFA515E8064B31DC (layout, Cornwall free, the marriage alliance of 853), the
     //   years also by the vassal tax, the court's defence and the spies' tasks (balance/CHANGELOG.md, layout 13).
-    private const ulong EmptyGolden = 8513427410448264299UL;
-    private const ulong FixtureGolden = 13535103255913210443UL;
+    // Layout v14 (21 «Завязка»: «Главы» и «Дела»): the state of the deeds of the player's line (tag 17, written only when the
+    //   host switched the deeds on). Nothing else moved: with the number left at 13 every golden of v13 still matches, so
+    //   the change below is the layout number alone. Golden change: EmptyWorld 8513427410448264299 -> 2069192555495109861;
+    //   FixtureWorld 13535103255913210443 -> 3742386828934541179; the scenario goldens (synthetic, bi-867 seed 42) — every
+    //   hash, for the same reason (docs/game-spec/21-zavyazka.md §9).
+    private const ulong EmptyGolden = 2069192555495109861UL;
+    private const ulong FixtureGolden = 3742386828934541179UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

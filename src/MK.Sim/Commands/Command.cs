@@ -146,6 +146,9 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="SetCountyTenureCommand"/> (20 §3.4): «Взять в удел» / «Поставить элдормена».</summary>
         SetCountyTenure = 63,
+
+        /// <summary><see cref="ClaimDeedCommand"/> (21 «Завязка» §4): «Забрать награду» of a done deed.</summary>
+        ClaimDeed = 64,
     }
 
     /// <summary>Outcome of a command.</summary>
@@ -261,6 +264,9 @@ namespace MK.Sim.Commands
                         author,
                         CountyId.FromPacked(ParseULong(Arg(args, "county", line))),
                         ParseEnum<State.CountyTenure>(Arg(args, "tenure", line)));
+                    break;
+                case nameof(CommandType.ClaimDeed):
+                    cmd = new ClaimDeedCommand(author, Arg(args, "deed", line));
                     break;
                 default:
                     cmd = WarCommandCodec.Decode(author, parts[3], args, line)

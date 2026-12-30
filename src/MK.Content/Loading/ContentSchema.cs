@@ -153,6 +153,19 @@ namespace MK.Content.Loading
             "id", "character", "traits", "extra", "trait_basis_ru", "interpretation_ru", "historical_vow_ru", "historical_vow", "relations", "claims", "review",
         };
 
+        /// <summary><c>chapters.yaml</c> entries («Главы», «Дела короля» and the prologue, 21 «Завязка»).</summary>
+        public static readonly IReadOnlyList<string> Chapter = new[]
+        {
+            "id", "kind", "order", "numeral", "title_ru", "years_ru", "from", "until", "intro_ru", "teaser_ru", "plate", "date_ru", "text_ru",
+            "deeds", "claims", "review",
+        };
+
+        /// <summary>Embedded <c>deeds[]</c> item of a chapter.</summary>
+        public static readonly IReadOnlyList<string> ChapterDeed = new[]
+        {
+            "id", "area", "capstone", "title_ru", "why_ru", "how_ru", "progress_ru", "condition", "need", "param", "relative", "nav", "reward",
+        };
+
         /// <summary>Embedded <c>hirers</c> of a warband.</summary>
         public static readonly IReadOnlyList<string> WarbandHirers = new[]
         {

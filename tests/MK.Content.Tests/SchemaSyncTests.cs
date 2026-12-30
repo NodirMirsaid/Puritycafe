@@ -25,6 +25,7 @@ public class SchemaSyncTests
         yield return new object[] { "warband", ContentSchema.Warband };
         yield return new object[] { "holding", ContentSchema.HoldingSite };
         yield return new object[] { "event", ContentSchema.Event };
+        yield return new object[] { "chapter", ContentSchema.Chapter };
     }
 
     private static JsonElement LoadSchema(string name)
@@ -61,6 +62,7 @@ public class SchemaSyncTests
     {
         yield return new object[] { "event", "option", ContentSchema.EventOption };
         yield return new object[] { "event", "actor", ContentSchema.EventActor };
+        yield return new object[] { "chapter", "deed", ContentSchema.ChapterDeed };
         yield return new object[] { "personality", "trait", ContentSchema.Trait };
         yield return new object[] { "personality", "personality", ContentSchema.Personality };
     }
