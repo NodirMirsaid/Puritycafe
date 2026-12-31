@@ -2,7 +2,8 @@
 // Только отображение: числа, причины и прогнозы — из запросов realm_works, domain, vassals (контракт §8.3).
 import { S, esc, num, signed, countyName, submit, closeWindow, openWindow, openSheet, refreshSheet, isStalled } from '../app.js';
 import { btn, win, close, dateRu, yearsRu, stallRu, firstWorkDay } from '../screens.js';
-import { menuQuery, menuForecast, errorNote, summary, section, fold, mrow, linkRow, bar, sortOf, sortChips, hint, hintSeen, setHint,
+import { buildArt, placeArt, thumb } from '../art.js';
+import { hero, artRow, menuQuery, menuForecast, errorNote, summary, section, fold, mrow, linkRow, bar, sortOf, sortChips, hint, hintSeen, setHint,
   gold, goldS, goldPair, pct, count, opBadge, faceHtml, fillFaces, lastTab, registerBadge, visit, tabBadge, badgeHtml } from './common.js';
 
 const TABS = [['treasury', 'Казна'], ['domain', 'Владения'], ['vassals', 'Вассалы'], ['works', 'Стройки']];
@@ -76,17 +77,18 @@ async function treasuryTab() {
   const monthly = t.monthly != null ? t.monthly : t.net;
   const hud = S.st.hud.goldDelta || 0;
   const cell = (n) => { const tab = lineTab(n); return tab ? `<button type="button" class="lnk" data-act="menu-go" data-tab="${tab}">${esc(n)} ›</button>` : esc(n); };
-  let body = kv([['Казна', `${num(t.gold)} зол. <small>${goldS(monthly != null ? monthly : hud)} в месяц${monthly == null ? ' (прогноз)' : ''}</small>`],
-    ['Престиж', num(t.prestige)], ['Благочестие', num(t.piety)], ['Долг', esc(DEBT_RU[ts.debtStage] || ts.debtStage)]]);
+  const m = monthly != null ? monthly : hud;
+  let body = hero({ label: 'Казна', num: num(t.gold), unit: 'зол.', note: `<b class="${m < 0 ? 'bad' : 'good'}">${m < 0 ? '▾' : '▴'} ${goldS(m)}</b> в месяц${monthly == null ? ' (прогноз)' : ''}`, art: '<span class="mhero__coin" aria-hidden="true"><i class="mk-i mk-i--gold"></i></span>' },
+    [['Престиж', num(t.prestige)], ['Благочестие', num(t.piety)], ['Долг', esc(DEBT_RU[ts.debtStage] || ts.debtStage)]]);
   const limit = await domainLimitRu(t);
   const q = !w.error ? w.queue : { active: (ts.queue || []).length, max: ts.queueSize };
   const pact = !v.error && v.contract ? v.contract.current : t.contract;
   body += section('Откуда деньги и куда', '<div class="mlinks">'
-    + linkRow('Удел', [limit, !d.error ? goldS(d.direct.income) + ' зол./мес' : ''].filter(Boolean).join(' · '), 'menu-go', go('domain'))
-    + (!d.error && d.abstract.counties.length ? linkRow('Под элдорменами', `${num(d.abstract.counties.length)} · ${goldS(d.abstract.income)} зол./мес`, 'menu-go', go('domain')) : '')
-    + linkRow('Вассалы', !v.error ? (v.vassals.length ? `${num(v.vassals.length)} · ${goldS(v.summary.paid)} зол./мес` : 'нет') : '', 'menu-go', go('vassals'))
-    + linkRow('Ряд', PACT_RU[pact] || '', 'menu-go', go('vassals'))
-    + linkRow('Стройки', q && q.max ? `${num(q.active)} из ${num(q.max)}` : '', 'menu-go', go('works')) + '</div>');
+    + artRow({ label: 'Удел', sub: limit ? limit + ' графств' : '', num: !d.error ? goldS(d.direct.income) : '', unit: 'зол./мес', art: thumb(['pl-harvest']), act: 'menu-go', data: go('domain') })
+    + (!d.error && d.abstract.counties.length ? artRow({ label: 'Под элдорменами', sub: count(d.abstract.counties.length, 'графство', 'графства', 'графств'), num: goldS(d.abstract.income), unit: 'зол./мес', art: thumb(['pl-867-05-witan']), act: 'menu-go', data: go('domain') }) : '')
+    + artRow({ label: 'Вассалы', sub: !v.error && v.vassals.length ? count(v.vassals.length, 'человек', 'человека', 'человек') : '', num: !v.error ? (v.vassals.length ? goldS(v.summary.paid) : 'нет') : '', unit: !v.error && v.vassals.length ? 'зол./мес' : '', art: thumb(['pl-867-14-fyrd-home']), act: 'menu-go', data: go('vassals') })
+    + artRow({ label: 'Стройки', sub: 'места для строек', num: q && q.max ? `${num(q.active)} из ${num(q.max)}` : '', art: thumb(['pl-build']), act: 'menu-go', data: go('works') })
+    + linkRow('Ряд с вассалами', PACT_RU[pact] || '', 'menu-go', go('vassals')) + '</div>');
   const inc = t.income || [], exp = (t.expenses || []).filter((l) => l.value);
   body += section(t.net == null ? 'Счёт за месяц' : 'Счёт за прошлый месяц', inc.length || exp.length
     ? '<table class="tbl mtbl">' + inc.map((l) => `<tr><td>${cell(l.name)}</td><td class="good">+${gold(l.value)}</td></tr>`).join('') + exp.map((l) => `<tr><td>${cell(l.name)}</td><td class="bad">−${gold(l.value)}</td></tr>`).join('') + `<tr><th>Итого</th><th>${goldS(t.net != null ? t.net : hud)}</th></tr></table>`
@@ -108,18 +110,18 @@ function projectRow(p) {
     : p.done ? 'готово ' + esc(p.readyOnRu || dateRu(p.readyOn)) : `заказано · работы с ${esc(firstWorkDay(S.st.date))}, готово ${esc(p.readyOnRu || dateRu(p.readyOn))}`;
   return mrow({ title: p.nameRu, tag: where(p.holdingRu, p.countyRu), tone: bad ? 'bad' : '', act: 'open', id: p.id,
     data: p.holding ? { sheet: 'holding', target: p.holding } : { sheet: 'county', target: p.county, tab: 'hold' }, // у закладки владения ещё нет
-    lead: `<i class="mk-i mk-i--${bad ? 'warning' : 'hourglass'}"></i>`,
+    lead: buildArt(p.line, bad ? 'is-bad' : ''),
     lines: [`<span class="mprog">${bar(100 * p.done / (p.total || 1), `сделано ${p.done} из ${p.total} месяцев`)}<span>${num(p.done)} из ${num(p.total)} мес.</span></span>`, when, `${gold(p.monthly)} зол./мес · уплачено ${num(p.paid)}`],
     foot: btn(`Остановить, вернём ${num(p.refund)} зол.`, 'cancel-build', { holding: p.holding, line: p.line, name: p.nameRu, refund: num(p.refund), paid: num(p.paid) }, 'danger') });
 }
 function bestBlock(q) {
   const free = Math.max(0, q.queue.max - q.queue.active), b = q.best, o = b && b.quote;
   const star = '<span class="mstar" aria-hidden="true">★</span>', open = b && { act: 'open', data: { sheet: 'holding', target: b.holding } }, note = { note: 'свободно мест: ' + num(free) };
-  if (o && o.allowed !== false) return section('Лучшее вложение', mrow({ title: o.nameRu, tag: where(b.holdingRu, b.countyRu), lead: star, ...open,
+  if (o && o.allowed !== false) return section('Лучшее вложение', mrow({ title: o.nameRu, tag: where(b.holdingRu, b.countyRu), lead: buildArt(o.line) + star, ...open,
     lines: [`${num(o.price)} зол., из них задаток ${num(o.deposit)}`, payback(o.paybackYears), incomeLine(o)],
     foot: btn('Строить', 'build', { holding: b.holding, line: o.line }, o.brokeOn ? '' : 'primary') }), note);
   // не хватает только денег: та же лучшая стройка — с задатком и казной рядом, её можно положить в план
-  if (o && o.refusal === 'NoGold') return section('Лучшее вложение', mrow({ title: o.nameRu, tag: where(b.holdingRu, b.countyRu), lead: star, ...open,
+  if (o && o.refusal === 'NoGold') return section('Лучшее вложение', mrow({ title: o.nameRu, tag: where(b.holdingRu, b.countyRu), lead: buildArt(o.line) + star, ...open,
     lines: [`<span class="bad">задаток ${num(o.deposit)} зол. · в казне ${num(q.gold)}</span>`, `всего ${num(o.price)} зол. · ${payback(o.paybackYears)}`], foot: planBtn(o, b.holding) }), note);
   if (!free) return section('Лучшее вложение', `<p class="note">Все места заняты: ${num(q.queue.active)} из ${num(q.queue.max)}. Следующую стройку можно положить в план: откройте поселение ниже.</p>`);
   // лучшего нет: ближайшая по окупаемости — с ценой и казной рядом; причины по каждой линии — в листе владения
@@ -130,7 +132,7 @@ function bestBlock(q) {
 function countyWorks(c, q) {
   const run = q.projects.filter((p) => p.county === c.county).length, opts = c.holdings.reduce((s, h) => s + (h.optionsAllowed || 0), 0);
   const auto = (q.autoBuild.counties || []).find((x) => x.county === c.county);
-  const inner = c.holdings.map((h) => `<button type="button" class="mhold" data-act="open" data-sheet="holding" data-target="${esc(h.id)}"><span class="mhold__b"><b>${esc(h.nameRu)}</b><small>${[esc(kindOnce(h.nameRu, h.kindRu || KIND_RU[String(h.kind).toLowerCase()])), h.optionsAllowed ? 'можно строить: ' + num(h.optionsAllowed) : ''].filter(Boolean).join(' · ')}</small></span>${slotsHtml(h.slots)}<i aria-hidden="true">›</i></button>`).join('')
+  const inner = c.holdings.map((h) => `<button type="button" class="mhold" data-act="open" data-sheet="holding" data-target="${esc(h.id)}">${placeArt(h.kind)}<span class="mhold__b"><b>${esc(h.nameRu)}</b><small>${[esc(kindOnce(h.nameRu, h.kindRu || KIND_RU[String(h.kind).toLowerCase()])), h.optionsAllowed ? 'можно строить: ' + num(h.optionsAllowed) : ''].filter(Boolean).join(' · ')}</small></span>${slotsHtml(h.slots)}<i aria-hidden="true">›</i></button>`).join('')
     + (c.freeSites || []).map((f) => `<div class="opt"><div><div class="opt__name">＋ ${esc(f.nameRu)}</div><div class="opt__sub">новое поселение: ${esc(f.kindRu || KIND_RU[String(f.type).toLowerCase()] || '')} · ${num(f.price)} зол.</div></div>${btn('Основать', 'found-place', { county: c.county, site: f.site, place: f.place, type: f.type, name: f.nameRu }, '', f.allowed ? '' : f.reasonRu || 'Сейчас нельзя', !f.allowed)}</div>`).join('')
     + (q.autoBuild.realm ? '<p class="note">Управляющий строит сам по всей державе.</p>' : toggle(auto && auto.on, 'autobuild', { county: c.county }, 'Управляющий строит сам', 'только в этом графстве'));
   return fold('works:' + c.county, `<span class="mfold__t"><b>${esc(shortName(c.nameRu))}${c.capital ? ' ★' : ''}</b><small>${c.capital ? 'столица · ' : ''}${count(c.holdings.length, 'поселение', 'поселения', 'поселений')}${run ? ' · строится ' + run : ''}${opts ? ' · можно: ' + opts : ''}</small></span>`, inner, { data: { county: c.county } });
@@ -159,7 +161,8 @@ function countyRow(c, share) {
   const [raw, take] = goldPair(c.raw, c.take);
   const works = [nw('власть ' + pct(c.control)), count(c.holdings, 'поселение', 'поселения', 'поселений'), c.building ? count(c.building, 'стройка', 'стройки', 'строек') : '', own && c.freeSites ? nw('свободных мест: ' + num(c.freeSites)) : ''].filter(Boolean).join(' · ');
   return mrow({ title: shortName(c.nameRu) + (c.capital ? ' ★' : ''), tag: c.capital ? 'столица' : '', id: c.id, act: 'open', data: { sheet: 'county', target: c.id, tab: 'hold' }, foot: tenureBtn(c.id, c.tenureAction),
-    lines: [own ? `вам <b class="good">${goldS(c.take)}</b> зол./мес` : `сбор ${raw} зол./мес → вам <b class="good">${take}</b> · ${nw(pct(share))}`, devLine(c), works + (c.treasurerHere ? ' · ' + nw('обустраивает Казначей') : '')] });
+    num: own ? goldS(c.take) : '+' + take, unit: 'вам, зол./мес',
+    lines: [own ? '' : `сбор ${raw} зол./мес · ваша доля ${nw(pct(share))}`, devLine(c), works + (c.treasurerHere ? ' · ' + nw('обустраивает Казначей') : '')] });
 }
 // «Взять в удел» / «Поставить элдормена» (§3.4): что выйдет или почему нельзя — на самой кнопке, слова и числа хоста
 const TENURE_RU = { direct: 'Взять в удел', abstract: 'Поставить элдормена' };
@@ -299,9 +302,9 @@ export const planBtn = (o, holding) => (o.planAllowed == null || o.allowed || ![
   : btn('В план', 'plan-build', { holding, line: o.line, name: o.nameRu }, '', o.planAllowed ? '' : o.planReasonRu || 'Сейчас нельзя', !o.planAllowed));
 
 // ── «Указатель» (§1.4): все меню, каждое в одно касание ──────────────────────
-const INDEX = [['Главы и дела', 'что делать и что за это дают', 'chapters', ''], ['Казна', 'Держава › Казна', 'realm', 'treasury'], ['Владения', 'Держава › Владения', 'realm', 'domain'], ['Вассалы', 'Держава › Вассалы', 'realm', 'vassals'], ['Стройки', 'Держава › Стройки', 'realm', 'works'],
-  ['Витан и законы', 'Двор › Витан', 'court', 'witan'], ['Дипломатия', 'Двор › Дипломатия', 'court', 'diplomacy'], ['Замыслы и тайны', 'Двор › Замыслы', 'court', 'schemes'], ['Войска и войны', 'Войско', 'armies', ''], ['Летопись', 'Летопись', 'chronicle', '']];
-export const indexSection = () => section('Указатель', '<div class="mlinks mindex">' + INDEX.map(([ru, where, sheet, tab]) => linkRow(ru, where, 'menu-go', { sheet, tab })).join('') + '</div>', { id: 'index' });
+const INDEX = [['Главы и дела', 'что делать и что за это дают', 'chapters', '', 'pl-867-01-longships'], ['Казна', 'Держава › Казна', 'realm', 'treasury', 'pl-market'], ['Владения', 'Держава › Владения', 'realm', 'domain', 'pl-harvest'], ['Вассалы', 'Держава › Вассалы', 'realm', 'vassals', 'pl-867-14-fyrd-home'], ['Стройки', 'Держава › Стройки', 'realm', 'works', 'pl-build'],
+  ['Витан и законы', 'Двор › Витан', 'court', 'witan', 'pl-867-05-witan'], ['Дипломатия', 'Двор › Дипломатия', 'court', 'diplomacy', 'pl-867-07-feast'], ['Замыслы и тайны', 'Двор › Замыслы', 'court', 'schemes', 'pl-brothers'], ['Войска и войны', 'Войско', 'armies', '', 'pl-camp'], ['Летопись', 'Летопись', 'chronicle', '', 'pl-867-06-scriptorium']];
+export const indexSection = () => section('Указатель', '<div class="mlinks mindex">' + INDEX.map(([ru, where, sheet, tab, art]) => linkRow(ru, where, 'menu-go', { sheet, tab }, thumb([art]) || ' ')).join('') + '</div>', { id: 'index' });
 
 // ── Окно «Сменить Ряд»: цена, что изменится, когда (§1.7) ────────────────────
 /** Чем стройка обернётся для казны (§0, «прогноз до приказа»): доход до и после; ниже нуля — когда опустеет казна. */

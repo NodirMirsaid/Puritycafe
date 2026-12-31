@@ -551,10 +551,12 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
   placeToasts();
 }
 
-// Весть не ложится на кнопки: если над листом или окном есть место, она стоит у верхнего края
+// Весть не закрывает ни числа казны, ни заголовок листа: между верхней полосой и листом есть место — она там, нет — у нижнего края
 function placeToasts() {
-  const top = $('#window').hidden ? $('#sheet') : $('#window').firstElementChild;
-  document.body.classList.toggle('toasts-top', !!top && !top.hidden && top.getBoundingClientRect().top >= 84);
+  const top = $('#window').hidden ? $('#sheet') : $('#window').firstElementChild, hud = $('#hud').getBoundingClientRect().bottom;
+  const fits = !!top && !top.hidden && !S.rpOpen && top.getBoundingClientRect().top - hud >= 54;
+  document.body.classList.toggle('toasts-top', fits);
+  if (fits) document.body.style.setProperty('--toast-top', Math.round(hud + 5) + 'px');
 }
 
 function fatal(e) {

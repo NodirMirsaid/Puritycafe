@@ -479,5 +479,8 @@ export const WAR_ACT = {
     if (await submit({ kind: 'split_army', army: d.army, units }, 'Войско разделено')) { W.armyQ.clear(); await refreshSheet(); }
   },
   async 'war-tale'() { closeSheet(); openWindow({ kind: 'battle_tale', title: 'Сказание: Эшдаун, 871' }); },
+  // стол «Колонны» (спецификация 22, пакет 1): сказание на одной Колонне и проба боя на трёх
+  'line-tale'() { closeSheet(); openWindow({ kind: 'line_battle', tale: 'winchester_860', title: 'Сказание: Винчестер, 860' }); },
+  'line-trial'() { closeSheet(); openWindow({ kind: 'line_battle', tale: 'trial', title: 'Проба боя' }); },
 };
 export { esc };

@@ -1,11 +1,13 @@
 // Листы S2–S18 и окна S4/S5/S10–S16 (17 §4). Каждый лист — запрос к хосту (только чтение) и кнопки-приказы.
 import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, mk, portrait, medallion, plateFor, BADGE_ICON, isStalled } from './app.js';
 import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js';
+import { lineWindow } from './war/line/table.js';
 import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
 import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, kindOnce, incomeRow, incomeWarn, REALM_WINDOWS } from './menus/realm.js';
 import { courtSheet, COURT_WINDOWS } from './menus/court.js';
-import { menuQuery } from './menus/common.js';
+import { menuQuery, stats } from './menus/common.js';
+import { buildArt, placeArt } from './art.js';
 import { chaptersSheet, CHAPTER_WINDOWS } from './chapters.js';
 import { sfxSettingsHtml } from './sfx.js';
 
@@ -111,7 +113,7 @@ export const SHEETS = {
     const tabs = [['hold', 'Поселения'], ['war', q.mine ? 'Войска' : 'Как напасть?'], ['over', 'Обзор']];
     let body = '';
     if (tab === 'over') {
-      body += `<dl class="kv">${row('Держатель', link(q.holderName || '—', 'character', q.holder))}${row('Держава', esc(q.realmName))}${row('Местность', esc(q.terrain))}
+      body += stats([['Обжитость', num(q.development)], ['Ополчение', num(q.levy)], ['Гарнизон', num(q.garrison)]]) + `<dl class="kv kv--plain">${row('Держатель', link(q.holderName || '—', 'character', q.holder))}${row('Держава', esc(q.realmName))}${row('Местность', esc(q.terrain))}
         ${row('Обжитость', num(q.development) + (mc.devUp ? ' <b class="good">↑</b>' : '') + (cs ? ` <small>из ${num(cs.developmentLimit)}, +${dec(cs.growthPerYear, 2)} в год${mc.devUp ? ' — обустраивает Казначей' : ''}</small>` : ''))}${row('Власть', num(q.control) + ' %')}
         ${row('Сбор', await countyTake(q))}${row('Ополчение', num(q.levy))}${row('Прокорм', num(q.supply) + ' воинов')}
         ${row('Укрепления', num(q.fort) + ' · гарнизон ' + num(q.garrison))}${cs && cs.siege ? row('Осада', cs.siege.noWalls ? 'без стен — займут за ' + num(cs.siege.days) + ' дн.' : 'около ' + num(cs.siege.days) + ' дн.') : ''}</dl>`;
@@ -126,7 +128,7 @@ export const SHEETS = {
         if (tenure === 'direct' && (cs.freeSites || []).length) {
           body += section('Свободные места', cs.freeSites.map((f) => {
             const qt = f.quote || {};
-            return `<div class="opt"><div><div class="opt__name">${esc(f.nameRu)} <small>${esc(kindRu(f.kind))}</small></div><div class="opt__sub">${qt.price ? num(qt.price) + ' зол., ' + num(qt.months) + ' мес.' : ''}</div></div>
+            return `<div class="opt opt--art">${placeArt(f.kind)}<div><div class="opt__name">${esc(f.nameRu)} <small>${esc(kindRu(f.kind))}</small></div><div class="opt__sub">${qt.price ? num(qt.price) + ' зол., ' + num(qt.months) + ' мес.' : ''}</div></div>
               ${btn('Основать', 'found', { site: f.site, county: id, place: f.place, type: cap(f.kind), name: f.nameRu }, '', qt.allowed ? '' : qt.refusalRu || 'Сейчас нельзя', !qt.allowed)}</div>`;
           }).join(''));
         }
@@ -175,10 +177,11 @@ export const SHEETS = {
     // места заняты по всей державе: это сказано один раз сверху, а у строк остаются цена, срок и польза
     const full = (h.options || []).find((o) => o.refusal === 'QueueFull');
     if (full) why += `<p class="note mwarn"><i class="mk-i mk-i--info"></i> <span>${esc(full.refusalRu || 'Все места для строек заняты')}. Стройку можно положить в план: начнётся сама, когда освободится место и хватит денег.</span></p>`;
-    const costs = (o) => `${num(o.price)} зол. · ${num(o.months)} мес. · ${esc((o.effectsRu || []).join('; '))}`;
+    // первая польза — главное число строки, крупно; остальное и цена — мелкой строкой
+    const costs = (o) => { const [top, ...more] = o.effectsRu || []; return `${top ? `<b class="opt__gain">${esc(top)}</b>` : ''}<span class="opt__cost">${num(o.price)} зол. · ${num(o.months)} мес.</span>${more.length ? ' · ' + esc(more.join('; ')) : ''}`; };
     const optSub = (o) => (o.allowed || waitsBusy(o) || o.refusal === 'QueueFull' ? costs(o) : o.refusal === 'NoGold' ? `${costs(o)}<br><span class="bad">${esc(o.refusalRu || 'Не хватает денег')}</span>` : esc(o.refusalRu || 'Сейчас нельзя'));
     const buildingOf = (o) => (h.slots || []).find((s) => s.monthsTotal > 0 && s.line === o.line);
-    body += '<div id="hold-build">' + why + section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => { const b = buildingOf(o); return `<div class="opt${b ? ' opt--building' : ''}"><div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
+    body += '<div id="hold-build">' + why + section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => { const b = buildingOf(o); return `<div class="opt opt--art${b ? ' opt--building' : ''}${o.allowed || b ? '' : ' is-off'}">${buildArt(o.line)}<div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
       <div class="opt__sub">${b ? `<b class="good">Заказано · строится ${b.monthsDone}/${b.monthsTotal} мес.</b>` : optSub(o)}</div></div>
       ${b ? '' : planBtn(o, id) || btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`; }).join('') || '<p class="note">Строить нечего.</p>') + '</div>';
     const locks = (h.options || []).filter((o) => o.lockRu);
@@ -208,7 +211,10 @@ export const SHEETS = {
     if (wars.length) body += section('Войны', '<ul class="list">' + wars.map((w) => `<li>${link('Война: ' + w.attacker + ' — ' + w.defender, 'war', w.id)} <small>${esc(w.cb)}${w.score != null ? ', перевес ' + signed(w.score) + ' %' : ''}</small></li>`).join('') + '</ul>');
     body += `<button class="lnk" data-act="win-raise">Что придёт по созыву ▸</button> <button class="lnk" data-act="open" data-sheet="war_codex" data-target="">Ратное дело: что было, что предание ▸</button>`;
     body += section('Битвы', '<div class="chips"><span class="note">Битвы ведёт полководец:</span><button class="chip" data-act="autobattle" data-on="1">да</button><button class="chip" data-act="autobattle" data-on="0">нет — карты мне</button></div>'
-      + '<div class="tale"><b>Сказание: Эшдаун, 871</b><p class="note">Бой из летописи на Ратном столе: к20, Надбавка, Дух. На ваш мир не влияет.</p>' + btn('Сыграть сказание', 'war-tale', {}, 'gilded', 'Этельред и Альфред против Хальфдана и Багсекга') + '</div>');
+      + '<div class="tale"><b>Сказание: Эшдаун, 871</b><p class="note">Бой из летописи на Ратном столе: к20, Надбавка, Дух. На ваш мир не влияет.</p>' + btn('Сыграть сказание', 'war-tale', {}, 'gilded', 'Этельред и Альфред против Хальфдана и Багсекга') + '</div>'
+      // стол «Колонны» (спецификация 22): короткое сказание-обучение и проба боя в три Колонны; на мир не влияют
+      + '<div class="tale"><b>Сказание: Винчестер, 860</b><p class="note">Первый урок боя на одной Колонне: «Надо», бросок, Запас. Меньше минуты.</p>' + btn('Сыграть сказание', 'line-tale', {}, 'gilded', 'Осрик и Этельвульф против корабельной рати') + '</div>'
+      + '<div class="tale"><b>Проба боя</b><p class="note">Три Колонны, три Круга, общий Дух: расстановка, Запас, Приёмы и Наказы. Две-четыре минуты.</p>' + btn('Начать пробу', 'line-trial', {}, 'gilded', 'Уэссекс держит поле у Винчестера') + '</div>');
     return { title: 'Войско', sub: num(S.st.hud.armyRaised) + ' под знамёнами из ' + num(S.st.hud.armyTotal), body };
   },
 
@@ -413,12 +419,16 @@ export const SHEETS = {
 };
 
 function holdingBlock(h, mine, full) {
+  let empty = 0; // зовёт строить только первое пустое место, остальные молчат: так видно, что построено
   const slots = (h.slots || []).slice(0, 4).map((s) => {
-    if (s.monthsTotal > 0) return `<div class="slot slot--build${isStalled(s.stall) ? ' is-stalled' : ''}"><b>${esc(s.buildingRu || s.lineRu || 'стройка')}</b><small>${s.monthsDone}/${s.monthsTotal} мес.</small><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${Math.round(100 * s.monthsDone / s.monthsTotal)}%"></div></div>${slotStatus(s.monthsDone, s.stall)}</div>`;
-    if (s.line >= 0 && s.level > 0) return `<div class="slot"><b>${esc(s.lineRu)}</b><small>${esc(s.levelRu || 'ур. ' + s.level)}</small></div>`;
-    return mine ? `<button class="slot slot--empty" ${full ? 'data-act="hold-build"' : `data-act="open" data-sheet="holding" data-target="${esc(h.id)}"`}>+<small>строить</small></button>` : '<div class="slot"><small>пусто</small></div>';
+    if (s.monthsTotal > 0) return `<div class="slot slot--build${isStalled(s.stall) ? ' is-stalled' : ''}">${buildArt(s.line)}<b>${esc(s.buildingRu || s.lineRu || 'стройка')}</b><small class="slot__n">${s.monthsDone}/${s.monthsTotal} мес.</small><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${Math.round(100 * s.monthsDone / s.monthsTotal)}%"></div></div>${slotStatus(s.monthsDone, s.stall)}</div>`;
+    if (s.line >= 0 && s.level > 0) return `<div class="slot slot--built">${buildArt(s.line)}<b>${esc(s.lineRu)}</b><small class="slot__n">${esc(s.levelRu || 'ур. ' + s.level)}</small></div>`;
+    if (!mine) return '<div class="slot slot--void"><small>пусто</small></div>';
+    const first = !empty++;
+    return `<button class="slot slot--empty${first ? '' : ' slot--quiet'}" ${full ? 'data-act="hold-build"' : `data-act="open" data-sheet="holding" data-target="${esc(h.id)}"`} aria-label="${first ? 'Строить' : 'Свободное место: строить'}"><i aria-hidden="true">+</i><small>${first ? 'строить' : 'место'}</small></button>`;
   }).join('');
-  let html = `<div class="hold"><div class="hold__head"><b>${esc(h.nameRu)}</b><small>${[esc(kindOnce(h.nameRu, kindRu(h.kind))), 'налог ' + dec(h.tax, 2)].filter(Boolean).join(' · ')} · гарнизон ${num(h.garrison)}</small></div><div class="slots">${slots}</div>`;
+  const kind = kindOnce(h.nameRu, kindRu(h.kind));
+  let html = `<div class="hold"><div class="hold__head">${placeArt(h.kind, 'bart--place')}<span class="hold__t"><b>${esc(h.nameRu)}</b><small>${[esc(kind), 'гарнизон ' + num(h.garrison)].filter(Boolean).join(' · ')}</small></span><span class="hold__n"><b>${dec(h.tax, 2)}</b><small>налог, зол./мес</small></span></div><div class="slots">${slots}</div>`;
   // под слотами — полная строка о каждой стройке: что, сколько сделано, когда пойдут работы и когда готово
   for (const s of (h.slots || []).filter((x) => x.monthsTotal > 0)) html += `<p class="note buildline"><b>${esc(s.buildingRu || s.lineRu || 'Стройка')}</b> · ${s.monthsDone}/${s.monthsTotal} мес. · ${buildStatus(s.monthsDone, s.monthsTotal, s.stall).replace(/^<small class="muted">|<\/small>$/g, '')}</p>`;
   if (mine && !full) html += h.kind === 'temple' ? btn('Строить', 'open', { sheet: 'holding', target: h.id }, '') : `<div class="grid2">${btn('Строить', 'open', { sheet: 'holding', target: h.id }, '')}${btn(h.burh ? 'Бург: роспись' : 'Бург: стены и гайды', 'burh', { holding: h.id, name: h.nameRu, burh: h.burh ? 1 : 0 }, '', h.burh ? 'гайды и гарнизон' : 'сначала вал и частокол')}</div>`;
@@ -552,6 +562,7 @@ export const WINDOWS = {
   },
   async battle_log(e) { return (await logWindow(e)) || WINDOWS.generic({ ...e, text: 'Запись боя не сохранилась.' }); },
   async battle_tale() { return taleWindow(); },
+  line_battle(e) { return lineWindow(e); },
   async raise_preview() {
     const t = await S.host.query('treasury', {});
     const plan = await S.host.query('muster_plan', {}).catch(() => null);

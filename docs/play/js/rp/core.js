@@ -3,7 +3,7 @@
 import * as mk from '../../../design-system/components/mk.js';
 import { render, resolveCast, portraitOf, dnaFromId } from '../../../design-system/components/PortraitGen/portrait.js';
 import { CAST } from '../../../design-system/components/PortraitGen/cast-bi867.js';
-import { portrait as gamePortrait } from '../art.js';
+import { portrait as gamePortrait, facePaint } from '../art.js';
 
 export { mk };
 export const h = mk.h;
@@ -42,6 +42,9 @@ function rankFor(p) {
 }
 /** SVG-строка портрета человека из ответа вида: исторические — по составу bi-867, порождённые — по id. */
 export function portraitSvg(p, { px = 128, emotion = 'calm', frame = true, facing } = {}) {
+  // живописный портрет — та же картина, что в листах игры (art.js); рисованное лицо — когда картины нет
+  const pic = facePaint({ ...p, key: p.key || p.portrait });
+  if (pic) return gamePortrait({ ...p, key: p.key || p.portrait }, px, emotion, { frame, facing });
   const key = [p.portrait || p.key || p.id, p.age, rankFor(p), emotion, p.alive === false ? 'd' : 'a', frame ? 'f' : 'n', facing || '', px].join('|');
   if (svgCache.has(key)) return svgCache.get(key);
   const o = { px, emotion, rank: rankFor(p), age: p.age, dead: p.alive === false, frame, facing, title: p.name };

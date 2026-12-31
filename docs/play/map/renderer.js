@@ -181,6 +181,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     if (LAST.owners !== S.owners) { LAST.owners = S.owners; st.owners = S.owners; st.colors = { ...REALM_COLORS }; }
     if (LAST.fog !== S.fog) { LAST.fog = S.fog; st.fog = S.fog; }
     if (LAST.sites !== S.sitesRev) { LAST.sites = S.sitesRev; st.sites = [...S.siteOverride]; }
+    if (LAST.crowd !== S.crowd) { LAST.crowd = S.crowd; st.crowd = S.crowd; }
     // места, что «вписываются пером» прямо сейчас, воркер пока не рисует
     st.ink = [...S.ink.keys()];
     return st;
@@ -342,8 +343,19 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const c = countyById.get(cid); return c ? c.realm : null;
   }
 
+  // Прямоугольники, которые закроют стяги, их таблички и печати битв (слой игры поверх карты) — в точках холста
+  function crowdRects(V) {
+    const d = V.dpr, small = V.ppk < 0.6;
+    return (S.crowd || []).flatMap(({ u, v, n, seal }) => {
+      const x = V.x(u), y = V.y(v), k = Math.min(n, 4), w = (small ? k * 15 + 6 : (k - 1) * 32 + 58) * d;
+      const r = n ? [[x - w, y - (small ? 30 : 78) * d, x + w, y + (small ? 6 : k > 1 ? 66 : 28) * d]] : [];
+      if (seal && !small) r.push([x - 62 * d, y - (n ? 176 : 74) * d, x + 62 * d, y - (n ? 70 : -30) * d]);
+      return r;
+    });
+  }
+
   function* drawInk(g, V) {
-    const occupied = [];
+    const occupied = crowdRects(V), crowd = occupied.slice();
     // всё картографическое — строго внутри листа. Между кусками состояние холста сбрасываем: клип ставит каждый кусок сам
     const inside = (f) => { g.save(); g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * V.k, pack.H * V.k); g.clip(); f(); g.restore(); };
     for (const c of pack.counties) { if (c.bb === undefined) c.bb = bbOf(c.polys); if (!inView(V, c.bb, 4)) continue; inside(() => drawRealmWash(g, V, c)); yield; }
@@ -354,7 +366,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const vis = visibleSites(V), items = glyphItems(V, vis); yield;
     for (let i = 0; i < items.length; i += 350) { inside(() => drawGlyphs(g, V, items, i, Math.min(items.length, i + 350))); yield; }
     yield* drawFog(g, V, inside);
-    if (S.labelsOn) { inside(() => drawLabels(g, V, occupied, true)); yield; inside(() => drawSiteLabels(g, V, vis, occupied)); yield; inside(() => drawLabels(g, V, occupied, false)); yield; }
+    if (S.labelsOn) { inside(() => drawLabels(g, V, occupied, true, crowd)); yield; inside(() => drawSiteLabels(g, V, vis, occupied, crowd)); yield; inside(() => drawLabels(g, V, occupied, false)); yield; }
     inside(() => drawSelection(g, V)); yield;
     if (S.showFrame) drawOrnaments(g, V);
   }
@@ -373,14 +385,14 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     g.beginPath(); for (const rings of c.polys) for (const ring of rings) trace(g, ring, V, true);
     g.clip('evenodd');
     // держава читается по кайме; середину краска только подсвечивает — иначе цвет земли и сезона умирает
-    g.fillStyle = col; g.globalAlpha = winter ? 0.13 : 0.11; g.fillRect(x0, y0, w, h);
-    if (winter) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.09; g.fillRect(x0, y0, w, h); g.globalCompositeOperation = 'source-over'; }
+    // снег белый и берёт любую краску, поэтому зимой середины почти не касаемся: держава — только в кайме у границы
+    g.fillStyle = col; g.globalAlpha = winter ? 0.025 : 0.11; g.fillRect(x0, y0, w, h);
     g.strokeStyle = col; g.lineJoin = 'round'; g.lineCap = 'round';
     for (const e of pack.edges) {
       if (e.a !== c.id && e.b !== c.id) continue;
       if (ownerOf(e.a === c.id ? e.b : e.a) === realm || !inView(V, e.bb, 20)) continue;
       const p = new Path2D(); trace(p, e.pts, V, false);
-      for (const [wf, a] of [[3.6, 0.13], [2.1, 0.2], [1, 0.46]]) { g.globalAlpha = a; g.lineWidth = band * wf; g.stroke(p); }
+      for (const [wf, a] of winter ? [[2.1, 0.12], [1, 0.5]] : [[3.6, 0.13], [2.1, 0.2], [1, 0.46]]) { g.globalAlpha = a; g.lineWidth = band * wf; g.stroke(p); }
     }
     g.restore();
   }
@@ -766,9 +778,9 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   }
 
   // Текст по кривой: буквы стоят на касательной, строка всегда читается слева направо.
-  function textOnPath(g, text, P, V, sp, occ, halo, claim = occ) {
+  function textOnPath(g, text, P, V, sp, occ, halo, claim = occ, dy = 0) {
     let pts = [];
-    for (let i = 0; i < P.length; i += 2) pts.push([V.x(P[i]), V.y(P[i + 1])]);
+    for (let i = 0; i < P.length; i += 2) pts.push([V.x(P[i]), V.y(P[i + 1]) + dy]);
     if (pts[0][0] > pts[pts.length - 1][0]) pts = pts.reverse();
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -823,7 +835,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     }
   }
 
-  function drawLabels(g, V, occ, realms) {
+  function drawLabels(g, V, occ, realms, crowd = []) {
     const z = V.z;
     const list = pack.labels.filter((l) => (l.kind === 'realm') === realms && z >= l.lod[0] && z <= l.lod[1]).sort((a, b) => b.prio - a.prio);
     g.save(); g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
@@ -836,12 +848,20 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       const sp = st.sp * fs;
       if (l.path && l.path.length >= 4) {
         // державы — крупной рубрикой поверх всего, как на раскрашенных картах: коллизии не проверяются
+        // …кроме знамён: имя уходит выше или ниже толпы войск, а негде — остаётся на месте бледнее
+        if (l.kind === 'realm' && crowd.length && [0, -46, 46].some((dy) => textOnPath(g, l.text, l.path, V, sp, occ, !!st.halo, occ, dy * V.dpr))) continue;
+        g.globalAlpha = l.kind === 'realm' && crowd.length ? 0.5 : 1;
         const ok = textOnPath(g, l.text, l.path, V, sp, l.kind === 'realm' ? null : occ, !!st.halo, occ);
         if (!ok && l.kind === 'realm') {
           // длинное имя (Восточная Англия) на короткой дуге — плотнее и мельче, как писец ужимает строку
           g.font = st.font.replace(/(\d+)px/, (m, n) => `${Math.max(12 * V.dpr, Math.round(n * 0.72))}px`);
-          textOnPath(g, l.text, l.path, V, sp * 0.35, null, !!st.halo, occ);
+          g.globalAlpha = 1;
+          if (!crowd.length || ![0, -40, 40].some((dy) => textOnPath(g, l.text, l.path, V, sp * 0.35, occ, !!st.halo, occ, dy * V.dpr))) {
+            g.globalAlpha = crowd.length ? 0.5 : 1;
+            textOnPath(g, l.text, l.path, V, sp * 0.35, null, !!st.halo, occ);
+          }
         }
+        g.globalAlpha = 1;
       } else if (l.at) {
         const x = V.x(l.at[0]), y = V.y(l.at[1]);
         if (x < -200 || y < -50 || x > V.W + 200 || y > V.H + 50) continue;
@@ -855,7 +875,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     g.restore();
   }
 
-  function drawSiteLabels(g, V, vis, occ) {
+  function drawSiteLabels(g, V, vis, occ, crowd = []) {
     const zs = clamp(0.94 + 0.045 * V.ppk, 1, 1.45) * V.dpr;
     g.save(); g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
     // занятые виньетками области — чтобы чужие подписи на них не лезли
@@ -879,9 +899,17 @@ export function createMapRenderer(canvas, pack, opts = {}) {
         [o.rect[0] - w / 2 - 2, o.y - size * 0.1],
         [o.x, o.rect[1] + o.rect[3] * 0.2],
       ];
-      for (const [x, y] of cands) {
+      // место под знамёнами: имя встаёт у края толпы — ниже табличек или сбоку, с чертой к месту
+      const c = crowd.find((q) => o.x > q[0] && o.x < q[2] && o.y > q[1] - 6 * V.dpr && o.y < q[3] + 6 * V.dpr), far = cands.length;
+      if (c && s.rank <= 2) cands.push([o.x, c[3] + size], [o.x - w * 0.6, c[3] + size], [o.x + w * 0.6, c[3] + size], [c[2] + w / 2 + 5 * V.dpr, o.y], [c[0] - w / 2 - 5 * V.dpr, o.y], [c[2] + w / 2 + 5 * V.dpr, o.y + size * 1.6], [c[0] - w / 2 - 5 * V.dpr, o.y + size * 1.6], [o.x, c[3] + size * 2.3]);
+      for (const [n, [x, y]] of cands.entries()) {
         const r = [x - w / 2 - 1, y - size * 0.8, x + w / 2 + 1, y + size * 0.25];
         if (overlaps(occ, r)) continue;
+        const sx = clamp(o.x, r[0], r[2]), sy = clamp(o.y, r[1], r[3]);
+        if (n >= far && Math.hypot(sx - o.x, sy - o.y) > 72 * V.dpr) continue; // дальше имя уже спорит с соседями
+        if (n > far) { // черта от имени к его месту
+          g.save(); g.beginPath(); g.moveTo(sx, sy); g.lineTo(o.x, o.y); g.strokeStyle = 'rgba(24,12,6,0.6)'; g.lineWidth = 2.4 * V.dpr; g.stroke(); g.strokeStyle = LABEL_LIGHT; g.lineWidth = 1 * V.dpr; g.stroke(); g.restore();
+        }
         drawSpaced(g, text, x, y, sp, true);
         occ.push(r);
         // форма эпохи вторым рядом курсивом на крупном плане
@@ -1411,6 +1439,8 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     },
     setFog(fog) { S.fog = fog; caches.dirty = true; kick(); },
     setRealmOwners(owners) { S.owners = owners; caches.dirty = true; kick(); },
+    // где стоят войска и печати битв: подписи карты обходят эти места или уходят на второй план
+    setCrowd(list) { S.crowd = list && list.length ? list : null; caches.dirty = true; kick(); },
     setSelected(cid) { S.selected = cid; caches.dirty = true; kick(); },
     setSiteState(id, st, { inkIn: animateIn = false } = {}) {
       S.siteOverride.set(id, { ...(S.siteOverride.get(id) || {}), ...st }); S.sitesRev = (S.sitesRev || 0) + 1;
@@ -1458,6 +1488,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       if (st.colors) Object.assign(REALM_COLORS, st.colors);
       if ('owners' in st) S.owners = st.owners;
       if ('fog' in st) S.fog = st.fog;
+      if ('crowd' in st) S.crowd = st.crowd;
       if (st.sites) S.siteOverride = new Map(st.sites);
       S.ink = new Map(st.ink.map((id) => [id, 0]));
       const V = makeView(st.W, st.H), B = caches.back = sheet(caches.back, V);

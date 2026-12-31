@@ -13,7 +13,7 @@ const sealLabel = (b, mine) => {
   const t = String(b.title || '').split(':')[0].replace(/\s*\([^)]*\)/g, '').trim();
   return t || (mine ? 'Битва' : 'Чужая битва');
 };
-import { portrait } from './art.js';
+import { portrait, faceForCanvas, paintReady } from './art.js';
 
 // Пока игрок на заставке, карта первого месяца (январь) пишется в воркере: к началу партии она готова.
 if (typeof window !== 'undefined') setTimeout(() => { warmMap('winter'); }, 250);
@@ -81,6 +81,7 @@ export class MapView {
     this.armyHits = []; // зоны касания стягов в экранных пикселях: {id, x, y, w, h, fx, fy, rel}
     this.sealHits = []; this.pinHits = []; this.chipHits = [];
     this.imgs = new Map();
+    paintReady.then(() => { this.imgs.clear(); this.dirty = true; }); // список картин пришёл позже первых стягов — лица берём заново
     this.reach = null;     // режим похода: { army, days: Map county → дни }
     this.dragging = null;  // перетаскивание стяга: { army, x, y, county }
     this.highlight = null; // подсветка войска (кнопка «Враг»): { id, until }
@@ -237,7 +238,20 @@ export class MapView {
       p.tu = tgt[0]; p.tv = tgt[1]; p.a = a;
     }
     for (const k of [...this.armyPos.keys()]) if (!seen.has(k)) this.armyPos.delete(k);
+    this.syncCrowd();
     this.dirty = true;
+  }
+
+  // Подписи карты пишутся в кэше под стягами: говорим рендереру, где стоят войска и битвы, — имена городов и держав их
+  // обходят. Идущие войска не считаем: кэш карты не переписывается каждый день пути.
+  syncCrowd() {
+    if (!this.map.setCrowd) return;
+    const at = new Map(), put = (id, uv, k) => { if (!uv) return; const o = at.get(id) || { u: uv[0], v: uv[1], n: 0, seal: false }; if (k) o.seal = true; else o.n++; at.set(id, o); };
+    for (const p of this.armyPos.values()) { const a = p.a; if (a && !(a.next && (a.t || 0) > 0.03) && armyVisible(a, this.rel)) put(a.loc, this.anchor(a.loc)); }
+    for (const b of ((this.st.war || {}).battles) || []) if (b.mine || b.war === 'mine' || fogOf(this.rel, b.county) !== 'unknown') put(b.county, this.anchor(b.county), true);
+    const list = [...at.values()], sig = JSON.stringify(list);
+    if (sig === this.crowdSig) return;
+    this.crowdSig = sig; this.map.setCrowd(list);
   }
 
   armyTarget(a) {
@@ -349,9 +363,10 @@ export class MapView {
     let im = this.imgs.get(key);
     if (im) return im;
     im = new Image();
+    im.onload = () => { this.dirty = true; };
+    if (faceForCanvas({ key: lead.portrait || lead.id }, (src) => { im.src = src; })) { this.imgs.set(key, im); return im; }
     try {
       const svg = portrait({ id: lead.portrait || lead.id, key: lead.portrait || undefined, name: lead.name, age: 34, ruler: !!lead.ruler }, 56, 'calm', { frame: false });
-      im.onload = () => { this.dirty = true; };
       im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     } catch (e) { /* портрет — украшение */ }
     this.imgs.set(key, im);

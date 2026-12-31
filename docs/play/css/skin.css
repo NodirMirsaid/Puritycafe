@@ -743,3 +743,110 @@ body:not(.has-rp) #hud .hud__stats { grid-column: auto; grid-row: auto; }
 #game .goal .goal__go { background: var(--sk-gold-grad); color: #2A1705; border: 0; text-shadow: 0 1px 0 rgba(255, 246, 205, .6); box-shadow: var(--sk-bevel), 0 0 0 1px #5E3D0A, 0 2px 0 1px #3C2504; }
 #game .goal .goal__go--claim { box-shadow: var(--sk-bevel), 0 0 0 1px #5E3D0A, 0 2px 0 1px #3C2504, 0 0 16px 2px rgba(255, 220, 130, .7); }
 .goal[data-mode="claim"] .goal__lbl { display: none; }
+
+/* ── 12. Доводка: живописные лица, постройки, крупные числа, строки-вести, узкий телефон ───────────────────── */
+/* Живописный портрет. Картина заполняет ту раму, что уже есть у места (арка, круг); где рамы нет — своя золочёная арка.
+   Смерть — чёрная лента и крест, недуг — склянка и пунктир по краю, чувство — печатка: не одним цветом. */
+.pface { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; line-height: 0; background: #17344E; }
+#game .pface > .pface__img, #rp-root .pface > .pface__img, .pface > .pface__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pface--s > .pface__img { transform: scale(1.32); }
+.pface::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 233, 166, .4), inset 0 -10px 14px -8px rgba(10, 14, 20, .55); }
+.pface.is-mourn > .pface__img { filter: saturate(.45) brightness(.88); }
+.pface.is-mourn::after { box-shadow: inset 0 0 0 2px #14110E, inset 0 0 0 3px rgba(240, 230, 205, .5); }
+.pface.is-ill::after { box-shadow: none; border: 2px dashed #F2E3B8; }
+.pface__band { position: absolute; z-index: 1; right: -30%; top: 9%; width: 90%; height: 11%; min-height: 6px; transform: rotate(38deg); background: #14110E; box-shadow: 0 0 0 1px rgba(240, 230, 205, .55); }
+.pface__mark { position: absolute; z-index: 2; left: 50%; bottom: 3%; width: clamp(15px, calc(var(--px) * .27), 32px); height: clamp(15px, calc(var(--px) * .27), 32px); margin-left: calc(clamp(15px, var(--px) * .27, 32px) / -2);
+  display: grid; place-items: center; border-radius: 50%; background: #F5E8C8; color: #3A2205; box-shadow: 0 0 0 1.5px #B9801F, 0 0 0 2.5px #2A1705; }
+#game .pface__mark svg, #rp-root .pface__mark svg, .pface .pface__mark svg { width: 78%; height: 78%; margin: 0; display: block; }
+.pface__mark--good { color: #1F6B3C; } .pface__mark--cold { color: #1F5C9A; } .pface__mark--bad { color: #A81F24; } .pface__mark--warn { color: #7A4D10; } .pface__mark--dark { background: #1B1713; color: #F0E6CD; }
+/* отдельное лицо без рамы вокруг (Весть, лист человека, заставка рода) */
+.rp-portrait:not(.rp-portrait--round) > .pface { aspect-ratio: 4 / 5; height: auto; margin: 0; border-radius: 50% 50% 6px 6px / 40% 40% 5px 5px; box-shadow: inset 0 0 0 1px #2A1705; border: 0; outline: 0; }
+.rp-portrait:not(.rp-portrait--round) { padding: 4px; border-radius: 50% 50% 8px 8px / 40% 40% 7px 7px; }
+.rp-portrait:not(.rp-portrait--round):has(> .pface) { background: linear-gradient(160deg, #FFF0B8, #E0AE46 38%, #8A5A14 70%, #F0C254); box-shadow: 0 0 0 1px #2A1705; }
+.rp-portrait:not(.rp-portrait--round):not(:has(> .pface)) { padding: 0; }
+.rp-portrait--round > .pface { width: 100%; height: 100%; margin: 0; border-radius: 50%; }
+.rp-portrait.is-dead:has(> .pface) { filter: none; }
+.person .pmed .pface, #sheet .sheet__face .pface { height: 100%; }
+/* стол и карточки войны задают размер только рисунку: картине — тот же */
+.lcard__face > .pface, .rt__face > .pface, .rt__face2 > .pface, .armycard__face > .pface, .fate__f > .pface, .ncard__face > .pface { border-radius: 50%; }
+.lcard__face > .pface { width: 64px; height: 64px; } .ncard__face > .pface { width: 48px; height: 48px; }
+.rt__nf > .pface { width: 22px; height: 22px; border-radius: 50%; }
+
+/* Картина или значок постройки */
+.bart { flex: none; position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 9px; overflow: hidden; color: #FFE9A6;
+  background: radial-gradient(circle at 50% 24%, #3F7FA6, #143A52 72%); box-shadow: 0 0 0 1px #2A1705, 0 0 0 2px #D9A63E, 0 0 0 3px #2A1705, 0 3px 8px rgba(2, 8, 14, .45); }
+.bart svg { width: 68%; height: 68%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 rgba(2, 8, 14, .6)); }
+#sheet .bart img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bart.is-bad { box-shadow: 0 0 0 1px #2A1705, 0 0 0 2.5px #F0584A, 0 0 0 3.5px #2A1705; }
+
+/* Поселение: картина рода места, имя, налог крупно; под ним места построек */
+#sheet .hold__head { display: flex; align-items: center; justify-content: flex-start; gap: 13px; padding-left: 3px; }
+#sheet .bart--place { width: 62px; height: 62px; }
+.hold__t { flex: 1 1 auto; min-width: 0; } .hold__t b { display: block; } #sheet .hold__t small { display: block; text-align: left; }
+.hold__n { flex: none; max-width: 96px; text-align: right; } #sheet .hold__n b { display: block; font: 700 23px/26px var(--font-display); color: var(--sk-gold-hi); font-variant-numeric: tabular-nums; } #sheet .hold__n small { display: block; }
+#sheet .slots { gap: 8px; margin-top: 14px; }
+#sheet .slot { min-height: 96px; padding: 7px 3px 6px; gap: 4px; justify-content: flex-start; min-width: 0; }
+#sheet .slot .bart { width: 40px; height: 40px; margin-top: 2px; }
+#sheet .slot b { font: 600 12px/14px var(--font-ui); overflow-wrap: anywhere; hyphens: auto; } #sheet .slot .slot__n { font: 700 13px/16px var(--font-ui); color: var(--sk-gold-hi); font-variant-numeric: tabular-nums; }
+#sheet .slot--built { border-color: rgba(240, 194, 84, .75); cursor: default; }
+#sheet .slot--empty { justify-content: center; border-width: 1px; background: rgba(6, 17, 26, .16); border-color: rgba(240, 194, 84, .5); }
+#sheet .slot--empty i { font: 700 24px/24px var(--font-display); font-style: normal; } #sheet .slot--empty small { color: var(--sk-gold-hi); }
+#sheet .slot--quiet { border-color: rgba(197, 214, 224, .24); background: none; color: var(--sk-muted); } #sheet .slot--quiet i { font-size: 17px; line-height: 20px; } #sheet .slot--quiet small { color: var(--sk-muted); }
+#sheet .slot--void { justify-content: center; background: none; border: 1px solid rgba(197, 214, 224, .16); box-shadow: none; cursor: default; } #sheet .slot--void small { color: var(--sk-muted); }
+/* места пустуют все — ряд низкий: незачем занимать экран пустотой */
+#sheet .slots:not(:has(.slot--built, .slot--build)) .slot { min-height: 60px; }
+
+/* Что построить: картина, имя, главная польза крупно */
+.opt--art { gap: 12px; padding-left: 3px !important; } .opt--art > div { flex: 1 1 auto; min-width: 0; }
+.opt__gain { display: block; margin: 1px 0; font: 600 16px/21px var(--font-display); color: var(--sk-gold-hi); } .opt__cost { font-weight: 600; color: var(--sk-text); }
+.opt--art.is-off .bart { filter: grayscale(.55) brightness(.85); }
+
+/* Главное число листа и спутники */
+.mhero { display: flex; align-items: center; gap: 14px; padding: 4px 0 12px; }
+.mhero__coin { flex: none; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 38% 28%, #FFF3C2, #E9B84C 45%, #9A6718 88%); box-shadow: inset 0 0 0 3px rgba(122, 76, 12, .4), 0 0 0 1px #2A1705, 0 4px 10px rgba(2, 8, 14, .5); }
+.mhero__coin .mk-i { width: 34px; height: 34px; color: #5E3D0A; }
+.mhero__t { margin: 0; min-width: 0; font: var(--sk-t3); color: var(--sk-muted); }
+#sheet .mhero__t > small { display: block; font: 600 13px/16px var(--font-ui); letter-spacing: .04em; } .mhero__t > b { display: block; font: 700 38px/42px var(--font-display); color: var(--sk-gold-hi); text-shadow: 0 1px 0 #2A1804; font-variant-numeric: tabular-nums; } .mhero__t > b i { font: 600 18px/22px var(--font-display); }
+.mhero__t span b { font: 600 16px/20px var(--font-ui); } .mhero__t .good { color: var(--sk-good); } .mhero__t .bad { color: var(--sk-bad); }
+.mstats { display: flex; margin: 0 0 14px; padding: 10px 0; border-block: 1px solid var(--sk-rule); }
+.mstats > div { flex: 1 1 0; min-width: 0; padding: 0 10px; border-left: 1px solid var(--sk-rule); } .mstats > div:first-child { padding-left: 0; border-left: 0; }
+.mstats dt { font: var(--sk-t4); color: var(--sk-muted); } .mstats dd { margin: 0; font: 700 21px/26px var(--font-display); color: var(--sk-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#sheet .kv--plain dd:first-of-type { font: 600 17px/24px var(--font-display); color: var(--sk-text); text-shadow: none; }
+/* Строка-ссылка с картиной и числом */
+.mlink { border-bottom: 1px solid var(--sk-rule); }
+.mlink--big, .mlink--art { gap: 13px; padding: 9px 2px 9px 4px; }
+.mlink--art .bart { width: 44px; height: 44px; }
+.mlink--big b small { display: block; font: var(--sk-t4); color: var(--sk-muted); }
+.mlink--big span em { display: block; font: 700 20px/24px var(--font-display); font-style: normal; color: var(--sk-gold-hi); } .mlink--big span:not(.bart) { flex: none; } #sheet .mlink--big span small { color: var(--sk-muted); }
+.mlink .bart { flex: none; }
+.mrow__num { flex: none; align-self: center; text-align: right; } .mrow__num b { display: block; font: 700 20px/24px var(--font-display); color: var(--sk-gold-hi); font-variant-numeric: tabular-nums; } #sheet .mrow__num small { display: block; white-space: nowrap; color: var(--sk-muted); }
+.mrow__lead .bart { width: 48px; height: 48px; } .mrow__lead:has(.bart) { position: relative; padding: 3px; } .mrow__lead .bart + .mstar { position: absolute; right: -5px; top: -5px; width: 20px; height: 20px; font: 700 14px/20px var(--font-ui); text-align: center; border-radius: 50%; background: #2A1705; color: var(--sk-gold-hi); box-shadow: 0 0 0 1px #D9A63E; }
+.mhold .bart { width: 44px; height: 44px; margin-left: 3px; }
+/* «Когда останавливать время»: золотом — только то, что останавливает; «сообщить» — стекло с золотым краем, «молча» — пустая */
+#sheet .tbl .seg__b { min-width: 104px; padding: 7px 10px; gap: 2px; border-radius: 10px; line-height: 17px; }
+#sheet .tbl .seg__b.seg__b--toast { background: rgba(255, 233, 166, .07); color: var(--sk-gold-hi); box-shadow: inset 0 0 0 1.5px var(--sk-line-2); } #sheet .tbl .seg__b.seg__b--toast small { color: var(--sk-muted); }
+#sheet .tbl .seg__b small { font: 500 12px/14px var(--font-ui); }
+
+/* Вести-строки: под верхней полосой, если до листа есть место, иначе — у нижнего края. Числа казны и заголовки открыты всегда. */
+body.has-overlay #toasts { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); flex-direction: column-reverse; }
+body.has-overlay.toasts-top.toasts-top #toasts { top: var(--toast-top, 120px); bottom: auto; flex-direction: column; }
+body.has-overlay.toasts-top #toasts > :nth-child(n+2) { display: none; }
+/* поверх Вести — одна тонкая строка внизу; касание её снимает */
+body:has(#rp-root.is-open).has-overlay #toasts.toasts { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); left: 22px; right: 22px; align-items: center; pointer-events: none; }
+body:has(#rp-root.is-open) #toasts > :nth-child(n+2) { display: none; }
+body:has(#rp-root.is-open) #toasts .toast { min-height: 34px; padding: 6px 14px 6px 16px; }
+/* метка тестировщика: тонкий язычок в поле у самого края — на текст листа не заходит; касание прежней ширины */
+#fb-btn, .fb-btn { width: 11px; height: 26px; border-radius: 0 5px 5px 0; font-size: 12px; letter-spacing: -.02em; opacity: .3; box-shadow: none; }
+.fb-btn::after { inset: -9px -19px -9px 0; }
+body.has-overlay .fb-btn:not(.is-on) { opacity: .16; }
+.fb-btn.is-on, .fb-btn.has-news { opacity: .8; }
+
+/* 360 px: пояс и часы в один ряд. Слова сжаты по ширине на 8 %, рост 12 px прежний; середины кнопок не ближе 44 px */
+@media (max-width: 380px) {
+  .dock .dock__row { flex-wrap: nowrap; gap: 0; padding-inline: 1px; }
+  .dock .belt { flex: 1 1 auto; order: 0; padding: 0; justify-content: flex-start; } .dock .clock { order: 0; border-radius: 22px 12px 12px 22px; }
+  .dock .belt .mk-belt__btn { flex: 1 0 auto; min-width: 0; width: 45px; padding: 0; }
+  .dock .belt .mk-belt__btn:nth-child(1) { width: 48px; } .dock .belt .mk-belt__btn:nth-child(2) { width: 47.5px; } .dock .belt .mk-belt__btn:nth-child(3) { width: 40.5px; } .dock .belt .mk-belt__btn:nth-child(4) { width: 49px; } .dock .belt .mk-belt__btn:nth-child(5) { width: 40.5px; }
+  .dock .belt .mk-belt__btn > span:not(.mk-badge) { display: inline-block; transform: scaleX(.92); white-space: nowrap; }
+  .dock .clock #btn-play { width: 44px; min-width: 44px; height: 44px; }
+}

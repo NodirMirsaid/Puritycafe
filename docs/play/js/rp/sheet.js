@@ -85,7 +85,7 @@ async function characterPage(rp, c, close) {
       opinionBadge(c.opinionOfPlayer.total, { zone: c.opinionOfPlayer.zone, big: true, onTap: (el) => openOpinion(api, p.id, rp.playerId(), el) })) : null);
 
   const hero = h('div', { class: 'rp-hero' },
-    h('div', { class: 'rp-hero__pic' }, portrait(p, { size: 'l' }), c.integrity ? stone(c.integrity, { size: 30 }) : null),
+    h('div', { class: 'rp-hero__pic' }, portrait({ ...p, ill: !!c.ailment }, { size: 'l' }), c.integrity ? stone(c.integrity, { size: 30 }) : null),
     facts);
 
   const traits = section(self ? 'Ваш нрав' : 'Нрав', h('div', { class: 'rp-traits' }, (c.traits || []).map(traitRow)),

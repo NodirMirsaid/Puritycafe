@@ -186,7 +186,7 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
   await ev(() => { if (MK.winOpen && !__q('#window').hidden) { const b = __q('#window [data-act=win-close]'); if (b) b.click(); } });
   await page.waitForTimeout(1200);
   await shot('hud-portrait-circle');
-  check('hud_portrait', await ev(() => !__q('#hud-me').hidden && !!__q('#hud-me svg')));
+  check('hud_portrait', await ev(() => !__q('#hud-me').hidden && !!__q('#hud-me svg, #hud-me img')));
   check('hud_circle', await ev(() => document.querySelectorAll('#hud-circle .rp-circle__p').length > 0));
 
   // ── Три года на скорости 4: Вести через окно разговора ─────────────────

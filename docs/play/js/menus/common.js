@@ -68,14 +68,19 @@ document.addEventListener('toggle', (e) => { const f = e.target.dataset && e.tar
 /**
  * Карточка-строка .mrow: касание по всей площади открывает лист сущности.
  * title — текст; lines — готовый HTML по строке; lead — портрет или значок слева; foot — кнопки и полосы под строкой;
- * act и data — действие по касанию; id — для подсветки (data-id); tone — '' | 'bad' | 'warn' | 'good'.
+ * num и unit — главное число строки, крупно справа (текст); act и data — действие по касанию; id — для подсветки (data-id); tone — '' | 'bad' | 'warn' | 'good'.
  */
-export function mrow({ title, tag = '', lines = [], lead = '', foot = '', act = '', data = {}, id = '', tone = '', cls = '' }) {
-  const body = `${lead ? `<span class="mrow__lead">${lead}</span>` : ''}<span class="mrow__body"><b class="mrow__t">${esc(title)}${tag ? ` <small>${esc(tag)}</small>` : ''}</b>${lines.filter(Boolean).map((l) => `<span class="mrow__l">${l}</span>`).join('')}</span>${act ? '<i class="mrow__go" aria-hidden="true">›</i>' : ''}`;
+export function mrow({ title, tag = '', num: big = '', unit = '', lines = [], lead = '', foot = '', act = '', data = {}, id = '', tone = '', cls = '' }) {
+  const body = `${lead ? `<span class="mrow__lead">${lead}</span>` : ''}<span class="mrow__body"><b class="mrow__t">${esc(title)}${tag ? ` <small>${esc(tag)}</small>` : ''}</b>${lines.filter(Boolean).map((l) => `<span class="mrow__l">${l}</span>`).join('')}</span>${big ? `<span class="mrow__num"><b>${esc(big)}</b>${unit ? `<small>${esc(unit)}</small>` : ''}</span>` : ''}${act ? '<i class="mrow__go" aria-hidden="true">›</i>' : ''}`;
   return `<div class="mrow${tone ? ' mrow--' + tone : ''}${cls ? ' ' + cls : ''}"${id ? ` data-id="${esc(id)}"` : ''}>${act ? `<button type="button" class="mrow__tap"${attrs(act, data)}>${body}</button>` : `<div class="mrow__tap">${body}</div>`}${foot ? `<div class="mrow__foot">${foot}</div>` : ''}</div>`;
 }
 /** Строка-ссылка во всю ширину: слева — что, справа — где лежит или сколько. */
-export const linkRow = (label, right, act, data) => `<button type="button" class="mlink"${attrs(act, data)}><b>${esc(label)}</b><span>${esc(right || '')}</span><i aria-hidden="true">›</i></button>`;
+export const linkRow = (label, right, act, data, art = '') => `<button type="button" class="mlink${art ? ' mlink--art' : ''}"${attrs(act, data)}>${art}<b>${esc(label)}</b><span>${esc(right || '')}</span><i aria-hidden="true">›</i></button>`;
+/** Строка-ссылка с картиной: слева картина и имя с пояснением, справа — главное число крупно. num и unit — текст. */
+export const artRow = ({ label, sub = '', num = '', unit = '', art = '', act, data }) => `<button type="button" class="mlink mlink--big"${attrs(act, data)}>${art}<b>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</b><span>${num ? `<em>${esc(num)}</em>` : ''}${unit ? `<small>${esc(unit)}</small>` : ''}</span><i aria-hidden="true">›</i></button>`;
+/** Главное число раздела крупно и до трёх спутников: hero({ art, label, num, unit, note }, [[слово, готовый HTML], …]). num — текст, note — HTML. */
+export const hero = (m, side = []) => `<div class="mhero">${m.art || ''}<p class="mhero__t"><small>${esc(m.label)}</small> <b>${esc(m.num)}${m.unit ? ` <i>${esc(m.unit)}</i>` : ''}</b>${m.note ? ` <span>${m.note}</span>` : ''}</p></div>` + stats(side);
+export const stats = (list) => (list.length ? `<dl class="mstats">${list.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : '');
 /** Полоса доли 0–100 с подписью: цвет не единственный знак. */
 export const bar = (p, label = '') => { const v = Math.max(0, Math.min(100, Math.round(Number(p) || 0))); return `<span class="mbar" role="img" aria-label="${esc(label || v + ' %')}"><i style="width:${v}%"></i></span>`; };
 
@@ -94,7 +99,7 @@ export function fillFaces(root) {
   if (watchers.has(root)) watchers.get(root).disconnect();
   const w = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { w.unobserve(e.target); fillFace(e.target); } }, { rootMargin: '120px' });
   watchers.set(root, w);
-  root.querySelectorAll('.cface[data-face]').forEach((el) => { if (!el.querySelector('svg')) w.observe(el); });
+  root.querySelectorAll('.cface[data-face]').forEach((el) => { if (!el.querySelector('svg, img')) w.observe(el); });
 }
 async function fillFace(el) {
   const id = el.dataset.face, key = faceKey(id);
