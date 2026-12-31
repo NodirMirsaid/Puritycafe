@@ -718,6 +718,231 @@
    "use": "глава «Бурги и корабли», пристань",
    "focus": "50% 50%",
    "aliasOf": "pl-burh"
+  },
+  {
+   "key": "p-ch-aethelred-i",
+   "file": "p-ch-aethelred-i.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельред, король Уэссекса",
+   "use": "портрет: ch.aethelred_i",
+   "focus": "50% 32%",
+   "person": "ch.aethelred_i"
+  },
+  {
+   "key": "p-ch-aethelred_i",
+   "file": "p-ch-aethelred-i.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельред, король Уэссекса",
+   "use": "портрет: ch.aethelred_i",
+   "focus": "50% 32%",
+   "person": "ch.aethelred_i",
+   "aliasOf": "p-ch-aethelred-i"
+  },
+  {
+   "key": "p-ch-alfred",
+   "file": "p-ch-alfred.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Альфред, брат короля",
+   "use": "портрет: ch.alfred",
+   "focus": "50% 32%",
+   "person": "ch.alfred"
+  },
+  {
+   "key": "p-ch-aethelswith",
+   "file": "p-ch-aethelswith.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельсвит, королева Мерсии",
+   "use": "портрет: ch.aethelswith",
+   "focus": "50% 32%",
+   "person": "ch.aethelswith"
+  },
+  {
+   "key": "p-ch-burgred",
+   "file": "p-ch-burgred.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Бургред, король Мерсии",
+   "use": "портрет: ch.burgred",
+   "focus": "50% 32%",
+   "person": "ch.burgred"
+  },
+  {
+   "key": "p-ch-imar",
+   "file": "p-ch-imar.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Ивар, вождь Великого войска",
+   "use": "портрет: ch.imar",
+   "focus": "50% 30%",
+   "person": "ch.imar"
+  },
+  {
+   "key": "p-ch-halfdan",
+   "file": "p-ch-halfdan.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Хальфдан, вождь Великого войска",
+   "use": "портрет: ch.halfdan",
+   "focus": "50% 30%",
+   "person": "ch.halfdan"
+  },
+  {
+   "key": "p-ch-ubba",
+   "file": "p-ch-ubba.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Убба, вождь Великого войска",
+   "use": "портрет: ch.ubba",
+   "focus": "50% 30%",
+   "person": "ch.ubba"
+  },
+  {
+   "key": "p-ch-aelle",
+   "file": "p-ch-aelle.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Элла, король Нортумбрии",
+   "use": "портрет: ch.aelle",
+   "focus": "50% 32%",
+   "person": "ch.aelle"
+  },
+  {
+   "key": "p-ch-edmund-ea",
+   "file": "p-ch-edmund-ea.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эдмунд, король восточных англов",
+   "use": "портрет: ch.edmund_ea",
+   "focus": "50% 32%",
+   "person": "ch.edmund_ea"
+  },
+  {
+   "key": "p-ch-edmund_ea",
+   "file": "p-ch-edmund-ea.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эдмунд, король восточных англов",
+   "use": "портрет: ch.edmund_ea",
+   "focus": "50% 32%",
+   "person": "ch.edmund_ea",
+   "aliasOf": "p-ch-edmund-ea"
+  },
+  {
+   "key": "p-ch-rhodri-mawr",
+   "file": "p-ch-rhodri-mawr.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Родри Великий, король Гвинеда",
+   "use": "портрет: ch.rhodri_mawr",
+   "focus": "50% 32%",
+   "person": "ch.rhodri_mawr"
+  },
+  {
+   "key": "p-ch-rhodri_mawr",
+   "file": "p-ch-rhodri-mawr.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Родри Великий, король Гвинеда",
+   "use": "портрет: ch.rhodri_mawr",
+   "focus": "50% 32%",
+   "person": "ch.rhodri_mawr",
+   "aliasOf": "p-ch-rhodri-mawr"
+  },
+  {
+   "key": "p-ch-ealhstan",
+   "file": "p-ch-ealhstan.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эалхстан, епископ Шерборна",
+   "use": "портрет: ch.ealhstan",
+   "focus": "55% 32%",
+   "person": "ch.ealhstan"
+  },
+  {
+   "key": "p-ch-aethelwulf-brk",
+   "file": "p-ch-aethelwulf-brk.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельвульф, элдормен Беркшира",
+   "use": "портрет: ch.aethelwulf_brk",
+   "focus": "50% 30%",
+   "person": "ch.aethelwulf_brk"
+  },
+  {
+   "key": "p-ch-aethelwulf_brk",
+   "file": "p-ch-aethelwulf-brk.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельвульф, элдормен Беркшира",
+   "use": "портрет: ch.aethelwulf_brk",
+   "focus": "50% 30%",
+   "person": "ch.aethelwulf_brk",
+   "aliasOf": "p-ch-aethelwulf-brk"
+  },
+  {
+   "key": "p-ch-wulfthryth",
+   "file": "p-ch-wulfthryth.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфтрит, жена короля",
+   "use": "портрет: ch.wulfthryth",
+   "focus": "50% 30%",
+   "person": "ch.wulfthryth"
+  },
+  {
+   "key": "p-ch-eadweald-oshere",
+   "file": "p-ch-eadweald-oshere.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадвеальд, тэн при казне",
+   "use": "портрет: ch.eadweald_oshere",
+   "focus": "50% 28%",
+   "person": "ch.eadweald_oshere"
+  },
+  {
+   "key": "p-ch-eadweald_oshere",
+   "file": "p-ch-eadweald-oshere.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадвеальд, тэн при казне",
+   "use": "портрет: ch.eadweald_oshere",
+   "focus": "50% 28%",
+   "person": "ch.eadweald_oshere",
+   "aliasOf": "p-ch-eadweald-oshere"
+  },
+  {
+   "key": "p-ch-osberht",
+   "file": "p-ch-osberht.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Осберт, свергнутый король Нортумбрии",
+   "use": "портрет: ch.osberht",
+   "focus": "50% 30%",
+   "person": "ch.osberht"
+  },
+  {
+   "key": "p-ch-ceolnoth",
+   "file": "p-ch-ceolnoth.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Кеолнот, архиепископ Кентерберийский",
+   "use": "портрет: ch.ceolnoth",
+   "focus": "48% 28%",
+   "person": "ch.ceolnoth"
+  },
+  {
+   "key": "p-ch-ealhferth",
+   "file": "p-ch-ealhferth.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эалхферт, епископ Винчестера",
+   "use": "портрет: ch.ealhferth",
+   "focus": "50% 30%",
+   "person": "ch.ealhferth"
   }
  ]
 }
