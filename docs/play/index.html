@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#14110E">
+<meta name="theme-color" content="#07121B">
 <title>Medieval Kingdoms — Уэссекс, 867</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../design-system/tokens.css">
@@ -12,12 +12,14 @@
 <link rel="stylesheet" href="css/play.css">
 <link rel="stylesheet" href="css/rp.css">
 <link rel="stylesheet" href="css/war.css">
+<link rel="stylesheet" href="css/dice.css">
 <link rel="stylesheet" href="css/feedback.css">
 <link rel="stylesheet" href="css/tutorial.css">
 <link rel="stylesheet" href="css/menus.css">
 <link rel="stylesheet" href="css/menus-court.css">
 <link rel="stylesheet" href="css/chapters.css">
 <link rel="stylesheet" href="css/skin.css">
+<link rel="stylesheet" href="css/skin-map.css">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -65,11 +67,19 @@
     <path d="M122 447 q76 15 158 -2" fill="none" stroke="#DCEFF0" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
     <path d="M136 454 q62 11 128 -2" fill="none" stroke="#DCEFF0" stroke-width="1" opacity=".3" stroke-linecap="round"/>
   </svg>
+  <!-- Картина «start» во весь экран (art/paint, список — manifest.json); не загрузилась — видна сцена, нарисованная кодом выше -->
+  <img id="start-paint" class="start__paint" src="art/paint/start.webp" width="864" height="1536" alt="Король саксов на меловом утёсе смотрит на флот данов" decoding="async" fetchpriority="high">
+  <div class="start__light" aria-hidden="true"></div>
+  <div class="start__mist" aria-hidden="true"><i></i><i></i></div>
+  <div class="start__motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div id="frontis" class="start__frontis"></div>
+  <header class="start__lockup">
+    <p class="start__kicker">Средневековые королевства</p>
+    <h1 class="start__title"><span class="start__name">Уэссекс</span> <span class="start__year">867</span></h1>
+    <p class="start__sub">Летопись первая</p>
+  </header>
   <div class="start__foot mk-vellum">
-    <p class="start__kicker">Средневековые королевства · летопись первая</p>
-    <h1 class="start__title">Уэссекс, 867</h1>
-    <p class="mk-illum start__text" data-style="insular" data-lines="3">Этельред I, король западных саксов. Осенью великое войско данов взяло Эофорвик; за Темзой — Мерсия Бургреда, на западе — валлийские князья. Удержи род и землю — до 1453 года, если хватит наследников.</p>
+    <p class="start__text">Вы — Этельред, король Уэссекса. Великое войско данов взяло Йорк. Удержите род и землю — до 1453 года, если хватит наследников.</p>
     <button id="btn-start" class="mk-btn mk-btn--primary mk-btn--block" data-act="start" disabled>Начать правление</button>
     <button id="btn-continue" class="mk-btn mk-btn--secondary mk-btn--block" data-act="continue" hidden>Продолжить летопись</button>
     <button id="btn-load" class="mk-btn mk-btn--tertiary mk-btn--block" data-act="load-menu" hidden>Загрузить…</button>

@@ -388,7 +388,7 @@ async function renderHud() {
   $('#hud-name').textContent = h.name || '—';
   $('#hud-title').textContent = h.title ? 'правитель: ' + h.title : 'без удела';
   const gd = Math.abs(h.goldDelta) >= 10 ? Math.round(h.goldDelta) : h.goldDelta;
-  $('#hud-gold').innerHTML = (Math.abs(h.gold) >= 100000 ? short(h.gold) : num(h.gold)) + ' <small class="' + (h.goldDelta < 0 ? 'bad' : 'good') + '">' + (Math.abs(gd) >= 1000 ? (gd < 0 ? '−' : '+') + short(Math.abs(gd)) : signed(gd)) + '/мес</small>';
+  $('#hud-gold').innerHTML = (Math.abs(h.gold) >= 100000 ? short(h.gold) : num(h.gold)) + ' <small class="' + (h.goldDelta < 0 ? 'bad' : 'good') + '">' + (Math.abs(gd) >= 1000 ? (gd < 0 ? '−' : '+') + short(Math.abs(gd)) : signed(gd)) + '<span class="hstat__per">/мес</span></small>';
   // в поле — те, кто подошёл (бьются только они); идущие по дорогам — отдельно: «Войско · ещё 1,6 тыс. в пути»
   $('#hud-army').textContent = short(h.armyRaised);
   // «Живой мир»: в узкой полосе видно первое слово подписи, остальное («созыв до …», «ещё … в пути») остаётся в подписи
@@ -542,10 +542,12 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
   else if (ev && ev.army) { el.dataset.act = 'open'; el.dataset.sheet = 'army'; el.dataset.target = ev.army; }
   if (!el.dataset.act) el.addEventListener('click', (e) => { if (!e.target.closest('[data-act]')) el.remove(); });
   if (opt.keep) el.dataset.keep = '1';
-  box.prepend(el);
+  // над картой видна одна весть — верхняя: «пора решить» не прячется под пришедшей следом (награда за дело и так ждёт в указателе)
+  const due = box.querySelector('.toast[data-act="court-due"]');
+  if (due && el.dataset.act !== 'court-due') due.after(el); else box.prepend(el);
   // не больше двух; итог приказа и подсказку «Пустить время» вытесняют последними
   while (box.children.length > 2) ([...box.children].reverse().find((t) => !t.dataset.keep) || box.lastChild).remove();
-  setTimeout(() => el.remove(), opt.ms || 4200);
+  setTimeout(() => el.remove(), opt.ms || (ev && ev.due ? 8000 : 4200)); // «пора решить» держим дольше: её надо прочесть и успеть коснуться
   placeToasts();
 }
 

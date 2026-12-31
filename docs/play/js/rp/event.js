@@ -77,10 +77,17 @@ function explainer() {
 }
 
 function watchCue(page, opts, cue) {
-  const first = opts.querySelector('.rp-opt');
+  const all = opts.querySelectorAll('.rp-opt'), first = all[0], last = all[all.length - 1];
   if (!first || typeof IntersectionObserver === 'undefined') return;
-  const io = new IntersectionObserver((ents) => { for (const en of ents) cue.hidden = en.isIntersecting || page.classList.contains('is-decided'); }, { root: page, threshold: 0.6 });
-  io.observe(first);
+  // первый ответ не виден — «↓ N ответа ниже»; первый виден, а последний ещё нет — «↓ ещё ответы ниже»; все видны — подсказки нет
+  const text = cue.textContent, seen = new Map();
+  const io = new IntersectionObserver((ents) => {
+    for (const en of ents) seen.set(en.target, en.isIntersecting);
+    const done = page.classList.contains('is-decided') || seen.get(last);
+    cue.hidden = !!done;
+    cue.textContent = seen.get(first) && first !== last ? '↓ ещё ответы ниже' : text;
+  }, { root: page, threshold: 0.6 });
+  io.observe(first); if (last !== first) io.observe(last);
 }
 
 /** Открыть Весть по номеру экземпляра; onDone — после «Дальше». */

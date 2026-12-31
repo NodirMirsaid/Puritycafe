@@ -1,11 +1,14 @@
 // Пролог (21 «Завязка» §6.3): после «Начать правление» — пять сцен во весь экран из данных хоста, затем титульный лист
-// первой главы. Сцена — большая гравюра с медленным проходом, дата, название и две-три короткие строки крупно.
+// первой главы. Сцена — картина во весь экран (art/paint; нет картины — гравюра) с медленным проходом, внизу на тёмной
+// подложке дата, название и две-три короткие строки крупно; сцены сменяются наплывом, строки приходят по одной.
 // Касание в любом месте — дальше; «Пропустить» ведёт сразу к титульному листу главы. Источник сцены — под значком ⓘ.
 // Показывается только в новой партии; при «Продолжить» и загрузке — никогда. Музыка начинается с первого касания
-// (js/music.js), звук переворота листа — js/sfx.js. При «меньше движения» гравюра стоит, строки не выезжают.
+// (js/music.js), звук переворота листа — js/sfx.js. При «меньше движения» картина стоит, строки не выезжают.
+// Картины грузятся по одной: текущая и следующая сцена, не все сразу.
 import { S, esc, mk } from './app.js';
 import { titlePage, freshChapters } from './chapters.js';
 import { sfx } from './sfx.js';
+import { picture, paint } from './art.js';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const param = (k) => new URLSearchParams(location.search).get(k);
@@ -31,6 +34,8 @@ export function openPrologue({ replay = false } = {}) {
     <div class="pro__stage"><section class="pro__scene pro__scene--title is-on"><p class="pro__brand">Средневековые королевства</p><h1 class="pro__big mk-gilt">Летопись первая</h1><div class="mk-rule mk-rule--short" aria-hidden="true"></div><p class="pro__wait" role="status">Летописец открывает книгу…</p></section></div>
     <footer class="pro__foot" hidden><button type="button" class="pro__src" data-pro="src" aria-label="Откуда это известно" aria-expanded="false"><i class="mk-i mk-i--info" aria-hidden="true"></i></button><span class="pro__hint">Коснитесь экрана — дальше</span></footer>
     <aside class="pro__note mk-vellum" hidden></aside>`;
+  // заставка пролога — та же картина, что на первом экране, в тени: переход без пустого тёмного листа
+  if (paint('start')) { const back = picture('start', { format: 'fill', eager: true, cls: 'pro__back' }); back.setAttribute('aria-hidden', 'true'); root.querySelector('.pro__scene--title').prepend(back); }
   document.body.append(root);
   document.body.classList.add('has-prologue');
   const stage = root.querySelector('.pro__stage'), foot = root.querySelector('.pro__foot'), note = root.querySelector('.pro__note');
@@ -55,7 +60,9 @@ export function openPrologue({ replay = false } = {}) {
       <div class="pro__text"><p class="pro__date">${esc(s.dateRu || '')}</p><h1 class="pro__title mk-gilt">${esc(s.titleRu || '')}</h1>
         ${sentences(s.textRu).map((x, k) => `<p class="pro__line" style="--k:${k}">${esc(x)}</p>`).join('')}
         ${last && !replay ? '<button type="button" class="mk-btn mk-btn--primary mk-btn--block pro__go" data-pro="chapter">К первой главе</button>' : ''}</div>`;
-    el.querySelector('.pro__pan').append(mk.plate(s.plate || 'pl-867-05-witan', { alt: s.plateAltRu || '', format: 'fill', settle: true }));
+    const id = s.plate || 'pl-867-05-witan', pic = paint(id), pan = el.querySelector('.pro__pan');
+    if (pic) { el.classList.add('pro__scene--paint'); pan.style.setProperty('--ar', pic.w + ' / ' + pic.h); }
+    pan.append(picture(id, { alt: s.plateAltRu || '', format: 'fill', settle: true, eager: true }));
     return el;
   }
   function show(i) {
@@ -65,7 +72,7 @@ export function openPrologue({ replay = false } = {}) {
     const old = stage.querySelector('.pro__scene.is-on');
     const el = sceneNode(s, i);
     stage.append(el);
-    requestAnimationFrame(() => { el.classList.add('is-on'); if (old) { old.classList.remove('is-on'); old.classList.add('is-out'); setTimeout(() => old.remove(), reduced() ? 0 : 700); } });
+    requestAnimationFrame(() => { el.classList.add('is-on'); if (old) { old.classList.remove('is-on'); old.classList.add('is-out'); setTimeout(() => old.remove(), reduced() ? 0 : 950); } });
     pips.innerHTML = scenes.map((_, k) => `<li class="${k < i ? 'is-done' : k === i ? 'is-on' : ''}"></li>`).join('');
     pips.setAttribute('aria-label', `Сцена ${i + 1} из ${scenes.length}`);
     skip.hidden = false; foot.hidden = false;
@@ -73,7 +80,9 @@ export function openPrologue({ replay = false } = {}) {
     root.classList.toggle('is-last', last);
     timing.scenes.push({ i, ms: Date.now() - timing.openedAt });
     if (i > 0) sfx('page');
+    preload(scenes[i + 1]);
   }
+  function preload(sc) { if (!sc) return; const pic = paint(sc.plate), im = new Image(); im.src = pic ? pic.url : mk.assets.engravings + sc.plate + '.svg'; }
   function toChapter() {
     if (closed || onChapter) return;
     if (replay || !then) { close(done); return; }
@@ -134,8 +143,8 @@ export function openPrologue({ replay = false } = {}) {
       then = (p && p.then) || null;
       deeds = (q && q.chapter && q.chapter.deeds) || [];
       if (!scenes.length) { close(); return false; }
-      // гравюры — заранее, чтобы сцена не открывалась пустой рамой
-      for (const s of scenes) { const im = new Image(); im.src = mk.assets.engravings + s.plate + '.svg'; }
+      // первая картина — заранее, чтобы сцена не открывалась пустой рамой; следующие — по одной, пока читается текущая
+      preload(scenes[0]);
       const wait = Math.max(0, MIN_TITLE_MS - (performance.now() - t0));
       setTimeout(() => show(0), replay ? 0 : wait);
       return true;

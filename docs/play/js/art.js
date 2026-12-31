@@ -1,7 +1,8 @@
-// Портреты (PortraitGen, map/portraits) и гравюры (ui/engravings) для листов и окон игры.
+// Портреты (PortraitGen, map/portraits), живописные картины (art/paint) и гравюры (ui/engravings) для листов и окон игры.
 // Только отображение: ДНК исторических лиц — из состава пакета (CAST), рождённых в игре — из их id и родителей.
 import { resolveCast, render, dnaFromId, inheritDNA } from '../../design-system/components/PortraitGen/portrait.js';
 import { CAST } from '../../design-system/components/PortraitGen/cast-bi867.js';
+import { plate as engraving } from '../../design-system/components/mk.js';
 
 const DNA = resolveCast(CAST);
 const BY_ID = new Map(CAST.map((c) => [c.id, c]));
@@ -77,9 +78,123 @@ const PLATES = [
 ];
 export function plateFor(...texts) {
   const s = texts.filter(Boolean).join(' ');
-  for (const [re, id, alt] of PLATES) if (re.test(s)) return { id, alt };
-  return { id: 'pl-867-05-witan', alt: 'Гравюра: король и уитан' };
+  for (const [re, id, alt] of PLATES) if (re.test(s)) return { id, alt: (paint(id) || {}).alt || alt };
+  return { id: 'pl-867-05-witan', alt: (paint('pl-867-05-witan') || {}).alt || 'Гравюра: король и уитан' };
 }
+
+// ── Живописные картины (art/paint): ведут облик; гравюра остаётся запасной ───────────────────────────────────
+// Список картин — art/paint/manifest.json (ключ, файл, размер, подпись для незрячих, точка, которую нельзя обрезать).
+// Ключ картины = id гравюры: картина, добавленная в список позже, встаёт на место гравюры без правки кода;
+// нет картины — показывается прежняя гравюра. Грузятся по одной, когда нужны (loading="lazy"), а не все сразу.
+const PAINT_DIR = new URL('../art/paint/', import.meta.url).href;
+const PAINT = new Map();
+let paintLoaded = false;
+/** Обещание списка картин (Map ключ → картина); без сети и без списка — пустой, игра идёт на гравюрах. */
+export const paintReady = (typeof fetch === 'function' ? fetch(PAINT_DIR + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null)).then((m) => {
+  for (const it of (m && m.items) || []) {
+    if (!it || !it.key || !it.file || /[\\/]|\.\./.test(it.file)) continue;
+    PAINT.set(it.key, { key: it.key, url: PAINT_DIR + it.file, w: Number(it.w) || 1024, h: Number(it.h) || 1280, alt: it.altRu || '', focus: /^\d{1,3}% \d{1,3}%$/.test(it.focus || '') ? it.focus : '50% 50%' });
+  }
+  paintLoaded = true;
+  if (typeof document !== 'undefined') { upgradeAll(document); syncSheetArt(); }
+  return PAINT;
+});
+/** Картина по ключу: { key, url, w, h, alt, focus } или null (нет такой или список ещё не пришёл). */
+export function paint(key) { return PAINT.get(key) || null; }
+/** Первая из картин, что есть в списке: paintAny('pl-camp', 'pl-867-02-shieldwall'). */
+export function paintAny(...keys) { for (const k of keys.flat()) { const p = PAINT.get(k); if (p) return p; } return null; }
+
+function paintImg(p, { alt, eager = false } = {}) {
+  const im = document.createElement('img');
+  im.className = 'mk-paint__img'; im.alt = alt || p.alt || ''; im.decoding = 'async'; im.loading = eager ? 'eager' : 'lazy';
+  im.width = p.w; im.height = p.h; im.style.objectPosition = p.focus; im.draggable = false;
+  im.addEventListener('load', () => im.classList.add('is-in'), { once: true });
+  im.src = p.url;
+  if (im.complete && im.naturalWidth) im.classList.add('is-in');
+  return im;
+}
+/**
+ * Картинка по id: картина, если она есть в списке, иначе гравюра дизайн-системы. Подпись (alt) есть всегда.
+ * format — как у гравюры (plate | fill); eager — грузить сразу (первый экран), иначе по мере показа.
+ */
+export function picture(id, { alt = '', format = 'plate', cls = '', eager = false, settle = false } = {}) {
+  const p = paint(id);
+  if (!p) return engraving(id, { alt: alt || 'Гравюра', format, cls, settle });
+  const fig = document.createElement('figure');
+  fig.className = `mk-engraving mk-engraving--${format} mk-paint ${cls}`.trim();
+  fig.dataset.paint = p.key;
+  fig.append(paintImg(p, { eager }));
+  return fig;
+}
+/** Гравюра, уже стоящая на странице (её поставил лист Вести или окно дизайн-системы), меняется на картину, если та есть. */
+function upgrade(fig) {
+  if (fig.classList.contains('mk-paint') || /mk-engraving--(tail|frontis|vignette|cartouche)/.test(fig.className)) return;
+  const im = fig.querySelector('img'); if (!im) return;
+  const m = /Engravings\/([\w-]+)\.svg/.exec(im.getAttribute('src') || ''); if (!m) return;
+  const p = paint(m[1]); if (!p) return;
+  for (const x of [...fig.querySelectorAll(':scope > img')]) x.remove();
+  fig.classList.remove('is-settling'); fig.classList.add('mk-paint'); fig.dataset.paint = p.key;
+  fig.removeAttribute('role'); fig.removeAttribute('aria-label');
+  fig.prepend(paintImg(p, { eager: true }));
+}
+function upgradeAll(root) {
+  if (!PAINT.size || !root.querySelectorAll) return;
+  if (root.matches && root.matches('.mk-engraving')) upgrade(root);
+  for (const f of root.querySelectorAll('.mk-engraving:not(.mk-paint)')) upgrade(f);
+}
+
+// ── Картина в шапке листа: полоса с заголовком поверх, сворачивается при прокрутке ───────────────────────────
+// По виду листа и вкладке — список подходящих ключей; берётся первая картина, что есть. Нет ни одной — шапка прежняя.
+const SHEET_ART = {
+  'realm/works': ['pl-build'], 'realm/treasury': ['pl-market', 'pl-harvest'], 'realm/vassals': ['pl-fyrd', 'pl-867-14-fyrd-home', 'pl-harvest'], realm: ['pl-harvest'],
+  'court/family': ['pl-867-07-feast', 'pl-867-05-witan'], court: ['pl-867-05-witan'],
+  armies: ['pl-camp', 'pl-867-02-shieldwall'], army: ['pl-camp', 'pl-867-02-shieldwall'], siege: ['pl-867-03-breach', 'pl-867-04-york'],
+  'county/armies': ['pl-camp', 'pl-867-02-shieldwall'], county: ['pl-burh', 'pl-market', 'pl-harvest'], holding: ['pl-burh', 'pl-build'],
+  chronicle: ['pl-867-06-scriptorium', 'pl-brothers', 'pl-867-05-witan'], settings: ['pl-marsh', 'pl-brothers', 'pl-867-01-longships'],
+  character: ['pl-867-05-witan'],
+};
+let sheetArtKey = null;
+function syncSheetArt() {
+  const sheet = document.querySelector('#sheet'); if (!sheet) return;
+  const kind = sheet.dataset.kind || '';
+  const tab = (sheet.querySelector('#sheet-tabs .tab.is-on') || { dataset: {} }).dataset.tab || '';
+  const own = kind === 'chapters' ? (sheet.querySelector('#sheet-body [data-plate]') || { dataset: {} }).dataset.plate : null;
+  const p = sheet.hidden ? null : paintAny(own ? [own] : [], SHEET_ART[kind + '/' + tab] || [], SHEET_ART[kind] || []);
+  const key = p ? p.key : '';
+  if (key === sheetArtKey && (!key || sheet.querySelector(':scope > .sheet__art'))) return;
+  sheetArtKey = key;
+  const old = sheet.querySelector(':scope > .sheet__art');
+  if (old) old.remove();
+  sheet.classList.toggle('has-art', !!p);
+  if (!p) return;
+  const fig = document.createElement('figure');
+  fig.className = 'sheet__art mk-paint'; fig.dataset.paint = p.key;
+  fig.append(paintImg(p, { eager: true }));
+  sheet.prepend(fig);
+}
+function watchPage() {
+  const sheet = document.querySelector('#sheet');
+  if (sheet && typeof MutationObserver === 'function') {
+    const mo = new MutationObserver(syncSheetArt);
+    mo.observe(sheet, { attributes: true, attributeFilter: ['data-kind', 'hidden'] });
+    const tabs = sheet.querySelector('#sheet-tabs'), body = sheet.querySelector('#sheet-body');
+    if (tabs) mo.observe(tabs, { childList: true });
+    // шапка сворачивается, как только лист прокручен, и раскрывается у самого верха
+    if (body) body.addEventListener('scroll', () => { const on = body.scrollTop > (sheet.classList.contains('is-scrolled') ? 0 : 28); if (on !== sheet.classList.contains('is-scrolled')) sheet.classList.toggle('is-scrolled', on); }, { passive: true });
+    if (body) new MutationObserver(() => { if (sheet.dataset.kind === 'chapters') syncSheetArt(); if (!body.scrollTop) sheet.classList.remove('is-scrolled'); }).observe(body, { childList: true });
+  }
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver((list) => { if (!PAINT.size) return; for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) upgradeAll(n); })
+      .observe(document.body, { childList: true, subtree: true });
+  }
+  // заставка: картина во весь экран; не загрузилась — остаётся сцена, нарисованная кодом
+  const start = document.querySelector('#start'), sp = document.querySelector('#start-paint');
+  if (start && sp) {
+    const ok = () => start.classList.add('has-paint'), bad = () => { start.classList.add('no-paint'); sp.remove(); };
+    if (sp.complete) (sp.naturalWidth ? ok : bad)(); else { sp.addEventListener('load', ok, { once: true }); sp.addEventListener('error', bad, { once: true }); }
+  }
+}
+if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchPage, { once: true }); else watchPage(); }
 
 /** Значки последствий Вести (EffectBadge.Icon) → значок дизайн-системы. */
 export const BADGE_ICON = {

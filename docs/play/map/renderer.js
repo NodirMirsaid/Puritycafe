@@ -10,29 +10,35 @@
 // (размывы королевств, границы, дороги, реки, берег, холмы/деревья/тростник/виньетки по глубине, волны,
 // подписи, туман, рамка) → динамика (корабли, дым, птицы, войска со следом, «вписывание» построек).
 // Кэш перерисовывается только когда вид «успокоился»; во время жеста кэш сдвигается/масштабируется (телефоны).
+// Кэш собирает воркер (paint-worker.js, тот же код — метод bake) и отдаёт готовыми картинками: главный поток только
+// кладёт их на экран. Где воркеру холст или шрифты недоступны — тот же buildSteps кусками по кадрам здесь. Тяжёлым кадрам — облегчённый режим (light): без частиц, облаков и «дыхания» воды.
 
 import { buildAtlas, drawArmy, INK, INK_FADED, RUBRIC, SEA_LINE, VELLUM_LIGHT, rng } from './glyphs.js';
 import { ensureSeason } from './pack.js';
 import { paintSeason } from './paint.js';
 
 export const REALM_COLORS = {
-  // «Живой мир»: цвета держав не спорят с цветами отношений (своё — синяя кромка, союз — зелёная, враг — алая)
-  'kgd.wessex': '#D9A938',      // золото
-  'kgd.mercia': '#8A68B8',      // фиолет (морель)
-  'kgd.northumbria': '#B8607E', // розовая краппа
-  'kgd.east_anglia': '#3E8FA0', // бирюза
-  wales: '#3F8657',             // ярь-медянка
-  cornwall_vassal: '#C07A2C',   // сурик
+  // цвета держав не спорят с цветами отношений (своё — синяя кромка, союз — зелёная, враг — алая)
+  'kgd.wessex': '#E8AE2C',      // золото
+  'kgd.mercia': '#8E5BC4',      // фиолет (морель)
+  'kgd.northumbria': '#CC5C84', // розовая краппа
+  'kgd.east_anglia': '#1F9AAE', // бирюза
+  wales: '#2F9A5C',             // ярь-медянка
+  cornwall_vassal: '#D8792A',   // сурик
 };
 const FONT_SC = '"Alegreya SC", "Palatino Linotype", Georgia, serif';
+const FONT_NUM = '"Noto Sans", "PT Sans", system-ui, sans-serif';
 const FONT_IT = '"Alegreya", "Palatino Linotype", Georgia, serif';
-const RIVER_INK = '#1D4656';
-const RIVER_WASH = '#B4DDE2';
-const LABEL_LIGHT = '#F7ECD0';
-const LABEL_HALO = 'rgba(16,12,9,0.62)';
+const RIVER = { // [русло, вода, струя]
+  spring: ['rgba(8,56,70,0.6)', '#3FB4BE', '#C6F4EA'], summer: ['rgba(8,50,66,0.62)', '#38AAB8', '#D2F2E4'],
+  autumn: ['rgba(10,44,58,0.62)', '#3E9FAA', '#F2DEB4'], winter: ['rgba(24,66,112,0.55)', '#5FAFD0', '#F2FAFF'],
+};
+const LABEL_LIGHT = '#FFF3D6';
+const LABEL_HALO = 'rgba(20,12,8,0.78)';
 const GOLD = '#E9C46A';
 const FOREST_INK = '#4A5A2E';
 const TABLE = '#120F0C';
+const DEEP = '#04202E'; // пучина за краем листа
 
 let fontsPromise = null;
 // Шрифты дизайн-системы (OFL): Alegreya SC — имена мест и держав, Alegreya Italic — реки, леса, моря.
@@ -47,7 +53,7 @@ export function loadMapFonts(base = new URL('../../design-system/fonts/', import
     ['Alegreya', 'Alegreya-Italic-Variable.woff2', { weight: '400 900', style: 'italic' }],
   ];
   fontsPromise = Promise.all(faces.map(([fam, file, d]) => new FontFace(fam, `url(${new URL(file, base)})`, d).load()
-    .then((f) => { document.fonts.add(f); }).catch(() => {})));
+    .then((f) => { (typeof document !== 'undefined' ? document : self).fonts.add(f); }).catch(() => {})));
   return fontsPromise;
 }
 
@@ -56,6 +62,7 @@ const ZOOM_MAX = 40;
 let ZOOM_MIN = 0.9; // play/fix K-02: на узком экране можно отдалить до всего листа (Ирландия целиком)
 
 function makeCanvas(w, h) {
+  if (typeof document === 'undefined') return new OffscreenCanvas(Math.max(1, w | 0), Math.max(1, h | 0)); // в воркере
   const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c;
 }
 
@@ -78,7 +85,7 @@ function paperTile(size = 256) {
 }
 
 export function createMapRenderer(canvas, pack, opts = {}) {
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false });
   const reduced = opts.reducedMotion ?? (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const S = {
     cx: pack.W / 2, cy: pack.H / 2, ppk: 2,
@@ -87,23 +94,32 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     showFrame: opts.frame !== false, labelsOn: opts.labels !== false, strictHistory: !!opts.strictHistory,
     dpr: Math.min(opts.maxDpr || 2, (typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1) || 1),
     paint: opts.paint || null, // живописная подложка (paint.js); нет — прежняя акварель из пакета
+    capital: null,             // столица игрока [u, v]: золотое сияние
+    light: !!opts.light, autoLight: opts.light == null, // облегчённый режим; сам включается, если кадры тяжёлые
+    born: performance.now(), viewT: -1e9, want: true, gesture: false,
   };
-  const atlas = buildAtlas(opts.atlasScale || 3, 2048);
+  const atlas = opts.atlas || buildAtlas(opts.atlasScale || 3, 2048);
   const paper = paperTile();
-  const caches = { base: null, wa: null, wb: null, ink: null, view: null, dirty: true, fade: null, fadeT0: 0 };
+  const caches = { front: null, back: null, job: null, thumb: null, fade: null, fadeT0: 0, get view() { return this.front && this.front.V; }, set dirty(v) { S.want = v; } };
+  const perf = { longest: 0, builds: 0, buildMs: 0, frames: [] };
   const sitesById = new Map(pack.sites.map((s) => [s.id, s]));
   const countyById = new Map(pack.counties.map((c) => [c.id, c]));
   const lanes = new Map(pack.routes.filter((r) => r.kind === 'sea_lane').map((r) => [r.id, laneOf(r.pts)]));
   const listeners = new Set();
-  let raf = 0, settleTimer = 0, alive = true;
+  let raf = 0, alive = !opts.bakeOnly; // bakeOnly — рендерер в воркере: только собирает кэш, кадров не гонит
 
   // ---------------------------------------------------------------- вид и преобразования
 
+  let box = null;
+  const measure = () => { box = null; };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { box = null; kick(); }).observe(canvas);
   function size() {
-    const w = canvas.clientWidth || canvas.width / S.dpr, h = canvas.clientHeight || canvas.height / S.dpr;
-    const W = Math.round(w * S.dpr), H = Math.round(h * S.dpr);
-    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; caches.dirty = true; }
-    return { W, H, w, h };
+    if (!box || typeof ResizeObserver === 'undefined') {
+      const w = canvas.clientWidth || canvas.width / S.dpr, h = canvas.clientHeight || canvas.height / S.dpr;
+      box = { w, h, W: Math.round(w * S.dpr), H: Math.round(h * S.dpr) };
+    }
+    if (canvas.width !== box.W || canvas.height !== box.H) { canvas.width = box.W; canvas.height = box.H; S.want = true; }
+    return box;
   }
   function zlevel(ppk = S.ppk) {
     const t = pack.manifest.lod_px_per_km;
@@ -135,43 +151,105 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   function worldToScreen(u, v) { const { w, h } = size(); return [(u - S.cx) * S.ppk + w / 2, (v - S.cy) * S.ppk + h / 2]; }
 
   function changed(gesture = false) {
-    clearTimeout(settleTimer);
-    if (gesture) settleTimer = setTimeout(() => { caches.dirty = true; kick(); }, 140);
-    else caches.dirty = true;
+    S.viewT = performance.now(); S.gesture = gesture; S.want = true;
     for (const f of listeners) f({ cx: S.cx, cy: S.cy, ppk: S.ppk, z: zlevel() });
     kick();
   }
 
   // ---------------------------------------------------------------- построение кэшей
 
-  // Вид кэша: шире экрана на поле M с каждой стороны, чтобы жест «тянуть» не открывал пустоту.
+  // Вид кэша: шире экрана на поле с каждой стороны, чтобы жест «тянуть» не открывал пустоту.
   function makeView(W, H) {
-    const M = Math.round(Math.max(W, H) * 0.25);
-    const cw = W + 2 * M, ch = H + 2 * M;
-    const k = S.ppk * S.dpr;
-    return { cx: S.cx, cy: S.cy, ppk: S.ppk, k, W: cw, H: ch, M, dpr: S.dpr,
-      x: (u) => (u - S.cx) * k + cw / 2, y: (v) => (v - S.cy) * k + ch / 2,
+    const mx = Math.round(W * 0.28), my = Math.round(H * 0.18), cw = W + 2 * mx, ch = H + 2 * my, k = S.ppk * S.dpr;
+    const cx = S.cx, cy = S.cy;
+    return { cx, cy, ppk: S.ppk, k, W: cw, H: ch, M: mx, mx, my, dpr: S.dpr,
+      x: (u) => (u - cx) * k + cw / 2, y: (v) => (v - cy) * k + ch / 2,
       u0: S.cx - cw / 2 / k, v0: S.cy - ch / 2 / k, u1: S.cx + cw / 2 / k, v1: S.cy + ch / 2 / k,
       z: zlevel(), season: S.season };
   }
   const inView = (V, bb, pad = 0) => !(bb[2] < V.u0 - pad || bb[0] > V.u1 + pad || bb[3] < V.v0 - pad || bb[1] > V.v1 + pad);
 
-  function rebuild() {
-    const { W, H } = size();
-    const V = makeView(W, H);
-    for (const n of ['base', 'wa', 'wb', 'ink']) {
-      if (!caches[n] || caches[n].width !== V.W || caches[n].height !== V.H) caches[n] = makeCanvas(V.W, V.H);
+  // Набор холстов кэша: flat — всё неподвижное вместе, wa/wb — две фазы прибоя (вдвое мельче: линии мягкие).
+  function sheet(B, V) {
+    B = B || {};
+    if (!B.flat || B.flat.width !== V.W || B.flat.height !== V.H) { B.flat = makeCanvas(V.W, V.H); B.wa = makeCanvas(V.W / 2, V.H / 2); B.wb = makeCanvas(V.W / 2, V.H / 2); }
+    B.V = V; return B;
+  }
+  const LAST = {}; // что уже знает воркер: тяжёлые таблицы шлём только при перемене
+  function bakeState(W, H) {
+    const st = { W, H, cx: S.cx, cy: S.cy, ppk: S.ppk, dpr: S.dpr, season: S.season, selected: S.selected, labelsOn: S.labelsOn, showFrame: S.showFrame, strictHistory: S.strictHistory };
+    if (LAST.owners !== S.owners) { LAST.owners = S.owners; st.owners = S.owners; st.colors = { ...REALM_COLORS }; }
+    if (LAST.fog !== S.fog) { LAST.fog = S.fog; st.fog = S.fog; }
+    if (LAST.sites !== S.sitesRev) { LAST.sites = S.sitesRev; st.sites = [...S.siteOverride]; }
+    // места, что «вписываются пером» прямо сейчас, воркер пока не рисует
+    st.ink = [...S.ink.keys()];
+    return st;
+  }
+  function remoteJob(W, H, V) {
+    const job = caches.job = { V, remote: true }, t0 = performance.now(), L = [...S.paint.layers.values()][0];
+    if (L) thumbOf(L);
+    S.paint.bake(bakeState(W, H)).then((B) => {
+      if (caches.job !== job || !alive) { for (const k in B) B[k].close && B[k].close(); return; }
+      job.B = { ...B, V }; job.ms = performance.now() - t0; kick();
+    }).catch((e) => { // воркер отказал — собираем сами
+      console.warn('map: кэш собирает главный поток', e && e.message);
+      S.paint.bake = null; caches.job = null;
+      S.paint.takeLayers().then(() => { S.want = true; kick(); });
+      S.want = false;
+    });
+  }
+  function startJob() {
+    const { W, H } = size(), V = makeView(W, H);
+    S.want = false;
+    if (S.paint && S.paint.bake) return remoteJob(W, H, V);
+    if (caches.back && caches.back.remote) caches.back = null;
+    caches.back = sheet(caches.back, V);
+    caches.job = { V, it: buildSteps(caches.back, V), ms: 0 };
+  }
+  // Сделать кусок работы; true — кэш готов и подменён.
+  function runJob(budget) {
+    const j = caches.job;
+    if (j.remote) {
+      if (!j.B) return false;
+      keepFade(j.V);
+      const old = caches.front; caches.front = { ...j.B, remote: true }; caches.job = null; caches.ms = j.ms; perf.builds++; perf.buildMs = j.ms;
+      if (old && old.remote) for (const k of ['flat', 'wa', 'wb']) old[k].close();
+      return true;
     }
-    drawBase(caches.base.getContext('2d'), V);
-    drawWaterlines(caches.wa.getContext('2d'), caches.wb.getContext('2d'), V);
-    drawInk(caches.ink.getContext('2d'), V);
-    caches.view = V; caches.dirty = false;
+    const t0 = performance.now(); let done = false;
+    while (!done) { const a = performance.now(); const st = j.it.next(); done = st.done; const b = performance.now(); if (b - a > perf.longest) perf.longest = b - a; if (b - t0 > budget || (st.value && budget < 1e8)) break; } // тяжёлая заливка — не больше одной за кадр: растр считается уже после скрипта
+    j.ms += performance.now() - t0;
+    if (!done) return false;
+    keepFade(j.V);
+    const f = caches.front; caches.front = caches.back; caches.back = f && !f.remote ? f : null; caches.job = null; caches.ms = j.ms; perf.builds++; perf.buildMs = j.ms;
+    return true;
+  }
+  function keepFade(V) { // смена сезона: старый кадр растворится поверх нового
+    if (!S._fadeRequested || !caches.front || V.season !== S.season) return;
+    const f = caches.fade = makeCanvas(canvas.width, canvas.height); f.getContext('2d').drawImage(canvas, 0, 0); caches.fadeT0 = performance.now(); S._fadeRequested = false;
+  }
+  function* buildSteps(B, V) {
+    const g = B.flat.getContext('2d', { alpha: false });
+    yield* drawBase(g, V);
+    yield* drawInk(g, V);
+    yield* drawWaterlines(B.wa.getContext('2d'), B.wb.getContext('2d'), V);
+    // средний прибой впечатан в неподвижный слой: во время жеста его хватает, «дыхание» добавляется только в покое
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.5; g.drawImage(B.wa, 0, 0, V.W, V.H); yield 1; g.drawImage(B.wb, 0, 0, V.W, V.H); g.globalAlpha = 1; yield 1;
+  }
+  function rebuild() { startJob(); while (!caches.job.remote && !runJob(1e9)); }
+
+  // Вся страна маленькой картинкой: подкладывается, когда жест уводит вид за край кэша (не бывает чёрной пустоты).
+  function thumbOf(L) {
+    if (caches.thumb && caches.thumb.L === L) return caches.thumb.c;
+    const w = 700, h = Math.round(700 * pack.H / pack.W), c = makeCanvas(w, h), g = c.getContext('2d');
+    g.drawImage(L.seaS || L.sea, 0, 0, w, h); g.save(); g.scale(w / pack.W, w / pack.W); g.clip(S.paint.landPath, 'nonzero'); g.drawImage(L.landS || L.land, 0, 0, pack.W, pack.H); g.restore();
+    caches.thumb = { L, c }; return c;
   }
 
-  function drawBase(g, V) {
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = S.paint ? '#0A121B' : TABLE; g.fillRect(0, 0, V.W, V.H);
-    const L = S.paint && S.paint.layers.get(V.season);
+  function* drawBase(g, V) {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.fillStyle = S.paint ? DEEP : TABLE; g.fillRect(0, 0, V.W, V.H);
+    const L = S.paint && (S.paint.layers.get(V.season) || [...S.paint.layers.values()][0]);
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     // только видимый кусок — дешевле на телефоне
     const su0 = clamp(V.u0, 0, pack.W), sv0 = clamp(V.v0, 0, pack.H), su1 = clamp(V.u1, 0, pack.W), sv1 = clamp(V.v1, 0, pack.H);
@@ -180,59 +258,68 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       if (su1 > su0 && sv1 > sv0) g.drawImage(img, su0 * pxk, sv0 * pxk, (su1 - su0) * pxk, (sv1 - sv0) * pxk, V.x(su0), V.y(sv0), (su1 - su0) * V.k, (sv1 - sv0) * V.k);
     };
     if (L) {
+      thumbOf(L); yield 1;
       g.save();
       g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * V.k, pack.H * V.k); g.clip();
-      part(L.sea);
-      // прибой: светлая кайма у берега; половину, что на суше, закроет слой суши
-      const zf = lwf(V) * V.dpr;
+      part(L.sea); yield 1;
+      // настоящий мазок моря с картины: плитка лежит на воде и растёт вместе с картой
+      if (S.paint.seaTile) {
+        const pat = g.createPattern(S.paint.seaTile, 'repeat'), q = clamp(V.k / 5, 0.42, 1.5), T = S.paint.seaTile.width * q;
+        if (pat.setTransform) pat.setTransform(new DOMMatrix([q, 0, 0, q, V.x(0) % T, V.y(0) % T]));
+        g.globalAlpha = V.ppk < 1.2 ? 0.34 : 0.46; g.fillStyle = pat; g.fillRect(0, 0, V.W, V.H); g.globalAlpha = 1;
+      }
+      yield 1;
+      const zf = lwf(V) * V.dpr, winter = V.season === 'winter';
+      const shore = new Path2D(); for (const r of pack.coast) if (inView(V, r.bb, 6)) trace(shore, r.pts, V, false);
       g.lineJoin = 'round'; g.lineCap = 'round';
-      g.beginPath();
-      for (const r of pack.coast) if (inView(V, r.bb, 2)) trace(g, r.pts, V, false);
-      for (const [wd, al] of [[13, 0.10], [7.5, 0.16], [3.4, 0.5]]) { g.strokeStyle = `rgba(226,244,238,${al})`; g.lineWidth = wd * zf; g.stroke(); }
-      // суша: растр в разрешении данных, край — вектором берега
+      // мелководье светится, у самой кромки — пена
+      for (const [wd, c] of [[20, 'rgba(64,196,190,0.10)'], [12, 'rgba(120,226,212,0.16)'], [6.4, 'rgba(206,248,236,0.26)'], [3.2, 'rgba(255,255,250,0.72)']]) { g.strokeStyle = c; g.lineWidth = wd * zf; g.stroke(shore); }
+      yield 1;
+      // суша: растр подложки, край — вектором берега
       g.save();
       g.setTransform(V.k, 0, 0, V.k, V.W / 2 - V.cx * V.k, V.H / 2 - V.cy * V.k);
       g.clip(S.paint.landPath, 'nonzero');
       g.setTransform(1, 0, 0, 1, 0, 0);
-      part(L.land);
-      // тень суши у кромки: берег чуть приподнят над водой
-      g.beginPath();
-      for (const r of pack.coast) if (inView(V, r.bb, 2)) trace(g, r.pts, V, false);
-      g.strokeStyle = 'rgba(40,34,20,0.22)'; g.lineWidth = 5 * zf; g.stroke();
-      g.restore();
-      g.restore();
-    } else {
-      const img = pack.images[`base_${V.season}`] instanceof Promise || !pack.images[`base_${V.season}`] ? pack.images.low : pack.images[`base_${V.season}`];
-      part(img);
+      part(L.land); yield 1;
+      // крупный план: ход щетины поверх растянутой подложки держит резкость
+      if (S.paint.grain && V.ppk > 1.5) {
+        const pat = g.createPattern(S.paint.grain, 'repeat'), q = clamp(V.k / 7, 0.8, 2);
+        if (pat.setTransform) pat.setTransform(new DOMMatrix([q, 0, 0, q, V.x(0) % (512 * q), V.y(0) % (512 * q)]));
+        g.globalCompositeOperation = winter ? 'overlay' : 'soft-light'; g.globalAlpha = clamp((V.ppk - 1.2) * 0.16, 0.1, winter ? 0.3 : 0.72);
+        g.fillStyle = pat; g.fillRect(0, 0, V.W, V.H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; yield 1;
+      }
+      // свет по кромке суши: песок и тёплый край, под ним тонкая тень — берег приподнят над водой
+      g.strokeStyle = winter ? 'rgba(255,244,214,0.5)' : 'rgba(255,226,150,0.42)'; g.lineWidth = 4.4 * zf; g.stroke(shore);
+      g.strokeStyle = 'rgba(64,36,14,0.5)'; g.lineWidth = 1.5 * zf; g.stroke(shore);
+      g.restore(); g.restore(); yield 1;
+      return;
     }
+    const img = pack.images[`base_${V.season}`] instanceof Promise || !pack.images[`base_${V.season}`] ? pack.images.low : pack.images[`base_${V.season}`];
+    if (img) part(img);
     // зерно холста (умножение), сильнее при приближении
     g.save();
     g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * V.k, pack.H * V.k); g.clip();
-    g.globalCompositeOperation = 'multiply';
-    g.globalAlpha = L ? clamp(0.14 + V.ppk * 0.02, 0.14, 0.4) : clamp(0.25 + V.ppk * 0.02, 0.25, 0.6);
+    g.globalCompositeOperation = 'multiply'; g.globalAlpha = clamp(0.25 + V.ppk * 0.02, 0.25, 0.6);
     const pat = g.createPattern(paper, 'repeat');
     const ox = ((V.x(0) % 256) + 256) % 256, oy = ((V.y(0) % 256) + 256) % 256;
     pat.setTransform && pat.setTransform(new DOMMatrix([V.dpr, 0, 0, V.dpr, ox, oy]));
     g.fillStyle = pat; g.fillRect(0, 0, V.W, V.H);
-    g.restore();
+    g.restore(); yield;
   }
 
   // Линии воды (water-lining): тонкие параллели берегу, гаснущие к открытому морю; фазы A/B «дышат» в рантайме.
-  function drawWaterlines(ga, gb, V) {
-    for (const g of [ga, gb]) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, V.W, V.H); }
-    const zf = lwf(V);
-    const n = pack.waterlines.length;
-    pack.waterlines.forEach((wl, i) => {
-      if (V.ppk < 1.6 && i >= 5) return;
-      const g = i % 2 ? gb : ga;
-      const a = 0.34 * Math.pow(1 - i / (n + 1), 1.6);
-      g.strokeStyle = `rgba(214,240,236,${a.toFixed(3)})`;
-      g.lineWidth = Math.max(0.5, (i === 0 ? 0.85 : 0.65) * zf * V.dpr);
-      g.lineJoin = 'round'; g.lineCap = 'round';
-      g.beginPath();
-      for (const l of wl.lines) if (inView(V, l.bb, 2)) trace(g, l.pts, V, false);
-      g.stroke();
-    });
+  function* drawWaterlines(ga, gb, V) {
+    for (const g of [ga, gb]) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, V.W, V.H); g.setTransform(0.5, 0, 0, 0.5, 0, 0); g.lineJoin = 'round'; g.lineCap = 'round'; }
+    const zf = lwf(V), n = pack.waterlines.length;
+    for (let i = 0; i < n; i++) {
+      const wl = pack.waterlines[i];
+      if (V.ppk < 1.6 && i >= 4) return;
+      const g = i % 2 ? gb : ga, a = 0.62 * Math.pow(1 - i / (n + 1), 1.8);
+      g.strokeStyle = `rgba(228,252,242,${a.toFixed(3)})`; g.lineWidth = Math.max(1, (i === 0 ? 1.9 : i === 1 ? 1.3 : 0.8) * zf * V.dpr);
+      let k = 0; g.beginPath();
+      for (const l of wl.lines) if (inView(V, l.bb, 2)) { trace(g, l.pts, V, false); if (++k % 400 === 0) { g.stroke(); g.beginPath(); yield; } }
+      g.stroke(); yield;
+    }
   }
 
   function lwf(V) { return clamp(0.75 + 0.07 * V.ppk, 0.8, 2.2); }
@@ -255,76 +342,80 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const c = countyById.get(cid); return c ? c.realm : null;
   }
 
-  function drawInk(g, V) {
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, V.W, V.H);
-    const t0 = performance.now();
+  function* drawInk(g, V) {
     const occupied = [];
-    // всё картографическое — строго внутри листа (рамка рисуется поверх, по полю)
-    g.save();
-    g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * V.k, pack.H * V.k); g.clip();
-    drawRealmWash(g, V);
-    drawBorders(g, V);
-    drawFields(g, V);
-    drawRoutes(g, V);
-    drawRivers(g, V);
-    drawCoast(g, V);
-    const vis = visibleSites(V);
-    drawGlyphs(g, V, vis);
-    drawWaves(g, V);
-    drawFog(g, V);
-    if (S.labelsOn) {
-      drawSiteLabels(g, V, vis, occupied);
-      drawLabels(g, V, occupied);
-    }
-    drawSelection(g, V);
-    g.restore();
+    // всё картографическое — строго внутри листа. Между кусками состояние холста сбрасываем: клип ставит каждый кусок сам
+    const inside = (f) => { g.save(); g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * V.k, pack.H * V.k); g.clip(); f(); g.restore(); };
+    for (const c of pack.counties) { if (c.bb === undefined) c.bb = bbOf(c.polys); if (!inView(V, c.bb, 4)) continue; inside(() => drawRealmWash(g, V, c)); yield; }
+    inside(() => { drawBorders(g, V); }); yield;
+    inside(() => { drawFields(g, V); }); yield;
+    inside(() => { drawRoutes(g, V); }); yield;
+    inside(() => { drawRivers(g, V); }); yield;
+    const vis = visibleSites(V), items = glyphItems(V, vis); yield;
+    for (let i = 0; i < items.length; i += 350) { inside(() => drawGlyphs(g, V, items, i, Math.min(items.length, i + 350))); yield; }
+    yield* drawFog(g, V, inside);
+    if (S.labelsOn) { inside(() => drawLabels(g, V, occupied, true)); yield; inside(() => drawSiteLabels(g, V, vis, occupied)); yield; inside(() => drawLabels(g, V, occupied, false)); yield; }
+    inside(() => drawSelection(g, V)); yield;
     if (S.showFrame) drawOrnaments(g, V);
-    caches.ms = performance.now() - t0;
+  }
+  function bbOf(polys) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const rings of polys) for (const P of rings) for (let i = 0; i < P.length; i += 2) { if (P[i] < x0) x0 = P[i]; if (P[i] > x1) x1 = P[i]; if (P[i + 1] < y0) y0 = P[i + 1]; if (P[i + 1] > y1) y1 = P[i + 1]; }
+    return [x0, y0, x1, y1];
   }
 
   // Размыв королевств: прозрачная заливка цветом державы и светящаяся лента внутри её границы (14 §2.3 L12).
-  function drawRealmWash(g, V) {
-    const band = clamp(2.6 + V.ppk * 1.5, 4, 20) * V.dpr;
-    for (const c of pack.counties) {
-      const realm = ownerOf(c.id); const col = REALM_COLORS[realm];
-      if (!col) continue;
-      g.save();
-      g.beginPath();
-      for (const rings of c.polys) for (const ring of rings) trace(g, ring, V, true);
-      g.clip('evenodd');
-      g.globalAlpha = 0.26; g.fillStyle = col; g.fillRect(0, 0, V.W, V.H);
-      for (const e of pack.edges) {
-        if (e.a !== c.id && e.b !== c.id) continue;
-        const other = ownerOf(e.a === c.id ? e.b : e.a);
-        if (other === realm) continue;
-        if (!inView(V, e.bb, 20)) continue;
-        g.strokeStyle = col; g.lineJoin = 'round'; g.lineCap = 'round';
-        for (const [wf, a] of [[2.6, 0.14], [1.5, 0.2], [0.7, 0.42]]) {
-          g.globalAlpha = a; g.lineWidth = band * wf;
-          g.beginPath(); trace(g, e.pts, V, false); g.stroke();
-        }
-      }
-      g.restore();
+  function drawRealmWash(g, V, c) {
+    const realm = ownerOf(c.id), col = REALM_COLORS[realm]; if (!col) return;
+    const band = clamp(3 + V.ppk * 1.7, 5, 24) * V.dpr, winter = V.season === 'winter';
+    const x0 = V.x(c.bb[0]), y0 = V.y(c.bb[1]), w = (c.bb[2] - c.bb[0]) * V.k, h = (c.bb[3] - c.bb[1]) * V.k;
+    g.save();
+    g.beginPath(); for (const rings of c.polys) for (const ring of rings) trace(g, ring, V, true);
+    g.clip('evenodd');
+    // держава читается по кайме; середину краска только подсвечивает — иначе цвет земли и сезона умирает
+    g.fillStyle = col; g.globalAlpha = winter ? 0.13 : 0.11; g.fillRect(x0, y0, w, h);
+    if (winter) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.09; g.fillRect(x0, y0, w, h); g.globalCompositeOperation = 'source-over'; }
+    g.strokeStyle = col; g.lineJoin = 'round'; g.lineCap = 'round';
+    for (const e of pack.edges) {
+      if (e.a !== c.id && e.b !== c.id) continue;
+      if (ownerOf(e.a === c.id ? e.b : e.a) === realm || !inView(V, e.bb, 20)) continue;
+      const p = new Path2D(); trace(p, e.pts, V, false);
+      for (const [wf, a] of [[3.6, 0.13], [2.1, 0.2], [1, 0.46]]) { g.globalAlpha = a; g.lineWidth = band * wf; g.stroke(p); }
     }
+    g.restore();
   }
 
+  // Граница мягкой кистью: вершины не чаще 5 точек экрана, между ними — кривые (зубцы данных издали не дрожат)
+  function traceSoft(g, P, V) {
+    const k = V.k, ox = V.W / 2 - V.cx * k, oy = V.H / 2 - V.cy * k, min = 5 * V.dpr, n = P.length;
+    let x = P[0] * k + ox, y = P[1] * k + oy; g.moveTo(x, y);
+    for (let i = 2; i < n - 2; i += 2) {
+      const nx = P[i] * k + ox, ny = P[i + 1] * k + oy; if (Math.hypot(nx - x, ny - y) < min) continue;
+      g.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2); x = nx; y = ny;
+    }
+    g.quadraticCurveTo(x, y, P[n - 2] * k + ox, P[n - 1] * k + oy);
+  }
   function drawBorders(g, V) {
     const zf = lwf(V) * V.dpr;
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
     for (const e of pack.edges) {
       if (!inView(V, e.bb, 2)) continue;
       const ra = ownerOf(e.a), rb = ownerOf(e.b);
-      g.beginPath(); trace(g, e.pts, V, false);
-      if (ra !== rb) {
-        // граница держав: тёмная нить и светлый пунктир поверх — читается на любом цвете земли
-        g.setLineDash([]); g.strokeStyle = 'rgba(20,14,10,0.6)'; g.lineWidth = 2.3 * zf; g.stroke();
-        g.strokeStyle = 'rgba(252,240,208,0.92)'; g.lineWidth = 1.0 * zf;
-        g.setLineDash([6 * zf, 3.4 * zf]); g.stroke();
+      g.beginPath(); traceSoft(g, e.pts, V);
+      if (String(ra).split('~')[0] === String(rb).split('~')[0] && ra !== rb) {
+        // вассал внутри державы: тонкая светлая нить, чтобы не спорить с границей держав
+        g.setLineDash([]); g.strokeStyle = 'rgba(40,20,10,0.4)'; g.lineWidth = 2.2 * zf; g.stroke();
+        g.setLineDash([3 * zf, 2.4 * zf]); g.strokeStyle = 'rgba(255,238,190,0.9)'; g.lineWidth = 1 * zf; g.stroke();
+      } else if (ra !== rb) {
+        // граница держав: тёмная подложка и золотая нить стежком — читается на снегу, жнивье и лесе
+        g.setLineDash([]); g.strokeStyle = 'rgba(28,14,8,0.72)'; g.lineWidth = 3.2 * zf; g.stroke();
+        g.strokeStyle = '#FFDF8E'; g.lineWidth = 1.35 * zf;
+        g.setLineDash([7 * zf, 3.2 * zf]); g.stroke();
       } else if (V.ppk >= 2.4) {
         // граница шира: мелкий пунктир; ненадёжная граница (класс C) — реже
         const rel = countyById.get(e.a)?.rel_boundary || 'B';
-        g.strokeStyle = 'rgba(250,240,214,0.5)'; g.lineWidth = 0.9 * zf;
+        g.setLineDash([]); g.strokeStyle = 'rgba(40,24,12,0.26)'; g.lineWidth = 2 * zf; g.stroke();
+        g.strokeStyle = 'rgba(255,244,214,0.8)'; g.lineWidth = 0.95 * zf;
         g.setLineDash(rel === 'C' ? [0.6 * zf, 4.6 * zf] : [0.6 * zf, 3 * zf]); g.stroke();
       }
     }
@@ -343,15 +434,15 @@ export function createMapRenderer(canvas, pack, opts = {}) {
         if (V.ppk >= 3) {
           // двойная линия: чернильный кант + светлое полотно
           g.setLineDash(ruin ? [6 * zf, 3 * zf] : []);
-          g.strokeStyle = 'rgba(40,28,16,0.55)'; g.lineWidth = 2.4 * zf; g.stroke();
-          g.strokeStyle = 'rgba(238,220,176,0.95)'; g.lineWidth = 1.1 * zf; g.stroke();
+          g.strokeStyle = 'rgba(52,30,14,0.6)'; g.lineWidth = 2.8 * zf; g.stroke();
+          g.strokeStyle = V.season === 'winter' ? '#D9B27A' : '#F1CF8C'; g.lineWidth = 1.5 * zf; g.stroke();
         } else {
-          g.setLineDash([4 * zf, 2 * zf]); g.strokeStyle = 'rgba(236,218,172,0.6)'; g.lineWidth = 0.9 * zf; g.stroke();
+          g.setLineDash([4 * zf, 2 * zf]); g.strokeStyle = 'rgba(84,48,20,0.55)'; g.lineWidth = 0.9 * zf; g.stroke();
         }
       } else if (r.kind === 'herepath') {
         if (V.ppk < 2.2) continue;
         g.beginPath(); trace(g, r.pts, V, false);
-        g.setLineDash([0.3 * zf, 3.0 * zf]); g.strokeStyle = 'rgba(236,218,172,0.8)'; g.lineWidth = 1.5 * zf; g.stroke();
+        g.setLineDash([0.3 * zf, 3.0 * zf]); g.strokeStyle = V.season === 'winter' ? 'rgba(120,76,36,0.8)' : 'rgba(250,220,150,0.9)'; g.lineWidth = 1.5 * zf; g.stroke();
       } else if (r.kind === 'dyke') {
         if (V.ppk < 1.8) continue;
         g.setLineDash(r.cond === 'ruin' ? [5 * zf, 2.5 * zf] : []);
@@ -362,7 +453,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       } else if (r.kind === 'sea_lane') {
         if (V.ppk < 1.2) continue;
         g.beginPath(); trace(g, r.pts, V, false);
-        g.setLineDash([1.5 * zf, 5 * zf]); g.strokeStyle = 'rgba(214,240,236,0.4)'; g.lineWidth = 0.9 * zf; g.stroke();
+        g.setLineDash([1.5 * zf, 5 * zf]); g.strokeStyle = 'rgba(190,240,232,0.42)'; g.lineWidth = 1 * zf; g.stroke();
       }
     }
     g.setLineDash([]); g.restore();
@@ -405,22 +496,14 @@ export function createMapRenderer(canvas, pack, opts = {}) {
         while (i1 < n - 1 && Math.round(width(A[i1]) * 4) / 4 === w0) i1++;
         g.beginPath(); g.moveTo(V.x(P[i0 * 2]), V.y(P[i0 * 2 + 1]));
         for (let i = i0 + 1; i <= i1; i++) g.lineTo(V.x(P[i * 2]), V.y(P[i * 2 + 1]));
-        // река ловит свет: тёмное русло и светлая струя поверх
-        g.strokeStyle = 'rgba(22,58,74,0.7)'; g.lineWidth = w0 + 1.2 * V.dpr; g.stroke();
-        g.strokeStyle = w0 >= 1.6 * V.dpr ? RIVER_WASH : 'rgba(150,204,214,0.92)'; g.lineWidth = Math.max(0.7 * V.dpr, w0 - 0.3 * V.dpr); g.stroke();
+        // река ловит свет: тёмное русло, живая вода и светлая струя поверх
+        const [bed, water, gl] = RIVER[V.season] || RIVER.summer;
+        g.strokeStyle = bed; g.lineWidth = w0 + 1.8 * V.dpr; g.stroke();
+        g.strokeStyle = water; g.lineWidth = Math.max(0.9 * V.dpr, w0); g.stroke();
+        if (w0 > 1.5 * V.dpr) { g.strokeStyle = gl; g.globalAlpha = 0.75; g.lineWidth = w0 * 0.3; g.stroke(); g.globalAlpha = 1; }
         i0 = i1;
       }
     }
-    g.restore();
-  }
-
-  function drawCoast(g, V) {
-    const zf = lwf(V) * V.dpr;
-    g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
-    g.beginPath();
-    for (const r of pack.coast) if (inView(V, r.bb, 2)) trace(g, r.pts, V, false);
-    // тень пера с морской стороны + основной штрих
-    g.strokeStyle = 'rgba(10,34,46,0.75)'; g.lineWidth = 1.0 * zf; g.stroke();
     g.restore();
   }
 
@@ -440,7 +523,9 @@ export function createMapRenderer(canvas, pack, opts = {}) {
 
   // ---------------------------------------------------------------- [ИГРА] полосы пашни и хутора (L11, L13)
   // Участок виден, если уровень места ≥ его порога; разорённое место — поля «под паром» (бледные), хутора — без крыш.
-  const FIELD_WASH = { winter: 'rgba(214,206,186,0.30)', spring: 'rgba(160,184,112,0.34)', summer: 'rgba(170,176,96,0.34)', autumn: 'rgba(214,178,94,0.46)' };
+  const FIELD_WASH = { // три краски сезона: поля лоскутами, как на картине жатвы
+    winter: ['rgba(238,242,250,0.8)', 'rgba(196,172,128,0.6)', 'rgba(214,226,244,0.8)'], spring: ['rgba(122,176,62,0.75)', 'rgba(160,118,70,0.7)', 'rgba(170,204,92,0.75)'],
+    summer: ['rgba(236,192,78,0.85)', 'rgba(128,160,60,0.75)', 'rgba(214,164,60,0.8)'], autumn: ['rgba(206,142,58,0.8)', 'rgba(138,88,50,0.75)', 'rgba(230,180,88,0.8)'] };
   function drawFields(g, V) {
     if (V.z < 2 || !pack.fields) return;
     const k = V.k, zf = lwf(V) * V.dpr;
@@ -461,13 +546,13 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       g.moveTo(-L / 2 + j(1), -W / 2 + j(2)); g.lineTo(L / 2 + j(3), -W / 2 + j(4));
       g.lineTo(L / 2 + j(5), W / 2 + j(6)); g.lineTo(-L / 2 + j(7), W / 2 + j(8)); g.closePath();
       g.globalAlpha = (fog === 'heard' ? 0.4 : 1) * (burnt ? 0.35 : 1);
-      g.fillStyle = burnt ? 'rgba(91,81,72,0.25)' : FIELD_WASH[V.season] || FIELD_WASH.summer; g.fill();
+      g.fillStyle = burnt ? 'rgba(54,40,34,0.7)' : (FIELD_WASH[V.season] || FIELD_WASH.summer)[(f.variant + (f.strips || 0)) % 3]; g.fill();
       // полосы (гребни пахоты)
-      g.strokeStyle = 'rgba(59,42,28,0.42)'; g.lineWidth = Math.max(0.5, 0.55 * zf);
+      g.strokeStyle = V.season === 'winter' ? 'rgba(96,120,170,0.4)' : 'rgba(84,50,20,0.34)'; g.lineWidth = Math.max(0.5, 0.55 * zf);
       g.beginPath();
       for (let i = 1; i < f.strips; i++) { const t = -W / 2 + (W * i) / f.strips; g.moveTo(-L / 2 + 1, t); g.lineTo(L / 2 - 1, t); }
       g.stroke();
-      g.strokeStyle = 'rgba(59,42,28,0.55)'; g.lineWidth = Math.max(0.5, 0.7 * zf);
+      g.strokeStyle = V.season === 'winter' ? 'rgba(70,90,140,0.45)' : 'rgba(44,52,20,0.5)'; g.lineWidth = Math.max(0.5, 0.8 * zf);
       g.beginPath();
       g.moveTo(-L / 2 + j(1), -W / 2 + j(2)); g.lineTo(L / 2 + j(3), -W / 2 + j(4));
       g.lineTo(L / 2 + j(5), W / 2 + j(6)); g.lineTo(-L / 2 + j(7), W / 2 + j(8)); g.closePath(); g.stroke();
@@ -492,10 +577,10 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       const w = 4.2 * sc, h = 2.6 * sc, r = 2.6 * sc;
       const bx = x + dx, by = y + dy;
       g.beginPath(); g.rect(bx - w / 2, by - h, w, h);
-      g.fillStyle = '#EBDDBA'; g.fill(); g.strokeStyle = INK; g.lineWidth = 0.7 * S.dpr; g.stroke();
+      g.fillStyle = '#8A5E3A'; g.fill(); g.strokeStyle = 'rgba(28,17,12,0.8)'; g.lineWidth = 0.6 * S.dpr; g.stroke();
       if (!burnt) {
         g.beginPath(); g.moveTo(bx - w / 2 - 0.6 * sc, by - h); g.lineTo(bx, by - h - r); g.lineTo(bx + w / 2 + 0.6 * sc, by - h); g.closePath();
-        g.fillStyle = '#A9875A'; g.fill(); g.stroke();
+        g.fillStyle = S.season === 'winter' ? '#EEF3FC' : '#E0AE56'; g.fill(); g.stroke();
         g.beginPath(); g.moveTo(bx, by - h - r); g.lineTo(bx + w / 2 + 0.6 * sc, by - h); g.strokeStyle = 'rgba(59,42,28,0.5)'; g.stroke();
       } else {
         g.beginPath(); g.moveTo(bx - w / 2, by - h); g.lineTo(bx - 0.5 * sc, by - h - r * 0.6); g.moveTo(bx + 0.8 * sc, by - h - r * 0.4); g.lineTo(bx + w / 2, by - h); g.strokeStyle = '#2E241C'; g.stroke();
@@ -515,20 +600,21 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     // состояния пакета → состояния виньетки: declining рисуется как active, ruin — как заброшенное
     let state = st.state === 'ruin' ? 'abandoned' : st.state === 'declining' || !st.state ? 'active' : st.state;
     if (state === 'burnt' && ['battle_site', 'council_site', 'holy_site', 'ruin'].includes(st.kind)) state = 'active';
-    return `v.${st.kind}.${lvl}.${state}`;
+    return `v.${st.kind}.${lvl}.${state}${S.season === 'winter' ? '.snow' : ''}`;
   }
-  const RANK_SCALE = { 1: 1.0, 2: 0.86, 3: 0.74, 4: 0.64 };
+  const RANK_SCALE = { 1: 1.16, 2: 1.0, 3: 0.84, 4: 0.7 };
   function siteMaxRank(V) { return V.z === 0 ? (V.ppk < 1.6 ? 1 : 2) : V.z === 1 ? 3 : 4; }
 
   function visibleSites(V) {
     const maxR = siteMaxRank(V);
-    const gs = glyphScale(V) * 1.05;
+    const gs = glyphScale(V) * 1.12;
     const out = [];
     for (const s of pack.sites) {
       if (s.merge || s.rank > maxR || siteState(s).state === 'not_yet') continue;
       if (s.u < V.u0 - 5 || s.u > V.u1 + 5 || s.v < V.v0 - 5 || s.v > V.v1 + 5) continue;
       const key = vignetteKey(s), f = frame(key); if (!f) continue;
-      const sc = gs * (RANK_SCALE[s.rank] || 0.64);
+      // место растёт с обжитостью: выше уровень — крупнее знак
+      const sc = gs * (RANK_SCALE[s.rank] || 0.64) * (0.92 + 0.07 * (siteState(s).level || 1));
       const x = V.x(s.u), y = V.y(s.v), k = sc / atlas.scale;
       out.push({ s, key, sc, x, y, rect: [x - f.ax * k, y - f.ay * k, f.w * k, f.h * k], fog: fogOf(s.county) });
     }
@@ -537,8 +623,9 @@ export function createMapRenderer(canvas, pack, opts = {}) {
 
   function fogOf(cid) { return S.fog ? (S.fog[cid] || 'unknown') : 'known'; }
 
-  function drawGlyphs(g, V, vis) {
-    const z = V.z, gs = glyphScale(V), season = V.season;
+  // Что рисовать: горы, деревья, тростник, места и угодья — по глубине, дальние раньше
+  function glyphItems(V, vis) {
+    const z = V.z;
     const items = [];
     // поля виньеток: под ними и рядом холмы/деревья не рисуем
     const holes = vis.map((o) => [o.rect[0] - 2, o.rect[1] + o.rect[3] * 0.25, o.rect[0] + o.rect[2] + 2, o.rect[1] + o.rect[3] + 4]);
@@ -549,12 +636,13 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       // play/fix K-02: низины Англии без «гор» — мелкие холмы ниже 120 м, большие ниже 200 м и гряды ниже 150 м не рисуем (Мидлендс — 100–200 м)
       if (h.h != null && ((h.k === 'hill_s' && h.h < 120) || (h.k === 'hill_l' && h.h < 200) || (h.k === 'ridge' && h.h < 150))) continue;
       // живописная подложка сама показывает рельеф: знаки — только высокие холмы и горы
-      if (S.paint && h.k !== 'mount') continue;
+      if (S.paint && (h.k !== 'mount' || (V.ppk < 1.6 && h.s < 0.62))) continue;
       const x = V.x(h.u), y = V.y(h.v);
       if (inHole(x, y)) continue;
       items.push([h.v, 0, h, x, y]);
     }
-    for (const t of pack.trees) {
+    // издали лес уже написан мазками подложки; отдельные деревья — с приближением
+    if (!S.paint || V.ppk >= 3.4) for (const t of pack.trees) {
       if (t.lod > z || t.u < V.u0 - 2 || t.u > V.u1 + 2 || t.v < V.v0 - 2 || t.v > V.v1 + 2) continue;
       const x = V.x(t.u), y = V.y(t.v);
       if (inHole(x, y)) continue;
@@ -571,20 +659,18 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       if (S.strictHistory && e.rel === 'C') continue;
       items.push([e.v, 4, e, V.x(e.u), V.y(e.v)]);
     }
-    items.sort((a, b) => a[0] - b[0]);
-    for (const [, type, o, x, y] of items) {
+    return items.sort((a, b) => a[0] - b[0]);
+  }
+  function drawGlyphs(g, V, items, from, to) {
+    const gs = glyphScale(V), season = V.season, z = V.z;
+    for (let n = from; n < to; n++) {
+      const [, type, o, x, y] = items[n];
       if (type === 0) {
-        const sc = gs * (0.48 + 0.78 * o.s) * (o.k === 'mount' ? 1.1 : 1);
+        const sc = gs * (0.62 + 0.86 * o.s) * (o.k === 'mount' ? 1.1 : 1);
         const sx = o.k === 'ridge' || o.k === 'moor' ? 1 : clamp(0.9 + (o.w - 1) * 0.35, 0.9, 1.25);
-        blit(g, `${o.k}.${o.var}.${season}`, x, y, sc, S.paint ? (season === 'winter' ? 0.3 : 0.5) : 1, sx);
+        blit(g, `${o.k}.${o.var}.${season}`, x, y, sc * (V.ppk < 1.6 ? 0.82 : 1), 0.92, sx * (o.k === 'mount' ? 1.3 : 1));
       } else if (type === 1) {
-        // зимой голые ветви — тоньше и светлее, иначе массив леса читается как «щетина»
-        const ts = gs * 0.78 * o.scale * (z === 0 ? 1.25 : 1);
-        if (S.paint) { // объём: мягкая тень кроны на земле, к юго-востоку
-          g.beginPath(); g.ellipse(x + 2.6 * ts, y + 0.6 * ts, 5.2 * ts, 2.3 * ts, 0, 0, Math.PI * 2);
-          g.fillStyle = 'rgba(14,26,18,0.28)'; g.fill();
-        }
-        blit(g, `${o.species}.${o.variant}.${season}`, x, y, ts, season === 'winter' ? 0.8 : 1);
+        blit(g, `${o.species}.${o.variant}.${season}`, x, y, gs * 0.8 * o.scale * (z === 0 ? 1.25 : 1), clamp((V.ppk - 2.6) * 0.8, 0.5, 1));
       } else if (type === 2) {
         blit(g, `${o.kind}.${o.variant}.${season}`, x, y, gs * 0.75);
       } else if (type === 4) {
@@ -594,43 +680,66 @@ export function createMapRenderer(canvas, pack, opts = {}) {
         blit(g, `eco.${o.kind}`, x, y, gs * 0.72, (o.rel === 'C' ? 0.5 : 0.95) * (f === 'heard' ? 0.5 : 1));
       } else {
         const a = o.fog === 'unknown' ? 0 : o.fog === 'heard' ? 0.55 : 1;
-        if (a > 0) blit(g, o.key, x, y, o.sc, a);
+        if (a <= 0) continue;
+        // зимой у жилья теплится свет: золотое пятно на снегу
+        if (season === 'winter' && siteState(o.s).state !== 'ruin') { const R = 30 * o.sc; g.globalAlpha = 0.55 * a; g.drawImage(glowSprite('255,168,60'), x - R, y - R * 0.72, R * 2, R * 1.2); g.globalAlpha = 1; }
+        blit(g, o.key, x, y, o.sc, a);
       }
     }
   }
 
-  function drawWaves(g, V) {
-    if (S.paint) return; // зыбь и прибой уже есть в живописной подложке и в линиях воды
-    const gs = glyphScale(V);
-    const z = V.z;
-    for (const w of pack.waves) {
-      if (w.lod > z || w.u < V.u0 - 3 || w.u > V.u1 + 3 || w.v < V.v0 - 3 || w.v > V.v1 + 3) continue;
-      blit(g, `wave.${w.variant}`, V.x(w.u), V.y(w.v), gs * 0.9 * w.scale, 0.85);
-    }
+  // Мягкое пятно света: спрайт на каждый цвет один раз
+  const glows = new Map();
+  function glowSprite(rgb) {
+    let c = glows.get(rgb); if (c) return c;
+    c = makeCanvas(96, 96); const g = c.getContext('2d'), gr = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.3, `rgba(${rgb},0.62)`); gr.addColorStop(0.65, `rgba(${rgb},0.2)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr; g.fillRect(0, 0, 96, 96); glows.set(rgb, c); return c;
   }
 
   // ---------------------------------------------------------------- туман войны (14 §2.9): «недорисованная» карта
 
-  function drawFog(g, V) {
-    if (!S.fog) return;
-    for (const c of pack.counties) {
-      const f = fogOf(c.id);
-      if (f === 'known') continue;
-      g.save();
-      g.beginPath();
-      for (const rings of c.polys) for (const ring of rings) trace(g, ring, V, true);
-      g.clip('evenodd');
-      g.fillStyle = f === 'heard' ? 'rgba(22,30,40,0.38)' : 'rgba(18,22,30,0.82)';
-      g.fillRect(0, 0, V.W, V.H);
-      if (f === 'unknown') {
-        // карандашная подготовка: редкая косая штриховка графитом
-        g.strokeStyle = 'rgba(200,210,220,0.12)'; g.lineWidth = 0.8 * V.dpr;
-        const step = 7 * V.dpr;
-        g.beginPath();
-        for (let x = -V.H; x < V.W; x += step) { g.moveTo(x, V.H); g.lineTo(x + V.H, 0); }
-        g.stroke();
+  // Туман — написанная мгла: маска графств рисуется мелко и растягивается, поэтому край мягкий, как размытый кистью.
+  // «Неведомо» — глубокая сине-зелёная мгла с клубами, «слыхали» — та же мгла прозрачной дымкой.
+  const mists = {};
+  function mistTile(pale) {
+    if (mists[pale]) return mists[pale];
+    const n = 256, r = rng(5150), mist = mists[pale] = makeCanvas(n, n), g = mist.getContext('2d');
+    g.fillStyle = pale ? '#C6D6DC' : '#0B2A38'; g.fillRect(0, 0, n, n);
+    for (let i = 0; i < 90; i++) {
+      const x = r() * n, y = r() * n, w = 26 + r() * 54, h = w * (0.34 + r() * 0.3), c = pale ? (r() < 0.5 ? '244,248,248' : '134,164,180') : r() < 0.42 ? '92,140,150' : r() < 0.6 ? '34,78,94' : '4,18,28', a = 0.12 + r() * 0.2;
+      for (const ox of [0, -n, n]) for (const oy of [0, -n, n]) {
+        if (x + ox < -w || x + ox > n + w || y + oy < -h || y + oy > n + h) continue;
+        g.save(); g.translate(x + ox, y + oy); g.scale(w, h); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore();
       }
-      g.restore();
+    }
+    // «неведомо» — ещё и карандашный штрих: различается не только цветом
+    if (!pale) { g.lineCap = 'round'; for (let i = 0; i < 150; i++) { const x = r() * n, y = r() * n, l = 7 + r() * 14; g.strokeStyle = `rgba(158,204,206,${0.1 + r() * 0.2})`; g.lineWidth = 0.7 + r() * 0.6; for (const ox of [0, -n]) for (const oy of [0, n]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + l, y + oy - l); g.stroke(); } } }
+    return mist;
+  }
+  function* drawFog(g, V, inside) {
+    if (!S.fog) return;
+    const q = 10 * V.dpr, w = Math.ceil(V.W / q), h = Math.ceil(V.H / q), s2 = 4;
+    for (const kind of ['heard', 'unknown']) {
+      const m = makeCanvas(w, h), mg = m.getContext('2d'); let any = false; mg.scale(1 / q, 1 / q);
+      for (const c of pack.counties) {
+        if (fogOf(c.id) !== kind || !inView(V, c.bb, 10)) continue;
+        any = true; mg.beginPath(); for (const rings of c.polys) for (const ring of rings) trace(mg, ring, V, true);
+        mg.fill('evenodd'); if (kind === 'unknown') { mg.lineWidth = q * 0.7; mg.stroke(); }
+      }
+      if (!any) continue;
+      yield;
+      // размыть: девять сдвинутых копий вместо фильтра blur
+      const b = makeCanvas(w, h), bg = b.getContext('2d');
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { bg.globalCompositeOperation = 'lighter'; bg.globalAlpha = 1 / 9; bg.drawImage(m, dx * 0.9, dy * 0.9); }
+      // клубы: плитка мглы, привязанная к земле, проступает по маске
+      const c2 = makeCanvas(V.W / s2, V.H / s2), cg = c2.getContext('2d'); cg.imageSmoothingQuality = 'high'; cg.drawImage(b, 0, 0, c2.width, c2.height);
+      cg.globalCompositeOperation = 'source-in';
+      const pat = cg.createPattern(mistTile(kind === 'heard'), 'repeat'), z = clamp(V.k / 7, 0.5, 2); if (pat.setTransform) pat.setTransform(new DOMMatrix([z, 0, 0, z, V.x(0) / s2, V.y(0) / s2]));
+      cg.fillStyle = pat; cg.fillRect(0, 0, c2.width, c2.height);
+      yield;
+      inside(() => { g.globalAlpha = kind === 'heard' ? 0.3 : 0.93; g.imageSmoothingQuality = 'high'; g.drawImage(c2, 0, 0, V.W, V.H); g.globalAlpha = 1; });
+      yield 1;
     }
   }
 
@@ -657,7 +766,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   }
 
   // Текст по кривой: буквы стоят на касательной, строка всегда читается слева направо.
-  function textOnPath(g, text, P, V, sp, occ, halo, test = false) {
+  function textOnPath(g, text, P, V, sp, occ, halo, claim = occ) {
     let pts = [];
     for (let i = 0; i < P.length; i += 2) pts.push([V.x(P[i]), V.y(P[i + 1])]);
     if (pts[0][0] > pts[pts.length - 1][0]) pts = pts.reverse();
@@ -686,50 +795,52 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     }
     const rects = place.map(([, x, y, , w]) => [x - w / 2 - 1, y - fs * 0.75, x + w / 2 + 1, y + fs * 0.3]);
     if (occ && rects.some((r) => overlaps(occ, r))) return false;
-    if (test) return true;
     for (const [ch, x, y, ang, w] of place) {
       g.save(); g.translate(x, y); g.rotate(ang);
-      if (halo) g.strokeText(ch, -w / 2, 0);
-      g.fillText(ch, -w / 2, 0); g.restore();
+      if (halo) { g.strokeText(ch, -w / 2, 0); }
+      g.restore();
     }
-    if (occ) occ.push(...rects);
+    // буквы — вторым проходом: ореол соседней буквы не ложится на уже написанную
+    for (const [ch, x, y, ang, w] of place) { g.save(); g.translate(x, y); g.rotate(ang); g.fillText(ch, -w / 2, 0); g.restore(); }
+    if (claim) claim.push(...rects);
     return true;
   }
 
   function labelStyle(l, V) {
-    const zs = clamp(0.86 + 0.045 * V.ppk, 0.9, 1.45) * V.dpr;
+    const zs = clamp(0.94 + 0.045 * V.ppk, 1, 1.5) * V.dpr, px = (n) => Math.max(12 * V.dpr, Math.round(n * zs)); // не мельче 12 точек экрана
+    const sea = V.season === 'winter' ? 'rgba(204,238,246,0.92)' : 'rgba(196,240,234,0.92)', deep = 'rgba(3,26,40,0.7)';
     switch (l.kind) {
-      case 'realm': return { font: `700 ${Math.round(18 * zs * (V.z === 0 ? 1 : 1.25))}px ${FONT_SC}`, fill: 'rgba(250,240,214,0.94)', sp: 0.46, halo: 'rgba(16,12,9,0.55)' };
-      case 'county': return { font: `italic 500 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: 'rgba(247,236,208,0.9)', sp: 0.12, halo: LABEL_HALO };
-      case 'river': return { font: `italic 500 ${Math.round(11.5 * zs)}px ${FONT_IT}`, fill: '#CDEBF0', sp: 0.1, halo: 'rgba(10,34,46,0.7)' };
-      case 'forest': return { font: `italic 600 ${Math.round(13 * zs)}px ${FONT_IT}`, fill: '#E2EDC4', sp: 0.3, halo: 'rgba(14,26,18,0.7)' };
-      case 'sea': return { font: `italic 400 ${Math.round(19 * zs)}px ${FONT_IT}`, fill: 'rgba(196,226,232,0.78)', sp: 0.32, halo: null };
-      case 'sea_arm': return { font: `italic 400 ${Math.round(13 * zs)}px ${FONT_IT}`, fill: 'rgba(196,226,232,0.82)', sp: 0.2, halo: null };
-      case 'land': return { font: `500 ${Math.round(15 * zs)}px ${FONT_SC}`, fill: 'rgba(247,236,208,0.78)', sp: 0.3, halo: LABEL_HALO };
-      case 'region': return { font: `italic 500 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: 'rgba(247,236,208,0.82)', sp: 0.22, halo: LABEL_HALO };
-      case 'island': return { font: `italic 500 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: LABEL_LIGHT, sp: 0.12, halo: LABEL_HALO };
-      default: return { font: `500 ${Math.round(12 * zs)}px ${FONT_IT}`, fill: LABEL_LIGHT, sp: 0.1, halo: LABEL_HALO };
+      case 'realm': return { font: `700 ${px(19 * (V.z === 0 ? 1 : 1.3))}px ${FONT_SC}`, fill: '#FFE9AE', sp: 0.46, halo: 'rgba(30,14,6,0.82)', hw: 5.2 };
+      case 'county': return { font: `italic 600 ${px(12.5)}px ${FONT_IT}`, fill: '#FFF3D6', sp: 0.12, halo: LABEL_HALO };
+      case 'river': return { font: `italic 600 ${px(12)}px ${FONT_IT}`, fill: '#D6F6F4', sp: 0.1, halo: 'rgba(4,40,56,0.85)' };
+      case 'forest': return { font: `italic 700 ${px(13)}px ${FONT_IT}`, fill: V.season === 'winter' ? '#E8F0FF' : V.season === 'autumn' ? '#FFDD9A' : '#DDF2A8', sp: 0.3, halo: 'rgba(10,26,16,0.85)' };
+      case 'sea': return { font: `italic 500 ${px(20)}px ${FONT_IT}`, fill: sea, sp: 0.32, halo: deep };
+      case 'sea_arm': return { font: `italic 500 ${px(13)}px ${FONT_IT}`, fill: sea, sp: 0.2, halo: deep };
+      case 'land': return { font: `600 ${px(15)}px ${FONT_SC}`, fill: '#FFF0CC', sp: 0.3, halo: LABEL_HALO };
+      case 'region': return { font: `italic 600 ${px(12)}px ${FONT_IT}`, fill: '#FBEBC4', sp: 0.22, halo: LABEL_HALO };
+      case 'island': return { font: `italic 600 ${px(12.5)}px ${FONT_IT}`, fill: LABEL_LIGHT, sp: 0.12, halo: LABEL_HALO };
+      default: return { font: `600 ${px(12)}px ${FONT_IT}`, fill: LABEL_LIGHT, sp: 0.1, halo: LABEL_HALO };
     }
   }
 
-  function drawLabels(g, V, occ) {
+  function drawLabels(g, V, occ, realms) {
     const z = V.z;
-    const list = pack.labels.filter((l) => z >= l.lod[0] && z <= l.lod[1]).sort((a, b) => b.prio - a.prio);
+    const list = pack.labels.filter((l) => (l.kind === 'realm') === realms && z >= l.lod[0] && z <= l.lod[1]).sort((a, b) => b.prio - a.prio);
     g.save(); g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
     for (const l of list) {
       if (l.county && fogOf(l.county) === 'unknown') continue;
       const st = labelStyle(l, V);
       g.font = st.font; g.fillStyle = st.fill;
-      if (st.halo) { g.strokeStyle = st.halo; g.lineWidth = 3.4 * V.dpr; }
+      if (st.halo) { g.strokeStyle = st.halo; g.lineWidth = (st.hw || 3.6) * V.dpr; }
       const fs = parseFloat(st.font.match(/(\d+)px/)[1]);
       const sp = st.sp * fs;
       if (l.path && l.path.length >= 4) {
         // державы — крупной рубрикой поверх всего, как на раскрашенных картах: коллизии не проверяются
-        const ok = textOnPath(g, l.text, l.path, V, sp, l.kind === 'realm' ? null : occ, !!st.halo);
+        const ok = textOnPath(g, l.text, l.path, V, sp, l.kind === 'realm' ? null : occ, !!st.halo, occ);
         if (!ok && l.kind === 'realm') {
           // длинное имя (Восточная Англия) на короткой дуге — плотнее и мельче, как писец ужимает строку
-          g.font = st.font.replace(/(\d+)px/, (m, n) => `${Math.round(n * 0.78)}px`);
-          textOnPath(g, l.text, l.path, V, sp * 0.35, null, !!st.halo);
+          g.font = st.font.replace(/(\d+)px/, (m, n) => `${Math.max(12 * V.dpr, Math.round(n * 0.72))}px`);
+          textOnPath(g, l.text, l.path, V, sp * 0.35, null, !!st.halo, occ);
         }
       } else if (l.at) {
         const x = V.x(l.at[0]), y = V.y(l.at[1]);
@@ -745,7 +856,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   }
 
   function drawSiteLabels(g, V, vis, occ) {
-    const zs = clamp(0.86 + 0.045 * V.ppk, 0.9, 1.45) * V.dpr;
+    const zs = clamp(0.94 + 0.045 * V.ppk, 1, 1.45) * V.dpr;
     g.save(); g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
     // занятые виньетками области — чтобы чужие подписи на них не лезли
     for (const o of vis) occ.push([o.rect[0] + o.rect[2] * 0.15, o.rect[1] + o.rect[3] * 0.3, o.rect[0] + o.rect[2] * 0.85, o.rect[1] + o.rect[3] * 0.9]);
@@ -753,11 +864,11 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     for (const o of order) {
       if (o.fog === 'unknown') continue;
       const s = o.s;
-      const size = (s.rank === 1 ? 14 : s.rank === 2 ? 12.5 : s.rank === 3 ? 11.5 : 10.5) * zs;
+      const size = Math.max(12, s.rank === 1 ? 15 : s.rank === 2 ? 13.5 : 12.2) * zs;
       const weight = s.rank <= 2 ? 700 : 500;
       g.font = `${weight} ${Math.round(size)}px ${FONT_SC}`;
-      g.fillStyle = o.fog === 'heard' ? 'rgba(247,236,208,0.6)' : (s.rank === 1 ? '#FFDF94' : LABEL_LIGHT);
-      g.strokeStyle = 'rgba(16,12,9,0.72)'; g.lineWidth = 3.4 * V.dpr;
+      g.fillStyle = o.fog === 'heard' ? 'rgba(247,236,208,0.78)' : (s.rank === 1 ? '#FFDB7A' : LABEL_LIGHT);
+      g.strokeStyle = 'rgba(24,12,6,0.86)'; g.lineWidth = 3.8 * V.dpr;
       const text = s.ru || s.name;
       const sp = size * 0.04;
       const w = spacedWidth(g, text, sp);
@@ -775,7 +886,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
         occ.push(r);
         // форма эпохи вторым рядом курсивом на крупном плане
         if (V.ppk >= 9 && s.name && s.name !== text) {
-          g.font = `italic 400 ${Math.round(size * 0.78)}px ${FONT_IT}`; g.fillStyle = 'rgba(247,236,208,0.75)';
+          g.font = `italic 500 ${Math.round(Math.max(12 * V.dpr, size * 0.78))}px ${FONT_IT}`; g.fillStyle = 'rgba(255,240,206,0.88)';
           const y2 = y + size * 0.95, w2 = g.measureText(s.name).width;
           const r2 = [x - w2 / 2, y2 - size * 0.7, x + w2 / 2, y2 + size * 0.2];
           if (!overlaps(occ, r2)) { drawSpaced(g, s.name, x, y2, 0, true); occ.push(r2); }
@@ -792,7 +903,8 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     g.save(); g.beginPath();
     for (const rings of c.polys) for (const ring of rings) trace(g, ring, V, true);
     g.shadowColor = 'rgba(255,214,120,0.9)'; g.shadowBlur = 10 * V.dpr;
-    g.strokeStyle = 'rgba(255,226,150,0.98)'; g.lineWidth = 2.4 * V.dpr; g.setLineDash([6 * V.dpr, 3 * V.dpr]); g.stroke();
+    g.strokeStyle = 'rgba(60,26,6,0.7)'; g.lineWidth = 5 * V.dpr; g.stroke(); g.shadowBlur = 0;
+    g.strokeStyle = '#FFE08A'; g.lineWidth = 2.8 * V.dpr; g.stroke();
     g.restore();
   }
 
@@ -801,7 +913,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   // «Живой мир»: за краем листа — не стол и не рамка, а тёмная мгла неведомого; у края карта тонет в ней мягко
   function drawWorldEdge(g, V) {
     const x0 = V.x(0), y0 = V.y(0), x1 = V.x(pack.W), y1 = V.y(pack.H), d = V.dpr;
-    const f = clamp(26 * V.k, 34 * d, 130 * d), C = '10,18,27';
+    const f = clamp(26 * V.k, 34 * d, 130 * d), C = '4,28,40';
     g.save();
     g.fillStyle = `rgb(${C})`;
     g.beginPath(); g.rect(-2, -2, V.W + 4, V.H + 4); g.rect(x0, y0, x1 - x0, y1 - y0); g.fill('evenodd');
@@ -927,13 +1039,13 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   }
 
   function compass(g, x, y, R, d) {
-    if (R < 8) return;
+    if (R < 22 * d) return; // на обзоре роза слишком мелка: буквы сторон не прочесть
     g.save(); g.translate(x, y);
     // румбы — тонкие линии к краям (классические rhumb lines), едва видимые
     g.strokeStyle = 'rgba(214,240,236,0.10)'; g.lineWidth = 0.6 * d;
     g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; g.moveTo(0, 0); g.lineTo(Math.cos(a) * R * 9, Math.sin(a) * R * 9); } g.stroke();
-    g.beginPath(); g.arc(0, 0, R * 0.92, 0, 7); g.fillStyle = 'rgba(20,16,12,0.72)'; g.fill();
-    g.lineWidth = 1 * d; g.strokeStyle = '#C9A85C'; g.stroke();
+    g.beginPath(); g.arc(0, 0, R * 0.92, 0, 7); g.fillStyle = 'rgba(6,40,54,0.8)'; g.fill();
+    g.lineWidth = 1.6 * d; g.strokeStyle = '#F0C45C'; g.stroke();
     g.beginPath(); g.arc(0, 0, R * 0.8, 0, 7); g.lineWidth = 0.5 * d; g.stroke();
     // 32 деления
     for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, r0 = R * 0.8, r1 = R * (i % 4 ? 0.86 : 0.92); g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke(); }
@@ -988,13 +1100,13 @@ export function createMapRenderer(canvas, pack, opts = {}) {
   }
 
   function scaleBar(g, V, x, y, k, d) {
-    const L = 100 * k; if (L < 40) return;
+    const L = 100 * k; if (L < 90 * d) return;
     g.save();
     const h = Math.max(3 * d, 2.2 * k);
     g.lineWidth = 0.9 * d; g.strokeStyle = LABEL_LIGHT;
     for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? VELLUM_LIGHT : '#1E1612'; g.fillRect(x + i * L / 4, y, L / 4, h); }
     g.strokeRect(x, y, L, h);
-    g.font = `500 ${Math.round(Math.max(9 * d, h * 2.6))}px ${FONT_SC}`; g.fillStyle = LABEL_LIGHT; g.textAlign = 'center';
+    g.font = `600 ${Math.round(Math.max(12 * d, h * 2.6))}px ${FONT_SC}`; g.fillStyle = LABEL_LIGHT; g.textAlign = 'center';
     for (const [t, v] of [[0, '0'], [0.5, '50'], [1, '100 км']]) g.fillText(v, x + t * L + (t === 1 ? 10 * d : 0), y - h * 0.8);
     g.restore();
   }
@@ -1015,30 +1127,94 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     return [u, v, P[i * 2] - P[(i - 1) * 2]];
   }
 
-  function drawDynamic(g, t, ox, oy, scl) {
-    const V = { x: (u) => ((u - S.cx) * S.ppk * S.dpr) + canvas.width / 2, y: (v) => ((v - S.cy) * S.ppk * S.dpr) + canvas.height / 2 };
-    const gs = glyphScale({ ppk: S.ppk, dpr: S.dpr });
-    const sec = t / 1000;
-    g.save();
-    g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * S.ppk * S.dpr, pack.H * S.ppk * S.dpr); g.clip();
-    // корабли на морских путях: туда-обратно, два кадра (вёсла/парус)
-    if (S.ppk >= 1.2) for (const sh of pack.ships) {
-      const l = lanes.get(sh.lane); if (!l) continue;
-      const ph = (sh.t0 + (reduced ? 0 : sec * sh.speed / 4)) % 2;
-      const tt = ph < 1 ? ph : 2 - ph;
-      const [u, v, du] = laneAt(l, tt);
-      const dir = (ph < 1 ? du : -du) < 0 ? -1 : 1;
-      const bob = reduced ? 0 : Math.sin(sec * 1.6 + sh.t0 * 9) * 0.8 * S.dpr;
-      const fr = reduced ? 0 : Math.floor(sec * 1.4 + sh.t0 * 5) % 2;
-      blit(g, `ship.${sh.kind}.${fr}`, V.x(u), V.y(v) + bob, gs * 0.95, 1, dir);
+  // Лодки у пристаней: ближайшие к торговым местам точки моря из данных волн
+  let boats = null;
+  function boatSpots() {
+    if (boats) return boats;
+    boats = [];
+    for (const s of pack.sites) {
+      if (s.merge || (s.kind !== 'wic' && s.rank > 2)) continue;
+      const near = pack.waves.filter((w) => Math.abs(w.u - s.u) < 26 && Math.abs(w.v - s.v) < 26).map((w) => [Math.hypot(w.u - s.u, w.v - s.v), w]).sort((a, b) => a[0] - b[0]);
+      const lim = s.kind === 'wic' ? 26 : 13; let k = 0;
+      for (const [d, w] of near) { if (d > lim || d < 4 || k > (s.kind === 'wic' ? 2 : 0)) break; boats.push({ u: w.u, v: w.v, county: s.county, ph: (w.u * 7.3 + w.v) % 6.3 }); k++; }
     }
-    if (!reduced && S.ppk >= 3) smoke(g, V, sec, gs);
-    // небо «Живого мира»: тени облаков плывут над землёй и морем, стаи летят своим путём — всё в километрах карты,
-    // а не в пикселях экрана (прежняя стая висела посреди экрана — метка владельца)
-    if (S.paint) sky(g, V, sec);
+    return boats;
+  }
+
+  function drawDynamic(g, t) {
+    const cw = canvas.width, ch = canvas.height, k = S.ppk * S.dpr;
+    const V = { x: (u) => (u - S.cx) * k + cw / 2, y: (v) => (v - S.cy) * k + ch / 2 };
+    const on = (x, y, p = 60) => x > -p && y > -p && x < cw + p && y < ch + p;
+    const gs = glyphScale({ ppk: S.ppk, dpr: S.dpr }), still = reduced || S.light, sec = still ? 3 : t / 1000, winter = S.season === 'winter';
+    g.save();
+    g.beginPath(); g.rect(V.x(0), V.y(0), pack.W * k, pack.H * k); g.clip();
+    // блики солнца на воде: искры вспыхивают и гаснут на гребнях волн
+    if (S.paint && !still) {
+      const step = S.ppk < 1 ? 17 : S.ppk < 2.4 ? 7 : 2; let n = 0;
+      g.fillStyle = '#FFF2C4';
+      for (let i = 0; i < pack.waves.length && n < 70; i += step) {
+        const w = pack.waves[i], a = Math.sin(sec * 1.5 + i * 2.4); if (a < 0.45) continue;
+        const x = V.x(w.u), y = V.y(w.v); if (!on(x, y, 4)) continue; n++;
+        const r = (a - 0.45) * 5.4 * S.dpr; g.globalAlpha = (a - 0.45) * 1.5;
+        g.beginPath(); g.moveTo(x - r, y); g.lineTo(x, y - r * 0.28); g.lineTo(x + r, y); g.lineTo(x, y + r * 0.28); g.closePath(); g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    // корабли на морских путях: туда-обратно, два кадра (вёсла/парус), пенный след
+    const ship = (key, x, y, sc, dir, wake) => {
+      if (wake) { g.strokeStyle = 'rgba(232,252,246,0.6)'; g.lineWidth = 1.1 * S.dpr; g.beginPath(); for (const q of [-1, 1]) { g.moveTo(x - dir * 9 * sc, y + q); g.quadraticCurveTo(x - dir * 18 * sc, y + q * 2.4 * sc, x - dir * 30 * sc, y + q * 4 * sc); } g.stroke(); }
+      blit(g, key, x, y, sc, 1, dir);
+    };
+    if (S.ppk >= 0.9) for (const sh of pack.ships) {
+      const l = lanes.get(sh.lane); if (!l) continue;
+      const ph = (sh.t0 + (still ? 0 : sec * sh.speed / 4)) % 2, tt = ph < 1 ? ph : 2 - ph;
+      const [u, v, du] = laneAt(l, tt), dir = (ph < 1 ? du : -du) < 0 ? -1 : 1, x = V.x(u), y = V.y(v); if (!on(x, y)) continue;
+      ship(`ship.${sh.kind}.${still ? 0 : Math.floor(sec * 1.4 + sh.t0 * 5) % 2}`, x, y + (still ? 0 : Math.sin(sec * 1.6 + sh.t0 * 9) * 0.8 * S.dpr), gs * 1.1, dir, true);
+    }
+    if (S.ppk >= 1.8) for (const b of boatSpots()) {
+      if (S.fog && fogOf(b.county) === 'unknown') continue;
+      const du = Math.sin(sec * 0.09 + b.ph) * 2.2, x = V.x(b.u + du), y = V.y(b.v); if (!on(x, y)) continue;
+      ship(`ship.boat.${still ? 0 : Math.floor(sec * 1.2 + b.ph) % 2}`, x, y + (still ? 0 : Math.sin(sec * 1.9 + b.ph) * 0.7 * S.dpr), gs * 1.15, Math.cos(sec * 0.09 + b.ph) < 0 ? -1 : 1, false);
+    }
+    // столица игрока: золотое сияние и ровный обод на земле
+    if (S.capital) {
+      const x = V.x(S.capital[0]), y = V.y(S.capital[1]) - 4 * gs;
+      if (on(x, y, 120)) {
+        const p = still ? 0.6 : 0.5 + 0.5 * Math.sin(sec * 1.3), R = (24 + p * 4) * gs;
+        g.globalAlpha = 0.3 + 0.2 * p; g.drawImage(glowSprite('255,206,92'), x - R * 1.5, y - R, R * 3, R * 2);
+        g.globalAlpha = 0.9; g.lineWidth = 1.8 * S.dpr; g.strokeStyle = '#7A4A10'; g.beginPath(); g.ellipse(x, y + 5 * gs, 21 * gs, 8.4 * gs, 0, 0.25, Math.PI - 0.25); g.stroke();
+        g.lineWidth = 1 * S.dpr; g.strokeStyle = '#FFE08A'; g.stroke(); g.globalAlpha = 1;
+      }
+    }
+    if (S.ppk >= 1.3) smoke(g, V, sec, gs, still);
+    // небо: тени облаков плывут над землёй и морем, стаи летят своим путём — в километрах карты, а не в пикселях экрана
+    if (S.paint && !S.light) sky(g, V, sec);
     for (const a of S.armies) army(g, V, a, sec, gs);
     inkIn(g, V, t);
     g.restore();
+    if (S.paint && !still) weather(g, sec, winter);
+  }
+
+  // Погода сезона лёгкими частицами экрана: зимой снег, осенью косой дождь наплывами, весной лепестки
+  const flakes = []; { const r = rng(1224); for (let i = 0; i < 64; i++) flakes.push([r(), r(), 0.5 + r(), r() * 6.3]); }
+  function weather(g, sec, winter) {
+    const W = canvas.width, H = canvas.height, d = S.dpr;
+    if (winter) {
+      const spr = glowSprite('255,255,255'), sh = glowSprite('70,104,170');
+      for (const [x0, y0, z, ph] of flakes) {
+        const y = ((y0 + sec * 0.035 * z) % 1) * (H + 40) - 20, x = ((x0 + sec * 0.006 * z + Math.sin(sec * 0.5 + ph) * 0.012 + 1) % 1) * W, r = (1.7 + z * 2) * d;
+        g.globalAlpha = 0.34; g.drawImage(sh, x - r * 1.5 + d, y - r * 1.5 + d, r * 3, r * 3); g.globalAlpha = 0.95; g.drawImage(spr, x - r, y - r, r * 2, r * 2);
+      }
+    } else if (S.season === 'autumn') {
+      const wet = clamp(Math.sin(sec * 0.11) * 1.6, 0, 1); if (wet <= 0.02) return;
+      g.strokeStyle = 'rgba(214,232,244,0.5)'; g.lineWidth = 1 * d; g.globalAlpha = wet; g.beginPath();
+      for (const [x0, y0, z] of flakes) { const y = ((y0 + sec * 0.9 * z) % 1) * (H + 60) - 30, x = ((x0 - sec * 0.12 * z) % 1 + 1) % 1 * W, l = 13 * z * d; g.moveTo(x, y); g.lineTo(x - l * 0.2, y + l); }
+      g.stroke();
+    } else if (S.season === 'spring') {
+      g.fillStyle = '#FFE9E6';
+      for (let i = 0; i < 16; i++) { const [x0, y0, z, ph] = flakes[i], y = ((y0 + sec * 0.02 * z) % 1) * H, x = ((x0 + sec * 0.03 * z) % 1) * W, r = 2.2 * z * d; g.globalAlpha = 0.8; g.beginPath(); g.ellipse(x, y, r, r * (0.35 + 0.4 * Math.abs(Math.sin(sec * 1.6 + ph))), ph + sec * 0.6, 0, 7); g.fill(); }
+    }
+    g.globalAlpha = 1;
   }
 
   let cloudSprite = null;
@@ -1046,9 +1222,9 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     if (cloudSprite) return cloudSprite;
     const c = makeCanvas(256, 160), cg = c.getContext('2d'), r = rng(4410);
     for (let i = 0; i < 9; i++) {
-      const x = 50 + r() * 156, y = 46 + r() * 68, rad = 34 + r() * 44;
+      const x = 60 + r() * 136, y = 52 + r() * 56, rad = 26 + r() * 34;
       const gr = cg.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, 'rgba(8,16,30,0.5)'); gr.addColorStop(1, 'rgba(8,16,30,0)');
+      gr.addColorStop(0, 'rgba(6,24,52,0.46)'); gr.addColorStop(0.5, 'rgba(6,24,52,0.26)'); gr.addColorStop(1, 'rgba(6,24,52,0)');
       cg.fillStyle = gr; cg.fillRect(0, 0, 256, 160);
     }
     return (cloudSprite = c);
@@ -1059,10 +1235,10 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     const k = S.ppk * S.dpr, t = reduced ? 0 : sec;
     const spr = cloud();
     g.save();
-    g.globalAlpha = clamp(0.5 - S.ppk * 0.03, 0.2, 0.46);
+    g.globalAlpha = clamp(0.62 - S.ppk * 0.03, 0.36, 0.58);
     for (const [u0, v0, w, sp] of CLOUDS) {
       const span = pack.W + 2 * w;
-      const u = ((u0 + t * 1.6 * sp) % span + span) % span - w, v = v0 + Math.sin(t * 0.02 + u0) * 8;
+      const u = ((u0 + t * 2.6 * sp) % span + span) % span - w, v = v0 + Math.sin(t * 0.02 + u0) * 8;
       const x = V.x(u), y = V.y(v), cw = w * k, ch = w * 0.62 * k;
       if (x > canvas.width || y > canvas.height || x + cw < 0 || y + ch < 0) continue;
       g.drawImage(spr, x, y, cw, ch);
@@ -1092,41 +1268,37 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     g.restore();
   }
 
-  function smoke(g, V, sec, gs) {
-    const { W, H } = { W: canvas.width, H: canvas.height };
-    g.save(); g.lineCap = 'round';
+  // Дым над кровлями мягкими клубами; над сожжённым местом — чёрный столб и отсвет огня
+  function smoke(g, V, sec, gs, still) {
+    const W = canvas.width, H = canvas.height, light = glowSprite('244,240,232'), dark = glowSprite('34,26,26'); let k = 0;
+    const cold = S.season === 'winter', maxR = siteMaxRank({ z: zlevel(), ppk: S.ppk });
     for (const s of pack.sites) {
-      if (s.merge || s.rank > 3) continue;
-      const st = siteState(s);
-      if (['abandoned', 'ruin', 'not_yet'].includes(st.state) || (st.level < 2 && st.state !== 'burnt')) continue;
-      if (S.fog && fogOf(s.county) !== 'known') continue;
-      const x = V.x(s.u), y = V.y(s.v);
-      if (x < -50 || y < -50 || x > W + 50 || y > H + 50) continue;
-      const burnt = st.state === 'burnt';
-      const n = burnt ? 5 : 3;
-      const base = y - 17 * gs * (RANK_SCALE[s.rank] || 0.64);
+      if (s.merge || s.rank > Math.min(3, maxR)) continue;
+      const st = siteState(s), burnt = st.state === 'burnt';
+      if (['abandoned', 'ruin', 'not_yet'].includes(st.state) || (S.fog && fogOf(s.county) !== 'known')) continue;
+      const x = V.x(s.u), y = V.y(s.v); if (x < -50 || y < -60 || x > W + 50 || y > H + 90 || ++k > 26) continue;
+      const q = gs * (RANK_SCALE[s.rank] || 0.64), n = still ? 2 : burnt ? 7 : 4, base = y - 14 * q;
+      if (burnt) { const R = (15 + (still ? 0 : Math.sin(sec * 7 + s.u) * 1.6)) * q; g.globalAlpha = 0.75; g.drawImage(glowSprite('255,110,30'), x - R, y - R * 0.9, R * 2, R * 1.4); }
       for (let i = 0; i < n; i++) {
-        const ph = ((sec * 0.25 + i / n + (s.u % 1)) % 1);
-        const px = x + (ph * 10 + Math.sin(ph * 6 + i) * 2) * gs * 0.5 - 4 * gs * 0.5;
-        const py = base - ph * 16 * gs * 0.6;
-        g.beginPath(); g.arc(px, py, (1 + ph * 2.6) * gs * 0.5, 0, 7);
-        g.strokeStyle = burnt ? `rgba(40,30,24,${(0.55 * (1 - ph)).toFixed(2)})` : `rgba(90,80,70,${(0.32 * (1 - ph)).toFixed(2)})`;
-        g.lineWidth = 0.6 * S.dpr; g.stroke();
+        const ph = (sec * (burnt ? 0.2 : 0.14) + i / n + (s.u % 1)) % 1, r = (2.2 + ph * (burnt ? 11 : 6)) * q, rise = (burnt ? 34 : 17) * q;
+        g.globalAlpha = (burnt ? 0.78 : cold ? 0.62 : 0.42) * Math.sin(Math.PI * Math.min(1, ph * 1.15 + 0.08));
+        g.drawImage(burnt ? dark : light, x + (ph * ph * 11 + Math.sin(ph * 5 + i) * 1.2 - 2) * q - r, base - ph * rise - r, r * 2, r * 2);
       }
     }
-    g.restore();
+    g.globalAlpha = 1;
   }
 
   // Войско: чернильный след пройденного пути (пунктир «шагов») и миниатюра с качающимся стягом.
+  const still = (sec) => (reduced || S.light ? 0 : -sec * 7 * S.dpr);
   function army(g, V, a, sec, gs) {
     const tr = a.trail || [];
     if (tr.length >= 4) {
       g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
       g.beginPath(); g.moveTo(V.x(tr[0]), V.y(tr[1]));
       for (let i = 2; i < tr.length; i += 2) g.lineTo(V.x(tr[i]), V.y(tr[i + 1]));
-      g.strokeStyle = a.color || RUBRIC; g.globalAlpha = 0.85; g.lineWidth = 1.6 * S.dpr;
-      g.setLineDash([1 * S.dpr, 4 * S.dpr]);
-      g.lineDashOffset = reduced ? 0 : -sec * 6 * S.dpr; g.stroke();
+      g.strokeStyle = 'rgba(20,10,6,0.5)'; g.lineWidth = 4 * S.dpr; g.setLineDash([0.1, 7 * S.dpr]); g.lineDashOffset = still(sec); g.stroke();
+      g.strokeStyle = a.color || RUBRIC; g.lineWidth = 2.6 * S.dpr;
+      g.stroke();
       g.restore();
     }
     if (a.noFigure) return; // стяг и миниатюру рисует слой игры (docs/play/js/mapview.js) в экранных пикселях
@@ -1142,7 +1314,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       const s = sitesById.get(id); if (!s) { S.ink.delete(id); continue; }
       const p = clamp((t - t0) / 1600, 0, 1);
       const key = vignetteKey(s), f = frame(key); if (!f) continue;
-      const sc = glyphScale({ ppk: S.ppk, dpr: S.dpr }) * 1.05 * (RANK_SCALE[s.rank] || 0.64);
+      const sc = glyphScale({ ppk: S.ppk, dpr: S.dpr }) * 1.12 * (RANK_SCALE[s.rank] || 0.64) * (0.92 + 0.07 * (siteState(s).level || 1));
       const x = V.x(s.u), y = V.y(s.v), k = sc / atlas.scale;
       g.save(); g.beginPath(); g.rect(x - f.ax * k, y - f.ay * k, f.w * k * p, f.h * k); g.clip();
       blit(g, key, x, y, sc, 0.4 + 0.6 * p);
@@ -1157,44 +1329,65 @@ export function createMapRenderer(canvas, pack, opts = {}) {
 
   // ---------------------------------------------------------------- кадр
 
-  function compose(t) {
+  function covered(V) { // весь ли экран накрыт кэшем при нынешнем виде
+    const { W, H } = size(), sc = S.ppk / V.ppk, k = S.ppk * S.dpr, ox = W / 2 - (S.cx - V.cx) * k - V.W * sc / 2, oy = H / 2 - (S.cy - V.cy) * k - V.H * sc / 2;
+    return { sc, ox, oy, full: ox <= 0 && oy <= 0 && ox + V.W * sc >= W && oy + V.H * sc >= H };
+  }
+
+  function compose(t, moving = false) {
     const { W, H } = size();
-    if (caches.dirty || !caches.view) {
-      if (caches.view && caches.fade === null && S._fadeRequested) {
-        caches.fade = makeCanvas(W, H); caches.fade.getContext('2d').drawImage(canvas, 0, 0); caches.fadeT0 = t; S._fadeRequested = false;
-      }
-      rebuild();
-    }
-    const V = caches.view;
-    // сдвиг/масштаб кэша относительно текущего вида (жест в процессе)
-    const sc = S.ppk / V.ppk;
-    const ox = W / 2 - (S.cx - V.cx) * S.ppk * S.dpr - (V.W / 2) * sc;
-    const oy = H / 2 - (S.cy - V.cy) * S.ppk * S.dpr - (V.H / 2) * sc;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = S.paint ? '#0A121B' : TABLE; ctx.fillRect(0, 0, W, H);
+    if (!caches.front) { if (!caches.job) rebuild(); if (!caches.front) return; }
+    const F = caches.front, V = F.V, c = covered(V), dw = V.W * c.sc, dh = V.H * c.sc, k = S.ppk * S.dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     ctx.imageSmoothingEnabled = true;
-    const dw = V.W * sc, dh = V.H * sc;
-    ctx.drawImage(caches.base, ox, oy, dw, dh);
-    const ph = reduced ? 0 : Math.sin(t / 1000 * Math.PI * 2 / 5.5);
-    ctx.globalAlpha = reduced ? 0.85 : 0.62 + 0.38 * ph; ctx.drawImage(caches.wa, ox, oy, dw, dh);
-    ctx.globalAlpha = reduced ? 0.85 : 0.62 - 0.38 * ph; ctx.drawImage(caches.wb, ox + (reduced ? 0 : ph * 0.35 * S.dpr), oy, dw, dh);
-    ctx.globalAlpha = 1;
-    ctx.drawImage(caches.ink, ox, oy, dw, dh);
-    drawDynamic(ctx, t, ox, oy, sc);
-    // смена сезона: старый кадр растворяется, как высыхающая акварель
+    if (!c.full) {
+      ctx.fillStyle = S.paint ? DEEP : TABLE; ctx.fillRect(0, 0, W, H);
+      if (caches.thumb) ctx.drawImage(caches.thumb.c, W / 2 - S.cx * k, H / 2 - S.cy * k, pack.W * k, pack.H * k);
+    }
+    // тот же масштаб — кладём пиксель в пиксель: без пересчёта соседей кадр вдвое дешевле
+    const same = Math.abs(c.sc - 1) < 1e-4, ox = same ? Math.round(c.ox) : c.ox, oy = same ? Math.round(c.oy) : c.oy;
+    ctx.imageSmoothingEnabled = !same;
+    if (same) ctx.drawImage(F.flat, ox, oy); else ctx.drawImage(F.flat, ox, oy, dw, dh);
+    ctx.imageSmoothingEnabled = true;
+    // прибой «дышит»: две фазы линий сменяют друг друга
+    if (!S.light && !reduced && !moving) {
+      const ph = Math.sin(t / 1000 * Math.PI * 2 / 5.5);
+      ctx.globalAlpha = 0.5 * Math.abs(ph); ctx.drawImage(ph > 0 ? F.wa : F.wb, ox, oy, dw, dh); ctx.globalAlpha = 1;
+    }
+    drawDynamic(ctx, t);
+    // смена сезона: старый кадр растворяется
     if (caches.fade) {
-      const a = 1 - clamp((t - caches.fadeT0) / 1400, 0, 1);
-      if (a <= 0) caches.fade = null; else { ctx.globalAlpha = a; ctx.drawImage(caches.fade, 0, 0); ctx.globalAlpha = 1; }
+      const a = 1 - clamp((performance.now() - caches.fadeT0) / 1400, 0, 1);
+      if (a <= 0 || caches.fade.width !== W) caches.fade = null; else { ctx.globalAlpha = a; ctx.drawImage(caches.fade, 0, 0); ctx.globalAlpha = 1; }
     }
   }
 
-  function needsLoop() { return !reduced || S.ink.size > 0 || caches.fade; }
+  // Кадры: жест, перелёт и переход сезона — на каждый кадр экрана; покой — 30 в секунду; облегчённый режим — 8.
+  // Тяжело (долгие кадры подряд) — сами включаем облегчённый режим.
+  let lastDraw = 0, lastT = 0;
+  function watch(dt) {
+    if (!S.autoLight || S.light || dt > 1000 || !caches.front || performance.now() - S.born < 2500) return; // первые секунды занимает сама загрузка
+    const f = perf.frames; f.push(dt); if (f.length < 50) return;
+    const mid = f.slice().sort((a, b) => a - b)[25]; f.length = 0;
+    perf.median = mid; if (mid > 42) S.light = true;
+  }
+  const active = () => S.want || caches.job || caches.fade || S.ink.size > 0;
   function frameLoop(t) {
     raf = 0; if (!alive) return;
-    compose(t);
-    if (needsLoop() && !document.hidden) raf = requestAnimationFrame(frameLoop);
+    if (lastT) watch(t - lastT); lastT = t;
+    const now = performance.now(), moving = now - S.viewT < 140;
+    if (S.want && !caches.job) {
+      const c = caches.front && covered(caches.front.V);
+      if (!caches.front || !moving || !c.full || c.sc > 2.4) startJob();
+    }
+    let swapped = false;
+    if (caches.job) swapped = runJob(!caches.front ? 60 : moving ? 5 : 11);
+    if (caches.front && ((moving || swapped || caches.fade || S.ink.size || S.poke || t - lastDraw >= (S.light ? 120 : 31)) && (!caches.job || caches.job.remote || moving || t - lastDraw > 60))) { S.poke = false; lastDraw = t; compose(t, moving); if (S.onReady) { const f = S.onReady; S.onReady = null; f(); } }
+    if ((!reduced || active() || S.poke || moving || !caches.front) && !document.hidden) raf = requestAnimationFrame(frameLoop);
   }
-  function kick() { if (!raf && alive) raf = requestAnimationFrame(frameLoop); }
+  function kick() { S.poke = true; if (!raf && alive) raf = requestAnimationFrame(frameLoop); }
+  const wake = () => { if (!document.hidden) { lastT = 0; kick(); } };
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', wake);
 
   // ---------------------------------------------------------------- API
 
@@ -1202,17 +1395,25 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     pack, atlas,
     get view() { return { cx: S.cx, cy: S.cy, ppk: S.ppk, z: zlevel(), season: S.season }; },
     get lastBuildMs() { return caches.ms; },
+    get perfRaw() { return perf; },
+    get perf() { return { ...perf, light: S.light, job: !!caches.job }; },
+    get light() { return S.light; },
+    get busy() { return !!(S.want || caches.job || caches.fade); },
+    setLight(on) { S.light = !!on; S.autoLight = false; kick(); },
+    setCapital(uv) { S.capital = uv || null; kick(); },
+    refresh() { measure(); S.want = true; kick(); },
     setView, fitAll, panBy, zoomAt, screenToWorld, worldToScreen,
     async setSeason(season, { animate = true } = {}) {
+      S.nextSeason = season;
       if (S.paint) await paintSeason(S.paint, season); else await ensureSeason(pack, season);
-      if (season === S.season) return;
+      if (season === S.season || S.nextSeason !== season) return;
       S._fadeRequested = animate && !reduced; S.season = season; caches.dirty = true; kick();
     },
     setFog(fog) { S.fog = fog; caches.dirty = true; kick(); },
     setRealmOwners(owners) { S.owners = owners; caches.dirty = true; kick(); },
     setSelected(cid) { S.selected = cid; caches.dirty = true; kick(); },
     setSiteState(id, st, { inkIn: animateIn = false } = {}) {
-      S.siteOverride.set(id, { ...(S.siteOverride.get(id) || {}), ...st });
+      S.siteOverride.set(id, { ...(S.siteOverride.get(id) || {}), ...st }); S.sitesRev = (S.sitesRev || 0) + 1;
       if (animateIn && !reduced) S.ink.set(id, performance.now());
       caches.dirty = true; kick();
     },
@@ -1237,7 +1438,7 @@ export function createMapRenderer(canvas, pack, opts = {}) {
     hitTest(x, y) {
       const [u, v] = screenToWorld(x, y);
       const V = makeView(canvas.width, canvas.height);
-      const sx = x * S.dpr + V.M, sy = y * S.dpr + V.M;
+      const sx = x * S.dpr + V.mx, sy = y * S.dpr + V.my;
       const vis = visibleSites(V);
       for (let i = vis.length - 1; i >= 0; i--) {
         const [rx, ry, rw, rh] = vis[i].rect;
@@ -1250,9 +1451,22 @@ export function createMapRenderer(canvas, pack, opts = {}) {
       }
       return { type: 'none', u, v };
     },
-    renderNow() { caches.dirty = true; compose(performance.now()); },
-    async ready() { await loadMapFonts(); caches.dirty = true; compose(performance.now()); },
-    destroy() { alive = false; cancelAnimationFrame(raf); listeners.clear(); },
+    renderNow() { measure(); caches.job = null; rebuild(); compose(performance.now()); },
+    // Собрать кэш по присланному состоянию и отдать картинками (вызывает воркер)
+    bake(st) {
+      for (const k of ['cx', 'cy', 'ppk', 'dpr', 'season', 'selected', 'labelsOn', 'showFrame', 'strictHistory']) S[k] = st[k];
+      if (st.colors) Object.assign(REALM_COLORS, st.colors);
+      if ('owners' in st) S.owners = st.owners;
+      if ('fog' in st) S.fog = st.fog;
+      if (st.sites) S.siteOverride = new Map(st.sites);
+      S.ink = new Map(st.ink.map((id) => [id, 0]));
+      const V = makeView(st.W, st.H), B = caches.back = sheet(caches.back, V);
+      for (const it = buildSteps(B, V); !it.next().done;);
+      return { flat: B.flat.transferToImageBitmap(), wa: B.wa.transferToImageBitmap(), wb: B.wb.transferToImageBitmap() };
+    },
+    // первый кадр собирается кусками, как и всякий следующий: игра не замирает на загрузке
+    async ready() { await loadMapFonts(); measure(); S.want = true; const p = new Promise((r) => { S.onReady = r; }); kick(); await p; },
+    destroy() { alive = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', wake); listeners.clear(); },
   };
   fitAll();
   return api;

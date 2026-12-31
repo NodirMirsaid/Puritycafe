@@ -5,8 +5,13 @@ import { S, esc, submit, closeWindow, pushWindow, toast, countyName } from '../a
 import { normBattle, normReport, numRu, ROUNDS_RU, STANCE, KIND, REL } from './contract.js';
 import { WEIGHTS, rng, roll, roundResult, odds, cardOf, beats } from './dice.js';
 import { face, miniBanner, stanceGlyph } from './army.js';
+import { artStyle, cardArt, kindArt, kindByName, sideArt, paintReady, paintIs } from './paint.js';
+import { dieHtml, flyDice, countTo, burst } from '../dice.js';
+import { sfx } from '../sfx.js';
 
 const reduce = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = reduce;
+const FACE = new Map(); // id знатного → ключ портрета: итог боя шлёт только имя и бросок
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sg = (n) => (n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '±0');
 const duh = (n) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? 'Духа' : b === 1 ? 'Дух' : b >= 2 && b <= 4 ? 'Духа' : 'Духа'; };
@@ -16,63 +21,82 @@ const H = (html) => { const t = document.createElement('template'); t.innerHTML 
 
 // ── к20 ─────────────────────────────────────────────────────────────────────────
 export function dieSvg(n, { tone = 'mine', drop = false, nat = null, size = 64 } = {}) {
-  return `<span class="d20 d20--${tone}${drop ? ' is-drop' : ''}${nat ? ' is-' + nat : ''}" style="--sz:${size}px"><svg viewBox="0 0 64 64" aria-hidden="true">
-    <polygon class="d20__body" points="32,2 59,17 59,47 32,62 5,47 5,17"/>
-    <polygon class="d20__face" points="32,11 54,47 10,47"/>
-    <path class="d20__edge" d="M32 2 32 11 M59 17 54 47 M5 17 10 47 M32 62 10 47 M32 62 54 47 M59 47 54 47 M5 47 10 47 M32 11 59 17 M32 11 5 17"/>
-  </svg><b class="d20__n">${n == null ? '?' : n}</b></span>`;
+  return dieHtml(n, { tone, drop, nat, size, cls: 'd20 d20--' + tone });
 }
+/**
+ * Круг разыгрывается на глазах: кости влетают и встают → строки Надбавки ложатся по одной, сумма набегает → печать
+ * итога и потери Духа. Касание лотка — сразу к итогу. Числа — от симуляции, здесь только показ.
+ */
 async function rollDice(root) {
-  const dice = [...root.querySelectorAll('.d20wrap[data-final]')];
-  if (!dice.length) return;
-  const n = (d) => d.querySelector('.d20__n');
-  if (reduce()) { for (const d of dice) n(d).textContent = d.dataset.final; return; }
-  const r = rng();
-  for (const d of dice) d.classList.add('is-rolling');
-  const t0 = performance.now();
-  while (performance.now() - t0 < 800) {
-    for (const d of dice) n(d).textContent = String(1 + Math.floor(r() * 20));
-    await sleep(55);
+  const tray = root.querySelector('.rt__tray--done'); if (!tray) return;
+  const wraps = [...tray.querySelectorAll('.d20wrap[data-final]')], sums = [...tray.querySelectorAll('.rt__sum b[data-to]')];
+  const cols = [...tray.querySelectorAll('.rt__dcol')].map((c) => [...c.querySelectorAll('.rt__chips .mchip')]);
+  let hurry = still() || !!S.autoplay || !wraps.length;
+  const wait = async (ms) => { if (!hurry && tray.isConnected) await sleep(ms); };
+  if (!hurry) {
+    tray.addEventListener('pointerdown', () => { hurry = true; });
+    for (const b of sums) b.textContent = b.dataset.from;
+    root._fly = flyDice(tray, wraps.map((w, i) => ({ slot: w, value: Number(w.dataset.final), tone: w.dataset.tone, size: Number(w.dataset.size), from: w.dataset.tone === 'mine' ? 'bottom' : 'top', delay: i * 45 })));
+    await root._fly.done; root._fly = null;
+    await wait(160);
+    const run = sums.map((b) => Number(b.dataset.from)), n = Math.max(...cols.map((c) => c.length), 0);
+    for (let i = 0; i < n; i++) {
+      let any = false;
+      cols.forEach((c, k) => { const m = c[i]; if (!m) return; m.classList.add('is-lit'); const v = Number(m.dataset.v || 0); if (v) { any = true; countTo(sums[k], run[k], run[k] + v, hurry ? 0 : 70); run[k] += v; } });
+      if (any && !hurry) sfx('dice_tick');
+      await wait(120);
+    }
+    await wait(150);
   }
-  for (const d of dice) { d.classList.remove('is-rolling'); n(d).textContent = d.dataset.final; d.classList.add('is-landed'); }
+  if (!tray.isConnected) return;
+  for (const b of sums) { b.dataset.done = '1'; b.textContent = b.dataset.to; }
+  cols.flat().forEach((m) => m.classList.add('is-lit'));
+  const v = root.querySelector('.rt__verdict');
+  if (!still() && !S.autoplay && v) {
+    v.classList.add('is-fresh'); tray.classList.add('is-judged');
+    sfx(v.dataset.sting);
+    const g = tray.querySelector('.d20wrap .is-glory'); if (g) burst(tray, g);
+  }
+  // низкий экран: итог круга не должен остаться под кнопкой
+  if (root.scrollHeight > root.clientHeight + 4) root.scrollTo({ top: root.scrollHeight, behavior: still() ? 'auto' : 'smooth' });
 }
 
 // ── Части стола ────────────────────────────────────────────────────────────────
-const beads = (m0, start, tone) => {
+const beads = (m0, start, tone, lost = 0) => {
   const m = m0 == null ? m0 : Math.max(0, m0); // Дух не уходит ниже нуля на виду: разгромленный — 0
   const n = Math.max(start || 0, m || 0, 1);
   let h = '';
-  for (let i = 0; i < n; i++) h += `<i class="${i < (m || 0) ? 'on' : ''}"></i>`;
+  for (let i = 0; i < n; i++) h += `<i class="${i < (m || 0) ? 'on' : i < (m || 0) + lost ? 'lost' : ''}"></i>`;
   return `<span class="beads beads--${tone}" aria-label="Дух ${m} из ${n}">${h}</span><b class="beads__n">${m == null ? '?' : m}/${n}</b>`;
 };
 function unitChips(units, more) {
   const u = units || [];
   return u.slice(0, 4).map((x) => { const K = KIND[x.kind] || { short: 'отряд', band: '#8E8A82', ink: '#1E1A16' }; return `<span class="uchip" style="--band:${K.band};--bink:${K.ink}">${esc(K.short)}${x.men != null ? ' <b>' + numRu(x.men) + '</b>' : ''}</span>`; }).join('') + (u.length > 4 || more > 0 ? `<span class="uchip uchip--more">+${Math.max(u.length - 4, 0) + (more || 0)}</span>` : '');
 }
-function sideBand(s, who, live) {
+function sideBand(s, who, live, lost = 0) {
+  for (const n of [s.lead, s.lead && s.lead.co, ...(s.nobles || [])]) if (n && n.id && n.portrait) FACE.set(n.id, n.portrait);
   const tone = who === 'me' ? 'gold' : 'red';
   const l = s.lead || {};
   const nobles = (s.nobles || []).filter((n) => n.state !== 'dead' && n.name);
   const co = l.co ? ` и ${esc(l.co.name)}` : '';
-  const tend = who === 'foe' && s.tendency ? `<span class="rt__tend">${stanceGlyph(s.tendency.id, 14)} ${esc(s.tendency.ru)}</span>` : '';
-  return `<section class="rt__side rt__side--${who}">
+  return `<section class="rt__side rt__side--${who}"><i class="rt__sbg" aria-hidden="true"${artStyle(sideArt(s.units, who === 'me'))}></i>
     <span class="rt__face rt__face--${who}">${face(l, 52, { frame: false })}${l.co ? `<span class="rt__face2">${face(l.co, 30, { frame: false })}</span>` : ''}</span>
     <div class="rt__sbody">
       <div class="rt__who">${miniBanner(s.rel || (who === 'me' ? 'mine' : 'enemy'), 16)}<b>${esc(l.name || '?')}${co}</b><span class="rt__men">${esc(s.menText || numRu(s.men))}</span></div>
       ${nobles.length ? `<div class="rt__nob">${nobles.map((n) => `<span class="rt__nf">${face(n, 28, { frame: false })}<small>${esc(n.name)}</small></span>`).join('')}</div>` : ''}
       <div class="rt__units">${unitChips(s.units, s.more)}</div>
-      <div class="rt__duh"><span class="rt__duhl">Дух</span>${beads(live ? live.morale : s.morale, s.moraleStart, tone)}${tend}</div>
+      <div class="rt__duh"><span class="rt__duhl">Дух</span>${beads(live ? live.morale : s.morale, s.moraleStart, tone, lost)}</div>
     </div>
   </section>`;
 }
 function head(b) {
   const pips = ROUNDS_RU.map((r, i) => `<span class="rt__pip${i < (b.round || 0) || (b.decided && i <= b.round) ? ' is-done' : i === b.round ? ' is-on' : ''}">${i === b.round && !b.decided ? '●' : i < b.round ? '●' : '○'} ${r}</span>`).join('');
   const marks = [b.terrain && b.terrain.id !== 'plain' ? `<span class="rt__mark">⛰ ${esc(b.terrain.ru)}</span>` : '', b.estimate ? '<span class="rt__mark">числа — [оценка]</span>' : '', b.river ? '<span class="rt__mark">≈ переправа</span>' : '', b.fort ? '<span class="rt__mark">▥ стан</span>' : ''].join('');
-  return `<header class="rt__head"><div class="rt__title"><b>${esc(b.title || 'Битва')}</b><small>${esc(b.date || '')}${b.endsOn ? ' · до ' + esc(b.endsOn) : ''}</small></div>
-    <div class="rt__pips">${pips}</div>${marks ? `<div class="rt__marks">${marks}</div>` : ''}
+  return `<header class="rt__head"><div class="rt__title"><b>${esc(b.title || 'Битва')}</b><small>${esc(b.date || '')}${b.endsOn && b.endsOn !== b.date ? ' · до ' + esc(b.endsOn) : ''}</small></div>
+    <div class="rt__pips">${pips}${marks}</div>
     <button class="rt__help" data-tb="help" aria-label="Как играть">?</button></header>`;
 }
-const chips = (list) => list.filter((m) => m && m.v).map((m) => `<span class="mchip${m.sign ? ' mchip--sign' : ''}${m.v < 0 ? ' is-neg' : ''}">${esc(m.ru)}${m.sign ? '' : ' ' + sg(m.v)}</span>`).join('');
+const chips = (list) => list.filter((m) => m && m.v).map((m) => `<span data-v="${m.sign ? 0 : m.v}" class="mchip${m.sign ? ' mchip--sign' : ''}${m.v < 0 ? ' is-neg' : ''}">${esc(m.ru)}${m.sign ? '' : ' ' + sg(m.v)}</span>`).join('');
 // Разведка (19 §6): враг уже выбрал карту этого круга — та же карта и будет сыграна
 function scoutHtml(e) {
   if (!e || !e.known) return '';
@@ -80,16 +104,26 @@ function scoutHtml(e) {
   const st = C.stance || e.stance;
   return `<span class="rt__scout">${stanceGlyph(st, 14)}<small>Разведка: враг играет</small><b>«${esc(C.nameRu || (STANCE[st] || {}).ru || '?')}»</b></span>`;
 }
-function trayPick(b, tip) {
+// Шанс — печатью посреди сукна: дуга, число, слово. Взята карта — печать показывает шанс с ней.
+function ring(ch, word, lo, hi) {
+  return `<span class="rt__ring" style="--p:${ch}"><small>Шанс </small><b>${ch} %</b></span>${word ? `<em class="rt__fc">${esc(word)}${lo != null ? ` <span>(${lo}–${hi})</span>` : ''}</em>` : ''}`;
+}
+function info(b, picked) {
+  const c = picked && [...(b.hand || []), b.base].find((x) => x && x.id === picked);
+  if (!c) return '<span>Возьмите карту и бросьте кости. У кого кость с Надбавкой больше — за тем и круг.</span>';
+  const C = { ...cardOf(c.id), ...c };
+  return `<span><b>${esc(C.nameRu)}</b> ${esc(C.textRu || '')}</span><small>${[C.condRu ? (c.ok === false ? '✗ ' : '✓ ') + esc(C.condRu) : '', C.from ? 'от: ' + esc(C.from) : '', C.src ? `${C.rel ? `<i class="relchip relchip--${esc(C.rel)}">${esc(C.rel)}</i> ` : ''}${esc(C.src)}` : ''].filter(Boolean).join(' · ')}</small>`;
+}
+function trayPick(b, tip, picked) {
   const me = sideOf(b, b.me), foe = sideOf(b, other(b.me));
   const ch = b.chance;
-  return `<section class="rt__tray">
-    <div class="rt__dcol"><small class="rt__dl">Мы</small>${dieSvg(null, { tone: 'mine' })}<div class="rt__chips">${chips(me.mods || []) || '<span class="mchip is-zero">Надбавка ±0</span>'}</div></div>
-    <div class="rt__vs">против</div>
-    <div class="rt__dcol"><small class="rt__dl">Враг</small>${dieSvg(null, { tone: 'foe' })}<div class="rt__chips">${chips(foe.mods || []) || '<span class="mchip is-zero">Надбавка ±0</span>'}</div>${scoutHtml(b.enemyCard)}</div>
-    <div class="rt__res">${ch != null ? `<b>Шанс ${ch} %</b>${b.chanceLo != null ? ` <small>(${b.chanceLo}–${b.chanceHi})</small>` : ''}${b.forecast ? ` · ${esc(b.forecast)}` : ''}<span class="rt__bar"><i style="width:${ch}%"></i></span>` : ''}
-      ${tip ? `<p class="rt__tip">${esc(tip)}</p>` : '<small class="rt__rule">к20 + Надбавка: у кого больше — тот выиграл круг</small>'}</div>
-  </section>`;
+  const col = (s, tone, name) => `<div class="rt__dcol rt__dcol--${tone}"><small class="rt__dl${s.tendency && tone === 'foe' ? ' rt__tend' : ''}">${s.tendency && tone === 'foe' ? `${stanceGlyph(s.tendency.id, 14)}<span>${esc(s.tendency.ru)}</span>` : name}</small>${dieSvg(null, { tone, size: 74 })}<div class="rt__chips">${chips(s.mods || []) || '<span class="mchip is-zero">Надбавка ±0</span>'}</div>${tone === 'foe' ? scoutHtml(b.enemyCard) : ''}</div>`;
+  return `<section class="rt__tray rt__tray--pick${paintIs('tx-table') ? ' is-painted' : ''}">
+    ${col(me, 'mine', 'Мы')}
+    <div class="rt__mid" data-mid>${ch != null ? ring(ch, b.forecast, b.chanceLo, b.chanceHi) : '<div class="rt__vs">против</div>'}</div>
+    ${col(foe, 'foe', 'Враг')}
+  </section>
+  <section class="rt__info${tip && !picked ? ' rt__tip' : ''}" data-info aria-live="polite">${tip && !picked ? esc(tip) : info(b, picked)}</section>`;
 }
 function trayRound(b, r) {
   const me = b.me, fo = other(me);
@@ -98,23 +132,37 @@ function trayRound(b, r) {
     const dice = (r.dice && r.dice[s]) || [r.kept[s]];
     const kept = r.kept[s];
     let keptShown = false;
-    const ds = dice.map((v) => { const isKept = v === kept && !keptShown; if (isKept) keptShown = true; return `<span data-final="${v}" class="d20wrap">${dieSvg('?', { tone: tone(s), drop: !isKept, nat: isKept ? (r.nat && r.nat[s]) : null, size: isKept ? 64 : 46 })}</span>`; }).join('');
+    const ds = dice.map((v) => { const isKept = v === kept && !keptShown; if (isKept) keptShown = true; const size = isKept ? 100 : 48; return `<span data-final="${v}" data-tone="${tone(s)}" data-size="${size}" class="d20wrap">${dieSvg(v, { tone: tone(s), drop: !isKept, nat: isKept ? (r.nat && r.nat[s]) : null, size })}</span>`; }).join('');
     const parts = (r.modParts && r.modParts[s]) || [];
-    const sign = r.sign && r.sign[s] ? [{ ru: (r.sign[s] > 0 ? '✦ Благой знак' : '✧ Дурной знак') + ((r.sign[s + 'Why'] || [])[0] ? ' (' + r.sign[s + 'Why'][0].replace(/^Стойка: /, 'стойка: ') + ')' : ''), v: r.sign[s], sign: true }] : [];
+    const sign = r.sign && r.sign[s] ? [{ ru: (r.sign[s] > 0 ? '✦ Благой знак' : '✧ Дурной знак') + ((r.sign[s + 'Why'] || [])[0] ? ': ' + r.sign[s + 'Why'][0].replace(/^Стойка: /, '') : ''), v: r.sign[s], sign: true }] : [];
     const card = r.cardsRu && r.cardsRu[s] ? `<span class="rt__card">${stanceGlyph(r.stances && r.stances[s], 13)} ${esc(r.cardsRu[s])}</span>` : r.cards && r.cards[s] ? `<span class="rt__card">${stanceGlyph(r.stances && r.stances[s], 13)} ${esc(cardOf(r.cards[s]).nameRu)}</span>` : '';
     const natTxt = r.nat && r.nat[s] === 'glory' ? '<span class="rt__nat rt__nat--glory">Слава!</span>' : r.nat && r.nat[s] === 'rout' ? '<span class="rt__nat rt__nat--rout">Смятение</span>' : '';
-    return `<div class="rt__dcol"><small class="rt__dl">${s === me ? 'Мы' : 'Враг'}</small>${card}<div class="rt__dice">${ds}</div>${natTxt}
-      <div class="rt__chips">${chips(parts.length ? parts : [{ ru: 'Надбавка', v: r.mod[s] }])}${chips(sign)}</div>
-      <div class="rt__sum">${kept} ${sg(r.mod[s]).replace('±0', '+ 0')} = <b>${r.total[s]}</b></div></div>`;
+    return `<div class="rt__dcol rt__dcol--${tone(s)}${r.winner === s ? ' is-winner' : r.winner ? ' is-loser' : ''}"><small class="rt__dl">${s === me ? 'Мы' : 'Враг'}</small>${card}<div class="rt__dice">${ds}</div>${natTxt}
+      <div class="rt__sum"><small>${kept} ${sg(r.mod[s]).replace('±0', '+ 0')} =</small> <b data-from="${kept}" data-to="${r.total[s]}">${r.total[s]}</b></div>
+      <div class="rt__chips">${chips(sign)}${chips(parts.length ? parts : [{ ru: 'Надбавка', v: r.mod[s] }])}</div></div>`;
   };
-  const lost = r.dmg ? r.dmg[me] : 0, dealt = r.dmg ? r.dmg[fo] : 0;
-  const verdict = r.winner === me ? `<b class="good">враг теряет ${dealt} ${duh(dealt)}</b>` : r.winner === fo ? `<b class="bad">мы теряем ${lost} ${duh(lost)}</b>` : '<b>ничья: оба теряют по 1</b>';
-  return `<section class="rt__tray rt__tray--done" data-round="${r.n}">
+  const lost = r.dmg ? r.dmg[me] : 0, dealt = r.dmg ? r.dmg[fo] : 0, diff = Math.abs(r.total[me] - r.total[fo]);
+  const out = r.winner === me ? 'win' : r.winner === fo ? 'loss' : 'draw';
+  const word = { win: 'Круг за нами', loss: 'Круг за врагом', draw: 'Ничья' }[out];
+  // цена круга: кто сколько Духа потерял; потерять могут и оба (Смятение)
+  const foeLoss = dealt ? `<b class="good">враг теряет ${dealt} ${duh(dealt)}</b>` : '', ourLoss = lost ? `<b class="bad">мы теряем ${lost} ${duh(lost)}</b>` : '';
+  const verdict = out === 'draw' ? '<b>оба теряют по 1</b>' : (out === 'win' ? [foeLoss, ourLoss] : [ourLoss, foeLoss]).filter(Boolean).join(', ') || '<b>никто не дрогнул</b>';
+  const sting = out === 'win' ? (dealt >= 4 || (r.nat && r.nat[me] === 'glory') ? 'band_great' : 'band_ok') : out === 'loss' ? 'band_fail' : 'band_hard';
+  return `<section class="rt__tray rt__tray--done${paintIs('tx-table') ? ' is-painted' : ''}" data-round="${r.n}">
     ${col(me)}<div class="rt__vs">против</div>${col(fo)}
-    <div class="rt__res" role="status" aria-live="polite"><span class="rt__big">${r.total[me]} против ${r.total[fo]}</span> → ${verdict}${(r.events || []).length ? `<small class="rt__ev">${esc(r.events.join(' · '))}</small>` : ''}</div>
-    ${(b.rounds || []).length > 1 ? `<div class="rt__log">${b.rounds.map((x) => `<span class="${x.winner === me ? 'is-win' : x.winner ? 'is-loss' : ''}"><small>${esc(x.ru)}</small>${x.total[me]}:${x.total[fo]}</span>`).join('')}</div>` : ''}
-  </section>`;
+  </section>
+  <section class="rt__verdict rt__verdict--${out}" data-sting="${sting}" role="status" aria-live="polite">
+    <span class="rt__vic" aria-hidden="true">${VIC[out]}</span>
+    <div class="rt__vt"><b class="rt__big">${word}</b><span class="rt__cost"><span>${r.total[me]} против ${r.total[fo]}${diff ? ' · перевес ' + diff : ''}</span>${verdict}</span>${(r.events || []).length ? `<small class="rt__ev">${esc(r.events.join(' · '))}</small>` : ''}</div>
+  </section>
+  ${(b.rounds || []).length > 1 ? `<div class="rt__log">${b.rounds.map((x) => `<span class="${x.winner === me ? 'is-win' : x.winner ? 'is-loss' : ''}"><small>${esc(x.ru)}</small>${x.winner === me ? '▲' : x.winner ? '▼' : '='} ${x.total[me]} : ${x.total[fo]}</span>`).join('')}</div>` : ''}`;
 }
+// Печати итога: у победы, поражения и ничьей своя форма, не только цвет
+const VIC = {
+  win: '<svg viewBox="0 0 48 48"><path d="M24 4 42 10v12c0 11-7 18-18 23C13 40 6 33 6 22V10z" fill="currentColor"/><path d="M24 9v30M11 20h26" stroke="var(--vk)" stroke-width="4"/><circle cx="24" cy="20" r="6" fill="currentColor" stroke="var(--vk)" stroke-width="3"/></svg>',
+  loss: '<svg viewBox="0 0 48 48"><path d="M21 5 6 10v12c0 9 5 15.500 12 20l2-9-5-7 7-7-4-6zM26 4l16 6v12c0 11-7 18-17 23l-2-1 3-11-5-7 7-7-5-7z" fill="currentColor"/></svg>',
+  draw: '<svg viewBox="0 0 48 48"><path d="M8 8l24 26M40 8 16 34M10 40l8-8M38 40l-8-8M9 31l9 9M39 31l-9 9" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg>',
+};
 function handHtml(b, picked) {
   if (b.legacy) {
     return `<section class="rt__hand rt__hand--legacy">${(b.hand || []).map((c) => `<button class="tcard tcard--legacy${picked === c.id ? ' is-up' : ''}" data-tb="pick" data-card="${esc(c.id)}"${b.played ? ' disabled' : ''}>
@@ -124,19 +172,20 @@ function handHtml(b, picked) {
     const C = { ...cardOf(c.id), ...c };
     const st = C.stance; const S2 = st ? STANCE[st] : null;
     const ch = C.preview && C.preview.chance != null ? C.preview.chance : null;
+    const up = ch != null && b.chance != null ? ch - b.chance : 0;
     return `<button class="tcard${small ? ' tcard--base' : ''} tcard--${esc(st || 'none')}${picked === c.id ? ' is-up' : ''}" data-tb="pick" data-card="${esc(c.id)}"${c.ok === false || b.decided ? ' disabled' : ''}>
-      <span class="tcard__band">${stanceGlyph(st, small ? 14 : 18)}<em>${esc(S2 ? S2.ru : 'вне стоек')}</em></span>
+      <span class="tcard__art" aria-hidden="true"${artStyle(cardArt(c.id, st))}></span>
+      <span class="tcard__band">${stanceGlyph(st, 14)}<em>${esc(S2 ? S2.ru : 'вне стоек')}</em></span>
       <b class="tcard__n">${esc(C.nameRu)}</b>
       <span class="tcard__fx">${esc(C.textRu || '')}</span>
-      ${!small && C.condRu ? `<small class="tcard__c">${c.ok === false ? '✗' : '✓'} ${esc(C.condRu)}</small>` : ''}
-      ${!small && C.from ? `<small class="tcard__from">от: ${esc(C.from)}</small>` : ''}
-      <span class="tcard__foot">${!small && C.src ? `<span class="relchip relchip--${esc(C.rel || 'x')}">${esc(C.rel || '·')}</span><small class="tcard__src">${esc(C.src)}</small>` : ''}${ch != null ? `<b class="tcard__ch">→ ${ch} %</b>` : ''}</span>
+      ${ch != null ? `<span class="tcard__foot"><small>шанс</small><b class="tcard__ch">${ch} %</b>${up ? `<i class="${up > 0 ? 'up' : 'down'}">${up > 0 ? '▲' : '▼'}</i>` : ''}</span>` : ''}
     </button>`;
   };
   return `<section class="rt__hand"><div class="rt__fan">${(b.hand || []).map((c) => card(c, false)).join('')}</div>${b.base ? card(b.base, true) : ''}</section>`;
 }
 // «Карты в бою»: значение партии (ведущий отдаёт его в каждом состоянии); S.ui.cardBattles бывает лишь на стенде
 function cardMode() { const m = (S.ui && S.ui.cardBattles) || (S.st && S.st.cardBattles); return m === 'all' || m === 'never' ? m : 'big'; }
+const hit = (r, side) => (r && r.dmg && r.dmg[side]) || 0; // сколько Духа сбито в этом круге
 function foot(b, state) {
   if (state === 'result') return `<footer class="rt__foot"><button class="mk-btn mk-btn--primary mk-btn--block" data-tb="next" data-auto="1">${b.decided || b.winner ? 'Итог битвы' : 'Дальше · ' + (ROUNDS_RU[(b.round || 0)] || '')}</button></footer>`;
   if (state === 'view') return `<footer class="rt__foot"><button class="mk-btn mk-btn--primary mk-btn--block" data-tb="skip" data-auto="1">Пропустить</button></footer>`;
@@ -146,7 +195,7 @@ function foot(b, state) {
     <button class="mk-btn mk-btn--primary rt__roll" data-tb="roll" disabled>Бросить кости</button>
     <button class="mk-btn mk-btn--secondary" data-tb="auto" data-auto="1" title="Полководец выберет карту и бросит кости за вас — только в этом круге">Этот круг — полководцу</button>
     ${b.canRetreat ? '<button class="mk-btn mk-btn--secondary" data-tb="retreat">Отступить</button>' : '<button class="mk-btn mk-btn--secondary" data-tb="later" title="Закрыть стол; время стоит. Когда пустите его, круг сыграет полководец">Позже · к карте</button>'}
-    <button class="rt__set" data-tb="setting" aria-label="Карты в бою">Карты в бою: ${{ big: 'Крупные', all: 'Все', never: 'Никогда' }[setting] || 'Крупные'} ▾</button>
+    <button class="mk-btn mk-btn--secondary rt__set" data-tb="setting" aria-label="Карты в бою">Карты в бою: ${{ big: 'Крупные', all: 'Все', never: 'Никогда' }[setting] || 'Крупные'} ▾</button>
   </footer>`;
 }
 
@@ -159,15 +208,18 @@ export function tableNode(drv, opts = {}) {
   const root = H(`<article class="rtable${drv.local ? ' is-local' : ''}" role="dialog" aria-label="Ратный стол"></article>`);
   let b = null, picked = null, state = 'pick', idle = 0, busy = false;
   const live = (s) => ({ morale: sideOf(b, s).morale });
+  const fit = () => { if (root.isConnected) root.classList.toggle('is-tight', root.scrollHeight > root.clientHeight + 2); };
   const paint = () => {
     const me = sideOf(b, b.me), foe = sideOf(b, other(b.me));
     const last = state === 'result' ? b.rounds[b.rounds.length - 1] : null;
     root.dataset.state = state;
     root.classList.toggle('is-legacy', !!b.legacy);
     const tip = opts.tale && state === 'pick' ? (opts.tale[b.round] || '') : '';
-    root.innerHTML = head(last ? { ...b, round: last.n, decided: false } : b) + sideBand(foe, 'foe', live(foe.side)) + (last ? trayRound(b, last) : b.legacy ? trayLegacy(b) : trayPick(b, tip)) + sideBand(me, 'me', live(me.side))
+    root.innerHTML = head(last ? { ...b, round: last.n, decided: false } : b) + sideBand(foe, 'foe', live(foe.side), hit(last, foe.side)) + (last ? trayRound(b, last) : b.legacy ? trayLegacy(b) : trayPick(b, tip, picked)) + sideBand(me, 'me', live(me.side), hit(last, me.side))
       + (state === 'pick' ? handHtml(b, picked) : opts.history && b.winner && state === 'result' ? `<section class="rt__hist">${opts.history}</section>` : '<section class="rt__hand rt__hand--rest"></section>') + foot(b, state);
     const rb = root.querySelector('[data-tb=roll]'); if (rb) rb.disabled = !picked;
+    // не влезает в экран — убираем второстепенное (отряды, имена знати), чтобы рука и кнопка были видны без прокрутки
+    root.classList.remove('is-tight'); if (root.isConnected) fit(); else requestAnimationFrame(fit);
   };
   const load = async () => { b = await drv.get(); if (!b) return false; return true; };
   const doPlay = async (card) => {
@@ -181,6 +233,7 @@ export function tableNode(drv, opts = {}) {
       if (!nb) { // бой решён и снят с карты: итог придёт свитком
         b = { ...b, decided: true, winner: b.winner || '?' };
         state = 'result'; paint();
+        { const v = root.querySelector('.rt__verdict'); if (v) v.remove(); }
         root.querySelector('.rt__tray').outerHTML = `<section class="rt__tray"><div class="rt__res"><span class="rt__big">Бой решён</span><small>Итог — в свитке</small></div></section>`;
         return;
       }
@@ -201,7 +254,14 @@ export function tableNode(drv, opts = {}) {
     const k = el.dataset.tb;
     if (k === 'pick') {
       if (picked === el.dataset.card) { await doPlay(picked); return; }
-      picked = el.dataset.card; root.querySelectorAll('.tcard').forEach((c) => c.classList.toggle('is-up', c.dataset.card === picked));
+      picked = el.dataset.card; sfx('dice_pick');
+      if (!b.legacy) { // печать шанса и строка под лотком — уже с этой картой
+        const c = [...(b.hand || []), b.base].find((x) => x && x.id === picked), ch = c && c.preview && c.preview.chance;
+        const mid = root.querySelector('[data-mid]'), inf = root.querySelector('[data-info]');
+        if (mid && ch != null) mid.innerHTML = ring(ch, 'с этой картой');
+        if (inf) { inf.classList.remove('rt__tip'); inf.innerHTML = info(b, picked); }
+      }
+      root.querySelectorAll('.tcard').forEach((c) => c.classList.toggle('is-up', c.dataset.card === picked));
       const rb = root.querySelector('[data-tb=roll]'); if (rb) { rb.disabled = false; rb.textContent = b.legacy ? 'Сыграть карту' : 'Бросить кости'; }
       return;
     }
@@ -223,6 +283,7 @@ export function tableNode(drv, opts = {}) {
     }
     if (k === 'help') { toast('Выберите карту и бросьте кости: к20 + Надбавка. Стойка, что бьёт стойку врага, даёт Благой знак — две кости, берётся большая. Проигравший круг теряет Дух; Дух 0 — строй сломлен.', 'info', null, { ms: 9000 }); return; }
     if (k === 'next') {
+      if (root._fly) { root._fly.skip(); return; } // второе касание, пока кость летит, — к итогу круга, а не мимо него
       if (b.decided || b.winner) { closeWindow(); if (drv.report) { const rep = drv.report(b); if (rep) pushWindow({ kind: 'battle_report', mode: 'pause', title: rep.title, rep }); } return; }
       state = 'pick'; picked = null; paint();
       if (S.autoplay) { const a = root.querySelector('[data-tb=auto]'); setTimeout(() => a && a.click(), 200); }
@@ -230,7 +291,7 @@ export function tableNode(drv, opts = {}) {
   });
   // 20 с бездействия — «Этот круг — полководцу?»
   const iv = setInterval(() => { if (!root.isConnected) { clearInterval(iv); return; } if (state === 'pick' && ++idle === 20) { const a = root.querySelector('[data-tb=auto]'); if (a) a.classList.add('is-nudge'); } }, 1000);
-  return { root, async start() { if (!(await load())) return false; state = b.decided ? 'result' : 'pick'; if (b.decided && !(b.rounds || []).length) state = 'pick'; paint(); return true; } };
+  return { root, async start() { if (!(await load())) return false; await paintReady; state = b.decided ? 'result' : 'pick'; if (b.decided && !(b.rounds || []).length) state = 'pick'; paint(); return true; } };
 }
 function trayLegacy(b) {
   const ch = b.chance;
@@ -280,19 +341,20 @@ export async function logWindow(e) {
   const log = normBattle({ ...raw, hand: [], sides: raw.sides || [] }, { cardName: (x) => cardOf(x).nameRu });
   const b = { ...log, round: 0, hand: [], decided: false, me: log.me || 'att', rounds: [], date: log.date };
   for (const s of b.sides) { s.morale = s.moraleStart != null ? s.moraleStart : s.morale; }
+  await paintReady;
   const root = H('<article class="rtable rtable--view" role="dialog" aria-label="Просмотр боя"></article>');
   let k = 0, stop = false;
   const paint = (done) => {
     const me = sideOf(b, b.me), foe = sideOf(b, other(b.me));
     const r = b.rounds[b.rounds.length - 1];
-    root.innerHTML = head({ ...b, round: Math.min(2, k), decided: done }) + sideBand(foe, 'foe', { morale: foe.morale }) + (r ? trayRound(b, r) : `<section class="rt__tray"><div class="rt__res"><span class="rt__big">Войска сходятся…</span><small>${esc(log.src || '')}</small></div></section>`) + sideBand(me, 'me', { morale: me.morale })
+    root.innerHTML = head({ ...b, round: Math.min(2, k), decided: done }) + sideBand(foe, 'foe', { morale: foe.morale }, hit(r, foe.side)) + (r ? trayRound(b, r) : `<section class="rt__tray"><div class="rt__res"><span class="rt__big">Войска сходятся…</span><small>${esc(log.src || '')}</small></div></section>`) + sideBand(me, 'me', { morale: me.morale }, hit(r, me.side))
       + `<section class="rt__hist">${done ? `<p><b>${esc(log.outcomeRu || '')}</b></p>${log.pursuit ? `<p>${esc(log.pursuit.textRu || '')}</p>` : ''}${(log.fates || []).map((f) => `<p class="fate">${esc(f.name)} — <b>${(f.roll || []).join(' / ')}</b> — ${esc(f.textRu || f.fate)}</p>`).join('')}<p class="note">${esc(log.src || '')}</p>` : '<p class="note">Враги и союзники воюют по тем же правилам: те же к20, Надбавка и Дух.</p>'}</section>`
       + foot(b, done ? 'viewdone' : 'view');
   };
   const apply = (r) => { b.rounds.push(r); if (r.moraleAfter) for (const s of b.sides) s.morale = r.moraleAfter[s.side]; k = r.n + 1; };
   root.addEventListener('click', (ev) => {
     const el = ev.target.closest('[data-tb]'); if (!el) return; ev.stopPropagation();
-    if (el.dataset.tb === 'skip') { stop = true; while (b.rounds.length < log.rounds.length) apply(log.rounds[b.rounds.length]); paint(true); root.querySelectorAll('.d20wrap').forEach((d) => { d.querySelector('.d20__n').textContent = d.dataset.final; }); }
+    if (el.dataset.tb === 'skip') { stop = true; while (b.rounds.length < log.rounds.length) apply(log.rounds[b.rounds.length]); if (root._fly) root._fly.skip(); root.classList.remove('is-settling'); paint(true); }
     if (el.dataset.tb === 'close') closeWindow();
     if (el.dataset.tb === 'help') toast('Просмотр: круги проигрываются сами. «Пропустить» — сразу к итогу.', 'info');
   });
@@ -301,13 +363,14 @@ export async function logWindow(e) {
     await sleep(reduce() ? 300 : 1200);
     for (const r of log.rounds) {
       if (stop || !root.isConnected) return;
-      apply(r); root.classList.add('is-settling'); paint(false); await rollDice(root); root.classList.remove('is-settling'); await sleep(reduce() ? 900 : 1700);
+      apply(r); root.classList.add('is-settling'); paint(false); await rollDice(root); if (stop) return; root.classList.remove('is-settling'); await sleep(reduce() ? 900 : 1700);
     }
     if (!stop && root.isConnected) paint(true);
   })();
   return root;
 }
 
+const clampPct = (x) => Math.max(3, Math.min(100, Math.round(x)));
 // Э6. Свиток итога
 export function reportNode(e) {
   const rep = e.rep ? e.rep : normReport(e);
@@ -315,23 +378,39 @@ export function reportNode(e) {
   const mine = rep.legacy ? rep.sides.find((s) => s.side === 'me') : rep.sides.find((s) => s.side === me);
   const foe = rep.legacy ? rep.sides.find((s) => s.side === 'foe') : rep.sides.find((s) => s.side !== me);
   const days = rep.days ? `Битва шла ${rep.days} ${rep.days % 10 === 1 && rep.days % 100 !== 11 ? 'день' : rep.days % 10 >= 2 && rep.days % 10 <= 4 && (rep.days % 100 < 12 || rep.days % 100 > 14) ? 'дня' : 'дней'}${rep.from && rep.to && rep.from !== rep.to ? ' (' + rep.from + ' — ' + rep.to + ')' : ''}` : rep.daysText ? 'Битва длилась ' + rep.daysText : '';
-  const unitRows = (s) => (s && s.units || []).filter((u) => u.before != null).map((u) => `<tr><td>${esc(u.nameRu)}</td><td>${numRu(u.before)}</td><td>→</td><td><b>${numRu(u.after)}</b>${u.scattered ? ` <small>(${numRu(u.scattered)} разбежались)</small>` : ''}</td></tr>`).join('');
-  const fates = [...((mine && mine.fates) || []), ...((foe && foe.fates) || [])];
+  const sum = (s, k) => (s && s.units || []).reduce((n, u) => n + (u.before != null && u[k] != null ? u[k] : 0), 0);
+  const unitRows = (s) => (s && s.units || []).filter((u) => u.before != null).map((u) => {
+    const p = u.after != null && u.before ? clampPct(100 * u.after / u.before) : 100, kind = u.kind || kindByName(u.nameRu);
+    return `<li class="rrow"><span class="rrow__art" aria-hidden="true"${kind ? artStyle(kindArt(kind)) : ''}></span><span class="rrow__t"><b>${esc(u.nameRu)}</b><span class="rrow__bar"><i style="width:${p}%"></i></span></span><span class="rrow__n">${numRu(u.before)} <i>→</i> <b>${u.after == null ? '?' : numRu(u.after)}</b>${u.scattered ? `<small>${numRu(u.scattered)} разбежались</small>` : ''}</span></li>`;
+  }).join('');
+  const army = (s, name, cls, none) => { const rows = unitRows(s), a = sum(s, 'before'), z = sum(s, 'after'); return `<section class="rside rside--${cls}"><h4>${name}${s && s.lossPct != null ? `<span>потери <b>${s.lossPct} %</b></span>` : ''}</h4>${rows ? `${s.units.length > 1 && a ? `<p class="rside__sum">${numRu(a)} <i>→</i> <b>${numRu(z)}</b> <small>человек</small></p>` : ''}<ul>${rows}</ul>` : `<p class="rreport__note">${none}</p>`}</section>`; };
   const FATE = { ok: 'цел', wounded: 'ранен', dead: 'пал', captured: 'в плену', fled: 'бежал' };
-  const roundsStrip = (rep.rounds || []).map((r) => `<span class="rstrip"><small>${esc(r.ru)}</small><b>${r.total[me]}</b>:<b>${r.total[other(me)]}</b></span>`).join('');
+  const FIC = { ok: '<path d="m4 12 5 5L20 6"/>', wounded: '<path d="M12 3s6.500 7.300 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10.300 12 3 12 3z"/>', dead: '<path d="M12 3v18M6 8.500h12"/>', captured: '<path d="M5 4v16M12 4v16M19 4v16M3 8h18M3 16h18"/>', fled: '<path d="M4 12h15M13 6l6 6-6 6"/>' };
+  const fateRow = (f) => `<li class="fate fate--${esc(f.fate)}"><span class="fate__f">${FACE.has(f.id) ? face({ id: f.id, name: f.name, portrait: FACE.get(f.id) }, 40, { frame: false }) : `<b>${esc(String(f.name || '?')[0])}</b>`}</span><span class="fate__n"><b>${esc(f.name)}</b>${f.textRu && /\(/.test(f.textRu) ? `<small>${esc(f.textRu.replace(/^[^(]*/, ''))}</small>` : ''}</span><span class="fate__d">${(f.roll || []).map((v) => dieSvg(v, { tone: 'mine', size: 36 })).join('')}</span><span class="fate__w"><svg viewBox="0 0 24 24" aria-hidden="true">${FIC[f.fate] || FIC.ok}</svg>${esc(FATE[f.fate] || f.fate)}</span></li>`;
+  const fateList = (s, name) => (s && (s.fates || []).length ? `<h5>${name}</h5><ul class="rreport__fates">${s.fates.map(fateRow).join('')}</ul>` : '');
+  const fates = fateList(mine, 'Наши') + fateList(foe, 'Враги');
+  const roundsStrip = (rep.rounds || []).map((r) => { const w = r.winner === me ? 'win' : r.winner ? 'loss' : 'draw'; return `<span class="rstrip rstrip--${w}"><small>${esc(r.ru)}</small><b>${r.total[me]} : ${r.total[other(me)]}</b><em>${{ win: '▲ за нами', loss: '▼ за врагом', draw: '= ничья' }[w]}</em></span>`; }).join('');
+  const P = rep.pursuit, gain = (v, name) => `<span class="rgain${v > 0 ? ' is-up' : v < 0 ? ' is-down' : ''}"><b>${sg(v || 0)}</b><small>${name}</small></span>`;
   const el = H(`<article class="win mk-vellum rreport ${rep.won ? 'win--good' : 'win--bad'}"></article>`);
-  el.innerHTML = `<div class="win__kicker">Итог битвы · ${esc(rep.to || rep.from || S.st.dateText)}</div>
-    <h2 class="win__title">${esc(rep.title || 'Битва')}: ${rep.won ? 'победа' : 'поражение'}</h2>
-    ${days ? `<p class="rreport__days">${esc(days)}</p>` : ''}
-    ${roundsStrip ? `<div class="rreport__rounds">${roundsStrip}</div>` : ''}
-    <table class="tbl rreport__units"><tr><th colspan="4">Наше войско${mine && mine.lossPct != null ? ' · потери ' + mine.lossPct + ' %' : ''}</th></tr>${unitRows(mine)}
-      <tr><th colspan="4">Враг${foe && foe.lossPct != null ? ' · потери ' + foe.lossPct + ' %' : ''}</th></tr>${unitRows(foe) || '<tr><td colspan="4" class="rreport__note">Числа врага известны лишь по молве</td></tr>'}</table>
-    ${fates.length ? `<h4 class="sec__title">Судьбы знати</h4><ul class="rreport__fates">${fates.map((f) => `<li class="fate fate--${esc(f.fate)}">${esc(f.name)} — ${(f.roll || []).map((v) => dieSvg(v, { tone: f.fate === 'dead' ? 'foe' : 'mine', size: 28 })).join('')} — <b>${esc(FATE[f.fate] || f.fate)}</b>${f.textRu && /\(/.test(f.textRu) ? ` <small>${esc(f.textRu.replace(/^[^(]*/, ''))}</small>` : ''}</li>`).join('')}</ul>` : ''}
-    ${rep.pursuit ? `<p class="rreport__pursuit"><b>Погоня:</b> ${esc(rep.pursuit.textRu)}</p>` : ''}
-    <p class="note">${rep.chance != null ? 'Шанс был ' + rep.chance + ' %' + (rep.forecast ? ' — «' + esc(rep.forecast) + '»' : '') + '. ' : ''}Перевес в войне ${sg(rep.score || 0)}, престиж ${sg(rep.prestige || 0)}.</p>
+  const fill = () => {
+    el.innerHTML = `<header class="rhero"${artStyle(rep.won ? (paintIs('res-field-held') ? ['res-field-held'] : ['pl-867-02-shieldwall', '30% 26%', 118]) : (paintIs('res-field-lost') ? ['res-field-lost'] : ['pl-867-04-york', '60% 40%', 112]))}>
+      <div class="win__kicker">Итог битвы · ${esc(rep.to || rep.from || S.st.dateText)}</div>
+      <h2 class="win__title"><b>${rep.won ? 'Победа' : 'Поражение'}</b><span>${esc(rep.title || 'Битва')}</span></h2></header>
+    <div class="rreport__in">
     ${rep.textRu ? `<p class="win__text">${esc(rep.textRu)}</p>` : ''}
+    <div class="rgains">${gain(rep.score, 'перевес в войне')}${gain(rep.prestige, 'престиж')}</div>
+    ${roundsStrip ? `<div class="rreport__rounds">${roundsStrip}</div>` : ''}
+    ${days ? `<p class="rreport__days">${esc(days)}${rep.chance != null ? `. Шанс был ${rep.chance} %${rep.forecast ? ' — «' + esc(rep.forecast) + '»' : ''}` : ''}</p>` : ''}
+    ${army(mine, 'Наше войско', 'me', 'Счёта нет')}
+    ${army(foe, 'Враг', 'foe', 'Числа врага известны лишь по молве')}
+    ${fates ? `<section class="rfates"><h4>Судьбы знати</h4>${fates}</section>` : ''}
+    ${P ? `<div class="rreport__pursuit${P.ok ? ' is-ok' : ''}">${P.roll ? dieSvg(P.roll, { tone: 'mine', size: 44 }) : ''}<span><b>Погоня</b> ${esc(String(P.textRu || '').replace(/^Погоня\s+/, ''))}</span></div>` : ''}
     ${(rep.factors || []).length ? `<ul class="factors">${rep.factors.map((f) => '<li>' + esc(f) + '</li>').join('')}</ul>` : ''}
+    </div>
     <div class="win__actions"><button class="mk-btn mk-btn--primary mk-btn--block" data-act="win-close" data-auto="1"><span class="btn__label">Дальше</span></button></div>`;
+  };
+  fill(); paintReady.then(() => { if (!el.querySelector('.rhero').style.backgroundImage) fill(); });
+  if (!S.autoplay) setTimeout(() => { if (el.isConnected) sfx(rep.won ? 'band_great' : 'band_fail'); }, 250);
   return el;
 }
 

@@ -4,6 +4,7 @@ import { esc, countyName } from '../app.js';
 import { portrait } from '../art.js';
 import { REL, KIND, numRu, STANCE } from './contract.js';
 import { cardOf } from './dice.js';
+import { artStyle, kindArt } from './paint.js';
 
 const SUPPLY_RU = { green: 'сытно', yellow: 'впроголодь', red: 'голод' };
 const leadCh = (l, ruler) => (l ? { id: l.portrait || l.id || l.name, key: l.portrait || undefined, name: l.name, age: 34, ruler: !!(ruler || l.ruler) } : null);
@@ -14,11 +15,12 @@ export function miniBanner(rel, px = 22) {
   const R = REL[rel] || REL.neutral; const s = px;
   const dash = R.dashed ? ' stroke-dasharray="3 2"' : '';
   const sw = Math.max(1.2, R.edgeW * 0.6);
+  const lit = '<path d="M3 3.500 H19" stroke="#fff" stroke-opacity=".45" stroke-width="1.200"/>', pole = '<path d="M3 1.500 V21" stroke="#5c360c" stroke-width="2.400" stroke-linecap="round"/><path d="M2.600 1.500 V20.500" stroke="#f2cc74" stroke-width="1" stroke-linecap="round"/>';
   let d;
-  if (R.shape === 'shield') d = `<circle cx="11" cy="11" r="8.6" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}"${dash}/><circle cx="11" cy="11" r="2.4" fill="${R.edge}"/>`;
-  else if (R.shape === 'flag') d = `<rect x="3" y="3.5" width="16" height="13" rx="1" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}"/>`;
-  else if (R.shape === 'swallow') d = `<path d="M3 3.5 H19 L14 10 L19 16.5 H3 Z" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}"${dash} stroke-linejoin="round"/>`;
-  else d = `<path d="M3 3 L19 10 L3 17 Z" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  if (R.shape === 'shield') d = `<circle cx="11" cy="11" r="8.6" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}"${dash}/><path d="M11 3.500V18.500M3.500 11H18.500" stroke="${R.edge}" stroke-width="1.300"/><circle cx="11" cy="11" r="2.8" fill="${R.edge}" stroke="#5c360c" stroke-width=".7"/><path d="M5.500 7.500A6.600 6.600 0 0 1 11 4.400" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.300" stroke-linecap="round"/>`;
+  else if (R.shape === 'flag') d = `<rect x="3" y="3.5" width="16" height="13" rx="1" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}"/>${lit}${pole}`;
+  else if (R.shape === 'swallow') d = `<path d="M3 3.5 H19 L14 10 L19 16.5 H3 Z" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}"${dash} stroke-linejoin="round"/>${lit}${pole}`;
+  else d = `<path d="M3 3 L19 10 L3 17 Z" fill="${R.fill}" stroke="${R.edge}" stroke-width="${sw}" stroke-linejoin="round"/>${pole}`;
   return `<svg class="mban" width="${s}" height="${s}" viewBox="0 0 22 22" aria-hidden="true">${d}</svg>`;
 }
 export const stanceGlyph = (st, px = 18) => {
@@ -31,7 +33,7 @@ export const stanceGlyph = (st, px = 18) => {
 const kindOf = (k) => KIND[k] || { short: 'отряд', band: '#8E8A82', ink: '#1E1A16' };
 export const miniCard = (u, secret) => {
   const K = kindOf(u.kind);
-  return `<span class="mcard${secret ? ' is-back' : ''}" style="--band:${K.band};--bink:${K.ink}"><b>${secret || u.men == null ? '?' : numRu(u.men)}</b><small>${esc(K.short)}</small></span>`;
+  return `<span class="mcard${secret ? ' is-back' : ''}" style="--band:${K.band};--bink:${K.ink}"><i class="mcard__art" aria-hidden="true"${secret ? '' : artStyle(kindArt(u.kind))}></i><b>${secret || u.men == null ? '?' : numRu(u.men)}</b><small>${esc(K.short)}</small></span>`;
 };
 
 // ── Э2. Карточка войска ─────────────────────────────────────────────────────────
@@ -114,7 +116,7 @@ function unitCard(u, secret) {
   const serve = u.serveLeft != null && u.serveLeft >= 0 ? `<span class="ucard__srv${u.overdue ? ' is-bad' : ''}"><i style="width:${Math.max(6, Math.min(100, Math.round(100 * u.serveLeft / 40)))}%"></i>ещё ${u.serveLeft} дн.</span>` : '';
   const ready = u.ready === false ? `<span class="ucard__ready">подойдёт через ${u.readyIn || '?'} дн.</span>` : '';
   return `<article class="ucard${u.ready === false ? ' is-coming' : ''}" style="--band:${K.band};--bink:${K.ink}" data-act="war-unit" data-unit="${u.id != null && u.id > 0 ? u.id : ''}">
-    <header>${esc(K.short)}</header>
+    <span class="ucard__art" aria-hidden="true"${artStyle(kindArt(u.kind))}></span><header>${esc(K.short)}</header>
     <b class="ucard__n">${numRu(u.men)}</b>
     <small class="ucard__name">${esc(u.nameRu)}</small>
     ${stats}
@@ -161,7 +163,7 @@ export const musterDaysRu = (p) => (p && p.ok ? (p.daysMin === p.daysMax ? p.day
 export function raisePreview(plan) {
   const rows = (plan && plan.rows) || [];
   if (!rows.length) return '<p class="note">Созывать некого: у державы нет своих широв.</p>';
-  const chip = (c) => { const K = KIND[c.kind] || KIND['u.fyrd']; return `<span class="mcard" style="--band:${K.band};--bink:${K.ink}"><b>${esc(PLAN_KIND[c.kind] || c.ru)}</b><small>${numRu(c.men)}</small></span>`; };
+  const chip = (c) => { const K = KIND[c.kind] || KIND['u.fyrd']; return `<span class="mcard" style="--band:${K.band};--bink:${K.ink}"><i class="mcard__art" aria-hidden="true"${artStyle(kindArt(c.kind))}></i><b>${esc(PLAN_KIND[c.kind] || c.ru)}</b><small>${numRu(c.men)}</small></span>`; };
   const shire = (r) => (r.name || '').replace(/^(.*) \((.*)\)$/, (m, a, b) => b);
   return `<p class="note">Знамёна созывают по ширам: каждый шир приходит своим ходом и в свой срок к месту сбора.</p>
     <ul class="list raise__list">${rows.map((r) => `<li><span class="raise__cards">${(r.cards || []).map(chip).join('')}</span><span class="raise__who"><b>${esc(shire(r))}</b><small>${r.vassal ? 'ведёт ' + esc(r.vassal) + ' · ' : ''}${numRu(r.men)} · к ${esc(r.pointName)} за ${r.days} дн.</small></span></li>`).join('')}</ul>

@@ -40,14 +40,14 @@ function polyline(pts, extra = {}) {
   return { ...extra, pts: p, bb: bbox(p) };
 }
 
-// Загрузить пакет. base — URL каталога пакета (со слешем на конце). opts.seasons — какие подложки грузить сразу.
-export async function loadPack(base, opts = {}) {
+// Разобрать данные пакета: только числа и строки, без картинок и document — поэтому годится и для воркера (paint-worker.js).
+export async function parsePack(base) {
   base = new URL(base, location.href);
   const manifest = await json(base, 'manifest.json');
   const [water, relief, veg, routes, shires, sites, labels, sea, fields] = await Promise.all(
     ['water', 'relief', 'vegetation', 'routes', 'shires', 'sites', 'labels', 'sea', 'fields'].map((n) => json(base, `${n}.json`)),
   );
-  const pack = { base, manifest, W: manifest.frame.width_km, H: manifest.frame.height_km, images: {} };
+  const pack = { base: String(base), manifest, W: manifest.frame.width_km, H: manifest.frame.height_km, images: {} };
 
   pack.coast = water.coast.map((r) => polyline(r));
   pack.waterlines = water.waterlines.map((w) => ({ d: w.d, lines: w.lines.map((l) => polyline(l)) }));
@@ -81,11 +81,29 @@ export async function loadPack(base, opts = {}) {
   pack.fields = fields.fields.map((t) => Object.fromEntries(ff.map((k, i) => [k, t[i]])));
   pack.hamlets = fields.hamlets.map((t) => Object.fromEntries(hf.map((k, i) => [k, t[i]])));
 
-  // подложки: low — сразу (мгновенный первый кадр), сезонные — по требованию
-  pack.images.low = await loadImage(new URL('base_summer_low.webp', base));
-  const want = opts.seasons || ['summer'];
-  await Promise.all(want.map((s) => ensureSeason(pack, s)));
-  if (opts.hitTest !== false) pack.idmap = await loadIdMap(new URL('counties_id.png', base));
+  // то, что нужно живописцу подложки: холмы [u,v,h,s] и деревья [u,v]
+  pack.hillsF = new Float32Array(pack.hills.length * 4);
+  pack.hills.forEach((h, i) => { pack.hillsF[i * 4] = h.u; pack.hillsF[i * 4 + 1] = h.v; pack.hillsF[i * 4 + 2] = h.h || 0; pack.hillsF[i * 4 + 3] = h.s || 0.5; });
+  pack.treesF = new Float32Array(pack.trees.length * 2);
+  pack.trees.forEach((t, i) => { pack.treesF[i * 2] = t.u; pack.treesF[i * 2 + 1] = t.v; });
+  // рисуем только горы — мелкие холмы показывает сама живопись; лишние знаки по проводам не гоняем
+  return pack;
+}
+
+// Довесить картинки к разобранному пакету. opts.low — нужна ли прежняя акварель (запасная подложка).
+export async function finishPack(pack, base, opts = {}) {
+  pack.base = new URL(base, location.href); pack.images = pack.images || {};
+  await Promise.all([
+    opts.low ? loadImage(new URL('base_summer_low.webp', pack.base)).then((i) => { pack.images.low = i; }) : null,
+    opts.hitTest !== false ? loadIdMap(new URL('counties_id.png', pack.base)).then((m) => { pack.idmap = m; }) : null,
+  ]);
+  return pack;
+}
+
+// Загрузить пакет целиком. base — URL каталога пакета (со слешем на конце). opts.seasons — какие подложки грузить сразу.
+export async function loadPack(base, opts = {}) {
+  const pack = await finishPack(await parsePack(base), base, { low: true, hitTest: opts.hitTest });
+  await Promise.all((opts.seasons || ['summer']).map((s) => ensureSeason(pack, s)));
   return pack;
 }
 
