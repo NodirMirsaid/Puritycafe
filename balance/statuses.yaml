@@ -1,0 +1,13 @@
+# Состояния Колонн первого выпуска (22 §4.6; формат — 22 §10.4): слово, одна строка, значок и фигура.
+# Число «Дрогнула» здесь — для подписи; правило читает battle.yaml → shaken (загрузчик сверяет оба числа).
+schema: mk.balance.statuses/1
+owner: war_designer
+status: draft
+
+statuses:
+  - {id: shaken, name_ru: "Дрогнула",     text_ru: "−2 к броскам этой Колонны, пока она не выиграет бросок", value: -2, art: s-shaken, shape: crack}
+  - {id: fresh,  name_ru: "Свежие силы",  text_ru: "Отряд только что вошёл в бой", art: s-fresh, shape: sun}
+  - {id: steady, name_ru: "Стойкие",      text_ru: "Первый раз не дрогнут", art: s-steady, shape: anchor}
+  - {id: tight,  name_ru: "Тесно",        text_ru: "Числом здесь не задавить", art: s-tight, shape: gate}
+  - {id: good_sign, name_ru: "Благой знак", text_ru: "Две кости, берётся лучшая", art: s-good-sign, shape: two_dice_up}
+  - {id: bad_sign,  name_ru: "Дурной знак", text_ru: "Две кости, берётся худшая", art: s-bad-sign, shape: two_dice_down}

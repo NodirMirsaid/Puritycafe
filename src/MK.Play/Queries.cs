@@ -16,7 +16,7 @@ namespace MK.Play
     {
         /// <summary>
         /// Answers a sheet query: <c>static</c>, <c>county</c>, <c>army</c>, <c>path</c>, <c>war</c>, <c>character</c>,
-        /// <c>treasury</c>, <c>realm</c>, <c>realm_works</c>, <c>domain</c>, <c>vassals</c> (20 §8.3), <c>chronicle</c>, <c>raid</c>, <c>siege</c>, <c>settings</c> and the role-play views
+        /// <c>treasury</c>, <c>realm</c>, <c>realm_works</c>, <c>domain</c>, <c>vassals</c> (20 §8.3), <c>chronicle</c>, <c>raid</c>, <c>siege</c>, <c>settings</c>, the sandbox battle <c>sandbox_battle</c> and <c>sandbox_order</c> (22 §12.4) and the role-play views
         /// <c>rp.*</c> (18 §18.7). Unknown views return
         /// <c>{"error":...}</c>.
         /// </summary>
@@ -46,6 +46,8 @@ namespace MK.Play
                 case "diplomacy": QDiplomacy(o); break;
                 case "chapters": QChapters(o); break;
                 case "prologue": QPrologue(o); break;
+                case "sandbox_battle": QSandboxBattle(o, args); break;
+                case "sandbox_order": QSandboxOrder(o, args); break;
                 default:
                     if (view.StartsWith("rp.", StringComparison.Ordinal))
                     {
@@ -61,7 +63,7 @@ namespace MK.Play
 
         /// <summary>
         /// Forecasts (17 §9.2): <c>battle</c> {army, target} — chance of our army against an enemy army; <c>siege</c> {county}
-        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider; <c>interaction</c> and <c>act_cost</c> (18 §18.7).
+        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider; <c>deploy_preview</c> (22 §12.3); <c>interaction</c> and <c>act_cost</c> (18 §18.7).
         /// </summary>
         public string Forecast(string kind, string argsJson)
         {
@@ -78,6 +80,7 @@ namespace MK.Play
                 case "grant_quote": FGrantQuote(o, args.Str("title"), Pid(args.Str("to"))); break;
                 case "alliance_quote": FAlliance(o, Pid(args.Str("partner"))); break;
                 case "appoint_quote": FAppoint(o, args.Str("seat"), Pid(args.Str("character"))); break;
+                case "deploy_preview": FDeployPreview(o, args); break;
                 case "act_cost":
                     if (!RpOff(o))
                     {

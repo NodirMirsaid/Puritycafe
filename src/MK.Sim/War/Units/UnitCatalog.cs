@@ -89,6 +89,33 @@ namespace MK.Sim.War
         /// <summary>Reliability letter(s) («A», «A/B»).</summary>
         public string Rel { get; set; } = string.Empty;
 
+        /// <summary>Род войск on the table (22 §2.1, <c>suit</c>: <c>spears</c>, <c>household</c>…); empty when the file has no such field.</summary>
+        public string Suit { get; set; } = string.Empty;
+
+        /// <summary>Ids of the table traits (22 §2.2, <c>table_traits</c>: <c>shield_wall</c>, <c>steady</c>…).</summary>
+        public List<string> TableTraits { get; } = new List<string>();
+
+        /// <summary>Key of the drawing (22 §14, <c>art</c>: <c>u-fyrd</c>); empty — none.</summary>
+        public string Art { get; set; } = string.Empty;
+
+        /// <summary>Building line that puts the kind into a shire's muster (22 §6.3, <c>from_building.line</c>); empty — the kind does not need one.</summary>
+        public string FromBuildingLine { get; set; } = string.Empty;
+
+        /// <summary>Level of <see cref="FromBuildingLine"/> that gives the card.</summary>
+        public int FromBuildingLevel { get; set; }
+
+        /// <summary>Men of the card the building gives.</summary>
+        public int FromBuildingMen { get; set; }
+
+        /// <summary>Men of the card at the second level of the building (0 — the same).</summary>
+        public int FromBuildingMenLevel2 { get; set; }
+
+        /// <summary>Index of <see cref="Suit"/> in <see cref="LineRules.Suits"/>, set by <see cref="LineRules.Bind"/>; −1 before that.</summary>
+        public int LineSuit { get; set; } = -1;
+
+        /// <summary><see cref="TableTraits"/> as flags, set by <see cref="LineRules.Bind"/>.</summary>
+        public LineTrait LineTraits { get; set; }
+
         /// <summary>True when the kind has the trait.</summary>
         public bool Has(string trait) => Traits.Contains(trait);
 

@@ -122,6 +122,25 @@ namespace MK.Sim.Balance
 
                 d.Source = k.Str("source");
                 d.Rel = k.Str("rel") == "-" ? string.Empty : k.Str("rel");
+
+                // 22 §10.2: the table fields are optional here; LineRules.Bind requires and checks them when battle.yaml is loaded.
+                d.Suit = k.Has("suit") ? k.Str("suit") : string.Empty;
+                if (k.Has("table_traits"))
+                {
+                    d.TableTraits.AddRange(k.Strs("table_traits"));
+                }
+
+                d.Art = k.Has("art") ? k.Str("art") : string.Empty;
+                if (k.Has("from_building"))
+                {
+                    Map fb = k.Sub("from_building");
+                    d.FromBuildingLine = fb.Str("line");
+                    d.FromBuildingLevel = fb.Int("level", 1, 4);
+                    d.FromBuildingMen = fb.Int("men", 1, 1000000);
+                    d.FromBuildingMenLevel2 = fb.Has("men_level_2") ? fb.Int("men_level_2", 1, 1000000) : 0;
+                    fb.Done();
+                }
+
                 k.Done();
                 if (u.IndexOf(d.Id) >= 0)
                 {

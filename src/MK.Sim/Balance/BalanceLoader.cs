@@ -698,6 +698,71 @@ namespace MK.Sim.Balance
                 return r;
             }
 
+            /// <summary>A flow or block list of non-empty scalars (<c>[clash, melee]</c>); may be empty.</summary>
+            public string[] Strs(string key)
+            {
+                if (!(Req(key) is YamlSequenceNode seq))
+                {
+                    throw Error(key, "expected a list");
+                }
+
+                var r = new string[seq.Children.Count];
+                for (int i = 0; i < r.Length; i++)
+                {
+                    if (!(seq.Children[i] is YamlScalarNode s) || string.IsNullOrEmpty(s.Value))
+                    {
+                        throw new BalanceLoadException(_file + ":" + seq.Children[i].Start.Line + ": " + Path(key) + "[" + i + "]: expected a non-empty scalar");
+                    }
+
+                    r[i] = s.Value!;
+                }
+
+                return r;
+            }
+
+            /// <summary>A list of integers, each within the range.</summary>
+            public int[] Ints(string key, int min, int max)
+            {
+                string[] s = Strs(key);
+                var r = new int[s.Length];
+                for (int i = 0; i < s.Length; i++)
+                {
+                    int at = i;
+                    r[i] = ParseInt(s[i], min, max, m => Error(key, "[" + at + "]: " + m));
+                }
+
+                return r;
+            }
+
+            /// <summary>The scalar keys of the mapping in file order (for mappings keyed by ids).</summary>
+            public List<string> Keys()
+            {
+                var keys = new List<string>();
+                foreach (KeyValuePair<YamlNode, YamlNode> pair in _node.Children)
+                {
+                    if (!(pair.Key is YamlScalarNode s) || string.IsNullOrEmpty(s.Value))
+                    {
+                        throw new BalanceLoadException(_file + ":" + pair.Key.Start.Line + ": " + _path + ": expected scalar keys");
+                    }
+
+                    keys.Add(s.Value!);
+                }
+
+                return keys;
+            }
+
+            /// <summary><c>true</c> or <c>false</c>.</summary>
+            public bool Bool(string key)
+            {
+                string v = Str(key);
+                if (v != "true" && v != "false")
+                {
+                    throw Error(key, "expected true or false");
+                }
+
+                return v == "true";
+            }
+
             /// <summary>Rejects keys that were never read.</summary>
             public void Done()
             {

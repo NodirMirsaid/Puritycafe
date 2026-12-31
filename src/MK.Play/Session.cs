@@ -172,6 +172,7 @@ namespace MK.Play
             MK.Sim.Deeds.DeedSystem.Enable(lw.World);
             var handover = new PlayerSuccession(player);
             var s = new Session(options, lw, sim, balance, handover);
+            s._packDirectory = Path.Combine(contentRoot, options.Pack);
             s.IndexContent(load);
             s.IndexChapters(load);
             s._deedCursor = lw.World.Deeds.Log.Count; // the opening of the first chapter is the start of the game, not news

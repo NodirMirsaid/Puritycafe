@@ -91,6 +91,12 @@ namespace MK.Content.Loading
         public static readonly IReadOnlyList<string> EntityFiles = new[]
         {
             "characters", "dynasties", "houses", "titles", "counties", "places", "assignments", "births_arrivals", "name_pools", "id_migrations", "adjacency", "warbands", "holdings", "events", "episodes", "personality", "chapters",
+
+            // The fields of the counties (22 §3.3) are read by the rules of the line (MK.Sim, LineField), not by this loader.
+            "fields",
+
+            // The battles of the sandbox (22 §8.1), read by the same rules (MK.Sim, LineSandbox).
+            "tales",
         };
 
         /// <summary>Loads <c>sources.yaml</c> from <paramref name="contentRoot"/> and the pack <paramref name="packName"/>.</summary>

@@ -394,6 +394,9 @@ namespace MK.Sim.War
         /// <summary>Attacks of 16 §2 (<c>attacks.yaml</c>, play/sim-attacks): raids, alerts, rivers, phased battles, sieges, the Great Army.</summary>
         public AttackRules Attacks { get; set; } = new AttackRules();
 
+        /// <summary>Rules of the battle on three columns (22 §4; <c>battle.yaml</c>, <c>ground.yaml</c>, <c>statuses.yaml</c>); null when the files are absent.</summary>
+        public LineRules? Line { get; set; }
+
         /// <summary>Unit card kinds of 19 §4.2 (<c>units.yaml</c>, «Ратный стол»); empty without the file (no cards are made).</summary>
         public UnitCatalog Catalog { get; set; } = UnitCatalog.Empty;
 

@@ -64,6 +64,9 @@ public static class Program
                               --years (default 3 with --pace) on --seeds seeds with three players — passive, deeds, conquest — and
                               writes <out>/pace.txt (moments the player sees and decides, the longest gap in game days and in
                               seconds at 0.6 s a day), pace.csv and pace_hashes.csv; needs no --scenario
+          battle-lab          the battle of three Колонны (22 §9.3): replays rows 1–18 of the table with the real rules and
+                              commanders, --battles per scene (default 20000), and prints model / code / difference; writes
+                              <out>/battle_lab.txt; needs no --scenario
           --quiet             do not print the treasury table
           -h, --help          this help
 
@@ -100,6 +103,8 @@ public static class Program
         bool autoplay = false;
         bool watch = false;
         bool pace = false;
+        bool battleLab = false;
+        int battles = 20000;
         bool yearsGiven = false;
         RpBotMode rpMode = RpBotMode.First;
         for (int i = 0; i < args.Length; i++)
@@ -129,6 +134,9 @@ public static class Program
                     case "--out": outDir = Next(); break;
                     case "--years": years = int.Parse(Next(), CultureInfo.InvariantCulture); yearsGiven = true; break;
                     case "--pace": pace = true; break;
+                    case "battle-lab":
+                    case "--battle-lab": battleLab = true; break;
+                    case "--battles": battles = int.Parse(Next(), CultureInfo.InvariantCulture); break;
                     case "--seeds": seeds = int.Parse(Next(), CultureInfo.InvariantCulture); break;
                     case "--seed-base": seedBase = ulong.Parse(Next(), CultureInfo.InvariantCulture); break;
                     case "--verify": verify = true; break;
@@ -151,6 +159,11 @@ public static class Program
             {
                 return Fail(ex.Message);
             }
+        }
+
+        if (battleLab)
+        {
+            return battles < 1 || battles > 1000000 ? Fail("--battles must be 1..1000000") : BattleLab.Execute(balanceDir, outDir, battles, seedBase);
         }
 
         if (pace)

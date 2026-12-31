@@ -1,0 +1,141 @@
+# Сцены отчёта «mk-sim battle-lab» и тестов воеводы: строки 1–18 таблицы 22 §9.3, армии — 22 §9.2.
+# model_pm — число расчётной модели из таблицы в десятых долях процента (шанс нападающего; 479 = 47,9 %);
+# с base — разница с другой сценой в десятых долях пункта.
+# how: exact — точный прогноз (LineOdds), карты стоят, как записаны, по одной в Колонну слева направо;
+#      play  — розыгрыш битв; строй и Наказы сторон задают line и orders:
+#      commander — воевода (22 §5), random — случайно, none — без Наказов, last — воевода, но переставляется последним.
+# Противник случайного строя стоит так, как встал бы против воеводы (так считала модель).
+schema: mk.balance.battle_lab/1
+status: draft
+
+# Рука, с которой считала модель (22 §9.2): три Приёма без условий, у обеих сторон. Отчёт играет каждую сцену дважды — с рукой,
+# которую даёт колода, и с этой: вторая колонка показывает, расходятся ли правила, первая — ещё и чем богаче рука стороны.
+model_hand:
+  - {id: lab_press, name_ru: "Рука модели: +2", template: press, value: 2, where: any, rounds: [clash, melee, turn], flags: [], release: 1, text_ru: "+2", cond_ru: "-", source: "[ИГРА]", rel: "-", art: none}
+  - {id: lab_guard, name_ru: "Рука модели: мягче на две ступени", template: guard, value: 2, where: any, rounds: [clash, melee, turn], flags: [], release: 1, text_ru: "мягче", cond_ru: "-", source: "[ИГРА]", rel: "-", art: none}
+  - {id: lab_sign, name_ru: "Рука модели: Благой знак", template: sign, value: 1, where: any, rounds: [clash, melee, turn], flags: [], release: 1, text_ru: "Благой знак", cond_ru: "-", source: "[ИГРА]", rel: "-", art: none}
+
+# Предложенные числа Приёмов (balance/CHANGELOG.md, раздел «Пакет 1, после проверки»): отчёт играет сцены и с ними. В battle.yaml их
+# нет, пока их не примет владелец 22 §4.8; после решения список опустеет.
+proposal:
+  - {card: royal_banner, morale_on_win: 0}
+  - {card: blessing, morale_now: 0}
+
+decks:
+  six_equal: [{kind: u.fyrd, men: 400, count: 6}]
+  wessex:
+    - {kind: u.hired, men: 400, skill: 8, ruler: true}
+    - {kind: u.fyrd, men: 480, skill: 8}
+    - {kind: u.fyrd, men: 430}
+    - {kind: u.fyrd, men: 400}
+    - {kind: u.fyrd, men: 371}
+    - {kind: u.thegns, men: 130}
+    - {kind: u.thegns, men: 110}
+    - {kind: u.town, men: 280}
+    - {kind: u.town, men: 220}
+    - {kind: u.church, men: 234}
+  wessex_split:
+    - {kind: u.hired, men: 400, skill: 8, ruler: true}
+    - {kind: u.fyrd, men: 240, skill: 8}
+    - {kind: u.fyrd, men: 240}
+    - {kind: u.fyrd, men: 215, count: 2}
+    - {kind: u.fyrd, men: 200, count: 2}
+    - {kind: u.fyrd, men: 186}
+    - {kind: u.fyrd, men: 185}
+    - {kind: u.thegns, men: 130}
+    - {kind: u.thegns, men: 110}
+    - {kind: u.town, men: 280}
+    - {kind: u.town, men: 220}
+    - {kind: u.church, men: 234}
+  wessex_merged:
+    - {kind: u.hired, men: 400, skill: 8, ruler: true}
+    - {kind: u.thegns, men: 130}
+    - {kind: u.thegns, men: 110}
+    - {kind: u.town, men: 280}
+    - {kind: u.town, men: 220}
+    - {kind: u.church, men: 234}
+    - {kind: u.fyrd, men: 910, skill: 8}
+    - {kind: u.fyrd, men: 771}
+  wessex_fyrd80:
+    - {kind: u.hired, men: 400, skill: 8, ruler: true}
+    - {kind: u.fyrd, men: 480, skill: 8}
+    - {kind: u.fyrd, men: 430}
+    - {kind: u.fyrd, men: 400}
+    - {kind: u.fyrd, men: 371}
+    - {kind: u.thegns, men: 130}
+    - {kind: u.thegns, men: 110}
+    - {kind: u.town, men: 280}
+    - {kind: u.town, men: 220}
+    - {kind: u.church, men: 234}
+    - {kind: u.fyrd, men: 80}
+  wessex_scouts50:
+    - {kind: u.hired, men: 400, skill: 8, ruler: true}
+    - {kind: u.fyrd, men: 480, skill: 8}
+    - {kind: u.fyrd, men: 430}
+    - {kind: u.fyrd, men: 400}
+    - {kind: u.fyrd, men: 371}
+    - {kind: u.thegns, men: 130}
+    - {kind: u.thegns, men: 110}
+    - {kind: u.town, men: 280}
+    - {kind: u.town, men: 220}
+    - {kind: u.church, men: 234}
+    - {kind: u.scouts, men: 50}
+  great_army:
+    - {kind: u.retinue, men: 120, skill: 14}
+    - {kind: u.retinue, men: 120, skill: 8}
+    - {kind: u.crew, men: 300, count: 8}
+    - {kind: u.n_bow, men: 300}
+  mixed:                                  # t6 модели: дружина, два больших фирда, край, стрелки, конные
+    - {kind: u.hired, men: 300, skill: 8}
+    - {kind: u.fyrd, men: 500, count: 2}
+    - {kind: u.fyrd, men: 300}
+    - {kind: u.landfyrd, men: 400}
+    - {kind: u.bow, men: 200}
+    - {kind: u.horse, men: 294}
+  one: [{kind: u.fyrd, men: 400, count: 3}]
+  one_1: [{kind: u.fyrd, men: 500}, {kind: u.fyrd, men: 400, count: 2}]
+  one_2: [{kind: u.fyrd, men: 700}, {kind: u.fyrd, men: 400, count: 2}]
+  one_3: [{kind: u.fyrd, men: 1000}, {kind: u.fyrd, men: 400, count: 2}]
+  all_125: [{kind: u.fyrd, men: 500, count: 3}]
+  all_2: [{kind: u.fyrd, men: 800, count: 3}]
+  all_3: [{kind: u.fyrd, men: 1200, count: 3}]
+  all_4: [{kind: u.fyrd, men: 1600, count: 3}]
+
+scenes:
+  - {id: mirror_none, row: 1, name_ru: "Зеркало, 6 равных карт, без Наказов", model_pm: 479, how: play, attacker: six_equal, defender: six_equal, morale: [8, 8], orders: [none, none]}
+  - {id: mirror_commander, row: 2, name_ru: "Зеркало, воевода против воеводы", model_pm: 478, how: play, attacker: six_equal, defender: six_equal, morale: [8, 8]}
+  - {id: exact_even, row: 3, name_ru: "Три равные Колонны, точный перебор (основа строк 3–5)", how: exact, attacker: one, defender: one, morale: [8, 8]}
+  - {id: one_plus1, row: 3, name_ru: "Одна Колонна сильнее на +1", model_pm: 50, base: exact_even, how: exact, attacker: one_1, defender: one, morale: [8, 8]}
+  - {id: one_plus2, row: 3, name_ru: "Одна Колонна сильнее на +2", model_pm: 110, base: exact_even, how: exact, attacker: one_2, defender: one, morale: [8, 8]}
+  - {id: one_plus3, row: 3, name_ru: "Одна Колонна сильнее на +3", model_pm: 170, base: exact_even, how: exact, attacker: one_3, defender: one, morale: [8, 8]}
+  - {id: morale_9, row: 4, name_ru: "Дух 9 : 8", model_pm: 60, base: exact_even, how: exact, attacker: one, defender: one, morale: [9, 8]}
+  - {id: morale_10, row: 4, name_ru: "Дух 10 : 8", model_pm: 130, base: exact_even, how: exact, attacker: one, defender: one, morale: [10, 8]}
+  - {id: all_125, row: 5, name_ru: "Все три Колонны сильнее в 1,25 раза", model_pm: 630, how: exact, attacker: all_125, defender: one, morale: [8, 8]}
+  - {id: all_2, row: 5, name_ru: "Все три Колонны сильнее в 2 раза", model_pm: 780, how: exact, attacker: all_2, defender: one, morale: [8, 8]}
+  - {id: all_3, row: 5, name_ru: "Все три Колонны сильнее в 3 раза", model_pm: 880, how: exact, attacker: all_3, defender: one, morale: [8, 8]}
+  - {id: all_4, row: 5, name_ru: "Все три Колонны сильнее в 4 раза", model_pm: 950, how: exact, attacker: all_4, defender: one, morale: [8, 8]}
+  - {id: s867, row: 6, name_ru: "Великое войско на Уэссекс, Дух 9 : 9", model_pm: 640, how: play, attacker: great_army, defender: wessex, morale: [9, 9]}
+  - {id: s867_def_random, row: 7, name_ru: "То же, оборона: случайные Наказы", model_pm: 730, how: play, attacker: great_army, defender: wessex, morale: [9, 9], orders: [commander, random]}
+  - {id: s867_def_none, row: 7, name_ru: "То же, оборона без Наказов", model_pm: 820, how: play, attacker: great_army, defender: wessex, morale: [9, 9], orders: [commander, none]}
+  - {id: s867_att_random, row: 8, name_ru: "То же, нападающий: случайные Наказы", model_pm: 530, how: play, attacker: great_army, defender: wessex, morale: [9, 9], orders: [random, commander]}
+  - {id: s867_att_none, row: 8, name_ru: "То же, нападающий без Наказов", model_pm: 440, how: play, attacker: great_army, defender: wessex, morale: [9, 9], orders: [none, commander]}
+  - {id: s867_def_random_all, row: 9, name_ru: "То же, оборона: случайный строй и Наказы", model_pm: 770, how: play, attacker: great_army, defender: wessex, morale: [9, 9], line: [commander, random], orders: [commander, random]}
+  - {id: s867_att_random_all, row: 9, name_ru: "То же, нападающий: случайный строй и Наказы", model_pm: 440, how: play, attacker: great_army, defender: wessex, morale: [9, 9], line: [random, commander], orders: [random, commander]}
+  - {id: mixed, row: 10, name_ru: "Смешанные колоды, зеркало", model_pm: 490, how: play, attacker: mixed, defender: mixed, morale: [8, 8]}
+  - {id: mixed_def_random_all, row: 11, name_ru: "Смешанные, оборона: случайный строй и Наказы", model_pm: 690, how: play, attacker: mixed, defender: mixed, morale: [8, 8], line: [commander, random], orders: [commander, random]}
+  - {id: mixed_att_random_all, row: 11, name_ru: "Смешанные, нападающий: случайный строй и Наказы", model_pm: 310, how: play, attacker: mixed, defender: mixed, morale: [8, 8], line: [random, commander], orders: [random, commander]}
+  - {id: home, row: 13, name_ru: "Великое войско на Уэссекс дома, Поле, Дух 9 : 10", model_pm: 580, how: play, attacker: great_army, defender: wessex, morale: [9, 10]}
+  - {id: home_last, row: 12, name_ru: "Последний взгляд обороны, 867 дома", model_pm: -80, base: home, how: play, attacker: great_army, defender: wessex, morale: [9, 10], line: [commander, last]}
+  - {id: mixed_last, row: 12, name_ru: "Последний взгляд обороны, смешанные", model_pm: -40, base: mixed, how: play, attacker: mixed, defender: mixed, morale: [8, 8], line: [commander, last]}
+  - {id: ditch, row: 14, name_ru: "Дома + Ров в Середине", model_pm: 510, how: play, attacker: great_army, defender: wessex, morale: [9, 10], works: [none, ditch, none]}
+  - {id: hill, row: 14, name_ru: "Дома + Холм на крыле", model_pm: 510, how: play, attacker: great_army, defender: wessex, morale: [9, 10], tiles: [hill, field, field]}
+  - {id: marsh, row: 14, name_ru: "Дома + Болото на крыле", model_pm: 520, how: play, attacker: great_army, defender: wessex, morale: [9, 10], tiles: [marsh, field, field]}
+  - {id: ford, row: 14, name_ru: "Дома + Брод на крыле", model_pm: 500, how: play, attacker: great_army, defender: wessex, morale: [9, 10], tiles: [field, field, ford]}
+  - {id: rampart, row: 15, name_ru: "Дома + Вал в Середине", model_pm: 490, how: play, attacker: great_army, defender: wessex, morale: [9, 10], works: [none, rampart, none]}
+  - {id: burh, row: 15, name_ru: "Дома + Бург (две клетки)", model_pm: 430, how: play, attacker: great_army, defender: wessex, morale: [9, 10], works: [rampart, rampart, none]}
+  - {id: rampart_2, row: 16, name_ru: "(отвергнуто) Вал +2 в Середине", model_pm: 440, how: play, attacker: great_army, defender: wessex, morale: [9, 10], works: [none, rampart, none], works_place: 2}
+  - {id: rampart_3, row: 16, name_ru: "(отвергнуто) Вал +3 в Середине", model_pm: 380, how: play, attacker: great_army, defender: wessex, morale: [9, 10], works: [none, rampart, none], works_place: 3}
+  - {id: split, row: 17, name_ru: "Дома, фирды разделены пополам (14 карт)", model_pm: 577, how: play, attacker: great_army, defender: wessex_split, morale: [9, 10]}
+  - {id: merged, row: 17, name_ru: "Дома, фирды слиты в две карты", model_pm: 618, how: play, attacker: great_army, defender: wessex_merged, morale: [9, 10]}
+  - {id: fyrd80, row: 18, name_ru: "Дома, Уэссексу +80 человек фирда картой", model_pm: 500, how: play, attacker: great_army, defender: wessex_fyrd80, morale: [9, 10]}
+  - {id: scouts50, row: 18, name_ru: "Дома, Уэссексу +50 дозора картой", model_pm: 580, how: play, attacker: great_army, defender: wessex_scouts50, morale: [9, 10]}

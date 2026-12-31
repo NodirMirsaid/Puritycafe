@@ -1,0 +1,125 @@
+# Бои песочницы (22 §8.1, §17 «Пакет 1»): сказание «Винчестер, 860» и «Проба боя». Мир, журнал и сохранения их не видят.
+# Поле берётся из fields.yaml того же края (у боя на одной Колонне — клетка Середины).
+# step — ступень боя (22 §8.2; какие правила на ней открыты — balance/battle.yaml → steps).
+# own_line: true — карты стоят, как записано здесь (reserve: true — в Запасе); иначе оба строя ставят воеводы (22 §5.1).
+# morale — плюсы и минусы Духа (19 §5.3; основание и обрезка — balance/battle.yaml → morale).
+# Численность, Воинское, Удаль и Дух — [ИГРА]: источники чисел не называют. Всё, что сказано о прошлом, — в claims, с ключом
+# из content/sources.yaml. Все записи — ai_draft: до проверки историком не подписываются (12 §4.5).
+schema: mk.content.tales/1
+
+tales:
+  # ---------------------------------------------------------------- сказание первой минуты: одна Колонна, только Запас
+  - id: winchester_860
+    dice_id: 860
+    title_ru: "Сказание: Винчестер, 860"
+    date_ru: "860 год"
+    county: cty.winchester
+    place_ru: "Винчестер"
+    plate: t-860-ships
+    text_ru: "Большая корабельная рать поднялась от моря и разорила Винчестер. Навстречу ей вышли два элдормена: Осрик с людьми Хэмпшира и Этельвульф с людьми Беркшира."
+    history_ru: "Так и было: Осрик с Хэмпширом и Этельвульф с Беркширом обратили рать в бегство, и поле осталось за ними."
+    won_ru: "Рать бежит к кораблям. Поле за нами."
+    lost_ru: "Фирды отошли. Рать уходит к кораблям с добычей."
+    hints_ru:
+      - "Брось кость: выпадет столько, сколько написано, или больше — рать отступит."
+      - "Перенеси Фирд Беркшира в бой: вместе вы сильнее, и «Надо» станет меньше."
+      - "Последний Круг: поле за тем, у кого больше Духа."
+    hint_needs_reserve: [2]               # Круги (с 1), где совет — о Запасе: с пустым Запасом его не дают
+    step: 0
+    columns: 1
+    player: defender
+    own_line: true
+    attacker:
+      name_ru: "Корабельная рать"
+      short_ru: "Рать"
+      whom_ru: "рать"
+      martial: 10
+      morale: []
+      cards:
+        - {kind: u.crew, men: 420, name_ru: "Корабельная рать"}
+    defender:
+      name_ru: "Фирды Уэссекса"
+      short_ru: "Вы"
+      whom_ru: "нас"
+      martial: 10
+      morale: []
+      cards:
+        - {kind: u.fyrd, men: 480, name_ru: "Фирд Хэмпшира", leader_ru: "Осрик", commander: true}
+        - {kind: u.fyrd, men: 300, name_ru: "Фирд Беркшира", leader: ch.aethelwulf_brk, leader_ru: "Этельвульф", reserve: true}
+    claims:
+      - field: text_ru
+        value: "Большая корабельная рать пришла и разорила Винчестер; против неё бились элдормен Осрик с Хэмпширом и элдормен Этельвульф с Беркширом"
+        reliability: A
+        sources:
+          - { src: src.asc, locus: "s.a. 860" }
+          - { src: src.asser, locus: "гл. 18 [проверить]" }
+        note: "Статья стоит под 860 г. и говорит о днях короля Этельберхта (860–865): точный год набега [проверить]"
+      - field: history_ru
+        value: "Рать обратили в бегство, поле боя осталось за элдорменами"
+        reliability: A
+        sources:
+          - { src: src.asc, locus: "s.a. 860" }
+          - { src: src.asser, locus: "гл. 18 [проверить]" }
+    review: { state: ai_draft, authored_by: "agent:W-LINE" }
+
+  # ---------------------------------------------------------------- «Проба боя»: полный бой, все правила открыты
+  # Войско Уэссекса — созыв 1 января 867 г. как его считает мир: двор 400 и 2 655 человек (фирд 1 681, тэны 240, горожане 500,
+  # люди епископа 234); карты сведены в десять, как в 22 §9.2. Великое войско — состав balance/attacks.yaml → great_host
+  # (2 940 человек), из одной корабельной дружины выделены 120 верховых: они есть у данов с 868 г. (22 §2.2).
+  # Вожаки и Дух — по 22 §9.2 (в мире на 1.1.867 навыки у всех одинаковы).
+  - id: trial
+    dice_id: 1
+    title_ru: "Проба боя: Великое войско у Винчестера"
+    date_ru: "868 год — проба, а не летопись"
+    county: cty.winchester
+    place_ru: "Винчестер"
+    text_ru: "Что было бы, если бы Великое войско пришло под Винчестер, а созыв Уэссекса успел собраться. Такого боя летописи не знают."
+    won_ru: "Поле за нами."
+    lost_ru: "Поле за данами."
+    step: 4
+    columns: 3
+    player: defender
+    attacker:
+      name_ru: "Великое войско"
+      short_ru: "Даны"
+      whom_ru: "данов"
+      martial: 12
+      morale:
+        - {ru: "Полководец", v: 1}
+      cards:
+        - {kind: u.retinue, men: 120, name_ru: "Дружина Ивара", leader: ch.imar, leader_ru: "Ивар", skill: 14, commander: true}
+        - {kind: u.retinue, men: 120, name_ru: "Дружина Хальфдана", leader: ch.halfdan, leader_ru: "Хальфдан", skill: 8}
+        # Без номеров: по пропущенному номеру было бы видно, кто стоит в закрытом Запасе (22 §4.2 п. 4).
+        - {kind: u.crew, men: 300, count: 7}
+        - {kind: u.crew, men: 180}
+        - {kind: u.dane_riders, men: 120}
+        - {kind: u.n_bow, men: 300}
+    defender:
+      name_ru: "Уэссекс"
+      short_ru: "Вы"
+      whom_ru: "нас"
+      martial: 8
+      bishop: true
+      morale:
+        - {ru: "Полководец", v: 1}
+        - {ru: "Король с войском", v: 1}
+        - {ru: "Свой край", v: 1}
+      cards:
+        - {kind: u.hired, men: 400, name_ru: "Двор короля", leader: ch.aethelred_i, leader_ru: "Этельред", skill: 8, ruler: true, commander: true}
+        - {kind: u.fyrd, men: 480, name_ru: "Фирд Хэмпшира", leader: ch.alfred, leader_ru: "Альфред", skill: 8}
+        - {kind: u.fyrd, men: 430, name_ru: "Фирд Дорсета"}
+        - {kind: u.fyrd, men: 400, name_ru: "Фирд Девона"}
+        - {kind: u.fyrd, men: 371, name_ru: "Фирд Кента"}
+        - {kind: u.thegns, men: 130, name_ru: "Тэны Хэмпшира"}
+        - {kind: u.thegns, men: 110, name_ru: "Тэны Кента"}
+        - {kind: u.town, men: 280, name_ru: "Горожане Винчестера"}
+        - {kind: u.town, men: 220, name_ru: "Горожане Кентербери"}
+        - {kind: u.church, men: 234, name_ru: "Люди епископа"}
+    claims:
+      - field: attacker
+        value: "Великое войско получило коней у восточных англов"
+        reliability: A
+        sources:
+          - { src: src.asc, locus: "s.a. 866" }
+        note: "Бой верхом — допущение игры [ИГРА] (C)"
+    review: { state: ai_draft, authored_by: "agent:W-LINE" }

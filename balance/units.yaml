@@ -2,6 +2,8 @@
 # на шкале war.yaml (ополчение 10/10, копейщики 18/26 на 100 человек). Источники — по content/sources.yaml и 12; буква — надёжность.
 # Деление на «отборный» и «весь» фирд — модель Hollister, её оспаривает Abels: в кодексе «[ИГРА] — спорная модель».
 # Конница в Британии 867–1000 не выдаётся (14 §6.1): у конных видов окно from: 1000.
+# Поля suit, table_traits, art, from_building — «Ратный стол», вторая редакция (22 §2.1–2.2, §10.2): род войск, свойства на столе
+# и ключ рисунка. Род сверяется с правилом battle.yaml → suits; расхождение — ошибка загрузки.
 # Правки — PR с меткой balance-change.
 schema: mk.balance.units/1
 owner: war_designer
@@ -50,6 +52,9 @@ kinds:
   - id: u.hired
     name_ru: "{court}"
     class: heavy_infantry
+    suit: household
+    table_traits: [shield_wall, armor, steady]
+    art: u-hired
     stats: {attack: 30, defense: 30, pursuit: 5, screen: 10}
     morale: 2
     loss_mult: 0.8
@@ -62,6 +67,9 @@ kinds:
   - id: u.thegns
     name_ru: "Тэны {shire}"
     class: heavy_infantry
+    suit: household
+    table_traits: [shield_wall, armor, steady]
+    art: u-thegns
     stats: {attack: 24, defense: 26, pursuit: 5, screen: 10}
     morale: 1
     loss_mult: 0.8
@@ -73,6 +81,9 @@ kinds:
   - id: u.fyrd
     name_ru: "Фирд {shire}"
     class: spearmen
+    suit: spears
+    table_traits: [shield_wall]
+    art: u-fyrd
     stats: {attack: 16, defense: 22, pursuit: 0, screen: 10}
     morale: 0
     loss_mult: 1.0
@@ -84,6 +95,9 @@ kinds:
   - id: u.landfyrd
     name_ru: "Весь край {shire}"
     class: levy
+    suit: spears
+    table_traits: []
+    art: u-landfyrd
     stats: {attack: 8, defense: 10, pursuit: 0, screen: 5}
     morale: -1
     loss_mult: 1.3
@@ -95,6 +109,9 @@ kinds:
   - id: u.church
     name_ru: "Люди епископа {see}"
     class: spearmen
+    suit: spears
+    table_traits: []
+    art: u-church
     stats: {attack: 14, defense: 20, pursuit: 0, screen: 5}
     morale: 0
     loss_mult: 1.0
@@ -106,6 +123,9 @@ kinds:
   - id: u.town
     name_ru: "Горожане {town}"
     class: spearmen
+    suit: spears
+    table_traits: [on_walls]
+    art: u-town
     stats: {attack: 12, defense: 18, pursuit: 0, screen: 10}
     morale: 0
     loss_mult: 1.1
@@ -117,6 +137,9 @@ kinds:
   - id: u.bow
     name_ru: "Лучники"
     class: archers
+    suit: shooters
+    table_traits: [volley]
+    art: u-bow
     stats: {attack: 22, defense: 8, pursuit: 0, screen: 15}
     morale: 0
     loss_mult: 1.0
@@ -131,6 +154,9 @@ kinds:
   - id: u.retinue
     name_ru: "Ближняя дружина {leader}"
     class: heavy_infantry
+    suit: household
+    table_traits: [shield_wall, armor, steady]
+    art: u-retinue
     stats: {attack: 32, defense: 30, pursuit: 5, screen: 10}
     morale: 2
     loss_mult: 0.8
@@ -142,6 +168,9 @@ kinds:
   - id: u.crew
     name_ru: "Корабельная дружина"
     class: spearmen
+    suit: spears
+    table_traits: [shield_wall]
+    art: u-crew
     stats: {attack: 20, defense: 24, pursuit: 5, screen: 15}
     morale: 1
     loss_mult: 1.0
@@ -153,6 +182,9 @@ kinds:
   - id: u.n_bow
     name_ru: "Стрелки с кораблей"
     class: archers
+    suit: shooters
+    table_traits: [volley]
+    art: u-n-bow
     stats: {attack: 25, defense: 10, pursuit: 0, screen: 15}
     morale: 0
     loss_mult: 1.0
@@ -165,6 +197,9 @@ kinds:
   - id: u.band
     name_ru: "Ватага"
     class: spearmen
+    suit: spears
+    table_traits: []
+    art: u-band
     stats: {attack: 16, defense: 18, pursuit: 5, screen: 15}
     morale: 0
     loss_mult: 1.1
@@ -176,6 +211,9 @@ kinds:
   - id: u.settlers
     name_ru: "Поселенцы"
     class: levy
+    suit: spears
+    table_traits: []
+    art: u-settlers
     stats: {attack: 10, defense: 12, pursuit: 0, screen: 5}
     morale: 0
     loss_mult: 1.2
@@ -189,6 +227,9 @@ kinds:
   - id: u.teulu
     name_ru: "Дружина короля {realm}"
     class: heavy_infantry
+    suit: household
+    table_traits: [steady]
+    art: u-teulu
     stats: {attack: 24, defense: 22, pursuit: 5, screen: 10}
     morale: 1
     loss_mult: 0.9
@@ -201,6 +242,9 @@ kinds:
   - id: u.celt_levy
     name_ru: "Ополчение {shire}"
     class: levy
+    suit: spears
+    table_traits: []
+    art: u-celt-levy
     stats: {attack: 8, defense: 10, pursuit: 0, screen: 5}
     morale: -1
     loss_mult: 1.2
@@ -213,6 +257,9 @@ kinds:
   - id: u.horse
     name_ru: "Лёгкая конница"
     class: light_cavalry
+    suit: riders
+    table_traits: []
+    art: u-horse
     stats: {attack: 20, defense: 14, pursuit: 25, screen: 25}
     morale: 0
     loss_mult: 1.0
@@ -225,6 +272,9 @@ kinds:
   - id: u.knights
     name_ru: "Тяжёлая конница"
     class: heavy_cavalry
+    suit: riders
+    table_traits: []
+    art: u-knights
     stats: {attack: 45, defense: 25, pursuit: 10, screen: 10}
     morale: 1
     loss_mult: 0.8
@@ -237,6 +287,9 @@ kinds:
   - id: u.engines
     name_ru: "Осадные машины"
     class: siege_engines
+    suit: engines
+    table_traits: []
+    art: u-engines
     stats: {attack: 0, defense: 5, pursuit: 0, screen: 0}
     morale: 0
     loss_mult: 1.0
@@ -245,6 +298,57 @@ kinds:
     grants: "-"
     source: "[ИГРА]"
     rel: "-"
+
+  # --- Новые виды 22 §2.2 (в конце списка: номер вида хранится в картах войска, строки не переставляются).
+  # До пакетов 5 и 7 ни один набор их не выдаёт: в мире этих карт нет, они нужны песочному бою.
+  - id: u.scouts
+    name_ru: "Конный дозор"
+    class: spearmen
+    suit: riders
+    table_traits: [mounted_scouts]
+    art: u-scouts
+    stats: {attack: 16, defense: 16, pursuit: 5, screen: 15}   # атака и защита — 22 §2.2; преследование и прикрытие — как у ватаги [оценка], боем не читаются
+    morale: 0
+    loss_mult: 1.0
+    serve_days: 60
+    max_per_army: 1                        # 22 §2.2: не больше одной карты и 100 человек на войско
+    max_men: 100
+    traits: horse_march
+    grants: "-"
+    from_building: {line: stables, level: 1, men: 60, men_level_2: 100}   # 22 §6.3: в созыв края попадает только при Конюшне (пакет 5)
+    source: "кони для похода — ASC 866, 877 (A); бой верхом — допущение игры [ИГРА] (C)"
+    rel: C
+  - id: u.dane_riders
+    name_ru: "Верховые даны"
+    class: spearmen
+    suit: riders
+    table_traits: [mounted_scouts]
+    art: u-dane-riders
+    stats: {attack: 16, defense: 16, pursuit: 5, screen: 15}   # как у Конного дозора
+    morale: 0
+    loss_mult: 1.0
+    serve_days: 0
+    max_per_army: 1
+    max_men: 120                           # 22 §2.2: 120 человек из одной корабельной дружины Великого войска с 868 (пакет 5)
+    traits: horse_march
+    grants: "-"
+    available: {region: britain, from: 868}
+    source: "ASC 866: «там войско обзавелось конями» (A); бой верхом — допущение игры [ИГРА] (C)"
+    rel: A/C
+  - id: u.guard
+    name_ru: "Стража стен"
+    class: spearmen
+    suit: spears
+    table_traits: [on_walls]
+    art: u-guard
+    stats: {attack: 12, defense: 22, pursuit: 0, screen: 10}   # атака и защита — 22 §2.2; прикрытие — как у горожан [оценка]
+    morale: 0
+    loss_mult: 1.0
+    serve_days: 0
+    traits: on_walls
+    grants: "-"
+    source: "гарнизон бурга — «Роспись по гайдам» (B); только в Приступе (пакет 7)"
+    rel: B
 
 sets:                          # 19 §4.3: какой вид даёт какое владение; первый набор без cultures — по умолчанию
   - id: saxon
