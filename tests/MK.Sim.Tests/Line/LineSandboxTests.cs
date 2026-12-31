@@ -130,4 +130,96 @@ public class LineSandboxTests
         Assert.Equal(0, b.State.ReserveCount(b.Player));
         Assert.False(b.Deploy(line, out _));
     }
+
+    /// <summary>
+    /// 22 §8.1 step 1: whoever brings the Фирд Беркшира into the battle, in whatever round, wins at least 85 of 100; without
+    /// it — less often. The Дух of the raiders is the tale's own (22 §4.9, the exception) and its lines add up.
+    /// </summary>
+    [Fact]
+    public void Tale_Winchester_IsWonWithTheReserve()
+    {
+        const int Battles = 4000;
+        LineTale t = Tale("winchester_860");
+        int Won(int enterAt)
+        {
+            int won = 0;
+            for (ulong i = 0; i < Battles; i++)
+            {
+                var b = new LineSandbox(LineKit.Rules, t, i);
+                while (b.Phase == LineSandboxPhase.Order)
+                {
+                    Assert.Equal(LineRefusal.None, b.Give(b.State.Round == enterAt ? LineOrder.Enter(1, 0) : LineOrder.None));
+                }
+
+                Assert.InRange(b.Records.Count, 1, LineRules.RoundCount);
+                won += b.State.Winner == b.Player ? 1 : 0;
+            }
+
+            return won * 1000 / Battles;
+        }
+
+        int without = Won(-1);
+        for (int round = 0; round < LineRules.RoundCount; round++)
+        {
+            int with = Won(round);
+            Assert.True(with >= 850, "round " + round + ": " + with);
+            Assert.True(with > without + 30, "round " + round + ": " + with + ", without the Запас " + without);
+        }
+
+        LineTaleSide host = t.Sides[LineState.Attacker];
+        Assert.NotEmpty(host.MoraleOwnRu);
+        Assert.Equal(host.Morale, LineKit.Rules.MoraleBase + host.MoraleParts.Sum(p => p.Value));
+        Assert.Empty(t.Sides[LineState.Defender].MoraleOwnRu);
+        Assert.All(Tale("trial").Sides, s => Assert.Empty(s.MoraleOwnRu));
+    }
+
+    /// <summary>22 §4.10 п. 3–4 without a world: both shares by the formula of 19 §5.8, the men by the weights of the cards.</summary>
+    [Fact]
+    public void Losses_FollowTheFormula_AndTheWeights()
+    {
+        static double Share(LineLosses l, int side) => l.Share[side].Raw / (double)MK.Core.Fx.OneRaw;
+        AttackRules shares = LineKit.War.Attacks;
+        int early = 0;
+        for (ulong seed = 0; seed < 200; seed++)
+        {
+            LineSandbox b = Play("trial", seed);
+            LineLosses l = LineLosses.Count(LineKit.Rules, shares, b.State, b.Records);
+            int winner = b.State.Winner;
+            bool broken = b.State.Round < LineRules.RoundCount;
+            early += broken ? 1 : 0;
+            double expected = 0.20 + (0.02 * Math.Clamp(b.State.Morale[winner], 0, 10)) + (broken ? 0.05 : 0);
+            Assert.Equal(expected, Share(l, 1 - winner), 6);
+            Assert.InRange(Share(l, winner), 0.0599999, 0.2000001);
+            for (int side = 0; side < 2; side++)
+            {
+                LineCard[] cards = b.State.Sides[side].Cards;
+                Assert.Equal((l.Share[side] * cards.Sum(c => c.Men)).RoundToInt(), l.Men[side].Sum());
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    Assert.InRange(l.Men[side][i], 0, cards[i].Men);
+                }
+            }
+        }
+
+        Assert.True(early > 0);
+
+        // «Отступить»: ten more of a hundred, whatever else.
+        var r = new LineSandbox(LineKit.Rules, Tale("trial"), 5);
+        Assert.True(r.Deploy(r.CommanderLine, out _));
+        Assert.Equal(LineRefusal.None, r.Give(LineOrder.None));
+        Assert.Equal(LineRefusal.None, r.Give(LineOrder.Retreat));
+        LineLosses fled = LineLosses.Count(LineKit.Rules, shares, r.State, r.Records);
+        Assert.Equal(0.30 + (0.02 * Math.Clamp(r.State.Morale[r.State.Winner], 0, 10)), Share(fled, r.Player), 6);
+    }
+
+    /// <summary>«Как играть» takes its numbers from the rules: a digit written by hand and an unknown name are refused.</summary>
+    [Fact]
+    public void Help_TakesItsNumbersFromTheRules()
+    {
+        LineRules rules = LineKit.Rules;
+        Assert.Contains(rules.Help, h => h.Step == 0);
+        Assert.All(rules.Help, h => Assert.DoesNotContain("{", h.TitleRu + h.TextRu, StringComparison.Ordinal));
+        Assert.Contains(rules.NeedBase + "+", rules.Help.Single(h => h.Id == "need").TextRu, StringComparison.Ordinal);
+        Assert.Contains("−" + -rules.Shaken, rules.Help.Single(h => h.Id == "shaken").TextRu, StringComparison.Ordinal);
+    }
 }

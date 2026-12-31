@@ -496,6 +496,7 @@ namespace MK.Play
 
             foreach (MK.Content.Model.CharacterRecord ch in load.Pack.Characters)
             {
+                _people.Add(ch.Id);
                 CharacterId id = Loaded.Character(ch.Id);
                 if (!id.IsNone)
                 {

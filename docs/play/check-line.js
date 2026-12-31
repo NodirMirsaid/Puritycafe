@@ -1,0 +1,519 @@
+#!/usr/bin/env node
+// Проверка стола «Колонны» на живом ведущем (спецификация 22, §12–13; договор — js/war/line/CONTRACT.md).
+// Headless Chromium, касания, два экрана: 390×844 и 360×640. На каждом:
+//   1. вход через лист «Войско»; сказание «Винчестер, 860» до итога с вводом Запаса; время от входа до итога;
+//      «Ещё раз» — бой с другим сидом и другими костями;
+//   2. проба боя: строй воеводы и «Пусть решает воевода» до итога; разбор «Надо» сходится с числом ведущего;
+//   3. проба боя: своя расстановка (касанием и перетаскиванием), негодный строй — отказ строкой; в бою — Приём,
+//      Запас и «Навалиться»; отказ ведущего на негодный ход — строкой на месте;
+//   4. проба боя: стол закрыли посреди боя — следующий вход продолжает его; отступление — поражение; на 390×844 итог
+//      помещается без прокрутки; Знак от Приёма назван после Броска;
+//   5. ведущий не ответил — строка об ошибке и «Назад», запасного боя нет.
+// На каждом экране стола: нет ошибок консоли, цели касания от 44 px, текст от 12 px, ничего не выходит за экран и не
+// наезжает друг на друга, «Надо» на кнопках — число ведущего (сейчас, после выбора, на момент Броска).
+// После каждого хода: ведущему ушёл один вызов, в rounds[] — тот Наказ, который выбрали; пока кости летят, шанс, метки,
+// Дух и Мощь — прежние, исхода Круга не видно.
+//
+//   node docs/play/check-line.js [--shots <папка>] [--scale 2] [--view 390|360]
+//
+// Нужен собранный docs/play (tools/mk-web/build.sh) и пакет playwright. Код выхода: 0 — всё сошлось, 1 — нет, 2 — проверять нечего (нет сборки, неизвестный --view).
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const DOCS = path.resolve(__dirname, '..');
+const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
+const SHOTS = path.resolve(arg('shots', path.join(DOCS, 'dev', 'screens', 'play-integ')));
+const SCALE = Number(arg('scale', 1)) || 1;
+const ONLY = arg('view', '');
+const VIEWS = [{ w: 390, h: 844 }, { w: 360, h: 640 }].filter((v) => !ONLY || String(v.w) === ONLY);
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
+
+function serve() {
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p.endsWith('/')) p += 'index.html';
+    const file = path.join(DOCS, p);
+    if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((resolve) => srv.listen(0, '127.0.0.1', () => resolve(srv)));
+}
+
+const R = { checks: [], errors: [], notes: [] };
+let TAG = '';
+const log = (...a) => console.log('[line]', ...a);
+const check = (name, ok, info = '') => { R.checks.push({ name: TAG + ' ' + name, ok: !!ok, info: String(info || '') }); log(ok ? 'да ' : 'НЕТ', TAG, name, info ? '— ' + info : ''); return !!ok; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Осмотр стола в браузере: цели касания, размер текста, края экрана, наезды. Возвращает списки нарушений. */
+function inspect([vw, vh]) {
+  const root = document.querySelector('#window .ln');
+  if (!root) return { miss: true };
+  const seen = (el) => { const r = el.getBoundingClientRect(); return r.width > 0.5 && r.height > 0.5 && (!el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
+  const label = (el) => (el.getAttribute('aria-label') || el.textContent || el.className || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 36);
+  // свой прокручиваемый предок: то, что в нём, может лежать за краем, если он сам на экране
+  const scroller = (el) => { for (let p = el.parentElement; p && p !== root.parentElement; p = p.parentElement) { const cs = getComputedStyle(p); if (/(auto|scroll)/.test(cs.overflowX + ' ' + cs.overflowY) && (p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1)) return p; } return null; };
+  const sheet = root.querySelector('.ln-sheet:not([hidden])');
+  const scope = sheet || root;
+  const low = [], tiny = [], out = [], over = [];
+  for (const b of scope.querySelectorAll('button, a, summary, select, input')) {
+    if (!seen(b) || b.classList.contains('ln-sheet__scrim')) continue;
+    const r = b.getBoundingClientRect();
+    if (r.width < 43.5 || r.height < 43.5) low.push(`${label(b)} ${Math.round(r.width)}×${Math.round(r.height)}`);
+    if (b.scrollWidth > b.clientWidth + 1.5 && getComputedStyle(b).overflowX === 'visible') over.push(`надпись шире кнопки: ${label(b)} ${b.scrollWidth} > ${b.clientWidth}`);
+  }
+  const tw = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    if (!n.nodeValue.trim()) continue;
+    const el = n.parentElement;
+    if (!el || !seen(el) || el.closest('svg')) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    if (fs < 11.9) tiny.push(`«${n.nodeValue.trim().slice(0, 24)}» ${fs}px`);
+  }
+  for (const el of scope.querySelectorAll('*')) {
+    if (!seen(el) || el.closest('svg') || el.classList.contains('dk-fly') || el.closest('.dk-fly')) continue;
+    if (scroller(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.left < -1 || r.right > vw + 1 || r.top < -1 || r.bottom > vh + 1) out.push(`${label(el)} [${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)}]`);
+  }
+  // части стола идут сверху вниз и не наезжают друг на друга; в Колонне — тоже
+  const stackOf = (box, name) => {
+    const kids = [...box.children].filter((k) => seen(k) && getComputedStyle(k).position !== 'absolute');
+    for (let i = 1; i < kids.length; i++) { const a = kids[i - 1].getBoundingClientRect(), c = kids[i].getBoundingClientRect(); if (c.top < a.bottom - 1.5) over.push(`${name}: ${label(kids[i - 1])} ↔ ${label(kids[i])} на ${Math.round(a.bottom - c.top)} px`); }
+  };
+  if (!sheet) {
+    const main = root.querySelector('.ln-main');
+    stackOf(main, 'стол');
+    // ни одна часть стола не шире и не выше своего места; прокручиваться вправе только итог боя
+    for (const k of main.children) if (seen(k) && !k.classList.contains('ln-report') && (k.scrollHeight > k.clientHeight + 1.5 || k.scrollWidth > k.clientWidth + 1.5) && !k.classList.contains('ln-hand') && !k.classList.contains('ln-hint')) over.push(`${label(k).slice(0, 18)} не помещается: ${k.scrollWidth}×${k.scrollHeight} в ${k.clientWidth}×${k.clientHeight}`);
+    // на карте Колонны: значок рода, лицо вожака, имя, число Мощи и «ещё N» не закрывают друг друга
+    for (const st of root.querySelectorAll('.ln-stack')) {
+      const bits = [...st.querySelectorAll('.ln-suit, .ln-art__lead, .ln-stack__name, .ln-stack__pw, .ln-stack__more')].filter(seen);
+      for (let i = 0; i < bits.length; i++) for (let j = i + 1; j < bits.length; j++) {
+        const a = bits[i].getBoundingClientRect(), c = bits[j].getBoundingClientRect();
+        const x = Math.min(a.right, c.right) - Math.max(a.left, c.left), y = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
+        if (x > 1 && y > 1) over.push(`карта «${label(st).slice(0, 22)}»: ${bits[i].className} ↔ ${bits[j].className} на ${Math.round(x)}×${Math.round(y)} px`);
+      }
+    }
+    for (const lane of root.querySelectorAll('.ln-lane, .ln-dlane')) { stackOf(lane, 'Колонна'); if (lane.scrollHeight > lane.clientHeight + 1.5 && lane.classList.contains('ln-lane')) over.push(`Колонна не вмещает карты: ${lane.scrollHeight} > ${lane.clientHeight}`); }
+    const hand = root.querySelector('.ln-hand'); if (hand && hand.scrollWidth > hand.clientWidth + 1) over.push(`рука шире экрана: ${hand.scrollWidth} > ${hand.clientWidth}`);
+  }
+  const bad = /undefined|NaN|\[object|\bnull\b/.test(scope.innerText);
+  // «Надо» на кнопках сверяется с полями ведущего: сейчас, после выбранного Наказа, для нового строя, на момент Броска
+  const need = [], T = root._ln, b = T.drv && T.drv.battle, btns = sheet ? [] : [...root.querySelectorAll('.ln-need')];
+  const s = T.stage === 'order' ? T.sel : null, at = T.target;
+  const src = !s ? null : s.type === 'unit' ? b.reserve.find((u) => u.id === s.id) : s.type === 'card' ? b.hand.find((c) => c.id === s.id) : b.orders.find((o) => o.kind === s.id);
+  const after = (col) => { // чего ждать в Колонне col; null — число не меняется
+    if (!src) return null;
+    if (s.type === 'unit') { const x = src.ifEnter.find((y) => y.col === col); return x && (at == null || at === col) ? x.need : null; }
+    if (s.type === 'card' && !src.cols.length) return null;
+    const x = (src.ifCol || []).find((y) => y.col === (at == null ? col : at)); return x && x.needs ? x.needs[col] : null;
+  };
+  for (const el of btns) {
+    const col = Number(el.dataset.col), c = b.cols.find((x) => x.col === col), roll = T.rev && T.rev.round.rolls.find((x) => x.col === col);
+    const pv = T.stage === 'deploy' && T.pv && T.pv.ok ? T.pv.cols.find((x) => x.col === col) : null, n = after(col);
+    const want = roll ? roll.need : pv ? pv.need : n != null ? n : c.need, was = el.querySelector('.ln-need__num s');
+    const got = el.querySelector('.ln-need__num b').textContent.trim();
+    if (got !== want + '+') need.push(`${c.nameRu}: на кнопке ${got}, у ведущего ${want}+`);
+    if (was && was.textContent.trim() !== c.need + '+') need.push(`${c.nameRu}: «было» ${was.textContent.trim()}, у ведущего ${c.need}+`);
+  }
+  return { needs: btns.length, need, low: [...new Set(low)], tiny: [...new Set(tiny)], out: [...new Set(out)].slice(0, 6), over, bad };
+}
+
+/** Что сейчас на столе — читается из состояния стола (это проверка, ей можно смотреть и в state). */
+function peek() {
+  const r = document.querySelector('#window .ln');
+  if (!r || !r._ln) return null;
+  const T = r._ln, b = T.drv && T.drv.battle;
+  const txt = (s) => { const e = r.querySelector(s); return e ? e.textContent.trim() : ''; };
+  return {
+    stage: T.stage, busy: T.busy, flying: !!(T.rev && !T.rev.done), tale: T.tale,
+    phase: b && b.phase, round: b && b.round, rounds: b ? (b.rounds || []).length : 0, decided: b && b.decided,
+    seed: b && b.state ? String(b.state.seed) : null, won: b && b.report ? b.report.won : null,
+    dice: b ? (b.rounds || []).flatMap((x) => (x.rolls || []).flatMap((y) => y.dice)) : [],
+    myOrders: b ? (b.rounds || []).map((x) => ((x.orders || []).find((o) => o.side === b.me) || {}).kind) : [],
+    needs: b ? b.cols.map((c) => c.need) : [], hint: txt('.ln-hint'), hintBad: !!r.querySelector('.ln-hint.is-bad'),
+    hand: b ? (b.hand || []).map((c) => ({ id: c.id, ok: c.ok, cols: c.cols })) : [], reserve: b ? (b.reserve || []).map((u) => u.id) : [],
+    orders: b ? (b.orders || []).map((o) => o.kind) : [], canRetreat: b && b.canRetreat,
+    lay: T.lay ? { cols: T.lay.cols, reserve: T.lay.reserve } : null, pv: T.pv ? { ok: T.pv.ok, why: T.pv.whyNotRu } : null,
+    auto: b && b.deploy ? b.deploy.auto : null, calls: window.__orders || 0,
+    last: b && b.rounds && b.rounds.length ? b.rounds[b.rounds.length - 1].orders.find((o) => o.side === b.me) : null,
+    // то, что выдаёт исход: шанс, метки, Дух, Мощь, цвет Колонн и список Бросков
+    face: { chance: txt('.ln-chance'), marks: [...r.querySelectorAll('.ln-lane')].map((l) => [...l.querySelectorAll('.ln-mark:not(.ln-mark--arrow)')].map((m) => m.textContent.trim())), morale: [...r.querySelectorAll('.ln-side__mor > b')].map((e) => e.textContent), power: [...r.querySelectorAll('.ln-lane .ln-stack__pw b')].map((e) => e.textContent) },
+    tells: r.querySelectorAll('.ln-lane.is-won, .ln-lane.is-lost, [data-res].is-shown').length, chanceNow: b ? b.chanceTextRu : '',
+  };
+}
+
+async function runView(browser, url, view) {
+  TAG = `${view.w}×${view.h}`;
+  const ctx = await browser.newContext({ viewport: { width: view.w, height: view.h }, deviceScaleFactor: SCALE, hasTouch: true, isMobile: true, locale: 'ru-RU' });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error') { errs.push('console: ' + m.text()); log('ОШИБКА консоли:', m.text()); } });
+  page.on('pageerror', (e) => { errs.push('pageerror: ' + (e.stack || e.message)); log('ОШИБКА страницы:', e.message); });
+  await page.goto(url + '?nosw');
+  await page.waitForSelector('#btn-start:not([disabled])', { timeout: 120000 });
+  await page.tap('#btn-start');
+  await page.waitForSelector('#game:not([hidden])', { timeout: 60000 });
+  await page.waitForFunction(() => window.MK && MK.host && MK.ACT, null, { timeout: 30000 });
+  await page.waitForTimeout(1500);
+  // счёт ходов, ушедших ведущему
+  await page.evaluate(() => { window.__orders = 0; const h = MK.host, q = h.query; h.query = function (v, a) { if (v === 'sandbox_order' && a && a.order) window.__orders++; return q.call(h, v, a); }; });
+  await page.evaluate(() => { for (let i = 0; i < 6 && MK.winOpen; i++) MK.ACT['win-close'](); if (MK.rp && MK.rp.closeAll) MK.rp.closeAll(); MK.ACT['close-sheet'](); });
+  await page.waitForTimeout(400);
+
+  let n = 0;
+  const shot = async (name) => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `line-${view.w}-${String(++n).padStart(2, '0')}-${name}.png`), scale: SCALE > 1 ? 'device' : 'css' }); };
+  const st = () => page.evaluate(peek);
+  const until = async (fn, ms = 8000, what = '') => { const t0 = Date.now(); for (;;) { const s = await st(); if (s && fn(s)) return s; if (Date.now() - t0 > ms) throw new Error(`не дождались: ${what || fn} (стадия ${s && s.stage})`); await sleep(40); } };
+  const tap = async (sel, opt = {}) => { const l = page.locator('#window .ln ' + sel).filter({ visible: true }).first(); await l.tap({ timeout: 6000, ...opt }); };
+  const lint = async (name) => {
+    await page.waitForTimeout(220);
+    const r = await page.evaluate(inspect, [view.w, view.h]);
+    if (r.miss) { check(`${name}: стол на экране`, false); return; }
+    check(`${name}: цели касания от 44 px`, !r.low.length, r.low.join(' | '));
+    check(`${name}: текст от 12 px`, !r.tiny.length, r.tiny.join(' | '));
+    check(`${name}: ничего не выходит за экран`, !r.out.length, r.out.join(' | '));
+    check(`${name}: части стола не наезжают`, !r.over.length, r.over.join(' | '));
+    check(`${name}: без заглушек в тексте`, !r.bad);
+    if (r.needs) check(`${name}: «Надо» на кнопках — от ведущего`, !r.need.length, r.need.join(' | ') || `кнопок ${r.needs}`);
+  };
+  const leave = async () => { await page.evaluate(() => { for (let i = 0; i < 4 && MK.winOpen; i++) MK.ACT['win-close'](); }); await page.waitForTimeout(350); };
+
+  /** Вход: пояс «Войско» → кнопка листа. Возвращает время касания кнопки. */
+  const enter = async (act, shotName) => {
+    await page.locator('.mk-belt__btn[data-sheet=armies]').tap();
+    const btn = page.locator(`#sheet [data-act=${act}]`).first();
+    await btn.waitFor({ state: 'visible', timeout: 8000 });
+    await btn.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(450);
+    if (shotName) await shot(shotName);
+    const t0 = Date.now();
+    await btn.tap();
+    await page.waitForSelector('#window .ln', { timeout: 8000 });
+    await until((s) => s.stage !== 'load', 25000, 'ответ ведущего на sandbox_battle');
+    await page.waitForTimeout(320); // стол не слушает касаний первые 300 мс: второй тап двойного касания
+    return t0;
+  };
+  /** Досмотреть бросок: «Пропустить», затем «Дальше» или «Итог боя». */
+  const pastReveal = async (onLanded) => {
+    await until((s) => s.stage === 'reveal' || s.stage === 'done', 8000, 'бросок');
+    for (let i = 0; i < 6; i++) {
+      const s = await st();
+      if (s.stage !== 'reveal') return;
+      if (!s.flying && onLanded) { await onLanded(); onLanded = null; }
+      await tap('[data-ln=next]');
+      await sleep(70);
+    }
+  };
+  /**
+   * Ход: касание кнопки sel. want — чем он должен стать в rounds[] (kind, col, unit, card; null — решает воевода).
+   * Сверяет: один вызов, один новый Круг, тот самый Наказ; на полёте шанс, метки, Дух и Мощь — прежние, исхода не видно.
+   */
+  const moves = { n: 0, flights: 0, bad: [], spoil: [] };
+  const move = async (sel, want, { twice = false } = {}) => {
+    const was = await st();
+    if (twice) await page.evaluate((q) => { const e = [...document.querySelectorAll('#window .ln ' + q)].find((x) => x.checkVisibility()); e.click(); e.click(); }, sel); else await tap(sel);
+    const now = await until((s) => s.rounds > was.rounds || s.stage === 'done', 8000, 'ход ведущего');
+    const o = now.last || {}, where = `${now.tale}, Круг ${now.rounds}`;
+    moves.n++;
+    if (now.calls !== was.calls + 1 || now.rounds !== was.rounds + 1) moves.bad.push(`${where}: вызовов ${now.calls - was.calls}, Кругов ${now.rounds - was.rounds}`);
+    for (const k of Object.keys(want || {})) if (o[k] !== want[k]) moves.bad.push(`${where}: выбрано ${k}=${want[k]}, сыграно ${o[k]}`);
+    if (now.flying) {
+      moves.flights++;
+      for (const k of Object.keys(was.face)) if (JSON.stringify(now.face[k]) !== JSON.stringify(was.face[k])) moves.spoil.push(`${where}: ${k} ${JSON.stringify(was.face[k])} → ${JSON.stringify(now.face[k])}`);
+      if (now.tells) moves.spoil.push(`${where}: исход виден до броска (${now.tells})`);
+    }
+    return now;
+  };
+  /** Наказ Колонне или отступление: кнопкой в ряду, а на низком экране — через лист «Наказ». */
+  const pickOrder = async (sel) => {
+    if (await page.locator('#window .ln .ln-btn--more').filter({ visible: true }).count()) { await tap('.ln-btn--more'); await sleep(150); if (!pickOrder.linted) { pickOrder.linted = true; await lint('лист «Наказ»'); await shot('list-nakaz'); } await tap('.ln-sheet ' + sel); } else await tap('.ln-foot ' + sel);
+    await sleep(80);
+  };
+  const playAuto = async () => { for (let i = 0; i < 8; i++) { const s = await st(); if (s.stage === 'done') return; if (s.stage === 'order') { await move('[data-ln=auto]', null); } await pastReveal(); } };
+
+  try {
+    // ── 1. Сказание ──
+    await enter('line-tale', 'vhod');
+    let s = await st();
+    check('сказание: начинается с картин ведущего', s.stage === 'intro', 'стадия ' + s.stage);
+    await lint('сцена 1'); await shot('scena-1');
+    await tap('[data-ln=intro-next]'); await sleep(120);
+    await lint('сцена 2'); await shot('scena-2');
+    await tap('[data-ln=intro-next]');
+    s = await until((x) => x.stage === 'order', 4000, 'первый Круг сказания');
+    check('сказание: подсказка Круга — от ведущего', s.hint.length > 10 && !s.hintBad, s.hint);
+    await lint('Круг сказания'); await shot('krug-skazaniya');
+    await tap('[data-ln=help]'); await lint('лист «Как играть»'); await shot('kak-igrat');
+    check('«Как играть»: строки ведущего', await page.evaluate(() => { const b = document.querySelector('#window .ln')._ln.drv.battle; const li = document.querySelectorAll('#window .ln-help li'); return li.length > 0 && li.length === b.help.length; }));
+    await tap('.ln-x');
+    await move('[data-ln=roll]', { kind: 'none' });
+    await pastReveal();
+    s = await st();
+    let usedReserve = false;
+    for (let i = 0; i < 4 && s.stage === 'order'; i++) {
+      if (s.reserve.length && !usedReserve) {
+        await tap('.ln-card--unit'); await sleep(60);
+        if (i === 0) { await lint('сказание: Запас выбран'); await shot('zapas-vybran'); }
+        await move('[data-ln=play]', { kind: 'unit', unit: s.reserve[0], col: 0 }, { twice: true }); usedReserve = true;
+      } else await move('[data-ln=roll]', { kind: 'none' });
+      await pastReveal();
+      s = await st();
+    }
+    s = await until((x) => x.stage === 'done', 4000, 'итог сказания');
+    check('сказание: Запас введён', usedReserve && s.myOrders.includes('unit'), s.myOrders.join(','));
+    check('сказание: итог показан', await page.locator('#window .ln-report__badge').isVisible(), s.won ? 'победа' : 'поражение');
+    await lint('итог сказания'); await shot(s.won ? 'itog-skazaniya-pobeda' : 'itog-skazaniya');
+    await tap('[data-ln=log]'); await lint('лист «Ход боя»'); await tap('.ln-x');
+    // «Ещё раз»: другой сид и другие кости
+    const first = s;
+    let differ = false, seeds = [first.seed];
+    for (let k = 0; k < 2 && !differ; k++) {
+      await tap('[data-ln=again]');
+      s = await until((x) => x.stage === 'order' && x.rounds === 0, 8000, 'новый бой после «Ещё раз»');
+      seeds.push(s.seed);
+      await playAuto();
+      s = await until((x) => x.stage === 'done', 4000, 'итог второго боя');
+      differ = JSON.stringify(s.dice) !== JSON.stringify(first.dice);
+    }
+    check('«Ещё раз»: новый бой с другим сидом', new Set(seeds).size === seeds.length, seeds.join(' → '));
+    check('«Ещё раз»: кости другие', differ, `${first.dice.join(',')} → ${s.dice.join(',')}`);
+    await leave();
+
+    // время сказания: тот же путь быстрыми касаниями, без осмотров и снимков — от кнопки в листе до итога
+    const t0 = await enter('line-tale');
+    await tap('[data-ln=intro-next]'); await sleep(60); await tap('[data-ln=intro-next]');
+    await until((x) => x.stage === 'order', 4000, 'первый Круг сказания');
+    await tap('[data-ln=roll]'); await pastReveal();
+    s = await st();
+    for (let i = 0, used = false; i < 4 && s.stage === 'order'; i++) {
+      if (s.reserve.length && !used) { await tap('.ln-card--unit'); await sleep(40); await tap('[data-ln=play]'); used = true; } else await tap('[data-ln=roll]');
+      await pastReveal(); s = await st();
+    }
+    s = await until((x) => x.stage === 'done', 4000, 'итог сказания');
+    await page.locator('#window .ln-report__badge').waitFor({ state: 'visible', timeout: 3000 });
+    const secs = (Date.now() - t0) / 1000;
+    R.notes.push(`${TAG}: сказание от кнопки в листе до итога — ${secs.toFixed(1)} с при быстрых касаниях, Бросков ${s.dice.length}`);
+    check('сказание: от входа до итога меньше минуты', secs < 60, secs.toFixed(1) + ' с, Бросков ' + s.dice.length);
+    await leave();
+
+    // ── 2. Проба: строй воеводы, «Пусть решает воевода» ──
+    await enter('line-trial');
+    s = await until((x) => x.stage === 'deploy', 4000, 'расстановка');
+    await lint('расстановка'); await shot('rasstanovka');
+    await tap('[data-ln=d-go]');
+    s = await until((x) => x.stage === 'order', 6000, 'первый Круг пробы');
+    await lint('Круг до броска'); await shot('krug-do-broska');
+    await tap('.ln-need');
+    await lint('разбор «Надо»'); await shot('razbor-nado');
+    const parts = await page.evaluate(() => { const T = document.querySelector('#window .ln')._ln, c = T.drv.battle.cols[0]; const rows = [...document.querySelectorAll('#window .ln-sheet .ln-part')]; return { n: rows.length, want: c.parts.length + 1, first: rows[0].classList.contains('ln-part--base'), sum: rows[rows.length - 1].textContent, need: c.need, dsum: c.parts.reduce((a, p) => a + p.dNeed, 0) }; });
+    check('разбор: основа первой, строк сколько прислал ведущий, итог — его «Надо»', parts.first && parts.n === parts.want && parts.sum.includes(parts.need + '+') && parts.dsum === parts.need, JSON.stringify(parts));
+    await tap('.ln-x');
+    await tap('.ln-side--foe .ln-side__who'); await lint('лист «Дух»'); await tap('.ln-x');
+    await tap('.ln-stack--me'); await lint('лист Колонны'); await shot('list-kolonny'); await tap('.ln-x');
+    await tap('.ln-tile'); await lint('лист местности'); await tap('.ln-x');
+    check('Круг пробы: главная кнопка — не «без Наказа»', await page.evaluate(() => { const f = document.querySelector('#window .ln-foot'), p = f.querySelector('.mk-btn--primary'); return !!p && p.dataset.ln !== 'roll' && !!f.querySelector('[data-ln=roll]'); }));
+    s = await move('[data-ln=auto]', null);
+    await page.waitForTimeout(300); await shot('brosok');
+    // листы, открытые на полёте, исхода не выдают
+    if ((await st()).flying) {
+      const peeks = await page.evaluate(() => { const r = document.querySelector('#window .ln'), T = r._ln, out = []; if (!T.rev || T.rev.done) return null; const open = (q) => { r.querySelector(q).click(); const t = r.querySelector('.ln-sheet').innerText; r.querySelector('.ln-x').click(); return t; };
+        if (/Выпало/.test(open('.ln-need'))) out.push('разбор'); const m = open('.ln-side--foe .ln-side__who'); if (!m.includes('Дух: ' + Math.max(0, T.rev.round.moraleBefore[1 - T.drv.battle.me]))) out.push('Дух'); return out; });
+      check('листы на полёте: исхода не видно', !peeks || !peeks.length, peeks ? peeks.join(', ') : 'кости уже легли');
+    }
+    await pastReveal(async () => {
+      const L = await st(); check('кости легли: шанс — новый, от ведущего', L.face.chance === L.chanceNow, L.face.chance);
+      await lint('Круг после броска'); await shot('krug-posle');
+      await tap('.ln-need'); await lint('разбор на момент Броска'); await shot('razbor-broska');
+      check('разбор Броска: строки из rolls[].parts', await page.evaluate(() => { const T = document.querySelector('#window .ln')._ln, x = T.rev.round.rolls[0]; const rows = document.querySelectorAll('#window .ln-sheet .ln-part'); return rows.length === x.parts.length + 1 && rows[rows.length - 1].textContent.includes(x.need + '+') && !!document.querySelector('#window .ln-sheet__note--roll'); }));
+      await tap('.ln-x');
+    });
+    await playAuto();
+    s = await until((x) => x.stage === 'done', 4000, 'итог пробы');
+    check('проба с воеводой: итог показан', await page.locator('#window .ln-report__sides').isVisible(), s.won ? 'победа' : 'поражение');
+    const why = await page.evaluate(() => { const b = document.querySelector('#window .ln')._ln.drv.battle; return { end: b.report.end, ru: b.report.endRu, shown: document.querySelector('#window .ln-report__text').textContent.includes(b.report.endRu) }; });
+    check('итог: сказано, почему бой кончился так', !!why.ru && why.shown, `${why.end}: ${why.ru}`);
+    check('проба с воеводой: все Наказы — воеводы', s.rounds > 0 && s.dice.length >= s.rounds, `Кругов ${s.rounds}, костей ${s.dice.length}`);
+    await lint('итог пробы'); await shot(s.won ? 'itog-proby-pobeda' : 'itog-proby-porazhenie');
+    await leave();
+
+    // ── 3. Проба: своя расстановка, Приём, Запас, «Навалиться» ──
+    await enter('line-trial');
+    s = await until((x) => x.stage === 'deploy', 4000, 'расстановка');
+    // негодный строй: опустошить самую малую Колонну — ведущий отказывает словами
+    const thin = s.lay.cols.map((c, i) => [c.length, i]).sort((a, b) => a[0] - b[0])[0][1], other = (thin + 1) % s.lay.cols.length;
+    for (const id of s.lay.cols[thin]) { await tap(`.ln-drow[data-id="${id}"]`); await tap(`[data-ln=d-put][data-to="${other}"]`); await until((x) => !x.busy && x.lay.cols[other].includes(id), 5000, 'карта переставлена'); }
+    s = await st();
+    check('негодный строй: ведущий отказал, причина строкой', !!s.pv && s.pv.ok === false && s.hintBad && s.hint.length > 5, s.hint);
+    await lint('расстановка: отказ'); await shot('rasstanovka-otkaz');
+    await tap('[data-ln=d-go]', { force: true }); await sleep(250);
+    check('негодный строй: «В бой» не пускает', (await st()).stage === 'deploy');
+    await tap('[data-ln=d-auto]');
+    s = await until((x) => JSON.stringify(x.lay.cols) === JSON.stringify(x.auto.cols), 3000, 'строй воеводы');
+    // своя расстановка: одну карту — касанием, другую — перетаскиванием
+    const fat = s.lay.cols.map((c, i) => [c.length, i]).sort((a, b) => b[0] - a[0])[0][1];
+    const to1 = (fat + 1) % s.lay.cols.length, card1 = s.lay.cols[fat][s.lay.cols[fat].length - 1];
+    await tap(`.ln-drow[data-id="${card1}"]`);
+    await lint('расстановка: карта выбрана'); await shot('rasstanovka-karta');
+    await tap(`[data-ln=d-put][data-to="${to1}"]`);
+    s = await until((x) => !x.busy && x.lay.cols[to1].includes(card1), 5000, 'карта переставлена касанием');
+    check('расстановка касанием: прогноз ведущего пришёл', !!s.pv && s.pv.ok === true, s.hint);
+    const card2 = s.lay.cols[to1][0], to2 = fat;
+    const from = await page.locator(`#window .ln-drow[data-id="${card2}"]`).boundingBox(), dst = await page.locator(`#window .ln-dcol[data-drop="${to2}"]`).boundingBox();
+    const cdp = await ctx.newCDPSession(page);
+    const pt = (x, y) => [{ x: Math.round(x), y: Math.round(y), id: 1 }];
+    const x0 = from.x + from.width / 2, y0 = from.y + from.height / 2, x1 = dst.x + dst.width / 2, y1 = dst.y + dst.height - 30;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(x0, y0) });
+    for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8) }); await sleep(30); if (i === 5) await shot('rasstanovka-tashchim'); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    s = await until((x) => !x.busy && x.lay.cols[to2].includes(card2), 5000, 'карта перетащена').catch(() => null);
+    check('расстановка перетаскиванием: карта встала в Колонну', !!s, s ? '' : 'карта осталась на месте');
+    s = await st();
+    const mine = JSON.stringify(s.lay);
+    check('своя расстановка: не строй воеводы, ведущий её принял', JSON.stringify(s.lay.cols) !== JSON.stringify(s.auto.cols) && (!s.pv || s.pv.ok), s.hint);
+    await lint('своя расстановка'); await shot('svoya-rasstanovka');
+    await tap('[data-ln=d-go]');
+    s = await until((x) => x.stage === 'order', 6000, 'первый Круг своей расстановки');
+    check('своя расстановка: бой идёт в ней', await page.evaluate((m) => { const b = document.querySelector('#window .ln')._ln.drv.battle; const lay = { cols: b.cols.map((c) => c.units.filter((u) => u.side === b.me).map((u) => u.id).sort()), reserve: b.reserve.map((u) => u.id).sort() }; const w = JSON.parse(m); return JSON.stringify(lay) === JSON.stringify({ cols: w.cols.map((c) => c.slice().sort()), reserve: w.reserve.slice().sort() }); }, mine));
+    // отказ ведущего на негодный ход: подменяем Круг в одном вызове — ведущий отвечает refusalRu, стол показывает строку
+    await page.evaluate(() => { const h = MK.host, q = h.query; h.query = function (v, a) { if (v === 'sandbox_order') { h.query = q; return q.call(h, v, { ...a, round: 2 }); } return q.call(h, v, a); }; });
+    await tap('[data-ln=roll]'); await sleep(400);
+    s = await st();
+    check('отказ ведущего: строкой на месте, бой прежний', s.stage === 'order' && s.rounds === 0 && s.hintBad && s.hint.length > 5, s.hint);
+    await shot('otkaz-vedushchego');
+    // три Наказа игрока: Приём, Запас, «Навалиться» — в том Круге, где ведущий их разрешает
+    const done = { card: false, unit: false, press: false, brace: false };
+    let shots = { card: false };
+    for (let battle = 0; battle < 4; battle++) {
+      for (let i = 0; i < 6; i++) {
+        s = await st();
+        if (s.stage !== 'order') break;
+        const card = s.hand.find((c) => c.ok);
+        if (card && !done.card) {
+          await tap(`.ln-card--trick[data-id="${card.id}"]`); await sleep(80);
+          if (card.cols.length > 1) await lint('Приём выбран, Колонна — ещё нет');
+          if (card.cols.length) await tap(`.ln-pick[data-col="${card.cols[0]}"]`);
+          await sleep(80);
+          if (!shots.card) { await lint('выбор Приёма'); await shot('vybor-priyoma'); shots.card = true; }
+          await move('[data-ln=play]', { kind: 'card', card: card.id, col: card.cols.length ? card.cols[0] : null }); done.card = true;
+        } else if (s.reserve.length && !done.unit) {
+          await tap('.ln-card--unit:not(.is-off)'); await sleep(80);
+          const col = await page.evaluate(() => { const p = document.querySelector('#window .ln-pick:not(.is-off)'); return p ? p.dataset.col : null; });
+          await tap(`.ln-pick[data-col="${col}"]`); await sleep(80);
+          await lint('выбор Запаса'); await shot('vybor-zapasa');
+          await move('[data-ln=play]', { kind: 'unit', col: Number(col), unit: s.reserve[0] }, { twice: true }); done.unit = true;
+        } else if (s.orders.includes('press') && !done.press) {
+          await pickOrder('[data-ln=pick][data-id=press]');
+          await tap('.ln-pick[data-col="1"]'); await sleep(80);
+          await lint('выбор «Навалиться»'); await shot('vybor-navalitsya');
+          await move('[data-ln=play]', { kind: 'press', col: 1 }); done.press = true;
+        } else if (s.orders.includes('brace')) {
+          await pickOrder('[data-ln=pick][data-id=brace]');
+          await tap('.ln-pick[data-col="2"]'); await sleep(80);
+          await move('[data-ln=play]', { kind: 'brace', col: 2 }); done.brace = true;
+        } else await move('[data-ln=roll]', { kind: 'none' });
+        await pastReveal();
+      }
+      s = await until((x) => x.stage === 'done', 5000, 'итог своей пробы');
+      if (battle === 0) { check('своя проба: итог показан', await page.locator('#window .ln-report__badge').isVisible(), `${s.won ? 'победа' : 'поражение'}; Наказы: ${s.myOrders.join(', ')}`); await lint('итог своей пробы'); await shot(s.won ? 'itog-svoey-pobeda' : 'itog-svoey-porazhenie'); }
+      if (done.card && done.unit && done.press && done.brace) break;
+      await tap('[data-ln=again]');
+      await until((x) => x.stage === 'deploy', 8000, 'новая проба');
+      await tap('[data-ln=d-go]');
+      await until((x) => x.stage === 'order', 6000, 'первый Круг новой пробы');
+    }
+    check('сыграны Приём, Запас, «Навалиться» и «Упереться»', done.card && done.unit && done.press && done.brace, JSON.stringify(done));
+    await leave();
+
+    // ── 4а. Знак от Приёма: сид, на котором «Благословение епископа» на руке ──
+    await page.evaluate(() => { const h = MK.host, q = h.query; h.query = function (v, a) { if (v === 'sandbox_battle') { h.query = q; return q.call(h, v, { ...a, seed: 867 }); } return q.call(h, v, a); }; });
+    await enter('line-trial');
+    await tap('[data-ln=d-go]');
+    s = await until((x) => x.stage === 'order', 6000, 'первый Круг');
+    await move('[data-ln=roll]', { kind: 'none' }); await pastReveal(); s = await st();
+    const bless = s.hand.find((c) => c.id === 'blessing' && c.ok);
+    if (check('Знак: Приём на руке', s.stage === 'order' && !!bless, s.hand.map((c) => c.id).join(','))) {
+      await tap('.ln-card--trick[data-id=blessing]'); await sleep(60); await tap('.ln-pick[data-col="1"]'); await sleep(60);
+      await move('[data-ln=play]', { kind: 'card', card: 'blessing', col: 1 });
+      await pastReveal(async () => {
+        const g = await page.evaluate(() => { const r = document.querySelector('#window .ln'), x = r._ln.rev.round.rolls.find((y) => y.col === 1); return { x: { dice: x.dice, signRu: x.signRu, why: x.signWhyRu }, chip: (r.querySelector('.ln-lane[data-col="1"] .ln-rolled') || {}).textContent, panel: r.querySelector('.ln-reveal').textContent }; });
+        await lint('Бросок со Знаком'); await shot('znak');
+        await tap('.ln-need[data-col="1"]'); await sleep(80);
+        const sheet = await page.locator('#window .ln-sheet').innerText(); await shot('razbor-znaka'); await tap('.ln-x');
+        check('Знак: назван под костями, причина — в строке Круга и в листе', g.x.dice.length === 2 && !!g.x.why && String(g.chip).includes(g.x.signRu) && g.panel.includes(g.x.why) && sheet.includes(g.x.signRu + ' — ' + g.x.why), JSON.stringify(g.x));
+      });
+    }
+    await playAuto(); await until((x) => x.stage === 'done', 4000, 'итог');
+    await leave();
+
+    // ── 4. Проба: закрыть и вернуться; отступление ──
+    await enter('line-trial');
+    await until((x) => x.stage === 'deploy', 4000, 'расстановка');
+    await tap('[data-ln=d-go]');
+    s = await until((x) => x.stage === 'order', 6000, 'первый Круг');
+    // отступить ведущий даёт не сразу: играем Круги без Наказа, пока кнопки нет
+    for (let i = 0; i < 3 && s.stage === 'order' && !s.canRetreat; i++) { await move('[data-ln=roll]', { kind: 'none' }); await pastReveal(); s = await st(); }
+    await tap('[data-ln=leave]'); await page.waitForTimeout(400);
+    await enter('line-trial');
+    const back = await st();
+    check('стол закрыли посреди боя: следующий вход продолжает его', back.stage === 'order' && back.seed === s.seed && back.round === s.round && JSON.stringify(back.dice) === JSON.stringify(s.dice), `сид ${s.seed} → ${back.seed}, Кругов ${back.rounds}`);
+    await shot('boy-prodolzhen');
+    s = back;
+    check('отступление: ведущий его разрешает', s.stage === 'order' && s.canRetreat === true, `Круг ${s.round}, стадия ${s.stage}`);
+    await pickOrder('[data-ln=retreat]');
+    await lint('отступление: вопрос'); await shot('otstuplenie-vopros');
+    await tap('[data-ln=retreat-yes]');
+    s = await until((x) => x.stage === 'done', 6000, 'итог после отступления');
+    check('отступление: поражение, итог показан', s.won === false && await page.locator('#window .ln-report--lost .ln-report__badge').isVisible());
+    await lint('поражение'); await shot('porazhenie');
+    const fit = await page.evaluate(() => { const r = document.querySelector('#window .ln-report'), f = document.querySelector('#window .ln-foot').getBoundingClientRect(); return { scroll: r.scrollHeight, box: r.clientHeight, footBottom: Math.round(f.bottom), tight: r.classList.contains('is-tight') }; });
+    if (view.h >= 844) check('поражение: помещается без прокрутки, кнопки на экране', fit.scroll <= fit.box + 1 && fit.footBottom <= view.h, JSON.stringify(fit));
+    else check('поражение: кнопки на экране', fit.footBottom <= view.h, JSON.stringify(fit));
+    await leave();
+
+    check('ходы: один вызов на ход, сыгран выбранный Наказ', moves.n > 8 && !moves.bad.length, moves.bad.slice(0, 4).join(' | ') || `ходов ${moves.n}`);
+    check('полёт костей: шанс, метки, Дух и Мощь прежние, исхода не видно', moves.flights > 5 && !moves.spoil.length, moves.spoil.slice(0, 4).join(' | ') || `полётов ${moves.flights}`);
+
+    // ── 5. Ведущий не ответил ──
+    await page.evaluate(() => { const h = MK.host, q = h.query; h.query = function (v, a) { if (v === 'sandbox_battle') { h.query = q; return Promise.reject(new Error('worker error')); } return q.call(h, v, a); }; });
+    await page.locator('.mk-belt__btn[data-sheet=armies]').tap();
+    const btn = page.locator('#sheet [data-act=line-trial]').first();
+    await btn.waitFor({ state: 'visible', timeout: 8000 }); await btn.scrollIntoViewIfNeeded(); await page.waitForTimeout(450);
+    await btn.tap();
+    await page.waitForSelector('#window .ln[data-stage=fail]', { timeout: 8000 });
+    await page.waitForTimeout(320);
+    check('ведущий не ответил: строка об ошибке и «Назад», боя нет', await page.evaluate(() => { const r = document.querySelector('#window .ln'); return !!r.querySelector('.ln-fail__why') && r.querySelector('.ln-fail__why').textContent.trim().length > 3 && !r.querySelector('.ln-field') && /Назад/.test(r.querySelector('[data-ln=leave]').textContent); }));
+    await lint('нет ответа ведущего'); await shot('net-otveta');
+    await tap('[data-ln=leave]'); await page.waitForTimeout(400);
+    check('«Назад» закрывает стол', await page.evaluate(() => !document.querySelector('#window .ln')));
+  } catch (e) {
+    check('проход дошёл до конца', false, e.message.split('\n')[0]);
+    try { await shot('sboy'); } catch (x) { /* снимок не обязателен */ }
+  }
+  check('нет ошибок консоли', !errs.length, errs.slice(0, 3).join(' | '));
+  R.errors.push(...errs);
+  await ctx.close();
+}
+
+(async () => {
+  if (!VIEWS.length) { console.error('--view ' + ONLY + ': такого экрана нет, есть 390 и 360'); process.exit(2); }
+  if (!fs.existsSync(path.join(DOCS, 'play', '_framework', 'dotnet.js'))) { console.error('docs/play/_framework не собран: tools/mk-web/build.sh'); process.exit(2); }
+  fs.mkdirSync(SHOTS, { recursive: true });
+  for (const f of fs.readdirSync(SHOTS)) if (/^line-\d+-.*\.png$/.test(f)) fs.unlinkSync(path.join(SHOTS, f));
+  const srv = await serve();
+  const url = 'http://127.0.0.1:' + srv.address().port + '/play/index.html';
+  const browser = await chromium.launch();
+  try { for (const v of VIEWS) await runView(browser, url, v); } finally { await browser.close(); srv.close(); }
+  const bad = R.checks.filter((c) => !c.ok);
+  console.log('');
+  for (const n of R.notes) log(n);
+  for (const c of bad) log('НЕ СОШЛОСЬ:', c.name, c.info ? '— ' + c.info : '');
+  log(`итог: проверок ${R.checks.length}, сошлось ${R.checks.length - bad.length}, не сошлось ${bad.length}, ошибок консоли ${R.errors.length}; снимки — ${SHOTS}`);
+  if (!R.checks.length) { console.error('ни одной проверки не прошло'); process.exit(2); }
+  process.exit(bad.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

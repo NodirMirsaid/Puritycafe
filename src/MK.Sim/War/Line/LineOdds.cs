@@ -274,12 +274,7 @@ namespace MK.Sim.War
                         long worth = 0;
                         for (int k = 0; k < s.Columns; k++)
                         {
-                            worth += LineBuild.Worth(rules, LineBuild.Margin(rules, s, k, LineOrder.None, LineOrder.None));
-                        }
-
-                        if (side == LineState.Defender)
-                        {
-                            worth = -worth;
+                            worth += LinePolicy.ColumnWorth(rules, s, side, k);
                         }
 
                         if (worth > best)

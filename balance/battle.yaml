@@ -48,6 +48,7 @@ fresh: {by_round: [1, 2, 3], min_share_pct: 25}
 orders:
   press: {value: 2, others: -1}
   brace: {soften: 1}
+  retreat: {from_round: 2}                # «Отступить» — со второго Круга (22 §4.7)
 reserve: {max_cards: 2, max_power_pct: 33}
 hand: {size: 3, size_high_martial: 4, high_martial: 14}
 morale: {base: 8, plus_cap: 2, minus_cap: 2}
@@ -56,10 +57,10 @@ steps:                                    # ступень боя игрока (
   {unit: 0, retreat: 1, press: 2, brace: 2, card: 3, deploy: 4, full: 4}
 scouting: {martial_edge: 3}               # «Весть» (22 §4.2 п. 4): Воинское выше вражеского на столько — чужой Запас открыт
 loss_weights: {shaken_column: 1.5, unused_reserve: 0.5}
+loss_morale_cap: 10                       # потери проигравшего растут с остатком Духа победителя до этого предела (22 §4.10 п. 3)
 commander:                                # воевода (22 §5); читает LinePolicy
   state_value: 0.8
   shaken_weight_in_line: 0.6
-  ford_penalty: 0.35
   card_keep: 0.2
   reserve_lasting: 0.11
   reserve_wait: [0.25, 0.10, 0.0]
@@ -120,6 +121,22 @@ template_texts:                           # названия рода Приём
   - {id: duel,   name_ru: "Поединок"}
   - {id: chase,  name_ru: "Погоня"}
   - {id: escape, name_ru: "Уход"}
+
+# «Как играть» (22 §12.4): короткая справка стола. step — с какой ступени боя строка показана. Числа рукой не пишутся: {имя}
+# подставляет загрузчик из этого же файла (die, need, rounds, shaken, press, press_others, nat_high, nat_low, reserve_cards,
+# fresh_1…fresh_3 и id ступеней исхода — потеря Духа), цифру в тексте он отвергает.
+help:
+  - {id: need,    step: 0, title_ru: "«Надо N+»",     text_ru: "Столько или больше должно выпасть на кости, чтобы ваша Колонна взяла верх. Когда силы равны — {need}+. Выпало {die} — всегда успех, единица — всегда неудача. Коснитесь «Надо» — увидите, из чего оно сложилось.", art: s-numbers}
+  - {id: order,   step: 0, title_ru: "Один Наказ на Круг", text_ru: "Коснитесь карты, затем Колонны. Можно и без Наказа — просто бросить кость.", art: o-commander}
+  - {id: reserve, step: 0, title_ru: "Запас",         text_ru: "Отряд из Запаса встаёт в Колонну до конца боя, снимает «Дрогнула» и на один Круг даёт «Свежие силы»: +{fresh_1} в Сшибке, +{fresh_2} в Сече, +{fresh_3} в Переломе.", art: s-reserve}
+  - {id: morale,  step: 0, title_ru: "Дух",           text_ru: "Проигранный Бросок отнимает Дух: «Потеснили» — {pushed}, «Смяли» — {crushed}, «Опрокинули» — {routed}. Слава победителя отнимает ещё {nat_high}, Смятение — ещё {nat_low}. У кого Дух кончился, тот сломлен.", art: s-morale}
+  - {id: shaken,  step: 0, title_ru: "Дрогнула",      text_ru: "После «Смяли» и «Опрокинули» Колонна дрогнула: {shaken} к её Броскам, пока она не выиграет Бросок или в неё не войдёт отряд из Запаса.", art: s-shaken}
+  - {id: sign,    step: 1, title_ru: "Благой и Дурной знак", text_ru: "Бросают две кости вместо одной: при Благом знаке остаётся лучшая, при Дурном — худшая. Знак дают места и Приёмы.", art: s-good-sign}
+  - {id: end,     step: 0, title_ru: "Чьё поле",      text_ru: "Кругов {rounds}: Сшибка, Сеча, Перелом. После Перелома поле за тем, у кого больше Духа; поровну — за обороной.", art: r-pushed}
+  - {id: press,   step: 2, title_ru: "Навалиться и Упереться", text_ru: "«Навалиться»: +{press} одной Колонне и {press_others} двум другим. «Упереться»: если Колонна проиграет Бросок, исход мягче на ступень.", art: o-press}
+  - {id: chance,  step: 2, title_ru: "Удержим поле в…",  text_ru: "Этот счёт — для Колонн, как они стоят сейчас, без новых Наказов у обеих сторон. Враг свои Наказы даст: не дадите вы — и удержать поле будет труднее.", art: o-commander}
+  - {id: card,    step: 3, title_ru: "Приёмы",        text_ru: "Карта из руки играется один раз за бой, в своём Круге и в подходящей Колонне.", art: c-shield-wall}
+  - {id: deploy,  step: 4, title_ru: "Расстановка",   text_ru: "Перед боем переложите свои карты между Колоннами. В Запасе — не больше {reserve_cards} карт. Враг уже стоит и строя не переменит.", art: o-commander}
 
 cards:                                    # Приёмы первого выпуска (22 §4.8); источники — из 19 §7 (attacks.yaml)
   - id: shield_wall
@@ -188,9 +205,9 @@ cards:                                    # Приёмы первого выпу
     army: ruler
     rounds: [clash, melee]
     flags: [fate_on_1]
-    morale_on_win: 1
+    morale_on_win: 0
     release: 1
-    text_ru: "+2 Колонне государя; при выигранном Броске Дух +1; при 1 на кости государь бросает судьбу"
+    text_ru: "+2 Колонне государя; при 1 на кости государь бросает судьбу"
     cond_ru: "государь в войске"
     source: "[ИГРА]"
     rel: "-"
@@ -203,9 +220,9 @@ cards:                                    # Приёмы первого выпу
     army: bishop
     rounds: [melee]
     flags: []
-    morale_now: 1
+    morale_now: 0
     release: 1
-    text_ru: "Благой знак в выбранной Колонне; Дух +1 (не выше начального)"
+    text_ru: "Благой знак в выбранной Колонне"
     cond_ru: "епископ среди знати"
     source: src.asc
     locus: "s.a. 871: Хеахмунд пал при Меретуне"

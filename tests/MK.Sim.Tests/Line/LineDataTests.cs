@@ -121,6 +121,8 @@ public class LineDataTests
         Assert.Contains("source", m);
 
         // Numbers: a missing key, an unknown key, a value out of range, thresholds out of order.
+        m = Fails(Replace(battle, "retreat: {from_round: 2}", "retreat: {from_round: 9}"), ground, statuses);
+        Assert.Contains("from_round", m);
         m = Fails(Replace(battle, "nat20_extra: 1", "nat20_bonus: 1"), ground, statuses);
         Assert.Contains("nat20", m);
         m = Fails(Replace(battle, "thresholds: [1189, 1682, 2378, 3364, 4757]", "thresholds: [1189, 1682, 1500, 3364, 4757]"), ground, statuses);

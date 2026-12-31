@@ -23,6 +23,7 @@ namespace MK.Play
         private static readonly string[] IntoRu = { "в Левое крыло", "в Середину", "в Правое крыло" };
         private static readonly string[] OrderIds = { "none", "unit", "press", "brace", "card", "retreat" };
 
+        private readonly HashSet<string> _people = new HashSet<string>(StringComparer.Ordinal);
         private string _packDirectory = string.Empty;
         private List<LineTale>? _tales;
 
@@ -341,7 +342,7 @@ namespace MK.Play
                 case LineRefusal.WrongRound: return card == null ? "Не в этом Круге" : "Играется в Круге: " + RoundsRu(rules, card);
                 case LineRefusal.WrongColumn: return card == null ? "Не в этой Колонне" : "Нужно: " + card.CondRu;
                 case LineRefusal.NotInRelease: return "Этот Наказ откроется в следующих боях";
-                case LineRefusal.TooEarly: return "Отступить можно со второго Круга";
+                case LineRefusal.TooEarly: return "Отступить можно не раньше Круга: " + rules.RoundNamesRu[rules.RetreatFromRound];
                 default: return "Этот Наказ дать нельзя";
             }
         }
@@ -400,7 +401,7 @@ namespace MK.Play
             LineTale tale = b.Tale;
             bool done = b.Phase == LineSandboxPhase.Done;
             int round = Math.Min(s.Round, LineRules.RoundCount - 1);
-            o.Obj().Prop("id", tale.DiceId).Prop("v", 2).Prop("county", tale.County).Prop("placeRu", tale.PlaceRu).Prop("titleRu", tale.TitleRu);
+            o.Obj().Prop("id", tale.DiceId).Prop("v", 2).Prop("county", tale.County).Prop("placeRu", tale.PlaceRu).Prop("titleRu", tale.TitleRu).Prop("titleShortRu", tale.TitleShortRu);
             o.Prop("date", (string?)null).Prop("dateRu", tale.DateRu).Prop("great", (string?)null).Prop("skirmish", s.Columns == 1).Prop("columns", s.Columns);
             o.Prop("me", b.Player).Prop("attacker", LineState.Attacker).Prop("step", tale.Step);
             o.Prop("phase", b.Phase == LineSandboxPhase.Deploy ? "deploy" : done ? "done" : "order");
@@ -448,13 +449,41 @@ namespace MK.Play
 
             WriteReport(o, b, s);
             o.Key("tale").Obj().Prop("id", tale.Id).Prop("plate", tale.Plate.Length > 0 ? tale.Plate : null).Prop("textRu", tale.TextRu);
-            bool hint = b.Phase == LineSandboxPhase.Order && tale.HintsRu[round].Length > 0 && (!tale.HintNeedsReserve[round] || s.ReserveCount(b.Player) > 0);
-            o.Prop("hintRu", hint ? tale.HintsRu[round] : null);
+            bool spent = s.ReserveCount(b.Player) == 0 && tale.HintsSpentRu[round].Length > 0;
+            string hint = b.Phase != LineSandboxPhase.Order ? string.Empty : spent ? tale.HintsSpentRu[round] : tale.HintsRu[round];
+            o.Prop("hintRu", hint.Length > 0 ? hint : null).Key("scenes").Arr();
+            for (int i = 0; i < tale.Scenes.Count; i++)
+            {
+                LineTaleScene p = tale.Scenes[i];
+                o.Obj().Prop("art", p.Art).Prop("titleRu", p.TitleRu).Prop("textRu", p.TextRu).Prop("sourceRu", p.SourceRu.Length > 0 ? p.SourceRu : null).End();
+            }
+
+            o.EndArr();
             o.Prop("historyRu", done && tale.HistoryRu.Length > 0 ? tale.HistoryRu : null).Prop("review", tale.ReviewState).End();
+            WriteHelp(o, b);
             o.Prop("refusalRu", refusal);
             WriteState(o, g);
             o.End();
         }
+
+        // «Как играть»: the lines that the battle step has opened (22 §8.2).
+        private static void WriteHelp(JsonOut o, LineSandbox b)
+        {
+            o.Key("help").Arr();
+            for (int i = 0; i < b.Rules.Help.Count; i++)
+            {
+                LineHelpDef h = b.Rules.Help[i];
+                if (h.Step <= b.Tale.Step)
+                {
+                    o.Obj().Prop("id", h.Id).Prop("titleRu", h.TitleRu).Prop("textRu", h.TextRu).Prop("art", h.Art).End();
+                }
+            }
+
+            o.EndArr();
+        }
+
+        // The portrait is the id of the person, when the pack has a record of him.
+        private string? Portrait(string leader) => _people.Contains(leader) ? leader : null;
 
         private static void WriteChance(JsonOut o, LineSandbox b, LineState s)
         {
@@ -580,7 +609,7 @@ namespace MK.Play
             return string.Join(", ", names);
         }
 
-        private static void WriteSide(JsonOut o, LineSandbox b, LineState s, int side)
+        private void WriteSide(JsonOut o, LineSandbox b, LineState s, int side)
         {
             LineTaleSide t = b.Tale.Sides[side];
             LineSide me = s.Sides[side];
@@ -606,17 +635,14 @@ namespace MK.Play
             }
             else
             {
-                // A commander who waits in the Запас is not told to the enemy.
+                // Where the enemy commander stands is not said while his Запас is closed: col is absent then, in a column or not.
+                // It is no secret from a careful player — the cards of the columns name their leaders, and lead names him.
                 int col = s.Col[side][t.LeadCard];
                 string id = t.LeaderIds[t.LeadCard];
-                o.Obj().Prop("id", id.Length > 0 ? id : null).Prop("nameRu", me.Cards[t.LeadCard].LeaderNameRu).Prop("portrait", id.Length > 0 ? id : null).Prop("martial", me.Martial).Key("col");
-                if (col < s.Columns)
+                o.Obj().Prop("id", id.Length > 0 ? id : null).Prop("nameRu", me.Cards[t.LeadCard].LeaderNameRu).Prop("portrait", Portrait(id)).Prop("martial", me.Martial);
+                if (open)
                 {
-                    o.Num(col);
-                }
-                else
-                {
-                    o.Null();
+                    NumOrNull(o.Key("col"), col < s.Columns ? col : -1);
                 }
 
                 o.End();
@@ -658,7 +684,7 @@ namespace MK.Play
             o.Prop("handCount", hand).Prop("order", (string?)null).End();
         }
 
-        private static void WriteColumn(JsonOut o, LineSandbox b, LineState s, int c)
+        private void WriteColumn(JsonOut o, LineSandbox b, LineState s, int c)
         {
             LineRules rules = b.Rules;
             LineNeedView v = LineBuild.Explain(rules, s, c, LineOrder.None, LineOrder.None);
@@ -719,19 +745,9 @@ namespace MK.Play
             LineRules rules = b.Rules;
             int sign = Attacks(b) ? v.Sign : -v.Sign;
             o.Prop("need", Attacks(b) ? v.NeedAttacker : v.NeedDefender).Prop("needFor", "me").Prop("sign", sign);
-            o.Prop("signRu", sign == 0 ? null : rules.Status(sign > 0 ? "good_sign" : "bad_sign")?.NameRu).Key("parts").Arr();
-            for (int i = 0; i < v.Parts.Count; i++)
-            {
-                LinePart p = v.Parts[i];
-                o.Obj().Prop("id", p.Id).Prop("ru", p.NameRu).Prop("side", p.Side).Prop("v", p.Value).Prop("hintRu", HintRu(b, p)).Prop("art", p.Art).End();
-            }
-
-            if (!v.Parts.Exists(p => p.Kind == LinePartKind.Numbers))
-            {
-                WriteEvenNumbers(o, b, s, v);
-            }
-
-            o.EndArr().Key("arrows").Arr();
+            WriteSign(o, b, s, sign, v.Col, s.Round, LineOrder.None, LineOrder.None);
+            WriteParts(o, b, v.Parts, Attacks(b) ? v.NeedAttacker : v.NeedDefender, v.PowerAttacker, v.PowerDefender, LineBuild.PowerToFirstRung(rules, s, b.Player, v.Col));
+            o.Key("arrows").Arr();
             for (int i = 0; i < v.Parts.Count; i++)
             {
                 LinePart p = v.Parts[i];
@@ -746,22 +762,65 @@ namespace MK.Play
             o.EndArr();
         }
 
-        // «Числом» of 0: nobody is stronger by a rung, but the player sees how much Мощь he lacks for the first one (22 §2.4).
-        private static void WriteEvenNumbers(JsonOut o, LineSandbox b, LineState s, LineNeedView v)
+        // signRu — the name of the sign of the player's die or null; signWhyRu — the tile, the work or the Приём that gave it.
+        private static void WriteSign(JsonOut o, LineSandbox b, LineState s, int sign, int col, int round, in LineOrder attacker, in LineOrder defender)
         {
-            int more = LineBuild.PowerToFirstRung(b.Rules, s, b.Player, v.Col);
-            if (more <= 0)
+            var names = new List<string>();
+            if (sign != 0)
             {
-                return;
+                var why = new List<KeyValuePair<int, string>>();
+                LineBuild.SignAt(b.Rules, s, col, round, attacker, defender, why);
+                for (int i = 0; i < why.Count; i++)
+                {
+                    if ((Attacks(b) ? why[i].Key : -why[i].Key) == sign)
+                    {
+                        names.Add(why[i].Value);
+                    }
+                }
             }
 
-            LineTextDef t = b.Rules.Parts[(int)LinePartKind.Numbers];
-            string text = N(Attacks(b) ? v.PowerAttacker : v.PowerDefender) + " против " + N(Attacks(b) ? v.PowerDefender : v.PowerAttacker);
-            o.Obj().Prop("id", t.Id).Prop("ru", t.NameRu).Prop("side", b.Player).Prop("v", 0);
-            o.Prop("hintRu", text + ". Ещё " + N(more) + " Мощи нам — и станет " + Signed(1)).Prop("art", t.Art).End();
+            o.Prop("signRu", sign == 0 ? null : b.Rules.Status(sign > 0 ? "good_sign" : "bad_sign")?.NameRu);
+            o.Prop("signWhyRu", names.Count == 0 ? null : string.Join(", ", names));
         }
 
-        private static string? HintRu(LineSandbox b, in LinePart p)
+        // parts[] — what «Надо» of the player is made of: the base, the lines of both sides, the bound if «Надо» has met it. Their
+        // dNeed add up to need. toFirst — the Мощь the player lacks for his first «Числом» (22 §2.4); −1 — the roll is made and
+        // there is nothing to advise.
+        private static void WriteParts(JsonOut o, LineSandbox b, List<LinePart> parts, int need, int powerAttacker, int powerDefender, int toFirst)
+        {
+            LineRules rules = b.Rules;
+            int left = Attacks(b) ? rules.NeedBase : LineBuild.NeedOfDefender(rules.NeedBase);
+            o.Key("parts").Arr().Obj().Prop("id", "base").Prop("ru", "Основа").Key("side").Null().Prop("v", left).Prop("dNeed", left);
+            o.Prop("hintRu", "Столько надо, когда Надбавки сторон равны").Prop("art", (string?)null).End();
+            left = need - left;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                LinePart p = parts[i];
+                int shift = p.Side == b.Player ? -p.Value : p.Value;
+                left -= shift;
+                o.Obj().Prop("id", p.Id).Prop("ru", p.NameRu).Prop("side", p.Side).Prop("v", p.Value).Prop("dNeed", shift);
+                o.Prop("hintRu", HintRu(b, p, toFirst >= 0)).Prop("art", p.Art).End();
+            }
+
+            // «Числом» of 0: nobody is stronger by a rung, but the player sees both Мощи and what he lacks.
+            if (!parts.Exists(p => p.Kind == LinePartKind.Numbers) && toFirst != 0)
+            {
+                LineTextDef t = rules.Parts[(int)LinePartKind.Numbers];
+                string text = N(Attacks(b) ? powerAttacker : powerDefender) + " против " + N(Attacks(b) ? powerDefender : powerAttacker);
+                o.Obj().Prop("id", t.Id).Prop("ru", t.NameRu).Prop("side", b.Player).Prop("v", 0).Prop("dNeed", 0);
+                o.Prop("hintRu", toFirst > 0 ? text + ". Ещё " + N(toFirst) + " Мощи нам — и станет " + Signed(1) : text).Prop("art", t.Art).End();
+            }
+
+            if (left != 0)
+            {
+                o.Obj().Prop("id", "clamp").Prop("ru", "Предел").Key("side").Null().Prop("v", left).Prop("dNeed", left);
+                o.Prop("hintRu", "«Надо» не бывает меньше " + N(rules.NeedMin) + " и больше " + N(rules.NeedMax)).Prop("art", (string?)null).End();
+            }
+
+            o.EndArr();
+        }
+
+        private static string? HintRu(LineSandbox b, in LinePart p, bool advise)
         {
             if (p.Kind != LinePartKind.Numbers)
             {
@@ -774,6 +833,11 @@ namespace MK.Play
                 text += ". " + p.Note;
             }
 
+            if (!advise)
+            {
+                return text;
+            }
+
             if (p.Side != b.Player)
             {
                 return p.ToDrop > 0 ? text + ". Ещё " + N(p.ToDrop) + " Мощи нам — и станет " + (p.Value > 1 ? Signed(p.Value - 1) : "поровну") : text;
@@ -782,7 +846,7 @@ namespace MK.Play
             return p.ToRaise > 0 ? text + ". Ещё " + N(p.ToRaise) + " Мощи нам — и станет " + Signed(p.Value + 1) : text;
         }
 
-        private static void WriteUnit(JsonOut o, LineSandbox b, LineState s, int side, int index, bool enter, bool open)
+        private void WriteUnit(JsonOut o, LineSandbox b, LineState s, int side, int index, bool enter, bool open)
         {
             LineRules rules = b.Rules;
             LineCard card = s.Sides[side].Cards[index];
@@ -806,7 +870,7 @@ namespace MK.Play
             else
             {
                 string id = b.Tale.Sides[side].LeaderIds[index];
-                o.Obj().Prop("id", id.Length > 0 ? id : null).Prop("nameRu", card.LeaderNameRu).Prop("portrait", id.Length > 0 ? id : null).Key("prowess");
+                o.Obj().Prop("id", id.Length > 0 ? id : null).Prop("nameRu", card.LeaderNameRu).Prop("portrait", Portrait(id)).Key("prowess");
                 if (card.LeaderSkill > 0)
                 {
                     o.Num(card.LeaderSkill);
@@ -1044,7 +1108,7 @@ namespace MK.Play
                 o.EndArr().Key("rolls").Arr();
                 for (int k = 0; k < r.Rolls.Count; k++)
                 {
-                    WriteRoll(o, b, s, r.Rolls[k]);
+                    WriteRoll(o, b, s, r, r.Rolls[k]);
                 }
 
                 o.EndArr().Key("moraleBefore").Arr().Num(r.MoraleBefore[0]).Num(r.MoraleBefore[1]).EndArr();
@@ -1082,12 +1146,15 @@ namespace MK.Play
             }
         }
 
-        private static void WriteRoll(JsonOut o, LineSandbox b, LineState s, LineRoll r)
+        private static void WriteRoll(JsonOut o, LineSandbox b, LineState s, LineRoundRecord round, LineRoll r)
         {
             LineRules rules = b.Rules;
             bool att = Attacks(b);
             int loser = 1 - r.Winner;
-            o.Obj().Prop("col", r.Col).Prop("need", att ? r.Need : LineBuild.NeedOfDefender(r.Need)).Prop("sign", att ? r.Sign : -r.Sign).Key("dice").Arr().Num(Die(att, r.First));
+            o.Obj().Prop("col", r.Col).Prop("need", att ? r.Need : LineBuild.NeedOfDefender(r.Need)).Prop("sign", att ? r.Sign : -r.Sign);
+            WriteSign(o, b, s, att ? r.Sign : -r.Sign, r.Col, round.Round, round.Orders[LineState.Attacker], round.Orders[LineState.Defender]);
+            WriteParts(o, b, r.Parts, att ? r.Need : LineBuild.NeedOfDefender(r.Need), r.Power[LineState.Attacker], r.Power[LineState.Defender], -1);
+            o.Key("dice").Arr().Num(Die(att, r.First));
             if (r.Second != 0)
             {
                 o.Num(Die(att, r.Second));
@@ -1109,8 +1176,8 @@ namespace MK.Play
 
         private static int Die(bool attacker, int die) => attacker ? die : LineBuild.DieOfDefender(die);
 
-        // 22 §12.2: what decided the battle. The losses, the pursuit and the fates come with the battles of the world.
-        private static void WriteReport(JsonOut o, LineSandbox b, LineState s)
+        // 22 §12.2: what decided the battle and what it cost. The Погоня and the fates come with the battles of the world.
+        private void WriteReport(JsonOut o, LineSandbox b, LineState s)
         {
             o.Key("report");
             if (b.Phase != LineSandboxPhase.Done)
@@ -1120,7 +1187,9 @@ namespace MK.Play
             }
 
             bool won = s.Winner == b.Player;
-            o.Obj().Prop("won", won).Prop("textRu", won ? b.Tale.WonRu : b.Tale.LostRu);
+            o.Obj().Prop("won", won).Prop("art", won ? "res-field-held" : "res-field-lost").Prop("textRu", won ? b.Tale.WonRu : b.Tale.LostRu);
+            WriteEnd(o, b, s);
+            WriteLosses(o, b, s);
             WriteDeciders(o.Key("helped"), b, s, b.Player);
             WriteDeciders(o.Key("hurt"), b, s, 1 - b.Player);
             o.Key("cols").Arr();
@@ -1141,7 +1210,68 @@ namespace MK.Play
                 o.Obj().Prop("nameRu", b.Rules.ColumnNamesRu[Cell(s, c)]).Prop("wonRolls", wins).Prop("lostRolls", losses).Prop("shakenAtEnd", s.IsShaken(b.Player, c)).End();
             }
 
-            o.EndArr().Prop("tipRu", (string?)null).Key("losses").Null().Key("pursuit").Null().Key("fates").Null().End();
+            o.EndArr().Prop("tipRu", (string?)null).Key("pursuit").Null().Key("fates").Null().End();
+        }
+
+        // Why the battle ended so: a broken line, the Дух after the last round, an equal Дух, a retreat (22 §4.9–4.10).
+        private static void WriteEnd(JsonOut o, LineSandbox b, LineState s)
+        {
+            bool won = s.Winner == b.Player;
+            int ours = s.Morale[b.Player];
+            int theirs = s.Morale[1 - b.Player];
+            bool even = ours == theirs;
+            string id;
+            string text;
+            if ((s.Flags & LineFlags.Retreated) != 0)
+            {
+                id = "retreat";
+                text = won ? "Враг отступил, и поле за нами." : "Вы отступили, и поле за врагом.";
+            }
+            else if ((s.Flags & LineFlags.Broken) != 0)
+            {
+                id = "broken";
+                text = ours > 0 ? "Строй врага сломлен: его Дух кончился." : theirs > 0 ? "Наш строй сломлен: наш Дух кончился."
+                    : "Дух кончился у обеих сторон" + (even ? " поровну: поле за обороной." : won ? ", но враг потерял больше нашего." : ", но мы потеряли больше врага.");
+            }
+            else
+            {
+                id = even ? "tie" : "morale";
+                text = "Круги кончились. " + (!even ? (won ? "Духа больше у нас: " + N(ours) + " против " + N(theirs) : "Духа больше у врага: " + N(theirs) + " против " + N(ours)) + "."
+                    : "Духа поровну, " + N(ours) + " и " + N(theirs) + ": поле " + (s.Winner == LineState.Defender ? "за обороной." : "за нападающим."));
+            }
+
+            o.Prop("end", id).Prop("endRu", text);
+            o.Prop("lossRu", won ? null : "Потери проигравшего тем тяжелее, чем больше Духа осталось у победителя" + (id == "retreat" ? "; отступление прибавляет к ним ещё." : "."));
+        }
+
+        // sides[] of the report: the share and the men lost by both sides and by every card.
+        private void WriteLosses(JsonOut o, LineSandbox b, LineState s)
+        {
+            LineLosses losses = LineLosses.Count(b.Rules, Rules!.Attacks, s, b.Records);
+            o.Key("sides").Arr();
+            for (int side = 0; side < 2; side++)
+            {
+                LineCard[] cards = s.Sides[side].Cards;
+                int before = 0;
+                int lost = 0;
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    before += cards[i].Men;
+                    lost += losses.Men[side][i];
+                }
+
+                o.Obj().Prop("side", side).Prop("nameRu", s.Sides[side].NameRu).Prop("lossPct", (losses.Share[side] * 100).RoundToInt());
+                o.Prop("before", before).Prop("after", before - lost).Prop("lost", lost).Key("units").Arr();
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    int men = losses.Men[side][i];
+                    o.Obj().Prop("id", UnitId(b, s, side, i)).Prop("nameRu", cards[i].NameRu).Prop("before", cards[i].Men).Prop("after", cards[i].Men - men).Prop("lost", men).End();
+                }
+
+                o.EndArr().End();
+            }
+
+            o.EndArr();
         }
 
         // Up to three lines of a side without which a roll it won would have gone to the other side or been a lower rung.
@@ -1171,7 +1301,7 @@ namespace MK.Play
                             int margin = r.Margin - (part.Side == LineState.Attacker ? part.Value : -part.Value);
                             bool attackerWins = LineRound.Wins(LineBuild.Need(rules, margin), r.Kept, out int over);
                             bool turned = attackerWins != (side == LineState.Attacker);
-                            if (pass == 0 ? !turned : turned || rules.RungOf(over) >= r.RungRolled)
+                            if (pass == 0 ? !turned : turned || rules.RungOf(over) - (r.RungRolled - r.Rung) >= r.Rung || r.Rung == 0)
                             {
                                 continue;
                             }
@@ -1180,7 +1310,7 @@ namespace MK.Play
                                 : part.Kind == LinePartKind.Shaken ? part.NameRu + " (" + b.Tale.Sides[part.Side].ShortRu + ")" : part.NameRu;
                             string where = s.Columns == 1 ? string.Empty : " " + WhereRu[r.Col];
                             string text = name + " — " + rules.RoundNamesRu[rec.Round] + where + ": без этого "
-                                + (turned ? "бросок остался бы за " + (side == b.Player ? "врагом" : "нами") : "исход был бы мягче");
+                                + (turned ? "бросок остался бы за " + (side == b.Player ? "врагом" : "нами") : (side == b.Player ? "враг потерял" : "мы потеряли") + " бы меньше Духа");
                             if (seen.Add(name))
                             {
                                 o.Obj().Prop("ru", text).Prop("art", part.Art).End();

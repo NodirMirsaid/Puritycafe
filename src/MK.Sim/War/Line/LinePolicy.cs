@@ -16,6 +16,7 @@ namespace MK.Sim.War
 
         private const int Milli = 1000;
         private const int WorthSpan = 40;
+        private const int WorthRow = (2 * WorthSpan) + 1;
 
         // Lines the descent starts from (22 §5.1 step 4): by price, dealt in turn, dealt there and back.
         private const int Starts = 3;
@@ -116,8 +117,8 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// The price of the line of <paramref name="side"/> (22 §5.1): Σ G(m) of its columns less the price of every tile where the
-        /// attacker rolls with a Дурной знак; in units of <see cref="LineBuild.Worth"/>.
+        /// The price of the line of <paramref name="side"/> (22 §5.1): Σ of <see cref="ColumnWorth"/>, in units of
+        /// <see cref="LineBuild.Worth"/>.
         /// </summary>
         public static long LineWorth(LineRules rules, LineState state, int side)
         {
@@ -131,15 +132,10 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(nameof(state));
             }
 
-            long ford = (rules.CommanderFordPenalty * (LineBuild.DieFaces * Milli)).RoundToInt();
             long sum = 0;
             for (int c = 0; c < state.Columns; c++)
             {
                 sum += ColumnWorth(rules, state, side, c);
-                if (rules.Ground.Tiles[state.Tiles[c]].AttackerBadSignRounds != 0 && LineBuild.SignAt(rules, state, c, 0, LineOrder.None, LineOrder.None) < 0)
-                {
-                    sum += side == LineState.Attacker ? -ford : ford;
-                }
             }
 
             return sum;
@@ -491,20 +487,41 @@ namespace MK.Sim.War
             return n;
         }
 
-        private static long ColumnWorth(LineRules rules, LineState state, int side, int col)
+        /// <summary>
+        /// The price of a column for <paramref name="side"/> (22 §5.1): G(m), averaged over the rounds still to be played. Where the
+        /// tile or the work gives a sign in some of them (Брод, Берег, вешки), those rounds are counted by the die that is kept.
+        /// </summary>
+        internal static long ColumnWorth(LineRules rules, LineState state, int side, int col)
         {
             long[] table = rules.WorthCache ?? FillWorth(rules);
             int m = LineBuild.Margin(rules, state, col, LineOrder.None, LineOrder.None);
-            long w = table[Math.Max(-WorthSpan, Math.Min(WorthSpan, m)) + WorthSpan];
+            int at = Math.Max(-WorthSpan, Math.Min(WorthSpan, m)) + WorthSpan;
+            long w = table[WorthRow + at];
+            int left = LineRules.RoundCount - state.Round;
+            if (left > 0 && LineBuild.HasGroundSign(rules, state, col))
+            {
+                w = 0;
+                for (int r = state.Round; r < LineRules.RoundCount; r++)
+                {
+                    w += table[((LineBuild.SignAt(rules, state, col, r, LineOrder.None, LineOrder.None) + 1) * WorthRow) + at];
+                }
+
+                w /= left;
+            }
+
             return side == LineState.Attacker ? w : -w;
         }
 
+        // Three rows: the price of every difference under a Дурной знак of the attacker, without a sign, under a Благой.
         private static long[] FillWorth(LineRules rules)
         {
-            var table = new long[(2 * WorthSpan) + 1];
-            for (int m = -WorthSpan; m <= WorthSpan; m++)
+            var table = new long[3 * WorthRow];
+            for (int sign = -1; sign <= 1; sign++)
             {
-                table[m + WorthSpan] = LineBuild.Worth(rules, m);
+                for (int m = -WorthSpan; m <= WorthSpan; m++)
+                {
+                    table[((sign + 1) * WorthRow) + m + WorthSpan] = LineBuild.Worth(rules, m, sign);
+                }
             }
 
             rules.WorthCache = table;

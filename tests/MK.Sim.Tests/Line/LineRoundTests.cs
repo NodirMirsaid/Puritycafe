@@ -336,13 +336,13 @@ public class LineRoundTests
         Assert.Equal(0, s.Shaken[1]);
         Assert.True(s.Decided);
 
-        // «Королевский стяг» (+2 to the king's column; a won roll gives Дух +1, not above the start) and a 1 under it.
+        // «Королевский стяг» (+2 to the king's column; a won roll gives no Дух) and a 1 under it.
         s = Start();
         s.Morale[0] = 8;
         r = Round(s, LineOrder.Play(banner, 1), None, 11, 11, 11);
         Assert.Equal(9, r.Rolls[1].Need);
-        Assert.Equal(1, r.Rolls[1].Gain);
-        Assert.Equal(9, s.Morale[0]);
+        Assert.Equal(0, r.Rolls[1].Gain);
+        Assert.Equal(8, s.Morale[0]);
         s = Start();
         r = Round(s, LineOrder.Play(banner, 1), None, 11, 1, 11);
         Assert.Equal(0, r.Rolls[1].Gain);
@@ -352,14 +352,14 @@ public class LineRoundTests
         Assert.Equal(0, r.Rolls[1].Gain);                   // already at the start
         Assert.Equal(9, s.Morale[0]);
 
-        // «Благословение епископа»: a Благой знак in the column and Дух +1 at once. «Гнать до стана»: the pursuit +4.
+        // «Благословение епископа»: a Благой знак in the column, no Дух. «Гнать до стана»: the pursuit +4.
         s = Start();
         s.Round = 1;
         s.Morale[1] = 5;
         r = Round(s, None, LineOrder.Play(blessing, 2), 11, 11, 15, 0, 0, 4);
         Assert.Equal(-1, r.Rolls[2].Sign);
         Assert.Equal(4, r.Rolls[2].Kept);
-        Assert.Equal(6 - 1 - 1, s.Morale[1]);
+        Assert.Equal(5 - 1 - 1, s.Morale[1]);
         s.Hand[0][3] = chase;
         Assert.Equal(LineRefusal.None, LineRound.Check(rules, s, 0, LineOrder.Play(chase)));
         Round(s, LineOrder.Play(chase), None, 11, 11, 11);
@@ -668,7 +668,7 @@ public class LineRoundTests
         Assert.Equal(new[] { 4, 12, 12 }, r.Rolls.ConvertAll(x => LineBuild.DieOfDefender(x.Kept)));
         Assert.Equal("crushed", rules.Rungs[r.Rolls[0].Rung].Id);
         Assert.True(s.IsShaken(1, 0));
-        Assert.Equal(new[] { 5, 7 }, s.Morale);
+        Assert.Equal(new[] { 5, 6 }, s.Morale);
 
         // Перелом: the shaken left wing needs 15+, rolls 20: «Смяли» and the Слава.
         r = Round(s, None, None, 1, 9, 16);
@@ -677,7 +677,7 @@ public class LineRoundTests
         Assert.Equal("crushed", rules.Rungs[r.Rolls[0].Rung].Id);
         Assert.Equal(3, r.Rolls[0].Loss);
         Assert.True(r.Rolls[0].ShakenCleared);
-        Assert.Equal(new[] { 1, 6 }, s.Morale);
+        Assert.Equal(new[] { 1, 5 }, s.Morale);
         Assert.True(s.Decided);
         Assert.Equal(LineState.Defender, s.Winner);
         Assert.Equal(LineFlags.Decided, s.Flags);

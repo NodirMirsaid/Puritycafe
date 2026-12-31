@@ -274,6 +274,25 @@ namespace MK.Sim.War
         public string Shape { get; set; } = string.Empty;
     }
 
+    /// <summary>A line of «Как играть» (22 §12.4): the numbers in it are already put in from the rules.</summary>
+    public sealed class LineHelpDef
+    {
+        /// <summary>Id.</summary>
+        public string Id { get; set; } = string.Empty;
+
+        /// <summary>Battle step from which it is shown (22 §8.2).</summary>
+        public int Step { get; set; }
+
+        /// <summary>Title.</summary>
+        public string TitleRu { get; set; } = string.Empty;
+
+        /// <summary>Text.</summary>
+        public string TextRu { get; set; } = string.Empty;
+
+        /// <summary>Key of the icon.</summary>
+        public string Art { get; set; } = string.Empty;
+    }
+
     /// <summary>A Приём (22 §4.8, §10.5).</summary>
     public sealed class LineCardDef
     {
@@ -546,6 +565,12 @@ namespace MK.Sim.War
         /// <summary>Loss weight of a card whose column ended the battle «Дрогнула».</summary>
         public Fx LossShakenColumn { get; set; }
 
+        /// <summary>The losses of the loser grow with the Дух the winner has left up to this one (22 §4.10 п. 3).</summary>
+        public int LossMoraleCap { get; set; }
+
+        /// <summary>The first round, from 0, in which «Отступить» may be given (22 §4.7).</summary>
+        public int RetreatFromRound { get; set; }
+
         /// <summary>Loss weight of a card that stayed in the Запас.</summary>
         public Fx LossUnusedReserve { get; set; }
 
@@ -554,9 +579,6 @@ namespace MK.Sim.War
 
         /// <summary>Воевода: the worth of a «Дрогнула» in the price of a column G(m).</summary>
         public Fx CommanderShakenWeightInLine { get; set; }
-
-        /// <summary>Воевода: the price of a tile with the attacker's Дурной знак.</summary>
-        public Fx CommanderFordPenalty { get; set; }
 
         /// <summary>Воевода: the price of spending a Приём per round left.</summary>
         public Fx CommanderCardKeep { get; set; }
@@ -614,6 +636,9 @@ namespace MK.Sim.War
 
         /// <summary>Texts of the Наказы (ids: none, unit, press, brace, card, auto, retreat).</summary>
         public List<LineTextDef> OrderTexts { get; } = new List<LineTextDef>();
+
+        /// <summary>«Как играть», in the order of the page.</summary>
+        public List<LineHelpDef> Help { get; } = new List<LineHelpDef>();
 
         /// <summary>Names of the kinds of Приёмы, by <see cref="LineTemplate"/> (22 §4.8: «Нажим», «Стойка»…).</summary>
         public string[] TemplateNamesRu { get; } = new string[TemplateCount];
@@ -1112,6 +1137,9 @@ namespace MK.Sim.Balance
             Map brace = orders.Sub("brace");
             r.BraceSoften = brace.Int("soften", 0, 10);
             brace.Done();
+            Map retreat = orders.Sub("retreat");
+            r.RetreatFromRound = retreat.Int("from_round", 1, LineRules.RoundCount) - 1;
+            retreat.Done();
             orders.Done();
 
             Map reserve = root.Sub("reserve");
@@ -1140,6 +1168,7 @@ namespace MK.Sim.Balance
             r.LossShakenColumn = loss.Positive("shaken_column");
             r.LossUnusedReserve = loss.Positive("unused_reserve");
             loss.Done();
+            r.LossMoraleCap = root.Int("loss_morale_cap", 0, LineOdds.MaxMorale);
 
             Map steps = root.Sub("steps");
             r.FullStep = steps.Int("full", 0, 9);
@@ -1157,7 +1186,6 @@ namespace MK.Sim.Balance
             Map cmd = root.Sub("commander");
             r.CommanderStateValue = cmd.NonNegative("state_value");
             r.CommanderShakenWeightInLine = cmd.NonNegative("shaken_weight_in_line");
-            r.CommanderFordPenalty = cmd.NonNegative("ford_penalty");
             r.CommanderCardKeep = cmd.NonNegative("card_keep");
             r.CommanderReserveLasting = cmd.NonNegative("reserve_lasting");
             string[] wait = cmd.Strs("reserve_wait");
@@ -1256,6 +1284,19 @@ namespace MK.Sim.Balance
                 {
                     throw root.Error("template_texts", "the template '" + TemplateKeys[i] + "' is missing");
                 }
+            }
+
+            foreach (Map h in root.List("help"))
+            {
+                r.Help.Add(new LineHelpDef
+                {
+                    Id = h.Str("id"),
+                    Step = h.Int("step", 0, r.FullStep),
+                    TitleRu = HelpText(h, "title_ru", r),
+                    TextRu = HelpText(h, "text_ru", r),
+                    Art = h.Str("art"),
+                });
+                h.Done();
             }
 
             // Ground before the cards: `where: tile:…` names tiles; the tiles name cards (`opens_card`), checked after.
@@ -1531,6 +1572,56 @@ namespace MK.Sim.Balance
             }
 
             root.Done();
+        }
+
+        // The text of «Как играть»: every number stands as {name} and comes from the rules; one written by hand is refused.
+        private static string HelpText(Map m, string key, LineRules r)
+        {
+            string text = m.Str(key);
+            var into = new System.Text.StringBuilder();
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (char.IsDigit(text[i]))
+                {
+                    throw m.Error(key, "a number is written by hand: name it as {name}");
+                }
+
+                int end = text[i] == '{' ? text.IndexOf('}', i) : -1;
+                if (end < 0)
+                {
+                    into.Append(text[i]);
+                    continue;
+                }
+
+                string name = text.Substring(i + 1, end - i - 1);
+                int value = HelpNumber(r, name) ?? throw m.Error(key, "unknown number '{" + name + "}'");
+                into.Append(value < 0 ? "−" : string.Empty).Append(Math.Abs(value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                i = end;
+            }
+
+            return into.ToString();
+        }
+
+        private static int? HelpNumber(LineRules r, string name)
+        {
+            switch (name)
+            {
+                case "die": return LineBuild.DieFaces;
+                case "need": return r.NeedBase;
+                case "rounds": return LineRules.RoundCount;
+                case "shaken": return r.Shaken;
+                case "press": return r.PressValue;
+                case "press_others": return r.PressOthers;
+                case "nat_high": return r.Nat20Extra;
+                case "nat_low": return r.Nat1Extra;
+                case "reserve_cards": return r.ReserveMaxCards;
+                case "fresh_1": return r.FreshByRound[0];
+                case "fresh_2": return r.FreshByRound[1];
+                case "fresh_3": return r.FreshByRound[2];
+                default:
+                    int rung = r.Rungs.FindIndex(x => x.Id == name);
+                    return rung < 0 ? (int?)null : r.Rungs[rung].Morale;
+            }
         }
 
         private static LineTextDef TextDef(Map m, bool text)

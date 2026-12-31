@@ -456,8 +456,11 @@ namespace MK.Sim.War
             return SignAt(rules, state, col, state.Round, attacker, defender);
         }
 
-        /// <summary>The same as <see cref="Sign"/> for a given round (the forecast looks at the rounds ahead).</summary>
-        public static int SignAt(LineRules rules, LineState state, int col, int round, in LineOrder attacker, in LineOrder defender)
+        /// <summary>
+        /// The same as <see cref="Sign"/> for a given round (the forecast looks at the rounds ahead). <paramref name="why"/>, when
+        /// given, receives what has made it: the sign for the attacker and the name of the tile, the work or the Приём.
+        /// </summary>
+        public static int SignAt(LineRules rules, LineState state, int col, int round, in LineOrder attacker, in LineOrder defender, List<KeyValuePair<int, string>>? why = null)
         {
             if (rules is null)
             {
@@ -478,15 +481,28 @@ namespace MK.Sim.War
             if ((tile.AttackerBadSignRounds & bit) != 0 && !bridged && (!tile.OnlyFromWater || (state.Field & LineFieldFlags.FromWater) != 0))
             {
                 sign--;
+                why?.Add(new KeyValuePair<int, string>(-1, tile.NameRu));
             }
 
             if (help && work != null && (LineField.Rule(rules.Ground, work).DefenderGoodSignRounds & bit) != 0)
             {
                 sign--;
+                why?.Add(new KeyValuePair<int, string>(-1, work.NameRu));
             }
 
-            sign += SignOfOrder(rules, attacker, col);
-            sign -= SignOfOrder(rules, defender, col);
+            int theirs = SignOfOrder(rules, attacker, col);
+            int ours = SignOfOrder(rules, defender, col);
+            sign += theirs - ours;
+            if (why != null && theirs != 0)
+            {
+                why.Add(new KeyValuePair<int, string>(theirs, rules.Cards[attacker.Card].NameRu));
+            }
+
+            if (why != null && ours != 0)
+            {
+                why.Add(new KeyValuePair<int, string>(-ours, rules.Cards[defender.Card].NameRu));
+            }
+
             return Math.Max(-1, Math.Min(1, sign));
         }
 
@@ -595,13 +611,18 @@ namespace MK.Sim.War
                 || cardsAttacker < rules.SkirmishCardsBelow || cardsDefender < rules.SkirmishCardsBelow;
         }
 
+        /// <summary>True when the tile or the work of column <paramref name="col"/> gives a sign in some round (22 §3.1–3.2).</summary>
+        internal static bool HasGroundSign(LineRules rules, LineState state, int col)
+            => rules.Ground.Tiles[state.Tiles[col]].AttackerBadSignRounds != 0
+                || (state.Works[col] != LineField.NoWork && LineField.Rule(rules.Ground, rules.Ground.Works[state.Works[col]]).DefenderGoodSignRounds != 0);
+
         /// <summary>
         /// The price of a column G(m) for the attacker (22 §5.1): the expected lead in Дух of one roll at a difference of
-        /// Надбавки <paramref name="margin"/>, counted over the 20 faces, in units of 1/(20 × 1000) of a Дух. A rung with
+        /// Надбавки <paramref name="margin"/>, counted over the 20 faces (over the 400 outcomes of two dice under a <paramref name="sign"/>), in units of 1/(20 × 1000) of a Дух. A rung with
         /// «Дрогнула» adds the commander's weight, a 1 or a 20 the extra loss. The commander and the settled reserve of the
         /// forecast (<see cref="LineOdds.Statutory"/>) both read it.
         /// </summary>
-        public static long Worth(LineRules rules, int margin)
+        public static long Worth(LineRules rules, int margin, int sign = 0)
         {
             int need = Need(rules, margin);
             long shaken = (rules.CommanderShakenWeightInLine * WorthScale).RoundToInt();
@@ -612,10 +633,11 @@ namespace MK.Sim.War
                 LineRungDef rung = rules.Rungs[rules.RungOf(over)];
                 long v = ((long)rung.Morale * WorthScale) + (rung.Shaken ? shaken : 0)
                     + (d == DieFaces ? (long)rules.Nat20Extra * WorthScale : d == 1 ? (long)rules.Nat1Extra * WorthScale : 0);
-                sum += win ? v : -v;
+                sum += Dice.Weight400(d, sign) * (win ? v : -v);
             }
 
-            return sum;
+            // One die of 20 faces weighs 20 of the 400.
+            return sum / DieFaces;
         }
 
         /// <summary>

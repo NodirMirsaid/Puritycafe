@@ -15,11 +15,10 @@ model_hand:
   - {id: lab_guard, name_ru: "Рука модели: мягче на две ступени", template: guard, value: 2, where: any, rounds: [clash, melee, turn], flags: [], release: 1, text_ru: "мягче", cond_ru: "-", source: "[ИГРА]", rel: "-", art: none}
   - {id: lab_sign, name_ru: "Рука модели: Благой знак", template: sign, value: 1, where: any, rounds: [clash, melee, turn], flags: [], release: 1, text_ru: "Благой знак", cond_ru: "-", source: "[ИГРА]", rel: "-", art: none}
 
-# Предложенные числа Приёмов (balance/CHANGELOG.md, раздел «Пакет 1, после проверки»): отчёт играет сцены и с ними. В battle.yaml их
-# нет, пока их не примет владелец 22 §4.8; после решения список опустеет.
-proposal:
-  - {card: royal_banner, morale_on_win: 0}
-  - {card: blessing, morale_now: 0}
+# Предложенные числа Приёмов: пока список не пуст, отчёт играет сцены и с ними — третьим столбцом. Сейчас предложений нет: прежнее
+# (стяг и благословение без прибавки Духа) принято и стоит в battle.yaml (balance/CHANGELOG.md, раздел «Ведущий под страницу»).
+# Запись: {card: <id>, morale_now: N} или {card: <id>, morale_on_win: N}.
+proposal: []
 
 decks:
   six_equal: [{kind: u.fyrd, men: 400, count: 6}]

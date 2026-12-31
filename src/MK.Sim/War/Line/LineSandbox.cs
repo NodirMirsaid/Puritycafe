@@ -16,6 +16,22 @@ namespace MK.Sim.War
         public int Value { get; set; }
     }
 
+    /// <summary>A picture of the opening of a tale: what is shown before the battle.</summary>
+    public sealed class LineTaleScene
+    {
+        /// <summary>Key of the picture.</summary>
+        public string Art { get; set; } = string.Empty;
+
+        /// <summary>Title.</summary>
+        public string TitleRu { get; set; } = string.Empty;
+
+        /// <summary>Text.</summary>
+        public string TextRu { get; set; } = string.Empty;
+
+        /// <summary>The line of the source (may be empty).</summary>
+        public string SourceRu { get; set; } = string.Empty;
+    }
+
     /// <summary>A side of a tale: its cards and the words the table calls it by.</summary>
     public sealed class LineTaleSide
     {
@@ -43,6 +59,9 @@ namespace MK.Sim.War
         /// <summary>Дух at the start.</summary>
         public int Morale { get; set; }
 
+        /// <summary>Why the tale starts this side with a Дух of its own (22 §4.9, the exception); empty — the common rule.</summary>
+        public string MoraleOwnRu { get; set; } = string.Empty;
+
         /// <summary>The pluses or the minuses are more than count.</summary>
         public bool MoraleCapped { get; set; }
     }
@@ -58,6 +77,9 @@ namespace MK.Sim.War
 
         /// <summary>Title.</summary>
         public string TitleRu { get; set; } = string.Empty;
+
+        /// <summary>The title for the narrow head of the table («Проба боя»); the full title when the tale has none.</summary>
+        public string TitleShortRu { get; set; } = string.Empty;
 
         /// <summary>When («860 год»).</summary>
         public string DateRu { get; set; } = string.Empty;
@@ -86,8 +108,11 @@ namespace MK.Sim.War
         /// <summary>One line of advice per round (may be empty).</summary>
         public string[] HintsRu { get; } = { string.Empty, string.Empty, string.Empty };
 
-        /// <summary>Per round: the advice is about the Запас and is not given when it is empty.</summary>
-        public bool[] HintNeedsReserve { get; } = new bool[LineRules.RoundCount];
+        /// <summary>Per round: the advice when the player's Запас is empty; an empty line — the common one of the round.</summary>
+        public string[] HintsSpentRu { get; } = { string.Empty, string.Empty, string.Empty };
+
+        /// <summary>The pictures before the battle (may be none).</summary>
+        public List<LineTaleScene> Scenes { get; } = new List<LineTaleScene>();
 
         /// <summary>Battle step (22 §8.2).</summary>
         public int Step { get; set; }
@@ -367,6 +392,7 @@ namespace MK.Sim.Balance
                 Id = m.Str("id"),
                 DiceId = m.Int("dice_id", 1, 1000000),
                 TitleRu = m.Str("title_ru"),
+                TitleShortRu = m.Str(m.Has("title_short_ru") ? "title_short_ru" : "title_ru"),
                 DateRu = m.Str("date_ru"),
                 County = m.Str("county"),
                 PlaceRu = m.Str("place_ru"),
@@ -391,13 +417,16 @@ namespace MK.Sim.Balance
                 Exactly(m, "hints_ru", LineRules.RoundCount).CopyTo(t.HintsRu, 0);
             }
 
-            if (m.Has("hint_needs_reserve"))
+            foreach (Map h in m.Has("hints_spent_ru") ? m.List("hints_spent_ru") : new List<Map>())
             {
-                int[] rounds = m.Ints("hint_needs_reserve", 1, LineRules.RoundCount);
-                for (int i = 0; i < rounds.Length; i++)
-                {
-                    t.HintNeedsReserve[rounds[i] - 1] = true;
-                }
+                t.HintsSpentRu[h.Int("round", 1, LineRules.RoundCount) - 1] = h.Str("text_ru");
+                h.Done();
+            }
+
+            foreach (Map p in m.Has("scenes") ? m.List("scenes") : new List<Map>())
+            {
+                t.Scenes.Add(new LineTaleScene { Art = p.Str("art"), TitleRu = p.Str("title_ru"), TextRu = p.Str("text_ru"), SourceRu = p.Has("source_ru") ? p.Str("source_ru") : string.Empty });
+                p.Done();
             }
 
             LineFieldRecord? field = fields.OfCounty(t.County);
@@ -528,6 +557,17 @@ namespace MK.Sim.Balance
 
             s.Morale = LineBuild.MoraleStart(rules, plus, minus, out bool capped);
             s.MoraleCapped = capped;
+            if (m.Has("morale_own"))
+            {
+                // A tale may start a side with a Дух of its own, beyond the bounds of 22 §4.9, and says why.
+                Map own = m.Sub("morale_own");
+                int value = own.Int("v", 1, LineOdds.MaxMorale);
+                s.MoraleOwnRu = own.Str("ru");
+                s.MoraleParts.Add(new LineMoralePart { Ru = s.MoraleOwnRu, Value = value - s.Morale });
+                s.Morale = value;
+                own.Done();
+            }
+
             m.Done();
             return s;
         }

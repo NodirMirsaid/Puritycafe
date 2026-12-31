@@ -186,6 +186,30 @@ public class LinePolicyTests
         Assert.True(LinePolicy.LineWorth(Lab.Value.Rules, s, LineState.Attacker) >= 24800);
     }
 
+    /// <summary>22 §5.1: the ford is priced by the worse die in one round of three — not the same for every column, and nothing once the Сшибка is over.</summary>
+    [Fact]
+    public void Ford_IsPricedByTheKeptDie()
+    {
+        LineRules rules = LineKit.Rules;
+        long Toll(int men, int round)
+        {
+            long Worth(string field)
+            {
+                LineCard F(int n) => LineKit.Card("u.fyrd", n);
+                LineState s = LineKit.Battle(field, new[] { (F(400), 0), (F(400), 1), (F(men), 2) }, new[] { (F(400), 0), (F(400), 1), (F(400), 2) }, 8, 8);
+                s.Round = round;
+                Assert.Equal(LinePolicy.LineWorth(rules, s, LineState.Attacker), -LinePolicy.LineWorth(rules, s, LineState.Defender));
+                return LinePolicy.LineWorth(rules, s, LineState.Attacker);
+            }
+
+            return Worth("field,field,field") - Worth("field,field,ford");
+        }
+
+        Assert.True(Toll(400, 0) > 0);
+        Assert.NotEqual(Toll(400, 0), Toll(1600, 0));
+        Assert.Equal(0, Toll(400, 1));
+    }
+
     /// <summary>22 §9.4: the same men in fewer or in more cards — not more than 3 points.</summary>
     [Fact]
     public void SplitAndMerged_ChangeLittle()
@@ -207,8 +231,8 @@ public class LinePolicyTests
         LineLab.PerMille(rules, three, 10, Seed, LineLabHand.Model);
         Assert.Equal(cap, rules.Ground.PlaceCap);
         Assert.Equal(8, rules.Cards.Count);
-        Assert.Equal(1, rules.Cards[rules.CardIndex("blessing")].MoraleNow);
-        Assert.Equal(1, rules.Cards[rules.CardIndex("royal_banner")].MoraleOnWin);
+        Assert.Equal(0, rules.Cards[rules.CardIndex("blessing")].MoraleNow);
+        Assert.Equal(0, rules.Cards[rules.CardIndex("royal_banner")].MoraleOnWin);
     }
 
     /// <summary>The commander does not look at what is hidden: the Запас and the hand of the enemy do not change his Наказ.</summary>

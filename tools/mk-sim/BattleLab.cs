@@ -34,15 +34,17 @@ internal static class BattleLab
             return 1;
         }
 
-        // The three hands of a scene, in the order of the columns of the report.
-        LineLabHand[] hands = { LineLabHand.Dealt, LineLabHand.Model, LineLabHand.Proposed };
+        // The hands of a scene, in the order of the columns of the report; the third — only while something is proposed.
+        bool proposed = scenes.Exists(s => s.Proposal.Count > 0);
+        LineLabHand[] hands = proposed ? new[] { LineLabHand.Dealt, LineLabHand.Model, LineLabHand.Proposed } : new[] { LineLabHand.Dealt, LineLabHand.Model };
         var chance = new Dictionary<string, int[]>(StringComparer.Ordinal);
         var over = new int[hands.Length];
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"battle-lab: строки 1–18 таблицы 22 §9.3; битв на сцену — {battles}, сид {seed}; шанс нападающего, %\n");
-        text.Append("«код» — рука от колоды; «рука модели» — те же правила, но у обеих сторон три Приёма модели; «предложение» — рука от колоды\n");
-        text.Append("с предложенными числами Приёмов (battle_lab.yaml → proposal). После каждого числа — разница с моделью\n");
-        text.Append("№   модель      код              рука модели      предложение      сцена\n");
+        text.Append("«код» — рука от колоды; «рука модели» — те же правила, но у обеих сторон три Приёма модели");
+        text.Append(proposed ? "; «предложение» — рука от колоды\nс предложенными числами Приёмов (battle_lab.yaml → proposal)" : string.Empty);
+        text.Append(". После каждого числа — разница с моделью\n");
+        text.Append("№   модель      код              рука модели      ").Append(proposed ? "предложение      " : string.Empty).Append("сцена\n");
         var clock = Stopwatch.StartNew();
         long played = 0;
         foreach (LineLabScene s in scenes)
@@ -63,7 +65,8 @@ internal static class BattleLab
         }
 
         clock.Stop();
-        text.Append(CultureInfo.InvariantCulture, $"* — разница больше {Allowed / 10} п.п.: {over[0]} сцен; с рукой модели: {over[1]}; с предложением: {over[2]}\n");
+        text.Append(CultureInfo.InvariantCulture, $"* — разница больше {Allowed / 10} п.п.: {over[0]} сцен; с рукой модели: {over[1]}");
+        text.Append(proposed ? string.Create(CultureInfo.InvariantCulture, $"; с предложением: {over[2]}\n") : "\n");
         Console.Write(text.ToString());
         if (played > 0)
         {

@@ -126,6 +126,9 @@ namespace MK.Sim.War
         /// <summary>«Надо» of the attacker.</summary>
         public int Need { get; set; }
 
+        /// <summary>Мощь of the two columns at the roll, as shown (filled with the lines of the Надбавки).</summary>
+        public int[] Power { get; } = new int[2];
+
         /// <summary>Sign for the attacker: −1, 0, +1.</summary>
         public int Sign { get; set; }
 
@@ -444,7 +447,7 @@ namespace MK.Sim.War
                 case LineOrderKind.None:
                     return LineRefusal.None;
                 case LineOrderKind.Retreat:
-                    return state.Round >= 1 ? LineRefusal.None : LineRefusal.TooEarly;
+                    return state.Round >= rules.RetreatFromRound ? LineRefusal.None : LineRefusal.TooEarly;
                 case LineOrderKind.Unit:
                     if (!colOk)
                     {
@@ -567,7 +570,7 @@ namespace MK.Sim.War
                 }
             }
 
-            if (withRetreat && state.Round >= 1)
+            if (withRetreat && state.Round >= rules.RetreatFromRound)
             {
                 orders.Add(LineOrder.Retreat);
             }
@@ -687,6 +690,12 @@ namespace MK.Sim.War
 
                 if (roll != null)
                 {
+                    if (record!.WithParts)
+                    {
+                        roll.Power[LineState.Attacker] = LineBuild.Shown(LineBuild.ColumnPower(state, LineState.Attacker, col));
+                        roll.Power[LineState.Defender] = LineBuild.Shown(LineBuild.ColumnPower(state, LineState.Defender, col));
+                    }
+
                     roll.Margin = margin;
                     roll.Need = need;
                     roll.Sign = sign;
@@ -703,7 +712,7 @@ namespace MK.Sim.War
                     roll.SteadySpent = spent;
                     roll.ShakenCleared = cleared;
                     roll.Gain = gain;
-                    record!.Rolls.Add(roll);
+                    record.Rolls.Add(roll);
                 }
             }
 
