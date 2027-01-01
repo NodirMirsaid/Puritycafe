@@ -1060,6 +1060,296 @@
    "altRu": "Монетный двор: монетчик чеканит серебряные пенни",
    "use": "постройка: монетный двор",
    "focus": "45% 50%"
+  },
+  {
+   "key": "p-ch-ealhswith",
+   "file": "p-ch-ealhswith.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эалсвит, дочь Этельреда Мукела",
+   "use": "портрет: ch.ealhswith",
+   "focus": "50% 30%",
+   "person": "ch.ealhswith"
+  },
+  {
+   "key": "p-ch-wulfhere-wil",
+   "file": "p-ch-wulfhere-wil.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфхер, элдормен Уилтшира",
+   "use": "портрет: ch.wulfhere_wil",
+   "focus": "50% 28%",
+   "person": "ch.wulfhere_wil"
+  },
+  {
+   "key": "p-ch-wulfhere_wil",
+   "file": "p-ch-wulfhere-wil.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфхер, элдормен Уилтшира",
+   "use": "портрет: ch.wulfhere_wil",
+   "focus": "50% 28%",
+   "person": "ch.wulfhere_wil",
+   "aliasOf": "p-ch-wulfhere-wil"
+  },
+  {
+   "key": "p-ch-eanwulf-som",
+   "file": "p-ch-eanwulf-som.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эанвульф, элдормен Сомерсета",
+   "use": "портрет: ch.eanwulf_som",
+   "focus": "50% 28%",
+   "person": "ch.eanwulf_som"
+  },
+  {
+   "key": "p-ch-eanwulf_som",
+   "file": "p-ch-eanwulf-som.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эанвульф, элдормен Сомерсета",
+   "use": "портрет: ch.eanwulf_som",
+   "focus": "50% 28%",
+   "person": "ch.eanwulf_som",
+   "aliasOf": "p-ch-eanwulf-som"
+  },
+  {
+   "key": "p-ch-aethelred-mucel",
+   "file": "p-ch-aethelred-mucel.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельред Мукел, мерсийский элдормен",
+   "use": "портрет: ch.aethelred_mucel",
+   "focus": "50% 28%",
+   "person": "ch.aethelred_mucel"
+  },
+  {
+   "key": "p-ch-aethelred_mucel",
+   "file": "p-ch-aethelred-mucel.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельред Мукел, мерсийский элдормен",
+   "use": "портрет: ch.aethelred_mucel",
+   "focus": "50% 28%",
+   "person": "ch.aethelred_mucel",
+   "aliasOf": "p-ch-aethelred-mucel"
+  },
+  {
+   "key": "p-ch-eadburh-m",
+   "file": "p-ch-eadburh-m.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадбург, мерсийская знатная дама",
+   "use": "портрет: ch.eadburh_m",
+   "focus": "50% 28%",
+   "person": "ch.eadburh_m"
+  },
+  {
+   "key": "p-ch-eadburh_m",
+   "file": "p-ch-eadburh-m.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадбург, мерсийская знатная дама",
+   "use": "портрет: ch.eadburh_m",
+   "focus": "50% 28%",
+   "person": "ch.eadburh_m",
+   "aliasOf": "p-ch-eadburh-m"
+  },
+  {
+   "key": "p-ch-dungarth",
+   "file": "p-ch-dungarth.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Дунгарт, король Корнуолла",
+   "use": "портрет: ch.dungarth",
+   "focus": "50% 28%",
+   "person": "ch.dungarth"
+  },
+  {
+   "key": "p-ch-wulfhere-york",
+   "file": "p-ch-wulfhere-york.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфхер, архиепископ Йоркский",
+   "use": "портрет: ch.wulfhere_york",
+   "focus": "45% 28%",
+   "person": "ch.wulfhere_york"
+  },
+  {
+   "key": "p-ch-wulfhere_york",
+   "file": "p-ch-wulfhere-york.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфхер, архиепископ Йоркский",
+   "use": "портрет: ch.wulfhere_york",
+   "focus": "45% 28%",
+   "person": "ch.wulfhere_york",
+   "aliasOf": "p-ch-wulfhere-york"
+  },
+  {
+   "key": "p-ch-ealhhun",
+   "file": "p-ch-ealhhun.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эалххун, епископ Вустера",
+   "use": "портрет: ch.ealhhun",
+   "focus": "48% 26%",
+   "person": "ch.ealhhun"
+  },
+  {
+   "key": "p-ch-amlaib",
+   "file": "p-ch-amlaib.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Амлаиб, король дублинских норманнов",
+   "use": "портрет: ch.amlaib",
+   "focus": "50% 28%",
+   "person": "ch.amlaib"
+  },
+  {
+   "key": "p-ch-auisle",
+   "file": "p-ch-auisle.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Ауисле, брат Амлаиба",
+   "use": "портрет: ch.auisle",
+   "focus": "50% 26%",
+   "person": "ch.auisle"
+  },
+  {
+   "key": "p-ch-causantin-i",
+   "file": "p-ch-causantin-i.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Константин, король пиктов",
+   "use": "портрет: ch.causantin_i",
+   "focus": "50% 28%",
+   "person": "ch.causantin_i"
+  },
+  {
+   "key": "p-ch-causantin_i",
+   "file": "p-ch-causantin-i.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Константин, король пиктов",
+   "use": "портрет: ch.causantin_i",
+   "focus": "50% 28%",
+   "person": "ch.causantin_i",
+   "aliasOf": "p-ch-causantin-i"
+  },
+  {
+   "key": "p-ch-anarawd",
+   "file": "p-ch-anarawd.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Анарауд, сын Родри",
+   "use": "портрет: ch.anarawd",
+   "focus": "50% 28%",
+   "person": "ch.anarawd"
+  },
+  {
+   "key": "p-ch-hyfaidd",
+   "file": "p-ch-hyfaidd.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Хивайдд, король Диведа",
+   "use": "портрет: ch.hyfaidd",
+   "focus": "50% 28%",
+   "person": "ch.hyfaidd"
+  },
+  {
+   "key": "p-ch-gwgon",
+   "file": "p-ch-gwgon.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Гвгон, король Кередигиона",
+   "use": "портрет: ch.gwgon",
+   "focus": "45% 28%",
+   "person": "ch.gwgon"
+  },
+  {
+   "key": "p-ch-aed-findliath",
+   "file": "p-ch-aed-findliath.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Аэд Финдлиах, верховный король Ирландии",
+   "use": "портрет: ch.aed_findliath",
+   "focus": "50% 28%",
+   "person": "ch.aed_findliath"
+  },
+  {
+   "key": "p-ch-aed_findliath",
+   "file": "p-ch-aed-findliath.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Аэд Финдлиах, верховный король Ирландии",
+   "use": "портрет: ch.aed_findliath",
+   "focus": "50% 28%",
+   "person": "ch.aed_findliath",
+   "aliasOf": "p-ch-aed-findliath"
+  },
+  {
+   "key": "p-ch-aelfstan-dux",
+   "file": "p-ch-aelfstan-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эльфстан, элдормен",
+   "use": "портрет: ch.aelfstan_dux",
+   "focus": "50% 28%",
+   "person": "ch.aelfstan_dux"
+  },
+  {
+   "key": "p-ch-aelfstan_dux",
+   "file": "p-ch-aelfstan-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эльфстан, элдормен",
+   "use": "портрет: ch.aelfstan_dux",
+   "focus": "50% 28%",
+   "person": "ch.aelfstan_dux",
+   "aliasOf": "p-ch-aelfstan-dux"
+  },
+  {
+   "key": "p-ch-eadwulf-dux",
+   "file": "p-ch-eadwulf-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадвульф, элдормен",
+   "use": "портрет: ch.eadwulf_dux",
+   "focus": "50% 28%",
+   "person": "ch.eadwulf_dux"
+  },
+  {
+   "key": "p-ch-eadwulf_dux",
+   "file": "p-ch-eadwulf-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадвульф, элдормен",
+   "use": "портрет: ch.eadwulf_dux",
+   "focus": "50% 28%",
+   "person": "ch.eadwulf_dux",
+   "aliasOf": "p-ch-eadwulf-dux"
+  },
+  {
+   "key": "p-ch-wigstan-dux",
+   "file": "p-ch-wigstan-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вигстан, элдормен",
+   "use": "портрет: ch.wigstan_dux",
+   "focus": "50% 28%",
+   "person": "ch.wigstan_dux"
+  },
+  {
+   "key": "p-ch-wigstan_dux",
+   "file": "p-ch-wigstan-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вигстан, элдормен",
+   "use": "портрет: ch.wigstan_dux",
+   "focus": "50% 28%",
+   "person": "ch.wigstan_dux",
+   "aliasOf": "p-ch-wigstan-dux"
   }
  ]
 }
