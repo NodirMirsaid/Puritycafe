@@ -88,9 +88,10 @@ public class WarFlowTests
         x.DeclareDeJure();
         int formed = Mobilization.Raise(x.W, TestPaths.Balance, R, x.A);
 
-        // Points: capital A1 and A2; each county's levy gathers at itself as cards (19 §4.5); men-at-arms at the capital
-        // come at once; the levy cards come on their own day (7…40 days by the road) and are not yet in the counters.
-        Assert.Equal(2, formed);
+        // 23 §2.5: one muster point — the capital A1; the levy of both counties gathers there as cards that come on their
+        // own day (7…40 days by the road) and are not yet in the counters. 23 §10.1: the men-at-arms are free at once, as
+        // an army of their own, and the called levy is a «Подмога» that follows them.
+        Assert.Equal(1, formed);
         var ids = new List<ArmyId>();
         var armies = new List<ArmyRow>();
         foreach (ArmyId id in x.W.Armies)
@@ -99,28 +100,32 @@ public class WarFlowTests
             armies.Add(x.W.Armies.Get(id));
         }
 
-        Assert.Equal(x.A1, armies[0].Location);
-        Assert.Equal(0, armies[0].LevyMen);
-        Assert.Equal(300, ArmyUnits.PendingMen(x.W, ids[0], UnitClass.Levy));
-        Assert.Equal(200, armies[0].HeavyCavalry);
-        Assert.Equal(200, armies[0].Men);
-        Assert.Equal(x.A2, armies[1].Location);
-        Assert.Equal(300, ArmyUnits.PendingMen(x.W, ids[1], -1));
-        Assert.All(armies, a => Assert.Equal(ArmyState.Mustering, a.State));
-        Assert.All(armies, a => Assert.Equal(x.W.Date.AddDays(R.Catalog.ReadyDaysMin), a.ReadyOn));
+        Assert.Equal(2, armies.Count);
+        int called = armies[0].State == ArmyState.Mustering ? 0 : 1;
+        int court = 1 - called;
+        Assert.All(armies, a => Assert.Equal(x.A1, a.Location));
+        Assert.Equal(0, armies[called].LevyMen);
+        Assert.Equal(0, armies[called].Men);
+        Assert.Equal(600, ArmyUnits.PendingMen(x.W, ids[called], UnitClass.Levy));
+        Assert.Equal(ArmyState.Mustering, armies[called].State);
+        Assert.True((armies[called].Flags & ArmyFlags.Relief) != 0 && armies[called].Order == ArmyOrder.Follow && armies[called].OrderArmy == ids[court]);
+        Assert.InRange(armies[called].ReadyOn.Days - x.W.Date.Days, R.Catalog.ReadyDaysMin, R.Catalog.ReadyDaysMax);
+        Assert.Equal(200, armies[court].HeavyCavalry);
+        Assert.Equal(200, armies[court].Men);
+        Assert.Equal(ArmyState.Idle, armies[court].State);
 
-        // Best martial commands first: the king (10), then the knight (5).
-        Assert.Equal(x.A, armies[0].Commander);
-        Assert.Equal(x.Knight, armies[1].Commander);
+        // Best martial commands first: the king (10) leads the men-at-arms, then the knight (5) the called levy.
+        Assert.Equal(x.A, armies[court].Commander);
+        Assert.Equal(x.Knight, armies[called].Commander);
         Assert.Equal(600, x.W.Rulers.Get(x.A).RaisedLevy);
         Assert.Equal(0, Mobilization.AvailableLevy(x.W, TestPaths.Balance, R, x.A));
 
         // The cards come: the counters fill.
-        x.W.Date = x.W.Date.AddDays(R.Catalog.ReadyDaysMin);
+        x.W.Date = armies[called].ReadyOn;
         ArmyUnits.Daily(x.W, R);
-        Assert.Equal(300, x.W.Armies.Get(ids[0]).LevyMen);
-        Assert.Equal(500, x.W.Armies.Get(ids[0]).Men);
-        Assert.Equal(300, x.W.Armies.Get(ids[1]).Men);
+        Assert.Equal(600, x.W.Armies.Get(ids[called]).LevyMen);
+        Assert.Equal(600, x.W.Armies.Get(ids[called]).Men);
+        Assert.Equal(200, x.W.Armies.Get(ids[court]).Men);
         Assert.Equal(600, x.W.Rulers.Get(x.A).RaisedLevy);
         NoWarViolations(x.W);
     }

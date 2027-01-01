@@ -107,8 +107,15 @@ public class WorldHashTests
     //   hash by the layout; the years also by the rules of the call (balance/CHANGELOG.md, «Зов по ширам»): bi-867 seed 42
     //   from 19 July 867 (the levy of the land takes the men of a vassal's shire only up to what that shire sends),
     //   synthetic from 2 September 870 (a repeat call counts whole men by shires and comes as one «Подмога»).
-    private const ulong EmptyGolden = 4940503777244917491UL;
-    private const ulong FixtureGolden = 13996202129958922681UL;
+    // Layout v17 (23 «Игрок ведёт войну», пакет И2: одно место сбора и честное войско): the day an army was called
+    //   (ArmyRow.MusteredOn, at the end of the row) and three fields of the Great Army at the end of its row
+    //   (HostRow.MarchOn, ReturnsOn, CardStep). Golden change: EmptyWorld 4940503777244917491 -> 3414853093746144370;
+    //   FixtureWorld 13996202129958922681 -> 7726413067384348699. The scenario goldens: every hash by the layout; the
+    //   years also by the rules (balance/CHANGELOG.md, «Одно место сбора и честное войско»): both from the first year —
+    //   the computer calls to one point instead of three, the men-at-arms stand free beside the called levy, the Great
+    //   Army waits in its camp before it marches (bi-867 only).
+    private const ulong EmptyGolden = 3414853093746144370UL;
+    private const ulong FixtureGolden = 7726413067384348699UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

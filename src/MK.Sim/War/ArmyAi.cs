@@ -65,13 +65,20 @@ namespace MK.Sim.War
                 }
             }
 
-            // Raise the banners when at least half the levy is at home and ready — also with armies in the field, so that
-            // a beaten remnant does not keep the recovered levy at home for the rest of the war.
+            // Raise the banners when at least half the levy is at home and ready (the habit of the computer,
+            // war.yaml → ai.raise_min_share) — also with armies in the field, so that a beaten remnant does not keep the
+            // recovered levy at home for the rest of the war.
             int full = Mobilization.RealmLevyMen(world, _balance, _rules, owner);
             int available = Mobilization.AvailableLevy(world, _balance, _rules, owner);
             if (available > 0 && Fx.FromInt(available) >= _rules.AiRaiseMinShare * full)
             {
-                Mobilization.Raise(world, _balance, _rules, owner);
+                // 23 §6.2: the computer calls by the player's own command 21 — everybody, to the point of the rule. What
+                // the command refuses to the player it refuses to the computer; its commands are not written to the journal.
+                var call = new MK.Sim.Commands.RaiseArmyCommand(owner, Mobilization.WhoAll);
+                if (call.Validate(world, _balance) == null)
+                {
+                    call.Apply(world, _balance);
+                }
             }
 
             if (_own.Count == 0)
@@ -87,7 +94,7 @@ namespace MK.Sim.War
                 ArmyId id = _own[i];
                 ref ArmyRow a = ref world.Armies.Get(id);
                 a.ReplanDue = false;
-                if (!Free(world, a))
+                if (!Free(world, a) || Awaited(world, id))
                 {
                     continue;
                 }
@@ -318,6 +325,29 @@ namespace MK.Sim.War
             }
 
             return best;
+        }
+
+        // The habit of the computer (23 §6.2, §10.1): it does not lead its army away from the muster point while a «Подмога»
+        // that follows it is still gathering there — it waits for its men, as it did when the court gathered with them.
+        private static bool Awaited(World world, ArmyId id)
+        {
+            ArmyRow a = world.Armies.Get(id);
+            if (!a.NextCounty.IsNone)
+            {
+                return false;
+            }
+
+            foreach (ArmyId other in world.Armies)
+            {
+                ArmyRow r = world.Armies.Get(other);
+                if (r.Owner == a.Owner && (r.Flags & ArmyFlags.Relief) != 0 && r.State == ArmyState.Mustering && r.Order == ArmyOrder.Follow
+                    && r.OrderArmy == id && r.Location == a.Location)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool Free(World world, in ArmyRow a) => a.State != ArmyState.Mustering && a.State != ArmyState.Retreating && world.Date >= a.BusyUntil;

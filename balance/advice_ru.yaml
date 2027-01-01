@@ -20,7 +20,9 @@ advice:
   - {id: A-09, rule: over_domain_limit, class: first, screen: S6, text: "Вы держите слишком много земли сами ({counties} при пределе {limit}). Поставьте в одном из графств элдормена или пожалуйте его"}
   - {id: A-11, rule: raid_spotted, class: orange, screen: S12, text: "Набежчики в наших землях. Фирд края может успеть — или откупитесь"}
   - {id: A-13, rule: war_losing, class: orange, screen: S8, dismiss_months: 6, text: "Война складывается не в нашу пользу. Мир можно купить"}
+  - {id: A-18, rule: peace_levy_field, class: orange, screen: S7, dismiss_months: 1, text: "Мир. В поле {field} ополченцев — распустите, чтобы не платить", why: "Созванные остаются в поле, пока вы их не отпустите|Плата войску идёт каждый месяц"}
   - {id: A-14, rule: levy_overdue, class: orange, screen: S7, dismiss_months: 3, text: "Ополчение больше двух месяцев в поле: тэны ропщут. Распустите фирд"}
+  - {id: A-17, rule: threat_levy_home, class: orange, screen: S4, dismiss_months: 1, text: "Великое войско рядом. В поле {field}, дома {home}. Можно созвать знамёна"}
   - {id: A-15, rule: ruler_ill, class: orange, screen: S9, text: "Правитель слаб здоровьем. Подумайте о наследнике"}
   - {id: A-16, rule: ruler_unmarried, class: orange, screen: S15, dismiss_months: 12, text: "Вы не женаты: без детей род прервётся. Сваха подберёт невесту", why: "Наследует только родня|Без сына держава уйдёт к дальней ветви"}
   - {id: O-01, rule: best_investment, class: opportunity, screen: S4, dismiss_months: 6, text: "Лучшее вложение: {line} в графстве {county}", why: "Цена {price}, окупится за {payback} лет"}

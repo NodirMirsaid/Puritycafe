@@ -235,6 +235,27 @@ namespace MK.Sim.War
         /// </summary>
         public Fx OfferMinHomeShare { get; set; } = Fx.Zero;
 
+        /// <summary>
+        /// «Ближние» (23 §2.3, <c>muster.near_days</c>): the shires whose cards reach the muster point in at most this many
+        /// days answer <c>who: near</c>. Zero without the data — nobody is near.
+        /// </summary>
+        public int NearDays { get; set; }
+
+        /// <summary>
+        /// Повод «Великое войско рядом» (23 §2.1, <c>muster.threat.reach_days</c>): the Great Army or its foragers within
+        /// this many travel days of the domain let the ruler call the banners without a war. Zero without the data — no such cause.
+        /// </summary>
+        public int ThreatReachDays { get; set; }
+
+        /// <summary>The fewest men of the Great Army or of its forage party that make the cause (<c>muster.threat.min_men</c>).</summary>
+        public int ThreatMinMen { get; set; }
+
+        /// <summary>
+        /// «Свой припас» (23 §2.5, <c>muster.own_food_days</c>): for this many days from the call the supply limit of the
+        /// muster point is not applied to the called army while it stands there. Zero without the data — no such rule.
+        /// </summary>
+        public int OwnFoodDays { get; set; }
+
         /// <summary>«Стража края»: days of service.</summary>
         public int GuardDays { get; set; } = 60;
 

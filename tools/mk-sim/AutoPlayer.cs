@@ -22,9 +22,12 @@ namespace MK.Tools.Sim;
 /// play the economy (the AI of the realm does not run for the player either), and plays wars only when a behaviour of
 /// <c>--player-war</c> is given (23 §6.6): <c>none</c> never calls the banners, <c>all</c> calls «всех» on the second day of a
 /// war and again whenever the game offers it, and leaves the battles to the commander, <c>lazy</c> calls at once and plays
-/// every battle on the table with the line of the commander and no Наказ at all, <c>late30</c> calls on the thirtieth day.
+/// every battle on the table with the line of the commander and no Наказ at all, <c>late30</c> calls on the thirtieth day,
+/// <c>near</c> is <c>all</c> that calls only «ближних» (the shires within <c>muster.near_days</c> of the muster point).
 /// All of them lead the armies the same way (the priorities of the computer, by commands) and, but <c>none</c>, raise the
-/// levy of the land against a band that is seen.
+/// levy of the land against a band that is seen. The bot calls in a war only — the right to call when the Great Army is
+/// near (Повод <c>threat</c>) it does not use — and sends its armies home the day it has no war (23 §2.1: nobody does it
+/// for the player).
 /// </summary>
 internal enum PlayerWar
 {
@@ -42,6 +45,9 @@ internal enum PlayerWar
 
     /// <summary>Calls on the thirtieth day of a war.</summary>
     Late30 = 4,
+
+    /// <summary>«Созвать ближних» on the second day of a war and whenever the game offers it; never «всех».</summary>
+    Near = 5,
 }
 
 internal sealed class AutoPlayer
@@ -52,6 +58,8 @@ internal sealed class AutoPlayer
     private readonly PlayerWar _war;
     private readonly Dictionary<ulong, GameDate> _warSeen = new Dictionary<ulong, GameDate>();
     private readonly HashSet<string> _levyAsked = new HashSet<string>();
+    private readonly List<MusterPlanRow> _nearPlan = new List<MusterPlanRow>();
+    private int _nearFull;
     private readonly Pathfinder _path = new Pathfinder();
     private CharacterId _settingsOf = CharacterId.None;
 
@@ -73,6 +81,9 @@ internal sealed class AutoPlayer
     /// <summary>Calls of the banners sent.</summary>
     public int Musters { get; private set; }
 
+    /// <summary>The day of the last call of the banners (the default date before the first).</summary>
+    public GameDate LastMuster { get; private set; }
+
     /// <summary>Levies of the land raised against bands.</summary>
     public int LocalLevies { get; private set; }
 
@@ -85,6 +96,7 @@ internal sealed class AutoPlayer
             case "all": war = PlayerWar.All; return true;
             case "lazy": war = PlayerWar.Lazy; return true;
             case "late30": war = PlayerWar.Late30; return true;
+            case "near": war = PlayerWar.Near; return true;
             default: war = PlayerWar.Off; return false;
         }
     }
@@ -194,16 +206,58 @@ internal sealed class AutoPlayer
             age = System.Math.Max(age, w.Date - seen);
         }
 
-        int wait = _war == PlayerWar.All ? 1 : _war == PlayerWar.Late30 ? 29 : 0;
+        int wait = _war == PlayerWar.All || _war == PlayerWar.Near ? 1 : _war == PlayerWar.Late30 ? 29 : 0;
         if (_war != PlayerWar.None && age >= wait)
         {
             // The first call, and every next one the game offers (the advice A-07 shows while men are at home).
             MusterStatus status = Mobilization.Status(w, _sim.Balance, rules, me);
-            var call = new RaiseArmyCommand(me, RaiseArmyCommand.All);
-            if (status.Show && call.Validate(w, _sim.Balance) == null)
+            var call = new RaiseArmyCommand(me, _war == PlayerWar.Near ? RaiseArmyCommand.Near : RaiseArmyCommand.All);
+            bool show = status.Show;
+            if (show && _war == PlayerWar.Near)
+            {
+                // The far shires of «ближних» are always at home, so the sign of the game always shows: the bot calls again
+                // by the same share (muster.offer_min_home_share) counted over the near shires alone.
+                _nearPlan.Clear();
+                Mobilization.PlanCall(w, _sim.Balance, rules, me, Mobilization.WhoNear, CountyId.None, _nearPlan);
+                int men = 0;
+                foreach (MusterPlanRow r in _nearPlan)
+                {
+                    men += r.Men;
+                }
+
+                _nearFull = System.Math.Max(_nearFull, men);
+                show = men > 0 && Fx.FromInt(men) >= rules.Catalog.OfferMinHomeShare * _nearFull;
+            }
+
+            if (show && call.Validate(w, _sim.Balance) == null)
             {
                 _sim.Submit(call);
                 Musters++;
+                LastMuster = w.Date;
+            }
+        }
+
+        if (age < 0)
+        {
+            // 23 §2.1 «Повод пропал»: the army of a player stays in the field until he sends it home. The bot does it the
+            // day it has no war (command 25), as the rules did for everybody before.
+            var home = new List<ArmyId>();
+            foreach (ArmyId id in w.Armies)
+            {
+                ArmyRow a = w.Armies.Get(id);
+                if (a.Owner == me && (a.Flags & (ArmyFlags.Household | ArmyFlags.Guard)) == 0 && !w.Wars.Ext.IsAutonomous(id) && !w.Wars.Ext.IsSpecialArmy(id))
+                {
+                    home.Add(id);
+                }
+            }
+
+            foreach (ArmyId id in home)
+            {
+                var disband = new DisbandArmyCommand(me, id);
+                if (disband.Validate(w, _sim.Balance) == null)
+                {
+                    _sim.Submit(disband);
+                }
             }
         }
 

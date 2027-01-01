@@ -839,6 +839,12 @@ async function runWorld(browser, url, view) {
       w1 = await world();
       check('ушли из боя: стол закрыт, часы стоят, весть зовёт назад', !(await st()) && !w1.running && await page.locator('#toasts [data-act=battle-open]').isVisible());
       await shot('ushli');
+      // окна, пришедшие в день этого Круга (Весть двора, свиток), игрок решает раньше, чем вернётся: стол встаёт за Вестью (app.js, «К бою»)
+      // по одному, как игрок: следующее окно рисуется не сразу
+      for (let i = 0; i < 6 && await page.evaluate(() => MK.winOpen || !!MK.rpEventPage); i++) {
+        if (!i) R.notes.push(`${TAG}: в день Круга пришли другие окна — закрыты до возврата к бою`);
+        await page.evaluate(() => { if (MK.rpEventPage) { MK.rp.closeAll(); MK.rpEventPage = null; } MK.ACT['win-close'](); }); await page.waitForTimeout(450);
+      }
       // лист войска врага, пока его Запас закрыт: карт Запаса в нём нет, о них — строка ведущего, люди сочтены без них
       const foeArmy = await page.evaluate(async (id) => {
         const b = (await MK.host.query('battles', {})).find((x) => x.id === id), foe = b && b.sides[1 - b.me];
@@ -865,7 +871,17 @@ async function runWorld(browser, url, view) {
       else R.notes.push(`${TAG}: Запас врага в этом бою пуст или открыт — лист войска врага не сверен`);
       // Наказ отдан, а стол закрыт: вошедший видит Наказ и ждёт Круга кнопкой
       const early = await page.evaluate(async ([id, round, left]) => { if (left < 2) return false; const r = await MK.host.submit({ kind: 'battle_order', battle: id, round, order: 'brace', col: 0 }); if (r.status !== 'queued') return false; await MK.applyNowWar(); return true; }, [w0.id, s.round, w0.w.daysToRound]);
-      await page.locator('#toasts [data-act=battle-open]').tap();
+      // назад — из вести; если её закрыла пришедшая следом (в войне над картой видна одна весть) — касанием печати боя на карте
+      const byNote = await page.evaluate(() => { const b = document.querySelector('#toasts [data-act=battle-open]'), r = b && b.getBoundingClientRect(), t = r && r.height ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; return !!t && b.contains(t); });
+      if (byNote) await page.locator('#toasts [data-act=battle-open]').tap();
+      else {
+        const seal = async () => page.evaluate((id) => { const h = MK.map.sealHits.find((x) => x.b && x.b.id === id), o = MK.map.over.getBoundingClientRect(); if (!h) return null; const x = o.left + h.x + h.w / 2, y = o.top + h.y + h.h / 2, t = document.elementFromPoint(x, y); return { x, y, county: h.b.county, free: !!t && (t === MK.map.over || !!t.closest('#map')) }; }, w0.id);
+        let at = await seal();
+        if (at && !at.free) { await page.evaluate((c) => MK.map.centerOn(c), at.county); await page.waitForTimeout(700); at = await seal(); }
+        check('весть «К бою» закрыта другой вестью — печать боя на карте видна и свободна', !!at && at.free, JSON.stringify(at));
+        R.notes.push(`${TAG}: весть «К бою» закрыта пришедшей следом — возврат к бою касанием печати на карте`);
+        await page.touchscreen.tap(at.x, at.y);
+      }
       await page.waitForSelector('#window .ln', { timeout: 6000 });
       let back = await until((x) => x.stage === 'order', 6000, 'возврат в бой'); await page.waitForTimeout(340);
       check('вернулись: тот же бой, тот же Круг', back.round === s.round && back.rounds === s.rounds);

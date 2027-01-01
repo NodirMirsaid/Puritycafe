@@ -579,6 +579,12 @@ namespace MK.Sim.State
         /// <summary>Kind flags (19 §4.5–4.6): the household, a relief («Подмога»), the guard of a shire.</summary>
         public War.ArmyFlags Flags;
 
+        /// <summary>
+        /// The day of the call that formed the army (23 §2.5, §7.1): «свой припас» is counted from it while the army stands
+        /// at its muster point. The default date — the army is not from a call, or it has left the point.
+        /// </summary>
+        public GameDate MusteredOn;
+
         /// <summary>Noble of slot <paramref name="i"/> (0..2).</summary>
         public readonly CharacterId GetNoble(int i)
         {
@@ -704,6 +710,7 @@ namespace MK.Sim.State
             hash.Append(Noble1.Packed);
             hash.Append(Noble2.Packed);
             hash.Append((byte)Flags);
+            hash.Append(MusteredOn);
         }
     }
 }

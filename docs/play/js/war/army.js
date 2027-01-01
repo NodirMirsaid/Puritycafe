@@ -71,6 +71,7 @@ export function cardHtml(a, q, sel) {
       <div class="armycard__who"><b>${a.vis === 'rumor' ? '? · по вестям' : who}</b><span>${miniBanner(a.rel, 16)}<em>${esc(a.vis === 'rumor' ? 'по вестям' : a.menText || numRu(a.men))}</em>${st ? ' · ' + esc(st) : ''}${sup}</span></div>
       <button class="mk-btn mk-btn--icon armycard__x" data-act="war-cancel" aria-label="Закрыть"><i class="mk-i mk-i--close mk-i--16"></i></button>
     </div>
+    ${a.foodRu || a.hostRu ? `<p class="armycard__food"><i aria-hidden="true">${a.foodRu ? '⧗' : '☾'}</i> ${esc(a.foodRu || a.hostRu)}</p>` : ''}
     <div class="armycard__units">${ribbon}</div>
     ${line}
     <div class="armycard__acts">${acts}</div>`;
@@ -134,6 +135,9 @@ export function rosterBody(q, a, ordersHtml, others) {
   let html = '';
   if (q.vis === 'rumor') html += '<p class="note">Мы знаем о них лишь по молве: ни числа, ни вождя наверняка.</p>';
   const own = q.rel === 'mine';
+  // чем Великое войско отличается от нашего — строки ведущего (23 §6.2); нет их — ничего
+  const notes = (a && a.hostNotesRu) || q.hostNotesRu || [];
+  if (notes.length) html += `<h4 class="sec__title">Чем это войско отличается</h4><ul class="whost">${notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
   html += leadBlock(q.lead, q.can, own, q.id);
   const slots = q.nobleSlots != null ? q.nobleSlots : a && a.nobles ? a.nobles.slots : (q.nobles || []).length;
   if ((q.nobles || []).length || slots) html += `<h4 class="sec__title">Знать</h4>${nobleBlock(q.nobles, slots, q.can, own, q.id)}`;

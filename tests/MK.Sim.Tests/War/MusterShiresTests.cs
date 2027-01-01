@@ -129,10 +129,15 @@ public class MusterShiresTests
         }
     }
 
+    // The army of the banners of the king: the largest of his armies with called levy in it, come or on the road. On the
+    // first days of a first call it is the «Подмога» that follows the court (23 §10.1), later the army they make together.
+    private static ArmyId Banners(Env e)
+        => e.Armies().Where(id => Shires.IsBannerArmy(e.W, id)).OrderByDescending(id => e.W.Armies.Get(id).Men + ArmyUnits.PendingMen(e.W, id, -1)).ThenBy(id => id.Index).FirstOrDefault();
+
     // Sends the men of some shires home: an army that is not the main one is disbanded, or half the levy cards of the only one.
     private static void SendSomeHome(Env e)
     {
-        ArmyId main = Shires.MainArmy(e.W, e.King);
+        ArmyId main = Banners(e);
         foreach (ArmyId id in e.Armies())
         {
             if (id != main && Shires.IsBannerArmy(e.W, id))
@@ -198,11 +203,22 @@ public class MusterShiresTests
     public void Muster_AfterLosses_NeverMoreInFieldThanAlive()
     {
         Env e = World867();
-        Assert.True(e.Raise() >= 2, "the first call gathers at more than one point");
+        // 23 §2.5: one muster point; the cards above the limit of one army stand there too, as a «Подмога».
+        Assert.InRange(e.Raise(), 1, 2);
+        Assert.Single(e.Armies().Select(id => e.W.Armies.Get(id).Location).Distinct());
         e.Sim.AdvanceDays(e.Rules.Catalog.ReadyDaysMax + 1);
 
-        // The main army is cut down to a man; the shires of the other armies stand whole in the field.
+        // The main army is cut down to a man; the shires of the other armies stand whole in the field. With one muster
+        // point there is one army, so a part of its shires is led away first.
         ArmyId main = Shires.MainArmy(e.W, e.King);
+        if (e.Armies().Count(id => Shires.IsBannerArmy(e.W, id)) < 2)
+        {
+            var cards = new List<int>();
+            ArmyUnits.Of(e.W, main, cards);
+            var away = cards.Where(i => e.W.Wars.Units[i].Pool == UnitClass.Levy).Take(3).Select(i => e.W.Wars.Units[i].Id).ToList();
+            ArmyUnits.Split(e.W, e.Rules, main, away, CharacterId.None, ArmyFlags.None);
+        }
+
         Battles.TakeLosses(e.W, e.Rules, main, Fx.One, false);
         Mobilization.SyncRaisedLevy(e.W, e.King);
         Mobilization.Disband(e.W, main);
@@ -300,8 +316,16 @@ public class MusterShiresTests
                 continue;
             }
 
-            Assert.True(Shires.HasBannerArmy(e.W, e.King));
-            Assert.Equal(1, e.Raise());
+            // An army lost in the field to the last man leaves nothing to repeat to: the next call is a first one again.
+            if (Shires.HasBannerArmy(e.W, e.King))
+            {
+                Assert.Equal(1, e.Raise());
+            }
+            else
+            {
+                Assert.True(e.Raise() >= 1);
+            }
+
             repeats++;
             foreach (ArmyUnitRow u in e.W.Wars.Units)
             {
@@ -428,10 +452,12 @@ public class MusterShiresTests
         var call = new RaiseArmyCommand(e.King);
         Assert.Null(call.Validate(e.W, e.Bal));
         call.Apply(e.W, e.Bal);
-        List<ArmyId> banners = e.Armies(a => (a.Flags & ArmyFlags.Relief) == 0).Where(id => Shires.IsBannerArmy(e.W, id)).ToList();
+        // 23 §10.1: the called levy follows the court, which is free at once; the levy of the land is not their main army.
+        ArmyId court = Assert.Single(e.Armies(a => (a.Flags & ArmyFlags.Household) != 0));
+        List<ArmyId> banners = e.Armies().Where(id => Shires.IsBannerArmy(e.W, id)).ToList();
         Assert.NotEmpty(banners);
-        Assert.DoesNotContain(e.Armies(), id => (e.W.Armies.Get(id).Flags & ArmyFlags.Relief) != 0);
-        Assert.Empty(e.Armies(a => (a.Flags & ArmyFlags.Household) != 0));
+        Assert.All(banners, id => Assert.Equal(court, e.W.Armies.Get(id).OrderArmy));
+        Assert.All(banners, id => Assert.True((e.W.Armies.Get(id).Flags & ArmyFlags.Relief) != 0 && id != levy));
         Assert.True(e.W.Armies.Contains(levy));
 
         // Everybody is out now: fewer men than make a card are nobody to raise for the levy of the land either.
@@ -621,11 +647,16 @@ public class MusterShiresTests
         int formed = t.Raise();
         Assert.Equal(2, formed);
         List<ArmyId> armies = t.Armies();
-        ArmyId relief = armies.Single(id => (t.W.Armies.Get(id).Flags & ArmyFlags.Relief) != 0);
-        ArmyId main = armies.Single(id => Shires.IsBannerArmy(t.W, id) && id != relief);
-        Assert.Equal(4, ArmyUnits.Count(t.W, main));
+
+        // 23 §10.1: the court stands free; the called army leaves room for its card and follows it, and so does the rest.
+        ArmyId court = armies.Single(id => (t.W.Armies.Get(id).Flags & ArmyFlags.Household) != 0);
+        ArmyId main = armies.Where(id => Shires.IsBannerArmy(t.W, id)).OrderBy(id => ArmyUnits.LastReady(t.W, id).Days).First();
+        ArmyId relief = armies.Single(id => Shires.IsBannerArmy(t.W, id) && id != main);
+        Assert.Equal(4, ArmyUnits.Count(t.W, main) + ArmyUnits.Count(t.W, court));
+        Assert.True(ArmyUnits.FitsMerged(t.W, t.Rules, court, main));
         Assert.Equal(ArmyOrder.Follow, t.W.Armies.Get(relief).Order);
-        Assert.Equal(main, t.W.Armies.Get(relief).OrderArmy);
+        Assert.Equal(court, t.W.Armies.Get(relief).OrderArmy);
+        Assert.Equal(court, t.W.Armies.Get(main).OrderArmy);
         Assert.Equal(ArmyState.Mustering, t.W.Armies.Get(relief).State);
         Assert.False(ArmyUnits.FitsMerged(t.W, t.Rules, main, relief));
 
@@ -657,8 +688,8 @@ public class MusterShiresTests
     {
         Env e = World867();
         Assert.True(e.Raise() >= 1);
-        Assert.DoesNotContain(e.Armies(), id => (e.W.Armies.Get(id).Flags & ArmyFlags.Relief) != 0);
         e.Sim.AdvanceDays(e.Rules.Catalog.ReadyDaysMax + 1);
+        Assert.DoesNotContain(e.Armies(), id => (e.W.Armies.Get(id).Flags & ArmyFlags.Relief) != 0); // the court and the called levy are one army by now
         SendSomeHome(e);
         ArmyId main = Shires.MainArmy(e.W, e.King);
         List<ArmyId> before = e.Armies();
@@ -822,7 +853,7 @@ public class MusterShiresTests
         named.Apply(n.W, n.Bal);
         Assert.Equal(e.W.Rulers.Get(e.King).RaisedLevy, n.W.Rulers.Get(n.King).RaisedLevy);
         Assert.Equal(e.W.Wars.Units.Count, n.W.Wars.Units.Count);
-        Assert.Equal("unknown muster", new RaiseArmyCommand(n.King, "near").Validate(n.W, n.Bal));
+        Assert.Equal("unknown muster", new RaiseArmyCommand(n.King, "half").Validate(n.W, n.Bal));
     }
 
     [Fact]
@@ -866,7 +897,7 @@ public class MusterShiresTests
             Assert.NotEqual(y.A, y.W.Armies.Get(id).Owner);
         }
 
-        Assert.Equal("unknown muster", new DeclareWarCommand(y.B, CasusBelli.DeJure, y.TB1, "near").Validate(y.W, B));
+        Assert.Equal("unknown muster", new DeclareWarCommand(y.B, CasusBelli.DeJure, y.TB1, "half").Validate(y.W, B));
     }
 
     [Fact]
@@ -878,7 +909,7 @@ public class MusterShiresTests
         {
             Env e = World867(balance: bal);
             e.Raise();
-            ArmyId main = Shires.MainArmy(e.W, e.King);
+            ArmyId main = Banners(e);
             ref ArmyRow a = ref e.W.Armies.Get(main);
             Assert.Equal(ArmyState.Mustering, a.State);
             ArmyAi.Order(ref a, ArmyOrder.Move, e.County("cty.reading"), ArmyId.None);
@@ -926,6 +957,46 @@ public class MusterShiresTests
         Assert.True(court > 0);
         Assert.Equal("Идёт война. В поле " + court + ", дома " + status.Home + ". Созовите знамёна", advice.TextRu);
         Assert.DoesNotContain("{", advice.TextRu);
+    }
+
+    [Fact]
+    public void Advice_Threat_DoesNotSayWar()
+    {
+        // 23 §2.1: the Great Army stands near and there is no war. The sign of the strip is there, but «Идёт война» is
+        // not said: the advice is the calm one, with its own words, below the first actions.
+        AdviceCatalog catalog = AdviceCatalog.Load(TestPaths.BalanceDir);
+        Env e = World867(atWar: false);
+        e.Sim.Tick();
+        HostRow host = e.W.Wars.Ext.Attack.Host;
+        Assert.True(host.Formed);
+        e.W.Armies.Get(host.Army).Location = e.County("cty.london");
+        Assert.False(e.W.Wars.IsAtWar(e.King));
+        MusterStatus status = Mobilization.Status(e.W, e.Bal, e.Rules, e.King);
+        Assert.Equal(MusterCause.Threat, status.CauseKind);
+        Assert.True(status.Show);
+
+        var state = new ViewState { Paused = false };
+        foreach (AdviceEntry entry in catalog.Entries)
+        {
+            if (entry.Rule != "threat_levy_home" && entry.Rule != "war_levy_home")
+            {
+                state.DismissUntil(entry.Id, e.W.Date.AddDays(400));
+            }
+        }
+
+        List<AdviceView> shown = Advice.For(e.W, e.Bal, e.King, state, catalog);
+        Assert.DoesNotContain(shown, a => a.Id == "A-07");
+        Assert.All(shown, a => Assert.DoesNotContain("Идёт война", a.TextRu));
+        AdviceView threat = shown.Single(a => a.Id == "A-17");
+        int court = e.Armies(a => (a.Flags & ArmyFlags.Household) != 0).Sum(id => e.W.Armies.Get(id).Men);
+        Assert.Equal("Великое войско рядом. В поле " + court + ", дома " + status.Home + ". Можно созвать знамёна", threat.TextRu);
+        Assert.Equal(AdviceClass.Orange, catalog.Entries.Single(x => x.Id == "A-17").Class);
+
+        // War: the red advice says «Идёт война», and the calm one is silent.
+        Env war = World867();
+        List<AdviceView> atWar = Advice.For(war.W, war.Bal, war.King, new ViewState { Paused = false }, catalog);
+        Assert.Contains(atWar, a => a.Id == "A-07" && a.TextRu.StartsWith("Идёт война.", System.StringComparison.Ordinal));
+        Assert.DoesNotContain(atWar, a => a.Id == "A-17");
     }
 
     [Fact]

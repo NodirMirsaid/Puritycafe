@@ -7,9 +7,11 @@ using MK.Sim.State;
 namespace MK.Sim.War
 {
     /// <summary>
-    /// «Поднять фирд края» (16 §2.3, command 37): the levy of a county and of its neighbours in the same realm, raised
-    /// without a war against raiders. Musters in <c>clamp(7 + the longest link, 7, 15)</c> days, serves
-    /// <see cref="AttackRules.LevyTermDays"/> days, goes home when no raid threatens the realm.
+    /// «Поднять фирд края» (16 §2.3, 23 §2.8, command 37): the levy of a county and of its neighbours in the same realm,
+    /// raised without a war against raiders. The card of the county itself stands in <c>local_levy.home_days</c> days and the
+    /// army is free that day; the cards of the neighbours come in <c>clamp(7 + the link, days_min, days_max)</c> days and
+    /// follow as a «Подмога» with a row of its own. The levy serves <see cref="AttackRules.LevyTermDays"/> days and goes
+    /// home when no raid threatens the realm.
     /// </summary>
     public sealed partial class WarExt
     {
@@ -22,7 +24,18 @@ namespace MK.Sim.War
 
         private readonly List<int> _levyLeft = new List<int>();
 
-        /// <summary>Men and muster days of a local levy at <paramref name="county"/> for <paramref name="ruler"/> (the forecast too).</summary>
+        // Days for the card of each shire of _levyCounties to stand (23 §2.8): the county itself — local_levy.home_days.
+        private readonly List<int> _levyDays = new List<int>();
+
+        private readonly List<int> _levyUnits = new List<int>();
+
+        private readonly List<int> _levyUnitIds = new List<int>();
+
+        /// <summary>
+        /// Men of a local levy at <paramref name="county"/> for <paramref name="ruler"/> (the forecast too) and the days
+        /// until its army is free — until the first of its cards stands: the card of the county itself in
+        /// <c>local_levy.home_days</c> days when its shire has men at home, else the first card of a neighbour.
+        /// </summary>
         public int LocalLevyMen(World world, CharacterId ruler, CountyId county, out int musterDays)
         {
             if (world is null)
@@ -32,12 +45,14 @@ namespace MK.Sim.War
 
             musterDays = Atk.LocalLevyDaysMin;
             _levyCounties.Clear();
+            _levyDays.Clear();
             if (!world.Counties.Contains(county))
             {
                 return 0;
             }
 
             _levyCounties.Add(county);
+            _levyDays.Add(Math.Min(Atk.LocalLevyHomeDays, Atk.LocalLevyDaysMax));
             Fx longest = Fx.Zero;
             if (world.Adjacency != null)
             {
@@ -53,8 +68,10 @@ namespace MK.Sim.War
                     CharacterId h = WarQueries.CountyHolder(world, n);
                     if (!h.IsNone && WarQueries.TopLiege(world, h) == ruler && !_levyCounties.Contains(n))
                     {
+                        Fx link = Pathfinder.LinkDays(_rules.Travel, links[i]);
                         _levyCounties.Add(n);
-                        longest = Fx.Max(longest, Pathfinder.LinkDays(_rules.Travel, links[i]));
+                        _levyDays.Add(Math.Max(Atk.LocalLevyDaysMin, Math.Min(Atk.LocalLevyDaysMax, 7 + link.CeilToInt())));
+                        longest = Fx.Max(longest, link);
                     }
                 }
             }
@@ -69,6 +86,7 @@ namespace MK.Sim.War
                     men += WarMath.CountyLevy(world, Bal, _rules, _levyCounties[i]);
                 }
 
+                // Without cards the levy is one body: it stands when the farthest neighbour has come.
                 int available = Mobilization.AvailableLevy(world, Bal, _rules, ruler);
                 return Math.Max(0, Math.Min(men.FloorToInt(), available));
             }
@@ -77,14 +95,90 @@ namespace MK.Sim.War
             // local levy draw on the same men. Counties of one vassal share the men of his shire.
             ShireHomes(world, ruler);
             int total = 0;
+            int first = int.MaxValue;
             for (int i = 0; i < _levyCounties.Count; i++)
             {
                 int men = TakeHome(world, ruler, _levyCounties[i], WarMath.CountyLevy(world, Bal, _rules, _levyCounties[i]).FloorToInt());
                 _levyMen.Add(men);
                 total += men;
+                if (men > 0 && _levyDays[i] < first)
+                {
+                    first = _levyDays[i];
+                }
             }
 
+            // 23 §2.8: the army is free the day its first card stands.
+            musterDays = first == int.MaxValue ? _levyDays[0] : first;
             return total;
+        }
+
+        /// <summary>
+        /// «Поднять фирд края» in numbers for the window of a raid (23 §2.8): the men of a levy raised today at the county
+        /// <paramref name="raid"/> heads for, the day its first card stands, and how many of its men stand before the first
+        /// harm — the day the band comes to the county. <see cref="LocalLevyQuote.Best"/> is the rule of the main button:
+        /// at least <c>local_levy.offer_min_ratio</c> × the men of the band stand before the harm. Null when
+        /// <paramref name="raid"/> is not a band against the realm of <paramref name="ruler"/>.
+        /// </summary>
+        public LocalLevyQuote? LevyQuote(World world, CharacterId ruler, ArmyId raid)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            int i = world.Wars.Ext.RaidIndex(raid);
+            if (i < 0 || !world.Armies.Contains(raid))
+            {
+                return null;
+            }
+
+            RaidRow r = world.Wars.Ext.Raids[i];
+            if (AttackQueries.Victim(world, r) != ruler || !world.Counties.Contains(r.Target))
+            {
+                return null;
+            }
+
+            ArmyRow band = world.Armies.Get(raid);
+            int harm; // days until the band is at the county: 0 — it is there, −1 — it will not come
+            if (r.Phase == RaidPhase.Out)
+            {
+                harm = 0;
+                if (band.Location != r.Target)
+                {
+                    harm = -1;
+                    if (world.Adjacency != null)
+                    {
+                        _pf.Run(world.Adjacency, _rules.Travel, band.Location);
+                        if (_pf.Reachable(r.Target))
+                        {
+                            harm = Math.Max(0, (_pf.Distance(r.Target) - band.StepProgress).CeilToInt());
+                        }
+                    }
+                }
+            }
+            else
+            {
+                harm = r.Phase == RaidPhase.Pillaging || r.Phase == RaidPhase.Packing ? 0 : -1;
+            }
+
+            int men = LocalLevyMen(world, ruler, r.Target, out int firstDays);
+            int before = 0;
+            for (int k = 0; k < _levyMen.Count && k < _levyDays.Count; k++)
+            {
+                // Cards are counted into the army by the daily step of the day they stand, before the armies march.
+                if (harm > 0 && _levyDays[k] <= harm)
+                {
+                    before += _levyMen[k];
+                }
+            }
+
+            if (!_rules.Catalog.Enabled)
+            {
+                before = harm > 0 && firstDays <= harm ? men : 0;
+            }
+
+            bool best = before > 0 && Fx.FromInt(before) >= Atk.LocalLevyOfferRatio * band.Men && CheckLocalLevy(world, ruler, r.Target) == null;
+            return new LocalLevyQuote(r.Target, men, firstDays, harm, before, band.Men, best);
         }
 
         // The sources of the ruler and what each has at home, to be drawn on by TakeHome.
@@ -260,6 +354,8 @@ namespace MK.Sim.War
                 men = LocalLevyMen(world, author, county, out days);
             }
 
+            // 23 §2.8: against a band the army is free the day its first card stands (days); the cards of the neighbours
+            // come each on its own day and are split off as a «Подмога» by the daily step.
             var row = new ArmyRow
             {
                 Owner = author,
@@ -286,7 +382,7 @@ namespace MK.Sim.War
                 // «Весь край» card, and no shire sends more men than it has (23 §2.4 п. 1).
                 for (int i = 0; i < _levyCounties.Count && i < _levyMen.Count; i++)
                 {
-                    ArmyUnits.Add(world, _rules, id, set.Role[UnitCatalog.LandFyrd], UnitClass.Levy, _levyMen[i], _levyCounties[i], CharacterId.None, ready, UnitFlags.None);
+                    ArmyUnits.Add(world, _rules, id, set.Role[UnitCatalog.LandFyrd], UnitClass.Levy, _levyMen[i], _levyCounties[i], CharacterId.None, world.Date.AddDays(_levyDays[i]), UnitFlags.None);
                 }
             }
 
@@ -320,11 +416,17 @@ namespace MK.Sim.War
                 }
             }
 
+            // 23 §2.8: the computer raises the levy by the player's own command 37 (its commands are not written to the
+            // journal): what the command refuses to the player it refuses to the computer.
             int raiders = world.Armies.Get(r.Army).Men;
             int men = LocalLevyMen(world, victim, r.Target, out _);
-            if (Fx.FromInt(men) >= Atk.LocalLevyAiRatio * raiders && CheckLocalLevy(world, victim, r.Target) == null)
+            if (Fx.FromInt(men) >= Atk.LocalLevyAiRatio * raiders)
             {
-                RaiseLocalLevy(world, victim, r.Target);
+                var call = new MK.Sim.Commands.RaiseLocalLevyCommand(victim, r.Target);
+                if (call.Validate(world, Bal) == null)
+                {
+                    call.Apply(world, Bal);
+                }
             }
         }
 
@@ -333,6 +435,7 @@ namespace MK.Sim.War
         private void LocalLevyDaily(World world)
         {
             List<LocalLevyRow> rows = world.Wars.Ext.Attack.LocalLevies;
+            AdoptLevyReliefs(world, rows);
             for (int i = rows.Count - 1; i >= 0; i--)
             {
                 LocalLevyRow l = rows[i];
@@ -342,12 +445,22 @@ namespace MK.Sim.War
                     continue;
                 }
 
+                // 23 §2.8: the day the first card stands the army is free; the cards still on the road are split off as a
+                // «Подмога» — a levy of the land too, with a row of its own and the same day to go home.
                 ref ArmyRow a = ref world.Armies.Get(l.Army);
-                if (a.State == ArmyState.Mustering || !a.NextCounty.IsNone || world.Date < a.BusyUntil)
+                if ((a.Flags & (ArmyFlags.Guard | ArmyFlags.Relief)) == 0 && _rules.Catalog.Enabled && a.State != ArmyState.Fighting
+                    && a.State != ArmyState.Retreating && a.Men > 0 && ArmyUnits.PendingMen(world, l.Army, -1) > 0)
+                {
+                    SplitLevyRelief(world, l);
+                    a = ref world.Armies.Get(l.Army);
+                }
+
+                if (!a.NextCounty.IsNone || world.Date < a.BusyUntil || a.State == ArmyState.Fighting || world.Wars.Ext.Attack.BattleOf(l.Army) != 0)
                 {
                     continue;
                 }
 
+                // A levy still gathering goes home too when the threat is gone or the term is out (the «Подмога» with it).
                 bool threat = RaidThreatens(world, l.Owner) || (a.Flags & ArmyFlags.Guard) != 0;
                 if (world.Date >= l.Until || !threat)
                 {
@@ -357,7 +470,7 @@ namespace MK.Sim.War
                     continue;
                 }
 
-                if (IsPlayer(world, l.Owner) || a.Order != ArmyOrder.None)
+                if (a.State == ArmyState.Mustering || IsPlayer(world, l.Owner) || a.Order != ArmyOrder.None)
                 {
                     continue;
                 }
@@ -369,6 +482,62 @@ namespace MK.Sim.War
                     a.State = ArmyState.Marching;
                 }
             }
+        }
+
+        // A «Подмога» that follows a levy of the land is a levy of the land too (23 §2.8): one split off by the 30 % rule of
+        // the march gets a row of its own here, with the day to go home of the levy it follows.
+        private static void AdoptLevyReliefs(World world, List<LocalLevyRow> rows)
+        {
+            AttackState s = world.Wars.Ext.Attack;
+            foreach (ArmyId id in world.Armies)
+            {
+                ArmyRow a = world.Armies.Get(id);
+                if ((a.Flags & ArmyFlags.Relief) == 0 || a.Order != ArmyOrder.Follow || a.OrderArmy.IsNone || s.IsLocalLevy(id))
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    if (rows[i].Army == a.OrderArmy && rows[i].Owner == a.Owner)
+                    {
+                        rows.Add(new LocalLevyRow(id, a.Owner, rows[i].County, rows[i].Until));
+                        break;
+                    }
+                }
+            }
+        }
+
+        // The cards of a levy of the land still on the road leave it as a «Подмога» that follows it (23 §2.8, §2.4 п. 4);
+        // the levy itself is free from this day.
+        private void SplitLevyRelief(World world, in LocalLevyRow l)
+        {
+            _levyUnits.Clear();
+            _levyUnitIds.Clear();
+            ArmyUnits.Of(world, l.Army, _levyUnits);
+            for (int i = 0; i < _levyUnits.Count; i++)
+            {
+                ArmyUnitRow r = world.Wars.Units[_levyUnits[i]];
+                if (!r.Arrived)
+                {
+                    _levyUnitIds.Add(r.Id);
+                }
+            }
+
+            if (_levyUnitIds.Count == 0)
+            {
+                return;
+            }
+
+            ArmyId relief = ArmyUnits.Split(world, _rules, l.Army, _levyUnitIds, CharacterId.None, ArmyFlags.Relief);
+            ref ArmyRow r2 = ref world.Armies.Get(relief);
+            r2.State = ArmyState.Mustering;
+            ArmyAi.Order(ref r2, ArmyOrder.Follow, CountyId.None, l.Army);
+            ref ArmyRow a = ref world.Armies.Get(l.Army);
+            a.State = ArmyState.Idle;
+            a.ReadyOn = world.Date;
+            a.ReplanDue = true;
+            world.Wars.Ext.Attack.LocalLevies.Add(new LocalLevyRow(relief, l.Owner, l.County, l.Until));
         }
 
         // The nearest raid army against the ruler's realm that the levy can beat (by men, ×ratio).

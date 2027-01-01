@@ -748,6 +748,7 @@ namespace MK.Sim.War
                 BusyUntil = a.BusyUntil,
                 WaypointIndex = 4,
                 Flags = flags,
+                MusteredOn = a.MusteredOn, // 23 §2.5: the part split off at the muster point eats the same own food
             };
             ArmyId id = world.Armies.Create(row);
             List<ArmyUnitRow> u = world.Wars.Units;

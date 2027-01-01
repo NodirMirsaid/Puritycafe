@@ -34,6 +34,9 @@ namespace MK.Play
             /// <summary>The defender of a war not declared yet.</summary>
             public CharacterId Target;
 
+            /// <summary>The muster point the page asks about; none — the point of the rule.</summary>
+            public CountyId Point;
+
             /// <summary>The war of an ally not joined yet: no enemy line.</summary>
             public bool Join;
 
@@ -64,7 +67,7 @@ namespace MK.Play
         // The day the offer appeared: the sign blinks on it and then stands still. Lived day by day, so a replayed save has it too.
         private void UpdateMusterSign()
         {
-            bool show = Rules != null && World.Wars.IsAtWar(Player) && Muster.Show;
+            bool show = Rules != null && Muster.Show;
             if (show && !_musterShown)
             {
                 _musterShownOn = World.Date.Days;
@@ -72,6 +75,9 @@ namespace MK.Play
 
             _musterShown = show;
         }
+
+        // «Повод» in words (23 §2.1); null — there is none.
+        private static string? CauseRu(MusterCause cause) => cause == MusterCause.War ? "Идёт война" : cause == MusterCause.Threat ? "Великое войско рядом" : null;
 
         private void WriteMusterSign(JsonOut o)
         {
@@ -82,7 +88,7 @@ namespace MK.Play
             }
 
             MusterStatus s = Muster;
-            o.Key("muster").Obj().Prop("show", s.Show).Prop("causeRu", s.Cause ? "Идёт война" : null).Prop("homeMen", s.Home)
+            o.Key("muster").Obj().Prop("show", s.Show).Prop("causeRu", CauseRu(s.CauseKind)).Prop("homeMen", s.Home)
                 .Prop("pulse", s.Show && _musterShownOn == World.Date.Days).End();
         }
 
@@ -239,7 +245,8 @@ namespace MK.Play
 
         /// <summary>
         /// <c>muster_offer</c>: <c>{}</c> — for the sign and the window «Созыв»; <c>{war}</c> — for the window of this war;
-        /// <c>{cb, target}</c>, as in <c>declare_war</c>, — for the question «Объявить войну?».
+        /// <c>{cb, target}</c>, as in <c>declare_war</c>, — for the question «Объявить войну?». With <c>point</c> («cty.…») the days,
+        /// the men and «Ближние» are of that muster point, and the answer names it back.
         /// </summary>
         private void QMusterOffer(JsonOut o, JsonValue args)
         {
@@ -249,7 +256,7 @@ namespace MK.Play
                 return;
             }
 
-            var ask = new MusterAsk { Stake = true };
+            var ask = new MusterAsk { Stake = true, Point = County(args.Str("point")) };
             if (args.Str("cb") != null)
             {
                 if (!Enum.TryParse(args.Str("cb"), out CasusBelli cb))
@@ -284,15 +291,17 @@ namespace MK.Play
 
             // The war is a word away: the same rule as of the sign, less the war itself.
             int least = Math.Max(1, cat.MinCardMen);
-            bool can = ask.NotYet ? s.Home >= least : s.CanMuster;
+            CountyId point = ask.Point.IsNone ? Mobilization.MusterPoint(w, Rules, Player) : ask.Point;
+            string? refusal = ask.Point.IsNone ? s.Refusal : Mobilization.CheckRaise(w, Balance, Rules, Player, Mobilization.WhoAll, ask.Point);
+            bool can = ask.NotYet ? s.Home >= least : refusal == null;
             bool show = ask.NotYet ? can && s.Home >= (cat.OfferMinHomeShare * s.Full).CeilToInt() : s.Show;
-            string? whyNot = can ? null : Ru.Reason(ask.NotYet ? "no men to raise" : s.Refusal);
+            string? whyNot = can ? null : RefusalRu(ask.NotYet ? "no men to raise" : refusal, point);
 
             MusterEnemy foe = ask.Join || ask.NoEnemy ? default : EnemyOf(ask);
             WarId war = !ask.War.IsNone ? ask.War : foe.War;
             string? cause = ask.Join ? "Идёт война союзника"
                 : ask.Inherited && foe.Name != null ? "Вам досталась война с " + WithWhom(war)
-                : s.Cause || ask.NotYet ? "Идёт война" : null;
+                : ask.NotYet ? "Идёт война" : CauseRu(s.CauseKind);
 
             o.Obj().Prop("show", show).Prop("can", can).Prop("whyNotRu", whyNot).Prop("causeRu", cause)
                 .Prop("stakeRu", ask.Stake && !ask.NotYet ? StakeRu(war) : null);
@@ -301,50 +310,279 @@ namespace MK.Play
             o.Key("field").Obj().Prop("men", field).End();
 
             var plan = new List<MusterPlanRow>();
-            Mobilization.Plan(w, Balance, Rules, Player, plan);
-            int men = 0, first = int.MaxValue, last = 0;
-            foreach (MusterPlanRow r in plan)
-            {
-                men += r.Men;
-                first = Math.Min(first, r.Days);
-                last = Math.Max(last, r.Days);
-            }
+            Mobilization.PlanCall(w, Balance, Rules, Player, Mobilization.WhoAll, ask.Point, plan);
 
             o.Key("home").Obj().Prop("men", s.Home).Prop("shires", plan.Count).Prop("absentRu", RebelsAbsent() ? "не придут: люди мятежника" : null).End();
 
             RulerRow ru = w.Rulers.Contains(Player) ? w.Rulers.Get(Player) : default;
             Fx income = MonthlyNet(Books(out _), ru.LastBalance);
-            Fx cost = EconomyMath.LevyUpkeep(Balance.Economy, men, Balance.Economy.PriceIndexAt(w.Date.Year));
-
-            // How long the purse lasts once the called men are paid: the purse by what it loses each month — the pay less the
-            // income of today. An income that covers the pay is said in words: the purse does not melt, and a count of months
-            // would read as a term. With no offer worth making there is no such talk: a handful of men is paid for centuries.
-            Fx drain = cost - income;
-            bool covered = show && cost > Fx.Zero && drain <= Fx.Zero;
 
             // The retinue at home answers the call too (the court on the map is in the field already).
-            int coming = men + Mobilization.FreeMenAtArms(w, Rules, Player);
-            o.Key("options").Arr().Obj().Prop("who", "all").Prop("nameRu", s.Repeat ? "Созвать подмогу" : "Созвать всех").Prop("men", coming);
-            NumOrNull(o, "firstDays", plan.Count > 0 ? first : (int?)null);
-            NumOrNull(o, "lastDays", plan.Count > 0 ? last : (int?)null);
-            o.Prop("goldPerMonth", cost, 1);
-            NumOrNull(o, "monthsAffordable", show && cost > Fx.Zero && !covered ? (Fx.Max(Fx.Zero, ru.Gold) / drain).FloorToInt() : (int?)null);
-            o.Prop("purseRu", covered ? "Доход покрывает плату" : null);
-            o.Key("warnRu").Null();
-            if (full)
+            int retinue = Mobilization.FreeMenAtArms(w, Rules, Player);
+            int coming = retinue + MenOf(plan);
+            o.Key("options").Arr();
+            WriteMusterOption(o, "all", s.Repeat ? "Созвать подмогу" : "Созвать всех", plan, retinue, show, full, income, ru.Gold, point);
+
+            // «Ближних» is a choice only while it is another call than «всех»: nobody near, or everybody is near — no button.
+            // The words «Вступить и созвать всех» and «Объявить и созвать всех» name one call, and there is no second one there.
+            if (!ask.NotYet && can && Mobilization.CheckRaise(w, Balance, Rules, Player, Mobilization.WhoNear, ask.Point) == null)
             {
-                // The crowd at the muster and «Отобьёмся» are of the next packages (23 §9).
-                o.Key("supplyRu").Null().Key("chance").Null().Key("chanceTextRu").Null();
+                var near = new List<MusterPlanRow>();
+                Mobilization.PlanCall(w, Balance, Rules, Player, Mobilization.WhoNear, ask.Point, near);
+                if (MenOf(near) < MenOf(plan))
+                {
+                    WriteMusterOption(o, "near", "Ближних", near, retinue, show, full, income, ru.Gold, point);
+                }
             }
 
-            o.End().End();
+            o.End();
             if (full)
             {
                 o.Key("noMusterRu").Null().Prop("incomeMonth", income, 1).Prop("treasury", ru.Gold, 0).Prop("serveRu", ServeRu()).Key("harvestRu").Null();
                 o.Prop("textRu", (cause == null ? "Мир" : cause) + ". В поле " + Thousands(field) + ", дома " + Thousands(s.Home) + ".");
+                if (!ask.NotYet)
+                {
+                    WriteMusterPoints(o, ask, foe, point, coming, retinue);
+                }
             }
 
             o.End();
+        }
+
+        private static int MenOf(List<MusterPlanRow> plan)
+        {
+            int n = 0;
+            foreach (MusterPlanRow r in plan)
+            {
+                n += r.Men;
+            }
+
+            return n;
+        }
+
+        private void WriteMusterOption(JsonOut o, string who, string name, List<MusterPlanRow> plan, int retinue, bool show, bool full, Fx income, Fx gold, CountyId point)
+        {
+            int men = MenOf(plan), first = int.MaxValue, last = 0;
+            foreach (MusterPlanRow r in plan)
+            {
+                first = Math.Min(first, r.Days);
+                last = Math.Max(last, r.Days);
+            }
+
+            // How long the purse lasts once the called men are paid: the purse by what it loses each month — the pay less the
+            // income of today. An income that covers the pay is said in words: the purse does not melt, and a count of months
+            // would read as a term. With no offer worth making there is no such talk: a handful of men is paid for centuries.
+            Fx cost = EconomyMath.LevyUpkeep(Balance.Economy, men, Balance.Economy.PriceIndexAt(World.Date.Year));
+            Fx drain = cost - income;
+            bool covered = show && cost > Fx.Zero && drain <= Fx.Zero;
+            o.Obj().Prop("who", who).Prop("nameRu", name).Prop("men", men + retinue);
+            NumOrNull(o, "firstDays", plan.Count > 0 ? first : (int?)null);
+            NumOrNull(o, "lastDays", plan.Count > 0 ? last : (int?)null);
+            o.Prop("goldPerMonth", cost, 1);
+            NumOrNull(o, "monthsAffordable", show && cost > Fx.Zero && !covered ? (Fx.Max(Fx.Zero, gold) / drain).FloorToInt() : (int?)null);
+            o.Prop("purseRu", covered ? "Доход покрывает плату" : null).Key("warnRu").Null();
+            if (full)
+            {
+                // «Отобьёмся» is of the next package (23 §9).
+                o.Prop("supplyRu", CallSupplyRu(point, men + retinue)).Key("chance").Null().Key("chanceTextRu").Null();
+            }
+
+            o.End();
+        }
+
+        // ------------------------------------------------------------------ the muster point (23 §2.3, §2.5)
+
+        // The refusal of the engine in words; the place of «enemy at the muster point» is named.
+        private string RefusalRu(string? why, CountyId point)
+            => why == "enemy at the muster point" && World.Counties.Contains(point)
+                ? "В графстве " + ShortName(CountyName(point)) + " стоит враг — там не собраться" : Ru.Reason(why);
+
+        private void WriteMusterPoints(JsonOut o, in MusterAsk ask, in MusterEnemy foe, CountyId point, int coming, int retinue)
+        {
+            o.Prop("point", point.IsNone ? null : CountyKey(point)).Key("points").Arr();
+            CountyId rule = Mobilization.MusterPoint(World, Rules!, Player);
+            var plan = new List<MusterPlanRow>();
+            foreach (CountyId c in MusterPoints(rule, ask.Point, foe))
+            {
+                string? why = Mobilization.CheckPoint(World, Player, c);
+                int? days = EnemyDays(foe, c);
+                int? by = null;
+                if (days.HasValue)
+                {
+                    by = 0;
+                    if (why == null)
+                    {
+                        Mobilization.PlanCall(World, Balance, Rules!, Player, Mobilization.WhoAll, c, plan);
+                        by = retinue + MenOf(plan.FindAll(r => r.Days <= days.Value));
+                    }
+                }
+
+                string? note = why != null || !days.HasValue ? null
+                    : days.Value == 0 ? "враг уже здесь"
+                    : "враг дойдёт за " + Ru.Days(days.Value) + "; к тому дню " + (by >= coming ? "соберутся все" : "соберётся " + Thousands(by!.Value) + " из " + Thousands(coming));
+                o.Obj().Prop("county", CountyKey(c)).Prop("nameRu", ShortName(CountyName(c))).Prop("noteRu", note);
+                NumOrNull(o, "enemyDays", days);
+                NumOrNull(o, "menByThen", by);
+                o.Prop("supplyRu", why == null ? CallSupplyRu(c, coming) : null).Prop("isDefault", c == rule).Prop("ok", why == null).Prop("whyNotRu", why == null ? null : RefusalRu(why, c)).End();
+            }
+
+            o.End();
+        }
+
+        // The point of the rule, the capital when it is not the one, two counties of the domain with the biggest levy and the
+        // free one nearest to the enemy: the point of the rule and up to three more, and the one the page asks about.
+        private List<CountyId> MusterPoints(CountyId rule, CountyId asked, in MusterEnemy foe)
+        {
+            const int Most = 4;
+            var list = new List<CountyId>();
+            var own = new List<CountyId>();
+            Mobilization.DomainCounties(World, Player, own);
+            own.RemoveAll(c => World.Counties.Get(c).Tenure != CountyTenure.Direct);
+            if (rule.IsNone || own.Count == 0)
+            {
+                return list;
+            }
+
+            list.Add(rule);
+            CountyId capital = WarQueries.Capital(World, Player);
+            if (own.Contains(capital) && capital != rule)
+            {
+                list.Add(capital);
+            }
+
+            CountyId near = CountyId.None;
+            int best = int.MaxValue;
+            foreach (CountyId c in own)
+            {
+                int? d = Mobilization.CheckPoint(World, Player, c) == null ? EnemyDays(foe, c) : null;
+                if (d < best)
+                {
+                    best = d!.Value;
+                    near = c;
+                }
+            }
+
+            own.Sort((a, b) =>
+            {
+                int k = WarMath.CountyLevy(World, Balance, Rules!, b).CompareTo(WarMath.CountyLevy(World, Balance, Rules!, a));
+                return k != 0 ? k : a.Index.CompareTo(b.Index);
+            });
+            int big = 0;
+            foreach (CountyId c in own)
+            {
+                if (big < 2 && list.Count < Most && !list.Contains(c))
+                {
+                    list.Add(c);
+                    big++;
+                }
+            }
+
+            if (!near.IsNone && list.Count < Most && !list.Contains(near))
+            {
+                list.Add(near);
+            }
+
+            if (own.Contains(asked) && !list.Contains(asked))
+            {
+                list.Add(asked);
+            }
+
+            return list;
+        }
+
+        // Days until the first of the enemy armies the player knows of could stand at the county: its road, and the camp the
+        // host does not leave before its day. Null — no enemy army is known, or there is no road.
+        private int? EnemyDays(in MusterEnemy foe, CountyId to)
+        {
+            int? best = null;
+            if (foe.Armies == null)
+            {
+                return null;
+            }
+
+            foreach (ArmyId id in foe.Armies)
+            {
+                int d = RoadDays(id, to);
+                if (d < 0)
+                {
+                    continue;
+                }
+
+                d = d == 0 ? 0 : d + HostWait(id);
+                best = best.HasValue ? Math.Min(best.Value, d) : d;
+            }
+
+            return best;
+        }
+
+        // Days of the road of an army to a county, the started step counted; 0 — it stands there; −1 — there is no road.
+        private int RoadDays(ArmyId id, CountyId to)
+        {
+            ArmyRow a = World.Armies.Get(id);
+            if (a.NextCounty.IsNone && a.Location == to)
+            {
+                return 0;
+            }
+
+            PathTo(a.NextCounty.IsNone ? a.Location : a.NextCounty, to, out Fx days);
+            Fx left = a.NextCounty.IsNone ? Fx.Zero : Fx.Max(Fx.Zero, a.StepDays - a.StepProgress);
+            return days == Fx.MaxValue ? -1 : Math.Max(1, (days + left).CeilToInt());
+        }
+
+        // Days the Great Army still stands in its camp after it declared its war (23 §6.3); 0 — it may march.
+        private int HostWait(ArmyId id)
+        {
+            HostRow h = World.Wars.Ext.Attack.Host;
+            return h.Formed && h.Army == id ? Math.Max(0, h.MarchOn.Days - World.Date.Days) : 0;
+        }
+
+        // ------------------------------------------------------------------ «Свой припас»
+
+        private string? CallSupplyRu(CountyId point, int coming)
+        {
+            int days = Rules!.Catalog.OwnFoodDays;
+            string? after = point.IsNone || days <= 0 ? null : AfterOwnFoodRu(point, coming + TotalMenIn(point, Player), days);
+            return after == null ? null : "Свой припас — " + Ru.Days(days) + ". " + after;
+        }
+
+        /// <summary>«Свой припас — ещё 5 дней…» of an army called by the banners; null — it eats by the ordinary rules.</summary>
+        private string? FoodRu(ArmyId id)
+        {
+            int days = Rules == null ? 0 : Mobilization.OwnFoodDaysLeft(World, Rules, id);
+            if (days <= 0)
+            {
+                return null;
+            }
+
+            CountyId at = World.Armies.Get(id).Location;
+            string? after = AfterOwnFoodRu(at, TotalMenIn(at, Player), days);
+            return "Свой припас — ещё " + Ru.Days(days) + (after == null ? string.Empty : ". " + after);
+        }
+
+        // What the county feeds on the day the own food is over, when that is less than the men who stand there.
+        private string? AfterOwnFoodRu(CountyId at, int men, int days)
+        {
+            CountyRow c = World.Counties.Get(at);
+            int month = World.Date.AddDays(days).Month;
+            int limit = WarMath.SupplyLimit(Balance, Rules!, c, month).FloorToInt();
+            bool winter = Rules!.IsWinterMonth(month) && (Rules.WinterRegionMask & (1 << (int)c.Region)) != 0;
+            return men <= limit ? null : "Потом " + ShortName(CountyName(at)) + (winter ? " зимой" : string.Empty) + " прокормит " + Thousands(limit);
+        }
+
+        /// <summary>The men of a ruler the county has to feed: an army that eats its own food is not among them (23 §2.5).</summary>
+        internal int EatersIn(CountyId county, CharacterId owner)
+        {
+            int n = 0;
+            foreach (ArmyId id in World.Armies)
+            {
+                ArmyRow a = World.Armies.Get(id);
+                if (a.Owner == owner && a.Location == county && (Rules == null || Mobilization.OwnFoodDaysLeft(World, Rules, id) <= 0))
+                {
+                    n += a.Men;
+                }
+            }
+
+            return n;
         }
 
         // «У нас в поле»: every army of the player, the «Двор» too, the men who have come and those on the road (23 §8.1: at the
@@ -455,6 +693,12 @@ namespace MK.Play
 
             public bool Known;
 
+            /// <summary>The armies the player knows the place of; null — none.</summary>
+            public List<ArmyId>? Armies;
+
+            /// <summary>«Выступят не раньше 21 ноября»: the Great Army stands in its camp; null — nothing holds it.</summary>
+            public string? MarchOn;
+
             /// <summary>The known men are not all he has: his levy is still at home. Null — nothing to add.</summary>
             public string? Rest;
         }
@@ -471,7 +715,7 @@ namespace MK.Play
             NumOrNull(o, "men", e.Men);
             o.Prop("menTextRu", e.MenText).Prop("whereRu", e.Where);
             NumOrNull(o, "daysToUs", e.Days);
-            o.Key("marchOnRu").Null().Prop("known", e.Known).Prop("restRu", e.Rest).End();
+            o.Prop("marchOnRu", e.MarchOn).Prop("known", e.Known).Prop("restRu", e.Rest).End();
         }
 
         // The armies of the other side the player knows of, all together; the place and the road are of the biggest of them.
@@ -487,23 +731,29 @@ namespace MK.Play
             bool apart = false;
             CountyId first = CountyId.None;
             CharacterId top = ask.Target.IsNone ? CharacterId.None : WarQueries.TopLiege(w, ask.Target);
+
+            // Повод «Великое войско рядом»: no war yet, the enemy is the Great Army itself, its forage parties too.
+            CharacterId host = ask.NotYet || Mobilization.Cause(w, Rules!, Player) != MusterCause.Threat ? CharacterId.None : w.Wars.Ext.Attack.Host.Leader;
             ComputeFog();
             foreach (ArmyId id in w.Armies)
             {
                 ArmyRow a = w.Armies.Get(id);
-                if (RaidIndex(id) >= 0 || InMyRealm(a.Owner) && WarQueries.EnemyWar(w, Player, a.Owner).IsNone)
+                if (RaidIndex(id) >= 0 && (host.IsNone || a.Owner != host) || InMyRealm(a.Owner) && WarQueries.EnemyWar(w, Player, a.Owner).IsNone)
                 {
                     continue;
                 }
 
-                WarId war = !top.IsNone ? WarId.None : ask.War.IsNone ? WarQueries.EnemyWar(w, Player, a.Owner) : ask.War;
-                bool foe = !top.IsNone ? WarQueries.TopLiege(w, a.Owner) == top
+                WarId war = !top.IsNone || !host.IsNone ? WarId.None : ask.War.IsNone ? WarQueries.EnemyWar(w, Player, a.Owner) : ask.War;
+                bool foe = !host.IsNone ? a.Owner == host
+                    : !top.IsNone ? WarQueries.TopLiege(w, a.Owner) == top
                     : !war.IsNone && WarQueries.SideOf(w, war, a.Owner) is WarSide side && side != WarSide.None && side == WarQueries.Opposite(WarQueries.SideOf(w, war, Player));
                 string? vis = foe ? id == ask.Army ? "exact" : ArmyVis(id, a, "enemy", NoneSpotted) : null;
                 if (vis != "exact" && vis != "seen")
                 {
                     continue;
                 }
+
+                (e.Armies ??= new List<ArmyId>()).Add(id);
 
                 // the army of the window «Враг у границы» — with the number of its own text
                 int men = id == ask.Army ? a.Men : SeenMen(id, a) + ArmyUnits.PendingMen(w, id, -1);
@@ -523,12 +773,12 @@ namespace MK.Play
                 }
             }
 
-            if (e.War.IsNone && top.IsNone)
+            if (e.War.IsNone && top.IsNone && host.IsNone)
             {
                 e.War = ask.War.IsNone ? FirstWar() : ask.War;
             }
 
-            CharacterId leader = EnemyLeader(e.War);
+            CharacterId leader = !host.IsNone ? host : EnemyLeader(e.War);
             e.Name = !ask.Target.IsNone ? ShortName(SideName(ask.Target)) : leader.IsNone ? null : Name(leader);
             if (best.IsNone || e.Name == null)
             {
@@ -544,8 +794,10 @@ namespace MK.Play
             e.Known = true;
             e.Men = exact ? all : (int?)null;
             e.MenText = exact ? null : "У врага около " + MenText(all, "seen").Replace("≈ ", string.Empty, StringComparison.Ordinal) + " воинов";
-            e.Where = (apart ? "больше всего — в графстве " : b.NextCounty.IsNone ? "стоят в графстве " : "идут, сейчас в графстве ") + ShortName(CountyName(b.Location));
+            // Коротко: окно «Война!» держит норму слов (docs/play/text-budget.json), а предложного падежа у названий нет.
+            e.Where = (apart ? "больше всего — " : b.NextCounty.IsNone ? "стоят: " : "идут, сейчас: ") + ShortName(CountyName(b.Location));
             e.Days = DaysToUs(b);
+            e.MarchOn = HostWait(best) > 0 ? "Выступят не раньше " + Ru.DayMonth(w.Wars.Ext.Attack.Host.MarchOn) : null;
 
             // The armies on the map are a part, not the whole, while the levy of the enemy is at home: the same rule as of our
             // own sign «Созвать» (units.yaml → muster.offer_min_home_share), told in words — the fog gives no number.

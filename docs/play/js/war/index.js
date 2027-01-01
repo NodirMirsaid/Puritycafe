@@ -154,8 +154,8 @@ function chip(a) {
   const men = a.vis === 'rumor' ? 'по вестям' : a.menText || numRu(a.men);
   const st = chipStatus(a);
   const where = a.rel !== 'mine' && a.status && a.status.icon === 'camp' ? countyName(a.loc) : '';
-  return `<button class="wchip wchip--${esc(a.rel)}${W.sel && W.sel.army === a.id ? ' is-on' : ''}" data-act="war-chip" data-army="${esc(a.id)}" aria-label="${esc(R.ru + ': ' + a.label)}">
-    ${miniBanner(a.rel, 22)}<span class="wchip__t"><b>${esc(name)}</b><small>${esc(men)}${st ? ' <i>' + esc(st) + '</i>' : ''}${where ? ' · ' + esc(where) : ''}</small></span>${a.rel === 'threat' ? '<em class="wchip__bang">!</em>' : ''}</button>`;
+  return `<button class="wchip wchip--${esc(a.rel)}${a.hostRu ? ' wchip--host' : ''}${W.sel && W.sel.army === a.id ? ' is-on' : ''}" data-act="war-chip" data-army="${esc(a.id)}" aria-label="${esc(R.ru + ': ' + a.label + (a.hostRu ? '. ' + a.hostRu : ''))}">
+    ${miniBanner(a.rel, 22)}<span class="wchip__t"><b>${esc(name)}</b><small>${esc(men)}${st ? ' <i>' + esc(st) + '</i>' : ''}${where ? ' · ' + esc(where) : ''}</small>${a.hostRu ? `<em class="wchip__host">${esc(a.hostRu)}</em>` : ''}</span>${a.rel === 'threat' ? '<em class="wchip__bang">!</em>' : ''}</button>`;
 }
 function renderStrip(st) {
   const el = $('#warstrip'); const w = st.war;

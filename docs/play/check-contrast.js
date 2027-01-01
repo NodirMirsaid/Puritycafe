@@ -3,6 +3,7 @@
 // Подложка считается сложением всех фонов от корня до надписи (полупрозрачные слои, градиенты — по средней краске остановок),
 // краска текста — с учётом прозрачности. Порог: 4,5 для обычного текста, 3 для крупного (от 24 px или жирный от 18,5 px).
 // Погашенные кнопки мерятся мягче (3): их причина написана рядом.
+// Экраны войны — на настоящей партии с образцом зова (check-muster.js, js/war/muster-sample.json). Стол боя здесь не мерится.
 //
 //   node docs/play/check-contrast.js [--shots <папка>] [--report out.json] [--w 390 --h 844]
 //
@@ -12,6 +13,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+
+const { patchHost, FIX } = require('./check-muster.js');
 
 const DOCS = path.resolve(__dirname, '..');
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
@@ -119,7 +122,7 @@ function installMeter() {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'ru-RU' });
-    const page = await ctx.newPage();
+    let page = await ctx.newPage();
     await page.addInitScript(installMeter);
     page.on('console', (m) => { if (m.type() === 'error') { R.errors.push('console: ' + m.text()); log('ОШИБКА консоли:', m.text()); } });
     page.on('pageerror', (e) => { R.errors.push('pageerror: ' + (e.stack || e.message)); log('ОШИБКА страницы:', e.message); });
@@ -195,6 +198,45 @@ function installMeter() {
       for (const [a2, t] of tabs.slice(1)) { if (await click(`#sheet .tab[data-tab="${t}"]`, 900)) { await click('[data-act=hint-ok]', 300); await measure(`Лента · ${sheet} · ${t}`, 'top'); } }
       await clear();
     }
+
+    // ── Война: окна зова, листы войны, войска и графства ──
+    await page.close(); page = await ctx.newPage();
+    await page.addInitScript(installMeter);
+    await page.addInitScript(() => { try { localStorage.setItem('mk.play.ui.v1', JSON.stringify({ prologue: 1, tut: 1, tour: 1 })); } catch (e) { /* */ } });
+    page.on('console', (m) => { if (m.type() === 'error') { R.errors.push('console: ' + m.text()); log('ОШИБКА консоли:', m.text()); } });
+    page.on('pageerror', (e) => { R.errors.push('pageerror: ' + (e.stack || e.message)); log('ОШИБКА страницы:', e.message); });
+    await page.goto(url + '?nosw=1&prologue=0');
+    await page.waitForSelector('#btn-start:not([disabled])', { timeout: 120000 });
+    await page.tap('#btn-start');
+    await page.waitForFunction(() => window.MK && MK.st && MK.rp, null, { timeout: 90000 });
+    await page.waitForTimeout(1500); await clear();
+    // своя война настоящая: лист войны рисует её по ответу ведущего
+    const war = await ev(async () => {
+      MK.setRunning(false);
+      await MK.host.submit({ kind: 'declare_war', cb: 'Subjugation', target: 'cty.gwent' });
+      const st = await MK.host.advance(1), e = (st.events || []).find((x) => x.war != null); MK.applyState({ ...st, events: [] });
+      const r = await MK.host.query('realm', {}).catch(() => null), all = (r && r.wars) || (st.map.wars || []); return { id: e ? e.war : (all[0] || {}).id, at: st.hud.atWar };
+    });
+    if (war.id == null) log('войны нет:', JSON.stringify(war));
+    await ev(patchHost, FIX);
+    await ev(([s, t]) => { Object.assign(window.__mus, { war: true, notes: true, quote: true, threats: t, sign: s }); window.__mus.show(); }, [FIX.map.me.muster, FIX.threats]); await page.waitForTimeout(600);
+    const E = FIX.events;
+    const more = () => ev(() => { for (const b of document.querySelectorAll('#window [data-more][aria-expanded=false], .mk-confirm [data-more][aria-expanded=false], #sheet [data-more][aria-expanded=false]')) b.click(); });
+    const window1 = async (name, e) => { await ev((x) => { MK.winClosedAt = -1e9; window.__mus.show([x]); }, e); await page.waitForSelector('#window:not([hidden]) .win', { timeout: 8000 }); await page.waitForTimeout(700); await measure(name, '#window .win'); await more(); await page.waitForTimeout(300); await measure(name + ' · раскрыто', '#window .win'); await clear(); };
+    await measure('Война · лента', '#warstrip');
+    await window1('Война · «Война!»', E.war_declared);
+    await window1('Война · набег', E.raid);
+    await window1('Война · враг у границы', E.enemy_near);
+    await ev(() => MK.ACT['muster-sign']()); await page.waitForSelector('#window .win--muster'); await page.waitForTimeout(700); await measure('Война · созыв', '#window .win'); await more(); await page.waitForTimeout(300); await measure('Война · созыв · раскрыто', '#window .win'); await clear();
+    await ev(() => { MK.ACT.declare({ cb: 'Claim', target: 'cty.gwent' }); }); await page.waitForSelector('.mk-confirm .mforce'); await page.waitForTimeout(500); await measure('Война · «Объявить войну?»', '.mk-confirm .win'); await ev(() => document.querySelector('.mk-confirm [data-no]').click()); await page.waitForTimeout(400);
+    await ev((e) => { window.__mus.event = true; window.__mus.show([{ kind: 'event', mode: 'pause', instance: e.instance, title: e.title }]); }, E.event); await page.waitForSelector('.mjoin', { timeout: 8000 }); await page.waitForTimeout(700); await measure('Война · Весть с выбором', 'top'); await ev(() => { window.__mus.event = false; }); await clear();
+    await ev((e) => { window.__calm.flush(); window.__mus.show([e]); }, E.occupied); await page.waitForSelector('#musternote', { timeout: 15000 }); await page.waitForTimeout(400); await measure('Война · весть с кнопкой', '#musternote'); await ev(() => MK.ACT['muster-hush']());
+    const ids = await ev(() => ({ mine: (MK.st.map.armies.find((a) => a.rel === 'mine') || {}).id, host: (MK.st.map.armies.find((a) => a.host) || {}).id }));
+    for (const [name, sheet, id] of [['Война · своё войско', 'army', ids.mine], ['Война · войско врага', 'army', ids.host], ['Война · лист войны', 'war', war.id], ['Война · графство', 'county', 'cty.winchester'], ['Война · графство врага', 'county', 'cty.gwent']]) {
+      if (id == null) { R.screens.push({ name, miss: true, bad: 0 }); R.errors.push('нет экрана: ' + name); log('НЕТ ЭКРАНА', name); continue; }
+      await ev(([a, b]) => MK.openSheet(a, b), [sheet, id]); await page.waitForTimeout(1000); await more(); await measure(name, '#sheet'); await clear();
+    }
+    await ev((i) => MK.ACT['war-chip']({ army: i }), ids.mine); await page.waitForTimeout(700); await measure('Война · карточка войска', '#armycard');
 
     const bad = R.bad.length;
     log(`экранов ${R.screens.length}, нечитаемых надписей ${bad}, ошибок консоли ${R.errors.length}`);

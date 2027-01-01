@@ -7,6 +7,7 @@ using MK.Sim.Economy;
 using MK.Sim.Events;
 using MK.Sim.Life;
 using MK.Sim.State;
+using MK.Sim.Views.WarViews;
 using MK.Sim.War;
 
 namespace MK.Play.Tests;
@@ -67,7 +68,20 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
         Assert.True(B(offer["show"]), offer.ToJsonString());
         Assert.True(B(offer["can"]));
         Assert.Null(offer["whyNotRu"]);
-        JsonNode all = Assert.Single(offer["options"]!.AsArray())!;
+        JsonArray options = offer["options"]!.AsArray();
+        Assert.InRange(options.Count, 1, 2);
+        JsonNode all = options[0]!;
+        if (options.Count == 2)
+        {
+            JsonNode near = options[1]!;
+            Assert.Equal("near", T(near["who"]));
+            Assert.Equal("Ближних", T(near["nameRu"]));
+            Assert.InRange(I(near["men"]), 1, I(all["men"]) - 1);
+            Assert.Equal(I(all["firstDays"]), I(near["firstDays"]));
+            Assert.InRange(I(near["lastDays"]), I(near["firstDays"]), I(all["lastDays"]));
+            Assert.True(near["goldPerMonth"]!.GetValue<decimal>() <= all["goldPerMonth"]!.GetValue<decimal>());
+        }
+
         Assert.Equal("all", T(all["who"]));
         Assert.True(I(all["men"]) > 0);
         Assert.InRange(I(all["firstDays"]), 1, I(all["lastDays"]));
@@ -153,8 +167,16 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
 
         Assert.StartsWith("Пока мир", R("{\"kind\":\"raise_army\",\"who\":\"all\"}"));
         MercianWar(s);
-        Assert.Equal("Такого зова нет", R("{\"kind\":\"raise_army\",\"who\":\"near\"}"));
-        Assert.Equal("Такого зова нет", R("{\"kind\":\"declare_war\",\"cb\":\"Subjugation\",\"target\":\"cty.gwent\",\"muster\":\"near\"}"));
+        Assert.Equal("Такого зова нет", R("{\"kind\":\"raise_army\",\"who\":\"some\"}"));
+        Assert.Equal("Такого зова нет", R("{\"kind\":\"declare_war\",\"cb\":\"Subjugation\",\"target\":\"cty.gwent\",\"muster\":\"some\"}"));
+        Assert.Equal("Это не ваш край", R("{\"kind\":\"raise_army\",\"who\":\"all\",\"point\":\"cty.york\"}"));
+        Assert.Equal("Неверная команда", R("{\"kind\":\"raise_army\",\"who\":\"all\",\"point\":\"cty.no_such\"}"));
+        List<ArmyId> court = Armies(s.World, Who(s, "ch.burgred"));
+        CountyId stood = s.World.Armies.Get(court[0]).Location;
+        Put(s.World, court, OwnCounty(s));
+        Assert.Matches("^В графстве [А-ЯЁ][а-яё]+ стоит враг — там не собраться$", R("{\"kind\":\"raise_army\",\"who\":\"near\",\"point\":\"" + s.CountyKey(OwnCounty(s)) + "\"}"));
+        Put(s.World, court, stood);
+        Assert.Equal("Ближних нет: первые придут через 21 день — зовите всех", Ru.Reason("no near shires:21"));
         Assert.Contains("queued", s.Submit("{\"kind\":\"raise_army\"}"));
         s.Advance(1);
         Assert.Equal("Звать некого: все уже в поле или не вернулись", R("{\"kind\":\"raise_army\",\"who\":\"all\"}"));
@@ -185,7 +207,7 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
         Assert.Equal(his.Sum(a => w.Armies.Get(a).Men + ArmyUnits.PendingMen(w, a, -1)), I(e["men"]));
         Assert.True(his.Count < 2 || I(e["men"]) > his.Max(a => w.Armies.Get(a).Men + ArmyUnits.PendingMen(w, a, -1)));
         Assert.Equal(0, I(e["daysToUs"]));
-        Assert.StartsWith("стоят в графстве ", T(e["whereRu"]));
+        Assert.StartsWith("стоят: ", T(e["whereRu"]));
         Assert.Null(e["menTextRu"]);
 
         // every county of the map: the offer tells no more than the map does
@@ -258,7 +280,7 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
         Assert.Equal(his.Sum(a => w.Armies.Get(a).Men + ArmyUnits.PendingMen(w, a, -1)), I(e["men"]));
         Assert.True(I(e["men"]) > onMap);
         Assert.Null(e["restRu"]);
-        Assert.StartsWith("стоят в графстве ", T(e["whereRu"]));
+        Assert.StartsWith("стоят: ", T(e["whereRu"]));
 
         // His armies stand apart: the place is of the biggest of them, and it says so.
         if (his.Count > 1)
@@ -275,7 +297,7 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
 
             Put(w, new List<ArmyId> { his[0] }, other);
             e = Offer(s, args)["enemy"]!;
-            Assert.StartsWith("больше всего — в графстве ", T(e["whereRu"]));
+            Assert.StartsWith("больше всего — ", T(e["whereRu"]));
         }
     }
 
@@ -327,12 +349,15 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
         }
     }
 
-    /// <summary>The rows 1, 2, 4, 5, 9, 11, 12 and 14 of 23 §2.2, each by its own event of the host.</summary>
+    /// <summary>The rows 1, 2, 4–9, 11, 12 and 14 of 23 §2.2, each by its own event of the host.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(4)]
     [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
     [InlineData(9)]
     [InlineData(11)]
     [InlineData(12)]
@@ -433,6 +458,67 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
                     break;
                 }
 
+            case 6:
+                {
+                    // the Great Army comes near, and there is no war: the sign alone, no window
+                    JsonNode quiet = P(s.Advance(1));
+                    Assert.False(B(Sign(quiet)["show"]));
+                    HostNear(s);
+                    JsonNode step = P(s.Advance(1));
+                    Assert.False(w.Wars.IsAtWar(s.Player));
+                    Assert.Equal("Великое войско рядом", T(Sign(step)["causeRu"]));
+                    Assert.True(B(Sign(step)["pulse"]));
+                    Assert.All(Events(step), e => Assert.Null(e["muster"]));
+                    JsonNode q = Offer(s);
+                    int men = I(Living(q)["men"]);
+                    Assert.Equal("Великое войско рядом", T(q["causeRu"]));
+                    Assert.Null(q["stakeRu"]);
+                    Assert.Equal(s.Name(w.Wars.Ext.Attack.Host.Leader), T(q["enemy"]!["nameRu"]));
+                    Assert.True(B(q["enemy"]!["known"]));
+                    Session called = Session.Load(Path.Combine(SessionTests.RepoRoot, "content"), Path.Combine(SessionTests.RepoRoot, "balance"), SessionTests.NewGame().Save(), out _);
+                    HostNear(called);
+                    men = I(Living(Offer(called))["men"]);
+                    Assert.Contains("queued", called.Submit("{\"kind\":\"raise_army\",\"who\":\"all\"}"));
+                    called.Advance(1);
+                    Assert.Equal(men, called.World.Rulers.Get(called.Player).RaisedLevy);
+                    break;
+                }
+
+            case 7:
+                {
+                    // the news of a rumour: where the levy of the land is the best answer, it has its button and stays
+                    int kept = 0;
+                    foreach ((Session g, JsonNode step) in Raids("raid_rumor"))
+                    {
+                        JsonNode e = One(step, "raid_rumor");
+                        Assert.Equal("toast", T(e["mode"]));
+                        bool levy = T(e["best"]) == "levy";
+                        Assert.Equal(levy, e["keep"] != null);
+                        if (levy)
+                        {
+                            kept++;
+                            Assert.Equal("levy", T(e["keepWhile"]));
+                            Assert.True(B(e["levy"]!["inTime"]));
+                            Assert.Contains("queued", g.Submit("{\"kind\":\"raise_local_levy\",\"county\":\"" + T(e["county"]) + "\"}"));
+                        }
+                    }
+
+                    Assert.True(kept > 0, "no rumour the levy of the land would be in time for");
+                    return;
+                }
+
+            case 8:
+                foreach ((Session g, JsonNode step) in Raids("raid"))
+                {
+                    JsonNode e = One(step, "raid");
+                    Assert.Equal("pause", T(e["mode"]));
+                    Assert.Null(e["keep"]);
+                    Assert.Contains(T(e["best"]), new[] { "intercept", "pay", "let" }); // the harm is done already: the levy is late
+                    JsonNode th = P(g.State())["threats"]!.AsArray().Single(t => T(t!["army"]) == T(e["army"]))!;
+                    Assert.Equal(T(e["best"]), T(th["best"]));
+                }
+
+                return;
             case 9:
                 Rebellion(s, out _);
                 Living(One(P(s.Advance(1)), "war_declared")["muster"]!);
@@ -490,6 +576,331 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
             Assert.Equal(B(Offer(s)["show"]), B(Sign(P(s.State()))["show"]));
             Assert.True(B(Sign(P(s.State()))["show"]));
         }
+    }
+
+    // The Great Army in the nearest county to us that is not ours, within the days of «Повод».
+    private static void HostNear(Session s)
+    {
+        World w = s.World;
+        WarRules rules = s.Balance.War!;
+        ArmyId host = w.Wars.Ext.Attack.Host.Army;
+        foreach (CountyId c in w.Counties)
+        {
+            Put(w, new List<ArmyId> { host }, c);
+            if (!WarQueries.InRealmOf(w, WarQueries.CountyHolder(w, c), s.Player) && Mobilization.ThreatDays(w, rules, s.Player) is int days && days > 0 && days <= rules.Catalog.ThreatReachDays)
+            {
+                return;
+            }
+        }
+
+        throw new InvalidOperationException("no county near us");
+    }
+
+    // A Mercian band against each county of ours, each in a game of its own, on the day of the event of this kind.
+    private static List<(Session Game, JsonNode Step)> Raids(string kind)
+    {
+        var list = new List<(Session, JsonNode)>();
+        foreach (string c in Direct(SessionTests.NewGame()))
+        {
+            Session s = Raided(c);
+            for (int day = 0; day < 90 && s.World.Wars.Ext.Raids.Count > 0; day++)
+            {
+                JsonNode step = P(s.Advance(1));
+                if (Events(step).Any(e => T(e["kind"]) == kind))
+                {
+                    list.Add((s, step));
+                    break;
+                }
+            }
+        }
+
+        Assert.NotEmpty(list);
+        return list;
+    }
+
+    private static string[] Direct(Session s)
+    {
+        var own = new List<CountyId>();
+        Mobilization.DomainCounties(s.World, s.Player, own);
+        return own.Where(c => s.World.Counties.Get(c).Tenure == CountyTenure.Direct).Select(s.CountyKey).ToArray();
+    }
+
+    private static Session Raided(string county)
+    {
+        Session s = SessionTests.NewGame();
+        s.Advance(1);
+        WarExt.Of(s.World, s.Balance, s.Balance.War!).StartRaid(s.World, Who(s, "ch.burgred"), s.County(county));
+        return s;
+    }
+
+    /// <summary>
+    /// 23 §2.8: the main button of a raid is what the engine bears out. Every day of every band: an interception that gets there,
+    /// a levy half as strong as the band before the harm, a danegeld the purse has — and «пусть грабят» only when none of them.
+    /// And the levy called by the button stands before the band comes.
+    /// </summary>
+    [Fact]
+    public void Raid_BestAnswer_IsHonest()
+    {
+        var met = new HashSet<string>();
+        int stood = 0;
+        string[] counties = Direct(SessionTests.NewGame());
+        for (int variant = 0; variant < 4; variant++)
+        {
+            foreach (string county in counties)
+            {
+                Session s = Raided(county);
+                World w = s.World;
+                WarRules rules = s.Balance.War!;
+                WarExt ext = WarExt.Of(w, s.Balance, rules);
+                if (variant is 1 or 2)
+                {
+                    foreach (ArmyId id in Armies(w, s.Player))
+                    {
+                        Mobilization.Disband(w, id); // no army to send
+                    }
+                }
+
+                if (variant == 2)
+                {
+                    w.Rulers.Get(s.Player).Gold = Fx.Zero;
+                }
+
+                if (variant == 3)
+                {
+                    Mobilization.Raise(w, s.Balance, rules, s.Player); // the banners are up: an army to send
+                }
+
+                bool called = false;
+                for (int day = 0; day < 80 && w.Wars.Ext.Raids.Count > 0; day++)
+                {
+                    foreach (JsonNode? t in P(s.State())["threats"]!.AsArray())
+                    {
+                        ArmyId band = ArmyId.FromPacked(ulong.Parse(T(t!["army"]), System.Globalization.CultureInfo.InvariantCulture));
+                        LocalLevyQuote q = ext.LevyQuote(w, s.Player, band)!.Value;
+                        bool pays = ext.CheckDanegeld(w, s.Player, Who(s, "ch.burgred")) == null;
+                        string best = T(t["best"]);
+                        met.Add(best);
+                        Assert.Equal(Mobilization.Status(w, s.Balance, rules, s.Player).CanMuster, t["afterRu"] != null); // a raid alone is no «Повод»: then the line would promise what is refused
+                        switch (best)
+                        {
+                            case "intercept":
+                                ArmyId big = Armies(w, s.Player).Where(a => w.Armies.Get(a).State != ArmyState.Mustering).MaxBy(a => w.Armies.Get(a).Men);
+                                s.PathTo(w.Armies.Get(big).Location, q.County, out Fx road);
+                                Assert.True(road <= Math.Max(1, q.HarmDays > 0 ? q.HarmDays : I(t["eta"]!["raidLeaves"])), "the road is " + road);
+                                Assert.True(WarMath.ForecastOf(WarForecasts.Battle(w, s.Balance, big, band)!.Value.Chance) >= Forecast.Even, "sent to be beaten");
+                                break;
+                            case "levy":
+                                Assert.True(q.Best);
+                                Assert.True(B(t["levy"]!["inTime"]));
+                                break;
+                            case "pay":
+                                Assert.True(pays && !q.Best);
+                                break;
+                            default:
+                                Assert.True(t["eta"]!["noHarm"]!.GetValue<bool>() || (!pays && !q.Best));
+                                break;
+                        }
+
+                        if (t["levy"] is JsonNode l)
+                        {
+                            Assert.Equal(q.Men, I(l["men"]));
+                            Assert.Equal(q.FirstDays, I(l["days"]));
+                            Assert.Equal(q.MenBeforeHarm > 0, B(l["inTime"]));
+                            Assert.Equal(B(l["inTime"]), T(l["textRu"]).Contains("успе", StringComparison.Ordinal) && !T(l["textRu"]).Contains("не успеет", StringComparison.Ordinal));
+                            JsonNode f = P(s.Forecast("levy_quote", "{\"county\":\"" + T(t["target"]) + "\"}"));
+                            Assert.True(B(f["ok"]));
+                            Assert.Equal(l["textRu"]!.ToJsonString(), f["textRu"]!.ToJsonString());
+                            Assert.InRange(I(f["raidDays"]), 0, 365); // a term is a term
+                        }
+
+                        if (best == "levy" && !called)
+                        {
+                            called = true;
+                            Assert.Contains("queued", s.Submit("{\"kind\":\"raise_local_levy\",\"county\":\"" + T(t["target"]) + "\"}"));
+                            s.Advance(1);
+                            ArmyId levy = w.Wars.Ext.Attack.LocalLevies[0].Army;
+                            for (int k = 0; k < q.FirstDays && w.Armies.Contains(levy) && w.Armies.Get(levy).Men == 0; k++)
+                            {
+                                s.Advance(1);
+                            }
+
+                            stood += w.Armies.Contains(levy) && w.Armies.Get(levy).Men > 0 ? 1 : 0;
+                            break;
+                        }
+                    }
+
+                    if (called)
+                    {
+                        break;
+                    }
+
+                    s.Advance(1);
+                }
+            }
+        }
+
+        Assert.Contains("levy", met);
+        Assert.Contains("pay", met);
+        Assert.Contains("let", met);
+        Assert.Contains("intercept", met);
+        Assert.True(stood > 0);
+
+        JsonNode peace = P(SessionTests.NewGame().Forecast("levy_quote", "{\"county\":\"cty.winchester\"}"));
+        Assert.True(B(peace["ok"])); // in peace the same order calls «Стража края»
+        Assert.Null(peace["raidDays"]);
+        Assert.Null(peace["men"]);
+        Assert.Equal("Стража края: люди этого шира", T(peace["textRu"]));
+        JsonNode foreign = P(SessionTests.NewGame().Forecast("levy_quote", "{\"county\":\"cty.york\"}"));
+        Assert.False(B(foreign["ok"]));
+        Assert.Matches("^[А-ЯЁ]", T(foreign["whyNotRu"]));
+    }
+
+    /// <summary>23 §2.3, §2.5: the muster points with their numbers; the days, «Ближние» and the order follow the point asked about.</summary>
+    [Fact]
+    public void Offer_NearAndPoints_AreTheCallItself()
+    {
+        Session s = SessionTests.NewGame();
+        World w = s.World;
+        WarRules rules = s.Balance.War!;
+        MercianWar(s);
+        Put(w, Armies(w, Who(s, "ch.burgred")), s.County("cty.reading"));
+        JsonNode q = Offer(s);
+        Living(q);
+        Assert.Equal(2, q["options"]!.AsArray().Count);
+        string rule = s.CountyKey(Mobilization.MusterPoint(w, rules, s.Player));
+        Assert.Equal(rule, T(q["point"]));
+        JsonNode[] points = q["points"]!.AsArray().Select(p => p!).ToArray();
+        Assert.InRange(points.Length, 2, 4);
+        Assert.Equal(rule, T(Assert.Single(points, p => B(p["isDefault"]))["county"]));
+        Assert.Equal(points.Length, points.Select(p => T(p["county"])).Distinct().Count());
+        foreach (JsonNode p in points)
+        {
+            string c = T(p["county"]);
+            Assert.Equal(Mobilization.CheckPoint(w, s.Player, s.County(c)) == null, B(p["ok"]));
+            if (!B(p["ok"]))
+            {
+                Assert.Equal("В графстве " + T(p["nameRu"]) + " стоит враг — там не собраться", T(p["whyNotRu"]));
+                Assert.Equal(0, I(p["menByThen"]));
+                continue;
+            }
+
+            Assert.True(I(p["enemyDays"]) > 0);
+            Assert.StartsWith("враг дойдёт за " + Ru.Days(I(p["enemyDays"])), T(p["noteRu"]));
+            JsonNode at = Offer(s, "{\"point\":\"" + c + "\"}");
+            Assert.Equal(c, T(at["point"]));
+            Assert.Equal(q["points"]!.ToJsonString(), at["points"]!.ToJsonString());
+            foreach (JsonNode? o in at["options"]!.AsArray())
+            {
+                var plan = new List<MusterPlanRow>();
+                Mobilization.PlanCall(w, s.Balance, rules, s.Player, T(o!["who"]), s.County(c), plan);
+                Assert.Equal(plan.Sum(x => x.Men), I(o["men"]));
+                Assert.Equal(plan.Max(x => x.Days), I(o["lastDays"]));
+                Assert.True(T(o["who"]) == "all" || I(o["lastDays"]) <= rules.Catalog.NearDays);
+                if (T(o["who"]) == "all")
+                {
+                    Assert.Equal(plan.Where(x => x.Days <= I(p["enemyDays"])).Sum(x => x.Men), I(p["menByThen"]));
+                }
+            }
+        }
+
+        // the order of the button: the near shires alone, to the point named
+        string other = T(points.First(p => B(p["ok"]) && !B(p["isDefault"]))["county"]);
+        JsonNode near = Offer(s, "{\"point\":\"" + other + "\"}")["options"]!.AsArray().Single(o => T(o!["who"]) == "near")!;
+        Assert.Contains("queued", s.Submit("{\"kind\":\"raise_army\",\"who\":\"near\",\"point\":\"" + other + "\"}"));
+        int men = I(near["men"]);
+        s.Advance(1);
+        Assert.Equal(men, w.Rulers.Get(s.Player).RaisedLevy);
+        Assert.Contains(Armies(w, s.Player), a => w.Armies.Get(a).State == ArmyState.Mustering && w.Armies.Get(a).Location == s.County(other));
+        Session again = Session.Load(Path.Combine(SessionTests.RepoRoot, "content"), Path.Combine(SessionTests.RepoRoot, "balance"), s.Save(), out _);
+        Assert.Contains(again.World.Wars.Log.Events.Concat(w.Wars.Log.Events), e => e.Kind == WarEventKind.Raised && e.A == s.Player);
+    }
+
+    /// <summary>23 §2.5: all the shires in Винчестер in winter are more than it feeds, and for the days of their own food there is no hunger and no window.</summary>
+    [Fact]
+    public void Muster_OnePoint_Winter_NoSupplyRed()
+    {
+        Session s = SessionTests.NewGame();
+        World w = s.World;
+        WarRules rules = s.Balance.War!;
+        while (w.Date.Month < 11)
+        {
+            s.Advance(1);
+        }
+
+        WarId war = Rebellion(s, out _); // a war at home: nobody has to march away
+        s.Advance(1);
+        JsonNode q = Offer(s, "{\"war\":\"" + H(war.Packed) + "\"}");
+        string supply = T(Living(q)["supplyRu"]);
+        Assert.Matches("^Свой припас — " + Ru.Days(rules.Catalog.OwnFoodDays) + "\\. Потом Винчестер зимой прокормит [\\d\u00a0\u202f]+$", supply);
+        Assert.Contains("queued", s.Submit("{\"kind\":\"raise_army\",\"who\":\"all\"}"));
+        s.Advance(1);
+        bool over = false, told = false, after = false;
+        CountyId home = Mobilization.MusterPoint(w, rules, s.Player);
+        for (int day = 0; day < rules.Catalog.OwnFoodDays + 15; day++)
+        {
+            ArmyId[] fed = Armies(w, s.Player).Where(a => Mobilization.OwnFoodDaysLeft(w, rules, a) > 0).ToArray();
+            JsonNode[] map = P(s.State())["map"]!["armies"]!.AsArray().Select(a => a!).ToArray();
+            foreach (ArmyId a in fed)
+            {
+                string food = T(map.Single(m => T(m["id"]) == H(a.Packed))["foodRu"]);
+                Assert.StartsWith("Свой припас — ещё " + Ru.Days(Mobilization.OwnFoodDaysLeft(w, rules, a)), food);
+                told |= food.Contains("Потом Винчестер зимой прокормит ", StringComparison.Ordinal);
+            }
+
+            bool own = fed.Length > 0;
+            over |= own && Fx.FromInt(s.TotalMenIn(home, s.Player)) > WarMath.SupplyLimit(s.Balance, rules, w.Counties.Get(home), w.Date.Month) * Fx.FromRatio(3, 2);
+            bool red = Events(P(s.Advance(1))).Any(e => T(e["kind"]) == "supply_red");
+            Assert.False(own && Armies(w, s.Player).Any(a => Mobilization.OwnFoodDaysLeft(w, rules, a) > 0) && red, "«Голод в войске» while the men eat their own food");
+            after |= red;
+        }
+
+        Assert.True(over, "the men never were too many: the test proves nothing");
+        Assert.True(told);
+        Assert.True(after, "with the own food over the old rule is back");
+    }
+
+    /// <summary>23 §6.2, §6.3: what is different with the Great Army is said on its sheet, and its camp on the strip.</summary>
+    [Fact]
+    public void Host_Differences_Shown()
+    {
+        Session s = SessionTests.NewGame();
+        World w = s.World;
+        AttackRules rules = s.Balance.War!.Attacks;
+        s.Advance(1);
+        HostNear(s);
+        ArmyId host = w.Wars.Ext.Attack.Host.Army;
+        JsonNode Shown() => P(s.State())["map"]!["armies"]!.AsArray().Single(a => T(a!["id"]) == H(host.Packed))!;
+        JsonNode m = Shown();
+        Assert.Null(m["hostRu"]);
+        string[] notes = m["hostNotesRu"]!.AsArray().Select(T).ToArray();
+        Assert.Equal(new[]
+        {
+            "Войско живёт походом: срока службы у него нет. Зато после разгрома оно собирается " + Ru.Days(rules.HostRestDays) + " и возвращается не в полном числе",
+            "Платы ему не нужно: оно кормится добычей",
+            "Вожди — по летописи; состав — оценка, а не зов",
+        }, notes);
+        Assert.All(P(s.State())["map"]!["armies"]!.AsArray().Where(a => !B(a!["host"])), a => Assert.Null(a!["hostNotesRu"]));
+
+        // it has declared its war and leaves the camp on its day
+        WarId war = WarDiplomacy.Declare(w, s.Balance, s.Balance.War!, w.Wars.Ext.Attack.Host.Leader, CasusBelli.GreatHost, w.Characters.Get(s.Player).PrimaryTitle, s.Player);
+        w.Wars.Ext.Attack.Host.War = war;
+        w.Wars.Ext.Attack.Host.Target = s.Player;
+        w.Wars.Ext.Attack.Host.MarchOn = w.Date.AddDays(rules.HostMarchAfterDays);
+        string day = Ru.DayMonth(w.Wars.Ext.Attack.Host.MarchOn);
+        string label = T(Shown()["hostRu"]);
+        Assert.Equal("Снимается со стана, выступит не раньше " + day, label);
+        Assert.InRange(label.Length, 1, 50);
+        JsonNode q = Offer(s, "{\"war\":\"" + H(war.Packed) + "\"}");
+        Assert.Equal("Выступят не раньше " + day, T(q["enemy"]!["marchOnRu"]));
+        Assert.All(q["points"]!.AsArray().Where(p => B(p!["ok"])), p => Assert.True(I(p!["enemyDays"]) > rules.HostMarchAfterDays));
+
+        // routed: a line of the chronicle, once, and no window
+        w.Wars.Ext.Attack.Host.ReturnsOn = w.Date.AddDays(rules.HostRestDays);
+        string season = Ru.SeasonGen(w.Wars.Ext.Attack.Host.ReturnsOn);
+        s.Advance(1);
+        s.Advance(1);
+        JsonNode line = Assert.Single(P(s.Query("chronicle", "{}"))["entries"]!.AsArray(), e => T(e!["text"]).Contains("рассеяно", StringComparison.Ordinal))!;
+        Assert.Equal("Войско данов рассеяно. По молве, соберётся не раньше " + season + ".", T(line["text"]));
     }
 
     private static WarId Rebellion(Session s, out CharacterId rebel)
@@ -713,6 +1124,7 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
         }
 
         Same(sample["muster_offer"]!, Offer(s), "muster_offer");
+        Same(sample["muster_offer_point"]!, Offer(s, "{\"point\":\"" + Direct(s)[^1] + "\"}"), "muster_offer_point");
         s.World.Wars.Log.Add(new WarEvent(s.World.Date, WarEventKind.Occupied, war, OwnCounty(s), Who(s, "ch.burgred"), s.Player, Fx.Zero));
         JsonNode occupied = One(P(s.Advance(1)), "occupied");
         foreach (string k in new[] { "occupied", "occupied_again" })
@@ -743,6 +1155,32 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
         Keys(ev["battle_report"]!, report, "battle_report");
         Same(ev["battle_report"]!["musterAgain"]!, report["musterAgain"]!, "musterAgain");
         Same(ev["battle_report"]!["muster"]!, report["muster"]!, "battle_report");
+
+        Session h = SessionTests.NewGame();
+        h.Advance(1);
+        HostNear(h);
+        Same(sample["muster_offer_threat"]!, Offer(h), "muster_offer_threat");
+        Mobilization.Raise(h.World, h.Balance, h.Balance.War!, h.Player);
+        JsonNode[] armies = P(h.State())["map"]!["armies"]!.AsArray().Select(a => a!).ToArray();
+        foreach (JsonNode? a in sample["map"]!["armies"]!.AsArray())
+        {
+            JsonNode mine = armies.First(x => a!.AsObject().All(k => x.AsObject().ContainsKey(k.Key)));
+            Assert.Equal(a!["hostNotesRu"]?.ToJsonString(), mine["hostNotesRu"]?.ToJsonString());
+        }
+
+        foreach (string kind in new[] { "raid_rumor", "raid" })
+        {
+            var raids = Raids(kind);
+            (Session g, JsonNode day) = raids.Where(x => kind == "raid" || T(One(x.Step, kind)["best"]) == "levy").First();
+            JsonNode e = One(day, kind);
+            Keys(ev[kind]!, e, kind);
+            Assert.Equal(kind == "raid", T(ev[kind]!["best"]) != "levy"); // a band that pillages is past the levy
+            Same(ev[kind]!["levy"]!, e["levy"]!, kind);
+            JsonNode th = P(g.State())["threats"]![0]!;
+            Keys(sample["threats"]![0]!, th, "threats");
+            Same(sample["threats"]![0]!["levy"]!, th["levy"]!, "threats.levy");
+            Same(sample["levy_quote"]!, P(g.Forecast("levy_quote", "{\"county\":\"" + T(th["target"]) + "\"}")), "levy_quote");
+        }
 
         Session c = SessionTests.NewGame();
         CharacterId ally = Who(c, "ch.burgred");

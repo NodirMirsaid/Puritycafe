@@ -556,6 +556,19 @@ namespace MK.Play
                 .Prop("portrait", Portrait(who)).Prop("text", "при дворе · " + (at.IsNone ? "—" : CountyName(at))).End();
         }
 
+        // «Чем это войско отличается» (23 §6.2): three rules of the Great Army that are not ours, in words.
+        private string[] HostNotes()
+        {
+            AttackRules r = Rules!.Attacks;
+            return new[]
+            {
+                "Войско живёт походом: срока службы у него нет"
+                    + (r.HostRestDays > 0 ? ". Зато после разгрома оно собирается " + Ru.Days(r.HostRestDays) + (r.HostReturnShare < Fx.One ? " и возвращается не в полном числе" : string.Empty) : string.Empty),
+                "Платы ему не нужно: оно кормится добычей",
+                "Вожди — по летописи; состав — оценка, а не зов",
+            };
+        }
+
         private void WriteMapArmy(JsonOut o, MapArmy m, int stackIndex, int stackCount)
         {
             World w = World;
@@ -623,6 +636,24 @@ namespace MK.Play
             }
 
             o.Prop("host", host).Prop("forage", forage).Prop("raid", raid >= 0);
+            if (host && !rumor)
+            {
+                o.Prop("hostRu", HostWait(id) > 0 ? "Снимается со стана, выступит не раньше " + Ru.DayMonth(s.Host.MarchOn) : null);
+                o.Key("hostNotesRu").Arr();
+                foreach (string note in HostNotes())
+                {
+                    o.Str(note);
+                }
+
+                o.End();
+            }
+
+            string? food = a.Owner == Player ? FoodRu(id) : null;
+            if (food != null)
+            {
+                o.Prop("foodRu", food);
+            }
+
             o.Key("nobles").Obj().Prop("n", rumor ? 0 : NobleCount(a)).Prop("slots", NobleSlots(id, a)).End();
             o.Key("pips").Arr();
             if (!rumor)

@@ -59,6 +59,12 @@ namespace MK.Sim.Balance
             u.MarchShare = m.Fraction("march_share");
             u.MaxCards = m.Int("max_cards", 1, 64);
             u.OfferMinHomeShare = m.Fraction("offer_min_home_share");
+            u.NearDays = m.Int("near_days", 0, 365);
+            Map th = m.Sub("threat");
+            u.ThreatReachDays = th.Int("reach_days", 0, 365);
+            u.ThreatMinMen = th.Int("min_men", 1, 1000000);
+            th.Done();
+            u.OwnFoodDays = m.Int("own_food_days", 0, 365);
             u.GuardDays = m.Int("guard_days", 1, 3650);
             u.GuardRestDays = m.Int("guard_rest_days", 0, 3650);
             u.HouseholdMinTier = m.Int("household_min_tier", 1, 4);

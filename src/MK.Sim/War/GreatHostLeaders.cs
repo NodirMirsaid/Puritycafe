@@ -168,7 +168,10 @@ namespace MK.Sim.War
             s.Host.Leader = to;
         }
 
-        private void AddHostCards(World world, ArmyId army, List<HostCardDef> cards)
+        private void AddHostCards(World world, ArmyId army, List<HostCardDef> cards) => AddHostCards(world, army, cards, Fx.One);
+
+        // share: the part of the men of every card that comes (23 §6.3 п. 2: a host back from a rout).
+        private void AddHostCards(World world, ArmyId army, List<HostCardDef> cards, Fx share)
         {
             UnitCatalog cat = _rules.Catalog;
             for (int i = 0; i < cards.Count; i++)
@@ -183,7 +186,7 @@ namespace MK.Sim.War
                 CharacterId lead = ByKey(world, c.Leader);
                 for (int n = 0; n < c.Count; n++)
                 {
-                    ArmyUnits.Add(world, _rules, army, kind, cat.Kinds[kind].Class, c.Men, CountyId.None, WarQueries.IsLiving(world, lead) ? lead : CharacterId.None, world.Date, UnitFlags.None);
+                    ArmyUnits.Add(world, _rules, army, kind, cat.Kinds[kind].Class, share == Fx.One ? c.Men : (share * c.Men).FloorToInt(), CountyId.None, WarQueries.IsLiving(world, lead) ? lead : CharacterId.None, world.Date, UnitFlags.None);
                 }
             }
         }
@@ -255,9 +258,12 @@ namespace MK.Sim.War
                     }
                 }
 
-                if (step.Cards.Count > 0 && _rules.Catalog.Enabled)
+                // 23 §6.3 п. 3: the cards of a step (the summer army of 871) come once a game — not again when the host is
+                // formed anew and the schedule is replayed, nor after a change of leader.
+                if (step.Cards.Count > 0 && _rules.Catalog.Enabled && (!Atk.HostCardsOnce || s.Host.Step >= s.Host.CardStep))
                 {
                     AddHostCards(world, army, step.Cards);
+                    s.Host.CardStep = Math.Max(s.Host.CardStep, s.Host.Step + 1);
                 }
 
                 Mobilization.PlacePeople(world, army);

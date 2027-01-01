@@ -342,6 +342,18 @@ namespace MK.Sim.War
         /// <summary>The AI raises a local levy when its men are at least this × the raid's men.</summary>
         public Fx LocalLevyAiRatio { get; set; } = Fx.One;
 
+        /// <summary>
+        /// Days for the card of the county itself to stand (23 §2.8, <c>local_levy.home_days</c>); the neighbours come in
+        /// <see cref="LocalLevyDaysMin"/>…<see cref="LocalLevyDaysMax"/> days by the road.
+        /// </summary>
+        public int LocalLevyHomeDays { get; set; }
+
+        /// <summary>
+        /// «Поднять фирд края» is the best answer to a band when at least this × the band's men stand before the harm
+        /// (23 §2.8, <c>local_levy.offer_min_ratio</c>).
+        /// </summary>
+        public Fx LocalLevyOfferRatio { get; set; } = Fx.Zero;
+
         // ---- rivers (16 §2.2.3)
 
         /// <summary>Speed of ships on a river reach (×).</summary>
@@ -627,6 +639,21 @@ namespace MK.Sim.War
 
         /// <summary>The host takes the field only at this share of its full composition ([ИГРА]).</summary>
         public Fx HostMinStrength { get; set; } = Fx.FromRatio(6, 10);
+
+        /// <summary>
+        /// Days the host stands in its camp between the declaration of a war and the march (23 §6.3 п. 1,
+        /// <c>great_host.march_after_days</c>). Zero — it marches the same day.
+        /// </summary>
+        public int HostMarchAfterDays { get; set; }
+
+        /// <summary>Days a routed host rests before it is back (23 §6.3 п. 2, <c>great_host.rest_days</c>). Zero — it gathers at once.</summary>
+        public int HostRestDays { get; set; }
+
+        /// <summary>Share of the men of every card of the composition a routed host returns with (<c>great_host.return_share</c>).</summary>
+        public Fx HostReturnShare { get; set; } = Fx.One;
+
+        /// <summary>The cards of the steps of the schedule join the host once a game (23 §6.3 п. 3, <c>great_host.schedule_cards_once</c>).</summary>
+        public bool HostCardsOnce { get; set; }
 
         /// <summary>Distance scale of the target's value: the loot of a county counts ÷ (1 + days / this) ([ИГРА]).</summary>
         public Fx HostDistanceDays { get; set; } = Fx.FromInt(30);

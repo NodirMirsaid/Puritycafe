@@ -209,7 +209,7 @@ public class AttackTests
 
         Assert.NotNull(new RaiseLocalLevyCommand(x.A, x.B1).Validate(x.W, TestPaths.Balance));
         int expected = Logic(x).LocalLevyMen(x.W, x.A, x.A2, out int days);
-        Assert.True(expected > 0 && days >= Atk.LocalLevyDaysMin && days <= Atk.LocalLevyDaysMax);
+        Assert.True(expected > 0 && days == Atk.LocalLevyHomeDays && days <= Atk.LocalLevyDaysMax); // 23 §2.8: the card of the county itself stands first
         Assert.Null(cmd.Validate(x.W, TestPaths.Balance));
         cmd.Apply(x.W, TestPaths.Balance);
         Assert.Single(x.W.Wars.Ext.Attack.LocalLevies);

@@ -103,7 +103,26 @@ public class MobilizationCardsTests
         Assert.True(shires.Count >= 5, "shires: " + shires.Count);
         Assert.True(ledByAethelwulf, "the ealdorman of Berkshire leads its card");
 
-        // The court joined the first army: no household is left standing apart.
+        // 23 §10.1: the court is free at once and the called levy follows it as a «Подмога»; when the levy has come the
+        // two are one army, and no household is left standing apart.
+        ArmyId court = HouseholdOf(w, king);
+        Assert.False(court.IsNone);
+        ArmyId called = default;
+        foreach (ArmyId id in w.Armies)
+        {
+            ArmyRow c = w.Armies.Get(id);
+            if (c.Owner == king && (c.Flags & ArmyFlags.Relief) != 0 && c.OrderArmy == court && (called.IsNone || c.ReadyOn < w.Armies.Get(called).ReadyOn))
+            {
+                called = id;
+            }
+        }
+
+        Assert.False(called.IsNone);
+        Assert.Equal(ArmyState.Idle, w.Armies.Get(court).State);
+        w.Date = w.Armies.Get(called).ReadyOn;
+        ArmyUnits.Daily(w, R);
+        Mobilization.MergeInto(w, R, court, called);
+        Assert.False(w.Armies.Contains(called));
         Assert.True(HouseholdOf(w, king).IsNone);
 
         // ... and the king who led the court leads the joined army; a vassal does not push him into the nobles.
@@ -208,7 +227,9 @@ public class MobilizationCardsTests
         ArmyId main = ArmyId.None;
         foreach (ArmyId id in w.Armies)
         {
-            if (w.Armies.Get(id).Owner == king && w.Armies.Get(id).Location == Rivers.Resolve(w, "cty.winchester"))
+            // 23 §10.1: the court stands free beside it; the army of the call is the one in muster with the most cards.
+            if (w.Armies.Get(id).Owner == king && w.Armies.Get(id).Location == Rivers.Resolve(w, "cty.winchester") && w.Armies.Get(id).State == ArmyState.Mustering
+                && (main.IsNone || ArmyUnits.Count(w, id) > ArmyUnits.Count(w, main)))
             {
                 main = id;
             }

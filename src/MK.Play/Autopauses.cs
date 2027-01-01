@@ -226,12 +226,19 @@ namespace MK.Play
                 string raider = Name(a.Raider);
                 string army = H(a.Army.Packed);
                 int men = a.Men;
-                RaidEtaView? eta = WarForecasts.RaidEta(World, Balance, Player, a.Army);
-                string etaText = eta == null ? string.Empty : " Фирд края: " + eta.Value.LabelRu + ".";
+                string etaText = RaidLevyText(a.Army);
                 string kind = a.Stage == AlertStage.Spotted ? "enemy_near" : a.Stage == AlertStage.Rumor ? "raid_rumor" : "raid";
                 string title = a.Stage == AlertStage.Rumor ? "Слух: даны у " + target : a.Stage == AlertStage.Spotted ? "Замечены: набег на " + target : "Грабят: " + target;
-                Emit(step, kind, o => o.Prop("title", title).Prop("text", "Ватага " + raider + " (≈ " + Ru.Men(men) + ") идёт на " + target + "." + etaText)
-                    .Prop("army", army).Prop("county", key).Prop("raider", H(a.Raider.Packed)).Prop("stage", a.Stage.ToString()));
+                Emit(step, kind, o =>
+                {
+                    o.Prop("title", title).Prop("text", "Ватага " + raider + " (≈ " + Ru.Men(men) + ") идёт на " + target + "." + etaText)
+                        .Prop("army", army).Prop("county", key).Prop("raider", H(a.Raider.Packed)).Prop("stage", a.Stage.ToString());
+                    string best = WriteRaidAnswer(o, a.Army);
+                    if (kind == "raid_rumor" && best == "levy")
+                    {
+                        o.Prop("keep", true).Prop("keepWhile", "levy"); // 23 §2.2: it lives while the rumour does
+                    }
+                });
             }
 
             if (_ladder.Count > alive.Count)

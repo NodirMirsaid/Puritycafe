@@ -69,10 +69,10 @@ public static class Program
                               <out>/battle_lab.txt; needs no --scenario
           forces              «силы игрока в войне» (23 §6.6): bi-867, the king of Wessex, 867–878, difficulty normal, --seeds
                               games from --seed-base (default 16 from 42) for --player-war; adds the games to
-                              <out>/forces_raw.csv and prints rows 1–10, 17 and 22 of the table from all of its lines
+                              <out>/forces_raw.csv and prints rows 1–10, 15, 17 and 19–23 of the table from all of its lines
                               (<out>/forces.txt); needs no --scenario
-          --player-war <b>    the wars of the player's bot: none | all | lazy | late30 (near comes with И2). With forces
-                              also world (no player), pace (the host, ten years, stops of the clock), table (all six,
+          --player-war <b>    the wars of the player's bot: none | all | lazy | late30 | near. With forces
+                              also world (no player), pace (the host, ten years, stops of the clock), table (all seven,
                               the default) and print (only the table from the file); with --player --autoplay: the bot
                               of a long run plays its wars this way
           --quiet             do not print the treasury table
@@ -193,7 +193,7 @@ public static class Program
         PlayerWar war = PlayerWar.Off;
         if (playerWar != null && !AutoPlayer.TryParseWar(playerWar, out war))
         {
-            return Fail("--player-war must be none, all, lazy or late30");
+            return Fail("--player-war must be none, all, lazy, late30 or near");
         }
 
         if (pace)

@@ -335,8 +335,24 @@ namespace MK.Play
             }
         }
 
+        // The day a routed host is back, as it was yesterday: a new one is the news of the rout. Lived day by day.
+        private int _hostReturns;
+
+        // 23 §6.3 п. 6: «Войско данов рассеяно» — a line, not a window.
+        private void CollectHostRest()
+        {
+            GameDate back = World.Wars.Ext.Attack.Host.ReturnsOn;
+            if (back.Days > World.Date.Days && back.Days != _hostReturns)
+            {
+                AddChronicle(World.Date, "army", "Войско данов рассеяно. По молве, соберётся не раньше " + Ru.SeasonGen(back) + ".", CountyId.None);
+            }
+
+            _hostReturns = back.Days;
+        }
+
         private void CollectWarLog(StepEvents step)
         {
+            CollectHostRest();
             IReadOnlyList<WarEvent> list = World.Wars.Log.Events;
             for (; _warCursor < list.Count; _warCursor++)
             {
@@ -706,11 +722,12 @@ namespace MK.Play
                         Emit(step, "mustered", o => o.Prop("title", "Войско собрано").Prop("text", place + ", " + Ru.Men(men) + ". Тап по знамени — приказы.").Prop("army", H(pid)));
                     }
 
-                    if (a.State != ArmyState.Mustering)
+                    // 23 §2.5 «свой припас»: no hunger, no window while the called men eat what they brought.
+                    if (a.State != ArmyState.Mustering && Mobilization.OwnFoodDaysLeft(w, rules, id) <= 0)
                     {
                         Fx limit = WarMath.SupplyLimit(Balance, rules, w.Counties.Get(a.Location), w.Date.Month);
                         ulong key = id.Packed ^ ((ulong)(uint)a.Location.Index << 40);
-                        if (Fx.FromInt(TotalMenIn(a.Location, Player)) > limit * Fx.FromRatio(3, 2))
+                        if (Fx.FromInt(EatersIn(a.Location, Player)) > limit * Fx.FromRatio(3, 2))
                         {
                             if (_supplyAlerted.Add(key))
                             {

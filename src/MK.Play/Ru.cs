@@ -19,6 +19,16 @@ namespace MK.Play
         /// <summary>«12 марта 868».</summary>
         public static string Date(GameDate d) => d.Day.ToString(CultureInfo.InvariantCulture) + " " + MonthsGen[d.Month - 1] + " " + d.Year.ToString(CultureInfo.InvariantCulture);
 
+        /// <summary>«12 марта».</summary>
+        public static string DayMonth(GameDate d) => d.Day.ToString(CultureInfo.InvariantCulture) + " " + MonthsGen[d.Month - 1];
+
+        /// <summary>Genitive of the season: «не раньше осени».</summary>
+        public static string SeasonGen(GameDate d)
+        {
+            int m = d.Month;
+            return m == 12 || m <= 2 ? "зимы" : m <= 5 ? "весны" : m <= 8 ? "лета" : "осени";
+        }
+
         /// <summary>Season name of a month.</summary>
         public static string Season(GameDate d) => Seasons[d.Month - 1];
 
@@ -174,7 +184,10 @@ namespace MK.Play
             new KeyValuePair<string, string>("the war is over", "Война окончена"),
             new KeyValuePair<string, string>("too early to talk", "Говорить о мире рано"),
             new KeyValuePair<string, string>("too few men to block a river", "Мало людей для заслона"),
-            new KeyValuePair<string, string>("not at war", "Пока мир — звать некого: знамёна созывают на войне, сбор 7–40 дней"),
+            new KeyValuePair<string, string>("not at war", "Пока мир — звать некого"),
+            new KeyValuePair<string, string>("unknown muster", "Такого зова нет"),
+            new KeyValuePair<string, string>("the muster point is not your county", "Это не ваш край"),
+            new KeyValuePair<string, string>("enemy at the muster point", "Там стоит враг — не собраться"),
             new KeyValuePair<string, string>("no men to raise", "Звать некого: все уже в поле или не вернулись"),
             new KeyValuePair<string, string>("unknown muster", "Такого зова нет"),
             new KeyValuePair<string, string>("the army is still mustering", "Войско ещё собирается"),
@@ -279,6 +292,12 @@ namespace MK.Play
             if (reason!.StartsWith("rp.", StringComparison.Ordinal))
             {
                 return Session.RpReasonRu(reason);
+            }
+
+            const string NoNear = "no near shires:";
+            if (reason.StartsWith(NoNear, StringComparison.Ordinal) && int.TryParse(reason.Substring(NoNear.Length), NumberStyles.None, CultureInfo.InvariantCulture, out int first))
+            {
+                return "Ближних нет: первые придут через " + Days(first) + " — зовите всех";
             }
 
             for (int i = 0; i < Reasons.Length; i++)

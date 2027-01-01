@@ -225,7 +225,15 @@ namespace MK.Sim.War
         /// musters at the point nearest to the main army and follows it; the armies in the field are not touched. Each card
         /// comes on its own day. Commanders are the best by martial. Returns the number of armies formed.
         /// </summary>
-        public static int Raise(World world, BalanceTables balance, WarRules rules, CharacterId ruler)
+        public static int Raise(World world, BalanceTables balance, WarRules rules, CharacterId ruler) => Raise(world, balance, rules, ruler, WhoAll, CountyId.None);
+
+        /// <summary>
+        /// «Созвать знамёна» with the choice of command 21 (23 §2.3, §2.5): <paramref name="who"/> is <see cref="WhoAll"/> or
+        /// <see cref="WhoNear"/> — only the shires whose cards reach the point in <c>muster.near_days</c>; <paramref name="point"/>
+        /// is the one muster point (a county of the ruler's own domain), none — the point of the rule
+        /// (<see cref="MusterPoint"/>). Every card of the call gathers at that one point. Returns the number of armies formed.
+        /// </summary>
+        public static int Raise(World world, BalanceTables balance, WarRules rules, CharacterId ruler, string who, CountyId point)
         {
             if (world is null || balance is null || rules is null)
             {
@@ -242,7 +250,7 @@ namespace MK.Sim.War
             world.EnsureRuler(ruler);
             world.Wars.MusterRules = rules;
             bool repeat = IsRepeat(world, rules, ruler, out ArmyId main);
-            BuildParts(world, balance, rules, ruler, repeat, main, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest);
+            BuildParts(world, balance, rules, ruler, repeat, main, who == WhoNear, point, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest);
 
             var commanders = new List<CharacterId>();
             CommanderCandidates(world, rules, ruler, commanders);
@@ -314,7 +322,7 @@ namespace MK.Sim.War
         // vassals and the far holdings at the first point; each contingent is what its shire has at home. A repeat call has
         // one point — of the candidates, the nearest by days to the main army. Read-only; false when the ruler has no
         // direct county.
-        private static bool BuildParts(World world, BalanceTables balance, WarRules rules, CharacterId ruler, bool repeat, ArmyId main, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest)
+        private static bool BuildParts(World world, BalanceTables balance, WarRules rules, CharacterId ruler, bool repeat, ArmyId main, bool nearOnly, CountyId point, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest)
         {
             var sources = new List<ShireSource>();
             Shires.Sources(world, balance, rules, ruler, sources);
@@ -340,13 +348,11 @@ namespace MK.Sim.War
                 return false;
             }
 
-            // Muster points: the capital, then the largest direct counties by levy (ties by slot).
-            CountyId capital = WarQueries.Capital(world, ruler);
-            if (!direct.Contains(capital))
-            {
-                capital = direct[0];
-            }
-
+            // 23 §2.5: one muster point — the named county of the domain, else the point of the rule (the capital; with an
+            // enemy there, the nearest free county). Only rules that still ask for several points (levy.muster_points > 1)
+            // add the largest direct counties by levy (ties by slot) to a call with no point named.
+            bool named = !point.IsNone && direct.Contains(point);
+            CountyId capital = named ? point : DefaultPoint(world, rules, ruler, direct);
             points = new List<CountyId> { capital };
             var others = new List<int>();
             for (int i = 0; i < direct.Count; i++)
@@ -362,13 +368,13 @@ namespace MK.Sim.War
                 int c = levyOf[b].CompareTo(levyOf[a]);
                 return c != 0 ? c : direct[a].Index.CompareTo(direct[b].Index);
             });
-            for (int i = 0; i < others.Count && points.Count < rules.MusterPoints; i++)
+            for (int i = 0; !named && i < others.Count && points.Count < rules.MusterPoints; i++)
             {
                 points.Add(direct[others[i]]);
             }
 
             var pf = new Pathfinder();
-            if (repeat)
+            if (repeat && !named)
             {
                 CountyId at = points[0];
                 if (world.Armies.Contains(main) && world.Counties.Contains(world.Armies.Get(main).Location))
@@ -422,10 +428,16 @@ namespace MK.Sim.War
                     }
                 }
 
-                men[best] += partOf[i];
                 Fx d = dist[best][i] == Fx.MaxValue ? Fx.Zero : dist[best][i];
+                var own = new MusterPart(direct[i], partOf[i], d, CharacterId.None);
+                if (nearOnly && !IsNear(rules.Catalog, own))
+                {
+                    continue;
+                }
+
+                men[best] += partOf[i];
                 farthest[best] = Fx.Max(farthest[best], d);
-                parts[best].Add(new MusterPart(direct[i], partOf[i], d, CharacterId.None));
+                parts[best].Add(own);
             }
 
             // Vassals' share and far holdings gather at the first point (the capital on the first call).
@@ -445,36 +457,184 @@ namespace MK.Sim.War
                         }
                     }
 
+                    var far = new MusterPart(CountyId.None, src.Part, days, CharacterId.None);
+                    if (nearOnly && !IsNear(rules.Catalog, far))
+                    {
+                        continue;
+                    }
+
                     men[0] += src.Part;
                     farthest[0] = Fx.Max(farthest[0], days);
                     if (src.Part > Fx.Zero)
                     {
-                        parts[0].Add(new MusterPart(CountyId.None, src.Part, days, CharacterId.None));
+                        parts[0].Add(far);
                     }
                 }
                 else if (!src.Vassal.IsNone)
                 {
-                    men[0] += src.Part;
-                    Fx vd = Fx.Zero;
-                    if (!src.Shire.IsNone && pf.Reachable(src.Shire))
+                    Fx vd = !src.Shire.IsNone && pf.Reachable(src.Shire) ? pf.Distance(src.Shire) : Fx.Zero;
+                    var his = new MusterPart(src.Shire, src.Part, vd, src.Vassal);
+                    if (nearOnly && !IsNear(rules.Catalog, his))
                     {
-                        farthest[0] = Fx.Max(farthest[0], pf.Distance(src.Shire));
-                        vd = pf.Distance(src.Shire);
+                        continue;
                     }
 
-                    parts[0].Add(new MusterPart(src.Shire, src.Part, vd, src.Vassal));
+                    men[0] += src.Part;
+                    farthest[0] = Fx.Max(farthest[0], vd);
+                    parts[0].Add(his);
                 }
             }
 
             return true;
         }
 
+        // 23 §2.3: «ближний» — a contingent whose cards reach the muster point in at most muster.near_days days.
+        private static bool IsNear(UnitCatalog cat, in MusterPart part) => !cat.Enabled || ReadyDays(cat, part) <= cat.NearDays;
+
+        // The point of the rule (23 §2.5): the capital; with an enemy there — the nearest free county of the domain by
+        // travel days from it (ties by the lower number); when no county of the domain is free — the capital all the same.
+        private static CountyId DefaultPoint(World world, WarRules rules, CharacterId ruler, List<CountyId> direct)
+        {
+            CountyId capital = WarQueries.Capital(world, ruler);
+            if (!direct.Contains(capital))
+            {
+                capital = direct[0];
+            }
+
+            if (!EnemyAt(world, ruler, capital))
+            {
+                return capital;
+            }
+
+            CountyId best = CountyId.None;
+            Fx bestDays = Fx.MaxValue;
+            Pathfinder? pf = null;
+            for (int i = 0; i < direct.Count; i++)
+            {
+                if (direct[i] == capital || EnemyAt(world, ruler, direct[i]))
+                {
+                    continue;
+                }
+
+                if (pf == null && world.Adjacency != null)
+                {
+                    pf = new Pathfinder();
+                    pf.Run(world.Adjacency, rules.Travel, capital);
+                }
+
+                Fx d = pf != null && pf.Reachable(direct[i]) ? pf.Distance(direct[i]) : Fx.MaxValue - Fx.One;
+                if (d < bestDays || (d == bestDays && direct[i].Index < best.Index))
+                {
+                    best = direct[i];
+                    bestDays = d;
+                }
+            }
+
+            return best.IsNone ? capital : best;
+        }
+
+        /// <summary>
+        /// «В краю стоит враг» (23 §2.5): the county is besieged or held by an enemy, or an army of an enemy of
+        /// <paramref name="ruler"/> stands in it — of a ruler at war with him, or a band that raids his realm.
+        /// </summary>
+        public static bool EnemyAt(World world, CharacterId ruler, CountyId county)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (!world.Counties.Contains(county))
+            {
+                return false;
+            }
+
+            CountyWarRow cw = world.Wars.PeekCounty(county.Index);
+            if (!cw.Besieger.IsNone || !cw.Occupier.IsNone)
+            {
+                return true;
+            }
+
+            foreach (ArmyId id in world.Armies)
+            {
+                ArmyRow a = world.Armies.Get(id);
+                if (a.Location != county || a.Men <= 0 || a.Owner == ruler)
+                {
+                    continue;
+                }
+
+                if (world.Wars.Wars.Count > 0 && !WarQueries.EnemyWar(world, ruler, a.Owner).IsNone)
+                {
+                    return true;
+                }
+
+                int raid = world.Wars.Ext.RaidIndex(id);
+                if (raid >= 0 && AttackQueries.Victim(world, world.Wars.Ext.Raids[raid]) == ruler)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>«Всех»: every shire sends what it has at home (command 21, <c>who</c>).</summary>
+        public const string WhoAll = "all";
+
+        /// <summary>«Ближних»: only the shires within <c>muster.near_days</c> of the muster point (command 21, <c>who</c>).</summary>
+        public const string WhoNear = "near";
+
+        /// <summary>
+        /// The muster point of the rule for <paramref name="ruler"/> (23 §2.5): his capital; with an enemy in it — the
+        /// nearest free county of his domain by travel days, ties by the lower number; none when he has no county of his own.
+        /// </summary>
+        public static CountyId MusterPoint(World world, WarRules rules, CharacterId ruler)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            var direct = new List<CountyId>();
+            DomainCounties(world, ruler, direct);
+            direct.RemoveAll(c => world.Counties.Get(c).Tenure != CountyTenure.Direct);
+            return direct.Count == 0 ? CountyId.None : DefaultPoint(world, rules, ruler, direct);
+        }
+
+        /// <summary>
+        /// Whether <paramref name="point"/> may be named as the muster point (23 §2.5, §7.2): null, or
+        /// <c>the muster point is not your county</c> («Это не ваш край») — not a county of his own domain, or
+        /// <c>enemy at the muster point</c> («В … стоит враг — там не собраться»).
+        /// </summary>
+        public static string? CheckPoint(World world, CharacterId ruler, CountyId point)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            if (!world.Counties.Contains(point) || WarQueries.CountyHolder(world, point) != ruler || world.Counties.Get(point).Tenure != CountyTenure.Direct)
+            {
+                return "the muster point is not your county";
+            }
+
+            return EnemyAt(world, ruler, point) ? "enemy at the muster point" : null;
+        }
+
         /// <summary>
         /// The muster plan before the order (19 §3.3 «Созыв», §4.5, 23 §2.4): each contingent's point, men, days on the road
-        /// and kinds of cards — the same numbers <see cref="Raise"/> will use: what each shire has at home today, and on a
+        /// and kinds of cards — the same numbers <see cref="Raise(World, BalanceTables, WarRules, CharacterId)"/> will use: what each shire has at home today, and on a
         /// repeat call the one point of the «Подмога». Read-only; empty when the ruler cannot raise.
         /// </summary>
         public static void Plan(World world, BalanceTables balance, WarRules rules, CharacterId ruler, List<MusterPlanRow> into)
+            => PlanCall(world, balance, rules, ruler, WhoAll, CountyId.None, into);
+
+        /// <summary>
+        /// The muster plan of a call of <paramref name="who"/> (<see cref="WhoAll"/>, <see cref="WhoNear"/>) to
+        /// <paramref name="point"/> (none — the point of the rule): the same numbers
+        /// <see cref="Raise(World, BalanceTables, WarRules, CharacterId, string, CountyId)"/> will use. Read-only.
+        /// </summary>
+        public static void PlanCall(World world, BalanceTables balance, WarRules rules, CharacterId ruler, string who, CountyId point, List<MusterPlanRow> into)
         {
             if (world is null || balance is null || rules is null || into is null)
             {
@@ -488,7 +648,7 @@ namespace MK.Sim.War
             }
 
             bool repeat = IsRepeat(world, rules, ruler, out ArmyId main);
-            if (!BuildParts(world, balance, rules, ruler, repeat, main, out List<CountyId> points, out List<MusterPart>[] parts, out _, out _))
+            if (!BuildParts(world, balance, rules, ruler, repeat, main, who == WhoNear, point, out List<CountyId> points, out List<MusterPart>[] parts, out _, out _))
             {
                 return;
             }
@@ -622,28 +782,50 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// «Созвать знамёна» as the player and the computer may ask for it (23 §2.1–2.4, command 21): null, or the refusal —
-        /// <c>not at war</c> («Пока мир — звать некого») or <c>no men to raise</c> («Звать некого: все уже в поле или не
-        /// вернулись»). An army in the field does not forbid the call; every call needs at least one card at home
+        /// «Созвать знамёна» as the player and the computer may ask for it (23 §2.1–2.5, command 21): null, or the refusal —
+        /// <c>not at war</c> («Пока мир — звать некого»: no Повод), <c>no men to raise</c> («Звать некого: все уже в поле или
+        /// не вернулись»). An army in the field does not forbid the call; every call needs at least one card at home
         /// (<c>muster.min_card_men</c>): the levy that answers and the retinue that is not in the field yet.
         /// </summary>
-        public static string? CheckRaise(World world, BalanceTables balance, WarRules rules, CharacterId ruler)
+        public static string? CheckRaise(World world, BalanceTables balance, WarRules rules, CharacterId ruler) => CheckRaise(world, balance, rules, ruler, WhoAll, CountyId.None);
+
+        /// <summary>
+        /// The refusal of a call of <paramref name="who"/> to <paramref name="point"/> (23 §7.2), null when it may be ordered:
+        /// <c>unknown muster</c>; <c>not at war</c> — no Повод (<see cref="Cause(World, WarRules, CharacterId)"/>);
+        /// <c>the muster point is not your county</c>; <c>enemy at the muster point</c>; <c>no men to raise</c>;
+        /// <c>no near shires:N</c> — «Ближних нет: первые придут через N дней — зовите всех».
+        /// </summary>
+        public static string? CheckRaise(World world, BalanceTables balance, WarRules rules, CharacterId ruler, string who, CountyId point)
         {
             if (world is null || balance is null || rules is null)
             {
                 throw new ArgumentNullException(world is null ? nameof(world) : balance is null ? nameof(balance) : nameof(rules));
             }
 
-            if (!world.Wars.IsAtWar(ruler))
+            if (who != WhoAll && who != WhoNear)
+            {
+                return "unknown muster";
+            }
+
+            if (Cause(world, rules, ruler) == MusterCause.None)
             {
                 return "not at war";
             }
 
+            if (!point.IsNone)
+            {
+                string? at = CheckPoint(world, ruler, point);
+                if (at != null)
+                {
+                    return at;
+                }
+            }
+
             // The men who would come: the levy that answers and the retinue that is not in the field already. Fewer than
             // one card is nobody to call — on the first call as on a repeat one (the court on the map is not called twice).
-            int men = CallableLevy(world, balance, rules, ruler) + FreeMenAtArms(world, rules, ruler);
             int least = rules.Catalog.Enabled ? Math.Max(1, rules.Catalog.MinCardMen) : 1;
-            if (men < least)
+            int retinue = FreeMenAtArms(world, rules, ruler);
+            if (CallableLevy(world, balance, rules, ruler) + retinue < least)
             {
                 return "no men to raise";
             }
@@ -658,7 +840,167 @@ namespace MK.Sim.War
                 }
             }
 
+            if (who == WhoNear && rules.Catalog.Enabled)
+            {
+                var plan = new List<MusterPlanRow>();
+                PlanCall(world, balance, rules, ruler, WhoNear, point, plan);
+                int near = retinue;
+                for (int i = 0; i < plan.Count; i++)
+                {
+                    near += plan[i].Men;
+                }
+
+                if (near < least)
+                {
+                    PlanCall(world, balance, rules, ruler, WhoAll, point, plan);
+                    int first = int.MaxValue;
+                    for (int i = 0; i < plan.Count; i++)
+                    {
+                        first = Math.Min(first, plan[i].Days);
+                    }
+
+                    return first == int.MaxValue ? "no men to raise" : "no near shires:" + first.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
+
             return null;
+        }
+
+        /// <summary>
+        /// «Повод» (23 §2.1): why <paramref name="ruler"/> may call the banners today — the same answer for the check of
+        /// command 21, for the computer and for the views. <see cref="MusterCause.War"/>: he is a side of a war.
+        /// <see cref="MusterCause.Threat"/>: the Great Army, formed, or a forage party of it, of at least
+        /// <c>muster.threat.min_men</c> men, stands within <c>muster.threat.reach_days</c> travel days of the nearest county of
+        /// his domain, and he has no war with it. A raid alone is no cause: it is met by the levy of the land (command 37).
+        /// </summary>
+        public static MusterCause Cause(World world, WarRules rules, CharacterId ruler)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            if (world.Wars.IsAtWar(ruler))
+            {
+                return MusterCause.War;
+            }
+
+            return ThreatDays(world, rules, ruler) >= 0 ? MusterCause.Threat : MusterCause.None;
+        }
+
+        /// <summary>«Повод» with the rules the world was last stepped with (none before the first war step: only a war is a cause then).</summary>
+        public static MusterCause Cause(World world, CharacterId ruler)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            WarRules? rules = world.Wars.MusterRules;
+            return rules != null ? Cause(world, rules, ruler) : world.Wars.IsAtWar(ruler) ? MusterCause.War : MusterCause.None;
+        }
+
+        /// <summary>
+        /// Повод «Великое войско рядом» (23 §2.1): travel days, rounded up, from the nearest army of the Great Army that makes
+        /// the cause (its main army or a forage party, of <c>muster.threat.min_men</c> men or more) to the nearest county of
+        /// the domain of <paramref name="ruler"/>; −1 when there is no such army within <c>muster.threat.reach_days</c>, when
+        /// he is the host's own leader or of its realm, or when the rule is off.
+        /// </summary>
+        public static int ThreatDays(World world, WarRules rules, CharacterId ruler)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            UnitCatalog cat = rules.Catalog;
+            HostRow host = world.Wars.Ext.Attack.Host;
+            if (cat.ThreatReachDays <= 0 || !host.Formed || host.Leader.IsNone || world.Adjacency == null || !world.Rulers.Contains(ruler)
+                || host.Leader == ruler || WarQueries.InRealmOf(world, ruler, host.Leader))
+            {
+                return -1;
+            }
+
+            List<CountyId> domain = ThreatDomain;
+            DomainCounties(world, ruler, domain);
+            if (domain.Count == 0)
+            {
+                return -1;
+            }
+
+            Fx best = Fx.MaxValue;
+            Pathfinder pf = ThreatPath;
+            foreach (ArmyId id in world.Armies)
+            {
+                ArmyRow a = world.Armies.Get(id);
+                bool main = id == host.Army;
+                if (a.Owner != host.Leader || a.Men < cat.ThreatMinMen || !world.Counties.Contains(a.Location))
+                {
+                    continue;
+                }
+
+                int raid = main ? -1 : world.Wars.Ext.RaidIndex(id);
+                if (!main && (raid < 0 || !world.Wars.Ext.Raids[raid].Forage))
+                {
+                    continue;
+                }
+
+                pf.Run(world.Adjacency, rules.Travel, a.Location);
+                for (int i = 0; i < domain.Count; i++)
+                {
+                    Fx d = domain[i] == a.Location ? Fx.Zero : pf.Reachable(domain[i]) ? pf.Distance(domain[i]) : Fx.MaxValue;
+                    if (d < best)
+                    {
+                        best = d;
+                    }
+                }
+            }
+
+            return best <= Fx.FromInt(cat.ThreatReachDays) ? best.CeilToInt() : -1;
+        }
+
+        [ThreadStatic]
+        private static List<CountyId>? _threatDomain;
+
+        [ThreadStatic]
+        private static Pathfinder? _threatPath;
+
+        private static List<CountyId> ThreatDomain => _threatDomain ??= new List<CountyId>();
+
+        private static Pathfinder ThreatPath => _threatPath ??= new Pathfinder();
+
+        /// <summary>
+        /// «Свой припас» (23 §2.5): days of its own food left to an army called by the banners — it stands where it was
+        /// called to, on the land of its owner's realm, and fewer than <c>muster.own_food_days</c> days have passed since
+        /// the call. While the number is above zero the supply limit of the county is not applied to the army: no hunger
+        /// losses, and its men do not weigh on the other armies there. 0 — the ordinary rules of supply.
+        /// </summary>
+        public static int OwnFoodDaysLeft(World world, WarRules rules, ArmyId army)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            if (!world.Armies.Contains(army))
+            {
+                return 0;
+            }
+
+            ArmyRow a = world.Armies.Get(army);
+            if (a.MusteredOn.Days <= 0 || rules.Catalog.OwnFoodDays <= 0 || !a.NextCounty.IsNone || !world.Counties.Contains(a.Location))
+            {
+                return 0;
+            }
+
+            int left = rules.Catalog.OwnFoodDays - (world.Date - a.MusteredOn);
+            if (left <= 0)
+            {
+                return 0;
+            }
+
+            CharacterId holder = WarQueries.CountyHolder(world, a.Location);
+            return !holder.IsNone && WarQueries.TopLiege(world, holder) == WarQueries.TopLiege(world, a.Owner) ? left : 0;
         }
 
         /// <summary>
@@ -675,11 +1017,11 @@ namespace MK.Sim.War
             int full = RealmLevyMen(world, balance, rules, ruler);
             int home = CallableLevy(world, balance, rules, ruler);
             int field = world.Rulers.Contains(ruler) ? world.Rulers.Get(ruler).RaisedLevy : 0;
-            bool cause = world.Wars.IsAtWar(ruler);
+            MusterCause cause = Cause(world, rules, ruler);
             string? refusal = CheckRaise(world, balance, rules, ruler);
             bool repeat = IsRepeat(world, rules, ruler, out ArmyId main);
             int least = Math.Max(Math.Max(1, rules.Catalog.MinCardMen), (rules.Catalog.OfferMinHomeShare * full).CeilToInt());
-            return new MusterStatus(cause, full, home, field, refusal, cause && refusal == null && home >= least, repeat, main);
+            return new MusterStatus(cause, full, home, field, refusal, cause != MusterCause.None && refusal == null && home >= least, repeat, main);
         }
 
         /// <summary>
@@ -917,6 +1259,7 @@ namespace MK.Sim.War
                     ReadyOn = world.Date,
                     BusyUntil = world.Date,
                     WaypointIndex = 4,
+                    MusteredOn = world.Date, // 23 §2.5: the called men come with their own food
                 };
                 if (repeat && world.Armies.Contains(main))
                 {
@@ -946,29 +1289,74 @@ namespace MK.Sim.War
                     }
                 }
 
+                // 23 §10.1, риск 18 (строка 23 §6.6 — 12,7 дня при одном месте сбора): the court is not shut in the
+                // muster. On a first call the men-at-arms — the household standing at the point, or the free men-at-arms
+                // as an army of their own — are free at once, and the called levy is a «Подмога» that follows them by the
+                // rule of §2.4 п. 4. A repeat call touches no standing army, as before.
+                ArmyId court = ArmyId.None;
+                bool levy = ArmyUnits.Count(world, army) > 0;
+                if (p == 0 && !repeat && levy)
+                {
+                    court = HouseholdAt(world, ruler, points[0]);
+                    int men = 0;
+                    for (int k = 0; k < 6; k++)
+                    {
+                        men += free[k];
+                    }
+
+                    if (court.IsNone && men > 0)
+                    {
+                        ref ArmyRow called = ref world.Armies.Get(army);
+                        var head = new ArmyRow
+                        {
+                            Owner = ruler,
+                            Commander = called.Commander,
+                            Location = points[p],
+                            State = ArmyState.Idle,
+                            Supply = Fx16.One,
+                            ArrivedOn = world.Date,
+                            ReadyOn = world.Date,
+                            BusyUntil = world.Date,
+                            WaypointIndex = 4,
+                            MusteredOn = world.Date,
+                        };
+                        called.Commander = CharacterId.None;
+                        while (nextCommander < commanders.Count && IsNoble(world, commanders[nextCommander]))
+                        {
+                            nextCommander++;
+                        }
+
+                        if (nextCommander < commanders.Count)
+                        {
+                            called.Commander = commanders[nextCommander++];
+                        }
+
+                        court = world.Armies.Create(head);
+                    }
+                }
+
+                ArmyId arms = court.IsNone ? army : court;
                 for (int k = 0; k < 6; k++)
                 {
                     if (free[k] > 0)
                     {
                         int pool = UnitClass.Of((RegimentKind)k);
-                        int kind = ArmyUnits.DefaultKind(world, rules, army, pool);
-                        ArmyUnits.Add(world, rules, army, kind, pool, free[k], CountyId.None, CharacterId.None, world.Date, UnitFlags.None);
+                        int kind = ArmyUnits.DefaultKind(world, rules, arms, pool);
+                        ArmyUnits.Add(world, rules, arms, kind, pool, free[k], CountyId.None, CharacterId.None, world.Date, UnitFlags.None);
                     }
                 }
 
-                if (p == 0 && !repeat)
+                if (!court.IsNone)
                 {
-                    // 19 §4.5: the household standing at the capital joins the first army (men-at-arms go to the first army).
-                    // 23 §2.4 п. 4: a repeat call touches no standing army — the household stays as it stands.
-                    ArmyId household = HouseholdAt(world, ruler, points[0]);
-                    if (!household.IsNone)
-                    {
-                        MergeInto(world, rules, army, household);
-                    }
+                    ref ArmyRow called = ref world.Armies.Get(army);
+                    called.Flags |= ArmyFlags.Relief;
+                    ArmyAi.Order(ref called, ArmyOrder.Follow, CountyId.None, court);
+                    PlacePeople(world, court);
                 }
 
                 // 23 §2.4 п. 5: the shires never fold into each other; the latest of them come as a «Подмога» of their own.
-                ArmyId late = SplitOverflow(world, rules, army, repeat && world.Armies.Contains(main) ? main : army);
+                // The called army leaves room for the cards of the court it will join.
+                ArmyId late = SplitOverflow(world, rules, army, repeat && world.Armies.Contains(main) ? main : court.IsNone ? army : court, court.IsNone ? 0 : ArmyUnits.Count(world, court));
                 ref ArmyRow a = ref world.Armies.Get(army);
                 a.ReadyOn = ArmyUnits.LastReady(world, army);
                 int slots = NobleSlots(world, cat, ruler, army);
@@ -1012,10 +1400,11 @@ namespace MK.Sim.War
 
         // 23 §2.4 п. 5: when every shire of a new army is down to one card and the cards are still more than the army may
         // hold, the levy cards that come last leave it as a «Подмога» in muster that follows <paramref name="follow"/>.
-        // Returns that army (none when the cards fit).
-        private static ArmyId SplitOverflow(World world, WarRules rules, ArmyId army, ArmyId follow)
+        // <paramref name="reserve"/> cards of room are left for the court the army will join. Returns that army (none when
+        // the cards fit).
+        private static ArmyId SplitOverflow(World world, WarRules rules, ArmyId army, ArmyId follow, int reserve)
         {
-            int max = Math.Max(1, rules.Catalog.MaxCards);
+            int max = Math.Max(1, rules.Catalog.MaxCards - Math.Max(0, reserve));
             int over = ArmyUnits.Count(world, army) - max;
             if (over <= 0)
             {
@@ -1283,6 +1672,20 @@ namespace MK.Sim.War
                 k.ReadyOn = o.ReadyOn;
             }
 
+            // 23 §2.5: «свой припас» is thirty days from the call of the men themselves. The court joined by its first levy
+            // eats what the levy brought; an army that has its day keeps it, and an army of the banners that has eaten its
+            // own food gets none from a small Подмога — a card called later does not feed the whole army anew.
+            if ((k.Flags & ArmyFlags.Household) != 0 && k.MusteredOn.Days <= 0 && o.MusteredOn.Days > 0)
+            {
+                k.MusteredOn = o.MusteredOn;
+            }
+
+            // The court joined by other men is the army of the banners from now on, not the standing household (19 §4.5).
+            if ((o.Flags & ArmyFlags.Household) == 0)
+            {
+                k.Flags &= ~ArmyFlags.Household;
+            }
+
             CharacterId owner = k.Owner;
             world.Armies.Delete(other);
             SendHome(world, home);
@@ -1485,13 +1888,26 @@ namespace MK.Sim.War
         public static bool SendsLevy(World world, CharacterId vassal, CharacterId liege)
             => WarQueries.IsLiving(world, vassal) && (world.Wars.Wars.Count == 0 || WarQueries.EnemyWar(world, vassal, liege).IsNone);
     }
+    /// <summary>«Повод» — why a ruler may call the banners (23 §2.1).</summary>
+    public enum MusterCause : byte
+    {
+        /// <summary>No cause: «Пока мир — звать некого».</summary>
+        None = 0,
+
+        /// <summary><c>war</c>: the ruler is a side of a war.</summary>
+        War = 1,
+
+        /// <summary><c>threat</c>: the Great Army or its foragers are near the domain, and there is no war with it.</summary>
+        Threat = 2,
+    }
+
     /// <summary>«Созвать знамёна» today (23 §2.2, §2.4): whether it may be ordered, whether it is worth offering, and what stands where.</summary>
     public readonly struct MusterStatus
     {
         /// <summary>Creates the status.</summary>
-        public MusterStatus(bool cause, int full, int home, int field, string? refusal, bool show, bool repeat, ArmyId main)
+        public MusterStatus(MusterCause cause, int full, int home, int field, string? refusal, bool show, bool repeat, ArmyId main)
         {
-            Cause = cause;
+            CauseKind = cause;
             Full = full;
             Home = home;
             Field = field;
@@ -1501,8 +1917,11 @@ namespace MK.Sim.War
             Main = main;
         }
 
-        /// <summary>«Повод»: the ruler is at war.</summary>
-        public bool Cause { get; }
+        /// <summary>«Повод» (23 §2.1): the ruler is at war, or the Great Army is near.</summary>
+        public bool Cause => CauseKind != MusterCause.None;
+
+        /// <summary>Which «Повод» it is: none, a war, or the Great Army near with no war.</summary>
+        public MusterCause CauseKind { get; }
 
         /// <summary>The full levy of the realm, men.</summary>
         public int Full { get; }

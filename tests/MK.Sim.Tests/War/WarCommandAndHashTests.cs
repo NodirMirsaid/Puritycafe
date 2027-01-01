@@ -36,15 +36,29 @@ public class WarCommandAndHashTests
 
         // 19 §10.6: a mustering army keeps an order (it marches at 30 %). 23 §2.4 п. 3: a second muster is not refused for
         // the army in the field — but here every man is already out.
+        // 23 §10.1: the men-at-arms stand free beside the called levy; they go the same way, so the army is whole again.
         ArmyId first = default;
+        ArmyId court = default;
         foreach (ArmyId id in x.W.Armies)
         {
-            first = id;
-            break;
+            if (x.W.Armies.Get(id).Owner != x.A)
+            {
+                continue;
+            }
+
+            if (x.W.Armies.Get(id).State == ArmyState.Mustering)
+            {
+                first = id;
+            }
+            else
+            {
+                court = id;
+            }
         }
 
         sim.Submit(new MoveArmyCommand(x.A, first, ArmyOrder.Move, x.A2, ArmyId.None));
         sim.Submit(new RaiseArmyCommand(x.A));
+        sim.Submit(new MoveArmyCommand(x.A, court, ArmyOrder.Follow, CountyId.None, first));
         sim.Tick();
         Assert.Equal(CommandStatus.Applied, sim.Journal.Entries[3].Status);
         Assert.Equal("no men to raise", sim.Journal.Entries[4].Reason);
@@ -82,6 +96,11 @@ public class WarCommandAndHashTests
             new DeclareWarCommand(author, CasusBelli.Claim, TitleId.FromPacked((1UL << 32) | 5), RaiseArmyCommand.All) { ExecuteOn = date, Seq = 7 },
             new RaiseArmyCommand(author, RaiseArmyCommand.All) { ExecuteOn = date, Seq = 8 },
             new RaiseLocalLevyCommand(author, county) { ExecuteOn = date, Seq = 9 },
+
+            // 23 §2.5, §2.7 (пакет И2): «Ближних» and the muster point named.
+            new RaiseArmyCommand(author, RaiseArmyCommand.Near) { ExecuteOn = date, Seq = 10 },
+            new RaiseArmyCommand(author, RaiseArmyCommand.All, county) { ExecuteOn = date, Seq = 11 },
+            new DeclareWarCommand(author, CasusBelli.Claim, TitleId.FromPacked((1UL << 32) | 5), RaiseArmyCommand.Near) { ExecuteOn = date, Seq = 12 },
         };
 
         foreach (Command c in commands)
@@ -100,6 +119,12 @@ public class WarCommandAndHashTests
         Assert.EndsWith(" RaiseArmy who=all", commands[7].Encode());
         Assert.Equal("all", ((RaiseArmyCommand)Command.Decode(commands[7].Encode())).Who);
         Assert.Equal(county, ((RaiseLocalLevyCommand)Command.Decode(commands[8].Encode())).County);
+        Assert.EndsWith(" RaiseArmy who=near", commands[9].Encode());
+        Assert.True(((RaiseArmyCommand)Command.Decode(commands[9].Encode())).Point.IsNone);
+        Assert.EndsWith(" RaiseArmy who=all point=4294967307", commands[10].Encode());
+        Assert.Equal(county, ((RaiseArmyCommand)Command.Decode(commands[10].Encode())).Point);
+        Assert.Equal("all", ((RaiseArmyCommand)Command.Decode(commands[10].Encode())).Who);
+        Assert.Equal("near", ((DeclareWarCommand)Command.Decode(commands[11].Encode())).Muster);
         var move = (MoveArmyCommand)Command.Decode(commands[2].Encode());
         Assert.Equal(county, move.Waypoints[0]);
         Assert.True(move.Waypoints[2].IsNone);
@@ -199,7 +224,7 @@ public class WarCommandAndHashTests
 
         string yaml = File.ReadAllText(Path.Combine(TestPaths.BalanceDir, "war.yaml"));
         var tables = MK.Sim.Balance.BalanceLoader.LoadDirectory(TestPaths.BalanceDir);
-        Assert.ThrowsAny<Exception>(() => MK.Sim.Balance.BalanceLoader.ParseWar(yaml.Replace("  muster_points: 3", "  muster_points: 3\n  muster_pointz: 4", StringComparison.Ordinal), "war.yaml", tables));
+        Assert.ThrowsAny<Exception>(() => MK.Sim.Balance.BalanceLoader.ParseWar(yaml.Replace("  muster_points: 1", "  muster_points: 1\n  muster_pointz: 4", StringComparison.Ordinal), "war.yaml", tables));
         Assert.ThrowsAny<Exception>(() => MK.Sim.Balance.BalanceLoader.ParseWar(yaml.Replace("loser_losses_min: 0.25", "loser_losses_min: 1.25", StringComparison.Ordinal), "war.yaml", tables));
 
         // 22 §16: the counter factors and the defence of the terrain left with the old battle — the file no longer takes them.

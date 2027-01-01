@@ -69,7 +69,7 @@ namespace MK.Sim.Commands
     /// <summary>
     /// «Объявить войну» (05 §15.5): the author declares a war by a Право меча on a target title. Checks of
     /// <see cref="WarDiplomacy.CheckDeclare"/>; the cost (prestige or piety) is paid on declaration. With
-    /// <c>muster: all</c> (23 §7.2) the banners are called the same day by the rules of command 21; a refusal of the call
+    /// <c>muster: all</c> or <c>near</c> (23 §7.2) the banners are called the same day by command 21; a refusal of the call
     /// does not undo the war — it goes to the chronicle (<see cref="WarEventKind.MusterRefused"/>).
     /// </summary>
     public sealed class DeclareWarCommand : Command
@@ -80,7 +80,7 @@ namespace MK.Sim.Commands
         {
         }
 
-        /// <summary>Creates the command; <paramref name="muster"/> is <c>all</c> to call the banners at once, or null.</summary>
+        /// <summary>Creates the command; <paramref name="muster"/> is <c>all</c> or <c>near</c> to call the banners at once, or null.</summary>
         public DeclareWarCommand(CharacterId author, CasusBelli casusBelli, TitleId target, string? muster)
             : base(author)
         {
@@ -95,7 +95,7 @@ namespace MK.Sim.Commands
         /// <summary>Target title (county, duchy; the defender's primary title for independence).</summary>
         public TitleId Target { get; }
 
-        /// <summary>The call that follows the declaration: <c>all</c>, or empty — none.</summary>
+        /// <summary>The call that follows the declaration: <c>all</c>, <c>near</c>, or empty — none.</summary>
         public string Muster { get; }
 
         /// <inheritdoc/>
@@ -109,7 +109,7 @@ namespace MK.Sim.Commands
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
             }
 
-            if (Muster.Length > 0 && Muster != RaiseArmyCommand.All)
+            if (Muster.Length > 0 && Muster != RaiseArmyCommand.All && Muster != RaiseArmyCommand.Near)
             {
                 return "unknown muster";
             }
@@ -134,9 +134,10 @@ namespace MK.Sim.Commands
                 return;
             }
 
-            if (Mobilization.CheckRaise(world, balance, rules, Author) == null)
+            var call = new RaiseArmyCommand(Author, Muster);
+            if (call.Validate(world, balance) == null)
             {
-                Mobilization.Raise(world, balance, rules, Author);
+                call.Apply(world, balance);
             }
             else
             {
@@ -162,14 +163,21 @@ namespace MK.Sim.Commands
     }
 
     /// <summary>
-    /// «Созвать знамёна» (05 §14.1, 23 §2.4, command 21): raises the levy the shires have at home and the free
-    /// men-at-arms. Only with a cause (at war); an army in the field does not forbid it — a repeat call comes as a
-    /// «Подмога» to the main army. <c>who: all</c> (the only value yet); a journal line with no argument means the same.
+    /// «Созвать знамёна» (05 §14.1, 23 §2.3–2.5, command 21): raises the levy the shires have at home and the free
+    /// men-at-arms. Only with a Повод (a war, or the Great Army near — <see cref="Mobilization.Cause(World, WarRules, CharacterId)"/>);
+    /// an army in the field does not forbid it — a repeat call comes as a «Подмога» to the main army. <c>who</c> is
+    /// <c>all</c> or <c>near</c> (the shires within <c>muster.near_days</c> of the muster point); <c>point</c> is the one
+    /// muster point — a free county of the author's own domain; without it the point is the capital, or, with an enemy there,
+    /// the nearest free county of the domain. A journal line with no argument means «всех» to the point of the rule. The
+    /// player and the computer call by this one command (23 §6.2): what is refused to one is refused to the other.
     /// </summary>
     public sealed class RaiseArmyCommand : Command
     {
         /// <summary>«Всех»: every shire sends what it has at home.</summary>
-        public const string All = "all";
+        public const string All = Mobilization.WhoAll;
+
+        /// <summary>«Ближних»: only the shires within <c>muster.near_days</c> of the muster point.</summary>
+        public const string Near = Mobilization.WhoNear;
 
         private readonly bool _written;
 
@@ -180,16 +188,26 @@ namespace MK.Sim.Commands
             Who = All;
         }
 
-        /// <summary>Creates the command with <c>who</c> named (<c>all</c>).</summary>
+        /// <summary>Creates the command with <c>who</c> named (<c>all</c>, <c>near</c>); the point is the point of the rule.</summary>
         public RaiseArmyCommand(CharacterId author, string who)
+            : this(author, who, CountyId.None)
+        {
+        }
+
+        /// <summary>Creates the command with <c>who</c> and the muster point named (none — the point of the rule).</summary>
+        public RaiseArmyCommand(CharacterId author, string who, CountyId point)
             : base(author)
         {
             Who = who ?? throw new ArgumentNullException(nameof(who));
+            Point = point;
             _written = true;
         }
 
-        /// <summary>Whom to call: <c>all</c>.</summary>
+        /// <summary>Whom to call: <c>all</c> or <c>near</c>.</summary>
         public string Who { get; }
+
+        /// <summary>The muster point; none — the point of the rule (<see cref="Mobilization.MusterPoint"/>).</summary>
+        public CountyId Point { get; }
 
         /// <inheritdoc/>
         public override CommandType Type => CommandType.RaiseArmy;
@@ -202,13 +220,13 @@ namespace MK.Sim.Commands
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
             }
 
-            if (Who != All)
+            if (Who != All && Who != Near)
             {
                 return "unknown muster";
             }
 
             string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
-            return r ?? Mobilization.CheckRaise(world, balance, rules, Author);
+            return r ?? Mobilization.CheckRaise(world, balance, rules, Author, Who, Point);
         }
 
         /// <inheritdoc/>
@@ -219,7 +237,7 @@ namespace MK.Sim.Commands
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
             }
 
-            Mobilization.Raise(world, balance, balance.War!, Author);
+            Mobilization.Raise(world, balance, balance.War!, Author, Who, Point);
         }
 
         /// <inheritdoc/>
@@ -233,6 +251,11 @@ namespace MK.Sim.Commands
             if (_written)
             {
                 args.Add(new KeyValuePair<string, string>("who", Who));
+            }
+
+            if (!Point.IsNone)
+            {
+                args.Add(new KeyValuePair<string, string>("point", WarCommandChecks.H(Point.Packed)));
             }
         }
     }
@@ -628,8 +651,13 @@ namespace MK.Sim.Commands
                     return new DeclareWarCommand(author, WarCommandChecks.E<CasusBelli>(args, "cb", line), TitleId.FromPacked(WarCommandChecks.U(args, "target", line)),
                         args.TryGetValue("muster", out string? muster) ? muster : null);
                 case nameof(CommandType.RaiseArmy):
-                    // 23 §2.4 п. 2: a line of an old journal has no argument — it calls everybody.
-                    return args.TryGetValue("who", out string? who) ? new RaiseArmyCommand(author, who) : new RaiseArmyCommand(author);
+                    {
+                        // 23 §2.4 п. 2: a line of an old journal has no argument — it calls everybody to the point of the rule.
+                        CountyId point = args.ContainsKey("point") ? CountyId.FromPacked(WarCommandChecks.U(args, "point", line)) : CountyId.None;
+                        return args.TryGetValue("who", out string? who) ? new RaiseArmyCommand(author, who, point)
+                            : point.IsNone ? new RaiseArmyCommand(author) : new RaiseArmyCommand(author, RaiseArmyCommand.All, point);
+                    }
+
                 case nameof(CommandType.MoveArmy):
                     {
                         var w = new List<CountyId>(4);

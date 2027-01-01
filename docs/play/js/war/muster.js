@@ -5,9 +5,10 @@
 //   • вопрос «Объявить войну?» с тремя ответами;
 //   • знак «⚑ Созвать» на Ратной ленте (map.me.muster), и на свёрнутой;
 //   • весть с кнопкой: висит, пока действует её keepWhile; одна на экране; над столом боя — значок;
-//   • «Созвать подмогу» на итоге боя (battle_report.musterAgain).
+//   • «Созвать подмогу» на итоге боя (battle_report.musterAgain);
+//   • И2: «Ближних · N» и место сбора (points[]) в «Война!», «Созыв» и листе войны; кнопка фирда края на вести «Слух» (levy).
 // Новых окон и остановок времени здесь нет.
-import { S, $, esc, num, dec, toast, submit, openWindow, closeWindow } from '../app.js';
+import { S, $, esc, num, dec, toast, submit, openWindow, closeWindow, refreshSheet } from '../app.js';
 import { moreHtml, splitLead } from '../lead.js';
 
 const plural = (n, [one, few, many]) => { const a = Math.abs(n) % 10, b = Math.abs(n) % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
@@ -18,22 +19,41 @@ const dot = (t) => { const s = String(t || '').trim(); return !s || /[.!?…]$/.
 const capital = (t) => { const s = String(t || ''); return s ? s[0].toUpperCase() + s.slice(1) : s; };
 
 // ── Предложение ведущего ────────────────────────────────────────────────────────
-/** Вариант зова «все»: в И1а он один (near и list — позже). */
-const allOf = (o) => ((o && o.options) || []).find((x) => x.who === 'all') || null;
+const optOf = (o, who) => ((o && o.options) || []).find((x) => x.who === who) || null;
+/** Вариант зова «все» — главная кнопка. */
+const allOf = (o) => optOf(o, 'all');
+/** «Ближние» — вторая кнопка: есть, пока это не те же люди, что «все». */
+const closeOf = (o) => { const x = optOf(o, 'near'), a = allOf(o); return x && x.men && !(a && a.men === x.men) ? x : null; };
 /** Предложение есть, и звать можно. */
 export const canCall = (o) => !!o && !o.error && o.can !== false && !!allOf(o);
 /** Ответ muster_offer: короткая форма из события, недостающие ключи — из запроса. Запрос неизвестен — одна короткая форма. */
 export async function offerOf(short, args) {
   const full = S.host ? await S.host.query('muster_offer', args || {}).catch(() => null) : null;
   const ok = full && !full.error && typeof full === 'object' ? full : null;
-  return short ? { ...(ok || {}), ...short } : ok;
+  if (!short) return ok;
+  // вариант события — без припаса и шанса (договор §6.2): их добавляет тот же вариант запроса
+  const own = short.options || [], rest = (ok && ok.options) || [];
+  return { ...(ok || {}), ...short, options: own.map((x) => ({ ...(rest.find((y) => y.who === x.who) || {}), ...x })).concat(rest.filter((x) => !own.some((y) => y.who === x.who))) };
 }
+/**
+ * Предложение для другого места сбора: сроки и «ближних» считает ведущий. Не подтвердил место (point в ответе другой) —
+ * прежних сроков не показываем: они про другое место.
+ */
+async function offerAt(o, args, county) {
+  const now = placeOf(o); if (!county || (now && now.county === county)) return o;
+  const full = await S.host.query('muster_offer', { ...args, point: county }).catch(() => null);
+  if (full && !full.error && full.point === county && allOf(full)) return { ...o, ...full, causeRu: o.causeRu, stakeRu: o.stakeRu, enemy: o.enemy };
+  return { ...o, point: county, options: [{ ...allOf(o), firstDays: null, lastDays: null, supplyRu: null }] };
+}
+const placeOf = (o) => { const list = (o && o.points) || []; return list.find((p) => p.county === o.point) || list.find((p) => p.isDefault) || null; };
+/** Место для приказа: своё место ведущий знает сам, называем только другое. */
+const pointArg = (o) => { const p = placeOf(o); return p && !p.isDefault ? p.county : ''; };
 
 // ── Строки ──────────────────────────────────────────────────────────────────────
 function foeRu(e, { far = true } = {}) {
   if (!e) return '';
   const where = has(e.whereRu) ? ', ' + e.whereRu : '';
-  const men = e.known !== false && e.men != null ? `У врага <b>${nRu(e.men, MEN)}</b>${esc(where)}.` : has(e.menTextRu) ? esc(dot(e.menTextRu)) + (where ? ' ' + esc(dot(capital(e.whereRu))) : '') : '';
+  const men = e.known !== false && e.men != null ? `У врага <b>${num(e.men)}</b>${esc(where)}.` : has(e.menTextRu) ? esc(dot(e.menTextRu)) + (where ? ' ' + esc(dot(capital(e.whereRu))) : '') : '';
   const march = has(e.marchOnRu) ? esc(dot(e.marchOnRu)) : far && e.daysToUs != null ? (e.daysToUs > 0 ? `До нас ${nRu(e.daysToUs, DAYS)} пути.` : 'Он уже у наших земель.') : '';
   return [men, men ? restRu(e) : '', march].filter(Boolean).join(' ');
 }
@@ -42,8 +62,9 @@ const restRu = (e) => (e && has(e.restRu) ? esc(dot(e.restRu)) : '');
 function oursRu(o, { home = false } = {}) {
   const f = o.field, h = o.home, out = [];
   if (f && f.men != null) out.push(f.men > 0 ? `У нас в поле <b>${num(f.men)}</b>` : 'В поле никого');
-  if (h && h.men != null) out.push(home ? `дома <b>${num(h.men)}</b>` : h.men > 0 ? 'остальные дома' : 'дома никого');
-  let t = out.length ? out[0] + (out[1] ? (home ? ', ' + out[1] : '. ' + capital(out[1])) : '') + '.' : '';
+  if (h && h.men != null) out.push(home ? `дома <b>${num(h.men)}</b>` : h.men > 0 ? '' : 'дома никого'); // сколько дома — на кнопке зова
+  const said = out.filter(Boolean);
+  let t = said.length ? said[0] + (said[1] ? (home ? ', ' + said[1] : '. ' + capital(said[1])) : '') + '.' : '';
   if (h && has(h.absentRu)) t += ' ' + esc(dot(capital(h.absentRu)));
   return t;
 }
@@ -60,9 +81,28 @@ const label = (x) => x.nameRu || 'Созвать всех';
 /** Главная кнопка зова: сколько придёт, за сколько дней, на сколько хватит казны. */
 function callBtn(o, act, data = {}) {
   const x = allOf(o); if (!x) return '';
+  // другое место сбора — свой приказ с point; прежнее действие места не знает
+  if (pointArg(o)) { data = { ...raiseData(o, x), ...(act === 'raise-close' ? { close: 1 } : {}) }; act = 'muster-raise'; }
   const no = o.can === false;
   const sub = no ? [o.whyNotRu || 'Сейчас нельзя'] : [daysRu(x), purseRu(x)];
   return `<button class="mk-btn mk-btn--block mk-btn--primary mcall" data-act="${act}" data-who="all"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}${no ? ' disabled' : ''}><span class="btn__label"><b class="mcall__t">${esc(label(x))}${x.men != null ? ' · ' + num(x.men) : ''}</b>${sub.filter(Boolean).map((t) => `<span class="mk-btn__reason">${esc(t)}</span>`).join('')}</span></button>`;
+}
+const raiseData = (o, x) => ({ ...(pointArg(o) ? { point: pointArg(o) } : {}), ...(x.lastDays != null ? { days: x.lastDays } : {}) });
+const attrs = (data) => Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
+/** Вторая кнопка: «Ближних · 1 430», срок одной строкой. */
+function nearBtn(o, data = {}) {
+  const x = closeOf(o); if (!x || o.can === false) return '';
+  const term = x.lastDays != null ? ' · ' + (x.lastDays > 0 ? nRu(x.lastDays, DAYS) : 'сегодня') : '', sub = x.monthsAffordable != null && x.monthsAffordable <= 0 ? purseRu(x) : '';
+  return `<button class="mk-btn mk-btn--block mk-btn--secondary mnear" data-act="muster-raise" data-who="near"${attrs({ ...raiseData(o, x), ...data })}><span class="btn__label"><b class="mcall__t">${esc(x.nameRu || 'Ближних')} · ${num(x.men)}${esc(term)}</b>${sub ? `<span class="mk-btn__reason">${esc(sub)}</span>` : ''}</span></button>`;
+}
+/** Место сбора: одна строка, список мест — под касанием. Где враг — место закрыто, причина словами ведущего. */
+function placeHtml(o, id = '') {
+  const cur = placeOf(o), list = o.points || []; if (!cur || o.can === false) return '';
+  if (list.length < 2) return `<p class="note mplace1">Место сбора: ${esc(cur.nameRu)}</p>`;
+  const note = (p) => (p.ok === false ? p.whyNotRu || 'Здесь не собраться' : has(p.noteRu) ? p.noteRu : p.enemyDays != null ? `враг дойдёт за ${nRu(p.enemyDays, DAYS)}` + (p.menByThen != null ? `; к тому дню соберётся ${num(p.menByThen)}` : '') : '');
+  const row = (p) => { const on = p === cur, t = [note(p), p.ok === false ? '' : p.supplyRu].filter(has).map((x) => dot(capital(x))).join(' ');
+    return `<button type="button" class="mpoint${on ? ' is-on' : ''}" data-act="muster-point" data-county="${esc(p.county)}" aria-pressed="${on}"${p.ok === false ? ' disabled' : ''}><i aria-hidden="true">${p.ok === false ? '⚔' : on ? '✓' : ''}</i><span><b>${esc(p.nameRu)}</b>${t ? `<small>${esc(t)}</small>` : ''}</span></button>`; };
+  return moreHtml(list.map(row).join(''), { label: 'Место сбора: ' + cur.nameRu, cls: 'mplace', id });
 }
 /** Предупреждения ведущего к зову — на виду: о них надо знать до касания. */
 function warnHtml(o) {
@@ -70,29 +110,35 @@ function warnHtml(o) {
   return [x.warnRu, o.harvestRu].filter(has).map((t) => `<p class="note mwarn"><i aria-hidden="true">!</i> ${esc(t)}</p>`).join('');
 }
 /** Что ещё стоит знать — под «Подробнее»: плата в месяц, срок службы, припас, полный текст вести. */
-function detailHtml(o, rest = '', extra = '') {
+function detailHtml(o, rest = '', extra = '', head = '') {
   const x = allOf(o) || {}, rows = [];
   if (x.goldPerMonth != null) rows.push(`Плата войску — ${dec(x.goldPerMonth)} зол. в месяц${o.incomeMonth != null ? ' при доходе ' + dec(o.incomeMonth) : ''}${o.treasury != null ? '; в казне ' + num(o.treasury) : ''}.`);
   if (x.firstDays != null && x.firstDays !== x.lastDays) rows.push(`Первые подойдут через ${nRu(x.firstDays, DAYS)}.`);
   for (const t of [o.serveRu, x.supplyRu, rest]) if (has(t)) rows.push(t);
-  const inner = rows.map((t) => `<p class="note">${esc(t)}</p>`).join('') + extra;
+  const inner = head + rows.map((t) => `<p class="note">${esc(t)}</p>`).join('') + extra;
   return inner ? moreHtml(inner, { cls: 'mmore' }) : '';
 }
 const plain = (text, act, data = {}) => `<button class="mk-btn mk-btn--secondary" data-act="${act}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${esc(text)}</button>`;
 const textHtml = (t) => (has(t) ? `<p class="win__text">${esc(t)}</p>` : '');
 
 // ── Части окон (screens.js собирает из них существующие окна) ─────────────────────
-/** «Война!»: кто объявил, чего хотят, силы, срок и цена; «Созвать всех», «О войне», «Позже». */
+let view = null; // открытое окно зова с выбором места: чем его нарисовать заново
+/** Тело и низ окна; касание места рисует их заново в том же окне. */
+function windowOf(o, args, parts) { view = { o, args, parts }; const p = parts(o); return { html: `<div class="mbody">${p.html}</div>`, actions: p.actions }; }
+/**
+ * «Война!»: кто объявил, чего хотят, силы, срок и цена; «Созвать всех», «Ближних», «О войне», «Позже».
+ * Место сбора здесь лежит под «Подробнее» (окно держит норму слов, text-budget.json): место по умолчанию годное, меняют его редко.
+ */
 export async function warWindow(e) {
   if (!e.muster) return null;
-  const o = await offerOf(e.muster, e.war ? { war: e.war } : {});
-  if (!allOf(o)) return null;
-  const { lead, rest } = splitLead(e.text, 8);
-  return {
-    html: textHtml(lead) + (has(o.stakeRu) ? `<p class="mstake">Чего хотят: ${esc(dot(o.stakeRu))}</p>` : '') + forcesHtml(o) + warnHtml(o) + detailHtml(o, rest),
+  const args = e.war ? { war: e.war } : {}, first = await offerOf(e.muster, args);
+  if (!allOf(first)) return null;
+  const { lead, rest } = splitLead(has(first.stakeRu) ? String(e.text || '').replace(/\s*\([^)]*\)(?=\.)/, '') : e.text, 8); // причина в скобках уже сказана строкой «Чего хотят»
+  return windowOf(first, args, (o) => ({
+    html: textHtml(lead) + (has(o.stakeRu) ? `<p class="mstake">Чего хотят: ${esc(dot(o.stakeRu))}</p>` : '') + forcesHtml(o) + warnHtml(o) + detailHtml(o, rest, '', placeHtml(o)),
     // у «Позже» нет data-auto, как и в прежнем окне: автоигра проверок по-прежнему зовёт знамёна, а не откладывает
-    actions: callBtn(o, 'raise-close') + `<div class="mrow">${plain('О войне', 'win-open', { sheet: 'war', target: e.war })}${plain('Позже', 'win-close')}</div>`,
-  };
+    actions: callBtn(o, 'raise-close') + nearBtn(o, { close: 1 }) + `<div class="mrow">${plain('О войне', 'win-open', { sheet: 'war', target: e.war })}${plain('Позже', 'win-close')}</div>`,
+  }));
 }
 /** «Враг у границы»: те же силы; зов — главная кнопка, пока ведущий его предлагает, иначе прежние «Показать / Дальше». */
 export async function nearWindow(e) {
@@ -113,24 +159,29 @@ export function heirPart(e, next) {
     actions: call ? callBtn(o, 'muster-heir', next) : '',
   };
 }
-/** Созыв по знаку на ленте: сколько, когда, почём; список широв — под «Подробнее», кнопка закреплена внизу. */
+/** Созыв по знаку на ленте: сколько, когда, почём, где; список широв — под «Подробнее», кнопка закреплена внизу. */
 export async function callWindow(listHtml) {
-  const o = await offerOf(null, {});
-  if (!allOf(o)) return null;
-  return {
-    html: forcesHtml(o) + warnHtml(o) + detailHtml(o, '', listHtml),
-    actions: callBtn(o, 'raise-close') + `<div class="mrow">${plain('Позже', 'win-close', { auto: 1 })}</div>`,
-  };
+  const first = await offerOf(null, {});
+  if (!allOf(first)) return null;
+  const peace = !(S.st && S.st.hud && S.st.hud.atWar); // войны нет — сказать, почему звать можно (Повод словами ведущего)
+  return windowOf(first, {}, (o) => ({
+    html: (peace && has(o.causeRu) ? `<p class="mstake">${esc(dot(o.causeRu))}</p>` : '') + forcesHtml(o) + warnHtml(o) + placeHtml(o) + detailHtml(o, '', pointArg(o) ? '' : listHtml), // список широв посчитан для места по умолчанию
+    actions: callBtn(o, 'raise-close') + nearBtn(o, { close: 1 }) + `<div class="mrow">${plain('Позже', 'win-close', { auto: 1 })}</div>`,
+  }));
 }
 
 /**
- * Лист войны (кнопка «О войне» в окне «Война!»): пока ведущий предлагает зов, та же кнопка стоит и в листе —
- * с людьми, сроком и ценой. Нового окна нет; предложения нет или война чужая — пустая строка.
+ * Лист войны (кнопка «О войне» в окне «Война!»): пока ведущий предлагает зов, те же кнопки и место сбора стоят и в листе.
+ * Нового окна нет; предложения нет или война чужая — пустая строка.
  */
+let sheetPoint = null; // место, выбранное в листе войны: лист перерисовывается с каждым днём
 export async function sheetCall(war) {
   if (!sign(S.st)) return '';
-  const o = await offerOf(null, war ? { war } : {});
-  return o && o.show !== false && canCall(o) ? `<div class="msheet">${callBtn(o, 'raise')}</div>` : '';
+  const args = war ? { war } : {};
+  let o = await offerOf(null, args);
+  if (!o || o.show === false || !canCall(o)) return '';
+  if (sheetPoint && sheetPoint.war === war) { const p = (o.points || []).find((x) => x.county === sheetPoint.county); if (p && p.ok !== false) o = await offerAt(o, args, p.county); else sheetPoint = null; }
+  return `<div class="msheet" data-war="${esc(war || '')}">${callBtn(o, 'raise')}${nearBtn(o)}${placeHtml(o, 'mplace-sheet')}</div>`;
 }
 
 // ── Весть двора с вариантом вступления в войну ─────────────────────────────────────
@@ -199,28 +250,33 @@ export function signChip(st) {
 }
 
 // ── Весть с кнопкой ────────────────────────────────────────────────────────────────
-const ALIVE = { muster: (st) => !!sign(st) };
+/** Набег этой вести, пока он слух. Ответ ведущего на сегодня — в нём же: фирд поднят или уже не успеет — кнопки нет. */
+const rumourOf = (st, ev) => ((st && st.threats) || []).find((t) => t.army === ev.army && t.stage === 'Rumor') || null;
+const rumour = (st, ev) => { const t = rumourOf(st, ev); return !!t && (t.best === undefined || (t.best === 'levy' && !!t.levy)); };
+const ALIVE = { muster: (st) => !!sign(st), levy: rumour };
+/** Что предлагает кнопка вести: фирд края — если ведущий назвал его лучшим ответом на слух, иначе зов знамён. */
+const noteKind = (ev) => (ev && ev.levy && ev.best === 'levy' ? 'levy' : ev && canCall(ev.muster) ? 'muster' : null);
 /** Действует ли ещё весть: условие называет ведущий (keepWhile), страница его только смотрит. */
-const alive = (ev) => { const f = ALIVE[(ev && ev.keepWhile) || 'muster']; return !!f && f(S.st); };
-/** Весть зовёт созвать: в очереди она — угроза (calm.js). */
-export const isCall = (ev) => !!(ev && ev.muster);
+const alive = (ev) => { const k = noteKind(ev) || 'muster', f = ALIVE[(ev && ev.keepWhile) || k]; return !!f && f(S.st, ev) && ALIVE[k](S.st, ev); };
+/** Весть зовёт созвать или поднять фирд края: в очереди она — угроза (calm.js). */
+export const isCall = (ev) => !!(ev && (ev.muster || ev.levy));
 /** На экране висит весть с кнопкой (в войне прочие вести идут в ленту «Последние вести»). */
 export const noteUp = () => !!$('#musternote');
 /**
  * Число на кнопке вести — сколько людей дома сейчас: весть лежит долго, а дома за это время прибывает (вернулись разбитые)
  * и убывает. Свежее число ведущий шлёт каждый день со знаком (map.me.muster.homeMen); нет его — число самой вести.
  */
-const noteGo = (ev) => { const x = allOf(ev.muster), m = sign(S.st), men = m && m.homeMen != null ? m.homeMen : x.men; return label(x) + (men != null ? ' · ' + num(men) : ''); };
+const noteGo = (ev) => { if (noteKind(ev) === 'levy') { const t = rumourOf(S.st, ev), lv = (t && t.levy) || ev.levy; return 'Поднять фирд края' + (lv.inTime ? ' · успеет' : ''); } const x = allOf(ev.muster), m = sign(S.st), men = m && m.homeMen != null ? m.homeMen : x.men; return label(x) + (men != null ? ' · ' + num(men) : ''); };
 function dropNote() { const n = $('#musternote'); if (n) n.remove(); document.body.classList.remove('has-musternote'); }
 /** Показать весть с кнопкой. false — предложение уже умерло или кнопки нет: показать обычной вестью. */
 export function showNote(text, tone, ev) {
-  if (!isCall(ev) || !canCall(ev.muster) || !alive(ev)) return false;
+  if (!noteKind(ev) || !alive(ev)) return false;
   dropNote(); // таких вестей не больше одной: старая уже лежит в «Последних вестях»
   const el = document.createElement('div');
   el.id = 'musternote'; el.className = 'mcry mcry--' + tone; el.setAttribute('role', 'status');
   el.dataset.text = text;
   el._ev = ev;
-  el.innerHTML = `<span class="mcry__ic" aria-hidden="true">⚑</span><button type="button" class="mcry__t"${ev.county ? ` data-act="muster-note" data-county="${esc(ev.county)}"` : ' data-act="muster-note"'}>${esc(text)}</button>
+  el.innerHTML = `<span class="mcry__ic" aria-hidden="true">⚑</span><button type="button" class="mcry__t" data-act="muster-note"${ev.levy && ev.army ? ` data-raid="${esc(ev.army)}"` : ''}${ev.county ? ` data-county="${esc(ev.county)}"` : ''}>${esc(text)}</button>
     <button type="button" class="mk-btn mk-btn--primary mcry__go" data-act="muster-call">${esc(noteGo(ev))}</button>
     <button type="button" class="mcry__x" data-act="muster-hush" aria-label="Закрыть весть">×</button>`;
   $('#game').append(el);
@@ -241,7 +297,7 @@ export function musterTick(st) {
     S.host.submit({ kind: 'raise_army', who: 'all' }).then((r) => { if (r && r.status === 'queued') { S.orders = (S.orders || 0) + 1; toast('Знамёна созваны', 'good', null, { keep: true, ms: 5000 }); } else toast((r && r.reason) || 'Созвать не вышло', 'bad'); }, () => {});
   }
 }
-export function musterReset() { dropNote(); join = null; later = null; again = null; pulseAt = 0; }
+export function musterReset() { dropNote(); join = null; later = null; again = null; pulseAt = 0; view = null; sheetPoint = null; }
 
 // ── Итог проигранного боя ──────────────────────────────────────────────────────────
 let again = null; // последний итог, который прислал ведущий (событие battle_report)
@@ -259,7 +315,7 @@ function againHtml(src) {
 export function reportPart(node, e) {
   if (!node || !/^battle_(start|report|log)$/.test(e.kind)) return;
   const put = () => {
-    if (!alive({ keepWhile: 'muster' })) return;
+    if (!sign(S.st)) return;
     const ln = node.matches('.ln') ? node : node.querySelector('.ln'), foot = ln ? ln.querySelector('.ln-report + .ln-foot') : node.querySelector('.win__actions, .rt__foot') || null;
     if ((ln && !foot) || node.querySelector('.mrep')) return;
     const src = againOf(e, ln && ln._ln); if (!src || !src.musterAgain || !src.musterAgain.show) return;
@@ -275,9 +331,29 @@ export function reportPart(node, e) {
 const raise = (text) => submit({ kind: 'raise_army', who: 'all' }, text);
 export const MUSTER_ACT = {
   'muster-sign'() { openWindow({ kind: 'raise_preview', title: 'Созыв' }); },
-  async 'muster-call'() { const ev = ($('#musternote') || {})._ev; if (await raise('Знамёна созваны') && $('#musternote') && $('#musternote')._ev === ev) dropNote(); },
+  /** Зов с местом сбора или одних ближних (команда 21: who, point). */
+  async 'muster-raise'(d) {
+    if (d.close) closeWindow();
+    S.musterPlan = null;
+    const days = d.days > 0 ? nRu(Number(d.days), DAYS) : '', near = d.who === 'near';
+    await submit({ kind: 'raise_army', who: d.who || 'all', ...(d.point ? { point: d.point } : {}) }, (near ? 'Ближние созваны' : 'Знамёна созваны') + (days ? ': все придут за ' + days : ''));
+    if (!d.close) refreshSheet();
+  },
+  async 'muster-point'(d, el) {
+    const sheet = el && el.closest('.msheet'), box = el && el.closest('.win--muster');
+    if (sheet) { sheetPoint = { war: sheet.dataset.war, county: d.county }; await refreshSheet(); return; }
+    const v = view; if (!box || !v) return;
+    const tok = v.tok = (v.tok || 0) + 1, o = await offerAt(v.o, v.args, d.county);
+    if (view !== v || v.tok !== tok || !box.isConnected) return;
+    v.o = o;
+    const inMore = !!el.closest('.mmore'); // место лежало под «Подробнее» — оно остаётся раскрытым
+    const p = v.parts(o); box.querySelector('.mbody').innerHTML = p.html; box.querySelector('.win__actions').innerHTML = p.actions;
+    const more = inMore && box.querySelector('.mbody .mmore');
+    if (more) { more.classList.add('is-open'); more.querySelector(':scope > .mk-more__body').hidden = false; more.querySelector(':scope > [data-more]').setAttribute('aria-expanded', 'true'); }
+  },
+  async 'muster-call'() { const ev = ($('#musternote') || {})._ev; if (await (noteKind(ev) === 'levy' ? submit({ kind: 'raise_local_levy', county: ev.county }, 'Фирд края поднят') : raise('Знамёна созваны')) && $('#musternote') && $('#musternote')._ev === ev) dropNote(); },
   'muster-hush'() { dropNote(); },
-  async 'muster-note'(d) { dropNote(); if (d.county) await S.openSheet('county', d.county); },
+  async 'muster-note'(d) { dropNote(); if (d.raid) { await S.ACT.raid({ army: d.raid }); return; } if (d.county) await S.openSheet('county', d.county); },
   async 'muster-heir'(d) { await raise('Знамёна созваны'); await S.ACT[d.next](d.target ? { target: d.target } : {}); },
   async 'muster-again'(d, el) {
     const ln = el && el.closest('.ln'), out = ln && ln.querySelector('[data-ln=leave]');

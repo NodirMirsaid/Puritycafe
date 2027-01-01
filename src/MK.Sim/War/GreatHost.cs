@@ -110,13 +110,22 @@ namespace MK.Sim.War
             {
                 if (s.Host.Formed && world.Armies.Contains(s.Host.Army))
                 {
+                    // 23 §6.3 п. 2 и 4: a host left without its leader (captured, dead, gone — and nobody to take it whole)
+                    // scatters. That is a loss like a rout: it rests great_host.rest_days and gathers with
+                    // great_host.return_share of its men — the next leader never gets the whole host at once and for nothing.
                     Mobilization.Disband(world, s.Host.Army);
+                    HostLost(world);
                 }
 
-                CountyId camp = s.Host.Camp;
+                // 23 §6.3 п. 4: the days of the host pass to the new leader like its camp — the rest after a rout goes on,
+                // and the cards of the schedule that came once do not come again.
+                HostRow was = s.Host;
                 s.Host = default;
                 s.Host.Leader = leader;
-                s.Host.Camp = camp;
+                s.Host.Camp = was.Camp;
+                s.Host.MarchOn = was.MarchOn;
+                s.Host.ReturnsOn = was.ReturnsOn;
+                s.Host.CardStep = was.CardStep;
             }
 
             if (leader.IsNone)
@@ -125,12 +134,7 @@ namespace MK.Sim.War
             }
 
             bool atWar = !s.Host.War.IsNone && world.Wars.Wars.Contains(s.Host.War);
-            if (s.Host.Formed && !world.Armies.Contains(s.Host.Army))
-            {
-                s.Host.Formed = false;
-                s.Host.Army = ArmyId.None;
-            }
-
+            HostLost(world);
             if (!s.Host.Formed)
             {
                 if (atWar)
@@ -141,7 +145,11 @@ namespace MK.Sim.War
                     atWar = false;
                 }
 
-                FormHost(world, leader);
+                // 23 §6.3 п. 2: a routed host is not on the map until its day.
+                if (world.Date >= s.Host.ReturnsOn)
+                {
+                    FormHost(world, leader);
+                }
             }
 
             if (atWar)
@@ -157,6 +165,58 @@ namespace MK.Sim.War
             if ((InSeason(world) || winter) && s.Host.Formed && world.Armies.Contains(s.Host.Army) && Fx.FromInt(world.Armies.Get(s.Host.Army).Men) >= Atk.HostMinStrength * HostFullMen())
             {
                 ChooseHostTarget(world, winter);
+            }
+        }
+
+        // The army of the host is no more (23 §6.3 п. 2): the host is routed — it rests great_host.rest_days days.
+        private void HostLost(World world)
+        {
+            AttackState s = world.Wars.Ext.Attack;
+            if (!s.Host.Formed || world.Armies.Contains(s.Host.Army))
+            {
+                return;
+            }
+
+            s.Host.Formed = false;
+            s.Host.Army = ArmyId.None;
+            s.Host.MarchOn = default;
+            if (Atk.HostRestDays > 0)
+            {
+                s.Host.ReturnsOn = world.Date.AddDays(Atk.HostRestDays);
+            }
+        }
+
+        /// <summary>
+        /// The days of the host, checked every day (23 §6.3): on <see cref="HostRow.MarchOn"/> it leaves its camp — the order
+        /// is given that very day, not at the next monthly step; on <see cref="HostRow.ReturnsOn"/> a routed host is back.
+        /// </summary>
+        public void HostDaily(World world)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            AttackState s = world.Wars.Ext.Attack;
+            if (s.Host.MarchOn.Days <= 0 && s.Host.ReturnsOn.Days <= 0)
+            {
+                return;
+            }
+
+            if (!HostActive(world) || world.Adjacency == null)
+            {
+                return;
+            }
+
+            if (s.Host.MarchOn == world.Date && HostCampaigning(world))
+            {
+                DriveHost(world);
+            }
+
+            if (!s.Host.Formed && s.Host.ReturnsOn == world.Date && WarQueries.IsLiving(world, s.Host.Leader) && s.Host.Leader == FindHostLeader(world)
+                && (s.Host.War.IsNone || !world.Wars.Wars.Contains(s.Host.War)))
+            {
+                FormHost(world, s.Host.Leader);
             }
         }
 
@@ -205,9 +265,12 @@ namespace MK.Sim.War
                 BusyUntil = world.Date,
                 WaypointIndex = 4,
             };
+            // 23 §6.3 п. 2: a host back from a rout gathers with great_host.return_share of the men of its composition.
+            AttackState s = world.Wars.Ext.Attack;
+            Fx share = s.Host.ReturnsOn.Days > 0 ? Atk.HostReturnShare : Fx.One;
             for (int k = 0; k < 6 && k < Atk.HostComposition.Length; k++)
             {
-                row.SetRegimentMen((RegimentKind)k, Atk.HostComposition[k]);
+                row.SetRegimentMen((RegimentKind)k, (share * Atk.HostComposition[k]).FloorToInt());
             }
 
             row.RecountMen();
@@ -216,7 +279,6 @@ namespace MK.Sim.War
                 return;
             }
 
-            AttackState s = world.Wars.Ext.Attack;
             bool cards = _rules.Catalog.Enabled && Atk.HostCards.Count > 0;
             if (cards)
             {
@@ -232,9 +294,11 @@ namespace MK.Sim.War
             s.Host.Army = world.Armies.Create(row);
             s.Host.Formed = true;
             s.Host.Camp = cap;
+            s.Host.ReturnsOn = default;
+            s.Host.MarchOn = default;
             if (cards)
             {
-                AddHostCards(world, s.Host.Army, Atk.HostCards);
+                AddHostCards(world, s.Host.Army, Atk.HostCards, share);
                 s.Host.Step = 0;
                 HostSchedule(world);
             }
@@ -494,6 +558,25 @@ namespace MK.Sim.War
             s.Host.Camp = camp;
             s.Host.Forages = 0;
             world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.HostTarget, war, camp, leader, prey, value));
+
+            // 23 §6.3 п. 1: the host stands in its camp for great_host.march_after_days days — with no order and no
+            // foragers; it can be attacked there and defends itself as any army (no «busy» days).
+            s.Host.MarchOn = Atk.HostMarchAfterDays > 0 ? world.Date.AddDays(Atk.HostMarchAfterDays) : default;
+            if (world.Date < s.Host.MarchOn)
+            {
+                ref ArmyRow a = ref world.Armies.Get(s.Host.Army);
+                if (a.State != ArmyState.Retreating && a.State != ArmyState.Fighting)
+                {
+                    ArmyAi.Order(ref a, ArmyOrder.None, CountyId.None, ArmyId.None);
+                    if (a.NextCounty.IsNone)
+                    {
+                        a.State = ArmyState.Idle;
+                    }
+                }
+
+                return;
+            }
+
             DriveHost(world);
         }
 
@@ -563,7 +646,7 @@ namespace MK.Sim.War
         private void DriveHost(World world)
         {
             AttackState s = world.Wars.Ext.Attack;
-            if (!s.Host.Formed || !world.Armies.Contains(s.Host.Army) || s.Host.Camp.IsNone)
+            if (!s.Host.Formed || !world.Armies.Contains(s.Host.Army) || s.Host.Camp.IsNone || world.Date < s.Host.MarchOn)
             {
                 return;
             }
@@ -632,9 +715,9 @@ namespace MK.Sim.War
                 return;
             }
 
-            if (!s.Host.Formed || !world.Armies.Contains(s.Host.Army))
+            if (!s.Host.Formed || !world.Armies.Contains(s.Host.Army) || world.Date < s.Host.MarchOn)
             {
-                return;
+                return; // 23 §6.3 п. 1: no foragers before the host leaves its camp
             }
 
             for (int i = 0; i < e.Raids.Count; i++)
@@ -839,11 +922,7 @@ namespace MK.Sim.War
             }
 
             CleanBlocks(world);
-            if (s.Host.Formed && !world.Armies.Contains(s.Host.Army))
-            {
-                s.Host.Formed = false;
-                s.Host.Army = ArmyId.None;
-            }
+            HostLost(world);
 
             if (!s.Host.War.IsNone && !world.Wars.Wars.Contains(s.Host.War))
             {

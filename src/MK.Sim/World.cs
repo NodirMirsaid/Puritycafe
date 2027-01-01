@@ -36,9 +36,11 @@ namespace MK.Sim
         /// (<see cref="MK.Sim.War.PhasedBattleRow"/>: the line, the step, the Наказ of the player), adds the column and the round
         /// of entry to every unit card (at the end of its row) and the battle step of the game (at the end of the attack state).
         /// v16 (23 «Игрок ведёт войну», пакет И1а) adds the account of men in the field by shires (<c>WarState.ShireOut</c>,
-        /// a block of its own at the end of the war state).
+        /// a block of its own at the end of the war state). v17 (23, пакет И2 «Одно место сбора и честное войско») adds the
+        /// day of the call to every army (<c>ArmyRow.MusteredOn</c>, at the end of its row) and the days of the Great Army
+        /// (<c>HostRow.MarchOn</c>, <c>ReturnsOn</c>, <c>CardStep</c>, at the end of its row).
         /// </summary>
-        public const int HashLayoutVersion = 16;
+        public const int HashLayoutVersion = 17;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;

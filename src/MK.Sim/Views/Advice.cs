@@ -167,7 +167,7 @@ namespace MK.Sim.Views
         public static readonly string[] Rules =
         {
             "start_paused", "free_slot", "build_started_paused", "treasurer_idle", "heir_unmarried", "pending_decision", "war_levy_home",
-            "army_idle", "over_domain_limit", "enemy_near", "raid_spotted", "siege_fork", "war_losing", "levy_overdue", "ruler_ill",
+            "threat_levy_home", "peace_levy_field", "army_idle", "over_domain_limit", "enemy_near", "raid_spotted", "siege_fork", "war_losing", "levy_overdue", "ruler_ill",
             "best_investment", "innovation_new", "save_for_build", "council_empty", "council_idle", "child_unmarried", "ruler_unmarried",
             "build_running", "steady",
         };
@@ -319,17 +319,25 @@ namespace MK.Sim.Views
                 case "pending_decision":
                     return state.PendingDecisions > 0;
                 case "war_levy_home":
+                case "threat_levy_home":
                 {
                     // 23 §2.2, §6.5: the war goes on and the levy is at home — the same condition as the sign of the war strip.
                     // The household is no «войско знамён»: it does not hide the advice; once the levy is called the advice
                     // goes, and it comes back each time men are at home again. «В поле» is every army of the player, the
                     // household too, as in the window «Война!».
+                    // The sign also stands by the Повод «Великое войско рядом» (23 §2.1), with no war: «Идёт война» is not
+                    // said then — that is the calmer advice «threat_levy_home», with its own words.
                     if (b.War == null)
                     {
                         return false;
                     }
 
                     MusterStatus offer = Mobilization.Status(world, b, b.War, player);
+                    if (offer.CauseKind != (rule == "war_levy_home" ? MusterCause.War : MusterCause.Threat))
+                    {
+                        return false;
+                    }
+
                     int field = 0;
                     foreach (ArmyId a in world.Armies)
                     {
@@ -342,6 +350,46 @@ namespace MK.Sim.Views
                     values["field"] = field.ToString(System.Globalization.CultureInfo.InvariantCulture);
                     values["home"] = offer.Home.ToString(System.Globalization.CultureInfo.InvariantCulture);
                     return offer.Show;
+                }
+
+                case "peace_levy_field":
+                {
+                    // 23 §2.1 «Повод пропал»: the war is over (and no Great Army is near) while the called men still stand in
+                    // the field. Nobody sends them home for the player, and their pay goes on — the advice says so and
+                    // leads to the army, where «Распустить» is.
+                    if (b.War == null || Mobilization.Cause(world, b.War, player) != MusterCause.None)
+                    {
+                        return false;
+                    }
+
+                    int men = 0;
+                    int most = 0;
+                    ArmyId at = ArmyId.None;
+                    foreach (ArmyId a in world.Armies)
+                    {
+                        ArmyRow army = world.Armies.Get(a);
+                        if (army.Owner != player || !Shires.IsBannerArmy(world, a))
+                        {
+                            continue;
+                        }
+
+                        int levy = army.LevyMen + ArmyUnits.PendingMen(world, a, UnitClass.Levy);
+                        men += levy;
+                        if (levy > most)
+                        {
+                            most = levy;
+                            at = a;
+                        }
+                    }
+
+                    if (men <= 0)
+                    {
+                        return false;
+                    }
+
+                    values["field"] = men.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    Target(v, "army", at.Packed);
+                    return true;
                 }
 
                 case "army_idle":

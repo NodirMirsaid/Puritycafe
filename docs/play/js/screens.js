@@ -145,7 +145,8 @@ export const SHEETS = {
       if (mc.siege) body += section('Осада', meter(mc.siege.p || 0, mc.siege.mine ? 'наша осада' : 'осаждают') + btn('Открыть осаду', 'open', { sheet: 'siege', target: id }, mc.siege.fork ? 'primary' : ''));
       if (q.armies && q.armies.length) body += section('Войска здесь', '<ul class="list">' + q.armies.map((a) => `<li>${link((a.owner || a.ownerName || 'Войско') + ' — ' + num(a.men), 'army', a.id)}</li>`).join('') + '</ul>');
       if (q.mine) {
-        body += section('Оборона', btn('Поднять фирд края', 'levy', { county: id }, (st.threats || []).some((t) => t.target === id) ? 'primary' : '', 'местное ополчение встанет за 3–7 дней, без созыва знамён'));
+        const lq = await S.host.forecast('levy_quote', { county: id }).catch(() => null);
+        body += section('Оборона', btn('Поднять фирд края' + (lq && lq.ok && lq.men ? ' · ' + num(lq.men) : ''), 'levy', { county: id }, (st.threats || []).some((t) => t.target === id) ? 'primary' : '', lq && !lq.error ? (lq.ok ? levyTermRu(lq) : lq.whyNotRu || '') : 'местное ополчение, без созыва знамён'));
         const myArmies = st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering');
         if (myArmies.length) body += myArmies.slice(0, 3).map((a) => btn('Вести войско из ' + countyName(a.loc) + ' сюда', 'order', { army: a.id, kind: 'Move' }, '', num(a.men) + ' воинов')).join('');
       } else if (q.declare) {
@@ -458,6 +459,8 @@ function holdingBlock(h, mine, full) {
 const H = mk.h;
 // «срока нет» ведущий прежних версий шлёт наибольшим целым — это слова, а не дни (23 §2.8)
 const daysText = (n) => (n == null || n >= 2147483647 ? 'срок неизвестен' : 'через ' + num(n) + ' дн.');
+/** Срок фирда края: готовая строка ведущего; нет её — дни при слове. */
+const levyTermRu = (v) => v.textRu || (v.days != null ? 'встанет за ' + num(v.days) + ' дн.' : '');
 export function win(kicker, title, parts, tone) {
   const el = H('article', { class: 'win mk-vellum' + (tone ? ' win--' + tone : '') });
   el.innerHTML = (parts.plate ? '' : '') + `<div class="win__kicker">${esc(kicker || '')}</div><h2 class="win__title">${esc(title || '')}</h2>`;
@@ -469,6 +472,27 @@ export function win(kicker, title, parts, tone) {
   return el;
 }
 export const close = (label = 'Дальше', primary = true, auto = true) => btn(label, 'win-close', auto ? { auto: 1 } : {}, primary ? 'primary' : '');
+/**
+ * Набег, когда ведущий назвал лучший ответ (23 §2.8: threats[].best): он — главная кнопка и стоит первым, остальные — ниже,
+ * всего не больше четырёх. Срок фирда края — на его кнопке, отдельного «успеете / не успеете» нет: спорить не с чем.
+ */
+async function raidAnswers(e, th, eta, dg) {
+  const best = th.best || e.best, q = await S.host.forecast('levy_quote', { county: th.target }).catch(() => null), quote = q && !q.error ? q : null;
+  const lv = th.levy || e.levy || quote, no = quote && quote.ok === false ? quote.whyNotRu || 'Сейчас нельзя' : '';
+  const mine = S.st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering').sort((x, y) => y.men - x.men)[0];
+  const answers = {
+    intercept: mine && ((k) => btn('Перехватить войском · ' + num(mine.men), 'attack', { army: mine.id, target: th.army, close: 1 }, k, 'стоит: ' + countyName(mine.loc))),
+    levy: (k) => btn('Поднять фирд края' + (!no && lv && lv.men ? ' · ' + num(lv.men) : ''), 'levy', { county: th.target, close: 1 }, k, no || (lv ? levyTermRu(lv) : ''), !!no), // поднять нельзя — числа на кнопке нет: оно уже ничего не обещает
+    pay: dg && !dg.error && dg.price != null && ((k) => btn('Откупиться: ' + num(dg.price) + ' зол.', 'danegeld', { raider: th.raider, close: 1 }, k, dg.affordable ? 'мир на ' + dg.truceYears + ' г.' : 'казна не потянет', !dg.affordable)),
+    let: (k) => btn('Пусть грабят', 'win-close', {}, k),
+  };
+  const order = [best, 'intercept', 'levy', 'pay', 'let'].filter((k, i, all) => answers[k] && all.indexOf(k) === i);
+  const ok = eta && !eta.error;
+  const html = (th.afterRu ? `<p class="note">${esc(th.afterRu)}</p>` : '') + (ok ? moreHtml(`<dl class="kv">${row('Будет у цели', eta.raidArrives > 0 ? daysText(eta.raidArrives) : 'уже у цели')}${row('Уйдёт', daysText(eta.raidLeaves))}</dl>`, { label: 'Когда придут и уйдут' }) : '');
+  const el = win(th.stageRu + ' · ' + S.st.dateText, 'Набег: ' + th.raiderName + ' → ' + th.targetName, { plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи' }, text: `В ватаге около ${num(th.men)} воинов.`, html, actions: order.map((k) => answers[k](k === order[0] ? 'primary' : '')).join('') }, 'bad');
+  el.classList.add('win--answers'); // на низком экране картина ниже: все ответы видны без прокрутки (war.css)
+  return el;
+}
 /** Окно зова: картина ниже обычной, низ с кнопками закреплён — кнопка созыва всегда на экране. */
 function musterWin(kicker, title, parts, tone) { const el = win(kicker, title, parts, tone); el.classList.add('win--muster'); return el; }
 
@@ -601,6 +625,7 @@ export const WINDOWS = {
     const th = (S.st.threats || []).find((t) => t.army === e.army);
     const [eta, dg] = await Promise.all([S.host.forecast('raid_eta', { army: e.army }).catch(() => null), th ? S.host.forecast('danegeld2', { raider: th.raider }).catch(() => null) : null]);
     if (!th) return WINDOWS.generic({ ...e, title: e.title || 'Набег', text: e.text || 'Ватага ушла.' });
+    if (th.best || e.best) return raidAnswers(e, th, eta, dg);
     const inTime = eta && !eta.error ? eta.inTime : null;
     let html = '';
     if (eta && !eta.error) html += `<p><span class="verdict verdict--${inTime ? 'ok' : 'no'}">${inTime ? 'Успеете' : 'Не успеете'}</span> <small>${eta.labelRu && !/^(не )?успеете$/i.test(eta.labelRu) ? esc(eta.labelRu) : (inTime ? 'фирд встанет раньше, чем ватага уйдёт' : 'ватага уйдёт раньше, чем встанет фирд')}</small></p>

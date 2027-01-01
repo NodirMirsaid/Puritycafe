@@ -128,6 +128,8 @@ namespace MK.Play
                     return Dto(WarForecasts.Siege(w, Balance, County(args.Str("county"))));
                 case "raid_eta":
                     return Dto(WarForecasts.RaidEta(w, Balance, Player, ArmyId.FromPacked(ParseH(args.Str("army")))));
+                case "levy_quote":
+                    return LevyQuoteJson(County(args.Str("county")));
                 case "buy_peace":
                     return Dto(WarForecasts.BuyPeace(w, Balance, Player, WarId.FromPacked(ParseH(args.Str("war")))));
                 case "danegeld2":
@@ -353,6 +355,9 @@ namespace MK.Play
                     WriteDto(o, eta);
                 }
 
+                WriteRaidAnswer(o, a.Army);
+                // A raid alone is no Повод for the banners: the line is there only when they may be called.
+                o.Prop("afterRu", Rules != null && Muster.CanMuster ? "Знамёна можно созвать и после" : null);
                 o.End();
             }
 

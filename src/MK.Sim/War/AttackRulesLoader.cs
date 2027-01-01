@@ -109,6 +109,8 @@ namespace MK.Sim.Balance
             a.LocalLevyDaysMax = ll.Int("days_max", a.LocalLevyDaysMin, 365);
             a.LevyTermDays = ll.Int("levy_term_days", 1, 3650);
             a.LocalLevyAiRatio = ll.NonNegative("ai_min_ratio");
+            a.LocalLevyHomeDays = ll.Int("home_days", 0, a.LocalLevyDaysMax);
+            a.LocalLevyOfferRatio = ll.NonNegative("offer_min_ratio");
             ll.Done();
 
             Map rv = root.Sub("river");
@@ -358,6 +360,10 @@ namespace MK.Sim.Balance
             a.HostReachDays = gh.Positive("reach_days");
             a.HostDistanceDays = gh.Positive("distance_days");
             a.HostMinStrength = gh.Fraction("min_strength");
+            a.HostMarchAfterDays = gh.Int("march_after_days", 0, 3650);
+            a.HostRestDays = gh.Int("rest_days", 0, 3650);
+            a.HostReturnShare = gh.Fraction("return_share");
+            a.HostCardsOnce = gh.Int("schedule_cards_once", 0, 1) == 1;
             a.ForageChance = gh.Fraction("forage_chance");
             a.ForageShare = gh.Fraction("forage_share");
             a.ForageMinMen = gh.Int("forage_min_men", 1, 100000);

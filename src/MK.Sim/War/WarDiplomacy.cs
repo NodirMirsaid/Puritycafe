@@ -606,7 +606,10 @@ namespace MK.Sim.War
             DisbandIdleArmies(world);
         }
 
-        /// <summary>Disbands every army whose owner takes part in no war (05 §14.1: no levy without war).</summary>
+        /// <summary>
+        /// Disbands every army of the computer whose owner takes part in no war (05 §14.1: no levy without war). The army
+        /// of a player stays (23 §2.1 «Повод пропал»): its term of service and its pay go on until he sends it home.
+        /// </summary>
         public static void DisbandIdleArmies(World world)
         {
             if (world is null)
@@ -619,7 +622,9 @@ namespace MK.Sim.War
             {
                 // 19 §4.6: a king's household and a «Стража края» stand in peace too; any peace in the world used to send them home
                 ArmyFlags standing = world.Armies.Get(a).Flags & (ArmyFlags.Household | ArmyFlags.Guard);
-                if (!world.Wars.IsAtWar(world.Armies.Get(a).Owner) && !world.Wars.Ext.IsAutonomous(a) && standing == 0)
+                CharacterId owner = world.Armies.Get(a).Owner;
+                bool player = world.Characters.Contains(owner) && (world.Characters.Get(owner).Flags & CharacterFlags.Player) != 0;
+                if (!world.Wars.IsAtWar(owner) && !world.Wars.Ext.IsAutonomous(a) && standing == 0 && !player)
                 {
                     drop.Add(a);
                 }

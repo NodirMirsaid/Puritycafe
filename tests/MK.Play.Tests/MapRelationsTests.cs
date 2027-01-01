@@ -95,12 +95,14 @@ public class MapRelationsTests
         // the front: counties of others' wars, none of ours
         Dictionary<string, JsonElement> c = Counties(map);
         Assert.Contains(c.Values, (x) => Opt(x, "war") == "others");
-        Assert.DoesNotContain(c.Values, (x) => Opt(x, "war") == "mine");
+        // a county of an ally under a raid is shown as ours to care for: that is the raid, not the war
+        Dictionary<string, JsonElement> burning = c.Where((x) => Opt(x.Value, "war") == "mine").ToDictionary((x) => x.Key, (x) => x.Value);
+        Assert.All(burning.Values, (x) => Assert.True(x.TryGetProperty("pillage", out JsonElement b) && b.GetBoolean()));
         foreach (JsonElement w in wars)
         {
             foreach (JsonElement f in w.GetProperty("front").EnumerateArray())
             {
-                Assert.Equal("others", Opt(c[f.GetString()!], "war"));
+                Assert.Equal(burning.ContainsKey(f.GetString()!) ? "mine" : "others", Opt(c[f.GetString()!], "war"));
             }
         }
 

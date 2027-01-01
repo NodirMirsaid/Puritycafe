@@ -83,6 +83,13 @@ namespace MK.Sim.War
                 Ext(world).HostSchedule(world);
             }
 
+            // 23 §6.3: the day the host leaves its camp and the day a routed host is back are checked every day.
+            HostRow host = world.Wars.Ext.Attack.Host;
+            if (host.MarchOn.Days > 0 || host.ReturnsOn.Days > 0)
+            {
+                Ext(world).HostDaily(world);
+            }
+
             if (active)
             {
                 Musters(world, _rules);
@@ -488,6 +495,7 @@ namespace MK.Sim.War
             a.StepProgress -= a.StepDays;
             a.StepDays = Fx.Zero;
             a.ArrivedOn = world.Date;
+            a.MusteredOn = default; // 23 §2.5: «свой припас» feeds the army only where it was called to
             CountyId d2 = Destination(world, ref a);
             if (d2.IsNone || d2 == a.Location)
             {
@@ -841,13 +849,15 @@ namespace MK.Sim.War
                 _load = new int[world.Counties.SlotCount];
             }
 
+            // 23 §2.5 «свой припас»: an army called by the banners eats its own food for muster.own_food_days days at its
+            // muster point — the limit of the county is not applied to it, and its men do not weigh on the others there.
             Array.Clear(_load, 0, _load.Length);
             _armies.Clear();
             foreach (ArmyId id in world.Armies)
             {
                 _armies.Add(id);
                 ref ArmyRow a = ref world.Armies.Get(id);
-                if (a.Men > 0 && world.Counties.Contains(a.Location))
+                if (a.Men > 0 && world.Counties.Contains(a.Location) && Mobilization.OwnFoodDaysLeft(world, _rules, id) <= 0)
                 {
                     _load[a.Location.Index] += a.Men;
                 }
@@ -859,6 +869,12 @@ namespace MK.Sim.War
                 ref ArmyRow a = ref world.Armies.Get(id);
                 if (a.Men <= 0 || !world.Counties.Contains(a.Location))
                 {
+                    continue;
+                }
+
+                if (Mobilization.OwnFoodDaysLeft(world, _rules, id) > 0)
+                {
+                    a.Supply = Fx16.One;
                     continue;
                 }
 
@@ -1104,8 +1120,11 @@ namespace MK.Sim.War
                 ArmyId id = _armies[i];
                 ref ArmyRow a = ref world.Armies.Get(id);
                 bool standing = (a.Flags & (ArmyFlags.Household | ArmyFlags.Guard)) != 0 || ((a.Flags & ArmyFlags.Relief) != 0 && world.Armies.Contains(a.OrderArmy));
+                // 23 §2.1 «Повод пропал»: nobody disbands the army of a player for him — it stays in the field, its term of
+                // service and its pay go on; the computer sends its own men home the day it has no war.
+                bool keeps = WarQueries.IsLiving(world, a.Owner) && (world.Characters.Get(a.Owner).Flags & CharacterFlags.Player) != 0;
                 bool valid = WarQueries.IsLiving(world, a.Owner) && (world.Indexes.TitlesOf(world, a.Owner).Length > 0 || world.Wars.Ext.IsAutonomous(id))
-                    && (world.Wars.IsAtWar(a.Owner) || world.Wars.Ext.IsAutonomous(id) || standing) && world.Counties.Contains(a.Location)
+                    && (world.Wars.IsAtWar(a.Owner) || world.Wars.Ext.IsAutonomous(id) || standing || keeps) && world.Counties.Contains(a.Location)
                     && (a.Men > 0 || ArmyUnits.PendingMen(world, id, -1) > 0);
                 if (!valid)
                 {

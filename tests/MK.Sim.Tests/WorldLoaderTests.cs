@@ -16,6 +16,10 @@ public class WorldLoaderTests
     internal static LoadedWorld LoadBi867(ulong seed = 42)
         => WorldLoader.Build(Bi867.Value, TestPaths.Balance, TestPaths.Start867, new WorldLoadOptions { Seed = seed });
 
+    /// <summary>The same world loaded with other balance tables: the rules bound at load (the Great Army) read them.</summary>
+    internal static LoadedWorld LoadBi867(ulong seed, MK.Sim.Balance.BalanceTables balance)
+        => WorldLoader.Build(Bi867.Value, balance, TestPaths.Start867, new WorldLoadOptions { Seed = seed });
+
     [Fact]
     public void Bi867_Loads_WithoutInvariantViolations()
     {

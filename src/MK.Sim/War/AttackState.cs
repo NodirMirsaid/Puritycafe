@@ -80,6 +80,46 @@ namespace MK.Sim.War
         public GameDate Until { get; }
     }
 
+    /// <summary>«Поднять фирд края» against a band in numbers (23 §2.8), for the window of a raid.</summary>
+    public readonly struct LocalLevyQuote
+    {
+        /// <summary>Creates a quote.</summary>
+        public LocalLevyQuote(CountyId county, int men, int firstDays, int harmDays, int menBeforeHarm, int raidMen, bool best)
+        {
+            County = county;
+            Men = men;
+            FirstDays = firstDays;
+            HarmDays = harmDays;
+            MenBeforeHarm = menBeforeHarm;
+            RaidMen = raidMen;
+            Best = best;
+        }
+
+        /// <summary>The county the band heads for (or pillages) — where the levy is raised.</summary>
+        public CountyId County { get; }
+
+        /// <summary>Men of the whole levy raised today: the county and its neighbours, from what the shires have at home.</summary>
+        public int Men { get; }
+
+        /// <summary>Days until the first card stands and the levy is free.</summary>
+        public int FirstDays { get; }
+
+        /// <summary>Days until the band is at the county: 0 — it is there already, −1 — it will do no harm here.</summary>
+        public int HarmDays { get; }
+
+        /// <summary>Men of the levy that stand before the band comes.</summary>
+        public int MenBeforeHarm { get; }
+
+        /// <summary>Men of the band.</summary>
+        public int RaidMen { get; }
+
+        /// <summary>
+        /// The levy is the best answer (<c>local_levy.offer_min_ratio</c>): the command is allowed and at least that share of
+        /// the men of the band stands before the harm.
+        /// </summary>
+        public bool Best { get; }
+    }
+
     /// <summary>A shire resting after «Стража края» (19 §10.6): no new guard there until <see cref="Until"/>.</summary>
     public readonly struct GuardRestRow
     {
@@ -326,6 +366,24 @@ namespace MK.Sim.War
         /// <summary>Steps of the schedule of leaders applied (19 §4.6, <c>great_host.leaders</c>).</summary>
         public int Step;
 
+        /// <summary>
+        /// The host does not march before this day (23 §6.3 п. 1): it stands in its camp from the declaration of its war, gives
+        /// no order and sends no foragers; it may be attacked there. The default date — no wait.
+        /// </summary>
+        public GameDate MarchOn;
+
+        /// <summary>
+        /// The day a routed host is back (23 §6.3 п. 2), with <c>great_host.return_share</c> of the men of its cards; until
+        /// then it is not on the map. The default date — it is not resting. Kept when the leader changes.
+        /// </summary>
+        public GameDate ReturnsOn;
+
+        /// <summary>
+        /// Steps of the schedule whose cards have already joined the host (23 §6.3 п. 3): a step below this number brings no
+        /// cards again. Kept when the host is formed anew and when the leader changes.
+        /// </summary>
+        public int CardStep;
+
         /// <summary>Appends the row to a hash.</summary>
         public readonly void AppendTo(XxHash64 hash)
         {
@@ -337,6 +395,9 @@ namespace MK.Sim.War
             hash.Append(Formed);
             hash.Append(Forages);
             hash.Append(Step);
+            hash.Append(MarchOn);
+            hash.Append(ReturnsOn);
+            hash.Append(CardStep);
         }
     }
 

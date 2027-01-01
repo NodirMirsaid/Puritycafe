@@ -89,8 +89,8 @@ public class SaveCompatTests
 
         SessionTests.AdvanceThrough(loaded, 30);
         string now = loaded.Save();
-        Assert.Contains("\"version\":7", now);
-        Assert.Contains("\"warLayout\":14", now);
+        Assert.Contains("\"version\":8", now);
+        Assert.Contains("\"warLayout\":15", now);
         Session again = Load(now, out bool okNow);
         Assert.True(okNow);
         Assert.False(again.LoadedOldRules);
@@ -123,12 +123,42 @@ public class SaveCompatTests
 
         SessionTests.AdvanceThrough(loaded, 30);
         string now = loaded.Save();
-        Assert.Contains("\"version\":7", now);
-        Assert.Contains("\"warLayout\":14", now);
+        Assert.Contains("\"version\":8", now);
+        Assert.Contains("\"warLayout\":15", now);
         Session again = Load(now, out bool okNow);
         Assert.True(okNow);
         Assert.False(again.LoadedOldRules);
         Assert.Equal(string.Empty, again.LoadedOldRulesWarning);
+    }
+
+    /// <summary>
+    /// 23 §7.5: a real save of version 7, the muster by shires to three points: the war declared with its call, the banners
+    /// called again. The order without a point calls to the point of the rule, and the day, the notice and the world are as they should be.
+    /// </summary>
+    [Fact]
+    public void V7Save_BeforeTheOnePoint_Replays()
+    {
+        string v7 = File.ReadAllText(Path.Combine(SessionTests.RepoRoot, "tests", "MK.Play.Tests", "Fixtures", "save_v7_867_raised.json"));
+        Assert.Contains("\"version\":7", v7);
+        Assert.Contains("\"warLayout\":14", v7);
+        Assert.Contains("\"muster\":\"all\"", v7);
+
+        Session loaded = Load(v7, out bool ok);
+        Assert.False(ok);
+        Assert.True(loaded.LoadedOldRules);
+        Assert.Equal(Session.OldPointWarning, loaded.LoadedOldRulesWarning);
+        Assert.Contains("летопись пересчитана", Session.OldPointWarning);
+        Assert.Equal(Field(v7, "date"), Field(loaded.State(), "date"));
+        Assert.Equal(Field(loaded.State(), "hash"), Field(Load(v7, out _).State(), "hash"));
+        Assert.Contains(loaded.World.Wars.Log.Events, e => e.Kind == MK.Sim.War.WarEventKind.Raised && e.A == loaded.Player);
+
+        SessionTests.AdvanceThrough(loaded, 30);
+        string now = loaded.Save();
+        Assert.Contains("\"version\":8", now);
+        Assert.Contains("\"warLayout\":15", now);
+        Session again = Load(now, out bool okNow);
+        Assert.True(okNow);
+        Assert.False(again.LoadedOldRules);
     }
 
     [Fact]

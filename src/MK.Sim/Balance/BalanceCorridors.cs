@@ -83,6 +83,29 @@ namespace MK.Sim.Balance
     }
 
     /// <summary>
+    /// One row of the corridors of the player's war (23 §6.6, <c>corridors.yaml</c> → <c>war_player</c>): the number the
+    /// report <c>mk-sim forces</c> prints under <see cref="Key"/> should lie in <see cref="Range"/>;
+    /// <see cref="Measured"/> is the measurement the corridor was written from.
+    /// </summary>
+    public sealed class WarPlayerCorridor
+    {
+        /// <summary>Row of the table of 23 §6.6.</summary>
+        public int Row { get; set; }
+
+        /// <summary>Key of the number in the report <c>mk-sim forces</c>.</summary>
+        public string Key { get; set; } = string.Empty;
+
+        /// <summary>Corridor.</summary>
+        public FxRange Range { get; set; }
+
+        /// <summary>The measurement on 64 seeds the corridor was written from.</summary>
+        public Fx Measured { get; set; }
+
+        /// <summary>True: the corridor of the specification was missed and this one is proposed instead (see the note in the file).</summary>
+        public bool Proposed { get; set; }
+    }
+
+    /// <summary>
     /// Target corridors of the economy (<c>balance/corridors.yaml</c>, schema <c>mk.balance.corridors/1</c>): 11 §10.2
     /// gross income and its structure, §10.3 expense structure, §10.4 reserves, §2.2 size classes. Used by the balance
     /// check of <c>mk-sim</c> and by tests; the simulation itself does not read it.
@@ -109,6 +132,23 @@ namespace MK.Sim.Balance
 
         /// <summary>Largest growth of the accumulation index per century (0.50).</summary>
         public Fx AccumulationGrowthPerCenturyMax { get; set; }
+
+        /// <summary>Corridors of the player's war (23 §6.6), in the order of the file.</summary>
+        public IReadOnlyList<WarPlayerCorridor> WarPlayer { get; set; } = Array.Empty<WarPlayerCorridor>();
+
+        /// <summary>The corridor of the player's war with <paramref name="key"/>; null when there is none.</summary>
+        public WarPlayerCorridor? WarPlayerRow(string key)
+        {
+            foreach (WarPlayerCorridor r in WarPlayer)
+            {
+                if (r.Key == key)
+                {
+                    return r;
+                }
+            }
+
+            return null;
+        }
 
         /// <summary>Size class (rank) of a realm with <paramref name="counties"/> counties (11 §2.2).</summary>
         public TitleTier SizeClass(int counties)
@@ -247,6 +287,37 @@ namespace MK.Sim.Balance
 
             c.WorldAccumulation = Range(world, "accumulation_min", "accumulation_max", file);
             c.AccumulationGrowthPerCenturyMax = Num(world, "accumulation_growth_per_century_max", file);
+
+            // 23 §6.6: the corridors of the player's war, written from the measurement of `mk-sim forces`.
+            var war = new List<WarPlayerCorridor>();
+            foreach (YamlMappingNode m in Seq(root, "war_player", file))
+            {
+                foreach (KeyValuePair<YamlNode, YamlNode> kv in m.Children)
+                {
+                    string k = (kv.Key as YamlScalarNode)?.Value ?? string.Empty;
+                    if (k != "row" && k != "key" && k != "min" && k != "max" && k != "measured" && k != "proposed")
+                    {
+                        throw new BalanceLoadException(file + ":" + kv.Key.Start.Line + ": war_player: unknown key '" + k + "'");
+                    }
+                }
+
+                var row = new WarPlayerCorridor
+                {
+                    Row = Int(m, "row", file),
+                    Key = Scalar(m, "key", file),
+                    Range = Range(m, "min", "max", file),
+                    Measured = Num(m, "measured", file),
+                    Proposed = m.Children.ContainsKey(new YamlScalarNode("proposed")) && Int(m, "proposed", file) != 0,
+                };
+                if (c.WarPlayerRow(row.Key) != null || war.Exists(r => r.Key == row.Key))
+                {
+                    throw new BalanceLoadException(file + ":" + m.Start.Line + ": war_player: key '" + row.Key + "' is repeated");
+                }
+
+                war.Add(row);
+            }
+
+            c.WarPlayer = war;
             return c;
         }
 

@@ -62,7 +62,14 @@ namespace MK.Play
                     {
                         // 23 §7.2: no «who» is «all», as in the journals of the earlier saves
                         string? who = v.Str("who");
-                        return string.IsNullOrEmpty(who) ? new RaiseArmyCommand(me) : new RaiseArmyCommand(me, who);
+                        string? at = v.Str("point");
+                        if (string.IsNullOrEmpty(at))
+                        {
+                            return string.IsNullOrEmpty(who) ? new RaiseArmyCommand(me) : new RaiseArmyCommand(me, who);
+                        }
+
+                        CountyId point = s.County(at);
+                        return point.IsNone ? Fail(ref error, "point") : new RaiseArmyCommand(me, string.IsNullOrEmpty(who) ? RaiseArmyCommand.All : who, point);
                     }
 
                 case "move_army":

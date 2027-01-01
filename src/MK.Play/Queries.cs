@@ -333,7 +333,7 @@ namespace MK.Play
             if (Rules != null)
             {
                 Fx limit = WarMath.SupplyLimit(Balance, Rules, w.Counties.Get(a.Location), w.Date.Month);
-                o.Prop("supplyLimit", limit, 0).Prop("supplyColor", SupplyColor(TotalMenIn(a.Location, a.Owner), limit));
+                o.Prop("supplyLimit", limit, 0).Prop("supplyColor", SupplyColor(EatersIn(a.Location, a.Owner), limit));
             }
 
             CountyId dest = Destination(a);
@@ -652,10 +652,24 @@ namespace MK.Play
             }
 
             string? raiseWhy = new MK.Sim.Commands.RaiseArmyCommand(Player).Validate(w, Balance);
-            o.Obj().Prop("kind", "raise").Prop("text", "Созвать знамёна").Prop("ok", raiseWhy == null).Prop("reason", raiseWhy == null ? "Ширы сходятся за 7–40 дней — к этому набегу можно не успеть" : Ru.Reason(raiseWhy)).End();
+            o.Obj().Prop("kind", "raise").Prop("text", "Созвать знамёна").Prop("ok", raiseWhy == null).Prop("reason", raiseWhy == null ? "Ширы сходятся до " + Ru.Int(LastShire()) + " дн. — к этому набегу можно не успеть" : Ru.Reason(raiseWhy)).End();
             o.End();
             FDanegeldProp(o, r.Raider);
             o.End();
+        }
+
+        // The day the last shire of «всех» comes.
+        private int LastShire()
+        {
+            var plan = new List<MusterPlanRow>();
+            Mobilization.Plan(World, Balance, Rules!, Player, plan);
+            int last = 0;
+            foreach (MusterPlanRow r in plan)
+            {
+                last = Math.Max(last, r.Days);
+            }
+
+            return last;
         }
 
         // 19 §3.3 «Созыв» (Э4): the plan of the sim before the order — per shire its point, men, days and kinds of cards; the

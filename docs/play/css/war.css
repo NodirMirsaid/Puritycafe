@@ -431,6 +431,17 @@ body.has-overlay:has(#window:not([hidden]) :is(.win--muster, .mrep)) #toasts#toa
 :is(.win--muster, .msheet) .mcall:not([disabled]) :is(.mcall__t, .mk-btn__reason), #window .mrep .mk-btn :is(b, .mk-btn__reason) { color: #2A1705; text-shadow: none; }
 /* Лист войны: та же кнопка созыва, что в окне «Война!», пока ведущий предлагает зов */
 .msheet { margin: 0 0 10px; }
+/* вторая кнопка — «Ближних · N»; место сбора — строка, список мест под касанием (js/war/muster.js) */
+:is(.win--muster, .msheet) .mnear { min-height: 52px; height: auto; margin-top: 8px; padding: 6px 12px; }
+:is(.win--muster, .msheet) .mnear .mcall__t { font: 700 16px/20px var(--font-display); letter-spacing: .02em; }
+:is(.win--muster, .msheet) .mnear .mk-btn__reason { font: 500 14px/18px var(--font-ui); opacity: 1; }
+.mplace .mk-more__btn span { text-align: left; }
+#window .mplace1 { margin: 4px 0; }
+.mpoint { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 48px; margin: 0 0 6px; padding: 7px 10px 7px 8px; border: 0; border-radius: 9px; text-align: left; color: var(--sk-text); background: rgba(6, 17, 26, .5); box-shadow: inset 0 0 0 1px rgba(255, 233, 166, .28); cursor: pointer; }
+.mpoint > i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 13px/1 var(--font-ui); font-style: normal; color: #2A1705; box-shadow: inset 0 0 0 1.5px rgba(255, 233, 166, .6); }
+.mpoint.is-on { box-shadow: inset 0 0 0 2px var(--sk-gold-hi); } .mpoint.is-on > i { background: var(--sk-gold-hi); }
+.mpoint b { display: block; font: 600 15px/20px var(--font-ui); } #window .mpoint small, #sheet .mpoint small { display: block; font: 500 13px/17px var(--font-ui); color: var(--sk-muted); }
+.mpoint:disabled { cursor: default; background: none; } .mpoint:disabled > i { color: #FFF; background: var(--sk-garnet); box-shadow: none; }
 .mrow { display: flex; gap: 8px; margin-top: 8px; }
 .mrow .mk-btn { flex: 1 1 0; min-width: 0; min-height: 48px; height: auto; margin: 0; }
 .mk-confirm .win--muster .win__actions { display: block; }
@@ -465,12 +476,26 @@ body:has(#window:is([data-kind^="battle"], [data-kind="line_battle"]):not([hidde
 body:has(#window:is([data-kind^="battle"], [data-kind="line_battle"]):not([hidden])) .mcry > :not(.mcry__ic) { display: none; }
 body:has(#window:is([data-kind^="battle"], [data-kind="line_battle"]):not([hidden])) .mcry__ic { display: block; font: 700 13px/1 var(--font-ui); color: var(--sk-gold-hi); }
 
+/* Великое войско на ленте — с подписью ведущего (hostRu) в две строки; на карточке войска — строка припаса или стана */
+.wchip--host { max-width: 250px; padding-block: 1px; } .wchip--host .wchip__t { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; align-items: baseline; }
+.wchip--host .wchip__t b { line-height: 14px; } .wchip--host .wchip__t small { line-height: 14px; }
+.wchip__host { grid-column: 1 / -1; width: 190px; font: 600 12px/13px var(--font-ui); font-style: normal; color: #FFF4D6; white-space: normal; }
+.armycard__food { display: flex; gap: 6px; margin: 6px 0 0; font: 600 13px/17px var(--font-ui); } .armycard__food i { flex: none; font-style: normal; }
+.whost { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; font: 500 14px/19px var(--font-ui); } .whost li { padding-left: 12px; border-left: 3px solid var(--sk-garnet-hi); }
+
+/* Читаемость экранов войны (check-contrast.js): подпись тревоги на гранате и причина под второй кнопкой окна */
+#warstrip .wchip--alert, #warstrip .wchip--alert :is(b, span, small) { color: #FFF; opacity: 1; }
+#window .win--bad .mk-btn--secondary .mk-btn__reason, #window.win--bad .mk-btn--secondary .mk-btn__reason, .win--muster .mk-btn--secondary .mk-btn__reason { color: var(--sk-text); opacity: .92; }
+
 /* итог проигранного боя */
 .mrep { flex: none; display: flex; align-items: center; gap: 10px; margin: 4px 0; padding: 6px 8px 6px 12px; border-radius: 10px; background: rgba(6, 17, 26, .62); box-shadow: inset 0 0 0 1px rgba(255, 233, 166, .4); }
 .mrep p { flex: 1 1 0; min-width: 0; margin: 0; font: 600 15px/20px var(--font-ui); color: var(--sk-text); }
 #window .mrep .mk-btn { flex: none; margin: 0; min-height: 48px; height: auto; padding: 6px 12px; }
 
 @media (max-height: 700px) {
+  /* окно набега с лучшим ответом (23 §2.8): картина ниже — все четыре ответа на экране без прокрутки */
+  #window .win--answers .mk-engraving { aspect-ratio: auto !important; width: auto !important; height: 64px; margin-bottom: 8px; }
+  #window .win--answers .mk-engraving img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
   #window .win--muster .mk-engraving { height: 64px; margin-bottom: 8px; }
   #window .win--muster { padding-top: 14px; }
   .win--muster .win__text { font-size: 16px; line-height: 21px; }

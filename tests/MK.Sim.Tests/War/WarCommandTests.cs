@@ -216,7 +216,9 @@ public class WarCommandTests
         ArmyId main = ArmyId.None;
         foreach (ArmyId id in w.Armies)
         {
-            if (w.Armies.Get(id).Owner == king && w.Armies.Get(id).Location == Rivers.Resolve(w, "cty.winchester"))
+            // 23 §10.1: the court stands free beside it; the army of the call is the one in muster with the most cards.
+            if (w.Armies.Get(id).Owner == king && w.Armies.Get(id).Location == Rivers.Resolve(w, "cty.winchester") && w.Armies.Get(id).State == ArmyState.Mustering
+                && (main.IsNone || ArmyUnits.Count(w, id) > ArmyUnits.Count(w, main)))
             {
                 main = id;
             }
