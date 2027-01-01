@@ -767,3 +767,49 @@ body.has-rp .toasts { top: calc(253px + env(safe-area-inset-top)); }
 .rp-event__plate.mk-engraving { aspect-ratio: auto; height: min(176px, 15vh); }
 .rp-event__plate.mk-engraving > img { max-height: none; }
 .rp-after__reply .rp-reply__kind { text-transform: none; letter-spacing: 0; font-style: italic; }
+
+/* ── «Подробнее» и первая строка (24 «Тише события» §3.1; js/lead.js) ─────────────────────────────────────────────
+   Общий сворачиваемый блок: им пользуются Весть, окна игры, листы. Кнопка — касание 44 px; стрелка поворачивается,
+   признак раскрытия — ещё и подчёркнутая подпись (цвет не единственный знак). */
+.mk-more { margin: 8px 0 0; }
+.mk-more__btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 6px 12px; border: 1px dashed var(--ink-muted, #7a6a55); border-radius: 8px;
+  background: transparent; color: var(--ink, #2b1d12); font: 600 13px/18px var(--font-ui, system-ui, sans-serif); cursor: pointer; }
+.mk-more__chev { font-style: normal; transition: transform .15s; }
+.mk-more.is-open > .mk-more__btn { border-style: solid; }
+.mk-more.is-open > .mk-more__btn > span { text-decoration: underline; }
+.mk-more.is-open > .mk-more__btn > .mk-more__chev { transform: rotate(180deg); }
+.mk-more__body { margin-top: 6px; }
+.mk-more__body[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .mk-more__chev { transition: none; } }
+
+/* Весть: заголовок, первая строка, «Подробнее», ответы в одну строку */
+/* знак «Л» в печати Летописи — не мельче 12 px и без уменьшения всей печати: её размер задан прямо */
+.rp-event__hseal { display: inline-grid; vertical-align: middle; margin-right: 6px; width: 32px; height: 32px; }
+.rp-event__hseal .mk-i { width: 32px; height: 32px; }
+.rp-event .mk-chronicle-seal b, .rp-vow .mk-chronicle-seal b { font-size: 12px; }
+/* значок отношения в «Подробнее» — кнопка: зона касания 44 px, сам значок прежнего роста */
+.rp-event__rel button.rp-op { position: relative; isolation: isolate; min-height: 44px; padding: 2px 10px 2px 8px; border-color: transparent; background: transparent; vertical-align: middle; }
+.rp-event__rel button.rp-op::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 50%; height: 24px; transform: translateY(-50%); border: 1px solid currentColor; border-radius: 999px; background: rgba(255, 250, 235, 0.6); }
+.rp-event__rest { margin: 0 0 8px; font: 400 16px/23px var(--font-narrative); }
+.rp-event__said, .rp-event__rel, .rp-event__when { margin: 0 0 8px; font: 400 13.5px/19px var(--font-narrative); color: var(--pigment-ink-sepia, #4a3a28); }
+.rp-event__when { font: 600 12px/16px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.rp-event__more .rp-event__note { margin: 0 0 8px; }
+.rp-event__more .rp-explain { margin-top: 4px; }
+.rp-opt__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.rp-opt__tag { margin-right: 0; font-size: 12px; line-height: 17px; }
+.rp-event .rp-event__kicker { font-size: 12px; line-height: 16px; }
+.rp-event .rp-cast__who small { font-size: 12px; line-height: 14px; }
+.rp-opt__price { display: inline-flex; align-items: center; gap: 3px; font: 600 12px/16px var(--font-ui); }
+/* голоса нрава, свеча и «кто запомнит» — после «Подробнее» (и по долгому нажатию на ответе) */
+.rp-opt__more { display: none; flex-direction: column; gap: 4px; }
+.rp-event.is-detailed .rp-opt__more { display: flex; }
+.rp-after__more { margin: 4px 0 8px; }
+.rp-after__rest { margin: 0 0 8px; font: 400 14px/20px var(--font-narrative); }
+.rp-after__hist p { margin: 2px 0 0; }
+
+/* Ролевые окна коротко (24 §3.2, вид rp_window): нрав — имя, глубина и основание, описание — по касанию нрава;
+   грамота Зарока раскрывает «зачем» и вехи, когда её выбрали. Ничего не убрано. */
+.rp-tcards--brief .rp-tcard__desc { display: none; }
+.rp-vows--brief .rp-vow:not(.is-on) .rp-vow__why, .rp-vows--brief .rp-vow:not(.is-on) .rp-vow__steps { display: none; }
+.rp-whonow__more { margin: 8px 0 0; }
+.rp-intro__interp .rp-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }

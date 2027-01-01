@@ -12,3 +12,13 @@
 .tut__p { margin: 0 0 12px; font: 17px/1.45 "Alegreya", Georgia, serif; }
 .tut__acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .tut__acts .mk-btn { min-height: 44px; flex: 1 1 auto; }
+
+/* Строка у места (24 §3.3): без затемнения и паузы; касание убирает. Стрелка — на то, о чём строка. */
+.coach { position: fixed; left: 10px; right: 10px; z-index: 6; display: flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: 8px 14px; border: 2px solid #e8c46a; border-radius: 12px; background: #2b1d0e; color: #fff6dc; box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  font: 600 15px/1.3 "Alegreya", Georgia, serif; text-align: center; cursor: pointer; }
+.coach::after { content: ""; position: absolute; left: calc(var(--ax, 50vw) - 20px); width: 0; height: 0; border: 8px solid transparent; }
+.coach:not(.coach--up)::after { top: -17px; border-bottom-color: #e8c46a; }
+.coach--up::after { bottom: -17px; border-top-color: #e8c46a; }
+@media (prefers-reduced-motion: no-preference) { .coach { animation: coach-in .25s ease-out; } }
+@keyframes coach-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

@@ -47,7 +47,7 @@
       effects:
         - { kind: memory, holder: a, subject: player, valence: -2, class: long, reason_ru: "Отец не дал мне ни людей, ни земли" }
     - id: d
-      label_ru: "Посадить его рядом в совете и учить каждый день"
+      label_ru: "Посадить рядом в совете и учить каждый день"
       hint_ru: "Только для усердных: дело узнают, делая"
       only_trait: tr.industrious
       seals: [{ trait: tr.industrious, mode: in }, { trait: tr.idle, mode: against }]
@@ -175,7 +175,7 @@
         - { kind: thread, with: a, arc: brothers, tension: 20 }
         - { kind: prestige, amount: -10 }
     - id: b
-      label_ru: "Дать поместья и место в совете, но не графство"
+      label_ru: "Дать поместья и место в совете, не графство"
       hint_ru: "Половина просимого"
       seals: [{ trait: tr.sly, mode: in }]
       tags: [deceive]
@@ -191,7 +191,7 @@
         - { kind: thread, with: a, arc: brothers, tension: -30 }
         - { kind: memory, holder: a, subject: player, valence: -2, class: eternal, reason_ru: "Брат отказал мне в доле" }
     - id: d
-      label_ru: "Спросить брата, чего он хочет сам, и уступить в малом"
+      label_ru: "Спросить брата, чего он хочет, уступить в малом"
       hint_ru: "Только для кротких: мир в доме дороже земли"
       only_trait: tr.meek
       seals: [{ trait: tr.meek, mode: in }, { trait: tr.irascible, mode: against }]
@@ -241,7 +241,7 @@
         - { kind: secret, about: a, secret: plot, known_by: player }
         - { kind: thread, with: a, arc: brothers, tension: -10 }
     - id: c
-      label_ru: "Объявить: кто гостит у брата, тот не гость короля"
+      label_ru: "Объявить: гость брата — не гость короля"
       hint_ru: "Твёрдость — и раскол"
       seals: [{ trait: tr.irascible, mode: in }, { trait: tr.clement, mode: against }]
       tags: [punish, cruel]
@@ -430,7 +430,7 @@
         - { kind: gold, amount: 20 }
         - { kind: hook, holder: player, over: a, strength: weak, reason_ru: "Приговор витана, который я смягчил" }
     - id: c
-      label_ru: "Отнять земли и выставить его у ворот на позор"
+      label_ru: "Отнять земли и выставить у ворот на позор"
       hint_ru: "Только для безжалостных: урок для всех элдорменов"
       only_trait: tr.pitiless
       seals: [{ trait: tr.pitiless, mode: in }, { trait: tr.clement, mode: against, weight: big }]
@@ -554,7 +554,7 @@
   situation: accept
   trait_affinity: [tr.openhanded, tr.devout, tr.pitiless]
   title_ru: "Мир на мощах"
-  text_ru: "Обе семьи пришли в церковь. {a} и {b} должны поклясться на мощах, что вражда окончена, и обменяться дарами. Один неверный взгляд — и всё начнётся снова. Король стоит между ними."
+  text_ru: "В церкви {a} и {b} должны поклясться на мощах, что вражда окончена, и обменяться дарами. Обе семьи пришли. Один неверный взгляд — и всё начнётся снова. Король стоит между ними."
   chain: chn.court_feud
   chain_step: 3
   actors:
@@ -683,7 +683,7 @@
   situation: greet
   trait_affinity: [tr.modest, tr.clement, tr.haughty]
   title_ru: "Возвращение"
-  text_ru: "Вы снова дома, усталый и другой. При дворе многое изменилось: {a} правил без вас и привык к власти. Одни рады вашему возвращению, другие — меньше. Что вы привезли из Рима, кроме реликвий?"
+  text_ru: "Вы вернулись из Рима, усталый и другой; {a} правил без вас и привык к власти. Вы снова дома, а при дворе многое изменилось. Одни рады вашему возвращению, другие — меньше. Что вы привезли из Рима, кроме реликвий?"
   chain: chn.court_pilgrimage
   chain_step: 3
   actors:

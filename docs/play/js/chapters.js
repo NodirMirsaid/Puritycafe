@@ -1,12 +1,16 @@
 // «Главы» и «Дела» на странице (21 «Завязка» §6): указатель дела над поясом, лист главы, торжественные листы главы,
 // весть «Дело сделано» с кнопкой «Забрать» и праздник награды. Только показ: мир меняет одна команда claim_deed.
 //   • указатель (#goal) — ровно один: следующее дело, счёт, награда, «Вести меня»; ждёт награда — «Забрать»;
+//   • над указателем — строка «Что построить дальше» и приглашение на «Пробу боя» (js/nextbuild.js, 24 §4.6, §5.2);
 //   • лист «Главы и дела» (SHEETS.chapters) — все дела, «зачем» и «как», справка «Что было на самом деле», тизер;
-//   • окно chapter_turn — «Глава окончена» и титульный лист следующей; титульный лист первой главы ставит пролог.
-import { S, $, esc, num, toast, submit, openSheet, closeSheet, pushWindow, mk } from './app.js';
+//   • смена главы — весть сверху «Глава I окончена: сделано 4 из 6» (24 §2.4), часы идут; касание открывает окно
+//     chapter_turn: «Глава окончена» и титульный лист следующей — коротко, списки и справка под «Подробнее».
+import { splitLead, moreHtml } from './lead.js';
+import { S, $, esc, num, toast, submit, openSheet, closeSheet, openWindow, mk } from './app.js';
 import { fold } from './menus/common.js';
 import { sfx } from './sfx.js';
 import { graduate } from './tutorial.js';
+import { NEXT_ACT, nextBuildState, nextBuildReset } from './nextbuild.js';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const AREA_ICON = { land: 'target-county', people: 'emblem-people', war: 'war', dynasty: 'emblem-legacy', faith: 'piety' };
@@ -51,6 +55,7 @@ export function resetChapters() {
   Object.assign(D, { q: null, sig: '', at: 0, dirty: false, timer: 0, snap: {}, turn: null, rulerOffered: false, html: '' });
   D.claiming.clear(); D.toastFor.clear();
   hideGuide();
+  nextBuildReset(); // строка «Что построить дальше» живёт у указателя дела (js/nextbuild.js)
   const g = $('#goal'); if (g) { g.hidden = true; g.innerHTML = ''; }
 }
 
@@ -58,6 +63,7 @@ export function resetChapters() {
 export function chaptersState(st) {
   const d = st && st.deeds;
   document.body.classList.toggle('has-goal', !!d);
+  nextBuildState(st);
   if (!d) { const g = $('#goal'); if (g) g.hidden = true; return; }
   const sig = JSON.stringify([d.chapter, d.claimable, d.open, d.next && d.next.id, d.next && d.next.have]);
   if (sig !== D.sig || !D.q) { D.sig = sig; schedule(); }
@@ -363,7 +369,9 @@ function flushTurn() {
   document.querySelectorAll('#toasts .toast--deed').forEach((x) => x.remove()); // «Забрать» остаётся на указателе; заголовок листа вести не закрывают
   D.toastFor.clear();
   const e = t.opened || t.ended;
-  pushWindow({ kind: 'chapter_turn', mode: 'pause', date: e.date, title: t.ended ? `Глава ${t.ended.numeral} окончена` : `Глава ${t.opened.numeral}. ${t.opened.chapterRu}`, ended: t.ended || null, opened: t.opened || null, snapshot: t.snapshot || null });
+  D.lastTurn = { kind: 'chapter_turn', mode: 'pause', date: e.date, title: t.ended ? `Глава ${t.ended.numeral} окончена` : `Глава ${t.opened.numeral}. ${t.opened.chapterRu}`, ended: t.ended || null, opened: t.opened || null, snapshot: t.snapshot || null };
+  // решения смена главы не ждёт: весть сверху, время идёт; лист «Глава окончена» — по касанию и из «Последних вестей»
+  toast(t.ended ? `Глава ${t.ended.numeral} окончена: сделано ${num(t.ended.done)} из ${num(t.ended.total)}` : `Глава ${t.opened.numeral}: ${t.opened.chapterRu}`, 'good', { chapterEnd: true }, { ms: 9000 });
 }
 
 // ── Торжественные листы ──
@@ -372,14 +380,16 @@ export function titlePage(ch, deeds, btn, note = '') {
   const el = document.createElement('article');
   el.className = 'chp mk-binding';
   el.setAttribute('aria-label', `Глава ${ch.numeral}. ${ch.titleRu}`);
+  const intro = splitLead(ch.introRu, 18);
   el.innerHTML = `<div class="chp__art"></div>
     <header class="chp__head"><span class="mk-seal mk-seal--lg chp__seal" aria-hidden="true">${esc(ch.numeral || '')}</span>
       <p class="chp__kicker">Глава ${esc(ch.numeral || '')}${ch.yearsRu ? ' · ' + esc(yearsRu(ch.yearsRu)) : ''}</p>
       <h1 class="chp__title mk-gilt">${esc(ch.titleRu || '')}</h1></header>
     <div class="chp__sheet mk-vellum">
-      <p class="chp__intro">${esc(ch.introRu || '')}</p>
+      <p class="chp__intro">${esc(intro.lead)}</p>
+      ${moreHtml(`${intro.rest ? `<p class="chp__intro chp__intro--rest">${esc(intro.rest)}</p>` : ''}
       ${deeds && deeds.length ? `<h2 class="mk-rubric chp__h">Дела этой главы</h2><ol class="chp__deeds">${deeds.map((d) => `<li class="${d.capstone ? 'is-cap' : ''}"><span class="chp__d"><b>${esc(d.titleRu)}</b>${d.capstone ? '<small>главное дело главы</small>' : ''}</span>${rewardHtml(d.reward, 'chp__rw')}</li>`).join('')}</ol>` : ''}
-      <p class="chp__note">${esc(note || 'Сделали дело — заберите награду. Не успели к концу главы — наказания нет.')}</p>
+      <p class="chp__note">${esc(note || 'Сделали дело — заберите награду. Не успели к концу главы — наказания нет.')}</p>`, { label: deeds && deeds.length ? `Дела главы: ${deeds.length}` : 'Подробнее' })}
     </div>
     <footer class="chp__foot">${btn}</footer>`;
   el.querySelector('.chp__art').append(mk.plate(ch.plate || 'pl-867-05-witan', { alt: 'Гравюра к главе: ' + (ch.titleRu || ''), settle: true }));
@@ -405,13 +415,13 @@ function endPage(ended, snapshot, q, hasNext) {
       <p class="chp__kicker">Глава ${esc(ended.numeral)} окончена</p><h1 class="chp__title mk-gilt">${esc(ended.chapterRu)}</h1>
       <p class="chp__score">Сделано дел: <b>${num(done)} из ${num(total)}</b>${missed ? ` · не успели: ${num(missed)}` : ''}</p></header>
     <div class="chp__sheet mk-vellum">
-      <h2 class="mk-rubric chp__h">Что вы успели</h2>
-      ${deeds.length ? `<ul class="chp__done">${deeds.map((d) => `<li class="is-${d.state}"><i class="mk-i mk-i--${d.state === 'missed' ? 'cross' : 'check'} mk-i--16" aria-hidden="true"></i><span><b>${esc(d.titleRu)}</b><small>${d.state === 'missed' ? 'не успели' : d.claimable ? 'сделано — награда ждёт' : 'сделано, награда получена'}</small></span></li>`).join('')}</ul>` : ''}
       ${sum.prestige + sum.piety + sum.gold > 0 ? `<p class="chp__sum">Наград за главу: ${rewardHtml(sum)}</p>` : ''}
-      ${waiting ? '<p class="chp__note">Награды за сделанные дела не пропали: их можно забрать и в новой главе.</p>' : ''}
+      ${waiting ? `<p class="chp__note">Наград ждёт: ${num(waiting)}. Забрать можно и в новой главе.</p>` : ''}
+      ${moreHtml(`<h2 class="mk-rubric chp__h">Что вы успели</h2>
+      ${deeds.length ? `<ul class="chp__done">${deeds.map((d) => `<li class="is-${d.state}"><i class="mk-i mk-i--${d.state === 'missed' ? 'cross' : 'check'} mk-i--16" aria-hidden="true"></i><span><b>${esc(d.titleRu)}</b><small>${d.state === 'missed' ? 'не успели' : d.claimable ? 'сделано — награда ждёт' : 'сделано, награда получена'}</small></span></li>`).join('')}</ul>` : ''}
       <h2 class="mk-rubric chp__h">Что было на самом деле</h2>
       ${historyHtml((past.history || []).slice(0, 3), q && q.legend)}
-      ${(past.history || []).length > 3 ? '<p class="chp__note">Вся справка — в листе «Главы и дела», вкладка «Прошлые главы».</p>' : ''}
+      ${(past.history || []).length > 3 ? '<p class="chp__note">Вся справка — в листе «Главы и дела», вкладка «Прошлые главы».</p>' : ''}`, { label: 'Что успели и как было на самом деле' })}
     </div>
     <footer class="chp__foot">${hasNext ? '<button type="button" class="mk-btn mk-btn--primary mk-btn--block" data-chp="next">Дальше — новая глава</button>' : '<button type="button" class="mk-btn mk-btn--primary mk-btn--block" data-act="win-close" data-auto="1">Дальше</button>'}</footer>`;
   return el;
@@ -481,7 +491,7 @@ export async function chaptersSheet(target, tab, cur) {
     body += `<section class="sec"><h3 class="sec__title">Дела главы</h3>${ch.deeds.map((d) => deedCard(d, d.id === nextId)).join('')}</section>`;
     body += fold('ch:history:' + ch.id, '<span class="mfold__t"><b>Что было на самом деле</b><small>история этих лет и откуда она известна</small></span>', historyHtml(ch.history, q.legend), { cls: 'chs__hist' });
     if (q.teaser) body += `<section class="teaser"><div class="teaser__art" data-plate="${esc(q.teaser.plate || '')}" data-alt="${esc('Гравюра к главе: ' + q.teaser.titleRu)}"></div><div class="teaser__b"><small>Дальше — глава ${esc(q.teaser.numeral)} · годы ${esc(q.teaser.yearsRu)}</small><b>${esc(q.teaser.titleRu)}</b><p>${esc(q.teaser.teaserRu)}</p><p class="note"><i class="mk-i mk-i--lock mk-i--16" aria-hidden="true"></i> ${esc(q.teaser.opensRu)}.</p></div></section>`;
-    body += '<p class="chs__again"><button type="button" class="lnk" data-act="prologue-replay">Посмотреть вступление ещё раз</button></p>';
+    body += '<p class="chs__again"><button type="button" class="lnk" data-act="prologue-replay">Вся предыстория: пять сцен</button></p>';
   } else if (tab === 'past') {
     title = 'Прошлые главы'; sub = 'что вы успели и что было на самом деле';
     body += q.past.map((p) => `<article class="pastch"><header class="pastch__h"><span class="mk-seal mk-seal--sm" aria-hidden="true">${esc(p.numeral)}</span><div><b>${esc(p.titleRu)}</b><small>${esc(yearsRu(p.yearsRu))} · сделано дел ${num(p.done)} из ${num(p.total)}${p.missed ? ` · не успели ${num(p.missed)}` : ''} · наград взято ${num(p.claimed)}</small></div></header>
@@ -506,6 +516,9 @@ export async function chaptersSheet(target, tab, cur) {
 
 // ── Действия ──
 export const CHAPTER_ACT = {
+  ...NEXT_ACT,
+  // весть «Глава окончена» и строка в «Последних вестях»: открыть лист смены главы
+  'chapter-end'(d, el) { if (el && el.classList && el.classList.contains('toast')) el.remove(); if (D.lastTurn) openWindow({ ...D.lastTurn }); },
   async 'goal-open'(d) { hideGuide(); await openSheet('chapters', '', null, d.deed ? { focus: d.deed } : null); },
   async 'goal-go'(d) { await leadTo(d.deed); },
   async 'deed-lead'(d) { await leadTo(d.deed); },

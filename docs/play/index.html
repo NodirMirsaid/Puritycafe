@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/skin.css">
 <link rel="stylesheet" href="css/skin-map.css">
 <link rel="stylesheet" href="css/line.css">
+<link rel="stylesheet" href="css/calm.css">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -80,12 +81,13 @@
     <p class="start__sub">Летопись первая</p>
   </header>
   <div class="start__foot mk-vellum">
-    <p class="start__text">Вы — Этельред, король Уэссекса. Великое войско данов взяло Йорк. Удержите род и землю — до 1453 года, если хватит наследников.</p>
+    <p class="start__text">Вы — Этельред, король Уэссекса. Даны взяли Йорк. Сберегите род и землю.</p>
     <button id="btn-start" class="mk-btn mk-btn--primary mk-btn--block" data-act="start" disabled>Начать правление</button>
     <button id="btn-continue" class="mk-btn mk-btn--secondary mk-btn--block" data-act="continue" hidden>Продолжить летопись</button>
     <button id="btn-load" class="mk-btn mk-btn--tertiary mk-btn--block" data-act="load-menu" hidden>Загрузить…</button>
     <details class="start__opts">
       <summary>Условия летописи</summary>
+      <p class="opt__note">Великое войско данов взяло Йорк. Удержите род и землю — до 1453 года, если хватит наследников.</p>
       <label class="opt__row"><input type="radio" name="mode" value="chronicle" checked><span><b>Летопись</b> — исторические смерти и рождения в свой срок</span></label>
       <label class="opt__row"><input type="radio" name="mode" value="free"><span><b>Вольная история</b> — судьбы решают кости</span></label>
       <label class="opt__row"><input type="radio" name="diff" value="chronicler" checked><span><b>Летописец</b> — соседи осторожны</span></label>
@@ -140,6 +142,9 @@
     </div>
 
     <!-- Указатель дела (21 «Завязка»): одно следующее дело, счёт, награда и «Вести меня»; рисует js/chapters.js -->
+    <!-- «Что построить дальше» и приглашение на «Пробу боя» (24 §4.6, §5.2): одна строка у указателя дела, над ним —
+         строка обучения встаёт над ней и не закрывает указатель; рисует js/nextbuild.js -->
+    <section id="nextbuild" class="nextb" aria-label="Что построить дальше" hidden></section>
     <section id="goal" class="goal mk-vellum" aria-label="Что делать сейчас" hidden></section>
 
     <div class="dock__row">
@@ -147,7 +152,7 @@
         <button class="mk-belt__btn" data-act="belt" data-sheet="realm"><i class="mk-i mk-i--prestige"></i>Держава<span id="badge-realm" class="mk-badge" hidden></span></button>
         <button class="mk-belt__btn" data-act="belt" data-sheet="armies"><i class="mk-i mk-i--war"></i>Войско<span id="badge-army" class="mk-badge" hidden></span></button>
         <button class="mk-belt__btn" data-act="belt" data-sheet="court"><i class="mk-i mk-i--emblem-people"></i>Двор<span id="badge-court" class="mk-badge" hidden></span></button>
-        <button class="mk-belt__btn" data-act="belt" data-sheet="chronicle"><i class="mk-i mk-i--quill"></i>Летопись</button>
+        <button class="mk-belt__btn" data-act="belt" data-sheet="chronicle"><i class="mk-i mk-i--quill"></i>Летопись<span id="badge-feed" class="mk-badge" hidden></span></button>
         <button class="mk-belt__btn" data-act="belt" data-sheet="settings"><i class="mk-i mk-i--menu"></i>Ещё</button>
       </nav>
       <div id="clock" class="mk-clock clock">

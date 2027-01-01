@@ -18,6 +18,7 @@ import { COURT_ACT, courtHooks, openCourt } from './menus/court.js';
 import { CHAPTER_ACT, chaptersState, chapterEvent, resetChapters, initChapters } from './chapters.js';
 import { PROLOGUE_ACT, openPrologue, wantPrologue } from './prologue.js';
 import { SFX_ACT, sfx, initSfx } from './sfx.js';
+import { calmToast, calmWindow, calmTick, calmReset, calmChose } from './calm.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
@@ -144,6 +145,7 @@ function setLoading(on) {
 async function setup(r, fresh, pro) {
   S.static = r.static;
   resetChapters(); // указатель и данные дел прежней партии в новую не переходят
+  calmReset();
   S.packed = {};
   S.names = {};
   for (const c of r.static.counties || []) { S.names[c.id] = c.name.replace(/\s*\(.*\)\s*$/, ''); if (c.packed) S.packed[c.packed] = c.id; }
@@ -356,6 +358,7 @@ function applyState(st) {
     }
     if ((st.rpToasts || []).length || (st.events || []).length) refreshRpHud(false);
   }
+  calmTick(st);
   if (st.paused && (held || S.winOpen || S.windows.length || !(st.events || []).some((e) => e.mode === 'pause'))) setRunning(false);
   if ((st.events || []).some((e) => e.kind === 'year')) autosave(true);
   else if (S.running) autosave(false); // пока часы идут — не чаще раза в 30 с
@@ -461,7 +464,7 @@ async function refreshAdvice(force) {
   const box = $('#advice');
   if (!top || S.order) { box.hidden = true; S.adviceTop = top ? top.id : null; return; }
   if (top.id !== S.adviceTop) {
-    if (S.adviceTop && S.running && !force && performance.now() > (S.adviceQuiet || 0) && (S.ui.ap14 || 'toast') === 'toast') toast('Совет: ' + top.textRu, 'info', { advice: top.id });
+    if (S.adviceTop && S.running && !force && performance.now() > (S.adviceQuiet || 0) && S.ui.ap14 === 'toast') toast('Совет: ' + top.textRu, 'info', { advice: top.id });
     S.adviceTop = top.id;
     $('#advice-whytext').hidden = true;
   }
@@ -520,6 +523,7 @@ async function doAdvice(a) {
 // ── Тосты ──────────────────────────────────────────────────────────────────
 // opt: { action: { act, label } } — кнопка в тосте; ms — сколько держать; keep — не вытеснять соседний тост.
 export function toast(text, tone = 'info', ev = null, opt = {}) {
+  if (!opt.now && calmToast(text, tone, ev, opt)) return; // тихие вести: очередь, слияние, лента (js/calm.js)
   const box = $('#toasts');
   const el = document.createElement('div');
   el.className = 'toast toast--' + tone;
@@ -534,6 +538,7 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
   else if (ev && ev.kind === 'battle_phase' && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
   else if (ev && ev.deed) { el.dataset.act = 'goal-open'; el.dataset.deed = ev.deed; el.classList.add('toast--deed'); } // «Дело сделано» → лист главы на этом деле
   else if (ev && ev.due) el.dataset.act = 'court-due';
+  else if (ev && ev.chapterEnd) el.dataset.act = 'chapter-end'; // «Глава окончена» → лист смены главы (js/chapters.js)
   else if (ev && ev.plots) el.dataset.act = 'court-plots';
   else if (ev && ev.person) { el.dataset.act = 'open'; el.dataset.sheet = 'character'; el.dataset.target = ev.person; }
   else if (ev && ev.kind === 'raid_rumor' && ev.army) { el.dataset.act = 'raid'; el.dataset.army = ev.army; }
@@ -577,6 +582,7 @@ const CALM_GAP_MS = 20000;
 export function pushWindow(e) {
   // одна и та же тревога (враг у границы — по каждому отряду) не должна останавливать время окном за окном:
   // первое окно, остальные — вестью сверху (тап по ней открывает то же место)
+  if (calmWindow(e)) return false; // голод, повторный «враг у границы», раскрытый замысел — вестью (js/calm.js)
   const busy = S.winOpen || S.windows.length > 0;
   const calm = CALM_KINDS.has(e.kind) && !e.user && (busy || performance.now() - (S.winClosedAt || -1e9) < CALM_GAP_MS);
   if (calm || (MERGE_KINDS.has(e.kind) && ((S.winOpen && S.winCur && S.winCur.kind === e.kind) || S.windows.some((w) => w.kind === e.kind)))) {
@@ -986,6 +992,7 @@ export const ACT = {
   async auto(d) {
     if (d.k === 'resume') { S.ui.resume = d.m; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); refreshSheet(); return; }
     if (d.k === 'ap14') { S.ui.ap14 = d.m; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); refreshSheet(); return; }
+    calmChose(d.k, d.m);
     const s = await S.host.configure({ [d.k]: d.m });
     localStorage.setItem(SET_KEY, JSON.stringify(s));
     refreshSheet();

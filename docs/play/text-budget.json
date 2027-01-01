@@ -1,0 +1,32 @@
+{
+  "about": "Бюджет слов и пороги темпа (docs/game-spec/24-temp-stroika-voina.md §2.2, §3.2–3.4). Счёт — видимый текст до касания «Подробнее», вместе с подписями кнопок; у листа справки — первый экран (тело листа 390×600). norm — медиана не выше, max — ни один экран не выше. stage — с какого пакета порог роняет проверку: p0 — страница и тексты, t0 — бой коротко (js/war), t1 — тихий год (хост). Проверка: node docs/play/check-pace.js --active --seed 867 --words",
+  "screens": {
+    "event": { "ru": "Весть с выбором", "norm": 45, "max": 60, "stage": "p0" },
+    "event_lead": { "ru": "Весть: первая строка", "norm": 15, "max": 20, "stage": "p0" },
+    "event_option": { "ru": "Весть: подпись ответа", "norm": 5, "max": 8, "stage": "p0" },
+    "window_choice": { "ru": "Окно с выбором (набег, мир, осада)", "norm": 45, "max": 60, "stage": "p0" },
+    "window_plain": { "ru": "Окно без выбора", "norm": 20, "max": 30, "stage": "p0" },
+    "rp_window": { "ru": "Окно ролевого слоя (правитель, Зарок, смена роли)", "norm": 45, "max": 60, "stage": "p0" },
+    "toast": { "ru": "Весть-тост", "norm": 8, "max": 12, "stage": "p0" },
+    "line": { "ru": "Строка дела и «Совет»", "norm": 9, "max": 12, "stage": "t1" },
+    "tutorial_step": { "ru": "Шаг обучения", "norm": 10, "max": 15, "steps": 3, "stage": "p0" },
+    "prologue_scene": { "ru": "Сцена пролога", "norm": 16, "max": 20, "scenes": 3, "stage": "p0" },
+    "chapter_title": { "ru": "Титульный лист главы", "norm": 25, "max": 35, "stage": "p0" },
+    "chapter_end": { "ru": "Конец главы", "norm": 40, "max": 60, "stage": "p0" },
+    "tale_intro": { "ru": "Сказание: вступление", "norm": 20, "max": 25, "stage": "t0" },
+    "tale_round_line": { "ru": "Сказание: строка Круга", "norm": 8, "max": 12, "stage": "t0" },
+    "battle_round": { "ru": "Стол боя, один Круг", "norm": 40, "max": 60, "stage": "t0" },
+    "battle_report": { "ru": "Итог боя", "norm": 30, "max": 45, "stage": "t0" },
+    "confirm_build": { "ru": "Подтверждение стройки", "norm": 35, "max": 45, "stage": "p0", "why": "после рецензии: на виду полная цена (сколько сразу и сколько в месяц) и первая строка пользы — это ≈ 10 слов сверх прежних 25/35" },
+    "sheet_first": { "ru": "Справка: первый экран листа", "norm": 60, "max": 80, "stage": "p0" },
+    "help_para": { "ru": "Абзац справки под «Подробнее»", "norm": 25, "max": 40, "stage": "p0" }
+  },
+  "first_decision": { "words": 90, "screens": 6, "sec": 60 },
+  "hour": { "words_p0": 3800, "words_t0": 2800, "words_t1": 2800 },
+  "pace": {
+    "p0": { "breaks": [16, 42, 80], "per_year": 13, "read_windows_per_year": 4.5, "close_pairs_share": 0.45, "read_minutes": 14 },
+    "t0": { "breaks": [16, 42, 80], "per_year": 13, "read_windows_per_year": 4.5, "close_pairs_share": 0.45, "read_minutes": 14 },
+    "t1": { "breaks": [14, 35, 65], "per_year": 9, "read_windows_per_year": 3.5, "close_pairs_share": 0.35, "read_minutes": 10 }
+  },
+  "page": { "toast_gap_sec": 10, "calm_gap_sec": 25, "threat_gap_sec": 4.5, "threat_show_sec": 7, "toast_stale_sec": 60, "feed_rows": 30, "supply_days": 30, "enemy_near_days": 60, "merge_days": 10 }
+}

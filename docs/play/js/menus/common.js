@@ -3,6 +3,7 @@
 import { S, UI_KEY, esc, signed } from '../app.js';
 import { portrait } from '../art.js';
 import { zoneOf } from '../rp/core.js';
+import { splitLead, moreHtml } from '../lead.js';
 
 const HINT_KEY = 'mk.hints';
 export const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); } catch (e) { /* приватный режим */ } };
@@ -120,7 +121,9 @@ export const sortChips = (menu, def, opts) => `<div class="msort" role="group" a
 const hints = () => { try { return JSON.parse(localStorage.getItem(HINT_KEY) || '{}') || {}; } catch (e) { return {}; } };
 export const hintSeen = (key) => hints()[key] || 0;
 export function setHint(key, v = 1) { const h = hints(); h[key] = v; try { localStorage.setItem(HINT_KEY, JSON.stringify(h)); } catch (e) { /* приватный режим */ } }
-export const hint = (key, text) => (hintSeen(key) ? '' : `<aside class="mhint" data-hint="${esc(key)}"><p>${esc(text)}</p><button type="button" class="mk-btn mk-btn--secondary" data-act="hint-ok" data-key="${esc(key)}">Понятно</button></aside>`);
+// подсказка первого входа: одна строка, остальное — под «Подробнее» (24 §3.2: справка читается по касанию)
+const hintText = (text) => { const { lead, rest } = splitLead(text, 16); return `<p>${esc(lead)}</p>` + (rest ? moreHtml(`<p>${esc(rest)}</p>`) : ''); };
+export const hint = (key, text) => (hintSeen(key) ? '' : `<aside class="mhint" data-hint="${esc(key)}">${hintText(text)}<button type="button" class="mk-btn mk-btn--secondary" data-act="hint-ok" data-key="${esc(key)}">Понятно</button></aside>`);
 
 // ── Последняя вкладка раздела (§0 п. 5) ──
 export const lastTab = (sheet, def) => ((S.ui.lastTab || {})[sheet]) || def;

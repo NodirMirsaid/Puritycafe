@@ -1,7 +1,10 @@
 // Первая минута (18 §13.1): «Ваш правитель» — портрет, три нрава с глубиной, строка «интерпретация по источникам»,
 // затем S23 — выбор Зарока (команда 49). Тот же S23 открывается после «Кто вы теперь» (S22) и с листа правителя.
+// Темп (24 §3.2, вид экрана rp_window): нрав — имя, глубина и основание, описание — по касанию; у Зарока до касания
+// видны название, число вех и награда, «зачем» и сами вехи раскрывает выбранная грамота.
 import { h, mk, icon, portrait, traitMedal, pips, pushLayer, years, popover } from './core.js';
 import { traitTip } from './sheet.js';
+import { moreNode } from '../lead.js';
 
 function traitCard(t) {
   const card = h('button', { class: `rp-tcard rp-tcard--${t.aura || 'none'}`, type: 'button', 'aria-label': `${t.depthRu}: ${t.descRu}` },
@@ -30,8 +33,8 @@ export async function openIntro(rp, { onDone } = {}) {
         h('div', { class: 'rp-intro__frame' }, portrait(p, { size: 'xl' })),
         mk.ribbon(p.name),
         h('p', { class: 'rp-intro__rank' }, p.rankRu, ' · ', years(p.age))),
-      h('p', { class: 'rp-intro__lead' }, 'Вы — не трон, а человек. Три нрава решают, что ему легко, а что — ломает душу.'),
-      h('div', { class: 'rp-tcards' }, (c.traits || []).map(traitCard)),
+      h('p', { class: 'rp-intro__lead' }, 'Вы — не трон, а человек. Коснитесь нрава — что он значит.'),
+      h('div', { class: 'rp-tcards rp-tcards--brief' }, (c.traits || []).map(traitCard)),
       h('div', { class: 'rp-intro__interp' }, mk.manicule(), h('p', {}, c.interpretationRu || 'Нравы — интерпретация составителей'),
         h('button', { class: 'rp-link', type: 'button', onclick: (e) => {
           popover(e.currentTarget, h('div', { class: 'rp-tip' }, h('b', { class: 'rp-tip__name' }, 'Почему такой нрав'),
@@ -82,11 +85,12 @@ export async function openVow(rp, { fresh = false, readonly = false, character, 
       h('p', { class: 'rp-vowpage__kicker' }, kicker || (c.person ? c.person.name + ' · Зарок' : 'Зарок')),
       h('h2', { class: 'rp-vowpage__title' }, 'Кем остаться в Летописи'),
       mk.rule('knot'),
-      h('p', { class: 'rp-vowpage__lead' }, 'Одна цель на всю жизнь. Вехи видны на листе, исполненный Зарок впишут в Летопись рода.')),
-    h('div', { class: 'rp-vows' }, cards),
-    h('p', { class: 'rp-vowpage__note' }, icon('info', 'mk-i--16'), q.abandonRu || 'Отказ потом: свеча прогорит, Цельность потускнеет'),
+      h('p', { class: 'rp-vowpage__lead' }, 'Одна цель на всю жизнь. Коснитесь грамоты — её вехи.')),
+    h('div', { class: 'rp-vows rp-vows--brief' }, cards),
     // Здесь игрок впервые встречает эти слова — короткое пояснение до первой Вести (CX-08)
-    h('p', { class: 'rp-vowpage__note' }, h('span', {}, h('b', {}, 'Свеча'), ' — совесть правителя: прогорает от поступков против нрава. ', h('b', {}, 'Цельность'), ' — верность себе: растёт от поступков по нраву, тускнеет от брошенного Зарока. ', h('b', {}, 'Витан'), ' — совет знати и епископов при короле.')),
+    moreNode([h('p', { class: 'rp-vowpage__note' }, 'Вехи видны на листе правителя, исполненный Зарок впишут в Летопись рода.'),
+      h('p', { class: 'rp-vowpage__note' }, icon('info', 'mk-i--16'), q.abandonRu || 'Отказ потом: свеча прогорит, Цельность потускнеет'),
+      h('p', { class: 'rp-vowpage__note' }, h('span', {}, h('b', {}, 'Свеча'), ' — совесть правителя: прогорает от поступков против нрава. ', h('b', {}, 'Цельность'), ' — верность себе: растёт от поступков по нраву, тускнеет от брошенного Зарока. ', h('b', {}, 'Витан'), ' — совет знати и епископов при короле.'))], { label: 'Подробнее: отказ, свеча, Цельность' }),
     h('footer', { class: 'rp-vowpage__foot' }, confirm,
       fresh ? null : h('button', { class: 'rp-link rp-vowpage__later', type: 'button', onclick: () => close() }, 'Решить позже')));
   close = pushLayer(page, { kind: 'screen', name: 'vow', scrim: false });

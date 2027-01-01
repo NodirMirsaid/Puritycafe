@@ -4,12 +4,14 @@ import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js'
 import { lineWindow } from './war/line/table.js';
 import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
-import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, kindOnce, incomeRow, incomeWarn, REALM_WINDOWS } from './menus/realm.js';
+import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, kindOnce, incomeRow, incomeWarn, incomeAdvice, REALM_WINDOWS } from './menus/realm.js';
 import { courtSheet, COURT_WINDOWS } from './menus/court.js';
 import { menuQuery, stats } from './menus/common.js';
 import { buildArt, placeArt } from './art.js';
 import { chaptersSheet, CHAPTER_WINDOWS } from './chapters.js';
 import { sfxSettingsHtml } from './sfx.js';
+import { feedHtml, calmMode } from './calm.js';
+import { moreHtml } from './lead.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -224,7 +226,8 @@ export const SHEETS = {
     const li = (t, r, src) => `<li>${t} <small>${rel(r)} ${esc(src)}</small></li>`;
     let body = '<p class="note">Буквы надёжности: A — летопись или грамота того времени, B — поздний, но надёжный автор или исследование, C — предание, житие, сага.</p>';
     body += section('Кости и стол', '<ul class="list codex">'
-      + li('к20, Надбавка, стойки и Дух — условность Ратного стола, а не обычай IX века. Игра не утверждает, что даны или англы играли в кости.', '[ИГРА]', 'правила стола')
+      + li('к20, Надбавка, стойки и Дух — условность Ратного стола, а не обычай IX века.', '[ИГРА]', 'правила стола')
+      + li('Игра не утверждает, что даны или англы играли в кости.', '[ИГРА]', 'правила стола')
       + li('В зимнем стане Великого войска в Торксее (872–873) нашли свинцовые фишки игры хнефатафл; игральных костей там нет.', 'B', 'Hadley & Richards 2016')
       + '</ul>');
     body += section('Как собирали войско', '<ul class="list codex">'
@@ -370,6 +373,7 @@ export const SHEETS = {
   async chronicle(all) {
     const q = await S.host.query('chronicle', { all: all === 'all' });
     const wrap = document.createElement('div');
+    wrap.insertAdjacentHTML('beforeend', feedHtml()); // всё, что слито, отложено или не показано вестью (js/calm.js)
     const y = S.years[0];
     if (y) wrap.insertAdjacentHTML('beforeend', `<section class="year"><h3 class="sec__title">${esc(y.title)}</h3><dl class="kv">${row('Казна', num(y.gold) + ' <small>' + signed(y.goldDelta) + ' за год</small>')}${row('Графств в уделе', num(y.counties))}${row('В державе', num(y.realm))}${row('Обжитость', num(y.development))}${row('Войско', num(y.army))}</dl></section>`);
     if (S.rp) wrap.insertAdjacentHTML('beforeend', '<button class="mk-btn mk-btn--primary mk-btn--block rp-bookbtn" data-act="rp-annals"><i class="mk-i mk-i--quill mk-i--16"></i> Летопись рода: анналы, правители, памятные дела</button>');
@@ -390,7 +394,7 @@ export const SHEETS = {
     const q = await S.host.query('settings', {});
     // play/fix (AC-P-23): одна кнопка на строку — тап переключает «Пауза → Весть → Нет» (было по три сегмента)
     const seg = (k, locked) => {
-      const cur = k === 'ap14' ? (S.ui.ap14 || 'toast') : q[k];
+      const cur = k === 'ap14' ? (S.ui.ap14 || 'off') : calmMode(k, q[k]); // совет и тихие виды молчат, пока игрок сам не включит
       const order = k === 'ap14' ? ['toast', 'off'] : ['pause', 'toast', 'off'];
       const next = order[(order.indexOf(cur) + 1) % order.length];
       const ru = { pause: 'Пауза', toast: 'Весть', off: 'Нет' };
@@ -406,12 +410,13 @@ export const SHEETS = {
     body += section('Сохранения', btn('Сохранения…', 'saves', {}, 'primary', 'три слота: сохранить сюда, загрузить, стереть; там же автосохранение'));
     body += indexSection();
     body += section('Когда останавливать время', '<table class="tbl tbl--set">' + `<tr><td><b>После окна автопаузы время</b><br><small class="muted">если часы шли, когда пришла весть</small></td><td>${resumeBtn}</td></tr>` + AUTO_KINDS.map(([, k, n, locked]) => `<tr><td>${esc(n)}</td><td>${seg(k, locked)}</td></tr>`).join('') + '</table><p class="note">Весть, которая ждёт решения, и смерть правителя всегда останавливают время: без вашего решения оно не идёт.</p>');
-    body += section('Партия', `<p class="note">Уэссекс, 867 · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Игра сама сохраняется: на каждой паузе, после каждого приказа и раз в полминуты, пока идёт время.</p>`
+    body += section('Партия', `<p class="note">Уэссекс, 867 · ${S.opts && S.opts.mode === 'free' ? 'вольная история' : 'летопись'} · ${S.opts && S.opts.difficulty === 'warlord' ? 'военачальник' : 'летописец'}. Игра сохраняется сама.</p>`
+      + moreHtml('<p class="note">Сохранение — на каждой паузе, после каждого приказа и раз в полминуты, пока идёт время.</p>', { label: 'Когда сохраняется' })
       + btn('Новая игра', 'new-game', {}, 'danger')
       + `<details class="why"><summary>Для разработчика</summary><p class="note">Зерно ${esc(S.opts && S.opts.seed)} · хеш мира ${esc(S.st.hash)}</p></details>`);
-    if (S.music) body += S.music.settingsHtml({ btn, section, esc }); // «Музыка», «Послушать», «Музыка — откуда» (js/music.js)
-    if (S.music) body += sfxSettingsHtml(); // печать, монета, лист, рог — js/sfx.js
-    body += section('Скорость', '<p class="note">Тап по часам — скорость +1, долгое нажатие — выбор из пяти: 1 — две секунды на день, 3 — месяц за 18 секунд, 5 — двадцать дней в секунду. Дни не пропускаются: если устройство не успевает, время идёт медленнее.</p>');
+    // музыка, звуки и скорость — по разделу в одно касание: первый экран листа «Ещё» — меню, а не справка (24 §3.2)
+    if (S.music) body += moreHtml(S.music.settingsHtml({ btn, section, esc }) + sfxSettingsHtml(), { label: 'Музыка и звуки', cls: 'set-more', id: 'set-music' }); // js/music.js, js/sfx.js
+    body += moreHtml('<p class="note">Тап по часам — скорость +1, долгое нажатие — выбор из пяти: 1 — две секунды на день, 3 — месяц за 18 секунд, 5 — двадцать дней в секунду. Дни не пропускаются: если устройство не успевает, время идёт медленнее.</p>', { label: 'Скорость времени', cls: 'set-more' });
     // без перерисовки по часам: ползунок громкости иначе пересоздаётся каждые 1,2 с и обрывает перетаскивание;
     // переключатели и прослушивания перерисовывают лист сами, строку «Звучит…» музыка обновляет на месте
     return { title: 'Ещё', sub: 'все меню и настройки', body, noRefresh: true };
@@ -483,7 +488,8 @@ export const WINDOWS = {
   async intro(e) {
     return win('Начало правления · ' + e.date, 'Уэссекс, 867 год', {
       plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи данов у берега' },
-      text: 'Великое войско данов осенью 866 года взяло Эофорвик, и Нортумбрия в смятении. Этельред I второй год правит Уэссексом; его брат Альфред — наследник. Время стоит, пока вы не пустите часы. Тап по графству — владения и стройки; тап по знамени — приказы войску; «Совет» внизу подскажет следующий шаг.',
+      text: 'Даны взяли Эофорвик. Вы — Этельред, король Уэссекса. Время стоит, пока не пустите часы.',
+      html: moreHtml('<p class="note">Великое войско данов осенью 866 года взяло Эофорвик, и Нортумбрия в смятении. Этельред I второй год правит Уэссексом; его брат Альфред — наследник.</p><p class="note">Тап по графству — владения и стройки; тап по знамени — приказы войску; «Совет» внизу подскажет следующий шаг.</p>'),
       actions: btn('Взять бразды правления', S.rp ? 'rp-intro' : 'win-close', { auto: 1 }, 'primary'),
     });
   },
@@ -517,8 +523,13 @@ export const WINDOWS = {
     // первый месяц работ засчитают 1-го числа: срок готовности из прогноза минус (срок − 1) месяцев
     const start = q.readyOn ? firstWorkDay(S.st.date) : '';
     const paused = !S.running && !S.resumeAfter;
-    const html = q.error ? `<p class="note bad">${esc(q.error)}</p>` : `<dl class="kv">${row('Сразу', num(q.deposit) + ' зол. задатка')}${row('Потом', dec(q.monthly, 2) + ' зол. в месяц · всего ' + num(q.price) + ' зол.')}${row('Работы', num(q.months) + ' мес.' + (start ? ': с ' + esc(start) : '') + ', готово ' + esc(dateRu(q.readyOn)))}${q.paybackYears ? row('Окупится', 'примерно за ' + yearsRu(q.paybackYears)) : ''}${incomeRow(q).map(([k, v]) => row(k, v)).join('')}</dl>${incomeWarn(q)}<ul class="factors">${effects(q.effectsRu)}</ul>`
-      + (q.allowed ? (paused ? '<p class="note">Время сейчас стоит: задаток спишут сразу, а работы пойдут, когда пустите часы ▶.</p>' : '') : `<p class="note bad">${esc(q.refusalRu)}</p>`);
+    // 24 §3.2: до касания — всё, на что игрок соглашается и что получает: полная цена (сколько сразу и сколько потом),
+    // первая строка пользы, когда готово и за сколько окупится. Доход на время работ, прочие эффекты и оговорки — под «Подробнее».
+    const gives = (q.effectsRu || [])[0], restFx = (q.effectsRu || []).slice(1);
+    const html = q.error ? `<p class="note bad">${esc(q.error)}</p>` : `<dl class="kv">${row('Цена', `<b>${num(q.price)} зол.</b>: ${num(q.deposit)} сразу, ${dec(q.monthly, 2)} в месяц`)}${gives ? row('Даёт', esc(gives)) : ''}${row('Готово', esc(dateRu(q.readyOn)) + ' · ' + num(q.months) + ' мес.')}${q.paybackYears ? row('Окупится', 'за ' + yearsRu(q.paybackYears)) : ''}</dl>${incomeWarn(q, false)}`
+      + moreHtml(`<dl class="kv">${row('Задаток', num(q.deposit) + ' зол. спишут сразу, остальное — по ' + dec(q.monthly, 2) + ' зол. каждый месяц работ')}${start ? row('Работы', 'с ' + esc(start)) : ''}${incomeRow(q).map(([k, v]) => row(k, v)).join('')}</dl>${restFx.length ? `<ul class="factors">${effects(restFx)}</ul>` : ''}${incomeAdvice(q)}`
+        + (q.allowed && paused ? '<p class="note">Время сейчас стоит: задаток спишут сразу, а работы пойдут, когда пустите часы ▶.</p>' : ''))
+      + (q.allowed ? '' : `<p class="note bad">${esc(q.refusalRu)}</p>`);
     return win('Стройка', q.nameRu || 'Стройка', { html, actions: btn('Начать стройку', 'build-go', { holding: e.holding, line: e.line, name: q.nameRu || '', deposit: num(q.deposit) }, q.brokeOn ? '' : 'primary', q.allowed ? '' : q.refusalRu || 'Сейчас нельзя', !q.allowed) + close('Отмена', false, false) });
   },
   async confirm_found(e) {
@@ -578,7 +589,7 @@ export const WINDOWS = {
     const inTime = eta && !eta.error ? eta.inTime : null;
     let html = '';
     if (eta && !eta.error) html += `<p><span class="verdict verdict--${inTime ? 'ok' : 'no'}">${inTime ? 'Успеете' : 'Не успеете'}</span> <small>${eta.labelRu && !/^(не )?успеете$/i.test(eta.labelRu) ? esc(eta.labelRu) : (inTime ? 'фирд встанет раньше, чем ватага дойдёт' : 'ватага будет у цели раньше фирда')}</small></p>
-      <dl class="kv">${row('Ватага', num(eta.raidMen || th.men) + ' воинов')}${row('Будет у цели', eta.raidArrives > 0 ? 'через ' + num(eta.raidArrives) + ' дн.' : 'уже у цели')}${row('Фирд края', (eta.levyMen > 0 ? num(eta.levyMen) + ' воинов' : 'сколько соберётся') + ' за ' + num(eta.levyDays) + ' дн.')}${row('Уйдёт', 'через ' + num(eta.raidLeaves) + ' дн.')}</dl>`;
+      ${moreHtml(`<dl class="kv">${row('Ватага', num(eta.raidMen || th.men) + ' воинов')}${row('Будет у цели', eta.raidArrives > 0 ? 'через ' + num(eta.raidArrives) + ' дн.' : 'уже у цели')}${row('Фирд края', (eta.levyMen > 0 ? num(eta.levyMen) + ' воинов' : 'сколько соберётся') + ' за ' + num(eta.levyDays) + ' дн.')}${row('Уйдёт', 'через ' + num(eta.raidLeaves) + ' дн.')}</dl>`, { label: 'Числа: ватага, фирд, сроки' })}`;
     // play/fix (AC-P-23): не больше 4 ответов — фирд, войско (перехват), откуп, «Пусть грабят»; река — в листе войска
     let actions = btn('Поднять фирд края: ' + th.targetName, 'levy', { county: th.target, close: 1 }, inTime ? 'primary' : '', inTime ? 'успеет встретить ватагу' : 'не успеет — но отобьёт часть добычи');
     const mine = S.st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering').sort((x, y) => y.men - x.men);
@@ -617,7 +628,7 @@ export const WINDOWS = {
     const acc = await S.host.query('accession', {}).catch(() => null);
     const heir = await S.host.query('character', {});
     const html = acc && !acc.error ? `<dl class="kv">${row('Правил', yrs(acc.years))}${row('Наследник', esc(acc.newRulerName) + ', ' + yrs(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}${(e.endedAlliances || []).length ? row('Союзы кончились', esc(e.endedAlliances.map((a) => `${a.nameRu} (${a.realmRu})`).join(', '))) : ''}</dl>${e.endedRu ? `<p class="note">${esc(e.endedRu)}</p>` : ''}${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
-    const el = win('Смерть правителя · ' + (e.date || ''), e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html, actions: btn('Продолжить правление: ' + (e.heirName || heir.name), S.rp ? 'rp-succeed' : 'win-close', { target: e.heir || '', auto: 1 }, 'primary') }, 'bad');
+    const el = win(e.date || '', e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html: html ? moreHtml(html, { label: 'Наследство' }) : '', actions: btn('Продолжить правление: ' + (e.heirName || heir.name), S.rp ? 'rp-succeed' : 'win-close', { target: e.heir || '', auto: 1 }, 'primary') }, 'bad');
     el.insertAdjacentHTML('afterbegin', '');
     const face = document.createElement('div');
     face.style.cssText = 'display:flex;gap:12px;align-items:center;margin:6px 0';

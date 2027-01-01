@@ -270,7 +270,7 @@ async function handleWindows(P, ctx = {}) {
     const byText = async (re, what) => { const h = await P.findByText('#window button', re); return h ? P.tapHandle(h, what || re.source) : false; };
     let ok = false;
     switch (kind) {
-      case 'intro': ok = await W('[data-act=win-close]', 'вступление: взять бразды'); break;
+      case 'intro': ok = await W('[data-act=rp-intro], [data-act=win-close]', 'вступление: взять бразды'); break;
       // смена главы: «Глава окончена» → «Дальше — новая глава» → «За дело»
       case 'chapter_turn': { if (await W('[data-chp=next]', 'глава окончена: дальше')) await sleep(900); ok = await W('.chp:not([hidden]) [data-act=win-close]', 'новая глава: за дело'); break; }
       case 'event': ok = await chooseEvent(P, txt); break;
@@ -316,12 +316,12 @@ async function handleWindows(P, ctx = {}) {
       }
       case 'confirm_build': ok = await W('[data-act=build-go]', 'S4: начать стройку') || await W('[data-act=win-close]', 'S4: отмена'); break;
       default: {
-        ok = await W('.mk-btn--primary', 'окно ' + kind) || await W('[data-act=win-close]', 'окно ' + kind + ': дальше') || await W('button', 'окно ' + kind + ': кнопка');
+        ok = await W('.mk-btn--primary', 'окно ' + kind) || await W('[data-act=win-close]', 'окно ' + kind + ': дальше') || await W('button:not([data-more])', 'окно ' + kind + ': кнопка');
       }
     }
     if (!ok) { // кнопки не нашли — закрываем любой ценой (и это дефект)
       P.note('Окно «' + kind + '»: игрок не нашёл, чем ответить');
-      await W('button', 'окно ' + kind + ': любая кнопка');
+      await W('button:not([data-more])', 'окно ' + kind + ': любая кнопка');
     }
     await sleep(400);
     const after = await P.look();

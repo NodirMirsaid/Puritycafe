@@ -1,12 +1,14 @@
-// Пролог (21 «Завязка» §6.3): после «Начать правление» — пять сцен во весь экран из данных хоста, затем титульный лист
-// первой главы. Сцена — картина во весь экран (art/paint; нет картины — гравюра) с медленным проходом, внизу на тёмной
+// Пролог (21 «Завязка» §6.3; темп — 24 §3.3): после «Начать правление» — три сцены во весь экран из данных хоста («Йорк
+// взят», «Кто вы», «Что на кону»), на каждой одна строка; последняя отдаёт игрока карте кнопкой «За дело». Титульного
+// листа главы в первом показе нет: первое дело уже стоит на указателе. Остаток текста сцены и источник — под значком ⓘ.
+// Все пять сцен целиком — «Вся предыстория» в листе глав (replay). Сцена — картина во весь экран (art/paint; нет картины — гравюра) с медленным проходом, внизу на тёмной
 // подложке дата, название и две-три короткие строки крупно; сцены сменяются наплывом, строки приходят по одной.
 // Касание в любом месте — дальше; «Пропустить» ведёт сразу к титульному листу главы. Источник сцены — под значком ⓘ.
 // Показывается только в новой партии; при «Продолжить» и загрузке — никогда. Музыка начинается с первого касания
 // (js/music.js), звук переворота листа — js/sfx.js. При «меньше движения» картина стоит, строки не выезжают.
 // Картины грузятся по одной: текущая и следующая сцена, не все сразу.
 import { S, esc, mk } from './app.js';
-import { titlePage, freshChapters } from './chapters.js';
+import { splitLead } from './lead.js';
 import { sfx } from './sfx.js';
 import { picture, paint } from './art.js';
 
@@ -17,6 +19,8 @@ export const wantPrologue = () => !(typeof navigator !== 'undefined' && navigato
 
 const sentences = (t) => String(t || '').split(/(?<=[.!?…])\s+/).filter(Boolean);
 const plainSource = (s) => String(s || '').replace(/\bs\.\s?a\.\s*/g, 'под годом ');
+const FIRST_SHOW = /_(york|king|stake)$/; // сцены первого показа; остальные — в «Всей предыстории»
+const LEAD_WORDS = 10;   // строка сцены: первое предложение (24 §3.2: сцена 16 слов, предел 20 — с датой, названием и кнопкой)
 const MIN_TITLE_MS = 1300; // заставка не мелькает, даже если летопись открылась мгновенно
 const TAP_GUARD_MS = 320;  // двойное касание не перелистывает две сцены
 
@@ -40,7 +44,7 @@ export function openPrologue({ replay = false } = {}) {
   document.body.classList.add('has-prologue');
   const stage = root.querySelector('.pro__stage'), foot = root.querySelector('.pro__foot'), note = root.querySelector('.pro__note');
   const pips = root.querySelector('.pro__pips'), skip = root.querySelector('.pro__skip');
-  let scenes = [], then = null, deeds = [], at = -1, lastTap = 0, done = null, closed = false, onChapter = false;
+  let scenes = [], at = -1, lastTap = 0, done = null, closed = false; const onChapter = false;
   const timing = { openedAt: Date.now(), scenes: [] }; // для проверки: когда какая сцена показана
   S.prologue = { state: () => ({ at, of: scenes.length, chapter: onChapter, closed, note: !note.hidden, timing }) };
 
@@ -58,8 +62,8 @@ export function openPrologue({ replay = false } = {}) {
     const last = i === scenes.length - 1;
     el.innerHTML = `<div class="pro__art"><div class="pro__pan"></div></div>
       <div class="pro__text"><p class="pro__date">${esc(s.dateRu || '')}</p><h1 class="pro__title mk-gilt">${esc(s.titleRu || '')}</h1>
-        ${sentences(s.textRu).map((x, k) => `<p class="pro__line" style="--k:${k}">${esc(x)}</p>`).join('')}
-        ${last && !replay ? '<button type="button" class="mk-btn mk-btn--primary mk-btn--block pro__go" data-pro="chapter">К первой главе</button>' : ''}</div>`;
+        ${sentences(replay ? s.textRu : splitLead(s.textRu, LEAD_WORDS).lead).map((x, k) => `<p class="pro__line" style="--k:${k}">${esc(x)}</p>`).join('')}
+        ${last && !replay ? '<button type="button" class="mk-btn mk-btn--primary mk-btn--block pro__go" data-pro="go">За дело</button>' : ''}</div>`;
     const id = s.plate || 'pl-867-05-witan', pic = paint(id), pan = el.querySelector('.pro__pan');
     if (pic) { el.classList.add('pro__scene--paint'); pan.style.setProperty('--ar', pic.w + ' / ' + pic.h); }
     pan.append(picture(id, { alt: s.plateAltRu || '', format: 'fill', settle: true, eager: true }));
@@ -76,23 +80,18 @@ export function openPrologue({ replay = false } = {}) {
     pips.innerHTML = scenes.map((_, k) => `<li class="${k < i ? 'is-done' : k === i ? 'is-on' : ''}"></li>`).join('');
     pips.setAttribute('aria-label', `Сцена ${i + 1} из ${scenes.length}`);
     skip.hidden = false; foot.hidden = false;
-    root.querySelector('.pro__hint').textContent = last && !replay ? '' : last ? 'Коснитесь экрана — закрыть' : 'Коснитесь экрана — дальше';
+    root.querySelector('.pro__hint').textContent = last && !replay ? '' : '›';
+    root.querySelector('.pro__hint').setAttribute('aria-label', last ? 'Коснитесь экрана — закрыть' : 'Коснитесь экрана — дальше');
     root.classList.toggle('is-last', last);
     timing.scenes.push({ i, ms: Date.now() - timing.openedAt });
     if (i > 0) sfx('page');
     preload(scenes[i + 1]);
   }
   function preload(sc) { if (!sc) return; const pic = paint(sc.plate), im = new Image(); im.src = pic ? pic.url : mk.assets.engravings + sc.plate + '.svg'; }
+  // «Пропустить» и Esc: сразу к карте. Титульный лист главы первый показ больше не открывает (24 §3.3).
   function toChapter() {
-    if (closed || onChapter) return;
-    if (replay || !then) { close(done); return; }
-    onChapter = true; note.hidden = true;
-    const page = titlePage({ ...then, id: then.chapter }, deeds, '<button type="button" class="mk-btn mk-btn--primary mk-btn--block" data-pro="go">За дело</button>');
-    page.classList.add('pro__chapter');
-    root.classList.add('is-chapter');
-    root.append(page);
-    requestAnimationFrame(() => page.classList.add('is-on'));
-    sfx('page');
+    if (closed) return;
+    close(done);
   }
   function next() {
     const now = performance.now();
@@ -108,7 +107,8 @@ export function openPrologue({ replay = false } = {}) {
     root.querySelector('.pro__src').setAttribute('aria-expanded', String(open));
     if (!open) return;
     const lg = { A: 'летопись или грамота того времени', B: 'поздний, но надёжный автор или вывод историков', C: 'предание, житие или догадка' };
-    note.innerHTML = `<h2 class="pro__note-h">Откуда это известно</h2>${(s.claims || []).map((c) => `<p class="pro__claim">${esc(c.textRu)}${c.noteRu ? ` <em>Оговорка: ${esc(plainSource(c.noteRu))}</em>` : ''}<small><b class="hist__m" aria-hidden="true">${esc(c.reliability)}</b> ${esc(plainSource(c.sourceRu))}. Надёжность ${esc(c.reliability)} — ${esc(lg[c.reliability] || '')}.</small></p>`).join('') || `<p class="pro__claim">${esc(plainSource(s.sourceRu))}</p>`}
+    const more = replay ? '' : splitLead(s.textRu, LEAD_WORDS).rest;
+    note.innerHTML = `${more ? `<h2 class="pro__note-h">Подробнее</h2><p class="pro__claim pro__more">${esc(more)}</p>` : ''}<h2 class="pro__note-h">Откуда это известно</h2>${(s.claims || []).map((c) => `<p class="pro__claim">${esc(c.textRu)}${c.noteRu ? ` <em>Оговорка: ${esc(plainSource(c.noteRu))}</em>` : ''}<small><b class="hist__m" aria-hidden="true">${esc(c.reliability)}</b> ${esc(plainSource(c.sourceRu))}. Надёжность ${esc(c.reliability)} — ${esc(lg[c.reliability] || '')}.</small></p>`).join('') || `<p class="pro__claim">${esc(plainSource(s.sourceRu))}</p>`}
       <button type="button" class="mk-btn mk-btn--secondary mk-btn--block" data-pro="src">Понятно</button>`;
   }
   root.addEventListener('click', (e) => {
@@ -137,11 +137,11 @@ export function openPrologue({ replay = false } = {}) {
     /** Партия готова: взять сцены и начать. Нет сцен (пакет без пролога) — закрыться и вернуть false. */
     async begin(onDone) {
       done = onDone || null;
-      let p = null, q = null;
-      try { [p, q] = await Promise.all([S.host.query('prologue', {}), replay ? null : freshChapters()]); } catch (e) { p = null; }
+      let p = null;
+      try { p = await S.host.query('prologue', {}); } catch (e) { p = null; }
       scenes = ((p && p.scenes) || []).slice().sort((a, b) => a.order - b.order);
-      then = (p && p.then) || null;
-      deeds = (q && q.chapter && q.chapter.deeds) || [];
+      const short = scenes.filter((x) => FIRST_SHOW.test(String(x.id || '')));
+      if (!replay && scenes.length > 3) scenes = short.length === 3 ? short : scenes.slice(-3);
       if (!scenes.length) { close(); return false; }
       // первая картина — заранее, чтобы сцена не открывалась пустой рамой; следующие — по одной, пока читается текущая
       preload(scenes[0]);

@@ -1,0 +1,38 @@
+/* Тихие вести (24 «Тише события» §2.5; js/calm.js): лента «Последние вести» в листе «Летопись», свёрнутые разделы,
+   короткие листы глав. Блок «Подробнее» (.mk-more) — в css/rp.css: он нужен и стенду ролевого слоя. */
+.feed { margin: 0 0 12px; }
+.feed__row { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 8px 4px; border: 0; border-bottom: 1px solid rgba(43, 33, 24, .14);
+  background: transparent; color: var(--ink, #2b1d12); font: 400 14px/19px var(--font-ui, system-ui, sans-serif); text-align: left; }
+button.feed__row { cursor: pointer; }
+.feed__mark { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--font-ui, system-ui, sans-serif); background: rgba(43, 33, 24, .1); }
+.feed__mark--bad { background: var(--bad, #a3281d); color: #fff; }
+.feed__mark--good { background: var(--positive-ink, #1f5e4c); color: #fff; }
+.feed__t { flex: 1; min-width: 0; }
+.feed__t small { display: block; margin-top: 1px; font: 400 12px/16px var(--font-ui, system-ui, sans-serif); color: var(--ink-muted, #6b5a45); }
+.feed__go { flex: none; font-style: normal; font-size: 18px; line-height: 20px; color: var(--ink-muted, #6b5a45); }
+.feed .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.set-more { margin: 10px 0; }
+.set-more > .mk-more__btn { justify-content: space-between; font-size: 14px; }
+.start__opts .opt__note { margin: 6px 0 8px; font: 400 13px/18px var(--font-ui, system-ui, sans-serif); color: var(--ink-muted, #6b5a45); }
+/* листы глав: вступление одной строкой, дела и справка — под «Подробнее» */
+.chp .mk-more__btn { background: rgba(255, 250, 235, .5); }
+.chp__intro--rest { margin-top: 0; }
+/* пролог: «Подробнее» в заметке ⓘ */
+.pro__more { font-size: 15px; line-height: 21px; }
+.pro__hint { min-width: 44px; font-size: 26px; line-height: 44px; }
+
+/* «Что построить дальше» и приглашение на «Пробу боя» (24 §4.6, §5.2; js/nextbuild.js): одна строка над указателем дела.
+   Прохладная панель рядом с тёплым ларцом указателя: указатель — главное, строка — второе. Слова «Дальше», «Копим»,
+   «Стройки», «Проба боя» называют вид строки: цвет — не единственный признак. */
+.nextb { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 2px 3px 2px 10px; border-radius: var(--sk-r, 12px); border: 1px solid rgba(255, 233, 166, .5);
+  background: linear-gradient(180deg, #1B4258 0, #0E2534 100%); box-shadow: 0 0 0 1px #06111A, 0 4px 12px rgba(2, 8, 14, .5); }
+.nextb[hidden] { display: none; }
+#orderbar:not([hidden]) ~ .nextb { display: none; }
+.nextb__main { flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; padding: 0; border: 0; background: none; color: #F4EBD6; text-align: left; cursor: pointer; }
+.nextb__body { display: grid; gap: 1px; min-width: 0; }
+.nextb__title { font: 700 14px/18px var(--font-ui, system-ui, sans-serif); color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nextb__k { color: var(--sk-gold-hi, #FFE9A6); }
+.nextb__sub { font: 500 12px/16px var(--font-ui, system-ui, sans-serif); color: #E9DDC4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#game .nextb .nextb__go { flex: none; margin: 0; min-height: 44px; height: 44px; padding: 0 12px; white-space: nowrap; font: 700 14px/18px var(--font-display); letter-spacing: .03em; border-radius: 11px; border: 0;
+  background: var(--sk-gold-grad, linear-gradient(180deg, #FFF1BE, #F0C254 50%, #C9952F)); color: #2A1705; text-shadow: 0 1px 0 rgba(255, 246, 205, .6); box-shadow: 0 0 0 1px #5E3D0A, 0 2px 0 1px #3C2504; }
+#game .nextb .nextb__x { flex: none; margin: 0; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: #E9DDC4; }

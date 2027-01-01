@@ -1,8 +1,12 @@
 // S13R — Весть как окно разговора (18 §15.2, §11.3): гравюра, портреты участников, реплика, текст с буквицей,
 // варианты-грамоты с печатями нрава («в нраве» / «против нрава»), голосом правителя, ценой для свечи и тем, кто запомнит.
 // После выбора — ответная реплика, «кто запомнит», «как было / иначе, чем было», строка Летописи.
+// Темп (24 §3.2): до касания видны заголовок, первая строка (до 20 слов), ответы с печатью нрава словом и ценой золотом;
+// остаток текста, реплика, источник, пояснение свечи и нрава, голоса нрава и «кто запомнит» — под «Подробнее ▾»
+// (и по долгому нажатию на ответе, как прежде). Ничего не убрано.
 import { h, mk, icon, portrait, opinionBadge, markSeal, candleMeter, candlePos, pushLayer, signed, popover } from './core.js';
 import { openOpinion } from './sheet.js';
+import { splitLead, moreNode } from '../lead.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV'];
 
@@ -28,15 +32,21 @@ function optionEl(o, i, onChoose) {
   const main = marks.find((m) => m.mode === 'against') || marks[0];
   const seal = main ? markSeal(main, { size: 46 }) : mk.seal(ROMAN[i] || String(i + 1), { color: 'brown' });
   const idx = o.index ?? i;
+  // золото — единственная цена, что видна сразу: её платят из казны сейчас; прочее — в подробностях
+  const gold = (o.badges || []).filter((b) => /золот|зол\./i.test(b.textRu || ''));
+  const rest = (o.badges || []).filter((b) => !gold.includes(b));
   const btn = h('button', { class: `rp-opt${main ? (main.mode === 'in' ? ' is-in' : ' is-against') : ' is-plain'}`, type: 'button', 'data-index': idx },
     h('span', { class: 'rp-opt__seal' }, seal),
     h('span', { class: 'rp-opt__body' },
       h('span', { class: 'rp-opt__label' }, o.labelRu),
-      o.onlyTraitRu ? h('span', { class: 'rp-opt__only' }, o.onlyTraitRu) : null,
-      ...marks.map((m) => h('span', { class: `rp-opt__voice ${m.mode === 'in' ? 'is-in' : 'is-against'}` },
-        h('span', { class: 'rp-opt__vk' }, m.mode === 'in' ? 'в нраве' : m.cracks > 1 ? 'против нрава ×2' : 'против нрава'), m.innerRu)),
-      !marks.length ? h('span', { class: 'rp-opt__hint' }, o.hintRu || 'нрав молчит') : null,
-      h('span', { class: 'rp-opt__row' }, candleCost(o), consequences(o))));
+      marks.length || gold.length ? h('span', { class: 'rp-opt__tags' },
+        ...marks.map((m) => h('span', { class: `rp-opt__vk rp-opt__tag ${m.mode === 'in' ? 'is-in' : 'is-against'}` }, m.mode === 'in' ? 'в нраве' : m.cracks > 1 ? 'против нрава ×2' : 'против нрава')),
+        ...gold.map((b) => h('span', { class: `rp-opt__price ${b.good ? 'mk-good' : 'mk-bad'}` }, icon('gold', 'mk-i--16'), b.textRu))) : null,
+      h('span', { class: 'rp-opt__more' },
+        o.onlyTraitRu ? h('span', { class: 'rp-opt__only' }, o.onlyTraitRu) : null,
+        ...marks.map((m) => h('span', { class: `rp-opt__voice ${m.mode === 'in' ? 'is-in' : 'is-against'}` }, m.innerRu)),
+        !marks.length ? h('span', { class: 'rp-opt__hint' }, o.hintRu || 'нрав молчит') : null,
+        h('span', { class: 'rp-opt__row' }, candleCost(o), consequences({ ...o, badges: rest })))));
   btn.addEventListener('pointerdown', () => { btn._t = setTimeout(() => { btn._long = true; previewPop(o, btn); }, 450); });
   btn.addEventListener('pointerup', () => clearTimeout(btn._t));
   btn.addEventListener('pointerleave', () => clearTimeout(btn._t));
@@ -50,6 +60,9 @@ function previewPop(o, anchor) {
     c ? h('div', {}, h('p', { class: 'rp-tip__sub' }, 'Свеча души после выбора'),
       candleMeter({ level: c.to, burnPermille: c.burnTo, labelRu: '' }, { preview: { at: candlePos(c.to, c.burnTo), worse: candlePos(c.to, c.burnTo) > candlePos(c.from, c.burnFrom) } })) : null,
     (o.remembers || []).length ? h('ul', { class: 'rp-tip__marks' }, o.remembers.map((r) => h('li', { class: r.valence > 0 ? 'is-halo' : 'is-shadow' }, `${r.person.name} запомнит ${r.classRu || ''}: «${r.textRu}»`))) : null,
+    ...(o.marks || []).map((m) => h('p', { class: 'rp-tip__desc' }, h('b', {}, m.mode === 'in' ? 'В нраве: ' : 'Против нрава: '), m.innerRu)),
+    (o.badges || []).length ? h('p', { class: 'rp-tip__desc' }, o.badges.map((b) => b.textRu).join(' · ')) : null,
+    o.onlyTraitRu ? h('p', { class: 'rp-tip__desc' }, o.onlyTraitRu) : null,
     o.hintRu ? h('p', { class: 'rp-tip__desc' }, o.hintRu) : null), { wide: true });
 }
 
@@ -59,11 +72,10 @@ const REPLY_KIND = 'слова придуманы для игры';
 const cleanSource = (src) => String(src || '').replace(/\s*\[[^\]]*\]/g, '').trim();
 const answersRu = (n) => (n === 1 ? 'один ответ' : n >= 2 && n <= 4 ? ['', '', 'два', 'три', 'четыре'][n] + ' ответа' : n + ' ответов');
 
-// Первая Весть: что значат свеча, нрав, Цельность и печати на вариантах. Дальше — по кнопке «Что это?» (UAT CX-08).
-const HELP_KEY = 'mk.rp.help.v1';
+// Что значат свеча, нрав, Цельность и печати на вариантах (UAT CX-08). С первой же Вести свёрнуто (24 §3.2): раскрытое
+// пояснение стоило первой Вести 96 слов до первого ответа. Лежит под «Подробнее», кнопка та же.
 function explainer() {
-  let seen = false;
-  try { seen = !!localStorage.getItem(HELP_KEY); localStorage.setItem(HELP_KEY, '1'); } catch (err) { /* приватный режим */ }
+  const seen = true;
   const body = h('div', { class: 'rp-explain__body', hidden: seen },
     h('p', {}, h('b', {}, 'Нрав'), ' — характер правителя (Ревностный, Честный, Гневливый…). Он виден на печатях вариантов.'),
     h('p', {}, h('b', {}, 'В нраве'), ' — поступок по характеру: совесть спокойна. ', h('b', {}, 'Против нрава'), ' — поступок через силу: совесть ранена (×2 — ранена вдвойне).'),
@@ -102,12 +114,10 @@ export async function openEvent(rp, instance, { onDone } = {}) {
   const after = h('div', { class: 'rp-after', hidden: true });
 
   const cast = actor ? h('div', { class: 'rp-cast' },
-    h('div', { class: 'rp-cast__who is-you' }, portrait(me.person, { size: 's', onTap: () => rp.openCharacter('') }),
-      h('b', {}, me.person.name), h('small', {}, 'вы')),
-    e.replyRu ? h('div', { class: 'rp-cast__reply' }, h('p', { class: 'rp-reply' }, '«' + e.replyRu + '»'), h('small', { class: 'rp-reply__kind' }, REPLY_KIND)) : h('div', { class: 'rp-cast__gap', 'aria-hidden': 'true' }),
+    h('div', { class: 'rp-cast__who is-you' }, portrait(me.person, { size: 's', label: me.person.name + ' — вы', onTap: () => rp.openCharacter('') })),
+    h('div', { class: 'rp-cast__gap', 'aria-hidden': 'true' }),
     h('div', { class: 'rp-cast__who' }, portrait(actor.person, { size: 's', facing: 'left', onTap: () => rp.openCharacter(actor.person.id) }),
-      h('b', {}, actor.person.name), h('small', {}, actor.labelRu || actor.person.rankRu || ''),
-      opinionBadge(actor.opinion, { onTap: (el) => openOpinion(api, actor.person.id, me.person.id, el) }))) : null;
+      h('b', {}, actor.person.name), h('small', {}, actor.labelRu || actor.person.rankRu || ''))) : null;
 
   const choose = async (o, i, btn) => {
     if (e.chosen != null || e.choosing) return;
@@ -137,18 +147,24 @@ export async function openEvent(rp, instance, { onDone } = {}) {
     const chosen = opts.querySelector('.is-chosen');
     if (chosen) chosen.append(h('span', { class: 'rp-opt__stamp', 'aria-hidden': 'true' }, 'Решено'));
     after.hidden = false;
-    after.replaceChildren(...[
+    const hist = out && out.asHistory != null ? splitLead(out.historyRu.replace(/^(Как было|Иначе, чем было):\s*/, ''), 20) : null;
+    const more = moreNode([
       out && out.replyRu && actor ? h('div', { class: 'rp-after__reply' }, portrait(actor.person, { size: 'xs', round: true }),
         h('p', {}, h('b', {}, actor.person.name + ': '), '«' + out.replyRu + '»', h('small', { class: 'rp-reply__kind' }, ' ' + REPLY_KIND))) : null,
-      ...(o.remembers || []).map((m) => h('div', { class: `rp-after__mem ${m.valence > 0 ? 'is-good' : 'is-bad'}` },
-        icon('target-character', 'mk-i--16'),
-        h('p', {}, h('b', {}, `${m.person.name} запомнит это`), h('span', {}, ` ${m.classRu || ''} · ${signed(m.valence)}`), h('br'), h('q', {}, m.textRu)))),
-      (o.marks || []).length ? h('div', { class: 'rp-after__marks' }, o.marks.map((m) => h('span', { class: m.mode === 'in' ? 'mk-good' : 'mk-bad' },
-        markSeal(m, { size: 22 }), m.mode === 'in' ? `${m.traitRu}: верность себе — свече легче` : `${m.traitRu}: трещина — свеча прогорела`))) : null,
-      out && out.asHistory != null ? h('div', { class: `rp-after__hist ${out.asHistory ? 'is-as' : 'is-else'}` },
-        h('span', { class: 'rp-margin' }, out.asHistory ? 'как было' : 'иначе, чем было'), h('p', {}, out.historyRu.replace(/^(Как было|Иначе, чем было):\s*/, ''))) : null,
+      ...(o.remembers || []).filter((m) => m.textRu).map((m) => h('p', { class: 'rp-after__q' }, h('b', {}, m.person.name + ': '), h('q', {}, m.textRu))),
+      hist && hist.rest ? h('p', { class: 'rp-after__rest' }, hist.rest) : null,
       out && out.annalsRu ? h('div', { class: 'rp-after__annals' }, h('span', { class: 'rp-after__k' }, 'В Летопись рода'),
         mk.illum('В этот год ' + out.annalsRu, { style: 'wessex', lines: 2, animate: false })) : null,
+    ], { cls: 'rp-after__more' });
+    after.replaceChildren(...[
+      ...(o.remembers || []).map((m) => h('div', { class: `rp-after__mem ${m.valence > 0 ? 'is-good' : 'is-bad'}` },
+        icon('target-character', 'mk-i--16'),
+        h('p', {}, h('b', {}, `${m.person.name} запомнит это`), h('span', {}, ` ${m.classRu || ''} · ${signed(m.valence)}`)))),
+      (o.marks || []).length ? h('div', { class: 'rp-after__marks' }, o.marks.map((m) => h('span', { class: m.mode === 'in' ? 'mk-good' : 'mk-bad' },
+        markSeal(m, { size: 22 }), m.mode === 'in' ? `${m.traitRu}: свече легче` : `${m.traitRu}: свеча прогорела`))) : null,
+      hist ? h('div', { class: `rp-after__hist ${out.asHistory ? 'is-as' : 'is-else'}` },
+        h('span', { class: 'rp-margin' }, out.asHistory ? 'как было' : 'иначе, чем было'), h('p', {}, hist.lead)) : null,
+      more,
       h('button', { class: 'mk-btn mk-btn--primary mk-btn--block', type: 'button', onclick: () => { close(); if (onDone) onDone(i); } }, 'Дальше')].filter(Boolean));
     mk.illuminate(after);
     after.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -160,17 +176,28 @@ export async function openEvent(rp, instance, { onDone } = {}) {
   const cue = h('button', { class: 'rp-event__cue', type: 'button', hidden: true, onclick: () => opts.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
     '↓ ' + answersRu(nOpts) + ' ниже');
   const plate = e.plate ? { id: e.plate, alt: e.plateAltRu } : rp.plateFor ? rp.plateFor(e.titleRu, e.textRu) : null;
-  const page = h('article', { class: `rp-event mk-vellum mk-frame mk-frame--r2-wessex${e.historical ? ' is-historical' : ''}`, 'data-screen': 'S13R', 'aria-label': 'Весть. ' + e.titleRu },
+  // первая строка — целые предложения с начала, пока слов не больше 20; остаток и всё пояснительное — под «Подробнее»
+  const { lead, rest } = splitLead(e.textRu, 17); // первое предложение — всегда; следующие — пока строка не длиннее 17 слов
+  const kick = String(e.kickerRu || '').split(' · ');
+  const sources = e.historical && e.sources && e.sources.length ? e.sources.map(cleanSource).filter(Boolean).join('; ') : '';
+  const details = moreNode([
+    rest ? h('p', { class: 'rp-event__rest' }, rest) : null,
+    e.replyRu && actor ? h('p', { class: 'rp-event__said' }, h('b', {}, actor.person.name + ': '), '«' + e.replyRu + '»', h('small', { class: 'rp-reply__kind' }, ' ' + REPLY_KIND)) : null,
+    actor ? h('p', { class: 'rp-event__rel' }, 'Как ' + actor.person.name + ' относится к вам: ', opinionBadge(actor.opinion, { onTap: (el) => openOpinion(api, actor.person.id, me.person.id, el) })) : null,
+    sources ? h('p', { class: 'rp-event__note' },
+      h('span', { class: 'mk-chronicle-seal', 'aria-label': 'Печать Летописи' }, icon('seal'), h('b', { 'aria-hidden': 'true' }, 'Л')),
+      h('span', {}, 'Историческая Весть. ' + sources)) : null,
+    kick.length > 1 ? h('p', { class: 'rp-event__when' }, kick.slice(1).join(' · ')) : null,
+    explainer(),
+  ], { cls: 'rp-event__more' });
+  const page = h('article', { class: `rp-event mk-vellum mk-frame mk-frame--r2-wessex${e.historical ? ' is-historical' : ''}`, 'data-screen': 'S13R', 'data-more-host': '', 'aria-label': 'Весть. ' + e.titleRu },
     plate ? mk.plate(plate.id, { alt: plate.alt || e.titleRu, cls: 'rp-event__plate' }) : null,
     h('header', { class: 'rp-event__head' },
-      h('span', { class: 'rp-event__kicker' }, e.kickerRu || ''),
+      h('span', { class: 'rp-event__kicker' }, e.historical ? h('span', { class: 'mk-chronicle-seal rp-event__hseal', 'aria-hidden': 'true' }, icon('seal'), h('b', {}, 'Л')) : null, e.historical ? 'Историческая Весть' : kick[0] || ''),
       h('h2', { class: 'rp-event__title' }, e.titleRu), mk.rule('knot')),
     cast,
-    mk.illum(e.textRu, { style: 'wessex', year: e.year || 867, lines: 3, cls: 'rp-event__text' }),
-    e.historical && e.sources && e.sources.length ? h('p', { class: 'rp-event__note' },
-      h('span', { class: 'mk-chronicle-seal', 'aria-label': 'Печать Летописи' }, icon('seal'), h('b', { 'aria-hidden': 'true' }, 'Л')),
-      h('span', {}, 'Историческая Весть. ' + e.sources.map(cleanSource).filter(Boolean).join('; '))) : null,
-    explainer(),
+    mk.illum(lead, { style: 'wessex', year: e.year || 867, lines: 3, cls: 'rp-event__text rp-lead' }),
+    details,
     opts,
     (e.hidden || []).length ? h('p', { class: 'rp-event__hidden' }, icon('info', 'mk-i--16'), e.hidden.map((x) => x.countRu).join(' · ')) : null,
     after,

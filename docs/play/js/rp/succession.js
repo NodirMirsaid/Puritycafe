@@ -1,7 +1,10 @@
 // S22 — «Теперь вы — …» (18 §15.6, §9.5): новый правитель — другой человек со своими нравами, памятью о предшественнике,
 // близкими и тем, что о нём думает двор. «Далее» — S23, его собственный Зарок.
+// Темп (24 §3.2, вид экрана rp_window): до касания — кто вы теперь, Цельность и свеча, три нрава по имени (описание —
+// по касанию нрава). Память, близкие, мнение двора и строка об интерпретации — под «Подробнее».
 import { h, mk, icon, portrait, candleMeter, stone, pushLayer, years, signed } from './core.js';
 import { traitCard } from './intro.js';
+import { moreNode } from '../lead.js';
 
 export async function openWhoNow(rp, { onDone } = {}) {
   const q = await rp.api.query('rp.who_now', {});
@@ -24,8 +27,9 @@ export async function openWhoNow(rp, { onDone } = {}) {
           q.integrity ? h('p', { class: 'rp-hero__line' }, stone(q.integrity, { size: 20 }), 'Цельность: ', h('b', {}, q.integrity.labelRu)) : null,
           q.candle ? h('div', {}, h('span', { class: 'rp-hero__lbl' }, 'Свеча: ', h('b', {}, q.candle.labelRu)), candleMeter(q.candle, { compact: true })) : null,
           (q.extra || []).length ? h('div', { class: 'rp-extra' }, q.extra.map((x) => h('span', { class: `rp-chip${x.id === 'tr.hidden_ailment' ? ' is-ill' : ''}`, title: x.noteRu }, x.nameRu))) : null)),
-      h('p', { class: 'rp-intro__lead' }, 'Другой человек — другой нрав. То, что было легко ' + (q.predecessorKinRu || 'предшественнику') + ', вам может стоить души.'),
-      h('div', { class: 'rp-tcards' }, (q.traits || []).map(traitCard)),
+      h('p', { class: 'rp-intro__lead' }, 'Вы — другой человек: что ' + (q.predecessorKinRu || 'предшественнику') + ' легко, вам может стоить души.'),
+      h('div', { class: 'rp-tcards rp-tcards--brief' }, (q.traits || []).map(traitCard)),
+      moreNode([
       h('div', { class: 'rp-intro__interp' }, mk.manicule(), h('p', {}, q.interpretationRu || '')),
       (q.remember || []).length || q.lastWordsRu ? h('section', { class: 'rp-whonow__sec' }, h('h3', { class: 'mk-rubric' }, 'Что вы помните'),
         h('ul', { class: 'rp-remember' }, (q.remember || []).map((m) => h('li', {}, h('span', { class: 'rp-remember__y' }, m.dateRu), h('span', {}, m.textRu),
@@ -41,7 +45,8 @@ export async function openWhoNow(rp, { onDone } = {}) {
           h('span', { class: 'mk-bad' }, h('b', {}, court.hostile), ' недруги')),
         court.memoryRu ? h('p', { class: 'rp-whonow__mem' }, icon('target-character', 'mk-i--16'), `«${court.memoryRu}» — у ${court.memoryCount} человек двора`) : null,
         court.shadowRu ? h('p', { class: 'rp-whonow__mem is-bad' }, icon('target-character', 'mk-i--16'), `«${court.shadowRu}» — у ${court.shadowCount}`) : null,
-        q.inherited && q.inherited.memories ? h('small', { class: 'rp-whonow__inh' }, `Двор помнит ${pre ? pre.name : 'прежнего правителя'}: ${q.inherited.memories} ${q.inherited.memories % 10 === 1 && q.inherited.memories % 100 !== 11 ? 'Зарубка переходит' : 'Зарубок переходят'} на вас`) : null)),
+        q.inherited && q.inherited.memories ? h('small', { class: 'rp-whonow__inh' }, `Двор помнит ${pre ? pre.name : 'прежнего правителя'}: ${q.inherited.memories} ${q.inherited.memories % 10 === 1 && q.inherited.memories % 100 !== 11 ? 'Зарубка переходит' : 'Зарубок переходят'} на вас`) : null),
+      ], { label: 'Память, близкие и двор', cls: 'rp-whonow__more' })),
     h('footer', { class: 'rp-intro__foot' },
       h('button', { class: 'mk-btn mk-btn--primary mk-btn--block', type: 'button', onclick: () => {
         close();

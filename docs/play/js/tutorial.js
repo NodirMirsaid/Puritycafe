@@ -1,7 +1,10 @@
 // «Как играть» (обучение новичка): приветствие простыми словами и показ на самом экране. Показ кончается на указателе
 // дела (#goal, js/chapters.js) — он один и ведёт дальше; прежнего списка «Первые шаги» больше нет (21 «Завязка» §6).
 // Хранится в localStorage; на мир не влияет. Открыть снова: «Ещё → Как играть».
+// Темп (24 §3.3): новичку показ сам больше не открывается. Вместо восьми карточек — три строки у места, каждая один
+// раз, без затемнения и без паузы: где первое дело, как пустить время, где забрать награду. Полный показ — по кнопке.
 import { S, esc } from './app.js';
+import { nextBuildReady, nextBuildOffer } from './nextbuild.js';
 
 const KEY = 'mk.play.tutorial.v1';
 const st = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
@@ -24,9 +27,53 @@ export const learning = () => !st().stepsDone;
 export function graduate() { if (!st().stepsDone) put({ stepsDone: 1 }); }
 
 let box = null, i = 0, wasRunning = false;
-const spot = (s) => { const el = s.t ? document.querySelector(s.t) : null; return el && !el.hidden && el.getBoundingClientRect().width ? el : null; };
-export function maybeTutorial() { if (!robot() && !st().tour) startTour(); }
+const sel = (s) => (typeof s.t === 'function' ? s.t() : s.t);
+const spot = (s) => { const el = s.t ? document.querySelector(sel(s)) : null; return el && !el.hidden && el.getBoundingClientRect().width ? el : null; };
+export function maybeTutorial() { if (!robot() && !st().tour) startCoach(); }
+
+// ── Три строки у места ──
+// Первая строка ведёт к постройке (24 §3.3): строка «Что построить дальше» с кнопкой «Строить» стоит над указателем дела.
+// Нечего или не на что строить — строка показывает на указатель дела, как прежде.
+const COACH = [
+  { id: 'goal', t: () => (nextBuildOffer() ? '#nextbuild' : '#goal'), text: () => (nextBuildOffer() ? 'Начните с постройки. Коснитесь «Строить»' : 'Ваше первое дело — здесь. Коснитесь «Вести меня»'), when: () => nextBuildReady() },
+  { id: 'clock', t: '#clock', text: 'Приказ отдан. Пустите время: ▶', when: () => (S.orders || 0) > 0 && !S.running },
+  { id: 'claim', t: '#goal', text: 'Дело сделано. Заберите награду здесь', when: () => !!(S.st && S.st.deeds && S.st.deeds.claimable > 0) },
+];
+const COACH_MS = 12000;
+let coachTimer = 0, line = null, lineAt = 0;
+const quiet = () => !S.st || S.winOpen || S.sheet || S.rpOpen || box || document.body.classList.contains('has-prologue');
+function dropLine() { if (line) { line.remove(); line = null; } }
+function startCoach() {
+  if (coachTimer) return;
+  coachTimer = setInterval(() => {
+    const seen = st().coach || {};
+    if (COACH.every((c) => seen[c.id])) { clearInterval(coachTimer); coachTimer = 0; dropLine(); put({ tour: 'coached' }); return; }
+    if (line) { if (quiet() || performance.now() - lineAt > COACH_MS) dropLine(); else place(); return; }
+    if (quiet()) return;
+    const c = COACH.find((x) => !seen[x.id] && x.when() && spot(x));
+    if (!c) return;
+    put({ coach: { ...seen, [c.id]: 1 } });
+    const text = typeof c.text === 'function' ? c.text() : c.text;
+    line = document.createElement('button'); line.type = 'button'; line.className = 'coach'; line.dataset.t = sel(c);
+    line.setAttribute('aria-label', text + '. Коснитесь, чтобы убрать');
+    line.innerHTML = `<span class="coach__t">${esc(text)}</span>`;
+    line.addEventListener('click', dropLine);
+    document.body.append(line); lineAt = performance.now(); place();
+    // касание самого места убирает строку: дальше игрок идёт сам
+    const el = spot(c); if (el) el.addEventListener('pointerdown', dropLine, { once: true, capture: true });
+  }, 700);
+}
+// строка встаёт у своего места: над ним, если оно в нижней половине экрана, иначе под ним; стрелка смотрит на место
+function place() {
+  const el = line && document.querySelector(line.dataset.t); if (!el || !el.getBoundingClientRect().width) { dropLine(); return; }
+  const r = el.getBoundingClientRect(), up = r.top + r.height / 2 > innerHeight / 2;
+  line.classList.toggle('coach--up', up);
+  line.style.top = up ? '' : Math.round(r.bottom + 8) + 'px';
+  line.style.bottom = up ? Math.round(innerHeight - r.top + 8) + 'px' : '';
+  line.style.setProperty('--ax', Math.round(Math.min(Math.max(r.left + r.width / 2, 28), innerWidth - 28)) + 'px');
+}
 export function startTour() {
+  dropLine();
   wasRunning = !!S.running; if (S.running && S.setRunning) S.setRunning(false);
   i = 0; draw();
 }

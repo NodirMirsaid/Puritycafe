@@ -858,7 +858,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       await scene0();
       const sk = await e3(() => { const b = document.querySelector('#prologue [data-pro=skip]'), r = b.getBoundingClientRect(); return { text: b.textContent.trim(), w: r.width, h: r.height, shown: !b.hidden }; });
       await tapEl('#prologue [data-pro=skip]'); await pause(300);
-      ok('prologue_skip', sk.shown && sk.text === 'Пропустить' && sk.w >= 44 && sk.h >= 44 && (await pro()).chapter && await has('.pro__chapter [data-pro=go]'), sk);
+      await pause(600); ok('prologue_skip', sk.shown && sk.text === 'Пропустить' && sk.w >= 44 && sk.h >= 44 && !(await e3(() => !!document.querySelector('#prologue'))) && await has('#goal'), sk);
 
       // новая партия целиком: сцены листаются касанием, у каждой дата, название, одна–три строки и гравюра
       await p.reload(); await p.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 }); await p.tap('#btn-start');
@@ -879,19 +879,16 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       }
       // быстрый читатель — 300 слов в минуту; на касание и взгляд на гравюру — ещё секунда на сцену (обычный, 200 слов, — около 50 с)
       const words = seen.reduce((a, x) => a + x.words + x.title.split(/\s+/).length + x.date.split(/\s+/).length, 0), readSec = Math.round(words / 300 * 60 + n);
-      ok('prologue_scenes', n >= 4 && n <= 5 && seen.every((x) => x.date && x.title && x.lines >= 1 && x.lines <= 3 && x.art) && new Set(seen.map((x) => x.title)).size === n, seen);
+      ok('prologue_scenes', n === 3 && seen.every((x) => x.date && x.title && x.lines >= 1 && x.lines <= 3 && x.art) && new Set(seen.map((x) => x.title)).size === n, seen);
       ok('prologue_under_40s', readSec < 40, `${words} слов, ${readSec} с`);
       // последняя сцена называет ставку и отдаёт игрока главе одной кнопкой: касание мимо кнопки её не закрывает
       await p.touchscreen.tap(195, 300); await pause(450);
       const lastSc = await pro();
       await mshot('zav-prologue-last');
-      await tapEl('#prologue [data-pro=chapter]'); await pause(700);
       const q0 = await query('chapters');
-      const page1 = await e3(() => { const c = document.querySelector('.pro__chapter'); return { kicker: c.querySelector('.chp__kicker').textContent, title: c.querySelector('.chp__title').textContent, intro: c.querySelector('.chp__intro').textContent.length, deeds: c.querySelectorAll('.chp__deeds li').length, rewards: c.querySelectorAll('.chp__deeds li .rw').length, cap: c.querySelectorAll('.chp__deeds li.is-cap').length, btns: [...c.querySelectorAll('button')].map((b) => b.textContent.trim()) }; });
-      ok('chapter_opening', lastSc.at === n - 1 && !lastSc.chapter && page1.title === q0.chapter.titleRu && page1.kicker.includes(q0.chapter.numeral) && page1.kicker.includes(q0.chapter.yearsRu) && page1.intro > 40
-        && page1.deeds === q0.chapter.deeds.length && page1.rewards === page1.deeds && page1.cap === 1 && page1.btns.length === 1 && page1.btns[0] === 'За дело', page1);
-      await mshot('zav-chapter-opening'); await lint('zav-chapter-opening', '.pro__chapter');
-      await tapEl('.pro__chapter [data-pro=go]'); await pause(700);
+      const lastBtn = await e3(() => [...document.querySelectorAll('#prologue .pro__scene.is-on button')].map((x) => x.textContent.trim()));
+      ok('chapter_opening', lastSc.at === n - 1 && !lastSc.closed && lastBtn.length === 1 && lastBtn[0] === 'За дело', [lastSc, lastBtn]);
+      await tapEl('#prologue [data-pro=go]'); await pause(700);
       ok('prologue_to_map', !(await has('.pro__stage')) && !(await e3(() => !!document.querySelector('#prologue'))) && !(await e3(() => MK.winOpen)) && await has('#goal'));
 
       // ── Указатель дела: ровно один, показывает следующее дело хоста, счёт и награду ──
@@ -922,9 +919,9 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       const g1 = await goal();
       // весть «Дело сделано» ждёт, пока уйдёт итог приказа («Поручено…»), и не вытесняет его
       const order = await text('#toasts'), tooSoon = await has('#toasts .toast--deed');
-      await p.waitForSelector('#toasts .toast--deed [data-act=deed-claim]', { timeout: 9000 }).catch(() => null);
+      await pause(1500);
       ok('goal_claimable', g1.n === 1 && g1.mode === 'claim' && g1.deed === d1.id && /Забрать/.test(g1.text) && g1.text.includes(d1.titleRu), g1);
-      ok('deed_done_toast', await has('#toasts .toast--deed [data-act=deed-claim]') && !(await e3(() => MK.winOpen)) && (!/Поручено/.test(order) || !tooSoon), [order, tooSoon, await text('#toasts')]);
+      ok('deed_done_toast', !(await has('#toasts .toast--deed')) && !tooSoon && !(await e3(() => MK.winOpen)) && (await e3(() => window.__calm.feed().some((r) => /^Дело сделано/.test(r.text) && r.act && r.act.act === 'goal-open'))), [order, await e3(() => window.__calm.feed().map((r) => r.text))]);
       await mshot('zav-deed-ready');
 
       // ── Награда: приходит один раз, даже при двойном касании; печать и числа летят; повтор хост отклоняет ──
@@ -971,13 +968,16 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       let turn = false;
       for (const from = Date.now(); Date.now() - from < 90000;) {
         const w = await e3(() => ({ wait: MK.waitShot, date: MK.st.date, over: !!MK.st.gameOver, run: MK.running, win: MK.winOpen, rp: MK.rpOpen && !MK.rpEventPage }));
-        if (w.wait === 'chapter_turn') { turn = true; break; }
+        if (await e3(() => window.__calm.feed().some((r) => /^Глава \S+ окончена/.test(r.text)))) { turn = true; break; }
         if (w.over || w.date > '0870') break;
         if (w.wait) await e3(() => MK.resolveNow()); else if (w.rp && !w.win) await e3(() => MK.rp.closeAll()); else if (!w.run && !w.win) await e3(() => MK.setRunning(true));
         await pause(120);
       }
       await e3(() => { window.__mkAutoConfirm = false; MK.autoplay = false; MK.shotHold = false; MK.turbo = false; MK.waitShot = null; MK.wasRunning = false; MK.resumeAfter = false; }); await pause(500);
       if (turn) {
+        const fedTurn = await e3(() => window.__calm.feed().find((r) => /^Глава \S+ окончена/.test(r.text)));
+        ok('chapter_turn_quiet', !(await e3(() => MK.winOpen && MK.winCur && MK.winCur.kind === 'chapter_turn')) && fedTurn.act && fedTurn.act.act === 'chapter-end', fedTurn);
+        await e3(() => { for (let i = 0; i < 6 && MK.winOpen; i++) MK.ACT['win-close'](); if (MK.rp) MK.rp.closeAll(); MK.setRunning(false); MK.ACT['chapter-end']({}, null); }); await pause(900);
         const q2 = await query('chapters');
         const end = await e3(() => { const w = document.querySelector('#window'), c = w.querySelector('.chp--end'), r = c.querySelector('.chp__head').getBoundingClientRect(), wr = w.getBoundingClientRect();
           return { title: c.querySelector('.chp__title').textContent, score: c.querySelector('.chp__score').textContent, rows: c.querySelectorAll('.chp__done li').length, hist: c.querySelectorAll('.hist').length, headIn: r.top >= wr.top - 1, toasts: document.querySelectorAll('#toasts .toast--deed').length, auto: !!w.querySelector('[data-auto]'), next: !!c.querySelector('[data-chp=next]'), wins: MK.winCount }; });
@@ -985,7 +985,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
         ok('chapter_end', end.title === q0.chapter.titleRu && end.score.includes(`${was.done} из ${was.total}`) && end.rows === q0.chapter.deeds.length && end.hist > 0 && end.headIn && !end.toasts && end.auto && end.next, [end, was.done, was.total]);
         await mshot('zav-chapter-end'); await lint('zav-chapter-end', '#window .chp--end');
         await tapEl('#window [data-chp=next]'); await pause(500);
-        const open2 = await e3(() => { const c = [...document.querySelectorAll('#window .chp')].find((x) => !x.hidden); return { end: c.classList.contains('chp--end'), title: c.querySelector('.chp__title').textContent, deeds: c.querySelectorAll('.chp__deeds li').length, btns: [...c.querySelectorAll('button')].map((b) => b.textContent.trim()), wins: MK.winCount }; });
+        const open2 = await e3(() => { const c = [...document.querySelectorAll('#window .chp')].find((x) => !x.hidden); return { end: c.classList.contains('chp--end'), title: c.querySelector('.chp__title').textContent, deeds: c.querySelectorAll('.chp__deeds li').length, btns: [...c.querySelectorAll('button:not(.mk-more__btn)')].map((b) => b.textContent.trim()), wins: MK.winCount }; });
         ok('chapter_next', !open2.end && open2.title === q2.chapter.titleRu && open2.deeds === q2.chapter.deeds.length && open2.btns.length === 1 && open2.btns[0] === 'За дело' && open2.wins === end.wins, open2);
         await mshot('zav-chapter-next'); await lint('zav-chapter-next', '#window .chp:not([hidden])');
         await tapEl('#window .chp:not([hidden]) [data-act=win-close]'); await pause(400);

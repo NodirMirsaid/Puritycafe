@@ -77,7 +77,7 @@ const R = { steps: [], checks: {}, events: [], toasts: 0, errors: [], shots: [] 
       return {
         title: (p.querySelector('.rp-event__title') || {}).textContent,
         kicker: (p.querySelector('.rp-event__kicker') || {}).textContent,
-        actors: [...p.querySelectorAll('.rp-cast__who b')].map((b) => b.textContent),
+        actors: [...p.querySelectorAll('.rp-cast__who')].map((w) => (w.querySelector('b') || w.querySelector('[aria-label]') || w).textContent || (w.querySelector('[aria-label]') || w).getAttribute('aria-label') || ''),
         reply: (p.querySelector('.rp-reply') || {}).textContent || null,
         options: opts.map((o) => ({ label: (o.querySelector('.rp-opt__label') || {}).textContent, cls: o.className.replace('rp-opt', '').trim(), voices: o.querySelectorAll('.rp-opt__voice').length, seal: !!o.querySelector('.rp-opt__seal *') })),
         braces: /\{[a-e]\}/.test(p.textContent),
