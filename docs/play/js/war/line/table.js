@@ -17,7 +17,11 @@
 // экран: строка под рукой — слова ведущего (tale.hintRu или help[order]); над Колонной стоит её имя, у чисел на картах —
 // слово «Мощь», у потери после Броска — слово «Дух», у местности — «обороне»; на расстановке карты названы по имени, а
 // прогноз стоит полной строкой ведущего. В следующих боях те же числа стоят на тех же местах без слов; слово «Мощь»
-// остаётся на расстановке.
+// остаётся на расстановке, пока на ней нет ряда Готовых строёв: с ним место слов занимают имена строёв и их шансы.
+//
+// Ход игрока (23 §5): главная кнопка Круга — «Сыграть и бросить кости» по выбранному Наказу; без выбора — второстепенная
+// «Бросить без Наказа». Воевода советует по касанию («Совет воеводы»: касание выделяет карту и Колонну, кости не летят), а
+// доиграть бой за игрока, отступить и «Как играть» — в меню «⋯» шапки.
 import { S, closeWindow, openWindow, toast } from '../../app.js';
 import { sfx } from '../../sfx.js';
 import { flyDice, burst, still } from '../../dice.js';
@@ -26,7 +30,7 @@ import { openLine } from './host.js';
 import { icon } from './icons.js';
 import { esc, num, menRu, artStyle, stackCard, reserveCard, handCard, backCard, sideFace, unitRow, beads } from './cards.js';
 import { needButton, needSheet, natOf, signText } from './need.js';
-import { deployView, layoutOf, moveCard, placeOf, sameLayout } from './deploy.js';
+import { deployView, layoutOf, moveCard, placeOf, sameLayout, formsOf, formOf, adviserOf, mineOf, hasArray, arrayPanel, arraySheet, draftOf, nameOf } from './deploy.js';
 import { reportView, logSheet } from './report.js';
 
 const H = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -42,7 +46,7 @@ const teach = (T) => !!(T.first || (T.drv && T.drv.battle && T.drv.battle.tale))
 /** Окно стола. e.tale — 'trial' | 'winchester_860' (песочница) или e.drv — водитель боя мира (или обещание водителя). */
 export function lineWindow(e = {}) {
   const root = H('<div class="ln" lang="ru" data-stage="load"><div class="ln-main"><p class="ln-load">Ставим стол…</p></div><div class="ln-sheet" hidden></div></div>');
-  const T = { root, tale: e.drv ? '' : e.tale || 'trial', drv: null, stage: 'load', scene: 0, sel: null, target: null, hint: '', bad: false, ask: false, busy: false, lay: null, pv: null, pvMiss: false, edit: false, first: firstBattle(), rev: null, wait: null, fly: null, timers: [], drag: null, dragEnd: 0, tapAt: performance.now(), closed: false, auto: () => autoPlay(T) };
+  const T = { root, tale: e.drv ? '' : e.tale || 'trial', drv: null, stage: 'load', scene: 0, sel: null, target: null, hint: '', bad: false, ask: false, busy: false, lay: null, pv: null, pvMiss: false, edit: false, remember: false, adv: false, rest: false, first: firstBattle(), rev: null, wait: null, fly: null, timers: [], drag: null, dragEnd: 0, tapAt: performance.now(), closed: false, auto: () => autoPlay(T) };
   root._ln = T;
   root.addEventListener('click', (ev) => onClick(T, ev));
   root.addEventListener('pointerdown', (ev) => dragStart(T, ev));
@@ -52,8 +56,13 @@ export function lineWindow(e = {}) {
 
 const main = (T) => T.root.querySelector('.ln-main');
 const B = (T) => T.drv.battle;
-/** Что показывает стол: пока кости летят — бой, каким он был до хода (Дух, шанс, метки, Мощь); легли — новый. */
-const V = (T) => (T.rev && !T.rev.done && T.rev.was ? T.rev.was : B(T));
+/**
+ * Что показывает стол: пока кости летят — бой, каким он был до хода (Дух, шанс, метки, Мощь); легли — новый. На расстановке,
+ * когда игрок сменил строй, — тот же бой со своими картами по новому строю и числами прогноза ведущего.
+ */
+const V = (T) => (T.rev && !T.rev.done && T.rev.was ? T.rev.was : T.stage === 'deploy' && T.lay && !atHost(T) ? draftOf(B(T), T.lay, T.pv, T.pvMiss) : B(T));
+/** Строй на экране — тот, что стоит у ведущего: прогноз уже в объекте боя. */
+const atHost = (T) => sameLayout(T.lay, layoutOf(B(T)));
 const scenesOf = (b) => (b.tale && b.tale.scenes) || [];
 const helpOf = (b, id) => (b.help || []).find((h) => h.id === id) || null;
 
@@ -73,7 +82,7 @@ function fail(T, err, title = 'Стол не накрыт') {
 function start(T) {
   const b = B(T);
   T.sel = null; T.target = null; T.hint = ''; T.bad = false; T.ask = false; T.rev = null; T.busy = false;
-  T.lay = { ...layoutOf(b), sel: null }; T.pv = null; T.pvMiss = false; T.edit = false; T.first = firstBattle();
+  T.lay = { ...layoutOf(b), sel: null }; T.pv = null; T.pvMiss = false; T.edit = false; T.remember = false; T.adv = false; T.rest = false; T.first = firstBattle();
   if (T.drv.resumed && (b.rounds || []).length) T.scene = scenesOf(b).length; // вступление уже видели
   T.stage = T.scene < scenesOf(b).length ? 'intro' : stageOf(b);
   if (T.drv.resumed && T.stage === 'order') T.hint = 'Бой ждал вас.';
@@ -94,9 +103,10 @@ function render(T) {
   const m = main(T);
   if (T.stage === 'intro') { m.innerHTML = introView(T); return; }
   if (T.stage === 'deploy') {
-    // Первый экран — строй воеводы на том же столе, что и Круг, и два ответа: «В бой» или «Переставить». Карты своих
-    // Колонн строками (перестановка) лежат тут же, но закрыты, пока игрок их не попросил.
-    const full = deployView(b, T.lay, { pv: T.pv, pvMiss: T.pvMiss, busy: T.busy, isAuto: isAuto(T), canEdit: canEdit(T), hint: T.hint, bad: T.bad });
+    // Первый экран — строй на том же столе, что и Круг: строй игрока (deploy.mine), ряд Готовых строёв и «В бой»; у
+    // прежнего ведущего — строй воеводы и два ответа. Карты своих Колонн строками (перестановка) лежат тут же, но закрыты,
+    // пока игрок их не попросил.
+    const full = deployView(b, T.lay, { pv: T.pv, pvMiss: T.pvMiss, busy: T.busy, isAuto: isAuto(T), canEdit: canEdit(T), hint: T.hint, bad: T.bad, remember: T.remember });
     m.innerHTML = head(T, 'Расстановка') + (T.edit ? full : foeBar(T) + field(T) + meBar(T) + deployCall(T) + `<div class="ln-dedit" hidden>${full}</div>`);
     return;
   }
@@ -119,7 +129,8 @@ function head(T, label, chip = true) {
     <button class="ln-headbtn" data-ln="leave" aria-label="Выйти из боя"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ln-head__t" title="${esc((live(T) && T.stage !== 'done' && S.st && S.st.dateText) || b.dateRu || '')}"><b>${esc(b.titleShortRu || b.titleRu || '')}</b>${when}</div>
     ${chip ? `<div class="ln-round" aria-label="${esc(name)}${label ? '' : ', Круг ' + (r + 1)}"><b>${esc(name)}</b>${label ? '' : `<span class="ln-round__pips">${pips}</span>`}</div>` : '<span></span>'}
-    <button class="ln-headbtn" data-ln="help" aria-label="Как играть">${icon('help', { size: 22 })}</button>
+    ${menuRows(T).length > 1 ? '<button class="ln-headbtn" data-ln="menu" aria-label="Ещё: доиграть воеводой, отступить, как играть"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg></button>'
+    : `<button class="ln-headbtn" data-ln="help" aria-label="Как играть">${icon('help', { size: 22 })}</button>`}
   </header>`;
 }
 
@@ -142,16 +153,25 @@ function meBar(T) {
     <button class="ln-side__who" data-ln="morale" data-side="${s.side}" aria-label="Мы: ${esc(s.nameRu)}. Дух ${Math.max(0, mor)} из ${esc(s.moraleStart)}. Показать, из чего он сложился">
       ${sideFace(s.lead)}<span class="ln-side__name"><b>Вы</b><span class="ln-side__mor"><small>Дух</small>${beads(mor, s.moraleStart)}<b>${Math.max(0, mor)}</b></span></span>
     </button>
-    ${chanceBox(b, T.stage === 'deploy' && teach(T))}
+    ${chanceBox(b, T.stage === 'deploy' && teach(T), T.stage === 'deploy' && b !== B(T) ? B(T) : null)}
   </section>`;
 }
 /**
  * Шанс — слова ведущего (chanceTextRu). На расстановке учебного боя строка стоит целиком: «Удержим поле в 56 случаях из
  * 100» — так игрок читает, что это за число. Дальше она короче: её первое слово и то же число («Удержим 56 из 100»);
  * полная — в подписи. Любую другую строку ведущего стол показывает как есть. Счёта здесь нет.
+ *
+ * Игрок сменил строй (was — бой, как он стоит у ведущего): рядом с новым числом — прежнее, «Удержим 37, было 43» со стрелкой:
+ * стало ли лучше, видно сразу («из 100» — в подписи ряда строёв под полосой). Оба числа — ответы ведущего.
  */
-function chanceBox(b, whole = false) {
-  const full = String(b.chanceTextRu || ''), m = /^(\S+) поле в (\d+) (случа\S+) из 100$/.exec(full);
+const CHANCE = /^(\S+) поле в (\d+) (случа\S+) из 100$/;
+function chanceBox(b, whole = false, was = null) {
+  const full = String(b.chanceTextRu || ''), m = CHANCE.exec(full), p = was ? CHANCE.exec(String(was.chanceTextRu || '')) : null;
+  if (m && p) {
+    // знаки названы по «Надо»: harder — остриём вверх, easier — вниз; здесь вверх — шанс вырос
+    const d = Number(m[2]) - Number(p[2]), ru = d > 0 ? 'лучше' : d < 0 ? 'хуже' : 'так же';
+    return `<div class="ln-chance ln-chance--new ${d > 0 ? 'is-up' : d < 0 ? 'is-down' : ''}" role="img" aria-label="${esc(full)}. Было ${esc(p[2])}: ${ru}" title="${esc(full)}"><small>${esc(m[1])}</small> <b>${esc(m[2])}</b><br><span class="ln-chance__was">${d ? icon(d > 0 ? 'harder' : 'easier', { size: 12 }) : ''}${ru}, было ${esc(p[2])}</span></div>`;
+  }
   return `<div class="ln-chance${whole ? ' ln-chance--whole' : ''}" role="img" aria-label="${esc(full)}" title="${esc(full)}">${!m ? esc(full) : whole ? `<small>${esc(m[1])} поле в</small> <b>${esc(m[2])}</b> ${esc(m[3])} из 100` : `<small>${esc(m[1])}</small> <b>${esc(m[2])}</b> из 100`}</div>`;
 }
 
@@ -188,7 +208,9 @@ function field(T) {
   const one = (b.cols || []).length === 1;
   const foe = 1 - b.me, tch = teach(T), dep = T.stage === 'deploy';
   // лицо карты: сказание в одну Колонну — полное; расстановка — слово «Мощь», в учебном бою и имя; Круг — число (в учебном бою со словом)
-  const face = one ? {} : { name: dep && tch, word: dep || tch, count: false };
+  // С рядом Готовых строёв имена карт и слово «Мощь» уходят под касание: их место в пределе слов — у имён строёв.
+  const strip = dep && hasArray(b);
+  const face = one ? {} : { name: dep && tch && !strip, word: (dep && !strip) || tch, count: false };
   const lanes = (b.cols || []).map((c, i) => {
     const t = (b.tiles || [])[i] || {};
     const roll = round ? (round.rolls || []).find((x) => x.col === c.col) : null;
@@ -224,7 +246,7 @@ function field(T) {
       ${roll && roll.sign && roll.signRu ? `<span class="ln-rolled" data-res="${c.col}" title="${esc(signText(roll))}">${icon(roll.sign > 0 ? 'good-sign' : 'bad-sign', { size: 12 })}${esc(roll.signRu)}</span>` : ''}
       <div class="ln-marks ln-marks--me">${res(b.me)}${marks(b.me)}</div>
       ${stackCard(b, c, b.me, face)}
-      ${notable(t) ? `<button class="ln-tile" data-ln="tile" data-col="${c.col}" aria-label="Местность: ${esc(t.nameRu || '')}${t.work ? ', ' + esc(t.work.nameRu) : ''}${t.place ? ', обороне +' + esc(t.place) : ''}"><b>${esc(t.nameRu || '')}${t.work ? ' · ' + esc(t.work.nameRu) : ''}</b>${t.place ? `<small>${icon('place', { size: 12 })}${tch || dep ? 'обороне ' : ''}+${esc(t.place)}</small>` : ''}</button>` : ''}
+      ${notable(t) ? `<button class="ln-tile" data-ln="tile" data-col="${c.col}" aria-label="Местность: ${esc(t.nameRu || '')}${t.work ? ', ' + esc(t.work.nameRu) : ''}${t.place ? ', обороне +' + esc(t.place) : ''}"><b>${esc(t.nameRu || '')}${t.work ? ' · ' + esc(t.work.nameRu) : ''}</b>${t.place ? `<small>${icon('place', { size: 12 })}${tch || (dep && !strip) ? 'обороне ' : ''}+${esc(t.place)}</small>` : ''}</button>` : ''}
       ${pick}
     </div>`;
   }).join('');
@@ -233,15 +255,17 @@ function field(T) {
 
 /**
  * Местность, о которой есть что сказать (своя Надбавка, работа или примета от ведущего). Ровное поле видно по картине
- * Колонны. Кому Надбавка, плашка говорит словом («обороне +1») на расстановке и в учебном бою; на Кругах следующих боёв —
- * тем же знаком и числом, слово — в подписи и в листе места (касание).
+ * Колонны. Кому Надбавка, плашка говорит словом («обороне +1») в учебном бою и на расстановке без ряда Готовых строёв; в
+ * следующих боях — тем же знаком и числом, слово — в подписи и в листе места (касание).
  */
 const notable = (t) => !!(t && (t.place || t.work || (t.notesRu || []).length));
 
 function hintText(T) {
   const b = B(T), si = selInfo(T);
   if (T.hint) return T.hint;
+  if (T.ask === 'rest') return 'Точно? Дальше решит воевода.';
   if (T.ask) return 'Точно отступить? Бой на этом кончится.';
+  if (T.adv && b.advice) return adviceText(b.advice);
   if (si) {
     // Выбор сделал сам игрок: слова ведущего о выбранном; куда его сыграть — говорит кнопка внизу, Колонна отмечена на
     // поле словом «сюда». Имя Приёма написано на его карте, имя Наказа — на нажатой кнопке; у отряда Запаса имя, род и
@@ -253,15 +277,19 @@ function hintText(T) {
   const when = live(T) ? timeHint(b) : '';
   // первый бой игрока, первый Круг: как ходить — словами ведущего из «Как играть»; дальше это живёт под «?»
   const how = T.first && !(b.rounds || []).length && !(b.world && b.world.orderGiven) ? helpOf(b, 'order') : null;
-  return how ? `${how.textRu} ${when}`.trim() : when;
+  // первые бои (advice.open ведущего): на месте призыва — сам совет; выделит ход всё равно только касание кнопки
+  const call = !canPlay(b) || (b.world && b.world.orderGiven) ? '' : b.advice && b.advice.open && b.advice.kind !== 'none' ? adviceText(b.advice) : 'Коснитесь карты или кнопки.';
+  return `${how ? how.textRu : call} ${when}`.trim();
 }
+/** Совет на Круг — одна строка слов ведущего: что сделать и что это даст; «почему» подробнее — в подписи строки. */
+const adviceText = (a) => String(a.textRu || a.whyRu || '').replace(/[.\s]+$/, '') + '.';
 /** Бой мира: когда Бросок. Игрок не гадает, почему кости ещё не летят; день Круга — в подписи строки. */
 function timeHint(b) {
   const w = b.world || {}, n = Number(w.daysToRound), own = b.sides[b.me].order;
   const when = n > 0 ? `Бросок через ${daysRu(n)}.` : 'Бросок сегодня.';
   return w.orderGiven ? `${own && own.textRu ? 'Наказ: ' + own.textRu.replace(/^Вы: /, '') : 'Наказ отдан'}. ${when}` : when;
 }
-const hintTitle = (T) => { const b = B(T), w = b.world; return live(T) && w && w.roundEndsRu ? `${b.roundNameRu || 'Круг'} — ${w.roundEndsRu}` : ''; };
+const hintTitle = (T) => { const b = B(T), w = b.world; return T.adv && b.advice && b.advice.whyRu ? b.advice.whyRu : live(T) && w && w.roundEndsRu ? `${b.roundNameRu || 'Круг'} — ${w.roundEndsRu}` : ''; };
 function setHint(T, text, bad) {
   T.hint = text; T.bad = !!bad;
   const el = T.root.querySelector('.ln-hint'); if (!el) return; // на первом экране расстановки — его строка, на экране перестановки — её
@@ -285,38 +313,41 @@ function handZone(T) {
     <p class="ln-hint${T.bad ? ' is-bad' : ''}" aria-live="polite"${title ? ` title="${esc(title)}"` : ''}>${T.bad ? icon('panic', { size: 14 }) : ''}${esc(text)}</p>`;
 }
 
-/** Есть чем распорядиться, кроме Запаса: тогда главная кнопка — воевода, а бросок без Наказа — второстепенная. */
+/** Есть чем распорядиться, кроме Запаса: тогда рука зовёт к себе ободком. */
 const hasOrders = (b) => colOrders(b).length > 0 || (b.hand || []).some((c) => c.ok);
-// Кнопка названа тем, что она делает, — «Бросить кости»; что это ход «Без Наказа» (слова ведущего) — в её подписи и в
-// строке первого боя («Можно и без Наказа — просто бросить кость»).
-const rollBtn = (none, big) => `<button class="mk-btn mk-btn--${big ? 'primary ln-btn ln-btn--go' : 'secondary ln-btn ln-btn--side ln-btn--roll'}" data-ln="roll" aria-label="Бросить кости${none ? ': ' + esc(none.nameRu) : ''}"><span>Бросить кости</span></button>`;
-// short — Наказ уже отдан: кнопка остаётся, но одним словом (полное имя — в подписи), чтобы экран держал предел слов
-const autoBtn = (auto, big, first = true, short = false) => `<button class="mk-btn mk-btn--${big ? 'primary ln-btn ln-btn--go' : 'secondary ln-btn ln-btn--side'}" data-ln="auto"${first ? ' data-auto="1"' : ''}${short ? ` aria-label="${esc(auto.nameRu)}"` : ''}>${big ? '' : icon('commander', { size: 16 })}<span>${short ? 'Воевода' : esc(auto.nameRu)}</span></button>`;
+/** Есть из чего выбрать Наказ: карта Запаса, Приём или Наказ Колонне. */
+const canPlay = (b) => hasOrders(b) || (b.reserve || []).some((u) => (u.ifEnter || []).length);
 
+/**
+ * Низ Круга (23 §5.1). Главная кнопка — всегда ход игрока: «Сыграть и бросить кости», когда выбраны карта и Колонна, или
+ * «Бросить кости», когда выбирать не из чего. Пока выбор есть, а игрок не выбрал, бросок без Наказа — второстепенная.
+ * «Пусть решает воевода» на столе нет: весь остаток боя доигрывает воевода из меню «⋯».
+ */
 function foot(T) {
   const b = B(T), si = selInfo(T);
   const ord = colOrders(b).map((o) => {
     const sel = !!T.sel && T.sel.type === 'order' && T.sel.id === o.kind;
     return `<button class="mk-btn mk-btn--secondary ln-btn ln-btn--ord${sel ? ' is-sel' : ''}" data-ln="pick" data-type="order" data-id="${esc(o.kind)}" aria-pressed="${sel}">${icon('o-' + o.kind, { size: 16 })}<span>${esc(o.nameRu)}</span></button>`;
   }).join('');
-  const retreat = b.canRetreat ? `<button class="mk-btn ln-btn ln-btn--retreat" data-ln="retreat">${icon('retreat', { size: 16 })}<span>Отступить</span></button>` : '';
-  let row1 = ord || retreat ? `<div class="ln-foot__row ln-foot__row--ord">${ord}${retreat}</div>` : '';
+  let row1 = ord ? `<div class="ln-foot__row ln-foot__row--ord">${ord}</div>` : '';
   let row2;
   if (T.ask) {
+    const rest = T.ask === 'rest';
     row1 = '';
-    row2 = `<button class="mk-btn ln-btn ln-btn--danger" data-ln="retreat-yes">${icon('retreat', { size: 16 })}Да, отступить</button><button class="mk-btn mk-btn--secondary ln-btn" data-ln="retreat-no">Остаться</button>`;
+    row2 = `<button class="mk-btn ln-btn ln-btn--danger" data-ln="${rest ? 'rest-yes' : 'retreat-yes'}">${icon(rest ? 'commander' : 'retreat', { size: 16 })}${rest ? 'Да, доиграть' : 'Да, отступить'}</button><button class="mk-btn mk-btn--secondary ln-btn" data-ln="ask-no">Остаться</button>`;
   } else if (si) {
-    // выбрана карта руки: дальше — только «куда» и «Сыграть»; ряд Наказов уступает место словам ведущего о карте
+    // выбрана карта руки: дальше — только «куда» и «Сыграть…»; ряд Наказов уступает место словам ведущего о карте
     if (si.kind !== 'order') row1 = '';
     const ready = si.noCol || T.target != null;
-    row2 = `<button class="mk-btn mk-btn--primary ln-btn ln-btn--go${ready ? '' : ' is-off'}" data-ln="play"${ready ? '' : ' aria-disabled="true"'}>${ready ? 'Сыграть' : 'Выберите Колонну'}</button>
-      <button class="mk-btn mk-btn--secondary ln-btn ln-btn--side" data-ln="cancel">Отмена</button>`;
+    row2 = `<button class="mk-btn mk-btn--primary ln-btn ln-btn--go${ready ? '' : ' is-off'}" data-ln="play"${ready ? '' : ' aria-disabled="true"'}>${ready ? 'Сыграть и бросить кости' : 'Выберите Колонну'}</button>
+      <button class="mk-btn mk-btn--secondary ln-btn ln-btn--side ln-btn--cancel" data-ln="cancel" aria-label="Отмена">${icon('bad', { size: 18 })}</button>`;
+  } else if (b.world && b.world.orderGiven) {
+    row2 = `<button class="mk-btn mk-btn--primary ln-btn ln-btn--go" data-ln="wait" data-auto="1" title="${esc(b.world.roundEndsRu || '')}"><span>К Броску</span></button>`;
   } else {
-    const none = orderOf(b, 'none'), auto = orderOf(b, 'auto');
-    // на низком экране Наказы Колонне и отступление уходят в лист «Наказ» — кнопки остаются в один ряд (css/line.css)
-    const more = row1 ? `<button class="mk-btn mk-btn--secondary ln-btn ln-btn--more" data-ln="orders" aria-label="Наказ Колонне или отступление">${icon('o-press', { size: 16 })}<span>Наказ</span></button>` : '';
-    if (b.world && b.world.orderGiven) row2 = `${more}<button class="mk-btn mk-btn--primary ln-btn ln-btn--go" data-ln="wait" data-auto="1" title="${esc(b.world.roundEndsRu || '')}"><span>К Броску</span></button>${auto ? autoBtn(auto, false, false, true) : ''}`;
-    else row2 = `${more}${hasOrders(b) && auto ? autoBtn(auto, true) + rollBtn(none, false) : rollBtn(none, true) + (auto ? autoBtn(auto, false) : '')}`;
+    const pick = canPlay(b), none = orderOf(b, 'none');
+    const adv = pick && b.advice ? `<button class="mk-btn mk-btn--secondary ln-btn ln-btn--side ln-btn--adv" data-ln="advice" aria-pressed="${!!T.adv}">${icon('commander', { size: 16 })}<span>Совет воеводы</span></button>` : '';
+    row2 = adv + (pick ? `<button class="mk-btn mk-btn--secondary ln-btn ln-btn--roll" data-ln="roll"${none && none.textRu ? ` title="${esc(none.textRu)}"` : ''}><span>Бросить без Наказа</span></button>`
+      : '<button class="mk-btn mk-btn--primary ln-btn ln-btn--go" data-ln="roll"><span>Бросить кости</span></button>');
   }
   return `<footer class="ln-foot${row1 ? ' has-ord' : ''}">${row1}<div class="ln-foot__row ln-foot__row--go">${row2}</div></footer>`;
 }
@@ -357,16 +388,21 @@ const onDay = (T) => () => {
   T.stage = 'wait'; render(T);
 };
 
-/** Расстановка, первый экран: строй уже стоит. Ответов два — идти в бой или переставить карты. */
+/**
+ * Расстановка, первый экран: строй уже стоит. Ведущий прислал строй игрока (deploy.mine) — под столом ряд Готовых строёв с
+ * шансом, совет воеводы и отметка «Запомнить строй»; прежний ведущий — два ответа: «Переставить карты» или «В бой».
+ */
 function deployCall(T) {
-  const edit = canEdit(T);
-  const text = T.hint || 'Строй поставил воевода.';
-  return `<p class="ln-hint${T.bad ? ' is-bad' : ''}" aria-live="polite">${T.bad ? icon('panic', { size: 14 }) : ''}${esc(text)}</p>
+  const b = B(T), edit = canEdit(T), arr = hasArray(b), off = T.pvMiss || (T.pv && !T.pv.ok);
+  const text = T.hint || (arr ? (T.pv && !T.pv.ok ? T.pv.whyNotRu : T.pvMiss ? NO_FORECAST : sameLayout(mineOf(b), T.lay) && mineOf(b).fixedRu) || '' : 'Строй поставил воевода.');
+  const bad = T.bad || (!T.hint && off);
+  return `${arr ? arrayPanel(b, T.lay, { remember: T.remember, canEdit: edit, cap: !T.hint }) : ''}<p class="ln-hint${bad ? ' is-bad' : ''}" aria-live="polite">${bad ? icon('panic', { size: 14 }) : ''}${esc(text)}</p>
   <footer class="ln-foot"><div class="ln-foot__row">
-    ${edit ? `<button class="mk-btn mk-btn--secondary ln-btn" data-ln="d-edit">Переставить карты</button>` : ''}
-    <button class="mk-btn mk-btn--primary ln-btn ln-btn--go${T.busy ? ' is-off' : ''}" data-ln="d-go" data-auto="1">В бой</button>
+    ${edit ? `<button class="mk-btn mk-btn--secondary ln-btn${arr ? ' ln-btn--side' : ''}" data-ln="d-edit"${arr ? ' aria-label="Переставить карты"' : ''}>${arr ? 'Переставить' : 'Переставить карты'}</button>` : ''}
+    <button class="mk-btn mk-btn--primary ln-btn ln-btn--go${T.busy || off ? ' is-off' : ''}" data-ln="d-go" data-auto="1"${off ? ' aria-disabled="true"' : ''}>В бой</button>
   </div></footer>`;
 }
+const NO_FORECAST = 'Ведущий не прислал прогноз для этого строя';
 
 /** Картины вступления — tale.scenes[] от ведущего, по одной. */
 function introView(T) {
@@ -400,7 +436,7 @@ function stackSheet(T, colId, side) {
   const traits = new Map(); for (const u of units) for (const t of u.traits || []) if (t.textRu && !traits.has(t.id)) traits.set(t.id, t);
   const arrows = (c.arrows || []).filter((a) => units.some((u) => u.id === a.from)).map((a) => `<li>${icon('harder', { size: 14 })}<span>${esc(a.textRu || '')} <b>+${esc(a.v)}</b></span></li>`).join('');
   return `<div class="ln-sheet__in" role="dialog" aria-label="Карты Колонны">
-    <header class="ln-sheet__head"><div><b>${side === b.me ? 'Наши' : esc(b.sides[side].nameRu)} · ${esc(c.nameRu)}</b><small>Мощь Колонны ${num((c.power || [])[side])} · карт: ${units.length}</small></div>${xBtn('Закрыть карты')}</header>
+    <header class="ln-sheet__head"><div><b>${side === b.me ? 'Наши' : esc(b.sides[side].nameRu)} · ${esc(c.nameRu)}</b><small>${(c.power || [])[side] == null ? '' : `Мощь Колонны ${num(c.power[side])} · `}карт: ${units.length}</small></div>${xBtn('Закрыть карты')}</header>
     ${marks || arrows ? `<ul class="ln-notes">${marks}${arrows}</ul>` : ''}
     <ul class="ln-urows">${units.map((u) => unitRow(u, { main: u.id === mainId })).join('')}</ul>
     ${traits.size ? `<ul class="ln-traits">${[...traits.values()].map((t) => `<li><b>${esc(t.ru)}.</b> ${esc(t.textRu)}</li>`).join('')}</ul>` : ''}
@@ -425,16 +461,19 @@ function moraleSheet(T, side) {
     ${rule ? `<p class="ln-sheet__rule">${esc(rule.textRu)}</p>` : ''}
   </div>`;
 }
-/** Лист «Наказ» (низкий экран): Наказы Колонне словами ведущего и отступление. */
-function ordersSheet(T) {
-  const b = B(T);
-  const rows = colOrders(b).map((o) => `<li><button class="ln-orow" data-ln="pick" data-type="order" data-id="${esc(o.kind)}">${icon('o-' + o.kind, { size: 20 })}<span><b>${esc(o.nameRu)}</b><small>${esc(o.textRu || '')}</small></span></button></li>`).join('');
-  const retreat = b.canRetreat ? `<li><button class="ln-orow ln-orow--retreat" data-ln="retreat">${icon('retreat', { size: 20 })}<span><b>Отступить</b><small>Бой на этом кончится</small></span></button></li>` : '';
-  return `<div class="ln-sheet__in" role="dialog" aria-label="Наказ">
-    <header class="ln-sheet__head"><div><b>Наказ</b><small>${esc(b.roundNameRu || '')}</small></div>${xBtn('Закрыть')}</header>
-    <ul class="ln-orows">${rows}${retreat}</ul>
-  </div>`;
+/** Меню «⋯» шапки: то, что решает не Круг, а весь бой, и справка. */
+function menuRows(T) {
+  const b = B(T), on = T.stage === 'order' && !T.busy;
+  const row = (act, ic, name, text, cls = '') => `<li><button class="ln-orow${cls}" data-ln="${act}">${icon(ic, { size: 20 })}<span><b>${name}</b><small>${text}</small></span></button></li>`;
+  return [on && orderOf(b, 'auto') ? row('rest', 'commander', 'Доиграть воеводой', 'Остаток боя решит он') : '',
+    on && b.advice && canPlay(b) && !T.sel && !(b.world && b.world.orderGiven) ? row('advice', 'commander', 'Совет: ' + esc(adviceText(b.advice)), esc(b.advice.whyRu || '')) : '',
+    on && b.canRetreat ? row('retreat', 'retreat', 'Отступить', 'Бой на этом кончится', ' ln-orow--retreat') : '',
+    row('help', 'help', 'Как играть', 'Правила стола коротко')].filter(Boolean);
 }
+const menuSheet = (T) => `<div class="ln-sheet__in" role="dialog" aria-label="Ещё">
+    <header class="ln-sheet__head"><div><b>${esc(B(T).titleShortRu || B(T).titleRu || 'Бой')}</b><small>${esc(B(T).roundNameRu || '')}</small></div>${xBtn('Закрыть')}</header>
+    <ul class="ln-orows">${menuRows(T).join('')}</ul>
+  </div>`;
 /** «Как играть»: строки help[] от ведущего — только открытые на этой ступени боя. */
 function helpSheet(T) {
   const b = T.drv ? B(T) : null, list = (b && b.help) || [];
@@ -448,16 +487,29 @@ function helpSheet(T) {
 
 // ── Расстановка: касанием и перетаскиванием ───────────────────────────────────────────────
 const canEdit = (T) => !!(B(T).deploy && B(T).deploy.canEdit);
-const deployBody = (T) => (isAuto(T) ? { auto: true } : { cols: T.lay.cols, reserve: T.lay.reserve });
-const isAuto = (T) => { const a = (B(T).deploy || {}).auto; return !!a && sameLayout(T.lay, { cols: a.cols || [], reserve: a.reserve || [] }); };
+/**
+ * Что уходит ведущему по «В бой». Стоит Готовый строй — его имя (с картами: песочница знает только их); стоит строй воеводы
+ * и запоминать его не просили — auto; иначе — карты по местам. remember — «Запомнить строй» (23 §7.2, команда 65).
+ */
+const deployBody = (T) => {
+  const b = B(T), f = formOf(b, T.lay), lay = { cols: T.lay.cols, reserve: T.lay.reserve }, rem = T.remember ? { remember: true } : {};
+  return f ? { ...lay, formation: f.id, ...rem } : isAuto(T) && !T.remember ? { auto: true } : { ...lay, ...rem };
+};
+const isAuto = (T) => { const a = adviserOf(B(T)); return !!a && sameLayout(T.lay, { cols: a.cols || [], reserve: a.reserve || [] }); };
 const cardId = (T, raw) => [...T.lay.cols.flat(), ...T.lay.reserve].find((x) => String(x) === String(raw));
 
 /** Поставить карту на место и спросить у ведущего прогноз для нового строя. */
 async function place(T, id, to) {
   T.hint = ''; T.bad = false;
   if (id == null || placeOf(T.lay, id) === to) { T.lay.sel = null; render(T); return; }
-  T.lay = { ...moveCard(T.lay, id, to), sel: null };
-  if (isAuto(T)) { T.pv = null; T.pvMiss = false; render(T); return; }
+  const lay = moveCard(T.lay, id, to);
+  await setLay(T, lay, nameOf(B(T), lay));
+}
+/** Новый строй на столе: стоит ли он у ведущего уже — числа в объекте боя; нет — прогноз (deploy_preview). */
+async function setLay(T, lay, form = null) {
+  T.lay = { cols: lay.cols.map((c) => c.slice()), reserve: lay.reserve.slice(), form, sel: null };
+  T.pv = null; T.pvMiss = false;
+  if (atHost(T)) { render(T); return; }
   T.busy = true; render(T);
   const pv = await T.drv.preview({ cols: T.lay.cols, reserve: T.lay.reserve });
   T.busy = false; T.pv = pv; T.pvMiss = !pv;
@@ -532,7 +584,8 @@ async function onClick(T, ev) {
   if (a === 'tile') { openSheet(T, tileSheet(T, Number(d.col))); return; }
   if (a === 'morale') { openSheet(T, moraleSheet(T, Number(d.side))); return; }
   if (a === 'log') { openSheet(T, logSheet(b, T.drv.report)); return; }
-  if (a === 'orders') { openSheet(T, ordersSheet(T)); return; }
+  if (a === 'menu') { openSheet(T, menuSheet(T)); return; }
+  if (a === 'd-about') { openSheet(T, arraySheet(b, T.lay)); return; }
   if (a === 'again') {
     T.busy = true;
     const res = await T.drv.restart();
@@ -548,9 +601,17 @@ async function onClick(T, ev) {
     T.lay.sel = T.lay.sel === id ? null : id; T.hint = ''; T.bad = false; render(T); return;
   }
   if (a === 'd-put') { if (T.lay.sel != null) await place(T, T.lay.sel, d.to === 'res' ? 'res' : Number(d.to)); return; }
-  if (a === 'd-auto') { const au = b.deploy.auto; T.lay = { cols: au.cols.map((c) => c.slice()), reserve: au.reserve.slice(), sel: null }; T.pv = null; T.pvMiss = false; T.hint = ''; T.bad = false; render(T); return; }
+  if (a === 'd-auto') { T.hint = ''; T.bad = false; await setLay(T, adviserOf(b), nameOf(b, adviserOf(b))); return; }
+  if (a === 'd-was') { T.hint = ''; T.bad = false; await setLay(T, mineOf(b), layoutOf(b).form); return; }
+  if (a === 'd-back') { T.edit = false; T.lay.sel = null; T.hint = ''; T.bad = false; render(T); return; }
+  if (a === 'd-keep') { T.remember = !T.remember; render(T); return; }
+  if (a === 'd-form') { // Готовый строй: карты раскладывает ведущий; негодный объясняет почему
+    const f = formsOf(b).find((x) => x.id === d.id); if (!f) return;
+    if (f.ok === false) { setHint(T, f.whyNotRu || 'Сейчас этот строй не поставить', true); return; }
+    T.hint = f.warnRu || ''; T.bad = false; await setLay(T, f, f.id); return;
+  }
   if (a === 'd-go') {
-    if (T.pv && !T.pv.ok) { setHint(T, T.pv.whyNotRu || 'Ведущий такой строй не принял', true); return; }
+    if ((T.pv && !T.pv.ok) || (hasArray(b) && T.pvMiss)) { setHint(T, (T.pv && T.pv.whyNotRu) || (T.pvMiss ? NO_FORECAST : 'Ведущий такой строй не принял'), true); return; }
     T.busy = true;
     const before = b;
     render(T);
@@ -564,28 +625,56 @@ async function onClick(T, ev) {
   if (a === 'pick') {
     const same = T.sel && T.sel.type === d.type && String(T.sel.id) === d.id;
     T.sel = same ? null : { type: d.type, id: d.type === 'unit' ? Number(d.id) : d.id };
-    T.target = null; T.hint = ''; T.bad = false; T.ask = false;
+    T.target = null; T.hint = ''; T.bad = false; T.ask = false; T.adv = false;
     const si = selInfo(T);
     if (si && !si.noCol && b.cols.length === 1 && si.cols.length === 1) T.target = si.cols[0];
     render(T); return;
   }
-  if (a === 'target') { T.target = Number(d.col); T.hint = ''; T.bad = false; render(T); return; }
-  if (a === 'cancel') { T.sel = null; T.target = null; T.hint = ''; T.bad = false; render(T); return; }
+  if (a === 'advice') { takeAdvice(T); return; }
+  if (a === 'target') { T.target = Number(d.col); T.adv = false; T.hint = ''; T.bad = false; render(T); return; }
+  if (a === 'cancel') { T.sel = null; T.adv = false; T.target = null; T.hint = ''; T.bad = false; render(T); return; }
   if (a === 'play') {
     const si = selInfo(T); if (!si) return;
     if (!si.noCol && T.target == null) { setHint(T, 'Сначала коснитесь Колонны', true); return; }
     const at = b.cols.length > 1 && !si.noCol ? (b.cols.find((c) => c.col === T.target) || {}).nameRu : '';
     await send(T, si.body(T.target), si.name + (at ? ' — ' + at : '')); return;
   }
-  if (a === 'roll' || a === 'auto') { const o = orderOf(b, a === 'roll' ? 'none' : 'auto'); await send(T, { order: a === 'roll' ? 'none' : 'auto' }, o ? o.nameRu : ''); return; }
+  if (a === 'roll') { const o = orderOf(b, 'none'); await send(T, { order: 'none' }, o ? o.nameRu : ''); return; }
   if (a === 'wait') { await send(T, null, ''); return; }
-  if (a === 'retreat') { T.ask = true; T.sel = null; T.target = null; T.hint = ''; T.bad = false; render(T); return; }
-  if (a === 'retreat-no') { T.ask = false; render(T); return; }
+  if (a === 'retreat' || a === 'rest') { T.ask = a; T.sel = null; T.target = null; T.adv = false; T.hint = ''; T.bad = false; render(T); return; }
+  if (a === 'ask-no') { T.ask = false; render(T); return; }
+  if (a === 'rest-yes') { await playRest(T); return; }
   if (a === 'retreat-yes') { await send(T, { order: 'retreat' }, ''); return; }
   if (a === 'next') {
     if (T.rev && !T.rev.done) { guard(T); if (T.fly) T.fly.skip(); else landed(T); return; }
     toStage(T); return;
   }
+}
+
+/** Совет воеводы: выделить на столе ход, который он выбрал бы (advice ведущего). Кости не летят — решает игрок. */
+function takeAdvice(T) {
+  const b = B(T), a = b.advice; if (!a) return;
+  T.hint = ''; T.bad = false; T.ask = false;
+  if (T.adv) { T.adv = false; render(T); return; } // второе касание убирает совет без выбора («без Наказа»)
+  const sel = a.kind === 'unit' ? { type: 'unit', id: a.unit } : a.kind === 'card' ? { type: 'card', id: a.card } : colOrders(b).some((o) => o.kind === a.kind) ? { type: 'order', id: a.kind } : null;
+  const si = sel && selInfo(T, sel);
+  T.sel = si ? sel : null;
+  T.target = si && !si.noCol && a.col != null && si.cols.includes(a.col) ? a.col : null;
+  T.adv = true;
+  render(T);
+}
+/** «Доиграть воеводой»: остаток боя — его Наказы, Круг за Кругом; на столе — последний Бросок и итог. */
+async function playRest(T) {
+  let before = B(T), res = { ok: true };
+  T.ask = false; T.adv = false; T.rest = true; T.busy = true;
+  while (stageOf(B(T)) === 'order') {
+    before = B(T);
+    T.wait = { label: 'Бой ведёт воевода', total: Number((before.world || {}).daysToRound) || 0, retreat: false };
+    res = await T.drv.order(live(T) ? { order: 'auto' } : { order: 'auto', all: true }, onDay(T));
+    if (!res.ok || T.closed || !T.root.isConnected || (B(T).rounds || []).length <= (before.rounds || []).length) break;
+  }
+  T.rest = false;
+  settle(T, before, res);
 }
 
 /** Один ход ведущему (body — Наказ; null — Наказ уже отдан, ждём Круга). label — что приказано, пока ведущий не прислал своих слов. */
@@ -605,7 +694,7 @@ function settle(T, before, res) {
   T.ask = false;
   if (res.gone) { fail(T, new Error(res.error), 'Бой окончен'); return; }
   if (!res.ok) { T.stage = stageOf(B(T)); render(T); setHint(T, res.error, true); return; }
-  T.sel = null; T.target = null; T.hint = ''; T.bad = false;
+  T.sel = null; T.target = null; T.adv = false; T.hint = ''; T.bad = false;
   const b = B(T), R = (b.rounds || [])[(b.rounds || []).length - 1];
   if (R && (b.rounds || []).length > (before.rounds || []).length && (R.rolls || []).length) {
     T.stage = 'reveal'; T.rev = { round: R, done: false, was: T.drv.prev || before };
@@ -643,7 +732,7 @@ function autoPlay(T) {
   T.autoOn = true; T.tapAt = -1e9;
   const tick = () => {
     if (T.closed || !T.root.isConnected) return;
-    if (!T.busy) { const el = main(T).querySelector('[data-auto]'); if (el) el.click(); }
+    if (!T.busy) { const el = main(T).querySelector('[data-auto]'); if (el) el.click(); else if (T.stage === 'order') send(T, { order: 'auto' }, ''); }
     setTimeout(tick, 30);
   };
   tick();

@@ -1,9 +1,10 @@
 // Войско как колода (19 §12 Э2–Э4): карточка войска 168 px, лист «Состав» (полководец, знать, карты отрядов, Приёмы,
 // разбор Духа) и «Созыв». Без данных колоды — одна карта ополчения (§12: «нет карт — одна карта»). Только показ.
-import { esc, countyName } from '../app.js';
+import { S, esc, countyName } from '../app.js';
 import { portrait } from '../art.js';
 import { REL, KIND, numRu, STANCE } from './contract.js';
 import { artStyle, kindArt } from './paint.js';
+import { moveCard, sameLayout } from './line/deploy.js';
 
 const SUPPLY_RU = { green: 'сытно', yellow: 'впроголодь', red: 'голод' };
 const leadCh = (l, ruler) => (l ? { id: l.portrait || l.id || l.name, key: l.portrait || undefined, name: l.name, age: 34, ruler: !!(ruler || l.ruler) } : null);
@@ -35,6 +36,9 @@ export const miniCard = (u, secret) => {
   return `<span class="mcard${secret ? ' is-back' : ''}" style="--band:${K.band};--bink:${K.ink}"><i class="mcard__art" aria-hidden="true"${secret ? '' : artStyle(kindArt(u.kind))}></i><b>${secret || u.men == null ? '?' : numRu(u.men)}</b><small>${esc(K.short)}</small></span>`;
 };
 
+/** «0 из 2 481» у войска на сборе читается как «войска нет»: называем, что это собравшиеся. */
+export const gathered = (t) => (/\d из \d/.test(t || '') ? 'собрано ' + t : t);
+
 // ── Э2. Карточка войска ─────────────────────────────────────────────────────────
 export function cardHtml(a, q, sel) {
   const R = REL[a.rel] || REL.neutral;
@@ -48,6 +52,8 @@ export function cardHtml(a, q, sel) {
   const ribbon = units ? units.slice(0, 6).map((u) => miniCard(u, secret && u.men == null)).join('') + (units.length > 6 ? `<span class="mcard mcard--more">+${units.length - 6}</span>` : '')
     : (a.pips || []).map((k) => miniCard({ kind: k, men: null }, true)).join('') || miniCard({ kind: 'u.fyrd', men: a.men }, false);
   const mine = a.rel === 'mine';
+  // «Строй» — прямо к блоку строя в листе войска (23 §3.2): войско на карте → «Строй» → имя строя; закрыть карточку — крестик
+  const arr = mine && q && q.array ? `<button class="mk-btn mk-btn--secondary" data-act="war-roster" data-arr="open" data-army="${esc(a.id)}">Строй</button>` : '';
   let acts = '';
   let line = '';
   if (sel && sel.march && sel.plan) {
@@ -58,17 +64,17 @@ export function cardHtml(a, q, sel) {
       + '<button class="mk-btn mk-btn--secondary" data-act="war-cancel">Отмена</button>';
   } else if (sel && sel.march) {
     line = `<p class="armycard__plan armycard__plan--hint">Коснитесь графства на карте — путь и дни. Или потяните щит.</p>`;
-    acts = `<button class="mk-btn mk-btn--secondary" data-act="war-roster" data-army="${esc(a.id)}">Состав</button>`
+    acts = `<button class="mk-btn mk-btn--secondary" data-act="war-roster" data-army="${esc(a.id)}">Состав</button>` + arr
       + (q && q.can && q.can.disband ? `<button class="mk-btn mk-btn--secondary" data-act="war-disband" data-army="${esc(a.id)}">Распустить</button>` : '')
-      + '<button class="mk-btn mk-btn--secondary" data-act="war-cancel">Закрыть</button>';
+      + (arr ? '' : '<button class="mk-btn mk-btn--secondary" data-act="war-cancel">Закрыть</button>');
   } else {
     const en = q && mine ? null : null; void en;
-    acts = `<button class="mk-btn mk-btn--primary" data-act="war-roster" data-army="${esc(a.id)}">${mine ? 'Состав' : a.vis === 'rumor' ? 'Что известно' : 'Состав и шанс'}</button>`
+    acts = `<button class="mk-btn mk-btn--primary" data-act="war-roster" data-army="${esc(a.id)}">${mine ? 'Состав' : a.vis === 'rumor' ? 'Что известно' : 'Состав и шанс'}</button>` + arr
       + '<button class="mk-btn mk-btn--secondary" data-act="war-cancel">Закрыть</button>';
   }
   return `<div class="armycard__top">
       <span class="armycard__face" style="--rel:${R.fill};--edge:${R.edge}">${a.vis === 'rumor' ? '<b>?</b>' : face(lead, 52, { frame: false })}</span>
-      <div class="armycard__who"><b>${a.vis === 'rumor' ? '? · по вестям' : who}</b><span>${miniBanner(a.rel, 16)}<em>${esc(a.vis === 'rumor' ? 'по вестям' : a.menText || numRu(a.men))}</em>${st ? ' · ' + esc(st) : ''}${sup}</span></div>
+      <div class="armycard__who"><b>${a.vis === 'rumor' ? '? · по вестям' : who}</b><span>${miniBanner(a.rel, 16)}<em>${esc(a.vis === 'rumor' ? 'по вестям' : gathered(a.menText) || numRu(a.men))}</em>${st ? ' · ' + esc(st) : ''}${sup}</span></div>
       <button class="mk-btn mk-btn--icon armycard__x" data-act="war-cancel" aria-label="Закрыть"><i class="mk-i mk-i--close mk-i--16"></i></button>
     </div>
     ${a.foodRu || a.hostRu ? `<p class="armycard__food"><i aria-hidden="true">${a.foodRu ? '⧗' : '☾'}</i> ${esc(a.foodRu || a.hostRu)}</p>` : ''}
@@ -130,11 +136,89 @@ function unitCard(u, secret, deck = new Map()) {
 }
 const signedN = (n) => (n == null ? '—' : n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0');
 
+// ── Строй войска (23 §3.1–3.2, §4): три Колонны и Запас, Готовые строи ────────────────
+// Всё, что знает о строе ведущий, — array{} ответа army: места карт, Мощь Колонн, годность строёв с причиной словами.
+// Страница держит только выбранную карту и строй, который ведущий ещё не записал. Каждая перекладка спрашивается у ведущего
+// (array_preview): годен — уходит приказом set_array и записывается на следующий день; негоден — причина строкой, а карты
+// стоят, как их поставил игрок: можно переложить ещё одну. Нет array{} (прежний ведущий, чужое войско) — нет и блока.
+const PLACES = ['Левое крыло', 'Середина', 'Правое крыло'];
+const ARR = { id: null, q: null, sel: null, draft: null, pw: null, msg: '', bad: false, about: false, seq: 0 };
+/** Строй на экране: ещё не записанный ведущим или его собственный. */
+function arrNow(q) {
+  const A = q.array;
+  if (ARR.id !== q.id) Object.assign(ARR, { id: q.id, sel: null, draft: null, pw: null, msg: '', bad: false, about: false, seq: ARR.seq + 1 });
+  ARR.q = q;
+  const d = ARR.draft, now = S.st && S.st.date;
+  const taken = d && sameLayout(d, A) && (d.formation || null) === (A.formation || null); // два строя могут лечь одинаково: сверяем и имя
+  if (d && d.sent && (taken || (now && d.sent !== now))) { // ведущий записал приказ — или день прошёл, и прав он
+    if (!taken && ARR.msg) { ARR.msg = ''; }
+    ARR.draft = null; ARR.pw = null;
+  }
+  return ARR.draft || A;
+}
+export function arrayBlock(q) {
+  const A = q.array, lay = arrNow(q), ed = !!A.canEdit, units = new Map((q.units || []).map((u) => [u.id, u]));
+  const pw = ARR.draft ? ARR.pw : A.colsPower, on = ARR.draft ? ARR.draft.formation : A.formation;
+  const card = (id) => {
+    const u = units.get(id); if (!u) return '';
+    const K = kindOf(u.kind), sel = ARR.sel === id;
+    return `<button class="warr__card${sel ? ' is-sel' : ''}" style="--band:${K.band}" data-arr="card" data-id="${esc(id)}" aria-pressed="${sel}">${esc(u.nameRu)}</button>`;
+  };
+  const put = (to, name) => (ARR.sel != null && !(to === 'res' ? lay.reserve : lay.cols[to]).includes(ARR.sel) ? `<button class="warr__put" data-arr="put" data-to="${to}" aria-label="Сюда: ${name}">сюда</button>` : '');
+  const cols = lay.cols.map((c, i) => `<div class="warr__col"><b class="warr__name">${PLACES[i] || ''}</b><span class="warr__pw">Мощь <b>${pw && pw[i] != null ? numRu(pw[i]) : '—'}</b></span>${put(i, PLACES[i])}${c.map(card).join('')}</div>`).join('');
+  const forms = (A.formations || []).map((f) => `<button class="warr__form${on === f.id ? ' is-on' : ''}${f.ok === false ? ' is-off' : ''}" data-arr="form" data-id="${esc(f.id)}" aria-pressed="${on === f.id}"${f.ok === false ? ` aria-label="${esc(f.nameRu)}. ${esc(f.whyNotRu || '')}"` : ''}>${on === f.id ? '<i aria-hidden="true">✓</i>' : f.ok === false ? '<i aria-hidden="true">✕</i>' : ''}${esc(f.nameRu)}</button>`).join('');
+  const line = ARR.msg || (!ed ? A.whyNotRu : ARR.sel != null ? 'Коснитесь места' : A.fixedRu) || '';
+  return `<section class="warr" data-army="${esc(q.id)}"><h4 class="sec__title">Строй</h4>
+    ${forms ? `<div class="warr__forms" role="group" aria-label="Готовые строи">${forms}</div>` : ''}
+    <p class="warr__say${ARR.bad ? ' is-bad' : ''}" aria-live="polite">${ARR.bad ? '<i aria-hidden="true">✕</i> ' : ''}${esc(line)}</p>${ARR.bad && ARR.draft && !ARR.draft.sent ? '<button class="warr__undo" data-arr="undo">Вернуть как было</button>' : ''}
+    <div class="warr__cols">${cols}</div>
+    <div class="warr__res"><b class="warr__name">Запас</b>${put('res', 'Запас')}${lay.reserve.map(card).join('') || (ARR.sel == null ? '<span class="note">пусто</span>' : '')}</div>
+    ${(A.formations || []).length ? `<button class="warr__about" data-arr="about" aria-expanded="${ARR.about}">О строях ${ARR.about ? '▴' : '▾'}</button>${ARR.about ? `<ul class="warr__src">${A.formations.map((f) => `<li><b>${esc(f.nameRu)}.</b> ${esc([f.textRu, f.sourceRu].filter(Boolean).map((t) => String(t).replace(/[.\s]+$/, '') + '.').join(' '))}</li>`).join('')}</ul>` : ''}` : ''}
+  </section>`;
+}
+const redraw = () => { const el = document.querySelector('#sheet-body .warr'); if (el && ARR.q && el.dataset.army === String(ARR.q.id)) el.outerHTML = arrayBlock(ARR.q); };
+const say = (msg, bad = false) => { ARR.msg = msg; ARR.bad = bad; redraw(); };
+/** Строй lay (карты или Готовый строй form) — на проверку ведущему; годен — приказом. */
+async function setArray(lay, form) {
+  const seq = ++ARR.seq, id = ARR.id, pick = form ? { formation: form } : { cols: lay.cols, reserve: lay.reserve };
+  ARR.sel = null; ARR.draft = { cols: lay.cols, reserve: lay.reserve, formation: form || null, sent: null }; ARR.pw = null; ARR.msg = ''; ARR.bad = false; redraw();
+  const p = await S.host.forecast('array_preview', { army: id, ...pick }).catch(() => null);
+  if (seq !== ARR.seq) return;
+  if (!p) { ARR.draft = null; say('Ведущий не ответил: строй прежний', true); return; }
+  if (!p.ok) { if (form) ARR.draft = null; say(p.whyNotRu || 'Сейчас нельзя', true); return; }
+  ARR.pw = p.colsPower || null;
+  if (p.cols) ARR.draft = { ...ARR.draft, cols: p.cols, reserve: p.reserve || [] };
+  const r = await S.host.submit({ kind: 'set_array', army: id, ...pick }).catch(() => ({ status: 'rejected' }));
+  if (seq !== ARR.seq) return;
+  if (r.status === 'rejected') { ARR.draft = null; ARR.pw = null; say(r.reason || 'Сейчас нельзя', true); return; }
+  ARR.draft.sent = (S.st && S.st.date) || '?';
+  say(form ? 'Строй принят' : 'Свой строй принят');
+}
+function onArr(e) {
+  const b = e.target.closest && e.target.closest('[data-arr]'); if (!b) return;
+  const act = b.dataset.arr, q = ARR.q;
+  if (act === 'open') { // лист открывает war-roster; здесь — докрутить до строя
+    let n = 0; const go = () => { const el = document.querySelector('#sheet:not([hidden]) #sheet-body .warr'); if (el && el.dataset.army === b.dataset.army) el.scrollIntoView({ block: 'start' }); else if (++n < 60) setTimeout(go, 50); };
+    setTimeout(go, 60); return;
+  }
+  if (!q || !q.array) return;
+  if (act === 'about') { ARR.about = !ARR.about; redraw(); return; }
+  const A = q.array;
+  if (!A.canEdit) { say(A.whyNotRu || 'Сейчас нельзя', true); return; }
+  const lay = ARR.draft || A;
+  if (act === 'undo') { ARR.seq++; ARR.draft = null; ARR.pw = null; ARR.sel = null; say(''); return; }
+  if (act === 'card') { const id = lay.cols.flat().concat(lay.reserve).find((x) => String(x) === b.dataset.id); ARR.sel = ARR.sel === id ? null : id; say(''); return; }
+  if (act === 'put' && ARR.sel != null) { setArray(moveCard(lay, ARR.sel, b.dataset.to === 'res' ? 'res' : Number(b.dataset.to)), null); return; }
+  if (act === 'form') { const f = (A.formations || []).find((x) => x.id === b.dataset.id); if (!f) return; if (f.ok === false) { say(f.whyNotRu || 'Сейчас нельзя', true); return; } setArray({ cols: f.cols || lay.cols, reserve: f.reserve || [] }, f.id); }
+}
+if (typeof document !== 'undefined') document.addEventListener('click', onArr, true);
+
 export function rosterBody(q, a, ordersHtml, others) {
   const secret = q.vis === 'rumor' || q.vis === 'seen';
   let html = '';
   if (q.vis === 'rumor') html += '<p class="note">Мы знаем о них лишь по молве: ни числа, ни вождя наверняка.</p>';
   const own = q.rel === 'mine';
+  if (own && q.array && q.array.cols) html += arrayBlock(q);
   // чем Великое войско отличается от нашего — строки ведущего (23 §6.2); нет их — ничего
   const notes = (a && a.hostNotesRu) || q.hostNotesRu || [];
   if (notes.length) html += `<h4 class="sec__title">Чем это войско отличается</h4><ul class="whost">${notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;

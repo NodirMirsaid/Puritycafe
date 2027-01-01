@@ -101,6 +101,16 @@ public class WarCommandAndHashTests
             new RaiseArmyCommand(author, RaiseArmyCommand.Near) { ExecuteOn = date, Seq = 10 },
             new RaiseArmyCommand(author, RaiseArmyCommand.All, county) { ExecuteOn = date, Seq = 11 },
             new DeclareWarCommand(author, CasusBelli.Claim, TitleId.FromPacked((1UL << 32) | 5), RaiseArmyCommand.Near) { ExecuteOn = date, Seq = 12 },
+
+            // 23 §7.2 (пакет И1б): the строй of an army (72) and the line of a battle with «formation» and «remember» (65).
+            new SetArrayCommand(author, army, "two_hosts") { ExecuteOn = date, Seq = 13 },
+            new SetArrayCommand(author, army, new IReadOnlyList<int>[] { new[] { 7003, 7004 }, new[] { 7001 }, new[] { 7000 } }, new[] { 7005 }) { ExecuteOn = date, Seq = 14 },
+            new SetArrayCommand(author, army, new IReadOnlyList<int>[] { new[] { 7003 }, new[] { 7001 }, Array.Empty<int>() }, Array.Empty<int>()) { ExecuteOn = date, Seq = 15 },
+            new BattleDeployCommand(author, 412, "boar") { ExecuteOn = date, Seq = 16 },
+            new BattleDeployCommand(author, 412, "boar", true) { ExecuteOn = date, Seq = 17 },
+            new BattleDeployCommand(author, 412, true) { ExecuteOn = date, Seq = 18 },
+            new BattleDeployCommand(author, 412, new IReadOnlyList<int>[] { new[] { 7003 }, new[] { 7001 }, new[] { 7000 } }, new[] { 7005 }, true) { ExecuteOn = date, Seq = 19 },
+            new BattleDeployCommand(author, 412, new IReadOnlyList<int>[] { new[] { 7003 }, new[] { 7001 }, new[] { 7000 } }, Array.Empty<int>()) { ExecuteOn = date, Seq = 20 },
         };
 
         foreach (Command c in commands)
@@ -125,6 +135,20 @@ public class WarCommandAndHashTests
         Assert.Equal(county, ((RaiseArmyCommand)Command.Decode(commands[10].Encode())).Point);
         Assert.Equal("all", ((RaiseArmyCommand)Command.Decode(commands[10].Encode())).Who);
         Assert.Equal("near", ((DeclareWarCommand)Command.Decode(commands[11].Encode())).Muster);
+        Assert.EndsWith(" SetArray army=4294967299 formation=two_hosts", commands[12].Encode());
+        Assert.Equal("two_hosts", ((SetArrayCommand)Command.Decode(commands[12].Encode())).Formation);
+        Assert.EndsWith(" SetArray army=4294967299 cols=7003,7004|7001|7000 reserve=7005", commands[13].Encode());
+        var array = (SetArrayCommand)Command.Decode(commands[13].Encode());
+        Assert.Equal(new[] { 7003, 7004 }, array.Cols[0]);
+        Assert.Equal(new[] { 7005 }, array.Reserve);
+        Assert.EndsWith(" BattleDeploy battle=412 auto=0 formation=boar", commands[15].Encode());
+        Assert.False(((BattleDeployCommand)Command.Decode(commands[15].Encode())).Remember);
+        Assert.EndsWith(" BattleDeploy battle=412 auto=0 formation=boar remember=1", commands[16].Encode());
+        Assert.True(((BattleDeployCommand)Command.Decode(commands[16].Encode())).Remember);
+        var auto = (BattleDeployCommand)Command.Decode(commands[17].Encode());
+        Assert.True(auto.Auto && auto.Remember);
+        Assert.True(((BattleDeployCommand)Command.Decode(commands[18].Encode())).Remember);
+        Assert.EndsWith(" BattleDeploy battle=412 auto=0 cols=7003|7001|7000 reserve=-", commands[19].Encode()); // as in an old journal
         var move = (MoveArmyCommand)Command.Decode(commands[2].Encode());
         Assert.Equal(county, move.Waypoints[0]);
         Assert.True(move.Waypoints[2].IsNone);
@@ -189,6 +213,9 @@ public class WarCommandAndHashTests
             (x, w, a) => x.W.Wars.County(x.B1.Index).SiegeProgress = Fx.Half,
             (x, w, a) => x.W.Wars.County(x.B1.Index).ForkReached = true,
             (x, w, a) => x.W.Wars.County(x.B1.Index).ForkResolved = true,
+            (x, w, a) => x.W.Armies.Get(a).Formation = 1,
+            (x, w, a) => x.W.Wars.Units.Add(new ArmyUnitRow { Id = 7001, Army = a, Men = 1, March = 1 }),
+            (x, w, a) => x.W.Wars.Units.Add(new ArmyUnitRow { Id = 7001, Army = a, Men = 1, March = ArmyUnitRow.NoPlace }),
         };
 
         (WarWorld X, WarId W, ArmyId A) Fresh()

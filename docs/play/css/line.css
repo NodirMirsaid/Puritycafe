@@ -43,6 +43,8 @@
 @media (max-width: 379px) { .ln-need .ln-need__slot.is-second, .ln-need .ln-need__slot.is-drop { margin-left: -14px; } .ln-need .ln-need__slot.is-drop:first-child { margin: 0 -14px 0 0; } .ln-rolled { padding: 0 3px; white-space: nowrap; } .ln-beads i { width: 7px; } .ln-hid { gap: 6px; } .ln-hid__grp .ln-back + .ln-back { display: none; } }
 .ln-chance { flex: 0 1 auto; max-width: 150px; text-align: right; font: 600 13px/16px var(--font-ui); color: #EAF3FF; } .ln-chance small { font: 600 12px/14px var(--font-ui); color: var(--sk-page-2); } .ln-chance b { font: 700 17px/18px var(--font-ui); color: var(--sk-gold-hi); }
 .ln-chance--whole { max-width: 168px; }
+/* строй сменён: новое число и прежнее рядом; лучше или хуже — слово, стрелка и цвет */
+.ln-chance__was { display: inline-flex; align-items: center; gap: 3px; font: 700 12px/15px var(--font-ui); color: #EAF3FF; white-space: nowrap; } .ln-chance.is-up .ln-chance__was { color: #A9F0C4; } .ln-chance.is-down .ln-chance__was { color: #FFD0C6; }
 @media (max-width: 379px) { .ln-chance--whole { max-width: 128px; } } /* узкий экран: фраза ведущего — в две строки, кружкам Духа хватает места */
 
 /* ── Поле: три Колонны ── */
@@ -155,7 +157,26 @@
 #window .ln .ln-btn.is-off { color: var(--sk-muted); border: 1px dashed rgba(170, 184, 188, .7); background: rgba(6, 17, 26, .6); box-shadow: none; text-shadow: none; }
 #window .ln .ln-btn--retreat, #window .ln .ln-btn--danger { flex: 0 1 112px; color: #FFE3DC; border: 1px solid var(--sk-garnet-hi); background: linear-gradient(180deg, rgba(160, 30, 40, .9), rgba(90, 12, 20, .95)); font-size: 13px; }
 #window .ln .ln-btn--danger { flex: 1 1 0; font-size: 14px; }
-#window .ln .ln-btn--more { display: none; flex: 0 1 86px; }
+/* узкий экран: в ряду помещаются три Наказа — значок над словом, слово целиком (23 §5.1) */
+@media (max-width: 379px) { #window .ln .ln-foot__row--ord .ln-btn { flex-direction: column; gap: 1px; padding: 3px 2px; font-size: 13px; line-height: 15px; } }
+#window .ln .ln-btn--cancel { flex: 0 0 56px; } #window .ln .ln-btn--tall { flex: 0 0 78px; flex-direction: column; gap: 2px; padding: 3px 2px; font-size: 12px; }
+/* карта или Наказ выбраны, бой не учебный: «Надо» остаётся у кости без слова, словом названы только перемены — «легче», «труднее» */
+.ln[data-teach=""][data-sel="card"] .ln-need__word--plain, .ln[data-teach=""][data-sel="unit"] .ln-need__word--plain { display: none; }
+/* строй игрока под столом: ряд Готовых строёв с шансом, совет воеводы, «Запомнить строй» (23 §4) */
+.ln-array { flex: none; display: flex; flex-direction: column; gap: 5px; }
+.ln-forms__cap { margin: 0 2px; font: 500 12px/14px var(--font-ui); color: var(--sk-text); text-shadow: 0 1px 2px #000; }
+/* весь ряд на виду, без листания вбок: имя строя переносится на вторую строку */
+.ln-forms { display: flex; gap: 4px; padding: 1px; }
+#window .ln .ln-form { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 3px 2px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1px solid var(--sk-gold-lo); border-radius: 8px; color: var(--sk-gold-hi); background: linear-gradient(180deg, var(--sk-ink-3), var(--sk-ink-2)); font: 600 12px/14px var(--font-ui); text-align: center; }
+.ln-form b { display: inline-flex; align-items: center; gap: 3px; font: 800 15px/17px var(--font-ui); } .ln-form.is-on b { gap: 1px; font-size: 12px; letter-spacing: -.01em; }
+#window .ln .ln-form.is-on { color: var(--sk-page-ink); background: var(--sk-gold-grad); border-color: #FFF6D2; }
+#window .ln .ln-form.is-off { color: var(--sk-muted); border: 1px dashed rgba(170, 184, 188, .7); background: rgba(6, 17, 26, .6); }
+#window .ln .ln-array .ln-btn { min-height: 44px; } #window .ln .ln-btn--about { flex: 0 0 44px; padding: 0; }
+#window .ln .ln-btn--adviser.is-on { border-color: #FFF6D2; } .ln-btn--adviser b { font-size: 15px; }
+.ln-box { flex: none; width: 20px; height: 20px; display: inline-grid; place-items: center; border: 2px solid currentColor; border-radius: 4px; }
+.ln-drow__name em { display: flex; align-items: center; gap: 3px; font: 600 12px/14px var(--font-ui); }
+/* итог с кнопкой «Созвать подмогу»: её слова занимают место пояснения к причине — оно целиком под «Подробнее» */
+.ln:has(.mrep) .ln-cause__why { display: none; }
 /* лист «Наказ» */
 .ln-orows { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 #window .ln .ln-orow { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 8px; text-align: left; color: var(--sk-page-ink); background: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 1px rgba(94, 61, 10, .4); }
@@ -279,7 +300,7 @@
 /* ── Низкий экран ── кнопки в один ряд (Наказы — в листе), картины ниже, рука без картин; расстановка плотнее */
 @media (max-height: 760px) {
   .ln-main { gap: 4px; } .ln-head { height: 44px; } .ln-side { min-height: 44px; }
-  .ln-foot__row--ord { display: none; } #window .ln .ln-btn--more { display: inline-flex; }
+  #window .ln .ln-foot__row--ord .ln-btn { min-height: 44px; }
   .ln-stack .ln-art { height: clamp(34px, calc((100vh - 604px) / 2), 58px); }
   /* низкая картина: значок рода, лицо вожака и число Мощи стоят в ряд и друг друга не закрывают */
   .ln-stack .ln-stack__pw, .ln-dlane .ln-stack__pw { top: 7px; bottom: auto; } .ln-stack__pw small, .ln-stack .ln-stack__more { display: none; }

@@ -64,7 +64,7 @@ namespace MK.Play
 
         /// <summary>
         /// Forecasts (17 §9.2): <c>battle</c> {army, target} — chance of our army against an enemy army; <c>siege</c> {county}
-        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider; <c>deploy_preview</c> and <c>battle_odds</c> (22 §12.3); <c>interaction</c> and <c>act_cost</c> (18 §18.7).
+        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider; <c>deploy_preview</c> and <c>battle_odds</c> (22 §12.3); <c>array_preview</c> (23 §7.3); <c>interaction</c> and <c>act_cost</c> (18 §18.7).
         /// </summary>
         public string Forecast(string kind, string argsJson)
         {
@@ -83,6 +83,7 @@ namespace MK.Play
                 case "appoint_quote": FAppoint(o, args.Str("seat"), Pid(args.Str("character"))); break;
                 case "deploy_preview": FDeployPreview(o, args); break;
                 case "battle_odds": FBattleOdds(o, args); break;
+                case "array_preview": FArrayPreview(o, args); break;
                 case "act_cost":
                     if (!RpOff(o))
                     {

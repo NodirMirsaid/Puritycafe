@@ -212,7 +212,7 @@ namespace MK.Sim.War
                 return Fx.Zero;
             }
 
-            // 22 §16 п. 3: the same forecast as the march button and the head of the table.
+            // 22 §16 п. 3: the one forecast — with the lines of both commanders: the строй of the player is not read here (23 §4.4).
             return MK.Sim.Views.WarViews.WarForecasts.Line(world, _rules, war, at, _mine, _theirs, WarQueries.Opposite(side)).Chance;
         }
 

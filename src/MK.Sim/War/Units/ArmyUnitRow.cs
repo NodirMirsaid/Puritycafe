@@ -81,6 +81,13 @@ namespace MK.Sim.War
         /// <summary>The round the card came from the Запас in; <see cref="NoPlace"/> — it did not (or no battle).</summary>
         public byte EnteredRound;
 
+        /// <summary>
+        /// Where the card stands in the строй of its army outside a battle (23 §4.1, §7.1): 0–2 a column, 3 the Запас,
+        /// <see cref="NoPlace"/> — «по строю войска». Read only when <see cref="ArmyRow.Formation"/> is
+        /// <see cref="ArmyRow.ManualFormation"/>; written only by commands 72 and 65 («Запомнить строй»), never by a battle.
+        /// </summary>
+        public byte March;
+
         /// <summary>The value of <see cref="Col"/> and <see cref="EnteredRound"/> outside a battle.</summary>
         public const byte NoPlace = 255;
 
@@ -103,6 +110,7 @@ namespace MK.Sim.War
             hash.Append(Pool);
             hash.Append(Col);
             hash.Append(EnteredRound);
+            hash.Append(March);
         }
     }
 }

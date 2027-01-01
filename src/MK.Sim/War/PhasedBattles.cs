@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MK.Core;
 using MK.Core.Entities;
+using MK.Sim.Commands;
 using MK.Sim.State;
 
 namespace MK.Sim.War
@@ -32,7 +33,7 @@ namespace MK.Sim.War
 
             Battles.Gather(world, _rules, war, WarSide.Attacker, county, false, _sa);
             Battles.Gather(world, _rules, war, WarSide.Defender, county, false, _sd);
-            if (_sa.Men > 0 && _sd.Men > 0 && ShouldPhase(world, war, county, _sa, _sd))
+            if (_sa.Men > 0 && _sd.Men > 0 && GoesToTable(world, _rules, war, county, _sa, _sd))
             {
                 bool defAttacks = Battles.SecondAttacks(world, _sa, _sd);
                 StartPhased(world, war, ArmyId.None, county, defAttacks ? _sd : _sa, defAttacks ? _sa : _sd, defAttacks ? WarSide.Defender : WarSide.Attacker);
@@ -77,7 +78,7 @@ namespace MK.Sim.War
                 return;
             }
 
-            if (ShouldPhase(world, WarId.None, county, raiders, others))
+            if (GoesToTable(world, _rules, WarId.None, county, raiders, others))
             {
                 bool othersAttack = Battles.SecondAttacks(world, raiders, others);
                 StartPhased(world, WarId.None, r.Army, county, othersAttack ? others : raiders, othersAttack ? raiders : others, othersAttack ? WarSide.Defender : WarSide.Attacker);
@@ -91,10 +92,11 @@ namespace MK.Sim.War
 
 
         // 19 §5.1 (22 §4.1): a player's battle goes to the table by his «Карты в бою»: «Крупные» — both sides ≥ 1 000 men, or
-        // the ruler, the heir or a kinsman in the army, or a great battle; «Все мои»; «Никогда».
-        private bool ShouldPhase(World world, WarId war, CountyId county, BattleSide a, BattleSide b)
+        // the ruler, the heir or a kinsman in the army, or a great battle; «Все мои»; «Никогда». The forecast of the player asks
+        // the same (23 §4.1 п. 12): the строй by default stands only at the table.
+        internal static bool GoesToTable(World world, WarRules rules, WarId war, CountyId county, BattleSide a, BattleSide b)
         {
-            bool big = a.Men >= Atk.BigMen && b.Men >= Atk.BigMen;
+            bool big = a.Men >= rules.Attacks.BigMen && b.Men >= rules.Attacks.BigMen;
             bool bigNeeded = false;
             for (int k = 0; k < 2; k++)
             {
@@ -117,7 +119,7 @@ namespace MK.Sim.War
                 }
             }
 
-            if (!bigNeeded || Atk.Great.Count == 0)
+            if (!bigNeeded || rules.Attacks.Great.Count == 0)
             {
                 return false;
             }
@@ -127,9 +129,9 @@ namespace MK.Sim.War
             var bb = new BattleSide();
             Copy(world, a, aa);
             Copy(world, b, bb);
-            Battles.AddKnights(world, _rules, aa);
-            Battles.AddKnights(world, _rules, bb);
-            return LineWorld.IsGreat(world, _rules, war, county, aa, bb);
+            Battles.AddKnights(world, rules, aa);
+            Battles.AddKnights(world, rules, bb);
+            return LineWorld.IsGreat(world, rules, war, county, aa, bb);
         }
 
         private static void Copy(World world, BattleSide from, BattleSide to)
@@ -200,7 +202,7 @@ namespace MK.Sim.War
             return round == 0 ? b.Started.AddDays(Atk.ClashDays) : b.Started.AddDays(Atk.ClashDays + b.MeleeDays);
         }
 
-        // The battle starts: both commanders set their lines, the days come from the forecast at D0, the armies are held
+        // The battle starts: both commanders set their lines and the side of the player takes his строй (23 §4.1), the days come from the forecast at D0, the armies are held
         // until the end. A player who may set his own line (the step of the table) is waited for until the day of Сшибка.
         private void StartPhased(World world, WarId war, ArmyId raidArmy, CountyId county, BattleSide attacker, BattleSide defender, WarSide attackerSide)
         {
@@ -224,7 +226,7 @@ namespace MK.Sim.War
                 AttackerSide = attackerSide,
                 Started = world.Date,
                 Setup = setup,
-                Line = LinePolicy.Deploy(line, setup.State),
+                Line = LineFormations.Effective(world, setup, true).State,
                 River = river,
                 Step = (byte)s.StepOf(line),
                 Master = setup.Master < 0 ? PhasedBattleRow.NoMaster : (byte)setup.Master,
@@ -359,7 +361,7 @@ namespace MK.Sim.War
             if (!b.Deployed)
             {
                 AcceptLine(world, ref b);
-                rec.Notes.Add("Строй поставил воевода: до дня Сшибки своего строя вы не дали.");
+                rec.Notes.Add("До дня Сшибки приказа о строе не было: бились, как стояли.");
             }
 
             DiceKey key = DiceKey.Phased(world.Seed, b.Id);
@@ -505,7 +507,11 @@ namespace MK.Sim.War
             return i < 0 ? -Fx.One : LineOdds.Chance(Line, world.Wars.Ext.Attack.Battles[i].Line).Value;
         }
 
-        /// <summary>The line the commanders set when the battle began («Как поставил воевода»): a new state; null when the battle is gone.</summary>
+        /// <summary>
+        /// «Как советует воевода»: both lines as they stand, that of the player's side as his commander advises it now
+        /// (<see cref="LinePolicy.Advise"/>, 23 §4.1 п. 4); what <c>battle_deploy {auto: true}</c> would put. A new state; null when
+        /// the battle is gone. Without a player on a side — the line of the record.
+        /// </summary>
         public LineState? CommanderLine(World world, int id)
         {
             if (world is null)
@@ -514,7 +520,13 @@ namespace MK.Sim.War
             }
 
             int i = world.Wars.Ext.Attack.BattleIndex(id);
-            return i < 0 ? null : LinePolicy.Deploy(Line, world.Wars.Ext.Attack.Battles[i].Setup.State);
+            if (i < 0)
+            {
+                return null;
+            }
+
+            PhasedBattleRow b = world.Wars.Ext.Attack.Battles[i];
+            return b.Master == PhasedBattleRow.NoMaster ? b.Line.Clone() : LinePolicy.Advise(Line, b.Line, b.Master);
         }
 
         /// <summary>
@@ -593,74 +605,67 @@ namespace MK.Sim.War
             return world.Wars.Ext.Attack.Battles[index].Line.Decided ? "the battle is decided" : null;
         }
 
-        // The line of a command as places of the cards of `side`; a refusal when a card is foreign, repeated or left out.
-        private static string? PlacesOf(in PhasedBattleRow b, int side, IReadOnlyList<IReadOnlyList<int>> cols, IReadOnlyList<int> reserve, byte[] places)
+        // The line of a command on a copy of the state: the commander's, a Готовый строй or the player's hand; a refusal otherwise.
+        private string? Arrange(in PhasedBattleRow b, int side, BattleDeployCommand cmd, out LineState placed)
         {
-            LineCard[] cards = b.Line.Sides[side].Cards;
-            for (int i = 0; i < places.Length; i++)
+            LineRules line = Line;
+            placed = b.Line.Clone();
+            if (cmd.Auto)
             {
-                places[i] = LineState.NotEntered;
+                placed = LinePolicy.Advise(line, b.Line, side);
+                return null;
             }
 
-            if (cols.Count > LineRules.MaxColumns)
+            if (b.Step < line.DeployStep)
             {
-                return "no such column";
+                return "the battle step does not open the line";
             }
 
-            for (int c = 0; c <= cols.Count; c++)
+            if (cmd.Formation.Length > 0)
             {
-                IReadOnlyList<int> ids = c < cols.Count ? cols[c] : reserve;
-                if (c < cols.Count && c >= b.Line.Columns && ids.Count > 0)
+                int f = line.FormationIndex(cmd.Formation);
+                if (f < 0)
                 {
-                    return "no such column";
+                    return LineFormations.UnknownFormation;
                 }
 
-                for (int k = 0; k < ids.Count; k++)
+                string? no = LineFormations.Code(line.Formations[f], LineFormations.Fits(line, line.Formations[f], placed, side));
+                if (no == null)
                 {
-                    int at = -1;
-                    for (int i = 0; i < cards.Length; i++)
-                    {
-                        if (cards[i].Id == ids[k] && ids[k] > 0)
-                        {
-                            at = i;
-                            break;
-                        }
-                    }
-
-                    if (at < 0)
-                    {
-                        return "not a card of the author's side";
-                    }
-
-                    if (places[at] != LineState.NotEntered)
-                    {
-                        return "a card is placed twice";
-                    }
-
-                    places[at] = c < cols.Count ? (byte)c : LineState.ReserveCol;
+                    LineFormations.Lay(line, line.Formations[f], placed, side);
                 }
+
+                return no;
             }
 
-            for (int i = 0; i < places.Length; i++)
+            var places = new byte[placed.Col[side].Length];
+            string? r = LineFormations.Places(placed.Sides[side].Cards, cmd.Cols, cmd.Reserve, placed.Columns, places, "not a card of the author's side");
+            if (r != null)
             {
-                if (places[i] == LineState.NotEntered)
-                {
-                    return "not every card is placed";
-                }
+                return r;
             }
 
-            return null;
+            if (Array.IndexOf(places, ArmyUnitRow.NoPlace) >= 0)
+            {
+                return "not every card is placed";
+            }
+
+            Array.Copy(places, placed.Col[side], places.Length);
+            return LineFormations.Code(LineRound.CheckDeploy(line, placed, side));
         }
 
-        /// <summary>Validates <c>battle_deploy</c> (22 §11.2, command 65): null or the refusal.</summary>
-        public string? CheckDeploy(World world, CharacterId author, int battleId, bool auto, IReadOnlyList<IReadOnlyList<int>> cols, IReadOnlyList<int> reserve)
+        /// <summary>Validates <c>battle_deploy</c> (22 §11.2, 23 §7.2, command 65): null or the refusal.</summary>
+        public string? CheckDeploy(World world, BattleDeployCommand cmd) => CheckDeploy(world, cmd, out _, out _, out _);
+
+        private string? CheckDeploy(World world, BattleDeployCommand cmd, out int index, out int side, out LineState? placed)
         {
-            if (world is null || cols is null || reserve is null)
+            if (world is null || cmd is null)
             {
-                throw new ArgumentNullException(world is null ? nameof(world) : nameof(cols));
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(cmd));
             }
 
-            string? r = BattleOf(world, author, battleId, out int index, out int side);
+            placed = null;
+            string? r = BattleOf(world, cmd.Author, cmd.Battle, out index, out side);
             if (r != null)
             {
                 return r;
@@ -672,57 +677,66 @@ namespace MK.Sim.War
                 return "the battle does not await the line";
             }
 
-            if (auto)
+            // A Стычка has one column: its line is not a строй and is not remembered (23 §4.1 п. 9).
+            if (cmd.Remember && b.Line.Columns == 1)
             {
-                return null;
+                return LineFormations.NoneInSkirmish;
             }
 
-            LineRules line = Line;
-            if (b.Step < line.DeployStep)
-            {
-                return "the battle step does not open the line";
-            }
-
-            var places = new byte[b.Line.Sides[side].Cards.Length];
-            r = PlacesOf(b, side, cols, reserve, places);
-            if (r != null)
-            {
-                return r;
-            }
-
-            LineState probe = b.Line.Clone();
-            Array.Copy(places, probe.Col[side], places.Length);
-            return LineRound.CheckDeploy(line, probe, side) switch
-            {
-                LineDeployRefusal.None => null,
-                LineDeployRefusal.EmptyColumn => "a column is empty",
-                LineDeployRefusal.ReserveCards => "too many cards in the reserve",
-                LineDeployRefusal.ReservePower => "the reserve is too strong",
-                _ => "no such column",
-            };
+            r = Arrange(b, side, cmd, out LineState line);
+            placed = line;
+            return r;
         }
 
-        /// <summary>Applies <c>battle_deploy</c>: the line of the author's side is written, the hands are dealt, Сшибка opens.</summary>
-        public void ApplyDeploy(World world, CharacterId author, int battleId, bool auto, IReadOnlyList<IReadOnlyList<int>> cols, IReadOnlyList<int> reserve)
+        /// <summary>
+        /// Applies <c>battle_deploy</c>: the line of the author's side is written, the hands are dealt, Сшибка opens. «Запомнить
+        /// строй» (23 §4.1 п. 5, 11) writes the line taken as the строй of the author's own armies on the side.
+        /// </summary>
+        public void ApplyDeploy(World world, BattleDeployCommand cmd)
         {
-            if (CheckDeploy(world, author, battleId, auto, cols, reserve) != null)
+            if (CheckDeploy(world, cmd, out int i, out int side, out LineState? placed) != null)
             {
                 return;
             }
 
             AttackState s = world.Wars.Ext.Attack;
-            int i = s.BattleIndex(battleId);
             PhasedBattleRow b = s.Battles[i];
-            if (!auto)
+            b.Line = placed!;
+            if (cmd.Remember)
             {
-                int side = BattleSideOf(world, battleId, author) == WarSide.Attacker ? LineState.Attacker : LineState.Defender;
-                var places = new byte[b.Line.Sides[side].Cards.Length];
-                PlacesOf(b, side, cols, reserve, places);
-                Array.Copy(places, b.Line.Col[side], places.Length);
+                Remember(world, b, side, cmd);
             }
 
             AcceptLine(world, ref b);
             s.Battles[i] = b;
+        }
+
+        private void Remember(World world, in PhasedBattleRow b, int side, BattleDeployCommand cmd)
+        {
+            byte number = ArmyRow.ManualFormation;
+            Dictionary<int, byte>? places = null;
+            if (cmd.Formation.Length > 0)
+            {
+                number = (byte)(Line.FormationIndex(cmd.Formation) + 1);
+            }
+            else
+            {
+                places = new Dictionary<int, byte>();
+                LineCard[] cards = b.Line.Sides[side].Cards;
+                for (int k = 0; k < cards.Length; k++)
+                {
+                    places[cards[k].Id] = b.Line.Col[side][k];
+                }
+            }
+
+            List<BattleArmyRow> rows = world.Wars.Ext.Attack.BattleArmies;
+            for (int k = 0; k < rows.Count; k++)
+            {
+                if (rows[k].Battle == b.Id && world.Armies.Contains(rows[k].Army) && world.Armies.Get(rows[k].Army).Owner == cmd.Author)
+                {
+                    LineFormations.Write(world, rows[k].Army, number, places);
+                }
+            }
         }
 
         /// <summary>

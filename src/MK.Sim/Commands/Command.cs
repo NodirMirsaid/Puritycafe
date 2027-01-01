@@ -158,6 +158,9 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="SetBattleStepCommand"/> (22 §11.2): the battle step 0…4.</summary>
         SetBattleStep = 71,
+
+        /// <summary><see cref="SetArrayCommand"/> (23 §7.2): the строй of an army outside a battle.</summary>
+        SetArray = 72,
     }
 
     /// <summary>Outcome of a command.</summary>

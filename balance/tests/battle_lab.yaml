@@ -4,6 +4,8 @@
 # how: exact — точный прогноз (LineOdds), карты стоят, как записаны, по одной в Колонну слева направо;
 #      play  — розыгрыш битв; строй и Наказы сторон задают line и orders:
 #      commander — воевода (22 §5), random — случайно, none — без Наказов, last — воевода, но переставляется последним.
+# formations: 1 — сцена отчёта «mk-sim battle-lab --formations» (23 §6.6, строка 11): Готовый строй ставится каждой стороне по
+#      очереди, противник отвечает строем воеводы на строй воеводы, Наказы обеих сторон даёт воевода.
 # Противник случайного строя стоит так, как встал бы против воеводы (так считала модель).
 schema: mk.balance.battle_lab/1
 status: draft
@@ -19,6 +21,13 @@ model_hand:
 # (стяг и благословение без прибавки Духа) принято и стоит в battle.yaml (balance/CHANGELOG.md, раздел «Ведущий под страницу»).
 # Запись: {card: <id>, morale_now: N} или {card: <id>, morale_on_win: N}.
 proposal: []
+
+# Коридор Готовых строёв (23 §6.6, строка 11), десятые доли пункта против строя воеводы. Пара — «сцена, строй»: среднее двух
+# сторон, которые ставят его по очереди. Лучше воеводы пара — не больше чем на better; хуже — и пара, и каждая сторона отдельно:
+# строй по умолчанию не больше чем на default_worse, прочие — на other_worse.
+# side_better — ограда, а не коридор: одна оборона выигрывает у своего же воеводы больше 2 пунктов при ЛЮБЫХ долях, потому что
+# нападающий уже ответил на строй воеводы, а строй игрока он не видит (23 §4.1 п. 3); среднее на 711 случайных парах — около +5.
+formations_corridor: {better: 20, default_worse: 60, other_worse: 100, side_better: 50}
 
 decks:
   six_equal: [{kind: u.fyrd, men: 400, count: 6}]
@@ -102,7 +111,7 @@ decks:
 
 scenes:
   - {id: mirror_none, row: 1, name_ru: "Зеркало, 6 равных карт, без Наказов", model_pm: 479, how: play, attacker: six_equal, defender: six_equal, morale: [8, 8], orders: [none, none]}
-  - {id: mirror_commander, row: 2, name_ru: "Зеркало, воевода против воеводы", model_pm: 478, how: play, attacker: six_equal, defender: six_equal, morale: [8, 8]}
+  - {id: mirror_commander, row: 2, name_ru: "Зеркало, воевода против воеводы", model_pm: 478, how: play, attacker: six_equal, defender: six_equal, morale: [8, 8], formations: 1}
   - {id: exact_even, row: 3, name_ru: "Три равные Колонны, точный перебор (основа строк 3–5)", how: exact, attacker: one, defender: one, morale: [8, 8]}
   - {id: one_plus1, row: 3, name_ru: "Одна Колонна сильнее на +1", model_pm: 50, base: exact_even, how: exact, attacker: one_1, defender: one, morale: [8, 8]}
   - {id: one_plus2, row: 3, name_ru: "Одна Колонна сильнее на +2", model_pm: 110, base: exact_even, how: exact, attacker: one_2, defender: one, morale: [8, 8]}
@@ -113,7 +122,7 @@ scenes:
   - {id: all_2, row: 5, name_ru: "Все три Колонны сильнее в 2 раза", model_pm: 780, how: exact, attacker: all_2, defender: one, morale: [8, 8]}
   - {id: all_3, row: 5, name_ru: "Все три Колонны сильнее в 3 раза", model_pm: 880, how: exact, attacker: all_3, defender: one, morale: [8, 8]}
   - {id: all_4, row: 5, name_ru: "Все три Колонны сильнее в 4 раза", model_pm: 950, how: exact, attacker: all_4, defender: one, morale: [8, 8]}
-  - {id: s867, row: 6, name_ru: "Великое войско на Уэссекс, Дух 9 : 9", model_pm: 640, how: play, attacker: great_army, defender: wessex, morale: [9, 9]}
+  - {id: s867, row: 6, name_ru: "Великое войско на Уэссекс, Дух 9 : 9", model_pm: 640, how: play, attacker: great_army, defender: wessex, morale: [9, 9], formations: 1}
   - {id: s867_def_random, row: 7, name_ru: "То же, оборона: случайные Наказы", model_pm: 730, how: play, attacker: great_army, defender: wessex, morale: [9, 9], orders: [commander, random]}
   - {id: s867_def_none, row: 7, name_ru: "То же, оборона без Наказов", model_pm: 820, how: play, attacker: great_army, defender: wessex, morale: [9, 9], orders: [commander, none]}
   - {id: s867_att_random, row: 8, name_ru: "То же, нападающий: случайные Наказы", model_pm: 530, how: play, attacker: great_army, defender: wessex, morale: [9, 9], orders: [random, commander]}
@@ -138,3 +147,6 @@ scenes:
   - {id: merged, row: 17, name_ru: "Дома, фирды слиты в две карты", model_pm: 618, how: play, attacker: great_army, defender: wessex_merged, morale: [9, 10]}
   - {id: fyrd80, row: 18, name_ru: "Дома, Уэссексу +80 человек фирда картой", model_pm: 500, how: play, attacker: great_army, defender: wessex_fyrd80, morale: [9, 10]}
   - {id: scouts50, row: 18, name_ru: "Дома, Уэссексу +50 дозора картой", model_pm: 580, how: play, attacker: great_army, defender: wessex_scouts50, morale: [9, 10]}
+  # Сцены Готовых строёв (23 §6.6, «Как мерить строку 11»): числа модели у них нет.
+  - {id: s867_wessex_attacks, row: 19, name_ru: "Уэссекс на Великое войско, Дух 9 : 9", how: play, attacker: wessex, defender: great_army, morale: [9, 9], formations: 1}
+  - {id: height_defence, row: 19, name_ru: "Великое войско на Уэссекс, Холм на Левом крыле обороны, Дух 9 : 9", how: play, attacker: great_army, defender: wessex, morale: [9, 9], tiles: [hill, field, field], formations: 1}

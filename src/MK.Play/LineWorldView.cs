@@ -96,6 +96,8 @@ namespace MK.Play
                 NamesRu = new string[cards];
                 LeaderIds = new string[cards];
                 LeaderNamesRu = new string[cards];
+                Ally = new bool[cards];
+                Own = new bool[cards];
             }
 
             public string NameRu { get; set; } = string.Empty;
@@ -114,6 +116,12 @@ namespace MK.Play
             public string[] LeaderIds { get; }
 
             public string[] LeaderNamesRu { get; }
+
+            /// <summary>Cards on the player's side that are not of his armies (a running battle of the world).</summary>
+            public bool[] Ally { get; }
+
+            /// <summary>Cards of the player's own armies: «Запомнить строй» writes their places (23 §4.1 п. 11).</summary>
+            public bool[] Own { get; }
 
             /// <summary>The lines of the Дух without the base.</summary>
             public List<LineMoralePart> MoraleParts { get; } = new List<LineMoralePart>();
@@ -192,6 +200,12 @@ namespace MK.Play
 
             /// <summary>The Наказ of the player that waits for the day of the round.</summary>
             public LineOrder? Given { get; set; }
+
+            /// <summary>The Наказ of the commander for the round to be played; null — none is awaited.</summary>
+            public LineOrder? Advice { get; set; }
+
+            /// <summary>By what the player stands, while the battle awaits the line; null for the sandbox: its line is the commander's.</summary>
+            public LineBoardArray? Stand { get; set; }
 
             /// <summary>False for a battle of others looked at in the log: nobody is «we».</summary>
             public bool Mine { get; set; } = true;
@@ -285,6 +299,7 @@ namespace MK.Play
                 Tale = t,
                 ResultRu = b.State.Winner == b.Player ? t.WonRu : t.LostRu,
                 OwnIds = b.Player * UnitsPerSide,
+                Advice = b.Phase == LineSandboxPhase.Order ? b.Advice() : (LineOrder?)null,
                 FoeIds = (1 - b.Player) * UnitsPerSide,
             };
         }
@@ -310,6 +325,15 @@ namespace MK.Play
             b.CommanderLine = ext.CommanderLine(World, id)?.Col[me];
             b.SeesReserve = ext.SeesReserve(row, me);
             b.Given = row.Given && row.Master == me ? row.Order : (LineOrder?)null;
+            b.Advice = ext.Advice(World, id);
+            b.Stand = row.AwaitsDeploy ? ArrayOf(row, me) : null;
+            List<LineUnitRecord> units = (me == LineState.Attacker ? rec.A : rec.D).Units;
+            for (int k = 0; k < units.Count; k++)
+            {
+                b.Sides[me].Own[k] = units[k].Owner == Player;
+                b.Sides[me].Ally[k] = units[k].Owner != Player;
+            }
+
             b.Date = row.Started.ToString();
             b.DateRu = Ru.Date(row.Started);
             b.RoundEnds = row.PhaseEnds.ToString();

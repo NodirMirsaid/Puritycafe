@@ -585,6 +585,16 @@ namespace MK.Sim.State
         /// </summary>
         public GameDate MusteredOn;
 
+        /// <summary>
+        /// The строй of the army outside a battle (23 §4.1, §7.1): 0 — not set, 1… — the Готовый строй number (the index in
+        /// <c>battle.yaml → formations.list</c> + 1), <see cref="ManualFormation"/> — by hand, as <c>ArmyUnitRow.March</c> of its
+        /// cards says. Written by commands 72 and 65 only.
+        /// </summary>
+        public byte Formation;
+
+        /// <summary>The value of <see cref="Formation"/> of a строй laid by hand.</summary>
+        public const byte ManualFormation = 255;
+
         /// <summary>Noble of slot <paramref name="i"/> (0..2).</summary>
         public readonly CharacterId GetNoble(int i)
         {
@@ -711,6 +721,7 @@ namespace MK.Sim.State
             hash.Append(Noble2.Packed);
             hash.Append((byte)Flags);
             hash.Append(MusteredOn);
+            hash.Append(Formation);
         }
     }
 }

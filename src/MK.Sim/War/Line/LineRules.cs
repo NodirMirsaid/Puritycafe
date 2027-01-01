@@ -616,6 +616,32 @@ namespace MK.Sim.War
         /// <summary>Воевода: passes of the improvement of a line.</summary>
         public int CommanderImprovePasses { get; set; }
 
+        /// <summary>«Совет воеводы» (23 §5.2): the line of advice lies open up to this battle step; above it — by a touch.</summary>
+        public int AdviceOpenUntilStep { get; set; }
+
+        /// <summary>Готовые строи (23 §4.2) in the order of <c>formations.list</c>: <see cref="MK.Sim.State.ArmyRow.Formation"/> is the index + 1.</summary>
+        public List<LineFormationDef> Formations { get; } = new List<LineFormationDef>();
+
+        /// <summary>Index in <see cref="Formations"/> of the formation a player's army stands in until he sets his own (<c>formations.default</c>).</summary>
+        public int FormationDefault { get; set; }
+
+        /// <summary>A formation worse than the commander's line by this many points of a hundred gets a warning line (<c>formations.warn_points</c>).</summary>
+        public int FormationWarnPoints { get; set; }
+
+        /// <summary>Index of a Готовый строй by id; −1 when unknown.</summary>
+        public int FormationIndex(string id)
+        {
+            for (int i = 0; i < Formations.Count; i++)
+            {
+                if (string.Equals(Formations[i].Id, id, StringComparison.Ordinal))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
         /// <summary>Walls of the Приступ.</summary>
         public List<LineStormWall> StormWalls { get; } = new List<LineStormWall>();
 
@@ -1428,7 +1454,9 @@ namespace MK.Sim.Balance
             r.CommanderSecondBestPct = cmd.Int("second_best_pct", 0, 100);
             r.CommanderSecondBestBelowMartial = cmd.Int("second_best_below_martial", 0, 100);
             r.CommanderImprovePasses = cmd.Int("improve_passes", 0, 1000);
+            r.AdviceOpenUntilStep = cmd.Int("advice_open_until_step", 0, r.FullStep);
             cmd.Done();
+            ParseFormations(root.Sub("formations"), r);
 
             Map storm = root.Sub("storm");
             foreach (Map w in storm.List("walls"))
@@ -1548,6 +1576,105 @@ namespace MK.Sim.Balance
             root.Done();
             ParseStatuses(statusesYaml, r);
             return r;
+        }
+
+        // Готовые строи (23 §4.2, §6.5): the shares of the columns, the rule of the Запас, the conditions, and — apart — where the
+        // WORDS of the name come from (`words`) and that the layout itself is a convention of the game (`layout: game`).
+        private static void ParseFormations(Map f, LineRules r)
+        {
+            string byDefault = f.Str("default");
+            r.FormationWarnPoints = f.Int("warn_points", 0, 100);
+            foreach (Map m in f.List("list"))
+            {
+                var d = new LineFormationDef { Index = r.Formations.Count, Id = m.Str("id"), NameRu = m.Str("name_ru") };
+                if (r.FormationIndex(d.Id) >= 0)
+                {
+                    throw m.Error("id", "duplicate formation '" + d.Id + "'");
+                }
+
+                if (m.Has("share_by"))
+                {
+                    if (m.Str("share_by") != "place" || m.Has("share"))
+                    {
+                        throw m.Error("share_by", "expected 'place', and no 'share' beside it");
+                    }
+
+                    d.ShareByPlace = true;
+                    d.Strong = m.Int("strong", 34, 98);
+                }
+                else
+                {
+                    int[] share = m.Ints("share", 1, 98);
+                    if (share.Length != LineRules.MaxColumns || share[0] + share[1] + share[2] != 100)
+                    {
+                        throw m.Error("share", "expected three shares of the columns that make a hundred");
+                    }
+
+                    Array.Copy(share, d.Share, share.Length);
+                }
+
+                string reserve = m.Str("reserve");
+                d.ReserveByCommander = reserve == "commander" || (reserve == "none" ? false : throw m.Error("reserve", "expected commander or none"));
+                d.MinCards = m.Has("min_cards") ? m.Int("min_cards", LineRules.MaxColumns, 64) : 0;
+                d.Layout = m.Str("layout");
+                if (d.Layout != "game")
+                {
+                    throw m.Error("layout", "expected 'game': the layout of a formation is a convention of the game (23 §4.2)");
+                }
+
+                if (m.Has("name_ru_by_set"))
+                {
+                    Map names = m.Sub("name_ru_by_set");
+                    foreach (string set in names.Keys())
+                    {
+                        d.NameRuBySet[set] = names.Str(set);
+                    }
+
+                    names.Done();
+                }
+
+                if (m.Has("need"))
+                {
+                    Map need = m.Sub("need");
+                    d.NeedDefender = need.Has("defender") && need.Int("defender", 0, 1) == 1;
+                    d.NeedPlaceTile = need.Has("place_tile") && need.Int("place_tile", 0, 1) == 1;
+                    need.Done();
+                }
+
+                Map words = m.Sub("words");
+                d.WordsSource = words.Str("source");
+                d.WordsRu = words.Str("name_ru");
+                d.WordsLocus = words.Str("locus");
+                d.WordsRel = words.Str("rel");
+                d.WordsVerify = words.Int("verify", 0, 1) == 1;
+                words.Done();
+                if (!d.WordsSource.StartsWith("src.", StringComparison.Ordinal))
+                {
+                    throw m.Error("words", "the words of the name need a source of content/sources.yaml (src.*)");
+                }
+
+                r.Formations.Add(d);
+                m.Done();
+            }
+
+            r.FormationDefault = r.FormationIndex(byDefault);
+            if (r.FormationDefault < 0)
+            {
+                throw f.Error("default", "unknown formation '" + byDefault + "'");
+            }
+
+            LineFormationDef first = r.Formations[r.FormationDefault];
+            if (first.MinCards > 0 || first.NeedDefender || first.NeedPlaceTile || first.ShareByPlace)
+            {
+                throw f.Error("default", "the default formation must have no conditions: it stands in every battle");
+            }
+
+            if (r.Formations.Count > 200)
+            {
+                throw f.Error("list", "at most 200 formations (a byte of the army row names one)");
+            }
+
+            f.Done();
         }
 
         private static LineCardDef ParseLineCard(Map c, LineRules r)

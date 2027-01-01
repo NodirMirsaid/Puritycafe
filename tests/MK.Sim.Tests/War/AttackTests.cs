@@ -449,19 +449,19 @@ public class AttackTests
         Assert.All(x.W.Wars.Units, u => Assert.True(u.Col == ArmyUnitRow.NoPlace));
     }
 
-    // 22 §5.3, §17 «Manual_EqualsAuto»: the battle played by the moves of the commander — his line taken by hand, his advice
-    // given as the Наказ of every round — is the battle of one touch, and the battle nobody touched at all: one hash.
+    // 23 §4.1 п. 8, «Manual_EqualsAuto_NoArray»: no строй is set. The battle played by the moves of the commander — his line
+    // taken by hand, his advice given as the Наказ of every round — is the battle of one touch («Как советует воевода», auto:
+    // true), and the battle fought without the table (one column here; three — LineArrayTests).
     [Theory]
     [InlineData(1200, 400)]
     [InlineData(1500, 1400)]
     [InlineData(700, 900)]
-    public void Manual_EqualsAuto(int men, int raidMen)
+    public void Manual_EqualsAuto_NoArray(int men, int raidMen)
     {
         (WarWorld manual, int id, List<CharacterId> d1) = TableBattle(men, raidMen);
         (WarWorld touch, int id2, List<CharacterId> d2) = TableBattle(men, raidMen);
-        (WarWorld idle, _, List<CharacterId> d3) = TableBattle(men, raidMen);
         Assert.Equal(id, id2);
-        Assert.Equal(manual.W.ComputeHash(), idle.W.ComputeHash());
+        Assert.Equal(manual.W.ComputeHash(), touch.W.ComputeHash());
 
         // By hand: the line of the commander card by card, then his advice as the order of each round.
         LineState byCommander = Logic(manual).CommanderLine(manual.W, id)!;
@@ -524,18 +524,17 @@ public class AttackTests
             given++;
         });
         RunOut(touch, d2);
-        RunOut(idle, d3);
         Assert.True(given >= 1, "no order was given by hand");
         Assert.Equal(touch.W.ComputeHash(), manual.W.ComputeHash());
-        Assert.Equal(idle.W.ComputeHash(), manual.W.ComputeHash());
         Assert.Equal(d2, d1);
 
         // And the code is one (22 §5.3): the same battle played out at once on the same key ends the same way.
         BattleReport rep = Assert.Single(touch.W.Wars.Log.Battles);
         (WarWorld again, _, _) = TableBattle(men, raidMen);
+        new BattleDeployCommand(again.A, id).Apply(again.W, TestPaths.Balance);
         PhasedBattleRow row = Row(again);
         var rounds = new List<LineRoundRecord>();
-        LineState end = LineBattle.PlayOut(R.Line!, LineBattle.DealAt(R.Line!, row.Line.Clone(), DiceKey.Phased(again.W.Seed, row.Id), row.Step), DiceKey.Phased(again.W.Seed, row.Id), row.Master, row.Step, rounds);
+        LineState end = LineBattle.PlayOut(R.Line!, LineBattle.Open(R.Line!, row.Setup.State, DiceKey.Phased(again.W.Seed, row.Id), row.Step), DiceKey.Phased(again.W.Seed, row.Id), row.Master, row.Step, rounds);
         Assert.Equal(rep.AttackerWon, end.Winner == LineState.Attacker);
         Assert.Equal(rep.Line!.Rounds.Count, rounds.Count);
         Assert.Equal(rep.Line.MoraleEnd[0], end.Morale[0]);
@@ -592,18 +591,24 @@ public class AttackTests
         }
     }
 
-    // 22 §8.2: below the step of the line the commander sets it and the battle does not wait; an order the step has not
-    // opened is refused.
+    // 22 §8.2: an order the step has not opened is refused. 23 §4.1 п. 10, «Deploy_OpenAtStepZero»: the line is the player's from
+    // the first battle.
     [Fact]
-    public void BattleStep_ClosesTheLineAndTheOrders()
+    public void Deploy_OpenAtStepZero_TheStepClosesOnlyTheOrders()
     {
         LineRules line = R.Line!;
         Assert.Equal("unknown battle step", new SetBattleStepCommand(WarWorld.Build().A, line.FullStep + 1).Validate(WarWorld.Build().W, TestPaths.Balance));
         (WarWorld x, int id, _) = TableBattle(step: 0);
         PhasedBattleRow row = Row(x);
         Assert.Equal(0, row.Step);
-        Assert.False(row.AwaitsDeploy);
-        Assert.Equal("the battle does not await the line", new BattleDeployCommand(x.A, id).Validate(x.W, TestPaths.Balance));
+        Assert.Equal(0, line.DeployStep);
+        Assert.True(row.AwaitsDeploy);
+        Assert.Equal("no formation in a skirmish", new BattleDeployCommand(x.A, id, "even").Validate(x.W, TestPaths.Balance)); // one column
+        LineCard[] own = row.Line.Sides[row.Master].Cards;
+        var even = new BattleDeployCommand(x.A, id, new IReadOnlyList<int>[] { own.Select(c => c.Id).ToArray() }, Array.Empty<int>());
+        Assert.Null(even.Validate(x.W, TestPaths.Balance));
+        even.Apply(x.W, TestPaths.Balance);
+        Assert.False(Row(x).AwaitsDeploy);
         Assert.Null(new BattleOrderCommand(x.A, id, 0, "none").Validate(x.W, TestPaths.Balance));
         Assert.Null(new BattleOrderCommand(x.A, id, 0, "auto").Validate(x.W, TestPaths.Balance));
         Assert.Equal("the battle step does not open this order", new BattleOrderCommand(x.A, id, 0, "brace", 0).Validate(x.W, TestPaths.Balance));

@@ -519,6 +519,17 @@ namespace MK.Sim.War
             own[0].Grants = all.ToArray();
         }
 
+        /// <summary>
+        /// One army as a side of a battle, outside any battle, with the cards on the road (23 §7.3: the sheet of the строй). The
+        /// world is only read.
+        /// </summary>
+        public static LineSetupSide ArmySide(World world, WarRules rules, ArmyId army)
+        {
+            var src = new BattleSide();
+            Battles.AddArmy(world, src, army);
+            return Side(world, rules, RulesOf(rules), src, int.MaxValue);
+        }
+
         private static LineSetupSide Side(World world, WarRules rules, LineRules line, BattleSide src, int asOfDay)
         {
             var side = new LineSetupSide { Source = src, Men = src.Men };

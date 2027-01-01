@@ -3,7 +3,8 @@
 // Подложка считается сложением всех фонов от корня до надписи (полупрозрачные слои, градиенты — по средней краске остановок),
 // краска текста — с учётом прозрачности. Порог: 4,5 для обычного текста, 3 для крупного (от 24 px или жирный от 18,5 px).
 // Погашенные кнопки мерятся мягче (3): их причина написана рядом.
-// Экраны войны — на настоящей партии с образцом зова (check-muster.js, js/war/muster-sample.json). Стол боя здесь не мерится.
+// Экраны войны — на настоящей партии с образцом зова (check-muster.js, js/war/muster-sample.json). Строй войска в листе «Колода» — там же; стол боя
+// (расстановка, Круг, совет, «О строях», перестановка) — на образце js/war/line/sample-array.json, без живого боя.
 //
 //   node docs/play/check-contrast.js [--shots <папка>] [--report out.json] [--w 390 --h 844]
 //
@@ -224,6 +225,7 @@ function installMeter() {
     const more = () => ev(() => { for (const b of document.querySelectorAll('#window [data-more][aria-expanded=false], .mk-confirm [data-more][aria-expanded=false], #sheet [data-more][aria-expanded=false]')) b.click(); });
     const window1 = async (name, e) => { await ev((x) => { MK.winClosedAt = -1e9; window.__mus.show([x]); }, e); await page.waitForSelector('#window:not([hidden]) .win', { timeout: 8000 }); await page.waitForTimeout(700); await measure(name, '#window .win'); await more(); await page.waitForTimeout(300); await measure(name + ' · раскрыто', '#window .win'); await clear(); };
     await measure('Война · лента', '#warstrip');
+    await ev(async () => { const m = await import('./js/war/onboard.js'); localStorage.removeItem('mk.play.war.hints.v1'); m.hint('select'); }); await page.waitForTimeout(300); await measure('Война · подсказка', '#warhint'); await ev(() => { const h = document.querySelector('#warhint'); if (h) h.hidden = true; });
     await window1('Война · «Война!»', E.war_declared);
     await window1('Война · набег', E.raid);
     await window1('Война · враг у границы', E.enemy_near);
@@ -235,6 +237,19 @@ function installMeter() {
     for (const [name, sheet, id] of [['Война · своё войско', 'army', ids.mine], ['Война · войско врага', 'army', ids.host], ['Война · лист войны', 'war', war.id], ['Война · графство', 'county', 'cty.winchester'], ['Война · графство врага', 'county', 'cty.gwent']]) {
       if (id == null) { R.screens.push({ name, miss: true, bad: 0 }); R.errors.push('нет экрана: ' + name); log('НЕТ ЭКРАНА', name); continue; }
       await ev(([a, b]) => MK.openSheet(a, b), [sheet, id]); await page.waitForTimeout(1000); await more(); await measure(name, '#sheet'); await clear();
+    }
+    // «Строй» в листе войска: карта выбрана (места «сюда»), отказ ведущего, «О строях» (23 §3.1)
+    await ev((i) => MK.openSheet('army', i), ids.mine); await page.waitForSelector('#sheet-body .warr', { timeout: 8000 }); await page.waitForTimeout(600);
+    await click('#sheet-body .warr__about', 300); await click('#sheet-body .warr__card', 300); await measure('Война · строй войска, карта выбрана', '#sheet-body .warr');
+    if (await click('#sheet-body .warr__put', 900)) await measure('Война · строй войска, ответ ведущего', '#sheet-body .warr');
+    await ev(() => { const u = document.querySelector('#sheet-body .warr__undo'); if (u) u.click(); }); await clear();
+    // стол: расстановка строем игрока и Круг (образец ответов ведущего)
+    for (const [i, name] of [[0, 'расстановка'], [3, 'Круг']]) {
+      await ev(async (k) => { const j = await (await fetch('./js/war/line/sample-array.json')).json(), b = j.steps.filter((s) => s.name === 'battles')[k].response[0]; MK.openWindow({ kind: 'line_battle', drv: { battle: b, report: null, live: true, resumed: false, preview: async () => null } }); }, i);
+      await page.waitForSelector('#window .ln', { timeout: 8000 }); await page.waitForTimeout(700); await measure('Стол · ' + name, '#window .ln');
+      if (i) { await click('#window [data-ln=advice]', 400); await measure('Стол · совет воеводы', '#window .ln'); await click('#window [data-ln=menu]', 400); await measure('Стол · меню «⋯»', '#window .ln-sheet'); }
+      else { await click('#window [data-ln=d-keep]', 400); await measure('Стол · расстановка, «Запомнить строй»', '#window .ln'); await click('#window [data-ln=d-about]', 400); await measure('Стол · «О строях»', '#window .ln-sheet'); await click('#window .ln-x', 400); await click('#window [data-ln=d-edit]', 400); await measure('Стол · перестановка', '#window .ln'); }
+      await clear();
     }
     await ev((i) => MK.ACT['war-chip']({ army: i }), ids.mine); await page.waitForTimeout(700); await measure('Война · карточка войска', '#armycard');
 

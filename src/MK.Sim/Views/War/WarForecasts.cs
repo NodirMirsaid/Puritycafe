@@ -73,8 +73,11 @@ namespace MK.Sim.Views.WarViews
         /// <summary>The setup (the attacker is <see cref="LineSetup.A"/>).</summary>
         public LineSetup Setup { get; set; } = new LineSetup();
 
-        /// <summary>The lines of both commanders (what the chance is counted for).</summary>
+        /// <summary>The lines the chance is counted for: of both commanders, or with the строй of the player in force.</summary>
         public LineState Deployed { get; set; } = null!;
+
+        /// <summary>The строй in force behind a forecast for the player; null in a forecast of the computer and for an empty side.</summary>
+        public LineArray? Array { get; set; }
     }
 
     /// <summary>Siege forecast (16 §2.6): days left, stores, breach, and the three ways of the fork.</summary>
@@ -336,7 +339,7 @@ namespace MK.Sim.Views.WarViews
                 return new BattleForecastView(mine.Men > 0 ? Fx.One : Fx.Zero, mine.Men, theirs.Men, 0, 0, raid);
             }
 
-            LineForecast f = Line(world, rules, war, at, mine, theirs, defSide, by.Days);
+            LineForecast f = Line(world, rules, war, at, mine, theirs, defSide, by.Days, true);
             return new BattleForecastView(f, mine.Men, theirs.Men, raid);
         }
 
@@ -355,8 +358,11 @@ namespace MK.Sim.Views.WarViews
         /// as the battle itself would start with, one call of <see cref="LineOdds.Chance(LineRules, LineState)"/>. Used by
         /// the march button, the AI, the army sheet and the head of the table. <paramref name="asOfDay"/> &gt; 0 counts the
         /// cards on the road that come by that day. No dice are spent; the world is only read.
+        /// <para><paramref name="forPlayer"/> (23 §4.1 п. 12) — the forecast shown to the player: his side stands by the строй in
+        /// force (<see cref="LineFormations.Effective"/>). Without it both sides stand as their commanders put them: the computer
+        /// never learns the строй of the player.</para>
         /// </summary>
-        public static LineForecast Line(World world, WarRules rules, WarId war, CountyId at, BattleSide attacker, BattleSide defender, WarSide defenderSide, int asOfDay = 0)
+        public static LineForecast Line(World world, WarRules rules, WarId war, CountyId at, BattleSide attacker, BattleSide defender, WarSide defenderSide, int asOfDay = 0, bool forPlayer = false)
         {
             if (world is null || rules is null || attacker is null || defender is null)
             {
@@ -369,9 +375,10 @@ namespace MK.Sim.Views.WarViews
                 return new LineForecast { Chance = s.A.Side.Cards.Length > 0 ? Fx.One : Fx.Zero, Days = 1, Setup = s, Deployed = s.State };
             }
 
-            LineState deployed = LinePolicy.Deploy(s.Line, s.State);
+            LineArray? array = forPlayer ? LineFormations.Effective(world, s, WarExt.GoesToTable(world, rules, war, at, attacker, defender)) : null;
+            LineState deployed = array?.State ?? LinePolicy.Deploy(s.Line, s.State);
             Fx p = LineOdds.Chance(s.Line, deployed).Value;
-            return new LineForecast { Chance = p, Days = LineAftermath.Days(rules.Attacks, p, s.Skirmish), Setup = s, Deployed = deployed };
+            return new LineForecast { Chance = p, Days = LineAftermath.Days(rules.Attacks, p, s.Skirmish), Setup = s, Deployed = deployed, Array = array };
         }
 
         /// <summary>Forecast of the siege of <paramref name="county"/>; null when nobody besieges it.</summary>

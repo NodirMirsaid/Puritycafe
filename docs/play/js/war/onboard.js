@@ -44,6 +44,7 @@ function show(text) {
   }
   el.innerHTML = `<p>${esc(text)}</p><div class="warhint__acts"><button class="mk-btn mk-btn--secondary" data-wh="ok">Понятно</button><button class="mk-btn mk-btn--tertiary" data-wh="off">Я знаю войну</button></div>`;
   el.hidden = false;
+  document.documentElement.style.setProperty('--warhint-h', el.offsetHeight + 10 + 'px');
   clearTimeout(show.t); show.t = setTimeout(() => { el.hidden = true; }, 14000);
 }
 // Первая подсказка не спорит с прологом и обучением: ждёт, пока экран три секунды подряд свободен — нет пролога, окна

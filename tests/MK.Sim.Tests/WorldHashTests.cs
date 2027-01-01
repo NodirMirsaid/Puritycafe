@@ -109,13 +109,18 @@ public class WorldHashTests
     //   synthetic from 2 September 870 (a repeat call counts whole men by shires and comes as one «Подмога»).
     // Layout v17 (23 «Игрок ведёт войну», пакет И2: одно место сбора и честное войско): the day an army was called
     //   (ArmyRow.MusteredOn, at the end of the row) and three fields of the Great Army at the end of its row
-    //   (HostRow.MarchOn, ReturnsOn, CardStep). Golden change: EmptyWorld 4940503777244917491 -> 3414853093746144370;
-    //   FixtureWorld 13996202129958922681 -> 7726413067384348699. The scenario goldens: every hash by the layout; the
+    //   (HostRow.MarchOn, ReturnsOn, CardStep). Golden change: EmptyWorld 4940503777244917491 -> 16144435918385928863;
+    //   FixtureWorld 13996202129958922681 -> 351615143425632180. The scenario goldens: every hash by the layout; the
     //   years also by the rules (balance/CHANGELOG.md, «Одно место сбора и честное войско»): both from the first year —
     //   the computer calls to one point instead of three, the men-at-arms stand free beside the called levy, the Great
     //   Army waits in its camp before it marches (bi-867 only).
-    private const ulong EmptyGolden = 3414853093746144370UL;
-    private const ulong FixtureGolden = 7726413067384348699UL;
+    // Layout v18 (23, пакет И1б «Строй и Круг»): ArmyRow.Formation and ArmyUnitRow.March at the end of their rows. Only the
+    //   layout: with both fields left out of the hash and the version 17 written, every golden of v17 holds. Empty world
+    //   3414853093746144370 -> 16144435918385928863, fixture 7726413067384348699 -> 351615143425632180. Scenario goldens: synthetic
+    //   final 0xDF9724258E101268 -> 0x235100F4562B72F0; bi-867 seed 42 day 0 0xE1648EF41270AFA2 -> 0x04EE3838F05F81F9, final
+    //   0xAB12D05FBDDC0C4E -> 0x2E61DA0D0D40A7D5.
+    private const ulong EmptyGolden = 16144435918385928863UL;
+    private const ulong FixtureGolden = 351615143425632180UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()
@@ -147,6 +152,7 @@ public class WorldHashTests
             (w, h) => w.Holdings.Get(h.CastleA).Level = 2,
             (w, h) => w.Armies.Get(h.Army).Men = 801,
             (w, h) => w.Armies.Get(h.Army).State = ArmyState.Marching,
+            (w, h) => w.Armies.Get(h.Army).Formation = ArmyRow.ManualFormation,
             (w, h) => w.Counties.Get(h.A).DevelopmentProgress = Fx.FromRatio(1, 3),
             (w, h) => w.Holdings.Get(h.CastleA).Building2 = HoldingRow.PackBuilding(2, 1),
             (w, h) => w.EnsureRuler(h.King),

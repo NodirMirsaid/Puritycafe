@@ -180,6 +180,7 @@ namespace MK.Sim.War
                 Pool = (byte)pool,
                 Col = ArmyUnitRow.NoPlace,
                 EnteredRound = ArmyUnitRow.NoPlace,
+                March = ArmyUnitRow.NoPlace,
             };
             world.Wars.Units.Add(row);
             if (arrived)
@@ -464,6 +465,7 @@ namespace MK.Sim.War
                                 Pool = (byte)p,
                                 Col = ArmyUnitRow.NoPlace,
                                 EnteredRound = ArmyUnitRow.NoPlace,
+                                March = ArmyUnitRow.NoPlace,
                             });
                         }
                     }
@@ -693,12 +695,23 @@ namespace MK.Sim.War
             Reconcile(world, rules, into);
             Reconcile(world, rules, from);
             List<ArmyUnitRow> u = world.Wars.Units;
+
+            // 23 §4.1: the joined army keeps its строй, the cards that come have no place in it yet; an army without a строй takes
+            // the one of those who join it.
+            bool takes = false;
+            if (world.Armies.Contains(into) && world.Armies.Contains(from) && world.Armies.Get(into).Formation == 0)
+            {
+                takes = true;
+                world.Armies.Get(into).Formation = world.Armies.Get(from).Formation;
+            }
+
             for (int i = 0; i < u.Count; i++)
             {
                 if (u[i].Army == from)
                 {
                     ArmyUnitRow r = u[i];
                     r.Army = into;
+                    r.March = takes ? r.March : ArmyUnitRow.NoPlace;
                     u[i] = r;
                 }
             }
@@ -749,6 +762,7 @@ namespace MK.Sim.War
                 WaypointIndex = 4,
                 Flags = flags,
                 MusteredOn = a.MusteredOn, // 23 §2.5: the part split off at the muster point eats the same own food
+                Formation = a.Formation, // 23 §4.1: both parts stand as the army stood
             };
             ArmyId id = world.Armies.Create(row);
             List<ArmyUnitRow> u = world.Wars.Units;

@@ -76,6 +76,30 @@ body.has-overlay.is-strip #toasts { top: auto; bottom: calc(88px + env(safe-area
 .mcard.is-back { background: repeating-linear-gradient(45deg, #E2D2AE 0 4px, #D8C69E 4px 8px); }
 .mcard--more { border-top-color: #8E8A82; font: 700 13px/38px var(--font-ui); }
 
+/* ── Строй войска (23 §3.2): имена строёв, три Колонны, Запас ─────────────── */
+.armycard__acts .mk-btn { min-width: 0; }
+.warr { margin: 0 0 10px; scroll-margin-top: 4px; }
+.warr__forms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.warr button { font-family: var(--font-ui); cursor: pointer; }
+.warr__form { min-height: 44px; padding: 4px 8px; border: 1px solid var(--sk-gold-lo); border-radius: 8px; color: var(--sk-gold-hi); background: linear-gradient(180deg, var(--sk-ink-3), var(--sk-ink-2)); font-size: 14px; font-weight: 700; line-height: 17px; }
+.warr__form i { font-style: normal; margin-right: 5px; }
+.warr__form.is-on { color: var(--sk-page-ink); background: var(--sk-gold-grad); border-color: #FFF6D2; }
+.warr__form.is-off { color: var(--sk-muted); border: 1px dashed rgba(170, 184, 188, .7); background: rgba(6, 17, 26, .6); }
+.warr__say { margin: 6px 2px; min-height: 18px; font: 500 14px/18px var(--font-ui); color: var(--sk-text); }
+.warr__say.is-bad { color: #FFD3C9; font-weight: 700; } .warr__say i { font-style: normal; }
+.warr__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.warr__col { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(201, 154, 59, .55); background: rgba(6, 17, 26, .45); }
+.warr__name { font: 700 13px/16px var(--font-display); color: var(--sk-gold-hi); text-align: center; }
+.warr__pw { font: 500 12px/18px var(--font-ui); color: var(--sk-text); text-align: center; } .warr__pw b { font: 800 17px/18px var(--font-ui); }
+.warr__card { min-height: 44px; padding: 4px 3px 4px 7px; border: 1px solid rgba(30, 26, 22, .35); border-left: 5px solid var(--band); border-radius: 6px; color: var(--sk-page-ink); background: var(--sk-page, #FBF5E6); font-size: 13px; font-weight: 600; line-height: 15px; text-align: left; overflow-wrap: break-word; hyphens: auto; }
+.warr__card.is-sel { outline: 3px solid #FFF6D2; outline-offset: -1px; background: var(--sk-gold-grad); text-decoration: underline; }
+.warr__put { min-height: 44px; border: 2px dashed var(--sk-gold-hi); border-radius: 6px; color: var(--sk-gold-hi); background: rgba(6, 17, 26, .6); font-size: 14px; font-weight: 700; }
+.warr__res { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding: 5px 8px; min-height: 56px; border-radius: 8px; border: 1px dashed rgba(201, 154, 59, .7); }
+.warr__res .warr__card { max-width: 46%; } .warr__res .warr__put { flex: 1 1 80px; } .warr__res .note { margin: 0; }
+.warr__undo { min-height: 44px; margin: 0 0 6px; padding: 4px 12px; border: 1px solid var(--sk-gold-lo); border-radius: 8px; color: var(--sk-gold-hi); background: var(--sk-ink-2); font-size: 14px; font-weight: 700; }
+.warr__about { min-height: 44px; padding: 4px 2px; border: 0; color: var(--sk-gold-hi); background: none; font-size: 14px; font-weight: 700; text-decoration: underline; }
+.warr__src { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; color: var(--sk-text); font: 500 14px/19px var(--font-ui); }
+
 /* ── Э3. Состав ─────────────────────────────────────────────────────────── */
 .sheet[data-kind=army] { max-height: calc(100% - 8px); }
 .sheet__ban { display: inline-flex; align-items: flex-end; }
@@ -153,6 +177,11 @@ body.has-overlay.is-strip #toasts { top: auto; bottom: calc(88px + env(safe-area
 .warhint p { margin: 0 0 6px; font: 500 14px/1.35 var(--font-narrative); color: var(--ink); }
 .warhint__acts { display: flex; gap: 8px; }
 .warhint__acts .mk-btn { min-height: 44px; height: auto; padding: 4px 12px; font-size: 13px; }
+/* подсказка — на светлом пергаменте: кнопкам нужна тёмная краска (общие кнопки #game светлые — для тёмных листов) */
+#game .warhint .mk-btn--secondary { color: var(--sk-page-ink); background: linear-gradient(180deg, #FFFBEC, #EFE0B8); border: 1px solid #8A6220; box-shadow: 0 2px 0 rgba(138, 98, 32, .4); text-shadow: none; }
+#game .warhint .mk-btn--tertiary { color: var(--sk-page-ink); text-shadow: none; }
+/* весть не ложится на подсказку: встаёт под ней (высоту подсказки ставит war/onboard.js) */
+body:has(.warhint:not([hidden])) #toasts { margin-top: var(--warhint-h, 0px); }
 
 /* ── Э5. Ратный стол ────────────────────────────────────────────────────────
    Дубовый стол при свече, гранатовое сукно в кожаной раме (картина tx-table; нет её — сукно и золотая кайма из dice.css),

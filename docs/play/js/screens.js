@@ -3,7 +3,7 @@ import { S, toast, esc, num, dec, signed, countyName, countyKey, submit, closeWi
 import { reportNode, taleWindow } from './war/table.js'; // прежний стол: только сказание «Эшдаун» и записи старых боёв без Кругов
 import { lineWindow } from './war/line/table.js';
 import { openLive, openPast } from './war/line/live.js';
-import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
+import { rosterBody, raisePreview, musterDaysRu, gathered, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
 import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, kindOnce, incomeRow, incomeWarn, incomeAdvice, REALM_WINDOWS } from './menus/realm.js';
 import { courtSheet, COURT_WINDOWS } from './menus/court.js';
@@ -294,7 +294,9 @@ export const SHEETS = {
     }
     const body = info + rosterBody(qn, wa, orders, S.st.war ? S.st.war.armies : []);
     const label = qn.label || (wa && wa.label) || (q.ownerName + ' · ' + num(q.men));
-    return { title: mine ? 'Состав: ' + label : label, sub: mine ? 'наше войско' : { rumor: 'по вестям', seen: 'по донесениям дозорных', exact: 'видно' }[qn.vis] || '', face: wa && wa.vis !== 'rumor' ? warFace(wa.lead, 52) : '', body };
+    // своё войско: имя вождя — строкой заголовка, число — под ним; вместе они занимали три строки на телефоне
+    const men = (wa && wa.menText) || num(q.men), own = label.endsWith(' · ' + men) ? label.slice(0, -(' · ' + men).length) : label;
+    return { title: mine ? own : label, sub: mine ? 'наше войско · ' + gathered(men) : { rumor: 'по вестям', seen: 'по донесениям дозорных', exact: 'видно' }[qn.vis] || '', face: wa && wa.vis !== 'rumor' ? warFace(wa.lead, 52) : '', body };
   },
 
   // ── S8 Война и Мир ──

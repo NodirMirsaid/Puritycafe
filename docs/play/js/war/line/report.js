@@ -54,6 +54,9 @@ function fatesLine(b, r, own) {
   return `<p class="ln-report__fates">${shown.map(one).join(' ')}${hit.length > shown.length ? ` <span class="ln-report__fate">ещё ${hit.length - shown.length}</span>` : ''}</p>`;
 }
 
+/** Причина целиком; её пояснение после двоеточия уходит под «Подробнее», когда над кнопками встаёт «Созвать подмогу» (css/line.css). */
+const causeText = (t) => { const s = String(t || ''), i = s.indexOf(': '); return i < 0 ? esc(s) : `${esc(s.slice(0, i))}<span class="ln-cause__why">${esc(s.slice(i))}</span>`; };
+
 export function reportView(b, r, { again = true } = {}) {
   const won = r ? !!r.won : b.winner === b.me;
   const own = !b.world || b.world.mine !== false; // чужой бой из журнала: без «нас» и без «Победа / Поражение»
@@ -78,7 +81,7 @@ export function reportView(b, r, { again = true } = {}) {
   // «Подробнее». Причин нет — нет и строки.
   const lead = (won ? helped : hurt).length ? won : !won; // какой список объясняет исход: true — «Помогло»
   const top = (lead ? helped : hurt)[0];
-  const causes = top ? `<li class="ln-cause ln-cause--${lead ? 'ok' : 'bad'} ln-cause--lead">${icon(lead ? 'ok' : 'bad', { size: 14 })}<b>${lead ? 'Помогло' : 'Помешало'}</b><span>${esc(top.ru)}</span></li>` : '';
+  const causes = top ? `<li class="ln-cause ln-cause--${lead ? 'ok' : 'bad'} ln-cause--lead">${icon(lead ? 'ok' : 'bad', { size: 14 })}<b>${lead ? 'Помогло' : 'Помешало'}</b><span>${causeText(top.ru)}</span></li>` : '';
   const list = (head, rows, ok) => (rows.length ? `<div><h3>${head}</h3><ul>${rows.map((x) => li(x, ok)).join('')}</ul></div>` : '');
   const when = [b.placeRu, r && r.from && r.to && r.from !== r.to ? r.from + ' — ' + r.to : b.dateRu].filter(Boolean).join(' · ');
   const text = [r && r.textRu, r && r.endRu].filter(Boolean).join(' ');

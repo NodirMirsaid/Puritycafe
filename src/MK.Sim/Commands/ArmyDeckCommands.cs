@@ -620,4 +620,112 @@ namespace MK.Sim.Commands
         {
         }
     }
+
+    /// <summary>
+    /// «Строй войска» (23 §4.1, §7.2, command 72): the places of the cards by hand, or a Готовый строй that lays them anew before
+    /// every battle. Open from the first war: the battle step is not asked. A battle does not change it.
+    /// </summary>
+    public sealed class SetArrayCommand : Command
+    {
+        /// <summary>The refusal while the army fights at the table: there the line is given by command 65.</summary>
+        public const string InBattle = "the line is changed at the table";
+
+        /// <summary>Creates a строй by hand: <paramref name="cols"/> are the ids of the cards of each column, left to right.</summary>
+        public SetArrayCommand(CharacterId author, ArmyId army, IReadOnlyList<IReadOnlyList<int>> cols, IReadOnlyList<int> reserve)
+            : base(author)
+        {
+            Army = army;
+            Cols = cols ?? throw new ArgumentNullException(nameof(cols));
+            Reserve = reserve ?? throw new ArgumentNullException(nameof(reserve));
+        }
+
+        /// <summary>Creates a Готовый строй by its id.</summary>
+        public SetArrayCommand(CharacterId author, ArmyId army, string formation)
+            : base(author)
+        {
+            Army = army;
+            Formation = formation ?? throw new ArgumentNullException(nameof(formation));
+            Cols = Array.Empty<IReadOnlyList<int>>();
+            Reserve = Array.Empty<int>();
+        }
+
+        /// <summary>The army.</summary>
+        public ArmyId Army { get; }
+
+        /// <summary>Id of the Готовый строй; empty — by hand.</summary>
+        public string Formation { get; } = string.Empty;
+
+        /// <summary>Ids of the cards of the columns.</summary>
+        public IReadOnlyList<IReadOnlyList<int>> Cols { get; }
+
+        /// <summary>Ids of the cards of the Запас.</summary>
+        public IReadOnlyList<int> Reserve { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.SetArray;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules) ?? WarCommandChecks.OwnArmy(world, Author, Army);
+            if (r != null)
+            {
+                return r;
+            }
+
+            if (!rules.Catalog.Enabled)
+            {
+                return "army cards are not loaded";
+            }
+
+            return world.Wars.Ext.Attack.BattleOf(Army) != 0 ? InBattle : Plan(world, rules).Refusal;
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            LineArrayPlan plan = Plan(world, balance.War!);
+            Dictionary<int, byte>? places = null;
+            if (Formation.Length == 0)
+            {
+                // Only what the player named: a card that came meanwhile has no place and is laid anew before the battle.
+                places = new Dictionary<int, byte>();
+                for (int c = 0; c <= Cols.Count; c++)
+                {
+                    foreach (int id in c < Cols.Count ? Cols[c] : Reserve)
+                    {
+                        places[id] = c < Cols.Count ? (byte)c : LineState.ReserveCol;
+                    }
+                }
+            }
+
+            LineFormations.Write(world, Army, plan.Formation, places);
+        }
+
+        private LineArrayPlan Plan(World world, WarRules rules)
+            => Formation.Length > 0 ? LineFormations.Plan(world, rules, Army, Formation) : LineFormations.Plan(world, rules, Army, Cols, Reserve);
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("army", WarCommandChecks.H(Army.Packed)));
+            if (Formation.Length > 0)
+            {
+                args.Add(new KeyValuePair<string, string>("formation", Formation));
+                return;
+            }
+
+            BattleDeployCommand.WriteLine(args, Cols, Reserve);
+        }
+    }
 }

@@ -38,9 +38,10 @@ namespace MK.Sim
         /// v16 (23 «Игрок ведёт войну», пакет И1а) adds the account of men in the field by shires (<c>WarState.ShireOut</c>,
         /// a block of its own at the end of the war state). v17 (23, пакет И2 «Одно место сбора и честное войско») adds the
         /// day of the call to every army (<c>ArmyRow.MusteredOn</c>, at the end of its row) and the days of the Great Army
-        /// (<c>HostRow.MarchOn</c>, <c>ReturnsOn</c>, <c>CardStep</c>, at the end of its row).
+        /// (<c>HostRow.MarchOn</c>, <c>ReturnsOn</c>, <c>CardStep</c>, at the end of its row). v18 (23, пакет И1б «Строй и Круг») adds
+        /// the строй of the army outside a battle: <c>ArmyRow.Formation</c> and <c>ArmyUnitRow.March</c>, each at the end of its row.
         /// </summary>
-        public const int HashLayoutVersion = 17;
+        public const int HashLayoutVersion = 18;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;

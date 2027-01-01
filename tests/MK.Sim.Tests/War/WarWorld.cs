@@ -151,6 +151,30 @@ internal sealed class WarWorld
         return id;
     }
 
+    /// <summary>Lays the men of a hand-made army onto unit cards; the levy comes as five cards of different men and shires (test data).</summary>
+    internal void Cards(ArmyId army)
+    {
+        ArmyUnits.Reconcile(W, Rules, army);
+        List<ArmyUnitRow> units = W.Wars.Units;
+        int at = units.FindIndex(u => u.Army == army && u.Pool == UnitClass.Levy);
+        ArmyUnitRow all = units[at];
+        int[] share = { 9, 14, 19, 25 };
+        CountyId[] from = { A1, A2, B1, B2 };
+        int left = all.Men;
+        for (int i = 0; i < share.Length; i++)
+        {
+            ArmyUnitRow part = all;
+            part.Id = W.Wars.NextUnitId++;
+            part.Men = part.MenMax = all.Men * share[i] / 100;
+            part.Origin = from[i];
+            left -= part.Men;
+            units.Add(part);
+        }
+
+        all.Men = all.MenMax = left;
+        units[at] = all;
+    }
+
     internal WarId DeclareDeJure()
     {
         Assert.Null(WarDiplomacy.CheckDeclare(W, Rules, A, CasusBelli.DeJure, TB1, out CharacterId defender));

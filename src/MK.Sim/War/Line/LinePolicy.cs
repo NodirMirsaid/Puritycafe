@@ -117,6 +117,27 @@ namespace MK.Sim.War
         }
 
         /// <summary>
+        /// «Совет воеводы» on the line (23 §4.1 п. 4): the player looks last, so his commander does too — he places the cards of
+        /// <paramref name="side"/> against the enemy columns as they stand now, and leaves what stands when the one forecast
+        /// (<see cref="LineOdds"/>) gives it no less. The advice is therefore never below the line on the table. Returns a new state;
+        /// only the line of <paramref name="side"/> may differ. The commanders of a battle without the table do not look twice
+        /// (<see cref="Deploy"/>).
+        /// </summary>
+        public static LineState Advise(LineRules rules, LineState standing, int side)
+        {
+            LineState s = (standing ?? throw new ArgumentNullException(nameof(standing))).Clone();
+            Arrange(rules, s, side);
+            if (LineRound.CheckDeploy(rules, standing, side) != LineDeployRefusal.None)
+            {
+                return s;
+            }
+
+            Fx own = LineOdds.Chance(rules, s).Value;
+            Fx stands = LineOdds.Chance(rules, standing).Value;
+            return (side == LineState.Attacker ? stands >= own : stands <= own) ? standing.Clone() : s;
+        }
+
+        /// <summary>
         /// The price of the line of <paramref name="side"/> (22 §5.1): Σ of <see cref="ColumnWorth"/>, in units of
         /// <see cref="LineBuild.Worth"/>.
         /// </summary>
@@ -157,6 +178,25 @@ namespace MK.Sim.War
             {
                 state.Col[side][order[i]] = (byte)(i % state.Columns);
             }
+        }
+
+        /// <summary>
+        /// The card the commander would keep in the Запас of these cards (22 §5.1 step 1): its index, or −1 — nobody waits.
+        /// The Готовые строи with <c>reserve: commander</c> take the same card (23 §4.2).
+        /// </summary>
+        public static int ReserveOf(LineRules rules, LineCard[] cards)
+        {
+            if (rules is null)
+            {
+                throw new ArgumentNullException(nameof(rules));
+            }
+
+            if (cards is null)
+            {
+                throw new ArgumentNullException(nameof(cards));
+            }
+
+            return ReserveCard(rules, cards, ByPower(cards));
         }
 
         // ------------------------------------------------------------------ Наказ (22 §5.2)
@@ -529,7 +569,7 @@ namespace MK.Sim.War
         }
 
         // Indexes of the cards by falling Мощь; of equal cards the earlier first.
-        private static int[] ByPower(LineCard[] cards)
+        internal static int[] ByPower(LineCard[] cards)
         {
             var order = new int[cards.Length];
             for (int i = 0; i < order.Length; i++)

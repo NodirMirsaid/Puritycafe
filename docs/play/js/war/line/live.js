@@ -81,7 +81,7 @@ class Live {
   }
 
   async deploy(body) {
-    const r = await this.send(body.auto ? { kind: 'battle_deploy', battle: this.id, auto: true } : { kind: 'battle_deploy', battle: this.id, cols: body.cols, reserve: body.reserve });
+    const r = await this.send(body.auto ? { kind: 'battle_deploy', battle: this.id, auto: true } : { kind: 'battle_deploy', battle: this.id, ...(body.formation ? { formation: body.formation } : { cols: body.cols, reserve: body.reserve }), ...(body.remember ? { remember: true } : {}) });
     if (!r.ok) return r;
     try {
       const d = await this.day((this.battle.rounds || []).length, true);

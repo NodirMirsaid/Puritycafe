@@ -287,16 +287,16 @@ function activeInstall() {
           else if (e.kind === 'war_declared') pick = vis('[data-act=raise-close]');
           else if (e.kind === 'chapter_turn') pick = vis('[data-chp=next]') || vis('[data-act=win-close]');
           else if (e.kind === 'built' || e.kind === 'mustered' || e.kind === 'enemy_near') pick = vis('[data-act=win-close]');
-          // «Проба боя» (24 §5.2): строй воеводы, «пусть решает воевода» каждый Круг, с итога — на карту
+          // Стол боя: строй воеводы; остаток боя отдан воеводе из меню «⋯» («Доиграть воеводой»), с итога — на карту
           else if (e.kind === 'line_battle') {
-            pick = vis('[data-ln=intro-next]') || vis('[data-ln=d-go]:not([aria-disabled=true])') || vis('[data-ln=auto]') || vis('[data-ln=next]') || vis('[data-ln=leave][data-auto]');
+            pick = vis('[data-ln=intro-next]') || vis('[data-ln=d-go]:not([aria-disabled=true])') || vis('[data-ln=next]') || vis('[data-ln=rest-yes]') || vis('.ln-sheet [data-ln=rest]') || vis('[data-ln=menu]') || vis('[data-ln=leave][data-auto]');
             read(); f.n++;
             if (pick) pick.click();
             await new Promise((r) => setTimeout(r, 200));
             if (!S.winOpen || S.winCur !== e) { finish(f); fresh = null; } else if (f.n > 400) { finish(f); B.errors.push('проба боя не кончилась'); S.ACT['win-close'](); fresh = null; }
             continue;
           }
-          pick = pick || vis('[data-auto]') || vis('.mk-option') || vis('.mk-btn--primary') || vis('[data-act=win-close]');
+          pick = pick || vis('[data-auto]') || (e.kind === 'battle_start' && (vis('[data-ln=rest-yes]') || vis('.ln-sheet [data-ln=rest]') || vis('[data-ln=menu]'))) || vis('.mk-option') || vis('.mk-btn--primary') || vis('[data-act=win-close]');
           finish(f);
           if (pick) pick.click(); else S.ACT['win-close']();
           await new Promise((r) => setTimeout(r, e.kind === 'battle_start' ? 250 : 60));

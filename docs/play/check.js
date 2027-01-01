@@ -286,7 +286,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
         await tbWait(() => { const r = document.querySelector('#window .ln'); return !!r && ['order', 'done'].includes(r._ln.stage); }); await p.waitForTimeout(400);
         const s = await tb(); if (!s || s.stage !== 'order') break;
         if (i === 0) { live.need = await e2(() => { const r = document.querySelector('#window .ln'), b = r._ln.drv.battle; return [...r.querySelectorAll('.ln-need__num b')].map((x) => x.textContent).join() === b.cols.map((c) => c.need + '+').join() && r.querySelector('.ln-chance').getAttribute('aria-label') === b.chanceTextRu; }); await wshot('battle-order'); }
-        await p.click('#window .ln-foot [data-ln=' + (i ? 'auto' : 'roll') + ']');
+        await p.click('#window .ln-foot [data-ln=roll], #window .ln-foot [data-ln=wait]');
         await tbWait(() => { const r = document.querySelector('#window .ln'); return !!r && r._ln.stage === 'reveal' && !!r._ln.rev && r._ln.rev.done; }); await p.waitForTimeout(350);
         live.rounds++;
         if (i === 0) await wshot('battle-round');

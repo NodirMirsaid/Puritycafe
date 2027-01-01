@@ -212,20 +212,33 @@ namespace MK.Sim.Commands
         private static readonly int[] NoIds = Array.Empty<int>();
 
         /// <summary>Creates the command: <paramref name="cols"/> are the unit ids of each column, left to right.</summary>
-        public BattleDeployCommand(CharacterId author, int battle, IReadOnlyList<IReadOnlyList<int>> cols, IReadOnlyList<int> reserve)
+        public BattleDeployCommand(CharacterId author, int battle, IReadOnlyList<IReadOnlyList<int>> cols, IReadOnlyList<int> reserve, bool remember = false)
             : base(author)
         {
+            Remember = remember;
             Battle = battle;
             Cols = cols ?? throw new ArgumentNullException(nameof(cols));
             Reserve = reserve ?? throw new ArgumentNullException(nameof(reserve));
         }
 
         /// <summary>Creates «Как поставил воевода».</summary>
-        public BattleDeployCommand(CharacterId author, int battle)
+        public BattleDeployCommand(CharacterId author, int battle, bool remember = false)
             : base(author)
         {
+            Remember = remember;
             Battle = battle;
             Auto = true;
+            Cols = Array.Empty<IReadOnlyList<int>>();
+            Reserve = NoIds;
+        }
+
+        /// <summary>Creates the line of a Готовый строй (23 §7.2): <paramref name="formation"/> is its id.</summary>
+        public BattleDeployCommand(CharacterId author, int battle, string formation, bool remember = false)
+            : base(author)
+        {
+            Remember = remember;
+            Battle = battle;
+            Formation = formation ?? throw new ArgumentNullException(nameof(formation));
             Cols = Array.Empty<IReadOnlyList<int>>();
             Reserve = NoIds;
         }
@@ -233,7 +246,13 @@ namespace MK.Sim.Commands
         /// <summary>The battle id.</summary>
         public int Battle { get; }
 
-        /// <summary>The line of the commander is taken as it stands.</summary>
+        /// <summary>Id of a Готовый строй; empty — the line is given by the cards (or by the commander).</summary>
+        public string Formation { get; } = string.Empty;
+
+        /// <summary>«Запомнить строй»: the line taken becomes the строй of the author's armies on this side (23 §4.1 п. 5).</summary>
+        public bool Remember { get; }
+
+        /// <summary>The line of the commander is taken: «Поставить так» of his advice.</summary>
         public bool Auto { get; }
 
         /// <summary>Unit ids of the columns.</summary>
@@ -249,11 +268,11 @@ namespace MK.Sim.Commands
         public override string? Validate(World world, BalanceTables balance)
         {
             string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
-            return r ?? WarExt.Of(world, balance, rules).CheckDeploy(world, Author, Battle, Auto, Cols, Reserve);
+            return r ?? WarExt.Of(world, balance, rules).CheckDeploy(world, this);
         }
 
         /// <inheritdoc/>
-        public override void Apply(World world, BalanceTables balance) => WarExt.Of(world, balance, balance.War!).ApplyDeploy(world, Author, Battle, Auto, Cols, Reserve);
+        public override void Apply(World world, BalanceTables balance) => WarExt.Of(world, balance, balance.War!).ApplyDeploy(world, this);
 
         /// <inheritdoc/>
         protected override void WriteArgs(List<KeyValuePair<string, string>> args)
@@ -265,19 +284,45 @@ namespace MK.Sim.Commands
 
             args.Add(new KeyValuePair<string, string>("battle", Battle.ToString(CultureInfo.InvariantCulture)));
             args.Add(new KeyValuePair<string, string>("auto", Auto ? "1" : "0"));
-            if (Auto)
+            if (Formation.Length > 0)
             {
-                return;
+                args.Add(new KeyValuePair<string, string>("formation", Formation));
+            }
+            else if (!Auto)
+            {
+                WriteLine(args, Cols, Reserve);
             }
 
-            var sb = new System.Text.StringBuilder();
-            for (int c = 0; c < Cols.Count; c++)
+            // An old journal has no such argument: a line that is not remembered is written as before.
+            if (Remember)
             {
-                sb.Append(c > 0 ? "|" : string.Empty).Append(Ids(Cols[c]));
+                args.Add(new KeyValuePair<string, string>("remember", "1"));
+            }
+        }
+
+        /// <summary>A line of cards in the journal: <c>cols=7003,7004|7001|7000 reserve=7005</c>.</summary>
+        internal static void WriteLine(List<KeyValuePair<string, string>> args, IReadOnlyList<IReadOnlyList<int>> cols, IReadOnlyList<int> reserve)
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int c = 0; c < cols.Count; c++)
+            {
+                sb.Append(c > 0 ? "|" : string.Empty).Append(Ids(cols[c]));
             }
 
             args.Add(new KeyValuePair<string, string>("cols", sb.Length == 0 ? "-" : sb.ToString()));
-            args.Add(new KeyValuePair<string, string>("reserve", Ids(Reserve)));
+            args.Add(new KeyValuePair<string, string>("reserve", Ids(reserve)));
+        }
+
+        /// <summary>Parses the columns written by <see cref="WriteLine"/>.</summary>
+        internal static List<IReadOnlyList<int>> ParseCols(string text, string line)
+        {
+            var cols = new List<IReadOnlyList<int>>();
+            foreach (string part in text.Split('|'))
+            {
+                cols.Add(ParseIds(part, line));
+            }
+
+            return cols;
         }
 
         private static string Ids(IReadOnlyList<int> ids)
@@ -669,19 +714,17 @@ namespace MK.Sim.Commands
                 case nameof(CommandType.BattleDeploy):
                 {
                     int battle = (int)WarCommandChecks.U(args, "battle", line);
-                    if (B(args, "auto", line))
-                    {
-                        return new BattleDeployCommand(author, battle);
-                    }
+                    bool remember = args.ContainsKey("remember") && B(args, "remember", line);
+                    return B(args, "auto", line) ? new BattleDeployCommand(author, battle, remember)
+                        : args.TryGetValue("formation", out string? formation) ? new BattleDeployCommand(author, battle, formation, remember)
+                        : new BattleDeployCommand(author, battle, BattleDeployCommand.ParseCols(S(args, "cols", line), line), BattleDeployCommand.ParseIds(S(args, "reserve", line), line), remember);
+                }
 
-                    string[] parts = S(args, "cols", line).Split('|');
-                    var cols = new List<IReadOnlyList<int>>();
-                    for (int i = 0; i < parts.Length; i++)
-                    {
-                        cols.Add(BattleDeployCommand.ParseIds(parts[i], line));
-                    }
-
-                    return new BattleDeployCommand(author, battle, cols, BattleDeployCommand.ParseIds(S(args, "reserve", line), line));
+                case nameof(CommandType.SetArray):
+                {
+                    ArmyId army = ArmyId.FromPacked(WarCommandChecks.U(args, "army", line));
+                    return args.TryGetValue("formation", out string? formation) ? new SetArrayCommand(author, army, formation)
+                        : new SetArrayCommand(author, army, BattleDeployCommand.ParseCols(S(args, "cols", line), line), BattleDeployCommand.ParseIds(S(args, "reserve", line), line));
                 }
 
                 case nameof(CommandType.BattleOrder):

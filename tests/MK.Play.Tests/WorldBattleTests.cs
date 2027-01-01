@@ -620,9 +620,12 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
         Assert.Equal("queued", Text(Submit(s, new JsonObject { ["kind"] = "battle_card", ["battle"] = id, ["phase"] = 1, ["card"] = "shield_wall" })["status"]));
     }
 
-    /// <summary>A battle step below the full one: the line is the commander's, the closed Наказы are neither offered nor taken.</summary>
+    /// <summary>
+    /// A battle step below the full one (23 §4.1 п. 10): the line is the player's from the first battle, the closed Наказы are neither
+    /// offered nor taken.
+    /// </summary>
     [Fact]
-    public void LowStep_LeavesTheLineToTheCommander()
+    public void LowStep_OpensTheLine_AndClosesTheOrders()
     {
         Session s = SessionTests.NewGame(Seed);
         Assert.Equal("queued", Text(Submit(s, new JsonObject { ["kind"] = "set_battle_step", ["step"] = 1 })["status"]));
@@ -638,11 +641,18 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
         }
 
         JsonNode t = list[0]!;
+        int id = Int(t["id"]);
         Assert.Equal(1, Int(t["step"]));
+        Assert.Equal("deploy", Text(t["phase"]));
+        Assert.True(t["deploy"]!["canEdit"]!.GetValue<bool>());
+        JsonNode mine = t["deploy"]!["mine"]!;
+        Assert.Equal("queued", Text(Submit(s, new JsonObject { ["kind"] = "battle_deploy", ["battle"] = id, ["cols"] = mine["cols"]!.DeepClone(), ["reserve"] = mine["reserve"]!.DeepClone() })["status"]));
+        s.Advance(1);
+        t = Q(s, "battles").AsArray().Single(b => Int(b!["id"]) == id)!;
         Assert.Equal("order", Text(t["phase"]));
         Assert.Empty(t["hand"]!.AsArray());
         Assert.DoesNotContain(t["orders"]!.AsArray(), x => Text(x!["kind"]) is "press" or "brace");
-        Assert.Equal("Этот Наказ ещё не открыт на вашей ступени боя", Text(Submit(s, new JsonObject { ["kind"] = "battle_order", ["battle"] = Int(t["id"]), ["round"] = 0, ["order"] = "brace", ["col"] = 0 })["reason"]));
+        Assert.Equal("Этот Наказ ещё не открыт на вашей ступени боя", Text(Submit(s, new JsonObject { ["kind"] = "battle_order", ["battle"] = id, ["round"] = 0, ["order"] = "brace", ["col"] = 0 })["reason"]));
     }
 
     /// <summary>22 §9.1, §12.3: the button of the march shows the number of the battle sheet, for an army and for its county.</summary>

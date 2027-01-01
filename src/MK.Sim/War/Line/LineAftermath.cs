@@ -322,7 +322,8 @@ namespace MK.Sim.War
             }
 
             Header(world, s, record, world.Date);
-            LineState opened = LineBattle.Open(s.Line, s.State, s.Key);
+            // 23 §4.1 п. 8: without the table the commander leads, but the army of the player stands as he told it.
+            LineState opened = LineBattle.DealAt(s.Line, LineFormations.Effective(world, s, false).State, s.Key, -1);
             record.Chance = LineOdds.Chance(s.Line, opened).Value;
             LineState final = LineBattle.PlayOut(s.Line, opened, s.Key, s.Master, -1, record.Rounds);
             for (int i = 0; i < record.Rounds.Count; i++)

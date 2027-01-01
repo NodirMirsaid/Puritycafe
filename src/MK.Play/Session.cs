@@ -49,9 +49,10 @@ namespace MK.Play
         /// команда «Забрать награду»; ход мира без этой команды прежний), 6 — бой трёх Колонн в мире
         /// (22 §4: battle_deploy, battle_order, set_battle_step; прежний battle_card читается как «доверить воеводе»), 7 — зов по ширам
         /// (23 §2.4, §7.5: остаток широв, повторный зов и Подмога, raise_army {who}, declare_war {muster}; raise_army без слова — «все»), 8 — одно место сбора, Повод,
-        /// свой припас и сроки Великого войска (23 §2.5, §6.3, §7.5: raise_army {point}; без места — место правила).
+        /// свой припас и сроки Великого войска (23 §2.5, §6.3, §7.5: raise_army {point}; без места — место правила), 9 — строй войска
+        /// (23 §4, §7.5: set_array, battle_deploy {formation, remember}; бой открывается строем игрока, расстановка — с первой ступени).
         /// </summary>
-        public const int SaveVersion = 8;
+        public const int SaveVersion = 9;
 
         /// <summary>The honest notice shown when a save of older rules is replayed by the new ones (19 §11.2).</summary>
         public const string OldRulesWarning = "Сохранение сделано до переделки войны: летопись пересчитана по новым правилам, ход событий мог измениться";
@@ -65,12 +66,15 @@ namespace MK.Play
         /// <summary>The notice for a save of the muster by shires, before the one muster point (23 §7.5).</summary>
         public const string OldPointWarning = "Сохранение сделано до одного места сбора: знамёна и Великое войско теперь ходят по новым правилам, летопись пересчитана, ход войны мог измениться";
 
+        /// <summary>The notice for a save of the one muster point, before the строй of an army (23 §7.5).</summary>
+        public const string OldArrayWarning = "Сохранение сделано до строя войска: бои теперь открываются вашим строем, летопись пересчитана, ход войны мог измениться";
+
         /// <summary>
-        /// The layout of the war rules, written to a save as <c>warLayout</c>: 13 — the battle of three Колонны, 14 — the muster by shires, 15 — one muster point and the days of the Great Army. The saves of the
+        /// The layout of the war rules, written to a save as <c>warLayout</c>: 13 — the battle of three Колонны, 14 — the muster by shires, 15 — one muster point and the days of the Great Army, 16 — the строй of an army. The saves of the
         /// earlier versions do not carry it. A package that leaves the war alone leaves this number alone, and its saves are
         /// told about by a notice of their own.
         /// </summary>
-        private const int WarLayout = 15;
+        private const int WarLayout = 16;
 
         /// <summary>True when the loaded save was made by older rules (save version or hash layout below the current).</summary>
         public bool LoadedOldRules { get; private set; }
@@ -316,7 +320,7 @@ namespace MK.Play
             string? why = cmd.Validate(World, Balance);
             if (why != null)
             {
-                return o.Obj().Prop("status", "rejected").Prop("reason", RefusalRu(why, (cmd as RaiseArmyCommand)?.Point ?? CountyId.None)).Prop("detail", why).End().ToString();
+                return o.Obj().Prop("status", "rejected").Prop("reason", cmd is SetArrayCommand || cmd is BattleDeployCommand ? LineReasonRu(why) : RefusalRu(why, (cmd as RaiseArmyCommand)?.Point ?? CountyId.None)).Prop("detail", why).End().ToString();
             }
 
             _journal.Add(new JournalLine(World.Date.Days, commandJson));
@@ -419,7 +423,7 @@ namespace MK.Play
             int layout = v.Int("hashLayout", 0);
             s.LoadedOldRules = version < SaveVersion || layout < World.HashLayoutVersion || v.Int("warLayout", 0) < WarLayout;
             s.LoadedOldRulesWarning = !s.LoadedOldRules ? string.Empty
-                : version < 2 ? OldRulesWarning : version < 6 ? OldBattleWarning : version < 7 ? OldMusterWarning : OldPointWarning;
+                : version < 2 ? OldRulesWarning : version < 6 ? OldBattleWarning : version < 7 ? OldMusterWarning : version < 8 ? OldPointWarning : OldArrayWarning;
             return s;
         }
 

@@ -377,6 +377,7 @@ namespace MK.Play
             }
 
             o.End();
+            WriteArray(o, id, a);
             if (exact && Rules != null)
             {
                 WriteMorale(o, id, a);

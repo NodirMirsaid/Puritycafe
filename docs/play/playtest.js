@@ -449,12 +449,20 @@ async function answerRaid(P, kind, txt, ctx) {
   return ok;
 }
 
-// Бой целиком, как играет человек: строй воеводы → первый Круг своим Наказом → дальше решает воевода → итог.
+// Бой целиком, как играет человек: строй воеводы → первый Круг своим Наказом → «Доиграть воеводой» из меню «⋯» → итог.
 async function playBattle(P, ctx) {
   P.facts.battleWindows = (P.facts.battleWindows || 0) + 1;
   const stage = () => P.ev(() => { const r = document.querySelector('#window .ln'); if (!r) return null; const T = r._ln; return T.stage === 'reveal' && T.rev && !T.rev.done ? 'fly' : T.stage; });
   const tap = (sel, what) => P.tap('#window .ln ' + sel, what);
   const seen = (sel) => P.ev((q) => [...document.querySelectorAll('#window .ln ' + q)].some((e) => e.checkVisibility()), sel);
+  /** Остаток боя — воеводе: меню «⋯» → «Доиграть воеводой» → «Да». Наказ уже отдан — «К Броску». */
+  const trust = async () => {
+    if (!await seen('[data-ln=menu]') || !await tap('[data-ln=menu]', 'битва: меню')) return false;
+    await sleep(200);
+    if (!await seen('.ln-sheet [data-ln=rest]')) { await tap('.ln-x', 'битва: закрыть меню'); return false; }
+    await tap('.ln-sheet [data-ln=rest]', 'битва: доиграть воеводой'); await sleep(200);
+    return tap('[data-ln=rest-yes]', 'битва: да, доиграть');
+  };
   let own = false, rounds = 0, last = '', since = Date.now();
   while (Date.now() - since < 25000) {
     const st = await stage();
@@ -464,6 +472,8 @@ async function playBattle(P, ctx) {
     if (!['deploy', 'order', 'reveal', 'done'].includes(st)) { await sleep(120); continue; }
     await sleep(380); // стол не слушает касаний сразу после смены шага
     if (!ctx.fast) await P.think(st === 'order' ? 2500 : 1200);
+    // касание, начатое на карте, могло попасть на только что вставший стол и открыть лист: закрыть, как закрыл бы человек
+    if (await seen('.ln-sheet .ln-x')) { await tap('.ln-sheet .ln-x', 'битва: закрыть лист'); await sleep(200); }
     if (st === 'deploy' || st === 'order') { const odds = /(Возьмём|Удержим) поле в \d+ случа\S* из 100/.exec((await P.text('#window')).replace(/\s+/g, ' ')); P.mark('AC-P-07-forecast', !!odds, odds ? odds[0] : 'прогноза нет'); }
     if (st === 'deploy') await tap('[data-ln=d-go]', 'битва: в бой');
     else if (st === 'reveal') await tap('[data-ln=next]', 'битва: дальше');
@@ -482,8 +492,9 @@ async function playBattle(P, ctx) {
         if (await seen('.ln-pick:not(.is-off)')) await tap('.ln-pick:not(.is-off)', 'битва: Колонна');
         await sleep(150);
         if (ok && await seen('[data-ln=play]') && await tap('[data-ln=play]', 'битва: сыграть Наказ')) P.mark('AC-P-07', true, 'Круг ' + rounds + ' сыгран своим Наказом');
-        else await tap('[data-ln=auto]', 'битва: пусть решает воевода');
-      } else if (await tap('[data-ln=auto]', 'битва: пусть решает воевода')) P.mark('AC-P-07', true, 'бой доверен воеводе');
+        else await trust();
+      } else if (await seen('[data-ln=wait]')) await tap('[data-ln=wait]', 'битва: к Броску');
+      else if (await trust()) P.mark('AC-P-07', true, 'бой доверен воеводе');
       else await tap('[data-ln=wait]', 'битва: к Броску');
     }
     since = Date.now();

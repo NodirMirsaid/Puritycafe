@@ -20,7 +20,7 @@ namespace MK.Play
             "set_tax_level", "grant_title", "declare_war", "raise_army", "move_army", "siege_decision", "offer_peace", "disband_army",
             "prepare_claim", "propose_alliance", "hire_mercenary", "start_raid", "pay_danegeld",
             "start_construction", "cancel_construction", "found_holding", "set_burh_hides", "plan_construction", "set_build_automation",
-            "raise_local_levy", "respond_peace", "block_river", "battle_card", "battle_deploy", "battle_order", "set_battle_step", "set_auto_battle", "set_card_battles", "prisoner_decision", "set_raid_intent",
+            "raise_local_levy", "respond_peace", "block_river", "battle_card", "battle_deploy", "set_array", "battle_order", "set_battle_step", "set_auto_battle", "set_card_battles", "prisoner_decision", "set_raid_intent",
             "marry", "appoint_council", "set_council_task", "choose_event_option",
             "choose_vow", "abandon_vow", "interact", "start_scheme", "scheme_decision", "secret_decision", "set_guardian",
             "set_education_focus", "use_hook",
@@ -168,25 +168,25 @@ namespace MK.Play
                     return new BattleCardCommand(me, v.Int("battle"), v.Int("phase"), v.Str("card") ?? "auto");
                 case "battle_deploy":
                     {
-                        // 22 §11.2: the columns left to right with the ids of our cards, or «Как поставил воевода».
+                        // 22 §11.2, 23 §7.2: the line of the commander, a Готовый строй by its name (the page may send its cards along),
+                        // or the columns left to right with the ids of our cards; remember — «Запомнить строй».
+                        int battle = v.Int("battle", -1);
+                        bool remember = v.Bool("remember");
                         if (v.Bool("auto"))
                         {
-                            return new BattleDeployCommand(me, v.Int("battle", -1));
+                            return new BattleDeployCommand(me, battle, remember);
                         }
 
-                        if (v["cols"].Kind != JsonKind.Array)
+                        if (v.Str("formation") is string formation)
                         {
-                            return Fail(ref error, "cols");
+                            return new BattleDeployCommand(me, battle, formation, remember);
                         }
 
-                        var cols = new List<IReadOnlyList<int>>();
-                        foreach (JsonValue c in v["cols"].Items)
-                        {
-                            cols.Add(Ids(c));
-                        }
-
-                        return new BattleDeployCommand(me, v.Int("battle", -1), cols, Ids(v["reserve"]));
+                        return v["cols"].Kind != JsonKind.Array ? Fail(ref error, "cols") : new BattleDeployCommand(me, battle, Cols(v["cols"]), Ids(v["reserve"]), remember);
                     }
+
+                case "set_array":
+                    return (Command?)ArrayOf(s, v) ?? Fail(ref error, "cols");
 
                 case "battle_order":
                     {
@@ -271,6 +271,25 @@ namespace MK.Play
                     error = "unknown command kind '" + kind + "'";
                     return null;
             }
+        }
+
+        /// <summary>23 §7.2, command 72: the строй of an army — a Готовый строй by its name or the cards by columns; null when neither is given.</summary>
+        internal static SetArrayCommand? ArrayOf(Session s, JsonValue v)
+        {
+            ArmyId army = ArmyId.FromPacked(Session.ParseH(v.Str("army")));
+            return v.Str("formation") is string formation ? new SetArrayCommand(s.Player, army, formation)
+                : v["cols"].Kind == JsonKind.Array ? new SetArrayCommand(s.Player, army, Cols(v["cols"]), Ids(v["reserve"])) : null;
+        }
+
+        private static List<IReadOnlyList<int>> Cols(JsonValue list)
+        {
+            var cols = new List<IReadOnlyList<int>>();
+            foreach (JsonValue c in list.Items)
+            {
+                cols.Add(Ids(c));
+            }
+
+            return cols;
         }
 
         private static List<int> Ids(JsonValue list)

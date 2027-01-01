@@ -67,6 +67,10 @@ public static class Program
           battle-lab          the battle of three Колонны (22 §9.3): replays rows 1–18 of the table with the real rules and
                               commanders, --battles per scene (default 20000), and prints model / code / difference; writes
                               <out>/battle_lab.txt; needs no --scenario
+          --formations        with battle-lab: the Готовые строи against the line of the commander (23 §6.6, row 11): every строй
+                              on either side of the scenes marked formations: 1, --battles per pair; writes
+                              <out>/formations.txt
+          --scene <id>        with --formations: only this scene (<out>/formations_<id>.txt)
           forces              «силы игрока в войне» (23 §6.6): bi-867, the king of Wessex, 867–878, difficulty normal, --seeds
                               games from --seed-base (default 16 from 42) for --player-war; adds the games to
                               <out>/forces_raw.csv and prints rows 1–10, 15, 17 and 19–23 of the table from all of its lines
@@ -113,6 +117,8 @@ public static class Program
         bool pace = false;
         bool seedsGiven = false;
         bool battleLab = false;
+        bool formations = false;
+        string? scene = null;
         bool forces = false;
         string? playerWar = null;
         int battles = 20000;
@@ -147,6 +153,8 @@ public static class Program
                     case "--pace": pace = true; break;
                     case "battle-lab":
                     case "--battle-lab": battleLab = true; break;
+                    case "--formations": formations = true; break;
+                    case "--scene": scene = Next(); break;
                     case "forces":
                     case "--forces": forces = true; break;
                     case "--player-war": playerWar = Next(); break;
@@ -177,7 +185,13 @@ public static class Program
 
         if (battleLab)
         {
-            return battles < 1 || battles > 1000000 ? Fail("--battles must be 1..1000000") : BattleLab.Execute(balanceDir, outDir, battles, seedBase);
+            return battles < 1 || battles > 1000000 ? Fail("--battles must be 1..1000000") : formations ? BattleLab.ExecuteFormations(balanceDir, outDir, battles, seedBase, scene)
+                : scene != null ? Fail("--scene goes with battle-lab --formations") : BattleLab.Execute(balanceDir, outDir, battles, seedBase);
+        }
+
+        if (formations || scene != null)
+        {
+            return Fail("--formations and --scene go with battle-lab");
         }
 
         if (forces)

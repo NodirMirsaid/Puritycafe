@@ -78,6 +78,116 @@ internal static class BattleLab
         return 0;
     }
 
+    /// <summary>
+    /// «battle-lab --formations» (23 §6.6, row 11): every Готовый строй on either side of the scenes marked for it, against the
+    /// line of the commander on the same side; the difference in points. The corridor is <c>battle_lab.yaml</c> →
+    /// <c>formations_corridor</c>.
+    /// </summary>
+    public static int ExecuteFormations(string balanceDir, string outDir, int battles, ulong seed, string? only)
+    {
+        List<LineLabScene> scenes;
+        LineRules rules;
+        try
+        {
+            WarRules war = BalanceLoader.LoadDirectory(balanceDir).War ?? throw new BalanceLoadException("no war rules");
+            rules = war.Line ?? throw new BalanceLoadException("no battle.yaml");
+            scenes = BalanceLoader.LoadBattleLab(balanceDir, rules, war.Catalog).FindAll(s => s.Formations && (only == null || s.Id == only));
+        }
+        catch (Exception ex) when (ex is BalanceLoadException || ex is IOException)
+        {
+            Console.Error.WriteLine("mk-sim: balance: " + ex.Message);
+            return 1;
+        }
+
+        if (scenes.Count == 0)
+        {
+            Console.Error.WriteLine("mk-sim: no scene '" + only + "' among those marked formations: 1");
+            return 2;
+        }
+
+        var text = new StringBuilder();
+        text.Append(CultureInfo.InvariantCulture, $"battle-lab --formations: строка 11 таблицы 23 §6.6; битв на пару — {battles}, сид {seed}\n");
+        text.Append("шанс стороны удержать поле, %; строй ставит одна сторона, другая стоит, как поставил воевода; Наказы даёт воевода;\n");
+        text.Append("разница — с боем «воевода против воеводы», п.п.; «пара» — среднее двух сторон, по ней коридор строки 11;\n");
+        text.Append("«совет» — «Как советует воевода»: он видит, как встал враг, и оставляет стоящий строй, если тот не хуже (23 §4.1 п. 4)\n");
+        text.Append("сцена                 сторона    строй         Мощь Колонн, %   шанс  разница  коридор   к совету\n");
+        int over = 0;
+        foreach (LineLabScene s in scenes)
+        {
+            LineState placed = LineLab.Place(rules, s);
+            var pair = new double[rules.Formations.Count];
+            var sides = new int[rules.Formations.Count];
+            for (int side = 0; side < 2; side++)
+            {
+                double even = 100.0 * LineLab.WonBy(rules, s, null, side, battles, seed) / battles;
+                Row(text, s, Side(side), "воевода", Spread(placed, side), even, null, string.Empty);
+                LineState advised = LineLab.Advised(rules, s, side);
+                double advice = 100.0 * LineLab.WonFrom(rules, s, advised, side, battles, seed) / battles;
+                Row(text, s, Side(side), "совет", Spread(advised, side), advice, advice - even, string.Empty);
+                foreach (LineFormationDef f in rules.Formations)
+                {
+                    if (LineFormations.Fits(rules, f, placed, side) != LineFormationRefusal.None)
+                    {
+                        continue;
+                    }
+
+                    LineState own = placed.Clone();
+                    LineFormations.Lay(rules, f, own, side);
+                    double with = 100.0 * LineLab.WonBy(rules, s, f, side, battles, seed) / battles;
+                    pair[f.Index] += with - even;
+                    sides[f.Index]++;
+                    string verdict = Verdict(with - even, s.Corridor.Floor(rules, f), s.Corridor.SideBetter, ref over);
+                    Row(text, s, Side(side), f.Id, Spread(own, side), with, with - even, verdict.PadRight(10) + (with - advice).ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture).PadLeft(6));
+                }
+            }
+
+            foreach (LineFormationDef f in rules.Formations)
+            {
+                if (sides[f.Index] > 0)
+                {
+                    double mean = pair[f.Index] / sides[f.Index];
+                    Row(text, s, "пара", f.Id, string.Empty, null, mean, Verdict(mean, s.Corridor.Floor(rules, f), s.Corridor.Better, ref over));
+                }
+            }
+        }
+
+        text.Append(CultureInfo.InvariantCulture, $"вне коридора: {over}\n");
+        Console.Write(text.ToString());
+        Directory.CreateDirectory(outDir);
+        File.WriteAllText(Path.Combine(outDir, only == null ? "formations.txt" : "formations_" + only + ".txt"), text.ToString());
+        return 0;
+    }
+
+    private static string Side(int side) => side == LineState.Attacker ? "нападает" : "оборона";
+
+    private static string Verdict(double gap, int floor, int ceiling, ref int over)
+    {
+        bool ok = gap <= ceiling / 10.0 && gap >= floor / 10.0;
+        over += ok ? 0 : 1;
+        return string.Create(CultureInfo.InvariantCulture, $"{floor / 10.0:0.#}…+{ceiling / 10.0:0.#}{(ok ? string.Empty : " ВНЕ")}");
+    }
+
+    private static void Row(StringBuilder text, LineLabScene s, string side, string name, string spread, double? chance, double? gap, string corridor)
+        => text.Append(s.Id.PadRight(22)).Append(side.PadRight(11)).Append(name.PadRight(14)).Append(spread.PadRight(16))
+            .Append((chance?.ToString("0.0", CultureInfo.InvariantCulture) ?? string.Empty).PadLeft(5)).Append("  ")
+            .Append((gap?.ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) ?? "—").PadLeft(6)).Append("   ").Append(corridor).Append('\n');
+
+    // «34 / 33 / 33 · 9»: the real shares of the columns and of the Запас.
+    private static string Spread(LineState s, int side)
+    {
+        double all = LineBuild.ArmyPower(s.Sides[side]);
+        double reserve = all;
+        var parts = new List<string>();
+        for (int c = 0; c < s.Columns; c++)
+        {
+            long p = LineBuild.ColumnPower(s, side, c);
+            reserve -= p;
+            parts.Add((100 * p / all).ToString("0", CultureInfo.InvariantCulture));
+        }
+
+        return string.Join("/", parts) + "·" + (100 * reserve / all).ToString("0", CultureInfo.InvariantCulture);
+    }
+
     private static string Gap(LineLabScene s, int shown, ref int over)
     {
         if (!s.HasModel)

@@ -55,6 +55,12 @@ namespace MK.Sim.War
         /// <summary>Who gives the Наказы, by side.</summary>
         public LineLabMode[] Orders { get; } = new LineLabMode[2];
 
+        /// <summary>A scene of the report of the Готовые строи (23 §6.6, row 11).</summary>
+        public bool Formations { get; set; }
+
+        /// <summary>The corridor of row 11 (one for the file).</summary>
+        public LineLabFormationCorridor Corridor { get; set; } = new LineLabFormationCorridor();
+
         /// <summary>The place of every work on the field in this scene (a rejected value of the table); −1 — as in the rules.</summary>
         public int WorksPlace { get; set; } = -1;
 
@@ -63,6 +69,26 @@ namespace MK.Sim.War
 
         /// <summary>Numbers of the Приёмы that are proposed but not taken yet (<see cref="LineLabHand.Proposed"/>).</summary>
         public List<LineLabProposal> Proposal { get; set; } = new List<LineLabProposal>();
+    }
+
+    /// <summary>How far a Готовый строй may be from the line of the commander (23 §6.6, row 11), in tenths of a point.</summary>
+    public sealed class LineLabFormationCorridor
+    {
+        /// <summary>A pair «scene, строй» (the mean of the sides that can take it) is better than the commander by this at most.</summary>
+        public int Better { get; set; }
+
+        /// <summary>A fence, not a goal: one side alone is better by this at most (23 §4.1 п. 3: the enemy never answers the строй of the player).</summary>
+        public int SideBetter { get; set; }
+
+        /// <summary>The строй by default is worse by this at most.</summary>
+        public int DefaultWorse { get; set; }
+
+        /// <summary>Any other — by this at most.</summary>
+        public int OtherWorse { get; set; }
+
+        /// <summary>The lowest difference allowed to a строй.</summary>
+        public int Floor(LineRules rules, LineFormationDef formation)
+            => -((formation ?? throw new ArgumentNullException(nameof(formation))).Index == (rules ?? throw new ArgumentNullException(nameof(rules))).FormationDefault ? DefaultWorse : OtherWorse);
     }
 
     /// <summary>Numbers of a Приём proposed by the calibration: the report plays the scenes with them too.</summary>
@@ -221,6 +247,51 @@ namespace MK.Sim.War
             return s;
         }
 
+        /// <summary>
+        /// Battles won by <paramref name="side"/> out of <paramref name="battles"/> (23 §6.6, «Как мерить строку 11»): both
+        /// commanders set their lines, then <paramref name="side"/> stands by <paramref name="formation"/> (null — stays as the
+        /// commander put it); the enemy does not answer again; the commanders give the Наказы. The same seed gives every строй
+        /// the same dice.
+        /// </summary>
+        public static int WonBy(LineRules rules, LineLabScene scene, LineFormationDef? formation, int side, int battles, ulong seed)
+        {
+            LineState placed = Place(rules, scene);
+            if (formation != null)
+            {
+                LineFormations.Lay(rules, formation, placed, side);
+            }
+
+            return WonFrom(rules, scene, placed, side, battles, seed);
+        }
+
+        /// <summary>
+        /// «Совет воеводы» on the lines of a scene (23 §4.1 п. 4): <paramref name="side"/> stands by the строй by default, as the
+        /// table opens, and the commander of the player looks at the enemy who stands already.
+        /// </summary>
+        public static LineState Advised(LineRules rules, LineLabScene scene, int side)
+        {
+            if (rules is null)
+            {
+                throw new ArgumentNullException(nameof(rules));
+            }
+
+            LineState placed = Place(rules, scene);
+            LineFormations.Lay(rules, rules.Formations[rules.FormationDefault], placed, side);
+            return LinePolicy.Advise(rules, placed, side);
+        }
+
+        /// <summary>Battles won by <paramref name="side"/> out of <paramref name="battles"/> from the lines given; the same seed — the same dice.</summary>
+        public static int WonFrom(LineRules rules, LineLabScene scene, LineState placed, int side, int battles, ulong seed)
+        {
+            int won = 0;
+            for (int i = 0; i < battles; i++)
+            {
+                won += Play(rules, scene, placed, seed, i).Winner == side ? 1 : 0;
+            }
+
+            return won;
+        }
+
         private static int Count(LineRules rules, LineLabScene scene, int battles, ulong seed, int hand)
         {
             if (scene.Exact)
@@ -325,6 +396,9 @@ namespace MK.Sim.Balance
                 c.Done();
             }
 
+            Map fc = root.Sub("formations_corridor");
+            var corridor = new LineLabFormationCorridor { Better = fc.Int("better", 0, 1000), DefaultWorse = fc.Int("default_worse", 0, 1000), OtherWorse = fc.Int("other_worse", 0, 1000), SideBetter = fc.Int("side_better", 0, 1000) };
+            fc.Done();
             Map decks = root.Sub("decks");
             var names = new List<string>();
             var cards = new List<LineCard[]>();
@@ -354,6 +428,8 @@ namespace MK.Sim.Balance
                     HasModel = m.Has("model_pm"),
                     Base = m.Has("base") ? m.Str("base") : string.Empty,
                     WorksPlace = m.Has("works_place") ? m.Int("works_place", 0, 10) : -1,
+                    Corridor = corridor,
+                    Formations = m.Has("formations") && m.Int("formations", 0, 1) == 1,
                 };
                 string how = m.Str("how");
                 s.Exact = how == "exact" || (how == "play" ? false : throw m.Error("how", "expected exact or play"));

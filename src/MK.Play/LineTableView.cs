@@ -75,7 +75,7 @@ namespace MK.Play
             WriteTable(o, g, why);
         }
 
-        /// <summary><c>deploy_preview</c> {state | battle, cols, reserve}: «Надо» and the chance of a line before it is confirmed (22 §12.3).</summary>
+        /// <summary><c>deploy_preview</c> {state | battle, cols, reserve | formation}: «Надо», the Мощь of the Колонны and the chance of a line before it is confirmed (22 §12.3, 23 §7.3).</summary>
         private void FDeployPreview(JsonOut o, JsonValue args)
         {
             if (!args["battle"].IsNull)
@@ -121,13 +121,21 @@ namespace MK.Play
 
             o.Obj().Prop("ok", why == null).Prop("whyNotRu", why);
             WriteChance(o, b, s);
+            var power = new int[s.Columns];
             o.Key("cols").Arr();
             for (int c = 0; c < s.Columns; c++)
             {
                 LineNeedView v = LineBuild.Explain(b.Rules, s, c, LineOrder.None, LineOrder.None);
+                power[c] = Attacks(b) ? v.PowerAttacker : v.PowerDefender;
                 o.Obj().Prop("col", c);
                 WriteNeed(o, b, s, v);
                 o.End();
+            }
+
+            o.EndArr().Key("colsPower").Arr();
+            foreach (int p in power)
+            {
+                o.Num(p);
             }
 
             o.EndArr().End();
@@ -207,7 +215,7 @@ namespace MK.Play
             return why == null ? g : null;
         }
 
-        private static string? TakeDeploy(LineTableGame g, JsonValue body)
+        private string? TakeDeploy(LineTableGame g, JsonValue body)
         {
             LineSandbox b = g.Battle;
             if (b.Phase != LineSandboxPhase.Deploy)
@@ -297,8 +305,8 @@ namespace MK.Play
 
         internal int CardColumn(string id, int col) => LineTable == null ? col : CardColumn(LineTable, id, col);
 
-        // The body of battle_deploy → a column per card of the player.
-        private static byte[]? ReadLine(LineBoard b, JsonValue body, out string? why)
+        // The body of battle_deploy → a column per card of the player: a Готовый строй, the commander's line or the cards themselves.
+        private byte[]? ReadLine(LineBoard b, JsonValue body, out string? why)
         {
             why = null;
             int count = b.State.Sides[b.Player].Cards.Length;
@@ -311,6 +319,21 @@ namespace MK.Play
                 }
 
                 return line;
+            }
+
+            if (body.Str("formation") is string id0 && !body.Bool("auto"))
+            {
+                int f = b.Rules.FormationIndex(id0);
+                string? no = f < 0 ? "unknown formation" : LineFormations.Code(b.Rules.Formations[f], LineFormations.Fits(b.Rules, b.Rules.Formations[f], b.State, b.Player));
+                if (no != null)
+                {
+                    why = LineReasonRu(no);
+                    return null;
+                }
+
+                LineState laid = b.State.Clone();
+                LineFormations.Lay(b.Rules, b.Rules.Formations[f], laid, b.Player);
+                return laid.Col[b.Player];
             }
 
             var seen = new bool[count];
@@ -347,7 +370,7 @@ namespace MK.Play
             switch (refusal)
             {
                 case LineDeployRefusal.None: return null;
-                case LineDeployRefusal.EmptyColumn: return "В каждой Колонне должна стоять хотя бы одна карта";
+                case LineDeployRefusal.EmptyColumn: return "В каждой Колонне нужна хотя бы одна карта";
                 case LineDeployRefusal.ReserveCards: return ReserveCardsRu(rules);
                 case LineDeployRefusal.ReservePower: return ReservePowerRu(rules);
                 default: return "Нет такой Колонны";
@@ -470,6 +493,7 @@ namespace MK.Play
             o.EndArr();
             WriteOrders(o, b, s);
             WriteHand(o, b, s);
+            WriteAdvice(o, b);
             WriteDeploy(o, b);
             WriteRounds(o, b, s);
             o.Prop("canRetreat", b.Phase == LineSandboxPhase.Order && b.Check(LineOrder.Retreat) == LineRefusal.None);
@@ -551,12 +575,18 @@ namespace MK.Play
             }
             else
             {
-                int attacker = LineOdds.Chance(b.Rules, s).Percent;
-                chance = Attacks(b) ? attacker : 100 - attacker;
+                chance = ChanceOf(b, s);
             }
 
             o.Prop("chance", chance);
             o.Prop("chanceTextRu", !b.Mine && s.Decided ? (s.Winner == LineState.Attacker ? "Поле за нападавшими" : "Поле за обороной") : ChanceRu(chance, Attacks(b), s.Decided));
+        }
+
+        // The chance of the player's side with these lines: the one forecast of the head of the table, of the button of the march and of every строй.
+        private static int ChanceOf(LineBoard b, LineState s)
+        {
+            int attacker = LineOdds.Chance(b.Rules, s).Percent;
+            return Attacks(b) ? attacker : 100 - attacker;
         }
 
         private static string ChanceRu(int chance, bool attacks, bool decided)
@@ -956,6 +986,7 @@ namespace MK.Play
             }
 
             o.Prop("art", card.Art.Length > 0 ? card.Art : null).Prop("main", col < s.Columns && LineBuild.MainCard(s, side, col) == index);
+            o.Prop("ally", b.Sides[side].Ally[index]).Prop("canRemember", b.Phase == LineSandboxPhase.Deploy && s.Columns > 1 && b.Sides[side].Own[index]);
             if (enter)
             {
                 o.Key("ifEnter").Arr();
@@ -1014,12 +1045,10 @@ namespace MK.Play
         // needs[]: «Надо» of the player in every column under his Наказ.
         private static void WriteNeeds(JsonOut o, LineBoard b, LineState s, in LineOrder order)
         {
-            var needs = new int[s.Columns];
-            LineBuild.NeedsIf(b.Rules, s, b.Player, order, needs);
             o.Key("needs").Arr();
-            for (int c = 0; c < needs.Length; c++)
+            foreach (int need in NeedsOf(b, s, order))
             {
-                o.Num(Attacks(b) ? needs[c] : LineBuild.NeedOfDefender(needs[c]));
+                o.Num(need);
             }
 
             o.EndArr();
@@ -1132,9 +1161,8 @@ namespace MK.Play
             return notes.Count == 0 ? null : string.Join("; ", notes);
         }
 
-        private static void WriteDeploy(JsonOut o, LineBoard b)
+        private void WriteDeploy(JsonOut o, LineBoard b)
         {
-            LineState s = b.State;
             o.Key("deploy").Obj().Prop("canEdit", b.Phase == LineSandboxPhase.Deploy).Key("auto");
             if (b.CommanderLine == null)
             {
@@ -1142,33 +1170,14 @@ namespace MK.Play
             }
             else
             {
-                o.Obj().Key("cols").Arr();
+                o.Obj();
+                WriteLayout(o, b, b.CommanderLine);
+                o.End();
             }
 
-            for (int c = 0; b.CommanderLine != null && c <= s.Columns; c++)
-            {
-                if (c == s.Columns)
-                {
-                    o.EndArr().Key("reserve");
-                }
-
-                o.Arr();
-                for (int i = 0; i < b.CommanderLine.Count; i++)
-                {
-                    if (b.CommanderLine[i] == (c == s.Columns ? LineState.ReserveCol : c))
-                    {
-                        o.Num(b.OwnId(i));
-                    }
-                }
-
-                o.EndArr();
-                if (c == s.Columns)
-                {
-                    o.End();
-                }
-            }
-
-            o.Key("limitsRu").Arr().Str("В каждой Колонне хотя бы одна карта").Str(ReserveCardsRu(b.Rules)).Str(ReservePowerRu(b.Rules)).EndArr().End();
+            o.Key("limitsRu").Arr().Str("В каждой Колонне хотя бы одна карта").Str(ReserveCardsRu(b.Rules)).Str(ReservePowerRu(b.Rules)).EndArr();
+            WriteDeployChoice(o, b);
+            o.End();
         }
 
         // ------------------------------------------------------------------ the rounds played and the report

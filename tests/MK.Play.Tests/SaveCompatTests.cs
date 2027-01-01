@@ -89,8 +89,8 @@ public class SaveCompatTests
 
         SessionTests.AdvanceThrough(loaded, 30);
         string now = loaded.Save();
-        Assert.Contains("\"version\":8", now);
-        Assert.Contains("\"warLayout\":15", now);
+        Assert.Contains("\"version\":9", now);
+        Assert.Contains("\"warLayout\":16", now);
         Session again = Load(now, out bool okNow);
         Assert.True(okNow);
         Assert.False(again.LoadedOldRules);
@@ -123,8 +123,8 @@ public class SaveCompatTests
 
         SessionTests.AdvanceThrough(loaded, 30);
         string now = loaded.Save();
-        Assert.Contains("\"version\":8", now);
-        Assert.Contains("\"warLayout\":15", now);
+        Assert.Contains("\"version\":9", now);
+        Assert.Contains("\"warLayout\":16", now);
         Session again = Load(now, out bool okNow);
         Assert.True(okNow);
         Assert.False(again.LoadedOldRules);
@@ -154,11 +154,46 @@ public class SaveCompatTests
 
         SessionTests.AdvanceThrough(loaded, 30);
         string now = loaded.Save();
-        Assert.Contains("\"version\":8", now);
-        Assert.Contains("\"warLayout\":15", now);
+        Assert.Contains("\"version\":9", now);
+        Assert.Contains("\"warLayout\":16", now);
         Session again = Load(now, out bool okNow);
         Assert.True(okNow);
         Assert.False(again.LoadedOldRules);
+    }
+
+    /// <summary>
+    /// 23 §7.5: a real save of version 8, in the middle of a battle on three Колонны: the lines of its journal (<c>auto</c> and by
+    /// hand) have neither a formation nor «Запомнить строй». One line of notice, the same day, the same world twice, and it goes on.
+    /// </summary>
+    [Fact]
+    public void V8Save_BeforeTheStroyOfAnArmy_Replays()
+    {
+        string v8 = File.ReadAllText(Path.Combine(SessionTests.RepoRoot, "tests", "MK.Play.Tests", "Fixtures", "save_v8_867_mid_battle.json"));
+        Assert.Contains("\"version\":8", v8);
+        Assert.Contains("\"hashLayout\":17", v8);
+        Assert.Contains("\"warLayout\":15", v8);
+        Assert.Matches("\"kind\":\"battle_deploy\",\"battle\":\\d+,\"auto\":true", v8);
+        Assert.Matches("\"kind\":\"battle_deploy\",\"battle\":\\d+,\"cols\"", v8);
+
+        Session loaded = Load(v8, out bool ok);
+        Assert.False(ok);
+        Assert.True(loaded.LoadedOldRules);
+        Assert.Equal(Session.OldArrayWarning, loaded.LoadedOldRulesWarning);
+        Assert.Contains("летопись пересчитана", Session.OldArrayWarning);
+        Assert.DoesNotContain('\n', loaded.LoadedOldRulesWarning);
+        Assert.Equal(Field(v8, "date"), Field(loaded.State(), "date"));
+        Assert.Equal(Field(loaded.State(), "hash"), Field(Load(v8, out _).State(), "hash"));
+        Assert.NotEmpty(loaded.World.Wars.Log.Battles);
+
+        SessionTests.AdvanceThrough(loaded, 30);
+        string now = loaded.Save();
+        Assert.Contains("\"version\":9", now);
+        Assert.Contains("\"hashLayout\":18", now);
+        Assert.Contains("\"warLayout\":16", now);
+        Session again = Load(now, out bool okNow);
+        Assert.True(okNow);
+        Assert.False(again.LoadedOldRules);
+        Assert.Equal(string.Empty, again.LoadedOldRulesWarning);
     }
 
     [Fact]

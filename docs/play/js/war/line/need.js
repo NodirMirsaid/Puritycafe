@@ -35,7 +35,7 @@ export function needButton(col, { next = null, roll = null, flying = false } = {
   const signAria = signText(roll || col); // после Броска знак назван в строке под «Надо» (table.js)
   return `<button class="ln-need${roll ? ' is-rolled' : ''}${next != null && next !== col.need ? (next < col.need ? ' is-easier' : ' is-harder') : ''}" data-ln="need" data-col="${col.col}" aria-label="${esc(col.nameRu)}. ${esc(aria)}${signAria ? '. ' + esc(signAria) : ''}. Показать разбор">
     <span class="ln-need__dice">${die}</span>
-    <span class="ln-need__txt"><small>${word}</small><span class="ln-need__num">${big}</span></span>${sign}
+    <span class="ln-need__txt"><small${word === 'Надо' ? ' class="ln-need__word--plain"' : ''}>${word}</small><span class="ln-need__num">${big}</span></span>${sign}
   </button>`;
 }
 

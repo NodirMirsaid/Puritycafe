@@ -70,7 +70,7 @@ morale:                                   # 22 §4.9: Дух = base + плюсы
     scattered: -1                         # набег застигнут за грабежом (прежде «Рассеяны», −к броску) [ИГРА]
 skirmish: {men_below: 500, cards_below: 3, round_days: [2, 1, 1]}   # round_days — дни Кругов Стычки на столе: трём Наказам нужны три разных дня (22 §4.13)
 steps:                                    # ступень боя игрока (22 §8.1–8.2): с какой ступени 0…4 правило открыто обеим сторонам
-  {unit: 0, retreat: 1, press: 2, brace: 2, card: 3, deploy: 4, full: 4, start: 4}   # start — ступень партии, пока игрок не выбрал свою (пакет 3 поставит новым партиям 0)
+  {unit: 0, retreat: 1, press: 2, brace: 2, card: 3, deploy: 0, full: 4, start: 4}   # start — ступень партии, пока игрок не выбрал свою (пакет 3 поставит новым партиям 0); deploy: 0 — расстановка открыта с первого боя (23 §4.1 п. 10; было 4)
 aftermath:                                # 19 §5.8 без изменения формул: числа Погони и судеб, прежде зашитые в код
   pursuit: {horse_trait: horse_march, horse_share_pct: 30, horse_value: 2, numbers_divisor: 1, numbers_cap: 4, paths_trait: forest_paths, paths_share_pct: 50, paths_threshold: 3}
   fates: {loser_dead: 2, loser_dead_great: 3, loser_captured: 3, loser_captured_pursued: 5, loser_wounded: 5, winner_rolls_again_on: 1, winner_dead: 10, fated_wounded: 4, banner_on: 5}
@@ -91,6 +91,21 @@ commander:                                # воевода (22 §5); читае�
   second_best_pct: 25
   second_best_below_martial: 10
   improve_passes: 30
+  advice_open_until_step: 2               # совет воеводы на Круг раскрыт по эту ступень боя, дальше — по касанию (23 §5.2)
+formations:                               # Готовые строи (23 §4.2): правило раскладки, Надбавок не дают. share — доля Мощи Колонн, % (Левое, Середина, Правое);
+  default: even                           # доли и Запас приняты прогоном `mk-sim battle-lab --formations` (23 §6.6, строка 11; balance/CHANGELOG.md)
+  warn_points: 6                          # строй хуже воеводского на столько из 100 — под кнопкой строка хоста
+  list:                                   # words — источник СЛОВ в имени (verify: 1 — локус не сверен); layout: game — раскладка есть условность игры
+    - {id: even,        name_ru: "Щит к щиту",     share: [39, 30, 31], reserve: commander, layout: game,
+       words: {source: src.asser, name_ru: "Ассер", locus: "гл. 37–39: сомкнутая стена щитов при Эшдауне [проверить]", rel: A, verify: 1}}
+    - {id: two_hosts,   name_ru: "Два полка",      share: [41, 18, 41], reserve: commander, min_cards: 4, layout: game,
+       name_ru_by_set: {norse: "Короли и ярлы"},
+       words: {source: src.asc, name_ru: "«Англосаксонская хроника»", locus: "s.a. 871: при Эшдауне бились двумя полками — короля и Альфреда, королей и ярлов [проверить]", rel: A, verify: 1}}
+    - {id: boar,        name_ru: "Вепрем",         share: [25, 50, 25], reserve: none, layout: game,
+       words: {source: src.asser, name_ru: "Ассер", locus: "гл. 38: Альфред повёл своих «подобно вепрю» [проверить]", rel: A, verify: 1}}
+    - {id: hold_height, name_ru: "Держать высоту", share_by: place, strong: 50, reserve: commander, layout: game,
+       need: {defender: 1, place_tile: 1},
+       words: {source: src.asser, name_ru: "Ассер", locus: "гл. 38–39: даны при Эшдауне держали высоту [проверить]", rel: A, verify: 1}}
 storm:                                    # Приступ (22 §4.12; пакет 7)
   walls: [{u_from: 1.0, place: 1, name_ru: "Частокол"}, {u_from: 1.5, place: 2, name_ru: "Вал бурга"}, {u_from: 3.0, place: 3, name_ru: "Каменная стена"}]
   gate_tight_cap: 2
