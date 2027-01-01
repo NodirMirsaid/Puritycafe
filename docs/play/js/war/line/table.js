@@ -259,7 +259,7 @@ function hintText(T) {
 function timeHint(b) {
   const w = b.world || {}, n = Number(w.daysToRound), own = b.sides[b.me].order;
   const when = n > 0 ? `Бросок через ${daysRu(n)}.` : 'Бросок сегодня.';
-  return w.orderGiven ? `Наказ отдан${own && own.textRu ? ': ' + own.textRu.replace(/^Вы: /, '') : ''}. ${when}` : when;
+  return w.orderGiven ? `${own && own.textRu ? 'Наказ: ' + own.textRu.replace(/^Вы: /, '') : 'Наказ отдан'}. ${when}` : when;
 }
 const hintTitle = (T) => { const b = B(T), w = b.world; return live(T) && w && w.roundEndsRu ? `${b.roundNameRu || 'Круг'} — ${w.roundEndsRu}` : ''; };
 function setHint(T, text, bad) {
@@ -290,7 +290,8 @@ const hasOrders = (b) => colOrders(b).length > 0 || (b.hand || []).some((c) => c
 // Кнопка названа тем, что она делает, — «Бросить кости»; что это ход «Без Наказа» (слова ведущего) — в её подписи и в
 // строке первого боя («Можно и без Наказа — просто бросить кость»).
 const rollBtn = (none, big) => `<button class="mk-btn mk-btn--${big ? 'primary ln-btn ln-btn--go' : 'secondary ln-btn ln-btn--side ln-btn--roll'}" data-ln="roll" aria-label="Бросить кости${none ? ': ' + esc(none.nameRu) : ''}"><span>Бросить кости</span></button>`;
-const autoBtn = (auto, big, first = true) => `<button class="mk-btn mk-btn--${big ? 'primary ln-btn ln-btn--go' : 'secondary ln-btn ln-btn--side'}" data-ln="auto"${first ? ' data-auto="1"' : ''}>${big ? '' : icon('commander', { size: 16 })}<span>${esc(auto.nameRu)}</span></button>`;
+// short — Наказ уже отдан: кнопка остаётся, но одним словом (полное имя — в подписи), чтобы экран держал предел слов
+const autoBtn = (auto, big, first = true, short = false) => `<button class="mk-btn mk-btn--${big ? 'primary ln-btn ln-btn--go' : 'secondary ln-btn ln-btn--side'}" data-ln="auto"${first ? ' data-auto="1"' : ''}${short ? ` aria-label="${esc(auto.nameRu)}"` : ''}>${big ? '' : icon('commander', { size: 16 })}<span>${short ? 'Воевода' : esc(auto.nameRu)}</span></button>`;
 
 function foot(T) {
   const b = B(T), si = selInfo(T);
@@ -314,7 +315,7 @@ function foot(T) {
     const none = orderOf(b, 'none'), auto = orderOf(b, 'auto');
     // на низком экране Наказы Колонне и отступление уходят в лист «Наказ» — кнопки остаются в один ряд (css/line.css)
     const more = row1 ? `<button class="mk-btn mk-btn--secondary ln-btn ln-btn--more" data-ln="orders" aria-label="Наказ Колонне или отступление">${icon('o-press', { size: 16 })}<span>Наказ</span></button>` : '';
-    if (b.world && b.world.orderGiven) row2 = `${more}<button class="mk-btn mk-btn--primary ln-btn ln-btn--go" data-ln="wait" data-auto="1" title="${esc(b.world.roundEndsRu || '')}"><span>К Броску</span></button>${auto ? autoBtn(auto, false, false) : ''}`;
+    if (b.world && b.world.orderGiven) row2 = `${more}<button class="mk-btn mk-btn--primary ln-btn ln-btn--go" data-ln="wait" data-auto="1" title="${esc(b.world.roundEndsRu || '')}"><span>К Броску</span></button>${auto ? autoBtn(auto, false, false, true) : ''}`;
     else row2 = `${more}${hasOrders(b) && auto ? autoBtn(auto, true) + rollBtn(none, false) : rollBtn(none, true) + (auto ? autoBtn(auto, false) : '')}`;
   }
   return `<footer class="ln-foot${row1 ? ' has-ord' : ''}">${row1}<div class="ln-foot__row ln-foot__row--go">${row2}</div></footer>`;

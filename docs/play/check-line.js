@@ -886,7 +886,7 @@ async function runWorld(browser, url, view) {
       let back = await until((x) => x.stage === 'order', 6000, 'возврат в бой'); await page.waitForTimeout(340);
       check('вернулись: тот же бой, тот же Круг', back.round === s.round && back.rounds === s.rounds);
       if (early) {
-        check('Наказ отдан раньше: сказано какой, главная кнопка — «К Броску»', /Наказ отдан/.test(back.hint) && await page.locator('#window .ln-btn--go[data-ln=wait]').isVisible(), back.hint);
+        check('Наказ отдан раньше: сказано какой, главная кнопка — «К Броску»', /Наказ(:| отдан)/.test(back.hint) && await page.locator('#window .ln-btn--go[data-ln=wait]').isVisible(), back.hint);
         await lint('Наказ уже отдан'); await shot('nakaz-otdan');
         await tap('[data-ln=wait]');
         s = await until((x) => x.stage === 'reveal' && x.rounds > back.rounds, 9000, 'Круг по отданному Наказу');
