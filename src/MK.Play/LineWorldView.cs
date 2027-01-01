@@ -550,6 +550,7 @@ namespace MK.Play
             o.Prop("text", b.ResultRu);
             WriteReportBody(o, b, b.State);
             WriteRounds(o, b, b.State);
+            WriteMusterAgain(o, "battle_report", b.State.Winner == b.Player);
         }
 
         // ------------------------------------------------------------------ the button of the march

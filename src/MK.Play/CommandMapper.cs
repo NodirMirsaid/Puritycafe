@@ -55,11 +55,16 @@ namespace MK.Play
                         }
 
                         TitleId t = s.Title(v.Str("target"));
-                        return t.IsNone && cb != CasusBelli.Retaliation ? Fail(ref error, "target") : new DeclareWarCommand(me, cb, t);
+                        return t.IsNone && cb != CasusBelli.Retaliation ? Fail(ref error, "target") : new DeclareWarCommand(me, cb, t, v.Str("muster"));
                     }
 
                 case "raise_army":
-                    return new RaiseArmyCommand(me);
+                    {
+                        // 23 §7.2: no «who» is «all», as in the journals of the earlier saves
+                        string? who = v.Str("who");
+                        return string.IsNullOrEmpty(who) ? new RaiseArmyCommand(me) : new RaiseArmyCommand(me, who);
+                    }
+
                 case "move_army":
                     {
                         ArmyId army = ArmyId.FromPacked(Session.ParseH(v.Str("army")));

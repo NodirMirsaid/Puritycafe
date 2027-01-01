@@ -19,6 +19,7 @@ import { CHAPTER_ACT, chaptersState, chapterEvent, resetChapters, initChapters }
 import { PROLOGUE_ACT, openPrologue, wantPrologue } from './prologue.js';
 import { SFX_ACT, sfx, initSfx } from './sfx.js';
 import { calmToast, calmWindow, calmTick, calmReset, calmChose } from './calm.js';
+import { MUSTER_ACT, musterTick, musterReset, showNote, eventPart, reportPart, afterChoice, forgetJoin, askDeclare, offerOf, canCall } from './war/muster.js';
 
 const PACK = 'bi-867';
 // сек на день (17 §3.2). play/fix (AC-P-21, плейтест 1): скорость 3 — 0,6 с на день (≈ 3,7 мин на год), чтобы 30 минут
@@ -141,7 +142,7 @@ function setLoading(on) {
 async function setup(r, fresh, pro) {
   S.static = r.static;
   resetChapters(); // указатель и данные дел прежней партии в новую не переходят
-  calmReset();
+  calmReset(); musterReset();
   S.packed = {};
   S.names = {};
   for (const c of r.static.counties || []) { S.names[c.id] = c.name.replace(/\s*\(.*\)\s*$/, ''); if (c.packed) S.packed[c.packed] = c.id; }
@@ -206,7 +207,7 @@ async function bootRp() {
     // иначе лист правителя после «Поклясться» пишет «Цель жизни не названа». Решение Вести — своим чередом.
     const host = {
       query: (v, a) => S.host.query(v, a), forecast: (k, a) => S.host.forecast(k, a),
-      async submit(cmd) { const r = await S.host.submit(cmd); if (r && r.status === 'queued') { S.orders = (S.orders || 0) + 1; if (!NO_STEP.has(cmd.kind)) await applyNow(); else if (cmd.kind === 'choose_event_option') { (S.answered = S.answered || new Set()).add(Number(cmd.instance)); await refreshPending(); } if (!S.running) autosave(false); } return r; },
+      async submit(cmd) { const r = await S.host.submit(cmd); if (r && r.status === 'queued') { S.orders = (S.orders || 0) + 1; if (!NO_STEP.has(cmd.kind)) await applyNow(); else if (cmd.kind === 'choose_event_option') { (S.answered = S.answered || new Set()).add(Number(cmd.instance)); await afterChoice(cmd.instance); await refreshPending(); } if (!S.running) autosave(false); } else if (cmd.kind === 'choose_event_option') forgetJoin(); return r; },
     };
     const rp = await createRp({ host, mode: 'live', plateFor, toastSink: (t, tone) => toast(t, tone) });
     if (!rp.available) return;
@@ -361,6 +362,7 @@ function applyState(st) {
     }
     if ((st.rpToasts || []).length || (st.events || []).length) refreshRpHud(false);
   }
+  musterTick(st);
   calmTick(st);
   if (st.paused && (held || S.winOpen || S.windows.length || !(st.events || []).some((e) => e.mode === 'pause'))) setRunning(false);
   if ((st.events || []).some((e) => e.kind === 'year')) autosave(true);
@@ -531,6 +533,7 @@ function freeNews() { const q = news || []; news = null; for (const a of q) toas
 export function toast(text, tone = 'info', ev = null, opt = {}) {
   if (news) { news.push([text, tone, ev, opt]); return; }
   if (!opt.now && calmToast(text, tone, ev, opt)) return; // тихие вести: очередь, слияние, лента (js/calm.js)
+  if (showNote(text, tone, ev)) return; // весть с кнопкой созыва висит, пока действует её условие (js/war/muster.js)
   const box = $('#toasts');
   const el = document.createElement('div');
   el.className = 'toast toast--' + tone;
@@ -635,6 +638,7 @@ async function showWindow() {
     const page = await S.rp.openEvent(e.instance, { onDone: () => { S.rpEventPage = null; closeWindow(); } }).catch((err) => { console.error(err); return null; });
     if (!page) { showWindow(); return; }
     S.rpEventPage = page;
+    eventPart(page, e).catch((err) => console.warn('muster:', err && err.message));
     countWindow(e);
     if (S.autoplay) {
       if (S.shotHold && S.winKinds[e.kind] === 1) S.waitShot = e.kind;
@@ -654,6 +658,9 @@ async function showWindow() {
   box.innerHTML = '';
   box.append(node);
   box.dataset.kind = e.kind;
+  reportPart(node, e); // «Созвать подмогу» на итоге проигранного боя
+  // итог боя: с кнопкой «Созвать подмогу» вести встают сверху (war.css) — прежние шапку итога не закрывают, новые ждут закрытия
+  if (e.kind === 'battle_report' || e.kind === 'battle_log') { news = []; for (const t of document.querySelectorAll('#toasts .toast')) t.remove(); }
   if (e.kind === 'battle_start') { news = []; for (const t of document.querySelectorAll('#toasts .toast')) if (!t.dataset.keep || t.querySelector('[data-act=battle-open]')) t.remove(); } // вести не закрывают стол, а «К бою» своё дело сделала
   box.hidden = false;
   box.scrollTop = 0;
@@ -796,10 +803,10 @@ export async function submit(cmd, okText, opt = {}) {
   S.submitting = true;
   try {
     const r = await S.host.submit(cmd);
-    if (r.status === 'rejected') { toast(r.reason || 'Сейчас нельзя', 'bad'); return false; }
+    if (r.status === 'rejected') { if (cmd.kind === 'choose_event_option') forgetJoin(); toast(r.reason || 'Сейчас нельзя', 'bad'); return false; }
     S.orders = (S.orders || 0) + 1;
     const st = NO_STEP.has(cmd.kind) ? null : await applyNow();
-    if (cmd.kind === 'choose_event_option') await refreshPending();
+    if (cmd.kind === 'choose_event_option') { await afterChoice(cmd.instance); await refreshPending(); }
     if (!S.running) autosave(false); // приказ при стоящих часах сохраняется сразу (V-01)
     if (refusalOf(st)) return false; // красный тост «Приказ не исполнен: …» уже показан
     if (!st) S.sheetAt = 0; // часы идут: лист обновится на ближайшем тике
@@ -934,11 +941,20 @@ export const ACT = {
   // «Совет» — малая плашка: касание текста раскрывает её целиком («Почему?», «Не сейчас») и сворачивает обратно
   'advice-toggle'() { $('#advice').classList.toggle('is-open'); },
   async 'advice-dismiss'() { const a = S.advice[0]; if (!a) return; await S.host.query('advice_dismiss', { id: a.id }); S.adviceTop = null; await refreshAdvice(true); },
-  async 'raise-close'() { closeWindow(); await submit({ kind: 'raise_army' }, await raisedRu()); },
-  async raise() { await submit({ kind: 'raise_army' }, await raisedRu()); refreshSheet(); },
+  async 'raise-close'(d) { closeWindow(); await submit(d.who ? { kind: 'raise_army', who: d.who } : { kind: 'raise_army' }, await raisedRu()); },
+  async raise(d) { await submit(d && d.who ? { kind: 'raise_army', who: d.who } : { kind: 'raise_army' }, await raisedRu()); refreshSheet(); },
   async levy(d) { if (d.close) closeWindow(); if (await submit({ kind: 'raise_local_levy', county: d.county }, 'Фирд края поднят')) refreshSheet(); },
   async claim(d) { if (await submit({ kind: 'prepare_claim', title: d.title }, 'Писцы готовят притязание')) refreshSheet(); },
   async declare(d) {
+    // ведущий прислал силы сторон — вопрос с тремя ответами (23 §8.2); не прислал — прежний «Да / Отмена»
+    const o = await offerOf(null, { cb: d.cb, target: d.target });
+    if (canCall(o)) {
+      const how = await askDeclare(o); if (!how) return;
+      const cmd = { kind: 'declare_war', cb: d.cb, target: d.target };
+      if (how === 'all') cmd.muster = 'all';
+      if (await submit(cmd, how === 'all' ? 'Война объявлена, знамёна созваны' : 'Война объявлена')) { sfx('horn'); closeSheet(); }
+      return;
+    }
     if (!(await confirm2('Объявить войну? Отступить без потерь будет нельзя.'))) return;
     if (await submit({ kind: 'declare_war', cb: d.cb, target: d.target }, 'Война объявлена — созовите знамёна')) { sfx('horn'); closeSheet(); }
   },
@@ -1059,7 +1075,7 @@ function autosave(force) {
   });
   return saveChain;
 }
-Object.assign(ACT, WAR_ACT, SAVES_ACT, MENU_ACT, REALM_ACT, COURT_ACT, CHAPTER_ACT, PROLOGUE_ACT, SFX_ACT);
+Object.assign(ACT, WAR_ACT, MUSTER_ACT, SAVES_ACT, MENU_ACT, REALM_ACT, COURT_ACT, CHAPTER_ACT, PROLOGUE_ACT, SFX_ACT);
 S.continueSaved = continueSaved;
 S.ACT = ACT;
 S.applyNowWar = applyNow;

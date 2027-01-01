@@ -376,7 +376,13 @@ namespace MK.Sim.Commands
                 return "an army is besieging";
             }
 
-            return world.Wars.Ext.IsAutonomous(Army) || world.Wars.Ext.IsAutonomous(Other) ? "this army cannot be merged" : null;
+            if (world.Wars.Ext.IsAutonomous(Army) || world.Wars.Ext.IsAutonomous(Other))
+            {
+                return "this army cannot be merged";
+            }
+
+            // 23 §2.4 п. 2: the cards of different shires do not fold into one, so two armies of many shires may not fit.
+            return ArmyUnits.FitsMerged(world, balance.War!, Army, Other) ? null : "too many cards";
         }
 
         /// <inheritdoc/>

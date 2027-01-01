@@ -76,7 +76,7 @@ namespace MK.Play
                 case "council":
                     return CouncilJson();
                 case "events":
-                    return Dto(EventViews.Open(w, Player, Namer));
+                    return EventsJson();
                 case "matchmaker":
                     {
                         CharacterId subject = string.IsNullOrEmpty(args.Str("id")) ? DefaultMarrySubject() : CharacterId.FromPacked(ParseH(args.Str("id")));

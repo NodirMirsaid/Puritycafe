@@ -229,6 +229,12 @@ namespace MK.Sim.War
         /// <summary>At most this many cards in one army (12).</summary>
         public int MaxCards { get; set; } = 12;
 
+        /// <summary>
+        /// «Созвать знамёна» is offered (the sign of the war strip and the advice A-07, 23 §2.2) while at least this share of
+        /// the full levy is at home — and never less than one card (<see cref="MinCardMen"/>). Zero without the data.
+        /// </summary>
+        public Fx OfferMinHomeShare { get; set; } = Fx.Zero;
+
         /// <summary>«Стража края»: days of service.</summary>
         public int GuardDays { get; set; } = 60;
 

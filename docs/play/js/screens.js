@@ -13,6 +13,7 @@ import { chaptersSheet, CHAPTER_WINDOWS } from './chapters.js';
 import { sfxSettingsHtml } from './sfx.js';
 import { feedHtml, calmMode } from './calm.js';
 import { moreHtml } from './lead.js';
+import { warWindow, nearWindow, heirPart, callWindow, eventPart, sheetCall } from './war/muster.js';
 
 const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
 const section = (t, inner) => `<section class="sec"><h3 class="sec__title">${esc(t)}</h3>${inner}</section>`;
@@ -305,6 +306,8 @@ export const SHEETS = {
       <div class="mk-meter"><div class="mk-meter__bar"><div class="mk-meter__fill" style="--v:${pos(score)}%"></div><div class="mk-meter__mark" style="left:${pos(q.scoreOffer)}%"></div></div>
       <div class="mk-meter__legend"><span>−100</span><span>перевес ${signed(score)} %</span><span>+100</span></div></div>
       <p class="note">Требовать цель войны можно с перевесом ${num(q.scoreOffer)} %, навязать силой — с ${num(q.scoreEnforce)} %.</p>`;
+    // зов (23 §2.2): из окна «Война!» сюда ведёт «О войне» — предложение созыва не теряется и здесь
+    if (q.side && q.side !== 'None') body = (await sheetCall(id).catch(() => '')) + body;
     body += section('Из чего перевес', '<table class="tbl"><tr><th></th><th>мы</th><th>враг</th></tr>' + (q.parts || []).map((p) => `<tr><td>${esc(p.name)}</td><td class="good">${dec(p.ours)}</td><td class="bad">${dec(p.theirs)}</td></tr>`).join('') + '</table>');
     if (q.armies && q.armies.length) body += section('Войска', '<ul class="list">' + q.armies.map((a) => `<li class="${a.ours ? 'good' : 'bad'}">${link(a.owner + ' — ' + num(a.men), 'army', a.id)} <small>${esc(a.loc)}</small></li>`).join('') + '</ul>');
     let peace = (q.peace || []).map((p) => btn(p.text, 'peace', { war: id, kind: p.kind }, p.kind === 'Demand' ? 'primary' : p.kind === 'Concede' ? 'danger' : '', p.ok ? '' : p.reason, !p.ok)).join('');
@@ -453,6 +456,8 @@ function holdingBlock(h, mine, full) {
 
 // ── Окна ─────────────────────────────────────────────────────────────────────
 const H = mk.h;
+// «срока нет» ведущий прежних версий шлёт наибольшим целым — это слова, а не дни (23 §2.8)
+const daysText = (n) => (n == null || n >= 2147483647 ? 'срок неизвестен' : 'через ' + num(n) + ' дн.');
 export function win(kicker, title, parts, tone) {
   const el = H('article', { class: 'win mk-vellum' + (tone ? ' win--' + tone : '') });
   el.innerHTML = (parts.plate ? '' : '') + `<div class="win__kicker">${esc(kicker || '')}</div><h2 class="win__title">${esc(title || '')}</h2>`;
@@ -464,6 +469,8 @@ export function win(kicker, title, parts, tone) {
   return el;
 }
 export const close = (label = 'Дальше', primary = true, auto = true) => btn(label, 'win-close', auto ? { auto: 1 } : {}, primary ? 'primary' : '');
+/** Окно зова: картина ниже обычной, низ с кнопками закреплён — кнопка созыва всегда на экране. */
+function musterWin(kicker, title, parts, tone) { const el = win(kicker, title, parts, tone); el.classList.add('win--muster'); return el; }
 
 export const WINDOWS = {
   ...REALM_WINDOWS, ...COURT_WINDOWS, ...CHAPTER_WINDOWS,
@@ -481,6 +488,9 @@ export const WINDOWS = {
       birth: ['pl-867-07-feast', 'Гравюра: пир в честь рождения'], occupied: ['pl-867-03-breach', 'Гравюра: пролом в стене'] };
     // ладьи — только для войска с моря (Великое войско, ватаги); у границы валлийцы или англы — стена щитов
     if (e.kind === 'enemy_near') { const ea = S.st.war && e.army ? S.st.war.armies.find((a) => a.id === e.army) : null; if (ea && !ea.host && !ea.raid) KP.enemy_near = ['pl-867-02-shieldwall', 'Гравюра: войско у границы']; }
+    // зов (23 §8.1): силы сторон, срок, цена и кнопка — если ведущий прислал поле muster; иначе окно прежнее
+    const call = e.kind === 'war_declared' ? await warWindow(e) : e.kind === 'enemy_near' ? await nearWindow(e) : null;
+    if (call) return musterWin(e.date || S.st.dateText, e.title, { plate: { id: KP[e.kind][0], alt: KP[e.kind][1] }, ...call });
     const plate = KP[e.kind] ? { id: KP[e.kind][0], alt: KP[e.kind][1] } : plateFor(e.title, e.text);
     return win(e.date || S.st.dateText, e.title, { plate, text: e.text || ' ', actions }, tone);
   },
@@ -514,6 +524,7 @@ export const WINDOWS = {
     });
     const def = card.querySelectorAll('.mk-option')[ev.defaultOption || 0];
     if (def) def.setAttribute('data-auto', '1');
+    await eventPart(card, { ...e, options: ev.options });
     return card;
   },
 
@@ -580,7 +591,9 @@ export const WINDOWS = {
     const t = await S.host.query('treasury', {});
     const plan = await S.host.query('muster_plan', {}).catch(() => null);
     S.musterPlan = plan;
-    return win('Созыв · ' + S.st.dateText, 'Созвать знамёна', { html: raisePreview(plan), actions: btn('Созвать знамёна', 'raise-close', {}, 'primary', t.canRaise ? 'сбор ' + (musterDaysRu(plan) || 'по ширам') : t.raiseReason, !t.canRaise) + close('Позже', false, true) });
+    const call = await callWindow(raisePreview(plan));
+    if (call) return musterWin('Созыв · ' + S.st.dateText, 'Созвать знамёна', call);
+    return musterWin('Созыв · ' + S.st.dateText, 'Созвать знамёна', { html: raisePreview(plan), actions: btn('Созвать знамёна', 'raise-close', {}, 'primary', t.canRaise ? 'сбор ' + (musterDaysRu(plan) || 'по ширам') : t.raiseReason, !t.canRaise) + close('Позже', false, true) });
   },
 
   // S12 Набег: «успеете / не успеете», фирд края, откуп, перекрыть реку
@@ -590,15 +603,16 @@ export const WINDOWS = {
     if (!th) return WINDOWS.generic({ ...e, title: e.title || 'Набег', text: e.text || 'Ватага ушла.' });
     const inTime = eta && !eta.error ? eta.inTime : null;
     let html = '';
-    if (eta && !eta.error) html += `<p><span class="verdict verdict--${inTime ? 'ok' : 'no'}">${inTime ? 'Успеете' : 'Не успеете'}</span> <small>${eta.labelRu && !/^(не )?успеете$/i.test(eta.labelRu) ? esc(eta.labelRu) : (inTime ? 'фирд встанет раньше, чем ватага дойдёт' : 'ватага будет у цели раньше фирда')}</small></p>
-      ${moreHtml(`<dl class="kv">${row('Ватага', num(eta.raidMen || th.men) + ' воинов')}${row('Будет у цели', eta.raidArrives > 0 ? 'через ' + num(eta.raidArrives) + ' дн.' : 'уже у цели')}${row('Фирд края', (eta.levyMen > 0 ? num(eta.levyMen) + ' воинов' : 'сколько соберётся') + ' за ' + num(eta.levyDays) + ' дн.')}${row('Уйдёт', 'через ' + num(eta.raidLeaves) + ' дн.')}</dl>`, { label: 'Числа: ватага, фирд, сроки' })}`;
+    if (eta && !eta.error) html += `<p><span class="verdict verdict--${inTime ? 'ok' : 'no'}">${inTime ? 'Успеете' : 'Не успеете'}</span> <small>${eta.labelRu && !/^(не )?успеете$/i.test(eta.labelRu) ? esc(eta.labelRu) : (inTime ? 'фирд встанет раньше, чем ватага уйдёт' : 'ватага уйдёт раньше, чем встанет фирд')}</small></p>
+      ${moreHtml(`<dl class="kv">${row('Ватага', num(eta.raidMen || th.men) + ' воинов')}${row('Будет у цели', eta.raidArrives > 0 ? daysText(eta.raidArrives) : 'уже у цели')}${row('Фирд края', (eta.levyMen > 0 ? num(eta.levyMen) + ' воинов' : 'сколько соберётся') + ' за ' + num(eta.levyDays) + ' дн.')}${row('Уйдёт', daysText(eta.raidLeaves))}</dl>${S.st.map.me && S.st.map.me.muster ? '<p class="note">Знамёна можно созвать и после.</p>' : ''}`, { label: 'Числа: ватага, фирд, сроки' })}`;
     // play/fix (AC-P-23): не больше 4 ответов — фирд, войско (перехват), откуп, «Пусть грабят»; река — в листе войска
-    let actions = btn('Поднять фирд края: ' + th.targetName, 'levy', { county: th.target, close: 1 }, inTime ? 'primary' : '', inTime ? 'успеет встретить ватагу' : 'не успеет — но отобьёт часть добычи');
+    // вердикт «Успеете / Не успеете» уже стоит строкой выше: под кнопкой фирда он не повторяется
+    let actions = btn('Поднять фирд края: ' + th.targetName, 'levy', { county: th.target, close: 1 }, inTime ? 'primary' : '', eta && !eta.error ? '' : inTime ? 'застанет ватагу у нас' : 'не застанет ватагу');
     const mine = S.st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering').sort((x, y) => y.men - x.men);
-    if (mine.length) actions += btn('Перехватить войском из ' + countyName(mine[0].loc), 'attack', { army: mine[0].id, target: th.army, close: 1 }, '', num(mine[0].men) + ' воинов; реку перекроете в листе войска');
+    if (mine.length) actions += btn('Перехватить войском из ' + countyName(mine[0].loc), 'attack', { army: mine[0].id, target: th.army, close: 1 }, '', num(mine[0].men) + ' воинов');
     if (dg && !dg.error && dg.price != null) actions += btn('Откупиться: ' + num(dg.price) + ' зол.', 'danegeld', { raider: th.raider, close: 1 }, inTime ? '' : 'primary', dg.affordable ? 'мир с войском на ' + dg.truceYears + ' г.' : 'казна не потянет', !dg.affordable);
     actions += close('Пусть грабят', false, false);
-    return win(th.stageRu + ' · ' + S.st.dateText, 'Набег: ' + th.raiderName + ' → ' + th.targetName, { plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи' }, text: `Ватага ${th.raiderName} — около ${num(th.men)} воинов — идёт на ${th.targetName}.`, html, actions }, 'bad');
+    return win(th.stageRu + ' · ' + S.st.dateText, 'Набег: ' + th.raiderName + ' → ' + th.targetName, { plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи' }, text: `В ватаге около ${num(th.men)} воинов.`, html, actions }, 'bad');
   },
   async raid_rumor(e) { return WINDOWS.raid(e); },
   async enemy_near(e) { return e.army && (S.st.threats || []).some((t) => t.army === e.army) ? WINDOWS.raid(e) : WINDOWS.generic(e); },
@@ -630,7 +644,10 @@ export const WINDOWS = {
     const acc = await S.host.query('accession', {}).catch(() => null);
     const heir = await S.host.query('character', {});
     const html = acc && !acc.error ? `<dl class="kv">${row('Правил', yrs(acc.years))}${row('Наследник', esc(acc.newRulerName) + ', ' + yrs(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}${(e.endedAlliances || []).length ? row('Союзы кончились', esc(e.endedAlliances.map((a) => `${a.nameRu} (${a.realmRu})`).join(', '))) : ''}</dl>${e.endedRu ? `<p class="note">${esc(e.endedRu)}</p>` : ''}${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
-    const el = win(e.date || '', e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html: html ? moreHtml(html, { label: 'Наследство' }) : '', actions: btn('Продолжить правление: ' + (e.heirName || heir.name), S.rp ? 'rp-succeed' : 'win-close', { target: e.heir || '', auto: 1 }, 'primary') }, 'bad');
+    const next = S.rp ? 'rp-succeed' : 'win-close';
+    const war = heirPart(e, { next, target: e.heir || '' }); // война досталась наследнику (23 §2.2, строка 14)
+    const el = win(e.date || '', e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html: (war ? war.html : '') + (html ? moreHtml(html, { label: 'Наследство' }) : ''), actions: (war ? war.actions : '') + btn('Продолжить правление: ' + (e.heirName || heir.name), next, { target: e.heir || '', auto: 1 }, war && war.actions ? '' : 'primary') }, 'bad');
+    if (war) el.classList.add('win--muster');
     el.insertAdjacentHTML('afterbegin', '');
     const face = document.createElement('div');
     face.style.cssText = 'display:flex;gap:12px;align-items:center;margin:6px 0';

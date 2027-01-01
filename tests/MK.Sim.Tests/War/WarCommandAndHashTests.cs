@@ -34,7 +34,8 @@ public class WarCommandAndHashTests
         Assert.Equal(1, x.W.Wars.Wars.Count);
         Assert.True(x.W.Armies.Count >= 1);
 
-        // 19 §10.6: a mustering army keeps an order (it marches at 30 %); a second muster is refused.
+        // 19 §10.6: a mustering army keeps an order (it marches at 30 %). 23 §2.4 п. 3: a second muster is not refused for
+        // the army in the field — but here every man is already out.
         ArmyId first = default;
         foreach (ArmyId id in x.W.Armies)
         {
@@ -46,7 +47,7 @@ public class WarCommandAndHashTests
         sim.Submit(new RaiseArmyCommand(x.A));
         sim.Tick();
         Assert.Equal(CommandStatus.Applied, sim.Journal.Entries[3].Status);
-        Assert.Equal("armies are already in the field", sim.Journal.Entries[4].Reason);
+        Assert.Equal("no men to raise", sim.Journal.Entries[4].Reason);
 
         // After the muster: a siege order on a friendly county is refused, on B1 accepted; another ruler cannot order.
         sim.AdvanceDays(31);
@@ -76,6 +77,11 @@ public class WarCommandAndHashTests
             new SiegeDecisionCommand(author, county, SiegeChoice.Bribe) { ExecuteOn = date, Seq = 4 },
             new OfferPeaceCommand(author, WarId.FromPacked((1UL << 32) | 0), PeaceKind.White) { ExecuteOn = date, Seq = 5 },
             new DisbandArmyCommand(author, army) { ExecuteOn = date, Seq = 6 },
+
+            // 23 §7.2: commands 20 and 21 with their new optional arguments, and command 37.
+            new DeclareWarCommand(author, CasusBelli.Claim, TitleId.FromPacked((1UL << 32) | 5), RaiseArmyCommand.All) { ExecuteOn = date, Seq = 7 },
+            new RaiseArmyCommand(author, RaiseArmyCommand.All) { ExecuteOn = date, Seq = 8 },
+            new RaiseLocalLevyCommand(author, county) { ExecuteOn = date, Seq = 9 },
         };
 
         foreach (Command c in commands)
@@ -87,6 +93,13 @@ public class WarCommandAndHashTests
         }
 
         Assert.StartsWith("0867-03-01 1 4294967303 DeclareWar cb=HolyWar target=4294967301", commands[0].Encode());
+        Assert.DoesNotContain("muster", commands[0].Encode());
+        Assert.Equal("0867-03-01 2 4294967303 RaiseArmy", commands[1].Encode().TrimEnd());
+        Assert.EndsWith(" muster=all", commands[6].Encode());
+        Assert.Equal("all", ((DeclareWarCommand)Command.Decode(commands[6].Encode())).Muster);
+        Assert.EndsWith(" RaiseArmy who=all", commands[7].Encode());
+        Assert.Equal("all", ((RaiseArmyCommand)Command.Decode(commands[7].Encode())).Who);
+        Assert.Equal(county, ((RaiseLocalLevyCommand)Command.Decode(commands[8].Encode())).County);
         var move = (MoveArmyCommand)Command.Decode(commands[2].Encode());
         Assert.Equal(county, move.Waypoints[0]);
         Assert.True(move.Waypoints[2].IsNone);

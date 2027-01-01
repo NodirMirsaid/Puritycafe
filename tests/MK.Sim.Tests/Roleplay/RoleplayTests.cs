@@ -43,7 +43,7 @@ public class RoleplayTests
         var (lw, _) = NewSim();
         World w = lw.World;
         Assert.True(w.RoleplayEnabled);
-        Assert.Equal(15, World.HashLayoutVersion); // v15: the battle of the line (22, пакет 2), the role-play layer itself is unchanged
+        Assert.Equal(16, World.HashLayoutVersion); // v16: «в поле из шира» (23, пакет И1а), the role-play layer itself is unchanged
         CharacterId king = lw.Character("ch.aethelred_i");
         PersonalityRow? p = w.Roleplay.PersonalityOf(king);
         Assert.NotNull(p);

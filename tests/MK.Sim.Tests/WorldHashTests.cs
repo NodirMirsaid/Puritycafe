@@ -101,8 +101,14 @@ public class WorldHashTests
     //   -> 8453972767338968214; FixtureWorld 3742386828934541179 -> 16273035735537140743. The scenario goldens: synthetic
     //   and bi-867 seed 42 — every hash; day 0 of bi-867 by the layout alone, the years by the new battle as well
     //   (balance/CHANGELOG.md, «Бой мира — Строй»).
-    private const ulong EmptyGolden = 8453972767338968214UL;
-    private const ulong FixtureGolden = 16273035735537140743UL;
+    // Layout v16 (23 «Игрок ведёт войну», пакет И1а: движок зова): the account of men in the field by shires
+    //   (WarState.ShireOut, a block of its own at the end of the war state). Golden change: EmptyWorld 8453972767338968214
+    //   -> 4940503777244917491; FixtureWorld 16273035735537140743 -> 13996202129958922681. The scenario goldens: every
+    //   hash by the layout; the years also by the rules of the call (balance/CHANGELOG.md, «Зов по ширам»): bi-867 seed 42
+    //   from 19 July 867 (the levy of the land takes the men of a vassal's shire only up to what that shire sends),
+    //   synthetic from 2 September 870 (a repeat call counts whole men by shires and comes as one «Подмога»).
+    private const ulong EmptyGolden = 4940503777244917491UL;
+    private const ulong FixtureGolden = 13996202129958922681UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

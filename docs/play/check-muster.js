@@ -1,0 +1,657 @@
+#!/usr/bin/env node
+// Проверка «Страницы зова» (23 «Игрок ведёт войну» §2.2, §8.1–8.2, §9 И1а-WEB; договор — js/war/MUSTER-CONTRACT.md).
+// Headless Chromium, касания, два экрана: 390×844 и 360×640.
+//
+//   node docs/play/check-muster.js --sample [--shots <папка>] [--view 390|360]
+//       ответы ведущего о зове подменены образцом js/war/muster-sample.json; мир под ними настоящий. Проверяется:
+//       окна «Война!» (и по молве, и мятеж), «Враг у границы», смерть правителя, «Созыв», вопрос «Объявить войну?», Весть
+//       о вступлении, итог боя; знак на ленте — после «Позже», на свёрнутой, при трёх своих войсках; весть с кнопкой — через
+//       30 секунд и после трёх новых вестей, над столом боя, после смерти предложения; кнопка созыва целиком на экране,
+//       цели от 44 px, текст от 12 px, чисел и слов не больше предела, сокращённых имён нет; прежний ведущий без ключей.
+//   node docs/play/check-muster.js [--shots <папка>] [--view 390|360] [--only declare,join,later,call]
+//       живой ведущий, настоящая партия за Уэссекс (зерно 867), ничего не подменено. Дни до войны идут шагом ведущего, Вести в
+//       пути получают ответ по умолчанию; дальше страница живёт сама. Четыре прогона на каждом экране:
+//       declare — день первый: «Объявить войну?» → «Объявить и созвать всех» → война и станы;
+//       join    — Весть двора с вариантом вступления → «Вступить и созвать всех» → ответ, за ним зов;
+//       later   — Великое войско объявляет войну: окно «Война!» с силами и ценой → «Позже» → знак на ленте → «Созыв» → зов;
+//       call    — «Созвать всех» из окна → станы; меньший стан распущен → знак вернулся; второй стан разделён в листе войска →
+//                 знак при трёх своих войсках; меньшее войско разбито → итог боя с «Созвать подмогу»; весть с кнопкой видна
+//                 через 30 секунд и после трёх новых вестей; подмога принята при войске в поле.
+//       Заодно ключи ответов ведущего сверяются с образцом. Знак на свёрнутой ленте живьём в И1а не встречается (Повод —
+//       только война, а в войне лента раскрыта): он проверен в --sample.
+//
+// Код выхода: 0 — сошлось, 1 — нет, 2 — проверять нечего. Нужны собранный docs/play (tools/mk-web/build.sh) и playwright.
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const DOCS = path.resolve(__dirname, '..');
+const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
+const SAMPLE = process.argv.includes('--sample');
+const SHOTS = path.resolve(arg('shots', path.join(require('os').tmpdir(), 'mk-check-muster')));
+const ONLY = arg('view', '');
+const VIEWS = [{ w: 390, h: 844 }, { w: 360, h: 640 }].filter((v) => !ONLY || String(v.w) === ONLY);
+const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'js/war/muster-sample.json'), 'utf8'));
+const BUDGET = JSON.parse(fs.readFileSync(path.join(__dirname, 'text-budget.json'), 'utf8')).screens;
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
+
+function serve() {
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p.endsWith('/')) p += 'index.html';
+    const file = path.join(DOCS, p);
+    if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((resolve) => srv.listen(0, '127.0.0.1', () => resolve(srv)));
+}
+const R = { checks: [], errors: [] };
+let TAG = '';
+const log = (...a) => console.log('[muster]', ...a);
+const check = (name, ok, info = '') => { R.checks.push({ name: TAG + ' ' + name, ok: !!ok }); log(ok ? 'да ' : 'НЕТ', TAG, name, info !== '' ? '— ' + info : ''); return !!ok; };
+
+/** Осмотр части экрана: слова и числа до «Подробнее», цели, размер текста, края, сокращённые имена. */
+function inspect([sel, vw, vh]) {
+  const root = document.querySelector(sel); if (!root) return { miss: true };
+  const seen = (el) => { const r = el.getBoundingClientRect(); return r.width > 0.5 && r.height > 0.5 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
+  const text = []; const tiny = [];
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    const t = n.nodeValue.trim(), el = n.parentElement; if (!t || !seen(el) || el.closest('.mk-vh, .sr')) continue;
+    text.push([t, !!el.closest('.win__kicker')]);
+    const fs = parseFloat(getComputedStyle(el).fontSize); if (fs < 11.9) tiny.push(t.slice(0, 20) + ' ' + fs);
+  }
+  const all = text.map((x) => x[0]).join(' '), body = text.filter((x) => !x[1]).map((x) => x[0]).join(' ');
+  const low = [], out = [];
+  for (const b of root.querySelectorAll('button')) {
+    if (!seen(b)) continue;
+    const r = b.getBoundingClientRect(), nm = (b.getAttribute('aria-label') || b.textContent).trim().slice(0, 24);
+    if (r.width < 43.5 || r.height < 43.5) low.push(`${nm} ${Math.round(r.width)}×${Math.round(r.height)}`);
+    if (b.scrollWidth > b.clientWidth + 1.5 && !b.closest('.warstrip__row')) out.push('надпись шире кнопки: ' + nm);
+  }
+  for (const el of root.querySelectorAll('*')) { const r = el.getBoundingClientRect(); if (seen(el) && (r.left < -1 || r.right > vw + 1) && !el.closest('.warstrip__row, .warbar')) out.push(el.className + ' ' + Math.round(r.right)); }
+  const main = root.querySelector('.mcall, .mcry__go, [data-act=muster-again]'), m = main && main.getBoundingClientRect();
+  let hit = false; if (m) { const t = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); hit = !!t && (t === main || main.contains(t)); }
+  return {
+    text: all, words: (all.match(/[\p{L}\p{N}][\p{L}\p{N}’'\-]*/gu) || []).length,
+    nums: body.match(/\d+(?:[\s\u00a0\u202f]\d{3})*(?:[.,]\d+)?/g) || [],
+    short: (all.match(/(?:Фирд|Тэны|Горож|Ополч)[а-яё]* [А-ЯЁ][а-яё]{0,3}\.|Горож\.|Подр\./g) || []),
+    low: [...new Set(low)], tiny: [...new Set(tiny)], out: [...new Set(out)].slice(0, 5), bad: /undefined|NaN|\[object|\bnull\b/.test(all),
+    main: m ? { top: Math.round(m.top), bottom: Math.round(m.bottom), whole: m.top >= 0 && m.bottom <= vh && m.left >= 0 && m.right <= vw && hit } : null,
+  };
+}
+
+async function open(browser, url, V) {
+  const ctx = await browser.newContext({ viewport: { width: V.w, height: V.h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'ru-RU' });
+  const page = await ctx.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') { R.errors.push(m.text()); log('ОШИБКА консоли:', m.text()); } });
+  page.on('pageerror', (e) => { R.errors.push(e.message); log('ОШИБКА страницы:', e.stack || e.message); });
+  await page.addInitScript(() => { try { localStorage.setItem('mk.play.ui.v1', JSON.stringify({ prologue: 1, tut: 1, tour: 1 })); } catch (e) { /* */ } });
+  await page.goto(url + '/play/?nosw=1&prologue=0');
+  await page.waitForSelector('#btn-start:not([disabled])', { timeout: 120000 });
+  await page.tap('#btn-start');
+  await page.waitForFunction(() => window.MK && MK.st && MK.rp, null, { timeout: 90000 });
+  await page.waitForTimeout(1200);
+  return { ctx, page };
+}
+/** Убрать всё, что открывается на старте: пролог, показ экрана, вступление. */
+const clear = (page) => page.evaluate(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 0; i < 30; i++) {
+    const skip = document.querySelector('#prologue [data-pro=skip], #prologue [data-act^="pro-skip"], .tut__card [data-tut=skip]'); if (skip) skip.click();
+    if (MK.winOpen) MK.ACT['win-close'](); if (MK.rp) MK.rp.closeAll(); if (MK.sheet) MK.ACT['close-sheet']();
+    await wait(80);
+    if (i > 4 && !MK.winOpen && !MK.rpOpen && !document.querySelector('#prologue, .tut__card')) break;
+  }
+  MK.setRunning(false);
+  return { pro: !!document.querySelector('#prologue'), tut: !!document.querySelector('.tut__card') };
+});
+
+// ── Ведущий с образцом: запросы и приказы о зове отвечает образец, остальное — настоящий мир ─────────────────────────
+function patchHost(FX) {
+  const copy = (x) => JSON.parse(JSON.stringify(x)), h = MK.host, q0 = h.query.bind(h), s0 = h.submit.bind(h);
+  const X = window.__mus = { cmds: [], asks: [], sign: null, war: false, legacy: false, rejectRaise: 0, mine: 0, battle: null };
+  h.query = async (v, a) => {
+    if (v === 'muster_offer') { X.asks.push(a || {}); if (X.legacy) return q0(v, a); return copy(a && a.cb ? FX.muster_offer_declare : FX.muster_offer); }
+    if (X.event && (v === 'events' || v === 'rp.event')) {
+      const e = FX.events.event;
+      if (v === 'events') return [{ instance: e.instance, eventId: 'sample', titleRu: e.title, textRu: 'Образец Вести: союзник просит помощи против общего врага.', options: copy(e.options), defaultOption: 0 }];
+      return { instance: e.instance, eventId: 'sample', titleRu: e.title, textRu: 'Образец Вести: союзник просит помощи против общего врага.', kickerRu: 'Весть', actors: [], options: e.options.map((o) => ({ index: o.index, labelRu: o.labelRu, badges: [], marks: [], remembers: [] })) };
+    }
+    if (v === 'battle_log' && X.battle) return X.battle;
+    return q0(v, a);
+  };
+  h.submit = async (c) => {
+    if (['raise_army', 'declare_war', 'choose_event_option'].includes(c.kind)) {
+      X.cmds.push(copy(c));
+      if (c.kind === 'raise_army' && X.rejectRaise > 0) { X.rejectRaise--; return { status: 'rejected', reason: 'Пока мир — звать некого' }; }
+      return { status: 'queued' };
+    }
+    return s0(c);
+  };
+  // каждое состояние несёт map.me.muster образца; войну и лишние войска рисуем поверх настоящего мира
+  const a0 = h.advance.bind(h);
+  X.paint = (st) => {
+    st = copy(st); st.events = st.events || []; if (X.legacy) return st;
+    st.map.me = { ...(st.map.me || {}) }; if (X.sign) st.map.me.muster = copy(X.sign); else delete st.map.me.muster;
+    if (X.war) st.hud.atWar = true;
+    if (X.calm) { st.hud.atWar = false; st.map.armies = st.map.armies.filter((x) => x.rel === 'mine'); }
+    const one = st.map.armies.find((x) => x.rel === 'mine');
+    if (one) for (let i = 1; i < X.mine; i++) st.map.armies.push({ ...copy(one), id: 'sample-' + i });
+    return st;
+  };
+  h.advance = async (n) => X.paint(await a0(n));
+  X.base = copy(MK.st);
+  X.show = (events = []) => { const st = X.paint(X.base); st.events = copy(events); MK.applyState(st); };
+}
+
+/** Снимок, осмотр, суд экрана и касание — общие для образца и живой игры. */
+function kit(page, V, pre = '') {
+  const ev = (f, a) => page.evaluate(f, a), wait = (ms) => page.waitForTimeout(ms);
+  const shot = async (name, gray = true) => {
+    const f = path.join(SHOTS, `${pre}${name}-${V.w}.png`); await page.screenshot({ path: f, scale: 'css' });
+    if (gray) { await ev(() => { document.documentElement.style.filter = 'grayscale(1)'; }); await page.screenshot({ path: path.join(SHOTS, `${pre}${name}-${V.w}-gray.png`), scale: 'css' }); await ev(() => { document.documentElement.style.filter = ''; }); }
+  };
+  const look = (sel) => ev(inspect, [sel, V.w, V.h]);
+  const judge = async (name, sel, budget, opt = {}) => {
+    const q = await look(sel); if (q.miss) { check(name + ': есть на экране', false); return q; }
+    const lim = BUDGET[budget];
+    if (opt.call !== false) check(name + ': кнопка созыва целиком на экране и не закрыта', q.main && q.main.whole, q.main ? `${q.main.top}–${q.main.bottom} из ${V.h}` : 'кнопки нет');
+    check(name + ': цели от 44 px, текст от 12 px, за край не выходит', !q.low.length && !q.tiny.length && !q.out.length && !q.bad, [...q.low, ...q.tiny, ...q.out].join('; '));
+    if (lim) check(name + ': слов и чисел в пределах', q.words <= lim.max && (!lim.numbers || q.nums.length <= lim.numbers), `слов ${q.words} ≤ ${lim.max}${lim.numbers ? `, чисел ${q.nums.length} ≤ ${lim.numbers} (${q.nums.join('; ')})` : ''}`);
+    check(name + ': сокращённых имён нет', !q.short.length, q.short.join(', '));
+    return q;
+  };
+  const tap = async (sel) => { const l = page.locator(sel).filter({ visible: true }).first(); await l.tap({ timeout: 6000 }); await wait(450); };
+  return { ev, wait, shot, look, judge, tap };
+}
+
+async function sample(browser, url, V) {
+  TAG = V.w + '×' + V.h;
+  const { ctx, page } = await open(browser, url, V);
+  const { ev, wait, shot, look, judge, tap } = kit(page, V);
+  const win = async (e) => { await ev((x) => { MK.winClosedAt = -1e9; window.__mus.show([x]); }, e); await page.waitForSelector('#window:not([hidden]) .win', { timeout: 6000 }); await wait(700); };
+  const shut = async () => { await ev(() => { for (let i = 0; i < 8 && MK.winOpen; i++) MK.ACT['win-close'](); MK.rp.closeAll(); if (MK.sheet) MK.ACT['close-sheet'](); MK.setRunning(false); }); await wait(450); };
+  const last = (kind) => ev((k) => window.__mus.cmds.filter((c) => c.kind === k).pop() || null, kind);
+  try {
+    const left = await clear(page);
+    if (left.pro || left.tut) log('на старте остались', JSON.stringify(left));
+    await ev(patchHost, FIX);
+    const E = FIX.events, SIGN = FIX.map.me.muster;
+
+    // ── 0. Прежний ведущий: ключей нет ──
+    await ev(() => { window.__mus.legacy = true; window.__mus.show(); });
+    await win({ ...E.war_declared, muster: undefined });
+    let t = await ev(() => document.querySelector('#window').innerText);
+    check('ключей нет: прежнее окно «Война!»', /Созвать знамёна/.test(t) && !(await ev(() => !!document.querySelector('.mforce, .wmust, .mcry'))));
+    await shut();
+    await ev(() => { MK.ACT.declare({ cb: 'x', target: 'cty.gwent' }); }); await page.waitForSelector('.mk-confirm'); await wait(200);
+    check('ключей нет: прежний вопрос об объявлении войны', await ev(() => !document.querySelector('.mk-confirm .mforce') && !!document.querySelector('.mk-confirm [data-ok]')));
+    await tap('.mk-confirm [data-no]');
+    await ev(() => { window.__mus.legacy = false; window.__mus.cmds.length = 0; });
+
+    // ── 1. «Война!» ──
+    await ev((s) => { window.__mus.sign = s; window.__mus.war = true; }, SIGN);
+    await win(E.war_declared);
+    let q = await judge('«Война!»', '#window .win', 'muster_window');
+    await shot('voina');
+    check('«Война!»: числа обеих сторон и срок; о казне — слова ведущего', ['1 955', '400', '2 655', '25'].every((n) => q.nums.map((x) => x.replace(/[\u00a0\u202f]/g, ' ')).includes(n)) && /Доход покрывает плату/.test(q.text) && !/Казны хватит/.test(q.text), q.nums.join('; '));
+    check('«Война!»: чего хотят; слов «30–60» нет', /Чего хотят: стан и дань/.test(q.text) && !/30–60/.test(q.text));
+    check('«Война!»: одна главная кнопка', await ev(() => document.querySelectorAll('#window .mk-btn--primary').length) === 1);
+    await tap('#window [data-more]'); await wait(350);
+    q = await look('#window .win');
+    check('«Война!», «Подробнее» раскрыто: кнопка созыва на экране', q.main.whole && /5,3 зол/.test(q.text), `${q.main.top}–${q.main.bottom}`);
+    await shot('voina-podrobnee', false);
+    await tap('#window [data-act=win-close]');
+    // ── 2. Знак после «Позже» ──
+    const signAt = () => ev(() => { const b = document.querySelector('.wmust'); if (!b) return null; const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { l: r.left, r: r.right, w: Math.round(r.width), h: Math.round(r.height), hit: !!t && b.contains(t), text: b.innerText.replace(/\s+/g, ' ') }; });
+    const signOk = (s) => s && s.hit && s.l >= 0 && s.r <= V.w && s.w >= 124 && s.h >= 44 && /Созвать 2 655 дома/.test(s.text);
+    await wait(400); let s = await signAt();
+    check('«Позже»: знак на раскрытой ленте целиком', signOk(s), JSON.stringify(s));
+    await shot('znak');
+    await judge('лента со знаком', '#warstrip', null, { call: false });
+    await ev(() => { window.__mus.mine = 3; window.__mus.show(); }); await wait(300);
+    s = await signAt(); const chips = await ev(() => document.querySelectorAll('.warstrip__row .wchip--mine').length);
+    check('знак при трёх своих войсках', signOk(s) && chips >= 3, 'своих фишек ' + chips);
+    await ev(() => { const r = document.querySelector('.warstrip__row'); r.scrollLeft = 400; }); await wait(150);
+    const s2 = await signAt(); check('лента прокручена — знак на месте', signOk(s2) && Math.abs(s2.l - s.l) < 1);
+    await shot('znak-tri-voiska', false);
+    check('вспышек три, и только в первый день', await ev(() => { const a = getComputedStyle(document.querySelector('.wmust')); return a.animationName === 'none' || a.animationIterationCount === '3'; }));
+    await wait(3800); await ev(() => window.__mus.show()); check('знак замер', await ev(() => !document.querySelector('.wmust.is-pulse')));
+    await ev(() => { window.__mus.mine = 0; window.__mus.war = false; window.__mus.calm = true; window.__mus.show(); }); await wait(300);
+    const strip = await ev(() => document.querySelector('#warstrip').dataset.state);
+    s = await signAt(); check('знак на свёрнутой ленте', strip === 'tag' && signOk(s), strip + ' ' + JSON.stringify(s));
+    await shot('znak-svernuta');
+    // ── 3. Второе касание: знак → «Созвать всех» ──
+    await tap('.wmust'); await page.waitForSelector('#window .win--muster'); await wait(600);
+    q = await judge('«Созыв»', '#window .win', 'muster_window'); await shot('sozyv', false);
+    await tap('#window [data-more]'); await wait(350); q = await look('#window .win');
+    check('«Созыв»: список широв раскрыт, кнопка на экране', q.main.whole, `${q.main.top}–${q.main.bottom}`);
+    await shot('sozyv-shiry', false);
+    await tap('#window .mcall'); let c = await last('raise_army');
+    check('знак → «Созвать»: команда 21 с who: all за два касания', c && c.who === 'all', JSON.stringify(c));
+    await shut();
+
+    // ── 4. Прочие окна ──
+    await ev(() => { window.__mus.calm = false; window.__mus.war = true; window.__mus.show(); });
+    await win(E.war_declared_rumour); q = await judge('«Война!» по молве', '#window .win', 'muster_window');
+    check('по молве: числа врага нет, слова есть', /неизвестно/.test(q.text) && !/1.955/.test(q.text)); await shot('voina-molva', false); await shut();
+    await win(E.war_declared_vassal); q = await judge('«Война!», мятеж вассала', '#window .win', 'muster_window'); check('мятеж: «Не придут: люди мятежника»', /Не придут: люди мятежника/.test(q.text)); check('казна тает: «Казны хватит на 22 месяца»', /Казны хватит на 22.месяца/.test(q.text)); await shot('voina-myatezh', false); await shut();
+    await win(E.enemy_near); await judge('«Враг у границы»', '#window .win', 'muster_window'); await shot('vrag-u-granicy', false); await shut();
+    await win({ ...E.enemy_near, army: 'sample-foe-2', muster: { ...E.enemy_near.muster, show: false } }).catch(() => null);
+    check('«Враг у границы», предложения нет: «Показать» — главная', await ev(() => { const b = document.querySelector('#window .mk-btn--primary'); return !document.querySelector('#window .mcall') && !!b && b.dataset.act === 'win-show'; })); await shut();
+    await win(E.death); q = await judge('смерть правителя', '#window .win', 'muster_window'); check('смерть: «Вам досталась война»', /Вам досталась война с/.test(q.text)); await shot('smert', false); await shut();
+
+    // ── 5. Весть с вариантом вступления ──
+    await ev((e) => { window.__mus.event = true; window.__mus.cmds.length = 0; window.__mus.rejectRaise = 1; window.__mus.show([{ kind: 'event', mode: 'pause', instance: e.instance, title: e.title }]); }, E.event);
+    await page.waitForSelector('.mjoin', { timeout: 6000 }); await wait(700);
+    await page.locator('.mjoin__b').scrollIntoViewIfNeeded(); await wait(300);
+    q = await look('.rp-event'); check('Весть: цели от 44 px, текст от 12 px', !q.low.length && !q.tiny.length && !q.bad, [...q.low, ...q.tiny].join('; '));
+    check('Весть: слов не больше предела', q.words <= BUDGET.event.max, q.words + ' ≤ ' + BUDGET.event.max);
+    await shot('vest-vstupit', false);
+    await tap('.mjoin__b'); await wait(500);
+    let order = await ev(() => window.__mus.cmds.map((x) => x.kind + (x.who ? ':' + x.who : '')));
+    check('«Вступить и созвать всех»: ответ, за ним зов', order.slice(0, 2).join(',') === 'choose_event_option,raise_army:all', order.join(','));
+    await ev(() => { window.__mus.event = false; MK.rp.closeAll(); }); await shut();
+    await ev(async () => { const st = window.__mus.paint(window.__mus.base); st.date = '0867-12-31'; st.events = []; MK.applyState(st); }); await wait(300);
+    order = await ev(() => window.__mus.cmds.map((x) => x.kind));
+    check('зов отвергнут до войны — ушёл один раз на следующий день', order.filter((x) => x === 'raise_army').length === 2, order.join(','));
+    await ev(() => window.__mus.show());
+
+    // ── 6. «Объявить войну?» ──
+    for (const [how, sel] of [['all', '[data-ok]'], ['only', '[data-only]'], ['нет', '[data-no]']]) {
+      await ev(() => { window.__mus.cmds.length = 0; window.__mus.asks.length = 0; MK.ACT.declare({ cb: 'Claim', target: 'cty.gwent' }); });
+      await page.waitForSelector('.mk-confirm .mforce'); await wait(450);
+      if (how === 'all') { q = await judge('«Объявить войну?»', '.mk-confirm .win', 'muster_ask'); await shot('obyavit'); check('вопрос: запрос назвал цель войны', await ev(() => window.__mus.asks.some((a) => a.target === 'cty.gwent'))); check('вопрос: названное число врага — не всё его войско, так и сказано', q.text.includes(FIX.muster_offer_declare.enemy.restRu), q.text.slice(0, 140)); }
+      await tap('.mk-confirm ' + sel); c = await last('declare_war');
+      check('вопрос, ответ «' + how + '»', how === 'нет' ? !c : c && (how === 'all' ? c.muster === 'all' : c.muster === undefined), JSON.stringify(c));
+    }
+    await shut(); await ev(() => document.querySelectorAll('#toasts .toast').forEach((x) => x.remove()));
+
+    // ── 7. Весть с кнопкой ──
+    await ev((e) => { window.__calm.flush(); window.__mus.cmds.length = 0; window.__mus.show([e]); }, E.occupied);
+    await page.waitForSelector('#musternote', { timeout: 15000 }); await wait(500);
+    await judge('весть с кнопкой', '#musternote', 'muster_note'); await shot('vest');
+    const t0 = Date.now();
+    for (const [i, x] of [['built', 'Стройка завершена', 'Мельница — Винчестер'], ['peace', 'Мир', 'Соседи помирились'], ['occupied', 'Осада', 'Осаждён другой край']].entries()) { await ev((y) => window.__mus.show([y]), { kind: x[0], mode: 'toast', title: x[1], text: x[2] + ' ' + i, county: 'cty.winchester' }); await wait(1500); }
+    check('другая угроза видна рядом, весть на месте', await ev(() => { const n = document.querySelector('#musternote'), o = [...document.querySelectorAll('#toasts .toast')].find((x) => /Осаждён/.test(x.textContent)); if (!n || !o) return false; const a = n.getBoundingClientRect(), b = o.getBoundingClientRect(); return b.height > 0 && (b.bottom <= a.top + 1 || b.top >= a.bottom - 1); }));
+    await wait(Math.max(0, 31000 - (Date.now() - t0)));
+    q = await look('#musternote'); check('весть видна через 30 секунд и после трёх новых вестей', !q.miss && q.main.whole, Math.round((Date.now() - t0) / 1000) + ' с');
+    check('прочие вести не пропали: они в «Последних вестях»', await ev(() => ['Мельница', 'помирились', 'Осаждён'].every((w) => window.__calm.feed().some((r) => r.text.includes(w)) || window.__calm.state().groups.length > 0 && w === 'Мельница')));
+    await ev((e) => window.__mus.show([e]), E.occupied_again); await page.waitForFunction(() => /занят|занял/.test((document.querySelector('#musternote') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => null);
+    check('новая весть с кнопкой сменила старую; на экране одна', await ev(() => document.querySelectorAll('.mcry').length === 1 && /Созвать подмогу/.test(document.querySelector('.mcry').textContent)));
+    // над столом боя — значок
+    await ev(() => MK.ACT['line-trial']()); await page.waitForSelector('#window .ln .ln-main', { timeout: 20000 }); await wait(1200);
+    const ic = await ev(() => { const n = document.querySelector('#musternote'), r = n.getBoundingClientRect(); const at = document.elementFromPoint(r.left + 10, r.top + 10); return { w: Math.round(r.width), h: Math.round(r.height), btn: !!n.querySelector('.mcry__go').getClientRects().length, through: !!at && !n.contains(at) }; });
+    check('над столом боя — значок, касаний не перехватывает', ic.w <= 24 && ic.h <= 24 && ic.w > 0 && !ic.btn && ic.through, JSON.stringify(ic)); await shot('vest-nad-stolom', false);
+    // Итог проигранного боя: настоящий проигранный бой песочницы, к которому ведущий приложил musterAgain
+    const lost = await ev(async () => {
+      for (let seed = 1; seed < 60; seed++) {
+        let b = await MK.host.query('sandbox_battle', { tale: 'trial', seed });
+        b = await MK.host.query('sandbox_order', { state: b.state, auto: true });
+        for (let i = 0; i < 12 && !b.decided; i++) b = await MK.host.query('sandbox_order', { state: b.state, round: b.round, order: 'retreat' }).then((x) => (x.decided ? x : MK.host.query('sandbox_order', { state: b.state, round: b.round, order: 'auto' })));
+        if (b.decided && b.report && !b.report.won) { window.__mus.battle = { ...b, id: 9001 }; return seed; }
+      }
+      return 0;
+    });
+    await shut();
+    await wait(300); check('стол закрыт — весть раскрылась', await ev(() => { const g = document.querySelector('#musternote .mcry__go'); return !!g && g.getBoundingClientRect().height >= 44; }));
+    if (check('итог боя: есть проигранный бой для проверки', lost, 'сид ' + lost)) {
+      await ev((e) => window.__mus.show([{ ...e, battle: 9001, logFrom: 9001, title: 'Битва' }]), E.battle_report);
+      await page.waitForSelector('#window .mrep', { timeout: 15000 }).catch(() => null); await wait(700);
+      await judge('итог боя', '#window .ln', null); await shot('itog', false);
+      check('итог: главная кнопка — «Созвать подмогу», «Дальше» рядом', await ev(() => { const p = [...document.querySelectorAll('#window .ln .mk-btn--primary')]; return p.length === 1 && /Созвать подмогу/.test(p[0].textContent) && !!document.querySelector('#window .ln [data-ln=leave].mk-btn'); }));
+      await ev(() => { window.__mus.cmds.length = 0; }); await tap('#window .mrep button'); await wait(500);
+      c = await last('raise_army'); check('итог: «Созвать подмогу» — команда 21', c && c.who === 'all' && !(await ev(() => MK.winOpen)), JSON.stringify(c));
+      await shut();
+    }
+    // касание кнопки, крестик, смерть предложения
+    await ev((e) => { const n = document.querySelector('#musternote'); if (n) n.remove(); window.__mus.cmds.length = 0; window.__calm.flush(); window.__mus.show([e]); }, E.occupied); await page.waitForSelector('#musternote', { timeout: 15000 }); await wait(400);
+    await tap('#musternote .mcry__go'); c = await last('raise_army');
+    check('весть: одно касание — зов, весть ушла', c && c.who === 'all' && !(await ev(() => !!document.querySelector('#musternote'))), JSON.stringify(c));
+    await ev((e) => { window.__calm.flush(); window.__mus.show([e]); }, E.occupied_again); await page.waitForSelector('#musternote', { timeout: 15000 });
+    await ev(() => { window.__mus.sign = { show: false }; window.__mus.show(); }); await wait(200);
+    check('предложение умерло — ушли и весть, и знак', await ev(() => !document.querySelector('#musternote, .wmust')));
+    await ev((s) => { window.__mus.sign = s; window.__mus.show(); }, SIGN);
+    await ev((e) => { window.__calm.flush(); window.__mus.show([e]); }, E.occupied); await page.waitForSelector('#musternote', { timeout: 15000 }); await wait(300);
+    await tap('.mcry__x'); check('крестик закрывает весть, знак остаётся', await ev(() => !document.querySelector('#musternote') && !!document.querySelector('.wmust')));
+  } catch (e) { check('проверка прошла до конца', false, e.message.split('\n')[0]); console.error(e); await shot('sboi', false).catch(() => null); }
+  await ctx.close();
+}
+
+// ── Живой ведущий: настоящая партия, ничего не подменено ────────────────────────────────────────────────────────────
+/** В странице: запись событий, приказов и ответов о зове; быстрые дни ведущего; шаг дней самой страницей. */
+function installLive() {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const h = MK.host, a0 = h.advance.bind(h), s0 = h.submit.bind(h), q0 = h.query.bind(h);
+  const L = window.__live = { events: [], cmds: [], asks: [], closed: [] };
+  h.advance = async (n) => { const st = await a0(n); for (const e of st.events || []) L.events.push({ ...e, rounds: undefined, sides: undefined, cols: undefined, at: st.date }); return st; };
+  h.submit = async (c) => { const r = await s0(c); L.cmds.push({ ...c, status: r && r.status, reason: (r && r.reason) || null, at: MK.st && MK.st.date }); return r; };
+  h.query = async (v, a) => { const r = await q0(v, a); if (v === 'muster_offer') L.asks.push({ args: a || {}, answer: r }); return r; };
+  const answer = async (e) => { const c = (await q0('events', {})).find((x) => x.instance === e.instance); await s0({ kind: 'choose_event_option', instance: e.instance, option: (c && c.defaultOption) || 0 }); };
+  // Быстрые дни: мир идёт шагом ведущего, Вести получают ответ по умолчанию. День, на котором объявили войну (war) или
+  // пришла Весть с вариантом вступления (join), страница получает целиком — и показывает его окно сама.
+  L.ff = async (o) => {
+    let st = MK.st, days = 0;
+    while (days < (o.max || 3000) && !st.gameOver && !(o.until && st.date >= o.until)) {
+      st = await h.advance(o.until ? Math.max(1, Math.min(10, Math.round((Date.parse(o.until) - Date.parse(st.date)) / 864e5))) : 10); days += st.days;
+      const evs = st.events || [];
+      if ((o.war && evs.some((e) => e.kind === 'war_declared')) || (o.join && evs.some((e) => e.kind === 'event' && (e.options || []).some((x) => x.musterOptionRu)))) { MK.applyState(st); return { hit: true, date: st.date, days }; }
+      for (const e of evs) if (e.kind === 'event') await answer(e);
+    }
+    MK.applyState({ ...st, events: [], rpToasts: [] });
+    return { hit: false, date: st.date, days };
+  };
+  const kind = () => (MK.rpEventPage ? 'event' : MK.winOpen ? document.querySelector('#window').dataset.kind || (MK.winCur && MK.winCur.kind) : MK.rpOpen ? 'rp' : null);
+  L.kind = kind;
+  /** Страница досчитала день и дорисовала окно. */
+  L.idle = async () => {
+    for (let i = 0, calm = 0; i < 160 && calm < 3; i++) {
+      await wait(50);
+      const busy = MK.pending || MK.submitting || (MK.windows.length && !MK.winOpen) || (MK.winOpen && !MK.rpEventPage && document.querySelector('#window').hidden);
+      calm = busy ? 0 : calm + 1;
+    }
+  };
+  /**
+   * Дни идут шагом самой страницы (тот же путь, что у часов), пока не встанет нужное: окно вида из want, 'note' — весть с
+   * кнопкой, 'sign' — знак на ленте. Чужие окна решаются первым ответом, как у автоигры; свиток мира — отказом.
+   */
+  L.step = async (want, maxDays, until) => {
+    const hit = () => { const k = kind(); return !k && until && until() ? 'until' : want.includes(k) ? k : want.includes('note') && !k && document.querySelector('#musternote .mcry__go') ? 'note' : want.includes('sign') && !k && document.querySelector('.wmust') ? 'sign' : null; };
+    for (let d = 0; d <= maxDays; d++) {
+      for (let i = 0; i < 12; i++) {
+        await L.idle();
+        const got = hit(); if (got) return { got, days: d, date: MK.st.date };
+        const k = kind(); if (!k) break;
+        L.closed.push(MK.st.date + ' ' + k);
+        const no = k === 'offer' && document.querySelector('#window [data-act=respond][data-accept="0"]');
+        if (k === 'rp') MK.rp.closeAll(); else if (no) no.click(); else await MK.resolveNow();
+        await wait(300);
+      }
+      if (d === maxDays || MK.st.gameOver) break;
+      if (MK.running) MK.setRunning(false);
+      await MK.applyNowWar();
+    }
+    return { got: null, days: maxDays, date: MK.st.date };
+  };
+  L.mine = () => MK.st.map.armies.filter((a) => a.rel === 'mine').map((a) => ({ id: a.id, men: a.men, state: a.state, loc: a.loc, order: a.order, label: a.label, total: a.mustering ? a.mustering.total : null, readyIn: a.mustering ? a.mustering.readyIn : null }));
+  L.sign = () => { const b = document.querySelector('.wmust'); if (!b) return null; const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), me = document.querySelector('.wme'); return { l: r.left, r: r.right, w: Math.round(r.width), h: Math.round(r.height), hit: !!t && b.contains(t), text: b.innerText.replace(/\s+/g, ' '), afterMe: !!me && b.previousElementSibling === me, pulse: b.classList.contains('is-pulse'), strip: document.querySelector('#warstrip').dataset.state, chips: document.querySelectorAll('.warstrip__row .wchip--mine').length }; };
+}
+
+/** Ключи образца и ответа ведущего: чего нет и что лишнее (вглубь; null с любой стороны дальше не сравнивается). */
+function keysDiff(sample, real, at = '') {
+  if (sample == null || real == null || typeof sample !== 'object' || typeof real !== 'object') return [];
+  if (Array.isArray(sample) || Array.isArray(real)) return Array.isArray(sample) && Array.isArray(real) && sample.length && real.length ? keysDiff(sample[0], real[0], at + '[].') : [];
+  const out = [];
+  for (const k of Object.keys(sample)) if (!(k in real)) out.push('у ведущего нет ' + at + k);
+  for (const k of Object.keys(real)) if (!(k in sample)) out.push('в образце нет ' + at + k);
+  for (const k of Object.keys(sample)) if (k in real) out.push(...keysDiff(sample[k], real[k], at + k + '.'));
+  return out;
+}
+const sameKeys = (name, sample, real) => { const d = real ? keysDiff(sample, real) : ['ведущий не прислал']; return check('ключи как в образце: ' + name, !d.length, d.slice(0, 6).join('; ')); };
+const digits = (t) => String(t).replace(/[\s\u00a0\u202f]/g, '');
+const sum = (list, f) => list.reduce((a, x) => a + (f(x) || 0), 0);
+const ruOnly = (t) => !!t && /[а-яё]/i.test(t) && !/[a-z]{3,}/i.test(t);
+
+async function liveGame(browser, url, V, name, body) {
+  TAG = `живой ${V.w}×${V.h} ${name}:`;
+  const t0 = Date.now(), { ctx, page } = await open(browser, url, V), K = kit(page, V, 'zhivoy-');
+  try {
+    const left = await clear(page);
+    if (left.pro || left.tut) log('на старте остались', JSON.stringify(left));
+    await K.ev(installLive);
+    await body({ ...K, page, V,
+      live: (f, a) => K.ev(f, a),
+      idle: () => K.ev(() => window.__live.idle()),
+      mine: () => K.ev(() => window.__live.mine()),
+      sign: () => K.ev(() => window.__live.sign()),
+      cmd: (kind) => K.ev((k) => window.__live.cmds.filter((c) => c.kind === k).pop() || null, kind),
+      refused: () => K.ev(() => window.__live.events.filter((e) => e.kind === 'command').map((e) => e.text || e.title)),
+    });
+  } catch (e) { check('прогон прошёл до конца', false, e.message.split('\n')[0]); console.error(e); await K.shot('sboi-' + name, false).catch(() => null); }
+  log(TAG, 'закрыто попутно:', (await K.ev(() => window.__live ? window.__live.closed.join(', ') : '').catch(() => '')) || 'ничего', `· ${Math.round((Date.now() - t0) / 1000)} с`);
+  await ctx.close();
+}
+const signOk = (s, V, men) => !!s && s.hit && s.l >= 0 && s.r <= V.w && s.w >= 124 && s.h >= 44 && s.afterMe && digits(s.text).includes('Созвать' + men + 'дома');
+/** Станы после зова — войска в сборе. Двор, что уже был в поле, встаёт в один из них со своими людьми. */
+const camps = (armies) => armies.filter((a) => a.state === 'Mustering' && a.total);
+const menOf = (armies) => sum(armies, (a) => (a.total != null ? a.total : a.men));
+/** Собирается ровно столько, сколько обещала кнопка: все свои войска после зова = были в поле + обещанные. */
+const gathers = (after, before, men) => camps(after).length >= 1 && menOf(after) === menOf(before) + men;
+const campsRu = (after, before, men) => `станов ${camps(after).length}: ${camps(after).map((a) => `${a.label} ${a.total} (${a.loc}, через ${a.readyIn} дн.)`).join('; ')}; всего ${menOf(after)} = в поле было ${menOf(before)} + созвано ${men}`;
+
+// ── declare: мы объявляем войну сами (23 §2.2, строка 2; §8.2) ──
+async function flowDeclare(G) {
+  const { ev, wait, shot, judge, tap, page, idle, mine, cmd } = G;
+  const d = await ev(async () => { for (const c of MK.static.counties) { const q = await MK.host.query('county', { id: c.id }).catch(() => null); const ok = q && (q.declare || []).find((x) => x.ok); if (ok) return { county: c.id, cb: ok.cb, target: ok.target, who: ok.defender, name: q.name }; } return null; });
+  if (!check('в первый день есть кому объявить войну', d, d ? `${d.name}: ${d.cb}, противник ${d.who}` : '')) return;
+  await ev((id) => MK.openSheet('county', id, 'war'), d.county);
+  await page.waitForSelector('#sheet-body [data-act=declare]', { timeout: 8000 }); await wait(400);
+  await tap('#sheet-body [data-act=declare]');
+  await page.waitForSelector('.mk-confirm .mforce', { timeout: 8000 }); await wait(450);
+  const ask = await ev(() => window.__live.asks.filter((a) => a.args.cb).pop() || null), o = ask && ask.answer, x = o && (o.options || [])[0];
+  if (!check('вопрос спросил ведущего о цели войны', ask && ask.args.target === d.target && x, JSON.stringify(ask && ask.args))) return;
+  sameKeys('muster_offer {cb, target}', FIX.muster_offer_declare, o);
+  const q = await judge('«Объявить войну?»', '.mk-confirm .win', 'muster_ask'); await shot('obyavit', false);
+  const foe = o.enemy || {};
+  check('вопрос: враг назван, его силы — числом или словами ведущего', q.text.includes('Враг — ' + foe.nameRu) && (foe.known !== false && foe.men != null ? digits(q.text).includes('Уних' + foe.men) : q.text.includes(foe.menTextRu)), q.text.slice(0, 120));
+  check('вопрос: наши силы, срок и цена — числа и слова ведущего', [o.home.men, x.lastDays, x.monthsAffordable].filter((n) => n != null).every((n) => q.nums.map(digits).includes(String(n))) && (!x.purseRu || q.text.includes(x.purseRu)), q.nums.join('; '));
+  if (foe.restRu) check('вопрос: ополчение врага ещё дома — сказано словами, без числа', q.text.includes(foe.restRu) && !/\d/.test(foe.restRu), foe.restRu);
+  check('вопрос: три ответа, главный — «Объявить и созвать всех»', await ev(() => { const b = [...document.querySelectorAll('.mk-confirm button')]; return b.length === 3 && /Объявить и созвать всех/.test(b[0].textContent) && b[0].classList.contains('mk-btn--primary') && /Только объявить/.test(b[1].textContent) && /Отмена/.test(b[2].textContent); }));
+  const was = await mine();
+  await tap('.mk-confirm [data-ok]'); await idle(); await wait(400);
+  const c = await cmd('declare_war');
+  check('«Объявить и созвать всех»: одна команда 20 с muster: all, принята', c && c.muster === 'all' && c.cb === d.cb && c.status === 'queued', JSON.stringify(c));
+  const st = await ev(() => ({ war: MK.st.hud.atWar, sign: !!document.querySelector('.wmust'), date: MK.st.date, toast: [...document.querySelectorAll('#toasts .toast')].map((t) => t.textContent).join(' | ') })), A = await mine();
+  check('война идёт, войско собирается: людей — как на кнопке', st.war && gathers(A, was, x.men), st.date + ': ' + campsRu(A, was, x.men));
+  check('отказов нет; весть «Война объявлена, знамёна созваны»', !(await G.refused()).length && /знамёна созваны/.test(st.toast), st.toast);
+  await shot('obyavit-posle', false);
+}
+
+// ── join: Весть двора зовёт в войну (строка 4) ──
+async function flowJoin(G) {
+  const { ev, wait, shot, look, tap, page, idle, mine } = G;
+  const r = await ev(() => window.__live.ff({ join: true, max: 900 }));
+  if (!check('Весть с вариантом вступления пришла сама', r.hit, `${r.date}, дней ${r.days}`)) return;
+  await page.waitForSelector('.mjoin__b', { timeout: 15000 }); await wait(700);
+  const e = await ev(() => window.__live.events.filter((x) => x.kind === 'event' && x.options).pop()), opt = e.options.find((x) => x.musterOptionRu), x = opt.muster.options[0];
+  sameKeys('вариант Вести', FIX.events.event.options[0], opt);
+  await page.locator('.mjoin__b').scrollIntoViewIfNeeded(); await wait(300);
+  const q = await look('.rp-event'), b = await ev(() => { const el = document.querySelector('.mjoin__b'), r0 = el.getBoundingClientRect(), was = el.closest('.mjoin').previousElementSibling; return { text: el.innerText.replace(/\s+/g, ' '), h: Math.round(r0.height), under: !!was && was.classList.contains('rp-opt'), option: was ? was.innerText.replace(/\s+/g, ' ').slice(0, 60) : '' }; });
+  check(`Весть «${e.title}»: под вариантом вступления второй ответ с людьми и сроком`, b.under && b.text.includes(opt.musterOptionRu) && [x.men, x.lastDays].every((n) => digits(b.text).includes(String(n))), b.text + ' ← ' + b.option);
+  check('Весть: цели от 44 px, текст от 12 px', !q.low.length && !q.tiny.length && !q.bad && b.h >= 44, [...q.low, ...q.tiny].join('; '));
+  check('Весть: слов не больше предела', q.words <= BUDGET.event.max, q.words + ' ≤ ' + BUDGET.event.max);
+  await shot('vest-vstupit', false);
+  const was = await mine();
+  await tap('.mjoin__b'); await wait(600);
+  await page.waitForSelector('.rp-after:not([hidden]) .mk-btn--primary', { timeout: 8000 }).catch(() => null);
+  if (await ev(() => !!document.querySelector('.rp-after:not([hidden]) .mk-btn--primary'))) await tap('.rp-after:not([hidden]) .mk-btn--primary');
+  for (let i = 0; i < 30 && await ev(() => !!MK.rpEventPage); i++) await wait(150);
+  await ev(() => window.__live.step([], 3)); await idle();
+  const cmds = await ev(() => window.__live.cmds.map((c) => c.kind + ':' + c.status + (c.reason ? ' (' + c.reason + ')' : '')));
+  const ch = cmds.findIndex((c) => c.startsWith('choose_event_option:queued')), calls = cmds.filter((c) => c.startsWith('raise_army'));
+  check('«Вступить и созвать всех»: ответ принят, за ним зов; отвергнутый до войны зов повторён один раз', ch >= 0 && cmds.slice(ch + 1).some((c) => c.startsWith('raise_army')) && calls.length <= 2 && calls[calls.length - 1] === 'raise_army:queued', cmds.join(', '));
+  const st = await ev(() => ({ war: MK.st.hud.atWar, date: MK.st.date })), A = await mine();
+  check('мы в войне союзника, войско собирается: людей — как на кнопке', st.war && gathers(A, was, x.men), st.date + ': ' + campsRu(A, was, x.men));
+  check('отказов приказа на экран не вышло', !(await G.refused()).length, (await G.refused()).join(' | '));
+}
+
+/** Окно «Война!» живого ведущего: силы, цена, срок — те самые числа, что он прислал. */
+async function warWindow(G) {
+  const { ev, wait, judge, page } = G;
+  const r = await ev(() => window.__live.ff({ war: true }));
+  if (!check('войну объявили нам: Великое войско пришло само', r.hit, `${r.date}, дней ${r.days}`)) return null;
+  await page.waitForSelector('#window .win--muster .mcall', { timeout: 15000 }); await wait(800);
+  const e = await ev(() => window.__live.events.filter((x) => x.kind === 'war_declared').pop()), m = e.muster, x = m.options[0];
+  const q = await judge('«Война!»', '#window .win', 'muster_window');
+  const want = [m.enemy && m.enemy.known !== false ? m.enemy.men : null, m.enemy ? m.enemy.daysToUs : null, m.field.men || null, x.men, x.lastDays, x.monthsAffordable].filter((n) => n != null);
+  check('«Война!»: числа обеих сторон, срок и цена — те, что прислал ведущий', want.every((n) => q.nums.map(digits).includes(String(n))) && (x.monthsAffordable != null || (!!x.purseRu && q.text.includes(x.purseRu))), `ждём ${want.join('; ')}${x.purseRu ? ' и «' + x.purseRu + '»' : ''} — на экране ${q.nums.join('; ')}`);
+  if (m.enemy && m.enemy.restRu) check('«Война!»: названное число врага — не всё его войско, так и сказано', q.text.includes(m.enemy.restRu), m.enemy.restRu);
+  check('«Война!»: кто объявил и чего хотят; слов «30–60» нет', q.text.includes(e.attackerName) && q.text.includes('Чего хотят: ' + m.stakeRu) && !/30–60/.test(q.text), q.text.slice(0, 90));
+  check('«Война!»: одна главная кнопка — «' + x.nameRu + '»', await ev((n) => { const p = document.querySelectorAll('#window .mk-btn--primary'); return p.length === 1 && p[0].textContent.includes(n); }, x.nameRu));
+  return { e, m, x, date: r.date };
+}
+
+// ── later: «Позже» → знак на ленте → «Созыв» → зов (строка 1; §2.11: два касания) ──
+async function flowLater(G) {
+  const { ev, wait, shot, look, judge, tap, page, V, idle, mine, sign, cmd } = G;
+  const W = await warWindow(G); if (!W) return;
+  await shot('voina', false);
+  sameKeys('muster в событии war_declared', FIX.events.war_declared.muster, W.m);
+  sameKeys('muster_offer {war}', FIX.muster_offer, await ev(() => (window.__live.asks.filter((a) => a.args.war).pop() || {}).answer));
+  sameKeys('map.me.muster', FIX.map.me.muster, await ev(() => MK.st.map.me.muster));
+  await tap('#window [data-more]'); await wait(350);
+  let q = await look('#window .win');
+  check('«Война!», «Подробнее» раскрыто: плата в месяц и срок службы, кнопка созыва на экране', q.main.whole && /зол\. в месяц/.test(q.text) && /Срок фирда/.test(q.text), `${q.main.top}–${q.main.bottom}`);
+  await shot('voina-podrobnee', false);
+  await tap('#window [data-act=win-close]'); await idle(); await wait(400);
+  check('«Позже»: приказа о зове не было', !(await cmd('raise_army')));
+  let s = await sign();
+  check('«Позже»: знак на ленте сразу после «Я», целиком, 124×44 и больше', signOk(s, V, W.x.men) && s.strip === 'row', JSON.stringify(s));
+  check('первый день: знак вспыхивает', s && s.pulse);
+  await shot('znak', false);
+  await ev(() => window.__live.step([], 1)); await wait(300); s = await sign();
+  check('на другой день знак стоит и замер', signOk(s, V, W.x.men) && !s.pulse, JSON.stringify(s));
+  // «О войне»: лист войны открыт из окна — предложение созыва есть и в нём (та же кнопка, нового окна нет)
+  await ev((id) => MK.openSheet('war', id), W.e.war);
+  await page.waitForSelector('#sheet-body .msheet .mcall', { timeout: 8000 }).catch(() => null); await wait(500);
+  const inSheet = await ev(([vw, vh]) => { const b = document.querySelector('#sheet-body .msheet .mcall'); if (!b) return null; const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { text: b.innerText.replace(/\s+/g, ' '), h: Math.round(r.height), whole: r.top >= 0 && r.bottom <= vh && r.left >= 0 && r.right <= vw, hit: !!t && b.contains(t), wins: document.querySelectorAll('#window:not([hidden]) .win').length }; }, [V.w, V.h]);
+  check('лист войны («О войне»): кнопка созыва есть, целиком на экране, от 44 px, окна поверх нет', inSheet && inSheet.whole && inSheet.hit && inSheet.h >= 44 && !inSheet.wins && digits(inSheet.text).includes(digits(W.x.nameRu) + '·' + W.x.men), JSON.stringify(inSheet));
+  await shot('list-voiny', false);
+  await ev(() => { if (MK.sheet) MK.ACT['close-sheet'](); }); await wait(400);
+  check('лист закрыт без зова: приказа не было, знак на месте', !(await cmd('raise_army')) && signOk(await sign(), V, W.x.men));
+  // «Враг у границы» — если подойдёт за месяц: то же предложение в существующем окне, знак после него на месте
+  const near = await ev(() => window.__live.step(['enemy_near'], 30));
+  if (near.got) {
+    await page.waitForSelector('#window .win--muster', { timeout: 8000 }).catch(() => null); await wait(600);
+    await judge('«Враг у границы»', '#window .win', 'muster_window'); await shot('vrag-u-granicy', false);
+    await tap('#window [data-act=win-close]'); await idle();
+  } else log(TAG, '«Враг у границы» окном за 30 дней не пришёл — окно здесь не проверено');
+  s = await sign(); check('знак стоит, пока игрок молчит', signOk(s, V, W.x.men), JSON.stringify(s));
+  await tap('.wmust'); await page.waitForSelector('#window .win--muster .mcall', { timeout: 8000 }); await wait(600);
+  q = await judge('«Созыв»', '#window .win', 'muster_window'); await shot('sozyv', false);
+  await tap('#window [data-more]'); await wait(350); q = await look('#window .win');
+  const list = await ev(() => { const w = document.querySelector('#window .win'), rows = w.querySelectorAll('[data-more-body] tr, [data-more-body] li, .mmore tr, .mmore li').length, act = w.querySelector('.win__actions').getBoundingClientRect(), sc = [...w.querySelectorAll('*')].find((el) => el.scrollHeight > el.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(el).overflowY)); return { rows, foot: Math.round(act.bottom), scrolls: !!sc || w.scrollHeight > w.clientHeight + 20 }; });
+  check('«Созыв»: список широв раскрыт, подвал с кнопкой закреплён на экране', q.main.whole && list.rows >= 2 && list.foot <= V.h, `кнопка ${q.main.top}–${q.main.bottom} из ${V.h}, строк ${list.rows}`);
+  await shot('sozyv-shiry', false);
+  const was = await mine();
+  await tap('#window .mcall'); await idle(); await wait(300);
+  const c = await cmd('raise_army'), A = await mine();
+  check('знак → «Созвать всех»: два касания, команда 21 с who: all принята', c && c.who === 'all' && c.status === 'queued', JSON.stringify(c));
+  check('войско собирается: людей — как на кнопке', gathers(A, was, W.x.men), campsRu(A, was, W.x.men));
+  check('все созваны — знак ушёл', !(await sign()));
+  check('отказов приказа нет', !(await G.refused()).length, (await G.refused()).join(' | '));
+}
+
+// ── call: «Созвать всех» → повторный зов → проигранный бой → итог и весть с кнопкой (строки 1, 11, 12; §2.4 п. 3–4) ──
+async function flowCall(G) {
+  const { ev, wait, shot, look, judge, tap, page, V, idle, mine, sign, cmd } = G;
+  // настройки игрока: бои ведёт воевода (итог приходит свитком); «Враг у границы» — «Только сообщить» (придёт вестью)
+  await ev(async () => { await MK.ACT['card-battles']({ mode: 'never' }); await MK.ACT.auto({ k: 'enemy_near', m: 'toast' }); });
+  const W = await warWindow(G); if (!W) return;
+  const was = await mine();
+  await tap('#window .mcall'); await idle(); await wait(300);
+  let c = await cmd('raise_army'), A = await mine();
+  const first = camps(A);
+  check('«Созвать всех» из окна: одно касание, команда 21 с who: all принята', c && c.who === 'all' && c.status === 'queued', JSON.stringify(c));
+  check('войско собирается: людей — как на кнопке', gathers(A, was, W.x.men), campsRu(A, was, W.x.men));
+  check('все созваны — знака нет', !(await sign()));
+  await shot('stany', false);
+  // меньший стан — по домам: дома снова есть люди, а знамёна уже в поле — следующий зов будет Подмогой
+  const order = [...first].sort((a, b) => a.total - b.total), gone = order[0], small = order[1];
+  await ev((id) => { MK.ACT['war-disband']({ army: id }); }, gone.id);
+  await page.waitForSelector('.mk-confirm [data-ok]', { timeout: 6000 }); await tap('.mk-confirm [data-ok]'); await idle(); await wait(300);
+  const home = await ev(() => MK.st.map.me.muster), again = await ev(() => MK.host.query('muster_offer', {}));
+  let s = await sign();
+  check('стан распущен — знак вернулся: дома ' + (home && home.homeMen), home && home.show && home.homeMen === gone.total && signOk(s, V, home.homeMen), `распущен ${gone.label}; знак ${JSON.stringify(s)}`);
+  check('ведущий зовёт уже подмогу: «Созвать подмогу»', again.can && again.options[0].nameRu === 'Созвать подмогу' && again.options[0].men === home.homeMen, JSON.stringify(again.options[0]));
+  // второй стан собрался — делим его надвое в листе войска: своих войск на ленте три, а дома ещё есть люди
+  await ev((id) => window.__live.step([], 40, () => { const a = MK.st.map.armies.find((x) => x.id === id); return !a || a.state !== 'Mustering'; }), small.id);
+  await ev((id) => MK.openSheet('army', id), small.id);
+  await page.waitForSelector('#sheet-body .ugrid .ucard', { timeout: 8000 }); await wait(500);
+  const cards = await ev(() => ({ n: document.querySelectorAll('#sheet-body .ugrid .ucard[data-unit]').length, split: !!document.querySelector('#sheet-body [data-act=war-split-mode]') }));
+  if (cards.split && cards.n >= 2) {
+    await tap('#sheet-body [data-act=war-split-mode]');
+    await page.locator('#sheet-body .ugrid .ucard[data-unit]').first().tap(); await wait(300);
+    await tap('#sheet-body [data-act=war-split]'); await idle(); await wait(400);
+  }
+  await ev(() => { if (MK.sheet) MK.ACT['close-sheet'](); }); await wait(400);
+  s = await sign(); A = await mine();
+  check('знак при трёх своих войсках целиком на экране', signOk(s, V, home && home.homeMen) && s.chips >= 3 && A.length >= 3, `карт в стане ${cards.n}, делить ${cards.split ? 'можно' : 'нельзя'}; своих войск ${A.length}: ${A.map((a) => a.label).join('; ')}; знак ${JSON.stringify(s)}`);
+  await shot('znak-tri-voiska', false);
+  // меньшее войско идёт на главное войско врага — и будет разбито
+  const ids = await ev(() => { const st = MK.st, own = st.map.armies.filter((a) => a.rel === 'mine' && a.state !== 'Mustering' && a.men > 0).sort((x, y) => x.men - y.men)[0], foe = st.map.armies.filter((a) => a.rel === 'enemy').sort((x, y) => y.men - x.men)[0]; return { me: own && own.id, mine: own && own.men, label: own && own.label, foe: foe && foe.id, men: foe && foe.men }; });
+  await ev((t) => MK.ACT.attack({ army: t.me, target: t.foe }), ids); await idle();
+  c = await cmd('move_army');
+  check(`меньшее войско (${ids.label}) послано на войско врага (${ids.men})`, c && c.status === 'queued' && ids.mine < ids.men, JSON.stringify(c));
+  let got = null, rep = null;
+  for (let i = 0; i < 4; i++) { // чужие победы по пути — «Дальше»; ждём свой проигранный бой
+    got = await ev(() => window.__live.step(['battle_report'], 60));
+    rep = await ev(() => window.__live.events.filter((e) => e.kind === 'battle_report').pop() || null);
+    if (got.got !== 'battle_report' || (rep && rep.won === false)) break;
+    await tap('#window [data-ln=leave], #window [data-act=win-close]'); await idle();
+  }
+  if (!check('бой был и проигран; итог пришёл окном', got.got === 'battle_report' && rep && rep.won === false, `${got.date}: ${got.got}, ${rep ? rep.text : 'итога нет'}`)) return;
+  sameKeys('battle_report.musterAgain', FIX.events.battle_report.musterAgain, rep.musterAgain);
+  sameKeys('muster в итоге боя', FIX.events.battle_report.muster, rep.muster);
+  await page.waitForSelector('#window .mrep', { timeout: 15000 }).catch(() => null); await wait(800);
+  const root = await ev(() => (document.querySelector('#window .ln') ? '#window .ln' : '#window .win'));
+  let q = await judge('итог проигранного боя', root, null); await shot('itog', false);
+  check('итог: прежних вестей поверх шапки итога нет', await ev(() => ![...document.querySelectorAll('#toasts .toast')].some((t) => t.getBoundingClientRect().height > 0)), await ev(() => [...document.querySelectorAll('#toasts .toast')].map((t) => t.dataset.text).join(' | ')));
+  check('итог: строка ведущего «' + (rep.musterAgain && rep.musterAgain.textRu) + '»', rep.musterAgain && rep.musterAgain.show && q.text.includes(rep.musterAgain.textRu), q.text.slice(-160));
+  check('итог: главная кнопка одна — «Созвать подмогу», «Дальше» рядом', await ev(() => { const p = [...document.querySelectorAll('#window .mk-btn--primary')]; return p.length === 1 && /Созвать подмогу/.test(p[0].textContent) && !!document.querySelector('#window [data-ln=leave], #window [data-act=win-close]'); }));
+  await tap('#window [data-ln=leave], #window [data-act=win-close]'); await idle();
+  // весть с кнопкой: враг у границы — вестью (так настроил игрок); ведущий пометил её keep
+  for (let i = 0; i < 24 && !(await ev(() => !!document.querySelector('#musternote .mcry__go'))) && !(await ev(() => window.__live.kind())); i++) await wait(500);
+  got = await ev(() => window.__live.step(['note'], 40));
+  const kept = await ev(() => window.__live.events.filter((e) => e.mode === 'toast' && e.muster).pop() || null);
+  if (!check('после боя пришла весть с кнопкой созыва', got.got === 'note' && kept, `${got.date}: ${kept ? kept.kind + ' — ' + kept.text : 'вести с muster не было'}`)) return;
+  check('ведущий пометил весть: keep, keepWhile: muster', kept.keep === true && kept.keepWhile === 'muster', JSON.stringify({ keep: kept.keep, keepWhile: kept.keepWhile }));
+  sameKeys('muster в вести', FIX.events.occupied.muster, kept.muster);
+  q = await judge('весть с кнопкой', '#musternote', 'muster_note');
+  // дома к этому дню людей больше, чем в самой вести: разбитые вернулись — на кнопке число дня (его ведущий шлёт со знаком)
+  const kx = kept.muster.options[0], homeNow = await ev(() => MK.st.map.me.muster.homeMen);
+  check('весть зовёт подмогу, число — сколько дома сейчас: «' + kx.nameRu + ' · ' + homeNow + '»', kx.nameRu === 'Созвать подмогу' && homeNow === rep.musterAgain.homeMen && digits(q.text).includes(digits(kx.nameRu + ' · ' + homeNow)), `${q.text} (в вести было ${kx.men})`);
+  await shot('vest', false);
+  const t0 = Date.now();
+  for (const [i, x] of [['built', 'Стройка завершена', 'проверочная весть о стройке'], ['peace', 'Мир', 'проверочная весть о чужом мире'], ['occupied', 'Осада', 'проверочная весть об осаде']].entries()) { await ev((y) => MK.applyState({ ...MK.st, events: [y], rpToasts: [] }), { kind: x[0], mode: 'toast', title: x[1], text: x[2] + ' ' + i, county: 'cty.winchester' }); await wait(1500); }
+  await wait(Math.max(0, 31000 - (Date.now() - t0)));
+  q = await look('#musternote');
+  check('весть видна через 30 секунд и после трёх новых вестей, кнопка целиком', !q.miss && q.main && q.main.whole && (await ev(() => document.querySelectorAll('.mcry').length)) === 1, Math.round((Date.now() - t0) / 1000) + ' с');
+  check('три вести не пропали: они в «Последних вестях»', await ev(() => ['о стройке', 'о чужом мире', 'об осаде'].every((w) => window.__calm.feed().some((r) => r.text.includes(w)) || (w === 'о стройке' && window.__calm.state().groups.length > 0))));
+  await shot('vest-30s', false);
+  const before = await mine();
+  await tap('#musternote .mcry__go'); await idle(); await wait(300);
+  c = await cmd('raise_army'); A = await mine();
+  const relief = A.filter((a) => !before.some((b) => b.id === a.id));
+  check('повторный зов при войске в поле принят: команда 21', c && c.who === 'all' && c.status === 'queued' && before.length >= 2, JSON.stringify(c) + `; войск в поле было ${before.length}`);
+  check('пришла Подмога: новое войско в сборе идёт за основным, людей — как на кнопке', relief.length === 1 && relief[0].state === 'Mustering' && relief[0].order === 'Follow' && relief[0].total === homeNow, JSON.stringify(relief));
+  check('зов ушёл — ни вести, ни знака', !(await ev(() => !!document.querySelector('#musternote'))) && !(await sign()));
+  const no = await ev(() => MK.host.query('muster_offer', {}));
+  check('звать больше некого: ведущий отвечает по-русски', no.can === false && no.show === false && ruOnly(no.whyNotRu), no.whyNotRu);
+  check('отказов приказа за прогон нет', !(await G.refused()).length, (await G.refused()).join(' | '));
+  const came = await ev(() => ({ mustered: window.__live.events.filter((e) => e.kind === 'mustered').map((e) => e.text), men: window.__live.mine().filter((a) => a.state !== 'Mustering' || a.men > 0).map((a) => a.label) }));
+  check('первые станы за это время собрались', came.mustered.length >= 1, came.mustered.join(' | ') || came.men.join('; '));
+  await shot('podmoga', false);
+}
+
+const FLOWS = { declare: flowDeclare, join: flowJoin, later: flowLater, call: flowCall };
+async function live(browser, url, V) {
+  const only = arg('only', '');
+  for (const [name, f] of Object.entries(FLOWS)) if (!only || only.split(',').includes(name)) await liveGame(browser, url, V, name, f);
+}
+
+(async () => {
+  if (!fs.existsSync(path.join(__dirname, '_framework'))) { log('нет сборки: bash tools/mk-web/build.sh'); process.exit(2); }
+  if (!VIEWS.length) { log('неизвестный --view'); process.exit(2); }
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const srv = await serve(), url = 'http://127.0.0.1:' + srv.address().port, browser = await chromium.launch();
+  try { for (const V of VIEWS) await (SAMPLE ? sample : live)(browser, url, V); } finally { await browser.close(); srv.close(); }
+  check('ошибок консоли нет', !R.errors.length, R.errors.slice(0, 3).join(' | '));
+  const bad = R.checks.filter((c) => !c.ok);
+  log(`итог: ${R.checks.length - bad.length} из ${R.checks.length}${bad.length ? '; не сошлось: ' + bad.map((c) => c.name).join(' | ') : ''}`);
+  process.exit(bad.length ? 1 : R.checks.length > 1 ? 0 : 2);
+})().catch((e) => { console.error(e); process.exit(1); });

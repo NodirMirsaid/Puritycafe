@@ -35,8 +35,10 @@ namespace MK.Sim
         /// v15 (22 «Строй», пакет 2) puts the state of the line in place of the old dice state of a battle on the table
         /// (<see cref="MK.Sim.War.PhasedBattleRow"/>: the line, the step, the Наказ of the player), adds the column and the round
         /// of entry to every unit card (at the end of its row) and the battle step of the game (at the end of the attack state).
+        /// v16 (23 «Игрок ведёт войну», пакет И1а) adds the account of men in the field by shires (<c>WarState.ShireOut</c>,
+        /// a block of its own at the end of the war state).
         /// </summary>
-        public const int HashLayoutVersion = 15;
+        public const int HashLayoutVersion = 16;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;

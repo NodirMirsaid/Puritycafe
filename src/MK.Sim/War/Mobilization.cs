@@ -50,23 +50,123 @@ namespace MK.Sim.War
         /// <summary>Full levy, men (floor of <see cref="RealmLevy(World, BalanceTables, WarRules, CharacterId)"/>).</summary>
         public static int RealmLevyMen(World world, BalanceTables balance, WarRules rules, CharacterId ruler) => RealmLevy(world, balance, rules, ruler).FloorToInt();
 
-        /// <summary>Levy men available to raise: full levy − lost − scattered − already raised.</summary>
+        /// <summary>
+        /// Levy men at home (23 §2.4 п. 1): the sum of what every shire of the ruler has at home today —
+        /// <c>⌊levy of the shire × (full − lost − scattered) / full⌋ − men of the shire in the field</c>, never below 0,
+        /// and all together no more than <c>full − lost − scattered − in the field</c>.
+        /// Without unit cards: full levy − lost − scattered − already raised.
+        /// </summary>
         public static int AvailableLevy(World world, BalanceTables balance, WarRules rules, CharacterId ruler)
         {
-            if (world is null)
+            if (world is null || rules is null)
             {
-                throw new ArgumentNullException(nameof(world));
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
             }
 
-            int full = RealmLevyMen(world, balance, rules, ruler);
             if (!world.Rulers.Contains(ruler))
             {
-                return full;
+                return RealmLevyMen(world, balance, rules, ruler);
             }
 
-            ref RulerRow r = ref world.Rulers.Get(ruler);
-            return Math.Max(0, full - r.LevyLost - r.LevyScattered - r.RaisedLevy);
+            if (!rules.Catalog.Enabled)
+            {
+                ref RulerRow r = ref world.Rulers.Get(ruler);
+                return Math.Max(0, RealmLevyMen(world, balance, rules, ruler) - r.LevyLost - r.LevyScattered - r.RaisedLevy);
+            }
+
+            List<ShireSource> sources = SourceScratch;
+            Shires.Sources(world, balance, rules, ruler, sources);
+            int men = 0;
+            for (int i = 0; i < sources.Count; i++)
+            {
+                men += sources[i].Home;
+            }
+
+            return men;
         }
+
+        /// <summary>
+        /// Levy men who answer «Созвать знамёна» today (23 §2.4 п. 3): <see cref="AvailableLevy(World, BalanceTables, WarRules, CharacterId)"/>
+        /// less the remainders of shires smaller than one card (<c>muster.min_card_men</c>) — those wait at home until they
+        /// grow into a card. The number of the plan, of the button and of the sign on the war strip.
+        /// </summary>
+        public static int CallableLevy(World world, BalanceTables balance, WarRules rules, CharacterId ruler)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            if (!rules.Catalog.Enabled || !world.Rulers.Contains(ruler))
+            {
+                return AvailableLevy(world, balance, rules, ruler);
+            }
+
+            List<ShireSource> sources = SourceScratch;
+            Shires.Sources(world, balance, rules, ruler, sources);
+            int men = 0;
+            for (int i = 0; i < sources.Count; i++)
+            {
+                men += sources[i].Call;
+            }
+
+            return men;
+        }
+
+        /// <summary>Men-at-arms of <paramref name="ruler"/> at home: ready to take the field and in no army of his.</summary>
+        public static int FreeMenAtArms(World world, WarRules rules, CharacterId ruler)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            int free = 0;
+            if (world.Rulers.Contains(ruler))
+            {
+                for (int k = 0; k < UnitClass.Count - 1; k++)
+                {
+                    free += Math.Max(0, MenAtArmsAvailable(rules, world.Rulers.Get(ruler), (RegimentKind)k) - MenAtArmsInField(world, ruler, (RegimentKind)k));
+                }
+            }
+
+            return free;
+        }
+
+        /// <summary>
+        /// What <see cref="AvailableLevy(World, BalanceTables, WarRules, CharacterId)"/> would be under the contract
+        /// <paramref name="level"/> — for the forecast of a new «Ряд»: the men at home are counted whole by shires
+        /// (23 §2.4), so the difference of two such numbers, not of two sums of the realm, is what the books show after.
+        /// The world is left as it was.
+        /// </summary>
+        public static int AvailableLevy(World world, BalanceTables balance, WarRules rules, CharacterId ruler, VassalContract level)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            if (!world.Rulers.Contains(ruler))
+            {
+                return AvailableLevy(world, balance, rules, ruler);
+            }
+
+            VassalContract was = world.Rulers.Get(ruler).TaxLevel;
+            world.Rulers.Get(ruler).TaxLevel = level;
+            try
+            {
+                return AvailableLevy(world, balance, rules, ruler);
+            }
+            finally
+            {
+                world.Rulers.Get(ruler).TaxLevel = was;
+            }
+        }
+
+        [ThreadStatic]
+        private static List<ShireSource>? _sources;
+
+        private static List<ShireSource> SourceScratch => _sources ??= new List<ShireSource>();
 
         /// <summary>Men-at-arms of a type ready to take the field: regiments × 100 − men lost.</summary>
         public static int MenAtArmsAvailable(WarRules rules, in RulerRow row, RegimentKind kind)
@@ -118,11 +218,12 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// «Созвать знамёна» (05 §14.1): forms one army per muster point (capital + the largest domain counties by levy,
-        /// at most <see cref="WarRules.MusterPoints"/>). Each domain county sends its levy to the nearest point; the share
-        /// of vassals and abstract holdings and all men-at-arms gather at the capital. A point is ready after
-        /// <c>clamp(30 + days of the farthest contingent, 30, 60)</c> days. Commanders are the best by martial. Returns the
-        /// number of armies formed.
+        /// «Созвать знамёна» (05 §14.1, 23 §2.4). The first call — the ruler has no «войско знамён» — forms one army per
+        /// muster point (capital + the largest domain counties by levy, at most <see cref="WarRules.MusterPoints"/>): each
+        /// domain county sends its men to the nearest point; the share of vassals and far holdings and all men-at-arms
+        /// gather at the capital. A repeat call brings only what the shires still have at home, as one «Подмога» that
+        /// musters at the point nearest to the main army and follows it; the armies in the field are not touched. Each card
+        /// comes on its own day. Commanders are the best by martial. Returns the number of armies formed.
         /// </summary>
         public static int Raise(World world, BalanceTables balance, WarRules rules, CharacterId ruler)
         {
@@ -139,13 +240,15 @@ namespace MK.Sim.War
             }
 
             world.EnsureRuler(ruler);
-            BuildParts(world, balance, rules, ruler, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest);
+            world.Wars.MusterRules = rules;
+            bool repeat = IsRepeat(world, rules, ruler, out ArmyId main);
+            BuildParts(world, balance, rules, ruler, repeat, main, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest);
 
             var commanders = new List<CharacterId>();
             CommanderCandidates(world, rules, ruler, commanders);
             if (rules.Catalog.Enabled)
             {
-                return RaiseCards(world, balance, rules, ruler, points, parts, commanders);
+                return RaiseCards(world, balance, rules, ruler, points, parts, commanders, repeat, main);
             }
 
             int formed = 0;
@@ -193,18 +296,38 @@ namespace MK.Sim.War
             return formed;
         }
 
-        // The muster points and their contingents (19 §4.5): the counties of the domain by the nearest point, the vassals and
-        // the abstract holdings at the capital. Read-only; false when the ruler has no direct county.
-        private static bool BuildParts(World world, BalanceTables balance, WarRules rules, CharacterId ruler, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest)
+        // 23 §2.4 п. 4: a call is a repeat one when the ruler already has a «войско знамён»; the cards then form a «Подмога»
+        // for his main army (none when he has no army it could follow). The old account without cards knows no repeat call.
+        private static bool IsRepeat(World world, WarRules rules, CharacterId ruler, out ArmyId main)
         {
-            var domain = new List<CountyId>();
-            DomainCounties(world, ruler, domain);
-            var direct = new List<CountyId>();
-            foreach (CountyId c in domain)
+            main = ArmyId.None;
+            if (!rules.Catalog.Enabled || !Shires.HasBannerArmy(world, ruler))
             {
-                if (world.Counties.Get(c).Tenure == CountyTenure.Direct)
+                return false;
+            }
+
+            main = Shires.MainArmy(world, ruler);
+            return true;
+        }
+
+        // The muster points and their contingents (19 §4.5, 23 §2.4): the counties of the domain by the nearest point, the
+        // vassals and the far holdings at the first point; each contingent is what its shire has at home. A repeat call has
+        // one point — of the candidates, the nearest by days to the main army. Read-only; false when the ruler has no
+        // direct county.
+        private static bool BuildParts(World world, BalanceTables balance, WarRules rules, CharacterId ruler, bool repeat, ArmyId main, out List<CountyId> points, out List<MusterPart>[] parts, out Fx[] men, out Fx[] farthest)
+        {
+            var sources = new List<ShireSource>();
+            Shires.Sources(world, balance, rules, ruler, sources);
+            var direct = new List<CountyId>();
+            var levyOf = new List<Fx>();
+            var partOf = new List<Fx>();
+            foreach (ShireSource src in sources)
+            {
+                if (src.Vassal.IsNone && !src.Shire.IsNone)
                 {
-                    direct.Add(c);
+                    direct.Add(src.Shire);
+                    levyOf.Add(src.Levy);
+                    partOf.Add(src.Part);
                 }
             }
 
@@ -217,23 +340,11 @@ namespace MK.Sim.War
                 return false;
             }
 
-            RulerRow ruRow = world.Rulers.Get(ruler);
-            Fx full = RealmLevy(world, balance, rules, ruler);
-            int fullMen = full.FloorToInt();
-            int available = Math.Max(0, fullMen - ruRow.LevyLost - ruRow.LevyScattered - ruRow.RaisedLevy);
-            Fx share = fullMen > 0 ? Fx.FromRatio(available, fullMen) : Fx.Zero;
-
             // Muster points: the capital, then the largest direct counties by levy (ties by slot).
             CountyId capital = WarQueries.Capital(world, ruler);
             if (!direct.Contains(capital))
             {
                 capital = direct[0];
-            }
-
-            var levyOf = new Fx[direct.Count];
-            for (int i = 0; i < direct.Count; i++)
-            {
-                levyOf[i] = WarMath.CountyLevy(world, balance, rules, direct[i]);
             }
 
             points = new List<CountyId> { capital };
@@ -256,8 +367,31 @@ namespace MK.Sim.War
                 points.Add(direct[others[i]]);
             }
 
-            // Distances from each point.
             var pf = new Pathfinder();
+            if (repeat)
+            {
+                CountyId at = points[0];
+                if (world.Armies.Contains(main) && world.Counties.Contains(world.Armies.Get(main).Location))
+                {
+                    CountyId stand = world.Armies.Get(main).Location;
+                    pf.Run(world.Adjacency, rules.Travel, stand);
+                    Fx best = Fx.MaxValue;
+                    for (int p = 0; p < points.Count; p++)
+                    {
+                        Fx d = points[p] == stand ? Fx.Zero : pf.Reachable(points[p]) ? pf.Distance(points[p]) : Fx.MaxValue;
+                        if (d < best)
+                        {
+                            best = d;
+                            at = points[p];
+                        }
+                    }
+                }
+
+                points.Clear();
+                points.Add(at);
+            }
+
+            // Distances from each point.
             var dist = new Fx[points.Count][];
             for (int p = 0; p < points.Count; p++)
             {
@@ -288,55 +422,47 @@ namespace MK.Sim.War
                     }
                 }
 
-                men[best] += levyOf[i] * share;
+                men[best] += partOf[i];
                 Fx d = dist[best][i] == Fx.MaxValue ? Fx.Zero : dist[best][i];
                 farthest[best] = Fx.Max(farthest[best], d);
-                parts[best].Add(new MusterPart(direct[i], levyOf[i] * share, d, CharacterId.None));
+                parts[best].Add(new MusterPart(direct[i], partOf[i], d, CharacterId.None));
             }
 
-            // Vassals' share and abstract holdings gather at the capital.
-            pf.Run(world.Adjacency, rules.Travel, capital);
-            Fx rate = rules.VassalLevyShare[(int)ruRow.TaxLevel];
-            Fx abstractMen = Fx.Zero;
-            Fx abstractDays = Fx.Zero;
-            foreach (CountyId c in domain)
+            // Vassals' share and far holdings gather at the first point (the capital on the first call).
+            pf.Run(world.Adjacency, rules.Travel, points[0]);
+            foreach (ShireSource src in sources)
             {
-                if (world.Counties.Get(c).Tenure == CountyTenure.Abstract)
+                if (src.Vassal.IsNone && src.Shire.IsNone)
                 {
-                    men[0] += WarMath.CountyLevy(world, balance, rules, c) * rate * share;
-                    farthest[0] = Fx.Max(farthest[0], pf.Reachable(c) ? pf.Distance(c) : Fx.Zero);
-                    abstractMen += WarMath.CountyLevy(world, balance, rules, c) * rate * share;
-                    abstractDays = Fx.Max(abstractDays, pf.Reachable(c) ? pf.Distance(c) : Fx.Zero);
-                }
-            }
-
-            if (abstractMen > Fx.Zero)
-            {
-                parts[0].Add(new MusterPart(CountyId.None, abstractMen, abstractDays, CharacterId.None));
-            }
-
-            ReadOnlySpan<CharacterId> vassals = world.Indexes.VassalsOf(world, ruler);
-            for (int i = 0; i < vassals.Length; i++)
-            {
-                Fx his = VassalContracts.LevyShare(world, balance, rules, vassals[i], ruler, ruRow.TaxLevel);
-                if (his <= Fx.Zero)
-                {
-                    continue;
-                }
-
-                Fx v = RealmLevy(world, balance, rules, vassals[i], 1);
-                if (v > Fx.Zero)
-                {
-                    men[0] += v * his * share;
-                    CountyId vc = WarQueries.Capital(world, vassals[i]);
-                    Fx vd = Fx.Zero;
-                    if (world.Counties.Contains(vc) && pf.Reachable(vc))
+                    Fx days = Fx.Zero;
+                    var domain = new List<CountyId>();
+                    DomainCounties(world, ruler, domain);
+                    foreach (CountyId c in domain)
                     {
-                        farthest[0] = Fx.Max(farthest[0], pf.Distance(vc));
-                        vd = pf.Distance(vc);
+                        if (world.Counties.Get(c).Tenure == CountyTenure.Abstract)
+                        {
+                            days = Fx.Max(days, pf.Reachable(c) ? pf.Distance(c) : Fx.Zero);
+                        }
                     }
 
-                    parts[0].Add(new MusterPart(world.Counties.Contains(vc) ? vc : CountyId.None, v * his * share, vd, vassals[i]));
+                    men[0] += src.Part;
+                    farthest[0] = Fx.Max(farthest[0], days);
+                    if (src.Part > Fx.Zero)
+                    {
+                        parts[0].Add(new MusterPart(CountyId.None, src.Part, days, CharacterId.None));
+                    }
+                }
+                else if (!src.Vassal.IsNone)
+                {
+                    men[0] += src.Part;
+                    Fx vd = Fx.Zero;
+                    if (!src.Shire.IsNone && pf.Reachable(src.Shire))
+                    {
+                        farthest[0] = Fx.Max(farthest[0], pf.Distance(src.Shire));
+                        vd = pf.Distance(src.Shire);
+                    }
+
+                    parts[0].Add(new MusterPart(src.Shire, src.Part, vd, src.Vassal));
                 }
             }
 
@@ -344,8 +470,9 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// The muster plan before the order (19 §3.3 «Созыв», §4.5): each contingent's point, men, days on the road and kinds of
-        /// cards — the same numbers <see cref="Raise"/> will use. Read-only; empty when the ruler cannot raise.
+        /// The muster plan before the order (19 §3.3 «Созыв», §4.5, 23 §2.4): each contingent's point, men, days on the road
+        /// and kinds of cards — the same numbers <see cref="Raise"/> will use: what each shire has at home today, and on a
+        /// repeat call the one point of the «Подмога». Read-only; empty when the ruler cannot raise.
         /// </summary>
         public static void Plan(World world, BalanceTables balance, WarRules rules, CharacterId ruler, List<MusterPlanRow> into)
         {
@@ -355,7 +482,13 @@ namespace MK.Sim.War
             }
 
             into.Clear();
-            if (!world.Rulers.Contains(ruler) || !BuildParts(world, balance, rules, ruler, out List<CountyId> points, out List<MusterPart>[] parts, out _, out _))
+            if (!world.Rulers.Contains(ruler))
+            {
+                return;
+            }
+
+            bool repeat = IsRepeat(world, rules, ruler, out ArmyId main);
+            if (!BuildParts(world, balance, rules, ruler, repeat, main, out List<CountyId> points, out List<MusterPart>[] parts, out _, out _))
             {
                 return;
             }
@@ -473,7 +606,11 @@ namespace MK.Sim.War
             }
         }
 
-        /// <summary>Sets <see cref="RulerRow.RaisedLevy"/> of <paramref name="ruler"/> to the levy in its armies (11 §6.6.2 upkeep base).</summary>
+        /// <summary>
+        /// Counts the levy of <paramref name="ruler"/> in the field (23 §2.4 п. 1): rewrites his rows of
+        /// <see cref="WarState.ShireOut"/> — the men of his levy cards by shire, come and on the road — and sets
+        /// <see cref="RulerRow.RaisedLevy"/> (11 §6.6.2 upkeep base) to their sum.
+        /// </summary>
         public static void SyncRaisedLevy(World world, CharacterId ruler)
         {
             if (world is null)
@@ -481,26 +618,76 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(nameof(world));
             }
 
-            if (!world.Rulers.Contains(ruler))
+            Shires.Sync(world, world.Wars.MusterRules, ruler);
+        }
+
+        /// <summary>
+        /// «Созвать знамёна» as the player and the computer may ask for it (23 §2.1–2.4, command 21): null, or the refusal —
+        /// <c>not at war</c> («Пока мир — звать некого») or <c>no men to raise</c> («Звать некого: все уже в поле или не
+        /// вернулись»). An army in the field does not forbid the call; every call needs at least one card at home
+        /// (<c>muster.min_card_men</c>): the levy that answers and the retinue that is not in the field yet.
+        /// </summary>
+        public static string? CheckRaise(World world, BalanceTables balance, WarRules rules, CharacterId ruler)
+        {
+            if (world is null || balance is null || rules is null)
             {
-                return;
+                throw new ArgumentNullException(world is null ? nameof(world) : balance is null ? nameof(balance) : nameof(rules));
             }
 
-            int levy = 0;
-            foreach (ArmyId id in world.Armies)
+            if (!world.Wars.IsAtWar(ruler))
             {
-                ref ArmyRow a = ref world.Armies.Get(id);
-                if (a.Owner == ruler)
+                return "not at war";
+            }
+
+            // The men who would come: the levy that answers and the retinue that is not in the field already. Fewer than
+            // one card is nobody to call — on the first call as on a repeat one (the court on the map is not called twice).
+            int men = CallableLevy(world, balance, rules, ruler) + FreeMenAtArms(world, rules, ruler);
+            int least = rules.Catalog.Enabled ? Math.Max(1, rules.Catalog.MinCardMen) : 1;
+            if (men < least)
+            {
+                return "no men to raise";
+            }
+
+            if (rules.Catalog.Enabled)
+            {
+                var domain = new List<CountyId>();
+                DomainCounties(world, ruler, domain);
+                if (!domain.Exists(c => world.Counties.Get(c).Tenure == CountyTenure.Direct))
                 {
-                    levy += a.LevyMen + ArmyUnits.PendingMen(world, id, UnitClass.Levy);
+                    return "no men to raise"; // no shire of his own to gather in
                 }
             }
 
-            world.Rulers.Get(ruler).RaisedLevy = levy;
+            return null;
         }
 
-        /// <summary>«Выступить можно»: share of the men of the cards that must have come before a mustering army marches (19 §4.5).</summary>
-        public static Fx MarchShare => Fx.FromRatio(3, 10);
+        /// <summary>
+        /// What «Созвать знамёна» would bring today and whether it is worth offering (23 §2.2, §2.4): the numbers of the war
+        /// strip, of the advice A-07 and of the sheet «Созыв». Read-only.
+        /// </summary>
+        public static MusterStatus Status(World world, BalanceTables balance, WarRules rules, CharacterId ruler)
+        {
+            if (world is null || balance is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : balance is null ? nameof(balance) : nameof(rules));
+            }
+
+            int full = RealmLevyMen(world, balance, rules, ruler);
+            int home = CallableLevy(world, balance, rules, ruler);
+            int field = world.Rulers.Contains(ruler) ? world.Rulers.Get(ruler).RaisedLevy : 0;
+            bool cause = world.Wars.IsAtWar(ruler);
+            string? refusal = CheckRaise(world, balance, rules, ruler);
+            bool repeat = IsRepeat(world, rules, ruler, out ArmyId main);
+            int least = Math.Max(Math.Max(1, rules.Catalog.MinCardMen), (rules.Catalog.OfferMinHomeShare * full).CeilToInt());
+            return new MusterStatus(cause, full, home, field, refusal, cause && refusal == null && home >= least, repeat, main);
+        }
+
+        /// <summary>
+        /// «Выступить можно» without the data at hand: the share of an empty catalogue. The rule reads
+        /// <see cref="UnitCatalog.MarchShare"/> of the loaded <c>units.yaml → muster.march_share</c> (23 §6.5); this member
+        /// holds no number of its own and stays only until the host reads the catalogue too.
+        /// </summary>
+        public static Fx MarchShare => UnitCatalog.Empty.MarchShare;
 
         /// <summary>
         /// Slots of nobles (знать) of an army (19 §4.1): a king or the Great Army 3, an ealdorman, a jarl and the rest 2
@@ -674,7 +861,7 @@ namespace MK.Sim.War
 
         // «Созвать знамёна» as cards (19 §4.3, §4.5): each county gives 1–3 cards by its holdings, each card comes on its own
         // day (today + 7…40 by the road); vassals give a card led by the vassal; the men-at-arms go to the first army.
-        private static int RaiseCards(World world, BalanceTables balance, WarRules rules, CharacterId ruler, List<CountyId> points, List<MusterPart>[] parts, List<CharacterId> commanders)
+        private static int RaiseCards(World world, BalanceTables balance, WarRules rules, CharacterId ruler, List<CountyId> points, List<MusterPart>[] parts, List<CharacterId> commanders, bool repeat, ArmyId main)
         {
             UnitCatalog cat = rules.Catalog;
             int culture = world.Characters.Contains(ruler) ? world.Characters.Get(ruler).Culture : 0;
@@ -731,6 +918,13 @@ namespace MK.Sim.War
                     BusyUntil = world.Date,
                     WaypointIndex = 4,
                 };
+                if (repeat && world.Armies.Contains(main))
+                {
+                    // 23 §2.4 п. 4: a repeat call is one «Подмога» that follows the main army; it marches by the same 30 %.
+                    row.Flags = ArmyFlags.Relief;
+                    ArmyAi.Order(ref row, ArmyOrder.Follow, CountyId.None, main);
+                }
+
                 while (nextCommander < commanders.Count && IsNoble(world, commanders[nextCommander]))
                 {
                     nextCommander++;
@@ -762,9 +956,10 @@ namespace MK.Sim.War
                     }
                 }
 
-                if (p == 0)
+                if (p == 0 && !repeat)
                 {
                     // 19 §4.5: the household standing at the capital joins the first army (men-at-arms go to the first army).
+                    // 23 §2.4 п. 4: a repeat call touches no standing army — the household stays as it stands.
                     ArmyId household = HouseholdAt(world, ruler, points[0]);
                     if (!household.IsNone)
                     {
@@ -772,6 +967,8 @@ namespace MK.Sim.War
                     }
                 }
 
+                // 23 §2.4 п. 5: the shires never fold into each other; the latest of them come as a «Подмога» of their own.
+                ArmyId late = SplitOverflow(world, rules, army, repeat && world.Armies.Contains(main) ? main : army);
                 ref ArmyRow a = ref world.Armies.Get(army);
                 a.ReadyOn = ArmyUnits.LastReady(world, army);
                 int slots = NobleSlots(world, cat, ruler, army);
@@ -801,10 +998,74 @@ namespace MK.Sim.War
                 world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Raised, WarId.None, points[p], ruler, a.Commander, total));
                 PlacePeople(world, army);
                 formed++;
+                if (!late.IsNone)
+                {
+                    ArmyRow l = world.Armies.Get(late);
+                    world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.Raised, WarId.None, points[p], ruler, l.Commander, ArmyUnits.PendingMen(world, late, -1)));
+                    formed++;
+                }
             }
 
             SyncRaisedLevy(world, ruler);
             return formed;
+        }
+
+        // 23 §2.4 п. 5: when every shire of a new army is down to one card and the cards are still more than the army may
+        // hold, the levy cards that come last leave it as a «Подмога» in muster that follows <paramref name="follow"/>.
+        // Returns that army (none when the cards fit).
+        private static ArmyId SplitOverflow(World world, WarRules rules, ArmyId army, ArmyId follow)
+        {
+            int max = Math.Max(1, rules.Catalog.MaxCards);
+            int over = ArmyUnits.Count(world, army) - max;
+            if (over <= 0)
+            {
+                return ArmyId.None;
+            }
+
+            List<ArmyUnitRow> u = world.Wars.Units;
+            var ids = new List<int>();
+            CharacterId lead = CharacterId.None;
+            int bestMartial = int.MinValue;
+            for (int n = 0; n < over; n++)
+            {
+                int pick = -1;
+                for (int i = 0; i < u.Count; i++)
+                {
+                    if (u[i].Army != army || u[i].Pool != UnitClass.Levy || u[i].Arrived || ids.Contains(u[i].Id))
+                    {
+                        continue;
+                    }
+
+                    if (pick < 0 || u[i].ReadyOn > u[pick].ReadyOn || (u[i].ReadyOn == u[pick].ReadyOn && u[i].Id > u[pick].Id))
+                    {
+                        pick = i;
+                    }
+                }
+
+                if (pick < 0)
+                {
+                    break;
+                }
+
+                ids.Add(u[pick].Id);
+                CharacterId l = u[pick].Leader;
+                if (!l.IsNone && WarQueries.IsFitForWar(world, l, 0) && !IsCommanding(world, l) && world.Characters.Get(l).Martial > bestMartial)
+                {
+                    lead = l;
+                    bestMartial = world.Characters.Get(l).Martial;
+                }
+            }
+
+            if (ids.Count == 0 || ids.Count >= ArmyUnits.Count(world, army))
+            {
+                return ArmyId.None;
+            }
+
+            ArmyId relief = ArmyUnits.Split(world, rules, army, ids, lead, ArmyFlags.Relief);
+            ref ArmyRow r = ref world.Armies.Get(relief);
+            r.State = ArmyState.Mustering;
+            ArmyAi.Order(ref r, ArmyOrder.Follow, CountyId.None, follow);
+            return relief;
         }
 
         // The cards of one contingent; returns the bishop who leads the church card (none). The set is the contingent's own
@@ -951,6 +1212,12 @@ namespace MK.Sim.War
             if (keep == other || !world.Armies.Contains(keep) || !world.Armies.Contains(other))
             {
                 return;
+            }
+
+            world.Wars.MusterRules = rules;
+            if (!ArmyUnits.FitsMerged(world, rules, keep, other))
+            {
+                return; // 23 §2.4 п. 5: the shires do not fold into each other — the two stand side by side
             }
 
             ArmyRow o = world.Armies.Get(other);
@@ -1168,7 +1435,7 @@ namespace MK.Sim.War
             }
         }
 
-        private static Fx RealmLevy(World world, BalanceTables balance, WarRules rules, CharacterId ruler, int depth)
+        internal static Fx RealmLevy(World world, BalanceTables balance, WarRules rules, CharacterId ruler, int depth)
         {
             if (world is null || balance is null || rules is null)
             {
@@ -1218,6 +1485,53 @@ namespace MK.Sim.War
         public static bool SendsLevy(World world, CharacterId vassal, CharacterId liege)
             => WarQueries.IsLiving(world, vassal) && (world.Wars.Wars.Count == 0 || WarQueries.EnemyWar(world, vassal, liege).IsNone);
     }
+    /// <summary>«Созвать знамёна» today (23 §2.2, §2.4): whether it may be ordered, whether it is worth offering, and what stands where.</summary>
+    public readonly struct MusterStatus
+    {
+        /// <summary>Creates the status.</summary>
+        public MusterStatus(bool cause, int full, int home, int field, string? refusal, bool show, bool repeat, ArmyId main)
+        {
+            Cause = cause;
+            Full = full;
+            Home = home;
+            Field = field;
+            Refusal = refusal;
+            Show = show;
+            Repeat = repeat;
+            Main = main;
+        }
+
+        /// <summary>«Повод»: the ruler is at war.</summary>
+        public bool Cause { get; }
+
+        /// <summary>The full levy of the realm, men.</summary>
+        public int Full { get; }
+
+        /// <summary>Levy men at home, free to be called (the sum of the shires).</summary>
+        public int Home { get; }
+
+        /// <summary>Levy men in the field, come and on the road.</summary>
+        public int Field { get; }
+
+        /// <summary>The refusal of command 21 today; null when the call may be ordered.</summary>
+        public string? Refusal { get; }
+
+        /// <summary>The call may be ordered.</summary>
+        public bool CanMuster => Refusal == null;
+
+        /// <summary>
+        /// The sign «Созвать знамёна» stands (23 §2.2): there is a cause, the call may be ordered and at home there is at
+        /// least <c>muster.offer_min_home_share</c> of the full levy, and no less than one card.
+        /// </summary>
+        public bool Show { get; }
+
+        /// <summary>A «войско знамён» is in the field: the call comes as a «Подмога».</summary>
+        public bool Repeat { get; }
+
+        /// <summary>The main army the «Подмога» would follow; none on the first call or when there is no such army.</summary>
+        public ArmyId Main { get; }
+    }
+
     /// <summary>A contingent of the muster plan (19 §3.3, §4.5): where it gathers, how many, in how many days, which cards.</summary>
     public readonly struct MusterPlanRow
     {

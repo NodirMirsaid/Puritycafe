@@ -788,7 +788,7 @@ namespace MK.Sim.Roleplay
                     {
                         if (arg == 0)
                         {
-                            w.Rulers.Get(a).Prestige += Fx.FromInt(10);
+                            w.EnsureRuler(a).Prestige += Fx.FromInt(10);
                         }
                         else if (arg == 1)
                         {
@@ -985,7 +985,7 @@ namespace MK.Sim.Roleplay
                     }
                     else
                     {
-                        w.Rulers.Get(a).Gold += Fx.FromInt(20);
+                        w.EnsureRuler(a).Gold += Fx.FromInt(20);
                     }
 
                     break;
@@ -1075,7 +1075,7 @@ namespace MK.Sim.Roleplay
                 }
 
                 case "tr.modest":
-                    w.Rulers.Get(a).Piety += Fx.FromInt(20);
+                    w.EnsureRuler(a).Piety += Fx.FromInt(20);
                     Rp.Relieve(w, a, 15);
                     foreach (CharacterId c in circle.Clergy)
                     {
@@ -1084,7 +1084,7 @@ namespace MK.Sim.Roleplay
 
                     break;
                 case "tr.haughty":
-                    w.Rulers.Get(a).Prestige += Fx.FromInt(20);
+                    w.EnsureRuler(a).Prestige += Fx.FromInt(20);
                     Mem(w, t, a, "rebuked");
                     if (Rp.HasTrait(w, t, "tr.haughty"))
                     {
@@ -1094,7 +1094,7 @@ namespace MK.Sim.Roleplay
                     break;
                 case "tr.devout":
                     Rp.Relieve(w, a, 20);
-                    w.Rulers.Get(a).Piety += Fx.FromInt(15);
+                    w.EnsureRuler(a).Piety += Fx.FromInt(15);
                     w.Roleplay.EnsureInner(a).NoFeastUntil = date.AddDays(30);
                     break;
                 case "tr.doubter":

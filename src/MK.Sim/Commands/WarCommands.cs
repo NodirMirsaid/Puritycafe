@@ -68,16 +68,25 @@ namespace MK.Sim.Commands
 
     /// <summary>
     /// «Объявить войну» (05 §15.5): the author declares a war by a Право меча on a target title. Checks of
-    /// <see cref="WarDiplomacy.CheckDeclare"/>; the cost (prestige or piety) is paid on declaration.
+    /// <see cref="WarDiplomacy.CheckDeclare"/>; the cost (prestige or piety) is paid on declaration. With
+    /// <c>muster: all</c> (23 §7.2) the banners are called the same day by the rules of command 21; a refusal of the call
+    /// does not undo the war — it goes to the chronicle (<see cref="WarEventKind.MusterRefused"/>).
     /// </summary>
     public sealed class DeclareWarCommand : Command
     {
         /// <summary>Creates the command.</summary>
         public DeclareWarCommand(CharacterId author, CasusBelli casusBelli, TitleId target)
+            : this(author, casusBelli, target, null)
+        {
+        }
+
+        /// <summary>Creates the command; <paramref name="muster"/> is <c>all</c> to call the banners at once, or null.</summary>
+        public DeclareWarCommand(CharacterId author, CasusBelli casusBelli, TitleId target, string? muster)
             : base(author)
         {
             CasusBelli = casusBelli;
             Target = target;
+            Muster = muster ?? string.Empty;
         }
 
         /// <summary>The Право меча.</summary>
@@ -85,6 +94,9 @@ namespace MK.Sim.Commands
 
         /// <summary>Target title (county, duchy; the defender's primary title for independence).</summary>
         public TitleId Target { get; }
+
+        /// <summary>The call that follows the declaration: <c>all</c>, or empty — none.</summary>
+        public string Muster { get; }
 
         /// <inheritdoc/>
         public override CommandType Type => CommandType.DeclareWar;
@@ -95,6 +107,11 @@ namespace MK.Sim.Commands
             if (world is null || balance is null)
             {
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            if (Muster.Length > 0 && Muster != RaiseArmyCommand.All)
+            {
+                return "unknown muster";
             }
 
             string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
@@ -112,6 +129,19 @@ namespace MK.Sim.Commands
             WarRules rules = balance.War!;
             WarDiplomacy.CheckDeclare(world, rules, Author, CasusBelli, Target, out CharacterId defender);
             WarDiplomacy.Declare(world, balance, rules, Author, CasusBelli, Target, defender);
+            if (Muster.Length == 0)
+            {
+                return;
+            }
+
+            if (Mobilization.CheckRaise(world, balance, rules, Author) == null)
+            {
+                Mobilization.Raise(world, balance, rules, Author);
+            }
+            else
+            {
+                world.Wars.Log.Add(new WarEvent(world.Date, WarEventKind.MusterRefused, WarId.None, CountyId.None, Author, defender, Fx.Zero));
+            }
         }
 
         /// <inheritdoc/>
@@ -124,17 +154,42 @@ namespace MK.Sim.Commands
 
             args.Add(new KeyValuePair<string, string>("cb", CasusBelli.ToString()));
             args.Add(new KeyValuePair<string, string>("target", WarCommandChecks.H(Target.Packed)));
+            if (Muster.Length > 0)
+            {
+                args.Add(new KeyValuePair<string, string>("muster", Muster));
+            }
         }
     }
 
-    /// <summary>«Созвать знамёна» (05 §14.1): raises the levy and men-at-arms at the muster points; only at war and with no army in the field.</summary>
+    /// <summary>
+    /// «Созвать знамёна» (05 §14.1, 23 §2.4, command 21): raises the levy the shires have at home and the free
+    /// men-at-arms. Only with a cause (at war); an army in the field does not forbid it — a repeat call comes as a
+    /// «Подмога» to the main army. <c>who: all</c> (the only value yet); a journal line with no argument means the same.
+    /// </summary>
     public sealed class RaiseArmyCommand : Command
     {
-        /// <summary>Creates the command.</summary>
+        /// <summary>«Всех»: every shire sends what it has at home.</summary>
+        public const string All = "all";
+
+        private readonly bool _written;
+
+        /// <summary>Creates the command as the old journals wrote it: everybody, no argument.</summary>
         public RaiseArmyCommand(CharacterId author)
             : base(author)
         {
+            Who = All;
         }
+
+        /// <summary>Creates the command with <c>who</c> named (<c>all</c>).</summary>
+        public RaiseArmyCommand(CharacterId author, string who)
+            : base(author)
+        {
+            Who = who ?? throw new ArgumentNullException(nameof(who));
+            _written = true;
+        }
+
+        /// <summary>Whom to call: <c>all</c>.</summary>
+        public string Who { get; }
 
         /// <inheritdoc/>
         public override CommandType Type => CommandType.RaiseArmy;
@@ -147,37 +202,13 @@ namespace MK.Sim.Commands
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
             }
 
+            if (Who != All)
+            {
+                return "unknown muster";
+            }
+
             string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
-            if (r != null)
-            {
-                return r;
-            }
-
-            if (!world.Wars.IsAtWar(Author))
-            {
-                return "not at war";
-            }
-
-            foreach (ArmyId id in world.Armies)
-            {
-                // 19 §10.6: the household (двор) and the guard of a shire are not «войско в поле».
-                ref ArmyRow a = ref world.Armies.Get(id);
-                if (a.Owner == Author && (a.Flags & (ArmyFlags.Household | ArmyFlags.Guard)) == 0)
-                {
-                    return "armies are already in the field";
-                }
-            }
-
-            int men = Mobilization.AvailableLevy(world, balance, rules, Author);
-            if (world.Rulers.Contains(Author))
-            {
-                for (int k = 0; k < UnitClass.Count - 1; k++)
-                {
-                    men += Mobilization.MenAtArmsAvailable(rules, world.Rulers.Get(Author), (RegimentKind)k);
-                }
-            }
-
-            return men > 0 ? null : "no men to raise";
+            return r ?? Mobilization.CheckRaise(world, balance, rules, Author);
         }
 
         /// <inheritdoc/>
@@ -194,6 +225,15 @@ namespace MK.Sim.Commands
         /// <inheritdoc/>
         protected override void WriteArgs(List<KeyValuePair<string, string>> args)
         {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            if (_written)
+            {
+                args.Add(new KeyValuePair<string, string>("who", Who));
+            }
         }
     }
 
@@ -354,6 +394,9 @@ namespace MK.Sim.Commands
             }
 
             ref ArmyRow a = ref world.Armies.Get(Army);
+
+            // 23 §2.4 п. 4: an order of its ruler takes «идти за войском» off a «Подмога» — it is an ordinary army from now on.
+            a.Flags &= ~ArmyFlags.Relief;
             ArmyAi.Order(ref a, Order, Order == ArmyOrder.Attack || Order == ArmyOrder.Follow ? CountyId.None : County, TargetArmy);
             if (Order == ArmyOrder.Move || Order == ArmyOrder.Path || Order == ArmyOrder.Siege || Order == ArmyOrder.Defend)
             {
@@ -582,9 +625,11 @@ namespace MK.Sim.Commands
             switch (type)
             {
                 case nameof(CommandType.DeclareWar):
-                    return new DeclareWarCommand(author, WarCommandChecks.E<CasusBelli>(args, "cb", line), TitleId.FromPacked(WarCommandChecks.U(args, "target", line)));
+                    return new DeclareWarCommand(author, WarCommandChecks.E<CasusBelli>(args, "cb", line), TitleId.FromPacked(WarCommandChecks.U(args, "target", line)),
+                        args.TryGetValue("muster", out string? muster) ? muster : null);
                 case nameof(CommandType.RaiseArmy):
-                    return new RaiseArmyCommand(author);
+                    // 23 §2.4 п. 2: a line of an old journal has no argument — it calls everybody.
+                    return args.TryGetValue("who", out string? who) ? new RaiseArmyCommand(author, who) : new RaiseArmyCommand(author);
                 case nameof(CommandType.MoveArmy):
                     {
                         var w = new List<CountyId>(4);

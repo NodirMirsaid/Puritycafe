@@ -67,6 +67,14 @@ public static class Program
           battle-lab          the battle of three Колонны (22 §9.3): replays rows 1–18 of the table with the real rules and
                               commanders, --battles per scene (default 20000), and prints model / code / difference; writes
                               <out>/battle_lab.txt; needs no --scenario
+          forces              «силы игрока в войне» (23 §6.6): bi-867, the king of Wessex, 867–878, difficulty normal, --seeds
+                              games from --seed-base (default 16 from 42) for --player-war; adds the games to
+                              <out>/forces_raw.csv and prints rows 1–10, 17 and 22 of the table from all of its lines
+                              (<out>/forces.txt); needs no --scenario
+          --player-war <b>    the wars of the player's bot: none | all | lazy | late30 (near comes with И2). With forces
+                              also world (no player), pace (the host, ten years, stops of the clock), table (all six,
+                              the default) and print (only the table from the file); with --player --autoplay: the bot
+                              of a long run plays its wars this way
           --quiet             do not print the treasury table
           -h, --help          this help
 
@@ -103,7 +111,10 @@ public static class Program
         bool autoplay = false;
         bool watch = false;
         bool pace = false;
+        bool seedsGiven = false;
         bool battleLab = false;
+        bool forces = false;
+        string? playerWar = null;
         int battles = 20000;
         bool yearsGiven = false;
         RpBotMode rpMode = RpBotMode.First;
@@ -136,8 +147,11 @@ public static class Program
                     case "--pace": pace = true; break;
                     case "battle-lab":
                     case "--battle-lab": battleLab = true; break;
+                    case "forces":
+                    case "--forces": forces = true; break;
+                    case "--player-war": playerWar = Next(); break;
                     case "--battles": battles = int.Parse(Next(), CultureInfo.InvariantCulture); break;
-                    case "--seeds": seeds = int.Parse(Next(), CultureInfo.InvariantCulture); break;
+                    case "--seeds": seeds = int.Parse(Next(), CultureInfo.InvariantCulture); seedsGiven = true; break;
                     case "--seed-base": seedBase = ulong.Parse(Next(), CultureInfo.InvariantCulture); break;
                     case "--verify": verify = true; break;
                     case "--require-sane": requireSane = true; break;
@@ -164,6 +178,22 @@ public static class Program
         if (battleLab)
         {
             return battles < 1 || battles > 1000000 ? Fail("--battles must be 1..1000000") : BattleLab.Execute(balanceDir, outDir, battles, seedBase);
+        }
+
+        if (forces)
+        {
+            if (seeds < 1 || seeds > 64)
+            {
+                return Fail("forces takes --seeds 1..64 (the 64 seeds go in parts of 16)");
+            }
+
+            return ForcesReport.Execute(content, balanceDir, outDir, playerWar ?? "table", seedsGiven ? seeds : 16, seedBase, quiet);
+        }
+
+        PlayerWar war = PlayerWar.Off;
+        if (playerWar != null && !AutoPlayer.TryParseWar(playerWar, out war))
+        {
+            return Fail("--player-war must be none, all, lazy or late30");
         }
 
         if (pace)
@@ -274,7 +304,7 @@ public static class Program
             return Fail("--war-script needs war.yaml in the balance directory");
         }
 
-        var cfg = new RunConfig(balance, start, corridors, demography, lifeOptions, years, warScript, checkInvariants, player, autoplay, rpMode);
+        var cfg = new RunConfig(balance, start, corridors, demography, lifeOptions, years, warScript, checkInvariants, player, autoplay, rpMode, war);
 
         Directory.CreateDirectory(outDir);
         var summary = new StringBuilder();
@@ -521,7 +551,7 @@ public static class Program
         return sb.ToString();
     }
 
-    private sealed record RunConfig(BalanceTables Balance, StartRules Start, BalanceCorridors? Corridors, DemographyTables? Demography, LifeOptions? LifeOptions, int Years, string? WarScript, bool CheckInvariants, string? Player, bool Autoplay, RpBotMode RpMode);
+    private sealed record RunConfig(BalanceTables Balance, StartRules Start, BalanceCorridors? Corridors, DemographyTables? Demography, LifeOptions? LifeOptions, int Years, string? WarScript, bool CheckInvariants, string? Player, bool Autoplay, RpBotMode RpMode, PlayerWar War);
 
     private sealed class RunResult
     {
@@ -583,7 +613,7 @@ public static class Program
         }
 
         var inv = new InvariantWatch(lw, cfg.CheckInvariants);
-        var bot = cfg.Autoplay ? new AutoPlayer(sim, cfg.RpMode) : null;
+        var bot = cfg.Autoplay ? new AutoPlayer(sim, cfg.RpMode, cfg.War) : null;
         MK.Sim.Views.Chronicle? chronicle = cfg.Player != null ? MK.Sim.Views.Chronicle.Attach(sim, new MK.Sim.Views.ViewNamer(w, id => lw.Name(id), id => lw.Name(id))) : null;
         if (cfg.WarScript != null)
         {

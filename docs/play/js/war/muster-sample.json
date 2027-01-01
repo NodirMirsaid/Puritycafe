@@ -1,0 +1,96 @@
+{
+  "about": "Образец ответа ведущего о зове (23 «Игрок ведёт войну» §7.3, §8.1–8.2). Договор — MUSTER-CONTRACT.md. Числа — ход одной партии (зерно 867) и пример, а не летопись; имена — лица и края этой же партии. Проверка: node docs/play/check-muster.js --sample.",
+  "status": "ai_draft",
+  "muster_offer": {
+    "show": true, "can": true, "whyNotRu": null,
+    "causeRu": "Идёт война", "stakeRu": "стан и дань",
+    "enemy": { "nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят в графстве Рединг", "daysToUs": 5, "marchOnRu": null, "known": true, "restRu": null },
+    "field": { "men": 400 },
+    "home": { "men": 2655, "shires": 8, "absentRu": null },
+    "options": [ { "who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null, "supplyRu": null, "chance": null, "chanceTextRu": null } ],
+    "noMusterRu": null, "incomeMonth": 10.3, "treasury": 106,
+    "serveRu": "Срок фирда 60 дней, тэнов 90. После срока десятая часть уходит каждый месяц.",
+    "harvestRu": null,
+    "textRu": "Идёт война. В поле 400, дома 2 655."
+  },
+  "muster_offer_declare": {
+    "show": true, "can": true, "whyNotRu": null, "causeRu": "Идёт война", "stakeRu": null,
+    "enemy": { "nameRu": "Гвент", "men": 900, "menTextRu": null, "whereRu": null, "daysToUs": null, "marchOnRu": null, "known": true, "restRu": "Ополчение врага ещё дома" },
+    "field": { "men": 400 }, "home": { "men": 2655, "shires": 8, "absentRu": null },
+    "options": [ { "who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null, "supplyRu": null, "chance": null, "chanceTextRu": null } ],
+    "noMusterRu": null, "incomeMonth": 10.3, "treasury": 106, "serveRu": null, "harvestRu": null, "textRu": null
+  },
+  "map": { "me": { "muster": { "show": true, "causeRu": "Идёт война", "homeMen": 2655, "pulse": true } } },
+  "events": {
+    "war_declared": {
+      "kind": "war_declared", "mode": "pause", "date": "1 ноября 870", "title": "Война!", "text": "Хальфдан объявил нам войну.",
+      "war": "1", "attackerName": "Хальфдан",
+      "muster": { "show": true, "can": true, "whyNotRu": null, "causeRu": "Идёт война", "stakeRu": "стан и дань",
+        "enemy": { "nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят в графстве Рединг", "daysToUs": 5, "marchOnRu": null, "known": true, "restRu": null },
+        "field": { "men": 400 }, "home": { "men": 2655, "shires": 8, "absentRu": null },
+        "options": [ { "who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null } ] }
+    },
+    "war_declared_rumour": {
+      "kind": "war_declared", "mode": "pause", "date": "1 ноября 870", "title": "Война!", "text": "Хальфдан объявил нам войну.",
+      "war": "1", "attackerName": "Хальфдан",
+      "muster": { "show": true, "can": true, "whyNotRu": null, "causeRu": "Идёт война", "stakeRu": "стан и дань",
+        "enemy": { "nameRu": "Хальфдан", "men": null, "menTextRu": "Сколько у врага воинов, неизвестно", "whereRu": null, "daysToUs": null, "marchOnRu": null, "known": false, "restRu": null },
+        "field": { "men": 400 }, "home": { "men": 2655, "shires": 8, "absentRu": null },
+        "options": [ { "who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null } ] }
+    },
+    "war_declared_vassal": {
+      "kind": "war_declared", "mode": "pause", "date": "1 мая 872", "title": "Война!", "text": "Дунгарт объявил нам войну (за независимость).",
+      "war": "2", "attackerName": "Дунгарт",
+      "muster": { "show": true, "can": true, "whyNotRu": null, "causeRu": "Идёт война", "stakeRu": "независимость",
+        "enemy": { "nameRu": "Дунгарт", "men": 310, "menTextRu": null, "whereRu": "стоят в графстве Корнуолл", "daysToUs": 9, "marchOnRu": null, "known": true, "restRu": null },
+        "field": { "men": 400 }, "home": { "men": 2340, "shires": 7, "absentRu": "не придут: люди мятежника" },
+        "options": [ { "who": "all", "nameRu": "Созвать всех", "men": 2340, "firstDays": 7, "lastDays": 25, "goldPerMonth": 4.7, "monthsAffordable": 22, "purseRu": null, "warnRu": null } ] }
+    },
+    "enemy_near": {
+      "kind": "enemy_near", "mode": "pause", "date": "9 ноября 870", "title": "Враг у границы", "text": "Войско Хальфдана (1 955 воинов) в Рединге.", "army": "sample-foe", "county": "cty.reading",
+      "muster": { "show": true, "can": true, "whyNotRu": null, "causeRu": "Идёт война", "stakeRu": null,
+        "enemy": { "nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят в графстве Рединг", "daysToUs": 3, "marchOnRu": null, "known": true, "restRu": null },
+        "field": { "men": 400 }, "home": { "men": 2655, "shires": 8, "absentRu": null },
+        "options": [ { "who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null } ] }
+    },
+    "occupied": {
+      "kind": "occupied", "mode": "toast", "title": "Осада", "text": "Хальфдан осадил Рединг.", "county": "cty.reading", "keep": true, "keepWhile": "muster",
+      "muster": { "show": true, "can": true, "whyNotRu": null, "causeRu": "Идёт война", "stakeRu": null,
+        "enemy": { "nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят в графстве Рединг", "daysToUs": 0, "marchOnRu": null, "known": true, "restRu": null },
+        "field": { "men": 400 }, "home": { "men": 2655, "shires": 8, "absentRu": null },
+        "options": [ { "who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null } ] }
+    },
+    "occupied_again": {
+      "kind": "occupied", "mode": "toast", "title": "Графство занято", "text": "Хальфдан занял Рединг.", "county": "cty.reading", "keep": true, "keepWhile": "muster",
+      "muster": { "show": true, "can": true, "whyNotRu": null, "causeRu": "Идёт война", "stakeRu": null,
+        "enemy": { "nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят в графстве Рединг", "daysToUs": 0, "marchOnRu": null, "known": true, "restRu": null },
+        "field": { "men": 260 }, "home": { "men": 1240, "shires": 5, "absentRu": null },
+        "options": [ { "who": "all", "nameRu": "Созвать подмогу", "men": 1240, "firstDays": 7, "lastDays": 18, "goldPerMonth": 2.5, "monthsAffordable": 30, "purseRu": null, "warnRu": null } ] }
+    },
+    "event": {
+      "kind": "event", "mode": "pause", "instance": 1, "title": "Союзник зовёт на помощь",
+      "options": [
+        { "index": 0, "labelRu": "Вступить в войну", "musterOptionRu": "Вступить и созвать всех",
+          "muster": { "show": true, "can": true, "whyNotRu": null, "causeRu": "Идёт война союзника", "stakeRu": null, "enemy": null,
+            "field": { "men": 400 }, "home": { "men": 2655, "shires": 8, "absentRu": null },
+            "options": [ { "who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null } ] } },
+        { "index": 1, "labelRu": "Отказать" }
+      ]
+    },
+    "death": {
+      "kind": "death", "mode": "pause", "date": "23 апреля 871", "title": "Король умер", "text": "Правление переходит к наследнику.", "handover": true,
+      "muster": { "show": true, "can": true, "whyNotRu": null, "causeRu": "Вам досталась война с Хальфданом", "stakeRu": null,
+        "enemy": { "nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят в графстве Рединг", "daysToUs": 5, "marchOnRu": null, "known": true, "restRu": null },
+        "field": { "men": 400 }, "home": { "men": 2655, "shires": 8, "absentRu": null },
+        "options": [ { "who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null } ] }
+    },
+    "raid": { "kind": "raid", "mode": "pause", "title": "Набег", "army": "sample-raid" },
+    "battle_report": {
+      "kind": "battle_report", "mode": "pause", "won": false,
+      "musterAgain": { "show": true, "homeMen": 1240, "textRu": "Дома ещё 1 240 воинов" },
+      "muster": { "show": true, "can": true, "whyNotRu": null, "causeRu": "Идёт война", "stakeRu": null, "enemy": null,
+        "field": { "men": 260 }, "home": { "men": 1240, "shires": 5, "absentRu": null },
+        "options": [ { "who": "all", "nameRu": "Созвать подмогу", "men": 1240, "firstDays": 7, "lastDays": 18, "goldPerMonth": 2.5, "monthsAffordable": 30, "purseRu": null, "warnRu": null } ] }
+    }
+  }
+}

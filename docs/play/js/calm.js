@@ -18,6 +18,7 @@
 // calmReset (в setup). Числа дней до пакета Т1 живут здесь; потом — balance/pace.yaml (24 §2.6).
 import { S, $, esc, toast, UI_KEY } from './app.js';
 import { moreHtml, splitLead, words } from './lead.js';
+import { isCall, noteUp } from './war/muster.js';
 
 const GAP_MS = 10000;      // между двумя вестями о войне
 const CALM_GAP_MS = 25000; // мелочь ждёт тихой минуты: столько без окон и вестей (24 §2.2: пары ближе 20 с — редкость)
@@ -104,6 +105,7 @@ const PRI = { threat: 2, war: 3, works: 4, family: 5, other: 6 };
 function rank(text, tone, ev) {
   const k = ev && ev.kind;
   if (ev && ev.chapterEnd) return PRI.war; // конец главы — редкая весть: ждёт своей очереди, но не теряется
+  if (isCall(ev) || (ev && ev.keep)) return PRI.threat; // весть с кнопкой созыва (23 §2.2) — угроза: первой и не теряется
   if (k === 'supply_red' || k === 'enemy_near' || k === 'raid_rumor' || k === 'raid' || k === 'occupied' || k === 'plot_found' || (ev && ev.plots) || /^(Голод|Осада|Набег|Раскрыт замысел|Сговор против вас)/.test(text)) return PRI.threat;
   if (k === 'ally_war' || k === 'mustered' || k === 'peace' || k === 'siege_ended' || k === 'war_declared' || k === 'battle_phase' || /^(Собралось|Войско собрано|Мир|На союзника)/.test(text)) return PRI.war;
   if (k === 'built' || /^(Стройк|Готов)/.test(text)) return PRI.works;
@@ -141,6 +143,8 @@ function pump(force) {
   const ready = force || (q.pri <= PRI.threat ? C.shownPri > PRI.threat || sinceToast >= URGENT_GAP_MS : q.pri === PRI.war ? sinceToast >= GAP_MS : sinceBreak >= CALM_GAP_MS);
   if (!ready) return;
   C.queue.shift();
+  // в войне, пока висит весть с кнопкой созыва, прочее (не угрозы) идёт в «Последние вести» (23 §2.2)
+  if (!force && q.pri > PRI.threat && noteUp() && document.body.classList.contains('is-warmode') && !(q.ev && q.ev.chapterEnd)) { if (q.n > 1) q.row.text += ' ×' + q.n; C.unseen++; paintBadge(); return; }
   C.shownAt = t; C.shownPri = q.pri;
   const text = q.text + (q.n > 1 ? ' ×' + q.n : '');
   q.row.text = text; q.row.shown = true;

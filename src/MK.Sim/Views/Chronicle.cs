@@ -310,6 +310,13 @@ namespace MK.Sim.Views
                         }
 
                         break;
+                    case WarEventKind.MusterRefused:
+                        if (e.A == p)
+                        {
+                            Add(e.Date, ChronicleKind.WarDeclared, 3, "Знамёна не созваны: звать некого — все уже в поле или не вернулись");
+                        }
+
+                        break;
                 }
             }
         }

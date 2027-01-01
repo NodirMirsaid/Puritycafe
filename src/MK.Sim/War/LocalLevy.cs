@@ -15,6 +15,13 @@ namespace MK.Sim.War
     {
         private readonly List<CountyId> _levyCounties = new List<CountyId>();
 
+        // Men of each shire of _levyCounties, as LocalLevyMen counted them (23 §2.4: from what the shire has at home).
+        private readonly List<int> _levyMen = new List<int>();
+
+        private readonly List<ShireSource> _levySources = new List<ShireSource>();
+
+        private readonly List<int> _levyLeft = new List<int>();
+
         /// <summary>Men and muster days of a local levy at <paramref name="county"/> for <paramref name="ruler"/> (the forecast too).</summary>
         public int LocalLevyMen(World world, CharacterId ruler, CountyId county, out int musterDays)
         {
@@ -53,14 +60,62 @@ namespace MK.Sim.War
             }
 
             musterDays = Math.Max(Atk.LocalLevyDaysMin, Math.Min(Atk.LocalLevyDaysMax, 7 + longest.CeilToInt()));
-            Fx men = Fx.Zero;
-            for (int i = 0; i < _levyCounties.Count; i++)
+            _levyMen.Clear();
+            if (!_rules.Catalog.Enabled || !world.Rulers.Contains(ruler))
             {
-                men += WarMath.CountyLevy(world, Bal, _rules, _levyCounties[i]);
+                Fx men = Fx.Zero;
+                for (int i = 0; i < _levyCounties.Count; i++)
+                {
+                    men += WarMath.CountyLevy(world, Bal, _rules, _levyCounties[i]);
+                }
+
+                int available = Mobilization.AvailableLevy(world, Bal, _rules, ruler);
+                return Math.Max(0, Math.Min(men.FloorToInt(), available));
             }
 
-            int available = Mobilization.AvailableLevy(world, Bal, _rules, ruler);
-            return Math.Max(0, Math.Min(men.FloorToInt(), available));
+            // 23 §2.4 п. 1: each county gives its levy, but no more than its shire still has at home — the banners and the
+            // local levy draw on the same men. Counties of one vassal share the men of his shire.
+            ShireHomes(world, ruler);
+            int total = 0;
+            for (int i = 0; i < _levyCounties.Count; i++)
+            {
+                int men = TakeHome(world, ruler, _levyCounties[i], WarMath.CountyLevy(world, Bal, _rules, _levyCounties[i]).FloorToInt());
+                _levyMen.Add(men);
+                total += men;
+            }
+
+            return total;
+        }
+
+        // The sources of the ruler and what each has at home, to be drawn on by TakeHome.
+        private void ShireHomes(World world, CharacterId ruler)
+        {
+            Shires.Sources(world, Bal!, _rules, ruler, _levySources);
+            _levyLeft.Clear();
+            for (int i = 0; i < _levySources.Count; i++)
+            {
+                _levyLeft.Add(_levySources[i].Home);
+            }
+        }
+
+        // Takes up to <paramref name="want"/> men of the shire of a county from what ShireHomes found at home.
+        private int TakeHome(World world, CharacterId ruler, CountyId county, int want)
+        {
+            CountyId shire = Shires.SourceOf(world, ruler, county);
+            int got = 0;
+            for (int i = 0; i < _levySources.Count && got < want; i++)
+            {
+                if (_levySources[i].Shire != shire)
+                {
+                    continue;
+                }
+
+                int take = Math.Min(want - got, _levyLeft[i]);
+                _levyLeft[i] -= take;
+                got += take;
+            }
+
+            return Math.Max(0, got);
         }
 
         /// <summary>Checks command 37: the county is in the author's realm, a raid threatens the realm, no local levy stands there yet. Null when valid.</summary>
@@ -104,11 +159,15 @@ namespace MK.Sim.War
                     return "the shire is resting";
                 }
 
-                return GuardMen(world, author, county) <= 0 ? "no men to raise" : null;
+                return GuardMen(world, author, county) < MinRaise ? "no men to raise" : null;
             }
 
-            return LocalLevyMen(world, author, county, out _) <= 0 ? "no men to raise" : null;
+            return LocalLevyMen(world, author, county, out _) < MinRaise ? "no men to raise" : null;
         }
+
+        // 23 §2.4 п. 4: the levy of the land takes what the shires have left at home; fewer men than make a card of their
+        // own (units.yaml → muster.min_card_men) are nobody to raise.
+        private int MinRaise => _rules.Catalog.Enabled ? Math.Max(1, _rules.Catalog.MinCardMen) : 1;
 
         // A raid against the realm is under way and has reached at least «Слух».
         private static bool RaidThreatens(World world, CharacterId ruler)
@@ -139,11 +198,17 @@ namespace MK.Sim.War
             return false;
         }
 
-        // The guard of one shire: the levy of the county, within the levy at home.
+        // The guard of one shire: the levy of the county, within what its shire has at home (23 §2.4 п. 1).
         private int GuardMen(World world, CharacterId author, CountyId county)
         {
             int men = WarMath.CountyLevy(world, Bal, _rules, county).FloorToInt();
-            return Math.Max(0, Math.Min(men, Mobilization.AvailableLevy(world, Bal, _rules, author)));
+            if (!_rules.Catalog.Enabled || !world.Rulers.Contains(author))
+            {
+                return Math.Max(0, Math.Min(men, Mobilization.AvailableLevy(world, Bal, _rules, author)));
+            }
+
+            ShireHomes(world, author);
+            return TakeHome(world, author, county, men);
         }
 
         /// <summary>Raises a local levy that passed <see cref="CheckLocalLevy"/>.</summary>
@@ -217,21 +282,11 @@ namespace MK.Sim.War
             }
             else
             {
-                // _levyCounties holds the shires of LocalLevyMen: each gives its «Весь край» card by its levy.
-                Fx all = Fx.Zero;
-                for (int i = 0; i < _levyCounties.Count; i++)
+                // _levyCounties holds the shires of LocalLevyMen and _levyMen what each has at home: each gives its own
+                // «Весь край» card, and no shire sends more men than it has (23 §2.4 п. 1).
+                for (int i = 0; i < _levyCounties.Count && i < _levyMen.Count; i++)
                 {
-                    all += WarMath.CountyLevy(world, Bal, _rules, _levyCounties[i]);
-                }
-
-                int given = 0;
-                for (int i = 0; i < _levyCounties.Count; i++)
-                {
-                    int part = i == _levyCounties.Count - 1 || all <= Fx.Zero ? men - given
-                        : (Fx.FromInt(men) * WarMath.CountyLevy(world, Bal, _rules, _levyCounties[i]) / all).FloorToInt();
-                    part = Math.Max(0, Math.Min(part, men - given));
-                    given += part;
-                    ArmyUnits.Add(world, _rules, id, set.Role[UnitCatalog.LandFyrd], UnitClass.Levy, part, _levyCounties[i], CharacterId.None, ready, UnitFlags.None);
+                    ArmyUnits.Add(world, _rules, id, set.Role[UnitCatalog.LandFyrd], UnitClass.Levy, _levyMen[i], _levyCounties[i], CharacterId.None, ready, UnitFlags.None);
                 }
             }
 

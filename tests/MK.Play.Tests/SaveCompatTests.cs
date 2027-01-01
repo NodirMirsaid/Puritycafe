@@ -65,7 +65,7 @@ public class SaveCompatTests
 
     /// <summary>
     /// 22 §11.4: real saves of version 5, their journals full of <c>battle_card</c>: one after a battle, one in the middle of it.
-    /// They open with one line of notice, stand on their day, go on, and save as version 6.
+    /// They open with one line of notice, stand on their day, go on, and save as the version of today.
     /// </summary>
     [Theory]
     [InlineData("save_v5_867_after_battle.json", 3)]
@@ -88,12 +88,47 @@ public class SaveCompatTests
         Assert.Equal(Field(loaded.State(), "hash"), Field(Load(v5, out _).State(), "hash"));
 
         SessionTests.AdvanceThrough(loaded, 30);
-        string v6 = loaded.Save();
+        string now = loaded.Save();
+        Assert.Contains("\"version\":7", now);
+        Assert.Contains("\"warLayout\":14", now);
+        Session again = Load(now, out bool okNow);
+        Assert.True(okNow);
+        Assert.False(again.LoadedOldRules);
+    }
+
+    /// <summary>
+    /// 23 §7.5: real saves of version 6, the war with the three Колонны before the muster by shires: one in the middle of a battle,
+    /// one after the banners were called (<c>raise_army</c> without a word). One line of notice, the same day, the same world twice.
+    /// </summary>
+    [Theory]
+    [InlineData("save_v6_867_mid_battle.json")]
+    [InlineData("save_v6_867_raised.json")]
+    public void V6Save_BeforeTheMusterByShires_Replays(string file)
+    {
+        string v6 = File.ReadAllText(Path.Combine(SessionTests.RepoRoot, "tests", "MK.Play.Tests", "Fixtures", file));
         Assert.Contains("\"version\":6", v6);
         Assert.Contains("\"warLayout\":13", v6);
-        Session again = Load(v6, out bool ok6);
-        Assert.True(ok6);
+        Assert.Contains("{\"kind\":\"raise_army\"}", v6);
+
+        Session loaded = Load(v6, out bool ok);
+        Assert.False(ok);
+        Assert.True(loaded.LoadedOldRules);
+        Assert.Equal(Session.OldMusterWarning, loaded.LoadedOldRulesWarning);
+        Assert.DoesNotContain('\n', loaded.LoadedOldRulesWarning);
+        Assert.Equal(Field(v6, "date"), Field(loaded.State(), "date"));
+        Assert.Equal(Field(loaded.State(), "hash"), Field(Load(v6, out _).State(), "hash"));
+
+        // the old word still calls everybody
+        Assert.Contains(loaded.World.Wars.Log.Events, e => e.Kind == MK.Sim.War.WarEventKind.Raised && e.A == loaded.Player);
+
+        SessionTests.AdvanceThrough(loaded, 30);
+        string now = loaded.Save();
+        Assert.Contains("\"version\":7", now);
+        Assert.Contains("\"warLayout\":14", now);
+        Session again = Load(now, out bool okNow);
+        Assert.True(okNow);
         Assert.False(again.LoadedOldRules);
+        Assert.Equal(string.Empty, again.LoadedOldRulesWarning);
     }
 
     [Fact]

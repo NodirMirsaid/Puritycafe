@@ -166,7 +166,7 @@ namespace MK.Sim.Views
         /// <summary>The rule names the catalogue may use.</summary>
         public static readonly string[] Rules =
         {
-            "start_paused", "free_slot", "build_started_paused", "treasurer_idle", "heir_unmarried", "pending_decision", "war_no_army",
+            "start_paused", "free_slot", "build_started_paused", "treasurer_idle", "heir_unmarried", "pending_decision", "war_levy_home",
             "army_idle", "over_domain_limit", "enemy_near", "raid_spotted", "siege_fork", "war_losing", "levy_overdue", "ruler_ill",
             "best_investment", "innovation_new", "save_for_build", "council_empty", "council_idle", "child_unmarried", "ruler_unmarried",
             "build_running", "steady",
@@ -318,10 +318,36 @@ namespace MK.Sim.Views
 
                 case "pending_decision":
                     return state.PendingDecisions > 0;
-                case "war_no_army":
-                    return world.Wars.IsAtWar(player) && !HasArmy(world, player, false);
+                case "war_levy_home":
+                {
+                    // 23 §2.2, §6.5: the war goes on and the levy is at home — the same condition as the sign of the war strip.
+                    // The household is no «войско знамён»: it does not hide the advice; once the levy is called the advice
+                    // goes, and it comes back each time men are at home again. «В поле» is every army of the player, the
+                    // household too, as in the window «Война!».
+                    if (b.War == null)
+                    {
+                        return false;
+                    }
+
+                    MusterStatus offer = Mobilization.Status(world, b, b.War, player);
+                    int field = 0;
+                    foreach (ArmyId a in world.Armies)
+                    {
+                        if (world.Armies.Get(a).Owner == player)
+                        {
+                            field += world.Armies.Get(a).Men + ArmyUnits.PendingMen(world, a, -1);
+                        }
+                    }
+
+                    values["field"] = field.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    values["home"] = offer.Home.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    return offer.Show;
+                }
+
                 case "army_idle":
-                    return world.Wars.IsAtWar(player) && HasArmy(world, player, true);
+                    // While the banners are not called and «Созовите знамёна» stands, the court alone is not led to the enemy.
+                    return world.Wars.IsAtWar(player) && HasArmy(world, player, true)
+                        && (b.War == null || Shires.HasBannerArmy(world, player) || !Mobilization.Status(world, b, b.War, player).Show);
                 case "over_domain_limit":
                 {
                     int counties = 0;

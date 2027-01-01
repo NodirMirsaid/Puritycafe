@@ -330,6 +330,7 @@ namespace MK.Play
                         .Str("Полководцы: преимущество " + Ru.Int(ourAdv - theirAdv))
                         .Str(r.RiverCrossing ? "Переправа через реку — штраф нападающему" : "Рыцари: " + Ru.Int(weAttack ? r.AttackerKnights : r.DefenderKnights) + " против " + Ru.Int(weAttack ? r.DefenderKnights : r.AttackerKnights))
                         .End();
+                    WriteMusterAgain(o, "battle", won);
                 });
             }
         }
@@ -349,12 +350,19 @@ namespace MK.Play
                         {
                             var cb = (CasusBelli)e.Value.FloorToInt();
                             AddChronicle(e.Date, "war", Name(e.A) + " объявил войну " + Name(e.B) + " (" + Ru.Cb(cb) + ").", CountyId.None, mineA || mineB);
-                            if (mineB && !mineA)
+
+                            // 23 §2.2, row 9: a vassal who rises stays in our realm until the war ends; what counts is that he
+                            // stands on the other side of this very war, and that the player did not declare it.
+                            if (mineB && e.A != Player && (!mineA || Opposed(e.War, e.A)))
                             {
                                 CharacterId attacker = e.A;
                                 WarId war = e.War;
-                                Emit(step, "war_declared", o => o.Prop("title", "Война!").Prop("text", Name(attacker) + " объявил нам войну" + (Ru.Cb(cb) == "война" ? string.Empty : " (" + Ru.Cb(cb) + ")") + ". Ополчение сходится по ширам: первые через неделю, дальние — за месяц и больше.")
-                                    .Prop("war", H(war.Packed)).Prop("attacker", H(attacker.Packed)).Prop("attackerName", Name(attacker)).Prop("cb", Ru.Cb(cb)));
+                                Emit(step, "war_declared", o =>
+                                {
+                                    o.Prop("title", "Война!").Prop("text", Name(attacker) + " объявил нам войну" + (Ru.Cb(cb) == "война" ? string.Empty : " (" + Ru.Cb(cb) + ")") + ".")
+                                    .Prop("war", H(war.Packed)).Prop("attacker", H(attacker.Packed)).Prop("attackerName", Name(attacker)).Prop("cb", Ru.Cb(cb));
+                                    WriteMusterProp(o, "war_declared", new MusterAsk { War = war, Stake = true });
+                                });
                             }
                             else if (!mineA && AllianceWith(e.B, out _, out _))
                             {
@@ -367,6 +375,14 @@ namespace MK.Play
                             break;
                         }
 
+                    case WarEventKind.MusterRefused:
+                        // 23 §7.2, command 20: the call that came with the declaration was refused, the war goes on
+                        if (e.A == Player)
+                        {
+                            AddChronicle(e.Date, "war", "Знамёна не созваны: звать некого, все уже в поле или не вернулись.", CountyId.None);
+                        }
+
+                        break;
                     case WarEventKind.HostLeaderLeft:
                         {
                             // 19 §4.6: the news of the schedule step («Имар уходит на север», src.au)
@@ -391,7 +407,15 @@ namespace MK.Play
                             {
                                 string key = CountyKey(e.County);
                                 CharacterId a = e.A;
-                                Emit(step, "occupied", o => o.Prop("title", "Осада").Prop("text", Name(a) + " осадил " + place + ".").Prop("county", key));
+                                WarId war = e.War;
+                                Emit(step, "occupied", o =>
+                                {
+                                    o.Prop("title", "Осада").Prop("text", Name(a) + " осадил " + place + ".").Prop("county", key);
+                                    if (!war.IsNone)
+                                    {
+                                        WriteMusterProp(o, "occupied", new MusterAsk { War = war });
+                                    }
+                                });
                             }
 
                             break;
@@ -408,7 +432,15 @@ namespace MK.Play
                             {
                                 string key = CountyKey(e.County);
                                 CharacterId a = e.A;
-                                Emit(step, "occupied", o => o.Prop("title", raid ? "Разграблено" : "Графство занято").Prop("text", raid ? Name(a) + " разграбил " + place + ": Обжитость и Контроль упали." : Name(a) + " занял " + place + ".").Prop("county", key));
+                                WarId war = e.War;
+                                Emit(step, "occupied", o =>
+                                {
+                                    o.Prop("title", raid ? "Разграблено" : "Графство занято").Prop("text", raid ? Name(a) + " разграбил " + place + ": Обжитость и Контроль упали." : Name(a) + " занял " + place + ".").Prop("county", key);
+                                    if (!war.IsNone)
+                                    {
+                                        WriteMusterProp(o, "occupied", new MusterAsk { War = war });
+                                    }
+                                });
                             }
 
                             break;
@@ -596,6 +628,7 @@ namespace MK.Play
                 }
 
                 o.End().Prop("endedRu", ended.Count == 0 ? null : "Союзы были у покойного, не у державы: они кончились. Брачный союз вернётся сам, если и новый государь в родстве с тем домом; договорной нужно предложить снова.");
+                WriteMusterProp(o, string.Empty, new MusterAsk { Inherited = true });
             }, true);
         }
 
@@ -705,7 +738,12 @@ namespace MK.Play
                     CharacterId owner = a.Owner;
                     ulong pid = id.Packed;
                     string key = CountyKey(a.Location);
-                    Emit(step, "enemy_near", o => o.Prop("title", "Враг у границы").Prop("text", "Войско " + Name(owner) + " (" + Ru.Men(men) + ") в " + place + ".").Prop("army", H(pid)).Prop("county", key));
+                    WarId war = WarQueries.EnemyWar(w, Player, owner);
+                    Emit(step, "enemy_near", o =>
+                    {
+                        o.Prop("title", "Враг у границы").Prop("text", "Войско " + Name(owner) + " (" + Ru.Men(men) + ") в " + place + ".").Prop("army", H(pid)).Prop("county", key);
+                        WriteMusterProp(o, "enemy_near", new MusterAsk { War = war, Army = id });
+                    });
                 }
             }
         }

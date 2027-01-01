@@ -47,9 +47,10 @@ namespace MK.Play
         /// the journal is the same, the rules that replay it are not), 4 — the rules of the realm menus, волна M2 (20 §8.1: удел,
         /// недоимки вассалов, вольный Корнуолл, родственные союзы, Соглядатай), 5 — «Главы» и «Дела» (21 «Завязка»: состояние дел в хеше,
         /// команда «Забрать награду»; ход мира без этой команды прежний), 6 — бой трёх Колонн в мире
-        /// (22 §4: battle_deploy, battle_order, set_battle_step; прежний battle_card читается как «доверить воеводе»).
+        /// (22 §4: battle_deploy, battle_order, set_battle_step; прежний battle_card читается как «доверить воеводе»), 7 — зов по ширам
+        /// (23 §2.4, §7.5: остаток широв, повторный зов и Подмога, raise_army {who}, declare_war {muster}; raise_army без слова — «все»).
         /// </summary>
-        public const int SaveVersion = 6;
+        public const int SaveVersion = 7;
 
         /// <summary>The honest notice shown when a save of older rules is replayed by the new ones (19 §11.2).</summary>
         public const string OldRulesWarning = "Сохранение сделано до переделки войны: летопись пересчитана по новым правилам, ход событий мог измениться";
@@ -57,12 +58,15 @@ namespace MK.Play
         /// <summary>The notice for a save of the war of cards and dice, before the battle of three Колонны (22 §11.4).</summary>
         public const string OldBattleWarning = "Сохранение сделано до боя на трёх Колоннах: бои теперь идут по новым правилам, летопись пересчитана, ход войны мог измениться";
 
+        /// <summary>The notice for a save of the three Колонны, before the muster by shires (23 §7.5).</summary>
+        public const string OldMusterWarning = "Сохранение сделано до зова по ширам: знамёна теперь созывают по новым правилам, летопись пересчитана, ход войны мог измениться";
+
         /// <summary>
-        /// The layout of the war rules, written to a save as <c>warLayout</c>: 13 — the battle of three Колонны. The saves of the
+        /// The layout of the war rules, written to a save as <c>warLayout</c>: 13 — the battle of three Колонны, 14 — the muster by shires. The saves of the
         /// earlier versions do not carry it. A package that leaves the war alone leaves this number alone, and its saves are
         /// told about by a notice of their own.
         /// </summary>
-        private const int WarLayout = 13;
+        private const int WarLayout = 14;
 
         /// <summary>True when the loaded save was made by older rules (save version or hash layout below the current).</summary>
         public bool LoadedOldRules { get; private set; }
@@ -277,6 +281,7 @@ namespace MK.Play
             _handover.Update(World);
             // the fog memory (MapRelations.cs) lives day by day, so a replayed save rebuilds it the same
             UpdateFogMemory();
+            UpdateMusterSign();
             Collect(step);
         }
 
@@ -410,7 +415,7 @@ namespace MK.Play
             int layout = v.Int("hashLayout", 0);
             s.LoadedOldRules = version < SaveVersion || layout < World.HashLayoutVersion || v.Int("warLayout", 0) < WarLayout;
             s.LoadedOldRulesWarning = !s.LoadedOldRules ? string.Empty
-                : version < 2 ? OldRulesWarning : OldBattleWarning;
+                : version < 2 ? OldRulesWarning : version < 6 ? OldBattleWarning : OldMusterWarning;
             return s;
         }
 

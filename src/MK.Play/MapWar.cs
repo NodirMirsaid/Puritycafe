@@ -540,7 +540,13 @@ namespace MK.Play
 
             CountyId at = army.IsNone ? WhereIs(who) : World.Armies.Get(army).Location;
             o.Key(key).Obj().Prop("char", H(who.Packed)).Prop("name", Name(who)).Prop("county", at.IsNone ? null : CountyKey(at))
-                .Prop("army", army.IsNone ? null : H(army.Packed)).End();
+                .Prop("army", army.IsNone ? null : H(army.Packed));
+            if (key == "me")
+            {
+                WriteMusterSign(o);
+            }
+
+            o.End();
         }
 
         private void WritePin(JsonOut o, CharacterId who, string kind)
@@ -663,7 +669,7 @@ namespace MK.Play
             if (a.State == ArmyState.Mustering && exact)
             {
                 MusterProgress(id, a, out int ready, out int total, out int readyIn);
-                o.Key("mustering").Obj().Prop("ready", ready).Prop("total", total).Prop("readyIn", readyIn).Prop("marchAt", Mobilization.MarchShare, 2).End();
+                o.Key("mustering").Obj().Prop("ready", ready).Prop("total", total).Prop("readyIn", readyIn).Prop("marchAt", Rules?.Catalog.MarchShare ?? Fx.Zero, 2).End();
             }
             else
             {

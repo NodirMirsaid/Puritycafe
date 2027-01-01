@@ -1130,23 +1130,8 @@ namespace MK.Play
                 return;
             }
 
-            // A free vassal gives men by consent and by his own share: the Ряд does not touch him.
-            Fx shared = Fx.Zero;
-            foreach (CountyId c in w.Counties)
-            {
-                if (WarQueries.CountyHolder(w, c) == Player && w.Counties.Get(c).Tenure == CountyTenure.Abstract)
-                {
-                    shared += WarMath.CountyLevy(w, Balance, Rules, c);
-                }
-            }
-
-            foreach (CharacterId v in w.Indexes.VassalsOf(w, Player))
-            {
-                shared += Mobilization.SendsLevy(w, v, Player) && !VassalContracts.IsFree(w, v) ? Mobilization.RealmLevy(w, Balance, Rules, v) : Fx.Zero;
-            }
-
-            Fx now = Mobilization.RealmLevy(w, Balance, Rules, Player);
-            men = (now + (shared * (Rules.VassalLevyShare[(int)level] - Rules.VassalLevyShare[(int)r.TaxLevel]))).FloorToInt() - now.FloorToInt();
+            // The men at home under either Ряд (23 §2.4): the account of the shires rounds each of them by itself.
+            men = Mobilization.AvailableLevy(w, Balance, Rules, Player, level) - Mobilization.AvailableLevy(w, Balance, Rules, Player);
         }
 
         // The refusal of SetTaxLevelCommand with its numbers.

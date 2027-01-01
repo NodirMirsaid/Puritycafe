@@ -58,6 +58,7 @@ namespace MK.Sim.Balance
             u.ReadyDaysMax = m.Int("ready_days_max", u.ReadyDaysMin, 365);
             u.MarchShare = m.Fraction("march_share");
             u.MaxCards = m.Int("max_cards", 1, 64);
+            u.OfferMinHomeShare = m.Fraction("offer_min_home_share");
             u.GuardDays = m.Int("guard_days", 1, 3650);
             u.GuardRestDays = m.Int("guard_rest_days", 0, 3650);
             u.HouseholdMinTier = m.Int("household_min_tier", 1, 4);

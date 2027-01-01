@@ -139,6 +139,15 @@ namespace MK.Sim.Views.WarViews
     {
         /// <summary>Creates a forecast.</summary>
         public RaidEtaView(ArmyId raid, CountyId target, int raidArrives, int raidLeaves, int levyMen, int levyDays, int raidMen)
+            : this(raid, target, raidArrives, raidLeaves, levyMen, levyDays, raidMen, null)
+        {
+        }
+
+        /// <summary>
+        /// Creates a forecast of a raid that will do no harm at the county (23 §2.8): it has gone home or cannot come. The
+        /// days are 0 — there is no term to show — and <paramref name="noHarmRu"/> says why in words.
+        /// </summary>
+        public RaidEtaView(ArmyId raid, CountyId target, int raidArrives, int raidLeaves, int levyMen, int levyDays, int raidMen, string? noHarmRu)
         {
             Raid = raid;
             Target = target;
@@ -147,7 +156,14 @@ namespace MK.Sim.Views.WarViews
             LevyMen = levyMen;
             LevyDays = levyDays;
             RaidMen = raidMen;
+            NoHarmRu = noHarmRu ?? string.Empty;
         }
+
+        /// <summary>Why the raid will do no harm here, in words («ватага ушла»); empty while it threatens the county.</summary>
+        public string NoHarmRu { get; }
+
+        /// <summary>The raid will do no harm at the county: the days are not a term, show <see cref="NoHarmRu"/>.</summary>
+        public bool NoHarm => !string.IsNullOrEmpty(NoHarmRu);
 
         /// <summary>The raid army.</summary>
         public ArmyId Raid { get; }
@@ -177,7 +193,7 @@ namespace MK.Sim.Views.WarViews
         public bool BeforeArrival => LevyMen > 0 && LevyDays <= RaidArrives;
 
         /// <summary>The verdict in words.</summary>
-        public string LabelRu => !InTime ? "не успеете" : BeforeArrival ? "успеете встретить" : "успеете застать за грабежом";
+        public string LabelRu => NoHarm ? NoHarmRu : !InTime ? "не успеете" : BeforeArrival ? "успеете встретить" : "успеете застать за грабежом";
     }
 
     /// <summary>A peace price (16 §2.4): «Мир с войском» or the danegeld, with the will of the other side and the risk.</summary>
@@ -435,10 +451,16 @@ namespace MK.Sim.Views.WarViews
                     break;
                 case RaidPhase.Out:
                     arrives = TravelDays(world, rules, a.Location, r.Target, a);
-                    leaves = arrives == int.MaxValue ? int.MaxValue : arrives + Math.Max(1, ar.Intent(r.Intent).Days) + ar.PackDays;
+                    if (arrives < 0)
+                    {
+                        // No road to the county: no term to show (never int.MaxValue in a view, 23 §2.8).
+                        return new RaidEtaView(raid, r.Target, 0, 0, 0, 0, a.Men, "ватаге сюда не дойти");
+                    }
+
+                    leaves = arrives + Math.Max(1, ar.Intent(r.Intent).Days) + ar.PackDays;
                     break;
                 default:
-                    return new RaidEtaView(raid, r.Target, int.MaxValue, 0, 0, 0, a.Men);
+                    return new RaidEtaView(raid, r.Target, 0, 0, 0, 0, a.Men, "ватага ушла");
             }
 
             WarExt ext = WarExt.Of(world, balance, rules);
@@ -494,6 +516,7 @@ namespace MK.Sim.Views.WarViews
             return keep;
         }
 
+        // Days of travel; −1 when there is no road.
         private static int TravelDays(World world, WarRules rules, CountyId from, CountyId to, in ArmyRow a)
         {
             if (from == to)
@@ -503,14 +526,14 @@ namespace MK.Sim.Views.WarViews
 
             if (world.Adjacency == null)
             {
-                return int.MaxValue;
+                return -1;
             }
 
             var pf = new Pathfinder();
             pf.Run(world.Adjacency, rules.Travel, from);
             if (!pf.Reachable(to))
             {
-                return int.MaxValue;
+                return -1;
             }
 
             Fx d = pf.Distance(to) - a.StepProgress;

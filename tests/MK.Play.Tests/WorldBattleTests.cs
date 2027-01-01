@@ -23,13 +23,13 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
         _war = war;
     }
 
-    /// <summary>The war of the seed 887 up to the autumn of 871: Стычки at first, then the Great Host on three Колонны.</summary>
+    /// <summary>The war of the seed 891 up to the autumn of 871: Стычки at first, then the Great Host on three Колонны.</summary>
     public sealed class War
     {
         public War()
         {
-            Session = SessionTests.NewGame(887);
-            var p = new WarReplayTests.Play(Session, 887) { OnStep = j => Steps.Add(JsonNode.Parse(j)!) };
+            Session = SessionTests.NewGame(891);
+            var p = new WarReplayTests.Play(Session, 891) { OnStep = j => Steps.Add(JsonNode.Parse(j)!) };
             p.Submit("{\"kind\":\"set_card_battles\",\"mode\":\"all\"}");
             p.Advance(1);
             p.Submit("{\"kind\":\"raise_army\"}");
@@ -377,8 +377,8 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
     [Fact]
     public void BattleThatBreaksUp_IsToldWithItsCause()
     {
-        Session s = SessionTests.NewGame(887);
-        JsonNode t = OnThree(s, 887);
+        Session s = SessionTests.NewGame(891);
+        JsonNode t = OnThree(s, 891);
         int id = Int(t["id"]);
         MK.Sim.World w = s.World;
         PhasedBattleRow row = w.Wars.Ext.Attack.Battles.Single(b => b.Id == id);
@@ -415,10 +415,10 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
     [Fact]
     public void SkirmishLedByTheCommander_DoesNotStopTheClockEveryRound()
     {
-        Session s = SessionTests.NewGame(887);
+        Session s = SessionTests.NewGame(891);
         var steps = new List<JsonNode>();
         int skirmish = -1;
-        var p = new WarReplayTests.Play(s, 887)
+        var p = new WarReplayTests.Play(s, 891)
         {
             OnStep = j => steps.Add(JsonNode.Parse(j)!),
             Hold = b =>
@@ -518,8 +518,8 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
     [Fact]
     public void Order_IsPlayedOnTheRoundDay_AndRefusalsAreRussian()
     {
-        Session s = SessionTests.NewGame(887);
-        JsonNode t = OnThree(s, 887);
+        Session s = SessionTests.NewGame(891);
+        JsonNode t = OnThree(s, 891);
         int id = Int(t["id"]);
         JsonNode Table() => Q(s, "battles").AsArray().Single(b => Int(b!["id"]) == id)!;
         void Refused(JsonObject cmd)
@@ -621,11 +621,11 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
     [Fact]
     public void LowStep_LeavesTheLineToTheCommander()
     {
-        Session s = SessionTests.NewGame(887);
+        Session s = SessionTests.NewGame(891);
         Assert.Equal("queued", Text(Submit(s, new JsonObject { ["kind"] = "set_battle_step", ["step"] = 1 })["status"]));
         s.Submit("{\"kind\":\"set_card_battles\",\"mode\":\"all\"}");
         s.Submit("{\"kind\":\"raise_army\"}");
-        var p = new WarReplayTests.Play(s, 887);
+        var p = new WarReplayTests.Play(s, 891);
         JsonArray list = new();
         for (int i = 0; i < 200 && list.Count == 0; i++)
         {
@@ -646,7 +646,7 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
     [Fact]
     public void BattleOdds_IsTheOneForecast()
     {
-        Session s = SessionTests.NewGame(887);
+        Session s = SessionTests.NewGame(891);
         s.Submit("{\"kind\":\"declare_war\",\"cb\":\"" + Cb(s, out string target) + "\",\"target\":\"" + target + "\"}");
         s.Submit("{\"kind\":\"raise_army\"}");
         int asked = 0;
@@ -699,8 +699,8 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
     [Fact]
     public void Sample_IsTheAnswerOfTheHost()
     {
-        Session s = SessionTests.NewGame(887);
-        JsonNode t = OnThree(s, 887);
+        Session s = SessionTests.NewGame(891);
+        JsonNode t = OnThree(s, 891);
         int id = Int(t["id"]);
         var steps = new JsonArray();
         JsonNode Step(string note, string call, string name, JsonObject args, string text)
@@ -758,7 +758,7 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
         Step("Бой кончился: тот же объект из журнала войны, phase «done», с последним Кругом и итогом", "query", "battle_log", from, s.Query("battle_log", from.ToJsonString()));
 
         string path = Path.Combine(SessionTests.RepoRoot, "docs", "play", "js", "war", "line", "sample-world-battle.json");
-        string text = new JsonObject { ["seed"] = "887", ["steps"] = steps }.ToJsonString(Pretty).Replace("\r\n", "\n", StringComparison.Ordinal) + "\n";
+        string text = new JsonObject { ["seed"] = "891", ["steps"] = steps }.ToJsonString(Pretty).Replace("\r\n", "\n", StringComparison.Ordinal) + "\n";
         if (Environment.GetEnvironmentVariable("MK_WRITE_SAMPLES") == "1")
         {
             File.WriteAllText(path, text, new UTF8Encoding(false));

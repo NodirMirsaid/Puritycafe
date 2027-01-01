@@ -535,14 +535,20 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// At most <see cref="UnitCatalog.MaxCards"/> cards (19 §4.1): the smallest card goes into another card of its kind and pool — the combined «Сводный фирд» (no origin,
-        /// no leader) — or of its pool.
+        /// At most <see cref="UnitCatalog.MaxCards"/> cards (19 §4.1, 23 §2.4 п. 5): the smallest card goes into the biggest
+        /// card of its own shire (same origin, same pool, both come or both on the road), which keeps its kind, shire and
+        /// leader. Cards of different shires never fold; the cards with no shire («Дальние держания») fold among themselves.
         /// </summary>
         public static void Compact(World world, WarRules rules, ArmyId army) => Compact(world, rules, army, false);
 
         /// <summary>Like <see cref="Compact(World, WarRules, ArmyId)"/>; with <paramref name="foldEqual"/> equal cards fold first (merging armies).</summary>
         public static void Compact(World world, WarRules rules, ArmyId army, bool foldEqual)
         {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
             List<ArmyUnitRow> u = world.Wars.Units;
             for (int i = 0; i < u.Count && foldEqual; i++)
             {
@@ -568,33 +574,30 @@ namespace MK.Sim.War
             int max = Math.Max(1, rules.Catalog.MaxCards);
             for (int guard = 0; guard < 64 && Count(world, army) > max; guard++)
             {
-                // The smallest card folds first; a card alone in its kind and the thegns of a shire (the select men, 19 §4.2) only when nothing else is left.
+                // The smallest card that has a card of its own shire to go to folds first; a card alone in its kind and the
+                // thegns of a shire (the select men, 19 §4.2) only when nothing else is left.
                 int small = -1;
+                int into = -1;
                 for (int i = 0; i < u.Count; i++)
                 {
-                    if (u[i].Army == army && (small < 0 || FoldOrder(rules, u, i) < FoldOrder(rules, u, small)))
+                    if (u[i].Army != army || (small >= 0 && FoldOrder(rules, u, i) >= FoldOrder(rules, u, small)))
+                    {
+                        continue;
+                    }
+
+                    int best = -1;
+                    for (int k = 0; k < u.Count; k++)
+                    {
+                        if (k != i && u[k].Army == army && SameShire(u[k], u[i]) && (best < 0 || u[k].Men > u[best].Men))
+                        {
+                            best = k;
+                        }
+                    }
+
+                    if (best >= 0)
                     {
                         small = i;
-                    }
-                }
-
-                // First into the biggest card of the same shire (the shire keeps its name: «Тэны (Беркшир)» joins «Фирд
-                // (Беркшир)»), then into one of the same kind («Сводный фирд»), then into any of the same pool.
-                int into = -1;
-                for (int pass = u[small].Origin.IsNone ? 1 : 0; pass < 3 && into < 0; pass++)
-                {
-                    for (int i = 0; i < u.Count; i++)
-                    {
-                        if (i == small || u[i].Army != army || u[i].Pool != u[small].Pool || u[i].Arrived != u[small].Arrived
-                            || (pass == 0 && u[i].Origin != u[small].Origin) || (pass == 1 && u[i].Kind != u[small].Kind))
-                        {
-                            continue;
-                        }
-
-                        if (into < 0 || (u[i].Origin.IsNone && !u[into].Origin.IsNone) || (u[i].Origin.IsNone == u[into].Origin.IsNone && u[i].Men > u[into].Men))
-                        {
-                            into = i;
-                        }
+                        into = best;
                     }
                 }
 
@@ -606,16 +609,54 @@ namespace MK.Sim.War
                 ArmyUnitRow t = u[into];
                 t.Men += u[small].Men;
                 t.MenMax += u[small].MenMax;
-                if (t.Kind == u[small].Kind)
-                {
-                    t.Origin = CountyId.None;
-                    t.Leader = CharacterId.None;
-                }
-
                 t.ReadyOn = t.ReadyOn > u[small].ReadyOn ? t.ReadyOn : u[small].ReadyOn;
                 u[into] = t;
                 u.RemoveAt(small);
             }
+        }
+
+        // Cards that may fold into one (23 §2.4 п. 5): one shire, one pool, both come or both on the road.
+        private static bool SameShire(in ArmyUnitRow a, in ArmyUnitRow b) => a.Origin == b.Origin && a.Pool == b.Pool && a.Arrived == b.Arrived;
+
+        /// <summary>
+        /// True when the cards of <paramref name="other"/> can join <paramref name="keep"/> within
+        /// <see cref="UnitCatalog.MaxCards"/> (23 §2.4 п. 5): after every shire has folded into one card of each pool, come
+        /// and on the road apart. Always true when cards are not made.
+        /// </summary>
+        public static bool FitsMerged(World world, WarRules rules, ArmyId keep, ArmyId other)
+        {
+            if (world is null || rules is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
+            }
+
+            if (!Enabled(rules))
+            {
+                return true;
+            }
+
+            List<ArmyUnitRow> u = world.Wars.Units;
+            int groups = 0;
+            int mine = 0;
+            for (int i = 0; i < u.Count; i++)
+            {
+                if (u[i].Army != keep && u[i].Army != other)
+                {
+                    continue;
+                }
+
+                mine += u[i].Army == keep ? 1 : 0;
+                bool first = true;
+                for (int k = 0; k < i && first; k++)
+                {
+                    first = (u[k].Army != keep && u[k].Army != other) || !SameShire(u[k], u[i]);
+                }
+
+                groups += first ? 1 : 0;
+            }
+
+            // An army that already holds more cards than the rule allows (made before the rule) is not held back by it.
+            return groups <= Math.Max(Math.Max(1, rules.Catalog.MaxCards), mine);
         }
 
         private static long FoldOrder(WarRules rules, List<ArmyUnitRow> units, int index)

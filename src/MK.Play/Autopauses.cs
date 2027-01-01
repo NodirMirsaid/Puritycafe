@@ -111,7 +111,11 @@ namespace MK.Play
                 }
 
                 string key = open[i].County.IsNone ? string.Empty : CountyKey(open[i].County);
-                Emit(step, "event", o => o.Prop("title", title).Prop("instance", id).Prop("county", key), true);
+                Emit(step, "event", o =>
+                {
+                    o.Prop("title", title).Prop("instance", id).Prop("county", key);
+                    WriteJoinOptions(o, id);
+                }, true);
             }
         }
 

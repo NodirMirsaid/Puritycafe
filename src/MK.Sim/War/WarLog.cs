@@ -132,6 +132,11 @@ namespace MK.Sim.War
         /// gone (<see cref="WarEvent.A"/>, <see cref="WarEvent.B"/> the leads of the day it began, <see cref="WarEvent.Value"/>
         /// the battle id). No losses are applied.</summary>
         BattleOff = 41,
+
+        /// <summary>The banners asked for with the declaration of a war were not called (23 §7.2, command 20 with
+        /// <c>muster</c>): there was nobody to call. <see cref="WarEvent.A"/> the ruler, <see cref="WarEvent.B"/> the enemy.
+        /// The war stands.</summary>
+        MusterRefused = 42,
     }
 
     /// <summary>One war journal entry (07 §5.2.8 «летопись», 05 §14.6 battle card source).</summary>

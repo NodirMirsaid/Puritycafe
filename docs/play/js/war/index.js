@@ -8,6 +8,7 @@ import { hint as onboardHint } from './onboard.js';
 import { relationsOf, armyVisible } from './relations.js';
 import { warPills, WHOIS_ACT } from './whois.js';
 import { learning } from '../tutorial.js';
+import { signChip } from './muster.js';
 
 const Q = new URLSearchParams(location.search);
 export const W = {
@@ -161,8 +162,9 @@ function renderStrip(st) {
   const mineN = w.armies.filter((a) => a.rel === 'mine').length;
   // строка войн под HUD: «⚔ Идёт война: …» и «Чужая война: …» — всегда, в мире и в войне
   const pills = warPills(st);
+  const call = signChip(st); // «⚑ Созвать · N дома» (23 §2.2): закреплена после «Я», видна и на свёрнутой ленте
   if (!W.mode && !W.open) {
-    el.innerHTML = `<div class="warbar"><button class="warstrip__tag" data-act="war-strip" data-on="1"><i class="mk-i mk-i--war mk-i--16"></i> Войска (${mineN})</button>${pills}</div>`;
+    el.innerHTML = `<div class="warbar"><button class="warstrip__tag" data-act="war-strip" data-on="1"><i class="mk-i mk-i--war mk-i--16"></i> Войска (${mineN})</button>${call}${pills}</div>`;
     el.dataset.state = 'tag';
     return;
   }
@@ -170,10 +172,11 @@ function renderStrip(st) {
   const o = stripOrder({ ...w, armies: w.armies.filter((a) => armyVisible(a, st.rel)) }, S.static);
   W.foes = o.foes;
   const me = S.ruler ? portrait(S.ruler, 40, 'calm', { frame: false }) : '';
+  const ME = `<button class="wme" data-act="war-me" aria-label="Я: где правитель">${me}<span>Я</span></button>`;
   const alerts = [...document.querySelectorAll('#alerts > *')].slice(0, 2).map((n) => { const c = n.cloneNode(true); c.classList.add('wchip', 'wchip--alert'); return c.outerHTML; }).join('');
   el.dataset.state = 'row';
-  el.innerHTML = (pills ? `<div class="warbar warbar--over">${pills}</div>` : '') + `<div class="warstrip__row">
-    <button class="wme" data-act="war-me" aria-label="Я: где правитель">${me}<span>Я</span></button>
+  el.innerHTML = (pills ? `<div class="warbar warbar--over">${pills}</div>` : '') + (call ? `<div class="warstrip__bar"><div class="warstrip__pin">${ME}${call}</div>` : '') + `<div class="warstrip__row">
+    ${call ? '' : ME}
     <span class="warstrip__sep"></span>
     ${o.mine.map(chip).join('')}${o.ally.map(chip).join('')}
     <button class="wfoe${o.foes.length ? ' has-foes' : ''}" data-act="war-foe" aria-label="Враг: следующий">‖<i class="mk-i mk-i--war mk-i--16"></i>‖${o.foes.length ? `<b class="wfoe__n">${o.foes.length}</b>` : ''}</button>
@@ -183,7 +186,7 @@ function renderStrip(st) {
     <button class="wbtn" data-act="war-fit" aria-label="Показать все войска">⤢</button>
     ${W.mode ? `<button class="wbtn wbtn--word" data-act="war-help" aria-pressed="${document.body.classList.contains('is-advice')}">Совет</button>` : ''}
     ${!W.mode ? '<button class="wbtn" data-act="war-strip" data-on="0" aria-label="Свернуть ленту">×</button>' : ''}
-  </div>`;
+  </div>` + (call ? '</div>' : '');
 }
 
 // ── Выбор войска, режим похода (§3.1) ──────────────────────────────────────────

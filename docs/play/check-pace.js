@@ -263,6 +263,7 @@ function activeInstall() {
           if (f.n === 0) {
             await new Promise((r) => setTimeout(r, 80)); read(); f.first = words([...f.lines].join('\n')) - f.vh;
             f.it.choices = node.querySelectorAll('.win__actions .mk-btn, .mk-option').length;
+            f.it.muster = !!node.querySelector('.win--muster'); // окно с силами сторон и созывом: свой предел слов (23 §8)
             if (e.kind === 'event') {
               const ev = await q('events'); const c = (ev || []).find((x) => x.instance === e.instance);
               if (c) { f.it.eventId = c.eventId; f.it.historical = !!c.historical; f.it.title = c.titleRu; }
@@ -355,6 +356,7 @@ function aBudgetKind(i) {
   if (i.kind === 'battle' || i.kind === 'battle_report') return 'battle_report';
   if (i.kind === 'chapter_turn') return 'chapter_end';
   if (i.kind === 'confirm_build') return 'confirm_build';
+  if (i.muster) return 'muster_window'; // «Война!», враг у границы, созыв, наследник — с силами сторон и кнопкой созыва
   if (['raid', 'raid_rumor', 'offer', 'siege_fork', 'old_rules', 'plot_found', 'scheme_mid'].includes(i.kind) || (i.choices || 0) >= 3) return 'window_choice';
   return 'window_plain';
 }

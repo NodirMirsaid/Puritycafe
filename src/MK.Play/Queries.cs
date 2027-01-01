@@ -42,6 +42,7 @@ namespace MK.Play
                 case "raid": QRaid(o, ArmyId.FromPacked(ParseH(args.Str("id")))); break;
                 case "siege": QSiege(o, County(args.Str("id"))); break;
                 case "muster_plan": QMusterPlan(o); break;
+                case "muster_offer": QMusterOffer(o, args); break;
                 case "settings": return _settings.ToJson();
                 case "diplomacy": QDiplomacy(o); break;
                 case "chapters": QChapters(o); break;

@@ -9,6 +9,10 @@
 //   node docs/play/playtest.js                       # три сида по 30 мин + замер загрузки + долгая партия
 //   node docs/play/playtest.js --seeds 868 --minutes 30 --no-long --no-load
 //   node docs/play/playtest.js --seeds 867 --long-only --long-years 586
+//   node docs/play/playtest.js --seeds 867 --to-war --minutes 8 --no-long --no-load
+//       путь к войне: игрок ничего не затевает — пускает время на скорости 5 и отвечает на всё, что приходит (Вести двора,
+//       набеги, свитки), пока ему не объявят войну; в окне «Война!» читает силы и цену и зовёт знамёна. Код выхода 1, если
+//       до окна не дошёл или часы встали без окна.
 //
 // Ключи: --seeds 867,868,869  --minutes 30  --think 1 (множитель времени «на подумать»)  --long-years 200
 //        --long-minutes 150  --shots docs/dev/screens/playtest  --no-long  --no-load  --long-only
@@ -34,6 +38,7 @@ const DO_LONG = !flag('no-long');
 const DO_LOAD = !flag('no-load') && !flag('long-only');
 const LOAD_ONLY = flag('load-only');
 const LONG_ONLY = flag('long-only');
+const TO_WAR = flag('to-war');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.dat': 'application/octet-stream', '.txt': 'text/plain' };
 
 // ── Сервер: brotli и кеш как у статического хостинга; по ключу — «4G» (полоса и задержка) ─────────────────────────
@@ -120,7 +125,7 @@ class Player {
         date: st ? st.date : null, dateText: (document.querySelector('#hud-date') || {}).textContent || '',
         // ролевой слой поверх карты: Весть-разговор (S13R) — то же окно «event», прочие его экраны — «rp»
         win: window.MK && MK.rpEventPage ? 'event' : vis('#window') ? document.querySelector('#window').dataset.kind : window.MK && MK.rpOpen ? 'rp' : null,
-        sheet: vis('#sheet') ? document.querySelector('#sheet').dataset.kind : null,
+        sheet: vis('#sheet') ? document.querySelector('#sheet').dataset.kind : null, saves: vis('#saves'),
         order: vis('#orderbar'), advice: vis('#advice') ? document.querySelector('#advice-text').textContent : null,
         running: (document.querySelector('#btn-play') || {}).getAttribute && document.querySelector('#btn-play').getAttribute('aria-label') === 'Пауза',
         fork: document.querySelector('#btn-fork') && document.querySelector('#btn-fork').classList.contains('is-active'),
@@ -257,9 +262,20 @@ function auditScreen() {
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // Реакции игрока на окна (автопаузы)
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+/** Свои войска глазами игрока: сколько их и сколько в них людей (у стана в сборе — сколько придёт). */
+const ownArmies = (P) => P.ev(() => { const l = MK.st.map.armies.filter((a) => a.rel === 'mine'); return { n: l.length, men: l.reduce((x, a) => x + (a.mustering ? a.mustering.total : a.men), 0), names: l.map((a) => a.label).join('; ') }; });
+/** После зова из окна «Война!»: прибавилось ли войск и людей. На скорости 5 сбор проходит за миг — смотрим итог, а не стан. */
+async function campsSeen(P) {
+  if (!P.calledAt || P.done['И1а-зов']) return;
+  const was = P.calledWas, now = await ownArmies(P);
+  if (now.n > was.n || now.men > was.men) P.mark('И1а-зов', true, `после зова из окна войск ${now.n} (было ${was.n}), людей ${now.men} (было ${was.men}): ${now.names}`);
+  else if (Date.now() - P.calledAt > 20000) P.mark('И1а-зов', false, `за 20 с после зова из окна войск не прибавилось: ${now.n}, людей ${now.men}`);
+}
+
 async function handleWindows(P, ctx = {}) {
   for (let guard = 0; guard < 25; guard++) {
     const s = await P.look();
+    await campsSeen(P);
     if (!s.win) return;
     const kind = s.win;
     if (guard === 8) { // одно окно держит игрока: сказать, какое, — иначе прогон молча стоит до конца
@@ -298,7 +314,19 @@ async function handleWindows(P, ctx = {}) {
         P.mark('AC-P-14-offer', true, 'Свиток мира: принят');
         break;
       }
-      case 'war_declared': ok = await W('[data-act=raise-close]', 'война: созвать знамёна'); if (ok) P.mark('AC-P-05', true, 'созыв знамён из окна войны'); break;
+      case 'war_declared': {
+        // «Война!» (23 §2.2): силы сторон, срок и цена видны до касания; главная кнопка одна — зов
+        const w = await P.ev(() => { const q = (sel) => [...document.querySelectorAll('#window ' + sel)].map((e) => e.innerText.replace(/\s+/g, ' ')); return { forces: q('.mforce__l'), call: q('.mcall')[0] || '', stake: q('.mstake')[0] || '', primary: document.querySelectorAll('#window .mk-btn--primary').length }; });
+        if (!P.facts.warWindow) P.facts.warWindow = { date: s.date, minute: +P.min().toFixed(1), title: txt.split('\n')[0], ...w };
+        P.mark('И1а-война', w.forces.length >= 2 && /\d/.test(w.call) && w.primary === 1, 'окно «Война!» ' + s.date + ': ' + w.forces.join(' / ') + ' → ' + (w.call || 'кнопки зова нет'));
+        const own = await ownArmies(P);
+        ok = await W('[data-act=raise-close]', 'война: ' + (w.call.slice(0, 40) || 'созвать знамёна'));
+        if (ok) {
+          P.mark('AC-P-05', true, 'созыв знамён из окна войны');
+          if (!P.calledAt) { P.calledAt = Date.now(); P.calledWas = own; }
+        }
+        break;
+      }
       case 'death': {
         P.mark('AC-P-15', /Продолжить правление/.test(txt), 'S16: ' + txt.split('\n').slice(0, 2).join(' / '));
         if (/Новая летопись/.test(txt)) { P.facts.gameOver = s.date; ok = false; return; }
@@ -994,7 +1022,28 @@ async function session(browser, url, seed, opts = {}) {
   while (Date.now() < deadline) {
     const s = await P.look();
     if (s.gameOver) { P.facts.gameOver = s.date; break; }
+    // часы стоят, а окна нет: сказать, на чём (иначе прогон молча теряет минуты)
+    if (s.date !== P.stallDate || s.win) { P.stallDate = s.date; P.stallAt = Date.now(); P.stallSaid = false; }
+    else if (!P.stallSaid && Date.now() - P.stallAt > 30000) {
+      P.stallSaid = true;
+      P.facts.clockStalls = (P.facts.clockStalls || 0) + 1;
+      P.note('Часы стоят ' + s.date + ' дольше 30 с без окна: ' + await P.ev(() => JSON.stringify({ win: MK.winOpen, cur: MK.winCur && (MK.winCur.title || MK.winCur.kind), rp: MK.rpOpen, ev: !!MK.rpEventPage, running: MK.running, pending: MK.pending, sheet: MK.sheet && MK.sheet.kind, confirm: !!document.querySelector('.mk-confirm'), saves: !!document.querySelector('#saves'), body: document.body.className })));
+      await P.shot('chasy-stoyat');
+    }
     if (s.win) { await handleWindows(P); continue; }
+    // лист «Сохранения» открылся случайным касанием кнопки на карте: под ним время стоит, а окна нет — закрыть
+    if (s.saves) { await P.tap('#saves [data-act=saves-close]', 'Сохранения: закрыть', false); await sleep(400); continue; }
+    if (TO_WAR) {
+      // путь к войне: игрок сам ничего не затевает — время на скорости 5, ответы на всё, что приходит
+      await campsSeen(P);
+      if (P.facts.warWindow && P.done['И1а-зов']) break;
+      if (s.sheet) await P.closeSheet();
+      await dropArmyCard(P);
+      if (s.speed !== 'Скорость 5') await P.setSpeed(5);
+      await P.ensureRunning(true);
+      await sleep(400);
+      continue;
+    }
     if (s.sheet) await P.closeSheet();
     await dropArmyCard(P);
     if (s.order) await P.tap('[data-act=order-cancel]', 'приказ: отмена', false);
@@ -1368,6 +1417,11 @@ async function longRun(P) {
     log('сид', seed, '— 30 минут игрока' + (withLong ? ' + долгая партия' : ''));
     const { P, ctx, result } = LONG_ONLY ? await quickStart(browser, url, seed) : await session(browser, url, seed, { keep: withLong });
     if (!LONG_ONLY) log('сид', seed, 'итог:', result.facts.endDate, 'решений', result.decisions.count, 'макс. пауза между решениями', result.decisions.maxGapSec, 'с; ошибок', result.errors.length);
+    if (TO_WAR) {
+      const w = result.facts.warWindow, d = result.done || {}, good = (k) => !!(d[k] && d[k].ok);
+      log('сид', seed, 'путь к войне:', w ? `окно «Война!» ${w.date} на ${w.minute}-й минуте — ${w.call}` : 'до окна «Война!» не дошёл', '· Вестей отвечено', result.facts.eventsChosen || 0, '· часы вставали без окна:', result.facts.clockStalls || 0);
+      if (!w || !good('И1а-война') || !good('И1а-зов') || result.facts.clockStalls || result.errors.length) process.exitCode = 1;
+    }
     if (withLong) {
       const r = await longRun(P);
       log('долгая партия:', r.from, '→', r.to, r.years, 'лет за', r.realMin, 'мин.; правителей', r.rulers.length, '; ошибок', r.errors.length);

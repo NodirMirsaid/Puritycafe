@@ -214,12 +214,17 @@ namespace MK.Sim.War
                     continue;
                 }
 
+                if ((world.Armies.Get(id).Flags & ArmyFlags.Relief) != 0)
+                {
+                    Retarget(world, id);
+                }
+
                 ArmyRow a = world.Armies.Get(id);
                 if (a.State == ArmyState.Mustering && a.Order != ArmyOrder.None)
                 {
                     int pending = ArmyUnits.PendingMen(world, id, -1);
                     int all = a.Men + pending;
-                    if (pending > 0 && a.Men > 0 && Fx.FromRatio(a.Men, all) >= Mobilization.MarchShare)
+                    if (pending > 0 && a.Men > 0 && Fx.FromRatio(a.Men, all) >= rules.Catalog.MarchShare)
                     {
                         Depart(world, rules, id);
                     }
@@ -238,6 +243,40 @@ namespace MK.Sim.War
                     }
                 }
             }
+        }
+
+        // 23 §2.4 п. 4: a «Подмога» follows the main army. When the army it followed is gone (joined, disbanded, beaten) it
+        // follows the new main one; with no army of its owner left to follow, or under any other order (the player's, the
+        // computer's plan), it is an ordinary army from now on.
+        private static void Retarget(World world, ArmyId id)
+        {
+            ref ArmyRow a = ref world.Armies.Get(id);
+            if (a.State == ArmyState.Fighting || a.State == ArmyState.Retreating)
+            {
+                return;
+            }
+
+            if (a.Order != ArmyOrder.Follow && a.Order != ArmyOrder.None)
+            {
+                a.Flags &= ~ArmyFlags.Relief;
+                return;
+            }
+
+            if (a.Order == ArmyOrder.Follow && world.Armies.Contains(a.OrderArmy) && world.Armies.Get(a.OrderArmy).Owner == a.Owner)
+            {
+                return;
+            }
+
+            ArmyId main = Shires.MainArmy(world, a.Owner, id);
+            if (main.IsNone)
+            {
+                a.Flags &= ~ArmyFlags.Relief;
+                a.ReplanDue = true;
+                return;
+            }
+
+            ArmyAi.Order(ref a, ArmyOrder.Follow, CountyId.None, main);
+            a.ReplanDue = true;
         }
 
         [ThreadStatic]
@@ -270,10 +309,13 @@ namespace MK.Sim.War
                 }
             }
 
+            // 23 §2.4 п. 4: the cards of a «Подмога» still on the road are the next «Подмога» of the same main army.
+            ArmyRow gone = world.Armies.Get(id);
+            ArmyId follow = (gone.Flags & ArmyFlags.Relief) != 0 && gone.Order == ArmyOrder.Follow && world.Armies.Contains(gone.OrderArmy) ? gone.OrderArmy : id;
             ArmyId relief = ArmyUnits.Split(world, rules, id, unitIds, lead, ArmyFlags.Relief);
             ref ArmyRow r2 = ref world.Armies.Get(relief);
             r2.State = ArmyState.Mustering;
-            ArmyAi.Order(ref r2, ArmyOrder.Follow, CountyId.None, id);
+            ArmyAi.Order(ref r2, ArmyOrder.Follow, CountyId.None, follow);
             ref ArmyRow a = ref world.Armies.Get(id);
             a.State = ArmyState.Idle;
             a.ReadyOn = world.Date;
@@ -1114,7 +1156,8 @@ namespace MK.Sim.War
                 }
             }
 
-            // Raised levy of every ruler with armies or a stale count.
+            // Raised levy of every ruler with armies or a stale count; the rows of rulers who are gone go with them.
+            Shires.Purge(world);
             foreach (CharacterId id in world.Rulers)
             {
                 if (world.Rulers.Get(id).RaisedLevy != 0 || HasArmy(world, id))

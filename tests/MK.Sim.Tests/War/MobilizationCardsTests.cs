@@ -237,7 +237,7 @@ public class MobilizationCardsTests
 
         Assert.True(marched);
         ArmyRow m = w.Armies.Get(main);
-        Assert.True(Fx.FromRatio(m.Men, total) >= Mobilization.MarchShare || ArmyUnits.PendingMen(w, main, -1) == 0);
+        Assert.True(Fx.FromRatio(m.Men, total) >= R.Catalog.MarchShare || ArmyUnits.PendingMen(w, main, -1) == 0);
         ArmyId relief = ArmyId.None;
         foreach (ArmyId id in w.Armies)
         {

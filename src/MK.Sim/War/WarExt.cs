@@ -50,6 +50,7 @@ namespace MK.Sim.War
                 throw new ArgumentNullException(world is null ? nameof(world) : nameof(rules));
             }
 
+            world.Wars.MusterRules = rules;
             WarExt? l = world.Wars.Logic;
             if (l == null || (l._balance == null && balance != null))
             {

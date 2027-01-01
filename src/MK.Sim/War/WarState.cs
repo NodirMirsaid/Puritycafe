@@ -371,6 +371,16 @@ namespace MK.Sim.War
         /// <summary>Next unit card id.</summary>
         public int NextUnitId { get; set; } = 1;
 
+        /// <summary>
+        /// «В поле из шира» (23 §2.4 п. 1, §7.1): men of the levy cards of each source of each ruler in the field, by owner
+        /// slot and shire slot; rows with no men are not kept. Written by <see cref="Mobilization.SyncRaisedLevy(World, CharacterId)"/>;
+        /// hashed at the end of the layout (16).
+        /// </summary>
+        public List<ShireOutRow> ShireOut { get; } = new List<ShireOutRow>();
+
+        /// <summary>The war rules last used with this world (not hashed; wiring for the counts that are called without them).</summary>
+        public WarRules? MusterRules { get; set; }
+
         /// <summary>War journal (battle reports, sieges, peace): output only, not hashed.</summary>
         public WarLog Log { get; } = new WarLog();
 
@@ -543,6 +553,14 @@ namespace MK.Sim.War
             for (int i = 0; i < Units.Count; i++)
             {
                 Units[i].AppendTo(hash);
+            }
+
+            // 23 §7.1: «в поле из шира», a tag of its own at the end (layout 16).
+            hash.Append((byte)0x56);
+            hash.Append(ShireOut.Count);
+            for (int i = 0; i < ShireOut.Count; i++)
+            {
+                ShireOut[i].AppendTo(hash);
             }
         }
     }
