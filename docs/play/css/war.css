@@ -152,7 +152,7 @@ body.has-overlay.is-strip #toasts { top: auto; bottom: calc(88px + env(safe-area
 .warhint { position: absolute; z-index: 5; left: 12px; right: 12px; top: calc(var(--strip-b, 184px) + 10px); padding: 10px 12px; border-radius: 8px; border-left: 4px solid var(--metal-gold); box-shadow: var(--shadow-card); }
 .warhint p { margin: 0 0 6px; font: 500 14px/1.35 var(--font-narrative); color: var(--ink); }
 .warhint__acts { display: flex; gap: 8px; }
-.warhint__acts .mk-btn { min-height: 36px; height: auto; padding: 4px 10px; font-size: 13px; }
+.warhint__acts .mk-btn { min-height: 44px; height: auto; padding: 4px 12px; font-size: 13px; }
 
 /* ── Э5. Ратный стол ────────────────────────────────────────────────────────
    Дубовый стол при свече, гранатовое сукно в кожаной раме (картина tx-table; нет её — сукно и золотая кайма из dice.css),

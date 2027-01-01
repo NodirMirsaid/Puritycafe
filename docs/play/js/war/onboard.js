@@ -1,20 +1,26 @@
 // Обучение войне в первые минуты (19 §9): подсказки не блокируют игру, каждую можно пропустить, «Я знаю войну» —
 // больше не показывать. Хранится в localStorage; на мир не влияет.
+// Темп (24 §3.3): подсказка — не длиннее 15 слов и не поверх другого обучения: первая («Вы — …») ждёт, пока уйдут пролог,
+// титульный лист, окна и строка обучения у места.
 import { S, esc } from '../app.js';
 
 const KEY = 'mk.play.war.hints.v1';
 let seen = null;
 const load = () => { if (seen) return seen; try { seen = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { seen = {}; } return seen; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) { /* приватный режим */ } };
-const early = () => !!(S.war && S.war.fx) || /^867-0[1-3]/.test((S.st && S.st.date) || '');
+/** Первые три месяца партии. Дата ведущего — с ведущим нулём («0867-01-01»); без нуля её пишут стенды. */
+export const isEarly = (date) => /^0?867-0[1-3]/.test(String(date || ''));
+const early = () => !!(S.war && S.war.fx) || isEarly(S.st && S.st.date);
 
 const TEXT = {
-  start: (w) => `Вы — ${w.me ? w.me.name : 'король'}. Синий щит с золотой каймой и венцом — вы и ваш двор.${w.heir && w.heir.army && w.me && w.heir.army === w.me.army ? ' ' + w.heir.name + ', ваш наследник, при вас.' : ''} Кнопка «Я» в ленте вернёт к вам.`,
-  foe: (w, a) => `${a && a.label ? a.label : 'Враг'}: ${a && a.host ? 'Великое войско. О его станах знали все королевства.' : 'вымпел с ласточкиным хвостом — враг.'} Коснитесь стяга — что о нём известно.`,
+  start: (w) => `Вы — ${w.me ? w.me.name : 'король'}: синий щит с венцом. Кнопка «Я» в ленте вернёт к вам.`,
+  foe: (w, a) => `${a && a.label ? a.label : 'Враг'}: ${a && a.host ? 'Великое войско данов' : 'вымпел с ласточкиным хвостом — враг'}. Коснитесь стяга — что о нём известно.`,
   select: () => 'Коснитесь графства — путь с днями. Потом «Выступить». Или просто потяните щит к графству.',
-  roster: () => 'Каждая карта — люди одного шира или дружины. Разные люди сражаются по-разному. Знать даёт свои приёмы.',
-  tale: () => 'Сыграйте «Сказание: Винчестер, 860» в листе «Войско» — первый урок боя, на ваш мир не влияет.',
+  roster: () => 'Карта — люди одного шира или дружины. Бьются они по-разному. Знать даёт свои Приёмы.',
+  tale: () => 'Первый урок боя — «Сказание: Винчестер, 860» в листе «Войско». Мир оно не тронет.',
 };
+/** Текст подсказки шага (для проверки длины: docs/play/check-line.js). */
+export const hintText = (step, w, a) => (TEXT[step] ? TEXT[step](w || {}, a) : '');
 export function hint(step, a) {
   const s = load();
   if (s.off || s[step] || !early() || !S.st || !S.st.war) return;
@@ -40,4 +46,22 @@ function show(text) {
   el.hidden = false;
   clearTimeout(show.t); show.t = setTimeout(() => { el.hidden = true; }, 14000);
 }
-export function startHints() { setTimeout(() => hint('start'), 900); }
+// Первая подсказка не спорит с прологом и обучением: ждёт, пока экран три секунды подряд свободен — нет пролога, окна
+// (титульный лист главы), листа, ролевого окна, показа «Как играть» и строки обучения у места. Не дождалась за первые
+// месяцы партии — не показывается вовсе (hint сам сверяет дату).
+const QUIET_MS = 3000, TICK_MS = 500, GIVE_UP_MS = 10 * 60 * 1000;
+export const busyScreen = () => document.body.classList.contains('has-prologue') || !!S.winOpen || !!S.sheet || !!S.rpOpen || !!document.querySelector('.tut, .coach');
+let waitTimer = 0;
+export function startHints() {
+  clearInterval(waitTimer);
+  const t0 = Date.now(); let quietAt = 0;
+  waitTimer = setInterval(() => {
+    const now = Date.now();
+    if (load().off || load().start || now - t0 > GIVE_UP_MS) { clearInterval(waitTimer); waitTimer = 0; return; }
+    if (busyScreen()) { quietAt = 0; return; }
+    if (!quietAt) quietAt = now;
+    if (now - quietAt < QUIET_MS) return;
+    clearInterval(waitTimer); waitTimer = 0;
+    hint('start');
+  }, TICK_MS);
+}

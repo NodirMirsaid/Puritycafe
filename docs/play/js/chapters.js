@@ -452,7 +452,7 @@ const STATE_MARK = { open: '<span class="deed__ring"></span>', done: '<span clas
 function deedCard(d, isNext) {
   const state = d.claimable && D.claiming.has(d.id) ? 'claimed' : d.state;
   const acts = state === 'done' ? `<button type="button" class="mk-btn mk-btn--primary mk-btn--block" data-act="deed-claim" data-deed="${esc(d.id)}"><span class="btn__label">Забрать награду<span class="mk-btn__reason">${esc(d.reward.textRu)}</span></span></button>`
-    : state === 'open' ? `<button type="button" class="mk-btn mk-btn--secondary mk-btn--block" data-act="deed-lead" data-deed="${esc(d.id)}"><span class="btn__label">Вести меня<span class="mk-btn__reason">откроется место, где это делается</span></span></button>` : '';
+    : state === 'open' ? `<button type="button" class="mk-btn mk-btn--secondary mk-btn--block" data-act="deed-lead" data-deed="${esc(d.id)}"><span class="btn__label">Вести меня${isNext ? '<span class="mk-btn__reason">откроется место, где это делается</span>' : ''}</span></button>` : '';
   const stateRu = state === 'claimed' && d.state !== 'claimed' ? 'Награда получена' : d.stateRu;
   const tail = state === 'claimed' && d.evergreen ? '' : d.doneRu && state !== 'open' ? ` · ${esc(d.doneRu)}` : '';
   return `<article class="deed deed--${esc(state)}${d.capstone ? ' deed--cap' : ''}${isNext ? ' is-next' : ''}" data-deed="${esc(d.id)}">
@@ -461,7 +461,7 @@ function deedCard(d, isNext) {
       <div class="deed__t"><b>${esc(d.titleRu)}</b><small><i class="mk-i mk-i--${AREA_ICON[d.area] || 'quill'} mk-i--16" aria-hidden="true"></i>${esc(d.areaRu || '')} · <span class="deed__state">${esc(stateRu)}</span>${tail}${d.evergreen && d.round ? ` · наград взято: ${num(d.round)}` : ''}</small></div></header>
     <div class="deed__prog">${bar(state === 'open' ? pctOf(d) : state === 'missed' ? pctOf(d) : 100)}<span>${esc(d.progressRu || '')}</span></div>
     <p class="deed__rwline"><span>Награда:</span> ${rewardHtml(d.reward)}</p>
-    ${fold('deed:' + d.id, '<span class="mfold__t"><b>Зачем и как</b></span>', `<p class="deed__why"><b>Зачем.</b> ${esc(d.whyRu || '')}</p><p class="deed__how"><b>Как.</b> ${esc(d.howRu || '')}</p>`, { open: !!isNext && state === 'open', cls: 'mfold--thin deed__more' })}
+    ${moreHtml(`<p class="deed__why"><b>Зачем.</b> ${esc(d.whyRu || '')}</p><p class="deed__how"><b>Как.</b> ${esc(d.howRu || '')}</p>`, { label: 'Зачем и как', cls: 'deed__more', id: 'deed:' + d.id })}
     ${acts ? `<div class="deed__acts">${acts}</div>` : ''}</article>`;
 }
 export async function chaptersSheet(target, tab, cur) {
@@ -485,8 +485,13 @@ export async function chaptersSheet(target, tab, cur) {
   if (tab === 'now' && ch) {
     title = `Глава ${ch.numeral}. ${ch.titleRu}`;
     sub = `${yearsRu(ch.yearsRu)} · дел сделано ${num(q.counts.done)} из ${num(q.counts.total)}`;
-    body += `<div class="chs__top"><div class="chs__art" data-plate="${esc(ch.plate || '')}" data-alt="${esc('Гравюра к главе: ' + ch.titleRu)}"></div><p class="chs__intro">${esc(ch.introRu)}</p></div>`;
-    body += `<p class="chs__left"><i class="mk-i mk-i--hourglass mk-i--16" aria-hidden="true"></i> До конца главы ${esc(ch.leftRu || '')}${ch.untilRu ? ' — она идёт до ' + esc(ch.untilRu) : ''}. Не успеете — наказания нет.</p>`;
+    // Первый экран листа (24 §3.2: не больше 80 слов): первая строка вступления, срок и дела. Остальное вступление и
+    // день конца главы — под «Подробнее»; «Зачем и как» каждого дела закрыто, пока его не попросили: что делать, скажет
+    // кнопка «Вести меня».
+    const intro = splitLead(ch.introRu, 10);
+    body += `<div class="chs__top"><div class="chs__art" data-plate="${esc(ch.plate || '')}" data-alt="${esc('Гравюра к главе: ' + ch.titleRu)}"></div><p class="chs__intro">${esc(intro.lead)}</p></div>`;
+    body += `<p class="chs__left"><i class="mk-i mk-i--hourglass mk-i--16" aria-hidden="true"></i> До конца главы ${esc(ch.leftRu || '')}. Не успеете — наказания нет.</p>`;
+    body += moreHtml((intro.rest ? `<p class="chs__intro">${esc(intro.rest)}</p>` : '') + (ch.untilRu ? `<p class="note">Глава идёт до ${esc(ch.untilRu)}.</p>` : ''), { cls: 'chs__more', id: 'ch:intro:' + ch.id });
     body += all + carried;
     body += `<section class="sec"><h3 class="sec__title">Дела главы</h3>${ch.deeds.map((d) => deedCard(d, d.id === nextId)).join('')}</section>`;
     body += fold('ch:history:' + ch.id, '<span class="mfold__t"><b>Что было на самом деле</b><small>история этих лет и откуда она известна</small></span>', historyHtml(ch.history, q.legend), { cls: 'chs__hist' });

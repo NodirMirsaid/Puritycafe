@@ -27,7 +27,7 @@ export function needButton(col, { next = null, roll = null, flying = false } = {
   let big = `<b>${esc(need)}+</b>`, word = 'Надо', aria = `Надо ${need} или больше`;
   if (!roll && next != null && next !== col.need) {
     const easier = next < col.need;
-    big = `<s>${esc(col.need)}+</s><b>${esc(next)}+</b>`;
+    big = `<b>${esc(next)}+</b>`; // прежнее число — в подписи: на виду слово «легче» или «труднее» со стрелкой и новое «Надо»
     word = `${icon(easier ? 'easier' : 'harder', { size: 10 })}${easier ? 'легче' : 'труднее'}`;
     aria = `Сейчас надо ${col.need}, станет ${next}: ${easier ? 'легче' : 'труднее'}`;
   }
