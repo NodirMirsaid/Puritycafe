@@ -67,12 +67,11 @@
     - id: a
       tags: [war.fight, oath.keep]
       label_ru: "Вести войско к Ноттингему"
-      hint_ru: "Встать в войну Бургреда на его стороне; престиж и дружба Мерсии"
+      hint_ru: "Встать в войну Бургреда; престиж и дружба Мерсии. Платы нет — только содержание войска"
       effects:
         - { kind: join_war, ally: ch.burgred }
         - { kind: prestige, amount: 40 }
         - { kind: opinion, of: ch.burgred, amount: 30, years: 15 }
-        - { kind: gold, amount: -20 }
     - id: b
       tags: [give.gift, war.avoid]
       label_ru: "Послать серебро вместо войска"

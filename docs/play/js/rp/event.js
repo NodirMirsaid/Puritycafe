@@ -40,7 +40,9 @@ function optionEl(o, i, onChoose) {
     h('span', { class: 'rp-opt__body' },
       h('span', { class: 'rp-opt__label' }, o.labelRu),
       marks.length || gold.length ? h('span', { class: 'rp-opt__tags' },
-        ...marks.map((m) => h('span', { class: `rp-opt__vk rp-opt__tag ${m.mode === 'in' ? 'is-in' : 'is-against'}` }, m.mode === 'in' ? 'в нраве' : m.cracks > 1 ? 'против нрава ×2' : 'против нрава')),
+        // две черты нрава, что сходятся в одном, дают одну метку, а не «в нраве · в нраве»
+        ...[...new Map(marks.map((m) => [m.mode === 'in' ? 'в нраве' : m.cracks > 1 ? 'против нрава ×2' : 'против нрава', m])).entries()]
+          .map(([word, m]) => h('span', { class: `rp-opt__vk rp-opt__tag ${m.mode === 'in' ? 'is-in' : 'is-against'}` }, word)),
         ...gold.map((b) => h('span', { class: `rp-opt__price ${b.good ? 'mk-good' : 'mk-bad'}` }, icon('gold', 'mk-i--16'), b.textRu))) : null,
       h('span', { class: 'rp-opt__more' },
         o.onlyTraitRu ? h('span', { class: 'rp-opt__only' }, o.onlyTraitRu) : null,

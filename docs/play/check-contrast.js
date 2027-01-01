@@ -1,0 +1,205 @@
+#!/usr/bin/env node
+// Проверка читаемости: контраст текста с подложкой на листах «Двор» и «Держава» и на их окнах (образцы ответов, ?menufix=1).
+// Подложка считается сложением всех фонов от корня до надписи (полупрозрачные слои, градиенты — по средней краске остановок),
+// краска текста — с учётом прозрачности. Порог: 4,5 для обычного текста, 3 для крупного (от 24 px или жирный от 18,5 px).
+// Погашенные кнопки мерятся мягче (3): их причина написана рядом.
+//
+//   node docs/play/check-contrast.js [--shots <папка>] [--report out.json] [--w 390 --h 844]
+//
+// Нужен собранный docs/play (tools/mk-web/build.sh) и пакет playwright. Корень сайта — docs/. Код выхода 1, если есть нечитаемое.
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const DOCS = path.resolve(__dirname, '..');
+const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
+const SHOTS = path.resolve(arg('shots', path.join(require('os').tmpdir(), 'mk-check-contrast')));
+const W = +arg('w', 390), H = +arg('h', 844);
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.dat': 'application/octet-stream', '.blat': 'application/octet-stream' };
+
+function serve() {
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p.endsWith('/')) p += 'index.html';
+    const file = path.join(DOCS, p);
+    if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((resolve) => srv.listen(0, '127.0.0.1', () => resolve(srv)));
+}
+
+const log = (...a) => console.log('[contrast]', ...a);
+const R = { screens: [], bad: [], errors: [] };
+
+// Мерка, что живёт на странице
+function installMeter() {
+  const cvs = document.createElement('canvas'); cvs.width = cvs.height = 1; const cx = cvs.getContext('2d', { willReadFrequently: true });
+  const memo = new Map();
+  const rgba = (c) => { // любая запись цвета → [r, g, b, a] через холст
+    if (!c || c === 'transparent') return [0, 0, 0, 0];
+    if (memo.has(c)) return memo.get(c);
+    const m = c.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+%?))?\s*\)$/);
+    let v;
+    if (m) v = [+m[1], +m[2], +m[3], m[4] == null ? 1 : (m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4])];
+    else { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; v = [d[0], d[1], d[2], d[3] / 255]; }
+    memo.set(c, v); return v;
+  };
+  const over = (top, under) => { const a = top[3] + under[3] * (1 - top[3]); if (a <= 0) return [0, 0, 0, 0]; return [0, 1, 2].map((i) => (top[i] * top[3] + under[i] * under[3] * (1 - top[3])) / a).concat(a); };
+  const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  // краски градиента: средняя по остановкам (каждая со своей прозрачностью)
+  const gradient = (img) => {
+    const cols = [...img.matchAll(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b|color\([^)]*\)/g)].map((m) => rgba(m[0]));
+    if (!cols.length) return null;
+    const a = cols.reduce((s, c) => s + c[3], 0) / cols.length; if (a <= 0) return [0, 0, 0, 0];
+    return [0, 1, 2].map((i) => cols.reduce((s, c) => s + c[i] * c[3], 0) / cols.reduce((s, c) => s + c[3], 0)).concat(a);
+  };
+  const chain = (el) => { const out = []; for (let e = el; e && e.nodeType === 1; e = e.parentElement) out.push(e); return out.reverse(); };
+  const clipText = (s) => s.webkitBackgroundClip === 'text' || s.backgroundClip === 'text';
+  const backdrop = (el) => {
+    let bg = [6, 17, 26, 1], pic = false; // под всем — ночь страницы
+    for (const e of chain(el)) {
+      const s = getComputedStyle(e), op = parseFloat(s.opacity);
+      if (clipText(s)) continue; // градиент — заливка букв, а не подложка
+      let layer = rgba(s.backgroundColor);
+      const img = s.backgroundImage;
+      if (img && img !== 'none') {
+        if (/gradient/.test(img)) { // слои градиента — снизу вверх поверх цвета
+          for (const g of img.split(/,(?=\s*(?:repeating-)?(?:linear|radial|conic)-gradient|\s*url\()/).reverse()) { const c = /gradient/.test(g) ? gradient(g) : null; if (c) layer = over(c, layer); }
+        }
+        if (/url\(/.test(img)) pic = true;
+      }
+      if (layer[3] > 0) { const l = [layer[0], layer[1], layer[2], layer[3] * (isNaN(op) ? 1 : op)]; bg = over(l, bg); if (l[3] > 0.9 && !/url\(/.test(img || '')) pic = false; }
+    }
+    return { bg, pic };
+  };
+  const opacityOf = (el) => chain(el).reduce((a, e) => a * (parseFloat(getComputedStyle(e).opacity) || (getComputedStyle(e).opacity === '0' ? 0 : 1)), 1);
+  window.__contrast = (rootSel) => {
+    const live = (e) => !e.closest('.is-closing') && e.getClientRects().length;
+    const root = rootSel === 'top' ? ([...document.querySelectorAll('.rp-layer')].filter(live).pop() || [...document.querySelectorAll('#window:not([hidden]) .win, #sheet:not([hidden])')].filter(live)[0])
+      : [...document.querySelectorAll(rootSel)].find(live);
+    if (!root) return { miss: true, items: [] };
+    const items = [], seen = new Set();
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      const t = n.nodeValue.replace(/\s+/g, ' ').trim(); if (!t || !/[\p{L}\p{N}]/u.test(t)) continue;
+      const el = n.parentElement; if (!el || seen.has(el)) continue;
+      const s = getComputedStyle(el);
+      if (s.visibility === 'hidden' || s.display === 'none' || !el.getClientRects().length) continue;
+      if (el.closest('.mk-vh, [hidden], [aria-hidden=true]')) continue;
+      const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+      const clip = el.closest('details:not([open])'); if (clip && !el.closest('summary')) continue;
+      seen.add(el);
+      const op = opacityOf(el); if (op <= 0.02) continue;
+      const { bg, pic } = backdrop(el);
+      // буквы, залитые градиентом (background-clip: text): краска — средняя по градиенту ближайшего такого предка
+      let fg0 = rgba(s.webkitTextFillColor && s.webkitTextFillColor !== 'currentcolor' ? s.webkitTextFillColor : s.color);
+      const ct = chain(el).reverse().find((e) => clipText(getComputedStyle(e)));
+      if (ct && fg0[3] < 0.5) { const g = gradient(getComputedStyle(ct).backgroundImage); if (g) fg0 = g; }
+      const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
+      const px = parseFloat(s.fontSize), bold = (+s.fontWeight || 400) >= 600, big = px >= 24 || (bold && px >= 18.5);
+      const off = !!el.closest('button:disabled, [aria-disabled=true], .is-disabled');
+      const need = big || off ? 3 : 4.5, c = ratio(fg, bg);
+      if (c < need) items.push({ text: t.slice(0, 48), c: +c.toFixed(2), need, px, cls: (el.className && el.className.baseVal === undefined ? String(el.className) : '').slice(0, 60) || el.tagName.toLowerCase(),
+        up: (el.parentElement && String(el.parentElement.className || '').slice(0, 40)) || '', fg: fg.slice(0, 3).map(Math.round).join(','), bg: bg.slice(0, 3).map(Math.round).join(','), pic, off, op: +op.toFixed(2),
+        btn: ((b) => (b ? (String(b.className || b.tagName).slice(0, 50) + (b.disabled ? ' [disabled]' : '')) : ''))(el.closest('button, summary, a')) });
+    }
+    return { miss: false, items };
+  };
+}
+
+(async () => {
+  if (!fs.existsSync(path.join(DOCS, 'play', '_framework', 'dotnet.js'))) { console.error('docs/play/_framework не собран: tools/mk-web/build.sh'); process.exit(2); }
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const srv = await serve();
+  const url = 'http://127.0.0.1:' + srv.address().port + '/play/index.html';
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'ru-RU' });
+    const page = await ctx.newPage();
+    await page.addInitScript(installMeter);
+    page.on('console', (m) => { if (m.type() === 'error') { R.errors.push('console: ' + m.text()); log('ОШИБКА консоли:', m.text()); } });
+    page.on('pageerror', (e) => { R.errors.push('pageerror: ' + (e.stack || e.message)); log('ОШИБКА страницы:', e.message); });
+    await page.goto(url + '?nosw&menufix=1');
+    await page.waitForSelector('#btn-start:not([disabled])', { timeout: 120000 });
+    await page.tap('#btn-start');
+    await page.waitForSelector('#game:not([hidden])', { timeout: 60000 });
+    await page.waitForFunction(() => window.MK && MK.rp && MK.rp.court, null, { timeout: 30000 });
+    await page.waitForTimeout(1500);
+    const ev = (f, a) => page.evaluate(f, a);
+    const clear = async () => { await ev(() => { for (let i = 0; i < 6 && MK.winOpen; i++) MK.ACT['win-close'](); MK.rp.closeAll(); MK.ACT['close-sheet'](); }); await page.waitForTimeout(400); };
+    const tap = async (sel) => { const l = page.locator(sel).filter({ visible: true }).first(); if (!(await l.count())) return false; await l.scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await l.tap({ timeout: 5000 }); await page.waitForTimeout(650); return true; };
+    // замер: открыть все «Подробнее» и свёртки в корне, потом померить
+    const measure = async (name, root) => {
+      await ev(() => { for (const d of document.querySelectorAll('#sheet details:not([open]), .rp-layer details:not([open])')) d.open = true; });
+      await page.waitForTimeout(250);
+      const r = await ev((sel) => window.__contrast(sel), root);
+      const file = name.replace(/[^\p{L}\p{N}]+/gu, '-') + '.png';
+      await page.screenshot({ path: path.join(SHOTS, file), scale: 'css', fullPage: false });
+      R.screens.push({ name, root, miss: r.miss, bad: r.items.length });
+      for (const i of r.items) R.bad.push({ screen: name, ...i });
+      log(r.miss ? 'НЕТ ЭКРАНА' : r.items.length ? 'НЕЧИТАЕМО ' + r.items.length : 'чисто', name, r.miss ? '(' + root + ')' : '');
+      for (const i of r.items.slice(0, 40)) log('    ', i.c + ' < ' + i.need, `«${i.text}»`, i.px + 'px', 'текст', i.fg, 'на', i.bg, i.pic ? '(под картинкой)' : '', '.' + i.cls.split(' ')[0], '‹ .' + i.up.split(' ')[0], i.op < 1 ? 'прозр. ' + i.op : '', i.btn ? '[' + i.btn + ']' : '');
+      return r;
+    };
+    await clear();
+
+    // касание без прокрутки и ожидания видимости: первый видимый элемент получает click
+    const click = async (sel, wait = 750) => { const ok = await ev((q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length && !x.disabled && !x.closest('.is-closing')); if (!e) return false; e.scrollIntoView({ block: 'center' }); e.click(); return true; }, sel); if (ok) await page.waitForTimeout(wait); return ok; };
+    const act = async (name, d = {}, wait = 800) => { await ev(([n, x]) => MK.ACT[n] && MK.ACT[n](x), [name, d]); await page.waitForTimeout(wait); };
+    const back = async () => { await ev(() => MK.rp.closeTop()); await page.waitForTimeout(450); };
+
+    // ── Двор: «Я» и три вкладки ──
+    await act('belt', { sheet: 'court' }, 1000);
+    await measure('Двор · Я', 'top');
+    for (const [tab, ru] of [['witan', 'Витан'], ['diplomacy', 'Дипломатия'], ['schemes', 'Замыслы']]) {
+      await act('court-tab', { tab }, 1000);
+      await click('[data-act=hint-ok]', 300);
+      await measure('Двор · ' + ru, '#sheet');
+    }
+    // ── Ветка Соглядатая: рычаг, мастер замысла (вид → цель → подтверждение), страница тайн ──
+    if (await click('.rp-hookrow .mk-btn')) { await measure('Замыслы · окно рычага', 'top'); await back(); }
+    if (await click('#sheet [data-act=scheme-pick]', 900)) {
+      await measure('Замыслы · выбор вида', 'top');
+      if (await click('.rp-pick .rp-pick__kind:not(.is-off)', 900)) {
+        await measure('Замыслы · выбор цели', 'top');
+        if (await click('.rp-pick .rp-pick__row:not(.is-off)', 900)) await measure('Замыслы · подтверждение', 'top');
+      }
+      await ev(() => MK.rp.closeAll()); await page.waitForTimeout(450);
+    }
+    await ev(() => MK.rp.openSchemes()); await page.waitForTimeout(800);
+    await measure('Замыслы и тайны · страница', 'top');
+    await ev(() => MK.rp.closeAll()); await page.waitForTimeout(450);
+    // лист первого придворного и его «Действия» (оттуда тоже начинают замысел)
+    const someone = await ev(() => { const c = document.querySelector('#sheet [data-act=court-person][data-id]'); return c ? c.dataset.id : null; });
+    await act('court-tab', { tab: 'diplomacy' }, 900);
+    const ruler = someone || await ev(() => { const c = document.querySelector('#sheet [data-act=court-person][data-id], #sheet .crow[data-id]'); return c ? c.dataset.id : null; });
+    if (ruler) {
+      await ev((id) => MK.rp.openCharacter(id), ruler); await page.waitForTimeout(900);
+      await measure('Лист человека', 'top');
+      await ev((id) => MK.rp.openActions(id), ruler); await page.waitForTimeout(900);
+      await measure('Действия с человеком', 'top');
+      await ev(() => MK.rp.closeAll()); await page.waitForTimeout(450);
+    }
+    await clear();
+
+    // ── Остальные листы ленты и их вкладки ──
+    for (const sheet of ['realm', 'armies', 'chronicle', 'settings']) {
+      await act('belt', { sheet }, 1000);
+      await click('[data-act=hint-ok]', 300);
+      await measure('Лента · ' + sheet, 'top');
+      const tabs = await ev(() => [...document.querySelectorAll('#sheet .tab[data-tab]')].filter((e) => e.getClientRects().length).map((e) => [e.dataset.act, e.dataset.tab]));
+      for (const [a2, t] of tabs.slice(1)) { if (await click(`#sheet .tab[data-tab="${t}"]`, 900)) { await click('[data-act=hint-ok]', 300); await measure(`Лента · ${sheet} · ${t}`, 'top'); } }
+      await clear();
+    }
+
+    const bad = R.bad.length;
+    log(`экранов ${R.screens.length}, нечитаемых надписей ${bad}, ошибок консоли ${R.errors.length}`);
+    const rep = arg('report', ''); if (rep) fs.writeFileSync(rep, JSON.stringify(R, null, 1));
+    await browser.close(); srv.close();
+    process.exit(bad || R.errors.length ? 1 : 0);
+  } catch (e) { console.error(e); await browser.close(); srv.close(); process.exit(2); }
+})();

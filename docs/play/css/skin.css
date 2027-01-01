@@ -628,7 +628,8 @@ body:not(.has-rp) #hud .hud__stats { grid-column: auto; grid-row: auto; }
 
 /* ── 9. Вещи в руках: пергаментная страница в тёмном переплёте с золочёными уголками ─────────────────────── */
 .rp-scrim { background: rgba(4, 10, 16, .88); }
-.rp-page.mk-vellum, .rp-event.mk-vellum, .rp-sheet.mk-vellum, .chp__sheet.mk-vellum, .pro__note.mk-vellum {
+.rp-page.mk-vellum, .rp-event.mk-vellum, .rp-sheet.mk-vellum, .chp__sheet.mk-vellum, .pro__note.mk-vellum,
+#sheet .rp-scheme, #sheet .rp-secret {
   --bg-sheet: var(--sk-page); --bg-sheet-alt: var(--sk-page-2); --ink: var(--sk-page-ink); --ink-muted: var(--sk-page-muted); --ink-link: #1F5C9A; --rubric: var(--sk-rubric);
   --good: #1F6B3C; --bad: #B4262A; --positive-ink: #1F6B3C; --warning-ink: #7A4D10; --disabled-ink: #655E53; --pigment-gold-shadow: #8A6220; --pigment-gold: #C9952F; --accent-info: #1F5C9A; --accent-positive: #2E7A4C;
   --_fg: var(--sk-page-ink); --_fg-muted: var(--sk-page-muted); --_link: #1F5C9A; --_good: #1F6B3C; --_bad: #B4262A; --_danger: #B4262A; --_disabled: #655E53;
@@ -850,3 +851,27 @@ body.has-overlay .fb-btn:not(.is-on) { opacity: .16; }
   .dock .belt .mk-belt__btn > span:not(.mk-badge) { display: inline-block; transform: scaleX(.92); white-space: nowrap; }
   .dock .clock #btn-play { width: 44px; min-width: 44px; height: 44px; }
 }
+
+/* ── Читаемость (check-contrast.js): светлые чернила не ложатся на пергамент, тёмные — на ночную эмаль ─────── */
+/* карточки замыслов и тайн на тёмном листе «Двор» — пергаментные, с тёмными чернилами (переменные — в правиле §9) */
+#sheet .rp-scheme, #sheet .rp-secret { background-image: none; }
+#sheet .rp-scheme--against { background-image: linear-gradient(170deg, rgba(74, 26, 62, .12), rgba(74, 26, 62, 0)); }
+#sheet .rp-secret__c { background: #FFFBEC; color: var(--sk-page-ink); }
+#sheet .cschemes .rp-sec.is-due { background: rgba(255, 154, 136, .08); box-shadow: inset 0 0 0 1px rgba(255, 154, 136, .5); }
+/* строки людей на пергаментных листах ролевого слоя (выбор цели замысла) */
+.rp-layer .crow__t > b { color: var(--sk-page-ink); } .rp-layer .crow__t small, .rp-layer .crow__t > b small { color: var(--sk-page-muted); }
+/* недоступное действие: гаснет название, причина читается в полную силу */
+.rp-act.is-off { opacity: 1; } .rp-act.is-off > :not(.mk-btn__reason) { opacity: .7; }
+/* выбранная метка и включённый переключатель — тёмные буквы на золоте и на зелени */
+.msort .chip.is-on, .ctask__lands .chip.is-on { color: #2A1705; }
+.mswitch.is-on .mswitch__s { color: #0B2417; }
+#sheet .mtag--free { color: var(--sk-link); background: rgba(159, 208, 248, .14); }
+.relchip--B { color: #2A1705; }
+
+/* кнопки на пергаментных карточках листа — светлая кнопка с тёмной надписью */
+#sheet .rp-scheme .mk-btn--secondary, #sheet .rp-secret .mk-btn--secondary { color: var(--sk-page-ink); background: linear-gradient(180deg, #FFFBEC, #EFE0B8); border: 1px solid #8A6220; box-shadow: 0 2px 0 rgba(138, 98, 32, .4); text-shadow: none; }
+/* причина под кнопкой читается в полную силу */
+#sheet .mk-btn--secondary .mk-btn__reason, .rp-layer .ctreaty .mk-btn:not([disabled]) .mk-btn__reason { opacity: 1; }
+#sheet .mk-btn--secondary .mk-btn__reason { color: var(--sk-muted); } #sheet .rp-scheme .mk-btn__reason, #sheet .rp-secret .mk-btn__reason { color: var(--sk-page-muted); }
+/* настройки: выбранное «Молчать» и закреплённый выбор — тёмные буквы на золоте */
+.seg__b.is-on.seg__b--off { color: #2A1705; } .seg__b.is-on:disabled { opacity: .85; }
