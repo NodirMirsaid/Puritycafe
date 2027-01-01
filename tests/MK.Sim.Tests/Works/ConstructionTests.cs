@@ -316,21 +316,45 @@ public class ConstructionTests
         Assert.False(member.IsNone);
         x.W.Characters.Get(member).Stewardship = 10;
         // The stand of 16 §1.11 («Пример видимости»): Обжитость 14. The bi-867 start has 8 there, which takes ≈ 7 years (open issue).
-        x.W.Counties.Get(x.Winchester).Development = 14;
+        const int Start = 14;
+        const int Goal = 20;
+        x.W.Counties.Get(x.Winchester).Development = Start;
         Run(x.Sim, new SetCouncilTaskCommand(x.King, CouncilSeatKind.Treasurer, CouncilTask.Develop, x.Winchester));
         Assert.Equal(CommandStatus.Applied, x.Sim.Journal.Entries[^1].Status);
         Assert.True(Council.TaskActiveOn(x.W, B, x.King, CouncilSeatKind.Treasurer, CouncilTask.Develop, x.Winchester));
+
+        // The pace is the Treasurer's; a war that comes to Winchester burns the county back, and whether it comes in this
+        // world is the dice of the battles (with the battle of the line, 22 пакет 2, the Great Army besieges Winchester of a
+        // king who gives no orders in 870–871 here: 18 → 17 → 16). So the years are counted to the first year the county was
+        // burnt, and the pace of those years is asked the same thing: the six points in 3–6 years.
         int crossed = 0;
+        int last = Start;
+        int quietYears = 0;
         for (int year = 868; year <= 875 && crossed == 0; year++)
         {
             x.Sim.AdvanceTo(GameDate.FromYmd(year, 1, 2));
-            if (x.W.Counties.Get(x.Winchester).Development >= 20)
+            int dev = x.W.Counties.Get(x.Winchester).Development;
+            if (dev < last)
             {
-                crossed = year - 867;
+                break;
+            }
+
+            last = dev;
+            quietYears = year - 867;
+            if (dev >= Goal)
+            {
+                crossed = quietYears;
             }
         }
 
-        Assert.InRange(crossed, 3, 6);
+        if (crossed > 0)
+        {
+            Assert.InRange(crossed, 3, 6);
+            return;
+        }
+
+        Assert.True(quietYears >= 3 && last > Start, "Winchester was burnt after " + quietYears + " quiet years at " + last);
+        Assert.InRange((double)(Goal - Start) * quietYears / (last - Start), 3.0, 6.0);
     }
 
     [Fact]

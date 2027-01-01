@@ -622,7 +622,7 @@ namespace MK.Sim.War
             Enter(state, LineState.Defender, defender);
             Instant(rules, state, LineState.Attacker, attacker);
             Instant(rules, state, LineState.Defender, defender);
-
+            int lead = 0;
             for (int col = 0; col < state.Columns; col++)
             {
                 LineRoll? roll = record == null ? null : new LineRoll { Col = col };
@@ -644,6 +644,13 @@ namespace MK.Sim.War
                 LineRungDef rung = rules.Rungs[rungIndex];
                 int loss = rung.Morale + (kept == LineBuild.DieFaces ? rules.Nat20Extra : kept == 1 ? rules.Nat1Extra : 0);
                 state.Morale[loser] -= loss;
+                state.LostMorale[loser] += loss;
+                state.Won[(winner * LineRules.MaxColumns) + col]++;
+                lead += win ? 1 : -1;
+                if (kept == LineBuild.DieFaces || kept == 1)
+                {
+                    state.Glory[kept == LineBuild.DieFaces ? LineState.Attacker : LineState.Defender]++;
+                }
 
                 int bit = 1 << col;
                 bool set = false;
@@ -717,6 +724,11 @@ namespace MK.Sim.War
             }
 
             state.Round = round + 1;
+            if (lead != 0)
+            {
+                state.LostRounds[lead < 0 ? LineState.Attacker : LineState.Defender]++;
+            }
+
             int ma = state.Morale[LineState.Attacker];
             int md = state.Morale[LineState.Defender];
             if (ma <= 0 || md <= 0)

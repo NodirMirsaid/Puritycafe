@@ -42,6 +42,17 @@ namespace MK.Sim.Balance
             LoadAttacks(directory, rules);
             LoadUnits(directory, rules);
             LoadLine(directory, rules);
+            if (rules.Line != null)
+            {
+                // The field of a county is derived from its terrain (22 §3.3): the ids of terrain.csv by CountyRow.Terrain.
+                var ids = new string[balance.Terrains.Count];
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    ids[i] = balance.Terrains[i].Id;
+                }
+
+                rules.Line.Ground.TerrainIds = ids;
+            }
 
             balance.AttachWar(rules);
             return rules;
@@ -116,14 +127,6 @@ namespace MK.Sim.Balance
             }
 
             types.Done();
-            foreach (Map c in maa.List("counters"))
-            {
-                int unit = KeyIndex(c, "unit", UnitKeys);
-                int versus = KeyIndex(c, "versus", UnitKeys);
-                w.Counters[unit, versus] = c.Positive("factor");
-                c.Done();
-            }
-
             maa.Done();
 
             Map kn = root.Sub("knights");
@@ -178,17 +181,6 @@ namespace MK.Sim.Balance
             Map bt = root.Sub("battle");
             w.AdvantageFactor = bt.Fraction("advantage_factor");
             w.MinAdvantageMultiplier = bt.Positive("min_factor");
-            w.TerrainDefense = new int[balance.Terrains.Count];
-            Map td = bt.Sub("terrain_defense");
-            for (int i = 0; i < balance.Terrains.Count; i++)
-            {
-                if (td.Has(balance.Terrains[i].Id))
-                {
-                    w.TerrainDefense[i] = td.Int(balance.Terrains[i].Id, 0, 100);
-                }
-            }
-
-            td.Done();
             w.RiverCrossingPenalty = bt.Int("river_crossing_penalty", 0, 100);
             w.FortAdvantagePerLevel = bt.Int("fort_per_level", 0, 100);
             w.RandomR = bt.Fraction("random_r");

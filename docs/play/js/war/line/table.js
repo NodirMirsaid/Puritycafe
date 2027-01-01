@@ -1,12 +1,15 @@
 // Стол «Колонны» (спецификация 22, §13.1): Колонны, над каждой к20 и «Надо N+», Круги, общий Дух сторон.
 // Один Наказ на Круг одним жестом: касание карты (Запас, Приём или Наказ) — касание Колонны — «Сыграть».
 //
-// Правил, их чисел и их слов здесь нет. Всё, что видно на столе, — поля объекта боя от ведущего (js/war/line/host.js,
-// CONTRACT.md): «Надо», будущие «Надо» (ifEnter, ifCol), разбор (parts), броски, ступени исхода, Дух, шанс, сцены
+// Стол один на два случая: песочница (водитель host.js) и бой мира (водитель live.js); различие — в водителе. У боя мира
+// между Наказом и Броском проходят дни: их проживает водитель, стол показывает (stage 'wait').
+//
+// Правил, их чисел и их слов здесь нет. Всё, что видно на столе, — поля объекта боя от ведущего (CONTRACT.md): «Надо», будущие «Надо» (ifEnter, ifCol), разбор (parts), броски, ступени исхода, Дух, шанс, сцены
 // сказания, подсказки на Круг, справка «Как играть». Стол их показывает, запоминает, что выбрал игрок, и отправляет
 // один ход. Отказ ведущего — строкой на месте. Новых окон стол не открывает: разбор, карты Колонны, Дух, справка и
 // ход боя — нижние листы внутри стола.
-import { S, closeWindow } from '../../app.js';
+import { S, closeWindow, openWindow, toast } from '../../app.js';
+import { sfx } from '../../sfx.js';
 import { flyDice, burst, still } from '../../dice.js';
 import { paintReady } from '../../art.js';
 import { openLine } from './host.js';
@@ -17,16 +20,17 @@ import { deployView, layoutOf, moveCard, placeOf, sameLayout } from './deploy.js
 import { reportView, logSheet, tipSheet } from './report.js';
 
 const H = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
-const STEP_MS = 800, FLY_MS = 1150, DRAG_PX = 10;
+const STEP_MS = 800, FLY_MS = 1150, DRAG_PX = 10, TAP_MS = 300;
+const daysRu = (n) => { const a = n % 100, b = a % 10; return n + ' ' + (a > 10 && a < 20 ? 'дней' : b === 1 ? 'день' : b >= 2 && b <= 4 ? 'дня' : 'дней'); };
 
-/** Окно стола. e.tale — 'trial' | 'winchester_860'. */
+/** Окно стола. e.tale — 'trial' | 'winchester_860' (песочница) или e.drv — водитель боя мира (или обещание водителя). */
 export function lineWindow(e = {}) {
   const root = H('<div class="ln" lang="ru" data-stage="load"><div class="ln-main"><p class="ln-load">Ставим стол…</p></div><div class="ln-sheet" hidden></div></div>');
-  const T = { root, tale: e.tale || 'trial', drv: null, stage: 'load', scene: 0, sel: null, target: null, hint: '', bad: false, ask: false, busy: false, lay: null, pv: null, pvMiss: false, rev: null, fly: null, timers: [], drag: null, dragEnd: 0, openedAt: performance.now() };
+  const T = { root, tale: e.drv ? '' : e.tale || 'trial', drv: null, stage: 'load', scene: 0, sel: null, target: null, hint: '', bad: false, ask: false, busy: false, lay: null, pv: null, pvMiss: false, rev: null, wait: null, fly: null, timers: [], drag: null, dragEnd: 0, tapAt: performance.now(), closed: false, auto: () => autoPlay(T) };
   root._ln = T;
   root.addEventListener('click', (ev) => onClick(T, ev));
   root.addEventListener('pointerdown', (ev) => dragStart(T, ev));
-  Promise.all([openLine(S, T.tale), paintReady.catch(() => null)]).then(([drv]) => { T.drv = drv; start(T); }).catch((err) => fail(T, err));
+  Promise.all([e.drv || openLine(S, T.tale), paintReady.catch(() => null)]).then(([drv]) => { T.drv = drv; start(T); }).catch((err) => fail(T, err));
   return root;
 }
 
@@ -37,12 +41,16 @@ const V = (T) => (T.rev && !T.rev.done && T.rev.was ? T.rev.was : B(T));
 const scenesOf = (b) => (b.tale && b.tale.scenes) || [];
 const helpOf = (b, id) => (b.help || []).find((h) => h.id === id) || null;
 
+const live = (T) => !!(T.drv && T.drv.live);
+/** Второй тап двойного касания не должен попасть в кнопку, которая только что встала под палец. */
+const guard = (T) => { if (!T.autoOn) T.tapAt = performance.now(); };
+
 /** Ведущий не ответил: строка об ошибке и «Назад». Запасного боя нет. */
-function fail(T, err) {
+function fail(T, err, title = 'Стол не накрыт') {
   stopFly(T);
   T.stage = 'fail'; T.busy = false; T.root.dataset.stage = 'fail';
   const why = String((err && err.message) || err || '');
-  main(T).innerHTML = `<div class="ln-fail" role="alert"><p class="ln-load">Стол не накрыт</p><p class="ln-fail__why">${icon('panic', { size: 14 })}${esc(why)}</p></div>
+  main(T).innerHTML = `<div class="ln-fail" role="alert"><p class="ln-load">${esc(title)}</p><p class="ln-fail__why">${icon('panic', { size: 14 })}${esc(why)}</p></div>
     <footer class="ln-foot"><div class="ln-foot__row"><button class="mk-btn mk-btn--primary ln-btn" data-ln="leave" data-auto="1">Назад</button></div></footer>`;
 }
 
@@ -61,6 +69,7 @@ const stageOf = (b) => (b.decided || b.phase === 'done' ? 'done' : b.phase === '
 // ── Отрисовка ────────────────────────────────────────────────────────────────────────
 function render(T) {
   const b = B(T);
+  if (T.root.dataset.stage !== T.stage) guard(T);
   T.root.dataset.stage = T.stage;
   T.root.dataset.cols = String(b.columns || (b.cols || []).length);
   const m = main(T);
@@ -70,13 +79,13 @@ function render(T) {
     return;
   }
   if (T.stage === 'done') {
-    m.innerHTML = head(T, 'Итог') + reportView(b, T.drv.report);
+    m.innerHTML = head(T, 'Итог') + reportView(b, T.drv.report, { again: !!T.drv.restart });
     // совет виден целиком, пока итог помещается на экране; не помещается — сворачивается до строки (полный текст — по касанию)
     const rep = m.querySelector('.ln-report');
     if (rep && rep.scrollHeight > rep.clientHeight + 1) rep.classList.add('is-tight');
     return;
   }
-  m.innerHTML = head(T) + foeBar(T) + field(T) + meBar(T) + (T.stage === 'reveal' ? revealPanel(T) : handZone(T) + foot(T));
+  m.innerHTML = head(T) + foeBar(T) + field(T) + meBar(T) + (T.stage === 'reveal' ? revealPanel(T) : T.stage === 'wait' ? waitPanel(T) : handZone(T) + foot(T));
 }
 
 function head(T, label) {
@@ -86,7 +95,7 @@ function head(T, label) {
   const pips = Array.from({ length: r + 1 }, (_, i) => `<i class="${i < r ? 'is-done' : 'is-on'}"></i>`).join('');
   return `<header class="ln-head">
     <button class="ln-headbtn" data-ln="leave" aria-label="Выйти из боя"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="ln-head__t"><b>${esc(b.titleShortRu || b.titleRu || '')}</b><small>${esc(b.dateRu || '')}</small></div>
+    <div class="ln-head__t"><b>${esc(b.titleShortRu || b.titleRu || '')}</b><small>${esc((live(T) && T.stage !== 'done' && S.st && S.st.dateText) || b.dateRu || '')}</small></div>
     <div class="ln-round" aria-label="${esc(name)}${label ? '' : ', Круг ' + (r + 1)}"><b>${esc(name)}</b>${label ? '' : `<span class="ln-round__pips">${pips}</span>`}</div>
     <button class="ln-headbtn" data-ln="help" aria-label="Как играть">${icon('help', { size: 22 })}</button>
   </header>`;
@@ -94,7 +103,8 @@ function head(T, label) {
 
 function foeBar(T) {
   const b = V(T), s = b.sides[1 - b.me];
-  const backs = (n, label) => (n > 0 ? `<span class="ln-hid__grp"><small>${label}</small>${Array.from({ length: Math.min(n, 4) }, () => backCard(label + ': скрытая карта')).join('')}<b>${esc(n)}</b></span>` : '');
+  const most = s.reserveCount > 0 && s.handCount > 0 ? 1 : 4; // рядом и Запас, и Приёмы: по одной рубашке, число говорит остальное
+  const backs = (n, label) => (n > 0 ? `<span class="ln-hid__grp"><small>${label}</small>${Array.from({ length: Math.min(n, most) }, () => backCard(label + ': скрытая карта')).join('')}<b>${esc(n)}</b></span>` : '');
   const mor = s.morale;
   return `<section class="ln-side ln-side--foe">
     <button class="ln-side__who" data-ln="morale" data-side="${s.side}" aria-label="${esc(s.nameRu)}. Дух ${Math.max(0, mor)} из ${esc(s.moraleStart)}. Показать, из чего он сложился">
@@ -193,7 +203,13 @@ function hintText(T) {
     const col = (b.cols || []).find((c) => c.col === T.target);
     return `${si.name} — ${col ? col.nameRu : ''}. ${si.note(T.target) || ''}`;
   }
-  return (b.tale && b.tale.hintRu) || '';
+  return live(T) ? timeHint(b) : (b.tale && b.tale.hintRu) || '';
+}
+/** Бой мира: когда Бросок и что случится со временем. Игрок не гадает, почему кости ещё не летят. */
+function timeHint(b) {
+  const w = b.world || {}, n = Number(w.daysToRound), own = b.sides[b.me].order;
+  const when = `${b.roundNameRu || 'Круг'} — ${w.roundEndsRu || ''}${n > 0 ? ', через ' + daysRu(n) : ''}`;
+  return w.orderGiven ? `Наказ отдан${own && own.textRu ? ': ' + own.textRu.replace(/^Вы: /, '') : ''}. ${when}. Наказ ещё можно сменить.` : `${when}. Дайте Наказ — ${n === 1 ? 'этот день пройдёт сам' : 'эти дни пройдут сами'}.`;
 }
 function setHint(T, text, bad) {
   T.hint = text; T.bad = !!bad;
@@ -220,7 +236,7 @@ function handZone(T) {
 /** Есть чем распорядиться, кроме Запаса: тогда главная кнопка — воевода, а бросок без Наказа — второстепенная. */
 const hasOrders = (b) => colOrders(b).length > 0 || (b.hand || []).some((c) => c.ok);
 const rollBtn = (none, big) => `<button class="mk-btn mk-btn--${big ? 'primary ln-btn ln-btn--go' : 'secondary ln-btn ln-btn--side ln-btn--roll'}" data-ln="roll"><span>Бросить кости</span>${none ? `<small>${esc(none.nameRu)}</small>` : ''}</button>`;
-const autoBtn = (auto, big) => `<button class="mk-btn mk-btn--${big ? 'primary ln-btn ln-btn--go' : 'secondary ln-btn ln-btn--side'}" data-ln="auto" data-auto="1">${big ? '' : icon('commander', { size: 16 })}<span>${esc(auto.nameRu)}</span></button>`;
+const autoBtn = (auto, big, first = true) => `<button class="mk-btn mk-btn--${big ? 'primary ln-btn ln-btn--go' : 'secondary ln-btn ln-btn--side'}" data-ln="auto"${first ? ' data-auto="1"' : ''}>${big ? '' : icon('commander', { size: 16 })}<span>${esc(auto.nameRu)}</span></button>`;
 
 function foot(T) {
   const b = B(T), si = selInfo(T);
@@ -242,11 +258,14 @@ function foot(T) {
     const none = orderOf(b, 'none'), auto = orderOf(b, 'auto');
     // на низком экране Наказы Колонне и отступление уходят в лист «Наказ» — кнопки остаются в один ряд (css/line.css)
     const more = row1 ? `<button class="mk-btn mk-btn--secondary ln-btn ln-btn--more" data-ln="orders" aria-label="Наказ Колонне или отступление">${icon('o-press', { size: 16 })}<span>Наказ</span></button>` : '';
-    row2 = `${more}${hasOrders(b) && auto ? autoBtn(auto, true) + rollBtn(none, false) : rollBtn(none, true) + (auto ? autoBtn(auto, false) : '')}`;
+    if (b.world && b.world.orderGiven) row2 = `${more}<button class="mk-btn mk-btn--primary ln-btn ln-btn--go" data-ln="wait" data-auto="1"><span>К Броску</span><small>${esc(b.world.roundEndsRu || '')}</small></button>${auto ? autoBtn(auto, false, false) : ''}`;
+    else row2 = `${more}${hasOrders(b) && auto ? autoBtn(auto, true) + rollBtn(none, false) : rollBtn(none, true) + (auto ? autoBtn(auto, false) : '')}`;
   }
   return `<footer class="ln-foot${row1 ? ' has-ord' : ''}">${row1}<div class="ln-foot__row ln-foot__row--go">${row2}</div></footer>`;
 }
 
+/** Строки летописи боя, которых до этого хода не было. */
+const newNotes = (T) => { const now = (B(T).world || {}).notesRu || [], was = ((T.rev.was || {}).world || {}).notesRu || []; return now.slice(was.length); };
 function revealPanel(T) {
   const b = B(T), R = T.rev.round, done = T.rev.done;
   const ord = (R.orders || []).slice().sort((x, y) => (x.side === b.me) - (y.side === b.me));
@@ -257,11 +276,31 @@ function revealPanel(T) {
     <h3>${esc(R.nameRu)}</h3>
     ${ord.map((o) => `<p class="ln-reveal__ord ln-reveal__ord--${o.side === b.me ? 'me' : 'foe'}">${ordIcon(o)}${esc(o.textRu)}</p>`).join('')}${signs}
     <ul class="ln-reveal__rolls${done ? ' is-done' : ''}">${(R.rolls || []).map((x) => `<li class="${x.winner === b.me ? 'is-won' : 'is-lost'}" data-res="${x.col}">${icon(x.winner === b.me ? 'ok' : 'bad', { size: 14 })}<span>${esc(x.textRu)}</span></li>`).join('')}</ul>
+    ${done ? newNotes(T).map((n) => `<p class="ln-reveal__note">${esc(n)}</p>`).join('') : ''}
   </section>
   <footer class="ln-foot"><div class="ln-foot__row">
     <button class="mk-btn mk-btn--primary ln-btn ln-btn--go" data-ln="next" data-auto="1">${done ? (stageOf(b) === 'done' ? 'Итог боя' : 'Дальше') : 'Пропустить'}</button>
   </div></footer>`;
 }
+
+/** Дни до Круга (бой мира): что приказано, сколько осталось. Место то же, что у исхода Круга, — стол не прыгает. */
+function waitPanel(T) {
+  const b = B(T), w = b.world || {}, W = T.wait, own = b.sides[b.me].order;
+  const left = Math.max(0, Number(w.daysToRound) || 0), total = Math.max(W.total, left), gone = total - left;
+  const text = (own && own.textRu) || W.label;
+  return `<section class="ln-reveal ln-wait" aria-live="polite">
+    <h3>${W.retreat ? 'Отступаем' : esc(b.roundNameRu || 'Круг')}</h3>
+    ${W.retreat ? '' : `<p class="ln-wait__left"><b>${left > 0 ? 'До Круга ' + daysRu(left) : 'Сегодня Круг'}</b><span>${esc(w.roundEndsRu || '')}</span></p>
+    <div class="ln-wait__days" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < gone ? 'is-gone' : ''}"></i>`).join('')}</div>`}
+    ${text ? `<p class="ln-reveal__ord ln-reveal__ord--me">${icon('commander', { size: 14 })}${esc(text)}</p>` : ''}
+  </section>
+  <footer class="ln-foot"><div class="ln-foot__row"><button class="mk-btn mk-btn--primary ln-btn ln-btn--go is-off" aria-disabled="true">Дни идут…</button></div></footer>`;
+}
+/** Водитель прожил день: перерисовать счёт. Стол закрыли или игру сменили — дни больше не идут. */
+const onDay = (T) => () => {
+  if (T.closed || !T.root.isConnected) { T.drv.stop(); return; }
+  T.stage = 'wait'; render(T);
+};
 
 /** Картины вступления — tale.scenes[] от ведущего, по одной. */
 function introView(T) {
@@ -405,12 +444,12 @@ function dropAt(T, x, y) {
 async function onClick(T, ev) {
   const el = ev.target.closest('[data-ln]');
   if (!el || !T.root.contains(el)) return;
-  if (performance.now() - T.openedAt < 300) return; // второй тап двойного касания, открывшего стол
+  if (performance.now() - T.tapAt < TAP_MS) return; // второй тап двойного касания: им открыли стол или сменили шаг
   if (performance.now() - T.dragEnd < 350) return;  // касание, которым закончилось перетаскивание
   const a = el.dataset.ln, d = el.dataset;
   if (a === 'sheet-close') { closeSheet(T); return; }
   if (el.closest('.ln-sheet')) closeSheet(T); // выбор в листе: лист закрывается, действие идёт дальше
-  if (a === 'leave') { stopFly(T); closeWindow(); return; }
+  if (a === 'leave') { leave(T); return; }
   if (!T.drv || T.busy || T.stage === 'fail') return;
   const b = B(T);
   if (a === 'help') { openSheet(T, helpSheet(T)); return; }
@@ -447,10 +486,11 @@ async function onClick(T, ev) {
   if (a === 'd-go') {
     if (T.pv && !T.pv.ok) { setHint(T, T.pv.whyNotRu || 'Ведущий такой строй не принял', true); return; }
     T.busy = true;
+    const before = b;
+    render(T);
     const res = await T.drv.deploy(deployBody(T));
-    T.busy = false;
-    if (!res.ok) { setHint(T, res.error, true); return; }
-    T.hint = ''; T.bad = false; T.lay.sel = null; T.stage = stageOf(B(T)); render(T); return;
+    T.lay.sel = null;
+    settle(T, before, res); return;
   }
 
   // Круг
@@ -468,32 +508,79 @@ async function onClick(T, ev) {
   if (a === 'play') {
     const si = selInfo(T); if (!si) return;
     if (!si.noCol && T.target == null) { setHint(T, 'Сначала коснитесь Колонны', true); return; }
-    await send(T, si.body(T.target)); return;
+    const at = b.cols.length > 1 && !si.noCol ? (b.cols.find((c) => c.col === T.target) || {}).nameRu : '';
+    await send(T, si.body(T.target), si.name + (at ? ' — ' + at : '')); return;
   }
-  if (a === 'roll') { await send(T, { order: 'none' }); return; }
-  if (a === 'auto') { await send(T, { order: 'auto' }); return; }
+  if (a === 'roll' || a === 'auto') { const o = orderOf(b, a === 'roll' ? 'none' : 'auto'); await send(T, { order: a === 'roll' ? 'none' : 'auto' }, o ? o.nameRu : ''); return; }
+  if (a === 'wait') { await send(T, null, ''); return; }
   if (a === 'retreat') { T.ask = true; T.sel = null; T.target = null; T.hint = ''; T.bad = false; render(T); return; }
   if (a === 'retreat-no') { T.ask = false; render(T); return; }
-  if (a === 'retreat-yes') { await send(T, { order: 'retreat' }); return; }
+  if (a === 'retreat-yes') { await send(T, { order: 'retreat' }, ''); return; }
   if (a === 'next') {
-    if (T.rev && !T.rev.done) { if (T.fly) T.fly.skip(); else landed(T); return; }
-    T.rev = null; T.stage = stageOf(B(T)); T.hint = ''; T.bad = false; render(T); return;
+    if (T.rev && !T.rev.done) { guard(T); if (T.fly) T.fly.skip(); else landed(T); return; }
+    toStage(T); return;
   }
 }
 
-/** Один ход ведущему. Отказ (refusalRu) или ошибка — строкой на месте, бой остаётся прежним. */
-async function send(T, body) {
-  const before = B(T), was = (before.rounds || []).length;
+/** Один ход ведущему (body — Наказ; null — Наказ уже отдан, ждём Круга). label — что приказано, пока ведущий не прислал своих слов. */
+async function send(T, body, label) {
+  const before = B(T);
   T.busy = true;
-  const res = await T.drv.order(body);
+  T.wait = { label, total: Number((before.world || {}).daysToRound) || 0, retreat: !!body && body.order === 'retreat' };
+  settle(T, before, await (body ? T.drv.order(body, onDay(T)) : T.drv.wait(onDay(T))));
+}
+/** Ответ на ход: новый Круг — кости летят; отказ — строкой на месте, бой остаётся прежним. */
+function settle(T, before, res) {
   T.busy = false;
-  if (!res.ok) { T.ask = false; render(T); setHint(T, res.error, true); return; }
-  T.sel = null; T.target = null; T.ask = false; T.hint = ''; T.bad = false;
+  if (T.closed || !T.root.isConnected) { // стол закрыли в тот самый день, когда бой решился: итог не теряется
+    if (res.ok && T.drv.past && T.closed) openWindow({ kind: 'battle_log', from: T.drv.report.logFrom, title: 'Битва' });
+    return;
+  }
+  T.ask = false;
+  if (res.gone) { fail(T, new Error(res.error), 'Бой окончен'); return; }
+  if (!res.ok) { T.stage = stageOf(B(T)); render(T); setHint(T, res.error, true); return; }
+  T.sel = null; T.target = null; T.hint = ''; T.bad = false;
   const b = B(T), R = (b.rounds || [])[(b.rounds || []).length - 1];
-  if (R && (b.rounds || []).length > was && (R.rolls || []).length) {
-    T.stage = 'reveal'; T.rev = { round: R, done: false, was: before };
+  if (R && (b.rounds || []).length > (before.rounds || []).length && (R.rolls || []).length) {
+    T.stage = 'reveal'; T.rev = { round: R, done: false, was: T.drv.prev || before };
     render(T); fly(T);
-  } else { T.rev = null; T.stage = stageOf(b); render(T); }
+  } else toStage(T);
+}
+/** К следующему шагу боя: расстановка, Наказ или итог. */
+function toStage(T) {
+  T.rev = null; T.stage = stageOf(B(T)); T.hint = ''; T.bad = false;
+  render(T);
+  if (T.stage !== 'done' || !live(T) || !T.drv.id || !T.drv.prev) return;
+  const r = T.drv.report; T.drv.prev = null; // победа звучит, когда игрок увидел итог, а не пока летят кости
+  if (!r || S.autoplay) return;
+  sfx(r.won ? 'band_great' : 'band_fail');
+  if (r.won && S.music) S.music.won();
+}
+
+/** Выйти из-за стола. Бой мира, который ещё идёт, остаётся ждать на карте. */
+function leave(T) {
+  stopFly(T);
+  if (live(T) && T.stage === 'reveal' && stageOf(B(T)) === 'done') { toStage(T); return; } // бой решён: сначала итог
+  T.closed = true;
+  const b = T.drv && B(T);
+  if (!live(T) || T.drv.past || T.stage === 'fail') { closeWindow(); return; }
+  T.drv.stop();
+  S.holdAfterWin = true; // часы не пойдут сами: бой ждёт игрока
+  closeWindow();
+  if (S.map && b.county) S.map.centerOn(b.county);
+  toast('Бой ждёт вас. Пустите время — его поведёт воевода.', 'info', null, { action: { act: 'battle-open', label: 'К бою', data: { battle: b.id, title: b.titleRu || 'Битва' } }, ms: 9000, keep: true });
+}
+
+/** Автоигра (долгие проверки, S.autoplay): строй и Круги — воеводе, показ — без ожидания. */
+function autoPlay(T) {
+  if (T.autoOn) return;
+  T.autoOn = true; T.tapAt = -1e9;
+  const tick = () => {
+    if (T.closed || !T.root.isConnected) return;
+    if (!T.busy) { const el = main(T).querySelector('[data-auto]'); if (el) el.click(); }
+    setTimeout(tick, 30);
+  };
+  tick();
 }
 
 // кости влетают в Колонны слева направо; касание поля или «Пропустить» — сразу к итогу Круга

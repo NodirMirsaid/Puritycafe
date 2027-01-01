@@ -172,7 +172,7 @@ public class WarFlowTests
     }
 
     [Fact]
-    public void Forecast_HandVector_WithWalls()
+    public void Forecast_OfTheLine_NumbersAndTheFord()
     {
         var x = WarWorld.Build();
         WarId war = x.DeclareDeJure();
@@ -182,19 +182,21 @@ public class WarFlowTests
         var def = new BattleSide();
         Battles.Gather(x.W, R, war, WarSide.Attacker, x.B1, false, att);
         Battles.Gather(x.W, R, war, WarSide.Defender, x.B1, false, def);
-        Battles.Advantages(x.W, R, war, x.B1, att, def, WarSide.Defender, false, out int aa, out int da);
 
-        // Commanders: none. Walls 1 in B's county: defender +2. P: 200 vs 100; R = 200 / (100 × 1,08) = 1,8519;
-        // chance = R² / (1 + R²) = 3,4294 / 4,4294 = 0,7742 → «Победа».
-        Assert.Equal(0, aa);
-        Assert.Equal(2, da);
-        Fx chance = Battles.Chance(R, att, def, aa, da);
-        Assert.InRange(chance, Fx.FromRatio(7737, 10000), Fx.FromRatio(7747, 10000));
-        Assert.Equal(Forecast.Victory, WarMath.ForecastOf(chance));
+        // 22 §4.4: twice the men of the same kind is «Числом» for the attacker, the mirror is the other way round. The
+        // defender stands at his capital (Дух +2, 22 §4.9), so the meeting is near even, not a walk-over.
+        Fx chance = MK.Sim.Views.WarViews.WarForecasts.Line(x.W, R, war, x.B1, att, def, WarSide.Defender).Chance;
+        Fx mirror = MK.Sim.Views.WarViews.WarForecasts.Line(x.W, R, war, x.B1, def, att, WarSide.Attacker).Chance;
+        Assert.InRange(chance, Fx.FromRatio(35, 100), Fx.FromRatio(65, 100));
+        Assert.InRange(mirror, Fx.FromRatio(15, 100), Fx.FromRatio(35, 100));
+        Assert.True(chance > mirror + Fx.FromRatio(10, 100), "twice the men gave no edge");
 
-        // A river crossing costs the attacker 5.
-        Battles.Advantages(x.W, R, war, x.B1, att, def, WarSide.Defender, true, out int aa2, out _);
-        Assert.Equal(-5, aa2);
+        // The walls and the works of the field are not in this package (22 §6): the fort of the county adds nothing yet.
+        // A river crossed into the battle is the tile «Брод» of the field, not a number of the side.
+        LineSetup dry = LineWorld.Build(x.W, R, war, x.B1, att, def, DiceKey.Sandbox(1, 1), -1, false);
+        LineSetup wet = LineWorld.Build(x.W, R, war, x.B1, att, def, DiceKey.Sandbox(1, 1), -1, true);
+        Assert.Equal(dry.A.MoraleStart, wet.A.MoraleStart);
+        Assert.Equal(dry.State.Columns, wet.State.Columns);
     }
 
     [Fact]
@@ -224,9 +226,9 @@ public class WarFlowTests
         Assert.InRange(winnerLoss, 0, Math.Min(loserLoss, (winnerMen * 20 / 100) + 1));
         Assert.InRange(loserLoss, (loserMen * 20 / 100) - 1, loserMen);
         Assert.InRange(r1.Score, Fx.Zero, Fx.FromInt(25));
-        Assert.Equal(3 + 2 + DiceBattle.MeleeDays(R.Attacks, r1.Chance), r1.Days);
-        Assert.NotNull(r1.Dice);
-        Assert.InRange(r1.Dice!.Rounds.Count, 1, 3);
+        Assert.Equal(LineAftermath.Days(R.Attacks, r1.Chance, r1.Line!.Skirmish), r1.Days);
+        Assert.NotNull(r1.Line);
+        Assert.InRange(r1.Line!.Rounds.Count, 1, 3);
 
         // Losses are recorded at the owners: levy lost + scattered = levy losses; the loser retreats or is gone.
         World w = w1.W;

@@ -46,24 +46,23 @@ namespace MK.Play
         /// Save format version: 2 — the war of cards and dice (19), 3 — the quieter pace of «Вести» (docs/dev/event-pace.md;
         /// the journal is the same, the rules that replay it are not), 4 — the rules of the realm menus, волна M2 (20 §8.1: удел,
         /// недоимки вассалов, вольный Корнуолл, родственные союзы, Соглядатай), 5 — «Главы» и «Дела» (21 «Завязка»: состояние дел в хеше,
-        /// команда «Забрать награду»; ход мира без этой команды прежний).
+        /// команда «Забрать награду»; ход мира без этой команды прежний), 6 — бой трёх Колонн в мире
+        /// (22 §4: battle_deploy, battle_order, set_battle_step; прежний battle_card читается как «доверить воеводе»).
         /// </summary>
-        public const int SaveVersion = 5;
+        public const int SaveVersion = 6;
 
         /// <summary>The honest notice shown when a save of older rules is replayed by the new ones (19 §11.2).</summary>
         public const string OldRulesWarning = "Сохранение сделано до переделки войны: летопись пересчитана по новым правилам, ход событий мог измениться";
 
-        /// <summary>The notice for a save of version 2: only the pace of «Вести» changed since (docs/dev/event-pace.md).</summary>
-        public const string OldPaceWarning = "Сохранение сделано, когда Вести приходили чаще: летопись пересчитана по новым правилам, ход событий мог измениться";
+        /// <summary>The notice for a save of the war of cards and dice, before the battle of three Колонны (22 §11.4).</summary>
+        public const string OldBattleWarning = "Сохранение сделано до боя на трёх Колоннах: бои теперь идут по новым правилам, летопись пересчитана, ход войны мог измениться";
 
-        /// <summary>The notice for a save made before the rules of the realm menus (20 §8.1, волна M2).</summary>
-        public const string OldRealmWarning = "Сохранение сделано до новых правил державы — о податях вассалов, вольном Корнуолле, союзах по родству и замыслах: летопись пересчитана, ход событий мог измениться";
-
-        /// <summary>The notice for a save made before «Главы» and «Дела» (21 «Завязка»): the world runs as before, only its hash is new.</summary>
-        public const string OldDeedsWarning = "Сохранение сделано до появления Глав и Дел: летопись пересчитана. Ход событий прежний; дела засчитаны по вашей летописи, награды за сделанное ждут вас";
-
-        // The hash layout of the war of cards and dice (19): a save below it is older than that war.
-        private const int WarLayout = 12;
+        /// <summary>
+        /// The layout of the war rules, written to a save as <c>warLayout</c>: 13 — the battle of three Колонны. The saves of the
+        /// earlier versions do not carry it. A package that leaves the war alone leaves this number alone, and its saves are
+        /// told about by a notice of their own.
+        /// </summary>
+        private const int WarLayout = 13;
 
         /// <summary>True when the loaded save was made by older rules (save version or hash layout below the current).</summary>
         public bool LoadedOldRules { get; private set; }
@@ -332,7 +331,7 @@ namespace MK.Play
             o.Obj().Prop("format", "mk.play.save").Prop("version", SaveVersion)
                 .Prop("pack", Options.Pack).Prop("seed", H(Options.Seed)).Prop("mode", Options.Mode).Prop("difficulty", Options.Difficulty).Prop("player0", Options.Player)
                 .Prop("date", World.Date.ToString()).Prop("day", World.Date.Days).Prop("hash", Hex(World.ComputeHash()))
-                .Prop("hashLayout", World.HashLayoutVersion);
+                .Prop("hashLayout", World.HashLayoutVersion).Prop("warLayout", WarLayout);
             o.Key("journal").Arr();
             foreach (JournalLine j in _journal)
             {
@@ -409,10 +408,9 @@ namespace MK.Play
             hashMatches = Hex(s.World.ComputeHash()) == v.Str("hash");
             int version = v.Int("version", 1);
             int layout = v.Int("hashLayout", 0);
-            s.LoadedOldRules = version < SaveVersion || layout < World.HashLayoutVersion;
+            s.LoadedOldRules = version < SaveVersion || layout < World.HashLayoutVersion || v.Int("warLayout", 0) < WarLayout;
             s.LoadedOldRulesWarning = !s.LoadedOldRules ? string.Empty
-                : version < 2 || layout < WarLayout ? OldRulesWarning
-                : version == 2 ? OldPaceWarning : version == 3 ? OldRealmWarning : OldDeedsWarning;
+                : version < 2 ? OldRulesWarning : OldBattleWarning;
             return s;
         }
 

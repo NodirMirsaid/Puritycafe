@@ -45,18 +45,55 @@ public class SaveCompatTests
         Assert.Equal(Field(loaded.State(), "hash"), Field(again.State(), "hash"));
     }
 
-    [Fact]
-    public void V2Save_IsOfTheOldPace_AndSaysSoHonestly()
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void SaveOfTheWarBeforeTheColumns_SaysSoHonestly(int version)
     {
-        // A save of version 2 (the war of cards, the old pace of «Вести») replays by the quieter rules of version 3.
+        // Between version 1 and the battle of three Колонны every save is told of the last great change of the war (22 §11.4).
         Session s = SessionTests.NewGame();
         SessionTests.AdvanceThrough(s, 3);
-        string v2 = s.Save().Replace("\"version\":" + Session.SaveVersion, "\"version\":2");
-        Session loaded = Load(v2, out _);
+        string old = Regex.Replace(s.Save(), ",\"warLayout\":\\d+", string.Empty).Replace("\"version\":" + Session.SaveVersion, "\"version\":" + version);
+        Session loaded = Load(old, out _);
         Assert.True(loaded.LoadedOldRules);
-        Assert.Equal(Session.OldPaceWarning, loaded.LoadedOldRulesWarning);
+        Assert.Equal(Session.OldBattleWarning, loaded.LoadedOldRulesWarning);
         Assert.Equal(Session.OldRulesWarning, Load(V1Save, out _).LoadedOldRulesWarning);
         Assert.Equal(string.Empty, Load(s.Save(), out _).LoadedOldRulesWarning);
+    }
+
+    /// <summary>
+    /// 22 §11.4: real saves of version 5, their journals full of <c>battle_card</c>: one after a battle, one in the middle of it.
+    /// They open with one line of notice, stand on their day, go on, and save as version 6.
+    /// </summary>
+    [Theory]
+    [InlineData("save_v5_867_after_battle.json", 3)]
+    [InlineData("save_v5_867_mid_battle.json", 6)]
+    public void V5Save_WithBattleCards_ReplaysWithTheCommander(string file, int cards)
+    {
+        string v5 = File.ReadAllText(Path.Combine(SessionTests.RepoRoot, "tests", "MK.Play.Tests", "Fixtures", file));
+        Assert.Contains("\"version\":5", v5);
+        Assert.Contains("\"hashLayout\":14", v5);
+        Assert.Equal(cards, Regex.Matches(v5, "\"kind\":\"battle_card\"").Count);
+
+        Session loaded = Load(v5, out bool ok);
+        Assert.False(ok);
+        Assert.True(loaded.LoadedOldRules);
+        Assert.Equal(Session.OldBattleWarning, loaded.LoadedOldRulesWarning);
+        Assert.DoesNotContain('\n', loaded.LoadedOldRulesWarning);
+        Assert.Equal(Field(v5, "date"), Field(loaded.State(), "date"));
+
+        // the same journal gives the same world again
+        Assert.Equal(Field(loaded.State(), "hash"), Field(Load(v5, out _).State(), "hash"));
+
+        SessionTests.AdvanceThrough(loaded, 30);
+        string v6 = loaded.Save();
+        Assert.Contains("\"version\":6", v6);
+        Assert.Contains("\"warLayout\":13", v6);
+        Session again = Load(v6, out bool ok6);
+        Assert.True(ok6);
+        Assert.False(again.LoadedOldRules);
     }
 
     [Fact]

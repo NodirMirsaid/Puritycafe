@@ -544,6 +544,18 @@ namespace MK.Sim.War
         /// <summary>Cap of the minuses of the Дух.</summary>
         public int MoraleMinusCap { get; set; }
 
+        /// <summary>The lines of the Дух at the start of a battle of the world (19 §5.3, 22 §4.9): the numbers of <c>morale.parts</c>.</summary>
+        public LineMoraleParts MoraleParts { get; } = new LineMoraleParts();
+
+        /// <summary>The pursuit and the fates after a battle of the world (19 §5.8): the numbers of <c>aftermath</c>.</summary>
+        public LineAftermathRules Aftermath { get; } = new LineAftermathRules();
+
+        /// <summary>Days of the rounds of a Стычка on the table: after the start, after Сшибка, after Сеча (22 §4.13).</summary>
+        public int[] SkirmishRoundDays { get; } = new int[RoundCount];
+
+        /// <summary>The battle step of a game that has not chosen one (22 §8.2; package 3 lets it grow from 0).</summary>
+        public int StartStep { get; set; }
+
         /// <summary>A skirmish: both sides have fewer men than this…</summary>
         public int SkirmishMenBelow { get; set; }
 
@@ -856,6 +868,146 @@ namespace MK.Sim.War
     }
 }
 
+namespace MK.Sim.War
+{
+    /// <summary>Numbers of the lines of the Дух (<c>battle.yaml → morale.parts</c>; the list is that of 19 §5.3).</summary>
+    public sealed class LineMoraleParts
+    {
+        /// <summary>Воинское of the commander from which he gives <see cref="CommanderValue"/>.</summary>
+        public int CommanderMin { get; set; }
+
+        /// <summary>Воинское from which he gives <see cref="CommanderHighValue"/>.</summary>
+        public int CommanderHigh { get; set; }
+
+        /// <summary>Дух of a good commander.</summary>
+        public int CommanderValue { get; set; }
+
+        /// <summary>Дух of a great commander.</summary>
+        public int CommanderHighValue { get; set; }
+
+        /// <summary>Удаль from which a noble counts.</summary>
+        public int NobleProwess { get; set; }
+
+        /// <summary>Дух per such noble.</summary>
+        public int NobleEach { get; set; }
+
+        /// <summary>The most the nobles give.</summary>
+        public int NobleCap { get; set; }
+
+        /// <summary>The defence on its own land.</summary>
+        public int OwnLand { get; set; }
+
+        /// <summary>The defence in its capital (instead of <see cref="OwnLand"/>).</summary>
+        public int Capital { get; set; }
+
+        /// <summary>The ruler on the field.</summary>
+        public int Ruler { get; set; }
+
+        /// <summary>A card with a vow and a churchman among the nobles.</summary>
+        public int Vow { get; set; }
+
+        /// <summary>A card of «Своя земля» in the county it came from.</summary>
+        public int HomeGround { get; set; }
+
+        /// <summary>«Пахари» on their own land.</summary>
+        public int Ploughmen { get; set; }
+
+        /// <summary>The supply (percent) below which the army is hungry.</summary>
+        public int HungerBelowPct { get; set; }
+
+        /// <summary>Дух of a hungry army (negative).</summary>
+        public int Hunger { get; set; }
+
+        /// <summary>The supply (percent) below which the army starves.</summary>
+        public int StarvingBelowPct { get; set; }
+
+        /// <summary>Дух of a starving army (negative).</summary>
+        public int Starving { get; set; }
+
+        /// <summary>Share of the men (percent) past their term above which the army counts as overdue.</summary>
+        public int OverdueSharePct { get; set; }
+
+        /// <summary>Дух of an overdue army (negative).</summary>
+        public int Overdue { get; set; }
+
+        /// <summary>«Перевес в битве» of a Весть (the former +N to the roll).</summary>
+        public int Edge { get; set; }
+
+        /// <summary>A leader of 19 §8 fighting in his own shire (the former +v to the roll).</summary>
+        public int LeaderShire { get; set; }
+
+        /// <summary>A raid caught pillaging (negative; the former «Рассеяны»).</summary>
+        public int Scattered { get; set; }
+    }
+
+    /// <summary>Numbers of the pursuit and of the fates (<c>battle.yaml → aftermath</c>; the rules are those of 19 §5.8).</summary>
+    public sealed class LineAftermathRules
+    {
+        /// <summary>The trait of the cards that ride after the beaten.</summary>
+        public string HorseTrait { get; set; } = string.Empty;
+
+        /// <summary>Share of the winner's men (percent) with that trait that gives <see cref="HorseValue"/>.</summary>
+        public int HorseSharePct { get; set; }
+
+        /// <summary>The bonus of the riders to the pursuit.</summary>
+        public int HorseValue { get; set; }
+
+        /// <summary>«Числом» of the whole armies is divided by this…</summary>
+        public int NumbersDivisor { get; set; }
+
+        /// <summary>…and gives at most this much to the pursuit.</summary>
+        public int NumbersCap { get; set; }
+
+        /// <summary>The trait of the cards that slip away by forest paths.</summary>
+        public string PathsTrait { get; set; } = string.Empty;
+
+        /// <summary>Share of the loser's men (percent) with that trait that raises the threshold.</summary>
+        public int PathsSharePct { get; set; }
+
+        /// <summary>How much the threshold of the pursuit grows in or near a forest.</summary>
+        public int PathsThreshold { get; set; }
+
+        /// <summary>A loser dies on this or less.</summary>
+        public int LoserDead { get; set; }
+
+        /// <summary>The same in a great battle.</summary>
+        public int LoserDeadGreat { get; set; }
+
+        /// <summary>A loser is captured on this or less.</summary>
+        public int LoserCaptured { get; set; }
+
+        /// <summary>The same after a pursuit that caught the loser.</summary>
+        public int LoserCapturedPursued { get; set; }
+
+        /// <summary>A loser is wounded on this or less.</summary>
+        public int LoserWounded { get; set; }
+
+        /// <summary>A winner rolls again on this or less…</summary>
+        public int WinnerRollsAgainOn { get; set; }
+
+        /// <summary>…and dies on this or less of the second die (wounded otherwise).</summary>
+        public int WinnerDead { get; set; }
+
+        /// <summary>The extra die of a leader sent to his fate by a Приём: wounded on this or less.</summary>
+        public int FatedWounded { get; set; }
+
+        /// <summary>The banner of a beaten side is taken when its bearer rolled this or less.</summary>
+        public int BannerOn { get; set; }
+
+        /// <summary>Prestige for a taken banner.</summary>
+        public int BannerPrestige { get; set; }
+
+        /// <summary>Prestige for each «Слава».</summary>
+        public int GloryPrestige { get; set; }
+
+        /// <summary>
+        /// The beaten side loses at most this share (in percent) of the men the winner brought to the field: forty men do not
+        /// cut down two thousand, whatever the dice said.
+        /// </summary>
+        public int LoserLossCapOfWinnerPct { get; set; }
+    }
+}
+
 namespace MK.Sim.Balance
 {
     /// <summary>Loader of <c>balance/battle.yaml</c>, <c>ground.yaml</c> and <c>statuses.yaml</c> (22 §10): strict, as <c>war.yaml</c>.</summary>
@@ -1157,11 +1309,81 @@ namespace MK.Sim.Balance
             r.MoraleBase = morale.Int("base", 1, LineOdds.MaxMorale);
             r.MoralePlusCap = morale.Int("plus_cap", 0, LineOdds.MaxMorale - r.MoraleBase);
             r.MoraleMinusCap = morale.Int("minus_cap", 0, r.MoraleBase - 1);
+            Map mp = morale.Sub("parts");
+            LineMoraleParts parts = r.MoraleParts;
+            Map mc = mp.Sub("commander");
+            parts.CommanderMin = mc.Int("min", 0, 100);
+            parts.CommanderHigh = mc.Int("high", parts.CommanderMin, 100);
+            parts.CommanderValue = mc.Int("value", 0, 10);
+            parts.CommanderHighValue = mc.Int("high_value", parts.CommanderValue, 10);
+            mc.Done();
+            Map mn = mp.Sub("nobles");
+            parts.NobleProwess = mn.Int("prowess", 0, 100);
+            parts.NobleEach = mn.Int("each", 0, 10);
+            parts.NobleCap = mn.Int("cap", 0, 10);
+            mn.Done();
+            Map mh = mp.Sub("home");
+            parts.OwnLand = mh.Int("own_land", 0, 10);
+            parts.Capital = mh.Int("capital", parts.OwnLand, 10);
+            mh.Done();
+            parts.Ruler = mp.Int("ruler", 0, 10);
+            parts.Vow = mp.Int("vow", 0, 10);
+            parts.HomeGround = mp.Int("home_ground", 0, 10);
+            parts.Ploughmen = mp.Int("ploughmen", 0, 10);
+            Map mu = mp.Sub("hunger");
+            parts.HungerBelowPct = mu.Int("below_pct", 0, 100);
+            parts.Hunger = mu.Int("value", -10, 0);
+            parts.StarvingBelowPct = mu.Int("starving_below_pct", 0, parts.HungerBelowPct);
+            parts.Starving = mu.Int("starving_value", -10, parts.Hunger);
+            mu.Done();
+            Map mo = mp.Sub("overdue");
+            parts.OverdueSharePct = mo.Int("share_pct", 0, 100);
+            parts.Overdue = mo.Int("value", -10, 0);
+            mo.Done();
+            parts.Edge = mp.Int("edge", 0, 10);
+            parts.LeaderShire = mp.Int("leader_shire", 0, 10);
+            parts.Scattered = mp.Int("scattered", -10, 0);
+            mp.Done();
             morale.Done();
+
+            Map after = root.Sub("aftermath");
+            LineAftermathRules am = r.Aftermath;
+            Map ap = after.Sub("pursuit");
+            am.HorseTrait = ap.Str("horse_trait");
+            am.HorseSharePct = ap.Int("horse_share_pct", 0, 100);
+            am.HorseValue = ap.Int("horse_value", 0, 20);
+            am.NumbersDivisor = ap.Int("numbers_divisor", 1, 20);
+            am.NumbersCap = ap.Int("numbers_cap", 0, 20);
+            am.PathsTrait = ap.Str("paths_trait");
+            am.PathsSharePct = ap.Int("paths_share_pct", 0, 100);
+            am.PathsThreshold = ap.Int("paths_threshold", 0, 20);
+            ap.Done();
+            Map af = after.Sub("fates");
+            am.LoserDead = af.Int("loser_dead", 0, 20);
+            am.LoserDeadGreat = af.Int("loser_dead_great", am.LoserDead, 20);
+            am.LoserCaptured = af.Int("loser_captured", am.LoserDeadGreat, 20);
+            am.LoserCapturedPursued = af.Int("loser_captured_pursued", am.LoserCaptured, 20);
+            am.LoserWounded = af.Int("loser_wounded", am.LoserCaptured, 20);
+            am.WinnerRollsAgainOn = af.Int("winner_rolls_again_on", 0, 20);
+            am.WinnerDead = af.Int("winner_dead", 0, 20);
+            am.FatedWounded = af.Int("fated_wounded", 0, 20);
+            am.BannerOn = af.Int("banner_on", 0, 20);
+            af.Done();
+            am.BannerPrestige = after.Int("banner_prestige", 0, 1000);
+            am.GloryPrestige = after.Int("glory_prestige", 0, 1000);
+            am.LoserLossCapOfWinnerPct = after.Int("loser_loss_cap_of_winner_pct", 1, 100000);
+            after.Done();
 
             Map skirmish = root.Sub("skirmish");
             r.SkirmishMenBelow = skirmish.Int("men_below", 0, 1000000);
             r.SkirmishCardsBelow = skirmish.Int("cards_below", 0, 64);
+            int[] days = skirmish.Ints("round_days", 1, 30);
+            if (days.Length != LineRules.RoundCount)
+            {
+                throw skirmish.Error("round_days", "expected " + LineRules.RoundCount + " numbers of days");
+            }
+
+            Array.Copy(days, r.SkirmishRoundDays, LineRules.RoundCount);
             skirmish.Done();
 
             Map loss = root.Sub("loss_weights");
@@ -1178,6 +1400,7 @@ namespace MK.Sim.Balance
             r.OrderSteps[(int)LineOrderKind.Brace] = steps.Int("brace", 0, r.FullStep);
             r.OrderSteps[(int)LineOrderKind.Card] = steps.Int("card", 0, r.FullStep);
             r.OrderSteps[(int)LineOrderKind.Retreat] = steps.Int("retreat", 0, r.FullStep);
+            r.StartStep = steps.Int("start", 0, r.FullStep);
             steps.Done();
             Map scouting = root.Sub("scouting");
             r.ScoutingMartialEdge = scouting.Int("martial_edge", 0, 100);

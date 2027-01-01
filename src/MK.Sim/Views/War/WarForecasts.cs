@@ -20,14 +20,14 @@ namespace MK.Sim.Views.WarViews
             OwnAdvantage = ownAdvantage;
             EnemyAdvantage = enemyAdvantage;
             Raid = raid;
-            Dice = null;
+            Line = null;
         }
 
-        /// <summary>Creates a forecast from the dice (19 §5.10).</summary>
-        public BattleForecastView(DiceForecast dice, int ownMen, int enemyMen, bool raid)
-            : this(dice is null ? Fx.Zero : dice.Chance, ownMen, enemyMen, dice?.Setup.A.ModStatic ?? 0, dice?.Setup.D.ModStatic ?? 0, raid)
+        /// <summary>Creates a forecast from the one forecast of the line (22 §16 п. 3); the «advantages» are the Дух at the start.</summary>
+        public BattleForecastView(LineForecast line, int ownMen, int enemyMen, bool raid)
+            : this(line is null ? Fx.Zero : line.Chance, ownMen, enemyMen, line?.Setup.A.MoraleStart ?? 0, line?.Setup.D.MoraleStart ?? 0, raid)
         {
-            Dice = dice;
+            Line = line;
         }
 
         /// <summary>Win chance of the attacking side.</summary>
@@ -54,30 +54,27 @@ namespace MK.Sim.Views.WarViews
         /// <summary>The band in words.</summary>
         public string LabelRu => WarForecasts.BandRu(Band);
 
-        /// <summary>The dice forecast behind the chance (19 §5.10): bands, chips, Дух, days; null for an empty side.</summary>
-        public DiceForecast? Dice { get; }
+        /// <summary>The forecast of the line behind the chance: the setup, the lines as the commanders would set them, the days; null for an empty side.</summary>
+        public LineForecast? Line { get; }
     }
 
     /// <summary>
-    /// The one forecast of the game (19 §5.10): the exact odds of «Ратный стол» for a battle as it would start now, with the
-    /// bands of a bad sign and of a good card in «Сшибка», the setup (chips, Дух, decks) and the days.
+    /// The one forecast of the game (22 §16 п. 3): the exact chance of <see cref="LineOdds"/> for a battle as it would start
+    /// now — both commanders set their lines, nobody gives a Наказ — with the setup and the days.
     /// </summary>
-    public sealed class DiceForecast
+    public sealed class LineForecast
     {
         /// <summary>The attacker's chance.</summary>
         public Fx Chance { get; set; }
 
-        /// <summary>With «Дурной знак» in «Сшибка».</summary>
-        public Fx ChanceLo { get; set; }
-
-        /// <summary>With +3 and «Благой знак» in «Сшибка».</summary>
-        public Fx ChanceHi { get; set; }
-
         /// <summary>The days of the battle by 19 §5.7.</summary>
         public int Days { get; set; }
 
-        /// <summary>The setup (the attacker is <see cref="BattleSetup.A"/>).</summary>
-        public BattleSetup Setup { get; set; } = new BattleSetup();
+        /// <summary>The setup (the attacker is <see cref="LineSetup.A"/>).</summary>
+        public LineSetup Setup { get; set; } = new LineSetup();
+
+        /// <summary>The lines of both commanders (what the chance is counted for).</summary>
+        public LineState Deployed { get; set; } = null!;
     }
 
     /// <summary>Siege forecast (16 §2.6): days left, stores, breach, and the three ways of the fork.</summary>
@@ -252,17 +249,7 @@ namespace MK.Sim.Views.WarViews
                 return BattleNow(world!, balance, attacker, target, default);
             }
 
-            GameDate by = world.Date.AddDays(inDays);
-            int was = DiceBuild.AsOfDay;
-            DiceBuild.AsOfDay = by.Days;
-            try
-            {
-                return BattleNow(world, balance, attacker, target, by);
-            }
-            finally
-            {
-                DiceBuild.AsOfDay = was;
-            }
+            return BattleNow(world, balance, attacker, target, world.Date.AddDays(inDays));
         }
 
         private static BattleForecastView? BattleNow(World world, BalanceTables balance, ArmyId attacker, ArmyId target, GameDate by)
@@ -333,8 +320,8 @@ namespace MK.Sim.Views.WarViews
                 return new BattleForecastView(mine.Men > 0 ? Fx.One : Fx.Zero, mine.Men, theirs.Men, 0, 0, raid);
             }
 
-            DiceForecast d = Dice(world, rules, war, at, mine, theirs, defSide);
-            return new BattleForecastView(d, mine.Men, theirs.Men, raid);
+            LineForecast f = Line(world, rules, war, at, mine, theirs, defSide, by.Days);
+            return new BattleForecastView(f, mine.Men, theirs.Men, raid);
         }
 
         // The men on the road who will have come by the meeting day join the side's count.
@@ -347,29 +334,28 @@ namespace MK.Sim.Views.WarViews
         }
 
         /// <summary>
-        /// The dice forecast (19 §5.10) of <paramref name="attacker"/> attacking <paramref name="defender"/> at
-        /// <paramref name="at"/> (<paramref name="defenderSide"/> — the defender's war side): the same setup and the same exact
-        /// odds as the battle itself; unknown stances count as no sign. Used by the AI, the army sheet and the table.
+        /// The one forecast (22 §16 п. 3) of <paramref name="attacker"/> attacking <paramref name="defender"/> at
+        /// <paramref name="at"/> (<paramref name="defenderSide"/> — the defender's war side): the same setup and the same lines
+        /// as the battle itself would start with, one call of <see cref="LineOdds.Chance(LineRules, LineState)"/>. Used by
+        /// the march button, the AI, the army sheet and the head of the table. <paramref name="asOfDay"/> &gt; 0 counts the
+        /// cards on the road that come by that day. No dice are spent; the world is only read.
         /// </summary>
-        public static DiceForecast Dice(World world, WarRules rules, WarId war, CountyId at, BattleSide attacker, BattleSide defender, WarSide defenderSide)
+        public static LineForecast Line(World world, WarRules rules, WarId war, CountyId at, BattleSide attacker, BattleSide defender, WarSide defenderSide, int asOfDay = 0)
         {
             if (world is null || rules is null || attacker is null || defender is null)
             {
                 throw new ArgumentNullException(world is null ? nameof(world) : rules is null ? nameof(rules) : nameof(attacker));
             }
 
-            BattleSetup s = DiceBuild.Build(world, rules, war, at, attacker, defender, defenderSide, DiceKey.Phased(world.Seed, 0), 0, false);
-            DiceState st = DiceBattle.Start(s);
-            Fx p = DiceBattle.Odds(s, st, true, 0, DiceBattle.NoCard);
-            int melee = DiceBattle.MeleeDays(rules.Attacks, p);
-            return new DiceForecast
+            LineSetup s = LineWorld.Build(world, rules, war, at, attacker, defender, DiceKey.Phased(world.Seed, 0), -1, false, asOfDay);
+            if (s.A.Side.Cards.Length == 0 || s.D.Side.Cards.Length == 0)
             {
-                Chance = p,
-                ChanceLo = DiceBattle.Odds(s, st, true, -1, DiceBattle.NoCard),
-                ChanceHi = DiceBattle.Odds(s, st, true, 1, DiceBattle.NoCard),
-                Days = s.Skirmish ? Math.Max(1, melee / 2) : rules.Attacks.ClashDays + melee + rules.Attacks.PursuitDays,
-                Setup = s,
-            };
+                return new LineForecast { Chance = s.A.Side.Cards.Length > 0 ? Fx.One : Fx.Zero, Days = 1, Setup = s, Deployed = s.State };
+            }
+
+            LineState deployed = LinePolicy.Deploy(s.Line, s.State);
+            Fx p = LineOdds.Chance(s.Line, deployed).Value;
+            return new LineForecast { Chance = p, Days = LineAftermath.Days(rules.Attacks, p, s.Skirmish), Setup = s, Deployed = deployed };
         }
 
         /// <summary>Forecast of the siege of <paramref name="county"/>; null when nobody besieges it.</summary>

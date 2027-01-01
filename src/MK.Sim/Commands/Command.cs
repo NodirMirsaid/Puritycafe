@@ -149,6 +149,15 @@ namespace MK.Sim.Commands
 
         /// <summary><see cref="ClaimDeedCommand"/> (21 «Завязка» §4): «Забрать награду» of a done deed.</summary>
         ClaimDeed = 64,
+
+        /// <summary><see cref="BattleDeployCommand"/> (22 §11.2): the line of the player before a battle on the table.</summary>
+        BattleDeploy = 65,
+
+        /// <summary><see cref="BattleOrderCommand"/> (22 §11.2): the Наказ of a round.</summary>
+        BattleOrder = 66,
+
+        /// <summary><see cref="SetBattleStepCommand"/> (22 §11.2): the battle step 0…4.</summary>
+        SetBattleStep = 71,
     }
 
     /// <summary>Outcome of a command.</summary>

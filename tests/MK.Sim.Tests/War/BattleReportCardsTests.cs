@@ -22,12 +22,12 @@ public class BattleReportCardsTests
         int checkedReports = 0;
         foreach (BattleReport rep in w.Wars.Log.Battles)
         {
-            if (rep.Dice == null)
+            if (rep.Line == null)
             {
                 continue;
             }
 
-            DiceSideRecord loser = rep.AttackerWon ? rep.Dice.D : rep.Dice.A;
+            LineSideRecord loser = rep.AttackerWon ? rep.Line.D : rep.Line.A;
             int loss = rep.AttackerWon ? rep.DefenderLosses : rep.AttackerLosses;
             var cards = loser.Units.FindAll(u => u.Id > 0);
             if (cards.Count == 0 || loss <= 0)

@@ -162,12 +162,16 @@ namespace MK.Sim.War
     }
 
     /// <summary>
-    /// A battle with a player's army fought in phases (16 §2.7, D16-10): cards per phase, the outcome after the pursuit. The
-    /// armies are listed in <see cref="AttackState.BattleArmies"/> and locked until the end.
+    /// A battle on the table (22 §4, §11.1): its place and days, the state of the line and the Наказ of the player for the
+    /// round to be played. The state of the line is a class: whoever reads a row must not change <see cref="Line"/> (a view
+    /// or a forecast works on <see cref="LineState.Clone"/>).
     /// </summary>
     public struct PhasedBattleRow
     {
-        /// <summary>Battle id (sequence, journal value of <c>BattleCard</c>).</summary>
+        /// <summary>The value of <see cref="Master"/> when no player fights in the battle.</summary>
+        public const byte NoMaster = 255;
+
+        /// <summary>Battle id (sequence, journal value of the battle commands).</summary>
         public int Id;
 
         /// <summary>War of the battle; none for a raid interception.</summary>
@@ -185,139 +189,50 @@ namespace MK.Sim.War
         /// <summary>Day the battle began.</summary>
         public GameDate Started;
 
-        /// <summary>Current phase.</summary>
+        /// <summary>The round to be played as a phase of the map (<c>min(2, Line.Round)</c>).</summary>
         public BattlePhase Phase;
 
-        /// <summary>Day the current phase is resolved.</summary>
+        /// <summary>Day the current round is played.</summary>
         public GameDate PhaseEnds;
 
-        /// <summary>Melee days (set when the clash ends).</summary>
+        /// <summary>Days of «Сеча» by the forecast at the start (0 for a Стычка).</summary>
         public int MeleeDays;
 
-        /// <summary>Card index (into <see cref="AttackRules.Cards"/>) of the battle attacker per phase; −1 none, −2 retreat.</summary>
-        public sbyte AttCard0;
-
-        /// <summary>Attacker card, melee.</summary>
-        public sbyte AttCard1;
-
-        /// <summary>Attacker card, pursuit.</summary>
-        public sbyte AttCard2;
-
-        /// <summary>Defender card, clash.</summary>
-        public sbyte DefCard0;
-
-        /// <summary>Defender card, melee.</summary>
-        public sbyte DefCard1;
-
-        /// <summary>Defender card, pursuit.</summary>
-        public sbyte DefCard2;
-
-        /// <summary>Win chance of the attacker in the clash (after it).</summary>
+        /// <summary>Win chance of the attacker before the first round (the forecast at the start).</summary>
         public Fx P0;
 
-        /// <summary>Win chance of the attacker in the melee.</summary>
-        public Fx P1;
+        /// <summary>The state of the line (hashed whole).</summary>
+        public LineState Line;
 
-        /// <summary>Win chance of the attacker in the pursuit.</summary>
-        public Fx P2;
+        /// <summary>
+        /// The battle as it was built on its first day: the people, the kinds of the cards, the lines of the Дух. Not hashed:
+        /// what decides anything is in <see cref="Line"/>; the rest is read from here when the battle ends.
+        /// </summary>
+        public LineSetup Setup;
 
-        /// <summary>The state of the dice (19 §5.4, §5.7): the round, the morale, the rolled rounds, the flags.</summary>
-        public DiceState Dice;
-
-        /// <summary>Day number of the battle's end (19 §5.7 <c>End</c>): the outcome is applied then, or earlier when broken.</summary>
+        /// <summary>Day number of the last round.</summary>
         public int EndDay;
 
-        /// <summary>
-        /// The round whose hands are frozen in <see cref="HandA"/> and <see cref="HandD"/> (−1: none yet). The hand is drawn
-        /// when the round opens and does not change overnight (a «Подмога» card arriving, a noble falling ill).
-        /// </summary>
-        public sbyte HandRound;
-
-        /// <summary>Frozen hand of the attacker: up to 8 card indexes, one byte each as index + 1 (0 ends the hand).</summary>
-        public ulong HandA;
-
-        /// <summary>Frozen hand of the defender, as <see cref="HandA"/>.</summary>
-        public ulong HandD;
-
-        /// <summary>
-        /// The card committed when the round opened by the side that picks first because the other one scouts it (19 §5.5);
-        /// <see cref="FirstSide"/> says whose. The scouting side sees this card on the table.
-        /// </summary>
-        public sbyte FirstCard;
-
-        /// <summary>Side of <see cref="FirstCard"/>: 1 attacker, 2 defender, 0 none (nobody scouts).</summary>
-        public byte FirstSide;
-
         /// <summary>The attacker crossed a river into the battle.</summary>
-        public readonly bool River => Dice.Has(DiceFlags.River);
+        public bool River;
 
-        /// <summary>The frozen hand of a side as card indexes; the number written.</summary>
-        public readonly int FrozenHand(bool attacker, Span<int> into)
-        {
-            ulong h = attacker ? HandA : HandD;
-            int n = 0;
-            for (int k = 0; k < 8 && n < into.Length; k++)
-            {
-                int v = (int)((h >> (8 * k)) & 0xFF);
-                if (v == 0)
-                {
-                    break;
-                }
+        /// <summary>The lines are set and the hands dealt: the battle waits for Наказы, not for <c>battle_deploy</c>.</summary>
+        public bool Deployed;
 
-                into[n++] = v - 1;
-            }
+        /// <summary>The battle step of the player, frozen when the battle began (22 §8.2).</summary>
+        public byte Step;
 
-            return n;
-        }
+        /// <summary>The side of the player: 0 the attacker, 1 the defender, <see cref="NoMaster"/> nobody.</summary>
+        public byte Master;
 
-        /// <summary>Packs a hand (card indexes 0…127) for <see cref="HandA"/> or <see cref="HandD"/>.</summary>
-        public static ulong PackHand(ReadOnlySpan<int> hand)
-        {
-            ulong h = 0;
-            for (int k = 0; k < hand.Length && k < 8; k++)
-            {
-                h |= (ulong)(byte)(hand[k] + 1) << (8 * k);
-            }
+        /// <summary>The player gave a Наказ for the round to be played (otherwise his commander chooses on the day).</summary>
+        public bool Given;
 
-            return h;
-        }
+        /// <summary>That Наказ (meaningful only with <see cref="Given"/>).</summary>
+        public LineOrder Order;
 
-        /// <summary>Card of a side in a phase.</summary>
-        public readonly sbyte Card(bool attacker, int phase) => attacker
-            ? (phase == 0 ? AttCard0 : phase == 1 ? AttCard1 : AttCard2)
-            : (phase == 0 ? DefCard0 : phase == 1 ? DefCard1 : DefCard2);
-
-        /// <summary>Sets the card of a side in a phase.</summary>
-        public void SetCard(bool attacker, int phase, sbyte card)
-        {
-            if (attacker)
-            {
-                if (phase == 0)
-                {
-                    AttCard0 = card;
-                }
-                else if (phase == 1)
-                {
-                    AttCard1 = card;
-                }
-                else
-                {
-                    AttCard2 = card;
-                }
-            }
-            else if (phase == 0)
-            {
-                DefCard0 = card;
-            }
-            else if (phase == 1)
-            {
-                DefCard1 = card;
-            }
-            else
-            {
-                DefCard2 = card;
-            }
-        }
+        /// <summary>True while the battle waits for the line of the player.</summary>
+        public readonly bool AwaitsDeploy => !Deployed && !Line.Decided;
 
         /// <summary>Appends the row to a hash.</summary>
         public readonly void AppendTo(XxHash64 hash)
@@ -331,22 +246,18 @@ namespace MK.Sim.War
             hash.Append((byte)Phase);
             hash.Append(PhaseEnds);
             hash.Append(MeleeDays);
-            hash.Append((byte)AttCard0);
-            hash.Append((byte)AttCard1);
-            hash.Append((byte)AttCard2);
-            hash.Append((byte)DefCard0);
-            hash.Append((byte)DefCard1);
-            hash.Append((byte)DefCard2);
             hash.Append(P0);
-            hash.Append(P1);
-            hash.Append(P2);
-            Dice.AppendTo(hash);
+            Line.AppendTo(hash);
             hash.Append(EndDay);
-            hash.Append((byte)HandRound);
-            hash.Append(HandA);
-            hash.Append(HandD);
-            hash.Append((byte)FirstCard);
-            hash.Append(FirstSide);
+            hash.Append(River);
+            hash.Append(Deployed);
+            hash.Append(Step);
+            hash.Append(Master);
+            hash.Append(Given);
+            hash.Append((byte)Order.Kind);
+            hash.Append(Order.Col);
+            hash.Append(Order.Unit);
+            hash.Append(Order.Card);
         }
     }
 
@@ -478,8 +389,28 @@ namespace MK.Sim.War
         /// <summary>Counties «присмотрены» by settlers (From = raider, Value = county slot, Until).</summary>
         public List<OpinionMod> Eyed { get; } = new List<OpinionMod>();
 
+        /// <summary>The value of <see cref="BattleStep"/> of a game that has not chosen a step (the rules give the start one).</summary>
+        public const byte NoBattleStep = 255;
+
+        /// <summary>
+        /// The battle step of the player, 0…4 (22 §8.2, command 71; hashed): which rules of the table are open. It belongs to
+        /// the game, not to a ruler, so it outlives a succession.
+        /// </summary>
+        public byte BattleStep { get; set; } = NoBattleStep;
+
+        /// <summary>The step a battle that begins now is played at.</summary>
+        public int StepOf(LineRules rules)
+        {
+            if (rules is null)
+            {
+                throw new ArgumentNullException(nameof(rules));
+            }
+
+            return BattleStep == NoBattleStep ? rules.StartStep : Math.Min(BattleStep, (byte)rules.FullStep);
+        }
+
         /// <summary>True when nothing is recorded.</summary>
-        public bool IsEmpty => Burnt.Count == 0 && LocalLevies.Count == 0 && Offers.Count == 0 && OfferCooldowns.Count == 0 && Battles.Count == 0
+        public bool IsEmpty => BattleStep == NoBattleStep && Burnt.Count == 0 && LocalLevies.Count == 0 && Offers.Count == 0 && OfferCooldowns.Count == 0 && Battles.Count == 0
             && BattleArmies.Count == 0 && AutoBattle.Count == 0 && CardAll.Count == 0 && Blocks.Count == 0 && !Host.Formed && BoughtPeace.Count == 0 && Eyed.Count == 0 && GuardRests.Count == 0;
 
         /// <summary>True when the army is a local levy.</summary>
@@ -637,6 +568,8 @@ namespace MK.Sim.War
                 hash.Append(GuardRests[i].Owner.Packed);
                 hash.Append(GuardRests[i].Until);
             }
+
+            hash.Append(BattleStep);
         }
 
         private static void AppendMods(XxHash64 hash, List<OpinionMod> list)

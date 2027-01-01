@@ -197,6 +197,7 @@ namespace MK.Content.Loading
             var pack = new ContentPack
             {
                 Manifest = manifest,
+                Directory = packDir,
                 Characters = ReadEntityFiles(packDir, "characters", root, bag, reader.ReadCharacter),
                 Dynasties = ReadEntityFiles(packDir, "dynasties", root, bag, reader.ReadDynasty),
                 Houses = ReadEntityFiles(packDir, "houses", root, bag, reader.ReadHouse),

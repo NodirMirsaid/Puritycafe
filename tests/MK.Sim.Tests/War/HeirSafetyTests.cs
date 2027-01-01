@@ -31,17 +31,17 @@ public class HeirSafetyTests
             bool rolled = false, fell = false;
             foreach (BattleReport r in w.Wars.Log.Battles)
             {
-                if (r.Dice == null)
+                if (r.Line == null)
                 {
                     continue;
                 }
 
-                foreach (DiceFateRecord f in r.Dice.Fates)
+                foreach (LineFateRecord f in r.Line.Fates)
                 {
                     if (f.Who == alfred)
                     {
                         rolled = true;
-                        fell |= f.Fate == DiceFate.Dead;
+                        fell |= f.Fate == LineFate.Dead;
                     }
                 }
             }

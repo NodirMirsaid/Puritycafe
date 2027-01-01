@@ -1040,7 +1040,7 @@ namespace MK.Sim.War
             {
                 ref ArmyRow a = ref world.Armies.Get(id);
                 if (a.Owner == ruler && (a.Flags & ArmyFlags.Household) != 0 && a.Location == county && a.NextCounty.IsNone
-                    && a.State != ArmyState.Fighting && a.State != ArmyState.Retreating)
+                    && a.State != ArmyState.Fighting && a.State != ArmyState.Retreating && world.Wars.Ext.Attack.BattleOf(id) == 0)
                 {
                     return id;
                 }

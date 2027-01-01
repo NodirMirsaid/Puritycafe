@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using MK.Core;
 
 namespace MK.Sim.War
@@ -22,17 +21,21 @@ namespace MK.Sim.War
         /// <summary>Men lost by every card of the two sides, parallel to the cards.</summary>
         public int[][] Men { get; } = new int[2][];
 
-        /// <summary>Counts the losses of <paramref name="state"/>, a decided battle that went as <paramref name="records"/> say.</summary>
-        public static LineLosses Count(LineRules rules, AttackRules shares, LineState state, IReadOnlyList<LineRoundRecord> records)
+        /// <summary>
+        /// Counts the losses of <paramref name="state"/>, a decided battle: the lost rounds and the lost Дух are the counters of
+        /// the state (they are hashed; the records of the rounds are not). <paramref name="pursuit"/> adds the share of a
+        /// pursuit that caught the loser (19 §5.8; the roll is the business of the world).
+        /// </summary>
+        public static LineLosses Count(LineRules rules, AttackRules shares, LineState state, bool pursuit = false)
         {
             if (rules is null || shares is null)
             {
                 throw new ArgumentNullException(rules is null ? nameof(rules) : nameof(shares));
             }
 
-            if (state is null || records is null)
+            if (state is null)
             {
-                throw new ArgumentNullException(state is null ? nameof(state) : nameof(records));
+                throw new ArgumentNullException(nameof(state));
             }
 
             if (!state.Decided)
@@ -46,25 +49,13 @@ namespace MK.Sim.War
             // The loser: the base, the Дух the winner has left, a line broken before the last round, or «Отступить».
             Fx loser = shares.LoserLossBase + (shares.LoserLossPerMorale * Math.Max(0, Math.Min(rules.LossMoraleCap, state.Morale[winner])));
             loser += (state.Flags & LineFlags.Broken) != 0 && state.Round < LineRules.RoundCount ? shares.LoserLossBroken : Fx.Zero;
+            loser += pursuit ? shares.LoserLossPursuit : Fx.Zero;
             loser = Fx.Min(loser, shares.LoserLossMax);
             loser = Fx.Clamp(retreated ? loser + shares.RetreatLosses : loser, Fx.Zero, Fx.One);
 
             // The winner: the base, the rounds where he won fewer rolls than the enemy, the Дух the dice took from him.
-            int lostRounds = 0;
-            int lostMorale = 0;
-            for (int i = 0; i < records.Count; i++)
-            {
-                int lead = 0;
-                for (int k = 0; k < records[i].Rolls.Count; k++)
-                {
-                    LineRoll r = records[i].Rolls[k];
-                    lead += r.Winner == winner ? 1 : -1;
-                    lostMorale += r.Winner == winner ? 0 : r.Loss;
-                }
-
-                lostRounds += lead < 0 ? 1 : 0;
-            }
-
+            int lostRounds = state.LostRounds[winner];
+            int lostMorale = state.LostMorale[winner];
             Fx won = Fx.Min(shares.WinnerLossBase + (shares.WinnerLossPerRound * lostRounds) + (shares.WinnerLossPerMorale * lostMorale), shares.WinnerLossMax);
             var losses = winner == LineState.Attacker ? new LineLosses(won, loser) : new LineLosses(loser, won);
             for (int side = 0; side < 2; side++)

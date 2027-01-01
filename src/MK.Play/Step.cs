@@ -30,7 +30,8 @@ namespace MK.Play
             { "death", "pause" },          // АП4
             { "battle", "pause" },         // АП6
             { "battle_report", "pause" },  // 19 §10.7: итог боя на костях — свиток итога
-            { "battle_round", "pause" },   // 19 §10.7: открылся несыгранный круг, стол закрыт
+            { "battle_round", "pause" },   // 19 §10.7: открылся несыгранный круг, стол закрыт (в Стычке, которую ведёт воевода, — весть)
+            { "battle_off", "toast" },     // бой за столом распался без исхода: мир или войско ушло
             { "peace", "toast" },          // АП8 (мир заключён); темп: итог — весть и Летопись, решения не ждёт
             { "siege_fork", "pause" },     // АП9
             { "birth", "toast" },          // АП11
@@ -139,9 +140,11 @@ namespace MK.Play
         private Fx _yearGold;
         private int _yearStartChronicle;
 
-        private void Emit(StepEvents step, string kind, Action<JsonOut> body, bool forcePause = false)
+        private void Emit(StepEvents step, string kind, Action<JsonOut> body, bool forcePause = false, bool quiet = false)
         {
+            // quiet: what would stop the clock comes as a line from above instead (an «off» stays off).
             string mode = forcePause ? "pause" : _settings.Mode(kind);
+            mode = quiet && mode == "pause" ? "toast" : mode;
             if (mode == "off" || _replaying)
             {
                 return;
@@ -276,7 +279,10 @@ namespace MK.Play
                 CharacterId winner = r.AttackerWon ? r.AttackerLead : r.DefenderLead;
                 CharacterId loser = r.AttackerWon ? r.DefenderLead : r.AttackerLead;
                 string place = CountyName(r.County);
-                bool mine = mineA || mineD;
+
+                // Ours is also a battle the player fought in under another's lead (an ally's, or his own ruler who fell in it):
+                // the record keeps the side of the player of that day (LineBattleRecord.Master).
+                bool mine = mineA || mineD || (r.Line != null && r.Line.Master >= 0);
                 AddChronicle(r.Date, "battle", "Битва — " + place + ": " + Name(winner) + " разбил " + Name(loser) + ". Потери: " + Ru.Int(r.AttackerWon ? r.DefenderLosses : r.AttackerLosses) + " у побеждённых, " + Ru.Int(r.AttackerWon ? r.AttackerLosses : r.DefenderLosses) + " у победителей.", r.County, mine);
                 if (!mine)
                 {
@@ -284,11 +290,20 @@ namespace MK.Play
                 }
 
                 bool weAttack = mineA;
-                if (r.Dice != null)
+                if (r.Line != null)
                 {
-                    // 19 §10.4: the report of a battle on the dice, with every roll.
-                    int index = _battleCursor;
-                    Emit(step, "battle_report", o => WriteReportBody(o, r, index, weAttack));
+                    // 22 §12.2: the report of a battle of the line, with every roll; the notes of the commander go to the chronicle.
+                    foreach (string note in r.Line.Notes)
+                    {
+                        AddChronicle(r.Date, "battle", place + ". " + note, r.County);
+                    }
+
+                    LineBoard? board = _replaying ? null : PastBoard(r, _battleCursor);
+                    if (board != null)
+                    {
+                        Emit(step, "battle_report", o => WriteReportEvent(o, board));
+                    }
+
                     continue;
                 }
 
@@ -435,6 +450,24 @@ namespace MK.Play
                     case WarEventKind.Captured:
                         AddChronicle(e.Date, "war", Name(e.A) + " взят в плен (" + Name(e.B) + ").", e.County, mineA || mineB);
                         break;
+                    case WarEventKind.BattleOff:
+                        {
+                            // A battle the player was called to broke up with nothing decided: he is told why, at the
+                            // table and away from it, and the chronicle keeps the line.
+                            int id = e.Value.FloorToInt();
+                            if (!_phasesSeen.Contains(((long)id << 4) | 15))
+                            {
+                                break;
+                            }
+
+                            bool peace = !e.War.IsNone && !World.Wars.Wars.Contains(e.War);
+                            string why = peace ? "Заключён мир: войска разошлись, бой остался без исхода." : "Одно из войск ушло с поля: бой остался без исхода.";
+                            string key = CountyKey(e.County);
+                            AddChronicle(e.Date, "battle", "Битва — " + place + ". " + why, e.County);
+                            Emit(step, "battle_off", o => o.Prop("title", "Битва — " + place).Prop("text", why).Prop("battle", id).Prop("county", key).Prop("peace", peace));
+                            break;
+                        }
+
                     case WarEventKind.Disbanded:
                         if (mineA)
                         {

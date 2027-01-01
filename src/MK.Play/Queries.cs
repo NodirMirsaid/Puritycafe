@@ -63,7 +63,7 @@ namespace MK.Play
 
         /// <summary>
         /// Forecasts (17 §9.2): <c>battle</c> {army, target} — chance of our army against an enemy army; <c>siege</c> {county}
-        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider; <c>deploy_preview</c> (22 §12.3); <c>interaction</c> and <c>act_cost</c> (18 §18.7).
+        /// — days left, assault and bribe; <c>danegeld</c> {raider} — the price of buying off a raider; <c>deploy_preview</c> and <c>battle_odds</c> (22 §12.3); <c>interaction</c> and <c>act_cost</c> (18 §18.7).
         /// </summary>
         public string Forecast(string kind, string argsJson)
         {
@@ -81,6 +81,7 @@ namespace MK.Play
                 case "alliance_quote": FAlliance(o, Pid(args.Str("partner"))); break;
                 case "appoint_quote": FAppoint(o, args.Str("seat"), Pid(args.Str("character"))); break;
                 case "deploy_preview": FDeployPreview(o, args); break;
+                case "battle_odds": FBattleOdds(o, args); break;
                 case "act_cost":
                     if (!RpOff(o))
                     {
@@ -187,7 +188,7 @@ namespace MK.Play
                 ArmyRow a = w.Armies.Get(id);
                 if (a.Location == c)
                 {
-                    o.Obj().Prop("id", H(id.Packed)).Prop("owner", Name(a.Owner)).Prop("men", a.Men).Prop("rel", Relation(a.Owner)).End();
+                    o.Obj().Prop("id", H(id.Packed)).Prop("owner", Name(a.Owner)).Prop("men", SeenMen(id, a)).Prop("rel", Relation(a.Owner)).End();
                 }
             }
 
@@ -295,9 +296,15 @@ namespace MK.Play
             }
 
             ArmyRow a = w.Armies.Get(id);
+
+            // 22 §4.2 п. 4: the men of a Запас closed to the player are in no count of this sheet.
+            var off = new int[UnitClass.Count];
+            int seen = a.Men - HiddenReserve(id, null, off);
             o.Obj().Prop("id", H(id.Packed)).Prop("owner", H(a.Owner.Packed)).Prop("ownerName", Name(a.Owner)).Prop("rel", ArmyRelation(id, a))
-                .Prop("men", a.Men).Prop("levy", a.LevyMen).Prop("spearmen", a.Spearmen).Prop("heavyInfantry", a.HeavyInfantry).Prop("archers", a.Archers)
-                .Prop("lightCavalry", a.LightCavalry).Prop("heavyCavalry", a.HeavyCavalry).Prop("siegeEngines", a.SiegeEngines)
+                .Prop("men", seen).Prop("levy", a.LevyMen - off[UnitClass.Levy]).Prop("spearmen", a.Spearmen - off[UnitClass.Of(RegimentKind.Spearmen)])
+                .Prop("heavyInfantry", a.HeavyInfantry - off[UnitClass.Of(RegimentKind.HeavyInfantry)]).Prop("archers", a.Archers - off[UnitClass.Of(RegimentKind.Archers)])
+                .Prop("lightCavalry", a.LightCavalry - off[UnitClass.Of(RegimentKind.LightCavalry)]).Prop("heavyCavalry", a.HeavyCavalry - off[UnitClass.Of(RegimentKind.HeavyCavalry)])
+                .Prop("siegeEngines", a.SiegeEngines - off[UnitClass.Of(RegimentKind.SiegeEngines)])
                 .Prop("commander", Name(a.Commander)).Prop("martial", w.Characters.Contains(a.Commander) ? w.Characters.Get(a.Commander).Martial : 0)
                 .Prop("loc", CountyKey(a.Location)).Prop("locName", CountyName(a.Location)).Prop("state", Ru.ArmyState(a.State)).Prop("order", a.Order.ToString())
                 .Prop("supply", a.Supply.ToString(2)).Prop("raid", RaidIndex(id) >= 0);
@@ -348,10 +355,11 @@ namespace MK.Play
 
                     PathTo(a.Location, ea.Location, out Fx d);
                     int meet = d == Fx.MaxValue ? 0 : d.RoundToInt();
-                    DiceForecast? df = WarForecasts.Battle(w, Balance, id, e, meet)?.Dice;
+                    LineForecast? df = WarForecasts.Battle(w, Balance, id, e, meet)?.Line;
                     Fx chance = df?.Chance ?? BattleChance(a, ea);
-                    int expected = ea.Men + ArmyUnits.PendingMenBy(w, e, w.Date.AddDays(meet));
-                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", expected).Prop("menNow", ea.Men).Prop("menTotal", ea.Men + ArmyUnits.PendingMen(w, e, -1))
+                    int foeMen = SeenMen(e, ea);
+                    int expected = foeMen + ArmyUnits.PendingMenBy(w, e, w.Date.AddDays(meet));
+                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", expected).Prop("menNow", foeMen).Prop("menTotal", foeMen + ArmyUnits.PendingMen(w, e, -1))
                         .Prop("loc", CountyKey(ea.Location)).Prop("locName", CountyName(ea.Location))
                         .Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance))).Prop("days", d == Fx.MaxValue ? -1 : d.RoundToInt());
                     WriteDiceBands(o, df);
@@ -431,11 +439,12 @@ namespace MK.Play
                     // 19 §5.10: the chance and the men of the meeting day — cards on the road that come by then count.
                     int meet = ok ? days.RoundToInt() : 0;
                     BattleForecastView? fv = WarForecasts.Battle(w, Balance, id, e, meet);
-                    DiceForecast? df = fv?.Dice;
+                    LineForecast? df = fv?.Line;
                     Fx chance = df?.Chance ?? BattleChance(a, ea);
                     GameDate by = w.Date.AddDays(meet);
-                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", ea.Men + ArmyUnits.PendingMenBy(w, e, by)).Prop("menNow", ea.Men)
-                        .Prop("menTotal", ea.Men + ArmyUnits.PendingMen(w, e, -1)).Prop("ownMen", a.Men + ArmyUnits.PendingMenBy(w, id, by)).Prop("ownTotal", a.Men + ArmyUnits.PendingMen(w, id, -1))
+                    int foeMen = SeenMen(e, ea);
+                    o.Obj().Prop("id", H(e.Packed)).Prop("owner", Name(ea.Owner)).Prop("men", foeMen + ArmyUnits.PendingMenBy(w, e, by)).Prop("menNow", foeMen)
+                        .Prop("menTotal", foeMen + ArmyUnits.PendingMen(w, e, -1)).Prop("ownMen", a.Men + ArmyUnits.PendingMenBy(w, id, by)).Prop("ownTotal", a.Men + ArmyUnits.PendingMen(w, id, -1))
                         .Prop("meetIn", meet).Prop("chance", (chance * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(chance)));
                     WriteDiceBands(o, df);
                     o.End();
@@ -446,24 +455,25 @@ namespace MK.Play
             o.End();
         }
 
-        // 19 §10.2: the bands and the chips of the dice forecast (ours +, the enemy's −) and the days of the battle.
-        private static void WriteDiceBands(JsonOut o, DiceForecast? d)
+        // 22 §16 п. 3: the one forecast — the days of the battle and the lines of the Дух at its start (ours +, the enemy's −).
+        // The bands of the old dice (chanceLo, chanceHi) are gone: the chance is one number.
+        private static void WriteDiceBands(JsonOut o, LineForecast? d)
         {
             if (d == null)
             {
                 return;
             }
 
-            o.Prop("chanceLo", (Fx.Min(d.ChanceLo, d.ChanceHi) * 100).RoundToInt()).Prop("chanceHi", (Fx.Max(d.ChanceLo, d.ChanceHi) * 100).RoundToInt()).Prop("battleDays", d.Days);
+            o.Prop("battleDays", d.Days);
             o.Key("mods").Arr();
-            foreach (DiceChip c in d.Setup.A.Mods)
+            foreach (LineMoraleLine c in d.Setup.A.MoraleParts)
             {
-                o.Obj().Prop("id", c.Id).Prop("ru", c.Ru).Prop("v", c.V).End();
+                o.Obj().Prop("id", c.Id).Prop("ru", c.NameRu).Prop("v", c.V).End();
             }
 
-            foreach (DiceChip c in d.Setup.D.Mods)
+            foreach (LineMoraleLine c in d.Setup.D.MoraleParts)
             {
-                o.Obj().Prop("id", c.Id).Prop("ru", c.Ru + " у врага").Prop("v", -c.V).End();
+                o.Obj().Prop("id", c.Id).Prop("ru", c.NameRu + " у врага").Prop("v", -c.V).End();
             }
 
             o.End();
@@ -498,10 +508,10 @@ namespace MK.Play
 
             ArmyRow a = World.Armies.Get(ours);
             ArmyRow b = World.Armies.Get(theirs);
-            DiceForecast? df = WarForecasts.Battle(World, Balance, ours, theirs)?.Dice;
+            LineForecast? df = WarForecasts.Battle(World, Balance, ours, theirs)?.Line;
             Fx c = df?.Chance ?? BattleChance(a, b);
             o.Obj().Prop("chance", (c * 100).RoundToInt()).Prop("forecast", Ru.Forecast(WarMath.ForecastOf(c)))
-                .Prop("ourMen", a.Men).Prop("theirMen", b.Men);
+                .Prop("ourMen", a.Men).Prop("theirMen", SeenMen(theirs, b));
             WriteDiceBands(o, df);
             o.End();
         }
@@ -550,7 +560,7 @@ namespace MK.Play
                 WarSide s = w.Wars.DirectSide(id, ar.Owner);
                 if (s != WarSide.None)
                 {
-                    o.Obj().Prop("id", H(a.Packed)).Prop("owner", Name(ar.Owner)).Prop("men", ar.Men).Prop("ours", s == view).Prop("loc", CountyName(ar.Location)).End();
+                    o.Obj().Prop("id", H(a.Packed)).Prop("owner", Name(ar.Owner)).Prop("men", SeenMen(a, ar)).Prop("ours", s == view).Prop("loc", CountyName(ar.Location)).End();
                 }
             }
 
@@ -619,7 +629,7 @@ namespace MK.Play
             RaidRow r = w.Wars.Ext.Raids[i];
             ArmyRow a = w.Armies.Get(id);
             int eta = EtaDays(id);
-            o.Obj().Prop("army", H(id.Packed)).Prop("raider", H(r.Raider.Packed)).Prop("raiderName", Name(r.Raider)).Prop("men", a.Men)
+            o.Obj().Prop("army", H(id.Packed)).Prop("raider", H(r.Raider.Packed)).Prop("raiderName", Name(r.Raider)).Prop("men", SeenMen(id, a))
                 .Prop("target", CountyKey(r.Target)).Prop("targetName", CountyName(r.Target)).Prop("loc", CountyKey(a.Location)).Prop("locName", CountyName(a.Location))
                 .Prop("eta", eta).Prop("loot", r.Loot, 0).Prop("phase", r.Phase == RaidPhase.Out ? "out" : "home");
 

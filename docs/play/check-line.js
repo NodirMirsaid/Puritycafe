@@ -9,12 +9,16 @@
 //   4. проба боя: стол закрыли посреди боя — следующий вход продолжает его; отступление — поражение; на 390×844 итог
 //      помещается без прокрутки; Знак от Приёма назван после Броска;
 //   5. ведущий не ответил — строка об ошибке и «Назад», запасного боя нет.
+// Затем бой мира (CONTRACT.md §10), тоже на обоих экранах: новая партия за Уэссекс → первый настоящий бой (Стычка) → бой на
+// трёх Колоннах: своя расстановка, Круги с разными Наказами, двойные касания, дни до Круга, уход из-за стола и возврат,
+// отданный Наказ, отказ, отступление, итог. Числа стола и итога сверяются с отдельным запросом ведущему; пока летят кости,
+// исход не виден нигде, в том числе в вестях; за бой не встаёт ни одного лишнего окна.
 // На каждом экране стола: нет ошибок консоли, цели касания от 44 px, текст от 12 px, ничего не выходит за экран и не
 // наезжает друг на друга, «Надо» на кнопках — число ведущего (сейчас, после выбора, на момент Броска).
 // После каждого хода: ведущему ушёл один вызов, в rounds[] — тот Наказ, который выбрали; пока кости летят, шанс, метки,
 // Дух и Мощь — прежние, исхода Круга не видно.
 //
-//   node docs/play/check-line.js [--shots <папка>] [--scale 2] [--view 390|360]
+//   node docs/play/check-line.js [--shots <папка>] [--scale 2] [--view 390|360] [--world | --sandbox]
 //
 // Нужен собранный docs/play (tools/mk-web/build.sh) и пакет playwright. Код выхода: 0 — всё сошлось, 1 — нет, 2 — проверять нечего (нет сборки, неизвестный --view).
 'use strict';
@@ -22,12 +26,14 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { reachBattle } = require('./battle-walk.js');
 
 const DOCS = path.resolve(__dirname, '..');
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
 const SHOTS = path.resolve(arg('shots', path.join(DOCS, 'dev', 'screens', 'play-integ')));
 const SCALE = Number(arg('scale', 1)) || 1;
 const ONLY = arg('view', '');
+const WORLD = !process.argv.includes('--sandbox'), SANDBOX = !process.argv.includes('--world');
 const VIEWS = [{ w: 390, h: 844 }, { w: 360, h: 640 }].filter((v) => !ONLY || String(v.w) === ONLY);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
 
@@ -148,6 +154,29 @@ function peek() {
   };
 }
 
+/** Общие руки обеих проверок: снимок, взгляд на стол, ожидание, касание, осмотр. name0 — начало имени снимка. */
+function kit(page, view, name0) {
+  let n = 0;
+  const shot = async (name) => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${name0}-${view.w}-${String(++n).padStart(2, '0')}-${name}.png`), scale: SCALE > 1 ? 'device' : 'css' }); };
+  const st = () => page.evaluate(peek);
+  const until = async (fn, ms = 8000, what = '') => { const t0 = Date.now(); for (;;) { const s = await st(); if (s && fn(s)) return s; if (Date.now() - t0 > ms) throw new Error(`не дождались: ${what || fn} (стадия ${s && s.stage})`); await sleep(40); } };
+  // стол нарочно не слушает касаний первые 300 мс после смены шага (второй тап двойного касания) — человек так быстро и не тапает
+  const ready = () => page.waitForFunction(() => { const r = document.querySelector('#window .ln'); return !r || !r._ln || performance.now() - (r._ln.tapAt || -1e9) > 310; }, null, { timeout: 3000 });
+  const tap = async (sel, opt = {}) => { await ready(); const l = page.locator('#window .ln ' + sel).filter({ visible: true }).first(); await l.tap({ timeout: 6000, ...opt }); };
+  const lint = async (name) => {
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(inspect, [view.w, view.h]);
+    if (r.miss) { check(`${name}: стол на экране`, false); return; }
+    check(`${name}: цели касания от 44 px`, !r.low.length, r.low.join(' | '));
+    check(`${name}: текст от 12 px`, !r.tiny.length, r.tiny.join(' | '));
+    check(`${name}: ничего не выходит за экран`, !r.out.length, r.out.join(' | '));
+    check(`${name}: части стола не наезжают`, !r.over.length, r.over.join(' | '));
+    check(`${name}: без заглушек в тексте`, !r.bad);
+    if (r.needs) check(`${name}: «Надо» на кнопках — от ведущего`, !r.need.length, r.need.join(' | ') || `кнопок ${r.needs}`);
+  };
+  return { shot, st, until, tap, lint };
+}
+
 async function runView(browser, url, view) {
   TAG = `${view.w}×${view.h}`;
   const ctx = await browser.newContext({ viewport: { width: view.w, height: view.h }, deviceScaleFactor: SCALE, hasTouch: true, isMobile: true, locale: 'ru-RU' });
@@ -166,22 +195,7 @@ async function runView(browser, url, view) {
   await page.evaluate(() => { for (let i = 0; i < 6 && MK.winOpen; i++) MK.ACT['win-close'](); if (MK.rp && MK.rp.closeAll) MK.rp.closeAll(); MK.ACT['close-sheet'](); });
   await page.waitForTimeout(400);
 
-  let n = 0;
-  const shot = async (name) => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `line-${view.w}-${String(++n).padStart(2, '0')}-${name}.png`), scale: SCALE > 1 ? 'device' : 'css' }); };
-  const st = () => page.evaluate(peek);
-  const until = async (fn, ms = 8000, what = '') => { const t0 = Date.now(); for (;;) { const s = await st(); if (s && fn(s)) return s; if (Date.now() - t0 > ms) throw new Error(`не дождались: ${what || fn} (стадия ${s && s.stage})`); await sleep(40); } };
-  const tap = async (sel, opt = {}) => { const l = page.locator('#window .ln ' + sel).filter({ visible: true }).first(); await l.tap({ timeout: 6000, ...opt }); };
-  const lint = async (name) => {
-    await page.waitForTimeout(220);
-    const r = await page.evaluate(inspect, [view.w, view.h]);
-    if (r.miss) { check(`${name}: стол на экране`, false); return; }
-    check(`${name}: цели касания от 44 px`, !r.low.length, r.low.join(' | '));
-    check(`${name}: текст от 12 px`, !r.tiny.length, r.tiny.join(' | '));
-    check(`${name}: ничего не выходит за экран`, !r.out.length, r.out.join(' | '));
-    check(`${name}: части стола не наезжают`, !r.over.length, r.over.join(' | '));
-    check(`${name}: без заглушек в тексте`, !r.bad);
-    if (r.needs) check(`${name}: «Надо» на кнопках — от ведущего`, !r.need.length, r.need.join(' | ') || `кнопок ${r.needs}`);
-  };
+  const { shot, st, until, tap, lint } = kit(page, view, 'line');
   const leave = async () => { await page.evaluate(() => { for (let i = 0; i < 4 && MK.winOpen; i++) MK.ACT['win-close'](); }); await page.waitForTimeout(350); };
 
   /** Вход: пояс «Войско» → кнопка листа. Возвращает время касания кнопки. */
@@ -500,15 +514,298 @@ async function runView(browser, url, view) {
   await ctx.close();
 }
 
+// ═════ Бой мира ═════════════════════════════════════════════════════════════════════════════════════════════════
+async function runWorld(browser, url, view) {
+  TAG = `мир ${view.w}×${view.h}`;
+  const ctx = await browser.newContext({ viewport: { width: view.w, height: view.h }, deviceScaleFactor: SCALE, hasTouch: true, isMobile: true, locale: 'ru-RU' });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error') { errs.push('console: ' + m.text()); log('ОШИБКА консоли:', m.text()); } });
+  page.on('pageerror', (e) => { errs.push('pageerror: ' + (e.stack || e.message)); log('ОШИБКА страницы:', e.message); });
+  await page.goto(url + '?nosw&seed=870');
+  await page.waitForSelector('#btn-start:not([disabled])', { timeout: 120000 });
+  await page.tap('#btn-start');
+  await page.waitForFunction(() => window.MK && MK.st && MK.host && MK.ACT, null, { timeout: 60000 });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    for (let i = 0; i < 6 && MK.winOpen; i++) MK.ACT['win-close'](); if (MK.rp && MK.rp.closeAll) MK.rp.closeAll();
+    // счёт приказов боя, ушедших ведущему; __bad — подменить Круг в одном приказе (проверка отказа); __gate — придержать день
+    window.__cmds = []; window.__gate = null;
+    const h = MK.host, s = h.submit, day = MK.applyNowWar;
+    h.submit = function (c) { if (/^battle_/.test(c.kind)) { window.__cmds.push(c); if (window.__bad) { window.__bad = false; return s.call(h, { ...c, round: 2 }); } } return s.call(h, c); };
+    MK.applyNowWar = async function () { if (window.__gate) await window.__gate; return day(); };
+  });
+  const { shot, st, until, tap, lint } = kit(page, view, 'world');
+  const world = () => page.evaluate(() => { const r = document.querySelector('#window .ln'), T = r && r._ln, b = T && T.drv && T.drv.battle; return { date: MK.st.date, cmds: window.__cmds.length, last: window.__cmds[window.__cmds.length - 1] || null, wins: MK.winCount || 0, kinds: { ...(MK.winKinds || {}) }, toasts: [...document.querySelectorAll('#toasts .toast')].map((t) => t.dataset.text), running: MK.running, w: b && b.world, ends: b && b.roundEnds, id: b && b.id }; });
+  /** Числа на столе против отдельного запроса ведущему. */
+  const honest = (what) => page.evaluate(async (what) => {
+    const r = document.querySelector('#window .ln'), T = r._ln, out = [], txt = (q) => (r.querySelector(q) || {}).textContent || '';
+    const b = what === 'past' ? await MK.host.query('battle_log', { from: T.drv.report.logFrom }) : (await MK.host.query('battles', {})).find((x) => x.id === T.drv.battle.id);
+    if (!b) return ['боя у ведущего нет'];
+    const eq = (n, a, c) => { if (String(a).trim() !== String(c).trim()) out.push(`${n}: на экране «${String(a).trim()}», у ведущего «${c}»`); };
+    if (what === 'past') {
+      const R = b.report, box = [...r.querySelectorAll('.ln-report__side')], num = (n) => Math.round(n).toLocaleString('ru-RU');
+      [b.me, 1 - b.me].forEach((s, i) => { const L = R.sides.find((x) => x.side === s); eq('Дух', box[i].querySelector('.ln-report__mor > b').textContent, Math.max(0, b.sides[s].morale)); eq('потери, %', box[i].querySelector('.ln-report__lost > b').textContent, num(L.lossPct) + ' %'); eq('потери', box[i].querySelector('.ln-report__lost > i').textContent, `${num(L.lost)} из ${num(L.before)}`); });
+      eq('исход', r.querySelector('.ln-report__badge').textContent, R.won ? 'Победа' : 'Поражение');
+      eq('судеб', r.querySelectorAll('.ln-fate').length, R.fates.length);
+      if (R.pursuit && R.pursuit.textRu && !r.querySelector('.ln-report').textContent.includes(R.pursuit.textRu)) out.push('Погони нет в итоге');
+      if (R.score && !r.querySelector('.ln-report').textContent.includes('+' + String(R.score).replace('.', ','))) out.push('перевеса войны нет в итоге');
+      return out;
+    }
+    if (what === 'order') {
+      eq('шанс', txt('.ln-chance'), b.chanceTextRu);
+      const mor = [...r.querySelectorAll('.ln-side__mor > b')].map((e) => e.textContent); eq('Дух врага', mor[0], b.sides[1 - b.me].morale); eq('наш Дух', mor[1], b.sides[b.me].morale);
+      if (!txt('.ln-hint').includes(b.world.roundEndsRu)) out.push('в подсказке нет дня Круга: ' + txt('.ln-hint'));
+    } else eq('шанс', txt('.ln-dchance'), (T.pv ? T.pv.chanceTextRu : b.chanceTextRu));
+    b.cols.forEach((c, i) => { eq('Надо', r.querySelectorAll('.ln-need__num b')[i].textContent, (T.pv ? T.pv.cols[i].need : c.need) + '+'); c.power.forEach((p, s) => { const el = r.querySelector(`.ln-lane[data-col="${i}"] .ln-stack--${s === b.me ? 'me' : 'foe'} .ln-stack__pw b`); if (el) eq('Мощь', el.textContent, Math.round(p).toLocaleString('ru-RU')); }); });
+    return out;
+  }, what);
+  const same = async (name, what) => { const d = await honest(what); check(name, !d.length, d.slice(0, 4).join(' | ')); };
+  const open = async (columns) => {
+    const r = await reachBattle(page, { columns });
+    if (!r.ok) throw new Error('до боя не дошли: ' + r.why);
+    await page.waitForSelector('#window .ln', { timeout: 8000 });
+    const s = await until((x) => x.stage === 'deploy', 8000, 'расстановка боя мира');
+    await page.waitForTimeout(340);
+    R.notes.push(`${TAG}: бой №${r.battle} (${r.date}, Колонн ${r.columns}) — через ${r.days} дн.`);
+    return s;
+  };
+  const twice = (sel) => page.evaluate((q) => { const e = [...document.querySelectorAll('#window .ln ' + q)].find((x) => x.checkVisibility()); e.click(); e.click(); }, sel);
+  const played = [], spoil = [], badMove = [];
+  /** Наказ: выбрать, дважды коснуться «Сыграть», прожить дни, досмотреть бросок. first — осмотреть ожидание и бросок. */
+  const round = async (want, first) => {
+    let s = await st();
+    const w0 = await world(), before = s;
+    let sel = '[data-ln=play]', col = null;
+    if (want === 'card') { const c = s.hand.find((x) => x.ok); await tap(`.ln-card--trick[data-id="${c.id}"]`); await sleep(80); if (c.cols.length && s.needs.length > 1) await tap(`.ln-pick[data-col="${c.cols[0]}"]`); }
+    else if (want === 'unit') { await tap('.ln-card--unit:not(.is-off)'); await sleep(80); if (s.needs.length > 1) await tap('.ln-pick:not(.is-off)'); }
+    else if (want === 'press' || want === 'brace') { const more = page.locator('#window .ln .ln-btn--more').filter({ visible: true }); if (await more.count()) { await tap('.ln-btn--more'); await sleep(120); await tap(`.ln-sheet [data-id=${want}]`); } else await tap(`.ln-foot [data-id=${want}]`); await sleep(80); if (s.needs.length > 1) await tap('.ln-pick[data-col="1"]'); }
+    else if (want === 'retreat') { const more = page.locator('#window .ln .ln-btn--more').filter({ visible: true }); if (await more.count()) { await tap('.ln-btn--more'); await sleep(120); await tap('.ln-sheet [data-ln=retreat]'); } else await tap('.ln-foot [data-ln=retreat]'); await sleep(80); sel = '[data-ln=retreat-yes]'; }
+    else sel = `[data-ln=${want === 'none' ? 'roll' : want}]`;
+    await sleep(80);
+    if (first) { await lint(`Наказ выбран: ${want}`); await shot('nakaz-' + want); await page.evaluate(() => { window.__gate = new Promise((r) => { window.__open = r; }); }); }
+    await twice(sel);
+    if (first) {
+      s = await until((x) => x.stage === 'wait', 4000, 'дни до Круга');
+      check('дни до Круга: видно, что приказано и сколько ждать', await page.evaluate(() => { const p = document.querySelector('#window .ln-wait'); return !!p && /До Круга \d+ д/.test(p.textContent) && p.querySelectorAll('.ln-wait__days i').length > 0 && !!p.querySelector('.ln-reveal__ord'); }), await page.evaluate(() => document.querySelector('#window .ln-wait').innerText.replace(/\s+/g, ' ')));
+      await lint('дни до Круга'); await shot('dni-do-kruga');
+      const t0 = Date.now();
+      await page.evaluate(() => { window.__gate = null; window.__open(); });
+      await until((x) => x.stage !== 'wait', 6000, 'день Круга');
+      check('дни до Круга проходят быстро', Date.now() - t0 < 3000, `${Date.now() - t0} мс, ${w0.w.daysToRound} дн.`);
+    }
+    s = await until((x) => (x.stage === 'reveal' && x.rounds > before.rounds) || x.stage === 'done', 9000, 'Круг боя мира');
+    const w1 = await world();
+    if (w1.cmds !== w0.cmds + 1) badMove.push(`${want}: приказов ${w1.cmds - w0.cmds} за двойное касание`);
+    if (w1.last.order !== want) badMove.push(`${want}: ушло ${w1.last.order}`);
+    if (want !== 'retreat' && w1.date !== w0.ends) badMove.push(`${want}: Круг сыгран ${w1.date}, ждали ${w0.ends}`);
+    if (want === 'press' || want === 'brace' || want === 'none' || want === 'card' || want === 'unit') { if (!s.last || s.last.kind !== want) badMove.push(`выбрано ${want}, сыграно ${s.last && s.last.kind}`); }
+    if (s.flying) {
+      for (const k of ['chance', 'marks', 'morale', 'power']) if (JSON.stringify(s.face[k]) !== JSON.stringify(before.face[k])) spoil.push(`${want}: ${k} ${JSON.stringify(before.face[k])} → ${JSON.stringify(s.face[k])}`);
+      if (s.tells) spoil.push(`${want}: исход виден до броска`);
+      const fresh = w1.toasts.filter((t) => !w0.toasts.includes(t)); // висевшая до Наказа весть исхода не знает
+      if (fresh.length) spoil.push(`${want}: вести поверх стола: ${fresh.join(' | ')}`);
+      if (first) await shot('brosok');
+    }
+    played.push(want);
+    if (s.stage === 'reveal') {
+      if (s.flying) { await until((x) => !x.flying, 6000, 'кости легли'); }
+      if (first) { await lint('Круг сыгран'); await shot('krug-sygran'); }
+      await sleep(320);
+      await tap('[data-ln=next]');
+    }
+    s = await until((x) => x.stage === 'order' || x.stage === 'done', 4000, 'следующий шаг');
+    await page.waitForTimeout(340); // второй тап двойного касания стол не слушает
+    return s;
+  };
+  const finish = async (name, shots) => {
+    let s = await st();
+    for (let i = 0; i < 6 && s.stage === 'order'; i++) s = await round('auto', false);
+    s = await until((x) => x.stage === 'done', 5000, 'итог');
+    await same(`${name}: итог на экране — числа ведущего`, 'past');
+    if (shots) { await lint(`${name}: итог`); await shot('itog-' + shots); await tap('[data-ln=log]'); await lint(`${name}: ход боя`); await shot('hod-' + shots); await tap('.ln-x'); }
+    return s;
+  };
+  const leave = async () => { await tap('[data-ln=leave]'); await page.waitForTimeout(400); };
+  /** Окна, что ждали своей очереди (враг у границы, Вести), к бою не относятся: закрыть. */
+  const clear = async () => { await page.evaluate(() => { for (let i = 0; i < 12 && MK.winOpen; i++) { if (MK.rpEventPage) { MK.rp.closeAll(); MK.rpEventPage = null; } MK.ACT['win-close'](); } if (MK.rp && MK.rp.closeAll) MK.rp.closeAll(); }); await page.waitForTimeout(350); };
+
+  try {
+    // ── 1. Первый настоящий бой партии ──
+    let s = await open(0), w0 = await world();
+    await lint('первый бой: расстановка'); await shot('pervyy-rasstanovka');
+    await same('первый бой: прогноз расстановки — от ведущего', 'deploy');
+    await twice('[data-ln=d-go]');
+    s = await until((x) => x.stage === 'order', 6000, 'первый Круг');
+    let w1 = await world();
+    check('первый бой: «В бой» двойным касанием — один приказ', w1.cmds === w0.cmds + 1 && w1.last.kind === 'battle_deploy', JSON.stringify(w1.last));
+    await page.waitForTimeout(340);
+    await lint('первый бой: Круг'); await shot('pervyy-krug');
+    await same('первый бой: числа стола — от ведущего', 'order');
+    await round('none', false);
+    s = await finish('первый бой', 'pervyy');
+    const kinds = (await world()).kinds;
+    await leave();
+    check('первый бой: одно окно на весь бой', kinds.battle_start === 1 && !kinds.battle_report, JSON.stringify(kinds));
+    await clear();
+
+    // ── 2. Три Колонны: своя расстановка, Наказы, отказ, уход и возврат ──
+    s = await open(3);
+    await lint('три Колонны: расстановка'); await shot('rasstanovka');
+    const fat = s.lay.cols.map((c, i) => [c.length, i]).sort((a, b) => b[0] - a[0])[0][1], to = (fat + 1) % 3, card = s.lay.cols[fat][s.lay.cols[fat].length - 1];
+    await tap(`.ln-drow[data-id="${card}"]`); await sleep(60); await tap(`[data-ln=d-put][data-to="${to}"]`);
+    s = await until((x) => !x.busy && x.lay.cols[to].includes(card), 6000, 'карта переставлена');
+    check('своя расстановка: прогноз нового строя пришёл', !!s.pv && s.pv.ok === true, s.hint);
+    await same('своя расстановка: «Надо» и шанс — из прогноза', 'deploy');
+    await lint('своя расстановка'); await shot('svoya-rasstanovka');
+    await tap('[data-ln=d-go]');
+    s = await until((x) => x.stage === 'order', 6000, 'первый Круг');
+    check('своя расстановка: ведущий её принял', await page.evaluate(([c, to]) => { const b = document.querySelector('#window .ln')._ln.drv.battle; return b.cols[to].units.some((u) => u.id === c && u.side === b.me); }, [card, to]));
+    await page.waitForTimeout(340);
+    await lint('три Колонны: Круг'); await shot('krug');
+    await same('три Колонны: числа стола — от ведущего', 'order');
+    await tap('.ln-need'); await lint('разбор «Надо»'); await shot('razbor'); await tap('.ln-x');
+    await page.evaluate(() => { window.__bad = true; }); w0 = await world();
+    await tap('[data-ln=roll]'); await sleep(300); s = await st();
+    check('отказ ведущего: строкой на месте, день не прошёл', s.stage === 'order' && s.hintBad && s.hint.length > 5 && (await world()).date === w0.date, s.hint);
+    await lint('отказ ведущего'); await shot('otkaz');
+    await round('press', true);
+
+    // ушли из-за стола: часы стоят, бой ждёт, вернуться можно из вести
+    s = await st();
+    if (s.stage === 'order') {
+      w0 = await world();
+      await leave();
+      w1 = await world();
+      check('ушли из боя: стол закрыт, часы стоят, весть зовёт назад', !(await st()) && !w1.running && await page.locator('#toasts [data-act=battle-open]').isVisible());
+      await shot('ushli');
+      // лист войска врага, пока его Запас закрыт: карт Запаса в нём нет, о них — строка ведущего, люди сочтены без них
+      const foeArmy = await page.evaluate(async (id) => {
+        const b = (await MK.host.query('battles', {})).find((x) => x.id === id), foe = b && b.sides[1 - b.me];
+        if (!foe || !foe.reserveCount || foe.reserve) return null;
+        for (const a of MK.st.war.armies.filter((y) => y.rel !== 'mine')) {
+          const q = await MK.host.query('army', { id: a.id });
+          if (q && q.reserveHidden > 0) return { id: a.id, hidden: q.reserveHidden, words: q.reserveHiddenRu, men: q.men, sum: (q.units || []).reduce((n, u) => n + u.men, 0), count: foe.reserveCount, mapMen: a.men };
+        }
+        return { id: null };
+      }, w0.id);
+      if (foeArmy && foeArmy.id) {
+        await page.evaluate((id) => MK.openSheet('army', id), foeArmy.id); await page.waitForTimeout(900);
+        const t = await page.locator('#sheet-body').innerText();
+        check('лист войска врага: карт закрытого Запаса нет, о них — строка ведущего', t.includes(foeArmy.words) && foeArmy.hidden <= foeArmy.count && foeArmy.men === foeArmy.sum && (foeArmy.mapMen == null || foeArmy.mapMen === foeArmy.men), JSON.stringify(foeArmy));
+        const note = await page.evaluate((w) => { const e = [...document.querySelectorAll('#sheet-body p')].find((x) => x.textContent.includes(w)); if (!e) return null; const r = e.getBoundingClientRect(); return { px: parseFloat(getComputedStyle(e).fontSize), left: r.left, right: r.right, vw: innerWidth }; }, foeArmy.words);
+        check('лист войска врага: строка о Запасе не мельче 12 px и в пределах экрана', !!note && note.px >= 12 && note.left >= 0 && note.right <= note.vw + 0.5, JSON.stringify(note));
+        await page.evaluate((w) => { const e = [...document.querySelectorAll('#sheet-body p')].find((x) => x.textContent.includes(w)); if (e) e.scrollIntoView({ block: 'center' }); }, foeArmy.words);
+        // окно, ждущее своей очереди поверх листа (Весть, свиток), на снимок не идёт: игрок увидит лист, закрыв его
+        await page.evaluate(() => { const w = document.querySelector('#window'); if (w) { w.dataset.was = w.style.visibility; w.style.visibility = 'hidden'; } });
+        await shot('list-vraga');
+        await page.evaluate(() => { const w = document.querySelector('#window'); if (w) { w.style.visibility = w.dataset.was || ''; delete w.dataset.was; } });
+        await page.evaluate(() => MK.ACT['close-sheet']()); await page.waitForTimeout(300);
+      } else if (foeArmy) check('лист войска врага: закрытый Запас есть, а войска с ним ведущий не назвал', false);
+      else R.notes.push(`${TAG}: Запас врага в этом бою пуст или открыт — лист войска врага не сверен`);
+      // Наказ отдан, а стол закрыт: вошедший видит Наказ и ждёт Круга кнопкой
+      const early = await page.evaluate(async ([id, round, left]) => { if (left < 2) return false; const r = await MK.host.submit({ kind: 'battle_order', battle: id, round, order: 'brace', col: 0 }); if (r.status !== 'queued') return false; await MK.applyNowWar(); return true; }, [w0.id, s.round, w0.w.daysToRound]);
+      await page.locator('#toasts [data-act=battle-open]').tap();
+      await page.waitForSelector('#window .ln', { timeout: 6000 });
+      let back = await until((x) => x.stage === 'order', 6000, 'возврат в бой'); await page.waitForTimeout(340);
+      check('вернулись: тот же бой, тот же Круг', back.round === s.round && back.rounds === s.rounds);
+      if (early) {
+        check('Наказ отдан раньше: сказано какой, главная кнопка — «К Броску»', /Наказ отдан/.test(back.hint) && await page.locator('#window .ln-btn--go[data-ln=wait]').isVisible(), back.hint);
+        await lint('Наказ уже отдан'); await shot('nakaz-otdan');
+        await tap('[data-ln=wait]');
+        s = await until((x) => x.stage === 'reveal' && x.rounds > back.rounds, 9000, 'Круг по отданному Наказу');
+        check('отданный Наказ сыгран', !!s.last && s.last.kind === 'brace', JSON.stringify(s.last)); played.push('brace');
+        await until((x) => !x.flying, 6000, 'кости легли'); await sleep(320); await tap('[data-ln=next]'); await sleep(380);
+      }
+    }
+    s = await st();
+    if (s.stage === 'order') await round(s.reserve.length ? 'unit' : s.hand.some((c) => c.ok) ? 'card' : 'none', true);
+    await finish('три Колонны', 'tri');
+    const from = await page.evaluate(() => document.querySelector('#window .ln')._ln.drv.report.logFrom);
+    await leave(); await clear();
+
+    // ── 3. Ещё бои: недостающие Наказы, затем отступление ──
+    for (let k = 0; k < 5 && new Set(played.filter((x) => ['press', 'brace', 'unit', 'card'].includes(x))).size < 3; k++) {
+      await open(3); await tap('[data-ln=d-go]'); s = await until((x) => x.stage === 'order', 6000, 'Круг'); await page.waitForTimeout(340);
+      for (let i = 0; i < 4 && s.stage === 'order'; i++) { const w = ['card', 'unit', 'brace', 'press'].find((x) => !played.includes(x) && (x === 'card' ? s.hand.some((c) => c.ok) : x === 'unit' ? s.reserve.length : s.orders.includes(x))) || 'auto'; s = await round(w, w === 'card'); }
+      await finish('ещё бой', ''); await leave(); await clear();
+    }
+    check('сыграны Круги с тремя разными Наказами', new Set(played.filter((x) => x !== 'auto' && x !== 'none')).size >= 3, played.join(', '));
+    let gone = false;
+    for (let k = 0; k < 5 && !gone; k++) {
+      await open(3); await tap('[data-ln=d-go]'); s = await until((x) => x.stage === 'order', 6000, 'Круг'); await page.waitForTimeout(340);
+      for (let i = 0; i < 3 && s.stage === 'order' && !s.canRetreat; i++) s = await round('auto', false);
+      if (s.stage === 'order' && s.canRetreat) { s = await round('retreat', false); gone = true; check('отступление: поражение, итог показан', s.stage === 'done' && s.won === false); await lint('итог отступления'); await shot('otstuplenie'); }
+      else await finish('бой до отступления', '');
+      await leave(); await clear();
+    }
+    check('отступление сыграно', gone);
+    check('ходы: двойное касание — один приказ, Круг — в свой день, сыгран выбранный Наказ', !badMove.length, badMove.slice(0, 4).join(' | ') || `ходов ${played.length}`);
+    check('полёт костей: исхода не видно ни на столе, ни в вестях', !spoil.length, spoil.slice(0, 4).join(' | '));
+
+    // ── 4. Запись прошедшего боя и бой, которого уже нет ──
+    await page.evaluate((f) => MK.openWindow({ kind: 'battle_log', from: f, title: 'Битва' }), from);
+    await until((x) => x.stage === 'done', 6000, 'запись боя'); await page.waitForTimeout(340);
+    await same('запись боя: числа ведущего', 'past'); await lint('запись боя'); await leave(); await clear();
+    await page.evaluate(() => MK.openWindow({ kind: 'battle_start', battle: 99999, title: 'Битва' })); await page.waitForTimeout(600);
+    check('боя уже нет: весть вместо пустого окна', await page.evaluate(() => !MK.winOpen && [...document.querySelectorAll('#toasts .toast')].some((t) => /уже решена/.test(t.textContent))));
+
+    // ── 5. Лист «Войско» и лист войска: один прогноз, прежних слов нет ──
+    await page.evaluate(() => MK.openSheet('armies', '')); await page.waitForTimeout(700);
+    const sheet = await page.locator('#sheet-body').innerText();
+    check('лист «Войско»: прежних слов правил нет', !/стойк|Надбавк|Колода действий/i.test(sheet));
+    check('лист «Войско»: какие бои вести самому', await page.locator('#sheet-body [data-act=card-battles]').count() === 3);
+    await page.locator('#sheet-body [data-act=card-battles][data-mode=all]').scrollIntoViewIfNeeded(); await shot('list-voysko');
+    const a = await page.evaluate(async () => { for (const x of MK.st.war.armies.filter((y) => y.rel === 'mine')) { const q = await MK.host.query('army', { id: x.id }); if (q.enemies && q.enemies.length) return { id: x.id, foe: q.enemies[0].id, odds: await MK.host.forecast('battle_odds', { army: x.id, target: q.enemies[0].id }) }; } return null; });
+    if (a && a.odds.ok) {
+      await page.evaluate((id) => MK.openSheet('army', id), a.id); await page.waitForTimeout(900);
+      const t = await page.locator('#sheet-body').innerText();
+      check('лист войска: прогноз — слова ведущего, старых слов нет', t.includes(a.odds.chanceTextRu) && !/шанс \d+ %|Колода действий/i.test(t), a.odds.chanceTextRu);
+      await shot('list-voyska');
+      await page.evaluate(() => MK.ACT['close-sheet']());
+    } else R.notes.push(`${TAG}: врага рядом с нашим войском нет — прогноз листа войска не сверен`);
+
+    // ── 6. Вести боя без окна: Круг Стычки, которую ведёт воевода, и бой, распавшийся без исхода ──
+    // События подставлены в ответ ведущего за один день: страница должна показать его слова строкой сверху, окна не
+    // открывать, а ждавшее в очереди окно распавшегося боя — снять.
+    await clear();
+    const news = await page.evaluate(async () => {
+      const h = MK.host, adv = h.advance;
+      const fake = [
+        { kind: 'battle_round', mode: 'toast', battle: 987654, title: 'Стычка — проверка', text: 'Сеча: прошлый Круг вёл воевода.' },
+        { kind: 'battle_off', mode: 'toast', battle: 987655, title: 'Битва — проверка', text: 'Заключён мир: войска разошлись, бой остался без исхода.', peace: true },
+      ];
+      MK.windows.push({ kind: 'battle_start', mode: 'pause', battle: 987655, title: 'Битва — проверка' });
+      h.advance = async function (...a) { const st = await adv.apply(h, a); h.advance = adv; return { ...st, events: [...(st.events || []).filter((e) => e.mode !== 'pause'), ...fake] }; };
+      await MK.applyNowWar();
+      h.advance = adv;
+      const toasts = [...document.querySelectorAll('#toasts .toast')].map((t) => ({ text: t.textContent, act: t.dataset.act || '', battle: t.dataset.battle || '' }));
+      return { win: MK.winOpen ? String(MK.winCur && MK.winCur.kind) : '', queued: MK.windows.filter((w) => w.kind === 'battle_start').map((w) => w.battle), toasts };
+    });
+    const quiet = news.toasts.find((t) => t.text.includes('Стычка — проверка'));
+    check('Круг Стычки под воеводой: весть сверху, а не окно', !!quiet && !news.win && !news.queued.includes(987654), JSON.stringify({ win: news.win, queued: news.queued }));
+    check('Круг Стычки под воеводой: весть зовёт к столу', !!quiet && quiet.act === 'battle-open' && quiet.battle === '987654', JSON.stringify(quiet || null));
+    check('бой распался: причина словами ведущего, окна нет', news.toasts.some((t) => t.text.includes('бой остался без исхода')) && !news.win, news.toasts.map((t) => t.text).join(' | '));
+    check('бой распался: окно этого боя из очереди снято', !news.queued.includes(987655), JSON.stringify(news.queued));
+    await shot('vesti-boya');
+  } catch (e) {
+    check('проход дошёл до конца', false, e.message.split('\n')[0]);
+    try { await shot('sboy'); } catch (x) { /* снимок не обязателен */ }
+  }
+  check('нет ошибок консоли', !errs.length, errs.slice(0, 3).join(' | '));
+  R.errors.push(...errs);
+  await ctx.close();
+}
+
 (async () => {
   if (!VIEWS.length) { console.error('--view ' + ONLY + ': такого экрана нет, есть 390 и 360'); process.exit(2); }
   if (!fs.existsSync(path.join(DOCS, 'play', '_framework', 'dotnet.js'))) { console.error('docs/play/_framework не собран: tools/mk-web/build.sh'); process.exit(2); }
   fs.mkdirSync(SHOTS, { recursive: true });
-  for (const f of fs.readdirSync(SHOTS)) if (/^line-\d+-.*\.png$/.test(f)) fs.unlinkSync(path.join(SHOTS, f));
+  for (const f of fs.readdirSync(SHOTS)) if (/^(line|world)-\d+-.*\.png$/.test(f)) fs.unlinkSync(path.join(SHOTS, f));
   const srv = await serve();
   const url = 'http://127.0.0.1:' + srv.address().port + '/play/index.html';
   const browser = await chromium.launch();
-  try { for (const v of VIEWS) await runView(browser, url, v); } finally { await browser.close(); srv.close(); }
+  try { for (const v of VIEWS) { if (SANDBOX) await runView(browser, url, v); if (WORLD) await runWorld(browser, url, v); } } finally { await browser.close(); srv.close(); }
   const bad = R.checks.filter((c) => !c.ok);
   console.log('');
   for (const n of R.notes) log(n);

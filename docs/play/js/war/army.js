@@ -1,9 +1,8 @@
-// Войско как колода (19 §12 Э2–Э4): карточка войска 168 px, лист «Состав» (полководец, знать, карты отрядов, колода,
+// Войско как колода (19 §12 Э2–Э4): карточка войска 168 px, лист «Состав» (полководец, знать, карты отрядов, Приёмы,
 // разбор Духа) и «Созыв». Без данных колоды — одна карта ополчения (§12: «нет карт — одна карта»). Только показ.
 import { esc, countyName } from '../app.js';
 import { portrait } from '../art.js';
 import { REL, KIND, numRu, STANCE } from './contract.js';
-import { cardOf } from './dice.js';
 import { artStyle, kindArt } from './paint.js';
 
 const SUPPLY_RU = { green: 'сытно', yellow: 'впроголодь', red: 'голод' };
@@ -108,11 +107,11 @@ function nobleBlock(list, slots, can, own, army) {
   }
   return `<div class="nrow">${html}</div><div class="wpick" data-pick="noble" hidden></div>`;
 }
-function unitCard(u, secret) {
+function unitCard(u, secret, deck = new Map()) {
   const K = kindOf(u.kind);
   if (secret) return `<article class="ucard is-back" style="--band:${K.band};--bink:${K.ink}"><header>${esc(K.short)}</header><b class="ucard__n">?</b><small>${esc(u.nameRu || '')}</small><p class="ucard__note">Знаем лишь по молве</p></article>`;
   const stats = u.atk != null ? `<span class="ucard__st"><i title="Атака">⚔ ${u.atk}</i><i title="Защита">⛨ ${u.def}</i><i title="Дух">✦ ${signedN(u.morale)}</i></span>` : '';
-  const grants = (u.grants || []).map((g) => cardOf(g).nameRu).join(', ');
+  const grants = (u.grants || []).map((g) => deck.get(g)).filter(Boolean).join(', '); // имена Приёмов — из ответа ведущего
   const serve = u.serveLeft != null && u.serveLeft >= 0 ? `<span class="ucard__srv${u.overdue ? ' is-bad' : ''}"><i style="width:${Math.max(6, Math.min(100, Math.round(100 * u.serveLeft / 40)))}%"></i>ещё ${u.serveLeft} дн.</span>` : '';
   const ready = u.ready === false ? `<span class="ucard__ready">подойдёт через ${u.readyIn || '?'} дн.</span>` : '';
   return `<article class="ucard${u.ready === false ? ' is-coming' : ''}" style="--band:${K.band};--bink:${K.ink}" data-act="war-unit" data-unit="${u.id != null && u.id > 0 ? u.id : ''}">
@@ -141,7 +140,8 @@ export function rosterBody(q, a, ordersHtml, others) {
   const units = q.units || [];
   const total = units.reduce((s, u) => s + (u.men || 0), 0);
   html += `<h4 class="sec__title">Отряды <small>${units.length} ${units.length === 1 ? 'карта' : units.length < 5 ? 'карты' : 'карт'}${total ? ' · ' + numRu(total) : ''}</small></h4>`;
-  html += `<div class="ugrid" data-army="${esc(q.id)}">${units.map((u) => unitCard(u, secret && u.men == null)).join('') || unitCard({ kind: 'u.fyrd', nameRu: 'Ополчение', men: q.men }, false)}</div>`;
+  html += `<div class="ugrid" data-army="${esc(q.id)}">${units.map((u) => unitCard(u, secret && u.men == null, new Map((q.deck || []).map((c) => [c.id, c.nameRu])))).join('') || unitCard({ kind: 'u.fyrd', nameRu: 'Ополчение', men: q.men }, false)}</div>`;
+  if (q.reserveHiddenRu) html += `<p class="note">${esc(q.reserveHiddenRu)}</p>`; // Запас врага закрыт и здесь: слова — от ведущего
   // Соединить / Разделить (команды 59, 60): только своё войско, по флагам хоста can.merge / can.split
   if (own && q.can) {
     const merge = (q.can.merge || []).map((id) => { const o = (others || []).find((x) => x.id === id); return `<button class="mk-btn mk-btn--secondary" data-act="war-merge" data-army="${esc(q.id)}" data-other="${esc(id)}">Соединить с «${esc(o ? o.label : id)}»</button>`; }).join('');
@@ -149,10 +149,10 @@ export function rosterBody(q, a, ordersHtml, others) {
     if (merge || split) html += `<div class="wdeck-acts">${merge}${split}</div>`;
   }
   if ((q.deck || []).length) {
-    html += `<h4 class="sec__title">Колода действий <small>${q.deck.length}</small></h4><div class="deck">${q.deck.map((c) => { const C = cardOf(c.id); const st = c.stance || C.stance; return `<span class="dchip dchip--${esc(st || 'none')}">${stanceGlyph(st, 14)}<b>${esc(c.nameRu || C.nameRu)}</b>${c.from && c.from.length ? `<small>${esc(c.from.join(', '))}</small>` : ''}</span>`; }).join('')}</div>`;
-  } else if (q.level === 0) html += '<p class="note">Колода действий появится, когда войско соберут картами по ширам. Пока в бою — карты полководца.</p>';
-  if (q.morale && q.morale.parts) html += `<h4 class="sec__title">Дух ${q.morale.total}</h4><table class="tbl tbl--morale">${q.morale.parts.map((p) => `<tr><td>${esc(p.ru)}</td><td>${signedN(p.v)}</td></tr>`).join('')}</table>`;
-  if ((q.enemies || []).length && q.rel === 'mine' && q.level > 0) html += `<h4 class="sec__title">Враги рядом</h4><ul class="list">${q.enemies.map((e) => `<li>${esc(e.label)} — <b>шанс ${e.chance} %</b>${e.chanceLo != null ? ` <small>(${e.chanceLo}–${e.chanceHi})</small>` : ''} · ${esc(e.forecast || '')}${e.days != null ? ' · ' + e.days + ' дн.' : ''}</li>`).join('')}</ul>`;
+    html += `<h4 class="sec__title">Приёмы отрядов <small>${q.deck.length}</small></h4><div class="deck">${q.deck.map((c) => `<span class="dchip"><b>${esc(c.nameRu)}</b>${c.from && c.from.length ? `<small>${esc(c.from.join(', '))}</small>` : ''}</span>`).join('')}</div>`;
+  }
+  if (q.morale && q.morale.parts) html += `<h4 class="sec__title">Дух ${q.morale.total} — если принять бой здесь</h4><table class="tbl tbl--morale">${q.morale.parts.map((p) => `<tr><td>${esc(p.ru)}</td><td>${signedN(p.v)}</td></tr>`).join('')}</table>${q.morale.capRu ? `<p class="note">${esc(q.morale.capRu)}</p>` : ''}`;
+  if ((q.enemies || []).length && q.rel === 'mine' && q.level > 0) html += `<h4 class="sec__title">Враги рядом</h4><ul class="list">${q.enemies.map((e) => `<li>${esc(e.label)} — <b>${esc(e.oddsRu || e.chance + ' из 100')}</b>${e.days != null ? ' · ' + e.days + ' дн.' : ''}</li>`).join('')}</ul>`;
   if (ordersHtml) html += ordersHtml;
   return html;
 }

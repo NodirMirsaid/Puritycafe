@@ -119,8 +119,8 @@ namespace MK.Play
                     var keep = new List<PropertyInfo>();
                     foreach (PropertyInfo p in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
                     {
-                        // The battle setup of a dice forecast is the whole rule book: the views write its parts by hand.
-                        if (p.GetIndexParameters().Length == 0 && p.CanRead && p.PropertyType != typeof(MK.Sim.War.BattleSetup))
+                        // The setup and the lines of a forecast are the whole rule book: the views write their parts by hand.
+                        if (p.GetIndexParameters().Length == 0 && p.CanRead && p.PropertyType != typeof(MK.Sim.War.LineSetup) && p.PropertyType != typeof(MK.Sim.War.LineState))
                         {
                             keep.Add(p);
                         }

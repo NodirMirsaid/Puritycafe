@@ -122,7 +122,7 @@ namespace MK.Sim.War
         /// <summary>Rounds the card may be played in (bit 0 Сшибка, 1 Сеча, 2 Перелом).</summary>
         public int PhaseMask { get; set; }
 
-        /// <summary>Condition id (<c>DiceBattle.CardHolds</c>).</summary>
+        /// <summary>Condition id (read by the old battle; kept for old journals).</summary>
         public string Cond { get; set; } = "none";
 
         /// <summary>Threshold of the condition (share, martial, prowess, men or days).</summary>

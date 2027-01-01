@@ -94,5 +94,5 @@ export function beads(now, start) {
   const n = Math.max(0, Number(now) || 0), all = Math.max(n, Number(start) || 0);
   let s = '';
   for (let i = 0; i < all; i++) s += `<i class="${i < n ? 'is-on' : ''}"></i>`;
-  return `<span class="ln-beads" aria-hidden="true">${s}</span>`;
+  return `<span class="ln-beads${all > 8 ? ' is-many' : ''}" aria-hidden="true">${s}</span>`;
 }

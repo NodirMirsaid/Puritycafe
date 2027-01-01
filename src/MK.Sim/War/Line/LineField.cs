@@ -41,6 +41,9 @@ namespace MK.Sim.War
         /// <summary>Extra «Место» against those suits.</summary>
         public int ExtraPlace { get; set; }
 
+        /// <summary>Extra «Место» when the defence holds the river (<see cref="LineFieldFlags.RiverHeld"/>, 22 §15.1).</summary>
+        public int HeldPlace { get; set; }
+
         /// <summary>Bits of the rounds in which the attacker rolls with a Дурной знак.</summary>
         public int AttackerBadSignRounds { get; set; }
 
@@ -145,6 +148,9 @@ namespace MK.Sim.War
 
         /// <summary>Most works on one field.</summary>
         public int WorksPerField { get; set; }
+
+        /// <summary>Ids of <c>terrain.csv</c> by <c>CountyRow.Terrain</c> (set when the rules are attached to the balance; empty in a bare parse).</summary>
+        public string[] TerrainIds { get; set; } = Array.Empty<string>();
 
         /// <summary>Cap of the «Место» of a tile with its work.</summary>
         public int PlaceCap { get; set; }
@@ -540,6 +546,7 @@ namespace MK.Sim.Balance
                     e.Done();
                 }
 
+                d.HeldPlace = t.Has("held_place") ? t.Int("held_place", 0, 10) : 0;
                 d.AttackerBadSignRounds = t.Has("attacker_bad_sign_rounds") ? RoundMask(t, rules, "attacker_bad_sign_rounds") : 0;
                 if (t.Has("only_if"))
                 {

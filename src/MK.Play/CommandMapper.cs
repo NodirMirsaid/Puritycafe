@@ -20,7 +20,7 @@ namespace MK.Play
             "set_tax_level", "grant_title", "declare_war", "raise_army", "move_army", "siege_decision", "offer_peace", "disband_army",
             "prepare_claim", "propose_alliance", "hire_mercenary", "start_raid", "pay_danegeld",
             "start_construction", "cancel_construction", "found_holding", "set_burh_hides", "plan_construction", "set_build_automation",
-            "raise_local_levy", "respond_peace", "block_river", "battle_card", "set_auto_battle", "set_card_battles", "prisoner_decision", "set_raid_intent",
+            "raise_local_levy", "respond_peace", "block_river", "battle_card", "battle_deploy", "battle_order", "set_battle_step", "set_auto_battle", "set_card_battles", "prisoner_decision", "set_raid_intent",
             "marry", "appoint_council", "set_council_task", "choose_event_option",
             "choose_vow", "abandon_vow", "interact", "start_scheme", "scheme_decision", "secret_decision", "set_guardian",
             "set_education_focus", "use_hook",
@@ -154,6 +154,39 @@ namespace MK.Play
                     return new BlockRiverCommand(me, ArmyId.FromPacked(Session.ParseH(v.Str("army"))), v.Bool("on", true));
                 case "battle_card":
                     return new BattleCardCommand(me, v.Int("battle"), v.Int("phase"), v.Str("card") ?? "auto");
+                case "battle_deploy":
+                    {
+                        // 22 §11.2: the columns left to right with the ids of our cards, or «Как поставил воевода».
+                        if (v.Bool("auto"))
+                        {
+                            return new BattleDeployCommand(me, v.Int("battle", -1));
+                        }
+
+                        if (v["cols"].Kind != JsonKind.Array)
+                        {
+                            return Fail(ref error, "cols");
+                        }
+
+                        var cols = new List<IReadOnlyList<int>>();
+                        foreach (JsonValue c in v["cols"].Items)
+                        {
+                            cols.Add(Ids(c));
+                        }
+
+                        return new BattleDeployCommand(me, v.Int("battle", -1), cols, Ids(v["reserve"]));
+                    }
+
+                case "battle_order":
+                    {
+                        string order = v.Str("order") ?? string.Empty;
+                        bool placed = order == "press" || order == "brace" || order == "unit" || order == "card";
+                        string? card = order == "card" ? v.Str("card") : null;
+                        int col = placed ? v.Int("col", -1) : -1;
+                        return new BattleOrderCommand(me, v.Int("battle", -1), v.Int("round", -1), order, card == null ? col : s.CardColumn(card, col), order == "unit" ? v.Int("unit", 0) : 0, card);
+                    }
+
+                case "set_battle_step":
+                    return new SetBattleStepCommand(me, v.Int("step", -1));
                 case "set_auto_battle":
                     return new SetAutoBattleCommand(me, v.Bool("on"));
                 case "set_card_battles":
@@ -226,6 +259,17 @@ namespace MK.Play
                     error = "unknown command kind '" + kind + "'";
                     return null;
             }
+        }
+
+        private static List<int> Ids(JsonValue list)
+        {
+            var ids = new List<int>();
+            foreach (JsonValue i in list.Items)
+            {
+                ids.Add(i.Kind == JsonKind.Number && i.Number > 0 && i.Number <= int.MaxValue ? (int)i.Number : 0);
+            }
+
+            return ids;
         }
 
         private static HoldingId Hold(string? s) => HoldingId.FromPacked(Session.ParseH(s));

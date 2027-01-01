@@ -160,41 +160,8 @@ namespace MK.Sim.War
         }
 
         /// <summary>
-        /// Counter factor of a unit class against an enemy composition (05 §14.6 «по составу противника, взвешенно»):
-        /// <c>Σ_v доля_v × K[u, v]</c>, shares by enemy men; 1 against an empty enemy.
-        /// </summary>
-        public static Fx CounterFactor(WarRules rules, int unit, ReadOnlySpan<int> enemy)
-        {
-            if (rules is null)
-            {
-                throw new ArgumentNullException(nameof(rules));
-            }
-
-            long total = 0;
-            for (int v = 0; v < UnitClass.Count; v++)
-            {
-                total += enemy[v];
-            }
-
-            if (total == 0)
-            {
-                return Fx.One;
-            }
-
-            Fx k = Fx.Zero;
-            for (int v = 0; v < UnitClass.Count; v++)
-            {
-                if (enemy[v] > 0)
-                {
-                    k += rules.Counters[unit, v] * Fx.FromRatio(enemy[v], total);
-                }
-            }
-
-            return k;
-        }
-
-        /// <summary>
-        /// Side power (05 §14.6): <c>Σ по полкам (численность/100 × (Натиск + Стойкость)/2 × K_контр) + Σ Удаль витязей × 10</c>.
+        /// Side power (05 §14.6): <c>Σ по полкам (численность/100 × (Натиск + Стойкость)/2) + Σ Удаль витязей × 10</c>
+        /// (the counter factors left with the old battle, 22 §16; the kinds of troops meet on the line now).
         /// <paramref name="own"/> and <paramref name="enemy"/> are men by unit class (<see cref="UnitClass"/>).
         /// </summary>
         public static Fx Power(WarRules rules, ReadOnlySpan<int> own, ReadOnlySpan<int> enemy, int knightProwess)
@@ -214,7 +181,7 @@ namespace MK.Sim.War
 
                 UnitStats s = rules.Units[u];
                 Fx regiments = Fx.FromRatio(own[u], rules.RegimentSize);
-                p += regiments * ((s.Attack + s.Defense) / 2) * CounterFactor(rules, u, enemy);
+                p += regiments * ((s.Attack + s.Defense) / 2);
             }
 
             return p + (rules.KnightProwessPower * knightProwess);

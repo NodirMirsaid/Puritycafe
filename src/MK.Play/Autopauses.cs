@@ -12,8 +12,8 @@ using MK.Sim.Works;
 namespace MK.Play
 {
     /// <summary>
-    /// Autopauses of the merged streams (17 §3.3): АП1 a Весть with a choice, АП5 a battle phase waiting for the player's
-    /// card, АП7 a found plot and a scheme at its midpoint, АП8 an offer of the AI, АП10 a finished construction, АП13 the alert ladder of a raid («Слух» → «Замечены» →
+    /// Autopauses of the merged streams (17 §3.3): АП1 a Весть with a choice, АП5 a round of a battle waiting for the player's
+    /// Наказ, АП7 a found plot and a scheme at its midpoint, АП8 an offer of the AI, АП10 a finished construction, АП13 the alert ladder of a raid («Слух» → «Замечены» →
     /// «Грабят»). They read the world after each day; the host remembers what it already announced (not hashed, rebuilt on
     /// load because the replay is silent).
     /// </summary>
@@ -127,7 +127,7 @@ namespace MK.Play
 
                 // 19 §10.7: «battle_start» once at the start, «battle_round» when another unplayed round opens (the table
                 // may be closed; the WEB opens it on that round).
-                int round = World.Wars.Ext.Attack.Battles[i].Dice.Round;
+                int round = System.Math.Min(2, (int)World.Wars.Ext.Attack.Battles[i].Line.Round);
                 bool first = _phasesSeen.Add(((long)b.Id << 4) | 15);
                 if (!_phasesSeen.Add(((long)b.Id << 4) | (long)round) && !first)
                 {
@@ -137,15 +137,22 @@ namespace MK.Play
                 int id = b.Id;
                 string place = CountyName(b.County);
                 string key = CountyKey(b.County);
-                bool skirmish = World.Wars.Log.LiveDice(id)?.Skirmish ?? false;
-                string phase = RoundRu(round, skirmish);
+                bool line = World.Wars.Ext.Attack.Battles[i].AwaitsDeploy;
+                string phase = RoundRu(round);
                 if (first)
                 {
-                    Emit(step, "battle_start", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": выберите карту и бросьте кости или доверьтесь полководцу.").Prop("battle", id).Prop("county", key).Prop("phase", phase).Prop("round", round));
+                    Emit(step, "battle_start", o => o.Prop("title", "Битва — " + place).Prop("text", line ? "Враг перед нами: поставьте войско по Колоннам или доверьтесь воеводе." : phase + ": дайте Наказ или доверьтесь воеводе.").Prop("battle", id).Prop("awaitsDeploy", line).Prop("county", key).Prop("phase", phase).Prop("round", round));
                     continue;
                 }
 
-                Emit(step, "battle_round", o => o.Prop("title", "Битва — " + place).Prop("text", phase + ": новый круг — выберите карту.").Prop("battle", id).Prop("county", key).Prop("phase", phase).Prop("round", round));
+                // A Стычка has three Круги where it had one: when the commander played the last of them for the player (he
+                // gave no Наказ or left it to him), the next comes as a line from above and the clock goes on — the number
+                // of stops of a battle does not grow (22 §16 п. 8). A Наказ of his own, or a battle on three Колонны, stops it.
+                PhasedBattleRow row = World.Wars.Ext.Attack.Battles[i];
+                LineBattleRecord? rec = World.Wars.Log.LiveLine(id);
+                List<bool>? auto = rec == null ? null : b.Attacker ? rec.AutoA : rec.AutoD;
+                bool led = row.Line.Columns == 1 && auto != null && auto.Count > 0 && auto[auto.Count - 1];
+                Emit(step, "battle_round", o => o.Prop("title", (led ? "Стычка — " : "Битва — ") + place).Prop("text", led ? phase + ": прошлый Круг вёл воевода. Ведёт и этот, пока вы не дадите Наказ." : phase + ": новый Круг — дайте Наказ.").Prop("battle", id).Prop("county", key).Prop("phase", phase).Prop("round", round), false, led);
             }
         }
 

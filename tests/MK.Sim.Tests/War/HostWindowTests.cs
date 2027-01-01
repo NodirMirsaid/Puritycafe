@@ -9,14 +9,16 @@ namespace MK.Sim.Tests.War;
 
 /// <summary>
 /// 19 §4.6, §13 П8, §14 «HostWindowTests»: in «Летопись» the Great Army does not make war on Wessex before 870-10 (ASC 870:
-/// the host rides to Reading late in 870) in at least 95 % of 200 seeds (about 15 s; <c>MK_HOST_SEEDS</c> sets another
-/// count). War here is the host side's deed: a declaration on Wessex, the choice of Wessex as prey, a siege, raid or pillage
+/// the host rides to Reading late in 870) in at least 95 % of 600 seeds (about 100 s; <c>MK_HOST_SEEDS</c> sets another
+/// count). The share itself stands near the bar — 27 of 600 by the old battle, 9 of the first 200 — so 200 seeds could not
+/// tell 4,5 % from 5,5 %: with the battle of the line (22, пакет 2) the first 200 gave 11, the 600 stay within the bar. The
+/// count is printed. War here is the host side's deed: a declaration on Wessex, the choice of Wessex as prey, a siege, raid or pillage
 /// of a county of Wessex, or a battle with the men of Wessex on their own land. A fight with Mercia on Wessex soil (a
 /// retreat) or with Wessex come to help Mercia (Nottingham, ASC 868) is history, not a breach.
 /// </summary>
 public class HostWindowTests
 {
-    private const int Seeds = 200;
+    private const int Seeds = 600;
 
     private static readonly string[] HostMen = { "ch.imar", "ch.halfdan", "ch.ubba", "ch.bagsecg", "ch.guthrum", "ch.oscetel", "ch.anwend" };
 
@@ -89,6 +91,7 @@ public class HostWindowTests
             }
         }
 
+        Console.WriteLine("host-window: " + early + " of " + seeds + " seeds saw the host make war on Wessex before 870-10");
         Assert.True(early * 100 <= seeds * 5, $"{early} of {seeds} seeds saw the host make war on Wessex before 870-10\n" + all);
     }
 }

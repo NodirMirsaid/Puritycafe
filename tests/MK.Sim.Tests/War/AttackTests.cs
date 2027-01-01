@@ -221,114 +221,119 @@ public class AttackTests
         Assert.NotNull(cmd.Validate(x.W, TestPaths.Balance));
     }
 
-    [Fact]
-    public void PhasedBattle_ScoutingSide_SeesTheEnemyCardActuallyPlayed_AndTheHandIsFrozen()
+    // A battle of the table: A (the player) meets the raid of B at A2 with «Все мои».
+    private static (WarWorld X, int Id, List<CharacterId> Deaths) TableBattle(int men = 1200, int raidMen = 400, int step = -1)
     {
-        (WarWorld x, ArmyId raid) = RaidAtA2();
-        x.W.Characters.Get(x.A).Flags |= CharacterFlags.Player;
-        Logic(x).RaidDaily(x.W);
-        x.W.Characters.Get(x.B).Flags &= ~CharacterFlags.Player;
-        x.W.Wars.Ext.Attack.SetCardMode(x.A, "all");
-        x.W.Characters.Get(x.A).Martial = 20; // ours scouts (≥ enemy + 3, 19 §5.5)
-        x.W.Characters.Get(x.B).Martial = 1;
-        x.Army(x.A, x.A2, 1200, 0, x.A);
-        var deaths = new List<CharacterId>();
-        Logic(x).FightRaid(x.W, 0, x.A2, deaths);
-        PendingBattleView pend = Assert.Single(WarThreats.Battles(x.W, x.A));
-        bool att = pend.Attacker;
-        int id = pend.Id;
-        int rounds = 0;
-        while (x.W.Wars.Ext.Attack.Battles.Count > 0 && !x.W.Wars.Ext.Attack.Battles[0].Dice.Decided && rounds < 3)
-        {
-            PhasedBattleRow row = x.W.Wars.Ext.Attack.Battles[0];
-            int round = row.Dice.Round;
-            int known = WarExt.KnownEnemyCard(row, att);
-            Assert.True(known >= 0, "the scouting side sees the enemy card of round " + round);
-            Assert.Equal(WarExt.NoCard, WarExt.KnownEnemyCard(row, !att)); // the enemy does not see ours in advance
-
-            // The hand is frozen when the round opens: the same cards before and after a night.
-            List<CardView> hand = WarThreats.Hand(x.W, TestPaths.Balance, id, x.A);
-            x.W.Date = x.W.Date.AddDays(1);
-            List<CardView> later = WarThreats.Hand(x.W, TestPaths.Balance, id, x.A);
-            Assert.Equal(hand.Select(c => c.Index), later.Select(c => c.Index));
-
-            var play = new BattleCardCommand(x.A, id, round, hand[0].Id);
-            Assert.Null(play.Validate(x.W, TestPaths.Balance));
-            play.Apply(x.W, TestPaths.Balance);
-            Assert.Equal(known, x.W.Wars.Ext.Attack.Battles[0].Card(!att, Math.Min(2, round)));
-            rounds++;
-        }
-
-        Assert.True(rounds >= 1);
-    }
-
-    [Fact]
-    public void PhasedBattle_CardRollsTheRound_ThenEndsOnItsDay_NeverIsInstant()
-    {
-        (WarWorld x, ArmyId raid) = RaidAtA2();
+        (WarWorld x, _) = RaidAtA2(raidMen);
         x.W.Characters.Get(x.A).Flags |= CharacterFlags.Player;
         Logic(x).RaidDaily(x.W);
         x.W.Characters.Get(x.B).Flags &= ~CharacterFlags.Player; // the raider fights as the AI
         x.W.Wars.Ext.Attack.SetCardMode(x.A, "all"); // a small battle goes to the table only with «Все мои» (19 §5.1)
-        ArmyId mine = x.Army(x.A, x.A2, 1200);
-        var deaths = new List<CharacterId>();
-
-        BattleForecastView f = WarForecasts.Battle(x.W, TestPaths.Balance, mine, raid)!.Value;
-        Assert.True(f.Raid);
-        Assert.Equal(1200, f.OwnMen);
-        Assert.True(f.Chance > Fx.Half);
-
-        Logic(x).FightRaid(x.W, 0, x.A2, deaths);
-        Assert.Single(x.W.Wars.Ext.Attack.Battles);
-        Assert.Equal(1, Count(x, WarEventKind.BattleStarted));
-        Assert.Empty(x.W.Wars.Log.Battles);
-        List<PendingBattleView> pending = WarThreats.Battles(x.W, x.A);
-        Assert.Single(pending);
-        PhasedBattleRow row = x.W.Wars.Ext.Attack.Battles[0];
-        int round = row.Dice.Round;
-        Assert.False(pending[0].Played);
-
-        int id = pending[0].Id;
-        List<CardView> hand = WarThreats.Hand(x.W, TestPaths.Balance, id, x.A);
-        Assert.InRange(hand.Count, 1, Atk.HandSize);
-        Assert.All(hand, c => Assert.InRange(c.Value, 0, 100));
-        Assert.NotNull(new BattleCardCommand(x.A, id, round + 1, hand[0].Id).Validate(x.W, TestPaths.Balance));
-        Assert.NotNull(new BattleCardCommand(x.B, id + 1, round, hand[0].Id).Validate(x.W, TestPaths.Balance));
-        if (round == 0)
+        if (step >= 0)
         {
-            Assert.NotNull(new BattleCardCommand(x.A, id, 0, "retreat").Validate(x.W, TestPaths.Balance));
+            new SetBattleStepCommand(x.A, step).Apply(x.W, TestPaths.Balance);
         }
 
-        // The card rolls its round at once (19 §5.7): the commander answers, the dice are in the record.
-        var play = new BattleCardCommand(x.A, id, round, hand[0].Id);
-        Assert.Null(play.Validate(x.W, TestPaths.Balance));
-        play.Apply(x.W, TestPaths.Balance);
-        bool aAttacks = pending[0].Attacker;
-        PhasedBattleRow after = x.W.Wars.Ext.Attack.Battles[0];
-        Assert.Equal(hand[0].Index, after.Card(aAttacks, Math.Min(2, round)));
-        Assert.True(after.Card(!aAttacks, Math.Min(2, round)) >= 0);
-        Assert.True(after.Dice.Decided || after.Dice.Round == round + 1);
-        DiceRecord live = Assert.IsType<DiceRecord>(x.W.Wars.Log.LiveDice(id));
-        Assert.Single(live.Rounds);
-        Assert.NotNull(play.Validate(x.W, TestPaths.Balance));
+        ArmyId mine = x.Army(x.A, x.A2, men, 0, x.A);
 
-        for (int d = 0; d < 30 && x.W.Wars.Ext.Attack.Battles.Count > 0; d++)
+        // The armies of the test world are made by hand: their men are laid onto unit cards as the daily tick would do.
+        ArmyUnits.Reconcile(x.W, R, mine);
+        foreach (ArmyId id in x.W.Armies)
         {
+            ArmyUnits.Reconcile(x.W, R, id);
+        }
+
+        var deaths = new List<CharacterId>();
+        Logic(x).FightRaid(x.W, 0, x.A2, deaths);
+        PendingBattleView pend = Assert.Single(WarThreats.Battles(x.W, x.A));
+        return (x, pend.Id, deaths);
+    }
+
+    private static PhasedBattleRow Row(WarWorld x) => x.W.Wars.Ext.Attack.Battles[0];
+
+    private static void RunOut(WarWorld x, List<CharacterId> deaths, Action<PhasedBattleRow>? eachDay = null)
+    {
+        for (int d = 0; d < 40 && x.W.Wars.Ext.Attack.Battles.Count > 0; d++)
+        {
+            eachDay?.Invoke(Row(x));
             x.W.Date = x.W.Date.AddDays(1);
             Logic(x).PhasedDaily(x.W, deaths);
         }
 
         Assert.Empty(x.W.Wars.Ext.Attack.Battles);
+    }
+
+    [Fact]
+    public void TableBattle_AwaitsTheLine_ThenPlaysEachRoundOnItsDay_NeverIsInstant()
+    {
+        (WarWorld x, int id, List<CharacterId> deaths) = TableBattle();
+        Assert.Equal(1, Count(x, WarEventKind.BattleStarted));
+        Assert.Empty(x.W.Wars.Log.Battles);
+        PhasedBattleRow row = Row(x);
+        LineRules line = R.Line!;
+        Assert.Equal(line.StartStep, row.Step);
+        Assert.True(row.AwaitsDeploy);
+        Assert.Equal(0, row.Line.Round);
+
+        // 22 §11.2: no Наказ before the line; a foreign battle, a foreign author.
+        Assert.Equal("the battle awaits the line", new BattleOrderCommand(x.A, id, 0, "none").Validate(x.W, TestPaths.Balance));
+        Assert.Equal("no such battle", new BattleDeployCommand(x.A, id + 1).Validate(x.W, TestPaths.Balance));
+        Assert.NotNull(new BattleDeployCommand(x.Knight, id).Validate(x.W, TestPaths.Balance)); // not a ruler, not in the battle
+
+        var deploy = new BattleDeployCommand(x.A, id);
+        Assert.Null(deploy.Validate(x.W, TestPaths.Balance));
+        deploy.Apply(x.W, TestPaths.Balance);
+        row = Row(x);
+        Assert.False(row.AwaitsDeploy);
+        Assert.Equal("the battle does not await the line", deploy.Validate(x.W, TestPaths.Balance));
+
+        // The cards of the armies know their places while the battle goes on (22 §11.1).
+        int placed = 0;
+        foreach (ArmyUnitRow u in x.W.Wars.Units)
+        {
+            placed += u.Col != ArmyUnitRow.NoPlace ? 1 : 0;
+        }
+
+        Assert.True(placed > 0, "no card of an army learnt its column");
+
+        // A Наказ waits for the day of its round: nothing is rolled by the command.
+        Assert.Equal("not the current round", new BattleOrderCommand(x.A, id, 1, "none").Validate(x.W, TestPaths.Balance));
+        Assert.Equal("retreat only from «Сеча»", new BattleOrderCommand(x.A, id, 0, "retreat").Validate(x.W, TestPaths.Balance));
+        var order = new BattleOrderCommand(x.A, id, 0, "none");
+        Assert.Null(order.Validate(x.W, TestPaths.Balance));
+        order.Apply(x.W, TestPaths.Balance);
+        Assert.True(Row(x).Given);
+        Assert.Empty(x.W.Wars.Log.LiveLine(id)!.Rounds);
+        Assert.Equal(0, Row(x).Line.Round);
+
+        var roundDays = new List<int>();
+        int seen = 0;
+        RunOut(x, deaths, r =>
+        {
+            LineBattleRecord live = x.W.Wars.Log.LiveLine(id)!;
+            if (live.Rounds.Count > seen)
+            {
+                seen = live.Rounds.Count;
+                roundDays.Add(x.W.Date.Days);
+            }
+
+            Assert.True(x.W.Date < r.PhaseEnds || r.Line.Decided, "a round whose day has come was not played");
+        });
+
         Assert.Empty(x.W.Wars.Ext.Attack.BattleArmies);
         BattleReport rep = Assert.Single(x.W.Wars.Log.Battles);
-        Assert.NotNull(rep.Dice);
-        Assert.Equal(0, rep.Dice!.ReportIndex);
-        Assert.True(rep.Dice.Rounds.Count >= 1);
-        Assert.Null(x.W.Wars.Log.LiveDice(id));
+        Assert.NotNull(rep.Line);
+        Assert.Equal(0, rep.Line!.ReportIndex);
+        Assert.InRange(rep.Line.Rounds.Count, 1, LineRules.RoundCount);
+        Assert.Null(x.W.Wars.Log.LiveLine(id));
         Assert.Equal(1, Count(x, WarEventKind.DiceCards));
-        Assert.Equal(rep.Dice.Rounds.Count, Count(x, WarEventKind.DiceRound));
+        Assert.Equal(rep.Line.Rounds.Count, Count(x, WarEventKind.DiceRound));
+        Assert.True(x.W.Date.Days - row.Started.Days >= 2, "the battle of the table ended in a day");
 
-        // «Никогда» (command 62, or the old 41 on): the next battle is fought at once on the same rules.
+        // Outside a battle no card keeps a place.
+        Assert.All(x.W.Wars.Units, u => Assert.True(u.Col == ArmyUnitRow.NoPlace && u.EnteredRound == ArmyUnitRow.NoPlace));
+
+        // «Никогда» (command 62, or the old 41 on): the next battle is fought at once by the same code.
         (WarWorld y, _) = RaidAtA2();
         y.W.Characters.Get(y.A).Flags |= CharacterFlags.Player;
         y.W.Characters.Get(y.B).Flags &= ~CharacterFlags.Player;
@@ -346,8 +351,268 @@ public class AttackTests
         Logic(y).FightRaid(y.W, 0, y.A2, deaths);
         Assert.Empty(y.W.Wars.Ext.Attack.Battles);
         BattleReport instant = Assert.Single(y.W.Wars.Log.Battles);
-        Assert.NotNull(instant.Dice);
-        Assert.True(instant.Dice!.Rounds.Count >= 1);
+        Assert.NotNull(instant.Line);
+        Assert.True(instant.Line!.Rounds.Count >= 1);
+    }
+
+    // An army held by a battle of the table stands «Idle» for all its days. «Подмога» used to be folded into its main army
+    // in the middle of such a battle: the side left the field and the battle was gone without an outcome (22 §4.13).
+    [Fact]
+    public void Relief_HeldByATableBattle_IsNotFoldedIntoItsMainArmy()
+    {
+        (WarWorld x, int id, List<CharacterId> deaths) = TableBattle();
+        AttackState s = x.W.Wars.Ext.Attack;
+        ArmyId held = ArmyId.None;
+        foreach (BattleArmyRow r in s.BattleArmies)
+        {
+            held = x.W.Armies.Get(r.Army).Owner == x.A ? r.Army : held;
+        }
+
+        // «Подмога» in the battle, its main army beside it.
+        ArmyId other = x.Army(x.A, x.A2, 500, 0, x.A);
+        ArmyUnits.Reconcile(x.W, R, other);
+        ref ArmyRow a = ref x.W.Armies.Get(held);
+        a.Flags |= ArmyFlags.Relief;
+        ArmyAi.Order(ref a, ArmyOrder.Follow, CountyId.None, other);
+        WarSystem.Musters(x.W, R);
+        Assert.True(x.W.Armies.Contains(held), "the army of the battle was folded into another");
+        Assert.Equal(id, s.BattleOf(held));
+
+        // The main army in the battle, «Подмога» come to it.
+        a = ref x.W.Armies.Get(held);
+        a.Flags &= ~ArmyFlags.Relief;
+        ArmyAi.Order(ref a, ArmyOrder.None, CountyId.None, ArmyId.None);
+        ref ArmyRow o = ref x.W.Armies.Get(other);
+        o.Flags |= ArmyFlags.Relief;
+        ArmyAi.Order(ref o, ArmyOrder.Follow, CountyId.None, held);
+        int men = x.W.Armies.Get(held).Men;
+        WarSystem.Musters(x.W, R);
+        Assert.True(x.W.Armies.Contains(other), "men were added to an army in the middle of its battle");
+        Assert.Equal(men, x.W.Armies.Get(held).Men);
+
+        // The battle is played to its end and leaves its report; then the two join.
+        RunOut(x, deaths);
+        Assert.Single(x.W.Wars.Log.Battles);
+        Assert.Equal(0, Count(x, WarEventKind.BattleOff));
+        if (x.W.Armies.Contains(held) && x.W.Armies.Contains(other) && x.W.Armies.Get(held).State == ArmyState.Idle)
+        {
+            WarSystem.Musters(x.W, R);
+            Assert.False(x.W.Armies.Contains(other));
+        }
+    }
+
+    // A side that leaves the field of a battle on the table (peace, its army gone) ends it with nothing decided: the same
+    // day, with a line in the log, the armies free — never in silence.
+    [Fact]
+    public void TableBattle_WhoseSideIsGone_BreaksUpAtOnce_AndTheLogSaysSo()
+    {
+        (WarWorld x, int id, List<CharacterId> deaths) = TableBattle();
+        AttackState s = x.W.Wars.Ext.Attack;
+        ArmyId mine = ArmyId.None;
+        foreach (BattleArmyRow r in s.BattleArmies)
+        {
+            if (x.W.Armies.Get(r.Army).Owner == x.A)
+            {
+                mine = r.Army;
+            }
+            else
+            {
+                ref ArmyRow foe = ref x.W.Armies.Get(r.Army);
+                foe.LevyMen = 0;
+                for (int t = 0; t < UnitClass.Count - 1; t++)
+                {
+                    foe.SetRegimentMen((RegimentKind)t, 0);
+                }
+
+                foe.RecountMen();
+            }
+        }
+
+        Assert.True(x.W.Armies.Get(mine).BusyUntil > x.W.Date);
+        x.W.Date = x.W.Date.AddDays(1);
+        Assert.True(x.W.Date < Row(x).PhaseEnds, "the day of Сшибка has come: the test proves nothing");
+        Logic(x).PhasedDaily(x.W, deaths);
+        Assert.Empty(s.Battles);
+        Assert.Empty(s.BattleArmies);
+        Assert.Empty(x.W.Wars.Log.Battles);
+        Assert.Null(x.W.Wars.Log.LiveLine(id));
+        WarEvent off = default;
+        foreach (WarEvent e in x.W.Wars.Log.Events)
+        {
+            off = e.Kind == WarEventKind.BattleOff ? e : off;
+        }
+
+        Assert.Equal(WarEventKind.BattleOff, off.Kind);
+        Assert.Equal(id, off.Value.FloorToInt());
+        Assert.Equal(x.A2, off.County);
+        Assert.True(x.W.Armies.Get(mine).BusyUntil <= x.W.Date, "the army is still held by a battle that is gone");
+        Assert.All(x.W.Wars.Units, u => Assert.True(u.Col == ArmyUnitRow.NoPlace));
+    }
+
+    // 22 §5.3, §17 «Manual_EqualsAuto»: the battle played by the moves of the commander — his line taken by hand, his advice
+    // given as the Наказ of every round — is the battle of one touch, and the battle nobody touched at all: one hash.
+    [Theory]
+    [InlineData(1200, 400)]
+    [InlineData(1500, 1400)]
+    [InlineData(700, 900)]
+    public void Manual_EqualsAuto(int men, int raidMen)
+    {
+        (WarWorld manual, int id, List<CharacterId> d1) = TableBattle(men, raidMen);
+        (WarWorld touch, int id2, List<CharacterId> d2) = TableBattle(men, raidMen);
+        (WarWorld idle, _, List<CharacterId> d3) = TableBattle(men, raidMen);
+        Assert.Equal(id, id2);
+        Assert.Equal(manual.W.ComputeHash(), idle.W.ComputeHash());
+
+        // By hand: the line of the commander card by card, then his advice as the order of each round.
+        LineState byCommander = Logic(manual).CommanderLine(manual.W, id)!;
+        int me = WarExt.BattleSideOf(manual.W, id, manual.A) == WarSide.Attacker ? LineState.Attacker : LineState.Defender;
+        var cols = new List<IReadOnlyList<int>>();
+        var reserve = new List<int>();
+        for (int c = 0; c < byCommander.Columns; c++)
+        {
+            cols.Add(new List<int>());
+        }
+
+        LineCard[] cards = byCommander.Sides[me].Cards;
+        bool realCards = true;
+        for (int i = 0; i < cards.Length; i++)
+        {
+            realCards &= cards[i].Id > 0;
+            if (byCommander.Col[me][i] == LineState.ReserveCol)
+            {
+                reserve.Add(cards[i].Id);
+            }
+            else
+            {
+                ((List<int>)cols[byCommander.Col[me][i]]).Add(cards[i].Id);
+            }
+        }
+
+        Command deploy = realCards ? new BattleDeployCommand(manual.A, id, cols, reserve) : new BattleDeployCommand(manual.A, id);
+        Assert.Null(deploy.Validate(manual.W, TestPaths.Balance));
+        Command.Decode(Stamp(deploy)).Apply(manual.W, TestPaths.Balance);
+        new BattleDeployCommand(touch.A, id).Apply(touch.W, TestPaths.Balance);
+        Assert.Equal(touch.W.ComputeHash(), manual.W.ComputeHash());
+
+        int given = 0;
+        RunOut(manual, d1, r =>
+        {
+            LineOrder? advice = Logic(manual).Advice(manual.W, id);
+            if (advice is not { } o || r.Given)
+            {
+                return;
+            }
+
+            LineRules line = R.Line!;
+            string kind = o.Kind switch
+            {
+                LineOrderKind.Press => "press",
+                LineOrderKind.Brace => "brace",
+                LineOrderKind.Unit => "unit",
+                LineOrderKind.Card => "card",
+                LineOrderKind.Retreat => "retreat",
+                _ => "none",
+            };
+            var cmd = new BattleOrderCommand(manual.A, id, r.Line.Round, kind, o.Col, o.Kind == LineOrderKind.Unit ? r.Line.Sides[me].Cards[o.Unit].Id : 0, o.Kind == LineOrderKind.Card ? line.Cards[o.Card].Id : null);
+            if (o.Kind == LineOrderKind.Retreat || (o.Kind == LineOrderKind.Unit && r.Line.Sides[me].Cards[o.Unit].Id <= 0))
+            {
+                return; // «Отступить» ends the battle on the day of the command; a class card has no id to name
+            }
+
+            Assert.Null(cmd.Validate(manual.W, TestPaths.Balance));
+            Command.Decode(Stamp(cmd)).Apply(manual.W, TestPaths.Balance);
+            given++;
+        });
+        RunOut(touch, d2);
+        RunOut(idle, d3);
+        Assert.True(given >= 1, "no order was given by hand");
+        Assert.Equal(touch.W.ComputeHash(), manual.W.ComputeHash());
+        Assert.Equal(idle.W.ComputeHash(), manual.W.ComputeHash());
+        Assert.Equal(d2, d1);
+
+        // And the code is one (22 §5.3): the same battle played out at once on the same key ends the same way.
+        BattleReport rep = Assert.Single(touch.W.Wars.Log.Battles);
+        (WarWorld again, _, _) = TableBattle(men, raidMen);
+        PhasedBattleRow row = Row(again);
+        var rounds = new List<LineRoundRecord>();
+        LineState end = LineBattle.PlayOut(R.Line!, LineBattle.DealAt(R.Line!, row.Line.Clone(), DiceKey.Phased(again.W.Seed, row.Id), row.Step), DiceKey.Phased(again.W.Seed, row.Id), row.Master, row.Step, rounds);
+        Assert.Equal(rep.AttackerWon, end.Winner == LineState.Attacker);
+        Assert.Equal(rep.Line!.Rounds.Count, rounds.Count);
+        Assert.Equal(rep.Line.MoraleEnd[0], end.Morale[0]);
+        Assert.Equal(rep.Line.MoraleEnd[1], end.Morale[1]);
+    }
+
+    private static string Stamp(Command c)
+    {
+        c.ExecuteOn = GameDate.FromYmd(867, 3, 1);
+        c.Seq = 1;
+        return c.Encode();
+    }
+
+    // 22 §11.2, §17 «BattleCard_OldJournal_Replays»: a line of an old journal with the card of the old battle is read and
+    // equals battle_order {order: auto}; «retreat» is «Отступить».
+    [Fact]
+    public void BattleCard_OldJournal_Replays()
+    {
+        (WarWorld old, int id, List<CharacterId> d1) = TableBattle();
+        (WarWorld now, _, List<CharacterId> d2) = TableBattle();
+        Command card = Command.Decode("867-03-01 1 " + old.A.Packed.ToString(System.Globalization.CultureInfo.InvariantCulture) + " BattleCard battle=" + id + " phase=0 card=shield_wall");
+        Assert.IsType<BattleCardCommand>(card);
+        Assert.Null(card.Validate(old.W, TestPaths.Balance));
+        card.Apply(old.W, TestPaths.Balance);
+        Assert.Equal(now.W.ComputeHash(), old.W.ComputeHash());
+
+        new BattleDeployCommand(old.A, id).Apply(old.W, TestPaths.Balance);
+        new BattleDeployCommand(now.A, id).Apply(now.W, TestPaths.Balance);
+        new BattleOrderCommand(old.A, id, 0, "none").Apply(old.W, TestPaths.Balance);
+        Assert.True(Row(old).Given);
+        card.Apply(old.W, TestPaths.Balance); // the card takes the order back: the commander decides
+        Assert.False(Row(old).Given);
+        new BattleOrderCommand(now.A, id, 0, "auto").Apply(now.W, TestPaths.Balance);
+        Assert.Equal(now.W.ComputeHash(), old.W.ComputeHash());
+
+        // «retreat»: refused in «Сшибка», ends the battle from «Сеча».
+        Command retreat = new BattleCardCommand(old.A, id, 0, "retreat");
+        Assert.NotNull(retreat.Validate(old.W, TestPaths.Balance));
+        for (int d = 0; d < 20 && old.W.Wars.Ext.Attack.Battles.Count > 0 && Row(old).Line.Round == 0; d++)
+        {
+            old.W.Date = old.W.Date.AddDays(1);
+            Logic(old).PhasedDaily(old.W, d1);
+        }
+
+        if (old.W.Wars.Ext.Attack.Battles.Count > 0)
+        {
+            Assert.Null(retreat.Validate(old.W, TestPaths.Balance));
+            retreat.Apply(old.W, TestPaths.Balance);
+            Assert.True(Row(old).Line.Decided);
+            Logic(old).PhasedDaily(old.W, d1);
+            Assert.Empty(old.W.Wars.Ext.Attack.Battles);
+            BattleReport rep = Assert.Single(old.W.Wars.Log.Battles);
+            Assert.True(rep.Line!.Retreat);
+        }
+    }
+
+    // 22 §8.2: below the step of the line the commander sets it and the battle does not wait; an order the step has not
+    // opened is refused.
+    [Fact]
+    public void BattleStep_ClosesTheLineAndTheOrders()
+    {
+        LineRules line = R.Line!;
+        Assert.Equal("unknown battle step", new SetBattleStepCommand(WarWorld.Build().A, line.FullStep + 1).Validate(WarWorld.Build().W, TestPaths.Balance));
+        (WarWorld x, int id, _) = TableBattle(step: 0);
+        PhasedBattleRow row = Row(x);
+        Assert.Equal(0, row.Step);
+        Assert.False(row.AwaitsDeploy);
+        Assert.Equal("the battle does not await the line", new BattleDeployCommand(x.A, id).Validate(x.W, TestPaths.Balance));
+        Assert.Null(new BattleOrderCommand(x.A, id, 0, "none").Validate(x.W, TestPaths.Balance));
+        Assert.Null(new BattleOrderCommand(x.A, id, 0, "auto").Validate(x.W, TestPaths.Balance));
+        Assert.Equal("the battle step does not open this order", new BattleOrderCommand(x.A, id, 0, "brace", 0).Validate(x.W, TestPaths.Balance));
+
+        // The step of the game is hashed and frozen in the battle that began.
+        ulong before = x.W.ComputeHash();
+        new SetBattleStepCommand(x.A, line.FullStep).Apply(x.W, TestPaths.Balance);
+        Assert.NotEqual(before, x.W.ComputeHash());
+        Assert.Equal(0, Row(x).Step);
     }
 
     [Fact]
@@ -523,6 +788,16 @@ public class AttackTests
             new RespondPeaceCommand(x.A, x.B, WarId.None, true),
             new BlockRiverCommand(x.A, ArmyId.None, false),
             new BattleCardCommand(x.A, 7, 1, "shield_wall"),
+            new BattleDeployCommand(x.A, 412),
+            new BattleDeployCommand(x.A, 412, new IReadOnlyList<int>[] { new[] { 7003, 7004 }, new[] { 7001 }, new[] { 7000 } }, new[] { 7005 }),
+            new BattleDeployCommand(x.A, 412, new IReadOnlyList<int>[] { new[] { 7003 }, Array.Empty<int>(), new[] { 7000 } }, Array.Empty<int>()),
+            new BattleOrderCommand(x.A, 412, 0, "none"),
+            new BattleOrderCommand(x.A, 412, 1, "press", 2),
+            new BattleOrderCommand(x.A, 412, 2, "unit", 1, 7005),
+            new BattleOrderCommand(x.A, 412, 1, "card", 0, 0, "shield_wall"),
+            new BattleOrderCommand(x.A, 412, 1, "auto"),
+            new BattleOrderCommand(x.A, 412, 1, "retreat"),
+            new SetBattleStepCommand(x.A, 3),
             new SetAutoBattleCommand(x.A, true),
             new PrisonerDecisionCommand(x.A, x.Knight, PrisonerAction.Exchange),
             new SetRaidIntentCommand(x.B, ArmyId.None, RaidIntent.SeekLand),

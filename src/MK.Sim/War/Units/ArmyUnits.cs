@@ -178,6 +178,8 @@ namespace MK.Sim.War
                 ServeUntil = def.ServeDays > 0 ? readyOn.AddDays(def.ServeDays) : Forever,
                 Flags = flags | (arrived ? UnitFlags.Arrived : UnitFlags.None),
                 Pool = (byte)pool,
+                Col = ArmyUnitRow.NoPlace,
+                EnteredRound = ArmyUnitRow.NoPlace,
             };
             world.Wars.Units.Add(row);
             if (arrived)
@@ -333,6 +335,49 @@ namespace MK.Sim.War
             return r.Men * m;
         }
 
+        /// <summary>
+        /// A card loses <paramref name="men"/> in a battle (22 §4.10 п. 4: the losses go by card). Only the card changes: the
+        /// caller takes the same men from the counter of <paramref name="pool"/> of the army and records them. Returns the
+        /// men taken (0 when the card is gone, has left the army or has not come).
+        /// </summary>
+        public static int Lose(World world, ArmyId army, int unitId, int men, out int pool)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            pool = 0;
+            int k = unitId > 0 ? IndexOfId(world, unitId) : -1;
+            if (k < 0 || men <= 0)
+            {
+                return 0;
+            }
+
+            ArmyUnitRow r = world.Wars.Units[k];
+            if (r.Army != army || !r.Arrived)
+            {
+                return 0;
+            }
+
+            int lost = Math.Min(r.Men, men);
+            r.Men -= lost;
+            world.Wars.Units[k] = r;
+            pool = r.Pool;
+            return lost;
+        }
+
+        /// <summary>Removes the cards of <paramref name="army"/> that have no men left.</summary>
+        public static void DropEmpty(World world, ArmyId army)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            RemoveEmpty(world, army);
+        }
+
         private static void RemoveEmpty(World world, ArmyId army)
         {
             List<ArmyUnitRow> u = world.Wars.Units;
@@ -417,6 +462,8 @@ namespace MK.Sim.War
                                 ServeUntil = def.ServeDays > 0 ? world.Date.AddDays(def.ServeDays) : Forever,
                                 Flags = UnitFlags.Arrived,
                                 Pool = (byte)p,
+                                Col = ArmyUnitRow.NoPlace,
+                                EnteredRound = ArmyUnitRow.NoPlace,
                             });
                         }
                     }

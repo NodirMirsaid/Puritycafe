@@ -577,7 +577,8 @@ async function activeMain() {
   const startDate = await ev(() => MK.st.date);
   // Автоигра: окна решает app.js (autoResolve — первый разумный вариант), часы после окна идут дальше (настройка по умолчанию).
   // Ход по два дня — чтобы совет и тосты перечитывались так же часто, как на скорости 3 (≈ 2,5 дня на 1,5 с).
-  await ev(() => { window.__mkAutoConfirm = true; MK.autoplay = true; MK.shotHold = false; MK.turbo = true; MK.turboBatch = 2; MK.setSpeed(5); MK.setRunning(true); });
+  // Вступление встаёт чуть позже пролога и может открыться раньше автоигры — тогда его решаем здесь, иначе прогон стоит на 1 января
+  await ev(() => { window.__mkAutoConfirm = true; MK.autoplay = true; MK.shotHold = false; MK.turbo = true; MK.turboBatch = 2; MK.setSpeed(5); MK.setRunning(true); if (MK.winOpen) MK.resolveNow(); });
   const endDay = startDay + Math.round(YEARS * 365.25);
   const t0 = Date.now();
   let shotN = 0;

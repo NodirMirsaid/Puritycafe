@@ -403,7 +403,7 @@ public class ChaptersTests
         string v4 = Regex.Replace(s.Save().Replace("\"version\":" + Session.SaveVersion, "\"version\":4"), "\"hashLayout\":\\d+", "\"hashLayout\":13");
         Session loaded = Session.Load(Path.Combine(SessionTests.RepoRoot, "content"), Path.Combine(SessionTests.RepoRoot, "balance"), v4, out _);
         Assert.True(loaded.LoadedOldRules);
-        Assert.Equal(Session.OldDeedsWarning, loaded.LoadedOldRulesWarning);
+        Assert.Equal(Session.OldBattleWarning, loaded.LoadedOldRulesWarning);
 
         // the journal of the old save is replayed with the deeds on: what was done then is done now and waits to be claimed
         JsonElement deed = Deed(Ask(loaded, "chapters"), "deed.council_at_work");

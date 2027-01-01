@@ -366,7 +366,7 @@ namespace MK.Play
                         if (r.Phase == RaidPhase.Out && MyCounty(r.Target))
                         {
                             int eta = EtaDays(id);
-                            list.Add(new Alert(0, "raid", "red", "Набег", "Ватага " + Ru.Men(a.Men) + " → " + CountyName(r.Target) + (eta >= 0 ? ", ≈ " + Ru.Days(eta) : string.Empty), "raid", H(id.Packed), eta >= 0 ? eta : 0));
+                            list.Add(new Alert(0, "raid", "red", "Набег", "Ватага " + Ru.Men(SeenMen(id, a)) + " → " + CountyName(r.Target) + (eta >= 0 ? ", ≈ " + Ru.Days(eta) : string.Empty), "raid", H(id.Packed), eta >= 0 ? eta : 0));
                         }
 
                         continue;
@@ -374,7 +374,7 @@ namespace MK.Play
 
                     if (a.Owner != Player && Relation(a.Owner) == "enemy" && MyCounty(a.Location))
                     {
-                        list.Add(new Alert(1, "enemy", "red", "Враг на нашей земле", Name(a.Owner) + ": " + Ru.Men(a.Men) + " в " + CountyName(a.Location), "army", H(id.Packed), a.Men));
+                        list.Add(new Alert(1, "enemy", "red", "Враг на нашей земле", Name(a.Owner) + ": " + Ru.Men(SeenMen(id, a)) + " в " + CountyName(a.Location), "army", H(id.Packed), a.Men));
                     }
                 }
 

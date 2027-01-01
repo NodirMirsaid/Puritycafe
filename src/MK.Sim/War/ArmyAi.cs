@@ -184,7 +184,7 @@ namespace MK.Sim.War
 
         /// <summary>
         /// Forecast for the side's armies at <paramref name="from"/> attacking the enemy armies at <paramref name="at"/>
-        /// (the enemy defends with the terrain and walls of its county): the exact odds of «Ратный стол» (19 §5.10).
+        /// (the enemy defends with the terrain and walls of its county): the one forecast of the line (22 §16 п. 3).
         /// </summary>
         public Fx Forecast(World world, WarId war, WarSide side, CountyId from, CountyId at)
         {
@@ -205,8 +205,8 @@ namespace MK.Sim.War
                 return Fx.Zero;
             }
 
-            // 19 §5.10, §6: the same dice forecast as the army sheet and the table.
-            return MK.Sim.Views.WarViews.WarForecasts.Dice(world, _rules, war, at, _mine, _theirs, WarQueries.Opposite(side)).Chance;
+            // 22 §16 п. 3: the same forecast as the march button and the head of the table.
+            return MK.Sim.Views.WarViews.WarForecasts.Line(world, _rules, war, at, _mine, _theirs, WarQueries.Opposite(side)).Chance;
         }
 
         // Nearest county (travel days, ties by slot) controlled by the enemy of the war (goal counties only when goalOnly)

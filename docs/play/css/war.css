@@ -403,3 +403,5 @@ body.has-overlay.is-strip #toasts { top: auto; bottom: calc(88px + env(safe-area
 .fitbtn--legend { bottom: calc(196px + 52px + env(safe-area-inset-bottom)); }
 .fitbtn--save { bottom: calc(196px + 104px + env(safe-area-inset-bottom)); }
 .fitbtn .mban { width: 24px; height: 24px; }
+/* лист «Войско»: какие бои игрок ведёт сам */
+.chips--fight { align-items: center; } .chips--fight .note { flex: 1 0 100%; } .chips--fight .chip { min-width: 44px; min-height: 44px; padding: 6px 12px; }

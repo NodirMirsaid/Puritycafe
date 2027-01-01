@@ -392,15 +392,15 @@ public class PowerMenusM2HostTests
     }
 
     [Fact]
-    public void V3Save_LoadsWithTheNoticeOfTheRealmRules()
+    public void V3Save_LoadsWithTheNotice()
     {
         Session s = SessionTests.NewGame();
         SessionTests.AdvanceThrough(s, 3);
         string v3 = s.Save().Replace("\"version\":" + Session.SaveVersion, "\"version\":3").Replace("\"hashLayout\":" + MK.Sim.World.HashLayoutVersion, "\"hashLayout\":12");
         Session loaded = Session.Load(Path.Combine(SessionTests.RepoRoot, "content"), Path.Combine(SessionTests.RepoRoot, "balance"), v3, out _);
         Assert.True(loaded.LoadedOldRules);
-        Assert.Equal(Session.OldRealmWarning, loaded.LoadedOldRulesWarning);
-        Assert.Contains("летопись пересчитана", Session.OldRealmWarning);
+        Assert.Equal(Session.OldBattleWarning, loaded.LoadedOldRulesWarning);
+        Assert.Contains("летопись пересчитана", Session.OldBattleWarning);
         Assert.Equal(J(s.State()).GetProperty("date").GetString(), J(loaded.State()).GetProperty("date").GetString());
     }
 }

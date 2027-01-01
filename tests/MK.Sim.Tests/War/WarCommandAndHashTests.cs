@@ -180,8 +180,6 @@ public class WarCommandAndHashTests
         Assert.Equal(Fx.FromRatio(40, 100), R.VassalLevyShare[(int)VassalContract.Banners]);
         Assert.Equal(6, R.KnightSlots[(int)TitleTier.County]);
         Assert.Equal(10, R.KnightSlots[(int)TitleTier.Empire]);
-        Assert.Equal(Fx.Half, R.Counters[UnitClass.Of(RegimentKind.HeavyCavalry), UnitClass.Of(RegimentKind.Spearmen)]);
-        Assert.Equal(Fx.One, R.Counters[UnitClass.Levy, UnitClass.Levy]);
         Assert.True(R.IsWinterMonth(12) && R.IsWinterMonth(1) && R.IsWinterMonth(2) && !R.IsWinterMonth(3));
         Assert.Equal(5, R.TruceYears);
         Assert.Equal(10, R.AiReplanDays);
@@ -190,7 +188,9 @@ public class WarCommandAndHashTests
         var tables = MK.Sim.Balance.BalanceLoader.LoadDirectory(TestPaths.BalanceDir);
         Assert.ThrowsAny<Exception>(() => MK.Sim.Balance.BalanceLoader.ParseWar(yaml.Replace("  muster_points: 3", "  muster_points: 3\n  muster_pointz: 4", StringComparison.Ordinal), "war.yaml", tables));
         Assert.ThrowsAny<Exception>(() => MK.Sim.Balance.BalanceLoader.ParseWar(yaml.Replace("loser_losses_min: 0.25", "loser_losses_min: 1.25", StringComparison.Ordinal), "war.yaml", tables));
-        Assert.ThrowsAny<Exception>(() => MK.Sim.Balance.BalanceLoader.ParseWar(yaml.Replace("    - {unit: heavy_cavalry, versus: spearmen, factor: 0.5}", "    - {unit: knights, versus: spearmen, factor: 0.5}", StringComparison.Ordinal), "war.yaml", tables));
+
+        // 22 §16: the counter factors and the defence of the terrain left with the old battle — the file no longer takes them.
+        Assert.ThrowsAny<Exception>(() => MK.Sim.Balance.BalanceLoader.ParseWar(yaml.Replace("  river_crossing_penalty:", "  terrain_defense: {hills: 4}\n  river_crossing_penalty:", StringComparison.Ordinal), "war.yaml", tables));
     }
 
     [Fact]

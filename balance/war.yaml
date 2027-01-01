@@ -33,20 +33,6 @@ men_at_arms:                             # 05 §14.2; полк = 100 челов�
     light_cavalry: {attack: 20, defense: 14, pursuit: 25, screen: 25}
     heavy_cavalry: {attack: 45, defense: 25, pursuit: 10, screen: 10}
     siege_engines: {attack: 0, defense: 5, pursuit: 0, screen: 0}
-  counters:                              # K_контр (05 §14.2, §14.6): 1,5 — выгодно, 0,75 — невыгодно; ×0,5 тяжёлой конницы против копий — из таблицы §14.2
-    - {unit: spearmen, versus: light_cavalry, factor: 1.5}
-    - {unit: spearmen, versus: heavy_cavalry, factor: 1.5}
-    - {unit: spearmen, versus: archers, factor: 0.75}
-    - {unit: heavy_infantry, versus: spearmen, factor: 1.5}
-    - {unit: heavy_infantry, versus: light_cavalry, factor: 0.75}
-    - {unit: heavy_infantry, versus: heavy_cavalry, factor: 0.75}
-    - {unit: archers, versus: heavy_infantry, factor: 1.5}
-    - {unit: archers, versus: light_cavalry, factor: 0.75}
-    - {unit: light_cavalry, versus: archers, factor: 1.5}
-    - {unit: light_cavalry, versus: spearmen, factor: 0.75}
-    - {unit: heavy_cavalry, versus: heavy_infantry, factor: 1.5}
-    - {unit: heavy_cavalry, versus: archers, factor: 1.5}
-    - {unit: heavy_cavalry, versus: spearmen, factor: 0.5}
 
 knights:                                 # Витязи, 05 §14.3
   slots_by_rank:                         # 6 (граф) … 10 (император); промежуточные ранги — [оценка]
@@ -91,11 +77,6 @@ supply:                                  # 11 §2.3 (вместо 05 §14.5 «10
 battle:                                  # 05 §14.6
   advantage_factor: 0.04                 # R = P_ат × (1 + 0,04 × A_ат) / (P_об × (1 + 0,04 × A_об))
   min_factor: 0.2                        # [оценка] нижняя граница (1 + 0,04 × A): защита от деления на 0 при больших штрафах
-  terrain_defense:                       # холмы +4, горы +8, болото +4, лес +3 обороне
-    hills: 4
-    mountains: 8
-    marsh: 4
-    forest: 3
   river_crossing_penalty: 5              # переправа: −5 атакующему
   fort_per_level: 2                      # +2 за уровень стен при бое в графстве обороны
   random_r: 0.10                         # случайность ±10 % к R

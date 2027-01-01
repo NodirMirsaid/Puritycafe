@@ -1,7 +1,8 @@
 // Листы S2–S18 и окна S4/S5/S10–S16 (17 §4). Каждый лист — запрос к хосту (только чтение) и кнопки-приказы.
-import { S, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, mk, portrait, medallion, plateFor, BADGE_ICON, isStalled } from './app.js';
-import { battleWindow, logWindow, reportNode, taleWindow } from './war/table.js';
+import { S, toast, esc, num, dec, signed, countyName, countyKey, submit, closeWindow, mk, portrait, medallion, plateFor, BADGE_ICON, isStalled } from './app.js';
+import { reportNode, taleWindow } from './war/table.js'; // прежний стол: только сказание «Эшдаун» и записи старых боёв без Кругов
 import { lineWindow } from './war/line/table.js';
+import { openLive, openPast } from './war/line/live.js';
 import { rosterBody, raisePreview, musterDaysRu, face as warFace, miniBanner } from './war/army.js';
 import { normArmy } from './war/contract.js';
 import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, kindOnce, incomeRow, incomeWarn, incomeAdvice, REALM_WINDOWS } from './menus/realm.js';
@@ -74,10 +75,13 @@ const opHtml = (x, why = true) => (x && x.op != null
   : '');
 const ageRu = (f) => (f.alive ? yrs(f.age) : f.age > 0 && f.age < 120 ? '† в ' + yrs(f.age) : '†');
 
+/** Прогноз боя словами ведущего: «Возьмём поле в 37 случаях из 100»; биться не с кем — почему. */
+const oddsRu = (f) => (!f || f.error ? '' : f.ok === false ? f.whyNotRu || '' : f.chanceTextRu || '');
+
 export const AUTO_KINDS = [
   ['АП1', 'event', 'Весть ждёт решения', true], ['АП2', 'war_declared', 'Нам объявили войну'],
   ['АП2', 'ally_war', 'На союзника напали'],
-  ['АП4', 'death', 'Смерть в семье и правителя'], ['АП5', 'battle_start', 'Начало битвы: карты'], ['АП6', 'battle', 'Итог битвы'],
+  ['АП4', 'death', 'Смерть в семье и правителя'], ['АП5', 'battle_start', 'Начало битвы: строй и Наказы'], ['АП6', 'battle', 'Итог битвы'],
   ['АП7', 'plot_found', 'Раскрыт замысел против вас'], ['АП7', 'scheme_mid', 'Ваш замысел на полпути'],
   ['АП8', 'offer', 'Свиток: предложение мира'], ['АП8', 'peace', 'Мир заключён'],
   ['АП9', 'siege_fork', 'Развилка осады'], ['АП10', 'built', 'Стройка завершена'], ['АП11', 'birth', 'Рождение'], ['АП12', 'supply_red', 'Голод в войске'],
@@ -212,8 +216,11 @@ export const SHEETS = {
     const wars = S.st.map.wars.filter((w) => w.mine);
     if (wars.length) body += section('Войны', '<ul class="list">' + wars.map((w) => `<li>${link('Война: ' + w.attacker + ' — ' + w.defender, 'war', w.id)} <small>${esc(w.cb)}${w.score != null ? ', перевес ' + signed(w.score) + ' %' : ''}</small></li>`).join('') + '</ul>');
     body += `<button class="lnk" data-act="win-raise">Что придёт по созыву ▸</button> <button class="lnk" data-act="open" data-sheet="war_codex" data-target="">Ратное дело: что было, что предание ▸</button>`;
-    body += section('Битвы', '<div class="chips"><span class="note">Битвы ведёт полководец:</span><button class="chip" data-act="autobattle" data-on="1">да</button><button class="chip" data-act="autobattle" data-on="0">нет — карты мне</button></div>'
-      + '<div class="tale"><b>Сказание: Эшдаун, 871</b><p class="note">Бой из летописи на Ратном столе: к20, Надбавка, Дух. На ваш мир не влияет.</p>' + btn('Сыграть сказание', 'war-tale', {}, 'gilded', 'Этельред и Альфред против Хальфдана и Багсекга') + '</div>'
+    // какие бои игрок ведёт сам — правило партии (команда в журнале), значение отдаёт ведущий
+    const mode = S.st.cardBattles || 'big';
+    const modes = [['big', 'крупные'], ['all', 'все'], ['never', 'никакие']];
+    body += section('Битвы', `<div class="chips chips--fight" role="group" aria-label="Какие бои вести самому"><span class="note">Сам веду бои:</span>${modes.map(([k, ru]) => `<button class="chip${k === mode ? ' is-on' : ''}" data-act="card-battles" data-mode="${k}" aria-pressed="${k === mode}">${ru}</button>`).join('')}</div><p class="note">Остальные ведёт воевода, итог вы увидите.</p>`
+      + '<div class="tale"><b>Сказание: Эшдаун, 871</b><p class="note">Бой из летописи по прежним правилам стола: одна карта на Круг. Бои вашего мира идут иначе — тремя Колоннами. На мир не влияет.</p>' + btn('Сыграть сказание', 'war-tale', {}, 'gilded', 'Этельред и Альфред против Хальфдана и Багсекга') + '</div>'
       // стол «Колонны» (спецификация 22): короткое сказание-обучение и проба боя в три Колонны; на мир не влияют
       + '<div class="tale"><b>Сказание: Винчестер, 860</b><p class="note">Первый урок боя на одной Колонне: «Надо», бросок, Запас. Меньше минуты.</p>' + btn('Сыграть сказание', 'line-tale', {}, 'gilded', 'Осрик и Этельвульф против корабельной рати') + '</div>'
       + '<div class="tale"><b>Проба боя</b><p class="note">Колонны, Круги и общий Дух: расстановка, Запас, Приёмы и Наказы. Две-четыре минуты.</p>' + btn('Начать пробу', 'line-trial', {}, 'gilded', 'Уэссекс держит поле у Винчестера') + '</div>');
@@ -226,7 +233,7 @@ export const SHEETS = {
     const li = (t, r, src) => `<li>${t} <small>${rel(r)} ${esc(src)}</small></li>`;
     let body = '<p class="note">Буквы надёжности: A — летопись или грамота того времени, B — поздний, но надёжный автор или исследование, C — предание, житие, сага.</p>';
     body += section('Кости и стол', '<ul class="list codex">'
-      + li('к20, Надбавка, стойки и Дух — условность Ратного стола, а не обычай IX века.', '[ИГРА]', 'правила стола')
+      + li('к20, «Надо N+», Колонны и Дух — условность Ратного стола, а не обычай IX века.', '[ИГРА]', 'правила стола')
       + li('Игра не утверждает, что даны или англы играли в кости.', '[ИГРА]', 'правила стола')
       + li('В зимнем стане Великого войска в Торксее (872–873) нашли свинцовые фишки игры хнефатафл; игральных костей там нет.', 'B', 'Hadley & Richards 2016')
       + '</ul>');
@@ -256,6 +263,8 @@ export const SHEETS = {
     const wa = S.st.war ? S.st.war.armies.find((a) => a.id === id) : null;
     const qn = normArmy(q, wa, S.st) || {};
     const mine = (qn.rel || q.rel) === 'mine';
+    // прогноз боя — один на всю игру: слова ведущего (battle_odds)
+    if (mine) await Promise.all([...(q.enemies || []).slice(0, 3), ...(qn.enemies || []).slice(0, 3)].map(async (en) => { en.oddsRu = oddsRu(await S.host.forecast('battle_odds', { army: id, target: en.id }).catch(() => null)); }));
     const where = q.locName || countyName(q.loc);
     let info = `<dl class="kv">${q.ownerName ? row('Владелец', link(q.ownerName, 'character', q.owner)) : ''}${where ? row('Где', link(where, 'county', q.loc)) : ''}${row('Состояние', esc(wa && wa.status && wa.status.text ? wa.status.text : q.state || '') + (q.dest && q.dest !== q.loc ? ' → ' + esc(q.destName || q.dest) + (q.eta != null ? ', ≈ ' + q.eta + ' дн.' : '') : ''))}
       ${q.supplyColor ? row('Снабжение', `<span class="dot dot--${esc(q.supplyColor)}"></span>${esc(SUPPLY_RU[q.supplyColor] || q.supplyColor)}${q.supplyLimit != null ? ` <small>(прокорм ${num(q.supplyLimit)})</small>` : ''}`) : ''}
@@ -266,7 +275,7 @@ export const SHEETS = {
       const mustering = (wa || {}).state === 'Mustering' || q.state === 'собирается';
       let o = '<div class="grid2">' + btn('Идти', 'order', { army: id, kind: 'Move' }, 'primary', mustering ? 'выступит, когда подойдёт треть' : 'коснитесь графства на карте') + btn('Осадить', 'order', { army: id, kind: 'Siege' }, '', 'выбрать крепость на карте', mustering) + '</div>';
       if (q.siegeTargets && q.siegeTargets.length) o += '<h4 class="sec__title">Осадить</h4>' + q.siegeTargets.slice(0, 3).map((t) => btn(t.name, 'siege-at', { army: id, county: t.id }, '', `${t.days} дн. пути · укрепления ${t.fort} · гарнизон ${num(t.garrison)}`, mustering)).join('');
-      if (q.enemies && q.enemies.length) o += '<h4 class="sec__title">Атаковать</h4>' + q.enemies.slice(0, 3).map((en) => btn(`${en.owner || en.label}: ${en.men != null ? num(en.men) : ''}${en.locName ? ' в ' + en.locName : ''}`, 'attack', { army: id, target: en.id }, en.chance >= 60 ? 'primary' : '', `шанс ${en.chance} % — ${en.forecast} · ${en.days} дн.`, mustering)).join('');
+      if (q.enemies && q.enemies.length) o += '<h4 class="sec__title">Атаковать</h4>' + q.enemies.slice(0, 3).map((en) => btn(`${en.owner || en.label}: ${en.men != null ? num(en.men) : ''}${en.locName ? ' в ' + en.locName : ''}`, 'attack', { army: id, target: en.id }, en.chance >= 60 ? 'primary' : '', [en.oddsRu, en.days ? en.days + ' дн. пути' : ''].filter(Boolean).join(' · '), mustering)).join('');
       o += '<div class="grid2">' + (q.blocking ? btn('Открыть реку', 'river', { army: id, on: 0 }, '', 'река перекрыта') : btn('Перекрыть реку', 'river', { army: id, on: 1 }, '', mustering || q.order === 'Move' ? 'войско должно стоять у реки' : 'ладьи не пройдут мимо', mustering)) + btn('Распустить', 'disband', { army: id }, 'danger', q.inBattle ? 'идёт битва — нельзя' : 'воины по домам', !!q.inBattle) + '</div>';
       orders = section('Приказы', o);
     } else if (qn.vis !== 'rumor' && (qn.rel || q.rel) !== 'neutral' && (qn.rel || q.rel) !== 'ally' && !((wa && wa.host) && (qn.rel || q.rel) === 'threat')) {
@@ -275,8 +284,8 @@ export const SHEETS = {
       if (myArmies.length) {
         let inner = '';
         for (const m of myArmies.slice(0, 3)) {
-          const f = await S.host.forecast('battle', { army: m.id, target: id });
-          inner += btn(`Наше войско из ${countyName(m.loc)} (${m.menText || num(m.men)})`, 'attack', { army: m.id, target: id }, f && f.chance >= 60 ? 'primary' : '', !f || f.error ? '' : `шанс ${f.chance} % — ${f.forecast}`);
+          const f = await S.host.forecast('battle_odds', { army: m.id, target: id }).catch(() => null);
+          inner += btn(`Наше войско из ${countyName(m.loc)} (${m.menText || num(m.men)})`, 'attack', { army: m.id, target: id }, f && f.chance >= 60 ? 'primary' : '', oddsRu(f));
         }
         orders = section('Атаковать', inner);
       }
@@ -476,15 +485,6 @@ export const WINDOWS = {
     return win(e.date || S.st.dateText, e.title, { plate, text: e.text || ' ', actions }, tone);
   },
 
-  // 19 §11.2: сохранение старых правил войны пересчитано по новым — честное окно вместо красного «хеш не совпал»
-  async old_rules(e) {
-    return win('Старое сохранение · ' + (e.date || S.st.dateText), 'Летопись пересчитана', {
-      plate: { id: 'pl-867-06-scriptorium', alt: 'Гравюра: писец за летописью' },
-      text: (e.text || 'Сохранение сделано до переделки войны.') + '. Можно продолжить эту партию — или начать заново с 867 года.',
-      actions: btn('Продолжить', 'win-close', { auto: 1 }, 'primary') + btn('Начать заново', 'old-rules-new', {}),
-    });
-  },
-
   async intro(e) {
     return win('Начало правления · ' + e.date, 'Уэссекс, 867 год', {
       plate: { id: 'pl-867-01-longships', alt: 'Гравюра: ладьи данов у берега' },
@@ -565,13 +565,15 @@ export const WINDOWS = {
     return el;
   },
 
-  // Э5 Ратный стол (19 §12): три круга, к20 с Надбавкой, Дух, рука из 3 карт и «Держать строй»;
-  // нынешний хост без костей — карты фазы в той же раме
+  // Бой мира — стол «Колонны» (js/war/line/table.js) с водителем live.js; решённый бой — тот же стол на итоге.
+  // Боя уже нет (решился, пока окно ждало очереди) — без пустого окна: печать на карте откроет его запись.
   async battle_start(e) {
-    const node = await battleWindow(e);
-    return node || WINDOWS.generic({ ...e, text: e.text || 'Битва уже решена.' });
+    let drv;
+    try { drv = await openLive(S, e.battle); } catch (err) { drv = Promise.reject(err); }
+    if (!drv) { toast('Битва уже решена: запись — под печатью битвы на карте', 'info', null, { now: true }); return null; }
+    return lineWindow({ ...e, drv });
   },
-  async battle_log(e) { return (await logWindow(e)) || WINDOWS.generic({ ...e, text: 'Запись боя не сохранилась.' }); },
+  battle_log(e) { return lineWindow({ ...e, drv: openPast(S, e.from) }); },
   async battle_tale() { return taleWindow(); },
   line_battle(e) { return lineWindow(e); },
   async raise_preview() {
@@ -617,9 +619,9 @@ export const WINDOWS = {
     });
   },
 
-  // Э6 Свиток итога: исход, дни, «было → стало», судьбы знати с костями, Погоня, перевес
+  // Свиток итога: сказание «Эшдаун» и записи боёв старых сохранений, где Кругов нет
   async battle(e) { return reportNode(e); },
-  async battle_report(e) { return reportNode(e); },
+  async battle_report(e) { return e.rep || e.logFrom == null ? reportNode(e) : lineWindow({ ...e, drv: openPast(S, e.logFrom) }); },
 
   // S16 Смерть и восшествие: продолжаем наследником
   async death(e) {

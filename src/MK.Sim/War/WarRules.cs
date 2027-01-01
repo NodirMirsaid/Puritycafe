@@ -82,9 +82,6 @@ namespace MK.Sim.War
         /// <summary>Stats by unit class (<see cref="UnitClass"/>).</summary>
         public UnitStats[] Units { get; set; } = new UnitStats[UnitClass.Count];
 
-        /// <summary>Counter factor <c>[unit, versus]</c> (1 when neutral).</summary>
-        public Fx[,] Counters { get; set; } = NeutralCounters();
-
         /// <summary>Knight slots by tier (05 §14.3).</summary>
         public int[] KnightSlots { get; set; } = new int[5];
 
@@ -156,9 +153,6 @@ namespace MK.Sim.War
 
         /// <summary>Lowest value of <c>1 + factor × A</c>.</summary>
         public Fx MinAdvantageMultiplier { get; set; }
-
-        /// <summary>Defence advantage by terrain index (<c>terrain.csv</c> order).</summary>
-        public int[] TerrainDefense { get; set; } = Array.Empty<int>();
 
         /// <summary>Attacker's penalty for a river crossing (5).</summary>
         public int RiverCrossingPenalty { get; set; }
@@ -407,20 +401,6 @@ namespace MK.Sim.War
         public AiDifficulty Difficulty { get; set; } = AiDifficulty.Normal;
 
 
-        /// <summary>Counter matrix with every factor 1.</summary>
-        public static Fx[,] NeutralCounters()
-        {
-            var m = new Fx[UnitClass.Count, UnitClass.Count];
-            for (int a = 0; a < UnitClass.Count; a++)
-            {
-                for (int b = 0; b < UnitClass.Count; b++)
-                {
-                    m[a, b] = Fx.One;
-                }
-            }
-
-            return m;
-        }
 
         /// <summary>True when <paramref name="month"/> (1..12) is a winter month.</summary>
         public bool IsWinterMonth(int month) => (WinterMonthMask & (1 << month)) != 0;

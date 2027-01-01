@@ -86,9 +86,6 @@ async function main() {
     $('#btn-continue').hidden = !localStorage.getItem(SAVE_KEY);
     $('#btn-load').hidden = !anySaves();
     if (!localStorage.getItem(SAVE_KEY) && !anySaves()) newcomer();
-    let auto = false;
-    try { auto = sessionStorage.getItem('mk.play.autostart') === '1'; sessionStorage.removeItem('mk.play.autostart'); } catch (e) { /* */ }
-    if (auto) await startNew();
   } catch (e) {
     status.textContent = 'Не удалось загрузить: ' + e.message;
     throw e;
@@ -123,11 +120,10 @@ async function continueSaved(fromSlot) {
     r = await S.host.load(PACK, save);
   } catch (e) { setLoading(false); throw e; }
   S.opts = { pack: meta.pack, seed: meta.seed, mode: meta.mode, difficulty: meta.difficulty };
-  // сохранение старых правил (19 §11.2): хеш не может совпасть — вместо красной вести окно с выбором; оно встаёт
-  // первым, раньше Вести, что ждала ответа в сохранении (setup открывает её в resumePending)
-  S.firstWindow = r.oldRules ? { kind: 'old_rules', mode: 'pause', title: 'Летопись пересчитана', text: String(r.warning || '').replace(/\.$/, ''), date: r.state.dateText } : null;
+  // сохранение прежних правил боя (CONTRACT.md §10.6): хеш не может совпасть — одна строка вместо красной вести, без окна
   try { await setup(r, false); } finally { setLoading(false); }
-  if (!r.oldRules) toast(r.hashMatches ? 'Летопись восстановлена: ' + r.state.dateText : 'Внимание: хеш сохранения не совпал', r.hashMatches ? 'good' : 'bad');
+  if (r.oldRules) toast(String(r.warning || 'Летопись пересчитана по новым правилам боя'), 'info', null, { ms: 9000, keep: true });
+  else toast(r.hashMatches ? 'Летопись восстановлена: ' + r.state.dateText : 'Внимание: хеш сохранения не совпал', r.hashMatches ? 'good' : 'bad');
   S.loadHashOk = !!r.hashMatches;
   S.loadOldRules = !!r.oldRules;
 }
@@ -166,7 +162,7 @@ async function setup(r, fresh, pro) {
   const saved = localStorage.getItem(SET_KEY);
   if (saved) { try { await S.host.configure(JSON.parse(saved)); } catch (e) { /* старые настройки — пропускаем */ } }
   applyState(r.state);
-  // «Карты в бою» — правило партии в журнале приказов; кнопка стола читает его из st.cardBattles. Старая копия в
+  // Какие бои игрок ведёт сам — правило партии в журнале приказов (st.cardBattles, лист «Войско»). Старая копия в
   // localStorage больше не отсылается при загрузке: она меняла бы правила чужого сохранения
   if (S.ui && S.ui.cardBattles && !WAR.fx) { delete S.ui.cardBattles; try { localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); } catch (e) { /* */ } }
   const mine = r.state.map.counties.filter((c) => c.domain).map((c) => c.id);
@@ -176,7 +172,6 @@ async function setup(r, fresh, pro) {
   if (WAR.fx) { const sc = WAR.fx.scenes[WAR.scene]; if (sc && sc.focus) setTimeout(() => S.map.focusId(sc.focus, { ppk: 3.2, ms: 0 }), 50); }
   setRunning(false);
   await bootRp();
-  if (S.firstWindow) { pushWindow(S.firstWindow); S.firstWindow = null; }
   if (fresh) {
     // новая партия: пролог и титульный лист первой главы, затем показ экрана; без пролога (проверки, стенд, пакет без
     // сцен) — прежнее окно «Уэссекс, 867 год»
@@ -195,7 +190,8 @@ async function resumePending() {
   S.answered = S.answered || new Set();
   const queued = new Set(S.windows.filter((w) => w.kind === 'event').map((w) => w.instance));
   for (const e of ev || []) if (!S.answered.has(e.instance) && !queued.has(e.instance) && !(S.winOpen && S.winCur && S.winCur.instance === e.instance)) pushWindow({ kind: 'event', mode: 'pause', instance: e.instance, title: e.titleRu });
-  for (const b of (bt || []).filter((x) => !x.played)) pushWindow({ kind: 'battle_start', mode: 'pause', battle: b.id, title: 'Битва — ' + b.place });
+  // бой, которому Наказ уже отдан, ждёт только хода дней: звать к столу незачем
+  for (const b of (bt || []).filter((x) => !(x.world && x.world.orderGiven))) pushWindow({ kind: 'battle_start', mode: 'pause', battle: b.id, title: 'Битва — ' + (b.placeRu || b.titleRu || '') });
   for (const o of of || []) pushWindow({ kind: 'offer', mode: 'pause', war: o.war, from: o.from, title: 'Свиток: ' + o.fromName, text: o.fromName + ' предлагает мир. Ответ до ' + o.expires + '.' });
 }
 
@@ -326,6 +322,8 @@ async function refreshPending() {
   S.adviceAt = 0;
   refreshAdvice(true);
 }
+// Событие боя, за чьим столом игрок сидит сейчас (js/war/line/table.js, водитель live.js)
+const atTable = (e) => (e.kind === 'battle_round' || e.kind === 'battle_report' || e.kind === 'battle_off') && S.winOpen && !!S.winCur && S.winCur.kind === 'battle_start' && String(S.winCur.battle) === String(e.battle);
 const refusalOf = (st) => ((st && st.events) || []).find((e) => e.kind === 'command');
 
 function applyState(st) {
@@ -336,10 +334,15 @@ function applyState(st) {
   renderAlerts();
   chaptersState(st); // указатель дела — до разметки пояса: от его высоты зависит низ карты
   afterState(st);
+  let tableWon = false; // бой за столом выигран: торжество зазвучит, когда стол покажет итог
   let held = false; // встало ли окно: если все «паузы» хода ушли вестью сверху, часы не останавливаются
   for (const e of st.events || []) {
-    // открылся несыгранный круг, а стол закрыт — стол на этом круге (19 §10.7)
-    if (e.kind === 'battle_round') { if (!(S.winOpen && S.winCur && S.winCur.kind === 'battle_start')) held = pushWindow({ ...e, kind: 'battle_start', mode: 'pause' }) || held; else held = true; continue; }
+    // бой за открытым столом: новый Круг и итог показывает сам стол, и не раньше, чем лягут кости
+    if (atTable(e)) { if (e.kind === 'battle_report' && e.won) tableWon = true; held = true; continue; }
+    if (e.kind === 'battle_report' || e.kind === 'battle_off') S.windows = S.windows.filter((w) => !(w.kind === 'battle_start' && String(w.battle) === String(e.battle))); // звать к решённому или распавшемуся бою поздно
+    // открылся несыгранный Круг, а стол закрыт — стол на этом Круге (19 §10.7)
+    // (Круг Стычки, которую ведёт воевода, ведущий шлёт вестью — mode 'toast': часы идут, «К бою» — на самой вести)
+    if (e.kind === 'battle_round' && e.mode === 'pause') { if (S.windows.some((w) => w.kind === 'battle_start' && w.battle === e.battle)) held = true; else held = pushWindow({ ...e, kind: 'battle_start', mode: 'pause' }) || held; continue; }
     if (chapterEvent(e)) continue; // «дело сделано» — весть с «Забрать»; смена главы — одно торжественное окно
     if (e.kind === 'year') { S.years.unshift(e); if (S.years.length > 30) S.years.pop(); }
     if (e.kind === 'death' && e.handover) { S.rulerId = null; }
@@ -366,7 +369,7 @@ function applyState(st) {
   if (now - S.adviceAt > (S.running ? 1500 : 600)) refreshAdvice(false);
   if (S.sheet && now - S.sheetAt > 1200 && !S.sheet.noRefresh) refreshSheet();
   renderBadges();
-  if (S.music) S.music.onState(st); // музыка: настроение (мир, война, скорбь, торжество) и традиция
+  if (S.music) S.music.onState(tableWon ? { ...st, events: st.events.filter((e) => !atTable(e)) } : st); // музыка: настроение (мир, война, скорбь, торжество) и традиция
 }
 
 export function setRunning(on) {
@@ -521,8 +524,12 @@ async function doAdvice(a) {
 }
 
 // ── Тосты ──────────────────────────────────────────────────────────────────
+// Пока открыт стол боя мира, вести ждут: дни идут под столом, и весть («Эльфстан пал») выдала бы Бросок раньше костей.
+let news = null;
+function freeNews() { const q = news || []; news = null; for (const a of q) toast(...a); }
 // opt: { action: { act, label } } — кнопка в тосте; ms — сколько держать; keep — не вытеснять соседний тост.
 export function toast(text, tone = 'info', ev = null, opt = {}) {
+  if (news) { news.push([text, tone, ev, opt]); return; }
   if (!opt.now && calmToast(text, tone, ev, opt)) return; // тихие вести: очередь, слияние, лента (js/calm.js)
   const box = $('#toasts');
   const el = document.createElement('div');
@@ -535,7 +542,7 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
   el.innerHTML = `<span class="toast__t">${esc(text)}${n > 1 ? ` <b class="toast__n">×${n}</b>` : ''}</span>`
     + (opt.action ? `<button class="mk-btn mk-btn--primary toast__btn" data-act="${esc(opt.action.act)}"${Object.entries(opt.action.data || {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${esc(opt.action.label)}</button>` : '');
   if (ev && ev.kind === 'year') { el.dataset.act = 'open'; el.dataset.sheet = 'chronicle'; }
-  else if (ev && ev.kind === 'battle_phase' && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
+  else if (ev && ['battle_phase', 'battle_start', 'battle_round'].includes(ev.kind) && ev.battle != null) { el.dataset.act = 'battle-open'; el.dataset.battle = ev.battle; el.dataset.title = ev.title || 'Битва'; }
   else if (ev && ev.deed) { el.dataset.act = 'goal-open'; el.dataset.deed = ev.deed; el.classList.add('toast--deed'); } // «Дело сделано» → лист главы на этом деле
   else if (ev && ev.due) el.dataset.act = 'court-due';
   else if (ev && ev.chapterEnd) el.dataset.act = 'chapter-end'; // «Глава окончена» → лист смены главы (js/chapters.js)
@@ -598,6 +605,7 @@ export function openWindow(e) { e.user = true; S.windows.unshift(e); if (!S.winO
 async function showWindow() {
   const e = S.windows.shift();
   const box = $('#window');
+  freeNews();
   if (!e) {
     if (S.winOpen) S.winClosedAt = performance.now();
     S.winOpen = false; box.hidden = true; box.innerHTML = ''; $('#scrim').hidden = !S.sheet;
@@ -646,6 +654,7 @@ async function showWindow() {
   box.innerHTML = '';
   box.append(node);
   box.dataset.kind = e.kind;
+  if (e.kind === 'battle_start') { news = []; for (const t of document.querySelectorAll('#toasts .toast')) if (!t.dataset.keep || t.querySelector('[data-act=battle-open]')) t.remove(); } // вести не закрывают стол, а «К бою» своё дело сделала
   box.hidden = false;
   box.scrollTop = 0;
   if (e.user) S.tapGuard = performance.now(); // второй тап двойного касания не должен попасть в только что открытое им окно
@@ -689,7 +698,8 @@ async function autoResolve(e) {
     if (next) next.click(); else { S.rp.closeAll(); S.rpEventPage = null; closeWindow(); }
     return;
   }
-  const box = $('#window');
+  const box = $('#window'), ln = box.querySelector('.ln');
+  if (ln && ln._ln) { ln._ln.auto(); return; } // стол боя играет себя сам до конца (js/war/line/table.js)
   const pick = box.querySelector('[data-auto]:not([disabled])') || box.querySelector('.mk-option:not([disabled])') || box.querySelector('.mk-btn--primary:not([disabled])') || box.querySelector('[data-act="win-close"]');
   if (pick) pick.click(); else closeWindow();
 }
@@ -775,7 +785,6 @@ export async function refreshSheet(reset, at = 0) {
 
 // ── Приказы ────────────────────────────────────────────────────────────────
 // Решения в открытых окнах (Весть, карта битвы) идут своим чередом: для них день сразу не проживается.
-// battle_card — круг Ратного стола разыгрывается в день исполнения (19 §10.6): день проживается сразу
 const NO_STEP = new Set(['choose_event_option']);
 /**
  * Приказ: проверка хостом, затем (если время стоит) исполнение сразу — см. applyNow. okText — строка или
@@ -856,7 +865,7 @@ async function previewOrder(county) {
   S.map.preview = { army: o.army, path: q.path.map((p, i) => ({ ...p, day: Math.round(q.days * (i + 1) / n) })), label: countyName(county) + ' · ' + q.days + ' дн.' };
   showHint(null);
   const supplyRu = { green: 'сытно', yellow: 'впроголодь', red: 'голод' }[worst];
-  const enemies = (q.enemies || []).map((e) => `${e.owner} ${num(e.men)} (шанс ${e.chance} %)`).join(', ');
+  const enemies = (q.enemies || []).map((e) => `${e.owner} ${num(e.men)} (${e.chance} из 100 за нас)`).join(', ');
   $('#order-text').innerHTML = `<b>${o.kind === 'Siege' ? 'Осадить' : 'Идти в'} ${esc(q.toName)}</b>: ${q.days} дн. · снабжение <span class="dot dot--${worst}"></span>${supplyRu}${q.hostile ? ' · <span class="bad">вражеская земля</span>' : ''}${enemies ? '<br><small>На пути: ' + esc(enemies) + '</small>' : ''}`;
   $('#order-confirm').disabled = false;
 }
@@ -907,9 +916,12 @@ export const ACT = {
   async tab(d) { if (!S.sheet) return; S.sheet.tab = d.tab; await refreshSheet(true); },
   'close-sheet'() { closeSheet(); },
   'win-close'() { closeWindow(); },
-  // «Начать заново» из окна старого сохранения: страница заново, и новая партия сразу (сохранение не трогаем)
-  'old-rules-new'() { try { sessionStorage.setItem('mk.play.autostart', '1'); } catch (e) { /* */ } location.reload(); },
-  'battle-open'(d) { pushWindow({ kind: 'battle_start', mode: 'pause', battle: Number(d.battle), title: d.title || 'Битва' }); },
+  'battle-open'(d) {
+    const e = { kind: 'battle_start', mode: 'pause', battle: Number(d.battle), title: d.title || 'Битва' }, cur = S.winOpen && S.winCur;
+    if (cur && cur.kind === 'battle_start' && cur.battle === e.battle) return;
+    // «К бою» поверх другого окна: сперва бой, а окно подождёт за ним (Весть живёт своей страницей — она решается первой)
+    if (cur && cur.kind !== 'event' && !S.rpEventPage) { S.windows.unshift(e, cur); showWindow(); } else pushWindow(e);
+  },
   async 'win-open'(d) { closeWindow(); await openSheet(d.sheet, d.target || '', d.tab || null); },
   'win-show'(d) { S.holdAfterWin = true; closeWindow(); if (d.county) { S.map.centerOn(d.county); S.map.select(d.county); } },
   async raid(d) { await openWindow({ kind: 'raid', army: d.army, title: 'Набег' }); },
@@ -983,11 +995,7 @@ export const ACT = {
     if (!(await confirm2('Предложить брак? Ответ: ' + verdict + '.'))) return;
     if (await submit({ kind: 'marry', a: d.a, b: d.b }, 'Сваты отправлены')) refreshSheet();
   },
-  async card(d) {
-    const ok = await submit({ kind: 'battle_card', battle: Number(d.battle), phase: Number(d.phase), card: d.card }, d.card === 'auto' ? 'Бой доверен полководцу' : 'Карта сыграна');
-    if (ok) closeWindow();
-  },
-  async autobattle(d) { await submit({ kind: 'set_auto_battle', on: d.on === '1' }, d.on === '1' ? 'Битвы ведёт полководец' : 'Битвы — по вашему слову'); refreshSheet(); },
+  async 'card-battles'(d) { if (await submit({ kind: 'set_card_battles', mode: d.mode }, { big: 'Крупные бои ведёте вы', all: 'Все бои ведёте вы', never: 'Бои ведёт воевода' }[d.mode])) refreshSheet(true); },
   async choose(d) { const ok = await submit({ kind: 'choose_event_option', instance: Number(d.instance), option: Number(d.option) }, 'Решение записано'); if (ok) { (S.answered = S.answered || new Set()).add(Number(d.instance)); closeWindow(); } },
   async auto(d) {
     if (d.k === 'resume') { S.ui.resume = d.m; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); refreshSheet(); return; }

@@ -742,6 +742,12 @@ namespace MK.Content.Model
         /// <summary>Manifest.</summary>
         public PackManifest Manifest { get; init; } = new PackManifest();
 
+        /// <summary>
+        /// The directory the pack was read from (empty for a pack built in memory). Files the content loader does not read
+        /// itself (the battle fields of <c>fields.yaml</c>, 22 §3.3) are found by it.
+        /// </summary>
+        public string Directory { get; init; } = string.Empty;
+
         /// <summary>Characters in file order.</summary>
         public IReadOnlyList<CharacterRecord> Characters { get; init; } = new CharacterRecord[0];
 

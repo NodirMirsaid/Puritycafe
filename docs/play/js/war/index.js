@@ -4,7 +4,6 @@ import { S, $, esc, toast, submit, openSheet, closeSheet, openWindow, countyName
 import { portrait } from '../art.js';
 import { normMap, warModeOf, stripOrder, travelDays, graphOf, REL, numRu, normArmy } from './contract.js';
 import { cardHtml, miniBanner } from './army.js';
-import { fxBattle, fxSubmitCard } from './table.js';
 import { hint as onboardHint } from './onboard.js';
 import { relationsOf, armyVisible } from './relations.js';
 import { warPills, WHOIS_ACT } from './whois.js';
@@ -37,20 +36,17 @@ export async function initWar() {
   h.query = async (view, args = {}) => {
     const fx = W.fx;
     if (view === 'army' && isFx(args.id)) return fx.army[args.id] ? JSON.parse(JSON.stringify(fx.army[args.id])) : fxArmyFromMap(args.id);
-    if (view === 'battles') { const real = await q0(view, args); return [...fxBattle(fx), ...(real || [])]; }
-    if (view === 'battle_log' && fx.battle_log[String(args.from)]) return JSON.parse(JSON.stringify(fx.battle_log[String(args.from)]));
     if (view === 'path' && isFx(args.army)) return fxPath(args.army, args.county);
     return q0(view, args);
   };
   h.forecast = async (kind, args = {}) => {
-    if (kind === 'battle' && isFx(args.army)) {
+    if (kind === 'battle_odds' && isFx(args.army)) {
       const q = W.fx.army[args.army]; const e = q && (q.enemies || []).find((x) => x.id === args.target);
-      return e ? { chance: e.chance, forecast: e.forecast } : { chance: 50, forecast: 'Равные силы' };
+      const n = e ? e.chance : 50; return { ok: true, chance: n, chanceTextRu: `Возьмём поле в ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'случае' : 'случаях'} из 100`, forecast: e ? e.forecast : 'Равные силы', fieldTiles: [], partsRu: [] };
     }
     return f0(kind, args);
   };
   h.submit = async (cmd) => {
-    if (cmd.kind === 'battle_card' && Number(cmd.battle) === 17 && W.fx) return fxSubmitCard(W.fx, cmd);
     if (cmd.kind === 'move_army' && isFx(cmd.army)) {
       const a = fxArmies().find((x) => x.id === cmd.army);
       if (a) {
@@ -239,7 +235,11 @@ function renderCard() {
 }
 
 // Путь к графству: превью на карте, опасности, кнопки карточки
-const RIVER_TXT = 'Переправа: Дурной знак в Сшибке';
+const RIVER_TXT = 'Переправа через реку';
+// Прогноз боя от ведущего (battle_odds): слова и поле встречи. target — войско или графство.
+const odds = async (army, target) => { const f = await S.host.forecast('battle_odds', { army, target }).catch(() => null); return f && f.ok && f.chance != null ? f : null; };
+const fieldRu = (f) => (f && (f.fieldTiles || []).length ? 'поле: ' + f.fieldTiles.map((t) => t.nameRu + (t.work ? ' (' + t.work.nameRu + ')' : '')).join(', ') : '');
+const attackSub = (who, days, f) => [who, days ? days + ' дн.' : '', f && f.chanceTextRu, fieldRu(f)].filter(Boolean).join(' · ');
 async function plan(county, { quiet = false } = {}) {
   const sel = W.sel; if (!sel) return;
   const a = armyOf(sel.army); if (!a) return;
@@ -248,6 +248,9 @@ async function plan(county, { quiet = false } = {}) {
   const q = await S.host.query('path', { army: a.id, county }).catch(() => null);
   if (tok !== W.token || W.sel !== sel) return;
   if (!q || !q.ok) { if (!quiet) toast((q && q.reason) || 'Туда не пройти', 'bad'); return; }
+  const foe = (q.enemies || [])[0];
+  const f = foe ? await odds(a.id, foe.id) : null;
+  if (tok !== W.token || W.sel !== sel) return;
   const n = q.path.length || 1;
   const g = graphOf(S.static);
   const dangers = [];
@@ -259,7 +262,6 @@ async function plan(county, { quiet = false } = {}) {
     return { ...p, day: Math.max(1, Math.round(q.days * (i + 1) / n)) };
   });
   if (q.hostile) dangers.push({ kind: 'foreign', county, text: 'Чужая земля' });
-  const foe = (q.enemies || [])[0];
   if (foe) { path[path.length - 1].meet = true; dangers.push({ kind: 'meet', county, text: `Встреча: ${foe.owner} ≈ ${numRu(foe.men)} на ${q.days}-й день` }); }
   dangers.forEach((d, i) => { d.row = dangers.slice(0, i).filter((x) => x.county === d.county).length; });
   const col = REL.mine.fill;
@@ -271,7 +273,7 @@ async function plan(county, { quiet = false } = {}) {
   const dst = S.map.anchor(county), pa = S.map.armyPos.get(a.id);
   const sp = S.map.screenOf(county);
   if (dst && pa && sp && (sp[0] < 30 || sp[0] > S.map.w - 30 || sp[1] < S.map.inset.top + 30 || sp[1] > S.map.h - 200)) S.map.fitPoints([dst, [pa.tu, pa.tv]]);
-  if (foe) sel.plan = { kind: 'Attack', county, target: foe.id, days: q.days, chance: foe.chance, label: `Напасть · ${foe.chance} %`, sub: `${foe.owner} · ${q.days} дн. · ${foe.forecast || ''}`, alt: { kind: 'Move', label: 'Просто идти' } };
+  if (foe) sel.plan = { kind: 'Attack', county, target: foe.id, days: q.days, chance: f ? f.chance : foe.chance, label: `Напасть · ${f ? f.chance : foe.chance} %`, sub: attackSub(foe.owner, q.days, f), alt: { kind: 'Move', label: 'Просто идти' } };
   else if (q.hostile) sel.plan = { kind: 'Siege', county, days: q.days, label: `Осадить · ${q.toName}`, sub: `${q.days} дн. пути · чужая земля`, alt: { kind: 'Move', label: 'Пройти' } };
   else sel.plan = { kind: 'Move', county, days: q.days, label: `Выступить · ${q.days} дн.`, sub: `➝ ${q.toName}`, alt: { kind: 'Defend', label: 'Оборона там' } };
   showHint(null);
@@ -283,11 +285,12 @@ async function planAttack(targetId) {
   if (!a || !t) return;
   await plan(t.loc, { quiet: true });
   if (W.sel !== sel) return;
-  const f = await S.host.forecast('battle', { army: a.id, target: t.id }).catch(() => null);
-  const ch = f && !f.error ? f.chance : null;
+  const f = await odds(a.id, t.id);
+  if (W.sel !== sel) return;
+  const ch = f ? f.chance : null;
   const days = sel.plan ? sel.plan.days : null;
   sel.to = t.loc;
-  sel.plan = { kind: 'Attack', county: t.loc, target: t.id, days, chance: ch, label: 'Напасть' + (ch != null ? ' · ' + ch + ' %' : ''), sub: (t.label || '') + (days ? ' · ' + days + ' дн.' : '') + (f && f.forecast ? ' · ' + f.forecast : '') };
+  sel.plan = { kind: 'Attack', county: t.loc, target: t.id, days, chance: ch, label: 'Напасть' + (ch != null ? ' · ' + ch + ' %' : ''), sub: attackSub(t.label, days, f) };
   renderCard();
 }
 

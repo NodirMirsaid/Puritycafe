@@ -90,36 +90,7 @@ namespace MK.Sim.Views.WarViews
         public string LabelRu => Fresh ? "гарь" : "пепелище";
     }
 
-    /// <summary>A card of a hand (19 §10.3) with the chance of the battle if it is played now.</summary>
-    public readonly struct CardView
-    {
-        /// <summary>Creates a row.</summary>
-        public CardView(int index, string id, string nameRu, string hintRu, int value)
-        {
-            Index = index;
-            Id = id;
-            NameRu = nameRu;
-            HintRu = hintRu;
-            Value = value;
-        }
-
-        /// <summary>Index in the catalogue.</summary>
-        public int Index { get; }
-
-        /// <summary>Id (the argument of command 40).</summary>
-        public string Id { get; }
-
-        /// <summary>Name.</summary>
-        public string NameRu { get; }
-
-        /// <summary>Hint.</summary>
-        public string HintRu { get; }
-
-        /// <summary>The side's chance to win the battle with this card, in percent (−1 unknown).</summary>
-        public int Value { get; }
-    }
-
-    /// <summary>A battle that waits for a card of <c>who</c> (16 §2.5).</summary>
+    /// <summary>A battle on the table in which <c>who</c> fights (22 §4.13): where, which round, when it is played.</summary>
     public readonly struct PendingBattleView
     {
         /// <summary>Creates a row.</summary>
@@ -254,7 +225,7 @@ namespace MK.Sim.Views.WarViews
                 }
 
                 bool attacker = side == WarSide.Attacker;
-                list.Add(new PendingBattleView(b.Id, b.County, b.Phase, b.PhaseEnds, attacker, b.Dice.Decided));
+                list.Add(new PendingBattleView(b.Id, b.County, b.Phase, b.PhaseEnds, attacker, b.Line.Decided));
             }
 
             list.Sort((x, y) => x.Id.CompareTo(y.Id));
@@ -263,37 +234,5 @@ namespace MK.Sim.Views.WarViews
 
         /// <summary>A chance in whole percent (rounded); −1 for a negative (unknown) chance.</summary>
         public static int Percent(Fx p) => p < Fx.Zero ? -1 : (p * 100).RoundToInt();
-
-        /// <summary>The hand of <paramref name="who"/> in the current phase of a battle, in catalogue order; empty when not fighting.</summary>
-        public static List<CardView> Hand(World world, BalanceTables balance, int battleId, CharacterId who)
-        {
-            WarRules rules = WarForecasts.Rules(world, balance);
-            var list = new List<CardView>();
-            int i = world.Wars.Ext.Attack.BattleIndex(battleId);
-            WarSide side = WarExt.BattleSideOf(world, battleId, who);
-            if (i < 0 || side == WarSide.None)
-            {
-                return list;
-            }
-
-            PhasedBattleRow b = world.Wars.Ext.Attack.Battles[i];
-            bool attacker = side == WarSide.Attacker;
-            int phase = b.Dice.Round;
-            if (phase > 2)
-            {
-                return list;
-            }
-
-            WarExt ext = WarExt.Of(world, balance, rules);
-            Span<int> hand = stackalloc int[8];
-            int n = ext.Hand(world, battleId, phase, attacker, hand);
-            for (int k = 0; k < n; k++)
-            {
-                BattleCardDef c = rules.Attacks.Cards[hand[k]];
-                list.Add(new CardView(hand[k], c.Id, c.NameRu, c.HintRu, Percent(ext.CardPreview(world, battleId, attacker, (sbyte)hand[k]))));
-            }
-
-            return list;
-        }
     }
 }

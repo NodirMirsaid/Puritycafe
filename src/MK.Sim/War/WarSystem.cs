@@ -178,7 +178,7 @@ namespace MK.Sim.War
 
         // Mustered armies become free. 19 §4.5: an army with an order marches once 30 % of the men of its cards have come;
         // the cards still on the road become «Подмога», which follows it and joins it in the same county.
-        private static void Musters(World world, WarRules rules)
+        internal static void Musters(World world, WarRules rules)
         {
             List<ArmyId> ids = MusterScratch;
             ids.Clear();
@@ -227,8 +227,12 @@ namespace MK.Sim.War
                 else if ((a.Flags & ArmyFlags.Relief) != 0 && a.State != ArmyState.Mustering && a.State != ArmyState.Fighting
                     && !a.OrderArmy.IsNone && world.Armies.Contains(a.OrderArmy))
                 {
+                    // An army held by a battle on the table stands «Idle» all its days: neither it nor the army it follows
+                    // is folded into another before the battle ends — the battle would lose its side (22 §4.13).
                     ArmyRow main = world.Armies.Get(a.OrderArmy);
-                    if (main.Location == a.Location && main.Owner == a.Owner && main.State != ArmyState.Fighting && a.NextCounty.IsNone)
+                    AttackState held = world.Wars.Ext.Attack;
+                    if (main.Location == a.Location && main.Owner == a.Owner && main.State != ArmyState.Fighting && a.NextCounty.IsNone
+                        && held.BattleOf(id) == 0 && held.BattleOf(a.OrderArmy) == 0)
                     {
                         Mobilization.MergeInto(world, rules, a.OrderArmy, id);
                     }

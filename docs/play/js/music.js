@@ -517,7 +517,7 @@ function settingsSection(D, { btn, section, esc }) {
 }
 
 let D = null;
-const NOOP = { onState() {}, onWindow() {}, stats: () => ({ available: false }), audition() {}, settingsHtml: () => '' };
+const NOOP = { onState() {}, onWindow() {}, won() {}, stats: () => ({ available: false }), audition() {}, settingsHtml: () => '' };
 
 /** Подключить музыку к игре. S — состояние приложения (window.MK), ACT — таблица действий, refreshSheet — перерисовать лист. */
 export function initMusic({ S, ACT, refreshSheet }) {
@@ -526,6 +526,8 @@ export function initMusic({ S, ACT, refreshSheet }) {
     const api = {
       onState: (st) => { try { D.onState(st); } catch (e) { D.note('onState: ' + e.message); } },
       onWindow: (e) => { try { D.onWindow(e); } catch (err) { D.note('onWindow: ' + err.message); } },
+      // бой за столом выигран: торжество — когда итог показан, а не в день, когда ведущий его прислал (js/war/line/table.js)
+      won: () => { try { D.startMoment('great'); } catch (e) { D.note('won: ' + e.message); } },
       stats: () => D.stats(),
       audition: (mood, trad, id) => D.audition(mood || 'peace', trad, id),
       stop: () => D.stopAudition(),

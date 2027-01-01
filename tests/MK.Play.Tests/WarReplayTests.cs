@@ -6,7 +6,7 @@ namespace MK.Play.Tests;
 
 /// <summary>
 /// Save → Load of a war played the way the browser plays it (17 §9.2, 19 §10): every battle on the table («Карты в бою»:
-/// «Все мои»), a card or «Этот круг — полководцу» each round with the day lived at once (applyNow), the table, army and
+/// «Все мои»), a line of his own or the commander's, a Наказ or «Доверить воеводе» each round with the day lived at once (applyNow), the table, army and
 /// forecast views asked between rounds. Saves are taken in the middle of a battle, after it and once a year; each must
 /// replay to the same world, a loaded game must go on day by day exactly as the uninterrupted one, and a save of the loaded
 /// game must replay too (the check's «long_save_continue» saves a game that was itself loaded).
@@ -31,7 +31,7 @@ public class WarReplayTests
     private static bool Queued(string reply) => reply.Contains("\"status\":\"queued\"", StringComparison.Ordinal);
 
     /// <summary>A game driven like the shell, optionally with a twin (a loaded copy) that gets the same orders.</summary>
-    private sealed class Play
+    internal sealed class Play
     {
         private readonly Random _r;
 
@@ -49,7 +49,9 @@ public class WarReplayTests
 
         public int Rounds { get; private set; }
 
-        public int Cards { get; private set; }
+        public int Orders { get; private set; }
+
+        public int Lines { get; private set; }
 
         public int Compared { get; private set; }
 
@@ -65,7 +67,20 @@ public class WarReplayTests
             return ra;
         }
 
+        /// <summary>Told of every answer of the clock.</summary>
+        public Action<string>? OnStep { get; set; }
+
+        /// <summary>Asked before the orders of a battle; true — it is left alone today.</summary>
+        public Func<JsonElement, bool>? Hold { get; set; }
+
         public string Advance(int days)
+        {
+            string r = Live(days);
+            OnStep?.Invoke(r);
+            return r;
+        }
+
+        private string Live(int days)
         {
             if (Twin == null)
             {
@@ -148,36 +163,93 @@ public class WarReplayTests
         /// <summary>Open battles of the player (the <c>battles</c> view), undecided ones only.</summary>
         public List<JsonElement> OpenBattles() => J(A.Query("battles", "{}")).EnumerateArray().Where((b) => !b.GetProperty("decided").GetBoolean()).ToList();
 
-        /// <summary>One round of every open battle: a card from the hand (or the commander's), then the day at once.</summary>
+        /// <summary>One order in every open battle that waits for the player: the line, then a Наказ a round; each lives its day at once.</summary>
         public bool PlayRounds()
         {
             bool any = false;
             foreach (JsonElement b in OpenBattles())
             {
-                int id = b.GetProperty("id").GetInt32();
-                int round = b.GetProperty("round").GetInt32();
-                JsonElement hand = b.GetProperty("hand");
-                string card = "auto";
-                if (hand.GetArrayLength() > 0 && _r.Next(4) > 0)
+                if (b.GetProperty("world").GetProperty("orderGiven").GetBoolean() || (_auto.TryGetValue(b.GetProperty("id").GetInt32(), out int left) && left == b.GetProperty("round").GetInt32()))
                 {
-                    card = hand[_r.Next(hand.GetArrayLength())].GetProperty("id").GetString()!;
+                    continue;
                 }
 
-                if (Queued(Submit("{\"kind\":\"battle_card\",\"battle\":" + id + ",\"phase\":" + round + ",\"card\":\"" + card + "\"}")))
+                if (Hold != null && Hold(b))
                 {
-                    Rounds++;
-                    Cards += card == "auto" ? 0 : 1;
+                    continue;
+                }
+
+                int id = b.GetProperty("id").GetInt32();
+                bool deploy = b.GetProperty("phase").GetString() == "deploy";
+                string body = deploy ? Line(b) : Order(b);
+                if (Queued(Submit(body)))
+                {
+                    Rounds += deploy ? 0 : 1;
+                    Lines += deploy ? 1 : 0;
+                    Orders += deploy || body.Contains("\"auto\"", StringComparison.Ordinal) ? 0 : 1;
                     any = true;
                     Views(false);
                     Advance(1); // applyNow: an order at stopped clocks lives its day at once
+                    _auto.Remove(id);
+                    if (body.Contains("\"order\":\"auto\"", StringComparison.Ordinal))
+                    {
+                        _auto[id] = b.GetProperty("round").GetInt32();
+                    }
                 }
             }
 
             return any;
         }
 
+        // The rounds left to the commander: the table does not ask again before they are played.
+        private readonly Dictionary<int, int> _auto = new();
+
+        // The line of the commander, or the same with the first cards of the wings changed places.
+        private string Line(JsonElement b)
+        {
+            string head = "{\"kind\":\"battle_deploy\",\"battle\":" + b.GetProperty("id").GetInt32();
+            JsonElement auto = b.GetProperty("deploy").GetProperty("auto");
+            List<List<int>> cols = auto.GetProperty("cols").EnumerateArray().Select((c) => c.EnumerateArray().Select((x) => x.GetInt32()).ToList()).ToList();
+            if (cols.Count < 3 || _r.Next(3) == 0)
+            {
+                return head + ",\"auto\":true}";
+            }
+
+            (cols[0][0], cols[2][0]) = (cols[2][0], cols[0][0]);
+            return head + ",\"cols\":" + JsonSerializer.Serialize(cols) + ",\"reserve\":" + auto.GetProperty("reserve").GetRawText() + "}";
+        }
+
+        // Whatever the table offers: a Приём, a card of the Запас, «Навалиться», «Упереться», none or the commander's.
+        private string Order(JsonElement b)
+        {
+            string head = "{\"kind\":\"battle_order\",\"battle\":" + b.GetProperty("id").GetInt32() + ",\"round\":" + b.GetProperty("round").GetInt32() + ",\"order\":";
+            JsonElement hand = b.GetProperty("hand");
+            JsonElement reserve = b.GetProperty("reserve");
+            int col = _r.Next(b.GetProperty("columns").GetInt32());
+            switch (_r.Next(6))
+            {
+                case 0:
+                case 1:
+                    foreach (JsonElement c in hand.EnumerateArray().Where((x) => x.GetProperty("ok").GetBoolean()))
+                    {
+                        JsonElement where = c.GetProperty("cols");
+                        return head + "\"card\",\"card\":\"" + c.GetProperty("id").GetString() + "\",\"col\":" + (where.GetArrayLength() > 0 ? where[0].GetInt32() : col) + "}";
+                    }
+
+                    return head + "\"brace\",\"col\":" + col + "}";
+                case 2:
+                    return reserve.GetArrayLength() > 0 ? head + "\"unit\",\"unit\":" + reserve[0].GetProperty("id").GetInt32() + ",\"col\":" + col + "}" : head + "\"none\"}";
+                case 3:
+                    return b.GetProperty("columns").GetInt32() == 3 ? head + "\"press\",\"col\":" + col + "}" : head + "\"none\"}";
+                case 4:
+                    return b.GetProperty("canRetreat").GetBoolean() && _r.Next(4) == 0 ? head + "\"retreat\"}" : head + "\"none\"}";
+                default:
+                    return head + "\"auto\"}";
+            }
+        }
+
         /// <summary>Orders of a busy war lord: march on enemies or besiege, raise a new host when none is left; answer the court.</summary>
-        public void Orders()
+        public void March()
         {
             string st = A.State();
             string me = Str(st, "player");
@@ -286,7 +358,7 @@ public class WarReplayTests
             foreach (JsonElement b in open)
             {
                 seen.Add(b.GetProperty("id").GetInt32());
-                // in the middle of a battle: a round rolled, the next one open with its hand frozen
+                // in the middle of a battle: a round rolled, the next one open
                 if (mid < 3 && p.Twin == null && b.GetProperty("rounds").GetArrayLength() > 0)
                 {
                     Session l = SaveLoad(s, "in a battle");
@@ -311,8 +383,8 @@ public class WarReplayTests
                 p.Views(true);
             }
 
-            p.Orders();
-            p.Advance(p.Twin != null ? 1 : 7);
+            p.March();
+            p.Advance(p.Twin != null || open.Count > 0 ? 1 : 7);
             int year = int.Parse(Str(s.State(), "date").Substring(0, 4));
             if (year != lastYear && p.Twin == null)
             {
@@ -327,8 +399,8 @@ public class WarReplayTests
             }
         }
 
-        _out.WriteLine("seed " + seed + ": " + p.Rounds + " rounds, " + p.Cards + " cards, saves in battles " + mid + ", after " + after + ", reloaded " + reloaded + ", twin days " + p.Compared);
-        Assert.True(p.Rounds >= 6 && p.Cards >= 3, "too few rounds on the table: " + p.Rounds + " rounds, " + p.Cards + " cards");
+        _out.WriteLine("seed " + seed + ": " + p.Rounds + " rounds, " + p.Orders + " orders, " + p.Lines + " lines, saves in battles " + mid + ", after " + after + ", reloaded " + reloaded + ", twin days " + p.Compared);
+        Assert.True(p.Rounds >= 6 && p.Orders >= 3, "too few rounds on the table: " + p.Rounds + " rounds, " + p.Orders + " orders");
         Assert.True(mid >= 1, "no save in the middle of a battle");
         Assert.True(p.Compared >= 30, "the loaded game was compared for " + p.Compared + " days only");
         Assert.True(reloaded >= 3);

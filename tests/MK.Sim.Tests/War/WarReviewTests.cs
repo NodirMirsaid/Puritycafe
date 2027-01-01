@@ -81,15 +81,14 @@ public class WarReviewTests
         // 19 §4.4: the nobles are kept on the army (chosen at the muster); this army is made by hand, so it is given its noble.
         x.W.Armies.Get(mine).SetNoble(0, x.Knight);
 
-        // 1000 levy each (100 power); A's noble: + 12 × 10 = 120. A2 is A's county: no walls for B, plains.
-        // R = 220 / 100 = 2,2 → «Числом» round(5 · log2 2,2) = 6 (19 §5.2); the dice odds at 8 : 8 give ≈ 87 %.
+        // 22 §4.9: a noble of Удаль ≥ 8 stands with a card and lifts the Дух of his side by one; the forecast counts him
+        // as the battle does. (The old +120 of power for his Удаль left with the old battle.)
         Fx chance = ai.Forecast(x.W, war, WarSide.Attacker, x.A1, x.A2);
-        Assert.InRange(chance, Fx.FromRatio(80, 100), Fx.FromRatio(92, 100));
-
-        // Without the noble the forces are even: the chance falls under 60 %.
         x.W.Armies.Get(mine).SetNoble(0, CharacterId.None);
         Fx bare = ai.Forecast(x.W, war, WarSide.Attacker, x.A1, x.A2);
-        Assert.True(bare < Fx.FromRatio(60, 100) && bare < chance);
+        Assert.True(bare < chance, "the noble changed nothing: " + bare + " and " + chance);
+        Assert.InRange(chance - bare, Fx.FromRatio(3, 100), Fx.FromRatio(30, 100));
+        Assert.True(bare < Fx.FromRatio(60, 100));
     }
 
     [Fact]
@@ -183,18 +182,36 @@ public class WarReviewTests
     [Fact]
     public void Battle_WinnerLosesAtMostTheEnemyMen_AndARoutedRemnantIsDestroyed()
     {
-        var x = WarWorld.Build();
-        WarId war = x.DeclareDeJure();
-        ArmyId a = x.Army(x.A, x.B1, 5000);
-        x.Army(x.B, x.B1, 40);
-        BattleReport report = Battles.Fight(x.W, TestPaths.Balance, R, war, x.B1, new List<CharacterId>())!;
+        // «Числом» of the line stops at +5 (22 §4.4), so 5000 against 40 is no longer a sure thing: the forty hold their own
+        // capital now and then. Whoever wins, he cannot lose more men than the beaten side lost; when the five thousand win,
+        // the remnant of the forty (< 10 % of the winner) is gone.
+        int won = 0;
+        const int Seeds = 40;
+        for (ulong seed = 1; seed <= Seeds; seed++)
+        {
+            var x = WarWorld.Build(seed);
+            WarId war = x.DeclareDeJure();
+            ArmyId a = x.Army(x.A, x.B1, 5000);
+            x.Army(x.B, x.B1, 40);
+            BattleReport report = Battles.Fight(x.W, TestPaths.Balance, R, war, x.B1, new List<CharacterId>())!;
+            if (!report.AttackerWon)
+            {
+                // The forty held: the host is thrown back, not cut down (it loses no more men than the winner had).
+                Assert.InRange(report.AttackerLosses, 0, 40);
+                Assert.InRange(report.DefenderLosses, 0, Math.Min(40, report.AttackerLosses));
+                Assert.True(x.W.Armies.Contains(a));
+                continue;
+            }
 
-        // R is far above any noise: A wins; it cannot lose more than B's 40 men; B's remnant (< 10 % of A) is gone.
-        Assert.True(report.AttackerWon);
-        Assert.InRange(report.AttackerLosses, 0, 40);
-        Assert.Equal(40, report.DefenderLosses);
-        Assert.Equal(1, x.W.Armies.Count);
-        Assert.True(x.W.Armies.Contains(a));
+            won++;
+            Assert.InRange(report.AttackerLosses, 0, 40);
+            Assert.Equal(40, report.DefenderLosses);
+            Assert.Equal(1, x.W.Armies.Count);
+            Assert.True(x.W.Armies.Contains(a));
+        }
+
+        // Measured: 20 of 40 (a Стычка of three rolls, the defender at his capital with Дух 10 against 8).
+        Assert.True(won * 100 >= Seeds * 40, "5000 beat 40 in only " + won + " of " + Seeds + " battles");
     }
 
     [Fact]

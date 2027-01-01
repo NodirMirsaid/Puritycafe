@@ -207,6 +207,8 @@ export function calmToast(text, tone, ev, opt) {
   if (/^Раскрыт замысел/.test(text) && C.last.plotDay === day()) return true; // эта же весть уже пришла от автопаузы
   if (/^(Ничего не нашли|Замысел (не )?удался)/.test(text)) { feed(text, tone, ev, true); return false; } // итог своего замысла — сразу, как отклик на приказ
   if (opt && (opt.keep || opt.action) && !(ev && ev.chapterEnd)) return false; // отклик на свой приказ и подсказка с кнопкой
+  // вести своего боя — сразу: Круг, который вёл воевода, зовёт к столу, а распавшийся бой объясняет, куда делось окно
+  if (k === 'battle_round' || k === 'battle_off') { feed(text, tone, ev, true); return false; }
   if (!ev && tone !== 'info') return false; // страничные итоги действий («Зарок дан», «Летопись восстановлена»)
   if (k === 'mustered') { group('mustered', { text, ev }, musteredRu); return true; }
   if (k === 'built') { group('built', { text, ev }, builtRu); return true; }

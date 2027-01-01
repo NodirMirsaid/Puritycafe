@@ -170,7 +170,9 @@ namespace MK.Play
             n += WarThreats.Offers(World, Player).Count;
             foreach (PendingBattleView b in WarThreats.Battles(World, Player))
             {
-                if (!b.Played)
+                // A battle whose Наказ is given waits for its day, not for the player.
+                int i = World.Wars.Ext.Attack.BattleIndex(b.Id);
+                if (!b.Played && i >= 0 && !World.Wars.Ext.Attack.Battles[i].Given)
                 {
                     n++;
                 }
@@ -343,7 +345,7 @@ namespace MK.Play
             {
                 o.Obj().Prop("army", H(a.Army.Packed)).Prop("raider", H(a.Raider.Packed)).Prop("raiderName", Name(a.Raider))
                     .Prop("loc", a.Location.IsNone ? null : CountyKey(a.Location)).Prop("target", CountyKey(a.Target)).Prop("targetName", CountyName(a.Target))
-                    .Prop("stage", a.Stage.ToString()).Prop("stageRu", a.LabelRu).Prop("men", a.Men).Prop("intent", a.Intent.ToString());
+                    .Prop("stage", a.Stage.ToString()).Prop("stageRu", a.LabelRu).Prop("men", w.Armies.Contains(a.Army) ? System.Math.Max(0, a.Men - HiddenReserve(a.Army)) : a.Men).Prop("intent", a.Intent.ToString());
                 RaidEtaView? eta = WarForecasts.RaidEta(w, Balance, Player, a.Army);
                 if (eta != null)
                 {

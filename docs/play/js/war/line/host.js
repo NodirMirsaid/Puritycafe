@@ -1,4 +1,4 @@
-// Все обращения стола «Колонны» к ведущему (host) — здесь и только здесь. Договор — CONTRACT.md рядом.
+// Водитель песочницы для стола «Колонны»: сказание и проба боя. Бой мира водит live.js с теми же вызовами. Договор — CONTRACT.md рядом.
 //
 // Вызовов три, все — запросы: журнал и мир игры их не видят.
 //   query    sandbox_battle  { tale, seed? }            → объект боя
@@ -17,12 +17,12 @@
 //   drv.resumed           стол открыт на бое, который не доиграли: его state живёт до конца сеанса
 //   await drv.restart()                                    → { ok } | { ok: false, error }: тот же бой, другие кости
 
-const SILENT = 'Ведущий не ответил. Попробуйте ещё раз.';
+export const SILENT = 'Ведущий не ответил. Попробуйте ещё раз.';
 const WAIT_MS = 20000;
-const isBattle = (x) => !!x && typeof x === 'object' && Array.isArray(x.cols) && Array.isArray(x.sides);
+export const isBattle = (x) => !!x && typeof x === 'object' && Array.isArray(x.cols) && Array.isArray(x.sides);
 // слова ведущего — по-русски; чужую (не русскую) ошибку рантайма игроку не показываем
-const words = (e) => { const t = e && (e.message || e.error || e); return typeof t === 'string' && /[а-яё]/i.test(t) ? t : SILENT; };
-const inTime = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(SILENT)), WAIT_MS))]);
+export const words = (e) => { const t = e && (e.message || e.error || e); return typeof t === 'string' && /[а-яё]/i.test(t) ? t : SILENT; };
+export const inTime = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(SILENT)), WAIT_MS))]);
 
 // Без seed ведущий берёт сид игры: бой всегда один и тот же. Первый вход в сказание за сеанс — такой;
 // каждый следующий бой («Ещё раз», повторный вход) страница просит с новым числом.

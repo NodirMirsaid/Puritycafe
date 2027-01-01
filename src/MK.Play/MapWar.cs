@@ -281,9 +281,11 @@ namespace MK.Play
             var men = new List<KeyValuePair<string, int>>();
             List<ArmyUnitRow> units = World.Wars.Units;
             UnitCatalog? cat = Rules?.Catalog;
+            var closed = new HashSet<int>();
+            HiddenReserve(id, closed);
             for (int i = 0; i < units.Count; i++)
             {
-                if (units[i].Army != id || cat == null || units[i].Kind >= cat.Kinds.Count)
+                if (units[i].Army != id || cat == null || units[i].Kind >= cat.Kinds.Count || closed.Contains(units[i].Id))
                 {
                     continue;
                 }
@@ -396,8 +398,6 @@ namespace MK.Play
 
             return -1;
         }
-
-        internal static string RoundRu(int round) => round <= 0 ? "Сшибка" : round == 1 ? "Сеча" : "Перелом";
 
         private sealed class MapArmy
         {
@@ -566,7 +566,8 @@ namespace MK.Play
             // With cards on the road the banner shows the come men of all called, «400 из 2 043»: «· 0» read as broken, and
             // «· 2 043» promised men who do not fight yet.
             int pending = ArmyUnits.PendingMen(w, id, -1);
-            string menText = MusterText(a.Men, pending, m.Vis);
+            int seenMen = SeenMen(id, a); // 22 §4.2 п. 4: without the cards of a Запас closed to the player
+            string menText = MusterText(seenMen, pending, m.Vis);
             string leadName = co.IsNone ? Name(lead) : Name(lead) + " и " + Name(co);
             string label = rumor ? "? · по вестям" : leadName + " · " + menText;
             int battle = BattleOf(id);
@@ -587,7 +588,7 @@ namespace MK.Play
 
             if (exact)
             {
-                o.Prop("men", a.Men);
+                o.Prop("men", seenMen);
             }
             else
             {

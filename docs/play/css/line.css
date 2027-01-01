@@ -5,7 +5,8 @@
    единственный признак (рядом всегда слово, значок или число). Селекторы «#window .ln …» — чтобы общий облик
    (skin.css) не перекрывал кнопки стола. Движутся только transform и opacity.
    ════════════════════════════════════════════════════════════════════════════════════════════════════ */
-.window[data-kind=line_battle] { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; justify-content: stretch; overflow: hidden; transform: none; }
+/* стол занимает весь экран: песочница, бой мира и его итог */
+.window[data-kind=line_battle], .window[data-kind=battle_start], .window[data-kind=battle_log], .window[data-kind=battle_report]:has(> .ln) { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; justify-content: stretch; overflow: hidden; transform: none; }
 #window .ln { --ln-rim: #5E3D0A; --ln-foe: linear-gradient(180deg, var(--sk-garnet), var(--sk-garnet-lo)); --ln-me: linear-gradient(180deg, color-mix(in srgb, var(--sk-blue) 45%, var(--sk-blue-lo)), color-mix(in srgb, var(--sk-blue-lo) 80%, var(--sk-ink))); --ic-cut: var(--sk-page); position: relative; flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; box-sizing: border-box; color: var(--sk-text); font: 400 14px/18px var(--font-ui);
   background: radial-gradient(70% 30% at 10% 0, rgba(255, 190, 96, .5), rgba(255, 160, 70, 0)), radial-gradient(110% 80% at 50% 45%, rgba(20, 8, 2, 0) 45%, rgba(14, 5, 2, .8) 100%), var(--dice-oak) 0 0 / 460px, var(--sk-umber); }
 .ln *, .ln *::before, .ln *::after { box-sizing: border-box; }
@@ -34,6 +35,7 @@
 .ln-side__name { min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ln-side__name > b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 13px/15px var(--font-ui); }
 .ln-side__mor { display: flex; align-items: center; gap: 5px; } .ln-side__mor small { font: 600 12px/14px var(--font-ui); color: var(--sk-page-2); } .ln-side__mor b { font: 700 16px/16px var(--font-ui); color: var(--sk-gold-hi); }
 .ln-beads { display: inline-flex; gap: 2px; } .ln-beads i { width: 8px; height: 12px; border-radius: 3px; border: 1.5px solid rgba(255, 233, 166, .75); background: rgba(0, 0, 0, .35); }
+.ln-side .ln-beads.is-many { gap: 1px; } .ln-side .ln-beads.is-many i { width: 6px; border-width: 1px; border-radius: 2px; }
 .ln-beads i.is-on { border-color: #FFF6D2; background: linear-gradient(180deg, #FFF0B8, #E8A93A); }
 .ln-hid { flex: none; display: flex; align-items: center; gap: 8px; } .ln-hid__grp { display: inline-flex; align-items: center; gap: 2px; } .ln-hid__grp small { margin-right: 2px; font: 500 12px/14px var(--font-ui); color: var(--sk-page-2); } .ln-hid__grp b { margin-left: 2px; font: 700 13px/14px var(--font-ui); }
 .ln-back { display: inline-grid; place-items: center; width: 15px; height: 21px; margin-left: -6px; border-radius: 3px; --ic-cut: var(--sk-garnet-lo); color: #F4D9A0; background: linear-gradient(160deg, #7A1A22, #3A070D); box-shadow: 0 0 0 1px #E0B45A, 1px 1px 2px rgba(0, 0, 0, .6); }
@@ -44,7 +46,7 @@
 /* ── Поле: три Колонны ── */
 .ln-field { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
 /* одна Колонна (сказание): во всю ширину стола, картины карт выше */
-.ln[data-cols="1"] .ln-stack .ln-art { height: clamp(44px, calc((100vh - 532px) / 2), 112px); } .ln[data-cols="1"] .ln-stack__pw { top: auto; bottom: 26px; } .ln[data-cols="1"] .ln-stack__name { min-height: 18px; font-size: 14px; line-height: 17px; text-align: center; }
+.ln[data-cols="1"] .ln-stack .ln-art { height: clamp(44px, calc((100vh - 654px) / 2), 112px); } .ln[data-cols="1"] .ln-stack__pw { top: auto; bottom: 26px; } .ln[data-cols="1"] .ln-stack__name { min-height: 18px; font-size: 14px; line-height: 17px; text-align: center; }
 .ln-lane { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 18px 4px 4px; border-radius: 9px; background: #3C1A12 center / cover; box-shadow: inset 0 0 0 1px rgba(255, 233, 166, .3), 0 3px 8px rgba(0, 0, 0, .5); isolation: isolate; }
 .ln-lane::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, rgba(48, 6, 12, .82) 0, rgba(20, 10, 6, .5) 42%, rgba(8, 22, 34, .5) 58%, rgba(10, 30, 52, .86) 100%); }
 .ln-lane__name { position: absolute; left: 0; right: 0; top: 2px; text-align: center; font: 700 12px/14px var(--font-display); letter-spacing: .04em; color: var(--sk-gold-hi); text-shadow: 0 1px 2px #000; }
@@ -149,6 +151,10 @@
 .ln-reveal p { margin: 0; font: 500 13px/18px var(--font-ui); color: #E8EEF0; } .ln-reveal p .ln-ic { margin-right: 5px; color: var(--sk-gold-hi); --ic-cut: #12303F; }
 .ln-reveal__rolls { list-style: none; margin: 5px 0 0; padding: 5px 0 0; border-top: 1px solid rgba(240, 194, 84, .35); display: flex; flex-direction: column; gap: 2px; }
 .ln-reveal__rolls li { display: flex; align-items: flex-start; gap: 6px; font: 600 13px/18px var(--font-ui); opacity: 0; transition: opacity .2s; } .ln-reveal__rolls li.is-shown { opacity: 1; }
+/* дни до Круга (бой мира): кружок на день, прожитый — залит */
+.ln-reveal.ln-wait { min-height: 168px; } .ln-wait__left { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } .ln-reveal .ln-wait__left b { font: 700 18px/24px var(--font-display); color: var(--sk-text); }
+.ln-wait__days { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 9px; } .ln-wait__days i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sk-gold); } .ln-wait__days i.is-gone { background: var(--sk-gold); }
+.ln-reveal .ln-reveal__note { margin-top: 4px; font: 500 12px/16px var(--font-ui); color: var(--sk-page-2); }
 .ln-reveal__rolls li .ln-ic { margin-top: 2px; } .ln-reveal__rolls li.is-won { color: #BDF3D2; } .ln-reveal__rolls li.is-lost { color: #FFCDC3; }
 
 /* ── Расстановка ── */
@@ -156,6 +162,9 @@
 .ln-dfoe { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; background: var(--ln-foe); font: 500 12px/16px var(--font-ui); color: var(--sk-page-2); } .ln-dfoe b { font: 700 13px/16px var(--font-ui); color: var(--sk-text); } .ln-dfoe__res { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--sk-text); } .ln-dfoe__res .ln-back { margin: 0; }
 .ln-dlanes { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; overflow-y: auto; scrollbar-width: none; } .ln-dlanes::-webkit-scrollbar { display: none; }
 .ln-dlane { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+/* Стычка: Колонна одна и занимает весь стол */
+.ln[data-cols="1"] .ln-dlanes { grid-template-columns: minmax(0, 1fr); }
+.ln[data-cols="1"] .ln-dlane .ln-stack .ln-art { height: 72px; }
 .ln-dlane .ln-art { height: 50px; }
 .ln-dcol, .ln-dres { display: flex; flex-direction: column; gap: 3px; padding: 3px; border-radius: 8px; background: rgba(10, 30, 52, .82); box-shadow: inset 0 0 0 1px rgba(134, 194, 247, .5); }
 .ln-dcol { flex: 1 1 auto; min-height: 0; } .ln-dcol.is-target, .ln-dres.is-target, .ln.is-dragging [data-drop] { box-shadow: inset 0 0 0 2px var(--sk-gold-hi), 0 0 10px rgba(255, 214, 120, .5); }
@@ -193,6 +202,10 @@
 .ln-report__mor, .ln-report__lost { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 5px; font: 500 12px/15px var(--font-ui); color: var(--sk-text); } .ln-report__lost i { font-style: normal; white-space: nowrap; } .ln-report__side em { font-style: normal; font-weight: 600; color: var(--sk-page-2); } .ln-report__side b { font: 700 15px/16px var(--font-ui); color: var(--sk-gold-hi); }
 .ln-report__hist { font: 500 italic 13px/18px var(--font-narrative, var(--font-ui)); color: var(--sk-page-2); } .ln-report__hist small { font: 500 12px/16px var(--font-ui); font-style: normal; }
 .ln-report.is-tight .ln-report__pic { height: 112px; }
+/* бой мира: судьбы знати и летопись боя */
+.ln-fates { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; } .ln-report .ln-fates + h3 { margin-top: 8px; }
+.ln-fate { display: flex; align-items: center; gap: 6px; min-width: 0; } .ln-fate > span:last-child { min-width: 0; } .ln-fate b { display: block; font: 700 13px/16px var(--font-ui); color: var(--sk-page-ink); overflow-wrap: anywhere; } .ln-fate small { display: block; font: 500 12px/15px var(--font-ui); color: var(--sk-page-muted); } .ln-fate small .ln-ic { margin-right: 3px; }
+.ln-fate--dead b, .ln-fate--captured b { color: var(--sk-rubric); } .ln-fate--dead small, .ln-fate--captured small, .ln-fate--wounded small { font-weight: 700; color: var(--sk-rubric); }
 .ln-report__lists { display: flex; flex-direction: column; gap: 6px; } .ln-report__lists > div { padding: 6px 9px 7px; border-radius: 8px; color: var(--sk-page-ink); background: var(--dice-card); box-shadow: 0 0 0 1px var(--ln-rim); }
 .ln-report h3 { margin: 0 0 2px; font: 700 13px/17px var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--sk-rubric); } .ln-report ul { list-style: none; margin: 0; padding: 0; }
 .ln-why { display: grid; grid-template-columns: 16px 18px minmax(0, 1fr); gap: 5px; align-items: start; padding: 2px 0; font: 500 13px/17px var(--font-ui); } .ln-why .ln-ic { margin-top: 1px; } .ln-why--ok .ln-why__ic { color: var(--sk-green-lo); } .ln-why--bad .ln-why__ic { color: var(--sk-rubric); } .ln-why__k { color: var(--sk-page-ink); } .ln-why--none { display: block; color: var(--sk-page-muted); }
@@ -239,7 +252,7 @@
 .ln-log__loss { list-style: none; margin: 0; padding: 0; } .ln-log__loss ul { list-style: none; margin: 0 0 4px; padding: 0; font: 500 13px/18px var(--font-ui); }
 
 /* ── Низкий экран ── кнопки в один ряд (Наказы — в листе), картины ниже, рука без картин; расстановка плотнее */
-@media (max-height: 800px) { .ln-reveal__rolls, .ln-reveal h3 { display: none; } .ln-reveal { min-height: 0; } }
+@media (max-height: 800px) { .ln-reveal__rolls, .ln-reveal:not(.ln-wait) h3 { display: none; } .ln-reveal, .ln-reveal.ln-wait { min-height: 0; } }
 @media (max-height: 760px) {
   .ln-main { gap: 4px; } .ln-head { height: 44px; } .ln-side { min-height: 44px; }
   .ln-foot__row--ord { display: none; } #window .ln .ln-btn--more { display: inline-flex; }
@@ -254,7 +267,7 @@
 }
 @media (max-height: 700px) {
   .ln-stack .ln-art { height: clamp(28px, calc((100vh - 584px) / 2), 58px); }
-  .ln[data-cols="1"] .ln-stack .ln-art { height: clamp(40px, calc((100vh - 552px) / 2), 112px); }
+  .ln[data-cols="1"] .ln-stack .ln-art { height: clamp(40px, calc((100vh - 560px) / 2), 112px); }
   .ln-lane { gap: 2px; padding-top: 16px; } #window .ln .ln-need { min-height: 48px; } #window .ln .ln-tile { min-height: 44px; }
   .ln-hand .ln-art { display: none; }
   #window .ln .ln-need--flat { min-height: 44px; }
@@ -264,7 +277,7 @@
 }
 @media (max-height: 740px) {
   .ln-deploy { gap: 4px; } .ln-dlane { gap: 3px; }
-  .ln-dlane .ln-stack__name { display: block; min-height: 14px; white-space: nowrap; text-overflow: ellipsis; } .ln-dlane .ln-stack .ln-art { height: 28px; }
+  .ln-dlane .ln-stack__name { min-height: 14px; } .ln[data-cols="1"] .ln-dlane .ln-stack__name { display: block; white-space: nowrap; text-overflow: ellipsis; } .ln-dlane .ln-stack .ln-art { height: 28px; } .ln[data-cols="1"] .ln-dlane .ln-stack .ln-art { height: 44px; }
   #window .ln .ln-deploy .ln-tile, .ln-dlimits { display: none; } .ln-dcol__tile { display: flex; }
   #window .ln .ln-drow { min-height: 44px; } .ln-dslot { flex-direction: row; min-height: 34px; }
   .ln-dres { min-height: 50px; padding: 2px 6px; } .ln-deploy .ln-hint { -webkit-line-clamp: 2; }

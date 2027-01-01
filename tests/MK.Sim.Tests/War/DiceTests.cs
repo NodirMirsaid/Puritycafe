@@ -110,28 +110,4 @@ public class DiceTests
             }
         }
     }
-
-    [Fact]
-    public void InstantBattle_IsDeterministic()
-    {
-        BattleSetup s = DiceScenarios.Ashdown();
-        for (int i = 0; i < 20; i++)
-        {
-            DiceTable.Rekey(s, 3, (ulong)i);
-            var r1 = new DiceRecord();
-            var r2 = new DiceRecord();
-            DiceOutcome o1 = DiceBattle.ResolveInstant(s, r1);
-            DiceOutcome o2 = DiceBattle.ResolveInstant(s, r2);
-            Assert.Equal(o1.AttackerWon, o2.AttackerWon);
-            Assert.Equal(o1.LoserShare, o2.LoserShare);
-            Assert.Equal(r1.Rounds.Count, r2.Rounds.Count);
-            for (int k = 0; k < r1.Rounds.Count; k++)
-            {
-                Assert.Equal(r1.Rounds[k].RollA.Kept, r2.Rounds[k].RollA.Kept);
-                Assert.Equal(r1.Rounds[k].CardD, r2.Rounds[k].CardD);
-            }
-
-            Assert.Equal(r1.Fates.Count, r2.Fates.Count);
-        }
-    }
 }

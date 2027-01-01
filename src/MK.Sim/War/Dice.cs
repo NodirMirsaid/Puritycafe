@@ -103,7 +103,7 @@ namespace MK.Sim.War
         /// <summary>Slot index of the 70/30 choice of the AI.</summary>
         public const int Choice = 6;
 
-        /// <summary>Slot index of the shuffle of a hand (instant battles; phased hands use <see cref="WarExt.StreamHand"/>).</summary>
+        /// <summary>Slot index of the shuffle of a hand (instant battles; phased hands use the old stream of the hands).</summary>
         public const int Hand = 8;
 
         /// <summary>Slot of die <paramref name="k"/> in round <paramref name="round"/>: <c>round · 16 + k</c>.</summary>

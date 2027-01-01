@@ -95,8 +95,14 @@ public class WorldHashTests
     //   the change below is the layout number alone. Golden change: EmptyWorld 8513427410448264299 -> 2069192555495109861;
     //   FixtureWorld 13535103255913210443 -> 3742386828934541179; the scenario goldens (synthetic, bi-867 seed 42) — every
     //   hash, for the same reason (docs/game-spec/21-zavyazka.md §9).
-    private const ulong EmptyGolden = 2069192555495109861UL;
-    private const ulong FixtureGolden = 3742386828934541179UL;
+    // Layout v15 (22 «Строй», пакет 2: бой мира идёт боем Строя): a battle of the table holds the state of the line, its step
+    //   and the Наказ of the player in place of the old dice state; every unit card has its column and round of entry (at the
+    //   end of the row); the battle step of the game closes the attack state. Golden change: EmptyWorld 2069192555495109861
+    //   -> 8453972767338968214; FixtureWorld 3742386828934541179 -> 16273035735537140743. The scenario goldens: synthetic
+    //   and bi-867 seed 42 — every hash; day 0 of bi-867 by the layout alone, the years by the new battle as well
+    //   (balance/CHANGELOG.md, «Бой мира — Строй»).
+    private const ulong EmptyGolden = 8453972767338968214UL;
+    private const ulong FixtureGolden = 16273035735537140743UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

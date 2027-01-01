@@ -152,8 +152,8 @@ namespace MK.Sim.Commands
     }
 
     /// <summary>
-    /// A card of a battle phase (16 §2.5, command 40): the id of a card of the author's hand, <c>retreat</c> (melee only) or
-    /// <c>auto</c> (the rest of the battle is fought without cards).
+    /// The old card of a battle phase (16 §2.5, command 40). It is still parsed for the journals of old saves; in a battle of
+    /// the line (22 §11.2) any form of it equals <c>battle_order {order: auto}</c> and <c>retreat</c> is «Отступить».
     /// </summary>
     public sealed class BattleCardCommand : Command
     {
@@ -199,6 +199,243 @@ namespace MK.Sim.Commands
             args.Add(new KeyValuePair<string, string>("battle", Battle.ToString(CultureInfo.InvariantCulture)));
             args.Add(new KeyValuePair<string, string>("phase", Phase.ToString(CultureInfo.InvariantCulture)));
             args.Add(new KeyValuePair<string, string>("card", Card));
+        }
+    }
+
+    /// <summary>
+    /// The line of the author's side before a battle on the table (22 §4.2, §11.2, command 65): every card of the side in a
+    /// column or in the Запас, or <c>auto</c> — as the commander set it. Journal: <c>battle=412 auto=0 cols=7003,7004|7001|7000
+    /// reserve=7005</c> (an empty list is <c>-</c>).
+    /// </summary>
+    public sealed class BattleDeployCommand : Command
+    {
+        private static readonly int[] NoIds = Array.Empty<int>();
+
+        /// <summary>Creates the command: <paramref name="cols"/> are the unit ids of each column, left to right.</summary>
+        public BattleDeployCommand(CharacterId author, int battle, IReadOnlyList<IReadOnlyList<int>> cols, IReadOnlyList<int> reserve)
+            : base(author)
+        {
+            Battle = battle;
+            Cols = cols ?? throw new ArgumentNullException(nameof(cols));
+            Reserve = reserve ?? throw new ArgumentNullException(nameof(reserve));
+        }
+
+        /// <summary>Creates «Как поставил воевода».</summary>
+        public BattleDeployCommand(CharacterId author, int battle)
+            : base(author)
+        {
+            Battle = battle;
+            Auto = true;
+            Cols = Array.Empty<IReadOnlyList<int>>();
+            Reserve = NoIds;
+        }
+
+        /// <summary>The battle id.</summary>
+        public int Battle { get; }
+
+        /// <summary>The line of the commander is taken as it stands.</summary>
+        public bool Auto { get; }
+
+        /// <summary>Unit ids of the columns.</summary>
+        public IReadOnlyList<IReadOnlyList<int>> Cols { get; }
+
+        /// <summary>Unit ids of the Запас.</summary>
+        public IReadOnlyList<int> Reserve { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.BattleDeploy;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
+            return r ?? WarExt.Of(world, balance, rules).CheckDeploy(world, Author, Battle, Auto, Cols, Reserve);
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance) => WarExt.Of(world, balance, balance.War!).ApplyDeploy(world, Author, Battle, Auto, Cols, Reserve);
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("battle", Battle.ToString(CultureInfo.InvariantCulture)));
+            args.Add(new KeyValuePair<string, string>("auto", Auto ? "1" : "0"));
+            if (Auto)
+            {
+                return;
+            }
+
+            var sb = new System.Text.StringBuilder();
+            for (int c = 0; c < Cols.Count; c++)
+            {
+                sb.Append(c > 0 ? "|" : string.Empty).Append(Ids(Cols[c]));
+            }
+
+            args.Add(new KeyValuePair<string, string>("cols", sb.Length == 0 ? "-" : sb.ToString()));
+            args.Add(new KeyValuePair<string, string>("reserve", Ids(Reserve)));
+        }
+
+        private static string Ids(IReadOnlyList<int> ids)
+        {
+            if (ids.Count == 0)
+            {
+                return "-";
+            }
+
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < ids.Count; i++)
+            {
+                sb.Append(i > 0 ? "," : string.Empty).Append(ids[i].ToString(CultureInfo.InvariantCulture));
+            }
+
+            return sb.ToString();
+        }
+
+        /// <summary>Parses a list of unit ids of the journal (<c>7003,7004</c>; <c>-</c> — empty).</summary>
+        internal static int[] ParseIds(string text, string line)
+        {
+            if (text == "-" || text.Length == 0)
+            {
+                return NoIds;
+            }
+
+            string[] parts = text.Split(',');
+            var ids = new int[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out ids[i]))
+                {
+                    throw new FormatException("Bad unit id '" + parts[i] + "' in: " + line);
+                }
+            }
+
+            return ids;
+        }
+    }
+
+    /// <summary>
+    /// The Наказ of a round of a battle on the table (22 §4.7, §11.2, command 66): <c>none</c>, <c>press</c>, <c>brace</c>,
+    /// <c>unit</c> (a card of the Запас into a column), <c>card</c> (a Приём of the hand), <c>auto</c> (the commander
+    /// chooses) or <c>retreat</c>. The round is played on its day; «Отступить» ends the battle at once.
+    /// </summary>
+    public sealed class BattleOrderCommand : Command
+    {
+        /// <summary>Creates the command; <paramref name="col"/> −1, <paramref name="unit"/> 0 and an empty <paramref name="card"/> when the order has none.</summary>
+        public BattleOrderCommand(CharacterId author, int battle, int round, string order, int col = -1, int unit = 0, string? card = null)
+            : base(author)
+        {
+            Battle = battle;
+            Round = round;
+            Order = order ?? throw new ArgumentNullException(nameof(order));
+            Col = col;
+            Unit = unit;
+            Card = card ?? string.Empty;
+        }
+
+        /// <summary>The battle id.</summary>
+        public int Battle { get; }
+
+        /// <summary>The round: 0 Сшибка, 1 Сеча, 2 Перелом.</summary>
+        public int Round { get; }
+
+        /// <summary>The kind of the order.</summary>
+        public string Order { get; }
+
+        /// <summary>The column (−1 — none).</summary>
+        public int Col { get; }
+
+        /// <summary>Id of the unit card that comes from the Запас (0 — none).</summary>
+        public int Unit { get; }
+
+        /// <summary>Id of the Приём (empty — none).</summary>
+        public string Card { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.BattleOrder;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
+            return r ?? WarExt.Of(world, balance, rules).CheckOrder(world, Author, Battle, Round, Order, Col, Unit, Card, out _);
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance) => WarExt.Of(world, balance, balance.War!).ApplyOrder(world, Author, Battle, Round, Order, Col, Unit, Card);
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("battle", Battle.ToString(CultureInfo.InvariantCulture)));
+            args.Add(new KeyValuePair<string, string>("round", Round.ToString(CultureInfo.InvariantCulture)));
+            args.Add(new KeyValuePair<string, string>("order", Order));
+            args.Add(new KeyValuePair<string, string>("col", Col < 0 ? "-" : Col.ToString(CultureInfo.InvariantCulture)));
+            args.Add(new KeyValuePair<string, string>("unit", Unit <= 0 ? "-" : Unit.ToString(CultureInfo.InvariantCulture)));
+            args.Add(new KeyValuePair<string, string>("card", Card.Length == 0 ? "-" : Card));
+        }
+    }
+
+    /// <summary>
+    /// The battle step of the player (22 §8.2, §11.2, command 71; a setting, hashed): which rules of the table are open,
+    /// 0…4. A battle keeps the step it began with.
+    /// </summary>
+    public sealed class SetBattleStepCommand : Command
+    {
+        /// <summary>Creates the command.</summary>
+        public SetBattleStepCommand(CharacterId author, int step)
+            : base(author)
+        {
+            Step = step;
+        }
+
+        /// <summary>The step.</summary>
+        public int Step { get; }
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.SetBattleStep;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            string? r = WarCommandChecks.Ruler(world, balance, Author, out WarRules rules);
+            if (r != null)
+            {
+                return r;
+            }
+
+            return Step >= 0 && Step <= LineWorld.RulesOf(rules).FullStep ? null : "unknown battle step";
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            world.Wars.Ext.Attack.BattleStep = (byte)Step;
+        }
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("step", Step.ToString(CultureInfo.InvariantCulture)));
         }
     }
 
@@ -415,6 +652,8 @@ namespace MK.Sim.Commands
         private static string S(Dictionary<string, string> args, string key, string line)
             => args.TryGetValue(key, out string? v) && v.Length > 0 ? v : throw new FormatException("Missing argument '" + key + "' in: " + line);
 
+        private static bool Dash(Dictionary<string, string> args, string key) => !args.TryGetValue(key, out string? v) || v == "-" || v.Length == 0;
+
         public static Command? Decode(CharacterId author, string type, Dictionary<string, string> args, string line)
         {
             switch (type)
@@ -427,6 +666,35 @@ namespace MK.Sim.Commands
                     return new BlockRiverCommand(author, ArmyId.FromPacked(WarCommandChecks.U(args, "army", line)), B(args, "on", line));
                 case nameof(CommandType.BattleCard):
                     return new BattleCardCommand(author, (int)WarCommandChecks.U(args, "battle", line), (int)WarCommandChecks.U(args, "phase", line), S(args, "card", line));
+                case nameof(CommandType.BattleDeploy):
+                {
+                    int battle = (int)WarCommandChecks.U(args, "battle", line);
+                    if (B(args, "auto", line))
+                    {
+                        return new BattleDeployCommand(author, battle);
+                    }
+
+                    string[] parts = S(args, "cols", line).Split('|');
+                    var cols = new List<IReadOnlyList<int>>();
+                    for (int i = 0; i < parts.Length; i++)
+                    {
+                        cols.Add(BattleDeployCommand.ParseIds(parts[i], line));
+                    }
+
+                    return new BattleDeployCommand(author, battle, cols, BattleDeployCommand.ParseIds(S(args, "reserve", line), line));
+                }
+
+                case nameof(CommandType.BattleOrder):
+                    return new BattleOrderCommand(
+                        author,
+                        (int)WarCommandChecks.U(args, "battle", line),
+                        (int)WarCommandChecks.U(args, "round", line),
+                        S(args, "order", line),
+                        Dash(args, "col") ? -1 : (int)WarCommandChecks.U(args, "col", line),
+                        Dash(args, "unit") ? 0 : (int)WarCommandChecks.U(args, "unit", line),
+                        Dash(args, "card") ? string.Empty : S(args, "card", line));
+                case nameof(CommandType.SetBattleStep):
+                    return new SetBattleStepCommand(author, (int)WarCommandChecks.U(args, "step", line));
                 case nameof(CommandType.SetAutoBattle):
                     return new SetAutoBattleCommand(author, B(args, "on", line));
                 case nameof(CommandType.SetCardBattles):

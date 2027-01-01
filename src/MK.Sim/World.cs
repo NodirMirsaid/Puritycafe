@@ -32,8 +32,11 @@ namespace MK.Sim
         /// step of the schedule of the Great Army's leaders and the resting shires of «Стража края». v13 (20 «Меню державы», волна
         /// M2) adds the day of the last tenure order to every county and the autonomy of the vassal to every ruler. v14 (21 «Завязка»)
         /// adds «Главы» and «Дела» of the player's line (tag 17, written only when <see cref="MK.Sim.Deeds.DeedState.Enabled"/>).
+        /// v15 (22 «Строй», пакет 2) puts the state of the line in place of the old dice state of a battle on the table
+        /// (<see cref="MK.Sim.War.PhasedBattleRow"/>: the line, the step, the Наказ of the player), adds the column and the round
+        /// of entry to every unit card (at the end of its row) and the battle step of the game (at the end of the attack state).
         /// </summary>
-        public const int HashLayoutVersion = 14;
+        public const int HashLayoutVersion = 15;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -106,6 +109,18 @@ namespace MK.Sim
         }
 
         private MK.Sim.Works.SiteCatalog _sites = MK.Sim.Works.SiteCatalog.Empty;
+
+        /// <summary>
+        /// The battle fields of <c>fields.yaml</c> (22 §3.3), static content set by the loader. Not hashed: the field of a county
+        /// is never stored, a battle reads it when it starts.
+        /// </summary>
+        public MK.Sim.War.WorldFields Fields
+        {
+            get => _fields;
+            set => _fields = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        private MK.Sim.War.WorldFields _fields = MK.Sim.War.WorldFields.Empty;
 
         /// <summary>
         /// «Вести» of the player, their timed county modifiers, battle edges and the reigns of the player's line (17 §6.2, §7.1;

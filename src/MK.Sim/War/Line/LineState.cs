@@ -178,6 +178,9 @@ namespace MK.Sim.War
 
         /// <summary>The attacker is the owner of the county (Мост).</summary>
         AttackerOwnsField = 4,
+
+        /// <summary>The defence holds the river against the attacker (the order «Заслон на реке»): «Место» of a Брод grows (22 §15.1).</summary>
+        RiverHeld = 8,
     }
 
     /// <summary>Flags of a battle of the line.</summary>
@@ -273,6 +276,18 @@ namespace MK.Sim.War
         /// <summary>Bonus of the pursuit from the Приёмы of the template chase, per side.</summary>
         public int[] Chase { get; private set; } = new int[2];
 
+        /// <summary>Rounds in which a side won fewer rolls than the enemy (22 §4.10 п. 3: «проигранный Круг»), per side.</summary>
+        public byte[] LostRounds { get; private set; } = new byte[2];
+
+        /// <summary>The Дух the rolls took from a side (22 §4.10 п. 3: «потерянный Дух»), per side.</summary>
+        public int[] LostMorale { get; private set; } = new int[2];
+
+        /// <summary>«Слава»: the natural twenties of a side (for the defence — the attacker's ones), per side.</summary>
+        public byte[] Glory { get; private set; } = new byte[2];
+
+        /// <summary>Rolls won by a column: index <c>side × 3 + column</c> (22 §4.10 п. 5; read by package 5).</summary>
+        public byte[] Won { get; private set; } = new byte[2 * LineRules.MaxColumns];
+
         /// <summary>The round to be played: 0 Сшибка, 1 Сеча, 2 Перелом; <see cref="LineRules.RoundCount"/> after the last.</summary>
         public int Round { get; set; }
 
@@ -343,10 +358,85 @@ namespace MK.Sim.War
                 Hand = new[] { (int[])Hand[0].Clone(), (int[])Hand[1].Clone() },
                 HandUsed = (byte[])HandUsed.Clone(),
                 Chase = (int[])Chase.Clone(),
+                LostRounds = (byte[])LostRounds.Clone(),
+                LostMorale = (int[])LostMorale.Clone(),
+                Glory = (byte[])Glory.Clone(),
+                Won = (byte[])Won.Clone(),
                 Round = Round,
                 Flags = Flags,
                 Winner = Winner,
             };
+        }
+
+        /// <summary>
+        /// Appends everything that decides the rest of the battle and its outcome (22 §11.1): the field, the Дух, the marks,
+        /// the hands, the round, the flags, the winner, the fates, the pursuit bonus, the cards of both sides with their places,
+        /// the counters of the losses. The names and the pictures of the cards are content and stay out.
+        /// </summary>
+        public void AppendTo(MK.Core.Hashing.XxHash64 hash)
+        {
+            if (hash is null)
+            {
+                throw new ArgumentNullException(nameof(hash));
+            }
+
+            hash.Append((byte)Columns);
+            for (int c = 0; c < LineRules.MaxColumns; c++)
+            {
+                hash.Append(Tiles[c]);
+                hash.Append(Works[c]);
+            }
+
+            hash.Append((byte)Field);
+            for (int side = 0; side < 2; side++)
+            {
+                hash.Append(Morale[side]);
+                hash.Append(MoraleStart[side]);
+                hash.Append(Shaken[side]);
+                hash.Append(SteadyUsed[side]);
+                for (int k = 0; k < HandSlots; k++)
+                {
+                    hash.Append(Hand[side][k]);
+                }
+
+                hash.Append(HandUsed[side]);
+            }
+
+            hash.Append((byte)Round);
+            hash.Append((ushort)Flags);
+            hash.Append(Winner);
+            for (int side = 0; side < 2; side++)
+            {
+                hash.Append(Routed[side]);
+                hash.Append(Fated[side]);
+                hash.Append(Chase[side]);
+                LineSide s = Sides[side];
+                hash.Append(s.Martial);
+                hash.Append(s.Bishop);
+                hash.Append(s.HasRuler);
+                hash.Append(s.Cards.Length);
+                for (int i = 0; i < s.Cards.Length; i++)
+                {
+                    LineCard card = s.Cards[i];
+                    hash.Append(card.Id);
+                    hash.Append(card.Men);
+                    hash.Append(card.Power);
+                    hash.Append(card.Suit);
+                    hash.Append((uint)card.Traits);
+                    hash.Append(card.LeaderSkill);
+                    hash.Append(card.Ruler);
+                    hash.Append(Col[side][i]);
+                    hash.Append(Entered[side][i]);
+                }
+
+                hash.Append(LostRounds[side]);
+                hash.Append(LostMorale[side]);
+                hash.Append(Glory[side]);
+                for (int c = 0; c < LineRules.MaxColumns; c++)
+                {
+                    hash.Append(Won[(side * LineRules.MaxColumns) + c]);
+                }
+            }
         }
 
         /// <summary>True when column <paramref name="col"/> of <paramref name="side"/> is «Дрогнула».</summary>

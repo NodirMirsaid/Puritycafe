@@ -65,7 +65,7 @@ namespace MK.Play
         /// genitive of the shire), the leader («Ближняя дружина Ивара» → name without declension), the court and the realm.
         /// A card merged from several shires is «Сводный фирд».
         /// </summary>
-        internal string UnitName(in ArmyUnitRow u, UnitKindDef d, CharacterId owner)
+        internal string UnitName(in ArmyUnitRow u, UnitKindDef d, CharacterId owner, bool? ownerKing = null)
         {
             string name = d.NameRu;
             if (name.IndexOf('{') < 0)
@@ -97,7 +97,8 @@ namespace MK.Play
             name = name.Replace("{realm}", World.Characters.Contains(owner) ? "(" + ShortCounty(RealmName(owner)) + ")" : string.Empty);
             if (name.Contains("{court}", StringComparison.Ordinal))
             {
-                bool king = World.Characters.Contains(owner) && World.TopTier(owner) >= TitleTier.Kingdom;
+                // The record of a battle keeps whose court it was that day (ownerKing): a king who fell has no title now.
+                bool king = ownerKing ?? (World.Characters.Contains(owner) && World.TopTier(owner) >= TitleTier.Kingdom);
                 name = name.Replace("{court}", king ? "Королевский двор" : "Двор " + Name(owner));
             }
 
@@ -129,6 +130,12 @@ namespace MK.Play
 
         private string DeckCardName(string id)
         {
+            LineCardDef? line = LineTable?.Cards.Find(c => c.Id == id);
+            if (line != null)
+            {
+                return line.NameRu;
+            }
+
             if (Rules != null)
             {
                 foreach (BattleCardDef c in Rules.Attacks.Cards)
@@ -143,79 +150,29 @@ namespace MK.Play
             return DeckNames.TryGetValue(id, out string? n) ? n : id;
         }
 
-        // 19 §5.3 «Дух», the static part (no dice): base, commander, nobles, units, home, ruler, hunger, overdue; 2…12.
+        // 22 §4.9 «Дух» on the sheet of an army: the lines and the total the battle itself would start with if the army
+        // stood its ground here today — the same builder as the battle (LineWorld.Build), the numbers of battle.yaml → morale.
+        // The sheet adds nothing of its own; the lines that come only with a foe (a raid caught scattered) are not in it.
         private void WriteMorale(JsonOut o, ArmyId id, in ArmyRow a)
         {
-            World w = World;
-            UnitCatalog cat = Rules!.Catalog;
-            var parts = new List<KeyValuePair<string, int>> { new KeyValuePair<string, int>("Основа", 6) };
-            int martial = w.Characters.Contains(a.Commander) ? w.Characters.Get(a.Commander).Martial : 0;
-            parts.Add(new KeyValuePair<string, int>("Полководец", martial >= 14 ? 2 : martial >= 8 ? 1 : 0));
-            int nobles = 0;
-            for (int i = 0; i < 3; i++)
+            var me = new BattleSide();
+            Battles.AddArmy(World, me, id);
+            var foe = new BattleSide();
+            Battles.AddArmy(World, foe, id);
+            LineSetup s = LineWorld.Build(World, Rules!, WarId.None, a.Location, foe, me, DiceKey.Phased(World.Seed, 0), -1, false);
+            o.Key("morale").Obj().Prop("total", s.D.MoraleStart).Prop("capped", s.D.MoraleCapped).Key("parts").Arr();
+            foreach (LineMoraleLine p in s.D.MoraleParts)
             {
-                CharacterId n = a.GetNoble(i);
-                if (w.Characters.Contains(n) && w.Characters.Get(n).Prowess >= 8)
-                {
-                    nobles++;
-                }
+                o.Obj().Prop("ru", p.NameRu).Prop("v", p.V).End();
             }
 
-            parts.Add(new KeyValuePair<string, int>("Знать", Math.Min(2, nobles)));
-            long men = 0;
-            long sum = 0;
-            long overdue = 0;
-            foreach (ArmyUnitRow u in w.Wars.Units)
+            o.End();
+            if (s.D.MoraleCapped)
             {
-                UnitKindDef? d = cat.Kind(u.Kind);
-                if (u.Army != id || !u.Arrived || d == null)
-                {
-                    continue;
-                }
-
-                men += u.Men;
-                sum += (long)u.Men * d.Morale;
-                overdue += (u.Flags & UnitFlags.Overdue) != 0 ? u.Men : 0;
+                o.Prop("capRu", "В счёт идёт не больше +" + s.Line.MoralePlusCap + " от плюсов и не больше −" + s.Line.MoraleMinusCap + " от минусов.");
             }
 
-            // round(Σ men × morale / Σ men), half away from zero, in integers.
-            int units = men <= 0 ? 0 : sum >= 0 ? (int)(((sum * 2) + men) / (men * 2)) : -(int)(((-sum * 2) + men) / (men * 2));
-            parts.Add(new KeyValuePair<string, int>("Отряды", units));
-            CharacterId holder = MK.Sim.War.WarQueries.CountyHolder(w, a.Location);
-            bool home = !holder.IsNone && MK.Sim.War.WarQueries.TopLiege(w, holder) == a.Owner;
-            parts.Add(new KeyValuePair<string, int>("Дом", home ? (MK.Sim.War.WarQueries.Capital(w, a.Owner) == a.Location ? 2 : 1) : 0));
-            if (a.Carries(a.Owner))
-            {
-                parts.Add(new KeyValuePair<string, int>("Правитель на поле", 1));
-            }
-
-            if (a.Supply < Fx16.FromRatio(1, 4))
-            {
-                parts.Add(new KeyValuePair<string, int>("Истощение", -2));
-            }
-            else if (a.Supply < Fx16.FromRatio(1, 2))
-            {
-                parts.Add(new KeyValuePair<string, int>("Голод", -1));
-            }
-
-            if (men > 0 && overdue * 4 > men)
-            {
-                parts.Add(new KeyValuePair<string, int>("Срок вышел", -1));
-            }
-
-            int total = 0;
-            foreach (KeyValuePair<string, int> p in parts)
-            {
-                total += p.Value;
-            }
-
-            o.Key("morale").Obj().Prop("total", Math.Max(2, Math.Min(12, total))).Key("parts").Arr();
-            foreach (KeyValuePair<string, int> p in parts)
-            {
-                o.Obj().Prop("ru", p.Key).Prop("v", p.Value).End();
-            }
-
-            o.End().End();
+            o.End();
         }
 
         private void WritePersonCard(JsonOut o, CharacterId who)
@@ -225,7 +182,7 @@ namespace MK.Play
 
             // 19 §8, §10.2: the card of a real person — its own name (ASC 878 calls Ubba only «brother of Ingware and
             // Healfdene»; the name is later, C), the ability, the cards he gives, the source and the reliability.
-            LeaderCardDef? lc = Rules != null ? DiceBuild.LeaderCard(w, Rules.Attacks, who) : null;
+            LeaderCardDef? lc = Rules != null ? LineWorld.LeaderCard(w, Rules.Attacks, who) : null;
             o.Prop("id", H(who.Packed)).Prop("name", lc != null && lc.NameRu.Length > 0 ? lc.NameRu : Name(who)).Prop("short", Name(who))
                 .Prop("nameNote", lc != null && lc.NameNoteRu.Length > 0 ? lc.NameNoteRu : null).Prop("portrait", Portrait(who))
                 .Prop("martial", c.Martial).Prop("prowess", c.Prowess);
@@ -261,9 +218,14 @@ namespace MK.Play
             bool exact = vis == "exact";
             int pending = ArmyUnits.PendingMen(w, id, -1);
             CharacterId lead = ArmyLead(a);
-            o.Prop("vis", vis).Prop("label", vis == "rumor" ? "? · по вестям" : Name(lead) + " · " + MusterText(a.Men, pending, vis))
+
+            // 22 §4.2 п. 4: the cards of a Запас closed to the player are not on this sheet either — only their number.
+            var closed = new HashSet<int>();
+            int seen = a.Men - HiddenReserve(id, closed);
+            o.Prop("vis", vis).Prop("label", vis == "rumor" ? "? · по вестям" : Name(lead) + " · " + MusterText(seen, pending, vis))
                 .Prop("household", (a.Flags & ArmyFlags.Household) != 0).Prop("relief", (a.Flags & ArmyFlags.Relief) != 0).Prop("guard", (a.Flags & ArmyFlags.Guard) != 0)
-                .Prop("pending", exact ? pending : 0).Prop("total", exact ? a.Men + pending : 0);
+                .Prop("pending", exact ? pending : 0).Prop("total", exact ? seen + pending : 0).Prop("reserveHidden", closed.Count)
+                .Prop("reserveHiddenRu", closed.Count == 0 ? null : "В Запасе ещё " + Ru.Plural(closed.Count, "карта", "карты", "карт") + (closed.Count == 1 ? ": какая — не видно, пока не войдёт в бой." : ": какие — не видно, пока не войдут в бой."));
 
             // The commander.
             if (w.Characters.Contains(a.Commander) && vis != "rumor")
@@ -296,7 +258,7 @@ namespace MK.Play
                     int led = 0;
                     foreach (ArmyUnitRow u in w.Wars.Units)
                     {
-                        if (u.Army == id && u.Leader == n)
+                        if (u.Army == id && u.Leader == n && !closed.Contains(u.Id))
                         {
                             led = u.Id;
                             break;
@@ -331,7 +293,7 @@ namespace MK.Play
                 foreach (ArmyUnitRow u in w.Wars.Units)
                 {
                     UnitKindDef? d = cat.Kind(u.Kind);
-                    if (u.Army != id || d == null)
+                    if (u.Army != id || d == null || closed.Contains(u.Id))
                     {
                         continue;
                     }
@@ -366,6 +328,12 @@ namespace MK.Play
                     o.Key("grants").Arr();
                     foreach (string g in d.Grants)
                     {
+                        // Only the Приёмы of the table of three Колонны (22 §4.8): the other cards of units.yaml are not played there.
+                        if (LineTable != null && !LineTable.Cards.Exists(c => c.Id == g))
+                        {
+                            continue;
+                        }
+
                         o.Str(g);
                         int k = deck.FindIndex(p => p.Key == g);
                         if (k < 0)

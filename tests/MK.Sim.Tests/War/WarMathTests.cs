@@ -85,28 +85,6 @@ public class WarMathTests
     }
 
     [Fact]
-    public void Counters_Weighted_ByEnemyComposition()
-    {
-        int hc = UnitClass.Of(RegimentKind.HeavyCavalry);
-        int sp = UnitClass.Of(RegimentKind.Spearmen);
-        var allSpears = new int[UnitClass.Count];
-        allSpears[sp] = 1000;
-        var half = new int[UnitClass.Count];
-        half[sp] = 500;
-        half[UnitClass.Levy] = 500;
-
-        // Heavy cavalry against spears: × 0,5 (05 §14.2); against half spears, half levy: 0,5 × 0,5 + 1 × 0,5 = 0,75.
-        Assert.Equal(Fx.Half, WarMath.CounterFactor(R, hc, allSpears));
-        Assert.Equal(Fx.FromRatio(3, 4), WarMath.CounterFactor(R, hc, half));
-
-        // Spears against heavy cavalry: 1,5; nothing against an empty enemy: 1.
-        var cav = new int[UnitClass.Count];
-        cav[hc] = 100;
-        Assert.Equal(Fx.FromRatio(3, 2), WarMath.CounterFactor(R, sp, cav));
-        Assert.Equal(Fx.One, WarMath.CounterFactor(R, sp, new int[UnitClass.Count]));
-    }
-
-    [Fact]
     public void Power_LevyAndKnights()
     {
         var own = new int[UnitClass.Count];
@@ -118,12 +96,12 @@ public class WarMathTests
         Assert.Equal(Fx.FromInt(100), WarMath.Power(R, own, enemy, 0));
         Assert.Equal(Fx.FromInt(300), WarMath.Power(R, own, enemy, 20));
 
-        // 200 heavy cavalry against 1000 spears: 2 × (45 + 25) / 2 × 0,5 = 35.
+        // 200 heavy cavalry against 1000 spears: 2 × (45 + 25) / 2 = 70 (the counter factors left with the old battle, 22 §16).
         var hc = new int[UnitClass.Count];
         hc[UnitClass.Of(RegimentKind.HeavyCavalry)] = 200;
         var spears = new int[UnitClass.Count];
         spears[UnitClass.Of(RegimentKind.Spearmen)] = 1000;
-        Assert.Equal(Fx.FromInt(35), WarMath.Power(R, hc, spears, 0));
+        Assert.Equal(Fx.FromInt(70), WarMath.Power(R, hc, spears, 0));
     }
 
     [Fact]

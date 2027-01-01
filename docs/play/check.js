@@ -11,6 +11,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { reachBattle } = require('./battle-walk.js');
 
 const DOCS = path.resolve(__dirname, '..');
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
@@ -68,8 +69,6 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     raid_rumor: '[data-act=levy]:not([disabled])',
     enemy_near: '[data-act=levy]:not([disabled]), [data-act=win-show], [data-act=win-close]',
     offer: '[data-act=respond][data-accept="1"]',
-    // Ратный стол (19 §12 Э5): касание карты поднимает её, «Бросить кости» играет круг, «Дальше» — следующий круг
-    battle_start: '[data-tb=roll]:not([disabled]), .tcard:not([disabled]), [data-tb=next], .bcard, [data-act=card]',
     siege_fork: '[data-act=siege-choice]:not([disabled])',
     death: '[data-act=rp-succeed], [data-act=win-close]',
   };
@@ -96,10 +95,18 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
         await page.waitForTimeout(300);
         continue;
       }
+      if (kind === 'battle_start') {
+        // Ратный стол: бой доводит воевода теми же кнопками, что и игрок (MK.resolveNow), до закрытия стола
+        await ev(() => MK.resolveNow());
+        const done = await page.waitForFunction(() => !document.querySelector('#window .ln'), null, { timeout: 60000 }).then(() => true, () => false);
+        act('battle_table', done);
+        await page.waitForTimeout(250);
+        if (!done) return;
+        continue;
+      }
       const sel = (PREF[kind] ? PREF[kind] + ', ' : '') + '[data-auto]:not([disabled]), .mk-btn--primary:not([disabled]), [data-act=win-close], #window button:not([disabled])';
       const did = await ev((s) => { const b = document.querySelector('#window').querySelector(s.split(', ').find((x) => document.querySelector('#window ' + x)) || 'button'); if (b) { b.click(); return b.dataset.act || b.className; } return null; }, sel);
       if (kind === 'raid' && did === 'levy') act('raid_response', true);
-      if (kind === 'battle_start' && did && /rt__roll|bcard/.test(did)) act('battle_card', true);
       await page.waitForTimeout(250);
       if (await ev(() => !!MK.sheet && !MK.winOpen)) await closeSheet();
     }
@@ -235,56 +242,66 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     }
     log('П3', JSON.stringify({ taps, march, dragged }));
     act('war_p3_march', !!march && march.kind === 'move_army' && taps <= 3 && !!dragged && !!dragged.cmd && dragged.cmd.kind === 'move_army' && dragged.undo);
-    // П7: шанс в листе войска, превью похода и на столе — один
+    // П7: прогноз в листе войска, в превью похода и у ведущего — один
     await e2(() => MK.openSheet('army', 'hfx1')); await p.waitForTimeout(1200);
     await wshot('roster');
-    const sheetCh = await e2(() => { const m = /шанс (\d+) %/.exec(document.querySelector('#sheet-body').textContent); return m ? Number(m[1]) : null; });
+    const sheetCh = await e2(() => { const m = /в (\d+) случа\S* из 100/.exec(document.querySelector('#sheet-body').textContent); return m ? Number(m[1]) : null; });
     const nobles = await e2(() => document.querySelectorAll('#sheet-body .ncard:not(.ncard--slot)').length);
     await e2(() => document.querySelector('[data-act=close-sheet]').click()); await p.waitForTimeout(400);
     await e2(() => MK.war.fx.scenes.reading.map.armies.find((a) => a.id === 'hfx1').state = 'Idle');
     await e2(() => MK.refreshWar()); await p.waitForTimeout(300);
     await tapHit('hfx1'); await p.waitForTimeout(800);
     await tapHit('hfx3'); await p.waitForTimeout(1300);
-    const pathCh = await e2(() => (MK.war.sel && MK.war.sel.plan ? MK.war.sel.plan.chance : null));
+    await wshot('attack-plan');
+    const path7 = await e2(() => ({ ch: MK.war.sel && MK.war.sel.plan ? MK.war.sel.plan.chance : null, card: (document.querySelector('#armycard') || {}).textContent || '' }));
+    const hostCh = await e2(() => MK.host.forecast('battle_odds', { army: 'hfx1', target: 'hfx3' }).then((o) => o.chance));
+    log('П7', JSON.stringify({ sheetCh, path: path7.ch, hostCh, card: path7.card.replace(/\s+/g, ' ').slice(0, 160) }));
+    act('war_p7_chance', sheetCh != null && sheetCh === path7.ch && path7.ch === hostCh && path7.card.includes(String(hostCh)));
     await e2(() => MK.ACT['war-cancel']());
-    await e2(() => { MK.war.fx.scenes.reading.map.armies.find((a) => a.id === 'hfx1').state = 'Fighting'; MK.refreshWar(); });
-    // П4: стол — круги с к20 и Надбавкой, рука 3+1, итог с днями; П6 — знать на столе и в итоге
-    await e2(() => MK.openWindow({ kind: 'battle_start', battle: 17, title: 'Битва' })); await p.waitForTimeout(1500);
-    const tableCh = await e2(() => { const m = /Шанс (\d+) %/.exec(document.querySelector('#window').textContent); return m ? Number(m[1]) : null; });
-    log('П7', JSON.stringify({ sheetCh, pathCh, tableCh }));
-    act('war_p7_chance', sheetCh != null && sheetCh === pathCh && pathCh === tableCh);
-    await wshot('round-pick');
-    const hand = await e2(() => ({ cards: document.querySelectorAll('#window .rt__fan .tcard').length, base: document.querySelectorAll('#window .tcard--base').length, nob: /Альфред/.test(document.querySelector('#window').textContent) }));
-    let rounds = 0, dice = 0, chips = 0;
-    for (let i = 0; i < 4; i++) {
-      const kind = await e2(() => (MK.winOpen ? document.querySelector('#window').dataset.kind : null));
-      if (kind !== 'battle_start') break;
-      if (await e2(() => !document.querySelector('#window .tcard:not([disabled])'))) break;
-      await p.click('#window .tcard:not([disabled])'); await p.waitForTimeout(300);
-      await p.click('#window [data-tb=roll]'); await p.waitForTimeout(300);
-      if (i === 0) await wshot('roll');
-      await p.waitForTimeout(1200);
-      rounds++;
-      dice += await e2(() => document.querySelectorAll('#window .d20wrap').length);
-      chips += await e2(() => document.querySelectorAll('#window .mchip').length);
-      if (i === 0) await wshot('round-result');
-      await p.click('#window [data-tb=next]'); await p.waitForTimeout(900);
-    }
-    const rep = await e2(() => (MK.winOpen && document.querySelector('#window').dataset.kind === 'battle_report' ? { days: /Битва шла \d+ (дн|день)/.test(document.querySelector('#window').textContent), fates: document.querySelectorAll('#window .fate').length, dice: document.querySelectorAll('#window .fate .d20').length } : null));
-    await wshot('report');
-    log('П4', JSON.stringify({ hand, rounds, dice, chips, rep }));
-    act('war_p4_table', hand.cards === 3 && hand.base === 1 && rounds >= 1 && dice >= rounds * 2 && chips > 0 && !!rep && rep.days);
-    act('war_p6_nobles', nobles >= 2 && hand.nob && !!rep && rep.fates >= 2 && rep.dice >= 2);
-    await e2(() => { const b = document.querySelector('#window [data-act=win-close]'); if (b) b.click(); });
-    // Э7 просмотр чужого боя и «Сказание: Эшдаун, 871»
-    await e2(() => MK.openWindow({ kind: 'battle_log', from: 5521, title: 'Бой' })); await p.waitForTimeout(3200);
-    await wshot('battle-log');
-    await e2(() => { const b = document.querySelector('[data-tb=skip]'); if (b) b.click(); }); await p.waitForTimeout(500);
-    await e2(() => { const b = document.querySelector('[data-tb=close]'); if (b) b.click(); }); await p.waitForTimeout(400);
+    // Э7 «Сказание: Эшдаун, 871» — бой по прежним правилам на старом столе; уйдёт вместе с ним
     await e2(() => MK.ACT['war-tale']()); await p.waitForTimeout(1500);
     const tale = await e2(() => document.querySelector('#window').dataset.kind === 'battle_tale' && document.querySelectorAll('#window .tcard').length >= 4);
     await wshot('tale');
     act('war_tale', tale);
+    // П4, П6, Э7: настоящий бой мира на новом столе — ведущий живой, партия своя. Подробный осмотр стола — check-line.js --world.
+    await p.goto(url + '?nosw&seed=867');
+    await e2(() => localStorage.clear());
+    await p.reload();
+    await p.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 });
+    await p.click('#btn-start');
+    await p.waitForFunction(() => window.MK && MK.st && MK.host && MK.ACT, null, { timeout: 180000 });
+    await p.waitForTimeout(1500);
+    await e2(() => { for (let i = 0; i < 6 && MK.winOpen; i++) MK.ACT['win-close'](); if (MK.rp) MK.rp.closeAll(); });
+    const got = await reachBattle(p, {});
+    log('бой мира:', JSON.stringify(got));
+    const tb = () => e2(() => { const r = document.querySelector('#window .ln'), T = r && r._ln; return T ? { stage: T.stage, rounds: T.drv ? (T.drv.battle.rounds || []).length : 0, landed: !!(T.rev && T.rev.done), dice: r.querySelectorAll('.ln-need .d20').length } : null; });
+    const tbWait = (f) => p.waitForFunction(f, null, { timeout: 12000 }).then(() => true, () => false);
+    let live = { ok: got.ok, rounds: 0 };
+    if (got.ok) {
+      await tbWait(() => { const r = document.querySelector('#window .ln'); return !!r && r._ln.stage === 'deploy'; }); await p.waitForTimeout(400);
+      live.deploy = await e2(() => { const r = document.querySelector('#window .ln'), b = r._ln.drv.battle; return r.querySelectorAll('.ln-drow').length === b.cols.reduce((n, c) => n + c.units.filter((u) => u.side === b.me).length, 0) + b.reserve.length && r.querySelector('.ln-dchance').textContent.trim() === b.chanceTextRu; });
+      await wshot('battle-deploy');
+      await p.click('#window [data-ln=d-go]');
+      for (let i = 0; i < 8; i++) {
+        await tbWait(() => { const r = document.querySelector('#window .ln'); return !!r && ['order', 'done'].includes(r._ln.stage); }); await p.waitForTimeout(400);
+        const s = await tb(); if (!s || s.stage !== 'order') break;
+        if (i === 0) { live.need = await e2(() => { const r = document.querySelector('#window .ln'), b = r._ln.drv.battle; return [...r.querySelectorAll('.ln-need__num b')].map((x) => x.textContent).join() === b.cols.map((c) => c.need + '+').join() && r.querySelector('.ln-chance').textContent.trim() === b.chanceTextRu; }); await wshot('battle-order'); }
+        await p.click('#window .ln-foot [data-ln=' + (i ? 'auto' : 'roll') + ']');
+        await tbWait(() => { const r = document.querySelector('#window .ln'); return !!r && r._ln.stage === 'reveal' && !!r._ln.rev && r._ln.rev.done; }); await p.waitForTimeout(350);
+        live.rounds++;
+        if (i === 0) await wshot('battle-round');
+        await p.click('#window [data-ln=next]');
+      }
+      await wshot('battle-report');
+      live.rep = await e2(() => { const r = document.querySelector('#window .ln'), R = r && r._ln.drv.report; return R ? { days: /Битва шла \d+ (дн|день)/.test(r.textContent), fates: r.querySelectorAll('.ln-fate').length, want: R.fates.length, rolls: [...r.querySelectorAll('.ln-fate')].filter((f) => /бросок \d+/.test(f.textContent)).length, from: R.logFrom, won: R.won, badge: r.querySelector('.ln-report__badge').textContent.trim() } : null; });
+      await e2(() => document.querySelector('#window [data-ln=leave]').click()); await p.waitForTimeout(500);
+      await e2(() => { for (let i = 0; i < 9 && MK.winOpen; i++) MK.ACT['win-close'](); });
+      if (live.rep) { await e2((f) => MK.openWindow({ kind: 'battle_log', from: f, title: 'Бой' }), live.rep.from); live.past = await tbWait(() => { const r = document.querySelector('#window .ln-report'); return !!r; }); await wshot('battle-log'); }
+    }
+    log('П4', JSON.stringify(live));
+    act('war_p4_table', !!live.deploy && !!live.need && live.rounds >= 1 && !!live.rep && live.rep.days && live.rep.badge === (live.rep.won ? 'Победа' : 'Поражение'));
+    act('war_p6_nobles', nobles >= 2 && !!live.rep && live.rep.fates > 0 && live.rep.fates === live.rep.want && live.rep.rolls > 0);
+    act('war_e7_log', !!live.past);
     await c2.close();
   }
 
@@ -1291,9 +1308,9 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     await clickIn('#sheet-body [data-act=attack]');
     // не дольше двух игровых лет: враг мог уйти, а мир — наступить
     const y0 = await ev(() => Number(MK.st.date.slice(0, 4)));
-    await playUntil((y) => (MK.winKinds && (MK.winKinds.battle || MK.winKinds.battle_start)) || Number(MK.st.date.slice(0, 4)) > y + 2, 120000, 'битва', y0);
+    await playUntil((y) => (MK.winKinds && (MK.winKinds.battle_report || MK.winKinds.battle_start)) || Number(MK.st.date.slice(0, 4)) > y + 2, 120000, 'битва', y0);
   }
-  act('attack', !!(await ev(() => MK.winKinds && (MK.winKinds.battle || MK.winKinds.battle_start))) || fought);
+  act('attack', !!(await ev(() => MK.winKinds && (MK.winKinds.battle_report || MK.winKinds.battle_start))) || fought);
   const war = await ev(() => (MK.st.map.wars.find((w) => w.mine) || {}).id);
   if (war) { await ev((id) => MK.openSheet('war', id), war); await page.waitForTimeout(900); await shot('s8-war-peace'); act('peace_options', await ev(() => !!document.querySelector('#sheet-body [data-act=peace], #sheet-body [data-act=danegeld]'))); await closeSheet(); }
 
@@ -1405,7 +1422,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     await settle();
   }
 
-  // ── Сохранение старых правил войны (19 §11.2): окно с «Продолжить» / «Начать заново», без красной вести ──
+  // ── Сохранение старых правил войны (19 §11.2): одна спокойная весть, без окна и без красной вести ──
   {
     const v1 = fs.readFileSync(path.join(DOCS, '..', 'tests', 'MK.Play.Tests', 'Fixtures', 'save_v1_867.json'), 'utf8');
     const mine = await ev(() => localStorage.getItem('mk.play.save.v2'));
@@ -1414,12 +1431,12 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
     await page.waitForSelector('#btn-continue:not([hidden])', { timeout: 180000 });
     await page.waitForSelector('#btn-start:not([disabled])', { timeout: 180000 });
     await click('#btn-continue');
-    await page.waitForFunction(() => window.MK && MK.st && MK.map && MK.winOpen, null, { timeout: 180000 }).catch(() => {});
-    await page.waitForTimeout(800);
-    const old = await ev(() => ({ kind: MK.winCur && MK.winCur.kind, open: MK.winOpen, btns: [...document.querySelectorAll('#window .mk-btn')].map((b) => b.textContent.trim()), red: [...document.querySelectorAll('#toasts .toast')].some((t) => /хеш сохранения/.test(t.textContent)) }));
+    await page.waitForFunction(() => window.MK && MK.st && MK.map && document.querySelector('#toasts .toast'), null, { timeout: 180000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const old = await ev(() => ({ kind: MK.winCur && MK.winCur.kind, open: MK.winOpen, told: [...document.querySelectorAll('#toasts .toast')].some((t) => /по новым правилам/.test(t.textContent)), red: [...document.querySelectorAll('#toasts .toast')].some((t) => /хеш сохранения/.test(t.textContent)) }));
     await shot('s0-old-rules');
     results.oldSave = old;
-    act('old_save_notice', old.open && old.kind === 'old_rules' && old.btns.includes('Продолжить') && old.btns.includes('Начать заново') && !old.red);
+    act('old_save_notice', old.told && old.kind !== 'old_rules' && !old.red);
     await ev((t) => localStorage.setItem('mk.play.save.v2', t), mine);
     await page.reload();
     await page.waitForSelector('#btn-continue:not([hidden])', { timeout: 180000 });

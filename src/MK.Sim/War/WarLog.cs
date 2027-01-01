@@ -115,7 +115,7 @@ namespace MK.Sim.War
         /// <summary>A prisoner was ransomed, released or executed by decision (<see cref="WarEvent.Value"/> ransom).</summary>
         PrisonerDecided = 36,
 
-        /// <summary>A round of «Ратный стол» was rolled (19 §11.3; <see cref="WarEvent.Value"/> the round, the record in <see cref="WarLog.Dice"/>).</summary>
+        /// <summary>A round of «Ратный стол» was rolled (19 §11.3; <see cref="WarEvent.Value"/> the round, the record in <see cref="WarLog.LiveLine"/>).</summary>
         DiceRound = 37,
 
         /// <summary>The decks and the hands of a battle (19 §11.3; <see cref="WarEvent.Value"/> the battle id or −1 for an instant battle).</summary>
@@ -127,6 +127,11 @@ namespace MK.Sim.War
         /// <summary>A man of the host left the map by the schedule of leaders (19 §4.6; <see cref="WarEvent.A"/> the man,
         /// <see cref="WarEvent.Value"/> the index of the step, whose <c>note_ru</c> is the news line).</summary>
         HostLeaderLeft = 40,
+
+        /// <summary>A battle on the table broke up with nothing decided: a side left the field — peace was made or its army is
+        /// gone (<see cref="WarEvent.A"/>, <see cref="WarEvent.B"/> the leads of the day it began, <see cref="WarEvent.Value"/>
+        /// the battle id). No losses are applied.</summary>
+        BattleOff = 41,
     }
 
     /// <summary>One war journal entry (07 §5.2.8 «летопись», 05 §14.6 battle card source).</summary>
@@ -233,7 +238,7 @@ namespace MK.Sim.War
         public bool RiverCrossing { get; set; }
 
         /// <summary>The rounds, the dice, the pursuit and the fates of «Ратный стол» (19 §10.4); null for battles of old rules.</summary>
-        public DiceRecord? Dice { get; set; }
+        public LineBattleRecord? Line { get; set; }
     }
 
     /// <summary>
@@ -244,7 +249,7 @@ namespace MK.Sim.War
     {
         private readonly List<WarEvent> _events = new List<WarEvent>();
         private readonly List<BattleReport> _battles = new List<BattleReport>();
-        private readonly Dictionary<int, DiceRecord> _live = new Dictionary<int, DiceRecord>();
+        private readonly Dictionary<int, LineBattleRecord> _live = new Dictionary<int, LineBattleRecord>();
 
         /// <summary>Events.</summary>
         public IReadOnlyList<WarEvent> Events => _events;
@@ -259,22 +264,22 @@ namespace MK.Sim.War
         /// The record of the phased battle <paramref name="battleId"/> in progress (rounds rolled so far; created on first use).
         /// Not hashed: after a load it is rebuilt by the replay.
         /// </summary>
-        public DiceRecord Dice(int battleId)
+        public LineBattleRecord Live(int battleId)
         {
-            if (!_live.TryGetValue(battleId, out DiceRecord? r))
+            if (!_live.TryGetValue(battleId, out LineBattleRecord? r))
             {
-                r = new DiceRecord { BattleId = battleId };
+                r = new LineBattleRecord { BattleId = battleId };
                 _live[battleId] = r;
             }
 
             return r;
         }
 
-        /// <summary>The record of a phased battle in progress, or null.</summary>
-        public DiceRecord? LiveDice(int battleId) => _live.TryGetValue(battleId, out DiceRecord? r) ? r : null;
+        /// <summary>The record of a battle on the table in progress, or null.</summary>
+        public LineBattleRecord? LiveLine(int battleId) => _live.TryGetValue(battleId, out LineBattleRecord? r) ? r : null;
 
-        /// <summary>Forgets the record of a finished phased battle (it lives on in its <see cref="BattleReport"/>).</summary>
-        public void EndDice(int battleId) => _live.Remove(battleId);
+        /// <summary>Forgets the record of a finished battle of the table (it lives on in its <see cref="BattleReport"/>).</summary>
+        public void EndLine(int battleId) => _live.Remove(battleId);
 
         /// <summary>Adds a battle report (and a <see cref="WarEventKind.Battle"/> event).</summary>
         public void Add(BattleReport report)

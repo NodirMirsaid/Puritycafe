@@ -364,7 +364,8 @@ namespace MK.Sim.War
             // «Место»: the tile and its work, to the defence, capped together; a Приём may cancel it.
             if (!Cancels(rules, attacker, col))
             {
-                int tilePlace = tile.Place + (mainA != null && (tile.ExtraSuits & (1u << mainA.Suit)) != 0 ? tile.ExtraPlace : 0);
+                int tilePlace = tile.Place + (mainA != null && (tile.ExtraSuits & (1u << mainA.Suit)) != 0 ? tile.ExtraPlace : 0)
+                    + ((state.Field & LineFieldFlags.RiverHeld) != 0 ? tile.HeldPlace : 0);
                 int workPlace = help && rule != null ? rule.Place : 0;
                 int total = Math.Min(tilePlace + workPlace, ground.PlaceCap);
                 tilePlace = Math.Min(tilePlace, total);

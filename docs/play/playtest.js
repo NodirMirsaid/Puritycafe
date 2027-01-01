@@ -118,7 +118,8 @@ class Player {
       const st = window.MK && MK.st;
       return {
         date: st ? st.date : null, dateText: (document.querySelector('#hud-date') || {}).textContent || '',
-        win: vis('#window') ? document.querySelector('#window').dataset.kind : null,
+        // ролевой слой поверх карты: Весть-разговор (S13R) — то же окно «event», прочие его экраны — «rp»
+        win: window.MK && MK.rpEventPage ? 'event' : vis('#window') ? document.querySelector('#window').dataset.kind : window.MK && MK.rpOpen ? 'rp' : null,
         sheet: vis('#sheet') ? document.querySelector('#sheet').dataset.kind : null,
         order: vis('#orderbar'), advice: vis('#advice') ? document.querySelector('#advice-text').textContent : null,
         running: (document.querySelector('#btn-play') || {}).getAttribute && document.querySelector('#btn-play').getAttribute('aria-label') === 'Пауза',
@@ -261,8 +262,12 @@ async function handleWindows(P, ctx = {}) {
     const s = await P.look();
     if (!s.win) return;
     const kind = s.win;
+    if (guard === 8) { // одно окно держит игрока: сказать, какое, — иначе прогон молча стоит до конца
+      P.note('Окна не кончаются: «' + kind + '» ' + s.date + ' — ' + await P.ev(() => JSON.stringify({ ev: !!MK.rpEventPage, rp: MK.rpOpen, win: MK.winOpen, cur: MK.winCur && (MK.winCur.title || MK.winCur.kind), scr: [...document.querySelectorAll('[data-screen]')].map((e) => e.dataset.screen + (e.closest('[hidden]') ? ' скрыт' : '') + (e.classList.contains('is-closing') ? ' закрывается' : '')) })));
+      await P.shot('okna-ne-konchayutsya');
+    }
     P.windowsSeen[kind] = (P.windowsSeen[kind] || 0) + 1;
-    const txt = await P.text('#window');
+    const txt = await P.text(await P.ev(() => !!(window.MK && MK.rpOpen)) ? '[data-screen]' : '#window');
     const first = P.windowsSeen[kind] === 1;
     if (first || ctx.shotAll) await P.shot('window-' + kind, { wait: 800 });
     if (!ctx.fast) await P.think(Math.min(9000, 1800 + 14 * txt.length) * (first ? 1 : 0.5));
@@ -270,19 +275,22 @@ async function handleWindows(P, ctx = {}) {
     const byText = async (re, what) => { const h = await P.findByText('#window button', re); return h ? P.tapHandle(h, what || re.source) : false; };
     let ok = false;
     switch (kind) {
-      case 'intro': ok = await W('[data-act=rp-intro], [data-act=win-close]', 'вступление: взять бразды'); break;
+      case 'intro': ok = await W('[data-act=rp-intro], [data-act=win-close]', 'вступление: взять бразды') || await W('.mk-btn--primary', 'вступление: дальше'); await sleep(900); break;
+      // «Теперь вы — …» → Зарок; прочие ролевые листы закрываются
+      case 'rp': {
+        ok = await P.tap('[data-screen=S22] .rp-intro__foot .mk-btn--primary, [data-screen=S23-start] .rp-intro__foot .mk-btn--primary', 'вступление: дальше');
+        if (!ok && await P.tap('[data-screen=S23] .rp-vow', 'Зарок: выбрать')) ok = await P.tap('[data-screen=S23] .rp-vowpage__foot .mk-btn--primary', 'Зарок: дать');
+        if (!ok) { await P.ev(() => MK.rp.closeAll()); ok = true; }
+        await sleep(900);
+        break;
+      }
       // смена главы: «Глава окончена» → «Дальше — новая глава» → «За дело»
       case 'chapter_turn': { if (await W('[data-chp=next]', 'глава окончена: дальше')) await sleep(900); ok = await W('.chp:not([hidden]) [data-act=win-close]', 'новая глава: за дело'); break; }
       case 'event': ok = await chooseEvent(P, txt); break;
       case 'raid': case 'raid_rumor': case 'enemy_near': ok = await answerRaid(P, kind, txt, ctx); break;
-      case 'battle_start': ok = await playBattle(P, txt, ctx); break;
-      case 'battle': {
-        const factors = await P.ev(() => document.querySelectorAll('#window .factors li').length);
-        P.mark('AC-P-07-result', factors >= 3, 'итог битвы: факторов ' + factors);
-        P.facts.battleResults = (P.facts.battleResults || 0) + 1;
-        ok = await W('[data-act=win-close]', 'итог битвы: дальше');
-        break;
-      }
+      case 'battle_start': ok = await playBattle(P, ctx); break;
+      // итог боя, который вёл воевода без вас
+      case 'battle_report': ok = await W('.ln-foot [data-ln=leave]', 'итог битвы: дальше') || await W('[data-act=win-close]', 'итог битвы: дальше'); break;
       case 'siege_fork': ok = await siegeFork(P, txt); break;
       case 'offer': {
         // свиток мира: если война идёт плохо или это откупная — принимаем
@@ -330,6 +338,30 @@ async function handleWindows(P, ctx = {}) {
 }
 
 async function chooseEvent(P, txt) {
+  // Весть-разговор: ответ → «что вышло» → «Дальше»
+  if (await P.ev(() => !!MK.rpEventPage)) {
+    // к середине экрана: у края ответ закрывают весть сверху и строка «ещё ответы ниже»
+    const mid = async (sel) => { const e = await P.find('[data-screen=S13R] ' + sel); if (e) { await e.evaluate((x) => x.scrollIntoView({ block: 'center' })); await sleep(250); } return e; };
+    // поверх Вести открыт другой лист (коснулись лица в ответе) — закрыть его крестиком
+    for (let i = 0; i < 4; i++) {
+      const top = await P.page.evaluateHandle(() => { const l = [...document.querySelectorAll('[data-screen]')].filter((e) => e.checkVisibility()); const t = l[l.length - 1]; return t && t.dataset.screen !== 'S13R' ? t.querySelector('.rp-head__close') : null; });
+      if (!top.asElement()) break;
+      await P.tapHandle(top.asElement(), 'лист поверх Вести: закрыть', false); await sleep(500);
+    }
+    const NEXT = '.rp-after:not([hidden]) .mk-btn--primary';
+    let done = !!(await P.find('[data-screen=S13R] ' + NEXT));
+    if (!done) {
+      const h = await mid('.rp-opt.is-in') || await mid('.rp-opt.is-plain') || await mid('.rp-opt');
+      const say = h && (await h.$('.rp-opt__label')); // касаемся слов ответа: лица в нём открывают людей
+      done = await P.tapHandle(say || h, 'Весть: ' + (h ? (await h.innerText()).replace(/\s+/g, ' ').slice(0, 40) : 'ответа нет'));
+      for (let i = 0; i < 20 && !(await P.find('[data-screen=S13R] ' + NEXT)); i++) await sleep(150);
+    }
+    const next = await mid(NEXT);
+    if (next) await P.tapHandle(next, 'Весть: дальше', false);
+    for (let i = 0; i < 15 && await P.ev(() => !!MK.rpEventPage); i++) await sleep(150);
+    if (done) { P.facts.events = (P.facts.events || 0) + 1; P.facts.eventsChosen = (P.facts.eventsChosen || 0) + 1; P.mark('AC-P-14', P.facts.eventsChosen >= 2, 'Вестей выбрано ' + P.facts.eventsChosen); }
+    return done;
+  }
   // Весть: варианты с иконками последствий. Игрок выбирает вариант без минуса золота, если казна мала; иначе первый.
   const opts = await P.ev(() => [...document.querySelectorAll('#window .mk-option')].map((o, i) => ({ i, text: o.innerText.replace(/\s+/g, ' '), badges: o.querySelectorAll('.mk-consequences > .mk-good, .mk-consequences > .mk-bad').length, disabled: o.disabled })));
   P.facts.events = (P.facts.events || 0) + 1;
@@ -389,21 +421,47 @@ async function answerRaid(P, kind, txt, ctx) {
   return ok;
 }
 
-async function playBattle(P, txt, ctx) {
-  const cards = await P.ev(() => [...document.querySelectorAll('#window .bcard')].map((b, i) => ({ i, v: Number((b.querySelector('.bcard__v') || {}).textContent || 0), name: b.innerText.replace(/\s+/g, ' ') })));
+// Бой целиком, как играет человек: строй воеводы → первый Круг своим Наказом → дальше решает воевода → итог.
+async function playBattle(P, ctx) {
   P.facts.battleWindows = (P.facts.battleWindows || 0) + 1;
-  const forecast = /(?:Наша сила|Шанс на победу) \d+ %/.exec(txt);
-  P.mark('AC-P-07-forecast', !!forecast, forecast ? forecast[0] : 'прогноза нет');
-  if (cards.length && !ctx.autoBattle) {
-    cards.sort((a, b) => b.v - a.v);
-    const h = (await P.page.$$('#window .bcard'))[cards[0].i];
-    const ok = await P.tapHandle(h, 'битва: карта ' + cards[0].name.slice(0, 30));
-    if (ok) P.mark('AC-P-07', true, 'сыграна карта «' + cards[0].name.slice(0, 40) + '»');
-    return ok;
+  const stage = () => P.ev(() => { const r = document.querySelector('#window .ln'); if (!r) return null; const T = r._ln; return T.stage === 'reveal' && T.rev && !T.rev.done ? 'fly' : T.stage; });
+  const tap = (sel, what) => P.tap('#window .ln ' + sel, what);
+  const seen = (sel) => P.ev((q) => [...document.querySelectorAll('#window .ln ' + q)].some((e) => e.checkVisibility()), sel);
+  let own = false, rounds = 0, last = '', since = Date.now();
+  while (Date.now() - since < 25000) {
+    const st = await stage();
+    if (!st) { P.facts.battlesFought = (P.facts.battlesFought || 0) + (last === 'done' ? 1 : 0); return true; }
+    if (st !== last) { since = Date.now(); last = st; }
+    if (st === 'fail') return tap('[data-ln=leave]', 'битва: назад');
+    if (!['deploy', 'order', 'reveal', 'done'].includes(st)) { await sleep(120); continue; }
+    await sleep(380); // стол не слушает касаний сразу после смены шага
+    if (!ctx.fast) await P.think(st === 'order' ? 2500 : 1200);
+    if (st === 'deploy' || st === 'order') { const odds = /(Возьмём|Удержим) поле в \d+ случа\S* из 100/.exec((await P.text('#window')).replace(/\s+/g, ' ')); P.mark('AC-P-07-forecast', !!odds, odds ? odds[0] : 'прогноза нет'); }
+    if (st === 'deploy') await tap('[data-ln=d-go]', 'битва: в бой');
+    else if (st === 'reveal') await tap('[data-ln=next]', 'битва: дальше');
+    else if (st === 'done') {
+      const t = await P.text('#window'), n = await P.ev(() => document.querySelectorAll('#window .ln-report__sides > *').length);
+      P.facts.battleResults = (P.facts.battleResults || 0) + 1;
+      P.mark('AC-P-07-result', /Победа|Поражение/i.test(t) && n >= 2 && /Потери/.test(t), 'итог битвы: ' + t.replace(/\s+/g, ' ').slice(0, 90));
+      if (P.facts.battleResults === 1) await P.shot('battle-result');
+      await tap('[data-ln=leave]', 'итог битвы: дальше');
+    } else {
+      rounds++;
+      if (!own && !ctx.autoBattle && await seen('.ln-foot [data-ln=pick]')) {
+        own = true;
+        const ok = await tap('.ln-foot [data-ln=pick]', 'битва: Наказ');
+        await sleep(150);
+        if (await seen('.ln-pick:not(.is-off)')) await tap('.ln-pick:not(.is-off)', 'битва: Колонна');
+        await sleep(150);
+        if (ok && await seen('[data-ln=play]') && await tap('[data-ln=play]', 'битва: сыграть Наказ')) P.mark('AC-P-07', true, 'Круг ' + rounds + ' сыгран своим Наказом');
+        else await tap('[data-ln=auto]', 'битва: пусть решает воевода');
+      } else if (await tap('[data-ln=auto]', 'битва: пусть решает воевода')) P.mark('AC-P-07', true, 'бой доверен воеводе');
+      else await tap('[data-ln=wait]', 'битва: к Броску');
+    }
+    since = Date.now();
+    await sleep(150);
   }
-  const ok = await P.tap('#window [data-act=card][data-card=auto]', 'битва: доверить воеводе');
-  if (ok) P.mark('AC-P-07', true, 'бой доверен воеводе (автобой)');
-  return ok;
+  return false;
 }
 
 async function siegeFork(P, txt) {
@@ -527,7 +585,11 @@ async function marryFlow(P) {
 }
 
 // Тап по графству на карте: если оно за краем экрана или под HUD — сначала «Показать державу», потом тянем карту.
+/** Карточка войска внизу открыта — касание карты было бы приказом похода, а часы под ней: закрыть её. */
+async function dropArmyCard(P) { if (await P.find('#armycard [data-act=war-cancel]')) { await P.tap('#armycard [data-act=war-cancel]', 'карточка войска: отмена', false); await sleep(500); } }
+
 async function tapCountyOnMap(P, id, what) {
+  await dropArmyCard(P);
   for (let k = 0; k < 4; k++) {
     const xy = await P.ev((cid) => { const p = MK.map.screenOf(cid); const r = document.querySelector('#map').getBoundingClientRect(); return p ? [r.left + p[0], r.top + p[1]] : null; }, id);
     if (!xy) return false;
@@ -565,9 +627,9 @@ async function armyFlow(P, ctx = {}) {
     return ok;
   }
   // атака, если шанс ≥ 55 %
-  const att = await P.ev(() => [...document.querySelectorAll('#sheet-body [data-act=attack]')].map((b, i) => ({ i, text: b.innerText.replace(/\s+/g, ' '), chance: Number((/шанс (\d+)/.exec(b.innerText) || [0, 0])[1]), disabled: b.disabled })));
+  const att = await P.ev(() => [...document.querySelectorAll('#sheet-body [data-act=attack]')].map((b, i) => ({ i, text: b.innerText.replace(/\s+/g, ' '), chance: Number((/в (\d+) случа/.exec(b.innerText) || [0, 0])[1]), disabled: b.disabled })));
   const best = att.filter((a) => !a.disabled).sort((a, b) => b.chance - a.chance)[0];
-  if (best && best.chance >= 55) {
+  if (best && best.chance >= (ctx.minChance || 55)) {
     const h = (await P.page.$$('#sheet-body [data-act=attack]'))[best.i];
     await P.think(2500);
     const ok = await P.tapHandle(h, 'S7: атаковать (' + best.text.slice(0, 40) + ')');
@@ -912,7 +974,7 @@ async function session(browser, url, seed, opts = {}) {
       await peaceFlow(P, P.wantPeace ? 'мир' : '');
       P.wantPeace = false;
     }],
-    [8.5, 'gwent', async () => {
+    [3.4, 'gwent', async () => {
       // «Как напасть?» на валлийского соседа (V-12): притязание, потом — война и осада, если сами не дошли до осады
       if (!(await tapCountyOnMap(P, 'cty.gwent', 'карта: Гвент'))) { P.note('Гвент не найден на карте'); return; }
       await sleep(800);
@@ -934,6 +996,7 @@ async function session(browser, url, seed, opts = {}) {
     if (s.gameOver) { P.facts.gameOver = s.date; break; }
     if (s.win) { await handleWindows(P); continue; }
     if (s.sheet) await P.closeSheet();
+    await dropArmyCard(P);
     if (s.order) await P.tap('[data-act=order-cancel]', 'приказ: отмена', false);
     // AC-P-22: «Совет» не пуст
     P.adviceSamples++;
@@ -962,13 +1025,16 @@ async function session(browser, url, seed, opts = {}) {
       continue;
     }
     // своя война за Гвент: созвать знамёна и осадить (как сделал бы игрок, объявивший войну)
-    if (P.gwentWar && !P.gwentSieged && Date.now() - (P.gwentTry || 0) > 20000) {
+    if (P.gwentWar && (!P.gwentSieged || !P.facts.battleWindows) && Date.now() - (P.gwentTry || 0) > 20000) {
       P.gwentTry = Date.now();
       await P.tap('.belt [data-sheet=armies]', 'пояс: Войско'); await sleep(800);
+      if (!P.ownBattles && await P.tap('#sheet-body [data-act=card-battles][data-mode=all]', 'Войско: сам веду бои — все')) { P.ownBattles = true; await sleep(400); }
       if (await P.tap('#sheet-body [data-act=raise]', 'Войско: созвать знамёна')) { P.mark('AC-P-05', true, 'созыв знамён на войну за Гвент'); await P.closeSheet(); continue; }
       const links = await P.page.$$('#sheet-body .list [data-sheet=army]');
       if (links.length) {
         await P.tapHandle(links[0], 'Войско: открыть войско'); await sleep(800);
+        // первый бой: есть враг рядом, которого одолеем, — на него; нет — к стенам Гвента, его войско выйдет само
+        if (!P.facts.battleWindows && await P.find('#sheet-body [data-act=attack]') && await armyFlow(P, { noSiege: true, minChance: 40 })) { await P.closeSheet(); continue; }
         const h = await P.findByText('#sheet-body [data-act=siege-at]', /Гвент|Монмут/) || await P.find('#sheet-body [data-act=siege-at]');
         if (h) { await P.tapHandle(h, 'S7: осадить Гвент'); P.gwentSieged = true; P.mark('AC-P-08-order', true, 'приказ осадить Гвент'); }
       }
@@ -1038,7 +1104,7 @@ async function session(browser, url, seed, opts = {}) {
   await P.tap('.belt [data-sheet=settings]', 'пояс: Ещё');
   await sleep(900);
   await P.shot('s18-settings');
-  const hashBefore = (/Хеш мира (0x[0-9A-F]+)/.exec(await P.text('#sheet-body')) || [])[1];
+  const hashBefore = (/хеш мира (0x[0-9A-F]+)/i.exec(await P.ev(() => document.querySelector('#sheet-body').textContent)) || [])[1];
   await P.tap('#sheet-body [data-act=saves]', 'Ещё: Сохранения');
   await P.tap('#saves [data-act=save-slot][data-slot="1"]', 'Сохранения: сохранить в слот 1');
   await P.tap('#saves [data-act=saves-close]', 'Сохранения: закрыть');
@@ -1063,7 +1129,7 @@ async function session(browser, url, seed, opts = {}) {
   await handleWindows(P, { fast: true });
   await P.tap('.belt [data-sheet=settings]', 'пояс: Ещё');
   await sleep(900);
-  const hashAfter = (/Хеш мира (0x[0-9A-F]+)/.exec(await P.text('#sheet-body')) || [])[1];
+  const hashAfter = (/хеш мира (0x[0-9A-F]+)/i.exec(await P.ev(() => document.querySelector('#sheet-body').textContent)) || [])[1];
   await P.closeSheet();
   await P.shot('s1-after-continue');
   P.mark('AC-P-30', !!hashBefore && hashBefore === hashAfter && dateBefore === dateAfter, `до: ${dateBefore} ${hashBefore}; после: ${dateAfter} ${hashAfter}; загрузка журнала ${P.facts.continueMs} мс`);
@@ -1258,7 +1324,7 @@ async function longRun(P) {
   await handleWindows(P, { fast: true, autoBattle: true });
   // сохранить через интерфейс и проверить продолжение
   await P.tap('.belt [data-sheet=settings]', 'пояс: Ещё'); await sleep(900);
-  const hashBefore = (/Хеш мира (0x[0-9A-F]+)/.exec(await P.text('#sheet-body')) || [])[1];
+  const hashBefore = (/хеш мира (0x[0-9A-F]+)/i.exec(await P.ev(() => document.querySelector('#sheet-body').textContent)) || [])[1];
   await P.tap('#sheet-body [data-act=saves]', 'Ещё: Сохранения');
   await P.tap('#saves [data-act=save-slot][data-slot="2"]', 'Сохранения: сохранить в слот 2');
   await P.tap('#saves [data-act=saves-close]', 'Сохранения: закрыть');
@@ -1274,7 +1340,7 @@ async function longRun(P) {
   await sleep(1500);
   await handleWindows(P, { fast: true });
   await P.tap('.belt [data-sheet=settings]', 'пояс: Ещё'); await sleep(900);
-  const hashAfter = (/Хеш мира (0x[0-9A-F]+)/.exec(await P.text('#sheet-body')) || [])[1];
+  const hashAfter = (/хеш мира (0x[0-9A-F]+)/i.exec(await P.ev(() => document.querySelector('#sheet-body').textContent)) || [])[1];
   await P.closeSheet();
   r.saveContinue = { hashBefore, hashAfter, ok: !!hashBefore && hashBefore === hashAfter };
   await P.shot('long-after-continue');

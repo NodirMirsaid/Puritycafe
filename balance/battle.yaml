@@ -51,10 +51,32 @@ orders:
   retreat: {from_round: 2}                # «Отступить» — со второго Круга (22 §4.7)
 reserve: {max_cards: 2, max_power_pct: 33}
 hand: {size: 3, size_high_martial: 4, high_martial: 14}
-morale: {base: 8, plus_cap: 2, minus_cap: 2}
-skirmish: {men_below: 500, cards_below: 3}
+morale:                                   # 22 §4.9: Дух = base + плюсы (не больше plus_cap) − минусы (не больше minus_cap)
+  base: 8
+  plus_cap: 2
+  minus_cap: 2
+  parts:                                  # строки Духа боя в мире — список 19 §5.3; числа прежние, с пакета 2 лежат здесь, а не в коде
+    commander: {min: 8, high: 14, value: 1, high_value: 2}   # Воинское полководца
+    nobles: {prowess: 8, each: 1, cap: 2}                    # знать с Удалью от 8
+    home: {own_land: 1, capital: 2}                          # оборона на своей земле; в столице
+    ruler: 1                              # правитель на поле
+    vow: 1                                # карта с обетом и духовное лицо в знати
+    home_ground: 1                        # карта «Своя земля» в родном краю
+    ploughmen: 1                          # «Пахари» на своей земле
+    hunger: {below_pct: 50, value: -1, starving_below_pct: 25, starving_value: -2}   # припасы войска
+    overdue: {share_pct: 25, value: -1}   # срок службы вышел больше чем у четверти людей
+    edge: 1                               # «Перевес в битве» из Вести (прежде +N к броску; награду игрока не теряем) [ИГРА]
+    leader_shire: 1                       # вождь 19 §8 в своём шире (прежде +v к броску в первом круге) [ИГРА]
+    scattered: -1                         # набег застигнут за грабежом (прежде «Рассеяны», −к броску) [ИГРА]
+skirmish: {men_below: 500, cards_below: 3, round_days: [2, 1, 1]}   # round_days — дни Кругов Стычки на столе: трём Наказам нужны три разных дня (22 §4.13)
 steps:                                    # ступень боя игрока (22 §8.1–8.2): с какой ступени 0…4 правило открыто обеим сторонам
-  {unit: 0, retreat: 1, press: 2, brace: 2, card: 3, deploy: 4, full: 4}
+  {unit: 0, retreat: 1, press: 2, brace: 2, card: 3, deploy: 4, full: 4, start: 4}   # start — ступень партии, пока игрок не выбрал свою (пакет 3 поставит новым партиям 0)
+aftermath:                                # 19 §5.8 без изменения формул: числа Погони и судеб, прежде зашитые в код
+  pursuit: {horse_trait: horse_march, horse_share_pct: 30, horse_value: 2, numbers_divisor: 1, numbers_cap: 4, paths_trait: forest_paths, paths_share_pct: 50, paths_threshold: 3}
+  fates: {loser_dead: 2, loser_dead_great: 3, loser_captured: 3, loser_captured_pursued: 5, loser_wounded: 5, winner_rolls_again_on: 1, winner_dead: 10, fated_wounded: 4, banner_on: 5}
+  banner_prestige: 50                     # знамя «Ворон» взято
+  glory_prestige: 5                       # за каждую «Славу» (двадцатку) стороны
+  loser_loss_cap_of_winner_pct: 100       # побеждённый теряет не больше людей, чем привёл победитель (сорок человек не вырубят две тысячи) [ИГРА]
 scouting: {martial_edge: 3}               # «Весть» (22 §4.2 п. 4): Воинское выше вражеского на столько — чужой Запас открыт
 loss_weights: {shaken_column: 1.5, unused_reserve: 0.5}
 loss_morale_cap: 10                       # потери проигравшего растут с остатком Духа победителя до этого предела (22 §4.10 п. 3)

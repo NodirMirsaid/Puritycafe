@@ -831,8 +831,9 @@ namespace MK.Sim.War
 
                 if (!any)
                 {
-                    // No army holds it any more, so nobody is left busy by it; its live dice record goes too.
-                    world.Wars.Log.EndDice(s.Battles[i].Id);
+                    // No army holds it any more, so nobody is left busy by it; its live record goes too, and the log says
+                    // that the battle broke up.
+                    BreakUp(world, s.Battles[i]);
                     s.Battles.RemoveAt(i);
                 }
             }

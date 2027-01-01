@@ -183,7 +183,7 @@ public class LineSandboxTests
         for (ulong seed = 0; seed < 200; seed++)
         {
             LineSandbox b = Play("trial", seed);
-            LineLosses l = LineLosses.Count(LineKit.Rules, shares, b.State, b.Records);
+            LineLosses l = LineLosses.Count(LineKit.Rules, shares, b.State);
             int winner = b.State.Winner;
             bool broken = b.State.Round < LineRules.RoundCount;
             early += broken ? 1 : 0;
@@ -208,7 +208,7 @@ public class LineSandboxTests
         Assert.True(r.Deploy(r.CommanderLine, out _));
         Assert.Equal(LineRefusal.None, r.Give(LineOrder.None));
         Assert.Equal(LineRefusal.None, r.Give(LineOrder.Retreat));
-        LineLosses fled = LineLosses.Count(LineKit.Rules, shares, r.State, r.Records);
+        LineLosses fled = LineLosses.Count(LineKit.Rules, shares, r.State);
         Assert.Equal(0.30 + (0.02 * Math.Clamp(r.State.Morale[r.State.Winner], 0, 10)), Share(fled, r.Player), 6);
     }
 

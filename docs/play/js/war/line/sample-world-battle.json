@@ -1,0 +1,6202 @@
+{
+  "seed": "887",
+  "steps": [
+    {
+      "noteRu": "Бой ждёт расстановки",
+      "call": "query",
+      "name": "battles",
+      "args": {},
+      "response": [
+        {
+          "id": 5,
+          "v": 2,
+          "county": "cty.reading",
+          "placeRu": "Рединг (Беркшир)",
+          "titleRu": "Битва при Эшдауне",
+          "titleShortRu": "Рединг (Беркшир)",
+          "date": "0870-11-12",
+          "dateRu": "12 ноября 870",
+          "great": "ashdown",
+          "skirmish": false,
+          "columns": 3,
+          "me": 1,
+          "attacker": 0,
+          "step": 4,
+          "phase": "deploy",
+          "round": 0,
+          "roundNameRu": "Сшибка",
+          "roundEnds": "0870-11-15",
+          "chance": 3,
+          "chanceTextRu": "Удержим поле в 3 случаях из 100",
+          "tiles": [
+            {
+              "col": 0,
+              "id": "hill",
+              "nameRu": "Холм",
+              "art": "g-hill",
+              "work": null,
+              "place": 1,
+              "notesRu": [
+                "Холм: обороне +1"
+              ]
+            },
+            {
+              "col": 1,
+              "id": "hill",
+              "nameRu": "Холм",
+              "art": "g-hill",
+              "work": null,
+              "place": 1,
+              "notesRu": [
+                "Холм: обороне +1"
+              ]
+            },
+            {
+              "col": 2,
+              "id": "field",
+              "nameRu": "Поле",
+              "art": "g-field",
+              "work": null,
+              "place": 0,
+              "notesRu": []
+            }
+          ],
+          "sides": [
+            {
+              "side": 0,
+              "rel": "enemy",
+              "nameRu": "Великое войско",
+              "shortRu": "Даны",
+              "men": 2376,
+              "lead": {
+                "id": null,
+                "nameRu": "Багсек",
+                "portrait": null,
+                "martial": 5
+              },
+              "morale": 10,
+              "moraleStart": 10,
+              "moraleParts": [
+                {
+                  "ru": "Основание",
+                  "v": 8
+                },
+                {
+                  "ru": "Отряды",
+                  "v": 1
+                },
+                {
+                  "ru": "Ярл Сидрок Старый: Полк ярлов",
+                  "v": 1
+                },
+                {
+                  "ru": "Ярл Сидрок Младший: Полк ярлов",
+                  "v": 1
+                },
+                {
+                  "ru": "Сверх предела не считается",
+                  "v": -1
+                }
+              ],
+              "reserveCount": 1,
+              "reserve": null,
+              "handCount": 0,
+              "order": null
+            },
+            {
+              "side": 1,
+              "rel": "me",
+              "nameRu": "Наше войско",
+              "shortRu": "Вы",
+              "men": 642,
+              "lead": {
+                "id": "ch.aethelred_i",
+                "nameRu": "Этельред",
+                "portrait": "ch.aethelred_i",
+                "martial": 5,
+                "col": 1
+              },
+              "morale": 10,
+              "moraleStart": 10,
+              "moraleParts": [
+                {
+                  "ru": "Основание",
+                  "v": 8
+                },
+                {
+                  "ru": "Своя земля",
+                  "v": 1
+                },
+                {
+                  "ru": "Правитель на поле",
+                  "v": 1
+                },
+                {
+                  "ru": "Этельред I, король: Король при стяге",
+                  "v": 1
+                },
+                {
+                  "ru": "Сверх предела не считается",
+                  "v": -1
+                }
+              ],
+              "reserveCount": 0,
+              "reserve": [],
+              "handCount": 0,
+              "order": null
+            }
+          ],
+          "cols": [
+            {
+              "col": 0,
+              "nameRu": "Левое крыло",
+              "need": 17,
+              "needFor": "me",
+              "sign": 0,
+              "signRu": null,
+              "signWhyRu": null,
+              "parts": [
+                {
+                  "id": "base",
+                  "ru": "Основа",
+                  "side": null,
+                  "v": 11,
+                  "dNeed": 11,
+                  "hintRu": "Столько надо, когда Надбавки сторон равны",
+                  "art": null
+                },
+                {
+                  "id": "numbers",
+                  "ru": "Числом",
+                  "side": 0,
+                  "v": 5,
+                  "dNeed": 5,
+                  "hintRu": "111 против 20. Ещё 4 Мощи нам — и станет +4",
+                  "art": "s-numbers"
+                },
+                {
+                  "id": "volley",
+                  "ru": "Обстрел",
+                  "side": 0,
+                  "v": 2,
+                  "dNeed": 2,
+                  "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                  "art": "s-volley"
+                },
+                {
+                  "id": "place",
+                  "ru": "Место",
+                  "side": 1,
+                  "v": 1,
+                  "dNeed": -1,
+                  "hintRu": "Холм",
+                  "art": "s-place"
+                }
+              ],
+              "arrows": [],
+              "status": [],
+              "main": [
+                {
+                  "unit": 1000000001,
+                  "side": 0
+                },
+                {
+                  "unit": 331,
+                  "side": 1
+                }
+              ],
+              "power": [
+                111,
+                20
+              ],
+              "units": [
+                {
+                  "id": 1000000001,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": true
+                },
+                {
+                  "id": 1000000008,
+                  "side": 0,
+                  "kind": "u.n_bow",
+                  "nameRu": "Стрелки с кораблей",
+                  "suit": "shooters",
+                  "suitRu": "Стрелки",
+                  "men": 280,
+                  "power": 49,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "volley",
+                      "ru": "Обстрел",
+                      "textRu": "Колонна с такой картой получает Надбавку «Обстрел»"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-n-bow",
+                  "main": false
+                },
+                {
+                  "id": 331,
+                  "side": 1,
+                  "kind": "u.town",
+                  "nameRu": "Горожане (Винчестер)",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 132,
+                  "power": 20,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "on_walls",
+                      "ru": "На стенах",
+                      "textRu": "+1 на клетках «Вал» и «Старая стена», когда карта главная"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.brochfael_gwent",
+                    "nameRu": "Брохвайл",
+                    "portrait": "ch.brochfael_gwent",
+                    "prowess": 5
+                  },
+                  "art": "u-town",
+                  "main": true
+                }
+              ]
+            },
+            {
+              "col": 1,
+              "nameRu": "Середина",
+              "need": 15,
+              "needFor": "me",
+              "sign": 0,
+              "signRu": null,
+              "signWhyRu": null,
+              "parts": [
+                {
+                  "id": "base",
+                  "ru": "Основа",
+                  "side": null,
+                  "v": 11,
+                  "dNeed": 11,
+                  "hintRu": "Столько надо, когда Надбавки сторон равны",
+                  "art": null
+                },
+                {
+                  "id": "numbers",
+                  "ru": "Числом",
+                  "side": 0,
+                  "v": 5,
+                  "dNeed": 5,
+                  "hintRu": "288 против 59. Ещё 2 Мощи нам — и станет +4",
+                  "art": "s-numbers"
+                },
+                {
+                  "id": "place",
+                  "ru": "Место",
+                  "side": 1,
+                  "v": 1,
+                  "dNeed": -1,
+                  "hintRu": "Холм",
+                  "art": "s-place"
+                }
+              ],
+              "arrows": [],
+              "status": [
+                {
+                  "id": "steady",
+                  "side": 1,
+                  "ru": "Стойкие",
+                  "textRu": "Первый раз не дрогнут",
+                  "art": "s-steady"
+                }
+              ],
+              "main": [
+                {
+                  "unit": 1000000005,
+                  "side": 0
+                },
+                {
+                  "unit": 345,
+                  "side": 1
+                }
+              ],
+              "power": [
+                288,
+                59
+              ],
+              "units": [
+                {
+                  "id": 1000000000,
+                  "side": 0,
+                  "kind": "u.retinue",
+                  "nameRu": "Ближняя дружина Багсек",
+                  "suit": "household",
+                  "suitRu": "Дружина",
+                  "men": 133,
+                  "power": 41,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "armor",
+                      "ru": "Броня",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "steady",
+                      "ru": "Стойкие",
+                      "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Багсек",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-retinue",
+                  "main": false
+                },
+                {
+                  "id": 1000000002,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 1000000004,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 1000000005,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 281,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Сидрок",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-crew",
+                  "main": true
+                },
+                {
+                  "id": 1000000006,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 281,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Сидрок",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 330,
+                  "side": 1,
+                  "kind": "u.thegns",
+                  "nameRu": "Тэны (Хэмпшир)",
+                  "suit": "household",
+                  "suitRu": "Дружина",
+                  "men": 47,
+                  "power": 12,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "armor",
+                      "ru": "Броня",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "steady",
+                      "ru": "Стойкие",
+                      "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.eadwulf_dux",
+                    "nameRu": "Эадвульф",
+                    "portrait": "ch.eadwulf_dux",
+                    "prowess": 5
+                  },
+                  "art": "u-thegns",
+                  "main": false
+                },
+                {
+                  "id": 332,
+                  "side": 1,
+                  "kind": "u.church",
+                  "nameRu": "Люди епископа (Винчестер)",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 79,
+                  "power": 13,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [],
+                  "leader": {
+                    "id": "ch.aelfstan_dux",
+                    "nameRu": "Эльфстан",
+                    "portrait": "ch.aelfstan_dux",
+                    "prowess": 5
+                  },
+                  "art": "u-church",
+                  "main": false
+                },
+                {
+                  "id": 345,
+                  "side": 1,
+                  "kind": "u.hired",
+                  "nameRu": "Королевский двор",
+                  "suit": "household",
+                  "suitRu": "Дружина",
+                  "men": 114,
+                  "power": 34,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "armor",
+                      "ru": "Броня",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "steady",
+                      "ru": "Стойкие",
+                      "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.aethelred_i",
+                    "nameRu": "Этельред",
+                    "portrait": "ch.aethelred_i",
+                    "prowess": 5
+                  },
+                  "art": "u-hired",
+                  "main": true
+                }
+              ]
+            },
+            {
+              "col": 2,
+              "nameRu": "Правое крыло",
+              "need": 14,
+              "needFor": "me",
+              "sign": 0,
+              "signRu": null,
+              "signWhyRu": null,
+              "parts": [
+                {
+                  "id": "base",
+                  "ru": "Основа",
+                  "side": null,
+                  "v": 11,
+                  "dNeed": 11,
+                  "hintRu": "Столько надо, когда Надбавки сторон равны",
+                  "art": null
+                },
+                {
+                  "id": "numbers",
+                  "ru": "Числом",
+                  "side": 0,
+                  "v": 3,
+                  "dNeed": 3,
+                  "hintRu": "123 против 51. Ещё 1 Мощи нам — и станет +2",
+                  "art": "s-numbers"
+                }
+              ],
+              "arrows": [],
+              "status": [],
+              "main": [
+                {
+                  "unit": 1000000007,
+                  "side": 0
+                },
+                {
+                  "unit": 329,
+                  "side": 1
+                }
+              ],
+              "power": [
+                123,
+                51
+              ],
+              "units": [
+                {
+                  "id": 1000000003,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 1000000007,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 281,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Осберн",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-crew",
+                  "main": true
+                },
+                {
+                  "id": 329,
+                  "side": 1,
+                  "kind": "u.fyrd",
+                  "nameRu": "Фирд (Хэмпшир)",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 270,
+                  "power": 51,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.alfred",
+                    "nameRu": "Альфред",
+                    "portrait": "ch.alfred",
+                    "prowess": 5
+                  },
+                  "art": "u-fyrd",
+                  "main": true
+                }
+              ]
+            }
+          ],
+          "reserve": [],
+          "orders": [],
+          "hand": [],
+          "deploy": {
+            "canEdit": true,
+            "auto": {
+              "cols": [
+                [
+                  331
+                ],
+                [
+                  330,
+                  332,
+                  345
+                ],
+                [
+                  329
+                ]
+              ],
+              "reserve": []
+            },
+            "limitsRu": [
+              "В каждой Колонне хотя бы одна карта",
+              "В Запасе не больше 2 карт",
+              "В Запасе не больше 33 % Мощи войска"
+            ]
+          },
+          "rounds": [],
+          "canRetreat": false,
+          "decided": false,
+          "winner": null,
+          "report": null,
+          "tale": null,
+          "help": [
+            {
+              "id": "need",
+              "titleRu": "«Надо N+»",
+              "textRu": "Столько или больше должно выпасть на кости, чтобы ваша Колонна взяла верх. Когда силы равны — 11+. Выпало 20 — всегда успех, единица — всегда неудача. Коснитесь «Надо» — увидите, из чего оно сложилось.",
+              "art": "s-numbers"
+            },
+            {
+              "id": "order",
+              "titleRu": "Один Наказ на Круг",
+              "textRu": "Коснитесь карты, затем Колонны. Можно и без Наказа — просто бросить кость.",
+              "art": "o-commander"
+            },
+            {
+              "id": "reserve",
+              "titleRu": "Запас",
+              "textRu": "Отряд из Запаса встаёт в Колонну до конца боя, снимает «Дрогнула» и на один Круг даёт «Свежие силы»: +1 в Сшибке, +2 в Сече, +3 в Переломе.",
+              "art": "s-reserve"
+            },
+            {
+              "id": "morale",
+              "titleRu": "Дух",
+              "textRu": "Проигранный Бросок отнимает Дух: «Потеснили» — 1, «Смяли» — 2, «Опрокинули» — 3. Слава победителя отнимает ещё 1, Смятение — ещё 1. У кого Дух кончился, тот сломлен.",
+              "art": "s-morale"
+            },
+            {
+              "id": "shaken",
+              "titleRu": "Дрогнула",
+              "textRu": "После «Смяли» и «Опрокинули» Колонна дрогнула: −2 к её Броскам, пока она не выиграет Бросок или в неё не войдёт отряд из Запаса.",
+              "art": "s-shaken"
+            },
+            {
+              "id": "sign",
+              "titleRu": "Благой и Дурной знак",
+              "textRu": "Бросают две кости вместо одной: при Благом знаке остаётся лучшая, при Дурном — худшая. Знак дают места и Приёмы.",
+              "art": "s-good-sign"
+            },
+            {
+              "id": "end",
+              "titleRu": "Чьё поле",
+              "textRu": "Кругов 3: Сшибка, Сеча, Перелом. После Перелома поле за тем, у кого больше Духа; поровну — за обороной.",
+              "art": "r-pushed"
+            },
+            {
+              "id": "press",
+              "titleRu": "Навалиться и Упереться",
+              "textRu": "«Навалиться»: +2 одной Колонне и −1 двум другим. «Упереться»: если Колонна проиграет Бросок, исход мягче на ступень.",
+              "art": "o-press"
+            },
+            {
+              "id": "chance",
+              "titleRu": "Удержим поле в…",
+              "textRu": "Этот счёт — для Колонн, как они стоят сейчас, без новых Наказов у обеих сторон. Враг свои Наказы даст: не дадите вы — и удержать поле будет труднее.",
+              "art": "o-commander"
+            },
+            {
+              "id": "card",
+              "titleRu": "Приёмы",
+              "textRu": "Карта из руки играется один раз за бой, в своём Круге и в подходящей Колонне.",
+              "art": "c-shield-wall"
+            },
+            {
+              "id": "deploy",
+              "titleRu": "Расстановка",
+              "textRu": "Перед боем переложите свои карты между Колоннами. В Запасе — не больше 2 карт. Враг уже стоит и строя не переменит.",
+              "art": "o-commander"
+            }
+          ],
+          "refusalRu": null,
+          "state": null,
+          "world": {
+            "mine": true,
+            "orderGiven": false,
+            "roundEndsRu": "15 ноября 870",
+            "daysToRound": 3,
+            "endsOn": "0870-11-20",
+            "endsOnRu": "20 ноября 870",
+            "terrain": {
+              "id": "plain",
+              "ru": "равнина"
+            },
+            "river": true,
+            "logFrom": null,
+            "notesRu": []
+          }
+        }
+      ]
+    },
+    {
+      "noteRu": "Прогноз строя, пока игрок двигает карты",
+      "call": "forecast",
+      "name": "deploy_preview",
+      "args": {
+        "battle": 5,
+        "cols": [
+          [
+            331
+          ],
+          [
+            330,
+            332,
+            345
+          ],
+          [
+            329
+          ]
+        ],
+        "reserve": []
+      },
+      "response": {
+        "ok": true,
+        "whyNotRu": null,
+        "chance": 3,
+        "chanceTextRu": "Удержим поле в 3 случаях из 100",
+        "cols": [
+          {
+            "col": 0,
+            "need": 17,
+            "needFor": "me",
+            "sign": 0,
+            "signRu": null,
+            "signWhyRu": null,
+            "parts": [
+              {
+                "id": "base",
+                "ru": "Основа",
+                "side": null,
+                "v": 11,
+                "dNeed": 11,
+                "hintRu": "Столько надо, когда Надбавки сторон равны",
+                "art": null
+              },
+              {
+                "id": "numbers",
+                "ru": "Числом",
+                "side": 0,
+                "v": 5,
+                "dNeed": 5,
+                "hintRu": "111 против 20. Ещё 4 Мощи нам — и станет +4",
+                "art": "s-numbers"
+              },
+              {
+                "id": "volley",
+                "ru": "Обстрел",
+                "side": 0,
+                "v": 2,
+                "dNeed": 2,
+                "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                "art": "s-volley"
+              },
+              {
+                "id": "place",
+                "ru": "Место",
+                "side": 1,
+                "v": 1,
+                "dNeed": -1,
+                "hintRu": "Холм",
+                "art": "s-place"
+              }
+            ],
+            "arrows": []
+          },
+          {
+            "col": 1,
+            "need": 15,
+            "needFor": "me",
+            "sign": 0,
+            "signRu": null,
+            "signWhyRu": null,
+            "parts": [
+              {
+                "id": "base",
+                "ru": "Основа",
+                "side": null,
+                "v": 11,
+                "dNeed": 11,
+                "hintRu": "Столько надо, когда Надбавки сторон равны",
+                "art": null
+              },
+              {
+                "id": "numbers",
+                "ru": "Числом",
+                "side": 0,
+                "v": 5,
+                "dNeed": 5,
+                "hintRu": "288 против 59. Ещё 2 Мощи нам — и станет +4",
+                "art": "s-numbers"
+              },
+              {
+                "id": "place",
+                "ru": "Место",
+                "side": 1,
+                "v": 1,
+                "dNeed": -1,
+                "hintRu": "Холм",
+                "art": "s-place"
+              }
+            ],
+            "arrows": []
+          },
+          {
+            "col": 2,
+            "need": 14,
+            "needFor": "me",
+            "sign": 0,
+            "signRu": null,
+            "signWhyRu": null,
+            "parts": [
+              {
+                "id": "base",
+                "ru": "Основа",
+                "side": null,
+                "v": 11,
+                "dNeed": 11,
+                "hintRu": "Столько надо, когда Надбавки сторон равны",
+                "art": null
+              },
+              {
+                "id": "numbers",
+                "ru": "Числом",
+                "side": 0,
+                "v": 3,
+                "dNeed": 3,
+                "hintRu": "123 против 51. Ещё 1 Мощи нам — и станет +2",
+                "art": "s-numbers"
+              }
+            ],
+            "arrows": []
+          }
+        ]
+      }
+    },
+    {
+      "noteRu": "Строй подтверждён",
+      "call": "submit",
+      "name": "battle_deploy",
+      "args": {
+        "battle": 5,
+        "cols": [
+          [
+            331
+          ],
+          [
+            330,
+            332,
+            345
+          ],
+          [
+            329
+          ]
+        ],
+        "reserve": [],
+        "kind": "battle_deploy"
+      },
+      "response": {
+        "status": "queued",
+        "executeOn": "0870-11-13",
+        "kind": "BattleDeploy"
+      }
+    },
+    {
+      "noteRu": "День на исполнение приказа",
+      "call": "advance",
+      "name": "1",
+      "args": {},
+      "response": {
+        "date": "0870-11-13",
+        "events": []
+      }
+    },
+    {
+      "noteRu": "Строй стоит, рука роздана: бой ждёт Наказа на Сшибку",
+      "call": "query",
+      "name": "battles",
+      "args": {},
+      "response": [
+        {
+          "id": 5,
+          "v": 2,
+          "county": "cty.reading",
+          "placeRu": "Рединг (Беркшир)",
+          "titleRu": "Битва при Эшдауне",
+          "titleShortRu": "Рединг (Беркшир)",
+          "date": "0870-11-12",
+          "dateRu": "12 ноября 870",
+          "great": "ashdown",
+          "skirmish": false,
+          "columns": 3,
+          "me": 1,
+          "attacker": 0,
+          "step": 4,
+          "phase": "order",
+          "round": 0,
+          "roundNameRu": "Сшибка",
+          "roundEnds": "0870-11-15",
+          "chance": 3,
+          "chanceTextRu": "Удержим поле в 3 случаях из 100",
+          "tiles": [
+            {
+              "col": 0,
+              "id": "hill",
+              "nameRu": "Холм",
+              "art": "g-hill",
+              "work": null,
+              "place": 1,
+              "notesRu": [
+                "Холм: обороне +1"
+              ]
+            },
+            {
+              "col": 1,
+              "id": "hill",
+              "nameRu": "Холм",
+              "art": "g-hill",
+              "work": null,
+              "place": 1,
+              "notesRu": [
+                "Холм: обороне +1"
+              ]
+            },
+            {
+              "col": 2,
+              "id": "field",
+              "nameRu": "Поле",
+              "art": "g-field",
+              "work": null,
+              "place": 0,
+              "notesRu": []
+            }
+          ],
+          "sides": [
+            {
+              "side": 0,
+              "rel": "enemy",
+              "nameRu": "Великое войско",
+              "shortRu": "Даны",
+              "men": 2376,
+              "lead": {
+                "id": null,
+                "nameRu": "Багсек",
+                "portrait": null,
+                "martial": 5
+              },
+              "morale": 10,
+              "moraleStart": 10,
+              "moraleParts": [
+                {
+                  "ru": "Основание",
+                  "v": 8
+                },
+                {
+                  "ru": "Отряды",
+                  "v": 1
+                },
+                {
+                  "ru": "Ярл Сидрок Старый: Полк ярлов",
+                  "v": 1
+                },
+                {
+                  "ru": "Ярл Сидрок Младший: Полк ярлов",
+                  "v": 1
+                },
+                {
+                  "ru": "Сверх предела не считается",
+                  "v": -1
+                }
+              ],
+              "reserveCount": 1,
+              "reserve": null,
+              "handCount": 3,
+              "order": null
+            },
+            {
+              "side": 1,
+              "rel": "me",
+              "nameRu": "Наше войско",
+              "shortRu": "Вы",
+              "men": 642,
+              "lead": {
+                "id": "ch.aethelred_i",
+                "nameRu": "Этельред",
+                "portrait": "ch.aethelred_i",
+                "martial": 5,
+                "col": 1
+              },
+              "morale": 10,
+              "moraleStart": 10,
+              "moraleParts": [
+                {
+                  "ru": "Основание",
+                  "v": 8
+                },
+                {
+                  "ru": "Своя земля",
+                  "v": 1
+                },
+                {
+                  "ru": "Правитель на поле",
+                  "v": 1
+                },
+                {
+                  "ru": "Этельред I, король: Король при стяге",
+                  "v": 1
+                },
+                {
+                  "ru": "Сверх предела не считается",
+                  "v": -1
+                }
+              ],
+              "reserveCount": 0,
+              "reserve": [],
+              "handCount": 3,
+              "order": null
+            }
+          ],
+          "cols": [
+            {
+              "col": 0,
+              "nameRu": "Левое крыло",
+              "need": 17,
+              "needFor": "me",
+              "sign": 0,
+              "signRu": null,
+              "signWhyRu": null,
+              "parts": [
+                {
+                  "id": "base",
+                  "ru": "Основа",
+                  "side": null,
+                  "v": 11,
+                  "dNeed": 11,
+                  "hintRu": "Столько надо, когда Надбавки сторон равны",
+                  "art": null
+                },
+                {
+                  "id": "numbers",
+                  "ru": "Числом",
+                  "side": 0,
+                  "v": 5,
+                  "dNeed": 5,
+                  "hintRu": "111 против 20. Ещё 4 Мощи нам — и станет +4",
+                  "art": "s-numbers"
+                },
+                {
+                  "id": "volley",
+                  "ru": "Обстрел",
+                  "side": 0,
+                  "v": 2,
+                  "dNeed": 2,
+                  "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                  "art": "s-volley"
+                },
+                {
+                  "id": "place",
+                  "ru": "Место",
+                  "side": 1,
+                  "v": 1,
+                  "dNeed": -1,
+                  "hintRu": "Холм",
+                  "art": "s-place"
+                }
+              ],
+              "arrows": [],
+              "status": [],
+              "main": [
+                {
+                  "unit": 1000000001,
+                  "side": 0
+                },
+                {
+                  "unit": 331,
+                  "side": 1
+                }
+              ],
+              "power": [
+                111,
+                20
+              ],
+              "units": [
+                {
+                  "id": 1000000001,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": true
+                },
+                {
+                  "id": 1000000008,
+                  "side": 0,
+                  "kind": "u.n_bow",
+                  "nameRu": "Стрелки с кораблей",
+                  "suit": "shooters",
+                  "suitRu": "Стрелки",
+                  "men": 280,
+                  "power": 49,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "volley",
+                      "ru": "Обстрел",
+                      "textRu": "Колонна с такой картой получает Надбавку «Обстрел»"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-n-bow",
+                  "main": false
+                },
+                {
+                  "id": 331,
+                  "side": 1,
+                  "kind": "u.town",
+                  "nameRu": "Горожане (Винчестер)",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 132,
+                  "power": 20,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "on_walls",
+                      "ru": "На стенах",
+                      "textRu": "+1 на клетках «Вал» и «Старая стена», когда карта главная"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.brochfael_gwent",
+                    "nameRu": "Брохвайл",
+                    "portrait": "ch.brochfael_gwent",
+                    "prowess": 5
+                  },
+                  "art": "u-town",
+                  "main": true
+                }
+              ]
+            },
+            {
+              "col": 1,
+              "nameRu": "Середина",
+              "need": 15,
+              "needFor": "me",
+              "sign": 0,
+              "signRu": null,
+              "signWhyRu": null,
+              "parts": [
+                {
+                  "id": "base",
+                  "ru": "Основа",
+                  "side": null,
+                  "v": 11,
+                  "dNeed": 11,
+                  "hintRu": "Столько надо, когда Надбавки сторон равны",
+                  "art": null
+                },
+                {
+                  "id": "numbers",
+                  "ru": "Числом",
+                  "side": 0,
+                  "v": 5,
+                  "dNeed": 5,
+                  "hintRu": "288 против 59. Ещё 2 Мощи нам — и станет +4",
+                  "art": "s-numbers"
+                },
+                {
+                  "id": "place",
+                  "ru": "Место",
+                  "side": 1,
+                  "v": 1,
+                  "dNeed": -1,
+                  "hintRu": "Холм",
+                  "art": "s-place"
+                }
+              ],
+              "arrows": [],
+              "status": [
+                {
+                  "id": "steady",
+                  "side": 1,
+                  "ru": "Стойкие",
+                  "textRu": "Первый раз не дрогнут",
+                  "art": "s-steady"
+                }
+              ],
+              "main": [
+                {
+                  "unit": 1000000005,
+                  "side": 0
+                },
+                {
+                  "unit": 345,
+                  "side": 1
+                }
+              ],
+              "power": [
+                288,
+                59
+              ],
+              "units": [
+                {
+                  "id": 1000000000,
+                  "side": 0,
+                  "kind": "u.retinue",
+                  "nameRu": "Ближняя дружина Багсек",
+                  "suit": "household",
+                  "suitRu": "Дружина",
+                  "men": 133,
+                  "power": 41,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "armor",
+                      "ru": "Броня",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "steady",
+                      "ru": "Стойкие",
+                      "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Багсек",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-retinue",
+                  "main": false
+                },
+                {
+                  "id": 1000000002,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 1000000004,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 1000000005,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 281,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Сидрок",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-crew",
+                  "main": true
+                },
+                {
+                  "id": 1000000006,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 281,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Сидрок",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 330,
+                  "side": 1,
+                  "kind": "u.thegns",
+                  "nameRu": "Тэны (Хэмпшир)",
+                  "suit": "household",
+                  "suitRu": "Дружина",
+                  "men": 47,
+                  "power": 12,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "armor",
+                      "ru": "Броня",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "steady",
+                      "ru": "Стойкие",
+                      "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.eadwulf_dux",
+                    "nameRu": "Эадвульф",
+                    "portrait": "ch.eadwulf_dux",
+                    "prowess": 5
+                  },
+                  "art": "u-thegns",
+                  "main": false
+                },
+                {
+                  "id": 332,
+                  "side": 1,
+                  "kind": "u.church",
+                  "nameRu": "Люди епископа (Винчестер)",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 79,
+                  "power": 13,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [],
+                  "leader": {
+                    "id": "ch.aelfstan_dux",
+                    "nameRu": "Эльфстан",
+                    "portrait": "ch.aelfstan_dux",
+                    "prowess": 5
+                  },
+                  "art": "u-church",
+                  "main": false
+                },
+                {
+                  "id": 345,
+                  "side": 1,
+                  "kind": "u.hired",
+                  "nameRu": "Королевский двор",
+                  "suit": "household",
+                  "suitRu": "Дружина",
+                  "men": 114,
+                  "power": 34,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "armor",
+                      "ru": "Броня",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "steady",
+                      "ru": "Стойкие",
+                      "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.aethelred_i",
+                    "nameRu": "Этельред",
+                    "portrait": "ch.aethelred_i",
+                    "prowess": 5
+                  },
+                  "art": "u-hired",
+                  "main": true
+                }
+              ]
+            },
+            {
+              "col": 2,
+              "nameRu": "Правое крыло",
+              "need": 14,
+              "needFor": "me",
+              "sign": 0,
+              "signRu": null,
+              "signWhyRu": null,
+              "parts": [
+                {
+                  "id": "base",
+                  "ru": "Основа",
+                  "side": null,
+                  "v": 11,
+                  "dNeed": 11,
+                  "hintRu": "Столько надо, когда Надбавки сторон равны",
+                  "art": null
+                },
+                {
+                  "id": "numbers",
+                  "ru": "Числом",
+                  "side": 0,
+                  "v": 3,
+                  "dNeed": 3,
+                  "hintRu": "123 против 51. Ещё 1 Мощи нам — и станет +2",
+                  "art": "s-numbers"
+                }
+              ],
+              "arrows": [],
+              "status": [],
+              "main": [
+                {
+                  "unit": 1000000007,
+                  "side": 0
+                },
+                {
+                  "unit": 329,
+                  "side": 1
+                }
+              ],
+              "power": [
+                123,
+                51
+              ],
+              "units": [
+                {
+                  "id": 1000000003,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 1000000007,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 281,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Осберн",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-crew",
+                  "main": true
+                },
+                {
+                  "id": 329,
+                  "side": 1,
+                  "kind": "u.fyrd",
+                  "nameRu": "Фирд (Хэмпшир)",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 270,
+                  "power": 51,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.alfred",
+                    "nameRu": "Альфред",
+                    "portrait": "ch.alfred",
+                    "prowess": 5
+                  },
+                  "art": "u-fyrd",
+                  "main": true
+                }
+              ]
+            }
+          ],
+          "reserve": [],
+          "orders": [
+            {
+              "kind": "press",
+              "nameRu": "Навалиться",
+              "textRu": "+2 этой Колонне, −1 двум другим",
+              "art": "o-press",
+              "ifCol": [
+                {
+                  "col": 0,
+                  "needs": [
+                    15,
+                    16,
+                    15
+                  ]
+                },
+                {
+                  "col": 1,
+                  "needs": [
+                    18,
+                    13,
+                    15
+                  ]
+                },
+                {
+                  "col": 2,
+                  "needs": [
+                    18,
+                    16,
+                    12
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "brace",
+              "nameRu": "Упереться",
+              "textRu": "Если Колонна проиграет бросок, исход мягче на ступень",
+              "art": "o-brace",
+              "ifCol": null
+            },
+            {
+              "kind": "none",
+              "nameRu": "Без Наказа",
+              "textRu": "Колонны бьются как стоят",
+              "art": "o-commander",
+              "ifCol": null
+            },
+            {
+              "kind": "auto",
+              "nameRu": "Пусть решает воевода",
+              "textRu": "Наказ выберет воевода",
+              "art": "o-commander",
+              "ifCol": null
+            }
+          ],
+          "hand": [
+            {
+              "id": "shield_wall",
+              "nameRu": "Стена щитов",
+              "templateRu": "Стойка",
+              "textRu": "Если эта Колонна проиграет бросок, исход мягче на две ступени",
+              "condRu": "главная карта со Стеной щитов",
+              "ok": true,
+              "whyNotRu": null,
+              "cols": [
+                1,
+                2
+              ],
+              "rounds": [
+                0,
+                1
+              ],
+              "src": "Ассер, гл. 39, 56 (testudo) [проверить]",
+              "rel": "A",
+              "art": "c-shield-wall",
+              "ifCol": [
+                {
+                  "col": 1,
+                  "needs": [
+                    17,
+                    15,
+                    14
+                  ],
+                  "noteRu": "Проигрыш в Середине мягче на ступени: 2"
+                },
+                {
+                  "col": 2,
+                  "needs": [
+                    17,
+                    15,
+                    14
+                  ],
+                  "noteRu": "Проигрыш справа мягче на ступени: 2"
+                }
+              ]
+            },
+            {
+              "id": "royal_banner",
+              "nameRu": "Королевский стяг",
+              "templateRu": "Нажим",
+              "textRu": "+2 Колонне государя; при 1 на кости государь бросает судьбу",
+              "condRu": "государь в войске",
+              "ok": true,
+              "whyNotRu": null,
+              "cols": [
+                1
+              ],
+              "rounds": [
+                0,
+                1
+              ],
+              "src": "Допущение игры",
+              "rel": "",
+              "art": "c-royal-banner",
+              "ifCol": [
+                {
+                  "col": 1,
+                  "needs": [
+                    17,
+                    13,
+                    14
+                  ],
+                  "noteRu": null
+                }
+              ]
+            },
+            {
+              "id": "lid_charge",
+              "nameRu": "Натиск дружины",
+              "templateRu": "Нажим",
+              "textRu": "+2 Колонне с главной картой Дружина; при 1 на кости вожак дружины бросает судьбу",
+              "condRu": "двор или ближняя дружина",
+              "ok": true,
+              "whyNotRu": null,
+              "cols": [
+                1
+              ],
+              "rounds": [
+                0,
+                1
+              ],
+              "src": "Допущение игры",
+              "rel": "",
+              "art": "c-lid-charge",
+              "ifCol": [
+                {
+                  "col": 1,
+                  "needs": [
+                    17,
+                    13,
+                    14
+                  ],
+                  "noteRu": null
+                }
+              ]
+            }
+          ],
+          "deploy": {
+            "canEdit": false,
+            "auto": {
+              "cols": [
+                [
+                  331
+                ],
+                [
+                  330,
+                  332,
+                  345
+                ],
+                [
+                  329
+                ]
+              ],
+              "reserve": []
+            },
+            "limitsRu": [
+              "В каждой Колонне хотя бы одна карта",
+              "В Запасе не больше 2 карт",
+              "В Запасе не больше 33 % Мощи войска"
+            ]
+          },
+          "rounds": [],
+          "canRetreat": false,
+          "decided": false,
+          "winner": null,
+          "report": null,
+          "tale": null,
+          "help": [
+            {
+              "id": "need",
+              "titleRu": "«Надо N+»",
+              "textRu": "Столько или больше должно выпасть на кости, чтобы ваша Колонна взяла верх. Когда силы равны — 11+. Выпало 20 — всегда успех, единица — всегда неудача. Коснитесь «Надо» — увидите, из чего оно сложилось.",
+              "art": "s-numbers"
+            },
+            {
+              "id": "order",
+              "titleRu": "Один Наказ на Круг",
+              "textRu": "Коснитесь карты, затем Колонны. Можно и без Наказа — просто бросить кость.",
+              "art": "o-commander"
+            },
+            {
+              "id": "reserve",
+              "titleRu": "Запас",
+              "textRu": "Отряд из Запаса встаёт в Колонну до конца боя, снимает «Дрогнула» и на один Круг даёт «Свежие силы»: +1 в Сшибке, +2 в Сече, +3 в Переломе.",
+              "art": "s-reserve"
+            },
+            {
+              "id": "morale",
+              "titleRu": "Дух",
+              "textRu": "Проигранный Бросок отнимает Дух: «Потеснили» — 1, «Смяли» — 2, «Опрокинули» — 3. Слава победителя отнимает ещё 1, Смятение — ещё 1. У кого Дух кончился, тот сломлен.",
+              "art": "s-morale"
+            },
+            {
+              "id": "shaken",
+              "titleRu": "Дрогнула",
+              "textRu": "После «Смяли» и «Опрокинули» Колонна дрогнула: −2 к её Броскам, пока она не выиграет Бросок или в неё не войдёт отряд из Запаса.",
+              "art": "s-shaken"
+            },
+            {
+              "id": "sign",
+              "titleRu": "Благой и Дурной знак",
+              "textRu": "Бросают две кости вместо одной: при Благом знаке остаётся лучшая, при Дурном — худшая. Знак дают места и Приёмы.",
+              "art": "s-good-sign"
+            },
+            {
+              "id": "end",
+              "titleRu": "Чьё поле",
+              "textRu": "Кругов 3: Сшибка, Сеча, Перелом. После Перелома поле за тем, у кого больше Духа; поровну — за обороной.",
+              "art": "r-pushed"
+            },
+            {
+              "id": "press",
+              "titleRu": "Навалиться и Упереться",
+              "textRu": "«Навалиться»: +2 одной Колонне и −1 двум другим. «Упереться»: если Колонна проиграет Бросок, исход мягче на ступень.",
+              "art": "o-press"
+            },
+            {
+              "id": "chance",
+              "titleRu": "Удержим поле в…",
+              "textRu": "Этот счёт — для Колонн, как они стоят сейчас, без новых Наказов у обеих сторон. Враг свои Наказы даст: не дадите вы — и удержать поле будет труднее.",
+              "art": "o-commander"
+            },
+            {
+              "id": "card",
+              "titleRu": "Приёмы",
+              "textRu": "Карта из руки играется один раз за бой, в своём Круге и в подходящей Колонне.",
+              "art": "c-shield-wall"
+            },
+            {
+              "id": "deploy",
+              "titleRu": "Расстановка",
+              "textRu": "Перед боем переложите свои карты между Колоннами. В Запасе — не больше 2 карт. Враг уже стоит и строя не переменит.",
+              "art": "o-commander"
+            }
+          ],
+          "refusalRu": null,
+          "state": null,
+          "world": {
+            "mine": true,
+            "orderGiven": false,
+            "roundEndsRu": "15 ноября 870",
+            "daysToRound": 2,
+            "endsOn": "0870-11-20",
+            "endsOnRu": "20 ноября 870",
+            "terrain": {
+              "id": "plain",
+              "ru": "равнина"
+            },
+            "river": true,
+            "logFrom": null,
+            "notesRu": []
+          }
+        }
+      ]
+    },
+    {
+      "noteRu": "Отказ: Наказ не к этому Кругу",
+      "call": "submit",
+      "name": "battle_order",
+      "args": {
+        "kind": "battle_order",
+        "battle": 5,
+        "round": 2,
+        "order": "none"
+      },
+      "response": {
+        "status": "rejected",
+        "reason": "Сейчас идёт другой Круг",
+        "detail": "not the current round"
+      }
+    },
+    {
+      "noteRu": "«Навалиться» в Середине",
+      "call": "submit",
+      "name": "battle_order",
+      "args": {
+        "kind": "battle_order",
+        "battle": 5,
+        "round": 0,
+        "order": "press",
+        "col": 1
+      },
+      "response": {
+        "status": "queued",
+        "executeOn": "0870-11-14",
+        "kind": "BattleOrder"
+      }
+    },
+    {
+      "noteRu": "День",
+      "call": "advance",
+      "name": "1",
+      "args": {},
+      "response": {
+        "date": "0870-11-14",
+        "events": []
+      }
+    },
+    {
+      "noteRu": "День",
+      "call": "advance",
+      "name": "1",
+      "args": {},
+      "response": {
+        "date": "0870-11-15",
+        "events": [
+          {
+            "kind": "battle_round",
+            "mode": "pause",
+            "date": "15 ноября 870",
+            "day": 317720,
+            "title": "Битва — Рединг (Беркшир)",
+            "text": "Сеча: новый Круг — дайте Наказ.",
+            "battle": 5,
+            "county": "cty.reading",
+            "phase": "Сеча",
+            "round": 1
+          }
+        ]
+      }
+    },
+    {
+      "noteRu": "Сшибка сыграна в день Круга: rounds[] прибавился",
+      "call": "query",
+      "name": "battles",
+      "args": {},
+      "response": [
+        {
+          "id": 5,
+          "v": 2,
+          "county": "cty.reading",
+          "placeRu": "Рединг (Беркшир)",
+          "titleRu": "Битва при Эшдауне",
+          "titleShortRu": "Рединг (Беркшир)",
+          "date": "0870-11-12",
+          "dateRu": "12 ноября 870",
+          "great": "ashdown",
+          "skirmish": false,
+          "columns": 3,
+          "me": 1,
+          "attacker": 0,
+          "step": 4,
+          "phase": "order",
+          "round": 1,
+          "roundNameRu": "Сеча",
+          "roundEnds": "0870-11-18",
+          "chance": 0,
+          "chanceTextRu": "Удержим поле в 0 случаях из 100",
+          "tiles": [
+            {
+              "col": 0,
+              "id": "hill",
+              "nameRu": "Холм",
+              "art": "g-hill",
+              "work": null,
+              "place": 1,
+              "notesRu": [
+                "Холм: обороне +1"
+              ]
+            },
+            {
+              "col": 1,
+              "id": "hill",
+              "nameRu": "Холм",
+              "art": "g-hill",
+              "work": null,
+              "place": 1,
+              "notesRu": [
+                "Холм: обороне +1"
+              ]
+            },
+            {
+              "col": 2,
+              "id": "field",
+              "nameRu": "Поле",
+              "art": "g-field",
+              "work": null,
+              "place": 0,
+              "notesRu": []
+            }
+          ],
+          "sides": [
+            {
+              "side": 0,
+              "rel": "enemy",
+              "nameRu": "Великое войско",
+              "shortRu": "Даны",
+              "men": 2376,
+              "lead": {
+                "id": null,
+                "nameRu": "Багсек",
+                "portrait": null,
+                "martial": 5
+              },
+              "morale": 10,
+              "moraleStart": 10,
+              "moraleParts": [
+                {
+                  "ru": "Основание",
+                  "v": 8
+                },
+                {
+                  "ru": "Отряды",
+                  "v": 1
+                },
+                {
+                  "ru": "Ярл Сидрок Старый: Полк ярлов",
+                  "v": 1
+                },
+                {
+                  "ru": "Ярл Сидрок Младший: Полк ярлов",
+                  "v": 1
+                },
+                {
+                  "ru": "Сверх предела не считается",
+                  "v": -1
+                }
+              ],
+              "reserveCount": 1,
+              "reserve": null,
+              "handCount": 3,
+              "order": null
+            },
+            {
+              "side": 1,
+              "rel": "me",
+              "nameRu": "Наше войско",
+              "shortRu": "Вы",
+              "men": 642,
+              "lead": {
+                "id": "ch.aethelred_i",
+                "nameRu": "Этельред",
+                "portrait": "ch.aethelred_i",
+                "martial": 5,
+                "col": 1
+              },
+              "morale": 3,
+              "moraleStart": 10,
+              "moraleParts": [
+                {
+                  "ru": "Основание",
+                  "v": 8
+                },
+                {
+                  "ru": "Своя земля",
+                  "v": 1
+                },
+                {
+                  "ru": "Правитель на поле",
+                  "v": 1
+                },
+                {
+                  "ru": "Этельред I, король: Король при стяге",
+                  "v": 1
+                },
+                {
+                  "ru": "Сверх предела не считается",
+                  "v": -1
+                }
+              ],
+              "reserveCount": 0,
+              "reserve": [],
+              "handCount": 3,
+              "order": null
+            }
+          ],
+          "cols": [
+            {
+              "col": 0,
+              "nameRu": "Левое крыло",
+              "need": 19,
+              "needFor": "me",
+              "sign": 0,
+              "signRu": null,
+              "signWhyRu": null,
+              "parts": [
+                {
+                  "id": "base",
+                  "ru": "Основа",
+                  "side": null,
+                  "v": 11,
+                  "dNeed": 11,
+                  "hintRu": "Столько надо, когда Надбавки сторон равны",
+                  "art": null
+                },
+                {
+                  "id": "numbers",
+                  "ru": "Числом",
+                  "side": 0,
+                  "v": 5,
+                  "dNeed": 5,
+                  "hintRu": "111 против 20. Ещё 4 Мощи нам — и станет +4",
+                  "art": "s-numbers"
+                },
+                {
+                  "id": "volley",
+                  "ru": "Обстрел",
+                  "side": 0,
+                  "v": 2,
+                  "dNeed": 2,
+                  "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                  "art": "s-volley"
+                },
+                {
+                  "id": "place",
+                  "ru": "Место",
+                  "side": 1,
+                  "v": 1,
+                  "dNeed": -1,
+                  "hintRu": "Холм",
+                  "art": "s-place"
+                },
+                {
+                  "id": "shaken",
+                  "ru": "Дрогнула",
+                  "side": 1,
+                  "v": -2,
+                  "dNeed": 2,
+                  "hintRu": null,
+                  "art": "s-shaken"
+                }
+              ],
+              "arrows": [],
+              "status": [
+                {
+                  "id": "shaken",
+                  "side": 1,
+                  "ru": "Дрогнула",
+                  "textRu": "−2 к броскам этой Колонны, пока она не выиграет бросок",
+                  "art": "s-shaken"
+                }
+              ],
+              "main": [
+                {
+                  "unit": 1000000001,
+                  "side": 0
+                },
+                {
+                  "unit": 331,
+                  "side": 1
+                }
+              ],
+              "power": [
+                111,
+                20
+              ],
+              "units": [
+                {
+                  "id": 1000000001,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": true
+                },
+                {
+                  "id": 1000000008,
+                  "side": 0,
+                  "kind": "u.n_bow",
+                  "nameRu": "Стрелки с кораблей",
+                  "suit": "shooters",
+                  "suitRu": "Стрелки",
+                  "men": 280,
+                  "power": 49,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "volley",
+                      "ru": "Обстрел",
+                      "textRu": "Колонна с такой картой получает Надбавку «Обстрел»"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-n-bow",
+                  "main": false
+                },
+                {
+                  "id": 331,
+                  "side": 1,
+                  "kind": "u.town",
+                  "nameRu": "Горожане (Винчестер)",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 132,
+                  "power": 20,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "on_walls",
+                      "ru": "На стенах",
+                      "textRu": "+1 на клетках «Вал» и «Старая стена», когда карта главная"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.brochfael_gwent",
+                    "nameRu": "Брохвайл",
+                    "portrait": "ch.brochfael_gwent",
+                    "prowess": 5
+                  },
+                  "art": "u-town",
+                  "main": true
+                }
+              ]
+            },
+            {
+              "col": 1,
+              "nameRu": "Середина",
+              "need": 15,
+              "needFor": "me",
+              "sign": 0,
+              "signRu": null,
+              "signWhyRu": null,
+              "parts": [
+                {
+                  "id": "base",
+                  "ru": "Основа",
+                  "side": null,
+                  "v": 11,
+                  "dNeed": 11,
+                  "hintRu": "Столько надо, когда Надбавки сторон равны",
+                  "art": null
+                },
+                {
+                  "id": "numbers",
+                  "ru": "Числом",
+                  "side": 0,
+                  "v": 5,
+                  "dNeed": 5,
+                  "hintRu": "288 против 59. Ещё 2 Мощи нам — и станет +4",
+                  "art": "s-numbers"
+                },
+                {
+                  "id": "place",
+                  "ru": "Место",
+                  "side": 1,
+                  "v": 1,
+                  "dNeed": -1,
+                  "hintRu": "Холм",
+                  "art": "s-place"
+                }
+              ],
+              "arrows": [],
+              "status": [
+                {
+                  "id": "steady",
+                  "side": 1,
+                  "ru": "Стойкие",
+                  "textRu": "Первый раз не дрогнут",
+                  "art": "s-steady"
+                }
+              ],
+              "main": [
+                {
+                  "unit": 1000000005,
+                  "side": 0
+                },
+                {
+                  "unit": 345,
+                  "side": 1
+                }
+              ],
+              "power": [
+                288,
+                59
+              ],
+              "units": [
+                {
+                  "id": 1000000000,
+                  "side": 0,
+                  "kind": "u.retinue",
+                  "nameRu": "Ближняя дружина Багсек",
+                  "suit": "household",
+                  "suitRu": "Дружина",
+                  "men": 133,
+                  "power": 41,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "armor",
+                      "ru": "Броня",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "steady",
+                      "ru": "Стойкие",
+                      "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Багсек",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-retinue",
+                  "main": false
+                },
+                {
+                  "id": 1000000002,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 1000000004,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 1000000005,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 281,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Сидрок",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-crew",
+                  "main": true
+                },
+                {
+                  "id": 1000000006,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 281,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Сидрок",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 330,
+                  "side": 1,
+                  "kind": "u.thegns",
+                  "nameRu": "Тэны (Хэмпшир)",
+                  "suit": "household",
+                  "suitRu": "Дружина",
+                  "men": 47,
+                  "power": 12,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "armor",
+                      "ru": "Броня",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "steady",
+                      "ru": "Стойкие",
+                      "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.eadwulf_dux",
+                    "nameRu": "Эадвульф",
+                    "portrait": "ch.eadwulf_dux",
+                    "prowess": 5
+                  },
+                  "art": "u-thegns",
+                  "main": false
+                },
+                {
+                  "id": 332,
+                  "side": 1,
+                  "kind": "u.church",
+                  "nameRu": "Люди епископа (Винчестер)",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 79,
+                  "power": 13,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [],
+                  "leader": {
+                    "id": "ch.aelfstan_dux",
+                    "nameRu": "Эльфстан",
+                    "portrait": "ch.aelfstan_dux",
+                    "prowess": 5
+                  },
+                  "art": "u-church",
+                  "main": false
+                },
+                {
+                  "id": 345,
+                  "side": 1,
+                  "kind": "u.hired",
+                  "nameRu": "Королевский двор",
+                  "suit": "household",
+                  "suitRu": "Дружина",
+                  "men": 114,
+                  "power": 34,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "armor",
+                      "ru": "Броня",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    },
+                    {
+                      "id": "steady",
+                      "ru": "Стойкие",
+                      "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.aethelred_i",
+                    "nameRu": "Этельред",
+                    "portrait": "ch.aethelred_i",
+                    "prowess": 5
+                  },
+                  "art": "u-hired",
+                  "main": true
+                }
+              ]
+            },
+            {
+              "col": 2,
+              "nameRu": "Правое крыло",
+              "need": 16,
+              "needFor": "me",
+              "sign": 0,
+              "signRu": null,
+              "signWhyRu": null,
+              "parts": [
+                {
+                  "id": "base",
+                  "ru": "Основа",
+                  "side": null,
+                  "v": 11,
+                  "dNeed": 11,
+                  "hintRu": "Столько надо, когда Надбавки сторон равны",
+                  "art": null
+                },
+                {
+                  "id": "numbers",
+                  "ru": "Числом",
+                  "side": 0,
+                  "v": 3,
+                  "dNeed": 3,
+                  "hintRu": "123 против 51. Ещё 1 Мощи нам — и станет +2",
+                  "art": "s-numbers"
+                },
+                {
+                  "id": "shaken",
+                  "ru": "Дрогнула",
+                  "side": 1,
+                  "v": -2,
+                  "dNeed": 2,
+                  "hintRu": null,
+                  "art": "s-shaken"
+                }
+              ],
+              "arrows": [],
+              "status": [
+                {
+                  "id": "shaken",
+                  "side": 1,
+                  "ru": "Дрогнула",
+                  "textRu": "−2 к броскам этой Колонны, пока она не выиграет бросок",
+                  "art": "s-shaken"
+                }
+              ],
+              "main": [
+                {
+                  "unit": 1000000007,
+                  "side": 0
+                },
+                {
+                  "unit": 329,
+                  "side": 1
+                }
+              ],
+              "power": [
+                123,
+                51
+              ],
+              "units": [
+                {
+                  "id": 1000000003,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 280,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": null,
+                  "art": "u-crew",
+                  "main": false
+                },
+                {
+                  "id": 1000000007,
+                  "side": 0,
+                  "kind": "u.crew",
+                  "nameRu": "Корабельная дружина",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 281,
+                  "power": 62,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": null,
+                    "nameRu": "Осберн",
+                    "portrait": null,
+                    "prowess": 5
+                  },
+                  "art": "u-crew",
+                  "main": true
+                },
+                {
+                  "id": 329,
+                  "side": 1,
+                  "kind": "u.fyrd",
+                  "nameRu": "Фирд (Хэмпшир)",
+                  "suit": "spears",
+                  "suitRu": "Копья",
+                  "men": 270,
+                  "power": 51,
+                  "drill": 0,
+                  "gear": 0,
+                  "traits": [
+                    {
+                      "id": "shield_wall",
+                      "ru": "Стена щитов",
+                      "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                    }
+                  ],
+                  "leader": {
+                    "id": "ch.alfred",
+                    "nameRu": "Альфред",
+                    "portrait": "ch.alfred",
+                    "prowess": 5
+                  },
+                  "art": "u-fyrd",
+                  "main": true
+                }
+              ]
+            }
+          ],
+          "reserve": [],
+          "orders": [
+            {
+              "kind": "press",
+              "nameRu": "Навалиться",
+              "textRu": "+2 этой Колонне, −1 двум другим",
+              "art": "o-press",
+              "ifCol": [
+                {
+                  "col": 0,
+                  "needs": [
+                    17,
+                    16,
+                    17
+                  ]
+                },
+                {
+                  "col": 1,
+                  "needs": [
+                    20,
+                    13,
+                    17
+                  ]
+                },
+                {
+                  "col": 2,
+                  "needs": [
+                    20,
+                    16,
+                    14
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "brace",
+              "nameRu": "Упереться",
+              "textRu": "Если Колонна проиграет бросок, исход мягче на ступень",
+              "art": "o-brace",
+              "ifCol": null
+            },
+            {
+              "kind": "none",
+              "nameRu": "Без Наказа",
+              "textRu": "Колонны бьются как стоят",
+              "art": "o-commander",
+              "ifCol": null
+            },
+            {
+              "kind": "auto",
+              "nameRu": "Пусть решает воевода",
+              "textRu": "Наказ выберет воевода",
+              "art": "o-commander",
+              "ifCol": null
+            }
+          ],
+          "hand": [
+            {
+              "id": "shield_wall",
+              "nameRu": "Стена щитов",
+              "templateRu": "Стойка",
+              "textRu": "Если эта Колонна проиграет бросок, исход мягче на две ступени",
+              "condRu": "главная карта со Стеной щитов",
+              "ok": true,
+              "whyNotRu": null,
+              "cols": [
+                1,
+                2
+              ],
+              "rounds": [
+                0,
+                1
+              ],
+              "src": "Ассер, гл. 39, 56 (testudo) [проверить]",
+              "rel": "A",
+              "art": "c-shield-wall",
+              "ifCol": [
+                {
+                  "col": 1,
+                  "needs": [
+                    19,
+                    15,
+                    16
+                  ],
+                  "noteRu": "Проигрыш в Середине мягче на ступени: 2"
+                },
+                {
+                  "col": 2,
+                  "needs": [
+                    19,
+                    15,
+                    16
+                  ],
+                  "noteRu": "Проигрыш справа мягче на ступени: 2"
+                }
+              ]
+            },
+            {
+              "id": "royal_banner",
+              "nameRu": "Королевский стяг",
+              "templateRu": "Нажим",
+              "textRu": "+2 Колонне государя; при 1 на кости государь бросает судьбу",
+              "condRu": "государь в войске",
+              "ok": true,
+              "whyNotRu": null,
+              "cols": [
+                1
+              ],
+              "rounds": [
+                0,
+                1
+              ],
+              "src": "Допущение игры",
+              "rel": "",
+              "art": "c-royal-banner",
+              "ifCol": [
+                {
+                  "col": 1,
+                  "needs": [
+                    19,
+                    13,
+                    16
+                  ],
+                  "noteRu": null
+                }
+              ]
+            },
+            {
+              "id": "lid_charge",
+              "nameRu": "Натиск дружины",
+              "templateRu": "Нажим",
+              "textRu": "+2 Колонне с главной картой Дружина; при 1 на кости вожак дружины бросает судьбу",
+              "condRu": "двор или ближняя дружина",
+              "ok": true,
+              "whyNotRu": null,
+              "cols": [
+                1
+              ],
+              "rounds": [
+                0,
+                1
+              ],
+              "src": "Допущение игры",
+              "rel": "",
+              "art": "c-lid-charge",
+              "ifCol": [
+                {
+                  "col": 1,
+                  "needs": [
+                    19,
+                    13,
+                    16
+                  ],
+                  "noteRu": null
+                }
+              ]
+            }
+          ],
+          "deploy": {
+            "canEdit": false,
+            "auto": {
+              "cols": [
+                [
+                  331
+                ],
+                [
+                  330,
+                  332,
+                  345
+                ],
+                [
+                  329
+                ]
+              ],
+              "reserve": []
+            },
+            "limitsRu": [
+              "В каждой Колонне хотя бы одна карта",
+              "В Запасе не больше 2 карт",
+              "В Запасе не больше 33 % Мощи войска"
+            ]
+          },
+          "rounds": [
+            {
+              "n": 0,
+              "nameRu": "Сшибка",
+              "orders": [
+                {
+                  "side": 0,
+                  "kind": "brace",
+                  "card": null,
+                  "unit": null,
+                  "col": 2,
+                  "textRu": "Даны: Упереться справа"
+                },
+                {
+                  "side": 1,
+                  "kind": "press",
+                  "card": null,
+                  "unit": null,
+                  "col": 1,
+                  "textRu": "Вы: Навалиться в Середине"
+                }
+              ],
+              "rolls": [
+                {
+                  "col": 0,
+                  "need": 18,
+                  "sign": 0,
+                  "signRu": null,
+                  "signWhyRu": null,
+                  "parts": [
+                    {
+                      "id": "base",
+                      "ru": "Основа",
+                      "side": null,
+                      "v": 11,
+                      "dNeed": 11,
+                      "hintRu": "Столько надо, когда Надбавки сторон равны",
+                      "art": null
+                    },
+                    {
+                      "id": "numbers",
+                      "ru": "Числом",
+                      "side": 0,
+                      "v": 5,
+                      "dNeed": 5,
+                      "hintRu": "111 против 20",
+                      "art": "s-numbers"
+                    },
+                    {
+                      "id": "volley",
+                      "ru": "Обстрел",
+                      "side": 0,
+                      "v": 2,
+                      "dNeed": 2,
+                      "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                      "art": "s-volley"
+                    },
+                    {
+                      "id": "place",
+                      "ru": "Место",
+                      "side": 1,
+                      "v": 1,
+                      "dNeed": -1,
+                      "hintRu": "Холм",
+                      "art": "s-place"
+                    },
+                    {
+                      "id": "press",
+                      "ru": "Навалиться",
+                      "side": 1,
+                      "v": -1,
+                      "dNeed": 1,
+                      "hintRu": null,
+                      "art": "o-press"
+                    }
+                  ],
+                  "dice": [
+                    5
+                  ],
+                  "kept": 5,
+                  "winner": 0,
+                  "over": 13,
+                  "rung": "routed",
+                  "rungRu": "Опрокинули",
+                  "moraleLoss": [
+                    0,
+                    3
+                  ],
+                  "nat": null,
+                  "shakenSet": 1,
+                  "shakenCleared": null,
+                  "textRu": "Левое крыло: опрокинули нас; Колонна дрогнула"
+                },
+                {
+                  "col": 1,
+                  "need": 13,
+                  "sign": 0,
+                  "signRu": null,
+                  "signWhyRu": null,
+                  "parts": [
+                    {
+                      "id": "base",
+                      "ru": "Основа",
+                      "side": null,
+                      "v": 11,
+                      "dNeed": 11,
+                      "hintRu": "Столько надо, когда Надбавки сторон равны",
+                      "art": null
+                    },
+                    {
+                      "id": "numbers",
+                      "ru": "Числом",
+                      "side": 0,
+                      "v": 5,
+                      "dNeed": 5,
+                      "hintRu": "288 против 59",
+                      "art": "s-numbers"
+                    },
+                    {
+                      "id": "place",
+                      "ru": "Место",
+                      "side": 1,
+                      "v": 1,
+                      "dNeed": -1,
+                      "hintRu": "Холм",
+                      "art": "s-place"
+                    },
+                    {
+                      "id": "press",
+                      "ru": "Навалиться",
+                      "side": 1,
+                      "v": 2,
+                      "dNeed": -2,
+                      "hintRu": null,
+                      "art": "o-press"
+                    }
+                  ],
+                  "dice": [
+                    10
+                  ],
+                  "kept": 10,
+                  "winner": 0,
+                  "over": 3,
+                  "rung": "pushed",
+                  "rungRu": "Потеснили",
+                  "moraleLoss": [
+                    0,
+                    1
+                  ],
+                  "nat": null,
+                  "shakenSet": null,
+                  "shakenCleared": null,
+                  "textRu": "Середина: потеснили нас"
+                },
+                {
+                  "col": 2,
+                  "need": 15,
+                  "sign": 0,
+                  "signRu": null,
+                  "signWhyRu": null,
+                  "parts": [
+                    {
+                      "id": "base",
+                      "ru": "Основа",
+                      "side": null,
+                      "v": 11,
+                      "dNeed": 11,
+                      "hintRu": "Столько надо, когда Надбавки сторон равны",
+                      "art": null
+                    },
+                    {
+                      "id": "numbers",
+                      "ru": "Числом",
+                      "side": 0,
+                      "v": 3,
+                      "dNeed": 3,
+                      "hintRu": "123 против 51",
+                      "art": "s-numbers"
+                    },
+                    {
+                      "id": "press",
+                      "ru": "Навалиться",
+                      "side": 1,
+                      "v": -1,
+                      "dNeed": 1,
+                      "hintRu": null,
+                      "art": "o-press"
+                    }
+                  ],
+                  "dice": [
+                    2
+                  ],
+                  "kept": 2,
+                  "winner": 0,
+                  "over": 13,
+                  "rung": "routed",
+                  "rungRu": "Опрокинули",
+                  "moraleLoss": [
+                    0,
+                    3
+                  ],
+                  "nat": null,
+                  "shakenSet": 1,
+                  "shakenCleared": null,
+                  "textRu": "Правое крыло: опрокинули нас; Колонна дрогнула"
+                }
+              ],
+              "moraleBefore": [
+                10,
+                10
+              ],
+              "moraleAfter": [
+                10,
+                3
+              ]
+            }
+          ],
+          "canRetreat": true,
+          "decided": false,
+          "winner": null,
+          "report": null,
+          "tale": null,
+          "help": [
+            {
+              "id": "need",
+              "titleRu": "«Надо N+»",
+              "textRu": "Столько или больше должно выпасть на кости, чтобы ваша Колонна взяла верх. Когда силы равны — 11+. Выпало 20 — всегда успех, единица — всегда неудача. Коснитесь «Надо» — увидите, из чего оно сложилось.",
+              "art": "s-numbers"
+            },
+            {
+              "id": "order",
+              "titleRu": "Один Наказ на Круг",
+              "textRu": "Коснитесь карты, затем Колонны. Можно и без Наказа — просто бросить кость.",
+              "art": "o-commander"
+            },
+            {
+              "id": "reserve",
+              "titleRu": "Запас",
+              "textRu": "Отряд из Запаса встаёт в Колонну до конца боя, снимает «Дрогнула» и на один Круг даёт «Свежие силы»: +1 в Сшибке, +2 в Сече, +3 в Переломе.",
+              "art": "s-reserve"
+            },
+            {
+              "id": "morale",
+              "titleRu": "Дух",
+              "textRu": "Проигранный Бросок отнимает Дух: «Потеснили» — 1, «Смяли» — 2, «Опрокинули» — 3. Слава победителя отнимает ещё 1, Смятение — ещё 1. У кого Дух кончился, тот сломлен.",
+              "art": "s-morale"
+            },
+            {
+              "id": "shaken",
+              "titleRu": "Дрогнула",
+              "textRu": "После «Смяли» и «Опрокинули» Колонна дрогнула: −2 к её Броскам, пока она не выиграет Бросок или в неё не войдёт отряд из Запаса.",
+              "art": "s-shaken"
+            },
+            {
+              "id": "sign",
+              "titleRu": "Благой и Дурной знак",
+              "textRu": "Бросают две кости вместо одной: при Благом знаке остаётся лучшая, при Дурном — худшая. Знак дают места и Приёмы.",
+              "art": "s-good-sign"
+            },
+            {
+              "id": "end",
+              "titleRu": "Чьё поле",
+              "textRu": "Кругов 3: Сшибка, Сеча, Перелом. После Перелома поле за тем, у кого больше Духа; поровну — за обороной.",
+              "art": "r-pushed"
+            },
+            {
+              "id": "press",
+              "titleRu": "Навалиться и Упереться",
+              "textRu": "«Навалиться»: +2 одной Колонне и −1 двум другим. «Упереться»: если Колонна проиграет Бросок, исход мягче на ступень.",
+              "art": "o-press"
+            },
+            {
+              "id": "chance",
+              "titleRu": "Удержим поле в…",
+              "textRu": "Этот счёт — для Колонн, как они стоят сейчас, без новых Наказов у обеих сторон. Враг свои Наказы даст: не дадите вы — и удержать поле будет труднее.",
+              "art": "o-commander"
+            },
+            {
+              "id": "card",
+              "titleRu": "Приёмы",
+              "textRu": "Карта из руки играется один раз за бой, в своём Круге и в подходящей Колонне.",
+              "art": "c-shield-wall"
+            },
+            {
+              "id": "deploy",
+              "titleRu": "Расстановка",
+              "textRu": "Перед боем переложите свои карты между Колоннами. В Запасе — не больше 2 карт. Враг уже стоит и строя не переменит.",
+              "art": "o-commander"
+            }
+          ],
+          "refusalRu": null,
+          "state": null,
+          "world": {
+            "mine": true,
+            "orderGiven": false,
+            "roundEndsRu": "18 ноября 870",
+            "daysToRound": 3,
+            "endsOn": "0870-11-20",
+            "endsOnRu": "20 ноября 870",
+            "terrain": {
+              "id": "plain",
+              "ru": "равнина"
+            },
+            "river": true,
+            "logFrom": null,
+            "notesRu": []
+          }
+        }
+      ]
+    },
+    {
+      "noteRu": "Круг доверен воеводе",
+      "call": "submit",
+      "name": "battle_order",
+      "args": {
+        "kind": "battle_order",
+        "battle": 5,
+        "round": 1,
+        "order": "auto"
+      },
+      "response": {
+        "status": "queued",
+        "executeOn": "0870-11-16",
+        "kind": "BattleOrder"
+      }
+    },
+    {
+      "noteRu": "День",
+      "call": "advance",
+      "name": "1",
+      "args": {},
+      "response": {
+        "date": "0870-11-16",
+        "events": []
+      }
+    },
+    {
+      "noteRu": "День",
+      "call": "advance",
+      "name": "1",
+      "args": {},
+      "response": {
+        "date": "0870-11-17",
+        "events": []
+      }
+    },
+    {
+      "noteRu": "День",
+      "call": "advance",
+      "name": "1",
+      "args": {},
+      "response": {
+        "date": "0870-11-18",
+        "events": [
+          {
+            "kind": "battle_round",
+            "mode": "pause",
+            "date": "18 ноября 870",
+            "day": 317723,
+            "title": "Битва — Рединг (Беркшир)",
+            "text": "Перелом: новый Круг — дайте Наказ.",
+            "battle": 5,
+            "county": "cty.reading",
+            "phase": "Перелом",
+            "round": 2
+          }
+        ]
+      }
+    },
+    {
+      "noteRu": "Круг доверен воеводе",
+      "call": "submit",
+      "name": "battle_order",
+      "args": {
+        "kind": "battle_order",
+        "battle": 5,
+        "round": 2,
+        "order": "auto"
+      },
+      "response": {
+        "status": "queued",
+        "executeOn": "0870-11-19",
+        "kind": "BattleOrder"
+      }
+    },
+    {
+      "noteRu": "День",
+      "call": "advance",
+      "name": "1",
+      "args": {},
+      "response": {
+        "date": "0870-11-19",
+        "events": []
+      }
+    },
+    {
+      "noteRu": "День",
+      "call": "advance",
+      "name": "1",
+      "args": {},
+      "response": {
+        "date": "0870-11-20",
+        "events": [
+          {
+            "kind": "battle_report",
+            "mode": "pause",
+            "date": "20 ноября 870",
+            "day": 317725,
+            "text": "Багсек разбил наше войско — Рединг (Беркшир). Битва шла 8 дней.",
+            "won": false,
+            "art": "res-field-lost",
+            "textRu": "Багсек разбил наше войско — Рединг (Беркшир). Битва шла 8 дней.",
+            "end": "broken",
+            "endRu": "Наш строй сломлен: наш Дух кончился.",
+            "lossRu": "Потери проигравшего тем тяжелее, чем больше Духа осталось у победителя.",
+            "sides": [
+              {
+                "side": 0,
+                "nameRu": "Великое войско",
+                "lossPct": 10,
+                "before": 2656,
+                "after": 2390,
+                "lost": 266,
+                "units": [
+                  {
+                    "id": 1000000000,
+                    "nameRu": "Ближняя дружина Багсек",
+                    "before": 133,
+                    "after": 120,
+                    "lost": 13
+                  },
+                  {
+                    "id": 1000000001,
+                    "nameRu": "Корабельная дружина",
+                    "before": 280,
+                    "after": 257,
+                    "lost": 23
+                  },
+                  {
+                    "id": 1000000002,
+                    "nameRu": "Корабельная дружина",
+                    "before": 280,
+                    "after": 246,
+                    "lost": 34
+                  },
+                  {
+                    "id": 1000000003,
+                    "nameRu": "Корабельная дружина",
+                    "before": 280,
+                    "after": 257,
+                    "lost": 23
+                  },
+                  {
+                    "id": 1000000004,
+                    "nameRu": "Корабельная дружина",
+                    "before": 280,
+                    "after": 246,
+                    "lost": 34
+                  },
+                  {
+                    "id": 1000000009,
+                    "nameRu": "Корабельная дружина",
+                    "before": 280,
+                    "after": 257,
+                    "lost": 23
+                  },
+                  {
+                    "id": 1000000005,
+                    "nameRu": "Корабельная дружина",
+                    "before": 281,
+                    "after": 246,
+                    "lost": 35
+                  },
+                  {
+                    "id": 1000000006,
+                    "nameRu": "Корабельная дружина",
+                    "before": 281,
+                    "after": 246,
+                    "lost": 35
+                  },
+                  {
+                    "id": 1000000007,
+                    "nameRu": "Корабельная дружина",
+                    "before": 281,
+                    "after": 258,
+                    "lost": 23
+                  },
+                  {
+                    "id": 1000000008,
+                    "nameRu": "Стрелки с кораблей",
+                    "before": 280,
+                    "after": 257,
+                    "lost": 23
+                  }
+                ]
+              },
+              {
+                "side": 1,
+                "nameRu": "Наше войско",
+                "lossPct": 42,
+                "before": 642,
+                "after": 372,
+                "lost": 270,
+                "units": [
+                  {
+                    "id": 329,
+                    "nameRu": "Фирд (Хэмпшир)",
+                    "before": 270,
+                    "after": 138,
+                    "lost": 132
+                  },
+                  {
+                    "id": 330,
+                    "nameRu": "Тэны (Хэмпшир)",
+                    "before": 47,
+                    "after": 35,
+                    "lost": 12
+                  },
+                  {
+                    "id": 331,
+                    "nameRu": "Горожане (Винчестер)",
+                    "before": 132,
+                    "after": 61,
+                    "lost": 71
+                  },
+                  {
+                    "id": 332,
+                    "nameRu": "Люди епископа (Винчестер)",
+                    "before": 79,
+                    "after": 53,
+                    "lost": 26
+                  },
+                  {
+                    "id": 345,
+                    "nameRu": "Королевский двор",
+                    "before": 114,
+                    "after": 85,
+                    "lost": 29
+                  }
+                ]
+              }
+            ],
+            "helped": [
+              {
+                "ru": "Холм — Сеча в Середине: без этого враг потерял бы меньше Духа",
+                "art": "s-place"
+              }
+            ],
+            "hurt": [
+              {
+                "ru": "Числом — Сшибка в Середине: без этого бросок остался бы за нами",
+                "art": "s-numbers"
+              },
+              {
+                "ru": "Дрогнула (Вы) — Сеча справа: без этого бросок остался бы за нами",
+                "art": "s-shaken"
+              },
+              {
+                "ru": "Свежие силы — Сеча справа: без этого бросок остался бы за нами",
+                "art": "s-fresh"
+              }
+            ],
+            "cols": [
+              {
+                "nameRu": "Левое крыло",
+                "wonRolls": 0,
+                "lostRolls": 3,
+                "shakenAtEnd": true
+              },
+              {
+                "nameRu": "Середина",
+                "wonRolls": 2,
+                "lostRolls": 1,
+                "shakenAtEnd": false
+              },
+              {
+                "nameRu": "Правое крыло",
+                "wonRolls": 0,
+                "lostRolls": 3,
+                "shakenAtEnd": true
+              }
+            ],
+            "tipRu": null,
+            "pursuit": {
+              "rolled": true,
+              "by": 0,
+              "roll": 7,
+              "mod": 6,
+              "threshold": 12,
+              "ok": true,
+              "textRu": "Погоня удалась: 13 против 12"
+            },
+            "fates": [
+              {
+                "id": "4294967485",
+                "name": "Багсек",
+                "portrait": null,
+                "side": 0,
+                "sign": 1,
+                "roll": [
+                  3,
+                  19
+                ],
+                "fate": "ok",
+                "why": null,
+                "textRu": "Багсек цел (бросок 3, 19)"
+              },
+              {
+                "id": "4294967486",
+                "name": "Сидрок",
+                "portrait": null,
+                "side": 0,
+                "sign": 0,
+                "roll": [
+                  18
+                ],
+                "fate": "ok",
+                "why": null,
+                "textRu": "Сидрок цел (бросок 18)"
+              },
+              {
+                "id": "4294967487",
+                "name": "Сидрок",
+                "portrait": null,
+                "side": 0,
+                "sign": 0,
+                "roll": [
+                  19
+                ],
+                "fate": "ok",
+                "why": null,
+                "textRu": "Сидрок цел (бросок 19)"
+              },
+              {
+                "id": "4294967488",
+                "name": "Осберн",
+                "portrait": null,
+                "side": 0,
+                "sign": 0,
+                "roll": [
+                  15
+                ],
+                "fate": "ok",
+                "why": null,
+                "textRu": "Осберн цел (бросок 15)"
+              },
+              {
+                "id": "4294967302",
+                "name": "Этельред",
+                "portrait": "ch.aethelred_i",
+                "side": 1,
+                "sign": 1,
+                "roll": [
+                  14,
+                  14
+                ],
+                "fate": "ok",
+                "why": null,
+                "textRu": "Этельред цел (бросок 14, 14)"
+              },
+              {
+                "id": "4294967342",
+                "name": "Брохвайл",
+                "portrait": "ch.brochfael_gwent",
+                "side": 1,
+                "sign": -1,
+                "roll": [
+                  13,
+                  11
+                ],
+                "fate": "ok",
+                "why": "Колонну опрокинули",
+                "textRu": "Брохвайл цел (бросок 13, 11) — Колонну опрокинули"
+              },
+              {
+                "id": "4294967354",
+                "name": "Эльфстан",
+                "portrait": "ch.aelfstan_dux",
+                "side": 1,
+                "sign": 0,
+                "roll": [
+                  10
+                ],
+                "fate": "ok",
+                "why": null,
+                "textRu": "Эльфстан цел (бросок 10)"
+              },
+              {
+                "id": "4294967355",
+                "name": "Эадвульф",
+                "portrait": "ch.eadwulf_dux",
+                "side": 1,
+                "sign": 0,
+                "roll": [
+                  15
+                ],
+                "fate": "ok",
+                "why": null,
+                "textRu": "Эадвульф цел (бросок 15)"
+              },
+              {
+                "id": "4294967304",
+                "name": "Альфред",
+                "portrait": "ch.alfred",
+                "side": 1,
+                "sign": 1,
+                "roll": [
+                  3,
+                  15
+                ],
+                "fate": "ok",
+                "why": null,
+                "textRu": "Альфред цел (бросок 3, 15)"
+              }
+            ],
+            "battle": 5,
+            "logFrom": 113,
+            "mine": true,
+            "me": 1,
+            "title": "Битва при Эшдауне",
+            "county": "cty.reading",
+            "placeRu": "Рединг (Беркшир)",
+            "skirmish": false,
+            "great": "ashdown",
+            "from": "12 ноября 870",
+            "to": "20 ноября 870",
+            "days": 8,
+            "enemy": "Багсек",
+            "chance": 3,
+            "forecast": "Разгром",
+            "score": 3.9,
+            "prestige": 15,
+            "banner": null,
+            "notesRu": [],
+            "rounds": [
+              {
+                "n": 0,
+                "nameRu": "Сшибка",
+                "orders": [
+                  {
+                    "side": 0,
+                    "kind": "brace",
+                    "card": null,
+                    "unit": null,
+                    "col": 2,
+                    "textRu": "Даны: Упереться справа"
+                  },
+                  {
+                    "side": 1,
+                    "kind": "press",
+                    "card": null,
+                    "unit": null,
+                    "col": 1,
+                    "textRu": "Вы: Навалиться в Середине"
+                  }
+                ],
+                "rolls": [
+                  {
+                    "col": 0,
+                    "need": 18,
+                    "sign": 0,
+                    "signRu": null,
+                    "signWhyRu": null,
+                    "parts": [
+                      {
+                        "id": "base",
+                        "ru": "Основа",
+                        "side": null,
+                        "v": 11,
+                        "dNeed": 11,
+                        "hintRu": "Столько надо, когда Надбавки сторон равны",
+                        "art": null
+                      },
+                      {
+                        "id": "numbers",
+                        "ru": "Числом",
+                        "side": 0,
+                        "v": 5,
+                        "dNeed": 5,
+                        "hintRu": "111 против 20",
+                        "art": "s-numbers"
+                      },
+                      {
+                        "id": "volley",
+                        "ru": "Обстрел",
+                        "side": 0,
+                        "v": 2,
+                        "dNeed": 2,
+                        "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                        "art": "s-volley"
+                      },
+                      {
+                        "id": "place",
+                        "ru": "Место",
+                        "side": 1,
+                        "v": 1,
+                        "dNeed": -1,
+                        "hintRu": "Холм",
+                        "art": "s-place"
+                      },
+                      {
+                        "id": "press",
+                        "ru": "Навалиться",
+                        "side": 1,
+                        "v": -1,
+                        "dNeed": 1,
+                        "hintRu": null,
+                        "art": "o-press"
+                      }
+                    ],
+                    "dice": [
+                      5
+                    ],
+                    "kept": 5,
+                    "winner": 0,
+                    "over": 13,
+                    "rung": "routed",
+                    "rungRu": "Опрокинули",
+                    "moraleLoss": [
+                      0,
+                      3
+                    ],
+                    "nat": null,
+                    "shakenSet": 1,
+                    "shakenCleared": null,
+                    "textRu": "Левое крыло: опрокинули нас; Колонна дрогнула"
+                  },
+                  {
+                    "col": 1,
+                    "need": 13,
+                    "sign": 0,
+                    "signRu": null,
+                    "signWhyRu": null,
+                    "parts": [
+                      {
+                        "id": "base",
+                        "ru": "Основа",
+                        "side": null,
+                        "v": 11,
+                        "dNeed": 11,
+                        "hintRu": "Столько надо, когда Надбавки сторон равны",
+                        "art": null
+                      },
+                      {
+                        "id": "numbers",
+                        "ru": "Числом",
+                        "side": 0,
+                        "v": 5,
+                        "dNeed": 5,
+                        "hintRu": "288 против 59",
+                        "art": "s-numbers"
+                      },
+                      {
+                        "id": "place",
+                        "ru": "Место",
+                        "side": 1,
+                        "v": 1,
+                        "dNeed": -1,
+                        "hintRu": "Холм",
+                        "art": "s-place"
+                      },
+                      {
+                        "id": "press",
+                        "ru": "Навалиться",
+                        "side": 1,
+                        "v": 2,
+                        "dNeed": -2,
+                        "hintRu": null,
+                        "art": "o-press"
+                      }
+                    ],
+                    "dice": [
+                      10
+                    ],
+                    "kept": 10,
+                    "winner": 0,
+                    "over": 3,
+                    "rung": "pushed",
+                    "rungRu": "Потеснили",
+                    "moraleLoss": [
+                      0,
+                      1
+                    ],
+                    "nat": null,
+                    "shakenSet": null,
+                    "shakenCleared": null,
+                    "textRu": "Середина: потеснили нас"
+                  },
+                  {
+                    "col": 2,
+                    "need": 15,
+                    "sign": 0,
+                    "signRu": null,
+                    "signWhyRu": null,
+                    "parts": [
+                      {
+                        "id": "base",
+                        "ru": "Основа",
+                        "side": null,
+                        "v": 11,
+                        "dNeed": 11,
+                        "hintRu": "Столько надо, когда Надбавки сторон равны",
+                        "art": null
+                      },
+                      {
+                        "id": "numbers",
+                        "ru": "Числом",
+                        "side": 0,
+                        "v": 3,
+                        "dNeed": 3,
+                        "hintRu": "123 против 51",
+                        "art": "s-numbers"
+                      },
+                      {
+                        "id": "press",
+                        "ru": "Навалиться",
+                        "side": 1,
+                        "v": -1,
+                        "dNeed": 1,
+                        "hintRu": null,
+                        "art": "o-press"
+                      }
+                    ],
+                    "dice": [
+                      2
+                    ],
+                    "kept": 2,
+                    "winner": 0,
+                    "over": 13,
+                    "rung": "routed",
+                    "rungRu": "Опрокинули",
+                    "moraleLoss": [
+                      0,
+                      3
+                    ],
+                    "nat": null,
+                    "shakenSet": 1,
+                    "shakenCleared": null,
+                    "textRu": "Правое крыло: опрокинули нас; Колонна дрогнула"
+                  }
+                ],
+                "moraleBefore": [
+                  10,
+                  10
+                ],
+                "moraleAfter": [
+                  10,
+                  3
+                ]
+              },
+              {
+                "n": 1,
+                "nameRu": "Сеча",
+                "orders": [
+                  {
+                    "side": 0,
+                    "kind": "unit",
+                    "card": null,
+                    "unit": 1000000009,
+                    "col": 2,
+                    "textRu": "Даны: Корабельная дружина в Правое крыло"
+                  },
+                  {
+                    "side": 1,
+                    "kind": "brace",
+                    "card": null,
+                    "unit": null,
+                    "col": 0,
+                    "textRu": "Вы: Упереться слева"
+                  }
+                ],
+                "rolls": [
+                  {
+                    "col": 0,
+                    "need": 19,
+                    "sign": 0,
+                    "signRu": null,
+                    "signWhyRu": null,
+                    "parts": [
+                      {
+                        "id": "base",
+                        "ru": "Основа",
+                        "side": null,
+                        "v": 11,
+                        "dNeed": 11,
+                        "hintRu": "Столько надо, когда Надбавки сторон равны",
+                        "art": null
+                      },
+                      {
+                        "id": "numbers",
+                        "ru": "Числом",
+                        "side": 0,
+                        "v": 5,
+                        "dNeed": 5,
+                        "hintRu": "111 против 20",
+                        "art": "s-numbers"
+                      },
+                      {
+                        "id": "volley",
+                        "ru": "Обстрел",
+                        "side": 0,
+                        "v": 2,
+                        "dNeed": 2,
+                        "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                        "art": "s-volley"
+                      },
+                      {
+                        "id": "place",
+                        "ru": "Место",
+                        "side": 1,
+                        "v": 1,
+                        "dNeed": -1,
+                        "hintRu": "Холм",
+                        "art": "s-place"
+                      },
+                      {
+                        "id": "shaken",
+                        "ru": "Дрогнула",
+                        "side": 1,
+                        "v": -2,
+                        "dNeed": 2,
+                        "hintRu": null,
+                        "art": "s-shaken"
+                      }
+                    ],
+                    "dice": [
+                      12
+                    ],
+                    "kept": 12,
+                    "winner": 0,
+                    "over": 7,
+                    "rung": "pushed",
+                    "rungRu": "Потеснили",
+                    "moraleLoss": [
+                      0,
+                      1
+                    ],
+                    "nat": null,
+                    "shakenSet": null,
+                    "shakenCleared": null,
+                    "textRu": "Левое крыло: потеснили нас"
+                  },
+                  {
+                    "col": 1,
+                    "need": 15,
+                    "sign": 0,
+                    "signRu": null,
+                    "signWhyRu": null,
+                    "parts": [
+                      {
+                        "id": "base",
+                        "ru": "Основа",
+                        "side": null,
+                        "v": 11,
+                        "dNeed": 11,
+                        "hintRu": "Столько надо, когда Надбавки сторон равны",
+                        "art": null
+                      },
+                      {
+                        "id": "numbers",
+                        "ru": "Числом",
+                        "side": 0,
+                        "v": 5,
+                        "dNeed": 5,
+                        "hintRu": "288 против 59",
+                        "art": "s-numbers"
+                      },
+                      {
+                        "id": "place",
+                        "ru": "Место",
+                        "side": 1,
+                        "v": 1,
+                        "dNeed": -1,
+                        "hintRu": "Холм",
+                        "art": "s-place"
+                      }
+                    ],
+                    "dice": [
+                      20
+                    ],
+                    "kept": 20,
+                    "winner": 1,
+                    "over": 6,
+                    "rung": "crushed",
+                    "rungRu": "Смяли",
+                    "moraleLoss": [
+                      3,
+                      0
+                    ],
+                    "nat": 20,
+                    "shakenSet": 0,
+                    "shakenCleared": null,
+                    "textRu": "Середина: смяли данов; Слава; Колонна дрогнула"
+                  },
+                  {
+                    "col": 2,
+                    "need": 19,
+                    "sign": 0,
+                    "signRu": null,
+                    "signWhyRu": null,
+                    "parts": [
+                      {
+                        "id": "base",
+                        "ru": "Основа",
+                        "side": null,
+                        "v": 11,
+                        "dNeed": 11,
+                        "hintRu": "Столько надо, когда Надбавки сторон равны",
+                        "art": null
+                      },
+                      {
+                        "id": "numbers",
+                        "ru": "Числом",
+                        "side": 0,
+                        "v": 4,
+                        "dNeed": 4,
+                        "hintRu": "185 против 51",
+                        "art": "s-numbers"
+                      },
+                      {
+                        "id": "shaken",
+                        "ru": "Дрогнула",
+                        "side": 1,
+                        "v": -2,
+                        "dNeed": 2,
+                        "hintRu": null,
+                        "art": "s-shaken"
+                      },
+                      {
+                        "id": "fresh",
+                        "ru": "Свежие силы",
+                        "side": 0,
+                        "v": 2,
+                        "dNeed": 2,
+                        "hintRu": "Корабельная дружина",
+                        "art": "s-fresh"
+                      }
+                    ],
+                    "dice": [
+                      18
+                    ],
+                    "kept": 18,
+                    "winner": 0,
+                    "over": 1,
+                    "rung": "pushed",
+                    "rungRu": "Потеснили",
+                    "moraleLoss": [
+                      0,
+                      1
+                    ],
+                    "nat": null,
+                    "shakenSet": null,
+                    "shakenCleared": null,
+                    "textRu": "Правое крыло: потеснили нас"
+                  }
+                ],
+                "moraleBefore": [
+                  10,
+                  3
+                ],
+                "moraleAfter": [
+                  7,
+                  1
+                ]
+              },
+              {
+                "n": 2,
+                "nameRu": "Перелом",
+                "orders": [
+                  {
+                    "side": 0,
+                    "kind": "brace",
+                    "card": null,
+                    "unit": null,
+                    "col": 1,
+                    "textRu": "Даны: Упереться в Середине"
+                  },
+                  {
+                    "side": 1,
+                    "kind": "brace",
+                    "card": null,
+                    "unit": null,
+                    "col": 0,
+                    "textRu": "Вы: Упереться слева"
+                  }
+                ],
+                "rolls": [
+                  {
+                    "col": 0,
+                    "need": 19,
+                    "sign": 0,
+                    "signRu": null,
+                    "signWhyRu": null,
+                    "parts": [
+                      {
+                        "id": "base",
+                        "ru": "Основа",
+                        "side": null,
+                        "v": 11,
+                        "dNeed": 11,
+                        "hintRu": "Столько надо, когда Надбавки сторон равны",
+                        "art": null
+                      },
+                      {
+                        "id": "numbers",
+                        "ru": "Числом",
+                        "side": 0,
+                        "v": 5,
+                        "dNeed": 5,
+                        "hintRu": "111 против 20",
+                        "art": "s-numbers"
+                      },
+                      {
+                        "id": "volley",
+                        "ru": "Обстрел",
+                        "side": 0,
+                        "v": 2,
+                        "dNeed": 2,
+                        "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                        "art": "s-volley"
+                      },
+                      {
+                        "id": "place",
+                        "ru": "Место",
+                        "side": 1,
+                        "v": 1,
+                        "dNeed": -1,
+                        "hintRu": "Холм",
+                        "art": "s-place"
+                      },
+                      {
+                        "id": "shaken",
+                        "ru": "Дрогнула",
+                        "side": 1,
+                        "v": -2,
+                        "dNeed": 2,
+                        "hintRu": null,
+                        "art": "s-shaken"
+                      }
+                    ],
+                    "dice": [
+                      6
+                    ],
+                    "kept": 6,
+                    "winner": 0,
+                    "over": 13,
+                    "rung": "crushed",
+                    "rungRu": "Смяли",
+                    "moraleLoss": [
+                      0,
+                      2
+                    ],
+                    "nat": null,
+                    "shakenSet": null,
+                    "shakenCleared": null,
+                    "textRu": "Левое крыло: смяли нас"
+                  },
+                  {
+                    "col": 1,
+                    "need": 13,
+                    "sign": 0,
+                    "signRu": null,
+                    "signWhyRu": null,
+                    "parts": [
+                      {
+                        "id": "base",
+                        "ru": "Основа",
+                        "side": null,
+                        "v": 11,
+                        "dNeed": 11,
+                        "hintRu": "Столько надо, когда Надбавки сторон равны",
+                        "art": null
+                      },
+                      {
+                        "id": "numbers",
+                        "ru": "Числом",
+                        "side": 0,
+                        "v": 5,
+                        "dNeed": 5,
+                        "hintRu": "288 против 59",
+                        "art": "s-numbers"
+                      },
+                      {
+                        "id": "place",
+                        "ru": "Место",
+                        "side": 1,
+                        "v": 1,
+                        "dNeed": -1,
+                        "hintRu": "Холм",
+                        "art": "s-place"
+                      },
+                      {
+                        "id": "shaken",
+                        "ru": "Дрогнула",
+                        "side": 0,
+                        "v": -2,
+                        "dNeed": -2,
+                        "hintRu": null,
+                        "art": "s-shaken"
+                      }
+                    ],
+                    "dice": [
+                      16
+                    ],
+                    "kept": 16,
+                    "winner": 1,
+                    "over": 4,
+                    "rung": "pushed",
+                    "rungRu": "Потеснили",
+                    "moraleLoss": [
+                      1,
+                      0
+                    ],
+                    "nat": null,
+                    "shakenSet": null,
+                    "shakenCleared": null,
+                    "textRu": "Середина: потеснили данов"
+                  },
+                  {
+                    "col": 2,
+                    "need": 17,
+                    "sign": 0,
+                    "signRu": null,
+                    "signWhyRu": null,
+                    "parts": [
+                      {
+                        "id": "base",
+                        "ru": "Основа",
+                        "side": null,
+                        "v": 11,
+                        "dNeed": 11,
+                        "hintRu": "Столько надо, когда Надбавки сторон равны",
+                        "art": null
+                      },
+                      {
+                        "id": "numbers",
+                        "ru": "Числом",
+                        "side": 0,
+                        "v": 4,
+                        "dNeed": 4,
+                        "hintRu": "185 против 51",
+                        "art": "s-numbers"
+                      },
+                      {
+                        "id": "shaken",
+                        "ru": "Дрогнула",
+                        "side": 1,
+                        "v": -2,
+                        "dNeed": 2,
+                        "hintRu": null,
+                        "art": "s-shaken"
+                      }
+                    ],
+                    "dice": [
+                      16
+                    ],
+                    "kept": 16,
+                    "winner": 0,
+                    "over": 1,
+                    "rung": "pushed",
+                    "rungRu": "Потеснили",
+                    "moraleLoss": [
+                      0,
+                      1
+                    ],
+                    "nat": null,
+                    "shakenSet": null,
+                    "shakenCleared": null,
+                    "textRu": "Правое крыло: потеснили нас"
+                  }
+                ],
+                "moraleBefore": [
+                  7,
+                  1
+                ],
+                "moraleAfter": [
+                  6,
+                  -2
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "noteRu": "Бой кончился: тот же объект из журнала войны, phase «done», с последним Кругом и итогом",
+      "call": "query",
+      "name": "battle_log",
+      "args": {
+        "from": 113
+      },
+      "response": {
+        "id": 5,
+        "v": 2,
+        "county": "cty.reading",
+        "placeRu": "Рединг (Беркшир)",
+        "titleRu": "Битва при Эшдауне",
+        "titleShortRu": "Рединг (Беркшир)",
+        "date": "0870-11-12",
+        "dateRu": "12 ноября 870",
+        "great": "ashdown",
+        "skirmish": false,
+        "columns": 3,
+        "me": 1,
+        "attacker": 0,
+        "step": 4,
+        "phase": "done",
+        "round": 2,
+        "roundNameRu": "Перелом",
+        "roundEnds": null,
+        "chance": 0,
+        "chanceTextRu": "Поле за врагом",
+        "tiles": [
+          {
+            "col": 0,
+            "id": "hill",
+            "nameRu": "Холм",
+            "art": "g-hill",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Холм: обороне +1"
+            ]
+          },
+          {
+            "col": 1,
+            "id": "hill",
+            "nameRu": "Холм",
+            "art": "g-hill",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Холм: обороне +1"
+            ]
+          },
+          {
+            "col": 2,
+            "id": "field",
+            "nameRu": "Поле",
+            "art": "g-field",
+            "work": null,
+            "place": 0,
+            "notesRu": []
+          }
+        ],
+        "sides": [
+          {
+            "side": 0,
+            "rel": "enemy",
+            "nameRu": "Великое войско",
+            "shortRu": "Даны",
+            "men": 2656,
+            "lead": {
+              "id": null,
+              "nameRu": "Багсек",
+              "portrait": null,
+              "martial": 5,
+              "col": 1
+            },
+            "morale": 6,
+            "moraleStart": 10,
+            "moraleParts": [
+              {
+                "ru": "Основание",
+                "v": 8
+              },
+              {
+                "ru": "Отряды",
+                "v": 1
+              },
+              {
+                "ru": "Ярл Сидрок Старый: Полк ярлов",
+                "v": 1
+              },
+              {
+                "ru": "Ярл Сидрок Младший: Полк ярлов",
+                "v": 1
+              },
+              {
+                "ru": "Сверх предела не считается",
+                "v": -1
+              }
+            ],
+            "reserveCount": 0,
+            "reserve": [],
+            "handCount": 3,
+            "order": null
+          },
+          {
+            "side": 1,
+            "rel": "me",
+            "nameRu": "Наше войско",
+            "shortRu": "Вы",
+            "men": 642,
+            "lead": {
+              "id": "ch.aethelred_i",
+              "nameRu": "Этельред",
+              "portrait": "ch.aethelred_i",
+              "martial": 5,
+              "col": 1
+            },
+            "morale": -2,
+            "moraleStart": 10,
+            "moraleParts": [
+              {
+                "ru": "Основание",
+                "v": 8
+              },
+              {
+                "ru": "Своя земля",
+                "v": 1
+              },
+              {
+                "ru": "Правитель на поле",
+                "v": 1
+              },
+              {
+                "ru": "Этельред I, король: Король при стяге",
+                "v": 1
+              },
+              {
+                "ru": "Сверх предела не считается",
+                "v": -1
+              }
+            ],
+            "reserveCount": 0,
+            "reserve": [],
+            "handCount": 3,
+            "order": null
+          }
+        ],
+        "cols": [
+          {
+            "col": 0,
+            "nameRu": "Левое крыло",
+            "need": 19,
+            "needFor": "me",
+            "sign": 0,
+            "signRu": null,
+            "signWhyRu": null,
+            "parts": [
+              {
+                "id": "base",
+                "ru": "Основа",
+                "side": null,
+                "v": 11,
+                "dNeed": 11,
+                "hintRu": "Столько надо, когда Надбавки сторон равны",
+                "art": null
+              },
+              {
+                "id": "numbers",
+                "ru": "Числом",
+                "side": 0,
+                "v": 5,
+                "dNeed": 5,
+                "hintRu": "111 против 20. Ещё 4 Мощи нам — и станет +4",
+                "art": "s-numbers"
+              },
+              {
+                "id": "volley",
+                "ru": "Обстрел",
+                "side": 0,
+                "v": 2,
+                "dNeed": 2,
+                "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                "art": "s-volley"
+              },
+              {
+                "id": "place",
+                "ru": "Место",
+                "side": 1,
+                "v": 1,
+                "dNeed": -1,
+                "hintRu": "Холм",
+                "art": "s-place"
+              },
+              {
+                "id": "shaken",
+                "ru": "Дрогнула",
+                "side": 1,
+                "v": -2,
+                "dNeed": 2,
+                "hintRu": null,
+                "art": "s-shaken"
+              }
+            ],
+            "arrows": [],
+            "status": [
+              {
+                "id": "shaken",
+                "side": 1,
+                "ru": "Дрогнула",
+                "textRu": "−2 к броскам этой Колонны, пока она не выиграет бросок",
+                "art": "s-shaken"
+              }
+            ],
+            "main": [
+              {
+                "unit": 1000000001,
+                "side": 0
+              },
+              {
+                "unit": 331,
+                "side": 1
+              }
+            ],
+            "power": [
+              111,
+              20
+            ],
+            "units": [
+              {
+                "id": 1000000001,
+                "side": 0,
+                "kind": "u.crew",
+                "nameRu": "Корабельная дружина",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 280,
+                "power": 62,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  }
+                ],
+                "leader": null,
+                "art": "u-crew",
+                "main": true
+              },
+              {
+                "id": 1000000008,
+                "side": 0,
+                "kind": "u.n_bow",
+                "nameRu": "Стрелки с кораблей",
+                "suit": "shooters",
+                "suitRu": "Стрелки",
+                "men": 280,
+                "power": 49,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "volley",
+                    "ru": "Обстрел",
+                    "textRu": "Колонна с такой картой получает Надбавку «Обстрел»"
+                  }
+                ],
+                "leader": null,
+                "art": "u-n-bow",
+                "main": false
+              },
+              {
+                "id": 331,
+                "side": 1,
+                "kind": "u.town",
+                "nameRu": "Горожане (Винчестер)",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 132,
+                "power": 20,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "on_walls",
+                    "ru": "На стенах",
+                    "textRu": "+1 на клетках «Вал» и «Старая стена», когда карта главная"
+                  }
+                ],
+                "leader": {
+                  "id": "ch.brochfael_gwent",
+                  "nameRu": "Брохвайл",
+                  "portrait": "ch.brochfael_gwent",
+                  "prowess": 5
+                },
+                "art": "u-town",
+                "main": true
+              }
+            ]
+          },
+          {
+            "col": 1,
+            "nameRu": "Середина",
+            "need": 13,
+            "needFor": "me",
+            "sign": 0,
+            "signRu": null,
+            "signWhyRu": null,
+            "parts": [
+              {
+                "id": "base",
+                "ru": "Основа",
+                "side": null,
+                "v": 11,
+                "dNeed": 11,
+                "hintRu": "Столько надо, когда Надбавки сторон равны",
+                "art": null
+              },
+              {
+                "id": "numbers",
+                "ru": "Числом",
+                "side": 0,
+                "v": 5,
+                "dNeed": 5,
+                "hintRu": "288 против 59. Ещё 2 Мощи нам — и станет +4",
+                "art": "s-numbers"
+              },
+              {
+                "id": "place",
+                "ru": "Место",
+                "side": 1,
+                "v": 1,
+                "dNeed": -1,
+                "hintRu": "Холм",
+                "art": "s-place"
+              },
+              {
+                "id": "shaken",
+                "ru": "Дрогнула",
+                "side": 0,
+                "v": -2,
+                "dNeed": -2,
+                "hintRu": null,
+                "art": "s-shaken"
+              }
+            ],
+            "arrows": [],
+            "status": [
+              {
+                "id": "shaken",
+                "side": 0,
+                "ru": "Дрогнула",
+                "textRu": "−2 к броскам этой Колонны, пока она не выиграет бросок",
+                "art": "s-shaken"
+              },
+              {
+                "id": "steady",
+                "side": 1,
+                "ru": "Стойкие",
+                "textRu": "Первый раз не дрогнут",
+                "art": "s-steady"
+              }
+            ],
+            "main": [
+              {
+                "unit": 1000000005,
+                "side": 0
+              },
+              {
+                "unit": 345,
+                "side": 1
+              }
+            ],
+            "power": [
+              288,
+              59
+            ],
+            "units": [
+              {
+                "id": 1000000000,
+                "side": 0,
+                "kind": "u.retinue",
+                "nameRu": "Ближняя дружина Багсек",
+                "suit": "household",
+                "suitRu": "Дружина",
+                "men": 133,
+                "power": 41,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  },
+                  {
+                    "id": "armor",
+                    "ru": "Броня",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  },
+                  {
+                    "id": "steady",
+                    "ru": "Стойкие",
+                    "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                  }
+                ],
+                "leader": {
+                  "id": null,
+                  "nameRu": "Багсек",
+                  "portrait": null,
+                  "prowess": 5
+                },
+                "art": "u-retinue",
+                "main": false
+              },
+              {
+                "id": 1000000002,
+                "side": 0,
+                "kind": "u.crew",
+                "nameRu": "Корабельная дружина",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 280,
+                "power": 62,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  }
+                ],
+                "leader": null,
+                "art": "u-crew",
+                "main": false
+              },
+              {
+                "id": 1000000004,
+                "side": 0,
+                "kind": "u.crew",
+                "nameRu": "Корабельная дружина",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 280,
+                "power": 62,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  }
+                ],
+                "leader": null,
+                "art": "u-crew",
+                "main": false
+              },
+              {
+                "id": 1000000005,
+                "side": 0,
+                "kind": "u.crew",
+                "nameRu": "Корабельная дружина",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 281,
+                "power": 62,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  }
+                ],
+                "leader": {
+                  "id": null,
+                  "nameRu": "Сидрок",
+                  "portrait": null,
+                  "prowess": 5
+                },
+                "art": "u-crew",
+                "main": true
+              },
+              {
+                "id": 1000000006,
+                "side": 0,
+                "kind": "u.crew",
+                "nameRu": "Корабельная дружина",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 281,
+                "power": 62,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  }
+                ],
+                "leader": {
+                  "id": null,
+                  "nameRu": "Сидрок",
+                  "portrait": null,
+                  "prowess": 5
+                },
+                "art": "u-crew",
+                "main": false
+              },
+              {
+                "id": 330,
+                "side": 1,
+                "kind": "u.thegns",
+                "nameRu": "Тэны (Хэмпшир)",
+                "suit": "household",
+                "suitRu": "Дружина",
+                "men": 47,
+                "power": 12,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  },
+                  {
+                    "id": "armor",
+                    "ru": "Броня",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  },
+                  {
+                    "id": "steady",
+                    "ru": "Стойкие",
+                    "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                  }
+                ],
+                "leader": {
+                  "id": "ch.eadwulf_dux",
+                  "nameRu": "Эадвульф",
+                  "portrait": "ch.eadwulf_dux",
+                  "prowess": 5
+                },
+                "art": "u-thegns",
+                "main": false
+              },
+              {
+                "id": 332,
+                "side": 1,
+                "kind": "u.church",
+                "nameRu": "Люди епископа (Винчестер)",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 79,
+                "power": 13,
+                "drill": 0,
+                "gear": 0,
+                "traits": [],
+                "leader": {
+                  "id": "ch.aelfstan_dux",
+                  "nameRu": "Эльфстан",
+                  "portrait": "ch.aelfstan_dux",
+                  "prowess": 5
+                },
+                "art": "u-church",
+                "main": false
+              },
+              {
+                "id": 345,
+                "side": 1,
+                "kind": "u.hired",
+                "nameRu": "Королевский двор",
+                "suit": "household",
+                "suitRu": "Дружина",
+                "men": 114,
+                "power": 34,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  },
+                  {
+                    "id": "armor",
+                    "ru": "Броня",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  },
+                  {
+                    "id": "steady",
+                    "ru": "Стойкие",
+                    "textRu": "Первый раз за бой Колонна с такой главной картой не дрогнет"
+                  }
+                ],
+                "leader": {
+                  "id": "ch.aethelred_i",
+                  "nameRu": "Этельред",
+                  "portrait": "ch.aethelred_i",
+                  "prowess": 5
+                },
+                "art": "u-hired",
+                "main": true
+              }
+            ]
+          },
+          {
+            "col": 2,
+            "nameRu": "Правое крыло",
+            "need": 17,
+            "needFor": "me",
+            "sign": 0,
+            "signRu": null,
+            "signWhyRu": null,
+            "parts": [
+              {
+                "id": "base",
+                "ru": "Основа",
+                "side": null,
+                "v": 11,
+                "dNeed": 11,
+                "hintRu": "Столько надо, когда Надбавки сторон равны",
+                "art": null
+              },
+              {
+                "id": "numbers",
+                "ru": "Числом",
+                "side": 0,
+                "v": 4,
+                "dNeed": 4,
+                "hintRu": "185 против 51. Ещё 4 Мощи нам — и станет +3",
+                "art": "s-numbers"
+              },
+              {
+                "id": "shaken",
+                "ru": "Дрогнула",
+                "side": 1,
+                "v": -2,
+                "dNeed": 2,
+                "hintRu": null,
+                "art": "s-shaken"
+              }
+            ],
+            "arrows": [],
+            "status": [
+              {
+                "id": "shaken",
+                "side": 1,
+                "ru": "Дрогнула",
+                "textRu": "−2 к броскам этой Колонны, пока она не выиграет бросок",
+                "art": "s-shaken"
+              }
+            ],
+            "main": [
+              {
+                "unit": 1000000007,
+                "side": 0
+              },
+              {
+                "unit": 329,
+                "side": 1
+              }
+            ],
+            "power": [
+              185,
+              51
+            ],
+            "units": [
+              {
+                "id": 1000000003,
+                "side": 0,
+                "kind": "u.crew",
+                "nameRu": "Корабельная дружина",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 280,
+                "power": 62,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  }
+                ],
+                "leader": null,
+                "art": "u-crew",
+                "main": false
+              },
+              {
+                "id": 1000000009,
+                "side": 0,
+                "kind": "u.crew",
+                "nameRu": "Корабельная дружина",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 280,
+                "power": 62,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  }
+                ],
+                "leader": null,
+                "art": "u-crew",
+                "main": false
+              },
+              {
+                "id": 1000000007,
+                "side": 0,
+                "kind": "u.crew",
+                "nameRu": "Корабельная дружина",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 281,
+                "power": 62,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  }
+                ],
+                "leader": {
+                  "id": null,
+                  "nameRu": "Осберн",
+                  "portrait": null,
+                  "prowess": 5
+                },
+                "art": "u-crew",
+                "main": true
+              },
+              {
+                "id": 329,
+                "side": 1,
+                "kind": "u.fyrd",
+                "nameRu": "Фирд (Хэмпшир)",
+                "suit": "spears",
+                "suitRu": "Копья",
+                "men": 270,
+                "power": 51,
+                "drill": 0,
+                "gear": 0,
+                "traits": [
+                  {
+                    "id": "shield_wall",
+                    "ru": "Стена щитов",
+                    "textRu": "Вражеский Обстрел по этой главной карте +1, а не +2"
+                  }
+                ],
+                "leader": {
+                  "id": "ch.alfred",
+                  "nameRu": "Альфред",
+                  "portrait": "ch.alfred",
+                  "prowess": 5
+                },
+                "art": "u-fyrd",
+                "main": true
+              }
+            ]
+          }
+        ],
+        "reserve": [],
+        "orders": [],
+        "hand": [],
+        "deploy": {
+          "canEdit": false,
+          "auto": null,
+          "limitsRu": [
+            "В каждой Колонне хотя бы одна карта",
+            "В Запасе не больше 2 карт",
+            "В Запасе не больше 33 % Мощи войска"
+          ]
+        },
+        "rounds": [
+          {
+            "n": 0,
+            "nameRu": "Сшибка",
+            "orders": [
+              {
+                "side": 0,
+                "kind": "brace",
+                "card": null,
+                "unit": null,
+                "col": 2,
+                "textRu": "Даны: Упереться справа"
+              },
+              {
+                "side": 1,
+                "kind": "press",
+                "card": null,
+                "unit": null,
+                "col": 1,
+                "textRu": "Вы: Навалиться в Середине"
+              }
+            ],
+            "rolls": [
+              {
+                "col": 0,
+                "need": 18,
+                "sign": 0,
+                "signRu": null,
+                "signWhyRu": null,
+                "parts": [
+                  {
+                    "id": "base",
+                    "ru": "Основа",
+                    "side": null,
+                    "v": 11,
+                    "dNeed": 11,
+                    "hintRu": "Столько надо, когда Надбавки сторон равны",
+                    "art": null
+                  },
+                  {
+                    "id": "numbers",
+                    "ru": "Числом",
+                    "side": 0,
+                    "v": 5,
+                    "dNeed": 5,
+                    "hintRu": "111 против 20",
+                    "art": "s-numbers"
+                  },
+                  {
+                    "id": "volley",
+                    "ru": "Обстрел",
+                    "side": 0,
+                    "v": 2,
+                    "dNeed": 2,
+                    "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                    "art": "s-volley"
+                  },
+                  {
+                    "id": "place",
+                    "ru": "Место",
+                    "side": 1,
+                    "v": 1,
+                    "dNeed": -1,
+                    "hintRu": "Холм",
+                    "art": "s-place"
+                  },
+                  {
+                    "id": "press",
+                    "ru": "Навалиться",
+                    "side": 1,
+                    "v": -1,
+                    "dNeed": 1,
+                    "hintRu": null,
+                    "art": "o-press"
+                  }
+                ],
+                "dice": [
+                  5
+                ],
+                "kept": 5,
+                "winner": 0,
+                "over": 13,
+                "rung": "routed",
+                "rungRu": "Опрокинули",
+                "moraleLoss": [
+                  0,
+                  3
+                ],
+                "nat": null,
+                "shakenSet": 1,
+                "shakenCleared": null,
+                "textRu": "Левое крыло: опрокинули нас; Колонна дрогнула"
+              },
+              {
+                "col": 1,
+                "need": 13,
+                "sign": 0,
+                "signRu": null,
+                "signWhyRu": null,
+                "parts": [
+                  {
+                    "id": "base",
+                    "ru": "Основа",
+                    "side": null,
+                    "v": 11,
+                    "dNeed": 11,
+                    "hintRu": "Столько надо, когда Надбавки сторон равны",
+                    "art": null
+                  },
+                  {
+                    "id": "numbers",
+                    "ru": "Числом",
+                    "side": 0,
+                    "v": 5,
+                    "dNeed": 5,
+                    "hintRu": "288 против 59",
+                    "art": "s-numbers"
+                  },
+                  {
+                    "id": "place",
+                    "ru": "Место",
+                    "side": 1,
+                    "v": 1,
+                    "dNeed": -1,
+                    "hintRu": "Холм",
+                    "art": "s-place"
+                  },
+                  {
+                    "id": "press",
+                    "ru": "Навалиться",
+                    "side": 1,
+                    "v": 2,
+                    "dNeed": -2,
+                    "hintRu": null,
+                    "art": "o-press"
+                  }
+                ],
+                "dice": [
+                  10
+                ],
+                "kept": 10,
+                "winner": 0,
+                "over": 3,
+                "rung": "pushed",
+                "rungRu": "Потеснили",
+                "moraleLoss": [
+                  0,
+                  1
+                ],
+                "nat": null,
+                "shakenSet": null,
+                "shakenCleared": null,
+                "textRu": "Середина: потеснили нас"
+              },
+              {
+                "col": 2,
+                "need": 15,
+                "sign": 0,
+                "signRu": null,
+                "signWhyRu": null,
+                "parts": [
+                  {
+                    "id": "base",
+                    "ru": "Основа",
+                    "side": null,
+                    "v": 11,
+                    "dNeed": 11,
+                    "hintRu": "Столько надо, когда Надбавки сторон равны",
+                    "art": null
+                  },
+                  {
+                    "id": "numbers",
+                    "ru": "Числом",
+                    "side": 0,
+                    "v": 3,
+                    "dNeed": 3,
+                    "hintRu": "123 против 51",
+                    "art": "s-numbers"
+                  },
+                  {
+                    "id": "press",
+                    "ru": "Навалиться",
+                    "side": 1,
+                    "v": -1,
+                    "dNeed": 1,
+                    "hintRu": null,
+                    "art": "o-press"
+                  }
+                ],
+                "dice": [
+                  2
+                ],
+                "kept": 2,
+                "winner": 0,
+                "over": 13,
+                "rung": "routed",
+                "rungRu": "Опрокинули",
+                "moraleLoss": [
+                  0,
+                  3
+                ],
+                "nat": null,
+                "shakenSet": 1,
+                "shakenCleared": null,
+                "textRu": "Правое крыло: опрокинули нас; Колонна дрогнула"
+              }
+            ],
+            "moraleBefore": [
+              10,
+              10
+            ],
+            "moraleAfter": [
+              10,
+              3
+            ]
+          },
+          {
+            "n": 1,
+            "nameRu": "Сеча",
+            "orders": [
+              {
+                "side": 0,
+                "kind": "unit",
+                "card": null,
+                "unit": 1000000009,
+                "col": 2,
+                "textRu": "Даны: Корабельная дружина в Правое крыло"
+              },
+              {
+                "side": 1,
+                "kind": "brace",
+                "card": null,
+                "unit": null,
+                "col": 0,
+                "textRu": "Вы: Упереться слева"
+              }
+            ],
+            "rolls": [
+              {
+                "col": 0,
+                "need": 19,
+                "sign": 0,
+                "signRu": null,
+                "signWhyRu": null,
+                "parts": [
+                  {
+                    "id": "base",
+                    "ru": "Основа",
+                    "side": null,
+                    "v": 11,
+                    "dNeed": 11,
+                    "hintRu": "Столько надо, когда Надбавки сторон равны",
+                    "art": null
+                  },
+                  {
+                    "id": "numbers",
+                    "ru": "Числом",
+                    "side": 0,
+                    "v": 5,
+                    "dNeed": 5,
+                    "hintRu": "111 против 20",
+                    "art": "s-numbers"
+                  },
+                  {
+                    "id": "volley",
+                    "ru": "Обстрел",
+                    "side": 0,
+                    "v": 2,
+                    "dNeed": 2,
+                    "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                    "art": "s-volley"
+                  },
+                  {
+                    "id": "place",
+                    "ru": "Место",
+                    "side": 1,
+                    "v": 1,
+                    "dNeed": -1,
+                    "hintRu": "Холм",
+                    "art": "s-place"
+                  },
+                  {
+                    "id": "shaken",
+                    "ru": "Дрогнула",
+                    "side": 1,
+                    "v": -2,
+                    "dNeed": 2,
+                    "hintRu": null,
+                    "art": "s-shaken"
+                  }
+                ],
+                "dice": [
+                  12
+                ],
+                "kept": 12,
+                "winner": 0,
+                "over": 7,
+                "rung": "pushed",
+                "rungRu": "Потеснили",
+                "moraleLoss": [
+                  0,
+                  1
+                ],
+                "nat": null,
+                "shakenSet": null,
+                "shakenCleared": null,
+                "textRu": "Левое крыло: потеснили нас"
+              },
+              {
+                "col": 1,
+                "need": 15,
+                "sign": 0,
+                "signRu": null,
+                "signWhyRu": null,
+                "parts": [
+                  {
+                    "id": "base",
+                    "ru": "Основа",
+                    "side": null,
+                    "v": 11,
+                    "dNeed": 11,
+                    "hintRu": "Столько надо, когда Надбавки сторон равны",
+                    "art": null
+                  },
+                  {
+                    "id": "numbers",
+                    "ru": "Числом",
+                    "side": 0,
+                    "v": 5,
+                    "dNeed": 5,
+                    "hintRu": "288 против 59",
+                    "art": "s-numbers"
+                  },
+                  {
+                    "id": "place",
+                    "ru": "Место",
+                    "side": 1,
+                    "v": 1,
+                    "dNeed": -1,
+                    "hintRu": "Холм",
+                    "art": "s-place"
+                  }
+                ],
+                "dice": [
+                  20
+                ],
+                "kept": 20,
+                "winner": 1,
+                "over": 6,
+                "rung": "crushed",
+                "rungRu": "Смяли",
+                "moraleLoss": [
+                  3,
+                  0
+                ],
+                "nat": 20,
+                "shakenSet": 0,
+                "shakenCleared": null,
+                "textRu": "Середина: смяли данов; Слава; Колонна дрогнула"
+              },
+              {
+                "col": 2,
+                "need": 19,
+                "sign": 0,
+                "signRu": null,
+                "signWhyRu": null,
+                "parts": [
+                  {
+                    "id": "base",
+                    "ru": "Основа",
+                    "side": null,
+                    "v": 11,
+                    "dNeed": 11,
+                    "hintRu": "Столько надо, когда Надбавки сторон равны",
+                    "art": null
+                  },
+                  {
+                    "id": "numbers",
+                    "ru": "Числом",
+                    "side": 0,
+                    "v": 4,
+                    "dNeed": 4,
+                    "hintRu": "185 против 51",
+                    "art": "s-numbers"
+                  },
+                  {
+                    "id": "shaken",
+                    "ru": "Дрогнула",
+                    "side": 1,
+                    "v": -2,
+                    "dNeed": 2,
+                    "hintRu": null,
+                    "art": "s-shaken"
+                  },
+                  {
+                    "id": "fresh",
+                    "ru": "Свежие силы",
+                    "side": 0,
+                    "v": 2,
+                    "dNeed": 2,
+                    "hintRu": "Корабельная дружина",
+                    "art": "s-fresh"
+                  }
+                ],
+                "dice": [
+                  18
+                ],
+                "kept": 18,
+                "winner": 0,
+                "over": 1,
+                "rung": "pushed",
+                "rungRu": "Потеснили",
+                "moraleLoss": [
+                  0,
+                  1
+                ],
+                "nat": null,
+                "shakenSet": null,
+                "shakenCleared": null,
+                "textRu": "Правое крыло: потеснили нас"
+              }
+            ],
+            "moraleBefore": [
+              10,
+              3
+            ],
+            "moraleAfter": [
+              7,
+              1
+            ]
+          },
+          {
+            "n": 2,
+            "nameRu": "Перелом",
+            "orders": [
+              {
+                "side": 0,
+                "kind": "brace",
+                "card": null,
+                "unit": null,
+                "col": 1,
+                "textRu": "Даны: Упереться в Середине"
+              },
+              {
+                "side": 1,
+                "kind": "brace",
+                "card": null,
+                "unit": null,
+                "col": 0,
+                "textRu": "Вы: Упереться слева"
+              }
+            ],
+            "rolls": [
+              {
+                "col": 0,
+                "need": 19,
+                "sign": 0,
+                "signRu": null,
+                "signWhyRu": null,
+                "parts": [
+                  {
+                    "id": "base",
+                    "ru": "Основа",
+                    "side": null,
+                    "v": 11,
+                    "dNeed": 11,
+                    "hintRu": "Столько надо, когда Надбавки сторон равны",
+                    "art": null
+                  },
+                  {
+                    "id": "numbers",
+                    "ru": "Числом",
+                    "side": 0,
+                    "v": 5,
+                    "dNeed": 5,
+                    "hintRu": "111 против 20",
+                    "art": "s-numbers"
+                  },
+                  {
+                    "id": "volley",
+                    "ru": "Обстрел",
+                    "side": 0,
+                    "v": 2,
+                    "dNeed": 2,
+                    "hintRu": "Стрелы бьют тех, кто без щитов и брони",
+                    "art": "s-volley"
+                  },
+                  {
+                    "id": "place",
+                    "ru": "Место",
+                    "side": 1,
+                    "v": 1,
+                    "dNeed": -1,
+                    "hintRu": "Холм",
+                    "art": "s-place"
+                  },
+                  {
+                    "id": "shaken",
+                    "ru": "Дрогнула",
+                    "side": 1,
+                    "v": -2,
+                    "dNeed": 2,
+                    "hintRu": null,
+                    "art": "s-shaken"
+                  }
+                ],
+                "dice": [
+                  6
+                ],
+                "kept": 6,
+                "winner": 0,
+                "over": 13,
+                "rung": "crushed",
+                "rungRu": "Смяли",
+                "moraleLoss": [
+                  0,
+                  2
+                ],
+                "nat": null,
+                "shakenSet": null,
+                "shakenCleared": null,
+                "textRu": "Левое крыло: смяли нас"
+              },
+              {
+                "col": 1,
+                "need": 13,
+                "sign": 0,
+                "signRu": null,
+                "signWhyRu": null,
+                "parts": [
+                  {
+                    "id": "base",
+                    "ru": "Основа",
+                    "side": null,
+                    "v": 11,
+                    "dNeed": 11,
+                    "hintRu": "Столько надо, когда Надбавки сторон равны",
+                    "art": null
+                  },
+                  {
+                    "id": "numbers",
+                    "ru": "Числом",
+                    "side": 0,
+                    "v": 5,
+                    "dNeed": 5,
+                    "hintRu": "288 против 59",
+                    "art": "s-numbers"
+                  },
+                  {
+                    "id": "place",
+                    "ru": "Место",
+                    "side": 1,
+                    "v": 1,
+                    "dNeed": -1,
+                    "hintRu": "Холм",
+                    "art": "s-place"
+                  },
+                  {
+                    "id": "shaken",
+                    "ru": "Дрогнула",
+                    "side": 0,
+                    "v": -2,
+                    "dNeed": -2,
+                    "hintRu": null,
+                    "art": "s-shaken"
+                  }
+                ],
+                "dice": [
+                  16
+                ],
+                "kept": 16,
+                "winner": 1,
+                "over": 4,
+                "rung": "pushed",
+                "rungRu": "Потеснили",
+                "moraleLoss": [
+                  1,
+                  0
+                ],
+                "nat": null,
+                "shakenSet": null,
+                "shakenCleared": null,
+                "textRu": "Середина: потеснили данов"
+              },
+              {
+                "col": 2,
+                "need": 17,
+                "sign": 0,
+                "signRu": null,
+                "signWhyRu": null,
+                "parts": [
+                  {
+                    "id": "base",
+                    "ru": "Основа",
+                    "side": null,
+                    "v": 11,
+                    "dNeed": 11,
+                    "hintRu": "Столько надо, когда Надбавки сторон равны",
+                    "art": null
+                  },
+                  {
+                    "id": "numbers",
+                    "ru": "Числом",
+                    "side": 0,
+                    "v": 4,
+                    "dNeed": 4,
+                    "hintRu": "185 против 51",
+                    "art": "s-numbers"
+                  },
+                  {
+                    "id": "shaken",
+                    "ru": "Дрогнула",
+                    "side": 1,
+                    "v": -2,
+                    "dNeed": 2,
+                    "hintRu": null,
+                    "art": "s-shaken"
+                  }
+                ],
+                "dice": [
+                  16
+                ],
+                "kept": 16,
+                "winner": 0,
+                "over": 1,
+                "rung": "pushed",
+                "rungRu": "Потеснили",
+                "moraleLoss": [
+                  0,
+                  1
+                ],
+                "nat": null,
+                "shakenSet": null,
+                "shakenCleared": null,
+                "textRu": "Правое крыло: потеснили нас"
+              }
+            ],
+            "moraleBefore": [
+              7,
+              1
+            ],
+            "moraleAfter": [
+              6,
+              -2
+            ]
+          }
+        ],
+        "canRetreat": false,
+        "decided": true,
+        "winner": 0,
+        "report": {
+          "won": false,
+          "art": "res-field-lost",
+          "textRu": "Багсек разбил наше войско — Рединг (Беркшир). Битва шла 8 дней.",
+          "end": "broken",
+          "endRu": "Наш строй сломлен: наш Дух кончился.",
+          "lossRu": "Потери проигравшего тем тяжелее, чем больше Духа осталось у победителя.",
+          "sides": [
+            {
+              "side": 0,
+              "nameRu": "Великое войско",
+              "lossPct": 10,
+              "before": 2656,
+              "after": 2390,
+              "lost": 266,
+              "units": [
+                {
+                  "id": 1000000000,
+                  "nameRu": "Ближняя дружина Багсек",
+                  "before": 133,
+                  "after": 120,
+                  "lost": 13
+                },
+                {
+                  "id": 1000000001,
+                  "nameRu": "Корабельная дружина",
+                  "before": 280,
+                  "after": 257,
+                  "lost": 23
+                },
+                {
+                  "id": 1000000002,
+                  "nameRu": "Корабельная дружина",
+                  "before": 280,
+                  "after": 246,
+                  "lost": 34
+                },
+                {
+                  "id": 1000000003,
+                  "nameRu": "Корабельная дружина",
+                  "before": 280,
+                  "after": 257,
+                  "lost": 23
+                },
+                {
+                  "id": 1000000004,
+                  "nameRu": "Корабельная дружина",
+                  "before": 280,
+                  "after": 246,
+                  "lost": 34
+                },
+                {
+                  "id": 1000000009,
+                  "nameRu": "Корабельная дружина",
+                  "before": 280,
+                  "after": 257,
+                  "lost": 23
+                },
+                {
+                  "id": 1000000005,
+                  "nameRu": "Корабельная дружина",
+                  "before": 281,
+                  "after": 246,
+                  "lost": 35
+                },
+                {
+                  "id": 1000000006,
+                  "nameRu": "Корабельная дружина",
+                  "before": 281,
+                  "after": 246,
+                  "lost": 35
+                },
+                {
+                  "id": 1000000007,
+                  "nameRu": "Корабельная дружина",
+                  "before": 281,
+                  "after": 258,
+                  "lost": 23
+                },
+                {
+                  "id": 1000000008,
+                  "nameRu": "Стрелки с кораблей",
+                  "before": 280,
+                  "after": 257,
+                  "lost": 23
+                }
+              ]
+            },
+            {
+              "side": 1,
+              "nameRu": "Наше войско",
+              "lossPct": 42,
+              "before": 642,
+              "after": 372,
+              "lost": 270,
+              "units": [
+                {
+                  "id": 329,
+                  "nameRu": "Фирд (Хэмпшир)",
+                  "before": 270,
+                  "after": 138,
+                  "lost": 132
+                },
+                {
+                  "id": 330,
+                  "nameRu": "Тэны (Хэмпшир)",
+                  "before": 47,
+                  "after": 35,
+                  "lost": 12
+                },
+                {
+                  "id": 331,
+                  "nameRu": "Горожане (Винчестер)",
+                  "before": 132,
+                  "after": 61,
+                  "lost": 71
+                },
+                {
+                  "id": 332,
+                  "nameRu": "Люди епископа (Винчестер)",
+                  "before": 79,
+                  "after": 53,
+                  "lost": 26
+                },
+                {
+                  "id": 345,
+                  "nameRu": "Королевский двор",
+                  "before": 114,
+                  "after": 85,
+                  "lost": 29
+                }
+              ]
+            }
+          ],
+          "helped": [
+            {
+              "ru": "Холм — Сеча в Середине: без этого враг потерял бы меньше Духа",
+              "art": "s-place"
+            }
+          ],
+          "hurt": [
+            {
+              "ru": "Числом — Сшибка в Середине: без этого бросок остался бы за нами",
+              "art": "s-numbers"
+            },
+            {
+              "ru": "Дрогнула (Вы) — Сеча справа: без этого бросок остался бы за нами",
+              "art": "s-shaken"
+            },
+            {
+              "ru": "Свежие силы — Сеча справа: без этого бросок остался бы за нами",
+              "art": "s-fresh"
+            }
+          ],
+          "cols": [
+            {
+              "nameRu": "Левое крыло",
+              "wonRolls": 0,
+              "lostRolls": 3,
+              "shakenAtEnd": true
+            },
+            {
+              "nameRu": "Середина",
+              "wonRolls": 2,
+              "lostRolls": 1,
+              "shakenAtEnd": false
+            },
+            {
+              "nameRu": "Правое крыло",
+              "wonRolls": 0,
+              "lostRolls": 3,
+              "shakenAtEnd": true
+            }
+          ],
+          "tipRu": null,
+          "pursuit": {
+            "rolled": true,
+            "by": 0,
+            "roll": 7,
+            "mod": 6,
+            "threshold": 12,
+            "ok": true,
+            "textRu": "Погоня удалась: 13 против 12"
+          },
+          "fates": [
+            {
+              "id": "4294967485",
+              "name": "Багсек",
+              "portrait": null,
+              "side": 0,
+              "sign": 1,
+              "roll": [
+                3,
+                19
+              ],
+              "fate": "ok",
+              "why": null,
+              "textRu": "Багсек цел (бросок 3, 19)"
+            },
+            {
+              "id": "4294967486",
+              "name": "Сидрок",
+              "portrait": null,
+              "side": 0,
+              "sign": 0,
+              "roll": [
+                18
+              ],
+              "fate": "ok",
+              "why": null,
+              "textRu": "Сидрок цел (бросок 18)"
+            },
+            {
+              "id": "4294967487",
+              "name": "Сидрок",
+              "portrait": null,
+              "side": 0,
+              "sign": 0,
+              "roll": [
+                19
+              ],
+              "fate": "ok",
+              "why": null,
+              "textRu": "Сидрок цел (бросок 19)"
+            },
+            {
+              "id": "4294967488",
+              "name": "Осберн",
+              "portrait": null,
+              "side": 0,
+              "sign": 0,
+              "roll": [
+                15
+              ],
+              "fate": "ok",
+              "why": null,
+              "textRu": "Осберн цел (бросок 15)"
+            },
+            {
+              "id": "4294967302",
+              "name": "Этельред",
+              "portrait": "ch.aethelred_i",
+              "side": 1,
+              "sign": 1,
+              "roll": [
+                14,
+                14
+              ],
+              "fate": "ok",
+              "why": null,
+              "textRu": "Этельред цел (бросок 14, 14)"
+            },
+            {
+              "id": "4294967342",
+              "name": "Брохвайл",
+              "portrait": "ch.brochfael_gwent",
+              "side": 1,
+              "sign": -1,
+              "roll": [
+                13,
+                11
+              ],
+              "fate": "ok",
+              "why": "Колонну опрокинули",
+              "textRu": "Брохвайл цел (бросок 13, 11) — Колонну опрокинули"
+            },
+            {
+              "id": "4294967354",
+              "name": "Эльфстан",
+              "portrait": "ch.aelfstan_dux",
+              "side": 1,
+              "sign": 0,
+              "roll": [
+                10
+              ],
+              "fate": "ok",
+              "why": null,
+              "textRu": "Эльфстан цел (бросок 10)"
+            },
+            {
+              "id": "4294967355",
+              "name": "Эадвульф",
+              "portrait": "ch.eadwulf_dux",
+              "side": 1,
+              "sign": 0,
+              "roll": [
+                15
+              ],
+              "fate": "ok",
+              "why": null,
+              "textRu": "Эадвульф цел (бросок 15)"
+            },
+            {
+              "id": "4294967304",
+              "name": "Альфред",
+              "portrait": "ch.alfred",
+              "side": 1,
+              "sign": 1,
+              "roll": [
+                3,
+                15
+              ],
+              "fate": "ok",
+              "why": null,
+              "textRu": "Альфред цел (бросок 3, 15)"
+            }
+          ],
+          "battle": 5,
+          "logFrom": 113,
+          "mine": true,
+          "me": 1,
+          "title": "Битва при Эшдауне",
+          "county": "cty.reading",
+          "placeRu": "Рединг (Беркшир)",
+          "skirmish": false,
+          "great": "ashdown",
+          "from": "12 ноября 870",
+          "to": "20 ноября 870",
+          "days": 8,
+          "enemy": "Багсек",
+          "chance": 3,
+          "forecast": "Разгром",
+          "score": 3.9,
+          "prestige": 15,
+          "banner": null,
+          "notesRu": []
+        },
+        "tale": null,
+        "help": [
+          {
+            "id": "need",
+            "titleRu": "«Надо N+»",
+            "textRu": "Столько или больше должно выпасть на кости, чтобы ваша Колонна взяла верх. Когда силы равны — 11+. Выпало 20 — всегда успех, единица — всегда неудача. Коснитесь «Надо» — увидите, из чего оно сложилось.",
+            "art": "s-numbers"
+          },
+          {
+            "id": "order",
+            "titleRu": "Один Наказ на Круг",
+            "textRu": "Коснитесь карты, затем Колонны. Можно и без Наказа — просто бросить кость.",
+            "art": "o-commander"
+          },
+          {
+            "id": "reserve",
+            "titleRu": "Запас",
+            "textRu": "Отряд из Запаса встаёт в Колонну до конца боя, снимает «Дрогнула» и на один Круг даёт «Свежие силы»: +1 в Сшибке, +2 в Сече, +3 в Переломе.",
+            "art": "s-reserve"
+          },
+          {
+            "id": "morale",
+            "titleRu": "Дух",
+            "textRu": "Проигранный Бросок отнимает Дух: «Потеснили» — 1, «Смяли» — 2, «Опрокинули» — 3. Слава победителя отнимает ещё 1, Смятение — ещё 1. У кого Дух кончился, тот сломлен.",
+            "art": "s-morale"
+          },
+          {
+            "id": "shaken",
+            "titleRu": "Дрогнула",
+            "textRu": "После «Смяли» и «Опрокинули» Колонна дрогнула: −2 к её Броскам, пока она не выиграет Бросок или в неё не войдёт отряд из Запаса.",
+            "art": "s-shaken"
+          },
+          {
+            "id": "sign",
+            "titleRu": "Благой и Дурной знак",
+            "textRu": "Бросают две кости вместо одной: при Благом знаке остаётся лучшая, при Дурном — худшая. Знак дают места и Приёмы.",
+            "art": "s-good-sign"
+          },
+          {
+            "id": "end",
+            "titleRu": "Чьё поле",
+            "textRu": "Кругов 3: Сшибка, Сеча, Перелом. После Перелома поле за тем, у кого больше Духа; поровну — за обороной.",
+            "art": "r-pushed"
+          },
+          {
+            "id": "press",
+            "titleRu": "Навалиться и Упереться",
+            "textRu": "«Навалиться»: +2 одной Колонне и −1 двум другим. «Упереться»: если Колонна проиграет Бросок, исход мягче на ступень.",
+            "art": "o-press"
+          },
+          {
+            "id": "chance",
+            "titleRu": "Удержим поле в…",
+            "textRu": "Этот счёт — для Колонн, как они стоят сейчас, без новых Наказов у обеих сторон. Враг свои Наказы даст: не дадите вы — и удержать поле будет труднее.",
+            "art": "o-commander"
+          },
+          {
+            "id": "card",
+            "titleRu": "Приёмы",
+            "textRu": "Карта из руки играется один раз за бой, в своём Круге и в подходящей Колонне.",
+            "art": "c-shield-wall"
+          },
+          {
+            "id": "deploy",
+            "titleRu": "Расстановка",
+            "textRu": "Перед боем переложите свои карты между Колоннами. В Запасе — не больше 2 карт. Враг уже стоит и строя не переменит.",
+            "art": "o-commander"
+          }
+        ],
+        "refusalRu": null,
+        "state": null,
+        "world": {
+          "mine": true,
+          "orderGiven": false,
+          "roundEndsRu": null,
+          "daysToRound": null,
+          "endsOn": "0870-11-20",
+          "endsOnRu": "20 ноября 870",
+          "terrain": {
+            "id": "plain",
+            "ru": "равнина"
+          },
+          "river": true,
+          "logFrom": 113,
+          "notesRu": []
+        }
+      }
+    }
+  ]
+}

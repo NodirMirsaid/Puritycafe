@@ -13,7 +13,7 @@ tiles:
   - {id: steep, name_ru: "Круча",  place: 2, art: g-steep, opens_card: slope, no_arrow_for: [riders], no_arrow_side: attacker}
   - {id: wood,  name_ru: "Лес",    place: 1, art: g-wood, volley: -1, no_arrow_for: [riders], no_arrow_side: both}
   - {id: marsh, name_ru: "Болото", place: 1, art: g-marsh, extra_vs_main: {suits: [riders, household], place: 1}}
-  - {id: ford,  name_ru: "Брод",   place: 0, art: g-ford, attacker_bad_sign_rounds: [clash]}
+  - {id: ford,  name_ru: "Брод",   place: 0, art: g-ford, attacker_bad_sign_rounds: [clash], held_place: 1}   # held_place — «Заслон на реке» (block_river) у обороны: Место +1 (22 §15.1)
   - {id: shore, name_ru: "Берег",  place: 0, art: g-shore, attacker_bad_sign_rounds: [clash], only_if: from_water}
 
 works:

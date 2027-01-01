@@ -1069,6 +1069,11 @@ namespace MK.Sim.Loading
                 }
 
                 _w.Sites = catalog;
+                if (_pack.Directory.Length > 0 && _balance.War?.Line != null)
+                {
+                    // The battle fields (22 §3.3): the loader of the content does not read them, the rules of the ground do.
+                    _w.Fields = MK.Sim.War.WorldFields.From(BalanceLoader.LoadFields(_pack.Directory, _balance.War.Line.Ground));
+                }
             }
 
             private static readonly string[] SiteTagNames = { "roman_town", "wic", "royal_vill", "minster", "see", "capital", "burh_site", "river", "coast", "mint_site" };

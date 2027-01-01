@@ -72,6 +72,18 @@ namespace MK.Sim.War
         /// </summary>
         public byte Pool;
 
+        /// <summary>
+        /// Where the card stands in the battle of its army (22 §11.1): 0–2 a column, 3 the Запас; <see cref="NoPlace"/> outside
+        /// a battle on the table. A mirror of <see cref="LineState.Col"/>, written only by the battle (<c>WarExt.MirrorLine</c>).
+        /// </summary>
+        public byte Col;
+
+        /// <summary>The round the card came from the Запас in; <see cref="NoPlace"/> — it did not (or no battle).</summary>
+        public byte EnteredRound;
+
+        /// <summary>The value of <see cref="Col"/> and <see cref="EnteredRound"/> outside a battle.</summary>
+        public const byte NoPlace = 255;
+
         /// <summary>True when the card has come to the army.</summary>
         public readonly bool Arrived => (Flags & UnitFlags.Arrived) != 0;
 
@@ -89,6 +101,8 @@ namespace MK.Sim.War
             hash.Append(ServeUntil);
             hash.Append((byte)Flags);
             hash.Append(Pool);
+            hash.Append(Col);
+            hash.Append(EnteredRound);
         }
     }
 }

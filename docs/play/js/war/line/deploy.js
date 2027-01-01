@@ -83,7 +83,7 @@ export function deployView(b, lay, { pv = null, pvMiss = false, busy = false, is
   <footer class="ln-foot">
     <div class="ln-foot__row">
       <button class="mk-btn mk-btn--secondary ln-btn" data-ln="d-auto"${isAuto ? ' aria-pressed="true"' : ''}>${icon('commander', { size: 16 })}Как поставил воевода</button>
-      <button class="mk-btn mk-btn--primary ln-btn ln-btn--go${off || busy ? ' is-off' : ''}" data-ln="d-go"${off ? ' aria-disabled="true"' : ''}>В бой</button>
+      <button class="mk-btn mk-btn--primary ln-btn ln-btn--go${off || busy ? ' is-off' : ''}" data-ln="d-go" data-auto="1"${off ? ' aria-disabled="true"' : ''}>В бой</button>
     </div>
   </footer>`;
 }
