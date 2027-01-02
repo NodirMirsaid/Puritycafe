@@ -15,7 +15,8 @@ const booting = (async () => {
 
 async function getBundle(pack) {
   if (!bundle) {
-    const r = await fetch(new URL('../data/bundle-' + pack + '.json', import.meta.url));
+    // no-cache: рантайм .NET сверяется с сервером сам; правила — тоже, иначе после обновления новый движок читал бы старый баланс из кеша
+    const r = await fetch(new URL('../data/bundle-' + pack + '.json', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error('bundle ' + r.status);
     bundle = await r.text();
   }

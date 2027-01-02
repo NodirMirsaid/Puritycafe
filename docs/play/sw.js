@@ -29,7 +29,7 @@ self.addEventListener('fetch', (e) => {
     }
     const hit = await cache.match(req, { ignoreSearch: false });
     if (hit) return hit;
-    const r = await fetch(req.url, { credentials: 'same-origin' });
+    const r = await fetch(req.url, { credentials: 'same-origin', cache: 'no-cache' }); // новый кеш не набирается из старого кеша браузера
     if (r.ok && r.status === 200) cache.put(req, r.clone());
     return r;
   })());
