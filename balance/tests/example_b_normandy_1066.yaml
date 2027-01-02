@@ -1,0 +1,78 @@
+# Тест-вектор ECO-02: пример Б из 11 §6.8 (вход → ожидаемый месячный доход, допуск ±2 %).
+# Входы, которых нет в примере, — допущения вектора [оценка], см. balance/README.md:
+#  - владения Руана: замок + город + обитель и «Пашни и мельницы» ур. 1 в замке (иначе 2,44 вместо 2,6);
+#  - Кан-Байё: замок + город + обитель; Котантен: замок + обитель (дают 2,36 и 1,12 при Обж. 18 и 12);
+#  - три вассальных графства — одинаковые условные входы (равнина, Обж. 10, три владения, Хоз 5) → ≈ 2,3;
+#  - герцог моделируется без сеньора (в примере нет строки налога сеньору).
+schema: mk.balance.testvector/1
+id: example_b_normandy_1066
+owner: economy_designer
+status: ai_draft
+source: "11 §6.8, пример Б (Вильгельм, герцог Нормандии, сентябрь 1066)"
+date: 1066-09-01
+tolerance: 0.02
+
+rulers:
+  - key: william
+    titles: [duchy]
+    stewardship: 10          # «Хоз 10»
+    court: proper
+    tax_level: balance       # Ряд «Равновесие», 20 %
+    retinue: {heavy_cavalry: 1, spearmen: 1, archers: 1}
+    raised_levy: 2400        # «Ополчение ≈ 2 400 чел. в сборе»
+  - key: vassal_evreux
+    liege: william
+    stewardship: 5
+  - key: vassal_eu
+    liege: william
+    stewardship: 5
+  - key: vassal_mortain
+    liege: william
+    stewardship: 5
+
+counties:
+  - key: rouen
+    holder: william
+    terrain: plains
+    development: 22
+    control: 100
+    holdings:
+      - {kind: castle, buildings: {farms: 1}}
+      - {kind: town}
+      - {kind: temple}
+  - key: caen_bayeux
+    holder: william
+    terrain: plains
+    development: 18
+    control: 100
+    holdings:
+      - {kind: castle}
+      - {kind: town}
+      - {kind: temple}
+  - key: cotentin
+    holder: william
+    terrain: plains
+    development: 12
+    control: 100
+    holdings:
+      - {kind: castle}
+      - {kind: temple}
+  - {key: evreux, holder: vassal_evreux, terrain: plains, development: 10, control: 100, holdings: [{kind: castle}, {kind: town}, {kind: temple}]}
+  - {key: eu, holder: vassal_eu, terrain: plains, development: 10, control: 100, holdings: [{kind: castle}, {kind: town}, {kind: temple}]}
+  - {key: mortain, holder: vassal_mortain, terrain: plains, development: 10, control: 100, holdings: [{kind: castle}, {kind: town}, {kind: temple}]}
+
+expect:
+  - {line: county_income, county: rouen, value: 2.6}
+  - {line: county_income, county: caen_bayeux, value: 2.4}
+  - {line: county_income, county: cotentin, value: 1.1}
+  - {line: domain_raw, ruler: william, value: 6.1}
+  - {line: domain_income, ruler: william, value: 6.7}
+  - {line: gross, ruler: vassal_evreux, value: 2.3}
+  - {line: paid_to_liege, ruler: vassal_evreux, value: 0.46}
+  - {line: vassal_income, ruler: william, value: 1.4}
+  - {line: gross, ruler: william, value: 8.1}
+  - {line: retinue, ruler: william, value: 3.2}
+  - {line: court, ruler: william, value: 0.4}
+  - {line: net_peace, ruler: william, value: 4.5}
+  - {line: levy, ruler: william, value: 5.3}
+  - {line: net, ruler: william, value: -0.8}

@@ -1,0 +1,829 @@
+# Владения графств зоны A на 1.1.867 и свободные места для основания (16 §1.3, 14 Прил. А).
+# Строка попадает в сборку только с claims (AC-16-B-10). Тип владения и набор мест — игровая модель [ИГРА] поверх засвидетельствованных мест:
+# claim «place» опирается на источник места, claim «burh_hides» — на Бургальную роспись по изданию Хилла и Рамбла (черновые числа 14 Прил. А.4 [проверить]).
+# start: true — владение на 1.1.867; false — свободное место для основания (FoundHolding, 16 §1.3.3). great_work: true — только Великая стройка.
+# tags: roman_town | wic | royal_vill | minster | see | capital | burh_site | river | coast | mint_site (16 §1.2, §1.4). Все записи — ai_draft.
+
+- id: hld.winchester_town
+  county: cty.winchester
+  place: plc.winchester
+  type: town
+  start: true
+  name_ru: "Винтанчестер"
+  tags: [roman_town, capital, river, burh_site, mint_site]
+  burh_hides: 2400
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.winchester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860" }
+      note: "Римский город, главный королевский центр Уэссекса; столица — [B] (12 §5.2). Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "2400"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Wintanceaster" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.winchester_old_minster
+  county: cty.winchester
+  place: plc.winchester_old_minster
+  type: temple
+  start: true
+  name_ru: "Старый минстер"
+  tags: [minster, see, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.winchester_old_minster
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 648" }
+        - { src: src.blair2005, locus: "[проверить страницу]" }
+      note: "Кафедральная церковь Винчестера. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.hamwic
+  county: cty.winchester
+  place: plc.hamtun
+  type: town
+  start: true
+  name_ru: "Хамвик"
+  tags: [wic, coast, river, burh_site]
+  burh_hides: 150
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.hamtun
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 840" }
+        - { src: src.watts2004, locus: "Southampton" }
+      note: "Торговый вик на Итчене, в упадке после набегов 840-х [B]; бург росписи «Hamtun» (150 гайд). Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "150"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Hamtun" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.portchester
+  county: cty.winchester
+  place: plc.portchester
+  type: castle
+  start: false
+  name_ru: "Портчестер"
+  tags: [royal_vill, coast, burh_site]
+  burh_hides: 500
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.portchester
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Porceastra" }
+        - { src: src.hill_rumble1996, locus: "gazetteer: Portchester" }
+      note: "Свободное место: римская крепость, бург росписи. Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "500"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Porceastra" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.wilton_tun
+  county: cty.wilton
+  place: plc.wilton
+  type: castle
+  start: true
+  name_ru: "Уилтун"
+  tags: [royal_vill, river, burh_site]
+  burh_hides: 1400
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.wilton
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Королевская усадьба, центр Уилсэтов. Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "1400"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Wiltun" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.chippenham_tun
+  county: cty.wilton
+  place: plc.chippenham
+  type: castle
+  start: true
+  name_ru: "Чиппенхем"
+  tags: [royal_vill, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.chippenham
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 9" }
+        - { src: src.asc, locus: "s.a. 878" }
+      note: "Королевская усадьба (зимний стан данов 878 г. по ASC). Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.malmesbury
+  county: cty.wilton
+  place: plc.malmesbury
+  type: temple
+  start: true
+  name_ru: "Малмсбери"
+  tags: [minster, burh_site]
+  burh_hides: 1200
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.malmesbury
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE V.18" }
+        - { src: src.knowles_hadcock1971, locus: "Malmesbury [проверить страницу]" }
+      note: "Обитель Альдхельма; бург росписи (1 200 гайд). Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "1200"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Mealdelbyrig" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.amesbury
+  county: cty.wilton
+  place: plc.amesbury
+  type: castle
+  start: false
+  name_ru: "Эймсбери"
+  tags: [royal_vill, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.amesbury
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+        - { src: src.keynes_lapidge1983, locus: "завещание Альфреда [проверить примечание]" }
+      note: "Свободное место: королевское поместье. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.dorchester_town
+  county: cty.dorchester
+  place: plc.dorchester
+  type: town
+  start: true
+  name_ru: "Дорчестер"
+  tags: [roman_town, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.dorchester
+      reliability: A
+      sources:
+        - { src: src.watts2004, locus: "Dorchester [проверить]" }
+      note: "Римский город Дурнований. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.sherborne
+  county: cty.dorchester
+  place: plc.sherborne
+  type: temple
+  start: true
+  name_ru: "Шерборн"
+  tags: [minster, see]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.sherborne
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Кафедра западных земель Уэссекса. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.wimborne
+  county: cty.dorchester
+  place: plc.wimborne
+  type: temple
+  start: true
+  name_ru: "Уимборн"
+  tags: [minster, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.wimborne
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 718" }
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Обитель; усыпальница Этельреда I (ASC под 871 г.). Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.shaftesbury
+  county: cty.dorchester
+  place: plc.shaftesbury
+  type: temple
+  start: false
+  name_ru: "Шафтсбери"
+  tags: [minster, burh_site]
+  burh_hides: 700
+  great_work: true
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.shaftesbury
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 98" }
+        - { src: src.burghal_hidage, locus: "Sceaftesburh" }
+      note: "Свободное место — только Великая стройка (обитель основана ≈ 888). Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "700"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Sceaftesburh" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.wareham
+  county: cty.dorchester
+  place: plc.wareham
+  type: town
+  start: false
+  name_ru: "Уэрем"
+  tags: [minster, coast, river, burh_site]
+  burh_hides: 1600
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.wareham
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+        - { src: src.asser, locus: "гл. 49" }
+      note: "Свободное место: минстер и бург росписи (1 600 гайд). Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "1600"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Werham" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.somerton_tun
+  county: cty.somerton
+  place: plc.somerton
+  type: castle
+  start: true
+  name_ru: "Сомертон"
+  tags: [royal_vill, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.somerton
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 733" }
+      note: "Королевская усадьба, центр Сумортунсэтов. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.cheddar_tun
+  county: cty.somerton
+  place: plc.cheddar
+  type: castle
+  start: true
+  name_ru: "Чеддер"
+  tags: [royal_vill]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.cheddar
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+        - { src: src.watts2004, locus: "Cheddar" }
+      note: "Королевская усадьба (S 1507, завещание Альфреда). Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.glastonbury
+  county: cty.somerton
+  place: plc.glastonbury
+  type: temple
+  start: true
+  name_ru: "Гластонбери"
+  tags: [minster]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.glastonbury
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "ранние грамоты Гластонбери (S 238 и др.) [проверить номера]" }
+        - { src: src.blair2005, locus: "[проверить страницу]" }
+        - { src: src.knowles_hadcock1971, locus: "Glastonbury [проверить страницу]" }
+      note: "Обитель. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.bath
+  county: cty.somerton
+  place: plc.bath
+  type: town
+  start: false
+  name_ru: "Бат"
+  tags: [roman_town, minster, river, burh_site]
+  burh_hides: 1000
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.bath
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 577" }
+        - { src: src.sawyer1968, locus: "S 51 [проверить]" }
+      note: "Свободное место: римский город с минстером; держатель в 867 г. спорен [C]. Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "1000"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Bathum" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.athelney
+  county: cty.somerton
+  place: plc.athelney
+  type: temple
+  start: false
+  name_ru: "Этелни"
+  tags: [minster]
+  burh_hides: null
+  great_work: true
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.athelney
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 55, 92" }
+      note: "Свободное место — только Великая стройка, после 878 г.. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.exeter_town
+  county: cty.exeter
+  place: plc.exeter
+  type: town
+  start: true
+  name_ru: "Эксетер"
+  tags: [roman_town, coast, river, burh_site]
+  burh_hides: 734
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.exeter
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+      note: "Римский город Иска. Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "734"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Exanceaster" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.exminster_tun
+  county: cty.exeter
+  place: plc.exminster
+  type: castle
+  start: true
+  name_ru: "Эксминстер"
+  tags: [royal_vill, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.exminster
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+      note: "Королевская усадьба на Эксе. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.crediton
+  county: cty.exeter
+  place: plc.crediton
+  type: temple
+  start: true
+  name_ru: "Кредитон"
+  tags: [minster]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.crediton
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 255" }
+        - { src: src.blair2005, locus: "[проверить страницу]" }
+      note: "Минстер у Криди. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.lydford
+  county: cty.exeter
+  place: plc.lydford
+  type: castle
+  start: false
+  name_ru: "Лидфорд"
+  tags: [royal_vill, burh_site]
+  burh_hides: 140
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.lydford
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Hlidan" }
+        - { src: src.asc, locus: "s.a. 997" }
+      note: "Свободное место: бург росписи (140 гайд). Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "140"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Hlidan" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.reading_tun
+  county: cty.reading
+  place: plc.reading
+  type: castle
+  start: true
+  name_ru: "Рединг"
+  tags: [royal_vill, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.reading
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Королевская усадьба у слияния Кеннета и Темзы. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.wantage_tun
+  county: cty.reading
+  place: plc.wantage
+  type: castle
+  start: true
+  name_ru: "Уонтидж"
+  tags: [royal_vill]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.wantage
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 1" }
+      note: "Королевская усадьба, место рождения Альфреда (Ассер). Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.wallingford
+  county: cty.reading
+  place: plc.wallingford
+  type: castle
+  start: false
+  name_ru: "Уоллингфорд"
+  tags: [royal_vill, river, burh_site]
+  burh_hides: 2400
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.wallingford
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Welingaford" }
+        - { src: src.asc, locus: "s.a. 1006" }
+        - { src: src.hill_rumble1996, locus: "gazetteer: Wallingford" }
+      note: "Свободное место: бург росписи у брода через Темзу. Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "2400"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Welingaford" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.chichester_town
+  county: cty.chichester
+  place: plc.chichester
+  type: town
+  start: true
+  name_ru: "Чичестер"
+  tags: [roman_town, coast, burh_site]
+  burh_hides: 1500
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.chichester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 895" }
+      note: "Римский город Новиомаг. Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "1500"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Cisseceaster" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.selsey
+  county: cty.chichester
+  place: plc.selsey
+  type: temple
+  start: true
+  name_ru: "Селси"
+  tags: [minster, see, coast]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.selsey
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "IV.13" }
+      note: "Кафедра южных саксов. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.kingston_tun
+  county: cty.chichester
+  place: plc.kingston
+  type: castle
+  start: true
+  name_ru: "Кингстон"
+  tags: [royal_vill, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.kingston
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1438 [проверить]" }
+      note: "Королевская усадьба на Темзе (собор 838 г.). Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.lewes
+  county: cty.chichester
+  place: plc.lewes
+  type: castle
+  start: false
+  name_ru: "Льюис"
+  tags: [royal_vill, river, burh_site]
+  burh_hides: 1300
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.lewes
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Læwe" }
+        - { src: src.hill_rumble1996, locus: "gazetteer: Lewes" }
+      note: "Свободное место: бург росписи. Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "1300"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Læwe" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.southwark
+  county: cty.chichester
+  place: plc.southwark
+  type: town
+  start: false
+  name_ru: "Сутвеорк"
+  tags: [wic, river, burh_site]
+  burh_hides: 1800
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.southwark
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Suthringa geweorc" }
+        - { src: src.hill_rumble1996, locus: "gazetteer: Southwark" }
+      note: "Свободное место: бург росписи у лондонского моста. Тип владения и состав — [ИГРА] (16 §1.3)"
+    - field: burh_hides
+      value: "1800"
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Suthringa geweorc" }
+        - { src: src.hill_rumble1996, locus: "gazetteer [проверить]" }
+      note: "Гайды по 14 Прил. А.4 — черновые [проверить по Hill & Rumble 1996]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.canterbury_town
+  county: cty.canterbury
+  place: plc.canterbury
+  type: town
+  start: true
+  name_ru: "Кентербери"
+  tags: [roman_town, see, river, mint_site]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.canterbury
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+      note: "Римский город, кафедра архиепископа, монетный двор [A]. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.rochester_town
+  county: cty.canterbury
+  place: plc.rochester
+  type: town
+  start: true
+  name_ru: "Рочестер"
+  tags: [roman_town, see, river, mint_site]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.rochester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 842 [проверить]" }
+        - { src: src.bede, locus: "HE II.3" }
+      note: "Римский город на Медуэе, кафедра, монетный двор [A/B]. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.sandwich
+  county: cty.canterbury
+  place: plc.sandwich
+  type: town
+  start: true
+  name_ru: "Сандвич"
+  tags: [wic, coast]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.sandwich
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+      note: "Торговый вик (битва при Сандвиче 851 г. по ASC). Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.minster_thanet
+  county: cty.canterbury
+  place: plc.thanet
+  type: temple
+  start: false
+  name_ru: "Минстер-ин-Танет"
+  tags: [minster, coast]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.thanet
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+        - { src: src.asc, locus: "s.a. 865" }
+      note: "Свободное место: обитель на Танете, разорена набегами [B]. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.barking
+  county: cty.essex
+  place: plc.barking
+  type: temple
+  start: true
+  name_ru: "Баркинг"
+  tags: [minster, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.barking
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE IV.6" }
+        - { src: src.knowles_hadcock1971, locus: "Barking [проверить страницу]" }
+      note: "Женская обитель (Беда, HE IV.6). Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.bradwell
+  county: cty.essex
+  place: plc.bradwell
+  type: temple
+  start: true
+  name_ru: "Брэдуэлл"
+  tags: [minster, coast]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.bradwell
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "III.22" }
+      note: "Обитель Кедда в римском форте. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: hld.colchester
+  county: cty.essex
+  place: plc.colchester
+  type: town
+  start: false
+  name_ru: "Колчестер"
+  tags: [roman_town, river]
+  burh_hides: null
+  great_work: false
+  start_buildings: []
+  claims:
+    - field: place
+      value: plc.colchester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 921" }
+      note: "Свободное место: римский город; состояние в 867 г. [C]. Тип владения и состав — [ИГРА] (16 §1.3)"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }

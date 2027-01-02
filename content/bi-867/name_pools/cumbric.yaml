@@ -1,0 +1,124 @@
+# Пул имён Стратклайда (cumbric) пакета bi-867 (12 §1.5.1, §5.5). Поток s3/names, ai_draft.
+# Форма эпохи — древневаллийская форма «Харлеанских генеалогий» (№ 5, род королей Алт-Клута) и ирландских анналов.
+# Окно first_attested..last_attested построено по конкретным носителям имени, названным в note
+# (первый и последний известный составителю носитель в источниках реестра), а не по полной выборке.
+# Поэтому окна узкие и подлежат расширению историком по справочникам (12 §1.5.1). frequency_band —
+# [оценка] составителя для всех записей. Имена без уверенного носителя в источниках не включались.
+# Цель §5.5 — 30 / 15; допускается < 40 (§5.5: «мало засвидетельствовано»). Мужских имён — 8. Женских имён
+# Стратклайда в источниках реестра нет: пул женских имён пуст, нужна резервная культура (welsh) — см. docs/dev/s3-names.md.
+
+# ---------------------------------------------------------------- мужские (8)
+
+- name_period: "Run"
+  name_ru: "Рун"
+  sex: m
+  culture: cumbric
+  first_attested: 872
+  last_attested: 878
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.harl_gen, locus: "№ 5 [проверить]" }
+    - { src: src.cka, locus: "[проверить]" }
+  note: "Рун, сын Артгала, отец Эохайда (≈ 872–878); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Artgal"
+  name_ru: "Артгал"
+  sex: m
+  culture: cumbric
+  first_attested: 872
+  last_attested: 872
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 872" }
+    - { src: src.harl_gen, locus: "№ 5 [проверить]" }
+  note: "Артгал, король бриттов Стратклайда (†872; в генеалогии — Arthgal); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Dumnagual"
+  name_ru: "Думнагуал"
+  sex: m
+  culture: cumbric
+  first_attested: 760
+  last_attested: 975
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 760 [проверить]" }
+    - { src: src.harl_gen, locus: "№ 5 [проверить]" }
+    - { src: src.ac, locus: "s.a. 975 [проверить]" }
+  note: "Думнагуал, сын Теудебура (†760); Думнагуал, сын Риддерха (генеалогия); король Думнагуал, ушедший в Рим (975)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eugein"
+  name_ru: "Эугейн"
+  sex: m
+  culture: cumbric
+  first_attested: 642
+  last_attested: 1018
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 642" }
+    - { src: src.harl_gen, locus: "№ 5 [проверить]" }
+    - { src: src.symeon, locus: "Historia regum, s.a. 1018 [проверить]" }
+  note: "Эугейн (Оуэн), сын Бели, победитель Домналла Брекка (642); Оуэн Лысый (1018)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Teudebur"
+  name_ru: "Теудебур"
+  sex: m
+  culture: cumbric
+  first_attested: 752
+  last_attested: 752
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 752" }
+    - { src: src.harl_gen, locus: "№ 5 [проверить]" }
+  note: "Теудебур, сын Бели (†752); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Beli"
+  name_ru: "Бели"
+  sex: m
+  culture: cumbric
+  first_attested: 642
+  last_attested: 722
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 722" }
+    - { src: src.harl_gen, locus: "№ 5 [проверить]" }
+  note: "Бели, отец Эугейна (642); Бели, сын Эльфина (†722)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Elfin"
+  name_ru: "Эльфин"
+  sex: m
+  culture: cumbric
+  first_attested: 693
+  last_attested: 722
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.harl_gen, locus: "№ 5 [проверить]" }
+    - { src: src.au, locus: "s.a. 722" }
+  note: "Эльфин — отец Бели (†722) по генеалогии; окно — по сыну [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Riderch"
+  name_ru: "Риддерх"
+  sex: m
+  culture: cumbric
+  first_attested: 580
+  last_attested: 800
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.harl_gen, locus: "№ 5 [проверить]" }
+    - { src: src.ce2013, locus: "[проверить]" }
+  note: "Риддерх Щедрый (≈ 580, Адомнан); Риддерх, сын Эугейна (генеалогия, VIII в.); окно [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }

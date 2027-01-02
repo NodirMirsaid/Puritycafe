@@ -1,0 +1,853 @@
+{
+  "seed": 867,
+  "steps": [
+    {
+      "noteRu": "Поле своего края: три клетки, примета места, что можно заказать",
+      "call": "query",
+      "name": "county_sheet.field",
+      "args": {
+        "id": "cty.winchester"
+      },
+      "response": {
+        "tiles": [
+          {
+            "col": 0,
+            "colRu": "Левое крыло",
+            "id": "marsh",
+            "nameRu": "Болото",
+            "art": "g-marsh",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Болото: обороне +1",
+              "Если впереди у врага Дружина или Конные, обороне ещё +1"
+            ],
+            "fromRu": null,
+            "building": null
+          },
+          {
+            "col": 1,
+            "colRu": "Середина",
+            "id": "field",
+            "nameRu": "Поле",
+            "art": "g-field",
+            "work": null,
+            "place": 0,
+            "notesRu": [],
+            "fromRu": null,
+            "building": null
+          },
+          {
+            "col": 2,
+            "colRu": "Правое крыло",
+            "id": "hill",
+            "nameRu": "Холм",
+            "art": "g-hill",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Холм: обороне +1"
+            ],
+            "fromRu": null,
+            "building": null
+          }
+        ],
+        "noteRu": "заливные луга Итчена; холм Святой Екатерины",
+        "rel": "B",
+        "relRu": "надёжная география, боя здесь источник не знает",
+        "sourceRu": "Д. Хилл, «Атлас англосаксонской Англии» (1981)",
+        "locus": "номер карты не установлен [проверить]",
+        "reviewed": false,
+        "mine": true,
+        "worksMax": 2,
+        "worksStanding": 0,
+        "smallQueue": {
+          "active": 0,
+          "max": 2
+        },
+        "underWay": null,
+        "options": [
+          {
+            "work": "ditch",
+            "nameRu": "Ров через дорогу",
+            "art": "w-ditch",
+            "col": 1,
+            "colRu": "Середина",
+            "cost": 20,
+            "months": 3,
+            "effectRu": "Ров через дорогу в Середине: обороне +1",
+            "ok": true,
+            "whyNotRu": null
+          },
+          {
+            "work": "stakes",
+            "nameRu": "Вешки через топь",
+            "art": "w-stakes",
+            "col": 0,
+            "colRu": "Левое крыло",
+            "cost": 15,
+            "months": 2,
+            "effectRu": "Вешки через топь слева: обороне легче отбиться",
+            "ok": true,
+            "whyNotRu": null
+          }
+        ]
+      }
+    },
+    {
+      "noteRu": "Поле чужого края: заказать нечего",
+      "call": "query",
+      "name": "county_sheet.field",
+      "args": {
+        "id": "cty.nottingham"
+      },
+      "response": {
+        "tiles": [
+          {
+            "col": 0,
+            "colRu": "Левое крыло",
+            "id": "wood",
+            "nameRu": "Лес",
+            "art": "g-wood",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Лес: обороне +1",
+              "Обстрел здесь −1",
+              "Конные: здесь без Стрелки рода"
+            ],
+            "fromRu": null,
+            "building": null
+          },
+          {
+            "col": 1,
+            "colRu": "Середина",
+            "id": "field",
+            "nameRu": "Поле",
+            "art": "g-field",
+            "work": null,
+            "place": 0,
+            "notesRu": [],
+            "fromRu": null,
+            "building": null
+          },
+          {
+            "col": 2,
+            "colRu": "Правое крыло",
+            "id": "wood",
+            "nameRu": "Лес",
+            "art": "g-wood",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Лес: обороне +1",
+              "Обстрел здесь −1",
+              "Конные: здесь без Стрелки рода"
+            ],
+            "fromRu": null,
+            "building": null
+          }
+        ],
+        "noteRu": null,
+        "rel": null,
+        "relRu": null,
+        "sourceRu": null,
+        "locus": null,
+        "reviewed": false,
+        "mine": false,
+        "worksMax": 2,
+        "worksStanding": 0,
+        "smallQueue": {
+          "active": 0,
+          "max": 2
+        },
+        "underWay": null,
+        "options": []
+      }
+    },
+    {
+      "noteRu": "«Что построить дальше»: доходная постройка (без counties и vassalProjects)",
+      "call": "query",
+      "name": "realm_works",
+      "args": {},
+      "response": {
+        "queue": {
+          "active": 0,
+          "max": 3
+        },
+        "gold": 82.4,
+        "monthlyNet": 10.3,
+        "autoBuild": {
+          "realm": false,
+          "counties": [
+            {
+              "county": "cty.winchester",
+              "on": false
+            },
+            {
+              "county": "cty.dorchester",
+              "on": false
+            },
+            {
+              "county": "cty.exeter",
+              "on": false
+            },
+            {
+              "county": "cty.canterbury",
+              "on": false
+            }
+          ]
+        },
+        "projects": [],
+        "plan": [],
+        "planSize": 3,
+        "smallQueue": {
+          "active": 0,
+          "max": 2
+        },
+        "fieldWorks": [],
+        "best": {
+          "kind": "build",
+          "forArmy": false,
+          "waitOn": null,
+          "waitOnRu": null,
+          "armyRu": null,
+          "holding": "4294967296",
+          "holdingRu": "Винтанчестер",
+          "county": "cty.winchester",
+          "countyRu": "Винчестер",
+          "quote": {
+            "lockRu": "Право торга: нужно новшество «Право торга», ожидается ≈ 880-е",
+            "allowed": true,
+            "refusal": "",
+            "refusalRu": "",
+            "line": 0,
+            "level": 1,
+            "nameRu": "Торжище у ворот",
+            "price": 59,
+            "deposit": 15,
+            "monthly": "5.5",
+            "months": 8,
+            "readyOn": "0867-09-01",
+            "paybackYears": "13.7",
+            "holding": "4294967296",
+            "planAllowed": true,
+            "planReasonRu": null,
+            "netBefore": "10.3",
+            "netAfter": "4.8",
+            "brokeOn": null,
+            "brokeOnRu": null,
+            "armyRu": null,
+            "effectsRu": [
+              "Налог +0,36 зол./мес"
+            ]
+          },
+          "fieldWork": null
+        },
+        "badge": {
+          "count": 0,
+          "dot": true
+        }
+      }
+    },
+    {
+      "noteRu": "Прогноз малой работы: цена, срок, клетка, шанс дома",
+      "call": "forecast",
+      "name": "field_work_quote",
+      "args": {
+        "county": "cty.winchester",
+        "work": "ditch",
+        "col": 1
+      },
+      "response": {
+        "county": "cty.winchester",
+        "countyRu": "Винчестер",
+        "work": "ditch",
+        "nameRu": "Ров через дорогу",
+        "art": "w-ditch",
+        "col": 1,
+        "colRu": "Середина",
+        "ok": true,
+        "whyNotRu": null,
+        "cost": 20,
+        "months": 3,
+        "readyOn": "0867-04-01",
+        "readyOnRu": "1 апреля 867",
+        "gold": 82.4,
+        "goldAfter": 62.4,
+        "effectRu": "Ров через дорогу в Середине: обороне +1",
+        "tiles": [
+          {
+            "col": 1,
+            "colRu": "Середина",
+            "before": {
+              "id": "field",
+              "nameRu": "Поле",
+              "art": "g-field",
+              "work": null,
+              "place": 0,
+              "notesRu": []
+            },
+            "after": {
+              "id": "field",
+              "nameRu": "Поле",
+              "art": "g-field",
+              "work": {
+                "id": "ditch",
+                "nameRu": "Ров через дорогу",
+                "art": "w-ditch"
+              },
+              "place": 1,
+              "notesRu": [
+                "Ров через дорогу: обороне +1"
+              ]
+            }
+          }
+        ],
+        "chance": {
+          "before": 54,
+          "after": 60,
+          "why": "great_host",
+          "vsRu": "Против Великого войска",
+          "homeMen": 3055,
+          "chanceRu": "Удержим дома: 54 → 60 из 100",
+          "armyRu": "Дома у Винчестера: шанс +6"
+        }
+      }
+    },
+    {
+      "noteRu": "Прогноз стены: поле края меняется",
+      "call": "forecast",
+      "name": "build_quote",
+      "args": {
+        "holding": "4294967296",
+        "line": 11
+      },
+      "response": {
+        "lockRu": "",
+        "allowed": true,
+        "refusal": "",
+        "refusalRu": "",
+        "line": 11,
+        "level": 1,
+        "nameRu": "Залатать стены",
+        "price": 44,
+        "deposit": 11,
+        "monthly": "5.5",
+        "months": 6,
+        "readyOn": "0867-07-01",
+        "paybackYears": "",
+        "holding": "4294967296",
+        "planAllowed": true,
+        "planReasonRu": null,
+        "netBefore": "10.3",
+        "netAfter": "4.8",
+        "brokeOn": null,
+        "brokeOnRu": null,
+        "armyRu": "Залатанная стена в Середине: обороне +1, врагу тесно",
+        "effectsRu": [
+          "Укрепления: сила 1"
+        ],
+        "field": {
+          "county": "cty.winchester",
+          "countyRu": "Винчестер",
+          "lostRu": null,
+          "effectRu": "Залатанная стена в Середине: обороне +1, врагу тесно",
+          "tiles": [
+            {
+              "col": 1,
+              "colRu": "Середина",
+              "before": {
+                "id": "field",
+                "nameRu": "Поле",
+                "art": "g-field",
+                "work": null,
+                "place": 0,
+                "notesRu": []
+              },
+              "after": {
+                "id": "field",
+                "nameRu": "Поле",
+                "art": "g-field",
+                "work": {
+                  "id": "patched_wall",
+                  "nameRu": "Залатанная стена",
+                  "art": "w-patched-wall"
+                },
+                "place": 1,
+                "notesRu": [
+                  "Залатанная стена: обороне +1",
+                  "Тесно: Числом у нападающего не больше +1",
+                  "Конные: здесь без Стрелки рода"
+                ]
+              }
+            }
+          ],
+          "chance": {
+            "before": 54,
+            "after": 60,
+            "why": "great_host",
+            "vsRu": "Против Великого войска",
+            "homeMen": 3055,
+            "chanceRu": "Удержим дома: 54 → 60 из 100",
+            "armyRu": "Дома у Винчестера: шанс +6"
+          }
+        }
+      }
+    },
+    {
+      "noteRu": "Прогноз Торга: поле края прежнее",
+      "call": "forecast",
+      "name": "build_quote",
+      "args": {
+        "holding": "4294967296",
+        "line": 0
+      },
+      "response": {
+        "lockRu": "Право торга: нужно новшество «Право торга», ожидается ≈ 880-е",
+        "allowed": true,
+        "refusal": "",
+        "refusalRu": "",
+        "line": 0,
+        "level": 1,
+        "nameRu": "Торжище у ворот",
+        "price": 59,
+        "deposit": 15,
+        "monthly": "5.5",
+        "months": 8,
+        "readyOn": "0867-09-01",
+        "paybackYears": "13.7",
+        "holding": "4294967296",
+        "planAllowed": true,
+        "planReasonRu": null,
+        "netBefore": "10.3",
+        "netAfter": "4.8",
+        "brokeOn": null,
+        "brokeOnRu": null,
+        "armyRu": null,
+        "effectsRu": [
+          "Налог +0,36 зол./мес"
+        ],
+        "field": null
+      }
+    },
+    {
+      "noteRu": "Отказ: не та клетка",
+      "call": "submit",
+      "name": "field_work",
+      "args": {
+        "kind": "field_work",
+        "county": "cty.winchester",
+        "work": "stakes",
+        "col": 1
+      },
+      "response": {
+        "status": "rejected",
+        "reason": "Здесь не то место для такой работы",
+        "detail": "WrongTile"
+      }
+    },
+    {
+      "noteRu": "Заказ малой работы",
+      "call": "submit",
+      "name": "field_work",
+      "args": {
+        "kind": "field_work",
+        "county": "cty.winchester",
+        "work": "ditch",
+        "col": 1
+      },
+      "response": {
+        "status": "queued",
+        "executeOn": "0867-01-02",
+        "kind": "FieldWork"
+      }
+    },
+    {
+      "noteRu": "Работа идёт: клетка ещё прежняя, стройка — в building",
+      "call": "query",
+      "name": "county_sheet.field",
+      "args": {
+        "id": "cty.winchester"
+      },
+      "response": {
+        "tiles": [
+          {
+            "col": 0,
+            "colRu": "Левое крыло",
+            "id": "marsh",
+            "nameRu": "Болото",
+            "art": "g-marsh",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Болото: обороне +1",
+              "Если впереди у врага Дружина или Конные, обороне ещё +1"
+            ],
+            "fromRu": null,
+            "building": null
+          },
+          {
+            "col": 1,
+            "colRu": "Середина",
+            "id": "field",
+            "nameRu": "Поле",
+            "art": "g-field",
+            "work": null,
+            "place": 0,
+            "notesRu": [],
+            "fromRu": null,
+            "building": {
+              "id": "ditch",
+              "nameRu": "Ров через дорогу",
+              "art": "w-ditch",
+              "fromRu": "Малая работа",
+              "monthsLeft": 3,
+              "readyOn": "0867-04-01",
+              "readyOnRu": "1 апреля 867"
+            }
+          },
+          {
+            "col": 2,
+            "colRu": "Правое крыло",
+            "id": "hill",
+            "nameRu": "Холм",
+            "art": "g-hill",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Холм: обороне +1"
+            ],
+            "fromRu": null,
+            "building": null
+          }
+        ],
+        "noteRu": "заливные луга Итчена; холм Святой Екатерины",
+        "rel": "B",
+        "relRu": "надёжная география, боя здесь источник не знает",
+        "sourceRu": "Д. Хилл, «Атлас англосаксонской Англии» (1981)",
+        "locus": "номер карты не установлен [проверить]",
+        "reviewed": false,
+        "mine": true,
+        "worksMax": 2,
+        "worksStanding": 0,
+        "smallQueue": {
+          "active": 1,
+          "max": 2
+        },
+        "underWay": {
+          "county": "cty.winchester",
+          "countyRu": "Винчестер",
+          "work": "ditch",
+          "nameRu": "Ров через дорогу",
+          "art": "w-ditch",
+          "col": 1,
+          "colRu": "Середина",
+          "done": 0,
+          "total": 3,
+          "stall": "waiting",
+          "stallRu": "работы начнутся 1 февраля 867",
+          "readyOn": "0867-04-01",
+          "readyOnRu": "1 апреля 867",
+          "paid": 20,
+          "refund": 10
+        },
+        "options": [
+          {
+            "work": "ditch",
+            "nameRu": "Ров через дорогу",
+            "art": "w-ditch",
+            "col": 1,
+            "colRu": "Середина",
+            "cost": 20,
+            "months": 3,
+            "effectRu": "Ров через дорогу в Середине: обороне +1",
+            "ok": false,
+            "whyNotRu": "В этом крае уже идёт малая работа"
+          },
+          {
+            "work": "stakes",
+            "nameRu": "Вешки через топь",
+            "art": "w-stakes",
+            "col": 0,
+            "colRu": "Левое крыло",
+            "cost": 15,
+            "months": 2,
+            "effectRu": "Вешки через топь слева: обороне легче отбиться",
+            "ok": false,
+            "whyNotRu": "В этом крае уже идёт малая работа"
+          }
+        ]
+      }
+    },
+    {
+      "noteRu": "Постройка оплачивается, на вторую месяца не хватит: совет — малая работа, полезная войску",
+      "call": "query",
+      "name": "realm_works",
+      "args": {},
+      "response": {
+        "queue": {
+          "active": 1,
+          "max": 3
+        },
+        "gold": 47.4,
+        "monthlyNet": 4.8,
+        "autoBuild": {
+          "realm": false,
+          "counties": [
+            {
+              "county": "cty.winchester",
+              "on": false
+            },
+            {
+              "county": "cty.dorchester",
+              "on": false
+            },
+            {
+              "county": "cty.exeter",
+              "on": false
+            },
+            {
+              "county": "cty.canterbury",
+              "on": false
+            }
+          ]
+        },
+        "projects": [
+          {
+            "id": 1,
+            "kind": "build",
+            "holding": "4294967296",
+            "holdingRu": "Винтанчестер",
+            "county": "cty.winchester",
+            "countyRu": "Винчестер",
+            "line": 0,
+            "level": 1,
+            "nameRu": "Торжище у ворот",
+            "done": 0,
+            "total": 8,
+            "monthly": 5.5,
+            "stall": "waiting",
+            "stallRu": "работы начнутся 1 февраля 867",
+            "readyOn": "0867-09-01",
+            "readyOnRu": "1 сентября 867",
+            "paid": 15,
+            "refund": 7
+          }
+        ],
+        "plan": [],
+        "planSize": 3,
+        "smallQueue": {
+          "active": 1,
+          "max": 2
+        },
+        "fieldWorks": [
+          {
+            "county": "cty.winchester",
+            "countyRu": "Винчестер",
+            "work": "ditch",
+            "nameRu": "Ров через дорогу",
+            "art": "w-ditch",
+            "col": 1,
+            "colRu": "Середина",
+            "done": 0,
+            "total": 3,
+            "stall": "waiting",
+            "stallRu": "работы начнутся 1 февраля 867",
+            "readyOn": "0867-04-01",
+            "readyOnRu": "1 апреля 867",
+            "paid": 20,
+            "refund": 10
+          }
+        ],
+        "best": {
+          "kind": "field_work",
+          "forArmy": true,
+          "waitOn": null,
+          "waitOnRu": null,
+          "armyRu": "Дома (Кентербери): шанс +6",
+          "holding": null,
+          "holdingRu": null,
+          "county": "cty.canterbury",
+          "countyRu": "Кентербери",
+          "quote": null,
+          "fieldWork": {
+            "county": "cty.canterbury",
+            "countyRu": "Кентербери",
+            "work": "ditch",
+            "nameRu": "Ров через дорогу",
+            "art": "w-ditch",
+            "col": 1,
+            "colRu": "Середина",
+            "ok": true,
+            "whyNotRu": null,
+            "cost": 20,
+            "months": 3,
+            "readyOn": "0867-04-01",
+            "readyOnRu": "1 апреля 867",
+            "gold": 47.4,
+            "goldAfter": 27.4,
+            "effectRu": "Ров через дорогу в Середине: обороне +1",
+            "tiles": [
+              {
+                "col": 1,
+                "colRu": "Середина",
+                "before": {
+                  "id": "field",
+                  "nameRu": "Поле",
+                  "art": "g-field",
+                  "work": null,
+                  "place": 0,
+                  "notesRu": []
+                },
+                "after": {
+                  "id": "field",
+                  "nameRu": "Поле",
+                  "art": "g-field",
+                  "work": {
+                    "id": "ditch",
+                    "nameRu": "Ров через дорогу",
+                    "art": "w-ditch"
+                  },
+                  "place": 1,
+                  "notesRu": [
+                    "Ров через дорогу: обороне +1"
+                  ]
+                }
+              }
+            ],
+            "chance": {
+              "before": 52,
+              "after": 58,
+              "why": "great_host",
+              "vsRu": "Против Великого войска",
+              "homeMen": 3055,
+              "chanceRu": "Удержим дома: 52 → 58 из 100",
+              "armyRu": "Дома (Кентербери): шанс +6"
+            }
+          }
+        },
+        "badge": {
+          "count": 0,
+          "dot": true
+        }
+      }
+    },
+    {
+      "noteRu": "Весть о готовой работе: строка сверху, без окна",
+      "call": "event",
+      "name": "built",
+      "args": {},
+      "response": {
+        "kind": "built",
+        "mode": "toast",
+        "date": "1 апреля 867",
+        "day": 316396,
+        "title": "Малая работа готова",
+        "text": "Ров через дорогу — Винчестер (Хэмпшир).",
+        "county": "cty.winchester",
+        "holding": null,
+        "count": 1
+      }
+    },
+    {
+      "noteRu": "Готово: работа стоит на клетке",
+      "call": "query",
+      "name": "county_sheet.field",
+      "args": {
+        "id": "cty.winchester"
+      },
+      "response": {
+        "tiles": [
+          {
+            "col": 0,
+            "colRu": "Левое крыло",
+            "id": "marsh",
+            "nameRu": "Болото",
+            "art": "g-marsh",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Болото: обороне +1",
+              "Если впереди у врага Дружина или Конные, обороне ещё +1"
+            ],
+            "fromRu": null,
+            "building": null
+          },
+          {
+            "col": 1,
+            "colRu": "Середина",
+            "id": "field",
+            "nameRu": "Поле",
+            "art": "g-field",
+            "work": {
+              "id": "ditch",
+              "nameRu": "Ров через дорогу",
+              "art": "w-ditch"
+            },
+            "place": 1,
+            "notesRu": [
+              "Ров через дорогу: обороне +1"
+            ],
+            "fromRu": "Малая работа",
+            "building": null
+          },
+          {
+            "col": 2,
+            "colRu": "Правое крыло",
+            "id": "hill",
+            "nameRu": "Холм",
+            "art": "g-hill",
+            "work": null,
+            "place": 1,
+            "notesRu": [
+              "Холм: обороне +1"
+            ],
+            "fromRu": null,
+            "building": null
+          }
+        ],
+        "noteRu": "заливные луга Итчена; холм Святой Екатерины",
+        "rel": "B",
+        "relRu": "надёжная география, боя здесь источник не знает",
+        "sourceRu": "Д. Хилл, «Атлас англосаксонской Англии» (1981)",
+        "locus": "номер карты не установлен [проверить]",
+        "reviewed": false,
+        "mine": true,
+        "worksMax": 2,
+        "worksStanding": 1,
+        "smallQueue": {
+          "active": 0,
+          "max": 2
+        },
+        "underWay": null,
+        "options": [
+          {
+            "work": "ditch",
+            "nameRu": "Ров через дорогу",
+            "art": "w-ditch",
+            "col": 1,
+            "colRu": "Середина",
+            "cost": 20,
+            "months": 3,
+            "effectRu": null,
+            "ok": false,
+            "whyNotRu": "Это место уже занято работой"
+          },
+          {
+            "work": "stakes",
+            "nameRu": "Вешки через топь",
+            "art": "w-stakes",
+            "col": 0,
+            "colRu": "Левое крыло",
+            "cost": 15,
+            "months": 2,
+            "effectRu": "Вешки через топь слева: обороне легче отбиться",
+            "ok": true,
+            "whyNotRu": null
+          }
+        ]
+      }
+    }
+  ]
+}

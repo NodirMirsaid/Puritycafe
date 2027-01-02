@@ -1,0 +1,968 @@
+# Английские аббаты, королевские капелланы и учёные клирики на 1 сентября 1066 г., добавлено потоком s4/r1066
+# (12 §1.3.1 S2–S3: «аббат крупной обители»). Основной справочник — HRH (Knowles, Brooke, London 2001).
+# Аббатам задан clergy { order: priest } — модельное упрощение (обычный сан аббата), чтобы симуляция не женила их.
+# Игровая дата рождения — 35 лет на старте (12 §1.4.3) или год поставления − 30/35, если он известен.
+# Аббатисы не включены: сан монахини в модели не выражается, а настоятельницы Уилтона, Шафтсбери, Ромси и Баркинга
+# на 1066 г. по HRH требуют сверки. Все записи — ai_draft (агент r1066).
+
+- id: ch.leofric_pboro
+  names:
+    period: { lang: ang, text: "Leofric" }
+    ru: "Леофрик из Питерборо"
+    en: "Leofric, abbot of Peterborough"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1066-10-31..1066-11-01]", rule: interval_mid, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.ely
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Leofric"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Peterborough [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1066 (рукопись E)" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Peterborough [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (аббат с 1052 г.) [ДОП]"
+    - field: death
+      value: "[1066-10-31..1066-11-01]"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись E): «on Ealra halgena mæsseniht» [проверить]" }
+      note: "В ночь на День всех святых 1066 г."
+    - field: start_states
+      value: "аббат Питерборо (с 1052), а также Бертона, Ковентри, Кроуленда и Торни"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Peterborough [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1066 (рукопись E)" }
+        - { src: src.hugh_candidus, locus: "[проверить стр.]" }
+      note: "Был при Гастингсе, заболел и умер вскоре после возвращения. Племянник эрла Леофрика (Хью Кандид) [B]; Питерборо в модели — в Грантебрюгшире [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.brand_pboro
+  names:
+    period: { lang: ang, text: "Brand" }
+    ru: "Бранд"
+    en: "Brand, provost of Peterborough"
+  codex_epithets: [ "провост Питерборо" ]
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "1069"
+  culture: anglo_danish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.ely
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Brand"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись E)" }
+      note: "«Brand prauost»"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись E)" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35–45 лет на старте) [ДОП]"
+    - field: death
+      value: "1069"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1069 (рукопись E) [проверить]" }
+        - { src: src.hrh2001, locus: "Peterborough [проверить стр.]" }
+    - field: start_states
+      value: "провост (приор) Питерборо"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1066 (рукопись E)" }
+      note: "После смерти Леофрика монахи избрали его аббатом и послали к Эдгару Этелингу (ASC E). Дядя Хереварда — только поздняя традиция, в данные не заведено"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aethelric_exdur
+  names:
+    period: { lang: ang, text: "Æþelric" }
+    ru: "Этельрик Даремский"
+    en: "Æthelric, former bishop of Durham"
+  sex: m
+  birth: { edtf: "XXXX", game: "1011-07-01", rule: inferred, is_assumption: true }
+  death: "1072"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.ely
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin, ordained: "1041" }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelric"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Durham [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1069–1070 (рукопись E) [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Durham [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая = посвящение 1041 − 30 [ДОП]"
+    - field: death
+      value: "1072"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Durham [проверить стр.]" }
+        - { src: src.jw, locus: "s.a. 1072 [проверить]" }
+      note: "Умер в заточении в Вестминстере"
+    - field: start_states
+      value: "бывший епископ Даремский (1041–1056), живёт в Питерборо"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Durham [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1069–1070 (рукопись E) [проверить]" }
+      note: "Отказался от кафедры в 1056 г. в пользу брата Этельвине; в 1070 г. схвачен в Питерборо и отправлен в Вестминстер"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.edwin_westminster
+  names:
+    period: { lang: ang, text: "Eadwine" }
+    ru: "Эдвин"
+    en: "Edwin, abbot of Westminster"
+  sex: m
+  birth: { edtf: "XXXX", game: "1016-07-01", rule: inferred, is_assumption: true }
+  death: "1071"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Eadwine"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Westminster [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Westminster [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1016 (аббат с ≈1049) [ДОП]"
+    - field: death
+      value: "1071"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Westminster [проверить стр.]" }
+    - field: start_states
+      value: "аббат Вестминстера (≈1049–1071)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Westminster [проверить стр.]" }
+        - { src: src.harmer1952, locus: "грамоты Вестминстеру [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aethelsige
+  names:
+    period: { lang: ang, text: "Æþelsige" }
+    ru: "Этельсиге"
+    en: "Æthelsige, abbot of St Augustine's, Canterbury"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.canterbury
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelsige"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "St Augustine's, Canterbury [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "St Augustine's, Canterbury [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (аббат с 1061) [ДОП]"
+    - field: start_states
+      value: "аббат монастыря Св. Августина в Кентербери (с 1061)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "St Augustine's, Canterbury [проверить стр.]" }
+      note: "Около 1070 г. бежал в Данию; с 1080 г. — аббат Рамси [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ealdred_abingdon
+  names:
+    period: { lang: ang, text: "Ealdred" }
+    ru: "Эалдред"
+    en: "Ealdred, abbot of Abingdon"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.reading
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ealdred"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Abingdon [проверить стр.]" }
+        - { src: src.hist_abingdon, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Abingdon [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (35–40 лет на старте) [ДОП]"
+    - field: start_states
+      value: "аббат Абингдона (избран в 1066 г. после смерти Ордрика)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Abingdon [проверить стр.]" }
+        - { src: src.hist_abingdon, locus: "[проверить]" }
+      note: "Ордрик умер 22.01.1066 [проверить]; в 1071 г. Эалдред низложен и заключён"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.thurstan_ely
+  names:
+    period: { lang: ang, text: "Þurstan" }
+    ru: "Турстан"
+    en: "Thurstan, abbot of Ely"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1072..1073]", rule: interval_mid, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.ely
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Þurstan"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Ely [проверить стр.]" }
+        - { src: src.liber_eliensis, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Ely [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (35–40 лет на старте) [ДОП]"
+    - field: death
+      value: "[1072..1073]"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Ely [проверить стр.]" }
+    - field: start_states
+      value: "монах Или; поставлен аббатом Гарольдом в 1066 г."
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Ely [проверить стр.]" }
+        - { src: src.liber_eliensis, locus: "кн. II [проверить]" }
+      note: "Месяц поставления в 1066 г. неизвестен: на 1.9.1066 мог быть ещё монахом [C]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aelfwine_ramsey
+  names:
+    period: { lang: ang, text: "Ælfwine" }
+    ru: "Эльфвине"
+    en: "Ælfwine, abbot of Ramsey"
+  sex: m
+  birth: { edtf: "XXXX", game: "1011-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1079..1080]", rule: interval_mid, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.ely
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ælfwine"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Ramsey [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Ramsey [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1011 (аббат с 1043) [ДОП]"
+    - field: death
+      value: "[1079..1080]"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Ramsey [проверить стр.]" }
+    - field: start_states
+      value: "аббат Рамси (1043–1079/1080)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Ramsey [проверить стр.]" }
+      note: "Рамси (Хантингдоншир) в модели — в Грантебрюгшире [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ulfcytel_crowland
+  names:
+    period: { lang: ang, text: "Ulfcytel" }
+    ru: "Ульфкетель"
+    en: "Ulfcytel (Wulfketel), abbot of Crowland"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.lincoln
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ulfcytel"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Crowland [проверить стр.]" }
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Crowland [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (аббат с ≈1062) [ДОП]"
+    - field: start_states
+      value: "аббат Кроуленда (с ≈1062)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Crowland [проверить стр.]" }
+      note: "Бывший монах Питерборо; низложен Ланфранком около 1085/1086 г. [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.baldwin_bury
+  names:
+    period: { lang: la, text: "Baldewinus" }
+    ru: "Балдуин из Сен-Дени"
+    en: "Baldwin, abbot of Bury St Edmunds"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1097..1098]", rule: interval_mid, is_assumption: true }
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dunwich
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Baldewinus abbas"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Bury St Edmunds [проверить стр.]" }
+        - { src: src.domesday, locus: "Suffolk [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Bury St Edmunds [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (аббат с 1065) [ДОП]"
+    - field: death
+      value: "[1097..1098]"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Bury St Edmunds [проверить стр.]" }
+      note: "Умер 29.12.1097 или 4.01.1098"
+    - field: start_states
+      value: "аббат Бери-Сент-Эдмундс (с 1065), врач Эдуарда Исповедника"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Bury St Edmunds [проверить стр.]" }
+        - { src: src.harmer1952, locus: "[проверить]" }
+      note: "Монах Сен-Дени и приор Леберо до приезда в Англию"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aethelnoth_glast
+  names:
+    period: { lang: ang, text: "Æþelnoþ" }
+    ru: "Этельнот"
+    en: "Æthelnoth, abbot of Glastonbury"
+  sex: m
+  birth: { edtf: "XXXX", game: "1018-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.somerton
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelnoþ"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Glastonbury [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Glastonbury [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1018 (аббат с 1053) [ДОП]"
+    - field: start_states
+      value: "аббат Гластонбери (1053–1077/1078)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Glastonbury [проверить стр.]" }
+      note: "Низложен Ланфранком в 1077/1078 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aethelwig
+  names:
+    period: { lang: ang, text: "Æþelwig" }
+    ru: "Этельвиг"
+    en: "Æthelwig, abbot of Evesham"
+  sex: m
+  birth: { edtf: "XXXX", game: "1016-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1077..1078]", rule: interval_mid, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.worcester
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Æþelwig"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Evesham [проверить стр.]" }
+        - { src: src.chron_evesham, locus: "[проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Evesham [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1016 (приор, затем аббат с 1058/1059) [ДОП]"
+    - field: death
+      value: "[1077..1078]"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Evesham [проверить стр.]" }
+    - field: start_states
+      value: "аббат Ившема (с 1058/1059)"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Evesham [проверить стр.]" }
+        - { src: src.chron_evesham, locus: "[проверить стр.]" }
+        - { src: src.jw, locus: "s.a. 1077 [проверить]" }
+      note: "После 1066 г. — доверенное лицо Вильгельма на западе Мерсии"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.wulfwold_chertsey
+  names:
+    period: { lang: ang, text: "Wulfwold" }
+    ru: "Вульфвольд"
+    en: "Wulfwold, abbot of Chertsey"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "1084"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wulfwold"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Chertsey [проверить стр.]" }
+        - { src: src.asc, locus: "s.a. 1084 (рукопись E) [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Chertsey [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (аббат с 1058) [ДОП]"
+    - field: death
+      value: "1084"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Chertsey [проверить стр.]" }
+    - field: start_states
+      value: "аббат Чертси (с 1058)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Chertsey [проверить стр.]" }
+      note: "Позднее также аббат Бата [проверить]; Чертси (Суррей) в модели — в Лунденбурге [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.wulfstan_glouc
+  names:
+    period: { lang: ang, text: "Wulfstan" }
+    ru: "Вульфстан"
+    en: "Wulfstan, abbot of Gloucester"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "1072"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.worcester
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wulfstan"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Gloucester [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Gloucester [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (аббат с 1058) [ДОП]"
+    - field: death
+      value: "1072"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Gloucester [проверить стр.]" }
+    - field: start_states
+      value: "аббат Глостера (1058–1072)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Gloucester [проверить стр.]" }
+      note: "Поставлен епископом Эалдредом; умер во время паломничества [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aelfwold_holme
+  names:
+    period: { lang: ang, text: "Ælfwold" }
+    ru: "Эльфвольд"
+    en: "Ælfwold, abbot of St Benet of Holme"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "1089~", rule: approx_year, is_assumption: true }
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.thetford
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ælfwold"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "St Benet of Holme [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "St Benet of Holme [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (35–40 лет на старте) [ДОП]"
+    - field: death
+      value: "1089~"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "St Benet of Holme [проверить стр.]" }
+    - field: start_states
+      value: "аббат Св. Бенета в Холме (с ≈1064)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "St Benet of Holme [проверить стр.]" }
+      note: "По монастырской традиции Гарольд поручил ему охрану побережья в 1066 г. [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aelfwig_newminster
+  names:
+    period: { lang: ang, text: "Ælfwig" }
+    ru: "Эльфвиг"
+    en: "Ælfwig, abbot of New Minster, Winchester"
+  sex: m
+  birth: { edtf: "XXXX", game: "1006-07-01", rule: inferred, is_assumption: true }
+  death: "1066-10-14"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.winchester
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ælfwig"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "New Minster, Winchester [проверить стр.]" }
+        - { src: src.liber_vitae_nm, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "New Minster, Winchester [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1006 (по традиции — брат эрла Годвина) [ДОП]"
+    - field: death
+      value: "1066-10-14"
+      reliability: B
+      sources:
+        - { src: src.liber_vitae_nm, locus: "[проверить]" }
+        - { src: src.hrh2001, locus: "New Minster [проверить стр.]" }
+      note: "Погиб при Гастингсе"
+    - field: start_states
+      value: "аббат Нового монастыря в Винчестере (с 1063)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "New Minster, Winchester [проверить стр.]" }
+      note: "Погиб при Гастингсе вместе с монахами (традиция Нового монастыря / Хайда) [B]; дядя Гарольда — по той же традиции, в данных родство не заведено"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.godric_winchcombe
+  names:
+    period: { lang: ang, text: "Godric" }
+    ru: "Годрик"
+    en: "Godric, abbot of Winchcombe"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.worcester
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Godric"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Winchcombe [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Winchcombe [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (аббат с ≈1054) [ДОП]"
+    - field: start_states
+      value: "аббат Уинчкома (с ≈1054)"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Winchcombe [проверить стр.]" }
+        - { src: src.chron_evesham, locus: "[проверить стр.]" }
+      note: "Низложен после Завоевания и отдан под надзор Этельвига Ившемского; год — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.saewold_bath
+  names:
+    period: { lang: ang, text: "Sæwold" }
+    ru: "Севольд"
+    en: "Sæwold, abbot of Bath"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.somerton
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Sæwold"
+      reliability: A
+      sources:
+        - { src: src.hrh2001, locus: "Bath [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Bath [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 (35–40 лет на старте) [ДОП]"
+    - field: start_states
+      value: "аббат Бата"
+      reliability: B
+      sources:
+        - { src: src.hrh2001, locus: "Bath [проверить стр.]" }
+      note: "После Завоевания бежал во Фландрию и передал книги аббатству Сен-Вааст в Аррасе [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.goscelin
+  names:
+    period: { lang: la, text: "Goscelinus" }
+    ru: "Госцелин"
+    en: "Goscelin of Saint-Bertin"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dorchester
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "монах; сан на 1066 г. — [проверить]" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Goscelinus"
+      reliability: A
+      sources:
+        - { src: src.wm_gr, locus: "кн. IV [проверить]" }
+        - { src: src.odnb, locus: "Goscelin [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Goscelin [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1036 (прибыл в Англию молодым монахом ≈1058) [ДОП]"
+    - field: start_states
+      value: "монах из Сен-Бертена в свите епископа Хермана"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Goscelin [проверить]" }
+        - { src: src.barlow1970, locus: "[проверить стр.]" }
+      note: "Агиограф; в Англии с ≈1058 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.coleman_worcester
+  names:
+    period: { lang: ang, text: "Colman" }
+    ru: "Колман"
+    en: "Coleman of Worcester"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "1113"
+  culture: anglo_saxon
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.worcester
+      liege: null
+      court: ch.wulfstan_w
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Colmannus"
+      reliability: A
+      sources:
+        - { src: src.vita_wulfstani, locus: "пролог [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.vita_wulfstani, locus: "пролог [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 [ДОП]"
+    - field: death
+      value: "1113"
+      reliability: B
+      sources:
+        - { src: src.vita_wulfstani, locus: "[проверить]" }
+        - { src: src.jw, locus: "s.a. 1113 [проверить]" }
+    - field: start_states
+      value: "монах Вустера, капеллан епископа Вульфстана"
+      reliability: B
+      sources:
+        - { src: src.vita_wulfstani, locus: "пролог [проверить]" }
+      note: "Автор утраченного английского жития Вульфстана, переложенного Вильгельмом Малмсберийским"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.osbern_chaplain
+  names:
+    period: { lang: la, text: "Osbernus" }
+    ru: "Осберн"
+    en: "Osbern, royal chaplain (later bishop of Exeter)"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1103"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.london
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Osbernus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Exeter [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Exeter [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1031 [ДОП]"
+    - field: death
+      value: "1103"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Exeter [проверить стр.]" }
+    - field: start_states
+      value: "капеллан Эдуарда Исповедника"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Osbern [проверить]" }
+        - { src: src.barlow1970, locus: "[проверить стр.]" }
+      note: "Брат Вильгельма Фиц-Осберна; епископ Эксетера с 1072 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }

@@ -1,0 +1,1727 @@
+# Графства пакета bi-867: 54 графства по 12 §5.2 (Англия и Нортумбрия 27, Уэльс 7, Пиктландия/Альба, Стратклайд и острова 9, Ирландия 11).
+# Формы эпохи — по 12 §5.2 и справочникам топонимов; terrain и density_class — игровая классификация [ИГРА] по 11 §4.3 и 12 §3.5 R2.
+# Площади и координаты центров вычисляет MapBaker / GIS (12 §3), здесь не указаны. Все записи — ai_draft (агент A-DATA).
+
+- id: cty.winchester
+  names:
+    - { lang: ang, text: "Wintanceaster", src: src.asc, reliability: A }
+    - { lang: ang, text: "Hamtunscir", src: src.asc, reliability: A }
+    - { lang: ru, text: "Винчестер (Хэмпшир)", modern: true }
+    - { lang: en, text: "Winchester, Hampshire", modern: true }
+  ru_period: { ang: "Винтанчестер" }
+  unit: { "867": "Hamtunscir (Хэмпшир)" }
+  center: { place: plc.winchester }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "867": dch.wessex_core }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Wintanceaster"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860" }
+        - { src: src.asc, locus: "s.a. 860" }
+    - field: center
+      value: plc.winchester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 860" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.wessex_core
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.wilton
+  names:
+    - { lang: ang, text: "Wiltun", src: src.asc, reliability: A }
+    - { lang: ang, text: "Wilsæte", src: src.asc, reliability: A }
+    - { lang: ru, text: "Уилтон (Уилтшир)", modern: true }
+    - { lang: en, text: "Wilton, Wiltshire", modern: true }
+  ru_period: { ang: "Уилтун" }
+  unit: { "867": "Wilsæte (Уилтшир)" }
+  center: { place: plc.wilton }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.wessex_core }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Wiltun"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asc, locus: "s.a. 800" }
+    - field: center
+      value: plc.wilton
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.wessex_core
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.dorchester
+  names:
+    - { lang: ang, text: "Dornwaraceaster", src: src.watts2004, reliability: B }
+    - { lang: ang, text: "Dornsæte", src: src.asc, reliability: A }
+    - { lang: ru, text: "Дорчестер (Дорсет)", modern: true }
+    - { lang: en, text: "Dorchester, Dorset", modern: true }
+  ru_period: { ang: "Дорнварачестер" }
+  unit: { "867": "Dornsæte (Дорсет)" }
+  center: { place: plc.dorchester }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "867": dch.wessex_west }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Dornwaraceaster"
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Dorchester [проверить]" }
+        - { src: src.asc, locus: "s.a. 845" }
+    - field: center
+      value: plc.dorchester
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Dorchester [проверить]" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.wessex_west
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.somerton
+  names:
+    - { lang: ang, text: "Sumortun", src: src.asc, reliability: A }
+    - { lang: ang, text: "Sumorsæte", src: src.asc, reliability: A }
+    - { lang: ru, text: "Сомертон (Сомерсет)", modern: true }
+    - { lang: en, text: "Somerton, Somerset", modern: true }
+  ru_period: { ang: "Сумортун" }
+  unit: { "867": "Sumorsæte (Сомерсет)" }
+  center: { place: plc.somerton }
+  terrain: marsh
+  density_class: high
+  dejure_parent: { "867": dch.wessex_west }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Sumortun"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 733" }
+        - { src: src.asc, locus: "s.a. 845" }
+    - field: center
+      value: plc.somerton
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 733" }
+      note: "Центр по 12 §5.2; Центр графства — B (12 §5.2.1); королевская усадьба Чеддер — альтернатива"
+    - field: dejure_parent
+      value: dch.wessex_west
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.exeter
+  names:
+    - { lang: ang, text: "Escanceaster", src: src.asc, reliability: A }
+    - { lang: ang, text: "Defenascir", src: src.asc, reliability: A }
+    - { lang: ru, text: "Эксетер (Девон)", modern: true }
+    - { lang: en, text: "Exeter, Devon", modern: true }
+  ru_period: { ang: "Эсканчестер" }
+  unit: { "867": "Defnas (Девон)" }
+  center: { place: plc.exeter }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "867": dch.wessex_west }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Escanceaster"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+        - { src: src.asc, locus: "s.a. 851" }
+    - field: center
+      value: plc.exeter
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 876" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.wessex_west
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.cornwall
+  names:
+    - { lang: owl, text: "Cerniu", src: src.ac, reliability: A }
+    - { lang: ru, text: "Корнуолл", modern: true }
+    - { lang: en, text: "Cornwall", modern: true }
+  ru_period: { owl: "Керниу" }
+  unit: { "867": "Cerniu (королевство Корнуолл)" }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.wessex_west }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Cerniu"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 875" }
+    - field: dejure_parent
+      value: dch.wessex_west
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.reading
+  names:
+    - { lang: ang, text: "Readingas", src: src.asc, reliability: A }
+    - { lang: ang, text: "Bearrucscir", src: src.asc, reliability: A }
+    - { lang: ru, text: "Рединг (Беркшир)", modern: true }
+    - { lang: en, text: "Reading, Berkshire", modern: true }
+  ru_period: { ang: "Рединг" }
+  unit: { "867": "Bearrucscir (Беркшир)" }
+  center: { place: plc.reading }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.wessex_core }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Readingas"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.asc, locus: "s.a. 860" }
+    - field: center
+      value: plc.reading
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+      note: "Центр по 12 §5.2; Центр графства — B (12 §5.2.1)"
+    - field: dejure_parent
+      value: dch.wessex_core
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.chichester
+  names:
+    - { lang: ang, text: "Cisseceaster", src: src.asc, reliability: A }
+    - { lang: ang, text: "Suþseaxe", src: src.asc, reliability: A }
+    - { lang: ru, text: "Чичестер (Сассекс и Суррей)", modern: true }
+    - { lang: en, text: "Chichester, Sussex and Surrey", modern: true }
+  ru_period: { ang: "Киссечестер" }
+  unit: { "867": "Suþseaxe + Suþrige (Сассекс и Суррей)" }
+  center: { place: plc.chichester }
+  terrain: forest
+  density_class: high
+  dejure_parent: { "867": dch.east_kingdom }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Cisseceaster"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 895" }
+        - { src: src.asc, locus: "s.a. 860" }
+    - field: center
+      value: plc.chichester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 895" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.east_kingdom
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.canterbury
+  names:
+    - { lang: ang, text: "Cantwaraburh", src: src.asc, reliability: A }
+    - { lang: ang, text: "Cent", src: src.asc, reliability: A }
+    - { lang: ru, text: "Кентербери (Кент)", modern: true }
+    - { lang: en, text: "Canterbury, Kent", modern: true }
+  ru_period: { ang: "Кантварабург" }
+  unit: { "867": "Cent (Кент)" }
+  center: { place: plc.canterbury }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "867": dch.east_kingdom }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Cantwaraburh"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+        - { src: src.asc, locus: "s.a. 865" }
+    - field: center
+      value: plc.canterbury
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 851" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.east_kingdom
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.essex
+  names:
+    - { lang: ang, text: "Eastseaxe", src: src.asc, reliability: A }
+    - { lang: ru, text: "Эссекс", modern: true }
+    - { lang: en, text: "Essex", modern: true }
+  ru_period: { ang: "Эастсеаксе" }
+  unit: { "867": "Eastseaxe (Эссекс)" }
+  center: { place: plc.colchester }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.east_kingdom }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Eastseaxe"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 823" }
+    - field: center
+      value: plc.colchester
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 921" }
+      note: "Центр по 12 §5.2; Выбор Колчестера центром Эссекса для 867 г. — C (12 §5.2.1)"
+    - field: dejure_parent
+      value: dch.east_kingdom
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.london
+  names:
+    - { lang: ang, text: "Lundenwic", src: src.watts2004, reliability: B }
+    - { lang: ru, text: "Лондон", modern: true }
+    - { lang: en, text: "London", modern: true }
+  ru_period: { ang: "Лунденвик" }
+  unit: { "867": "Lundenwic (торговое поселение у Стрэнда)" }
+  center: { place: plc.london_867 }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "867": dch.mercia_south }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Lundenwic"
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "London [проверить]" }
+    - field: center
+      value: plc.london_867
+      reliability: A
+      sources:
+        - { src: src.watts2004, locus: "London [проверить]" }
+      note: "Центр по 12 §5.2; Лунденвик у Стрэнда (A); перенос в римские стены (Lundenburh) — 886 (ASC s.a. 886)"
+    - field: dejure_parent
+      value: dch.mercia_south
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.leicester
+  names:
+    - { lang: ang, text: "Ligoraceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Лестер", modern: true }
+    - { lang: en, text: "Leicester", modern: true }
+  ru_period: { ang: "Лигорачестер" }
+  unit: { "867": "Middel Engle (Средние англы)" }
+  center: { place: plc.leicester }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.mercia_core }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Ligoraceaster"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 918" }
+    - field: center
+      value: plc.leicester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 918" }
+      note: "Центр по 12 §5.2; Кафедра Средних англов (A, 12 §5.2.1)"
+    - field: dejure_parent
+      value: dch.mercia_core
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.tamworth
+  names:
+    - { lang: ang, text: "Tamaweorþig", src: src.asc, reliability: A }
+    - { lang: ru, text: "Тамуэрт (Стаффордшир)", modern: true }
+    - { lang: en, text: "Tamworth, Staffordshire", modern: true }
+  ru_period: { ang: "Тамавортиг" }
+  unit: { "867": "Tomsæte (сердце Мерсии)" }
+  center: { place: plc.tamworth }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.mercia_core }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Tamaweorþig"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 913" }
+    - field: center
+      value: plc.tamworth
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 913" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.mercia_core
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.worcester
+  names:
+    - { lang: ang, text: "Weogornaceaster", src: src.watts2004, reliability: B }
+    - { lang: ang, text: "Hwicce", src: src.bede, reliability: A }
+    - { lang: ru, text: "Вустер (и Глостер)", modern: true }
+    - { lang: en, text: "Worcester, Gloucester", modern: true }
+  ru_period: { ang: "Веогорначестер" }
+  unit: { "867": "Hwicce (Хвикке)" }
+  center: { place: plc.worcester }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "867": dch.mercia_west }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Weogornaceaster"
+      reliability: B
+      sources:
+        - { src: src.watts2004, locus: "Worcester [проверить]" }
+        - { src: src.bede, locus: "HE IV.13" }
+    - field: center
+      value: plc.worcester
+      reliability: A
+      sources:
+        - { src: src.watts2004, locus: "Worcester [проверить]" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.mercia_west
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.hereford
+  names:
+    - { lang: ang, text: "Hereford", src: src.asc, reliability: A }
+    - { lang: ru, text: "Херефорд", modern: true }
+    - { lang: en, text: "Hereford", modern: true }
+  ru_period: { ang: "Херефорд" }
+  unit: { "867": "Magonsæte (Магонсете)" }
+  center: { place: plc.hereford }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "867": dch.mercia_west }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Hereford"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 914" }
+    - field: center
+      value: plc.hereford
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 914" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.mercia_west
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.chester
+  names:
+    - { lang: ang, text: "Legaceaster", src: src.asc, reliability: A }
+    - { lang: ru, text: "Честер (и Шрусбери)", modern: true }
+    - { lang: en, text: "Chester, Shrewsbury", modern: true }
+  ru_period: { ang: "Легачестер" }
+  unit: { "867": "Wreocensæte (Рекинсете)" }
+  center: { place: plc.chester }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.mercia_west }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Legaceaster"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 894" }
+    - field: center
+      value: plc.chester
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 894" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.mercia_west
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.lincoln
+  names:
+    - { lang: ang, text: "Lindcylene", src: src.asc, reliability: A }
+    - { lang: ang, text: "Lindesse", src: src.asc, reliability: A }
+    - { lang: ru, text: "Линкольн", modern: true }
+    - { lang: en, text: "Lincoln", modern: true }
+  ru_period: { ang: "Линдкилене" }
+  unit: { "867": "Lindesse (Линдси)" }
+  center: { place: plc.lincoln }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.mercia_north }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Lindcylene"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 942" }
+        - { src: src.asc, locus: "s.a. 841" }
+    - field: center
+      value: plc.lincoln
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 942" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.mercia_north
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.nottingham
+  names:
+    - { lang: ang, text: "Snotengaham", src: src.asc, reliability: A }
+    - { lang: ru, text: "Ноттингем (и Дерби)", modern: true }
+    - { lang: en, text: "Nottingham, Derby", modern: true }
+  ru_period: { ang: "Снотенгахам" }
+  unit: { "867": "Snotengaham (Ноттингем с округой)" }
+  center: { place: plc.nottingham }
+  terrain: forest
+  density_class: high
+  dejure_parent: { "867": dch.mercia_north }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Snotengaham"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+    - field: center
+      value: plc.nottingham
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 868" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.mercia_north
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.thetford
+  names:
+    - { lang: ang, text: "Þeodford", src: src.asc, reliability: A }
+    - { lang: ru, text: "Тетфорд (Норфолк)", modern: true }
+    - { lang: en, text: "Thetford, Norfolk", modern: true }
+  ru_period: { ang: "Теодфорд" }
+  unit: { "867": "Norþfolc (Норфолк)" }
+  center: { place: plc.thetford }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "867": dch.east_anglia }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Þeodford"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+    - field: center
+      value: plc.thetford
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 870" }
+      note: "Центр по 12 §5.2; Центр графства — B (12 §5.2.1)"
+    - field: dejure_parent
+      value: dch.east_anglia
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.dunwich
+  names:
+    - { lang: la, text: "Dommoc", src: src.bede, reliability: A }
+    - { lang: ru, text: "Данвич (Суффолк)", modern: true }
+    - { lang: en, text: "Dunwich, Suffolk", modern: true }
+  ru_period: { la: "Доммок" }
+  unit: { "867": "Suþfolc (Суффолк)" }
+  center: { place: plc.dommoc }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "867": dch.east_anglia }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Dommoc"
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE II.15" }
+    - field: center
+      value: plc.dommoc
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "HE II.15" }
+      note: "Центр по 12 §5.2; Тождество Доммока и Данвича — B (12 §5.2.1)"
+    - field: dejure_parent
+      value: dch.east_anglia
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.ely
+  names:
+    - { lang: ang, text: "Elig", src: src.bede, reliability: A }
+    - { lang: ru, text: "Или (и Кембридж)", modern: true }
+    - { lang: en, text: "Ely, Cambridge", modern: true }
+  ru_period: { ang: "Элиг" }
+  unit: { "867": "Elig / Grantebrycg (Или и Кембридж)" }
+  center: { place: plc.ely }
+  terrain: marsh
+  density_class: high
+  dejure_parent: { "867": dch.east_anglia }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Elig"
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE IV.19" }
+    - field: center
+      value: plc.ely
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE IV.19" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.east_anglia
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.york
+  names:
+    - { lang: ang, text: "Eoforwic", src: src.asc, reliability: A }
+    - { lang: ru, text: "Йорк", modern: true }
+    - { lang: en, text: "York", modern: true }
+  ru_period: { ang: "Эофорвик" }
+  unit: { "867": "Dere (Дейра, южная Нортумбрия)" }
+  center: { place: plc.york }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "867": dch.deira }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Eoforwic"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+    - field: center
+      value: plc.york
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 867" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.deira
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.ripon
+  names:
+    - { lang: ang, text: "Hrypum", src: src.bede, reliability: A }
+    - { lang: ru, text: "Рипон (Западный Йоркшир)", modern: true }
+    - { lang: en, text: "Ripon, West Yorkshire", modern: true }
+  ru_period: { ang: "Хрипум" }
+  unit: { "867": "Западная Дейра (Рипон)" }
+  center: { place: plc.ripon }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "867": dch.deira }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Hrypum"
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE III.25" }
+    - field: center
+      value: plc.ripon
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE III.25" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.deira
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.bamburgh
+  names:
+    - { lang: ang, text: "Bebbanburh", src: src.asc, reliability: A }
+    - { lang: ru, text: "Бамбург (Нортумберленд)", modern: true }
+    - { lang: en, text: "Bamburgh, Northumberland", modern: true }
+  ru_period: { ang: "Беббанбург" }
+  unit: { "867": "Beornice (Берниция)" }
+  center: { place: plc.bamburgh }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "867": dch.bernicia }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Bebbanburh"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 547" }
+    - field: center
+      value: plc.bamburgh
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 547" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.bernicia
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.carlisle
+  names:
+    - { lang: ang, text: "Luel", src: src.hsc, reliability: B }
+    - { lang: ru, text: "Карлайл (Камбрия)", modern: true }
+    - { lang: en, text: "Carlisle, Cumbria", modern: true }
+  ru_period: { ang: "Луэл" }
+  unit: { "867": "Luel (Карлайл с округой)" }
+  center: { place: plc.carlisle }
+  terrain: hills
+  density_class: high
+  dejure_parent: { "867": dch.bernicia }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Luel"
+      reliability: B
+      sources:
+        - { src: src.hsc, locus: "§ 5 [проверить]" }
+    - field: center
+      value: plc.carlisle
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE IV.29 [проверить]" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.bernicia
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.lothian
+  names:
+    - { lang: ang, text: "Loðene", src: src.symeon, reliability: B }
+    - { lang: ru, text: "Лотиан", modern: true }
+    - { lang: en, text: "Lothian", modern: true }
+  ru_period: { ang: "Лотене" }
+  unit: { "867": "Берниция к северу от Твида до Форта" }
+  center: { place: plc.dunbar }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.bernicia }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Loðene"
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "Historia regum [проверить]" }
+    - field: center
+      value: plc.dunbar
+      reliability: B
+      sources:
+        - { src: src.vita_wilfridi, locus: "гл. 38 [проверить]" }
+      note: "Центр по 12 §5.2; Выбор Данбара центром Лотиана — B (12 §5.2.1)"
+    - field: dejure_parent
+      value: dch.bernicia
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.whithorn
+  names:
+    - { lang: ang, text: "Hwiterne", src: src.asc, reliability: A }
+    - { lang: la, text: "Candida Casa", src: src.bede, reliability: A }
+    - { lang: ru, text: "Уитхорн (Галлоуэй)", modern: true }
+    - { lang: en, text: "Whithorn, Galloway", modern: true }
+  ru_period: { ang: "Хвитерне", la: "Кандида Каса" }
+  unit: { "867": "Галлоуэй (нортумбрийская кафедра Уитхорна)" }
+  center: { place: plc.whithorn }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.bernicia }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Hwiterne"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 565 (E)" }
+        - { src: src.bede, locus: "HE III.4" }
+    - field: center
+      value: plc.whithorn
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE III.4" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.bernicia
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.gwynedd
+  names:
+    - { lang: owl, text: "Guined", src: src.ac, reliability: A }
+    - { lang: ru, text: "Гвинед (и Англси)", modern: true }
+    - { lang: en, text: "Gwynedd, Anglesey", modern: true }
+  ru_period: { owl: "Гвинед" }
+  unit: { "867": "Gwynedd (королевство)" }
+  center: { place: plc.aberffraw }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "867": dch.gwynedd }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Guined"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 844 [проверить]" }
+    - field: center
+      value: plc.aberffraw
+      reliability: B
+      sources:
+        - { src: src.owen_morgan2007, locus: "Aberffraw" }
+      note: "Центр по 12 §5.2; Аберфрау как резиденция королей Гвинеда в IX в. — B (12 §5.2.2)"
+    - field: dejure_parent
+      value: dch.gwynedd
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.powys
+  names:
+    - { lang: owl, text: "Pouis", src: src.ac, reliability: A }
+    - { lang: ru, text: "Поуис", modern: true }
+    - { lang: en, text: "Powys", modern: true }
+  ru_period: { owl: "Поуис" }
+  unit: { "867": "Powys (королевство)" }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.gwynedd }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Pouis"
+      reliability: A
+      sources:
+        - { src: src.ac, locus: "s.a. 854 [проверить]" }
+    - field: dejure_parent
+      value: dch.gwynedd
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.seisyllwg
+  names:
+    - { lang: wlm, text: "Seisyllwg", src: src.ce2013, reliability: B }
+    - { lang: wlm, text: "Ceredigion", src: src.ac, reliability: A }
+    - { lang: ru, text: "Кередигион и Истрад-Тиви", modern: true }
+    - { lang: en, text: "Ceredigion, Ystrad Tywi", modern: true }
+  ru_period: { wlm: "Сейсиллуг" }
+  unit: { "867": "Seisyllwg (Кередигион + Истрад-Тиви)" }
+  center: { place: plc.llanbadarn }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.deheubarth }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Seisyllwg"
+      reliability: B
+      sources:
+        - { src: src.ce2013, locus: "[проверить]" }
+        - { src: src.ac, locus: "s.a. 871 [проверить]" }
+    - field: center
+      value: plc.llanbadarn
+      reliability: B
+      sources:
+        - { src: src.owen_morgan2007, locus: "Llanbadarn Fawr" }
+      note: "Центр по 12 §5.2; Центр графства — B (12 §5.2.2)"
+    - field: dejure_parent
+      value: dch.deheubarth
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.dyfed
+  names:
+    - { lang: la, text: "Demetia", src: src.asser, reliability: A }
+    - { lang: wlm, text: "Dyfed", src: src.owen_morgan2007, reliability: A }
+    - { lang: ru, text: "Дивед (Пембрукшир)", modern: true }
+    - { lang: en, text: "Dyfed, Pembrokeshire", modern: true }
+  ru_period: { la: "Деметия", wlm: "Дивед" }
+  unit: { "867": "Dyfed (королевство)" }
+  center: { place: plc.mynyw }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.deheubarth }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Demetia"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+        - { src: src.owen_morgan2007, locus: "Dyfed" }
+    - field: center
+      value: plc.mynyw
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+      note: "Центр по 12 §5.2; Кафедра св. Давида (A как кафедра)"
+    - field: dejure_parent
+      value: dch.deheubarth
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.brycheiniog
+  names:
+    - { lang: la, text: "Brecheniauc", src: src.asser, reliability: A }
+    - { lang: wlm, text: "Brycheiniog", src: src.owen_morgan2007, reliability: A }
+    - { lang: ru, text: "Брекнокшир", modern: true }
+    - { lang: en, text: "Brycheiniog, Brecknockshire", modern: true }
+  ru_period: { la: "Брехениаук", wlm: "Брихейниог" }
+  unit: { "867": "Brycheiniog (королевство)" }
+  center: { place: plc.llangorse }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "867": dch.glywysing }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Brecheniauc"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+        - { src: src.owen_morgan2007, locus: "Brycheiniog" }
+    - field: center
+      value: plc.llangorse
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 916" }
+      note: "Центр по 12 §5.2; Кранног на озере Ллан-Горс разрушен Этельфлед в 916 г.; отождествление «Brecenanmere» с кранногом — B"
+    - field: dejure_parent
+      value: dch.glywysing
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.glywysing
+  names:
+    - { lang: la, text: "Gleguising", src: src.asser, reliability: A }
+    - { lang: wlm, text: "Glywysing", src: src.owen_morgan2007, reliability: A }
+    - { lang: ru, text: "Гламорган", modern: true }
+    - { lang: en, text: "Glywysing, Glamorgan", modern: true }
+  ru_period: { la: "Глегуисинг", wlm: "Глиуисинг" }
+  unit: { "867": "Glywysing (королевство)" }
+  center: { place: plc.llandaf }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.glywysing }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Gleguising"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+        - { src: src.owen_morgan2007, locus: "Glywysing" }
+    - field: center
+      value: plc.llandaf
+      reliability: B
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+      note: "Центр по 12 §5.2; Кафедра — B как центр (12 §5.2.2)"
+    - field: dejure_parent
+      value: dch.glywysing
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.gwent
+  names:
+    - { lang: la, text: "Guent", src: src.asser, reliability: A }
+    - { lang: wlm, text: "Gwent", src: src.owen_morgan2007, reliability: A }
+    - { lang: ru, text: "Гвент (Монмутшир)", modern: true }
+    - { lang: en, text: "Gwent, Monmouthshire", modern: true }
+  ru_period: { la: "Гуэнт", wlm: "Гвент" }
+  unit: { "867": "Gwent (королевство)" }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.glywysing }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Guent"
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 80 [проверить]" }
+        - { src: src.owen_morgan2007, locus: "Gwent" }
+    - field: dejure_parent
+      value: dch.glywysing
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.forteviot
+  names:
+    - { lang: sga, text: "Fothuirtabaicht", src: src.cka, reliability: A }
+    - { lang: ru, text: "Фортевиот (Пертшир)", modern: true }
+    - { lang: en, text: "Forteviot, Perthshire", modern: true }
+  ru_period: { sga: "Фотуиртабахт" }
+  unit: { "867": "Страт-Эрн и Гоури" }
+  center: { place: plc.forteviot }
+  terrain: farmland
+  density_class: high
+  dejure_parent: { "867": dch.pictland_south }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Fothuirtabaicht"
+      reliability: A
+      sources:
+        - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
+    - field: center
+      value: plc.forteviot
+      reliability: A
+      sources:
+        - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
+      note: "Центр по 12 §5.2; Дворец, где умер Кинаэд мак Айлпин (858)"
+    - field: dejure_parent
+      value: dch.pictland_south
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.fife
+  names:
+    - { lang: sga, text: "Fib", src: src.watson1926, reliability: B }
+    - { lang: ru, text: "Файф", modern: true }
+    - { lang: en, text: "Fife", modern: true }
+  ru_period: { sga: "Фиб" }
+  unit: { "867": "Fib (Файф)" }
+  center: { place: plc.kinrimund }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.pictland_south }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Fib"
+      reliability: B
+      sources:
+        - { src: src.watson1926, locus: "[проверить]" }
+    - field: center
+      value: plc.kinrimund
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 747" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.pictland_south
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.circinn
+  names:
+    - { lang: sga, text: "Circinn", src: src.au, reliability: A }
+    - { lang: ru, text: "Ангус и Мернс", modern: true }
+    - { lang: en, text: "Angus and the Mearns", modern: true }
+  ru_period: { sga: "Киркинн" }
+  unit: { "867": "Circinn (Ангус и Мернс)" }
+  terrain: plains
+  density_class: high
+  dejure_parent: { "867": dch.pictland_south }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Circinn"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 599 [проверить]" }
+    - field: dejure_parent
+      value: dch.pictland_south
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.atholl
+  names:
+    - { lang: sga, text: "Athfotla", src: src.au, reliability: A }
+    - { lang: ru, text: "Атолл", modern: true }
+    - { lang: en, text: "Atholl", modern: true }
+  ru_period: { sga: "Атфотла" }
+  unit: { "867": "Athfotla (Атолл)" }
+  center: { place: plc.dunkeld }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "867": dch.pictland_north }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Athfotla"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 739 [проверить]" }
+    - field: center
+      value: plc.dunkeld
+      reliability: B
+      sources:
+        - { src: src.cka, locus: "Cináed mac Ailpín [проверить]" }
+      note: "Центр по 12 §5.2; Перенос мощей св. Колумбы ≈ 849 (B)"
+    - field: dejure_parent
+      value: dch.pictland_north
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.moray
+  names:
+    - { lang: sga, text: "Fortriu", src: src.au, reliability: B }
+    - { lang: ru, text: "Морей (Росс, Мар)", modern: true }
+    - { lang: en, text: "Moray, Ross, Mar", modern: true }
+  ru_period: { sga: "Фортриу" }
+  unit: { "867": "Фортриу? (локализация спорна, bd.867.fortriu)" }
+  center: { place: plc.burghead }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.pictland_north }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Fortriu"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 866 [проверить]" }
+    - field: center
+      value: plc.burghead
+      reliability: B
+      sources:
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Центр по 12 §5.2; Пиктская крепость; форма названия эпохи неизвестна (period_name_missing)"
+    - field: dejure_parent
+      value: dch.pictland_north
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.argyll
+  names:
+    - { lang: sga, text: "Airer Goídel", src: src.watson1926, reliability: B }
+    - { lang: ru, text: "Аргайл", modern: true }
+    - { lang: en, text: "Argyll", modern: true }
+  ru_period: { sga: "Айрер Гойдел" }
+  unit: { "867": "Airer Goídel (бывшая Дал Риата)" }
+  center: { place: plc.dunadd }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "867": dch.pictland_north }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Airer Goídel"
+      reliability: B
+      sources:
+        - { src: src.watson1926, locus: "[проверить]" }
+    - field: center
+      value: plc.dunadd
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 683" }
+      note: "Центр по 12 §5.2; Как центр в IX в. — C (12 §5.2.3)"
+    - field: dejure_parent
+      value: dch.pictland_north
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.dumbarton
+  names:
+    - { lang: sga, text: "Ail Cluaithe", src: src.au, reliability: A }
+    - { lang: owl, text: "Alt Clut", src: src.ac, reliability: B }
+    - { lang: ru, text: "Дамбартон (Клайдсдейл)", modern: true }
+    - { lang: en, text: "Dumbarton, Clydesdale", modern: true }
+  ru_period: { sga: "Аль-Клуйте", owl: "Алт-Клут" }
+  unit: { "867": "Alt Clut (королевство бриттов Клайда)" }
+  center: { place: plc.dumbarton }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.strathclyde }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Ail Cluaithe"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870" }
+        - { src: src.ac, locus: "[проверить]" }
+    - field: center
+      value: plc.dumbarton
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 870" }
+      note: "Центр по 12 §5.2; Осада 870–871 (AU)"
+    - field: dejure_parent
+      value: dch.strathclyde
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.orkney
+  names:
+    - { lang: la, text: "Orcades", src: src.bede, reliability: A }
+    - { lang: ru, text: "Оркни, Шетланд, Кейтнесс", modern: true }
+    - { lang: en, text: "Orkney, Shetland, Caithness", modern: true }
+  ru_period: { la: "Оркады" }
+  unit: { "867": "Оркнейские и Шетландские острова с Кейтнессом" }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "867": dch.isles }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Orcades"
+      reliability: A
+      sources:
+        - { src: src.bede, locus: "HE II.5 [проверить]" }
+    - field: dejure_parent
+      value: dch.isles
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.hebrides
+  names:
+    - { lang: sga, text: "Innse Gall", src: src.watson1926, reliability: B }
+    - { lang: ru, text: "Гебриды и остров Мэн", modern: true }
+    - { lang: en, text: "Hebrides and Isle of Man", modern: true }
+  ru_period: { sga: "Иннсе Галл" }
+  unit: { "867": "Западные острова и Мэн" }
+  center: { place: plc.iona }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.isles }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Innse Gall"
+      reliability: B
+      sources:
+        - { src: src.watson1926, locus: "[проверить]" }
+    - field: center
+      value: plc.iona
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 825 [проверить]" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.isles
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.ailech
+  names:
+    - { lang: sga, text: "Ailech", src: src.au, reliability: A }
+    - { lang: ru, text: "Инишоуэн и Тирон", modern: true }
+    - { lang: en, text: "Inishowen, Tyrone", modern: true }
+  ru_period: { sga: "Айлех" }
+  unit: { "867": "Ailech (Кенел Эогайн)" }
+  center: { place: plc.ailech }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.tuaiscert }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Ailech"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879" }
+    - field: center
+      value: plc.ailech
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 879 [проверить]" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.tuaiscert
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.ulaid
+  names:
+    - { lang: sga, text: "Ulaid", src: src.au, reliability: A }
+    - { lang: ru, text: "Даун и Антрим", modern: true }
+    - { lang: en, text: "Down, Antrim", modern: true }
+  ru_period: { sga: "Улад" }
+  unit: { "867": "Ulaid (Улад и Дал нАраиде)" }
+  center: { place: plc.downpatrick }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.tuaiscert }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Ulaid"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 873" }
+    - field: center
+      value: plc.downpatrick
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.tuaiscert
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.airgialla
+  names:
+    - { lang: sga, text: "Airgíalla", src: src.au, reliability: A }
+    - { lang: ru, text: "Арма и Монахан", modern: true }
+    - { lang: en, text: "Armagh, Monaghan", modern: true }
+  ru_period: { sga: "Айргиалла" }
+  unit: { "867": "Airgíalla (с Ард-Махой)" }
+  center: { place: plc.armagh }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.tuaiscert }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Airgíalla"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 827 [проверить]" }
+    - field: center
+      value: plc.armagh
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 874" }
+      note: "Центр по 12 §5.2; Главная церковь Ирландии; аббат Фетгна (ум. 874)"
+    - field: dejure_parent
+      value: dch.tuaiscert
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.brega
+  names:
+    - { lang: sga, text: "Brega", src: src.au, reliability: A }
+    - { lang: ru, text: "Восточный Мит", modern: true }
+    - { lang: en, text: "East Meath", modern: true }
+  ru_period: { sga: "Брега" }
+  unit: { "867": "Brega (Сил Аэдо Слане)" }
+  center: { place: plc.knowth }
+  terrain: farmland
+  density_class: medium
+  dejure_parent: { "867": dch.mide }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Brega"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 868" }
+    - field: center
+      value: plc.knowth
+      reliability: A
+      sources:
+        - { src: src.au, locus: "[проверить]" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.mide
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.mide
+  names:
+    - { lang: sga, text: "Mide", src: src.au, reliability: A }
+    - { lang: ru, text: "Уэстмит", modern: true }
+    - { lang: en, text: "Westmeath", modern: true }
+  ru_period: { sga: "Миде" }
+  unit: { "867": "Mide (Кланн Холмайн)" }
+  center: { place: plc.dun_na_sciath }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "867": dch.mide }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Mide"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 877" }
+    - field: center
+      value: plc.dun_na_sciath
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "Dún na Sciath [проверить]" }
+      note: "Центр по 12 §5.2; Резиденция королей Миде — B (12 §5.2.4)"
+    - field: dejure_parent
+      value: dch.mide
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.dublin
+  names:
+    - { lang: sga, text: "Áth Cliath", src: src.au, reliability: A }
+    - { lang: sga, text: "Duiblinn", src: src.au, reliability: A }
+    - { lang: ru, text: "Дублин", modern: true }
+    - { lang: en, text: "Dublin", modern: true }
+  ru_period: { sga: "Ат-Клиат" }
+  unit: { "867": "Лонгфорт Дуйблинн и округа" }
+  center: { place: plc.dublin }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "867": dch.laigin }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Áth Cliath"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 866 [проверить]" }
+        - { src: src.au, locus: "s.a. 841" }
+    - field: center
+      value: plc.dublin
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 841" }
+      note: "Центр по 12 §5.2; Лонгфорт северян с 841 г."
+    - field: dejure_parent
+      value: dch.laigin
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.laigin
+  names:
+    - { lang: sga, text: "Laigin", src: src.au, reliability: A }
+    - { lang: ru, text: "Килдэр, Уиклоу, Уэксфорд", modern: true }
+    - { lang: en, text: "Kildare, Wicklow, Wexford", modern: true }
+  ru_period: { sga: "Лагин" }
+  unit: { "867": "Laigin (Лейнстер без Осрайге)" }
+  center: { place: plc.naas }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.laigin }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Laigin"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 869" }
+    - field: center
+      value: plc.naas
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "Nás [проверить]" }
+      note: "Центр по 12 §5.2; Королевская резиденция Лейнстера — B"
+    - field: dejure_parent
+      value: dch.laigin
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.osraige
+  names:
+    - { lang: sga, text: "Osraige", src: src.au, reliability: A }
+    - { lang: ru, text: "Килкенни и Лиишь", modern: true }
+    - { lang: en, text: "Kilkenny, Laois", modern: true }
+  ru_period: { sga: "Осраиге" }
+  unit: { "867": "Osraige (королевство)" }
+  terrain: hills
+  density_class: medium
+  dejure_parent: { "867": dch.laigin }
+  coast: { "867": false }
+  claims:
+    - field: names
+      value: "Osraige"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 888" }
+    - field: dejure_parent
+      value: dch.laigin
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.cashel
+  names:
+    - { lang: sga, text: "Caisel", src: src.au, reliability: A }
+    - { lang: sga, text: "Mumu", src: src.au, reliability: A }
+    - { lang: ru, text: "Типперэри, Лимерик, Клэр, Корк", modern: true }
+    - { lang: en, text: "Tipperary, Limerick, Clare, Cork", modern: true }
+  ru_period: { sga: "Кашел" }
+  unit: { "867": "Mumu (Мунстер без Иармуму)" }
+  center: { place: plc.cashel }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "867": dch.mumu }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Caisel"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+        - { src: src.au, locus: "s.a. 872" }
+    - field: center
+      value: plc.cashel
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 872" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.mumu
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.iarmumu
+  names:
+    - { lang: sga, text: "Iarmumu", src: src.ai, reliability: A }
+    - { lang: ru, text: "Керри", modern: true }
+    - { lang: en, text: "Kerry", modern: true }
+  ru_period: { sga: "Иармуму" }
+  unit: { "867": "Iarmumu (Западный Мунстер)" }
+  center: { place: plc.loch_lein }
+  terrain: mountains
+  density_class: medium
+  dejure_parent: { "867": dch.mumu }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Iarmumu"
+      reliability: A
+      sources:
+        - { src: src.ai, locus: "[проверить]" }
+    - field: center
+      value: plc.loch_lein
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "Loch Léin [проверить]" }
+      note: "Центр по 12 §5.2"
+    - field: dejure_parent
+      value: dch.mumu
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }
+
+- id: cty.connacht
+  names:
+    - { lang: sga, text: "Connachta", src: src.au, reliability: A }
+    - { lang: ru, text: "Коннахт", modern: true }
+    - { lang: en, text: "Connacht", modern: true }
+  ru_period: { sga: "Коннахта" }
+  unit: { "867": "Connachta (Уи Бриуйн)" }
+  center: { place: plc.cruachu }
+  terrain: plains
+  density_class: medium
+  dejure_parent: { "867": dch.connachta }
+  coast: { "867": true }
+  claims:
+    - field: names
+      value: "Connachta"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 882" }
+    - field: center
+      value: plc.cruachu
+      reliability: B
+      sources:
+        - { src: src.hogan1910, locus: "Crúachu [проверить]" }
+      note: "Центр по 12 §5.2; Символический центр Коннахта (A как место)"
+    - field: dejure_parent
+      value: dch.connachta
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "[проверить]" }
+      note: "Де-юре-герцогство — игровая группировка по 12 §5.3 [ИГРА]; историческая единица — поле unit"
+  review: { state: ai_draft, authored_by: "agent:A-DATA" }

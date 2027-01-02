@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2B2118">
+<title>Medieval Kingdoms — ролевой слой (стенд на фикстурах)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/components/bundle.css">
+<link rel="stylesheet" href="css/rp.css">
+<style>
+  /* Стенд: тот же HUD, что у игры (портрет правителя, дата, Круг короля), карта заменена фронтисписом 867 года. */
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+  .stand { position: relative; height: 100%; display: flex; flex-direction: column; }
+  .stand__hud { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+    background: linear-gradient(to bottom, var(--bg-binding), rgba(26, 19, 13, 0.92)); border-bottom: 2px solid var(--metal-gold); box-shadow: 0 1px 0 #120D09, 0 6px 14px rgba(0, 0, 0, 0.4); }
+  .stand__when { flex: 1; display: flex; flex-direction: column; }
+  .stand__date { font: 700 17px/20px var(--font-display); letter-spacing: 0.04em; color: var(--pigment-gold-light); }
+  .stand__name { font: italic 400 13px/17px var(--font-narrative); color: var(--ink-light-muted); }
+  .stand__circle { position: relative; z-index: 2; padding: 6px 8px 4px; background: rgba(26, 19, 13, 0.82); border-bottom: 1px solid rgba(201, 154, 59, 0.45); }
+  .stand__map { position: relative; flex: 1; overflow: hidden; background: #D9C69C; }
+  .stand__map img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.92; filter: sepia(0.15); }
+  .stand__map::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 40%, transparent 55%, rgba(26, 19, 13, 0.55)); }
+  .stand__belt { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, var(--bg-binding-alt), var(--bg-binding)); border-top: 2px solid var(--metal-gold); }
+  .stand__belt .mk-btn { min-width: 0; padding: 0 4px; font-size: 12.5px; }
+  .stand__mode { position: absolute; z-index: 3; right: 12px; bottom: 12px; padding: 3px 8px; border-radius: 3px; background: rgba(26, 19, 13, 0.8); font: 400 11px/14px var(--font-ui); color: var(--ink-light-muted); }
+</style>
+</head>
+<body class="mk-binding">
+<div class="stand">
+  <header class="stand__hud">
+    <button id="hud-me" class="rp-hudme" type="button" aria-label="Лист правителя"></button>
+    <div class="stand__when"><span class="stand__date" id="hud-date">15 марта 867</span><span class="stand__name" id="hud-name">Уэссекс</span></div>
+    <button class="mk-btn mk-btn--gilded" type="button" data-go="annals" aria-label="Летопись рода"><span class="mk-i mk-i--quill mk-i--20"></span></button>
+  </header>
+  <nav class="stand__circle"><div id="hud-circle" class="rp-circle" aria-label="Круг короля"></div></nav>
+  <main class="stand__map"><img src="../design-system/assets/Engravings/frontispiece-867.svg" alt=""><span class="stand__mode">режим фикстур · данные content/bi-867</span></main>
+  <nav class="stand__belt" aria-label="Стенд">
+    <button class="mk-btn mk-btn--gilded" type="button" data-go="event3">Весть</button>
+    <button class="mk-btn mk-btn--gilded" type="button" data-go="web">Паутина</button>
+    <button class="mk-btn mk-btn--gilded" type="button" data-go="schemes">Замыслы</button>
+    <button class="mk-btn mk-btn--gilded" type="button" data-go="succeed">Смена роли</button>
+  </nav>
+</div>
+<script type="module">
+  import { createRp } from './js/rp/index.js';
+  const qs = new URLSearchParams(location.search);
+  const rp = await createRp({ mode: 'fixture', fixturesUrl: 'js/rp/fixtures.json' });
+  window.RP = rp;
+  const hud = async () => {
+    await rp.hudPortrait(document.getElementById('hud-me'));
+    await rp.courtStrip(document.getElementById('hud-circle'));
+    const me = await rp.api.query('rp.character', {});
+    document.getElementById('hud-name').textContent = me.person.name + ' · ' + me.person.rankRu;
+    document.getElementById('hud-date').textContent = rp.api.meta ? rp.api.meta.dateRu : document.getElementById('hud-date').textContent;
+  };
+  await hud();
+  document.getElementById('hud-me').addEventListener('click', () => rp.openCharacter(''));
+  const GO = {
+    event3: () => rp.openEvent(3), event5: () => rp.openEvent(5), web: () => rp.openWeb(''), schemes: () => rp.openSchemes(), annals: () => rp.openAnnals(),
+    succeed: async () => { rp.closeAll(); rp.api.succeed(); await hud(); rp.openWhoNow({ onDone: hud }); },
+  };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b && GO[b.dataset.go]) GO[b.dataset.go](); });
+  document.addEventListener('rp:layers', () => { if (!rp.layers()) hud(); });
+  if (!qs.has('nointro')) rp.openIntro({ onDone: hud });
+  document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

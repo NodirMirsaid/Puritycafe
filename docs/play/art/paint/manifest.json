@@ -1,0 +1,1355 @@
+{
+ "note": "Живописные картины игры. focus — точка, которую нельзя обрезать (object-position).",
+ "items": [
+  {
+   "key": "start",
+   "file": "start.webp",
+   "w": 864,
+   "h": 1536,
+   "altRu": "Король саксов на меловом утёсе смотрит на флот данов",
+   "use": "заставка",
+   "focus": "32% 62%"
+  },
+  {
+   "key": "pl-867-01-longships",
+   "file": "pl-867-01-longships.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Ладьи данов выходят на берег",
+   "use": "гравюра: ладьи, набег, войско с моря",
+   "focus": "40% 62%"
+  },
+  {
+   "key": "pl-867-04-york",
+   "file": "pl-867-04-york.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Войско данов у стен Йорка",
+   "use": "гравюра: Йорк, Нортумбрия",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "pl-867-02-shieldwall",
+   "file": "pl-867-02-shieldwall.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Две стены щитов сходятся на холме",
+   "use": "гравюра: битва",
+   "focus": "50% 55%"
+  },
+  {
+   "key": "pl-867-05-witan",
+   "file": "pl-867-05-witan.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Король и совет знати у очага",
+   "use": "гравюра: совет, уитан, послы",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "pl-build",
+   "file": "pl-build.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Плотники поднимают сруб большого дома",
+   "use": "стройка",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "pl-harvest",
+   "file": "pl-harvest.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Жатва на холмах Уэссекса",
+   "use": "урожай, хозяйство",
+   "focus": "50% 60%"
+  },
+  {
+   "key": "u-heavy",
+   "file": "u-heavy.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Тэны: тяжёлая пехота с мечами и секирами",
+   "use": "карта отряда: heavy_infantry (саксы)",
+   "focus": "50% 40%"
+  },
+  {
+   "key": "u-spear",
+   "file": "u-spear.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Фирд: стена щитов и копий",
+   "use": "карта отряда: spearmen",
+   "focus": "40% 45%"
+  },
+  {
+   "key": "u-archers",
+   "file": "u-archers.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Лучники и пращники",
+   "use": "карта отряда: archers",
+   "focus": "45% 40%"
+  },
+  {
+   "key": "u-horse",
+   "file": "u-horse.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Конные дружинники",
+   "use": "карта отряда: light_cavalry",
+   "focus": "50% 40%"
+  },
+  {
+   "key": "u-dane-hird",
+   "file": "u-dane-hird.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Дружина данов с секирами под знаменем ворона",
+   "use": "карта отряда: heavy_infantry (даны)",
+   "focus": "50% 40%"
+  },
+  {
+   "key": "u-levy",
+   "file": "u-levy.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Весь край: крестьяне с вилами и топорами",
+   "use": "карта отряда: levy",
+   "focus": "45% 38%"
+  },
+  {
+   "key": "u-dane-crew",
+   "file": "u-dane-crew.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Корабельная дружина данов выходит из прибоя",
+   "use": "карта отряда: spearmen (даны, с кораблей)",
+   "focus": "50% 42%"
+  },
+  {
+   "key": "u-knights",
+   "file": "u-knights.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Тяжёлая конница с копьями (с XI века)",
+   "use": "карта отряда: heavy_cavalry",
+   "focus": "50% 42%"
+  },
+  {
+   "key": "u-siege",
+   "file": "u-siege.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Таран под навесом у частокола",
+   "use": "карта отряда: siege_engines",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "u-welsh",
+   "file": "u-welsh.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Дружина валлийского короля с дротиками",
+   "use": "карта отряда: кельты",
+   "focus": "50% 42%"
+  },
+  {
+   "key": "tx-table",
+   "file": "tx-table.webp",
+   "w": 1280,
+   "h": 1024,
+   "altRu": "Дубовый стол с гранатовым сукном, вид сверху",
+   "use": "поверхность ратного стола и лотка для костей",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "pl-867-07-feast",
+   "file": "pl-867-07-feast.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Свадебный пир в большом зале",
+   "use": "гравюра: свадьба, пир, брак",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "gr-hill",
+   "file": "gr-hill.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Крутой меловой холм с терновником",
+   "use": "местность: холм, склон",
+   "focus": "60% 45%"
+  },
+  {
+   "key": "gr-forest",
+   "file": "gr-forest.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Опушка старого леса и тропа",
+   "use": "местность: лес, засада",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "gr-marsh",
+   "file": "gr-marsh.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Болото с гатью на рассвете",
+   "use": "местность: болото",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "gr-ford",
+   "file": "gr-ford.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Брод через реку",
+   "use": "местность: река, брод, переправа",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "gr-burh",
+   "file": "gr-burh.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Бург: ров, вал, частокол и башня ворот",
+   "use": "местность: укрепление, стены",
+   "focus": "55% 45%"
+  },
+  {
+   "key": "gr-plain",
+   "file": "gr-plain.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Открытая равнина",
+   "use": "местность: равнина",
+   "focus": "50% 55%"
+  },
+  {
+   "key": "pl-867-03-breach",
+   "file": "pl-867-03-breach.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Приступ: пролом в частоколе",
+   "use": "гравюра: осада, штурм",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "pl-867-06-scriptorium",
+   "file": "pl-867-06-scriptorium.webp",
+   "w": 1024,
+   "h": 960,
+   "altRu": "Писец за летописью",
+   "use": "гравюра: книги, церковь, летопись",
+   "focus": "45% 40%"
+  },
+  {
+   "key": "pl-867-08-burial",
+   "file": "pl-867-08-burial.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Погребение короля у минстера",
+   "use": "гравюра: смерть, похороны",
+   "focus": "50% 55%"
+  },
+  {
+   "key": "pl-brothers",
+   "file": "pl-brothers.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Король и его младший брат у дверей зала",
+   "use": "сцена: кто вы, брат Альфред, наследник",
+   "focus": "45% 45%"
+  },
+  {
+   "key": "pl-market",
+   "file": "pl-market.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Торг у городских ворот",
+   "use": "казна, торг, торжище",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "pl-burh",
+   "file": "pl-burh.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Новый бург на реке и корабли на стапелях",
+   "use": "глава «Бурги и корабли», пристань",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "pl-867-13-ruler-ill",
+   "file": "pl-867-13-ruler-ill.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Больной король, лекарь и молитва у постели",
+   "use": "гравюра: болезнь правителя",
+   "focus": "45% 40%"
+  },
+  {
+   "key": "pl-867-14-fyrd-home",
+   "file": "pl-867-14-fyrd-home.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Фирд возвращается в деревню к жатве",
+   "use": "гравюра: роспуск ополчения, мир",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "pl-marsh",
+   "file": "pl-marsh.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Король на острове среди болот, зима 878 года",
+   "use": "глава «Король в болотах»",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "pl-camp",
+   "file": "pl-camp.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Военный стан на закате, знамя с драконом",
+   "use": "войско, сбор, поход",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "tx-brush",
+   "file": "tx-brush.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Фактура мазков, серая",
+   "use": "наложение фактуры на карту и панели",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "tx-sea",
+   "file": "tx-sea.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Море мазками, вид сверху",
+   "use": "вода на карте",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "u-hired",
+   "file": "u-hired.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Двор короля под стягом с драконом",
+   "use": "карта отряда: двор короля",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "u-church",
+   "file": "u-church.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Люди церкви под крестом на древке",
+   "use": "карта отряда: люди церкви",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "u-band",
+   "file": "u-band.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Ватага налётчиков с добычей",
+   "use": "карта отряда: ватага",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "u-town",
+   "file": "u-town.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Горожане на помосте частокола",
+   "use": "карта отряда: горожане",
+   "focus": "50% 40%"
+  },
+  {
+   "key": "u-n-bow",
+   "file": "u-n-bow.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Стрелки данов с борта корабля",
+   "use": "карта отряда: стрелки с кораблей",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "u-guard",
+   "file": "u-guard.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Стража стен с рогом на валу",
+   "use": "карта отряда: стража стен",
+   "focus": "50% 40%"
+  },
+  {
+   "key": "u-settlers",
+   "file": "u-settlers.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Поселенцы данов с копьями у плуга",
+   "use": "карта отряда: поселенцы (с 876)",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "u-celt-levy",
+   "file": "u-celt-levy.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Ополчение бриттов с дротиками на склоне",
+   "use": "карта отряда: ополчение бриттов",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "u-dane-riders",
+   "file": "u-dane-riders.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Верховые даны на добытых конях",
+   "use": "карта отряда: верховые даны (с 868)",
+   "focus": "50% 42%"
+  },
+  {
+   "key": "g-steep",
+   "file": "g-steep.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Круча: меловой обрыв с козьей тропой",
+   "use": "клетка поля: Круча",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "g-shore",
+   "file": "g-shore.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Берег с вытащенными кораблями",
+   "use": "клетка поля: Берег",
+   "focus": "55% 55%"
+  },
+  {
+   "key": "t-860-ships",
+   "file": "t-860-ships.webp",
+   "w": 1536,
+   "h": 864,
+   "altRu": "Винчестер, 860: рать с кораблей у стен",
+   "use": "сказание «Винчестер, 860»",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "t-860-fyrds",
+   "file": "t-860-fyrds.webp",
+   "w": 1536,
+   "h": 864,
+   "altRu": "Винчестер, 860: два элдормена сводят фирды",
+   "use": "сказание «Винчестер, 860»",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "t-871-ashdown",
+   "file": "t-871-ashdown.webp",
+   "w": 1536,
+   "h": 864,
+   "altRu": "Эшдаун, 871: вверх по склону к терновнику",
+   "use": "сказание «Эшдаун, 871»",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "res-field-held",
+   "file": "res-field-held.webp",
+   "w": 1536,
+   "h": 864,
+   "altRu": "Поле за нами",
+   "use": "итог боя: победа",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "res-field-lost",
+   "file": "res-field-lost.webp",
+   "w": 1536,
+   "h": 864,
+   "altRu": "Поле потеряно: отход под дождём",
+   "use": "итог боя: поражение",
+   "focus": "50% 55%"
+  },
+  {
+   "key": "res-walls-held",
+   "file": "res-walls-held.webp",
+   "w": 1536,
+   "h": 864,
+   "altRu": "Стены устояли",
+   "use": "итог приступа: оборона удержалась",
+   "focus": "45% 50%"
+  },
+  {
+   "key": "c-shield-wall",
+   "file": "c-shield-wall.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Стена щитов",
+   "use": "приём: Стена щитов",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "c-slope",
+   "file": "c-slope.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Склон за нами",
+   "use": "приём: Склон за нами",
+   "focus": "50% 35%"
+  },
+  {
+   "key": "c-arrow-rain",
+   "file": "c-arrow-rain.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Ливень стрел",
+   "use": "приём: Ливень стрел",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "c-lid-charge",
+   "file": "c-lid-charge.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Натиск дружины",
+   "use": "приём: Натиск дружины",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "c-royal-banner",
+   "file": "c-royal-banner.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Королевский стяг",
+   "use": "приём: Королевский стяг",
+   "focus": "50% 35%"
+  },
+  {
+   "key": "c-blessing",
+   "file": "c-blessing.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Благословение епископа",
+   "use": "приём: Благословение епископа",
+   "focus": "45% 40%"
+  },
+  {
+   "key": "c-rally",
+   "file": "c-rally.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Собраться у стяга",
+   "use": "приём: Собраться у стяга",
+   "focus": "50% 40%"
+  },
+  {
+   "key": "c-run-down",
+   "file": "c-run-down.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Гнать до стана",
+   "use": "приём: Гнать до стана",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "u-thegns",
+   "file": "u-heavy.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Тэны: тяжёлая пехота с мечами и секирами",
+   "use": "карта отряда: heavy_infantry (саксы)",
+   "focus": "50% 40%",
+   "aliasOf": "u-heavy"
+  },
+  {
+   "key": "u-fyrd",
+   "file": "u-spear.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Фирд: стена щитов и копий",
+   "use": "карта отряда: spearmen",
+   "focus": "40% 45%",
+   "aliasOf": "u-spear"
+  },
+  {
+   "key": "u-bow",
+   "file": "u-archers.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Лучники и пращники",
+   "use": "карта отряда: archers",
+   "focus": "45% 40%",
+   "aliasOf": "u-archers"
+  },
+  {
+   "key": "u-scouts",
+   "file": "u-horse.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Конные дружинники",
+   "use": "карта отряда: light_cavalry",
+   "focus": "50% 40%",
+   "aliasOf": "u-horse"
+  },
+  {
+   "key": "u-retinue",
+   "file": "u-dane-hird.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Дружина данов с секирами под знаменем ворона",
+   "use": "карта отряда: heavy_infantry (даны)",
+   "focus": "50% 40%",
+   "aliasOf": "u-dane-hird"
+  },
+  {
+   "key": "u-landfyrd",
+   "file": "u-levy.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Весь край: крестьяне с вилами и топорами",
+   "use": "карта отряда: levy",
+   "focus": "45% 38%",
+   "aliasOf": "u-levy"
+  },
+  {
+   "key": "u-crew",
+   "file": "u-dane-crew.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Корабельная дружина данов выходит из прибоя",
+   "use": "карта отряда: spearmen (даны, с кораблей)",
+   "focus": "50% 42%",
+   "aliasOf": "u-dane-crew"
+  },
+  {
+   "key": "u-engines",
+   "file": "u-siege.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Таран под навесом у частокола",
+   "use": "карта отряда: siege_engines",
+   "focus": "50% 50%",
+   "aliasOf": "u-siege"
+  },
+  {
+   "key": "u-teulu",
+   "file": "u-welsh.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Дружина валлийского короля с дротиками",
+   "use": "карта отряда: кельты",
+   "focus": "50% 42%",
+   "aliasOf": "u-welsh"
+  },
+  {
+   "key": "g-field",
+   "file": "gr-plain.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Открытая равнина",
+   "use": "местность: равнина",
+   "focus": "50% 55%",
+   "aliasOf": "gr-plain"
+  },
+  {
+   "key": "g-hill",
+   "file": "gr-hill.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Крутой меловой холм с терновником",
+   "use": "местность: холм, склон",
+   "focus": "60% 45%",
+   "aliasOf": "gr-hill"
+  },
+  {
+   "key": "g-wood",
+   "file": "gr-forest.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Опушка старого леса и тропа",
+   "use": "местность: лес, засада",
+   "focus": "50% 50%",
+   "aliasOf": "gr-forest"
+  },
+  {
+   "key": "g-marsh",
+   "file": "gr-marsh.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Болото с гатью на рассвете",
+   "use": "местность: болото",
+   "focus": "50% 50%",
+   "aliasOf": "gr-marsh"
+  },
+  {
+   "key": "g-ford",
+   "file": "gr-ford.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Брод через реку",
+   "use": "местность: река, брод, переправа",
+   "focus": "50% 50%",
+   "aliasOf": "gr-ford"
+  },
+  {
+   "key": "g-wall-burh",
+   "file": "gr-burh.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Бург: ров, вал, частокол и башня ворот",
+   "use": "местность: укрепление, стены",
+   "focus": "55% 45%",
+   "aliasOf": "gr-burh"
+  },
+  {
+   "key": "w-burh",
+   "file": "pl-burh.webp",
+   "w": 1024,
+   "h": 1280,
+   "altRu": "Новый бург на реке и корабли на стапелях",
+   "use": "глава «Бурги и корабли», пристань",
+   "focus": "50% 50%",
+   "aliasOf": "pl-burh"
+  },
+  {
+   "key": "p-ch-aethelred-i",
+   "file": "p-ch-aethelred-i.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельред, король Уэссекса",
+   "use": "портрет: ch.aethelred_i",
+   "focus": "50% 32%",
+   "person": "ch.aethelred_i"
+  },
+  {
+   "key": "p-ch-aethelred_i",
+   "file": "p-ch-aethelred-i.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельред, король Уэссекса",
+   "use": "портрет: ch.aethelred_i",
+   "focus": "50% 32%",
+   "person": "ch.aethelred_i",
+   "aliasOf": "p-ch-aethelred-i"
+  },
+  {
+   "key": "p-ch-alfred",
+   "file": "p-ch-alfred.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Альфред, брат короля",
+   "use": "портрет: ch.alfred",
+   "focus": "50% 32%",
+   "person": "ch.alfred"
+  },
+  {
+   "key": "p-ch-aethelswith",
+   "file": "p-ch-aethelswith.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельсвит, королева Мерсии",
+   "use": "портрет: ch.aethelswith",
+   "focus": "50% 32%",
+   "person": "ch.aethelswith"
+  },
+  {
+   "key": "p-ch-burgred",
+   "file": "p-ch-burgred.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Бургред, король Мерсии",
+   "use": "портрет: ch.burgred",
+   "focus": "50% 32%",
+   "person": "ch.burgred"
+  },
+  {
+   "key": "p-ch-imar",
+   "file": "p-ch-imar.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Ивар, вождь Великого войска",
+   "use": "портрет: ch.imar",
+   "focus": "50% 30%",
+   "person": "ch.imar"
+  },
+  {
+   "key": "p-ch-halfdan",
+   "file": "p-ch-halfdan.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Хальфдан, вождь Великого войска",
+   "use": "портрет: ch.halfdan",
+   "focus": "50% 30%",
+   "person": "ch.halfdan"
+  },
+  {
+   "key": "p-ch-ubba",
+   "file": "p-ch-ubba.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Убба, вождь Великого войска",
+   "use": "портрет: ch.ubba",
+   "focus": "50% 30%",
+   "person": "ch.ubba"
+  },
+  {
+   "key": "p-ch-aelle",
+   "file": "p-ch-aelle.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Элла, король Нортумбрии",
+   "use": "портрет: ch.aelle",
+   "focus": "50% 32%",
+   "person": "ch.aelle"
+  },
+  {
+   "key": "p-ch-edmund-ea",
+   "file": "p-ch-edmund-ea.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эдмунд, король восточных англов",
+   "use": "портрет: ch.edmund_ea",
+   "focus": "50% 32%",
+   "person": "ch.edmund_ea"
+  },
+  {
+   "key": "p-ch-edmund_ea",
+   "file": "p-ch-edmund-ea.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эдмунд, король восточных англов",
+   "use": "портрет: ch.edmund_ea",
+   "focus": "50% 32%",
+   "person": "ch.edmund_ea",
+   "aliasOf": "p-ch-edmund-ea"
+  },
+  {
+   "key": "p-ch-rhodri-mawr",
+   "file": "p-ch-rhodri-mawr.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Родри Великий, король Гвинеда",
+   "use": "портрет: ch.rhodri_mawr",
+   "focus": "50% 32%",
+   "person": "ch.rhodri_mawr"
+  },
+  {
+   "key": "p-ch-rhodri_mawr",
+   "file": "p-ch-rhodri-mawr.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Родри Великий, король Гвинеда",
+   "use": "портрет: ch.rhodri_mawr",
+   "focus": "50% 32%",
+   "person": "ch.rhodri_mawr",
+   "aliasOf": "p-ch-rhodri-mawr"
+  },
+  {
+   "key": "p-ch-ealhstan",
+   "file": "p-ch-ealhstan.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эалхстан, епископ Шерборна",
+   "use": "портрет: ch.ealhstan",
+   "focus": "55% 32%",
+   "person": "ch.ealhstan"
+  },
+  {
+   "key": "p-ch-aethelwulf-brk",
+   "file": "p-ch-aethelwulf-brk.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельвульф, элдормен Беркшира",
+   "use": "портрет: ch.aethelwulf_brk",
+   "focus": "50% 30%",
+   "person": "ch.aethelwulf_brk"
+  },
+  {
+   "key": "p-ch-aethelwulf_brk",
+   "file": "p-ch-aethelwulf-brk.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельвульф, элдормен Беркшира",
+   "use": "портрет: ch.aethelwulf_brk",
+   "focus": "50% 30%",
+   "person": "ch.aethelwulf_brk",
+   "aliasOf": "p-ch-aethelwulf-brk"
+  },
+  {
+   "key": "p-ch-wulfthryth",
+   "file": "p-ch-wulfthryth.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфтрит, жена короля",
+   "use": "портрет: ch.wulfthryth",
+   "focus": "50% 30%",
+   "person": "ch.wulfthryth"
+  },
+  {
+   "key": "p-ch-eadweald-oshere",
+   "file": "p-ch-eadweald-oshere.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадвеальд, тэн при казне",
+   "use": "портрет: ch.eadweald_oshere",
+   "focus": "50% 28%",
+   "person": "ch.eadweald_oshere"
+  },
+  {
+   "key": "p-ch-eadweald_oshere",
+   "file": "p-ch-eadweald-oshere.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадвеальд, тэн при казне",
+   "use": "портрет: ch.eadweald_oshere",
+   "focus": "50% 28%",
+   "person": "ch.eadweald_oshere",
+   "aliasOf": "p-ch-eadweald-oshere"
+  },
+  {
+   "key": "p-ch-osberht",
+   "file": "p-ch-osberht.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Осберт, свергнутый король Нортумбрии",
+   "use": "портрет: ch.osberht",
+   "focus": "50% 30%",
+   "person": "ch.osberht"
+  },
+  {
+   "key": "p-ch-ceolnoth",
+   "file": "p-ch-ceolnoth.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Кеолнот, архиепископ Кентерберийский",
+   "use": "портрет: ch.ceolnoth",
+   "focus": "48% 28%",
+   "person": "ch.ceolnoth"
+  },
+  {
+   "key": "p-ch-ealhferth",
+   "file": "p-ch-ealhferth.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эалхферт, епископ Винчестера",
+   "use": "портрет: ch.ealhferth",
+   "focus": "50% 30%",
+   "person": "ch.ealhferth"
+  },
+  {
+   "key": "b-craft",
+   "file": "b-craft.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Ремесленный ряд: кузня под соломенной крышей",
+   "use": "постройка: ремесленный ряд",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "b-farms",
+   "file": "b-farms.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Пашня: упряжка волов тянет плуг",
+   "use": "постройка: поля",
+   "focus": "50% 55%"
+  },
+  {
+   "key": "b-church",
+   "file": "b-church.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Минстер: каменная церковь и кресты на погосте",
+   "use": "постройка: церковь",
+   "focus": "50% 40%"
+  },
+  {
+   "key": "b-market",
+   "file": "b-market.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Торжище у ворот: лавки, шерсть и весы с серебром",
+   "use": "постройка: торг",
+   "focus": "50% 50%"
+  },
+  {
+   "key": "b-roads",
+   "file": "b-roads.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Мост и дорога: воз с волами на деревянном мосту",
+   "use": "постройка: дороги",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "b-harbor",
+   "file": "b-harbor.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Пристань: торговые ладьи у деревянных причалов",
+   "use": "постройка: гавань",
+   "focus": "45% 50%"
+  },
+  {
+   "key": "b-walls",
+   "file": "b-walls.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Вал и частокол: люди роют ров и ставят колья",
+   "use": "постройка: укрепления",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "b-barracks",
+   "file": "b-barracks.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Дружинный дом: щиты у дверей и костёр",
+   "use": "постройка: двор дружины",
+   "focus": "45% 50%"
+  },
+  {
+   "key": "b-stables",
+   "file": "b-stables.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Конюшня: конюхи седлают невысоких коней",
+   "use": "постройка: конюшня",
+   "focus": "55% 50%"
+  },
+  {
+   "key": "b-archery",
+   "file": "b-archery.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Стрельбище: лучники бьют по соломенным мишеням",
+   "use": "постройка: стрельбище",
+   "focus": "40% 50%"
+  },
+  {
+   "key": "b-school",
+   "file": "b-school.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Школа при минстере: монах учит мальчиков читать",
+   "use": "постройка: школа",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "b-town-walls",
+   "file": "b-town-walls.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Городская стена: римская кладка, чинёная бревном",
+   "use": "постройка: городские стены",
+   "focus": "50% 45%"
+  },
+  {
+   "key": "b-mint",
+   "file": "b-mint.webp",
+   "w": 1024,
+   "h": 1024,
+   "altRu": "Монетный двор: монетчик чеканит серебряные пенни",
+   "use": "постройка: монетный двор",
+   "focus": "45% 50%"
+  },
+  {
+   "key": "p-ch-ealhswith",
+   "file": "p-ch-ealhswith.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эалсвит, дочь Этельреда Мукела",
+   "use": "портрет: ch.ealhswith",
+   "focus": "50% 30%",
+   "person": "ch.ealhswith"
+  },
+  {
+   "key": "p-ch-wulfhere-wil",
+   "file": "p-ch-wulfhere-wil.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфхер, элдормен Уилтшира",
+   "use": "портрет: ch.wulfhere_wil",
+   "focus": "50% 28%",
+   "person": "ch.wulfhere_wil"
+  },
+  {
+   "key": "p-ch-wulfhere_wil",
+   "file": "p-ch-wulfhere-wil.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфхер, элдормен Уилтшира",
+   "use": "портрет: ch.wulfhere_wil",
+   "focus": "50% 28%",
+   "person": "ch.wulfhere_wil",
+   "aliasOf": "p-ch-wulfhere-wil"
+  },
+  {
+   "key": "p-ch-eanwulf-som",
+   "file": "p-ch-eanwulf-som.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эанвульф, элдормен Сомерсета",
+   "use": "портрет: ch.eanwulf_som",
+   "focus": "50% 28%",
+   "person": "ch.eanwulf_som"
+  },
+  {
+   "key": "p-ch-eanwulf_som",
+   "file": "p-ch-eanwulf-som.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эанвульф, элдормен Сомерсета",
+   "use": "портрет: ch.eanwulf_som",
+   "focus": "50% 28%",
+   "person": "ch.eanwulf_som",
+   "aliasOf": "p-ch-eanwulf-som"
+  },
+  {
+   "key": "p-ch-aethelred-mucel",
+   "file": "p-ch-aethelred-mucel.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельред Мукел, мерсийский элдормен",
+   "use": "портрет: ch.aethelred_mucel",
+   "focus": "50% 28%",
+   "person": "ch.aethelred_mucel"
+  },
+  {
+   "key": "p-ch-aethelred_mucel",
+   "file": "p-ch-aethelred-mucel.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Этельред Мукел, мерсийский элдормен",
+   "use": "портрет: ch.aethelred_mucel",
+   "focus": "50% 28%",
+   "person": "ch.aethelred_mucel",
+   "aliasOf": "p-ch-aethelred-mucel"
+  },
+  {
+   "key": "p-ch-eadburh-m",
+   "file": "p-ch-eadburh-m.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадбург, мерсийская знатная дама",
+   "use": "портрет: ch.eadburh_m",
+   "focus": "50% 28%",
+   "person": "ch.eadburh_m"
+  },
+  {
+   "key": "p-ch-eadburh_m",
+   "file": "p-ch-eadburh-m.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадбург, мерсийская знатная дама",
+   "use": "портрет: ch.eadburh_m",
+   "focus": "50% 28%",
+   "person": "ch.eadburh_m",
+   "aliasOf": "p-ch-eadburh-m"
+  },
+  {
+   "key": "p-ch-dungarth",
+   "file": "p-ch-dungarth.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Дунгарт, король Корнуолла",
+   "use": "портрет: ch.dungarth",
+   "focus": "50% 28%",
+   "person": "ch.dungarth"
+  },
+  {
+   "key": "p-ch-wulfhere-york",
+   "file": "p-ch-wulfhere-york.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфхер, архиепископ Йоркский",
+   "use": "портрет: ch.wulfhere_york",
+   "focus": "45% 28%",
+   "person": "ch.wulfhere_york"
+  },
+  {
+   "key": "p-ch-wulfhere_york",
+   "file": "p-ch-wulfhere-york.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вульфхер, архиепископ Йоркский",
+   "use": "портрет: ch.wulfhere_york",
+   "focus": "45% 28%",
+   "person": "ch.wulfhere_york",
+   "aliasOf": "p-ch-wulfhere-york"
+  },
+  {
+   "key": "p-ch-ealhhun",
+   "file": "p-ch-ealhhun.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эалххун, епископ Вустера",
+   "use": "портрет: ch.ealhhun",
+   "focus": "48% 26%",
+   "person": "ch.ealhhun"
+  },
+  {
+   "key": "p-ch-amlaib",
+   "file": "p-ch-amlaib.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Амлаиб, король дублинских норманнов",
+   "use": "портрет: ch.amlaib",
+   "focus": "50% 28%",
+   "person": "ch.amlaib"
+  },
+  {
+   "key": "p-ch-auisle",
+   "file": "p-ch-auisle.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Ауисле, брат Амлаиба",
+   "use": "портрет: ch.auisle",
+   "focus": "50% 26%",
+   "person": "ch.auisle"
+  },
+  {
+   "key": "p-ch-causantin-i",
+   "file": "p-ch-causantin-i.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Константин, король пиктов",
+   "use": "портрет: ch.causantin_i",
+   "focus": "50% 28%",
+   "person": "ch.causantin_i"
+  },
+  {
+   "key": "p-ch-causantin_i",
+   "file": "p-ch-causantin-i.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Константин, король пиктов",
+   "use": "портрет: ch.causantin_i",
+   "focus": "50% 28%",
+   "person": "ch.causantin_i",
+   "aliasOf": "p-ch-causantin-i"
+  },
+  {
+   "key": "p-ch-anarawd",
+   "file": "p-ch-anarawd.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Анарауд, сын Родри",
+   "use": "портрет: ch.anarawd",
+   "focus": "50% 28%",
+   "person": "ch.anarawd"
+  },
+  {
+   "key": "p-ch-hyfaidd",
+   "file": "p-ch-hyfaidd.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Хивайдд, король Диведа",
+   "use": "портрет: ch.hyfaidd",
+   "focus": "50% 28%",
+   "person": "ch.hyfaidd"
+  },
+  {
+   "key": "p-ch-gwgon",
+   "file": "p-ch-gwgon.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Гвгон, король Кередигиона",
+   "use": "портрет: ch.gwgon",
+   "focus": "45% 28%",
+   "person": "ch.gwgon"
+  },
+  {
+   "key": "p-ch-aed-findliath",
+   "file": "p-ch-aed-findliath.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Аэд Финдлиах, верховный король Ирландии",
+   "use": "портрет: ch.aed_findliath",
+   "focus": "50% 28%",
+   "person": "ch.aed_findliath"
+  },
+  {
+   "key": "p-ch-aed_findliath",
+   "file": "p-ch-aed-findliath.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Аэд Финдлиах, верховный король Ирландии",
+   "use": "портрет: ch.aed_findliath",
+   "focus": "50% 28%",
+   "person": "ch.aed_findliath",
+   "aliasOf": "p-ch-aed-findliath"
+  },
+  {
+   "key": "p-ch-aelfstan-dux",
+   "file": "p-ch-aelfstan-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эльфстан, элдормен",
+   "use": "портрет: ch.aelfstan_dux",
+   "focus": "50% 28%",
+   "person": "ch.aelfstan_dux"
+  },
+  {
+   "key": "p-ch-aelfstan_dux",
+   "file": "p-ch-aelfstan-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эльфстан, элдормен",
+   "use": "портрет: ch.aelfstan_dux",
+   "focus": "50% 28%",
+   "person": "ch.aelfstan_dux",
+   "aliasOf": "p-ch-aelfstan-dux"
+  },
+  {
+   "key": "p-ch-eadwulf-dux",
+   "file": "p-ch-eadwulf-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадвульф, элдормен",
+   "use": "портрет: ch.eadwulf_dux",
+   "focus": "50% 28%",
+   "person": "ch.eadwulf_dux"
+  },
+  {
+   "key": "p-ch-eadwulf_dux",
+   "file": "p-ch-eadwulf-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Эадвульф, элдормен",
+   "use": "портрет: ch.eadwulf_dux",
+   "focus": "50% 28%",
+   "person": "ch.eadwulf_dux",
+   "aliasOf": "p-ch-eadwulf-dux"
+  },
+  {
+   "key": "p-ch-wigstan-dux",
+   "file": "p-ch-wigstan-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вигстан, элдормен",
+   "use": "портрет: ch.wigstan_dux",
+   "focus": "50% 28%",
+   "person": "ch.wigstan_dux"
+  },
+  {
+   "key": "p-ch-wigstan_dux",
+   "file": "p-ch-wigstan-dux.webp",
+   "w": 640,
+   "h": 800,
+   "altRu": "Вигстан, элдормен",
+   "use": "портрет: ch.wigstan_dux",
+   "focus": "50% 28%",
+   "person": "ch.wigstan_dux",
+   "aliasOf": "p-ch-wigstan-dux"
+  }
+ ]
+}

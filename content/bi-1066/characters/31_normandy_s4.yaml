@@ -1,0 +1,1860 @@
+# Нормандия на 1 сентября 1066 г., добавлено потоком s4/r1066 (12 §2.2.2; цепочки H-07…H-09): прелаты, капелланы и
+# бароны, чья роль в 1066 г. засвидетельствована современными или близкими источниками: Гийом Пуатьеский (список
+# знатных участников Гастингса, кн. II), «Список кораблей» (изд. ван Хаутс 1988), Ордерик Виталий, гобелен из Байё.
+# Не включены лица, известные при Гастингсе только по Уэсу и поздним «спискам соратников» (Роберт Фиц-Эрнейс,
+# Ален Рыжий, Ричард Фиц-Гилберт и др.), а также Тайлефер (только «Carmen» и поздние авторы).
+# Нормандский двор вне карты: location: null, двор — ch.william_nmd. Все записи — ai_draft (агент r1066).
+
+- id: ch.geoffrey_coutances
+  names:
+    period: { lang: la, text: "Goisfridus" }
+    ru: "Жоффруа де Монбре"
+    en: "Geoffrey de Montbray, bishop of Coutances"
+  sex: m
+  birth: { edtf: "XXXX", game: "1019-07-01", rule: inferred, is_assumption: true }
+  death: "1093"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S2 }
+  clergy: { order: bishop, rite: latin, ordained: "1049" }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Goisfridus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая = посвящение 1049 − 30 [ДОП]"
+    - field: death
+      value: "1093"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "епископ Кутанса (с 1049); при Гастингсе вместе с Одо"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.remigius
+  names:
+    period: { lang: la, text: "Remigius" }
+    ru: "Ремигий"
+    en: "Remigius, almoner of Fécamp"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1092-05-07"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, note: "монах Фекана" }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Remigius"
+      reliability: A
+      sources:
+        - { src: src.shiplist, locus: "«Remigius elemosinarius Fiscanni» [проверить]" }
+        - { src: src.hbc1986, locus: "Dorchester/Lincoln [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "«Remigius elemosinarius Fiscanni» [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1031 [ДОП]"
+    - field: death
+      value: "1092-05-07"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Lincoln [проверить стр.]" }
+    - field: start_states
+      value: "эльмонарий Фекана; выставил 1 корабль и 20 рыцарей"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "[проверить]" }
+      note: "С 1067 г. — епископ Дорчестера (с 1072 — Линкольна)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.nicholas_stouen
+  names:
+    period: { lang: la, text: "Nicholaus" }
+    ru: "Николай"
+    en: "Nicholas, abbot of Saint-Ouen"
+  sex: m
+  birth: { edtf: "[..1028]", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "1092-02-26"
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Nicholaus"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VI [проверить]" }
+        - { src: src.shiplist, locus: "«Nicholaus abbas sancti Audoeni» [проверить]" }
+    - field: birth
+      value: "[..1028]"
+      reliability: B
+      sources:
+        - { src: src.wjum, locus: "кн. VI [проверить]" }
+      note: "Сын герцога Ричарда III (†1027) → рождение не позже 1028 г.; игровая 1026 [ДОП]"
+    - field: death
+      value: "1092-02-26"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "аббат Сент-Уэна в Руане (с 1042); выставил 20 кораблей и 100 рыцарей"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "[проверить]" }
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+      note: "Двоюродный брат Вильгельма; отец (Ричард III) в данные не заведён"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.maurilius
+  names:
+    period: { lang: la, text: "Maurilius" }
+    ru: "Маврилий"
+    en: "Maurilius, archbishop of Rouen"
+  sex: m
+  birth: { edtf: "XXXX", game: "1000-07-01", rule: inferred, is_assumption: true }
+  death: "1067-08-09"
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S2 }
+  clergy: { order: bishop, rite: latin, ordained: "1055" }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Maurilius"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1000 (глава церкви Нормандии; 12 §1.4.3: 35+) [ДОП]"
+    - field: death
+      value: "1067-08-09"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "архиепископ Руанский (с 1055)"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.john_avranches
+  names:
+    period: { lang: la, text: "Johannes" }
+    ru: "Жан д'Авранш"
+    en: "John of Avranches (of Ivry), bishop of Avranches"
+  sex: m
+  birth: { edtf: "XXXX", game: "1015-07-01", rule: inferred, is_assumption: true }
+  death: "1079-09-09"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin, ordained: "1060" }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Johannes"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1015 [ДОП]"
+    - field: death
+      value: "1079-09-09"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "епископ Авранша (с 1060)"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+      note: "Сын графа Рауля д'Иври (единоутробного брата Ричарда I), т. е. двоюродный брат Ричарда II и дальний родич Вильгельма (ревью s4/r1066-rev: было «двоюродный брат Вильгельма»); с 1067/1069 г. — архиепископ Руанский"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.hugh_lisieux
+  names:
+    period: { lang: la, text: "Hugo" }
+    ru: "Гуго Лизьёский"
+    en: "Hugh, bishop of Lisieux"
+  sex: m
+  birth: { edtf: "XXXX", game: "1015-07-01", rule: inferred, is_assumption: true }
+  death: "1077-07-17"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin, ordained: "1049" }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hugo"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1015 [ДОП]"
+    - field: death
+      value: "1077-07-17"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "епископ Лизьё (с 1049)"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Сын графа Вильгельма д'Э"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ivo_sees
+  names:
+    period: { lang: la, text: "Ivo" }
+    ru: "Иво Беллемский"
+    en: "Ivo of Bellême, bishop of Sées"
+  sex: m
+  birth: { edtf: "XXXX", game: "1005-07-01", rule: inferred, is_assumption: true }
+  death: "1070"
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin, ordained: "1035" }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ivo"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1005 [ДОП]"
+    - field: death
+      value: "1070"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "епископ Сеэ (с 1035) и сеньор Беллема"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.herluin_bec
+  names:
+    period: { lang: la, text: "Herluinus" }
+    ru: "Эрлуэн"
+    en: "Herluin, abbot of Bec"
+  sex: m
+  birth: { edtf: "0995~", rule: approx_year, is_assumption: true }
+  death: "1078-08-26"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Herluinus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "0995~"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Около 995 г. (умер в глубокой старости) [проверить]"
+    - field: death
+      value: "1078-08-26"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "основатель и аббат Бека"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.anselm_bec
+  names:
+    period: { lang: la, text: "Anselmus" }
+    ru: "Ансельм"
+    en: "Anselm, prior of Bec"
+  sex: m
+  birth: "1033"
+  death: "1109-04-21"
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Anselmus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Canterbury [проверить стр.]" }
+    - field: birth
+      value: "1033"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Anselm [проверить]" }
+    - field: death
+      value: "1109-04-21"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Canterbury [проверить стр.]" }
+    - field: start_states
+      value: "приор Бека (с 1063)"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Уроженец Аосты; архиепископ Кентерберийский с 1093 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.john_fecamp
+  names:
+    period: { lang: la, text: "Johannes" }
+    ru: "Иоанн Фекамский"
+    en: "John of Fécamp (John of Ravenna)"
+  sex: m
+  birth: { edtf: "XXXX", game: "0995-07-01", rule: inferred, is_assumption: true }
+  death: "1078-02-22"
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Johannes"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 995 [ДОП]"
+    - field: death
+      value: "1078-02-22"
+      reliability: B
+      sources:
+        - { src: src.bates1982, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "аббат Фекана (с 1028)"
+      reliability: B
+      sources:
+        - { src: src.bates1982, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.wpoitiers
+  names:
+    period: { lang: la, text: "Guillelmus" }
+    ru: "Вильгельм Пуатьеский"
+    en: "William of Poitiers"
+    epithet: "Pictaviensis"
+  sex: m
+  birth: { edtf: "1020~", rule: approx_year, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Guillelmus Pictaviensis"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+    - field: birth
+      value: "1020~"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "William of Poitiers [проверить]" }
+    - field: start_states
+      value: "капеллан герцога; позднее архидьякон Лизьё"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+      note: "Бывший воин; автор «Деяний Вильгельма» (src.wpoit)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.wjumieges
+  names:
+    period: { lang: la, text: "Willelmus" }
+    ru: "Вильгельм Жюмьежский"
+    en: "William of Jumièges"
+    epithet: "Calculus"
+  sex: m
+  birth: { edtf: "XXXX", game: "1011-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Willelmus Calculus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1011 [ДОП]"
+    - field: start_states
+      value: "монах Жюмьежа"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "посвящение Вильгельму [проверить]" }
+      note: "Около 1070 г. довёл «Деяния герцогов нормандских» (src.wjum) до Гастингса"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.guy_amiens
+  names:
+    period: { lang: la, text: "Guido" }
+    ru: "Ги Амьенский"
+    en: "Guy, bishop of Amiens"
+  sex: m
+  birth: { edtf: "XXXX", game: "1028-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1074..1075]", rule: interval_mid, is_assumption: true }
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin, ordained: "1058" }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Guido"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1028 [ДОП]"
+    - field: death
+      value: "[1074..1075]"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "епископ Амьена (с 1058)"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+      note: "Ордерик называет его автором поэмы о битве при Гастингсе (src.carmen) — атрибуция спорна [B]; в 1068 г. — капеллан Матильды"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.herfast
+  names:
+    period: { lang: la, text: "Herfastus" }
+    ru: "Херфаст"
+    en: "Herfast, ducal chaplain"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "1084"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Herfastus"
+      reliability: A
+      sources:
+        - { src: src.hbc1986, locus: "Elmham/Thetford [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Elmham/Thetford [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1026 [ДОП]"
+    - field: death
+      value: "1084"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Elmham/Thetford [проверить стр.]" }
+    - field: start_states
+      value: "капеллан герцога"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+      note: "Канцлер Вильгельма в Англии ≈1068–1070, затем епископ Элмема"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.gilbert_maminot
+  names:
+    period: { lang: la, text: "Gislebertus" }
+    ru: "Жильбер Маминот"
+    en: "Gilbert Maminot"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "1101"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Gislebertus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 [ДОП]"
+    - field: death
+      value: "1101"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "капеллан и врач герцога"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Епископ Лизьё с 1077 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.roger_beaumont
+  names:
+    period: { lang: la, text: "Rogerius" }
+    ru: "Роже де Бомон"
+    en: "Roger de Beaumont"
+  sex: m
+  birth: { edtf: "1015~", rule: approx_year, is_assumption: true }
+  death: "1094-11-29"
+  spouses:
+    - { id: ch.adeline_meulan, type: marriage, reliability: A }
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rogerius"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "1015~"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+    - field: death
+      value: "1094-11-29"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: spouses
+      value: "ch.adeline_meulan"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "магнат; в 1066 г. остался в Нормандии советником Матильды"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.adeline_meulan
+  names:
+    period: { lang: la, text: "Adelina" }
+    ru: "Аделина де Мёлан"
+    en: "Adeline of Meulan"
+  sex: f
+  birth: { edtf: "XXXX", game: "1024-07-01", rule: inferred, is_assumption: true }
+  death: "1081-04-08"
+  spouses:
+    - { id: ch.roger_beaumont, type: marriage, reliability: A }
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Adelina"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1024 [ДОП]"
+    - field: death
+      value: "1081-04-08"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: spouses
+      value: "ch.roger_beaumont"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "жена Роже де Бомона"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дочь графа Галерана Мёланского"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.robert_beaumont
+  names:
+    period: { lang: la, text: "Rotbertus" }
+    ru: "Роберт де Бомон"
+    en: "Robert de Beaumont"
+  sex: m
+  birth: { edtf: "1046~", rule: approx_year, is_assumption: true }
+  death: "1118-06-05"
+  father: ch.roger_beaumont
+  mother: ch.adeline_meulan
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rotbertus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II: «Rodbertus Rogerii de Bellomonte filius» [проверить]" }
+    - field: birth
+      value: "1046~"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+    - field: death
+      value: "1118-06-05"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: father
+      value: "ch.roger_beaumont"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: mother
+      value: "ch.adeline_meulan"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "командовал отрядом на правом крыле при Гастингсе — «новичок в бою» (tiro)"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.richard_evreux
+  names:
+    period: { lang: la, text: "Ricardus" }
+    ru: "Ричард д'Эврё"
+    en: "Richard, count of Évreux"
+  sex: m
+  birth: { edtf: "XXXX", game: "1011-07-01", rule: inferred, is_assumption: true }
+  death: "1067-12-13"
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ricardus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1011 [ДОП]"
+    - field: death
+      value: "1067-12-13"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "граф Эврё"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+      note: "Сын архиепископа Роберта Руанского, внук Ричарда I; в данные отец не заведён"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.william_evreux
+  names:
+    period: { lang: la, text: "Willelmus" }
+    ru: "Вильгельм д'Эврё"
+    en: "William, count of Évreux"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "1118-04-18"
+  father: ch.richard_evreux
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Willelmus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II: «Willelmus Ricardi Ebroicensis comitis filius» [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II: «Willelmus Ricardi Ebroicensis comitis filius» [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1036 [ДОП]"
+    - field: death
+      value: "1118-04-18"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: father
+      value: "ch.richard_evreux"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: start_states
+      value: "сын графа Эврё; в списке знатных участников Гастингса; выставил 80 кораблей"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.shiplist, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.geoffrey_mortagne
+  names:
+    period: { lang: la, text: "Goisfridus" }
+    ru: "Жоффруа Мортаньский"
+    en: "Geoffrey, son of Rotrou, count of Mortagne"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "1100"
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Goisfridus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II: «Gaufridus Rotronis Moritoniae comitis filius» [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II: «Gaufridus Rotronis Moritoniae comitis filius» [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1036 [ДОП]"
+    - field: death
+      value: "1100"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "сын графа Мортаня (Перш); участник Гастингса"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.aimeri_thouars
+  names:
+    period: { lang: la, text: "Haimericus" }
+    ru: "Эмери де Туар"
+    en: "Aimeri IV, viscount of Thouars"
+  sex: m
+  birth: { edtf: "1024~", rule: approx_year, is_assumption: true }
+  death: "1093"
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Haimericus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "1024~"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+    - field: death
+      value: "1093"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "виконт Туара (Пуату); участник Гастингса"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.walter_giffard
+  names:
+    period: { lang: la, text: "Walterius" }
+    ru: "Вальтер Жиффар"
+    en: "Walter Giffard"
+    epithet: "Giffard"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1084..1085]", rule: interval_mid, is_assumption: true }
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Walterius Giffard"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 [ДОП]"
+    - field: death
+      value: "[1084..1085]"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "сеньор Лонгвиля; участник Гастингса; выставил 30 кораблей и 100 рыцарей"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.shiplist, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.hugh_montfort
+  names:
+    period: { lang: la, text: "Hugo" }
+    ru: "Гуго де Монфор"
+    en: "Hugh de Montfort"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hugo"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 [ДОП]"
+    - field: start_states
+      value: "сеньор Монфор-сюр-Риля; участник Гастингса; выставил 50 кораблей и 60 рыцарей"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.shiplist, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ralph_tosny
+  names:
+    period: { lang: la, text: "Radulfus" }
+    ru: "Рауль де Тосни"
+    en: "Ralph de Tosny"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1102"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Radulfus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1031 [ДОП]"
+    - field: death
+      value: "1102"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "сеньор Конша; участник Гастингса"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Рассказ об отказе нести знамя известен по Уэсу (поздний источник); у Ордерика — [проверить]. В данные не заводится (ревью s4/r1066-rev)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.hugh_grandmesnil
+  names:
+    period: { lang: la, text: "Hugo" }
+    ru: "Гуго де Грантмениль"
+    en: "Hugh de Grandmesnil"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1098-02-22"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hugo"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1031 [ДОП]"
+    - field: death
+      value: "1098-02-22"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "участник Гастингса"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.william_warenne
+  names:
+    period: { lang: la, text: "Willelmus" }
+    ru: "Вильгельм де Варенн"
+    en: "William de Warenne"
+  sex: m
+  birth: { edtf: "XXXX", game: "1031-07-01", rule: inferred, is_assumption: true }
+  death: "1088-06-24"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Willelmus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1031 [ДОП]"
+    - field: death
+      value: "1088-06-24"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "участник Гастингса"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.william_malet
+  names:
+    period: { lang: la, text: "Willelmus" }
+    ru: "Вильгельм Мале"
+    en: "William Malet"
+    epithet: "Malet"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Willelmus Malet"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 [ДОП]"
+    - field: start_states
+      value: "участник Гастингса; ему поручено погребение Гарольда"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.carmen, locus: "[проверить]" }
+      note: "Имел родственные связи в Англии (по WP — «compater» Гарольда) [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.turstin_rou
+  names:
+    period: { lang: la, text: "Turstinus" }
+    ru: "Тюрстен, сын Ролло"
+    en: "Turstin fitz Rou"
+    epithet: "filius Rollonis"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Turstinus filius Rollonis"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1036 [ДОП]"
+    - field: start_states
+      value: "знаменосец при Гастингсе"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Только Ордерик (XII в.) [B]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.engenulf_laigle
+  names:
+    period: { lang: la, text: "Engenulfus" }
+    ru: "Энженульф де Л'Эгль"
+    en: "Engenulf de Laigle"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "1066-10-14"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Engenulfus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 [ДОП]"
+    - field: death
+      value: "1066-10-14"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Погиб при Гастингсе (Ордерик)"
+    - field: start_states
+      value: "участник похода"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.wadard
+  names:
+    period: { lang: la, text: "Wadardus" }
+    ru: "Вадар"
+    en: "Wadard"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.odo_bayeux
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Wadardus"
+      reliability: A
+      sources:
+        - { src: src.bayeux, locus: "«WADARD» [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.bayeux, locus: "«WADARD» [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1036 [ДОП]"
+    - field: start_states
+      value: "рыцарь из окружения Одо"
+      reliability: B
+      sources:
+        - { src: src.bayeux, locus: "сцена фуражировки «HIC EST WADARD» [проверить]" }
+        - { src: src.domesday, locus: "держатель от Одо, 1086 [проверить]" }
+      note: "Отождествление с держателем Domesday — B"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.vital
+  names:
+    period: { lang: la, text: "Vitalis" }
+    ru: "Виталий"
+    en: "Vital"
+  sex: m
+  birth: { edtf: "XXXX", game: "1036-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.odo_bayeux
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Vitalis"
+      reliability: A
+      sources:
+        - { src: src.bayeux, locus: "«VITAL» [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.bayeux, locus: "«VITAL» [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1036 [ДОП]"
+    - field: start_states
+      value: "рыцарь из окружения Одо; разведчик перед битвой"
+      reliability: B
+      sources:
+        - { src: src.bayeux, locus: "сцена перед битвой «VITAL» [проверить]" }
+        - { src: src.domesday, locus: "держатель от Одо, 1086 [проверить]" }
+      note: "Отождествление с держателем Domesday — B"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.richard_goz
+  names:
+    period: { lang: la, text: "Ricardus" }
+    ru: "Ричард Гоз"
+    en: "Richard Goz, vicomte of Avranches"
+    epithet: "Goz"
+  sex: m
+  birth: { edtf: "XXXX", game: "1016-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ricardus Goz"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1016 [ДОП]"
+    - field: start_states
+      value: "виконт Авранша"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.bates1982, locus: "[проверить стр.]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.hugh_avranches
+  names:
+    period: { lang: la, text: "Hugo" }
+    ru: "Гуго д'Авранш"
+    en: "Hugh d'Avranches"
+  sex: m
+  birth: { edtf: "1047~", rule: approx_year, is_assumption: true }
+  death: "1101-07-27"
+  father: ch.richard_goz
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hugo"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "1047~"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Hugh d'Avranches [проверить]" }
+    - field: death
+      value: "1101-07-27"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: father
+      value: "ch.richard_goz"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "выставил 60 кораблей"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "«Hugo de Abrincis» [проверить]" }
+      note: "Граф Честера с 1071 г."
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.robert_eu
+  names:
+    period: { lang: la, text: "Rotbertus" }
+    ru: "Роберт д'Э"
+    en: "Robert, count of Eu"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rotbertus"
+      reliability: A
+      sources:
+        - { src: src.shiplist, locus: "[проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1021 [ДОП]"
+    - field: start_states
+      value: "граф д'Э; выставил 60 кораблей"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "[проверить]" }
+        - { src: src.douglas1964, locus: "[проверить стр.]" }
+      note: "Брат епископа Гуго Лизьёского; в 1069 г. оборонял Линдси (Ордерик)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.gerold_dapifer
+  names:
+    period: { lang: la, text: "Geroldus" }
+    ru: "Жеро Сенешаль"
+    en: "Gerald the Seneschal"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Geroldus"
+      reliability: A
+      sources:
+        - { src: src.shiplist, locus: "«Geroldus dapifer» [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "«Geroldus dapifer» [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 [ДОП]"
+    - field: start_states
+      value: "сенешаль; выставил 40 кораблей"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "«Geroldus dapifer» [проверить]" }
+      note: "Известен по «Списку кораблей»; отождествление — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.fulk_aunou
+  names:
+    period: { lang: la, text: "Fulco" }
+    ru: "Фульк д'Оно"
+    en: "Fulk d'Aunou"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Fulco"
+      reliability: A
+      sources:
+        - { src: src.shiplist, locus: "«Fulco Dauno» [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "«Fulco Dauno» [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 [ДОП]"
+    - field: start_states
+      value: "выставил 40 кораблей"
+      reliability: B
+      sources:
+        - { src: src.shiplist, locus: "«Fulco Dauno» [проверить]" }
+      note: "Известен по «Списку кораблей»; отождествление — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.mabel_belleme
+  names:
+    period: { lang: la, text: "Mabilia" }
+    ru: "Мабиль Беллемская"
+    en: "Mabel de Bellême"
+  sex: f
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1077..1079]", rule: interval_mid, is_assumption: true }
+  spouses:
+    - { id: ch.roger_montgomery, type: marriage, reliability: A }
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Mabilia"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 [ДОП]"
+    - field: death
+      value: "[1077..1079]"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Убита Гуго Бюнелем (Ордерик)"
+    - field: spouses
+      value: "ch.roger_montgomery"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "жена Роже де Монтгомери"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Наследница Беллема; племянница епископа Иво"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.robert_belleme
+  names:
+    period: { lang: la, text: "Rotbertus" }
+    ru: "Роберт Беллемский"
+    en: "Robert of Bellême"
+  sex: m
+  birth: { edtf: "[1052..1056]", rule: interval_mid, is_assumption: true }
+  death: "XXXX"
+  father: ch.roger_montgomery
+  mother: ch.mabel_belleme
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rotbertus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: birth
+      value: "[1052..1056]"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Robert de Bellême [проверить]" }
+    - field: father
+      value: "ch.roger_montgomery"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: mother
+      value: "ch.mabel_belleme"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+    - field: start_states
+      value: "сын Роже де Монтгомери, подросток"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.humphrey_tilleul
+  names:
+    period: { lang: la, text: "Hunfridus" }
+    ru: "Онфруа дю Тийёль"
+    en: "Humphrey of Tilleul"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Hunfridus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1026 [ДОП]"
+    - field: start_states
+      value: "участник похода; позднее — комендант Гастингса"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+      note: "В 1068 г. вернулся в Нормандию (Ордерик)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.robert_rhuddlan
+  names:
+    period: { lang: la, text: "Rotbertus" }
+    ru: "Роберт Рудланский"
+    en: "Robert of Rhuddlan"
+  sex: m
+  birth: { edtf: "XXXX", game: "1041-07-01", rule: inferred, is_assumption: true }
+  death: "XXXX"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rotbertus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. VIII [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. VIII [проверить]" }
+      note: "Дата рождения неизвестна; игровая — 1041 [ДОП]"
+    - field: start_states
+      value: "молодой рыцарь при Вильгельме"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. VIII (эпитафия) [проверить]" }
+      note: "В юности служил оруженосцем Эдуарда Исповедника и был посвящён им в рыцари; вернулся в Англию с Вильгельмом (Ордерик)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }

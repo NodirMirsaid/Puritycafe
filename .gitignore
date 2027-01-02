@@ -1,0 +1,28 @@
+# .NET build output (UseArtifactsOutput puts everything under artifacts/)
+artifacts/
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.swp
+
+# Unity (unity/ project, later)
+unity/[Ll]ibrary/
+unity/[Tt]emp/
+unity/[Oo]bj/
+unity/[Bb]uild/
+unity/[Bb]uilds/
+unity/[Ll]ogs/
+unity/[Uu]ser[Ss]ettings/
+*.csproj.user
+
+# Python
+__pycache__/
+*.pyc
+
+# mk-sim output
+out/

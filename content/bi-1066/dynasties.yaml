@@ -1,0 +1,349 @@
+# Династии и рода пакета bi-1066 (12 §5.4 для 867; список 1066 — по ядру ростера 12 §2.2). name_type: historiographic — термин
+# историков; contemporary — родовое название эпохи; conventional — условный «род N» (происхождение не утверждается).
+# Гербы — игровые знаки [ИГРА]: геральдики в 1066 г. ещё нет. Все записи — ai_draft (агент bi1066).
+
+- id: dyn.wessex
+  name_ru: "Уэссекский дом"
+  name_hist_ru: "Сердикинги"
+  name_type: historiographic
+  founder: null
+  founder_legendary: true
+  leit_names: [ "Эдуард", "Эдмунд", "Этельред", "Эдгар" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Потомки Эдмунда Железнобокого: Эдуард Изгнанник и его дети (Эдгар, Маргарита, Кристина); основатель Кердик легендарен (C)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.godwine
+  name_ru: "дом Годвина"
+  name_hist_ru: "Годвинсоны"
+  name_type: historiographic
+  founder: ch.godwine_earl
+  founder_legendary: false
+  leit_names: [ "Годвин", "Гарольд", "Гита", "Эдит" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1053, 1066" }
+        - { src: src.barlow2002, locus: "[проверить]" }
+      note: "Название по основателю — эрлу Годвину (†1053); происхождение Годвина (сын Вульфнота Чильда?) — B, в пакет не внесено"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.leofric
+  name_ru: "дом Леофрика"
+  name_hist_ru: "Леофвинсоны"
+  name_type: historiographic
+  founder: ch.leofric
+  founder_legendary: false
+  leit_names: [ "Леофрик", "Эльфгар", "Эдвин", "Моркар" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+        - { src: src.williams1995, locus: "[проверить]" }
+      note: "Мерсийский эрльский род: Леофрик → Эльфгар → Эдвин, Моркар, Эалдгит; ранние колена (Леофвине) в пакет не внесены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.siward
+  name_ru: "дом Сиварда"
+  name_type: conventional
+  founder: ch.siward
+  founder_legendary: false
+  leit_names: [ "Сивард", "Вальтеоф" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1055" }
+        - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
+      note: "Условный род эрла Сиварда (†1055); скандинавское происхождение Сиварда — B, саговые генеалогии не используются"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.bamburgh
+  name_ru: "дом Бамбурга"
+  name_hist_ru: "Эадульфинги"
+  name_type: historiographic
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Эадульф", "Утред", "Освульф", "Госпатрик" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.symeon, locus: "De obsessione Dunelmi [проверить]" }
+        - { src: src.rollason2003, locus: "[проверить]" }
+      note: "Род высших reeves/эрлов Бамбурга X–XI вв.; в пакете — Освульф, сын Эадульфа (†1041)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.dunkeld
+  name_ru: "Данкельдский дом"
+  name_hist_ru: "потомки Кринана"
+  name_type: historiographic
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Доннхад", "Маэл Колуим", "Домналл" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1040, 1058" }
+        - { src: src.duncan1975, locus: "[проверить]" }
+      note: "Род Дункана I, сына Кринана, аббата Данкелда; основатель Кринан в пакет не внесён"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.moray
+  name_ru: "дом Морея"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Лулах", "Маэл Снехтай" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1058, 1085" }
+        - { src: src.woolf2007, locus: "[проверить]" }
+      note: "Правители Морея: Лулах (†1058), его сын Маэл Снехтай (†1085)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.normandy
+  name_ru: "Нормандский дом"
+  name_hist_ru: "Роллониды"
+  name_type: historiographic
+  founder: null
+  founder_legendary: true
+  leit_names: [ "Ричард", "Роберт", "Вильгельм" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. II–VII [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Потомки Роллона (основатель — легендарные детали C); в пакете — Роберт I и его потомки"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.flanders
+  name_ru: "Фландрский дом"
+  name_hist_ru: "Балдуины"
+  name_type: historiographic
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Балдуин", "Арнульф" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.vita_ed, locus: "[проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Графский дом Фландрии; в пакете — Матильда (дочь Балдуина V) и Юдифь (дочь Балдуина IV); сами графы не внесены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.hardrada
+  name_ru: "дом Харальда Сурового"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Харальд", "Магнус", "Олав" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.adam_bremen, locus: "кн. III [проверить]" }
+        - { src: src.devries1999, locus: "[проверить]" }
+      note: "Условный род Харальда Сигурдарсона; происхождение от Харальда Прекрасноволосого — саговая традиция (C), в симуляции не используется (12 §1.4.4)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.orkney
+  name_ru: "ярлы Оркни"
+  name_type: conventional
+  founder: ch.thorfinn
+  founder_legendary: false
+  leit_names: [ "Торфинн", "Пол", "Эрленд" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.orkn, locus: "[проверить]" }
+        - { src: src.anderson1922, locus: "[проверить]" }
+      note: "Условный род ярла Торфинна; ранние колена — по саге (C), не внесены"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.mathrafal
+  name_ru: "дом Матравала"
+  name_hist_ru: "Матравал"
+  name_type: historiographic
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Бледдин", "Ривалон", "Мередит" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1063, 1069, 1075 [проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Потомки Кинвина ап Гуэристана; название «Матравал» — историографическое (по позднейшей резиденции)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.dinefwr
+  name_ru: "дом Диневура"
+  name_hist_ru: "потомки Хивела Доброго"
+  name_type: historiographic
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Овайн", "Маредид", "Рис" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Линия Дехейбарта; происхождение Риса ап Тудура и сыновей Овайна аб Эдвина от Хивела Доброго — B (генеалогии)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.rhydderch
+  name_ru: "дом Рихерха"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Рихерх", "Грифид", "Карадог" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1065" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Условный род Карадога ап Грифида, сына Грифида ап Рихерха (†1055)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.morgannwg
+  name_ru: "дом Морганнуга"
+  name_type: conventional
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Мейриг", "Кадуган" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Условный род королей Морганнуга XI в. по грамотам Лландава"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.aberffraw
+  name_ru: "дом Аберфрау"
+  name_hist_ru: "потомки Родри Великого"
+  name_type: historiographic
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Кинан", "Грифид", "Иаго" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hist_gruffudd, locus: "[проверить]" }
+        - { src: src.maund1991, locus: "[проверить]" }
+      note: "Линия Гвинеда (Мервиниды), восстановленная Грифидом ап Кинаном; генеалогия — по биографии XII в. (B)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.ui_chennselaig
+  name_ru: "Уи Хеннселайг"
+  name_type: contemporary
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Диармайт", "Мурхад", "Доннхад" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1072" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Родовое название эпохи; династия королей Лейнстера из Фернса"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.ua_briain
+  name_ru: "Уа Бриайн"
+  name_type: contemporary
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Бриан", "Тойрделбах", "Муйрхертах", "Тадг" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.ai, locus: "[проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Потомки Бриана Бору (Дал Кайс); фамильное имя «Ua Briain» — XI в."
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.ua_conchobair
+  name_ru: "Уа Конхобайр"
+  name_type: contemporary
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Аэд", "Руайдри", "Тойрделбах" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1067" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Ветвь Уи Бриуйн Аи; королевский род Коннахта"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.clann_cholmain
+  name_ru: "Кланн Холмайн"
+  name_type: contemporary
+  founder: null
+  founder_legendary: true
+  leit_names: [ "Маэл Сехнайлл", "Конхобар", "Доннхад" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 1073" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Род королей Миде (Уа Маэл Сехлайнн); основатель Колман — C"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: dyn.clann_sinaich
+  name_ru: "Клан Синайг"
+  name_type: contemporary
+  founder: null
+  founder_legendary: false
+  leit_names: [ "Маэл Ису", "Амалгайд", "Домналл" ]
+  coa: { attested: false, note: "Геральдики в 1066 г. нет; герб — игровой знак рода [ИГРА]" }
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 1064, 1091 [проверить]" }
+        - { src: src.byrne1973, locus: "[проверить]" }
+      note: "Наследственная семья настоятелей Армы (комарбы Патрика)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

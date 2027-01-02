@@ -1,0 +1,7 @@
+# Типы владений, 11 §4.1 (налог уже за вычетом доли держателей). Ополчение — для будущей системы сборов.
+id,tax,levy,building_slots,piety_to_owner,owner,source
+castle,0.6,300,4,0,economy_designer,11 §4.1
+town,1.0,160,4,0,economy_designer,11 §4.1
+temple,0.4,80,3,0.2,economy_designer,11 §4.1
+hillfort,0.3,450,2,0,economy_designer,11 §4.1
+camp,0.2,500,1,0,economy_designer,11 §4.1

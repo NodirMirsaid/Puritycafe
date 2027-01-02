@@ -1,0 +1,223 @@
+// Тихие вести (24 «Тише события» §2.4–2.5). Только показ: мир не меняется, сообщений игра не теряет.
+//   • очередь: над картой одна весть; пока открыто окно или лист — ждёт, и это ожидание в срок не идёт;
+//   • порядок важности: отказ приказа — сразу и мимо очереди; затем угроза, война, стройка, семья, двор и прочее;
+//   • угроза (осада, занятый или разграбленный край, слух о набеге, голод, враг у границы, замысел) показывается первой,
+//     сразу после закрытия окна, не устаревает и не глушится правилом «та же весть раз в год»;
+//   • война (мир, снятая осада, напали на союзника, войско собрано) и конец главы — раньше мелочи, через 26 секунд после
+//     окна или вести, тоже не устаревает: ближе 20 секунд хода часов друг к другу встают только угрозы (24 §2.2);
+//   • мелочь (семья, итог года) ждёт тихой минуты: 30 секунд без окон
+//     и вестей; семья и прочее, прождав на открытой карте дольше минуты, уходят в «Последние вести» без показа;
+//   • подсказка войны и строка «Заберите награду» ждут той же тишины (sinceBreak, noteBreak: js/war/onboard.js, js/tutorial.js);
+//   • слияние: готовые стройки за pace.mergeDays — без вести над картой: «Готово: …» в строке стройки, знак на карте и лента; рождения не в семье правителя — только в ленту. Голод,
+//     «войско собрано» и «враг у границы» сливает и считает дни ведущий (Step.cs, balance/pace.yaml): весть, которую
+//     недавно уже говорили, приходит с пометкой feedOnly — ей место только в ленте;
+//   • не вести вовсе: «дело сделано» («Забрать» ждёт на указателе), «просит милости» (знак на «Дворе»),
+//     «запомнит это» (сказано на последнем листе самой Вести), «Совет: …» (строка совета меняется сама);
+//   • окно или весть — решает ведущий по настройке игрока («Ещё → Когда останавливать время»), страница его слово не меняет;
+//   • лента «Последние вести» — верх листа «Летопись», 30 строк: туда попадает всё, что слито, отложено или не показано.
+// app.js зовёт отсюда три функции: calmToast (в toast), calmTick (в applyState), calmReset (в setup).
+// Секунды и строки ниже — про показ; дни мира страница берёт из ответа шага (S.st.pace).
+import { S, $, esc, toast } from './app.js';
+import { moreHtml, splitLead, words } from './lead.js';
+import { isCall, noteUp } from './war/muster.js';
+import { tellBuilt } from './nextbuild.js';
+
+const CALM_GAP_MS = 30000; // всё, кроме угроз, ждёт тихой минуты: столько без окон и вестей (24 §2.2: пары ближе 20 с — редкость)
+const WAR_GAP_MS = 26000;  // война, мир, «на союзника напали», «войско собрано»: раньше мелочи, но не ближе 20 с к соседней вести
+const URGENT_GAP_MS = 4500; // две угрозы подряд: вторая — когда первая прочитана
+const URGENT_MS = 7000;    // угроза висит над картой дольше обычной вести
+const STALE_MS = 60000;    // семья и прочее: дольше на открытой карте не ждут — в ленту без показа
+const FEED_ROWS = 30;
+const REPEAT_DAYS = 365;    // та же весть слово в слово (на союзника напали те же) — не чаще раза в год; угроз не касается
+const TOAST_WORDS = 12;     // над картой — не длиннее; полный текст — в ленте
+const C = { queue: [], shownAt: -1e9, hintAt: -1e9, shownPri: 9, pumpAt: 0, feed: [], unseen: 0, groups: {}, seen: {}, timer: 0 };
+const now = () => performance.now();
+const day = () => (S.st ? S.st.day : 0);
+const dateRu = () => (S.st ? S.st.dateText : '');
+
+// ── лента «Последние вести» ──
+function actOf(ev) {
+  if (!ev) return null;
+  if (ev.deed) return { act: 'goal-open', deed: ev.deed };
+  if (ev.plots) return { act: 'court-plots' };
+  if (ev.due) return { act: 'court-due' };
+  if (ev.chapterEnd) return { act: 'chapter-end' };
+  if (ev.person) return { act: 'open', sheet: 'character', target: ev.person };
+  if (ev.kind === 'raid_rumor' && ev.army) return { act: 'raid', army: ev.army };
+  if (ev.kind === 'built' && !ev.razed) return ev.holding || !ev.county || ev.count > 1 ? { act: 'menu-go', tab: 'works' } : { act: 'open', sheet: 'county', target: ev.county };
+  if (ev.county) return { act: 'open', sheet: 'county', target: ev.county };
+  if (ev.army) return { act: 'open', sheet: 'army', target: ev.army };
+  return null;
+}
+function feed(text, tone, ev, shown, waiting, fresh) {
+  const row = { text: String(text), tone, date: dateRu(), day: day(), act: actOf(ev), shown: !!shown };
+  const top = C.feed[0];
+  if (!fresh && top && top.text === row.text && top.day === row.day) return top; // та же мелочь в тот же день — одна строка; угроза — всегда новая
+  C.feed.unshift(row);
+  if (C.feed.length > FEED_ROWS) C.feed.length = FEED_ROWS;
+  if (!shown && !waiting) { C.unseen++; paintBadge(); } // ждущая в очереди весть значок не зажигает: её ещё покажут
+  return row;
+}
+function paintBadge() {
+  const b = $('#badge-feed'); if (!b) return;
+  b.hidden = !C.unseen; b.textContent = C.unseen ? String(Math.min(C.unseen, 9)) + (C.unseen > 9 ? '+' : '') : '';
+  if (C.unseen) b.setAttribute('aria-label', 'непрочитанных вестей: ' + C.unseen); else b.removeAttribute('aria-label');
+}
+const TONE_RU = { bad: 'тревога', good: 'добрая весть', info: 'весть' };
+/** Блок для верха листа «Летопись»: пять строк на виду, остальные под «Подробнее». Открытие листа гасит счётчик. */
+export function feedHtml() {
+  C.unseen = 0; paintBadge();
+  if (!C.feed.length) return '';
+  const row = (r) => {
+    const data = r.act ? Object.entries(r.act).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('') : '';
+    const inner = `<span class="feed__mark feed__mark--${esc(r.tone)}" aria-hidden="true">${r.tone === 'bad' ? '!' : r.tone === 'good' ? '✓' : '•'}</span><span class="feed__t"><span class="sr">${TONE_RU[r.tone] || 'весть'}: </span>${esc(r.text)}<small>${esc(r.date)}${r.shown ? '' : ' · не показывалась'}</small></span>`;
+    return r.act ? `<button type="button" class="feed__row"${data}>${inner}<i class="feed__go" aria-hidden="true">›</i></button>` : `<div class="feed__row">${inner}</div>`;
+  };
+  const head = C.feed.slice(0, 5).map(row).join(''), tail = C.feed.slice(5).map(row).join('');
+  return `<section class="feed" aria-label="Последние вести"><h3 class="sec__title">Последние вести</h3>${head}${tail ? moreHtml(tail, { label: 'Ещё вести: ' + (C.feed.length - 5), cls: 'feed__more' }) : ''}</section>`;
+}
+export const calmFeed = () => C.feed;
+
+// ── очередь ──
+const PRI = { threat: 2, war: 3, works: 4, family: 5, other: 6 };
+function rank(text, tone, ev) {
+  const k = ev && ev.kind;
+  if (ev && ev.chapterEnd) return PRI.war; // конец главы — редкая весть: ждёт своей очереди, но не теряется
+  if (isCall(ev) || (ev && ev.keep)) return PRI.threat; // весть с кнопкой созыва (23 §2.2) — угроза: первой и не теряется
+  if ((k === 'built' && ev.razed) || k === 'supply_red' || k === 'enemy_near' || k === 'raid_rumor' || k === 'raid' || k === 'occupied' || k === 'plot_found' || (ev && ev.plots) || /^(Голод|Осада|Набег|Раскрыт замысел|Сговор против вас)/.test(text)) return PRI.threat;
+  if (k === 'peace' || k === 'siege_ended' || k === 'war_declared' || k === 'battle_phase' || k === 'mustered' || k === 'ally_war' || /^(Мир|Собралось|Войско собрано|На союзника)/.test(text)) return PRI.war;
+  if (k === 'built' || /^(Стройк|Готов)/.test(text)) return PRI.works;
+  if (k === 'birth' || k === 'ruler_ill' || k === 'death' || /^(Рождение|Родил)/.test(text)) return PRI.family;
+  return PRI.other;
+}
+function enqueue(text, tone, ev, opt) {
+  opt = opt || {};
+  const pri = rank(text, tone, ev), threat = pri <= PRI.threat;
+  const same = C.queue.find((q) => q.text === text);
+  if (same) { same.n++; return; }
+  // слово в слово та же мелочь недавно уже была — второй раз только в ленту. Угрозы это не касается: повторная осада
+  // или разграбление того же края — новая беда, и её показывают
+  const seen = C.seen[text];
+  if (!threat && seen != null && day() - seen < REPEAT_DAYS && ev && ev.kind !== 'command') { feed(text, tone, ev, false); return; }
+  if (ev && ev.kind) C.seen[text] = day();
+  const { short, ...rest } = opt; // short — что сказать над картой; в ленте всегда полный текст
+  // в ленту — сразу: пока весть ждёт своей очереди, её уже можно найти в «Летописи»
+  C.queue.push({ text, short: short || '', tone, ev, opt: rest, at: now(), wait: 0, pri, n: 1, row: feed(text, tone, ev, false, true, threat) });
+  pump();
+}
+/** Сколько прошло с последнего перерыва: вести, окна или подсказки у места (noteBreak). */
+export const sinceBreak = () => now() - Math.max(C.shownAt, C.hintAt, S.winClosedAt || -1e9);
+export const noteBreak = () => { C.hintAt = now(); };
+export const CALM_MS = CALM_GAP_MS;
+/** Окно о набеге той же ватаги уже встало: слух о ней, что ещё ждёт очереди, остаётся только в «Последних вестях». */
+export function calmPassed(ev) { if (ev && ev.army && (ev.kind === 'enemy_near' || ev.kind === 'raid')) C.queue = C.queue.filter((q) => !(q.ev && q.ev.kind === 'raid_rumor' && q.ev.army === ev.army && !isCall(q.ev))); }
+const busy = () => !!(S.winOpen || S.sheet || S.rpOpen || S.loading || document.body.classList.contains('has-prologue'));
+function pump(force) {
+  const t = now(), dt = Math.min(Math.max(0, t - (C.pumpAt || t)), 5000); C.pumpAt = t;
+  if (!C.queue.length) return;
+  const hold = busy();
+  // срок идёт только на открытой карте: пока игрок за столом боя, в окне или в листе, вести его ждут
+  if (!hold) for (const q of C.queue) q.wait += dt;
+  // семья и прочее, прождав на открытой карте дольше минуты, уходят в ленту без показа; угроза, война и стройка — нет
+  for (const q of C.queue.filter((x) => x.pri > PRI.works && x.wait > STALE_MS)) { C.queue.splice(C.queue.indexOf(q), 1); if (q.n > 1) q.row.text += ' ×' + q.n; C.unseen++; paintBadge(); }
+  if (!C.queue.length || hold) return;
+  C.queue.sort((a, b) => a.pri - b.pri || a.at - b.at);
+  const q = C.queue[0], sinceToast = t - C.shownAt, gap = sinceBreak();
+  // угроза — первой и сразу (после другой угрозы — когда та прочитана); остальное — в тихую минуту, по важности
+  const ready = force || (q.pri <= PRI.threat ? C.shownPri > PRI.threat || sinceToast >= URGENT_GAP_MS : gap >= (q.pri === PRI.war ? WAR_GAP_MS : CALM_GAP_MS));
+  if (!ready) return;
+  C.queue.shift();
+  // в войне, пока висит весть с кнопкой созыва, прочее (не угрозы) идёт в «Последние вести» (23 §2.2)
+  if (!force && q.pri > PRI.threat && noteUp() && document.body.classList.contains('is-warmode') && !(q.ev && q.ev.chapterEnd)) { if (q.n > 1) q.row.text += ' ×' + q.n; C.unseen++; paintBadge(); return; }
+  C.shownAt = t; C.shownPri = q.pri;
+  const text = q.text + (q.n > 1 ? ' ×' + q.n : '');
+  q.row.text = text; q.row.shown = true;
+  // над картой — первая фраза (до 12 слов): подсказка «тап по знамени» и оговорки остаются в ленте
+  const short = clip((q.short || q.text.replace(/\. Тап по знамени — приказы\.?$/, '')) + (q.n > 1 ? ' ×' + q.n : ''));
+  toast(short, q.tone, q.ev, { ...(q.pri <= PRI.threat ? { ms: URGENT_MS } : {}), ...q.opt, now: true });
+}
+
+// Весть над картой — не длиннее 12 слов: целые фразы с начала; длинная первая фраза режется по запятой или двоеточию,
+// а если и так не выходит — по двенадцатому слову с многоточием. Полный текст всегда есть в ленте.
+function clip(text) {
+  if (words(text) <= TOAST_WORDS) return text;
+  let out = splitLead(text, TOAST_WORDS).lead.replace(/\.$/, '');
+  if (words(out) <= TOAST_WORDS) return out;
+  const parts = out.split(/(?<=[:;,])\s+|\s+(?=[—(])/); let acc = '';
+  for (const p of parts) { const next = acc ? acc + ' ' + p : p; if (words(next) > TOAST_WORDS) break; acc = next; }
+  if (words(acc) >= 4) return acc.replace(/[:;,]$/, '') + '…';
+  return out.split(/\s+/).slice(0, TOAST_WORDS).join(' ') + '…';
+}
+
+// ── слияние: одна весть вместо пачки ──
+function group(key, item, render) {
+  const g = C.groups[key] || (C.groups[key] = { items: [], first: day(), render });
+  g.items.push(item);
+}
+function flushGroups(force) {
+  const merge = ((S.st && S.st.pace) || {}).mergeDays || 0; // сколько ждём, чтобы слить одинаковые (balance/pace.yaml)
+  for (const [key, g] of Object.entries(C.groups)) {
+    if (!force && day() - g.first < merge) continue;
+    delete C.groups[key];
+    const r = g.render(g.items);
+    if (!r) continue;
+    if (r.quiet) { feed(r.text, r.tone, r.ev, false); tellBuilt(r.quiet); } else enqueue(r.text, r.tone || 'info', r.ev || null, {});
+  }
+}
+// Готовая стройка не прерывает: «Готово: …» в строке «Что построить дальше» (js/nextbuild.js), знак на карте и «Последние
+// вести». Вестью над картой их было до 13 в час.
+function builtRu(items) {
+  const names = items.map((x) => String(x.ev.text || '').replace(/\.$/, '').split(' — ')[0]).filter(Boolean);
+  const quiet = !names.length ? '' : names.slice(0, 2).join(', ') + (names.length > 2 ? ` и ещё ${names.length - 2}` : '');
+  return { ...builtText(items), quiet };
+}
+function builtText(items) {
+  if (items.length === 1) return { text: items[0].text, tone: 'good', ev: items[0].ev };
+  return { text: `Готово строек: ${items.length}. ${items.map((x) => String(x.ev.text || '').split(' — ')[0]).join(', ')}`, tone: 'good', ev: items[0].ev };
+}
+
+/**
+ * Весть идёт через очередь. true — разобрано здесь (поставлено в очередь, слито или ушло в ленту), false — показать сразу.
+ * Сразу и мимо очереди: отказ и ошибка, отклик на собственный приказ, весть с кнопкой, которая ждёт касания.
+ */
+export function calmToast(text, tone, ev, opt) {
+  text = String(text || '');
+  if (!S.st) return false;
+  const k = ev && ev.kind;
+  if (tone === 'bad' && (!ev || k === 'command')) { feed(text, tone, ev, true); return false; }
+  // не вести: место, где это и так лежит, названо в шапке файла
+  if (ev && ev.deed) { feed(text, 'good', ev, false); return true; }
+  if (ev && ev.advice) return true;
+  if (ev && ev.person && /запомнит это|просит (милости|дара)/.test(text)) { feed(text, tone, ev, false); return true; }
+  if (/^(Ничего не нашли|Замысел (не )?удался)/.test(text)) { feed(text, tone, ev, true); return false; } // итог своего замысла — сразу, как отклик на приказ
+  if (opt && (opt.keep || opt.action) && !(ev && ev.chapterEnd)) return false; // отклик на свой приказ и подсказка с кнопкой
+  // вести своего боя — сразу: Круг, который вёл воевода, зовёт к столу, а распавшийся бой объясняет, куда делось окно
+  if (k === 'battle_round' || k === 'battle_off') { feed(text, tone, ev, true); return false; }
+  if (!ev && tone !== 'info') return false; // страничные итоги действий («Зарок дан», «Летопись восстановлена»)
+  if (ev && ev.feedOnly) { feed(text, tone, ev, false); return true; } // ведущий: о том же говорили недавно — только в «Последние вести»
+  // срыли малую работу — это потеря, а не готовая стройка: своей вестью и сразу
+  if (k === 'built' && ev.razed) { enqueue(text, 'bad', ev, opt); return true; }
+  if (k === 'built') { group('built', { text, ev }, builtRu); return true; }
+  // в ленте — весь текст ведущего (войско тает от болезней и голода); над картой — где и что делать
+  if (k === 'supply_red') { enqueue(text, 'bad', ev, { ...opt, short: 'Голод в войске: ' + String(ev.text || '').split(' не прокормит')[0] + '. Люди гибнут — уведите часть' }); return true; }
+  if (k === 'enemy_near') { enqueue(text, 'bad', ev, opt); return true; }
+  if (k === 'birth') {
+    const me = String((S.st.hud && S.st.hud.name) || '').split(' ')[0];
+    if (!me || !String(ev.text || text).includes(me)) { feed(text, tone, ev, false); return true; } // не дитя правителя — в ленту и «Итог года»
+  }
+  enqueue(text, tone, ev, opt);
+  return true;
+}
+
+/** На каждом состоянии (app.js applyState): дни для слияния и очередь. */
+export function calmTick() { flushGroups(false); pump(); }
+
+/** Новая партия или загрузка: очередь и лента прежней партии в новую не переходят. */
+export function calmReset() {
+  C.queue.length = 0; C.feed.length = 0; C.unseen = 0; C.groups = {}; C.seen = {}; C.shownAt = -1e9; C.hintAt = -1e9; C.shownPri = 9; C.pumpAt = 0;
+  paintBadge();
+  if (!C.timer) C.timer = setInterval(() => { if (S.st) { flushGroups(false); pump(); } }, 500);
+}
+
+// для проверок: состояние очереди и ленты
+if (typeof window !== 'undefined') window.__calm = { state: () => ({ queue: C.queue.length, feed: C.feed.length, unseen: C.unseen, groups: Object.keys(C.groups) }), feed: () => C.feed, queue: () => C.queue.map((q) => ({ text: q.text, pri: q.pri, wait: Math.round(q.wait) })), flush: () => { flushGroups(true); C.shownAt = -1e9; pump(true); } };

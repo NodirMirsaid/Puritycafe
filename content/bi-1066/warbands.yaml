@@ -1,0 +1,62 @@
+# Наёмные и союзные дружины пакета bi-1066 (war-ext, 05 §14.9, 11 §7.3). Вожди не заданы: личные имена не выдумываем [ИГРА].
+# Сроки, состав и места найма — игровая калибровка [ИГРА]. Варяги вне карты и не заводятся. Все записи — ai_draft.
+- id: wb.flemish_contingent
+  name_ru: "Фламандский отряд"
+  name_period: "Flandrenses"
+  kind: contingent
+  culture: frankish
+  faith: chr_latin
+  from: "1066-09-01"
+  until: "1070-12-31"
+  base_county: cty.chichester
+  composition: { spearmen: 2, archers: 2, heavy_infantry: 1 }
+  hirers: { cultures: [norman, anglo_danish, anglo_saxon] }
+  leader: null
+  region: "Южное побережье Англии, Ла-Манш"
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II (состав войска Вильгельма)" }
+      note: "Фламандцы в войске Вильгельма — по Гильому из Пуатье; срок и состав — [ИГРА] [проверить]"
+  review: { state: ai_draft, authored_by: "agent:W-WAR-EXT" }
+- id: wb.breton_contingent
+  name_ru: "Бретонский отряд"
+  name_period: "Britones"
+  kind: contingent
+  culture: breton
+  faith: chr_latin
+  from: "1066-09-01"
+  until: "1070-12-31"
+  base_county: cty.chichester
+  composition: { light_cavalry: 2, spearmen: 2 }
+  hirers: { cultures: [norman, anglo_danish, anglo_saxon] }
+  leader: null
+  region: "Южное побережье Англии, Ла-Манш"
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.wpoit, locus: "кн. II (бретонцы на левом крыле)" }
+      note: "Бретонцы в войске Вильгельма — по Гильому из Пуатье. Ковёр из Байё бретонцев в битве не подписывает (подписаны лишь в бретонском походе ок. 1064), поэтому как источник отряда не приводится (ревью war-ext). Срок и состав — [ИГРА] [проверить]"
+  review: { state: ai_draft, authored_by: "agent:W-WAR-EXT" }
+- id: wb.hiberno_norse_fleet_1066
+  name_ru: "Дублинский норвежско-гэльский флот"
+  name_period: "Áth Cliath"
+  kind: fleet
+  culture: norse_gaelic
+  faith: chr_latin
+  from: "1066-01-01"
+  until: "1075-12-31"
+  base_county: cty.dublin
+  composition: { spearmen: 4, archers: 2 }
+  hirers: { cultures: [norse_gaelic, irish, scottish_gaelic] }
+  leader: null
+  region: "Ирландское море, Дублин"
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 1068–1069 (рукописи D, E)" }
+      note: "Найм флотов в Ирландии засвидетельствован ASC позже стартового окна; здесь как данные с датами [ИГРА] [проверить]. Дублин к 1066 г. христианский (епископия ок. 1030 г.), поэтому вера отряда chr_latin, а не norse (ревью war-ext)"
+  review: { state: ai_draft, authored_by: "agent:W-WAR-EXT" }

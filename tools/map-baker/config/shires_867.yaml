@@ -1,0 +1,138 @@
+# Сборка полигонов графств среза (12 §5.2) из административных графств Англии и Уэльса на декабрь 1961 г.
+# Источник геометрии: ONS «Local Authority Districts (December 1961) in England and Wales BFC» (OGL v3.0),
+# копия в репозитории GitHub Helvetti20212/England-Wales1961 (см. LICENSES/attribution.md).
+#
+# Почему 1961 г.: административные графства до реформы 1974 г. почти совпадают с «историческими» графствами,
+# а те в зоне A — прямые наследники широв Уэссекса IX в. (Hamtunscir, Wiltunscir, Dornsæte, Sumorsæte, Defnas,
+# Bearrucscir, Cent, Suþseaxe, Suþrige, Eastseaxe). Линии границ 1961 г. — не линии IX в.: 12 §3.4.1
+# («границы как назначения, а не как линии»). Поэтому у каждого графства два класса:
+#   unit      — существование единицы (шира/народа) в 867 г.;
+#   boundary  — совпадение линии с границей IX в. (почти всегда B или C).
+#
+# Алгоритм (pipeline.shires): каждому району 1961 г. назначается админ. графство по спискам районов
+# в слитом слое «Administrative Counties (December 1961)» (ключевой район ниже); районы вне списков
+# (городские графства — county boroughs) получают графство соседа с самой длинной общей границей.
+# Затем админ. графства сливаются в графства игры по таблице `cty`.
+
+# Ключевой район → историческое (админ.) графство. Админ. графства, разбитые в 1961 г. на части
+# (Сассекс, Суффолк, Линкольншир, Ели), сводятся к одному историческому.
+key_district:
+  "Winchester RD": hampshire
+  "Havant and Waterloo UD": hampshire
+  "Cowes UD": isle_of_wight
+  "Calne and Chippenham RD": wiltshire
+  "Bridport RD": dorset
+  "Frome RD": somerset
+  "St. Thomas RD": devon
+  "Bude-Stratton UD": cornwall
+  "Easthampstead RD": berkshire
+  "Rye MB": sussex
+  "Southwick UD": sussex
+  "Godstone RD": surrey
+  "Penge UD": kent
+  "Queenborough MB": kent
+  "Braintree and Bocking UD": essex
+  "Lexden and Winstree RD": essex
+  "Twickenham MB": middlesex
+  "Fulham MB": middlesex
+  "East Barnet UD": hertfordshire
+  "Eton UD": buckinghamshire
+  "Henley RD": oxfordshire
+  "Lydney RD": gloucestershire
+  "Martley RD": worcestershire
+  "Warwick RD": warwickshire
+  "Hereford RD": herefordshire
+  "Bishops Castle MB": shropshire
+  "Amblecote UD": staffordshire
+  "Hoylake UD": cheshire
+  "Repton RD": derbyshire
+  "East Retford MB": nottinghamshire
+  "Lutterworth RD": leicestershire
+  "Oakham UD": rutland
+  "Oundle UD": northamptonshire
+  "Peterborough, City of MB": northamptonshire
+  "Luton MB": bedfordshire
+  "St. Neots UD": huntingdonshire
+  "Newmarket RD": cambridgeshire
+  "Ely RD": cambridgeshire
+  "Downham Market UD": norfolk
+  "Lowestoft MB": suffolk
+  "Cosford RD": suffolk
+  "Boston RD": lincolnshire
+  "Gainsborough UD": lincolnshire
+  "Bourne UD": lincolnshire
+  "Monmouth MB": monmouthshire
+  "Gower RD": glamorgan
+  "Vaynor and Penderyn RD": brecknockshire
+  "Painscastle RD": radnorshire
+  "Forden RD": montgomeryshire
+  "Carmarthen RD": carmarthenshire
+  "Cardigan MB": cardiganshire
+  "Cemaes RD": pembrokeshire
+  "Towyn UD": merioneth
+  "Criccieth UD": caernarfonshire
+  "Aethwy RD": anglesey
+  "Colwyn Bay MB": denbighshire
+  "Rhyl UD": flintshire
+  "Derwent RD": yorkshire
+  "Sedbergh RD": yorkshire
+  "Startforth RD": yorkshire
+  "Mossley MB": lancashire
+
+# Лондонское графство (LCC) 1889 г. собрано из частей трёх исторических графств — делим по берегу Темзы.
+district_override:
+  "City of London (County Corporate) LCC": middlesex
+  "Wandsworth MB": surrey
+  "Battersea MB": surrey
+  "Lambeth MB": surrey
+  "Camberwell MB": surrey
+  "Southwark MB": surrey
+  "Bermondsey MB": surrey
+  "Deptford MB": kent
+  "Lewisham MB": kent
+  "Greenwich MB": kent
+  "Woolwich MB": kent
+  # Бристоль (город возник после 867 г.: первое упоминание — 1051 г.) лежит по обе стороны Эйвона —
+  # граница хвикке и Уэссекса; относим к Глостерширу целиком [ИГРА, класс C].
+  "Bristol, City and County of CB": gloucestershire
+
+# Историческое графство → графство игры (12 §5.2.1–5.2.2). unit/boundary — классы достоверности.
+cty:
+  cty.winchester: { parts: [hampshire, isle_of_wight], unit: A, boundary: B, note: "Hamtunscir — хроника s.a. 755 [A]; о-в Уайт в составе Уэссекса с VII в. (Беда IV.16) [B]" }
+  cty.wilton: { parts: [wiltshire], unit: A, boundary: B, note: "Wilsæte — хроника s.a. 800 [A]" }
+  cty.dorchester: { parts: [dorset], unit: A, boundary: B, note: "Dornsæte — хроника s.a. 837 [A]" }
+  cty.somerton: { parts: [somerset], unit: A, boundary: B, note: "Sumorsæte — хроника s.a. 845 [A]; граница по Эйвону с хвикке — B" }
+  cty.exeter: { parts: [devon], unit: A, boundary: B, note: "Defnas — хроника s.a. 851 [A]; граница с Корнуоллом по Тамару — B" }
+  cty.cornwall: { parts: [cornwall], unit: B, boundary: B, note: "Корнуолл — вассал Уэссекса (12 §5.2.1); граница по Тамару [B]" }
+  cty.reading: { parts: [berkshire], unit: A, boundary: B, note: "Bearrucscir — Ассер гл. 1 [A]; северная граница по Темзе [A как общая картина]" }
+  cty.chichester: { parts: [sussex, surrey], unit: A, boundary: B, note: "Suþseaxe и Suþrige — хроника s.a. 853 [A]; слиты в одно графство игры (12 §5.2.1, CR-14-02)" }
+  cty.canterbury: { parts: [kent], unit: A, boundary: B, note: "Cent — хроника, passim [A]" }
+  cty.essex: { parts: [essex], unit: A, boundary: B, note: "Eastseaxe — под Уэссексом с 825 г. (хроника s.a. 823 [A]); граница по Ли и Стуру — B" }
+  cty.london: { parts: [middlesex, hertfordshire], unit: B, boundary: C, note: "Мидлсекс (Middelseaxe — грамота 704 г. [B]) с Лунденвиком; Хартфордшир — к лондонской округе [ИГРА, C]" }
+  cty.leicester: { parts: [leicestershire, rutland, northamptonshire, bedfordshire, buckinghamshire, oxfordshire], unit: C, boundary: C, note: "Средние англы и Чилтерны (12 §5.2.1: Лестер, Бедфорд, Нортгемптон); Оксфордшир и Бакингемшир — назначение [ИГРА, C]" }
+  cty.tamworth: { parts: [staffordshire, warwickshire], unit: B, boundary: C, note: "Мерсийское сердце; Уорикшир — назначение [ИГРА, C]" }
+  cty.worcester: { parts: [worcestershire, gloucestershire], unit: B, boundary: C, note: "Хвикке (Вустер, Глостер — 12 §5.2.1) [B]" }
+  cty.hereford: { parts: [herefordshire], unit: B, boundary: C, note: "Магонсэте [B]" }
+  cty.chester: { parts: [cheshire, shropshire], unit: B, boundary: C, note: "Вреокенсэте и Честер (12 §5.2.1)" }
+  cty.nottingham: { parts: [nottinghamshire, derbyshire], unit: B, boundary: C, note: "12 §5.2.1: Ноттингем, Дерби" }
+  cty.lincoln: { parts: [lincolnshire], unit: B, boundary: C, note: "Линдси и Кестевен/Холланд [C для южной части]" }
+  cty.thetford: { parts: [norfolk], unit: B, boundary: B, note: "Norþfolc" }
+  cty.dunwich: { parts: [suffolk], unit: B, boundary: B, note: "Suþfolc" }
+  cty.ely: { parts: [cambridgeshire, huntingdonshire], unit: B, boundary: C, note: "Или и Кембридж (12 §5.2.1); Хантингдоншир — назначение [ИГРА, C]" }
+  cty.york: { parts: [yorkshire], unit: B, boundary: C, note: "За краем кадра среза (зона C)" }
+  cty.gwent: { parts: [monmouthshire], unit: B, boundary: C, note: "Гвент" }
+  cty.glywysing: { parts: [glamorgan], unit: B, boundary: C, note: "Глиуисинг" }
+  cty.brycheiniog: { parts: [brecknockshire], unit: B, boundary: C, note: "Брихейниог" }
+  cty.powys: { parts: [radnorshire, montgomeryshire], unit: B, boundary: C, note: "Поуис [C — границы]" }
+  cty.seisyllwg: { parts: [cardiganshire, carmarthenshire], unit: B, boundary: C, note: "Кередигион и Истрад-Тиви" }
+  cty.dyfed: { parts: [pembrokeshire], unit: B, boundary: C, note: "Дивед" }
+  cty.gwynedd: { parts: [caernarfonshire, anglesey, merioneth, denbighshire, flintshire], unit: B, boundary: C, note: "Гвинед; северо-восток (Тегейнгл) — назначение [C]" }
+
+# Держава на 1.1.867 (раскраска «по границе изнутри», 14 §2.5) — по assignments.yaml/titles.yaml пакета.
+realm:
+  kgd.wessex: [cty.winchester, cty.wilton, cty.dorchester, cty.somerton, cty.exeter, cty.reading, cty.chichester, cty.canterbury, cty.essex]
+  cornwall_vassal: [cty.cornwall]
+  kgd.mercia: [cty.london, cty.leicester, cty.tamworth, cty.worcester, cty.hereford, cty.chester, cty.nottingham, cty.lincoln]
+  kgd.east_anglia: [cty.thetford, cty.dunwich, cty.ely]
+  kgd.northumbria: [cty.york]
+  wales: [cty.gwent, cty.glywysing, cty.brycheiniog, cty.powys, cty.seisyllwg, cty.dyfed, cty.gwynedd]

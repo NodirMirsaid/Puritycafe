@@ -1,0 +1,340 @@
+
+/* ════════════════════════════════════════════════════════════════════════════
+   «Королевская рукопись» — орнаментальный набор и манускриптный слой компонентов.
+   Исходник: _build/css/20-manuscript.css (genbundle.py дописывает его после базы).
+   Арт орнамента — assets/Ornaments/*.svg, в CSS — переменные --mk-orn-<имя> (data-URI).
+   Иерархия рам и бюджет орнамента — README, «Рукопись → Орнамент»: один тяжёлый
+   элемент (4 балла) на вид, сумма на телефоне ≤ 6.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Пергамент: лист с пятнами, потёртым краем и сухой разлиновкой полей ── */
+.mk-vellum { background-color: var(--bg-sheet); color: var(--ink); --_fg: var(--ink); --_fg-muted: var(--ink-muted); --_focus: var(--focus-ring-sheet); --_link: var(--ink-link);
+  --_good: var(--good); --_bad: var(--bad); --_danger: var(--accent-primary); --_disabled: var(--disabled-ink);
+  background-image: var(--mk-orn-vellum-stains), radial-gradient(130% 90% at 50% 40%, rgba(255, 252, 240, 0.35), transparent 60%),
+    repeating-linear-gradient(8deg, rgba(120, 90, 40, 0.03) 0 1px, transparent 1px 5px);
+  background-size: 400px 400px, auto, auto;
+  box-shadow: inset 0 0 0 1px rgba(138, 98, 32, 0.35), inset 0 0 36px rgba(138, 98, 32, 0.22), var(--shadow-card); }
+/* Разлиновка: только в полях (README: никогда под повествованием) — линии и проколы слева и справа */
+.mk-vellum--ruled { --_rule: rgba(138, 98, 32, 0.24);
+  background-image: radial-gradient(circle, rgba(74, 50, 33, 0.38) 0 1.2px, transparent 1.6px),
+    repeating-linear-gradient(to bottom, transparent 0 21px, var(--_rule) 21px 22px),
+    repeating-linear-gradient(to bottom, transparent 0 21px, var(--_rule) 21px 22px),
+    linear-gradient(var(--_rule), var(--_rule)), linear-gradient(var(--_rule), var(--_rule)),
+    var(--mk-orn-vellum-stains), radial-gradient(130% 90% at 50% 40%, rgba(255, 252, 240, 0.35), transparent 60%);
+  background-size: 6px 22px, 12px 100%, 12px 100%, 1px 100%, 1px 100%, 400px 400px, auto;
+  background-position: 3px 8px, left top, right top, 12px 0, calc(100% - 12px) 0, 0 0, 0 0;
+  background-repeat: repeat-y, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat; }
+
+/* ── Рамы: border-image из assets/Ornaments. Р3 тяжёлая (4 балла), Р2 средняя (2), Р1 лёгкая (1) ── */
+.mk-frame { --_fw: 16px; --_fs: 46; border: var(--_fw) solid transparent; border-image-source: var(--_fi); border-image-slice: var(--_fs);
+  border-image-width: var(--_fiw, var(--_fw)); border-image-repeat: round; border-image-outset: var(--_fo, 0); }
+/* Р2: рамка 16 px, но угловая накладка рисуется крупнее (26 px) и заходит в поле листа, как в рукописи:
+   при 16 px узел и аканф в углу были мельче 12 px и на телефоне не читались. Двойная линия — 2 и 1 px. */
+.mk-frame[class*="mk-frame--r2-"] { --_fiw: 26px; }
+.mk-frame--r3-insular { --_fi: var(--mk-orn-frame-r3-insular); --_fs: 64; --_fw: 22px; }
+.mk-frame--r3-wessex { --_fi: var(--mk-orn-frame-r3-wessex); --_fs: 66; --_fw: 22px; }
+.mk-frame--r3-norse { --_fi: var(--mk-orn-frame-r3-norse); --_fs: 66; --_fw: 22px; }
+.mk-frame--r3-byzantine { --_fi: var(--mk-orn-frame-r3-byzantine); --_fs: 52; --_fw: 19px; }
+.mk-frame--r2-insular { --_fi: var(--mk-orn-frame-r2-insular); }
+.mk-frame--r2-wessex { --_fi: var(--mk-orn-frame-r2-wessex); }
+.mk-frame--r2-norse { --_fi: var(--mk-orn-frame-r2-norse); }
+.mk-frame--r2-byzantine { --_fi: var(--mk-orn-frame-r2-byzantine); }
+.mk-frame--r2-romanesque { --_fi: var(--mk-orn-frame-r2-byzantine); }
+.mk-frame--r1 { border: 4px double var(--pigment-gold-shadow); border-image: none; }
+.mk-frame--card { --_fi: var(--mk-orn-frame-card); --_fs: 22; --_fw: 10px; }
+/* Высокий контраст: каждая рама опускается на уровень (Р3 → Р2, Р2 → Р1) */
+[data-theme="contrast"] .mk-frame--r3-insular { --_fi: var(--mk-orn-frame-r2-insular); --_fs: 46; --_fw: 16px; }
+[data-theme="contrast"] .mk-frame--r3-wessex { --_fi: var(--mk-orn-frame-r2-wessex); --_fs: 46; --_fw: 16px; }
+[data-theme="contrast"] .mk-frame--r3-norse { --_fi: var(--mk-orn-frame-r2-norse); --_fs: 46; --_fw: 16px; }
+[data-theme="contrast"] .mk-frame--r3-byzantine { --_fi: var(--mk-orn-frame-r2-byzantine); --_fs: 46; --_fw: 16px; }
+[data-theme="contrast"] .mk-frame[class*="mk-frame--r2-"] { border: 4px double var(--ink); border-image: none; }
+@media (forced-colors: active) { .mk-frame { border-image: none; border: 3px double CanvasText; } }
+
+/* ── Полоса-разделитель (плетёнка) и золотые линии ── */
+.mk-band { display: block; height: 16px; background: var(--mk-orn-band-insular) 0 0 / auto 16px round no-repeat; border: 0; margin: 0; }
+.mk-rule { --_c: var(--mk-orn-rule-knot); display: block; height: 24px; border: 0; margin: 0; position: relative;
+  background: var(--_c) center / 48px 24px no-repeat,
+    linear-gradient(to bottom, var(--pigment-gold-light) 0 1px, var(--pigment-gold) 1px 2.5px, var(--pigment-gold-shadow) 2.5px 3.5px) left 10.5px / calc(50% - 22px) 3.5px no-repeat,
+    linear-gradient(to bottom, var(--pigment-gold-light) 0 1px, var(--pigment-gold) 1px 2.5px, var(--pigment-gold-shadow) 2.5px 3.5px) right 10.5px / calc(50% - 22px) 3.5px no-repeat; }
+.mk-rule--leaf { --_c: var(--mk-orn-rule-leaf); }
+.mk-rule--plain { height: 6px; background: linear-gradient(to bottom, var(--pigment-gold-light) 0 1px, var(--pigment-gold) 1px 2.5px, var(--pigment-gold-shadow) 2.5px 3.5px) 0 1px / 100% 3.5px no-repeat; }
+.mk-rule--double { height: 8px; background: linear-gradient(var(--pigment-gold), var(--pigment-gold)) 0 1px / 100% 2px no-repeat, linear-gradient(var(--pigment-gold-shadow), var(--pigment-gold-shadow)) 0 5.5px / 100% 1px no-repeat; }
+.mk-rule--short { width: 160px; margin-inline: auto; }
+
+/* ── Рубрики: красная строка с капитулумом (знак абзаца чередуется лазурь/киноварь) ── */
+.mk-rubric { display: flex; align-items: baseline; gap: 6px; margin: 0; font: 500 15px/20px var(--font-display); letter-spacing: 0.06em; color: var(--rubric); }
+.mk-rubric::before { content: ""; flex: none; width: 9px; height: 14px; background: var(--pigment-lapis); -webkit-mask: var(--mk-orn-paraph) center / contain no-repeat; mask: var(--mk-orn-paraph) center / contain no-repeat; transform: translateY(1px); }
+.mk-rubric--alt::before { background: var(--rubric); }
+.mk-binding .mk-rubric, .mk-rubric.on-binding { color: var(--metal-gold); }
+.mk-binding .mk-rubric::before { background: var(--primary-on-binding); }
+
+/* ── Позолоченный текст (только на переплёте: золото как текст на листе не годится) ── */
+.mk-gilt { color: var(--pigment-gold); background: linear-gradient(180deg, var(--pigment-gold-light) 0 38%, var(--pigment-gold) 38% 72%, #B5842C 72%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(10, 6, 2, 0.9)); }
+@media (forced-colors: active) { .mk-gilt { -webkit-text-fill-color: CanvasText; background: none; filter: none; } }
+
+/* ── Картуш, лента, печать, маникула, концовка ── */
+.mk-cartouche { display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 38px; min-width: 120px; padding: 0 4px; box-sizing: border-box;
+  border-style: solid; border-width: 0 30px; border-image: var(--mk-orn-cartouche) 0 44 fill / 0 30px / 0 stretch; color: var(--ink);
+  font: 600 14px/16px var(--font-display); letter-spacing: 0.04em; white-space: nowrap; }
+.mk-cartouche small { font: 400 11px/14px var(--font-ui); letter-spacing: 0; color: var(--ink-muted); }
+.mk-cartouche--stack { flex-direction: column; height: 48px; border-width: 0 36px; border-image-width: 0 36px; }
+.mk-ribbon { display: inline-flex; align-items: center; justify-content: center; height: 36px; min-width: 120px; padding: 0 4px 10px; box-sizing: border-box;
+  border-style: solid; border-width: 0 28px; border-image: var(--mk-orn-ribbon-red) 0 34 fill / 0 28px / 0 stretch;
+  color: var(--pigment-lime-white); font: 700 13px/16px var(--font-display); letter-spacing: 0.08em; white-space: nowrap; }
+.mk-ribbon--vellum { border-image-source: var(--mk-orn-ribbon-vellum); color: var(--ink); }
+[data-theme="contrast"] .mk-ribbon { color: #FFFFFF; }
+.mk-seal { --_s: 44px; position: relative; display: inline-grid; place-items: center; flex: none; width: var(--_s); height: var(--_s);
+  background: var(--mk-orn-seal-red) center / contain no-repeat; color: #FBEBDD; font: 700 max(11px, calc(var(--_s) * 0.34)) / 1 var(--font-display); letter-spacing: 0.02em;
+  text-shadow: 0 -1px 0 rgba(40, 6, 2, 0.75), 0 1px 0 rgba(255, 190, 160, 0.35); }
+.mk-seal--green { background-image: var(--mk-orn-seal-green); }
+.mk-seal--brown { background-image: var(--mk-orn-seal-brown); }
+.mk-seal--sm { --_s: 32px; } .mk-seal--lg { --_s: 64px; }
+.mk-seal > .mk-i { width: 46%; height: 46%; color: #F6D9C8; filter: drop-shadow(0 -1px 0 rgba(40, 6, 2, 0.7)); }
+.mk-seal.is-broken { background-image: var(--mk-orn-seal-brown); opacity: 0.55; filter: grayscale(0.6); clip-path: polygon(0 0, 54% 0, 44% 38%, 60% 56%, 48% 100%, 0 100%); }
+.mk-manicule { display: inline-block; flex: none; width: 34px; height: 18px; background: currentColor; color: var(--pigment-ink-sepia);
+  -webkit-mask: var(--mk-orn-manicule) center / contain no-repeat; mask: var(--mk-orn-manicule) center / contain no-repeat; vertical-align: middle; }
+.mk-binding .mk-manicule { color: var(--ink-light-muted); }
+.mk-binding .mk-vellum .mk-manicule, .mk-binding .mk-sheet .mk-manicule { color: var(--rubric); }
+.mk-endmark { display: inline-block; width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; background: var(--mk-orn-end-triskele) center / contain no-repeat; }
+.mk-endmark--dots { background-image: var(--mk-orn-end-dots); width: 11px; }
+.mk-compass { display: block; width: 72px; height: 72px; background: var(--mk-orn-compass) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(20, 14, 8, 0.35)); }
+
+/* ══ Компоненты в манускриптной редакции ═══════════════════════════════════ */
+
+/* ── K01 Кнопки: «печать» киноварью с золотой каймой, позолоченная, запечатанная ── */
+.mk-btn--primary { background: linear-gradient(180deg, #C2402F 0%, var(--accent-primary) 45%, #8E2219 100%);
+  box-shadow: inset 0 0 0 1.5px #8E2219, inset 0 0 0 2.5px rgba(242, 216, 138, 0.85), inset 0 0 0 3.5px rgba(110, 30, 20, 0.9), 0 2px 0 #4A120C, 0 6px 14px rgba(20, 14, 8, 0.35);
+  text-shadow: 0 1px 0 rgba(60, 10, 4, 0.6); }
+.mk-btn--primary .mk-btn__seal { color: var(--pigment-gold-light); opacity: 1; }
+.mk-btn--gilded { --_h: var(--control-h); color: var(--pigment-gold-light); background: linear-gradient(180deg, #3E3024, var(--bg-binding)) padding-box;
+  border: 1.5px solid var(--metal-gold); font: 600 14px/18px var(--font-display); letter-spacing: 0.06em;
+  box-shadow: inset 0 0 0 2px var(--bg-binding), inset 0 0 0 3px rgba(201, 154, 59, 0.55), 0 2px 0 #120D09;
+  background-image: radial-gradient(circle at 6px 6px, var(--metal-gold) 0 1.2px, transparent 1.6px), radial-gradient(circle at calc(100% - 6px) 6px, var(--metal-gold) 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 6px calc(100% - 6px), var(--metal-gold) 0 1.2px, transparent 1.6px), radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), var(--metal-gold) 0 1.2px, transparent 1.6px),
+    linear-gradient(180deg, #3E3024, var(--bg-binding)); }
+.mk-sheet .mk-btn--gilded, .mk-vellum .mk-btn--gilded { color: var(--ink); border-color: var(--pigment-gold-shadow);
+  background-image: radial-gradient(circle at 6px 6px, var(--pigment-gold-shadow) 0 1.2px, transparent 1.6px), radial-gradient(circle at calc(100% - 6px) 6px, var(--pigment-gold-shadow) 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 6px calc(100% - 6px), var(--pigment-gold-shadow) 0 1.2px, transparent 1.6px), radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), var(--pigment-gold-shadow) 0 1.2px, transparent 1.6px),
+    linear-gradient(180deg, #F3E8CF, var(--bg-sheet-alt));
+  box-shadow: inset 0 0 0 2px #F3E8CF, inset 0 0 0 3px var(--pigment-gold), 0 1px 0 rgba(60, 40, 20, 0.35); }
+.mk-btn--sealed { --_h: var(--control-primary-h); padding-left: 56px; padding-right: var(--space-4); justify-content: flex-start; text-align: left; }
+.mk-btn--sealed > .mk-seal { position: absolute; left: 4px; top: 50%; transform: translateY(-50%) rotate(-8deg); --_s: 46px; }
+.mk-btn--secondary { border-color: var(--metal-gold); box-shadow: inset 0 0 0 2px transparent, inset 0 0 0 3px rgba(201, 154, 59, 0.35); }
+
+/* ── K22 Весть: лист кодекса (плита + буквица + рубрика + варианты-печати) ── */
+.mk-event--folio { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: 420px; min-height: 0; padding: 8px 10px 14px;
+  border-radius: 2px; overflow: visible; grid-template-columns: none; box-shadow: var(--shadow-card); }
+.mk-event--folio.mk-frame { box-shadow: var(--shadow-card); }
+.mk-event--folio.is-urgent { box-shadow: 0 0 0 3px var(--accent-primary), var(--shadow-card); }
+.mk-event__engr { margin: 0; flex: none; box-shadow: 0 0 0 1px var(--pigment-ink-sepia), 0 0 0 3px var(--bg-sheet), 0 0 0 4px var(--pigment-gold-shadow); }
+.mk-event__head { display: grid; justify-items: center; text-align: center; gap: 2px; margin-top: 2px; }
+.mk-event__kicker { font: 500 11px/14px var(--font-ui); letter-spacing: 0.04em; color: var(--ink-muted); }
+.mk-event__title { margin: 0; font: 700 21px/26px var(--font-display); letter-spacing: 0.03em; color: var(--rubric); text-wrap: balance; }
+.mk-event__title::first-letter { font-size: 1.2em; }
+.mk-event__head .mk-rule { width: 100%; max-width: 280px; margin-top: 2px; }
+.mk-event--folio .mk-event__text { margin: 0; }
+.mk-event--folio .mk-event__note { padding: 6px 8px; border-top: 1px solid rgba(138, 98, 32, 0.35); border-bottom: 1px solid rgba(138, 98, 32, 0.35); }
+.mk-event__options { display: flex; flex-direction: column; gap: var(--space-2); }
+/* Вариант ответа — запечатанная грамота: восковая печать с номером, текст, последствия */
+.mk-option--sealed { position: relative; display: grid; grid-template-columns: 46px 1fr; align-items: center; column-gap: 10px; padding: 8px 12px 8px 6px; min-height: 64px;
+  border: 0; border-radius: 3px; background: linear-gradient(180deg, #F4EAD3, var(--bg-sheet-alt)); text-align: left;
+  box-shadow: inset 0 0 0 1px var(--pigment-gold-shadow), inset 0 0 0 3px #F4EAD3, inset 0 0 0 4px rgba(210, 163, 62, 0.75), 0 2px 0 rgba(74, 50, 33, 0.35);
+  transition: transform var(--duration-instant) linear, box-shadow var(--duration-fast) var(--ease-out); }
+.mk-option--sealed:hover { box-shadow: inset 0 0 0 1px var(--pigment-gold-shadow), inset 0 0 0 3px #F4EAD3, inset 0 0 0 4px var(--pigment-gold), 0 3px 0 rgba(74, 50, 33, 0.4); }
+.mk-option--sealed:focus-visible { outline: var(--border-control) solid var(--focus-ring-sheet); outline-offset: 2px; }
+.mk-option--sealed > .mk-seal { --_s: 46px; transform: rotate(-6deg); }
+.mk-option__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mk-option__label { font: 500 15px/19px var(--font-narrative); color: var(--ink); }
+.mk-option--sealed[disabled] { background: transparent; box-shadow: inset 0 0 0 1px var(--state-disabled); cursor: not-allowed; }
+.mk-option--sealed[disabled] .mk-option__label { color: var(--disabled-ink); }
+.mk-option--sealed[disabled] > .mk-seal { background-image: var(--mk-orn-seal-brown); opacity: 0.5; filter: grayscale(0.7); }
+.mk-option__reason { display: inline-flex; align-items: center; gap: 4px; font: 400 12px/15px var(--font-ui); color: var(--disabled-ink); }
+.mk-event--folio .mk-chronicle-seal { width: 36px; height: 36px; }
+.mk-chronicle-seal b { font-size: 11px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mk-event--folio.is-opening { animation: mk-page-turn var(--duration-page-turn, 420ms) var(--ease-out) both; transform-origin: 0 50%; }
+}
+@keyframes mk-page-turn { from { opacity: 0; transform: perspective(1200px) rotateY(80deg); } to { opacity: 1; transform: none; } }
+
+/* ── K48 Великий момент: фронтиспис в тяжёлой раме Р3 ── */
+.mk-moment.mk-frame { outline: 0; box-shadow: 0 0 0 1px #120D09, var(--shadow-card); border-radius: 0; }
+.mk-moment.mk-frame .mk-moment__corner { display: none; }
+.mk-moment--folio { padding: var(--space-4) var(--space-4) var(--space-4); text-align: center;
+  background-color: var(--bg-binding); background-image: radial-gradient(90% 60% at 50% 0%, rgba(242, 216, 138, 0.14), transparent 70%), repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 7px); }
+.mk-moment--folio .mk-moment__kicker { display: block; font: 500 12px/16px var(--font-display); letter-spacing: 0.24em; color: var(--metal-gold); }
+.mk-moment--folio .mk-moment__title { margin: 6px 0 2px; font: 700 30px/34px var(--font-display); letter-spacing: 0.04em; }
+.mk-moment--folio .mk-moment__date { display: block; font: 500 13px/16px var(--font-display); letter-spacing: 0.06em; color: var(--ink-light-muted); }
+.mk-moment--folio .mk-illum { text-align: left; color: var(--ink-light); max-width: 520px; margin: var(--space-3) auto 0; }
+.mk-moment--folio .mk-moment__plate { margin: var(--space-3) 0 0; box-shadow: 0 0 0 1px var(--pigment-gold-shadow), 0 0 0 3px var(--bg-binding), 0 0 0 4px var(--metal-gold); }
+.mk-moment--folio .mk-moment__cast { gap: var(--space-4); margin: var(--space-4) 0 var(--space-2); }
+.mk-moment--folio .mk-ribbon { margin-top: 4px; }
+.mk-moment__actions { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+
+/* ── K20 Нижний лист: страница пергамента с разлиновкой полей и закладкой-лентой ── */
+.mk-bottomsheet.mk-vellum { border-radius: 4px 4px 0 0; padding: var(--space-6) 26px var(--space-4); box-shadow: inset 0 0 0 1px rgba(138, 98, 32, 0.35), inset 0 0 36px rgba(138, 98, 32, 0.22), var(--shadow-sheet); }
+.mk-bottomsheet.mk-vellum::before { content: ""; position: absolute; inset: 6px 6px auto; height: 4px; border-top: 1px solid var(--pigment-gold-shadow); border-bottom: 1px solid var(--pigment-gold-shadow); opacity: 0.7; }
+.mk-bottomsheet.mk-vellum .mk-bottomsheet__handle { top: -2px; width: 22px; height: 30px; background: linear-gradient(90deg, #8E2219, var(--accent-primary) 50%, #8E2219); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.mk-bottomsheet__title { margin: 0; font: 700 20px/26px var(--font-display); letter-spacing: 0.03em; color: var(--rubric); }
+.mk-bottomsheet__sub { font: 400 12px/16px var(--font-ui); color: var(--ink-muted); }
+
+/* ── K21 Шапка экрана: позолоченное заглавие с орнаментальной линией ── */
+.mk-header--gilt { position: relative; height: auto; min-height: 64px; padding: 6px var(--space-2) 14px; border-bottom: 0;
+  background: linear-gradient(180deg, #34281D, var(--bg-binding)); }
+.mk-header--gilt::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 24px;
+  background: var(--mk-orn-rule-knot) center / 40px 20px no-repeat,
+    linear-gradient(to bottom, var(--pigment-gold-light) 0 1px, var(--pigment-gold) 1px 2.5px, var(--pigment-gold-shadow) 2.5px 3.5px) left 10px / calc(50% - 20px) 3.5px no-repeat,
+    linear-gradient(to bottom, var(--pigment-gold-light) 0 1px, var(--pigment-gold) 1px 2.5px, var(--pigment-gold-shadow) 2.5px 3.5px) right 10px / calc(50% - 20px) 3.5px no-repeat;
+  transform: translateY(50%); pointer-events: none; }
+.mk-header--gilt .mk-header__title { display: grid; justify-items: center; gap: 0; }
+.mk-header__name { font: 700 22px/28px var(--font-display); letter-spacing: 0.05em; }
+.mk-header__sub { font: 500 11px/14px var(--font-ui); letter-spacing: 0.06em; color: var(--ink-light-muted); }
+.mk-header--gilt .mk-btn--icon { color: var(--metal-gold); border: 1px solid rgba(201, 154, 59, 0.5); background: rgba(0, 0, 0, 0.15); }
+
+/* ── Летопись: записи с малыми буквицами, даты рубрикой ── */
+.mk-chronicle { position: relative; display: flex; flex-direction: column; gap: 0; padding: var(--space-4) 26px; }
+.mk-chronicle__chapter { display: grid; justify-items: center; gap: 4px; margin-bottom: var(--space-2); text-align: center; }
+.mk-chronicle__chapter h3 { margin: 0; font: 700 20px/24px var(--font-display); letter-spacing: 0.04em; color: var(--rubric); }
+.mk-chronicle__chapter span { font: 400 12px/16px var(--font-ui); color: var(--ink-muted); }
+.mk-chronicle__entry { padding: 10px 0 12px; border-bottom: 1px solid rgba(138, 98, 32, 0.28); }
+.mk-chronicle__entry:last-of-type { border-bottom: 0; }
+.mk-chronicle__date { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; font: 500 13px/16px var(--font-display); letter-spacing: 0.06em; color: var(--rubric); }
+.mk-chronicle__date::before { content: ""; flex: none; width: 8px; height: 12px; background: var(--pigment-lapis); -webkit-mask: var(--mk-orn-paraph) center / contain no-repeat; mask: var(--mk-orn-paraph) center / contain no-repeat; }
+.mk-chronicle__entry:nth-of-type(even) .mk-chronicle__date::before { background: var(--rubric); }
+.mk-chronicle__date small { font: 400 11px/14px var(--font-ui); letter-spacing: 0; color: var(--ink-muted); }
+.mk-chronicle__entry .mk-illum { font-size: 15px; }
+.mk-chronicle__entry .mk-source { margin-top: 4px; font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+.mk-initial--2 { --n: 2; margin-right: 5px; }
+
+/* ── K39 Свитки на HUD: свёрнутые грамоты с восковой меткой ── */
+.mk-scroll { border-radius: 3px; border-width: 0; box-shadow: inset 0 0 0 1px var(--pigment-gold-shadow), inset 0 0 0 3px var(--bg-sheet), inset 0 0 0 4px var(--_c, var(--state-disabled)), var(--shadow-card);
+  background-image: linear-gradient(90deg, rgba(138, 98, 32, 0.28), transparent 18%, transparent 82%, rgba(138, 98, 32, 0.28)); }
+.mk-scroll--more { box-shadow: inset 0 0 0 1px var(--metal-gold), var(--shadow-card); background-image: none; }
+.mk-scroll__tag { bottom: -7px; padding: 0 5px; border-radius: 2px; font: 600 11px/15px var(--font-ui); box-shadow: 0 0 0 1px var(--metal-gold); }
+
+/* ── Карта: золотое тиснение рамки и гравированная виньетка типа ── */
+.mk-card { border: 7px solid transparent; border-image: var(--mk-orn-frame-card) 22 / 9px / 0 round; padding: 2px; border-radius: 6px;
+  background-image: radial-gradient(130% 90% at 50% 30%, rgba(255, 252, 240, 0.35), transparent 60%); background-origin: border-box; }
+.mk-card--lg { border-width: 9px; border-image-width: 12px; padding: 5px 7px 6px; }
+.mk-card__art { border-radius: 2px; background-color: var(--bg-sheet); background-size: cover; background-position: center; background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 2px var(--_t), inset 0 0 0 3px var(--bg-sheet), inset 0 0 0 4px var(--pigment-ink-sepia); }
+.mk-card__art > .mk-i { display: none; }
+.mk-card--tiding .mk-card__art { background-image: url("../assets/Engravings/vg-tiding.svg#wash"), url("../assets/Engravings/vg-tiding.svg"); }
+.mk-card--deed .mk-card__art { background-image: url("../assets/Engravings/vg-deed.svg#wash"), url("../assets/Engravings/vg-deed.svg"); }
+.mk-card--plot .mk-card__art { background-image: url("../assets/Engravings/vg-plot.svg#wash"), url("../assets/Engravings/vg-plot.svg"); }
+.mk-card--council .mk-card__art { background-image: url("../assets/Engravings/vg-council.svg#wash"), url("../assets/Engravings/vg-council.svg"); }
+.mk-card--martial .mk-card__art { background-image: url("../assets/Engravings/vg-martial.svg#wash"), url("../assets/Engravings/vg-martial.svg"); }
+.mk-card--people .mk-card__art { background-image: url("../assets/Engravings/vg-people.svg#wash"), url("../assets/Engravings/vg-people.svg"); }
+.mk-card--legacy .mk-card__art { background-image: url("../assets/Engravings/vg-legacy.svg#wash"), url("../assets/Engravings/vg-legacy.svg"); }
+.mk-card--omen .mk-card__art { background-image: url("../assets/Engravings/vg-omen.svg#wash"), url("../assets/Engravings/vg-omen.svg"); }
+[data-theme="contrast"] .mk-card__art { background-blend-mode: normal; }
+.mk-card__title { font-family: var(--font-display); color: var(--ink); }
+.mk-card__emblem { box-shadow: 0 0 0 1.5px var(--pigment-gold-shadow), 0 0 0 3px var(--pigment-gold), 0 0 0 3.8px var(--pigment-gold-shadow), var(--shadow-emboss); }
+.mk-card--martial .mk-card__emblem { box-shadow: 0 0 0 1.5px var(--pigment-gold-shadow), 0 0 0 3px var(--accent-primary), 0 0 0 3.8px var(--pigment-gold-shadow), var(--shadow-emboss); }
+.mk-card-back { border-radius: 6px; background-color: var(--bg-binding-alt);
+  background-image: var(--mk-orn-rule-knot), repeating-linear-gradient(45deg, rgba(201, 154, 59, 0.22) 0 1px, transparent 1px 10px), repeating-linear-gradient(-45deg, rgba(201, 154, 59, 0.22) 0 1px, transparent 1px 10px);
+  background-size: 56px 28px, auto, auto; background-position: center, 0 0, 0 0; background-repeat: no-repeat, repeat, repeat;
+  box-shadow: inset 0 0 0 3px var(--bg-binding-alt), inset 0 0 0 4px var(--metal-gold), inset 0 0 0 7px var(--bg-binding-alt), inset 0 0 0 8px var(--metal-gold), var(--shadow-card); }
+.mk-card-back > .mk-i { display: none; }
+
+/* ── Рука: ткань стола и золотой след выбранной карты ── */
+.mk-hand--table { background: radial-gradient(70% 90% at 50% 100%, #3C2E22, var(--bg-binding) 70%); border-top: 1px solid rgba(201, 154, 59, 0.4); }
+
+/* ── K11 Баннер, K10 Тост ── */
+.mk-banner { border-radius: 3px; border-width: 0; position: relative; box-shadow: inset 4px 0 0 var(--_bc, var(--metal-brass)), inset 0 0 0 1px var(--_bc, var(--metal-brass)), 0 2px 0 rgba(74, 50, 33, 0.25);
+  background-image: radial-gradient(130% 90% at 50% 40%, rgba(255, 252, 240, 0.35), transparent 60%); padding-left: 16px; }
+.mk-banner--info { --_bc: var(--accent-info); } .mk-banner--warning { --_bc: var(--accent-warning); } .mk-banner--danger { --_bc: var(--accent-primary); }
+.mk-banner b { font: 500 14px/18px var(--font-display); letter-spacing: 0.04em; color: var(--rubric); }
+.mk-banner--hint { --_bc: var(--pigment-gold-shadow); align-items: center; font: italic 400 15px/21px var(--font-narrative); }
+.mk-banner--hint > .mk-manicule { width: 40px; height: 21px; color: var(--rubric); }
+.mk-toast { border-radius: 3px; border: 0; padding-left: 6px; background: linear-gradient(180deg, #43352A, var(--bg-binding-alt));
+  box-shadow: inset 0 0 0 1px var(--metal-gold), inset 0 0 0 3px var(--bg-binding-alt), inset 0 0 0 4px rgba(201, 154, 59, 0.45), var(--shadow-card); }
+.mk-toast > .mk-seal { --_s: 36px; margin: -6px 0 -6px -2px; }
+
+/* ── K43 Герб: позолоченный обод и восковая печать ── */
+.mk-arms .rim { stroke: var(--pigment-gold); stroke-width: 3; filter: drop-shadow(0 0 0.6px var(--pigment-gold-shadow)); }
+.mk-arms-mount { position: relative; display: inline-grid; place-items: center; width: 92px; height: 104px; padding-top: 4px;
+  background: radial-gradient(circle at 50% 46%, var(--pigment-gold-light) 0 2px, transparent 2.5px) 0 0 / 14px 14px, var(--bg-binding-alt);
+  border-radius: 46px 46px 14px 14px; box-shadow: inset 0 0 0 1.5px var(--metal-gold), inset 0 0 0 4px var(--bg-binding-alt), inset 0 0 0 5px rgba(201, 154, 59, 0.55), var(--shadow-card); }
+.mk-arms-mount .mk-ribbon { position: absolute; bottom: -14px; min-width: 110px; }
+
+/* ── Диалог (DialogPage): медальон-портрет, лента с именем, речь с буквицей культуры ── */
+.mk-dialog { position: relative; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: 420px; padding: 0 14px 16px; margin-top: 64px; }
+.mk-dialog__speaker { position: relative; align-self: center; margin-top: -78px; display: grid; justify-items: center; }
+.mk-dialog__medallion { position: relative; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--_culture, var(--realm-wessex)) 70%, #fff 10%), var(--_culture, var(--realm-wessex)) 60%, #2B1D14 140%);
+  box-shadow: 0 0 0 2px var(--pigment-gold-shadow), 0 0 0 5px var(--pigment-gold), 0 0 0 6px var(--pigment-gold-shadow), 0 0 0 9px var(--pigment-murex), 0 0 0 10px var(--pigment-gold-shadow), 0 6px 14px rgba(20, 14, 8, 0.45); }
+.mk-dialog__medallion::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.35), transparent 40%); pointer-events: none; }
+.mk-dialog__medallion > img, .mk-dialog__medallion > svg { width: 100%; height: 100%; object-fit: cover; display: block; clip-path: circle(50%); }
+.mk-dialog__mono { font: 700 46px/1 var(--font-display); color: var(--pigment-gold-light); text-shadow: 0 1px 0 #6E4C14, 0 2px 0 #3A2608, 0 3px 6px rgba(20, 10, 4, 0.6); }
+.mk-dialog__pearls { position: absolute; inset: -9px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, var(--pigment-lime-white) 0 3deg, transparent 3deg 15deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 0 calc(50% - 2.6px), #000 calc(50% - 2.4px) calc(50% - 0.6px), transparent 50%);
+  mask: radial-gradient(circle closest-side, transparent 0 calc(50% - 2.6px), #000 calc(50% - 2.4px) calc(50% - 0.6px), transparent 50%); }
+.mk-dialog__speaker .mk-ribbon { margin-top: -10px; position: relative; z-index: 1; }
+.mk-dialog__role { margin-top: 2px; font: 400 12px/16px var(--font-ui); color: var(--ink-muted); text-align: center; }
+.mk-dialog__text { margin: 0; }
+.mk-dialog__text + .mk-dialog__text { text-indent: 1.2em; font: 400 15px/22px var(--font-narrative); }
+.mk-dialog__replies { display: flex; flex-direction: column; gap: var(--space-2); }
+.mk-dialog__aside { display: flex; align-items: center; gap: 8px; font: italic 400 13px/18px var(--font-narrative); color: var(--ink-muted); }
+
+/* ── HUD (портрет 390 × 844): заглавная планка с подписями, картуш, роза ветров, Совет ── */
+.mk-hud--portrait { width: 390px; height: 844px; border-radius: 36px; box-shadow: 0 0 0 8px #0d0a07; }
+.mk-hud--portrait .mk-map__land { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mk-hudbar { position: absolute; z-index: 3; inset: 0 0 auto; padding: 44px 10px 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 6px;
+  background: linear-gradient(180deg, #2B2118 0%, #33271D 100%); color: var(--ink-light); box-shadow: 0 4px 12px rgba(20, 14, 8, 0.45); }
+.mk-hudbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 24px;
+  background: var(--mk-orn-rule-knot) center / 44px 22px no-repeat,
+    linear-gradient(to bottom, var(--pigment-gold-light) 0 1px, var(--pigment-gold) 1px 2.5px, var(--pigment-gold-shadow) 2.5px 3.5px) left 10px / calc(50% - 22px) 3.5px no-repeat,
+    linear-gradient(to bottom, var(--pigment-gold-light) 0 1px, var(--pigment-gold) 1px 2.5px, var(--pigment-gold-shadow) 2.5px 3.5px) right 10px / calc(50% - 22px) 3.5px no-repeat; }
+.mk-hudstat { display: grid; grid-template-columns: 22px 1fr; column-gap: 5px; align-items: center; min-height: 44px; padding: 3px 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.18); box-shadow: inset 0 0 0 1px rgba(201, 154, 59, 0.35); }
+.mk-hudstat > .mk-i { grid-row: span 2; width: 22px; height: 22px; color: var(--metal-gold); }
+.mk-hudstat__label { font: 500 11px/13px var(--font-ui); color: var(--ink-light-muted); }
+.mk-hudstat__val { font: 600 14px/17px var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink-light); white-space: nowrap; }
+.mk-hudstat__val small { font: 600 11px/14px var(--font-ui); color: var(--good-on-binding); }
+.mk-hud__datebar { position: absolute; z-index: 4; top: 144px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mk-hud__datebar .mk-clock { box-shadow: var(--shadow-card); }
+.mk-hud__datebar .mk-clock__btn { min-width: 40px; }
+.mk-hud__cartouche { position: absolute; z-index: 2; right: 6px; top: 204px; width: 164px; aspect-ratio: 5 / 3; }
+.mk-hud__compass { position: absolute; z-index: 2; left: 8px; bottom: 262px; width: 68px; height: 68px; }
+.mk-council { position: absolute; z-index: 4; left: 10px; right: 10px; bottom: 96px; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; padding: 10px 12px; }
+.mk-council .mk-seal { grid-row: span 2; }
+.mk-council__kicker { font: 500 12px/16px var(--font-display); letter-spacing: 0.12em; color: var(--rubric); }
+.mk-council__text { font: 400 14px/19px var(--font-narrative); color: var(--ink); }
+.mk-council .mk-btn { grid-column: 1 / -1; }
+.mk-hud--portrait .mk-belt { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 22px; justify-content: space-between; padding: 4px 6px;
+  background: linear-gradient(180deg, #3E3024, var(--bg-binding)); box-shadow: inset 0 0 0 1px var(--metal-gold), inset 0 0 0 3px var(--bg-binding), inset 0 0 0 4px rgba(201, 154, 59, 0.45), var(--shadow-card); border: 0; }
+.mk-belt__btn { font: 500 11px/13px var(--font-ui); width: 56px; height: 52px; }
+.mk-hud--portrait .mk-scrolls { position: absolute; z-index: 3; right: 10px; top: 318px; }
+.mk-hud .mk-hud__top { border-bottom: 0; box-shadow: 0 1px 0 var(--pigment-gold-shadow), 0 2px 0 var(--metal-gold), 0 3px 0 #120D09; }
+
+/* ── Ряд регалий: подписи не мельче 11 px ── */
+.mk-regalia__slot { font: 500 11px/13px var(--font-ui); }
+
+/* ── Обложка ── */
+.mk-cover { position: relative; overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-option--sealed { transition: none; }
+}
+
+/* ── Стартовый экран-фронтиспис (mk.frontispiece): гравюра во весь экран, лента названия, одна кнопка ── */
+.mk-frontis { position: relative; width: 100%; max-width: 390px; aspect-ratio: 390 / 844; overflow: hidden; background: var(--bg-binding); }
+.mk-frontis > .mk-engraving--frontis { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; aspect-ratio: auto; }
+.mk-frontis__foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: grid; gap: var(--space-3); padding: var(--space-8) var(--space-6) var(--space-6);
+  background: linear-gradient(rgba(20, 15, 10, 0), rgba(20, 15, 10, 0.9) 38%); }
+.mk-frontis__text { margin: 0; text-align: center; font: 400 15px/21px var(--font-narrative); color: var(--ink-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.8); }
+/* Капитель первого слова на листе внутри переплёта — снова рубрика (золото как текст только на переплёте) */
+.mk-binding .mk-vellum .mk-illum__lead, .mk-binding .mk-sheet .mk-illum__lead { color: var(--rubric); }
+.mk-vellum .mk-illum, .mk-sheet .mk-illum { color: var(--ink); }
+.mk-chronicle__chapter .mk-rule { width: 100%; max-width: 260px; }
+.mk-binding .mk-vellum .mk-rubric, .mk-binding .mk-sheet .mk-rubric { color: var(--rubric); }
+.mk-binding .mk-vellum .mk-rubric::before, .mk-binding .mk-sheet .mk-rubric::before { background: var(--pigment-lapis); }
+
+/* ── Рука на телефоне: ряд регалий переносится, веер обрезается по ширине
+   (выбранная карта по-прежнему приподнимается над столом) ── */
+.mk-regalia { flex-wrap: wrap; justify-content: flex-end; }
+.mk-hand { overflow-x: clip; }
+
+/* ── Подписи не мельче 11 px: печать «ЛЕТОПИСЬ» на карте ── */
+.mk-card__chronicle { font-size: max(11px, calc(var(--_w) * 0.05)); letter-spacing: 0.02em; }

@@ -1,0 +1,1384 @@
+# Пул англосаксонских имён пакета bi-867 (12 §1.5.1, §5.5; 09 §C.0.3). Поток s3/names, ai_draft.
+# Форма эпохи — нормализованная древнеанглийская (þ, æ), как в characters.yaml пакета; русская форма — принятая.
+# Окно first_attested..last_attested построено по конкретным носителям имени, названным в note
+# (первый и последний известный составителю носитель в источниках реестра), а не по полной выборке.
+# Поэтому окна узкие и подлежат расширению историком по справочникам (12 §1.5.1). frequency_band —
+# [оценка] составителя для всех записей. Имена без уверенного носителя в источниках не включались.
+# Цель §5.5 — 80 / 50; здесь меньше: женские имена IX–X вв. с уверенно известными носителями немногочисленны,
+# дополнять по PASE (src.pase, справочно) и грамотам (src.sawyer1968) при вычитке.
+
+# ---------------------------------------------------------------- мужские (80)
+
+- name_period: "Ælfred"
+  name_ru: "Альфред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 849
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 1" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Король Альфред (род. 849); элдормен Эльфред (завещание S 1508, 871×888); держатели Книги Страшного суда"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelræd"
+  name_ru: "Этельред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 675
+  last_attested: 1016
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. V, гл. 24 [проверить]" }
+    - { src: src.asc, locus: "s.a. 871" }
+    - { src: src.asc, locus: "s.a. 1016" }
+  note: "От Этельреда Мерсийского (король с 675) до Этельреда II (†1016); вариант написания Æþelred — то же имя (Этельред, правитель Мерсии)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelwulf"
+  name_ru: "Этельвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 825
+  last_attested: 903
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 823 [проверить]" }
+    - { src: src.asc, locus: "s.a. 871" }
+    - { src: src.asc, locus: "s.a. 903 [проверить]" }
+  note: "Король Этельвульф; элдормен Беркшира (†871); элдормен Этельвульф, брат Эалсвит (†903)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadweard"
+  name_ru: "Эдуард"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 893
+  last_attested: 1066
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - { src: src.asc, locus: "s.a. 1066" }
+  note: "От Эдуарда Старшего (у Ассера, 893) до Эдуарда Исповедника; более ранние носители — по PASE [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelstan"
+  name_ru: "Этельстан"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 839
+  last_attested: 1014
+  frequency_band: high
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 836 [проверить]" }
+    - { src: src.asc, locus: "s.a. 890" }
+    - { src: src.sawyer1968, locus: "S 1503 [проверить]" }
+  note: "Этельстан, король Кента (сын Этельвульфа); крестильное имя Гутрума (крещён 878, имя — ASC s.a. 890); король Этельстан (924–939); этелинг Этельстан (завещание, 1014)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelbald"
+  name_ru: "Этельбальд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 716
+  last_attested: 860
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 757 [проверить]" }
+    - { src: src.asc, locus: "s.a. 855–860 [проверить]" }
+  note: "Этельбальд Мерсийский (716–757); Этельбальд Уэссекский (†860)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelberht"
+  name_ru: "Этельберт"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 616
+  last_attested: 865
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. II, гл. 5 [проверить]" }
+    - { src: src.asc, locus: "s.a. 860–866 [проверить]" }
+  note: "Этельберт Кентский (†616); Этельберт Уэссекский (860–865)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelweard"
+  name_ru: "Этельвеард"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 880
+  last_attested: 1017
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - { src: src.aethelweard, locus: "пролог [проверить]" }
+  note: "Этельвеард, младший сын Альфреда; хронист Этельвеард (конец X в.); поздняя граница — по PASE [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelhelm"
+  name_ru: "Этельхельм"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 887
+  last_attested: 926
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 887" }
+    - { src: src.asc, locus: "s.a. 898 [проверить]" }
+    - { src: src.hbc1986, locus: "архиепископы Кентерберийские [проверить]" }
+  note: "Элдормен Этельхельм (Уилтшир), отвёз милостыню в Рим (887); архиепископ Этельхельм (923–926)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelnoþ"
+  name_ru: "Этельнот"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 894
+  last_attested: 1038
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 894 [проверить]" }
+    - { src: src.hbc1986, locus: "архиепископы Кентерберийские [проверить]" }
+  note: "Элдормен Этельнот (Сомерсет, 894); архиепископ Этельнот (1020–1038)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelwold"
+  name_ru: "Этельвольд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 899
+  last_attested: 984
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 900 [проверить]" }
+    - { src: src.hbc1986, locus: "епископы Винчестерские [проверить]" }
+  note: "Этельвольд, сын Этельреда I (мятеж 899–902); епископ Этельвольд Винчестерский (†984)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelfriþ"
+  name_ru: "Этельфрит"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 593
+  last_attested: 903
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. I, гл. 34" }
+    - { src: src.sawyer1968, locus: "S 367 [проверить]" }
+  note: "Этельфрит Нортумбрийский (593–616); элдормен Этельфрит (грамота 903) [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ealhstan"
+  name_ru: "Эалхстан"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 825
+  last_attested: 867
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 823 [проверить]" }
+    - { src: src.asc, locus: "s.a. 867" }
+  note: "Единственный уверенный носитель — епископ Шерборнский (†867); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ealhhun"
+  name_ru: "Эалххун"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 845
+  last_attested: 872
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.hbc1986, locus: "епископы Вустерские [проверить]" }
+    - { src: src.sawyer1968, locus: "[проверить]" }
+  note: "Епископ Вустерский (†872); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ealhferþ"
+  name_ru: "Эалхферт"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 862
+  last_attested: 877
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.hbc1986, locus: "епископы Винчестерские [проверить]" }
+  note: "Епископ Винчестерский; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ealhheard"
+  name_ru: "Эалххеард"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 896
+  last_attested: 896
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 896" }
+  note: "Епископ Дорчестерский (†896)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ealhmund"
+  name_ru: "Эалхмунд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 784
+  last_attested: 784
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 784 [проверить]" }
+  note: "Эалхмунд, король Кента, отец Экгберта"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ceolnoþ"
+  name_ru: "Кеолнот"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 833
+  last_attested: 870
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 833 [проверить]" }
+    - { src: src.asc, locus: "s.a. 870" }
+  note: "Архиепископ Кентерберийский (833–870)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ceolwulf"
+  name_ru: "Кеолвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 729
+  last_attested: 879
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "предисловие" }
+    - { src: src.asc, locus: "s.a. 874" }
+  note: "Кеолвульф Нортумбрийский (адресат Беды, 729–737); Кеолвульф I и II Мерсийские (II — с 874)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ceolmund"
+  name_ru: "Кеолмунд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 896
+  last_attested: 896
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 896" }
+  note: "Элдормен Кента (†896)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Burgred"
+  name_ru: "Бургред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 852
+  last_attested: 874
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 852 [проверить]" }
+    - { src: src.asc, locus: "s.a. 874" }
+  note: "Единственный известный носитель — король Мерсии; окно узкое [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfhere"
+  name_ru: "Вульфхер"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 658
+  last_attested: 900
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. III, гл. 24 [проверить]" }
+    - { src: src.hbc1986, locus: "архиепископы Йоркские [проверить]" }
+  note: "Вульфхер Мерсийский (658–675); архиепископ Вульфхер Йоркский (854–892/900)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfred"
+  name_ru: "Вульфред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 805
+  last_attested: 896
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 805 [проверить]" }
+    - { src: src.asc, locus: "s.a. 896" }
+  note: "Архиепископ Вульфред (805–832); элдормен Хэмпшира (†896)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfheard"
+  name_ru: "Вульфхеард"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 840
+  last_attested: 840
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 837 [проверить]" }
+  note: "Элдормен Вульфхеард (Хэмпшир), бой при Саутгемптоне"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfric"
+  name_ru: "Вульфрик"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 896
+  last_attested: 1004
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 897 [проверить]" }
+    - { src: src.sawyer1968, locus: "S 1536 [проверить]" }
+  note: "Вульфрик, королевский конюший тэн и «валлийский рив» (ASC 896/897); Вульфрик Спот (завещание, ≈ 1004)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfhelm"
+  name_ru: "Вульфхельм"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 923
+  last_attested: 941
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.hbc1986, locus: "архиепископы Кентерберийские [проверить]" }
+  note: "Архиепископ Вульфхельм (926–941), до того епископ Уэлса"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfsige"
+  name_ru: "Вульфсиге"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 890
+  last_attested: 1002
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.hbc1986, locus: "епископы Шерборнские [проверить]" }
+  note: "Епископы Шерборнские Вульфсиге (890-е и ≈ 993–1002)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfstan"
+  name_ru: "Вульфстан"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 931
+  last_attested: 1095
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.hbc1986, locus: "архиепископы Йоркские [проверить]" }
+    - { src: src.jw, locus: "s.a. 1095 [проверить]" }
+  note: "Архиепископ Вульфстан I Йоркский (931–956); Вульфстан II (1002–1023); Вульфстан Вустерский (†1095)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfgar"
+  name_ru: "Вульфгар"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 931
+  last_attested: 939
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.sawyer1968, locus: "S 1533 [проверить]" }
+  note: "Тэн Вульфгар (завещание, 931×939)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eardwulf"
+  name_ru: "Эардвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 796
+  last_attested: 899
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 796 [проверить]" }
+    - { src: src.hsc, locus: "[проверить]" }
+  note: "Эардвульф Нортумбрийский (796–806); епископ Эардвульф Линдисфарнский (854–899)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadmund"
+  name_ru: "Эдмунд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 869
+  last_attested: 1016
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 870" }
+    - { src: src.asc, locus: "s.a. 1016" }
+  note: "От Эдмунда Восточноанглийского (†869) до Эдмунда Железнобокого (†1016)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadgar"
+  name_ru: "Эдгар"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 888
+  last_attested: 1066
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.hbc1986, locus: "епископы Херефордские [проверить]" }
+    - { src: src.asc, locus: "s.a. 959 [проверить]" }
+    - { src: src.asc, locus: "s.a. 1066 [проверить]" }
+  note: "Епископ Эдгар Херефордский (888–930); король Эдгар (959–975); этелинг Эдгар (1066)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadred"
+  name_ru: "Эадред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 883
+  last_attested: 955
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.hsc, locus: "§ 13 [проверить]" }
+    - { src: src.asc, locus: "s.a. 946 [проверить]" }
+  note: "Аббат Эадред Карлайлский (≈ 883); король Эадред (946–955)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadwig"
+  name_ru: "Эдвиг"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 955
+  last_attested: 1017
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 955" }
+    - { src: src.asc, locus: "s.a. 1017" }
+  note: "Король Эдвиг (955–959); этелинг Эдвиг (†1017)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadwine"
+  name_ru: "Эдвин"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 616
+  last_attested: 1071
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. II, гл. 9 [проверить]" }
+    - { src: src.asc, locus: "s.a. 933" }
+    - { src: src.asc, locus: "s.a. 1071 [проверить]" }
+  note: "Эдвин Нортумбрийский (616–633); этелинг Эдвин (†933); эрл Эдвин (†1071)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadwulf"
+  name_ru: "Эадвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 896
+  last_attested: 913
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 896" }
+    - { src: src.au, locus: "s.a. 913 [проверить]" }
+  note: "Королевский тэн в Суссексе (†896); Эадвульф Бамбургский (†913)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadwold"
+  name_ru: "Эадвольд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 902
+  last_attested: 902
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 905 [проверить]" }
+  note: "Двое носителей пали в битве при Холме (902); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadric"
+  name_ru: "Эадрик"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 685
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. IV, гл. 26 [проверить]" }
+    - { src: src.asc, locus: "s.a. 1017 [проверить]" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Эадрик Кентский (685–686); Эадрик Стреона (†1017); держатели Книги Страшного суда"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ælfweard"
+  name_ru: "Эльфверд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 924
+  last_attested: 924
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 924 [проверить]" }
+  note: "Эльфверд, сын Эдуарда Старшего (†924); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ælfheah"
+  name_ru: "Эльфхеах"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 934
+  last_attested: 1012
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.hbc1986, locus: "епископы Винчестерские [проверить]" }
+    - { src: src.asc, locus: "s.a. 1012" }
+  note: "Эльфхеах Лысый, епископ Винчестерский (934–951); архиепископ Эльфхеах (†1012)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ælfric"
+  name_ru: "Эльфрик"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 992
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 992 [проверить]" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Элдормен Эльфрик (992); держатели Книги Страшного суда; ранние носители — по PASE [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ecgberht"
+  name_ru: "Экгберт"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 664
+  last_attested: 878
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. IV, гл. 1 [проверить]" }
+    - { src: src.asc, locus: "s.a. 802 [проверить]" }
+    - { src: src.symeon, locus: "Historia regum, s.a. 867, 876 [проверить]" }
+  note: "Экгберт Кентский (664–673); Экгберт Уэссекский (802–839); Экгберт I и II Нортумбрийские (867–878)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ecgwulf"
+  name_ru: "Экгвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 896
+  last_attested: 896
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 896" }
+  note: "Королевский конюший тэн (†896)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ecgfriþ"
+  name_ru: "Экгфрит"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 670
+  last_attested: 796
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. IV, гл. 5 [проверить]" }
+    - { src: src.asc, locus: "s.a. 796 [проверить]" }
+  note: "Экгфрит Нортумбрийский (670–685); Экгфрит Мерсийский (796)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Osbryht"
+  name_ru: "Осберхт"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 867
+  last_attested: 867
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 867" }
+    - { src: src.symeon, locus: "[проверить]" }
+  note: "Форма ASC (Osbryht); единственный уверенный носитель — король Нортумбрии (†867); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ælle"
+  name_ru: "Элла"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 588
+  last_attested: 867
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. II, гл. 1 [проверить]" }
+    - { src: src.asc, locus: "s.a. 867" }
+  note: "Элла Дейрский (†≈ 588); Элла Нортумбрийский (†867)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Oswald"
+  name_ru: "Освальд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 634
+  last_attested: 992
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. III, гл. 1–13 [проверить]" }
+    - { src: src.asc, locus: "s.a. 992 [проверить]" }
+  note: "Святой король Освальд (634–642); архиепископ Освальд Йоркский (†992)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Osric"
+  name_ru: "Осрик"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 633
+  last_attested: 860
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.bede, locus: "кн. III, гл. 1 [проверить]" }
+    - { src: src.asc, locus: "s.a. 860 [проверить]" }
+  note: "Осрик Дейрский (633); элдормен Осрик (Хэмпшир, 860)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eanwulf"
+  name_ru: "Эанвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 845
+  last_attested: 845
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 845" }
+  note: "Элдормен Эанвульф (Сомерсет), бой в устье Паррета; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ricsige"
+  name_ru: "Рикзиге"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 873
+  last_attested: 876
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.symeon, locus: "Historia regum, s.a. 873, 876 [проверить]" }
+  note: "Единственный носитель — король Нортумбрии (873–876); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Heahmund"
+  name_ru: "Хеахмунд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 871
+  last_attested: 871
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 871" }
+  note: "Епископ Шерборнский (†871); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Plegmund"
+  name_ru: "Плегмунд"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 887
+  last_attested: 923
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 77" }
+    - { src: src.asc, locus: "s.a. 890" }
+  note: "Архиепископ Плегмунд (890–923); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wærferþ"
+  name_ru: "Верферт"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 872
+  last_attested: 915
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 77" }
+    - { src: src.hbc1986, locus: "епископы Вустерские [проверить]" }
+  note: "Епископ Верферт Вустерский (872/873 – 907×915)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Werwulf"
+  name_ru: "Вервульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 887
+  last_attested: 887
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 77" }
+  note: "Мерсийский священник при дворе Альфреда; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Denewulf"
+  name_ru: "Деневульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 879
+  last_attested: 908
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 909 [проверить]" }
+    - { src: src.hbc1986, locus: "епископы Винчестерские [проверить]" }
+  note: "Епископ Винчестерский (879–908)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Friþestan"
+  name_ru: "Фритестан"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 909
+  last_attested: 931
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 909 [проверить]" }
+    - { src: src.battiscombe1956, locus: "надпись на епитрахили [проверить]" }
+  note: "Епископ Винчестерский (909–931)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Beornstan"
+  name_ru: "Беорнстан"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 931
+  last_attested: 934
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.hbc1986, locus: "епископы Винчестерские [проверить]" }
+  note: "Епископ Винчестерский (931–934)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Swiþwulf"
+  name_ru: "Свитвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 896
+  last_attested: 896
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 896" }
+  note: "Епископ Рочестерский (†896)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Beorhtwulf"
+  name_ru: "Беорхтвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 840
+  last_attested: 896
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 851 [проверить]" }
+    - { src: src.asc, locus: "s.a. 896" }
+  note: "Беорхтвульф Мерсийский (840–852); элдормен Эссекса (†896)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Beornwulf"
+  name_ru: "Беорнвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 823
+  last_attested: 896
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 823 [проверить]" }
+    - { src: src.asc, locus: "s.a. 896" }
+  note: "Беорнвульф Мерсийский (823–826); городской рив Винчестера (†896)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Beornoþ"
+  name_ru: "Беорнот"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 902
+  last_attested: 902
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 905 [проверить]" }
+  note: "Этелинг Беорнот, отец Беорхтсиге (Холм, 902); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Beorhtsige"
+  name_ru: "Беорхтсиге"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 902
+  last_attested: 902
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 905 [проверить]" }
+  note: "Беорхтсиге, сын этелинга Беорнота (†902); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Beornhelm"
+  name_ru: "Беорнхельм"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 890
+  last_attested: 890
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 890 [проверить]" }
+  note: "Аббат Беорнхельм отвёз милостыню в Рим (890); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Sigewulf"
+  name_ru: "Сигевульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 902
+  last_attested: 902
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 905 [проверить]" }
+  note: "Элдормен Сигевульф (†902, Холм); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Sigehelm"
+  name_ru: "Сигехельм"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 902
+  last_attested: 902
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 905 [проверить]" }
+  note: "Элдормен Сигехельм (Кент, †902, Холм); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cenwulf"
+  name_ru: "Кенвульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 796
+  last_attested: 902
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 796 [проверить]" }
+    - { src: src.asc, locus: "s.a. 905 [проверить]" }
+  note: "Кенвульф Мерсийский (796–821); аббат Кенвульф (†902, Холм)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cynewulf"
+  name_ru: "Кюневульф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 757
+  last_attested: 786
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 755 [проверить]" }
+  note: "Кюневульф Уэссекский (757–786)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Cuþheard"
+  name_ru: "Кутхеард"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 899
+  last_attested: 915
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.hsc, locus: "[проверить]" }
+    - { src: src.symeon, locus: "Libellus [проверить]" }
+  note: "Епископ Кутхеард (община св. Кутберта, 899–915)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Tilred"
+  name_ru: "Тилред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 915
+  last_attested: 928
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.hsc, locus: "[проверить]" }
+    - { src: src.symeon, locus: "Libellus [проверить]" }
+  note: "Епископ Тилред (община св. Кутберта, 915–928)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wigred"
+  name_ru: "Вигред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 928
+  last_attested: 944
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.symeon, locus: "Libellus [проверить]" }
+  note: "Епископ Вигред (община св. Кутберта, 928–944)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ealdred"
+  name_ru: "Эалдред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 927
+  last_attested: 1069
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 926 [проверить]" }
+    - { src: src.asc, locus: "s.a. 1069 [проверить]" }
+  note: "Эалдред, сын Эадвульфа Бамбургского (927); архиепископ Эалдред (†1069)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Uhtred"
+  name_ru: "Ухтред"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 1013
+  last_attested: 1016
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1013–1016" }
+  note: "Эрл Ухтред Бамбургский (†1016); ранние носители X в. — по PASE [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ordlaf"
+  name_ru: "Ордлаф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 899
+  last_attested: 924
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.sawyer1968, locus: "S 1445 [проверить]" }
+  note: "Элдормен Ордлаф (письмо о Фонтхилле, 899×924)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Helmstan"
+  name_ru: "Хельмстан"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 899
+  last_attested: 924
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.sawyer1968, locus: "S 1445 [проверить]" }
+  note: "Хельмстан, тяжущийся в письме о Фонтхилле (899×924)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelwine"
+  name_ru: "Этельвине"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 992
+  last_attested: 992
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 992 [проверить]" }
+  note: "Элдормен Восточной Англии Этельвине (†992); ранние носители — по PASE [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Byrhtnoþ"
+  name_ru: "Бюрхтнот"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 991
+  last_attested: 991
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 991" }
+  note: "Элдормен Эссекса (†991, Молдон)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Godwine"
+  name_ru: "Годвине"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 1018
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1052–1053 [проверить]" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Эрл Годвине (†1053); держатели Книги Страшного суда"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Leofwine"
+  name_ru: "Леофвине"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 1066
+  last_attested: 1066
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1066" }
+  note: "Леофвине, сын Годвине (†1066); ранние носители — по PASE [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Leofric"
+  name_ru: "Леофрик"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 1057
+  last_attested: 1086
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1057 [проверить]" }
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Эрл Леофрик (†1057); держатели Книги Страшного суда; ранние носители — по PASE [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wiglaf"
+  name_ru: "Виглаф"
+  sex: m
+  culture: anglo_saxon
+  first_attested: 827
+  last_attested: 839
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 827 [проверить]" }
+  note: "Виглаф Мерсийский (827–839); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+# ---------------------------------------------------------------- женские (20)
+
+- name_period: "Æþelswiþ"
+  name_ru: "Этельсвит"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 853
+  last_attested: 888
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 853" }
+    - { src: src.asc, locus: "s.a. 888" }
+  note: "Этельсвит, дочь Этельвульфа, королева Мерсии"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ealhswiþ"
+  name_ru: "Эалсвит"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 879
+  last_attested: 902
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.sawyer1968, locus: "S 1507 [проверить]" }
+    - { src: src.asc, locus: "s.a. 902 [проверить]" }
+  note: "Жена Альфреда (Ассер имени не называет); завещание Альфреда, смерть (902)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Osburh"
+  name_ru: "Осбурга"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 849
+  last_attested: 849
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 2" }
+  note: "Мать Альфреда; окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfþryþ"
+  name_ru: "Вульфтрит"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 868
+  last_attested: 868
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.sawyer1968, locus: "S 340 [проверить]" }
+  note: "Королева, жена Этельреда I (грамота 868); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadburh"
+  name_ru: "Эадбург"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 789
+  last_attested: 960
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 14–15 [проверить]" }
+    - { src: src.asser, locus: "гл. 29 [проверить]" }
+    - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+  note: "Эадбург, жена Беорхтрика Уэссекского (789–802); Эадбург, мать Эалсвит; св. Эадбург Винчестерская, дочь Эдуарда Старшего (†960)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelflæd"
+  name_ru: "Этельфлед"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 893
+  last_attested: 991
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - { src: src.asc, locus: "s.a. 918 (Мерсийский регистр) [проверить]" }
+    - { src: src.sawyer1968, locus: "S 1494 [проверить]" }
+  note: "Этельфлед, дочь Альфреда (†918); Этельфлед из Дамерема, жена Эдмунда I (завещание, 962×991)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Æþelgifu"
+  name_ru: "Этельгифу"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 893
+  last_attested: 990
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 75, 98 [проверить]" }
+    - { src: src.sawyer1968, locus: "S 1497 [проверить]" }
+  note: "Этельгифу, дочь Альфреда, аббатиса Шефтсбери; Этельгифу (завещание, ≈ 980–990)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ælfþryþ"
+  name_ru: "Эльфтрит"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 893
+  last_attested: 1000
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - { src: src.asc, locus: "s.a. 964 [проверить]" }
+  note: "Эльфтрит, дочь Альфреда (жена Балдуина II Фландрского); королева Эльфтрит, жена Эдгара (†≈ 1000)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ecgwynn"
+  name_ru: "Экгвинн"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 893
+  last_attested: 893
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.wm_gr, locus: "кн. II, § 126, 131 [проверить]" }
+  note: "Мать Этельстана; имя — только у поздних авторов (Уильям Малмсберийский); окно — условная точка рождения Этельстана [оценка]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ælfflæd"
+  name_ru: "Эльфлед"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 909
+  last_attested: 1002
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.battiscombe1956, locus: "надпись на епитрахили [проверить]" }
+    - { src: src.sawyer1968, locus: "S 1486 [проверить]" }
+  note: "Эльфлед, жена Эдуарда Старшего (епитрахиль для Фритестана, 909–916); Эльфлед, вдова Бюрхтнота (завещание, ≈ 1000)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadgifu"
+  name_ru: "Эадгифу"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 919
+  last_attested: 966
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.flodoard, locus: "s.a. 936, 951 [проверить]" }
+    - { src: src.sawyer1968, locus: "S 1211 [проверить]" }
+  note: "Эадгифу, дочь Эдуарда, жена Карла Простоватого (брак ≈ 919); королева Эадгифу, третья жена Эдуарда (†после 966)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadgyþ"
+  name_ru: "Эдит"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 929
+  last_attested: 1075
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+    - { src: src.asc, locus: "s.a. 1075 [проверить]" }
+  note: "Эдит (Эадгит), дочь Эдуарда, жена Оттона I (брак 929/930, †946); королева Эдит, жена Эдуарда Исповедника (†1075)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Eadhild"
+  name_ru: "Эадхильд"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 926
+  last_attested: 926
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.flodoard, locus: "s.a. 926 [проверить]" }
+    - { src: src.wm_gr, locus: "кн. II, § 126 [проверить]" }
+  note: "Эадхильд, дочь Эдуарда, жена Гуго Великого (926); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ælfwynn"
+  name_ru: "Эльфвинн"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 919
+  last_attested: 919
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 919 (Мерсийский регистр) [проверить]" }
+  note: "Дочь Этельреда и Этельфлед, правительница Мерсии (918–919); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ælfgifu"
+  name_ru: "Эльфгифу"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 958
+  last_attested: 1066
+  frequency_band: high
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 958 [проверить]" }
+    - { src: src.asc, locus: "s.a. 1017 [проверить]" }
+  note: "Эльфгифу, жена Эдвига (брак расторгнут 958); Эльфгифу-Эмма; Эльфгифу Нортгемптонская; ранние носители (св. Эльфгифу, †944) — [проверить]"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wynflæd"
+  name_ru: "Винфлед"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 950
+  last_attested: 950
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.sawyer1968, locus: "S 1539 [проверить]" }
+  note: "Винфлед (завещание, ≈ 950); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfrun"
+  name_ru: "Вульфрун"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 943
+  last_attested: 994
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 943 [проверить]" }
+    - { src: src.sawyer1968, locus: "S 1380 [проверить]" }
+  note: "Вульфрун, захвачена при Тамуорте (943); основательница церкви в Вулвергемптоне (994)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Wulfgyþ"
+  name_ru: "Вульфгит"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 1046
+  last_attested: 1046
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.sawyer1968, locus: "S 1535 [проверить]" }
+  note: "Вульфгит (завещание, ≈ 1046); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ealdgyþ"
+  name_ru: "Эалдгит"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 1015
+  last_attested: 1066
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.asc, locus: "s.a. 1015 [проверить]" }
+    - { src: src.jw, locus: "s.a. 1066 [проверить]" }
+  note: "Эалдгит, вдова Сигеферта и жена Эдмунда Железнобокого (1015); Эалдгит, жена Гарольда II"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Godgifu"
+  name_ru: "Годгифу"
+  sex: f
+  culture: anglo_saxon
+  first_attested: 1043
+  last_attested: 1086
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.domesday, locus: "[проверить]" }
+  note: "Годгифу, жена эрла Леофрика (держания в Книге Страшного суда); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }

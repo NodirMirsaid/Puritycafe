@@ -1,0 +1,126 @@
+{
+ "band-insular": {
+  "bytes": 1995,
+  "h": 32,
+  "w": 56
+ },
+ "cartouche": {
+  "bytes": 1853,
+  "h": 56,
+  "slice_x": 44
+ },
+ "compass": {
+  "bytes": 3110,
+  "h": 80,
+  "w": 80
+ },
+ "end-dots": {
+  "bytes": 295,
+  "h": 13,
+  "w": 12
+ },
+ "end-triskele": {
+  "bytes": 2520,
+  "h": 24,
+  "w": 24
+ },
+ "frame-card": {
+  "band": 10,
+  "bytes": 1081,
+  "slice": 22
+ },
+ "frame-r2-byzantine": {
+  "band": 12,
+  "bytes": 1230,
+  "slice": 46
+ },
+ "frame-r2-insular": {
+  "band": 12,
+  "bytes": 2155,
+  "slice": 46
+ },
+ "frame-r2-norse": {
+  "band": 12,
+  "bytes": 2031,
+  "slice": 46
+ },
+ "frame-r2-wessex": {
+  "band": 12,
+  "bytes": 3032,
+  "slice": 46
+ },
+ "frame-r3-byzantine": {
+  "band": 40,
+  "bytes": 4201,
+  "slice": 52
+ },
+ "frame-r3-insular": {
+  "band": 46,
+  "bytes": 5685,
+  "slice": 64
+ },
+ "frame-r3-norse": {
+  "band": 40,
+  "bytes": 10856,
+  "slice": 66
+ },
+ "frame-r3-wessex": {
+  "band": 40,
+  "bytes": 16454,
+  "slice": 66
+ },
+ "manicule": {
+  "bytes": 1109,
+  "h": 32,
+  "w": 62
+ },
+ "paraph": {
+  "bytes": 195,
+  "h": 24,
+  "w": 16
+ },
+ "ribbon-red": {
+  "bytes": 656,
+  "face_bottom": 30,
+  "face_top": 6,
+  "h": 44,
+  "slice_x": 34
+ },
+ "ribbon-vellum": {
+  "bytes": 656,
+  "face_bottom": 30,
+  "face_top": 6,
+  "h": 44,
+  "slice_x": 34
+ },
+ "rule-knot": {
+  "bytes": 1868,
+  "h": 24,
+  "w": 48
+ },
+ "rule-leaf": {
+  "bytes": 776,
+  "h": 24,
+  "w": 48
+ },
+ "seal-brown": {
+  "bytes": 1989,
+  "h": 64,
+  "w": 64
+ },
+ "seal-green": {
+  "bytes": 1989,
+  "h": 64,
+  "w": 64
+ },
+ "seal-red": {
+  "bytes": 1989,
+  "h": 64,
+  "w": 64
+ },
+ "vellum-stains": {
+  "bytes": 749,
+  "h": 400,
+  "w": 400
+ }
+}

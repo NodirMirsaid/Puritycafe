@@ -1,0 +1,23 @@
+# Тест-вектор: прирост дохода построек по таблице окупаемости 11 §5.3 (эталонное графство).
+# Проверяет трактовку 11 §5.1: уровень N даёт плоскую часть уровня N и процент уровня N (не сумму уровней).
+# Числа в 11 §5.3 округлены до 0,1, поэтому допуск: ±2 % или ±0,05 (половина последнего знака).
+# cost — цена уровня при Индексе цен 1066 г. на равнине, без скидок за Хозяйство и Посад (11 §5.3); payback_years =
+# cost / gain_per_year. Первая ступень — 60 золотых и 8 месяцев (24 §4.2; было 80 и 12): Торг 19,6 → 14,7 лет, Посад 22 → 16,5.
+schema: mk.balance.paybackvector/1
+id: buildings_payback_1066
+owner: economy_designer
+status: ai_draft
+source: "11 §5.3, столбец «Прирост (эталон), зол./год»"
+date: 1066-09-01
+tolerance: 0.02
+tolerance_abs: 0.05
+reference_county: {terrain: plains, development: 20, control: 100, holding: town, stewardship: 8}
+cases:
+  - {building: market, level: 1, gain_per_year: 4.5, cost: 66, payback_years: 14.7}
+  - {building: market, level: 2, gain_per_year: 6.4, cost: 176, payback_years: 27.5}
+  - {building: market, level: 3, gain_per_year: 9.0, cost: 308, payback_years: 34.2}
+  - {building: market, level: 4, gain_per_year: 12.9, cost: 495, payback_years: 38.4}
+  - {building: craft_quarter, level: 1, gain_per_year: 4.0, cost: 66, payback_years: 16.5}
+  - {building: craft_quarter, level: 4, gain_per_year: 9.9, cost: 495, payback_years: 50.0}
+  - {building: farms, level: 1, gain_per_year: 1.9, cost: 66, payback_years: 34.7}
+  - {building: harbor, level: 1, gain_per_year: 2.6, cost: 66, payback_years: 25.4}

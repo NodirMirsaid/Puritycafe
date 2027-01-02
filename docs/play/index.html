@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07121B">
+<title>Medieval Kingdoms — Уэссекс, 867</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/components/bundle.css">
+<link rel="stylesheet" href="../design-system/components/PortraitGen/portrait-gen.css">
+<link rel="stylesheet" href="css/play.css">
+<link rel="stylesheet" href="css/rp.css">
+<link rel="stylesheet" href="css/war.css">
+<link rel="stylesheet" href="css/dice.css">
+<link rel="stylesheet" href="css/feedback.css">
+<link rel="stylesheet" href="css/tutorial.css">
+<link rel="stylesheet" href="css/menus.css">
+<link rel="stylesheet" href="css/menus-court.css">
+<link rel="stylesheet" href="css/chapters.css">
+<link rel="stylesheet" href="css/skin.css">
+<link rel="stylesheet" href="css/skin-map.css">
+<link rel="stylesheet" href="css/line.css">
+<link rel="stylesheet" href="css/calm.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<!-- S0 Старт: один сценарий, одна кнопка (K-05) -->
+<main id="start" class="start" aria-label="Начало">
+  <!-- «Живой мир»: заставка — закат над морем у берегов Уэссекса, ладьи данов на подходе (рисунок кодом, SVG) -->
+  <svg class="sk-scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sk-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14263A"/><stop offset=".42" stop-color="#2F5068"/><stop offset=".74" stop-color="#B9774A"/><stop offset=".93" stop-color="#F0B766"/><stop offset="1" stop-color="#F8D48E"/></linearGradient>
+      <linearGradient id="sk-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C58B56"/><stop offset=".06" stop-color="#4E5F68"/><stop offset=".3" stop-color="#173A4E"/><stop offset="1" stop-color="#081722"/></linearGradient>
+      <radialGradient id="sk-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF4CF"/><stop offset=".22" stop-color="#FFE2A0"/><stop offset=".5" stop-color="#F6B765" stop-opacity=".55"/><stop offset="1" stop-color="#F6B765" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sk-sail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E1A12"/><stop offset=".5" stop-color="#A8362A"/><stop offset="1" stop-color="#D9643F"/></linearGradient>
+      <linearGradient id="sk-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C58A" stop-opacity="0"/><stop offset=".5" stop-color="#F2C58A" stop-opacity=".3"/><stop offset="1" stop-color="#F2C58A" stop-opacity="0"/></linearGradient>
+      <g id="sk-ship">
+        <path d="M-64 0 C-66 -12 -70 -22 -80 -30 C-70 -30 -62 -24 -58 -14 L-54 -6 L52 -6 L58 -16 C62 -27 70 -34 82 -36 C72 -28 68 -18 66 0 C40 12 -38 12 -64 0 Z" fill="#120E0C"/>
+        <path d="M-58 -6 L56 -6" stroke="#F0B766" stroke-width="1.1" opacity=".7"/>
+        <path d="M82 -36 c5 -3 8 -1 8 3 c-3 -2 -5 -1 -7 1" fill="none" stroke="#120E0C" stroke-width="2.2" stroke-linecap="round"/>
+        <g fill="#2A1A12" stroke="#F0B766" stroke-width=".8"><circle cx="-44" cy="-4" r="5"/><circle cx="-31" cy="-4" r="5"/><circle cx="-18" cy="-4" r="5"/><circle cx="-5" cy="-4" r="5"/><circle cx="8" cy="-4" r="5"/><circle cx="21" cy="-4" r="5"/><circle cx="34" cy="-4" r="5"/><circle cx="47" cy="-4" r="5"/></g>
+        <path d="M0 -8 L0 -96" stroke="#120E0C" stroke-width="2.6"/>
+        <path d="M-40 -88 Q0 -94 42 -88 Q50 -58 40 -30 Q0 -22 -38 -30 Q-48 -58 -40 -88 Z" fill="url(#sk-sail)"/>
+        <g stroke="#F3D9A6" stroke-width="5.5" opacity=".9"><path d="M-22 -90 Q-30 -58 -21 -27"/><path d="M1 -92 Q-2 -58 1 -25"/><path d="M24 -90 Q30 -58 23 -27"/></g>
+        <path d="M-40 -88 Q0 -94 42 -88 Q50 -58 40 -30 Q0 -22 -38 -30 Q-48 -58 -40 -88 Z" fill="none" stroke="#120E0C" stroke-width="1.6"/>
+        <path d="M-44 -89 L46 -89" stroke="#120E0C" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M0 -96 L-58 -8 M0 -96 L62 -10" stroke="#120E0C" stroke-width=".8" opacity=".8"/>
+        <g stroke="#120E0C" stroke-width="1.2" opacity=".85"><path d="M-40 4 L-52 20"/><path d="M-24 6 L-34 22"/><path d="M-8 7 L-16 23"/><path d="M8 7 L2 23"/><path d="M24 6 L20 22"/><path d="M40 4 L38 20"/></g>
+      </g>
+    </defs>
+    <rect width="390" height="372" fill="url(#sk-sky)"/>
+    <g fill="#F6DFB0" opacity=".8"><circle cx="42" cy="46" r="1"/><circle cx="118" cy="28" r=".8"/><circle cx="182" cy="72" r=".9"/><circle cx="318" cy="38" r="1"/><circle cx="352" cy="96" r=".8"/><circle cx="76" cy="112" r=".7"/><circle cx="246" cy="20" r=".8"/></g>
+    <circle class="sk-sun" cx="262" cy="352" r="150" fill="url(#sk-sun)"/>
+    <circle cx="262" cy="352" r="34" fill="#FFF1C4"/>
+    <g fill="#1F3348" opacity=".92"><path d="M-20 214 C40 200 96 206 150 214 C196 221 236 214 268 220 C230 230 150 232 96 228 C50 225 10 228 -20 226 Z"/><path d="M150 268 C210 256 286 258 344 266 C372 270 392 268 410 270 L410 282 C350 284 250 286 150 276 Z"/><path d="M-10 300 C30 292 80 294 122 300 C90 308 30 310 -10 308 Z"/></g>
+    <g fill="#F2B56E" opacity=".75"><path d="M150 276 C230 284 330 283 410 281 L410 284 C330 288 230 288 150 280 Z"/><path d="M-20 226 C40 229 120 232 200 228 C120 236 40 233 -20 230 Z"/></g>
+    <g class="sk-birds" fill="none" stroke="#14202C" stroke-width="1.6" stroke-linecap="round"><path d="M96 168 q6 -7 12 0 q6 -7 12 0"/><path d="M128 150 q5 -6 10 0 q5 -6 10 0"/><path d="M68 184 q4 -5 8 0 q4 -5 8 0"/><path d="M146 178 q4 -5 8 0 q4 -5 8 0"/></g>
+    <rect y="372" width="390" height="472" fill="url(#sk-sea)"/>
+    <path d="M-10 372 L-10 338 C20 326 44 330 70 318 C92 308 110 312 128 324 C142 334 156 346 178 356 C190 362 204 368 214 372 Z" fill="#1A2C3C"/>
+    <path d="M300 372 C322 362 348 358 372 352 L400 348 L400 372 Z" fill="#1A2C3C"/>
+    <g fill="#FFE2A0"><rect x="238" y="378" width="48" height="2.4" rx="1.2" opacity=".95"/><rect x="230" y="388" width="64" height="2.6" rx="1.3" opacity=".8"/><rect x="244" y="399" width="40" height="2.6" rx="1.3" opacity=".7"/><rect x="224" y="412" width="76" height="3" rx="1.5" opacity=".55"/><rect x="240" y="428" width="46" height="3" rx="1.5" opacity=".45"/><rect x="216" y="447" width="88" height="3.4" rx="1.7" opacity=".34"/><rect x="236" y="470" width="52" height="3.6" rx="1.8" opacity=".26"/><rect x="206" y="498" width="104" height="4" rx="2" opacity=".18"/></g>
+    <g stroke="#8FB7C4" stroke-width="1.2" stroke-linecap="round" opacity=".28" fill="none"><path d="M20 420 q14 -5 28 0"/><path d="M320 440 q16 -5 32 0"/><path d="M60 486 q18 -6 36 0"/><path d="M300 520 q20 -6 40 0"/><path d="M130 548 q22 -6 44 0"/><path d="M24 580 q20 -6 40 0"/></g>
+    <rect y="350" width="390" height="46" fill="url(#sk-mist)"/>
+    <g class="sk-bob sk-bob--3"><use href="#sk-ship" transform="translate(334 392) scale(.26)"/></g>
+    <g class="sk-bob sk-bob--2"><use href="#sk-ship" transform="translate(84 404) scale(.4)"/></g>
+    <g class="sk-bob"><use href="#sk-ship" transform="translate(198 436) scale(.8)"/></g>
+    <path d="M122 447 q76 15 158 -2" fill="none" stroke="#DCEFF0" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
+    <path d="M136 454 q62 11 128 -2" fill="none" stroke="#DCEFF0" stroke-width="1" opacity=".3" stroke-linecap="round"/>
+  </svg>
+  <!-- Картина «start» во весь экран (art/paint, список — manifest.json); не загрузилась — видна сцена, нарисованная кодом выше -->
+  <img id="start-paint" class="start__paint" src="art/paint/start.webp" width="864" height="1536" alt="Король саксов на меловом утёсе смотрит на флот данов" decoding="async" fetchpriority="high">
+  <div class="start__light" aria-hidden="true"></div>
+  <div class="start__mist" aria-hidden="true"><i></i><i></i></div>
+  <div class="start__motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="frontis" class="start__frontis"></div>
+  <header class="start__lockup">
+    <p class="start__kicker">Средневековые королевства</p>
+    <h1 class="start__title"><span class="start__name">Уэссекс</span> <span class="start__year">867</span></h1>
+    <p class="start__sub">Летопись первая</p>
+  </header>
+  <div class="start__foot mk-vellum">
+    <p class="start__text">Вы — Этельред, король Уэссекса. Даны взяли Йорк. Сберегите род и землю.</p>
+    <button id="btn-start" class="mk-btn mk-btn--primary mk-btn--block" data-act="start" disabled>Начать правление</button>
+    <button id="btn-continue" class="mk-btn mk-btn--secondary mk-btn--block" data-act="continue" hidden>Продолжить летопись</button>
+    <button id="btn-load" class="mk-btn mk-btn--tertiary mk-btn--block" data-act="load-menu" hidden>Загрузить…</button>
+    <details class="start__opts">
+      <summary>Условия летописи</summary>
+      <p class="opt__note">Великое войско данов взяло Йорк. Удержите род и землю — до 1453 года, если хватит наследников.</p>
+      <label class="opt__row"><input type="radio" name="mode" value="chronicle" checked><span><b>Летопись</b> — исторические смерти и рождения в свой срок</span></label>
+      <label class="opt__row"><input type="radio" name="mode" value="free"><span><b>Вольная история</b> — судьбы решают кости</span></label>
+      <label class="opt__row"><input type="radio" name="diff" value="chronicler" checked><span><b>Летописец</b> — соседи осторожны</span></label>
+      <label class="opt__row"><input type="radio" name="diff" value="warlord"><span><b>Военачальник</b> — соседи жадны до земли</span></label>
+    </details>
+    <p id="start-status" class="start__status" role="status">Готовим перья и чернила…</p>
+  </div>
+</main>
+
+<!-- S1 Карта: карта на весь экран, HUD-лист сверху, «Совет», часы и пояс снизу -->
+<div id="game" class="game" hidden>
+  <div id="map" class="map" aria-label="Карта Британии"></div>
+
+  <header id="hud" class="hud mk-vellum">
+    <button id="hud-me" class="rp-hudme hud__me" data-act="rp-me" aria-label="Лист правителя" hidden></button>
+    <button id="hud-who" class="hud__who" data-act="open" data-sheet="character" data-target="" aria-label="Правитель">
+      <span id="hud-face" class="hud__face"></span>
+      <span class="hud__name"><b id="hud-name"></b><small id="hud-title"></small></span>
+    </button>
+    <div class="hud__when"><b id="hud-date"></b><small id="hud-season"></small></div>
+    <div class="hud__stats">
+      <button class="hstat" data-act="open" data-sheet="realm" data-target="treasury"><i class="mk-i mk-i--gold"></i><span id="hud-gold-l" class="hstat__l">Казна</span><span id="hud-gold" class="hstat__v"></span></button>
+      <button class="hstat" data-act="open" data-sheet="armies"><i class="mk-i mk-i--war"></i><span id="hud-army-l" class="hstat__l">Войско</span><span id="hud-army" class="hstat__v"></span></button>
+      <button class="hstat" data-act="open" data-sheet="character" data-target=""><i class="mk-i mk-i--prestige"></i><span class="hstat__l">Престиж<span class="hstat__more"> · благочест.</span></span><span id="hud-prestige" class="hstat__v"></span></button>
+    </div>
+  </header>
+  <nav id="hud-circle" class="rp-circle hud__circle" aria-label="Круг короля" hidden></nav>
+  <nav id="alerts" class="alerts" aria-label="Тревоги" hidden></nav>
+  <div id="hint" class="hint" hidden></div>
+  <div id="busy" class="busy" role="status" aria-live="polite" hidden><i class="busy__quill" aria-hidden="true"></i><span>Летописец пишет…</span></div>
+
+  <div class="dock">
+    <button type="button" class="advice-open" data-act="war-help">Совет ▴</button>
+    <section id="advice" class="advice mk-vellum" aria-label="Совет" hidden>
+      <span class="mk-seal mk-seal--sm advice__seal" aria-hidden="true"><i class="mk-i mk-i--emblem-council"></i></span>
+      <span class="advice__kicker">Совет</span>
+      <p id="advice-text" class="advice__text" data-act="advice-toggle"></p>
+      <div class="advice__acts">
+        <button id="advice-do" class="mk-btn mk-btn--primary" data-act="advice-do">Сделать</button>
+        <button id="advice-why" class="mk-btn mk-btn--tertiary" data-act="advice-why">Почему?</button>
+        <button id="advice-x" class="mk-btn mk-btn--icon advice__x" data-act="advice-dismiss" aria-label="Не сейчас"><i class="mk-i mk-i--close mk-i--16"></i></button>
+      </div>
+      <p id="advice-whytext" class="advice__why" hidden></p>
+    </section>
+
+    <div id="orderbar" class="orderbar mk-vellum" hidden>
+      <p id="order-text"></p>
+      <div class="grid2">
+        <button id="order-confirm" class="mk-btn mk-btn--primary" data-act="order-confirm" disabled>Выступить</button>
+        <button class="mk-btn mk-btn--secondary" data-act="order-cancel">Отмена</button>
+      </div>
+    </div>
+
+    <!-- Указатель дела (21 «Завязка»): одно следующее дело, счёт, награда и «Вести меня»; рисует js/chapters.js -->
+    <!-- «Что построить дальше» и приглашение на «Пробу боя» (24 §4.6, §5.2): одна строка у указателя дела, над ним —
+         строка обучения встаёт над ней и не закрывает указатель; рисует js/nextbuild.js -->
+    <section id="nextbuild" class="nextb" aria-label="Что построить дальше" hidden></section>
+    <section id="goal" class="goal mk-vellum" aria-label="Что делать сейчас" hidden></section>
+
+    <div class="dock__row">
+      <nav class="mk-belt belt" aria-label="Разделы">
+        <button class="mk-belt__btn" data-act="belt" data-sheet="realm"><i class="mk-i mk-i--prestige"></i>Держава<span id="badge-realm" class="mk-badge" hidden></span></button>
+        <button class="mk-belt__btn" data-act="belt" data-sheet="armies"><i class="mk-i mk-i--war"></i>Войско<span id="badge-army" class="mk-badge" hidden></span></button>
+        <button class="mk-belt__btn" data-act="belt" data-sheet="court"><i class="mk-i mk-i--emblem-people"></i>Двор<span id="badge-court" class="mk-badge" hidden></span></button>
+        <button class="mk-belt__btn" data-act="belt" data-sheet="chronicle"><i class="mk-i mk-i--quill"></i>Летопись<span id="badge-feed" class="mk-badge" hidden></span></button>
+        <button class="mk-belt__btn" data-act="belt" data-sheet="settings"><i class="mk-i mk-i--menu"></i>Ещё</button>
+      </nav>
+      <div id="clock" class="mk-clock clock">
+        <button id="btn-play" class="mk-clock__btn mk-clock__btn--pause" data-act="play" aria-label="Пуск"></button>
+        <button id="btn-speed" class="mk-clock__btn" data-act="speed" aria-label="Скорость"></button>
+        <button id="btn-fork" class="mk-clock__btn mk-clock__btn--skip" data-act="fork" aria-label="До развилки"><i class="mk-i mk-i--skip"></i></button>
+      </div>
+    </div>
+  </div>
+  <button class="fitbtn" data-act="fit" aria-label="Показать свою державу"><i class="mk-i mk-i--map"></i></button>
+  <!-- «Кто есть кто»: легенда цветов карты; «Сохранения»: слоты в одно касание с карты -->
+  <button class="fitbtn fitbtn--legend" data-act="legend" aria-label="Кто есть кто: цвета карты"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#2E5FA8" stroke="#E0B12E" stroke-width="1.6"/><rect x="14" y="2.5" width="10" height="8.5" rx="1" fill="#2F7D4F" stroke="#F4ECD8" stroke-width="1"/><path d="M2 15 H12 V24 L7 20.5 L2 24 Z" fill="#A3201B" stroke="#1E1612" stroke-width="1"/><path d="M14 15 H24 L19 25 Z" fill="#7C7468" stroke="#3B2A1C" stroke-width="1"/></svg></button>
+  <button class="fitbtn fitbtn--save" data-act="saves" aria-label="Сохранения: закладки летописи"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 H18 a1 1 0 0 1 1 1 V19 H7 a2 2 0 0 0 0 4 H19" fill="none" stroke="#3B2A1C" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 3 V21" stroke="#3B2A1C" stroke-width="1.6"/><path d="M5 3 H18 a1 1 0 0 1 1 1 V19 H7 a2 2 0 0 0 -2 2 Z" fill="#EFE3C8" stroke="#3B2A1C" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 3 V12 L13 10.2 L15 12 V3 Z" fill="#B2472F" stroke="#6E1F12" stroke-width="0.9"/></svg></button>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <section id="sheet" class="sheet mk-bottomsheet mk-vellum" hidden>
+    <span class="mk-bottomsheet__handle"></span>
+    <div class="mk-bottomsheet__head sheet__head">
+      <div class="sheet__heading"><span id="sheet-face" class="sheet__face"></span><div><h2 id="sheet-title" class="mk-bottomsheet__title"></h2><p id="sheet-sub" class="mk-bottomsheet__sub"></p></div></div>
+      <button id="sheet-play" class="mk-btn mk-btn--icon sheet__play" data-act="play" aria-label="Пуск"><i class="mk-i mk-i--play"></i></button>
+      <button class="mk-btn mk-btn--icon" data-act="close-sheet" aria-label="Закрыть"><i class="mk-i mk-i--close"></i></button>
+    </div>
+    <div id="sheet-banner" class="sheet__banner" hidden></div>
+    <nav id="sheet-tabs" class="tabs" hidden></nav>
+    <div id="sheet-body" class="sheet__body"></div>
+  </section>
+  <section id="window" class="window" role="dialog" aria-modal="true" hidden></section>
+</div>
+<!-- вне #game: слой игры — свой контекст наложения, а итог приказа должен быть виден и поверх листов ролевого слоя -->
+<div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

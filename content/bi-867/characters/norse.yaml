@@ -1,0 +1,52 @@
+# Северяне Дублина: дополнение ростера bi-867 на 1 января 867 г. (12 §2.1.5). Поток s3/roster-celt.
+# Основные записи (ch.imar, ch.amlaib, ch.auisle, ch.carlus, ch.halfdan, ch.ubba) — в characters.yaml.
+# Формы имён — по анналам эпохи (AU: Amlaíb, Oistín), а не по поздним сагам (H-02).
+# Оркни и Гебриды: правители на 1.1.867 не засвидетельствованы — записи не создаются (12 §2.8 п. 3, CR-MAP-02).
+
+- id: ch.oistin
+  names:
+    period: { lang: sga, text: "Oistín mac Amlaíb" }
+    ru: "Ойстин"
+    en: "Oistín mac Amlaíb"
+  sex: m
+  birth: { edtf: "XXXX", game: "0855-07-01", rule: inferred, is_assumption: true }
+  death: "0875"
+  father: ch.amlaib
+  culture: norse_gaelic
+  faith: norse
+  start_states:
+    "867":
+      alive: true
+      location: cty.dublin
+      liege: null
+      court: ch.amlaib
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Oistín mac Amlaíb"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить]" }
+      note: "Древнеирландская передача сканд. Eysteinn; сагская форма в names.period не используется"
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить]" }
+      note: "Дата рождения неизвестна; игровая 855 — «король северян» к 875 → 875 − 20 (12 §1.4.3). Существование до 1.1.867 выводится из этого (B)"
+    - field: death
+      value: "0875"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить]" }
+      note: "«Король северян», убит обманом Альбанном (AU)"
+    - field: father
+      value: "ch.amlaib"
+      reliability: A
+      sources:
+        - { src: src.au, locus: "s.a. 875 [проверить]" }
+      note: "«Ойстин, сын Амлаиба»"
+  review: { state: ai_draft, authored_by: "agent:roster-celt" }

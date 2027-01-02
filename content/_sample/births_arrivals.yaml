@@ -1,0 +1,177 @@
+# Исторические рождения и пришельцы образца (12 §1.5.3–1.5.4, §2.1.9; 09 §C.0.3).
+# Лица взяты из таблицы 12 §2.1.9. Даты и локусы, в которых нет уверенности, помечены «[проверить]».
+# Игровые даты рождения пришельцев без известного года выведены по правилу 12 §1.4.3
+# (первое упоминание в роли − 20 лет) и помечены is_assumption.
+
+- id: ch.aethelflaed
+  kind: birth
+  names:
+    period: { lang: ang, text: "Æþelflæd" }
+    ru: "Этельфлед"
+    en: "Æthelflæd"
+  sex: f
+  father: ch.alfred
+  mother: ch.ealhswith
+  birth_window: { edtf: "0870~", rule: approx_year, is_assumption: true }
+  death: "0918"
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Альфред и Эалсвит живы и в браке (брак — 868 г.)"
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+      note: "Ассер называет её первенцем Альфреда и Эалсвит"
+    - field: birth_window
+      value: "0870~"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 29, 75 [проверить]" }
+      note: "Год не назван; первенец после брака 868 г. — 12 §2.1.9: 870~ (B)"
+    - field: death
+      value: "0918"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 918 (Мерсийский регистр) [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:pipeline" }
+
+- id: ch.edward_elder
+  kind: birth
+  names:
+    period: { lang: ang, text: "Eadweard" }
+    ru: "Эдуард"
+    en: "Edward the Elder"
+  codex_epithets: [ "Старший" ]   # позднее прозвище, только в кодексе (12 §1.5.6)
+  sex: m
+  father: ch.alfred
+  mother: ch.ealhswith
+  birth_window: { edtf: "0874~", rule: approx_year, is_assumption: true }
+  death: "0924"
+  house: house.wessex
+  dynasty: dyn.wessex
+  culture: anglo_saxon
+  faith: chr_united
+  condition_ru: "Альфред и Эалсвит живы и в браке"
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+    - field: birth_window
+      value: "0874~"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 75 [проверить]" }
+      note: "Год рождения в источниках не назван; 12 §2.1.9: 874~ (B)"
+    - field: death
+      value: "0924"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 924 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:pipeline" }
+
+- id: ch.guthrum
+  kind: arrival
+  names:
+    period: { lang: ang, text: "Guþrum" }
+    ru: "Гутрум"
+    en: "Guthrum"
+  sex: m
+  birth: { edtf: "XXXX", game: "0851-07-01", rule: inferred, is_assumption: true }
+  death: "0890"
+  first_mention: "0875"
+  appears: "0871"
+  role: war_leader
+  role_ru: "один из трёх «королей» войска"
+  arrives_with: { host_ru: "Великое летнее войско", chain: "H-01" }
+  culture: norse_danish
+  faith: norse
+  condition_ru: "Цепочка H-01: летнее войско приходит в Англию; если цепочка закрыта — наёмником или изгнанником с вероятностью 50 % [ИГРА] (12 §1.5.4)"
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: names
+      value: "Guþrum"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875 [проверить]" }
+      note: "Крестильное имя — Этельстан (ASC s.a. 878 [проверить])"
+    - field: first_mention
+      value: "0875"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Гутрум, Осцетел и Анвенд уходят из Рептона в Кембридж"
+    - field: appears
+      value: "0871"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 871" }
+        - { src: src.stenton1971, locus: "[проверить]" }
+      note: "ASC называет «великое летнее войско» без имён вождей; приход Гутрума с ним — вывод историографии (12 §1.5.4)"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asc, locus: "s.a. 875" }
+      note: "Год рождения неизвестен; игровая дата = появление в роли вождя (871, поле appears) − 20 лет (12 §1.4.3); от 875 вышло бы 16 лет при появлении"
+    - field: death
+      value: "0890"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 890" }
+  review: { state: ai_draft, authored_by: "agent:pipeline" }
+
+- id: ch.asser
+  kind: arrival
+  names:
+    period: { lang: la, text: "Asser" }
+    ru: "Ассер"
+    en: "Asser"
+  sex: m
+  birth: { edtf: "XXXX", game: "0865-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[0908..0910]", rule: interval_mid, is_assumption: true }
+  first_mention: "0885~"
+  role: scholar
+  role_ru: "учёный при дворе Альфреда, позднее епископ Шерборнский"
+  culture: welsh
+  faith: chr_united
+  condition_ru: "Существует Сент-Дейвидс; правитель Уэссекса — учёный нрав или карта «Скрипторий» (12 §2.1.9)"
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+      note: "Ассер сам рассказывает о приглашении ко двору Альфреда"
+    - field: first_mention
+      value: "0885~"
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+        - { src: src.keynes_lapidge1983, locus: "введение [проверить]" }
+      note: "Датировка первой встречи с Альфредом — около 885 г. (12 §2.1.9)"
+    - field: birth
+      value: "XXXX"
+      reliability: C
+      sources:
+        - { src: src.asser, locus: "гл. 79 [проверить]" }
+      note: "Год рождения неизвестен; игровая дата = первое упоминание − 20 лет (12 §1.4.3)"
+    - field: death
+      value: "[0908..0910]"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 909 [проверить]" }
+  review: { state: ai_draft, authored_by: "agent:pipeline" }

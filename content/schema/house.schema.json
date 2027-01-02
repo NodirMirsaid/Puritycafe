@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/house.schema.json",
+  "title": "Дома (houses.yaml)",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/house"
+  },
+  "$defs": {
+    "house": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^house\\.[a-z0-9_.-]+$"
+        },
+        "dynasty": {
+          "type": "string",
+          "pattern": "^dyn\\.[a-z0-9_.-]+$"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "founder": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ch\\.[a-z0-9_.-]+$"
+        },
+        "parent_house": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^house\\.[a-z0-9_.-]+$"
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "id",
+        "dynasty",
+        "name_ru",
+        "claims",
+        "review"
+      ]
+    }
+  }
+}

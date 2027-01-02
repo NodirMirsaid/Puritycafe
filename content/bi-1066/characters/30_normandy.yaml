@@ -1,0 +1,745 @@
+# Нормандия на 1 сентября 1066 г.: дом герцога и вожди похода (12 §2.2.2). Вне карты вертикального среза — location: null.
+# Не включены: Аделиза/Адела (дата рождения может быть до или после старта), Балдуин V Фландрский (вне среза). Все записи — ai_draft (агент bi1066).
+
+- id: ch.william_nmd
+  names:
+    period: { lang: la, text: "Willelmus" }
+    ru: "Вильгельм"
+    regnal_ru: "Вильгельм II Нормандский"
+    en: "William of Normandy"
+  codex_epithets: [ "Незаконнорождённый", "Завоеватель" ]
+  sex: m
+  birth: { edtf: "1028~", rule: approx_year, is_assumption: true }
+  death: "1087-09-09"
+  father: ch.robert_i_nmd
+  mother: ch.herleva
+  spouses:
+    - { id: ch.matilda_fl, type: marriage, from: "[1050..1052]", reliability: A }
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      titles: [ { title: dch.normandy, from: "1035-07" } ]
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S0 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Willelmus"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+    - field: birth
+      value: "1028~"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "1027/1028 (Douglas) — 12 §2.2.1"
+    - field: death
+      value: "1087-09-09"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. VII [проверить]" }
+        - { src: src.asc, locus: "s.a. 1087 (рукопись E)" }
+    - field: father
+      value: "ch.robert_i_nmd"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VI–VII [проверить]" }
+    - field: mother
+      value: "ch.herleva"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: spouses
+      value: "ch.matilda_fl"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Брак между 1050 и 1052 гг. [B для даты]"
+    - field: start_states
+      value: "герцог Нормандии с 1035"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+      note: "На 1.9.1066 — с флотом в устье Дива, затем в Сен-Валери (Гийом Пуатьеский); вне карты среза — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.matilda_fl
+  names:
+    period: { lang: la, text: "Mathildis" }
+    ru: "Матильда Фландрская"
+    en: "Matilda of Flanders"
+  sex: f
+  birth: { edtf: "1031~", rule: approx_year, is_assumption: true }
+  death: "1083-11-02"
+  father: ch.baldwin_v_fl
+  mother: ch.adela_fr
+  spouses:
+    - { id: ch.william_nmd, type: marriage, from: "[1050..1052]", reliability: A }
+  dynasty: dyn.flanders
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Mathildis"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+    - field: birth
+      value: "1031~"
+      reliability: C
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Оценка [C]; дочь графа Балдуина V (в пакет не включён)"
+    - field: death
+      value: "1083-11-02"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. VII [проверить]" }
+        - { src: src.asc, locus: "s.a. 1083 (рукопись E) [проверить]" }
+    - field: spouses
+      value: "ch.william_nmd"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+    - field: start_states
+      value: "герцогиня; в 1066 г. — правительница Нормандии вместе с Робертом"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+      note: "Вне карты среза — location: null"
+    - field: father
+      value: "ch.baldwin_v_fl"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+        - { src: src.wpoit, locus: "кн. I [проверить]" }
+      note: "Добавлено s4/r1066"
+    - field: mother
+      value: "ch.adela_fr"
+      reliability: A
+      sources:
+        - { src: src.wjum, locus: "кн. VII [проверить]" }
+      note: "Добавлено s4/r1066"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.robert_curthose
+  names:
+    period: { lang: la, text: "Robertus" }
+    ru: "Роберт Короткие Штаны"
+    en: "Robert Curthose"
+  sex: m
+  birth: { edtf: "[1051..1054]", rule: interval_mid, is_assumption: true }
+  death: "1134"
+  father: ch.william_nmd
+  mother: ch.matilda_fl
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Robertus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "[1051..1054]"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: death
+      value: "1134"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1134 [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Умер в заключении в Кардиффе"
+    - field: father
+      value: "ch.william_nmd"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: mother
+      value: "ch.matilda_fl"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: start_states
+      value: "при дворе в Нормандии"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Назначенный наследник Нормандии (1066 г.); вне карты — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.richard_nmd
+  names:
+    period: { lang: la, text: "Ricardus" }
+    ru: "Ричард"
+    en: "Richard of Normandy"
+  sex: m
+  birth: { edtf: "1054~", rule: approx_year, is_assumption: true }
+  death: { edtf: "[1069..1075]", rule: interval_mid, is_assumption: true }
+  father: ch.william_nmd
+  mother: ch.matilda_fl
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: C
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Ricardus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "1054~"
+      reliability: C
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: death
+      value: "[1069..1075]"
+      reliability: C
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Погиб на охоте в Нью-Форесте"
+    - field: father
+      value: "ch.william_nmd"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: mother
+      value: "ch.matilda_fl"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: start_states
+      value: "при дворе в Нормандии"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Вне карты — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.william_rufus
+  names:
+    period: { lang: la, text: "Willelmus" }
+    ru: "Вильгельм Рыжий"
+    en: "William Rufus"
+  sex: m
+  birth: { edtf: "[1056..1060]", rule: interval_mid, is_assumption: true }
+  death: "1100-08-02"
+  father: ch.william_nmd
+  mother: ch.matilda_fl
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S1 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Willelmus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "[1056..1060]"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: death
+      value: "1100-08-02"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1100 (рукопись E)" }
+    - field: father
+      value: "ch.william_nmd"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: mother
+      value: "ch.matilda_fl"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: start_states
+      value: "при дворе в Нормандии"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Вне карты — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.cecilia_nmd
+  names:
+    period: { lang: la, text: "Cecilia" }
+    ru: "Цецилия"
+    en: "Cecilia of Normandy"
+  sex: f
+  birth: { edtf: "1056~", rule: approx_year, is_assumption: true }
+  death: "1127-07-30"
+  father: ch.william_nmd
+  mother: ch.matilda_fl
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S3 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Cecilia"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "1056~"
+      reliability: C
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: death
+      value: "1127-07-30"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Аббатиса Св. Троицы в Кане"
+    - field: father
+      value: "ch.william_nmd"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: mother
+      value: "ch.matilda_fl"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: start_states
+      value: "при дворе в Нормандии"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Посвящена аббатству Св. Троицы в Кане при его освящении в июне 1066 г. [B]"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.henry_beauclerc
+  names:
+    period: { lang: la, text: "Henricus" }
+    ru: "Генрих"
+    en: "Henry Beauclerc"
+  sex: m
+  birth: { edtf: "[1068..1069]", rule: interval_mid, is_assumption: true }
+  death: "1135-12-01"
+  father: ch.william_nmd
+  mother: ch.matilda_fl
+  dynasty: dyn.normandy
+  culture: norman
+  faith: chr_latin
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: true
+  category: historical_birth
+  claims:
+    - field: names
+      value: "Henricus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "[1068..1069]"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Родился в Англии после коронации матери (11.05.1068) — историческое рождение"
+    - field: death
+      value: "1135-12-01"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1135 [проверить]" }
+        - { src: src.ov, locus: "[проверить]" }
+    - field: father
+      value: "ch.william_nmd"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: mother
+      value: "ch.matilda_fl"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:bi1066", notes: "Историческое рождение (12 §1.5.3): появляется, если Вильгельм и Матильда живы" }
+
+- id: ch.odo_bayeux
+  names:
+    period: { lang: la, text: "Odo" }
+    ru: "Одо"
+    en: "Odo of Bayeux"
+  sex: m
+  birth: { edtf: "[1030..1035]", rule: interval_mid, is_assumption: true }
+  death: "1097"
+  mother: ch.herleva
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S1 }
+  clergy: { order: bishop, rite: latin, ordained: "1049" }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Odo"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "[1030..1035]"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: death
+      value: "1097"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. X [проверить]" }
+      note: "Умер в Палермо на пути в Первый крестовый поход"
+    - field: mother
+      value: "ch.herleva"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Единоутробный брат Вильгельма; отец — Херлуин де Контвиль (в пакет не включён)"
+    - field: start_states
+      value: "епископ Байё (с 1049/1050)"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+      note: "Участник похода 1066 г.; вне карты — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.robert_mortain
+  names:
+    period: { lang: la, text: "Robertus" }
+    ru: "Роберт де Мортен"
+    en: "Robert of Mortain"
+  sex: m
+  birth: { edtf: "1031~", rule: approx_year, is_assumption: true }
+  death: "1095"
+  mother: ch.herleva
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Robertus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "1031~"
+      reliability: C
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: death
+      value: "1095"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Robert, count of Mortain [проверить]" }
+    - field: mother
+      value: "ch.herleva"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Единоутробный брат Вильгельма; отец — Херлуин де Контвиль (в пакет не включён)"
+    - field: start_states
+      value: "граф Мортена"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+      note: "Участник похода 1066 г.; вне карты — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.wfitzosbern
+  names:
+    period: { lang: la, text: "Willelmus filius Osberni" }
+    ru: "Вильгельм Фиц-Осберн"
+    en: "William FitzOsbern"
+  sex: m
+  birth: { edtf: "1020~", rule: approx_year, is_assumption: true }
+  death: "1071-02-22"
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Willelmus filius Osberni"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "1020~"
+      reliability: C
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+    - field: death
+      value: "1071-02-22"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. IV [проверить]" }
+      note: "Погиб при Касселе (20 или 22.02.1071)"
+    - field: start_states
+      value: "стольник (dapifer) герцога, сеньор Бретёя"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+      note: "Главный советник похода 1066 г.; вне карты — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.roger_montgomery
+  names:
+    period: { lang: la, text: "Rogerius de Montegomerico" }
+    ru: "Роже де Монтгомери"
+    en: "Roger of Montgomery"
+  sex: m
+  birth: { edtf: "XXXX", game: "1030-07-01", rule: inferred, is_assumption: true }
+  death: "1094-07-27"
+  spouses:
+    - { id: ch.mabel_belleme, type: marriage, reliability: A }
+  culture: norman
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S2 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rogerius de Montegomerico"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.douglas1964, locus: "[проверить]" }
+      note: "Дата рождения неизвестна; игровая — 36 лет на старте [ДОП]"
+    - field: death
+      value: "1094-07-27"
+      reliability: B
+      sources:
+        - { src: src.ov, locus: "кн. VIII [проверить]" }
+    - field: start_states
+      value: "виконт Иемуа; в 1066 г. остался в Нормандии с Матильдой"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+      note: "Вне карты — location: null"
+    - field: spouses
+      value: "ch.mabel_belleme"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "[проверить]" }
+      note: "Добавлено s4/r1066"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.lanfranc
+  names:
+    period: { lang: la, text: "Lanfrancus" }
+    ru: "Ланфранк"
+    en: "Lanfranc"
+  sex: m
+  birth: { edtf: "[1005..1010]", rule: interval_mid, is_assumption: true }
+  death: "1089-05-28"
+  culture: null
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: ch.william_nmd
+  significance: { tier: S2 }
+  clergy: { order: priest, rite: latin }
+  reliability: A
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Lanfrancus"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+    - field: birth
+      value: "[1005..1010]"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Lanfranc [проверить]" }
+    - field: death
+      value: "1089-05-28"
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 1089 (рукопись E) [проверить]" }
+    - field: start_states
+      value: "аббат Св. Стефана в Кане (с 1063)"
+      reliability: A
+      sources:
+        - { src: src.ov, locus: "кн. III–IV [проверить]" }
+      note: "Уроженец Павии; культура не задана (нет подходящей в справочнике). Вне карты — location: null"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }
+
+- id: ch.eustace_boulogne
+  names:
+    period: { lang: la, text: "Eustachius" }
+    ru: "Евстахий II Булонский"
+    en: "Eustace II of Boulogne"
+  sex: m
+  birth: { edtf: "1015~", rule: approx_year, is_assumption: true }
+  death: { edtf: "[1087..1088]", rule: interval_mid, is_assumption: true }
+  spouses:
+    - { id: ch.ida_boulogne, type: marriage, reliability: B }
+  culture: frankish
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: null
+      liege: null
+      court: null
+  significance: { tier: S2 }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Eustachius"
+      reliability: A
+      sources:
+        - { src: src.wpoit, locus: "кн. II [проверить]" }
+    - field: birth
+      value: "1015~"
+      reliability: C
+      sources:
+        - { src: src.odnb, locus: "Eustace II [проверить]" }
+    - field: death
+      value: "[1087..1088]"
+      reliability: C
+      sources:
+        - { src: src.odnb, locus: "Eustace II [проверить]" }
+    - field: start_states
+      value: "граф Булони; союзник Вильгельма в 1066 г."
+      reliability: B
+      sources:
+        - { src: src.carmen, locus: "[проверить]" }
+        - { src: src.bayeux, locus: "сцены битвы [проверить]" }
+      note: "Вне карты — location: null"
+    - field: spouses
+      value: "ch.ida_boulogne"
+      reliability: B
+      sources:
+        - { src: src.odnb, locus: "Eustace II [проверить]" }
+      note: "Добавлено s4/r1066; первая жена — Года, сестра Эдуарда Исповедника, в данные не заведена"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

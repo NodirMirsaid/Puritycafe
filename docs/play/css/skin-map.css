@@ -1,0 +1,26 @@
+/* Живая карта: свет над холстом и образцы легенды. Грузится сразу после skin.css.
+   Образцы легенды — теми же красками, что карта: живописная земля, кромка отношения, штриховка войны, мгла неведомого. */
+
+/* тёплый свет из угла, откуда светит солнце карты, и мягкая тень под верхней полосой и доком */
+.map { background: #04202E; }
+.map::after { background:
+  linear-gradient(180deg, rgba(6, 16, 24, .5) 0, rgba(6, 16, 24, 0) 140px),
+  linear-gradient(0deg, rgba(6, 14, 22, .55) 0, rgba(6, 14, 22, 0) 160px),
+  radial-gradient(90% 60% at 6% 14%, rgba(255, 206, 112, .1), rgba(255, 206, 112, 0) 70%),
+  radial-gradient(130% 95% at 50% 46%, rgba(0, 0, 0, 0) 62%, rgba(4, 12, 22, .36) 100%); }
+
+/* образцы */
+.lg__sw, .lg__hatch, .lg__fog { width: 30px; height: 20px; border-radius: 3px; }
+.lg__sw { --land: linear-gradient(115deg, #A9BC5C 0 22%, #86A544 34% 52%, #C2B765 66%, #7C9A40 88%); background: var(--land); }
+.lg__sw--mine { box-shadow: inset 0 0 0 2px #2E5FA8, inset 0 0 0 5px rgba(46, 95, 168, .62), 0 0 0 1px #F0C45C; }
+.lg__sw--ally { box-shadow: inset 0 0 0 2px #2F7D4F, inset 0 0 0 5px rgba(47, 125, 79, .62), 0 0 0 1px #BFE6B8; }
+.lg__sw--enemy { background: linear-gradient(rgba(184, 38, 27, .14), rgba(184, 38, 27, .14)), var(--land); box-shadow: inset 0 0 0 2px #B8261B, inset 0 0 0 5px rgba(184, 38, 27, .62), 0 0 0 1px #FFC9A0; }
+.lg__sw--threat { background:
+  repeating-linear-gradient(90deg, #C8561E 0 6px, transparent 6px 9px) top / 100% 4px no-repeat,
+  repeating-linear-gradient(90deg, #C8561E 0 6px, transparent 6px 9px) bottom / 100% 4px no-repeat,
+  linear-gradient(90deg, #C8561E, #C8561E) left / 4px 100% no-repeat, linear-gradient(90deg, #C8561E, #C8561E) right / 4px 100% no-repeat, var(--land);
+  box-shadow: 0 0 0 1px #FF8A3C; }
+.lg__hatch--mine { background: repeating-linear-gradient(-45deg, rgba(200, 32, 26, .85) 0 2px, transparent 2px 7px), linear-gradient(115deg, #C2B765, #8FA84A 60%, #A9BC5C); }
+.lg__hatch--others { background: repeating-linear-gradient(-45deg, rgba(78, 58, 42, .75) 0 1.5px, transparent 1.5px 8px), linear-gradient(115deg, #C2B765, #8FA84A 60%, #A9BC5C); }
+.lg__fog--heard { opacity: 1; background: linear-gradient(rgba(206, 220, 226, .42), rgba(206, 220, 226, .42)), linear-gradient(115deg, #A9BC5C, #86A544 45%, #C2B765); }
+.lg__fog--unknown { background: repeating-linear-gradient(-45deg, rgba(158, 204, 206, .32) 0 1px, transparent 1px 6px), radial-gradient(70% 90% at 30% 35%, #3E6E7C, rgba(11, 42, 56, 0)), #0B2A38; }

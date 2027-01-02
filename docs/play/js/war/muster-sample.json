@@ -1,0 +1,532 @@
+{
+  "about": "Образец ответа ведущего о зове (23 «Игрок ведёт войну» §7.3, §8.1–8.2). Договор — MUSTER-CONTRACT.md. Числа — ход одной партии (зерно 867) и пример, а не летопись; имена — лица и края этой же партии. Проверка: node docs/play/check-muster.js --sample.",
+  "status": "ai_draft",
+  "muster_offer": {
+    "show": true,
+    "can": true,
+    "whyNotRu": null,
+    "causeRu": "Идёт война",
+    "stakeRu": "стан и дань",
+    "enemy": {"nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят: Рединг", "daysToUs": 5, "marchOnRu": "Выступят не раньше 21 ноября", "known": true, "restRu": null},
+    "field": {"men": 400},
+    "home": {"men": 2655, "shires": 8, "absentRu": null},
+    "options": [
+      {
+        "who": "all",
+        "nameRu": "Созвать всех",
+        "men": 2655,
+        "firstDays": 7,
+        "lastDays": 25,
+        "goldPerMonth": 5.3,
+        "monthsAffordable": null,
+        "purseRu": "Доход покрывает плату",
+        "warnRu": null,
+        "supplyRu": "Свой припас — 30 дней. Потом Винчестер зимой прокормит 1 860",
+        "chance": null,
+        "chanceTextRu": null
+      },
+      {
+        "who": "near",
+        "nameRu": "Ближних",
+        "men": 1430,
+        "firstDays": 7,
+        "lastDays": 14,
+        "goldPerMonth": 2.9,
+        "monthsAffordable": null,
+        "purseRu": "Доход покрывает плату",
+        "warnRu": null,
+        "supplyRu": null,
+        "chance": null,
+        "chanceTextRu": null
+      }
+    ],
+    "noMusterRu": null,
+    "incomeMonth": 10.3,
+    "treasury": 106,
+    "serveRu": "Срок фирда 60 дней, тэнов 90. После срока десятая часть уходит каждый месяц.",
+    "harvestRu": null,
+    "textRu": "Идёт война. В поле 400, дома 2 655.",
+    "point": "cty.winchester",
+    "points": [
+      {
+        "county": "cty.winchester",
+        "nameRu": "Винчестер",
+        "noteRu": "враг дойдёт за 16 дней; к тому дню соберётся 1 900 из 2 655",
+        "enemyDays": 16,
+        "menByThen": 1900,
+        "supplyRu": "Свой припас — 30 дней. Потом Винчестер зимой прокормит 1 860",
+        "isDefault": true,
+        "ok": true,
+        "whyNotRu": null
+      },
+      {
+        "county": "cty.wilton",
+        "nameRu": "Уилтон",
+        "noteRu": "враг дойдёт за 19 дней; к тому дню соберётся 2 120 из 2 655",
+        "enemyDays": 19,
+        "menByThen": 2120,
+        "supplyRu": null,
+        "isDefault": false,
+        "ok": true,
+        "whyNotRu": null
+      },
+      {"county": "cty.exeter", "nameRu": "Эксетер", "noteRu": null, "enemyDays": 31, "menByThen": 2655, "supplyRu": null, "isDefault": false, "ok": true, "whyNotRu": null},
+      {
+        "county": "cty.reading",
+        "nameRu": "Рединг",
+        "noteRu": null,
+        "enemyDays": 0,
+        "menByThen": 0,
+        "supplyRu": null,
+        "isDefault": false,
+        "ok": false,
+        "whyNotRu": "В графстве Рединг стоит враг — там не собраться"
+      }
+    ]
+  },
+  "muster_offer_point": {
+    "show": true,
+    "can": true,
+    "whyNotRu": null,
+    "causeRu": "Идёт война",
+    "stakeRu": "стан и дань",
+    "enemy": {"nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят: Рединг", "daysToUs": 5, "marchOnRu": "Выступят не раньше 21 ноября", "known": true, "restRu": null},
+    "field": {"men": 400},
+    "home": {"men": 2655, "shires": 8, "absentRu": null},
+    "options": [
+      {
+        "who": "all",
+        "nameRu": "Созвать всех",
+        "men": 2655,
+        "firstDays": 7,
+        "lastDays": 21,
+        "goldPerMonth": 5.3,
+        "monthsAffordable": null,
+        "purseRu": "Доход покрывает плату",
+        "warnRu": null,
+        "supplyRu": null,
+        "chance": null,
+        "chanceTextRu": null
+      },
+      {
+        "who": "near",
+        "nameRu": "Ближних",
+        "men": 1610,
+        "firstDays": 7,
+        "lastDays": 13,
+        "goldPerMonth": 3.2,
+        "monthsAffordable": null,
+        "purseRu": "Доход покрывает плату",
+        "warnRu": null,
+        "supplyRu": null,
+        "chance": null,
+        "chanceTextRu": null
+      }
+    ],
+    "noMusterRu": null,
+    "incomeMonth": 10.3,
+    "treasury": 106,
+    "serveRu": "Срок фирда 60 дней, тэнов 90. После срока десятая часть уходит каждый месяц.",
+    "harvestRu": null,
+    "textRu": "Идёт война. В поле 400, дома 2 655.",
+    "point": "cty.wilton",
+    "points": [
+      {
+        "county": "cty.winchester",
+        "nameRu": "Винчестер",
+        "noteRu": "враг дойдёт за 16 дней; к тому дню соберётся 1 900 из 2 655",
+        "enemyDays": 16,
+        "menByThen": 1900,
+        "supplyRu": "Свой припас — 30 дней. Потом Винчестер зимой прокормит 1 860",
+        "isDefault": true,
+        "ok": true,
+        "whyNotRu": null
+      },
+      {
+        "county": "cty.wilton",
+        "nameRu": "Уилтон",
+        "noteRu": "враг дойдёт за 19 дней; к тому дню соберётся 2 120 из 2 655",
+        "enemyDays": 19,
+        "menByThen": 2120,
+        "supplyRu": null,
+        "isDefault": false,
+        "ok": true,
+        "whyNotRu": null
+      },
+      {"county": "cty.exeter", "nameRu": "Эксетер", "noteRu": null, "enemyDays": 31, "menByThen": 2655, "supplyRu": null, "isDefault": false, "ok": true, "whyNotRu": null},
+      {
+        "county": "cty.reading",
+        "nameRu": "Рединг",
+        "noteRu": null,
+        "enemyDays": 0,
+        "menByThen": 0,
+        "supplyRu": null,
+        "isDefault": false,
+        "ok": false,
+        "whyNotRu": "В графстве Рединг стоит враг — там не собраться"
+      }
+    ]
+  },
+  "muster_offer_threat": {
+    "show": true,
+    "can": true,
+    "whyNotRu": null,
+    "causeRu": "Великое войско рядом",
+    "stakeRu": null,
+    "enemy": {"nameRu": "Хальфдан", "men": 2940, "menTextRu": null, "whereRu": "стоят: Йорк", "daysToUs": 18, "marchOnRu": null, "known": true, "restRu": null},
+    "field": {"men": 400},
+    "home": {"men": 2655, "shires": 8, "absentRu": null},
+    "options": [
+      {
+        "who": "all",
+        "nameRu": "Созвать всех",
+        "men": 2655,
+        "firstDays": 7,
+        "lastDays": 25,
+        "goldPerMonth": 5.3,
+        "monthsAffordable": null,
+        "purseRu": "Доход покрывает плату",
+        "warnRu": null,
+        "supplyRu": "Свой припас — 30 дней. Потом Винчестер зимой прокормит 1 860",
+        "chance": null,
+        "chanceTextRu": null
+      },
+      {
+        "who": "near",
+        "nameRu": "Ближних",
+        "men": 1430,
+        "firstDays": 7,
+        "lastDays": 14,
+        "goldPerMonth": 2.9,
+        "monthsAffordable": null,
+        "purseRu": "Доход покрывает плату",
+        "warnRu": null,
+        "supplyRu": null,
+        "chance": null,
+        "chanceTextRu": null
+      }
+    ],
+    "noMusterRu": null,
+    "incomeMonth": 10.3,
+    "treasury": 106,
+    "serveRu": "Срок фирда 60 дней, тэнов 90. После срока десятая часть уходит каждый месяц.",
+    "harvestRu": null,
+    "textRu": null,
+    "point": "cty.winchester",
+    "points": [
+      {
+        "county": "cty.winchester",
+        "nameRu": "Винчестер",
+        "noteRu": "враг дойдёт за 16 дней; к тому дню соберётся 1 900 из 2 655",
+        "enemyDays": 16,
+        "menByThen": 1900,
+        "supplyRu": "Свой припас — 30 дней. Потом Винчестер зимой прокормит 1 860",
+        "isDefault": true,
+        "ok": true,
+        "whyNotRu": null
+      },
+      {
+        "county": "cty.wilton",
+        "nameRu": "Уилтон",
+        "noteRu": "враг дойдёт за 19 дней; к тому дню соберётся 2 120 из 2 655",
+        "enemyDays": 19,
+        "menByThen": 2120,
+        "supplyRu": null,
+        "isDefault": false,
+        "ok": true,
+        "whyNotRu": null
+      },
+      {"county": "cty.exeter", "nameRu": "Эксетер", "noteRu": null, "enemyDays": 31, "menByThen": 2655, "supplyRu": null, "isDefault": false, "ok": true, "whyNotRu": null},
+      {
+        "county": "cty.reading",
+        "nameRu": "Рединг",
+        "noteRu": null,
+        "enemyDays": 0,
+        "menByThen": 0,
+        "supplyRu": null,
+        "isDefault": false,
+        "ok": false,
+        "whyNotRu": "В графстве Рединг стоит враг — там не собраться"
+      }
+    ]
+  },
+  "muster_offer_declare": {
+    "show": true,
+    "can": true,
+    "whyNotRu": null,
+    "causeRu": "Идёт война",
+    "stakeRu": null,
+    "enemy": {"nameRu": "Гвент", "men": 900, "menTextRu": null, "whereRu": null, "daysToUs": null, "marchOnRu": null, "known": true, "restRu": "Ополчение врага ещё дома"},
+    "field": {"men": 400},
+    "home": {"men": 2655, "shires": 8, "absentRu": null},
+    "options": [
+      {
+        "who": "all",
+        "nameRu": "Созвать всех",
+        "men": 2655,
+        "firstDays": 7,
+        "lastDays": 25,
+        "goldPerMonth": 5.3,
+        "monthsAffordable": null,
+        "purseRu": "Доход покрывает плату",
+        "warnRu": null,
+        "supplyRu": null,
+        "chance": null,
+        "chanceTextRu": null
+      }
+    ],
+    "noMusterRu": null,
+    "incomeMonth": 10.3,
+    "treasury": 106,
+    "serveRu": null,
+    "harvestRu": null,
+    "textRu": null
+  },
+  "map": {
+    "me": {"muster": {"show": true, "causeRu": "Идёт война", "homeMen": 2655, "pulse": true}},
+    "armies": [
+      {"id": "sample-mine", "foodRu": "Свой припас — ещё 5 дней. Потом Винчестер зимой прокормит 1 860"},
+      {
+        "id": "sample-host",
+        "hostRu": "Снимается со стана, выступит не раньше 21 ноября",
+        "hostNotesRu": [
+          "Войско живёт походом: срока службы у него нет. Зато после разгрома оно собирается 90 дней и возвращается не в полном числе",
+          "Платы ему не нужно: оно кормится добычей",
+          "Вожди — по летописи; состав — оценка, а не зов"
+        ]
+      }
+    ]
+  },
+  "threats": [
+    {
+      "army": "sample-raid",
+      "raider": "sample-raider",
+      "raiderName": "Ивар",
+      "target": "cty.chichester",
+      "targetName": "Чичестер",
+      "stage": "Spotted",
+      "stageRu": "Замечены",
+      "men": 480,
+      "best": "levy",
+      "levy": {"men": 310, "days": 3, "inTime": true, "textRu": "Встанет за 3 дня — успеет"},
+      "afterRu": "Знамёна можно созвать и после"
+    }
+  ],
+  "levy_quote": {"ok": true, "whyNotRu": null, "men": 310, "days": 3, "raidDays": 9, "inTime": true, "textRu": "Встанет за 3 дня — успеет"},
+  "events": {
+    "war_declared": {
+      "kind": "war_declared",
+      "mode": "pause",
+      "date": "1 ноября 870",
+      "title": "Война!",
+      "text": "Хальфдан объявил нам войну.",
+      "war": "1",
+      "attackerName": "Хальфдан",
+      "muster": {
+        "show": true,
+        "can": true,
+        "whyNotRu": null,
+        "causeRu": "Идёт война",
+        "stakeRu": "стан и дань",
+        "enemy": {"nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят: Рединг", "daysToUs": 5, "marchOnRu": "Выступят не раньше 21 ноября", "known": true, "restRu": null},
+        "field": {"men": 400},
+        "home": {"men": 2655, "shires": 8, "absentRu": null},
+        "options": [
+          {"who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null},
+          {"who": "near", "nameRu": "Ближних", "men": 1430, "firstDays": 7, "lastDays": 14, "goldPerMonth": 2.9, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null}
+        ]
+      }
+    },
+    "war_declared_rumour": {
+      "kind": "war_declared",
+      "mode": "pause",
+      "date": "1 ноября 870",
+      "title": "Война!",
+      "text": "Хальфдан объявил нам войну.",
+      "war": "1",
+      "attackerName": "Хальфдан",
+      "muster": {
+        "show": true,
+        "can": true,
+        "whyNotRu": null,
+        "causeRu": "Идёт война",
+        "stakeRu": "стан и дань",
+        "enemy": {"nameRu": "Хальфдан", "men": null, "menTextRu": "Сколько у врага воинов, неизвестно", "whereRu": null, "daysToUs": null, "marchOnRu": null, "known": false, "restRu": null},
+        "field": {"men": 400},
+        "home": {"men": 2655, "shires": 8, "absentRu": null},
+        "options": [
+          {"who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null},
+          {"who": "near", "nameRu": "Ближних", "men": 1430, "firstDays": 7, "lastDays": 14, "goldPerMonth": 2.9, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null}
+        ]
+      }
+    },
+    "war_declared_vassal": {
+      "kind": "war_declared",
+      "mode": "pause",
+      "date": "1 мая 872",
+      "title": "Война!",
+      "text": "Дунгарт объявил нам войну (за независимость).",
+      "war": "2",
+      "attackerName": "Дунгарт",
+      "muster": {
+        "show": true,
+        "can": true,
+        "whyNotRu": null,
+        "causeRu": "Идёт война",
+        "stakeRu": "независимость",
+        "enemy": {"nameRu": "Дунгарт", "men": 310, "menTextRu": null, "whereRu": "стоят: Корнуолл", "daysToUs": 9, "marchOnRu": null, "known": true, "restRu": null},
+        "field": {"men": 400},
+        "home": {"men": 2340, "shires": 7, "absentRu": "не придут: люди мятежника"},
+        "options": [
+          {"who": "all", "nameRu": "Созвать всех", "men": 2340, "firstDays": 7, "lastDays": 25, "goldPerMonth": 4.7, "monthsAffordable": 22, "purseRu": null, "warnRu": null},
+          {"who": "near", "nameRu": "Ближних", "men": 1210, "firstDays": 7, "lastDays": 14, "goldPerMonth": 2.4, "monthsAffordable": 40, "purseRu": null, "warnRu": null}
+        ]
+      }
+    },
+    "enemy_near": {
+      "kind": "enemy_near",
+      "mode": "pause",
+      "date": "9 ноября 870",
+      "title": "Враг у границы",
+      "text": "Войско Хальфдана (1 955 воинов) в Рединге.",
+      "army": "sample-foe",
+      "county": "cty.reading",
+      "muster": {
+        "show": true,
+        "can": true,
+        "whyNotRu": null,
+        "causeRu": "Идёт война",
+        "stakeRu": null,
+        "enemy": {"nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят: Рединг", "daysToUs": 3, "marchOnRu": null, "known": true, "restRu": null},
+        "field": {"men": 400},
+        "home": {"men": 2655, "shires": 8, "absentRu": null},
+        "options": [
+          {"who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null},
+          {"who": "near", "nameRu": "Ближних", "men": 1430, "firstDays": 7, "lastDays": 14, "goldPerMonth": 2.9, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null}
+        ]
+      }
+    },
+    "occupied": {
+      "kind": "occupied",
+      "mode": "toast",
+      "title": "Осада",
+      "text": "Хальфдан осадил Рединг.",
+      "county": "cty.reading",
+      "keep": true,
+      "keepWhile": "muster",
+      "muster": {
+        "show": true,
+        "can": true,
+        "whyNotRu": null,
+        "causeRu": "Идёт война",
+        "stakeRu": null,
+        "enemy": {"nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят: Рединг", "daysToUs": 0, "marchOnRu": null, "known": true, "restRu": null},
+        "field": {"men": 400},
+        "home": {"men": 2655, "shires": 8, "absentRu": null},
+        "options": [{"who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null}]
+      }
+    },
+    "occupied_again": {
+      "kind": "occupied",
+      "mode": "toast",
+      "title": "Графство занято",
+      "text": "Хальфдан занял Рединг.",
+      "county": "cty.reading",
+      "keep": true,
+      "keepWhile": "muster",
+      "muster": {
+        "show": true,
+        "can": true,
+        "whyNotRu": null,
+        "causeRu": "Идёт война",
+        "stakeRu": null,
+        "enemy": {"nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят: Рединг", "daysToUs": 0, "marchOnRu": null, "known": true, "restRu": null},
+        "field": {"men": 260},
+        "home": {"men": 1240, "shires": 5, "absentRu": null},
+        "options": [{"who": "all", "nameRu": "Созвать подмогу", "men": 1240, "firstDays": 7, "lastDays": 18, "goldPerMonth": 2.5, "monthsAffordable": 30, "purseRu": null, "warnRu": null}]
+      }
+    },
+    "event": {
+      "kind": "event",
+      "mode": "pause",
+      "instance": 1,
+      "title": "Союзник зовёт на помощь",
+      "options": [
+        {
+          "index": 0,
+          "labelRu": "Вступить в войну",
+          "musterOptionRu": "Вступить и созвать всех",
+          "muster": {
+            "show": true,
+            "can": true,
+            "whyNotRu": null,
+            "causeRu": "Идёт война союзника",
+            "stakeRu": null,
+            "enemy": null,
+            "field": {"men": 400},
+            "home": {"men": 2655, "shires": 8, "absentRu": null},
+            "options": [{"who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null}]
+          }
+        },
+        {"index": 1, "labelRu": "Отказать"}
+      ]
+    },
+    "death": {
+      "kind": "death",
+      "mode": "pause",
+      "date": "23 апреля 871",
+      "title": "Король умер",
+      "text": "Правление переходит к наследнику.",
+      "handover": true,
+      "muster": {
+        "show": true,
+        "can": true,
+        "whyNotRu": null,
+        "causeRu": "Вам досталась война с Хальфданом",
+        "stakeRu": null,
+        "enemy": {"nameRu": "Хальфдан", "men": 1955, "menTextRu": null, "whereRu": "стоят: Рединг", "daysToUs": 5, "marchOnRu": null, "known": true, "restRu": null},
+        "field": {"men": 400},
+        "home": {"men": 2655, "shires": 8, "absentRu": null},
+        "options": [{"who": "all", "nameRu": "Созвать всех", "men": 2655, "firstDays": 7, "lastDays": 25, "goldPerMonth": 5.3, "monthsAffordable": null, "purseRu": "Доход покрывает плату", "warnRu": null}]
+      }
+    },
+    "raid": {
+      "kind": "raid",
+      "mode": "pause",
+      "title": "Набег",
+      "army": "sample-raid",
+      "county": "cty.chichester",
+      "levy": {"men": 310, "days": 3, "inTime": false, "textRu": "Встанет за 3 дня — застанет за грабежом"},
+      "best": "pay"
+    },
+    "battle_report": {
+      "kind": "battle_report",
+      "mode": "pause",
+      "won": false,
+      "musterAgain": {"show": true, "homeMen": 1240, "textRu": "Дома ещё 1 240 воинов"},
+      "muster": {
+        "show": true,
+        "can": true,
+        "whyNotRu": null,
+        "causeRu": "Идёт война",
+        "stakeRu": null,
+        "enemy": null,
+        "field": {"men": 260},
+        "home": {"men": 1240, "shires": 5, "absentRu": null},
+        "options": [{"who": "all", "nameRu": "Созвать подмогу", "men": 1240, "firstDays": 7, "lastDays": 18, "goldPerMonth": 2.5, "monthsAffordable": 30, "purseRu": null, "warnRu": null}]
+      }
+    },
+    "raid_rumor": {
+      "kind": "raid_rumor",
+      "mode": "toast",
+      "title": "Слух",
+      "text": "ватага идёт к Чичестеру",
+      "army": "sample-raid",
+      "county": "cty.chichester",
+      "keep": true,
+      "keepWhile": "levy",
+      "levy": {"men": 310, "days": 3, "inTime": true, "textRu": "Встанет за 3 дня — успеет"},
+      "best": "levy"
+    }
+  }
+}

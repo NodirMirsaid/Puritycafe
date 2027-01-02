@@ -1,0 +1,51 @@
+# Значения «дня 0» для эры 867, которых нет в исторических данных (content/). Формат описан в balance/README.md.
+# Все числа — игровые [оценка]. Обжитость — временная замена таблицы dev_start_867.csv (11 §4.4, §13.6):
+# её заменит таблица, порядок которой утверждает историк, а числа — экономист (план спринта 2, п. 12).
+schema: mk.balance.start/1
+owner: economy_designer
+status: draft
+era: "867"
+
+county:
+  control: 100                          # Контроль на старте: оседлые державы, без недавних завоеваний [оценка]
+  development_by_density:               # 11 §4.4: «Типичная Франция/Германия 867 — 8–12», «Скандинавия — 4–8»
+    high: 8                             # низинная Англия и Пиктландия (12 §3.5 R2 «высокая»)
+    medium: 5                           # Уэльс, Ирландия, нагорья Шотландии (12 §3.5 R2 «средняя»)
+    low: 3
+  development_overrides:                # 11 §4.4: ключевые графства с числом на 867 г.
+    - { county: cty.london, development: 10, source: "11 §4.4 Лондон 867" }
+    - { county: cty.york, development: 12, source: "11 §4.4 Йорк 867" }
+    - { county: cty.dublin, development: 10, source: "11 §4.4 Дублин 867" }
+  terrain_aliases:                      # content/ (12, ReferenceData) → balance/terrain.csv (11 §4.3)
+    - { content: farmland, balance: floodplain }   # «Пойма / пашня»
+  region_default: europe                # R-06: столбец М_эпохи 11 §4.6 (europe | middle_east); Британские острова — Европа
+  region_overrides: []                  # { county: <id>, region: middle_east, source: "..." } — для пакетов Средиземноморья и Востока
+
+character:                              # Навыков и здоровья в content/ пока нет (trait_basis → RP-01)
+  skill: 5                              # все шесть навыков; Хозяйство 5 → Предел удела 3 (+1 король)
+  skill_spread: 3                       # play/fix [ИГРА] AC-P-11: Дипломатии, Хозяйству, Интригам, Учёности ±3 от Rng(seed, персонаж, навык); Воинское и Сила — ровно skill, иначе Думу не из кого выбирать
+  health: 5
+  fertility: 50
+  historical_deaths:                    # play/fix: смерть по дате content в «Летописи» (12 §1.6.3), хотя причины смерти в content нет
+    - { character: ch.aethelred_i, source: "ASC 871 [A]: Этельред умер после Пасхи; день 23 апреля — традиция Уимборна (is_assumption в content)" }
+    - { character: ch.dungarth, source: "Annales Cambriae s.a. 875 [A]: Дунгарт, король Керниу, утонул; день и месяц неизвестны — 1 июля условно, как в content" }
+
+realm:
+  government_default: feudal            # 11 §4.2: Англия — феодальный уклад
+  government_by_faith:
+    - { faith: norse, government: tribal, source: "11 §4.2: Скандинавия 867 — Племенной" }
+  government_by_culture:                # play/fix [ИГРА]: бриттские королевства — Племенной уклад, их можно «Покорить» (V-12)
+    - { culture: welsh, government: tribal, source: "Asser, «Жизнь короля Альфреда» гл. 80 (валлийские короли ищут покровительства Альфреда); W. Davies, Wales in the Early Middle Ages (1982)" }
+    - { culture: cornish, government: tribal, source: "W. Davies, Wales in the Early Middle Ages (1982)" }
+    - { culture: cumbric, government: tribal, source: "W. Davies, Wales in the Early Middle Ages (1982)" }
+  treasury_months:                      # 11 §10.4: казна в МД12 — середина коридора (Г 6–18, Гц 6–15, К 4–12, И 3–10)
+    count: 12
+    duke: 10
+    king: 8
+    emperor: 6
+  retinue_regiment: spearmen            # [оценка] копейщики — основа пеших дружин IX в. (05 §14.2)
+  retinue_start:                        # [оценка] полков на старте ≈ половина предела по рангу (11 §6.6.1: Г 2 / Гц 4 / К 7 / И 10),
+    count: 1                            # округление вверх; затем урезается до верха коридора «Войско» 11 §10.3
+    duke: 2                             # (economy.yaml ai_budget.army_share_max) от валового дохода дня 0
+    king: 4
+    emperor: 5

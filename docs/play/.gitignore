@@ -1,0 +1,4 @@
+# Собирается tools/mk-web/build.sh — не коммитим (22 МБ рантайма .NET и производные данные).
+_framework/
+data/
+ds/

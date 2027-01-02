@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    mk-replay (playtest, AC-P-28 / AC-P-27): replays a browser save (journal + seed) on the desktop and compares the hash;
+    a second pass ticks with WorldInvariants checked after every day. Not part of MedievalKingdoms.sln on purpose:
+    run with dotnet run, project tools/mk-web/replay, arguments: save files.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>mk-replay</AssemblyName>
+    <RootNamespace>MK.Replay</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/MK.Play/MK.Play.csproj" />
+  </ItemGroup>
+</Project>

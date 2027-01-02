@@ -1,0 +1,12 @@
+- id: plc.winchester
+  type: settlement
+  names:
+    - { lang: ang, text: "Wintanceaster", src: src.asc, reliability: A }
+  county: cty.winchester
+  location_reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }

@@ -1,0 +1,17 @@
+- id: dyn.wessex
+  name_ru: "Уэссекский дом"
+  name_hist_ru: "Сердикинги"
+  name_type: historiographic
+  founder: null            # ch.cerdic легендарен (C) и в образец не включён
+  founder_legendary: true
+  leit_names: [ "Эдуард", "Эдмунд", "Этельред", "Эдгар", "Этельвульф" ]
+  coa:
+    attested: false
+    note: "Геральдики в IX в. нет; герб — игровой знак рода [ИГРА]"
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "[проверить]" }
+      note: "Название «Сердикинги» — историографическое (12 §5.4)"
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }

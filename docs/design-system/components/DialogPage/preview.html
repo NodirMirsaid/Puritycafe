@@ -1,0 +1,45 @@
+<!-- @dsCard group="События" height=1500 width=820 -->
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>DialogPage — превью</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<style>
+ .dl-stage { display: flex; flex-wrap: wrap; gap: 24px 32px; justify-content: center; align-items: flex-start; padding: 16px; min-height: 0; }
+ .dl-col { display: grid; gap: 6px; justify-items: center; width: 100%; max-width: 380px; }
+ .dl-cap { font: 400 11px/14px var(--font-ui); color: var(--ink-light-muted); text-align: center; }
+ @media (min-width: 700px) { .dl-col { width: 380px; } }
+</style>
+</head>
+<body style="margin:0;background:var(--bg-binding)">
+<div class="mk-stage mk-binding dl-stage">
+ <div class="dl-col" id="a"><span class="dl-cap">Посол Мерсии, 868 · буквица и рама по году — островные (как мерсийские книги IX в.) · рама Р2 + буквица 3 + лента + печати = 5</span></div>
+ <div class="dl-col" id="b"><span class="dl-cap">Вождь Великого войска · северная буквица и рама</span></div>
+</div>
+<script type="module">
+import * as mk from '../mk.js';
+document.getElementById('a').append(mk.dialogPage({
+  speaker: { name: 'Бургред', role: 'король Мерсии, муж Этельсвиты', mono: 'Б', realm: 'mercia' },
+  style: 'wessex', year: 868,
+  text: ['Брат мой, язычники сидят в Снотенгахаме за валом и рвом, и мои люди одни их не выбьют. Приведи своё войско и Альфреда — и мы встанем у их стен вместе.',
+         'Мерсия не забудет того, кто пришёл ей на помощь.'],
+  aside: 'Ответ скажется на союзе с Мерсией и на казне.',
+  replies: [
+    { label: 'Уэссекс придёт. Готовь припасы для войска', effects: [{ icon: 'prestige', value: '+30', good: true }, { icon: 'target-character', text: 'Бургред', value: '+20', good: true }] },
+    { label: 'Сначала скажи, чем Мерсия заплатит', effects: [{ icon: 'gold', value: '+60', good: true }, { icon: 'target-character', text: 'Бургред', value: '−10', good: false }] },
+    { label: 'Уэссекс сам ждёт набега и не уйдёт с рубежей', effects: [{ icon: 'candle-discord', text: 'Разлад', value: '+15', good: false }] }
+  ]
+}));
+document.getElementById('b').append(mk.dialogPage({
+  speaker: { name: 'Ивар', role: 'вождь Великого войска', mono: 'И', realm: 'northumbria' },
+  style: 'norse', year: 868,
+  text: ['Хочешь мира — плати серебром, как платили франки. Хочешь битвы — выводи людей в поле, и пусть вороны рассудят.'],
+  replies: [
+    { label: 'Заплатить за мир', effects: [{ icon: 'gold', value: '−300', good: false }, { icon: 'prestige', value: '−40', good: false }], disabled: true, reason: 'Нужно 300 золота (есть 112)' },
+    { label: 'Выйти в поле', effects: [{ chance: 'успех ≈ 40 %' }] }
+  ]
+}));
+</script>
+</body>
+</html>

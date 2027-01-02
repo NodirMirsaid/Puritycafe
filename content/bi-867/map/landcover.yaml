@@ -1,0 +1,391 @@
+# Покров карты среза «Уэссекс, 867»: леса, пустоши, меловые холмы (14 §3.3).
+# Лес, болото, пустошь — физический ландшафт; контур реконструируется по рельефу, почвам, топонимам и грамотам
+# (класс контура обычно B или C). Подпись (`label: true`) ставится, только если имя засвидетельствовано до ≈ 1000 г.
+# polygon — грубый контур массива (lonlat, десятичные строки), нарисованный агентом по описаниям и рельефу;
+# rule (необязательно) уточняет контур по DEM: { above_m, below_m, max_slope_deg }.
+# Болота задаются правками берега (coast_edits.yaml, поле marsh_below_m).
+# Все записи — ai_draft (agent:map-baker). «[проверить]» — локус или номер грамоты требует сверки историком.
+
+# ------------------------------------------------------------------ леса с именем эпохи
+
+- id: lc.andredesweald
+  kind: forest
+  names:
+    - { lang: ang, text: "Andredesweald", src: src.asc, reliability: A }
+    - { lang: ru, text: "Андредесвельд", modern: false }
+  label: true
+  polygon: [["-0.98","51.10"],["-0.80","51.17"],["-0.50","51.20"],["-0.15","51.22"],["0.15","51.23"],["0.42","51.21"],["0.65","51.16"],["0.82","51.10"],["0.86","51.02"],["0.70","50.97"],["0.50","50.93"],["0.25","50.93"],["-0.05","50.95"],["-0.35","50.97"],["-0.62","50.99"],["-0.88","51.02"]]
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 477, 893" }
+      note: "Хроника s.a. 893: лес «120 миль или больше в длину и 30 в ширину» с востока на запад; войско 892–893 стоит в лесу. Контур — по полосе глин Уилда между Северными и Южными Даунс [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.selwood
+  kind: forest
+  names:
+    - { lang: ang, text: "Sealwudu", src: src.asc, reliability: A }
+    - { lang: ru, text: "Сеалвуду (Селвуд)", modern: false }
+  label: true
+  polygon: [["-2.44","51.27"],["-2.30","51.26"],["-2.20","51.19"],["-2.20","51.08"],["-2.28","51.01"],["-2.40","51.03"],["-2.46","51.12"]]
+  reliability: B
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 878" }
+        - { src: src.asser, locus: "гл. 55" }
+      note: "Камень Экгберхта — «к востоку от Селвуда» (хроника); Ассер называет лес по-бриттски Coit Maur. Контур — вдоль границы Уилтшира и Сомерсета (Пенселвуд) [B]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.hwicce_wudu
+  kind: forest
+  names:
+    - { lang: ang, text: "Huiccewudu", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Хвикке-вуду (Вичвуд)", modern: false }
+  label: true
+  polygon: [["-1.72","51.91"],["-1.50","51.93"],["-1.40","51.86"],["-1.45","51.79"],["-1.62","51.78"],["-1.74","51.84"]]
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1272 [проверить]" }
+      note: "Имя «лес хвикке» в грамоте IX в. [B, проверить номер]; контур — нынешний Вичвуд с запасом [C]"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.cynibre
+  kind: forest
+  names:
+    - { lang: ang, text: "Cynibre", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Кинибре (Кинвер)", modern: false }
+  label: true
+  polygon: [["-2.34","52.49"],["-2.18","52.49"],["-2.13","52.42"],["-2.20","52.36"],["-2.32","52.37"]]
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 89 [проверить]" }
+      note: "Грамота Этельбальда Мерсийского (736) о земле у леса Cynibre [B, проверить]; контур — C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.safernoc
+  kind: forest
+  names:
+    - { lang: ang, text: "Safernoc", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Саферног (Савернейк)", modern: false }
+  label: true
+  polygon: [["-1.76","51.43"],["-1.60","51.43"],["-1.54","51.37"],["-1.62","51.32"],["-1.74","51.34"]]
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 427 [проверить]" }
+      note: "Имя — грамота 934 г. [B, проверить номер]; для 867 г. существование леса физически вероятно [B], контур — C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ леса без подписи (имя эпохи не найдено)
+
+- id: lc.ytene
+  kind: forest
+  names:
+    - { lang: ru, text: "Лес и пустошь Итене (Новый лес)", modern: true }
+  label: false
+  polygon: [["-1.82","50.96"],["-1.55","50.97"],["-1.44","50.87"],["-1.52","50.77"],["-1.70","50.75"],["-1.83","50.83"]]
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hill1981, locus: "[проверить номер карты]" }
+      note: "Лес и пустошь на бедных песках юго-запада Хэмпшира — физически B; имя Ytene — только у Флоренса Вустерского (XII в.), поэтому без подписи (14 §3.3)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.braydon
+  kind: forest
+  names:
+    - { lang: ru, text: "Брейдон", modern: true }
+  label: false
+  polygon: [["-2.06","51.61"],["-1.86","51.63"],["-1.80","51.57"],["-1.94","51.53"],["-2.06","51.55"]]
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.hill1981, locus: "[проверить]" }
+      note: "Форма Bradon в грамоте конца VIII в. — [проверить]; до сверки без подписи"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.blean
+  kind: forest
+  names:
+    - { lang: ru, text: "Блин", modern: true }
+  label: false
+  polygon: [["0.94","51.34"],["1.12","51.35"],["1.16","51.30"],["1.04","51.28"],["0.94","51.30"]]
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.hill1981, locus: "[проверить]" }
+      note: "Лес к северу от Кентербери; имя эпохи — [проверить], до сверки без подписи"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.dean
+  kind: forest
+  names:
+    - { lang: ru, text: "Дин", modern: true }
+  label: false
+  polygon: [["-2.68","51.90"],["-2.48","51.90"],["-2.42","51.78"],["-2.55","51.70"],["-2.68","51.75"]]
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.domesday, locus: "Gloucestershire [проверить]" }
+      note: "Лесной массив между Северном и Уаем; для IX в. — физическая реконструкция (C)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.arden
+  kind: forest
+  names:
+    - { lang: ru, text: "Арден", modern: true }
+  label: false
+  polygon: [["-1.95","52.45"],["-1.60","52.48"],["-1.48","52.33"],["-1.62","52.22"],["-1.90","52.25"]]
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.hooke1998, locus: "гл. о лесах Мерсии [проверить]" }
+      note: "Лесистый север Уорикшира (топонимы на -lēah); класс C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.chiltern_woods
+  kind: forest
+  names:
+    - { lang: ang, text: "Ciltern", src: src.hill1981, reliability: B }
+    - { lang: ru, text: "Леса Чилтернов", modern: true }
+  label: false
+  polygon: [["-1.05","51.58"],["-0.85","51.72"],["-0.60","51.80"],["-0.45","51.78"],["-0.55","51.65"],["-0.80","51.55"],["-0.98","51.52"]]
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hill1981, locus: "«Племенная роспись»: Cilternsætna [проверить]" }
+      note: "Буковые леса на мелу Чилтернов — физически B; подпись региона «Чилтерн» даётся отдельно как имя народа (14 §3.2)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.essex_woods
+  kind: forest
+  names:
+    - { lang: ru, text: "Леса Эссекса", modern: true }
+  label: false
+  polygon: [["0.02","51.72"],["0.30","51.78"],["0.45","51.70"],["0.38","51.60"],["0.10","51.60"]]
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.domesday, locus: "Essex: лес для свиней [проверить]" }
+      note: "Лесистые глины юго-запада Эссекса; для IX в. — C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.bere
+  kind: forest
+  names:
+    - { lang: ru, text: "Бир", modern: true }
+  label: false
+  polygon: [["-1.30","50.92"],["-1.05","50.93"],["-0.98","50.88"],["-1.15","50.86"],["-1.30","50.88"]]
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.domesday, locus: "Hampshire [проверить]" }
+      note: "Лес на глинах к северу от Портсмутской гавани; C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.kingswood
+  kind: forest
+  names:
+    - { lang: ru, text: "Кингсвуд", modern: true }
+  label: false
+  polygon: [["-2.55","51.52"],["-2.40","51.53"],["-2.36","51.44"],["-2.48","51.42"],["-2.56","51.46"]]
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.domesday, locus: "Gloucestershire [проверить]" }
+      note: "Лесистая местность к востоку от нынешнего Бристоля; C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.wyre
+  kind: forest
+  names:
+    - { lang: ru, text: "Уайр", modern: true }
+  label: false
+  polygon: [["-2.45","52.42"],["-2.30","52.42"],["-2.28","52.34"],["-2.42","52.32"]]
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.hooke1998, locus: "[проверить]" }
+      note: "Лес на западе Вустершира; C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.cantucwudu
+  kind: forest
+  names:
+    - { lang: ang, text: "Cantucwudu", src: src.sawyer1968, reliability: B }
+    - { lang: ru, text: "Кантукву́ду (Квантоки)", modern: false }
+  label: true
+  polygon: [["-3.30","51.19"],["-3.18","51.20"],["-3.08","51.12"],["-3.12","51.07"],["-3.24","51.10"]]
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 237 [проверить]" }
+      note: "«Лес Кантука» в грамоте конца VII в. (14 §3.2) [B, проверить номер]; контур — по гряде Квантоков"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ пустоши и нагорья (по DEM)
+
+- id: lc.dartmoor
+  kind: moor
+  names:
+    - { lang: ru, text: "Дартмур", modern: true }
+  label: false
+  polygon: [["-4.15","50.72"],["-3.85","50.73"],["-3.72","50.62"],["-3.80","50.45"],["-4.05","50.43"],["-4.18","50.55"]]
+  rule: { above_m: 290 }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.hill1981, locus: "рельеф [проверить номер карты]" }
+      note: "Гранитное нагорье — физическая география; контур по высоте > 290 м"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.exmoor
+  kind: moor
+  names:
+    - { lang: ru, text: "Эксмур", modern: true }
+  label: false
+  polygon: [["-3.95","51.25"],["-3.45","51.24"],["-3.38","51.12"],["-3.55","51.05"],["-3.90","51.08"]]
+  rule: { above_m: 300 }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.hill1981, locus: "рельеф [проверить номер карты]" }
+      note: "Нагорье-пустошь; контур по высоте > 300 м"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.bodmin
+  kind: moor
+  names:
+    - { lang: ru, text: "Бодмин-Мур", modern: true }
+  label: false
+  polygon: [["-4.75","50.66"],["-4.45","50.68"],["-4.40","50.52"],["-4.62","50.49"],["-4.78","50.56"]]
+  rule: { above_m: 220 }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.hill1981, locus: "рельеф [проверить номер карты]" }
+      note: "Гранитное нагорье; контур по высоте > 220 м"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.wales_uplands
+  kind: moor
+  names:
+    - { lang: ru, text: "Нагорья Уэльса", modern: true }
+  label: false
+  polygon: [["-4.90","53.30"],["-3.00","53.30"],["-2.95","52.00"],["-3.05","51.70"],["-4.10","51.70"],["-4.70","52.10"]]
+  rule: { above_m: 360 }
+  reliability: A
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.davies1982, locus: "[проверить страницу]" }
+      note: "Нагорья выше 360 м — физическая география зоны C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.surrey_heaths
+  kind: heath
+  names:
+    - { lang: ru, text: "Пустоши Суррея", modern: true }
+  label: false
+  polygon: [["-0.85","51.38"],["-0.55","51.38"],["-0.50","51.27"],["-0.62","51.13"],["-0.85","51.15"],["-0.92","51.25"]]
+  rule: { above_m: 40 }
+  reliability: C
+  claims:
+    - field: existence
+      reliability: C
+      sources:
+        - { src: src.hooke1998, locus: "[проверить]" }
+      note: "Пустоши на песках Багшота и Хайтских песках; класс C"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+# ------------------------------------------------------------------ меловые холмы (охристая отмывка, овцы)
+
+- id: lc.chalk_wessex
+  kind: down
+  names:
+    - { lang: ru, text: "Меловые холмы Уэссекса (Солсберийская равнина, Беркширские, Хэмпширские и Дорсетские Даунс)", modern: true }
+  label: false
+  polygon: [["-2.75","50.75"],["-2.40","50.95"],["-2.20","51.25"],["-2.05","51.45"],["-1.75","51.50"],["-1.30","51.58"],["-1.10","51.52"],["-0.95","51.30"],["-1.00","51.15"],["-1.10","51.00"],["-1.45","51.02"],["-1.80","50.95"],["-2.20","50.80"],["-2.55","50.68"]]
+  rule: { above_m: 95 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hooke1998, locus: "о меловых пастбищах [проверить]" }
+      note: "Меловое плато — геология (A); его открытость (пастбища, а не лес) в IX в. — B; контур по высоте > 95 м внутри полигона мела"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.chalk_downs_se
+  kind: down
+  names:
+    - { lang: ru, text: "Северные и Южные Даунс", modern: true }
+  label: false
+  polygon: [["-1.00","51.30"],["-0.40","51.30"],["0.20","51.33"],["0.60","51.33"],["1.10","51.25"],["1.35","51.15"],["1.20","51.08"],["0.60","51.20"],["0.20","51.25"],["-0.40","51.20"],["-0.80","51.18"],["-1.00","51.10"],["-0.90","50.95"],["-0.40","50.88"],["0.10","50.82"],["0.30","50.75"],["0.15","50.72"],["-0.40","50.82"],["-0.90","50.85"],["-1.05","50.95"]]
+  rule: { above_m: 70 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hooke1998, locus: "[проверить]" }
+      note: "Меловые гряды вокруг Уилда; открытые пастбища в IX в. — B"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }
+
+- id: lc.chalk_chilterns
+  kind: down
+  names:
+    - { lang: ru, text: "Чилтерны", modern: true }
+  label: false
+  polygon: [["-1.10","51.55"],["-0.85","51.70"],["-0.50","51.83"],["-0.20","51.95"],["0.10","52.05"],["0.25","52.00"],["-0.10","51.85"],["-0.45","51.70"],["-0.80","51.55"],["-1.00","51.48"]]
+  rule: { above_m: 120 }
+  reliability: B
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.hooke1998, locus: "[проверить]" }
+      note: "Мел Чилтернов; на гребне — пастбища, на склонах — лес (lc.chiltern_woods)"
+  review: { state: ai_draft, authored_by: "agent:map-baker" }

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/place.schema.json",
+  "title": "Места (places.yaml)",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/place"
+  },
+  "$defs": {
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^plc\\.[a-z0-9_.-]+$"
+        },
+        "type": {
+          "enum": [
+            "settlement",
+            "monastery",
+            "burh",
+            "longphort",
+            "battle_site",
+            "council_site",
+            "holy_site"
+          ]
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/place_name"
+          }
+        },
+        "county": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^cty\\.[a-z0-9_.-]+$"
+        },
+        "location_reliability": {
+          "$ref": "common.schema.json#/$defs/reliability"
+        },
+        "lonlat": {
+          "$ref": "common.schema.json#/$defs/lonlat"
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "claims",
+        "review"
+      ]
+    }
+  }
+}

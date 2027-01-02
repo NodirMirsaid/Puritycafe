@@ -1,0 +1,30 @@
+# Назначения графств на дату старта пакета (era из pack.yaml). 12 §5.2.1: оба графства — домен Этельреда I.
+# holdings — игровые слоты [ИГРА]; заглушка до таблицы обжитости dev_start_867 (11).
+- county: cty.winchester
+  holder: ch.aethelred_i
+  liege: null
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.aethelred_i
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 866–871" }
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }
+
+- county: cty.wilton
+  holder: ch.aethelred_i
+  liege: null
+  culture: anglo_saxon
+  faith: chr_united
+  holdings: [ castle, town, temple ]
+  claims:
+    - field: holder
+      value: ch.aethelred_i
+      reliability: B
+      sources:
+        - { src: src.asc, locus: "s.a. 866–871" }
+      note: "Домен короля; элдормен Вульфхер — [проверить] (12 §5.2.1)"
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }

@@ -1,0 +1,44 @@
+# Значения «дня 0» для эры 1066 (пакет bi-1066), которых нет в исторических данных (content/). Формат описан в balance/README.md.
+# Структура повторяет start_867.yaml. Все числа — игровые [оценка]. Обжитость — временная замена таблицы dev_start_1066.csv
+# (11 §4.4, §13.6): её заменит таблица, порядок которой утверждает историк, а числа — экономист.
+schema: mk.balance.start/1
+owner: economy_designer
+status: draft
+era: "1066"
+
+county:
+  control: 100                          # Контроль на старте: как в 867 [оценка]; завоевание 1066 — событие симуляции, а не стартовое состояние
+  development_by_density:               # 11 §4.4: «Типичная Франция/Германия 1066 — 10–15», «Скандинавия — 6–10»
+    high: 12                            # низинная Англия, Лотиан, Восточная Альба (12 §3.5 R2 «высокая»)
+    medium: 7                           # Уэльс, Ирландия, нагорья Шотландии, острова (12 §3.5 R2 «средняя»)
+    low: 4
+  development_overrides:                # 11 §4.4: ключевые графства с числом на 1066 г.
+    - { county: cty.london, development: 22, source: "11 §4.4 Лондон 1066" }
+    - { county: cty.york, development: 15, source: "11 §4.4 Йорк 1066" }
+    - { county: cty.dublin, development: 15, source: "11 §4.4 Дублин 1066" }
+  terrain_aliases:                      # content/ (12, ReferenceData) → balance/terrain.csv (11 §4.3)
+    - { content: farmland, balance: floodplain }   # «Пойма / пашня»
+  region_default: europe                # R-06: столбец М_эпохи 11 §4.6 (europe | middle_east); Британские острова — Европа
+  region_overrides: []                  # { county: <id>, region: middle_east, source: "..." }
+
+character:                              # Навыков и здоровья в content/ пока нет (trait_basis → RP-01); как в 867
+  skill: 5
+  skill_spread: 3                       # play/fix [ИГРА] AC-P-11: ±3 к четырём мирным навыкам, как в 867
+  health: 5
+  fertility: 50
+
+realm:
+  government_default: feudal            # 11 §4.2: Англия, Нормандия 1066 — феодальный уклад
+  government_by_faith:
+    - { faith: norse, government: tribal, source: "11 §4.2: Скандинавия — Племенной (в bi-1066 язычников нет; строка сохранена для совместимости)" }
+  treasury_months:                      # 11 §10.4: как в 867 — середина коридора (Г 6–18, Гц 6–15, К 4–12, И 3–10)
+    count: 12
+    duke: 10
+    king: 8
+    emperor: 6
+  retinue_regiment: spearmen            # [оценка] как в 867; схема экономики v1 (s3/econ), приведено при интеграции s3
+  retinue_start:                        # [оценка] как в 867: ≈ половина предела по рангу (11 §6.6.1: Г 2 / Гц 4 / К 7 / И 10),
+    count: 1                            # затем урезается до верха коридора «Войско» 11 §10.3
+    duke: 2
+    king: 4
+    emperor: 5

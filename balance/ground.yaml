@@ -1,0 +1,45 @@
+# Клетки поля и работы человека (22 §3.1–3.2; формат — 22 §10.3). Числа — [ИГРА]/[модель].
+# Клетка помогает обороне. Поле края — чистая функция рельефа, построек и готовых малых работ (War/Line/LineField.cs →
+# Compose): в состоянии мира лежат только сами малые работы. Кто что ставит:
+#   kind: field_work — малая работа (команда 67): цена в золоте (× Индекс цен) и срок в месяцах — здесь;
+#   from_building, also_from — уровень линейки в любом владении края; from_place_tag — римская стена места;
+#   from_camp_days — Великое войско простояло в своём стане столько дней.
+# Не больше двух работ на поле. Первыми стоят стены построек (Бург, Вал, Залатанная стена), потом малые работы, потом
+# Старая стена и Мост; кто не поместился — в бой не идёт, но и не пропадает.
+# Сверх образца 22 §10.3: у Кручи тоже opens_card: slope (22 §4.8: «Благой знак на клетке Холм или Круча»),
+# у Вала — no_arrow_for: [riders] (22 §2.3: «Конные не получают стрелки на клетках Лес и Вал»).
+schema: mk.balance.ground/1
+owner: war_designer
+status: draft
+
+tiles:
+  - {id: field, name_ru: "Поле",   place: 0, art: g-field}
+  - {id: hill,  name_ru: "Холм",   place: 1, art: g-hill, opens_card: slope}
+  - {id: steep, name_ru: "Круча",  place: 2, art: g-steep, opens_card: slope, no_arrow_for: [riders], no_arrow_side: attacker}
+  - {id: wood,  name_ru: "Лес",    place: 1, art: g-wood, volley: -1, no_arrow_for: [riders], no_arrow_side: both}
+  - {id: marsh, name_ru: "Болото", place: 1, art: g-marsh, extra_vs_main: {suits: [riders, household], place: 1}}
+  - {id: ford,  name_ru: "Брод",   place: 0, art: g-ford, attacker_bad_sign_rounds: [clash], held_place: 1}   # held_place — «Заслон на реке» (block_river) у обороны: Место +1 (22 §15.1)
+  - {id: shore, name_ru: "Берег",  place: 0, art: g-shore, attacker_bad_sign_rounds: [clash], only_if: from_water}
+
+works:
+  - {id: ditch,   name_ru: "Ров через дорогу", on: [field, ford], place: 1, cost: 20, months: 3, kind: field_work, art: w-ditch}
+  - {id: stakes,  name_ru: "Вешки через топь", on: [marsh], defender_good_sign_rounds: [clash], cost: 15, months: 2, kind: field_work, art: w-stakes}
+  - {id: abatis,  name_ru: "Засека",           on: [wood], place: 1, cost: 15, months: 2, kind: field_work, art: w-abatis}
+  - {id: rampart, name_ru: "Вал",              on: [field, hill, wood, marsh, ford, shore], place: 1, tight_cap: 1, no_arrow_for: [riders], no_arrow_side: both, from_building: {line: walls, level: 1}, art: w-rampart}
+  - {id: burh,    name_ru: "Бург",             tiles: 2, same_as: rampart, from_building: {line: walls, level: 2}, also_from: {line: town_walls, level: 2}, art: w-burh}
+  - {id: old_wall, name_ru: "Старая стена",    place: 1, from_place_tag: roman_walls, art: w-old-wall}
+  - {id: patched_wall, name_ru: "Залатанная стена", same_as: rampart, replaces: old_wall, from_building: {line: town_walls, level: 1}, art: w-patched-wall}
+  - {id: camp,    name_ru: "Вал стана",        same_as: rampart, from_camp_days: 10, art: w-camp}
+  - {id: bridge,  name_ru: "Мост",             on: [ford], owner_ignores_ford: true, stranger_tight_cap: 1, from_building: {line: roads, level: 2}, art: w-bridge}
+
+limits: {works_per_field: 2, place_cap: 2, occupier_days: 30, raid_stall_days: 90}
+
+derive:                                    # поле по рельефу края, 22 §3.3: Левое, Середина, Правое
+  plains: [field, field, field]
+  farmland: [field, field, field]
+  hills: [hill, field, field]
+  mountains: [steep, hill, field]
+  forest: [wood, field, wood]
+  marsh: [marsh, field, marsh]
+derive_river: {tile: ford, replaces: field, order: [right, left]}     # река: Правое крыло становится Бродом, если оно Поле; иначе Левое
+derive_coast: {tile: shore, replaces: field, order: [right, left]}    # море: крайняя оставшаяся клетка Поле становится Берегом

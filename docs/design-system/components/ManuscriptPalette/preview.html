@@ -1,0 +1,108 @@
+<!-- @dsCard group="Рукопись" height=1500 width=820 -->
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ManuscriptPalette — превью</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<style>
+ .mp { max-width: 772px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+ .mp-page { padding: var(--space-6); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--metal-brass), inset 0 0 0 4px var(--bg-sheet), inset 0 0 0 5px var(--pigment-gold-shadow), inset 0 0 60px rgba(120, 84, 30, 0.18); }
+ .mp h2 { margin: 0 0 var(--space-1); color: var(--rubric); }
+ .mp-lead { margin: 0 0 var(--space-4); color: var(--ink-muted); font: 400 13px/18px var(--font-ui); }
+ .mp-rule { height: 0; border: 0; border-top: 1px solid var(--pigment-gold-shadow); margin: var(--space-4) 0; opacity: .6; }
+ /* Пигменты */
+ .mp-pigments { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-3) var(--space-2); }
+ .mp-pig { display: grid; justify-items: center; text-align: center; gap: 2px; }
+ .mp-pig__disc { width: 52px; height: 52px; border-radius: 50%; background: var(--_c); box-shadow: inset 0 2px 0 rgba(255, 245, 215, .35), inset 0 -3px 0 rgba(40, 20, 6, .35), 0 0 0 1px var(--pigment-gold-shadow), 0 0 0 3px var(--bg-sheet), 0 0 0 4px var(--pigment-gold-shadow); }
+ .mp-pig__disc--gold { background: linear-gradient(135deg, var(--pigment-gold-light) 0%, var(--pigment-gold) 45%, var(--pigment-gold-shadow) 100%); }
+ .mp-pig b { font: 500 13px/16px var(--font-display); color: var(--ink); margin-top: 6px; }
+ .mp-pig code, .mp-role code { font: 400 11px/14px var(--font-ui); color: var(--ink-muted); }
+ /* Палитры стилей */
+ .mp-style { display: grid; grid-template-columns: 92px 1fr; gap: var(--space-3); align-items: center; padding: var(--space-3) 0; border-top: 1px solid rgba(138, 98, 32, .35); }
+ .mp-style:first-of-type { border-top: 0; }
+ .mp-style h3 { margin: 0; font: 700 15px/18px var(--font-display); color: var(--ink); }
+ .mp-style p { margin: 2px 0 6px; font: 400 12px/16px var(--font-ui); color: var(--ink-muted); }
+ .mp-roles { display: flex; flex-wrap: wrap; gap: 6px; }
+ .mp-role { display: flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px; border-radius: 12px; background: var(--bg-sheet-alt); }
+ .mp-role i { width: 20px; height: 20px; border-radius: 50%; background: var(--_c); box-shadow: 0 0 0 1px rgba(30, 26, 22, .45); }
+ /* Схема цвета: не рисунок буквицы, только распределение ролей */
+ .mp-swatch { width: 84px; height: 84px; display: grid; place-items: center; position: relative; background: var(--_g); }
+ .mp-swatch__l { font: 700 64px/1 var(--font-display); color: var(--_b); -webkit-text-stroke: 2px var(--_l); paint-order: stroke fill; position: relative; }
+ .mp-swatch--frame { box-shadow: inset 0 0 0 2px var(--_b), inset 0 0 0 3px var(--_l), inset 0 0 0 6px var(--_f), inset 0 0 0 7px var(--_l); }
+ .mp-swatch--dots::before { content: ""; position: absolute; inset: 6px; border-radius: 8px; background: radial-gradient(circle, var(--_a) 1.4px, transparent 1.8px) 0 0 / 6px 6px; -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 74%); mask: radial-gradient(closest-side, transparent 72%, #000 74%); }
+ .mp-swatch--pearls::after { content: ""; position: absolute; inset: 9px; background: radial-gradient(circle, var(--_a) 1.6px, transparent 2px) 0 0 / 8px 8px; -webkit-mask: linear-gradient(#000 0 0) top/100% 4px no-repeat, linear-gradient(#000 0 0) bottom/100% 4px no-repeat; mask: linear-gradient(#000 0 0) top/100% 4px no-repeat, linear-gradient(#000 0 0) bottom/100% 4px no-repeat; }
+ /* Габариты буквиц в колонке телефона (формула из README) */
+ .mp-phone { width: 100%; max-width: 358px; box-sizing: border-box; padding: var(--space-4); margin: 0 auto; background: var(--bg-sheet); border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--metal-brass); }
+ .mp-text { font: 400 15px/22px var(--font-narrative); color: var(--ink); margin: 0 0 var(--space-4); }
+ .mp-text:last-child { margin-bottom: 0; }
+ .mp-ini { --n: 3; float: left; box-sizing: border-box; height: calc((var(--n) - 1) * 22px + 0.637em); width: calc((var(--n) - 1) * 22px + 0.637em); margin: calc((22px - 1.361em) / 2 + 0.379em) 6px 0 0; display: grid; place-items: center; outline: 1px dashed var(--pigment-gold-shadow); outline-offset: 0; background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(138, 98, 32, .14) 5px 6px); }
+ .mp-ini span { font: 700 calc((var(--n) - 1) * 22px) / 1 var(--font-display); color: var(--rubric); }
+ .mp-ini--2 { --n: 2; } .mp-ini--4 { --n: 4; margin-right: 8px; } .mp-ini--5 { --n: 5; margin-right: 8px; }
+ .mp-sc { font-family: var(--font-display); font-weight: 500; letter-spacing: 0.04em; color: var(--rubric); }
+ .mp-tag { font: 500 11px/14px var(--font-ui); color: var(--ink-muted); display: block; margin-bottom: 2px; }
+ .mk-vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+</style></head>
+<body style="margin:0">
+<div class="mk-stage mk-binding" style="min-height:0">
+<div class="mp">
+ <section class="mp-page mk-sheet" aria-labelledby="mp-pig">
+  <h2 class="heading" id="mp-pig">Пигменты рукописи</h2>
+  <p class="mp-lead">Только буквицы, орнамент и раскраска гравюр — смысла не несут и в режимах цветового зрения не подменяются. Текстом могут быть лишь <b>rubric</b> и <b>engraving-ink</b>.</p>
+  <div class="mp-pigments">
+   <div class="mp-pig"><span class="mp-pig__disc mp-pig__disc--gold"></span><b>Сусальное золото</b><code>gold-light · gold · gold-shadow</code></div>
+   <div class="mp-pig" style="--_c: var(--pigment-lapis)"><span class="mp-pig__disc"></span><b>Ультрамарин</b><code>pigment-lapis</code></div>
+   <div class="mp-pig" style="--_c: var(--pigment-woad)"><span class="mp-pig__disc"></span><b>Индиго</b><code>pigment-woad</code></div>
+   <div class="mp-pig" style="--_c: var(--pigment-vermilion)"><span class="mp-pig__disc"></span><b>Киноварь</b><code>pigment-vermilion</code></div>
+   <div class="mp-pig" style="--_c: var(--pigment-minium)"><span class="mp-pig__disc"></span><b>Сурик</b><code>pigment-minium</code></div>
+   <div class="mp-pig" style="--_c: var(--pigment-verdigris)"><span class="mp-pig__disc"></span><b>Ярь-медянка</b><code>pigment-verdigris</code></div>
+   <div class="mp-pig" style="--_c: var(--pigment-orpiment)"><span class="mp-pig__disc"></span><b>Аурипигмент</b><code>pigment-orpiment</code></div>
+   <div class="mp-pig" style="--_c: var(--pigment-folium)"><span class="mp-pig__disc"></span><b>Фолиум</b><code>pigment-folium</code></div>
+   <div class="mp-pig" style="--_c: var(--pigment-murex)"><span class="mp-pig__disc"></span><b>Порфира</b><code>pigment-murex</code></div>
+   <div class="mp-pig" style="--_c: var(--pigment-ink-sepia)"><span class="mp-pig__disc"></span><b>Бурые чернила</b><code>pigment-ink-sepia</code></div>
+  </div>
+ </section>
+
+ <section class="mp-page mk-sheet" aria-labelledby="mp-styles">
+  <h2 class="heading" id="mp-styles">Палитры стилей буквиц</h2>
+  <p class="mp-lead">Схема распределения ролей (контур, тело, фон, орнамент, акцент) — не рисунок буквицы. Буквицы рисуются по правилам README.</p>
+  <div class="mp-style" style="--_l: var(--illum-insular-line); --_b: var(--illum-insular-body); --_g: var(--illum-insular-ground); --_f: var(--illum-insular-fill); --_a: var(--illum-insular-accent)">
+   <div class="mp-swatch mp-swatch--dots"><span class="mp-swatch__l">В</span></div>
+   <div><h3>Островной</h3><p>Ирландцы, Альба, Нортумбрия, валлийцы · без рамки, контурные точки сурика</p>
+    <div class="mp-roles"><span class="mp-role" style="--_c: var(--illum-insular-line)"><i></i><code>line</code></span><span class="mp-role" style="--_c: var(--illum-insular-body)"><i></i><code>body</code></span><span class="mp-role" style="--_c: var(--illum-insular-ground)"><i></i><code>ground</code></span><span class="mp-role" style="--_c: var(--illum-insular-fill)"><i></i><code>fill</code></span><span class="mp-role" style="--_c: var(--illum-insular-fill-alt)"><i></i><code>fill-alt</code></span><span class="mp-role" style="--_c: var(--illum-insular-accent)"><i></i><code>accent</code></span></div></div>
+  </div>
+  <div class="mp-style" style="--_l: var(--illum-wessex-line); --_b: var(--illum-wessex-body); --_g: var(--illum-wessex-ground); --_f: var(--illum-wessex-fill); --_a: var(--illum-wessex-accent)">
+   <div class="mp-swatch mp-swatch--frame"><span class="mp-swatch__l">Д</span></div>
+   <div><h3>Уэссекс · Винчестер</h3><p>Уэссекс, Мерсия, Восточная Англия, англы 1066 · золотая рама в аканфе</p>
+    <div class="mp-roles"><span class="mp-role" style="--_c: var(--illum-wessex-line)"><i></i><code>line</code></span><span class="mp-role" style="--_c: var(--illum-wessex-body)"><i></i><code>body</code></span><span class="mp-role" style="--_c: var(--illum-wessex-ground)"><i></i><code>ground</code></span><span class="mp-role" style="--_c: var(--illum-wessex-fill)"><i></i><code>fill</code></span><span class="mp-role" style="--_c: var(--illum-wessex-fill-alt)"><i></i><code>fill-alt</code></span><span class="mp-role" style="--_c: var(--illum-wessex-accent)"><i></i><code>accent</code></span></div></div>
+  </div>
+  <div class="mp-style" style="--_l: var(--illum-norse-line); --_b: var(--illum-norse-body); --_g: var(--illum-norse-ground); --_f: var(--illum-norse-fill); --_a: var(--illum-norse-accent)">
+   <div class="mp-swatch"><span class="mp-swatch__l">Х</span></div>
+   <div><h3>Северный звериный</h3><p>Даны, норвежцы, норвежско-гэлы · тело буквы — ленточный зверь</p>
+    <div class="mp-roles"><span class="mp-role" style="--_c: var(--illum-norse-line)"><i></i><code>line</code></span><span class="mp-role" style="--_c: var(--illum-norse-body)"><i></i><code>body</code></span><span class="mp-role" style="--_c: var(--illum-norse-ground)"><i></i><code>ground</code></span><span class="mp-role" style="--_c: var(--illum-norse-fill)"><i></i><code>fill</code></span><span class="mp-role" style="--_c: var(--illum-norse-fill-alt)"><i></i><code>fill-alt</code></span><span class="mp-role" style="--_c: var(--illum-norse-accent)"><i></i><code>accent</code></span></div></div>
+  </div>
+  <div class="mp-style" style="--_l: var(--illum-romanesque-line); --_b: var(--illum-romanesque-body); --_g: var(--illum-romanesque-ground); --_f: var(--illum-romanesque-fill); --_a: var(--illum-romanesque-accent)">
+   <div class="mp-swatch mp-swatch--frame mp-swatch--pearls"><span class="mp-swatch__l">Г</span></div>
+   <div><h3>Каролингско-романский</h3><p>Франки 867, нормандцы и англо-нормандцы 1066, Италия · золото на ультрамарине</p>
+    <div class="mp-roles"><span class="mp-role" style="--_c: var(--illum-romanesque-line)"><i></i><code>line</code></span><span class="mp-role" style="--_c: var(--illum-romanesque-body)"><i></i><code>body</code></span><span class="mp-role" style="--_c: var(--illum-romanesque-ground)"><i></i><code>ground</code></span><span class="mp-role" style="--_c: var(--illum-romanesque-fill)"><i></i><code>fill</code></span><span class="mp-role" style="--_c: var(--illum-romanesque-fill-alt)"><i></i><code>fill-alt</code></span><span class="mp-role" style="--_c: var(--illum-romanesque-accent)"><i></i><code>accent</code></span></div></div>
+  </div>
+  <div class="mp-style" style="--_l: var(--illum-byzantine-line); --_b: var(--illum-byzantine-body); --_g: var(--illum-byzantine-ground); --_f: var(--illum-byzantine-fill); --_a: var(--illum-byzantine-accent)">
+   <div class="mp-swatch mp-swatch--frame mp-swatch--pearls"><span class="mp-swatch__l">Б</span></div>
+   <div><h3>Византийский</h3><p>Ромеи, Болгария, Русь · золото на порфире, перегородчатые ячейки</p>
+    <div class="mp-roles"><span class="mp-role" style="--_c: var(--illum-byzantine-line)"><i></i><code>line</code></span><span class="mp-role" style="--_c: var(--illum-byzantine-body)"><i></i><code>body</code></span><span class="mp-role" style="--_c: var(--illum-byzantine-ground)"><i></i><code>ground</code></span><span class="mp-role" style="--_c: var(--illum-byzantine-fill)"><i></i><code>fill</code></span><span class="mp-role" style="--_c: var(--illum-byzantine-fill-alt)"><i></i><code>fill-alt</code></span><span class="mp-role" style="--_c: var(--illum-byzantine-accent)"><i></i><code>accent</code></span></div></div>
+  </div>
+ </section>
+
+ <section class="mp-page mk-sheet" aria-labelledby="mp-sizes">
+  <h2 class="heading" id="mp-sizes">Габариты буквиц: колонка телефона 358 px</h2>
+  <p class="mp-lead">Штрихованный квадрат — габарит из формулы README (верх — высота прописных первой строки, низ — базовая линия строки N). Первое слово после буквицы — капитель рубрикой.</p>
+  <div class="mp-phone">
+   <p class="mp-text"><span class="mp-tag">2 строки · рубрика · Летопись</span><span class="mp-ini mp-ini--2" aria-hidden="true"><span>Л</span></span><span class="mk-vh">Лето</span><span aria-hidden="true"><span class="mp-sc">ето</span></span> 867-е. Нортумбрийцы собрали войско и пошли на Йорк, и оба их короля пали в городе.</p>
+   <p class="mp-text"><span class="mp-tag">3 строки · Весть, диалог, письмо</span><span class="mp-ini" aria-hidden="true"><span>В</span></span><span class="mk-vh">Великая</span><span aria-hidden="true"><span class="mp-sc">еликая</span></span> армия, взявшая Йорк в день Всех Святых, ушла на юг и засела в Ноттингеме. Бургред Мерсийский просит тебя и брата Альфреда прийти на помощь.</p>
+   <p class="mp-text"><span class="mp-tag">4 строки · Великий момент, жизнеописание</span><span class="mp-ini mp-ini--4" aria-hidden="true"><span>А</span></span><span class="mk-vh">Альфред,</span><span aria-hidden="true"><span class="mp-sc">льфред</span>,</span> младший сын Этельвульфа, в детстве дважды бывал в Риме. Летописец запишет о нём больше, чем о любом короле его рода, — если род доживёт до тех дней.</p>
+   <p class="mp-text"><span class="mp-tag">5 строк · статья Книги знаний, начало главы</span><span class="mp-ini mp-ini--5" aria-hidden="true"><span>Б</span></span><span class="mk-vh">Бург</span><span aria-hidden="true"><span class="mp-sc">ург</span></span> — укреплённое место: земляной вал со рвом, по гребню частокол или облицовка из брёвен. Там, где стояли римские стены, их чинили и пускали в дело. Внутри — дома, торг, церковь; гарнизон набирали с окрестных земель.</p>
+  </div>
+ </section>
+</div>
+</div>
+</body>
+</html>

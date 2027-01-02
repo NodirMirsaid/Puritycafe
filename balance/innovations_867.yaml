@@ -1,0 +1,29 @@
+# Новшества среза 867–899 (16 §1.5): статус на 1.1.867, что открывают, ожидаемый год в режиме «Летопись» [оценка].
+# Прогресс отслеживается для культур из tracked_cultures; у остальных культур новшество «known» освоено с начала,
+# «locked» — закрыто до эпохи 2 (дата-гейт, 17 §8: «без Почина и эпох 2–4»), когда все новшества эпохи 1 считаются освоенными.
+# Прогресс_мес = (100 − Прогресс_867) / (12 × (Год_ожид − 867)) × М; М = (1 + 0,02 × (Обжитость_ср − 10)) × (1 + Школа главы
+# культуры) × initiative_mult. Формула 16 §1.5 делит на (1 − П/100), что даёт открытие раньше ожидаемого года; здесь — (100 − П),
+# чтобы при М = 1 новшество открывалось в ожидаемый год (решение play/sim-build, CHANGELOG).
+schema: mk.balance.innovations/1
+owner: game_designer
+status: draft
+tracked_cultures: anglo_saxon                # через «|»
+start_year: 867
+initiative_mult: 0.9                     # 16 §1.5: 1,5 при Почине, 0,9 у остальных (Почина в срезе нет)
+dev_per_point: 0.02
+dev_reference: 10
+innovations:
+  - {id: inn.burh_bot, name_ru: "Крепостная повинность", start: 100, expected_year: 867, others: locked, source: "Повинность строить укрепления в мерсийских грамотах VIII в. [B]"}
+  - {id: inn.bridgework, name_ru: "Мостовая повинность", start: 100, expected_year: 867, others: known, source: "«Тройная повинность» [B]"}
+  - {id: inn.watermill, name_ru: "Водяная мельница", start: 100, expected_year: 867, others: known, source: "Мельницы VIII–IX вв., археология [B]"}
+  - {id: inn.stone_church, name_ru: "Каменная церковь", start: 100, expected_year: 867, others: known, source: "Каменные церкви VII–VIII вв. [A]"}
+  - {id: inn.scriptorium, name_ru: "Скрипторий", start: 100, expected_year: 867, others: known, source: "[A]"}
+  - {id: inn.wic_trade, name_ru: "Торговые вики", start: 100, expected_year: 867, others: known, source: "Хамвик, Лунденвик, Сандвич [A]"}
+  - {id: inn.thegn_service, name_ru: "Служба тэнов", start: 40, expected_year: 874, others: locked, source: "[ИГРА]"}
+  - {id: inn.mill_pond, name_ru: "Запруды и пруды", start: 10, expected_year: 885, others: locked, source: "[ИГРА]"}
+  - {id: inn.port_right, name_ru: "Право торга", start: 10, expected_year: 884, others: locked, source: "Грамоты о лондонском торге 880-х [B, проверить]"}
+  - {id: inn.roman_roads, name_ru: "Починка дорог", start: 0, expected_year: 888, others: locked, source: "[ИГРА]"}
+  - {id: inn.gate_towers, name_ru: "Воротные башни", start: 0, expected_year: 890, others: locked, source: "[ИГРА; облик — 14]"}
+  - {id: inn.vernacular_books, name_ru: "Книги на родном языке", start: 0, expected_year: 890, others: locked, source: "Предисловие к «Пастырскому попечению» [A], 890-е [B]"}
+  - {id: inn.new_ships, name_ru: "Корабли нового образца", start: 0, expected_year: 893, others: locked, source: "Корабли 896 г. [A]"}
+  - {id: inn.tower_church, name_ru: "Башенная церковь", start: 0, expected_year: 905, others: locked, source: "[B, проверить датировку]"}

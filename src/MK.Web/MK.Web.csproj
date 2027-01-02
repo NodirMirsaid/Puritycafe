@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    Browser host of the playable prototype (17 §9): the simulation in WebAssembly, called from a Web Worker through
+    [JSExport] methods of SimHost. Content and balance arrive as a JSON bundle written into the in-memory file system
+    (WasmFilesToIncludeInFileSystem does not work with this SDK). Trimming is partial (play/fix, AC-P-26): only the
+    framework assemblies are trimmed; YamlDotNet (reflection) and the MK.* assemblies are kept whole as trimmer roots.
+    Build: tools/mk-web/build.sh (publish + bundle + copy into docs/play).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <WasmEnableSIMD>true</WasmEnableSIMD>
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>MK.Web</RootNamespace>
+    <AssemblyName>MK.Web</AssemblyName>
+    <!-- No Unity here: the host is browser-only. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="YamlDotNet" />
+    <TrimmerRootAssembly Include="MK.Core" />
+    <TrimmerRootAssembly Include="MK.Content" />
+    <TrimmerRootAssembly Include="MK.Sim" />
+    <TrimmerRootAssembly Include="MK.Play" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MK.Play/MK.Play.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,28 @@
+<!-- @dsCard group="Narrative" height=1250 width=820 -->
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Chronicle — превью</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<style>
+ .ch-stage { display: flex; justify-content: center; padding: 16px 10px; min-height: 0; }
+ .ch-stage > * { width: 100%; max-width: 560px; }
+</style>
+</head>
+<body style="margin:0;background:var(--bg-binding)">
+<div class="mk-stage mk-binding ch-stage" id="a"></div>
+<script type="module">
+import * as mk from '../mk.js';
+document.getElementById('a').append(mk.chronicle({
+  chapter: { title: 'Книга Этельреда', sub: 'Глава I · 866–868 · записи рода Кердика' },
+  entries: [
+    { date: 'Осень 866', sub: '· Восточная Англия', style: 'wessex', year: 866, text: 'В тот год великое войско язычников пришло в землю англов и встало там на зимовку; англы дали им коней и заключили с ними мир.', source: 'Англосаксонская хроника, 866 · класс A' },
+    { date: '21 марта 867', sub: '· Эофорвик', style: 'insular', year: 867, text: 'Нортумбрийцы, забыв распрю, собрали войско и пошли на город. Осберт и Элла пали у его стен, а уцелевшие заключили мир с данами.', source: 'Англосаксонская хроника, 867 · класс A' },
+    { date: '868', sub: '· Снотенгахам', style: 'wessex', year: 868, text: 'Бургред Мерсийский просил помощи у Этельреда и Альфреда; они пришли с войском уэссекцев к Снотенгахаму, но большой битвы не было.', source: 'Англосаксонская хроника, 868 · класс A' },
+    { date: '868', sub: '· Мерсия', style: 'wessex', year: 868, text: 'Альфред взял в жёны Эалсвит, дочь мерсийского элдормена; на свадьбе, пишет Ассер, его поразил внезапный недуг.', source: 'Ассер, «Жизнь Альфреда», гл. 37 · класс B' }
+  ]
+}));
+</script>
+</body>
+</html>

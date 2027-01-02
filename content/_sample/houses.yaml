@@ -1,0 +1,9 @@
+- id: house.wessex
+  dynasty: dyn.wessex
+  name_ru: "Уэссекский дом"
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "[проверить]" }
+  review: { state: ai_draft, authored_by: "agent:A-CORE" }

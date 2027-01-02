@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MK.Sim</RootNamespace>
+    <AssemblyName>MK.Sim</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MK.Core/MK.Core.csproj" />
+    <ProjectReference Include="../MK.Content/MK.Content.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MK.Sim.Tests" />
+  </ItemGroup>
+</Project>

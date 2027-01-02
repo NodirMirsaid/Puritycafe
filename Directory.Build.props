@@ -1,0 +1,26 @@
+<Project>
+  <!--
+    Shared build settings for every project in MedievalKingdoms.sln.
+    Library code must stay compatible with Unity 6 (C# 9, netstandard2.1).
+  -->
+  <PropertyGroup>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <Features>strict</Features>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Keep bin/obj out of src/ so Unity can import the source folders directly. -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+    <Company>Medieval Kingdoms team</Company>
+    <Product>Medieval Kingdoms</Product>
+  </PropertyGroup>
+
+  <!-- MK_CHECKED enables overflow checks in fixed-point math even in Release builds (soak tests). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);MK_CHECKED</DefineConstants>
+  </PropertyGroup>
+</Project>

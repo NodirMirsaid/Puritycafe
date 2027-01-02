@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/county.schema.json",
+  "title": "Графства (counties.yaml)",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/county"
+  },
+  "$defs": {
+    "county": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^cty\\.[a-z0-9_.-]+$"
+        },
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/place_name"
+          }
+        },
+        "ru_period": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "unit": {
+          "type": "object",
+          "description": "Ключ — эпоха (\"867\", \"1066\").",
+          "propertyNames": {
+            "pattern": "^[0-9]{3,4}$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "center": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "place": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^plc\\.[a-z0-9_.-]+$"
+            },
+            "lonlat": {
+              "$ref": "common.schema.json#/$defs/lonlat"
+            },
+            "tolerance_km": {
+              "type": [
+                "number",
+                "string",
+                "null"
+              ]
+            },
+            "src": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "terrain": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "density_class": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "area_km2_geodesic": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "dejure_parent": {
+          "type": "object",
+          "description": "Ключ — эпоха (\"867\", \"1066\").",
+          "propertyNames": {
+            "pattern": "^[0-9]{3,4}$"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "coast": {
+          "type": "object",
+          "description": "Ключ — эпоха (\"867\", \"1066\").",
+          "propertyNames": {
+            "pattern": "^[0-9]{3,4}$"
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "rivers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "river": {
+                "type": "string"
+              },
+              "class": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "river",
+              "class"
+            ]
+          }
+        },
+        "holy_site_of": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "wikidata_qid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "id",
+        "names",
+        "claims",
+        "review"
+      ]
+    }
+  }
+}

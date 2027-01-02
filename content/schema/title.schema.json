@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/title.schema.json",
+  "title": "Титулы (titles.yaml): барония, герцогство, королевство, империя",
+  "description": "Титулы ранга графства задаются counties.yaml (12 §4.2.4).",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/title"
+  },
+  "$defs": {
+    "title": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(bar|dch|kgd|emp)\\.[a-z0-9_.-]+$"
+        },
+        "rank": {
+          "enum": [
+            "barony",
+            "duchy",
+            "kingdom",
+            "empire"
+          ]
+        },
+        "names_by_era": {
+          "type": "object",
+          "description": "Ключ — эпоха (\"867\", \"1066\").",
+          "propertyNames": {
+            "pattern": "^[0-9]{3,4}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ru": {
+                "type": "string"
+              },
+              "period": {
+                "$ref": "common.schema.json#/$defs/localized_text"
+              }
+            },
+            "required": [
+              "ru"
+            ]
+          }
+        },
+        "style_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exists": {
+          "type": "object",
+          "description": "Ключ — эпоха (\"867\", \"1066\").",
+          "propertyNames": {
+            "pattern": "^[0-9]{3,4}$"
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "dejure_parent": {
+          "type": "object",
+          "description": "Ключ — эпоха (\"867\", \"1066\").",
+          "propertyNames": {
+            "pattern": "^[0-9]{3,4}$"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "capital": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^cty\\.[a-z0-9_.-]+$"
+        },
+        "holder_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "holder": {
+                "type": "string",
+                "pattern": "^ch\\.[a-z0-9_.-]+$"
+              },
+              "from": {
+                "$ref": "common.schema.json#/$defs/edtf"
+              },
+              "to": {
+                "oneOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/edtf"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reliability": {
+                "$ref": "common.schema.json#/$defs/reliability"
+              },
+              "co_ruler": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "holder"
+            ]
+          }
+        },
+        "game_construct": {
+          "type": "boolean",
+          "description": "true — игровая конструкция [ИГРА], claims не обязательны"
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "id",
+        "rank",
+        "names_by_era",
+        "review"
+      ]
+    }
+  }
+}

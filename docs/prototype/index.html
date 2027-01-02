@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru" data-theme="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medieval Kingdoms — прототип v2</title>
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/components/bundle.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="proto-body">
+<div class="proto-device" id="device">
+
+  <!-- S-01 загрузка -->
+  <section class="proto-screen mk-binding proto-center" id="screen-loading" aria-label="Загрузка">
+    <div class="mk-ink" role="status"><span class="mk-ink__line"><i class="mk-i mk-i--quill mk-ink__quill" aria-hidden="true"></i></span><span>Летописец сверяет грамоты…</span></div>
+  </section>
+
+  <!-- S-02/S-03/S-04 старт: эпоха и правитель -->
+  <section class="proto-screen mk-binding" id="screen-start" aria-label="Новая партия" hidden>
+    <div class="proto-scroll" id="start-body"></div>
+  </section>
+
+  <!-- S-05 карта (хаб) -->
+  <section class="proto-screen" id="screen-map" aria-label="Карта" hidden>
+    <div class="mk-map proto-map" id="map">
+      <svg id="map-svg" class="proto-map__svg" viewBox="0 0 760 885" aria-label="Карта Британских островов"></svg>
+      <div class="proto-map__labels" id="map-labels"></div>
+    </div>
+    <div class="proto-vignette" id="vignette" aria-hidden="true"></div>
+    <header class="proto-top mk-binding" id="hud-top"></header>
+    <div class="mk-scrolls proto-scrolls" id="scrolls" aria-label="Лента Свитков"></div>
+    <div class="proto-zoom">
+      <button class="mk-btn mk-btn--icon proto-zoombtn" id="zoom-in" aria-label="Приблизить"><span class="proto-zoomglyph" aria-hidden="true">+</span></button>
+      <button class="mk-btn mk-btn--icon proto-zoombtn" id="zoom-out" aria-label="Отдалить"><span class="proto-zoomglyph" aria-hidden="true">−</span></button>
+    </div>
+    <div class="proto-bottom" id="hud-bottom"></div>
+    <div class="proto-sheet-wrap" id="county-sheet" hidden></div>
+  </section>
+
+  <!-- S-07 карточка персонажа -->
+  <section class="proto-screen mk-binding" id="screen-char" aria-label="Персонаж" hidden></section>
+
+  <!-- S-09/S-18 держава и казна -->
+  <section class="proto-screen mk-binding" id="screen-realm" aria-label="Держава" hidden></section>
+
+  <!-- «Род»: древо рода -->
+  <section class="proto-screen mk-binding" id="screen-dynasty" aria-label="Род" hidden></section>
+
+  <!-- «Кодекс»: утверждения и источники персонажа -->
+  <section class="proto-screen mk-binding" id="screen-codex" aria-label="Кодекс" hidden></section>
+
+  <!-- Рука карт -->
+  <section class="proto-screen mk-binding" id="screen-cards" aria-label="Карты" hidden></section>
+
+  <!-- S-17 летопись -->
+  <section class="proto-screen mk-binding" id="screen-chron" aria-label="Летопись" hidden></section>
+
+  <!-- Оверлеи: Весть (S-15) и увеличенная карта -->
+  <div class="proto-overlay" id="overlay" hidden></div>
+  <div class="proto-toast-wrap"><div class="mk-toast" id="toast" role="status" hidden></div></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

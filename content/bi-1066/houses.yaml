@@ -1,0 +1,14 @@
+# Дома пакета bi-1066. Отдельный дом заведён только для ветви Уэссекского рода, восходящей к Эдмунду Железнобокому
+# (её выделяет историография); у остальных персонажей задан только род (dynasty), дом пустой (12 §5.4).
+- id: house.wessex
+  dynasty: dyn.wessex
+  name_ru: "Уэссекский дом (линия Эдмунда Железнобокого)"
+  founder: ch.edmund_ironside
+  claims:
+    - field: existence
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1057 (рукопись D)" }
+        - { src: src.barlow1970, locus: "[проверить]" }
+      note: "Эдуард Изгнанник, сын Эдмунда Железнобокого, вернулся в Англию в 1057 г. с семьёй (ASC D)"
+  review: { state: ai_draft, authored_by: "agent:bi1066" }

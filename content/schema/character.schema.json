@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/character.schema.json",
+  "title": "Персонажи (characters.yaml, characters/*.yaml)",
+  "description": "Исторический персонаж (12 §4.2.2). Только реальные лица; каждое утверждение — с источником.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/character"
+  },
+  "$defs": {
+    "character": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ch\\.[a-z0-9_.-]+$"
+        },
+        "wikidata_qid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "names": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "period": {
+              "$ref": "common.schema.json#/$defs/localized_text"
+            },
+            "ru": {
+              "type": "string"
+            },
+            "regnal_ru": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "en": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "epithet": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "ru"
+          ]
+        },
+        "codex_epithets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "historical_name_override": {
+          "type": "boolean",
+          "description": "Имя засвидетельствовано, но отсутствует в пуле культуры (VAL-C17)"
+        },
+        "sex": {
+          "enum": [
+            "m",
+            "f"
+          ]
+        },
+        "birth": {
+          "$ref": "common.schema.json#/$defs/hist_date"
+        },
+        "death": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/hist_date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "father": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ch\\.[a-z0-9_.-]+$"
+        },
+        "mother": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ch\\.[a-z0-9_.-]+$"
+        },
+        "spouses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^ch\\.[a-z0-9_.-]+$"
+              },
+              "type": {
+                "enum": [
+                  "marriage",
+                  "more_danico",
+                  "concubinage"
+                ]
+              },
+              "from": {
+                "$ref": "common.schema.json#/$defs/edtf"
+              },
+              "to": {
+                "oneOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/edtf"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reliability": {
+                "$ref": "common.schema.json#/$defs/reliability"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "house": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^house\\.[a-z0-9_.-]+$"
+        },
+        "dynasty": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^dyn\\.[a-z0-9_.-]+$"
+        },
+        "culture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "faith": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start_states": {
+          "type": "object",
+          "description": "Ключ — эпоха (\"867\", \"1066\").",
+          "propertyNames": {
+            "pattern": "^[0-9]{3,4}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "alive": {
+                "type": "boolean"
+              },
+              "location": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^cty\\.[a-z0-9_.-]+$"
+              },
+              "titles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "$ref": "common.schema.json#/$defs/edtf"
+                    }
+                  },
+                  "required": [
+                    "title"
+                  ]
+                }
+              },
+              "liege": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^ch\\.[a-z0-9_.-]+$"
+              },
+              "court": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^ch\\.[a-z0-9_.-]+$"
+              }
+            },
+            "required": [
+              "alive"
+            ]
+          }
+        },
+        "significance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tier": {
+              "enum": [
+                "S0",
+                "S1",
+                "S2",
+                "S3"
+              ]
+            },
+            "score": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "manual_override": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "tier"
+          ]
+        },
+        "trait_basis": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "trait": {
+                "type": "string"
+              },
+              "depth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "src": {
+                "type": "string"
+              },
+              "locus": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "trait",
+              "src",
+              "locus"
+            ]
+          }
+        },
+        "clergy": {
+          "$ref": "common.schema.json#/$defs/clergy"
+        },
+        "reliability": {
+          "$ref": "common.schema.json#/$defs/reliability"
+        },
+        "is_assumption": {
+          "type": "boolean"
+        },
+        "category": {
+          "enum": [
+            "historical",
+            "historical_unnamed",
+            "historical_birth",
+            "historical_arrival",
+            "generated"
+          ],
+          "description": "generated запрещён в данных дня 0 (VAL-C18)"
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "id",
+        "names",
+        "sex",
+        "birth",
+        "reliability",
+        "category",
+        "claims",
+        "review"
+      ]
+    }
+  }
+}

@@ -1,0 +1,263 @@
+# Пул имён северян Ирландии и Британии с гэльскими формами (norse_gaelic) пакета bi-867 (12 §1.5.1, §5.5).
+# Поток s3/names, ai_draft. Форма эпохи — форма «Анналов Ольстера» (ирл. передача скандинавских имён).
+# Окно first_attested..last_attested построено по конкретным носителям имени, названным в note
+# (первый и последний известный составителю носитель в источниках реестра), а не по полной выборке.
+# Поэтому окна узкие и подлежат расширению историком по справочникам (12 §1.5.1). frequency_band —
+# [оценка] составителя для всех записей. Имена без уверенного носителя в источниках не включались.
+# Цель §5.5 — 40 / 20. Женщины северо-гэльских семей до XI в. почти не названы в анналах; в пуле 1 имя
+# (гэльское, засвидетельствованное в такой семье). Нужна резервная культура для женщин (12 §1.5.2 а: пул второй
+# культуры, irish) — см. docs/dev/s3-names.md.
+
+# ---------------------------------------------------------------- мужские (17)
+
+- name_period: "Amlaíb"
+  name_ru: "Амлаиб"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 853
+  last_attested: 1034
+  frequency_band: high
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 853" }
+    - { src: src.au, locus: "s.a. 980 [проверить]" }
+    - { src: src.au, locus: "s.a. 1034 [проверить]" }
+  note: "Др.-сканд. Óláfr; Амлаиб (853–871); Амлаиб Куаран (†981); Амлаиб, сын Ситрика (†1034); Амлаиб, сын Ильдульба, король Альбы (†977)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ímar"
+  name_ru: "Имар"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 857
+  last_attested: 1000
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 857" }
+    - { src: src.au, locus: "s.a. 873" }
+    - { src: src.au, locus: "s.a. 1000 [проверить]" }
+  note: "Др.-сканд. Ívarr; Имар (857–873); Имар Уотерфордский (†1000)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Auisle"
+  name_ru: "Ауисле"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 863
+  last_attested: 867
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 863" }
+    - { src: src.au, locus: "s.a. 867" }
+  note: "Др.-сканд. Auðgísl (?); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Carlus"
+  name_ru: "Карлус"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 868
+  last_attested: 868
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 868" }
+  note: "Франкское имя Карл в семье Амлаиба — пример смешения имён (12 §1.5.2 а); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Oistín"
+  name_ru: "Ойстин"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 875
+  last_attested: 875
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 875" }
+  note: "Др.-сканд. Eysteinn; Ойстин, сын Амлаиба (†875); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Albann"
+  name_ru: "Альбанн"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 877
+  last_attested: 877
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 877" }
+  note: "Ирл. передача др.-сканд. Hálfdan (тождество с Хальфданом — C); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Bárid"
+  name_ru: "Барид"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 873
+  last_attested: 914
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 873 [проверить]" }
+    - { src: src.au, locus: "s.a. 881 [проверить]" }
+    - { src: src.au, locus: "s.a. 914" }
+  note: "Др.-сканд. Bárðr; Барид (873–881); Барид, сын Оттира (†914)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Sichfrith"
+  name_ru: "Сихфрит"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 888
+  last_attested: 888
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 888" }
+  note: "Др.-сканд. Sigfrøðr; Сихфрит, сын Имара (†888); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Sitriuc"
+  name_ru: "Ситрик"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 893
+  last_attested: 1042
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 896" }
+    - { src: src.au, locus: "s.a. 917" }
+    - { src: src.au, locus: "s.a. 1042 [проверить]" }
+  note: "Др.-сканд. Sigtryggr; Ситрик, сын Имара (†896); Ситрик внук Имара (917–927); Ситрик Шелкобородый (†1042)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ragnall"
+  name_ru: "Рагналл"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 914
+  last_attested: 1005
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 914" }
+    - { src: src.au, locus: "s.a. 921" }
+    - { src: src.au, locus: "s.a. 1005 [проверить]" }
+  note: "Др.-сканд. Rǫgnvaldr; Рагналл внук Имара (914–921); Рагналл, сын Гофрайда (†1005)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Gofraid"
+  name_ru: "Гофрайд"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 921
+  last_attested: 989
+  frequency_band: mid
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 921" }
+    - { src: src.au, locus: "s.a. 934" }
+    - { src: src.au, locus: "s.a. 989 [проверить]" }
+  note: "Др.-сканд. Guðrøðr; Гофрайд внук Имара (921–934); Гофрайд, сын Арайльта (†989)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ottir"
+  name_ru: "Оттир"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 914
+  last_attested: 918
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 914" }
+    - { src: src.au, locus: "s.a. 918" }
+  note: "Др.-сканд. Óttarr; Оттир (отец Барида, 914); ярл Оттир (918)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Tomrair"
+  name_ru: "Томрайр"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 848
+  last_attested: 848
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 848" }
+  note: "Др.-сканд. Þórir; ярл Томрайр (†848); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Ingimund"
+  name_ru: "Ингимунд"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 902
+  last_attested: 903
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.ac, locus: "s.a. 903 [проверить]" }
+    - { src: src.fai, locus: "[проверить]" }
+  note: "Др.-сканд. Ingimundr; вождь, изгнанный из Дублина, на Англси (902/903); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Arailt"
+  name_ru: "Арайльт"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 940
+  last_attested: 999
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 940 [проверить]" }
+    - { src: src.au, locus: "s.a. 999 [проверить]" }
+  note: "Др.-сканд. Haraldr; Арайльт внук Имара (†940); Арайльт, сын Амлаиба Куарана (†999)"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Glún Iairn"
+  name_ru: "Глун Иарн"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 989
+  last_attested: 989
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 989 [проверить]" }
+  note: "Перевод др.-сканд. прозвища-имени Járnkné («Железное колено»); король Дублина (†989); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+- name_period: "Dubgall"
+  name_ru: "Дубгалл"
+  sex: m
+  culture: norse_gaelic
+  first_attested: 1014
+  last_attested: 1014
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 1014 [проверить]" }
+  note: "Гэльское имя («чёрный чужеземец») в дублинской семье: Дубгалл, сын Амлаиба (†1014, Клонтарф); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }
+
+# ---------------------------------------------------------------- женские (1)
+
+- name_period: "Máel Muire"
+  name_ru: "Маэл Муйре"
+  sex: f
+  culture: norse_gaelic
+  first_attested: 1021
+  last_attested: 1021
+  frequency_band: low
+  royal_only: false
+  src:
+    - { src: src.au, locus: "s.a. 1021 [проверить]" }
+  note: "Гэльское имя в северо-гэльской семье: Маэл Муйре, дочь Амлаиба Куарана (†1021); окно узкое"
+  review: { state: ai_draft, authored_by: "agent:names" }

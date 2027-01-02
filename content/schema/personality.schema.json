@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/personality.schema.json",
+  "title": "Нравы и личности исторических лиц (personality.yaml, rp/history)",
+  "description": "Список записей двух видов по префиксу id: tr.* — каталог черт (05 §5, 09 A.1), pers.* — личность исторического лица (09 A.1.1: нравы — интерпретация составителей по источникам). Авторитетная проверка — MK.Content.Loading.PersonalityReader (VAL-R01…VAL-R08).",
+  "type": "array",
+  "items": {
+    "oneOf": [
+      {
+        "$ref": "#/$defs/trait"
+      },
+      {
+        "$ref": "#/$defs/personality"
+      }
+    ]
+  },
+  "$defs": {
+    "trait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name_ru",
+        "desc_ru",
+        "review"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^tr\\.[a-z0-9_]+$"
+        },
+        "kind": {
+          "enum": [
+            "personality",
+            "education",
+            "pastime",
+            "health",
+            "physical",
+            "fame",
+            "acquired",
+            "coping"
+          ]
+        },
+        "name_ru": {
+          "type": "string",
+          "description": "Название для игрока (оригинальный русский термин)"
+        },
+        "pair": {
+          "type": "string",
+          "pattern": "^tr\\.[a-z0-9_]+$",
+          "description": "Противоположный нрав пары (только personality, взаимно)"
+        },
+        "levels_ru": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "3 подписи глубины (personality: Склонность → Нрав → Страсть) или 4 уровня (education)"
+        },
+        "desc_ru": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "string",
+          "description": "Этап из спецификаций: MVP, VS, 1.0"
+        },
+        "ref_mapping": {
+          "type": "string",
+          "description": "Соответствие референсу — только для дизайнеров, никогда не показывается игроку"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      }
+    },
+    "personality_trait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trait",
+        "depth",
+        "basis"
+      ],
+      "properties": {
+        "trait": {
+          "type": "string",
+          "pattern": "^tr\\.[a-z0-9_]+$"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "basis": {
+          "enum": [
+            "source",
+            "inference",
+            "role"
+          ],
+          "description": "source — источник описывает нрав; inference — выведен из поступков; role — свидетельств нет, выбор по роли [ИГРА], только глубина 1"
+        },
+        "note_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "extra_trait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trait"
+      ],
+      "properties": {
+        "trait": {
+          "type": "string",
+          "pattern": "^tr\\.[a-z0-9_]+$"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "from": {
+          "$ref": "common.schema.json#/$defs/edtf"
+        },
+        "until": {
+          "$ref": "common.schema.json#/$defs/edtf"
+        },
+        "note_ru": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "with",
+        "arc",
+        "basis_ru"
+      ],
+      "properties": {
+        "with": {
+          "type": "string",
+          "pattern": "^ch\\.[a-z0-9_]+$"
+        },
+        "arc": {
+          "enum": [
+            "brothers",
+            "marriage",
+            "mentor",
+            "sworn",
+            "patron",
+            "revenge",
+            "church",
+            "kin",
+            "allies",
+            "godparent",
+            "dispossessed",
+            "liegeman",
+            "rivals"
+          ]
+        },
+        "tension": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "from": {
+          "$ref": "common.schema.json#/$defs/edtf"
+        },
+        "basis_ru": {
+          "type": "string"
+        }
+      }
+    },
+    "personality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "character",
+        "traits",
+        "trait_basis_ru",
+        "interpretation_ru",
+        "claims",
+        "review"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^pers\\.[a-z0-9_]+$"
+        },
+        "character": {
+          "type": "string",
+          "pattern": "^ch\\.[a-z0-9_]+$"
+        },
+        "traits": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/personality_trait"
+          }
+        },
+        "extra": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/extra_trait"
+          },
+          "description": "Образование, увлечения, хвори, стать, слава — только засвидетельствованные (claim extra.<trait> класса A/B)"
+        },
+        "trait_basis_ru": {
+          "type": "string"
+        },
+        "interpretation_ru": {
+          "type": "string",
+          "description": "Обязательная строка «интерпретация составителей» (09 A.1.1)"
+        },
+        "historical_vow_ru": {
+          "type": "string",
+          "description": "Исторический Зарок (09 A.4)"
+        },
+        "historical_vow": {
+          "enum": [
+            "crown_by_right",
+            "shield_of_land",
+            "builder",
+            "lawgiver",
+            "bookman",
+            "pilgrim",
+            "revenge",
+            "great_marriage",
+            "kin_unity",
+            "sword_glory",
+            "peace_of_soul",
+            "brothers_accord",
+            "wessex_letters"
+          ],
+          "description": "Слово исторического Зарока (18 §4.4, H-8); обязательно вместе с historical_vow_ru"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relation"
+          },
+          "description": "Стартовые Нити (09 A.5), только засвидетельствованные (claim relations.<ch>)"
+        },
+        "claims": {
+          "$ref": "common.schema.json#/$defs/claims"
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      }
+    }
+  }
+}

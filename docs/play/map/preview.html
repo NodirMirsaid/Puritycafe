@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Карта среза «Уэссекс, 867» — предпросмотр</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #3A2D22; overflow: hidden; font-family: "Alegreya", Georgia, serif; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; left: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  #ui button { font: 15px "Alegreya SC", Georgia, serif; background: #F2E7CB; color: #3B2A1C; border: 1px solid #3B2A1C; border-radius: 3px; padding: 4px 9px; }
+  #info { position: fixed; right: 10px; bottom: 10px; max-width: 320px; background: rgba(242,231,203,.94); color: #3B2A1C; border: 1px solid #3B2A1C; padding: 6px 10px; font-size: 14px; display: none; }
+  body.shot #ui, body.shot #info { display: none !important; }
+</style></head>
+<body>
+<script>
+  // для безголового браузера пекаря: ошибка попадает в заголовок страницы (--dump-dom)
+  addEventListener('error', (e) => { document.title = 'error: ' + e.message; });
+  addEventListener('unhandledrejection', (e) => { document.title = 'error: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason); });
+</script>
+<canvas id="map"></canvas>
+<div id="ui">
+  <button data-season="winter">зима</button><button data-season="spring">весна</button>
+  <button data-season="summer">лето</button><button data-season="autumn">осень</button>
+  <button id="fog">туман</button><button id="build">вписать постройку</button><button id="fit">вся карта</button>
+</div>
+<div id="info"></div>
+<script type="module">
+// Параметры: ?view=all|wessex|z2|z3|london|york  &season=winter|spring|summer|autumn  &fog=1  &shot=1 (без кнопок)
+//            &cx=&cy=&ppk= — произвольный вид (км пакета, пикселей на км)
+import { loadPack, createMapRenderer, attachInput, loadMapFonts } from './index.js';
+
+const q = new URLSearchParams(location.search);
+if (q.get('shot')) document.body.classList.add('shot');
+const season = q.get('season') || 'winter';
+document.title = 'loading';
+const [pack] = await Promise.all([
+  loadPack(q.get('pack') || '../../prototype-map/data/wessex/', { seasons: [season] }),
+  loadMapFonts(),
+]);
+document.title = 'loaded';
+const canvas = document.getElementById('map');
+const map = createMapRenderer(canvas, pack, { season, reducedMotion: q.get('static') ? true : undefined });
+
+document.title = 'created';
+const VIEWS = {
+  all: null,
+  wessex: { cx: 370, cy: 365, ppk: 4.2 },
+  z2: { cx: 392, cy: 360, ppk: 9 },
+  z3: { cx: 398, cy: 372, ppk: 20 },
+  london: { cx: 490, cy: 330, ppk: 7 },
+  york: { cx: 430, cy: 120, ppk: 3.4 },
+  somerset: { cx: 300, cy: 362, ppk: 11 },
+};
+const v = q.get('cx') ? { cx: +q.get('cx'), cy: +q.get('cy'), ppk: +q.get('ppk') } : VIEWS[q.get('view') || 'all'];
+if (v) map.setView(v); else map.fitAll(0.07);
+
+// Демонстрация (реальные данные): Великое войско (micel here) в Эофорвике — «ушло войско из Восточной Англии
+// через устье Хамбера в Эофорвик-честер» (ASC s.a. 867, город взят 1 ноября 866 г.). След — только этот
+// засвидетельствованный отрезок: устье Хамбера → Уз → Йорк; точный путь по воде не известен [B, схема].
+const S = Object.fromEntries(pack.sites.map((s) => [s.id, s]));
+const york = S['plc.york'];
+const trail = [462, 90, 457.6, 86.4, 440.2, 84.6, 424.0, 81.6, 411.0, 69.8, york.u + 6, york.v + 5];
+map.setArmies([{ id: 'army.micel_here', u: york.u + 6, v: york.v + 5, trail, color: '#2F2A26', label: q.get('view') === 'york' ? 'Великое войско' : undefined }]);
+
+if (q.get('fog')) {
+  // туман: Уэссекс и соседи известны, Мерсия «по слухам», дальние земли — не исследованы
+  const fog = {};
+  for (const c of pack.counties) fog[c.id] = c.realm === 'kgd.wessex' ? 'known' : ['kgd.mercia', 'cornwall_vassal', 'wales'].includes(c.realm) ? 'heard' : 'unknown';
+  map.setFog(fog);
+}
+
+const info = document.getElementById('info');
+attachInput(canvas, map, {
+  onTap(hit) {
+    if (hit.type === 'none') { info.style.display = 'none'; map.setSelected(null); return; }
+    info.style.display = 'block';
+    if (hit.type === 'site') info.textContent = `${hit.site.ru || hit.site.name} — ${hit.site.name} (${hit.site.kind}, ранг ${hit.site.rank})`;
+    else { info.textContent = `${hit.county.unit_ru} — ${hit.county.unit} (${hit.county.realm})`; map.setSelected(hit.id); }
+  },
+});
+for (const b of document.querySelectorAll('[data-season]')) b.onclick = () => map.setSeason(b.dataset.season);
+let fogOn = !!q.get('fog');
+document.getElementById('fog').onclick = () => { fogOn = !fogOn; if (fogOn) { const f = {}; for (const c of pack.counties) f[c.id] = c.realm === 'kgd.wessex' ? 'known' : 'heard'; map.setFog(f); } else map.setFog(null); };
+document.getElementById('build').onclick = () => map.setSiteState('plc.wantage', { level: 3 }, { inkIn: true });
+document.getElementById('fit').onclick = () => map.fitAll(0.07);
+addEventListener('resize', () => map.renderNow());
+
+await map.ready();
+window.__map = map;
+document.title = 'ready';
+</script>
+</body></html>

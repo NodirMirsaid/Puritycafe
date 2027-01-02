@@ -1,0 +1,75 @@
+/* Тихие вести (24 «Тише события» §2.5; js/calm.js): лента «Последние вести» в листе «Летопись», свёрнутые разделы,
+   короткие листы глав. Блок «Подробнее» (.mk-more) — в css/rp.css: он нужен и стенду ролевого слоя. */
+.feed { margin: 0 0 12px; }
+.feed__row { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 8px 4px; border: 0; border-bottom: 1px solid rgba(43, 33, 24, .14);
+  background: transparent; color: var(--ink, #2b1d12); font: 400 14px/19px var(--font-ui, system-ui, sans-serif); text-align: left; }
+button.feed__row { cursor: pointer; }
+.feed__mark { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--font-ui, system-ui, sans-serif); background: rgba(43, 33, 24, .1); }
+.feed__mark--bad { background: var(--bad, #a3281d); color: #fff; }
+.feed__mark--good { background: var(--positive-ink, #1f5e4c); color: #fff; }
+.feed__t { flex: 1; min-width: 0; }
+.feed__t small { display: block; margin-top: 1px; font: 400 12px/16px var(--font-ui, system-ui, sans-serif); color: var(--ink-muted, #6b5a45); }
+.feed__go { flex: none; font-style: normal; font-size: 18px; line-height: 20px; color: var(--ink-muted, #6b5a45); }
+.feed .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.set-more { margin: 10px 0; }
+.set-more > .mk-more__btn { justify-content: space-between; font-size: 14px; }
+.start__opts .opt__note { margin: 6px 0 8px; font: 400 13px/18px var(--font-ui, system-ui, sans-serif); color: var(--ink-muted, #6b5a45); }
+/* листы глав: вступление одной строкой, дела и справка — под «Подробнее» */
+.chp .mk-more__btn { background: rgba(255, 250, 235, .5); }
+.chp__intro--rest { margin-top: 0; }
+/* пролог: «Подробнее» в заметке ⓘ */
+.pro__more { font-size: 15px; line-height: 21px; }
+.pro__hint { min-width: 44px; font-size: 26px; line-height: 44px; }
+
+/* «Что построить дальше» и приглашение на «Пробу боя» (24 §4.6, §5.2; js/nextbuild.js): одна строка над указателем дела.
+   Прохладная панель рядом с тёплым ларцом указателя: указатель — главное, строка — второе. Слова «Дальше», «Копим»,
+   «Стройки», «Проба боя» называют вид строки: цвет — не единственный признак. */
+.nextb { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 2px 3px 2px 10px; border-radius: var(--sk-r, 12px); border: 1px solid rgba(255, 233, 166, .5);
+  background: linear-gradient(180deg, #1B4258 0, #0E2534 100%); box-shadow: 0 0 0 1px #06111A, 0 4px 12px rgba(2, 8, 14, .5); }
+.nextb[hidden] { display: none; }
+#orderbar:not([hidden]) ~ .nextb { display: none; }
+.nextb__main { flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; padding: 0; border: 0; background: none; color: #F4EBD6; text-align: left; cursor: pointer; }
+.nextb__body { display: grid; gap: 1px; min-width: 0; }
+.nextb__title { font: 700 14px/18px var(--font-ui, system-ui, sans-serif); color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nextb__k { color: var(--sk-gold-hi, #FFE9A6); }
+.nextb__sub { font: 500 12px/16px var(--font-ui, system-ui, sans-serif); color: #E9DDC4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#game .nextb .nextb__go { flex: none; margin: 0; min-height: 44px; height: 44px; padding: 0 12px; white-space: nowrap; font: 700 14px/18px var(--font-display); letter-spacing: .03em; border-radius: 11px; border: 0;
+  background: var(--sk-gold-grad, linear-gradient(180deg, #FFF1BE, #F0C254 50%, #C9952F)); color: #2A1705; text-shadow: 0 1px 0 rgba(255, 246, 205, .6); box-shadow: 0 0 0 1px #5E3D0A, 0 2px 0 1px #3C2504; }
+#game .nextb .nextb__x { flex: none; margin: 0; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: #E9DDC4; }
+
+/* ── «Поле края» и малые работы (24 §4; js/menus/field.js): три клетки рядом, как Колонны на Ратном столе. Картина
+   местности та же, что на столе; работа нарисована поверх (js/war/line/works.js): готовая — сплошной, идущая — бледной
+   с пунктиром и словом «ещё … мес.». ── */
+.fld { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#sheet .fld__tile { display: flex; flex-direction: column; min-width: 0; min-height: 132px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; text-align: left; cursor: pointer; color: var(--sk-text, #FCF3DE);
+  background: linear-gradient(180deg, #16394D, #0A1B27); box-shadow: inset 0 0 0 1px rgba(255, 233, 166, .42), 0 3px 8px rgba(2, 8, 14, .45); }
+#sheet .fld__tile.is-work { box-shadow: inset 0 0 0 2px var(--sk-gold, #F0C254), 0 3px 8px rgba(2, 8, 14, .45); }
+#sheet .fld__tile.is-run { box-shadow: inset 0 0 0 2px rgba(255, 233, 166, .2), 0 3px 8px rgba(2, 8, 14, .45); outline: 2px dashed var(--sk-gold, #F0C254); outline-offset: -2px; }
+.fld__pic { position: relative; display: flex; align-items: flex-end; width: 100%; height: 66px; background: #2B4B33 center / cover; overflow: hidden; }
+.fld__pic > .wart { display: block; width: 100%; height: auto; max-height: 74%; }
+.fld__pic--wide { height: 120px; border-radius: 10px; margin: 0 0 8px; }
+.fld__col { position: absolute; left: 0; right: 0; top: 0; padding: 2px 4px 3px; text-align: center; font: 600 12px/15px var(--font-ui); color: #FFF6DC; background: rgba(6, 17, 26, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fld__t { display: flex; flex-direction: column; gap: 1px; padding: 5px 6px 7px; min-width: 0; }
+.fld__t > b { font: 700 14px/17px var(--font-display); color: #FFF6DC; overflow-wrap: anywhere; }
+.fld__def { font: 600 12px/16px var(--font-ui); color: #D5E0E2; }
+.fld__add, .fld__run { font: 700 12px/16px var(--font-ui); color: var(--sk-gold-hi, #FFE9A6); }
+#sheet .fld__add.is-later { color: #D5E0E2; } .fld__ok { font: 700 12px/16px var(--font-ui); color: #A9E8BF; }
+.fldq--chance small { font: 500 13px/17px var(--font-ui); }
+.fld__work { font: 700 13px/16px var(--font-ui); color: var(--sk-gold-hi, #FFE9A6); }
+.fld__plus { position: absolute; right: 5px; bottom: 5px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 20px/20px var(--font-ui); font-style: normal; color: #2A1705; background: var(--sk-gold-grad, #F0C254); box-shadow: 0 0 0 1.5px #3C2504; }
+.fld__line { margin: 6px 0 0; }
+.wart--plan { opacity: .78; stroke-dasharray: 3 2.4; }
+.bart.fld__thumb { display: grid; place-items: end center; overflow: hidden; background: linear-gradient(180deg, #7FA3A8, #5E7A4A 62%); } .bart.fld__thumb > .wart { width: 100%; height: auto; }
+.fldq { margin: 6px 0; font: 400 16px/22px var(--font-narrative); font-variant-numeric: lining-nums tabular-nums; } .fldq b { font-weight: 700; }
+.fldq--chance { font: 600 18px/24px var(--font-display); } .fldq--chance b { font-size: 24px; line-height: 26px; font-variant-numeric: lining-nums tabular-nums; }
+.fldq__two { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); align-items: center; gap: 4px; margin: 4px 0 8px; } .fldq__two figure { margin: 0; } .fldq__two > i { text-align: center; font: 700 20px/1 var(--font-display); font-style: normal; }
+.fldq__two .fld__pic { height: 84px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(60, 36, 8, .7); } .fldq__two figcaption { display: flex; flex-direction: column; text-align: center; padding-top: 3px; }
+.fldq__two small { font: 500 12px/15px var(--font-ui); } .fldq__two b { font: 700 14px/18px var(--font-ui); }
+.fldq__pick { justify-content: center; margin: 2px 0 6px; } .fldq__pick .chip { min-height: 44px; min-width: 72px; }
+/* «Для войска: …» — строка о поле и войске у постройки: слово впереди, краска — второй признак */
+.opt__army { display: block; margin-top: 2px; font: 500 13px/18px var(--font-ui); color: var(--sk-gold-hi, #FFE9A6); } .opt__army b { font-weight: 700; }
+.fldq__two { align-items: start; } .fldq__two > i { margin-top: 32px; }
+/* строка листа с кнопкой: кнопка — под текстом, а не сбоку (.mrow листа «Созыв» из war.css — ряд кнопок, имя общее) */
+.mrow:has(> .mrow__tap) { display: block; }
+
+.msum .nobr { white-space: nowrap; }

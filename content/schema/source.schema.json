@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/source.schema.json",
+  "title": "Реестр источников (sources.yaml)",
+  "description": "Закрытый реестр источников (12 §1.9.3, §4.2.1). Класс T запрещён (VAL-S02).",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/source"
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^src\\.[a-z0-9_]+$"
+        },
+        "class": {
+          "type": "string",
+          "pattern": "^(P1|P2|P3|R|S)(/(P1|P2|P3|R|S))*$"
+        },
+        "title_orig": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title_ru": {
+          "type": "string"
+        },
+        "composed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "region": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "years": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "bias_ru": {
+          "type": "string",
+          "minLength": 1
+        },
+        "edition_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "licence_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review": {
+          "$ref": "common.schema.json#/$defs/review"
+        }
+      },
+      "required": [
+        "id",
+        "class",
+        "title_ru",
+        "bias_ru",
+        "review"
+      ]
+    }
+  }
+}

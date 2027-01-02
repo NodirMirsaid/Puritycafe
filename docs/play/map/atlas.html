@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Атлас глифов карты</title>
+<style>body{margin:0;background:#EAD9B5} canvas{display:block}</style></head>
+<body><canvas id="c"></canvas><pre id="out" style="display:none"></pre>
+<script type="module">
+import { buildAtlas } from './glyphs.js';
+const q = new URLSearchParams(location.search);
+const scale = +(q.get('scale') || 2);
+const zoom = +(q.get('zoom') || 1);
+const a = buildAtlas(scale, +(q.get('w') || 1600));
+const c = document.getElementById('c');
+c.width = a.canvas.width * zoom; c.height = a.canvas.height * zoom;
+const ctx = c.getContext('2d');
+ctx.fillStyle = '#EAD9B5'; ctx.fillRect(0, 0, c.width, c.height);
+ctx.imageSmoothingEnabled = true;
+ctx.drawImage(a.canvas, 0, 0, c.width, c.height);
+if (q.get('dump')) {
+  const blob = await a.canvas.convertToBlob({ type: 'image/png' });
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let s = ''; for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+  document.getElementById('out').textContent = 'ATLAS:' + btoa(s) + '\nFRAMES:' + JSON.stringify({ scale: a.scale, w: a.canvas.width, h: a.canvas.height, frames: a.frames });
+}
+document.title = 'ready';
+</script></body></html>

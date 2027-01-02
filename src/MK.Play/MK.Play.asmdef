@@ -1,0 +1,20 @@
+{
+    "name": "MK.Play",
+    "rootNamespace": "MK.Play",
+    "references": [
+        "MK.Core",
+        "MK.Content",
+        "MK.Sim"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "YamlDotNet.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

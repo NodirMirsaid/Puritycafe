@@ -1,0 +1,55 @@
+# Справочник художника для портретов (14 §7.3): изображения эпохи — ТОЛЬКО ориентир одежды и регалий,
+# не «лицо» (D14-08). В сборку игры не входят; файлы в репозиторий не скачиваются.
+# Лицензии проверены через API Commons (prop=imageinfo, extmetadata) 2026-12-18,
+# User-Agent «MedievalKingdomsDataBot/0.1»; сырой ответ — tools/portraits/cache/commons-imageinfo-2026-12-18.json.
+# Дальнейшие запросы (категории монет Этельреда I и Бургреда) получили 429 — повторить позже с паузой.
+
+- file: "Alfred king of Wessex London 880.jpg"
+  url: https://commons.wikimedia.org/wiki/File:Alfred_king_of_Wessex_London_880.jpg
+  license: "Public domain (отказ автора от прав)"
+  author: "PHGCOM (фото в Британском музее)"
+  attribution_required: false
+  subject: "Пенни Альфреда, лондонский тип с монограммой (≈ 880): бюст с диадемой"
+  class: "A — как предмет; C — как сходство (бюст условный, по позднеримскому образцу)"
+  use: "Форма диадемы с лентами на затылке, плащ на плече бюста — слой «головной убор» короля-англосакса"
+  checked: 2026-12-18
+
+- file: "Penny of Alfred the Great (FindID 399663).jpg"
+  url: https://commons.wikimedia.org/wiki/File:Penny_of_Alfred_the_Great_(FindID_399663).jpg
+  license: "CC BY-SA 2.0"
+  author: "Suffolk County Council, Andrew Brown (Portable Antiquities Scheme)"
+  attribution_required: true
+  subject: "Пенни Альфреда, «двухстрочный» тип, фрагмент"
+  class: "A — как предмет"
+  use: "Не нужен: бюста нет. Годится только для статьи Книги знаний о монете (с атрибуцией)"
+  checked: 2026-12-18
+
+- file: "Medieval coin, Penny of Alfred the Great minted at Winchester (FindID 237135).jpg"
+  url: https://commons.wikimedia.org/wiki/File:Medieval_coin,_Penny_of_Alfred_the_Great_minted_at_Winchester_(FindID_237135).jpg
+  license: "CC BY-SA 4.0"
+  author: "Surrey County Council, David Williams (Portable Antiquities Scheme)"
+  attribution_required: true
+  subject: "Пенни Альфреда, «двухстрочный» тип (описание PAS; в названии файла — Винчестер)"
+  class: "A — как предмет"
+  use: "Не нужен для портрета: бюста нет"
+  checked: 2026-12-18
+
+- file: "9th C silver halfpenny (FindID 56431).jpg"
+  url: https://commons.wikimedia.org/wiki/File:9th_C_silver_halfpenny_(FindID_56431).jpg
+  license: "CC BY-SA 2.0"
+  author: "Buckinghamshire County Council, Ros Tyrrell (Portable Antiquities Scheme)"
+  attribution_required: true
+  subject: "Полупенни Кеолвульфа II (874–879), тип «крест и ромб»"
+  class: "A — как предмет"
+  use: "Не нужен для портрета: бюста нет"
+  checked: 2026-12-18
+
+- file: "Æthelswith's ring.jpg"
+  url: https://commons.wikimedia.org/wiki/File:%C3%86thelswith%27s_ring.jpg
+  license: "CC BY-SA 4.0 по карточке Commons; в поле Credit — «Trustees of the British Museum» [проверить: права фото БМ]"
+  author: "не указан"
+  attribution_required: true
+  subject: "Золотой перстень королевы Этельсвит (стиль Тревиддл, Агнец Божий)"
+  class: "A — как предмет"
+  use: "Мотив медальона рамки Этельсвит (рисуем сами); фото не используется до проверки прав"
+  checked: 2026-12-18

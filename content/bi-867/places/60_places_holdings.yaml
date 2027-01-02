@@ -1,0 +1,187 @@
+# Места владений зоны A (16 §1.3), которых не было в пакете: поток play/sim-build. Формат — как 50_places_s4.yaml.
+# lonlat — современная точка памятника или поселения, округлённо (≤ 1 км), по памяти агента; GIS сверяет (12 §3.5 R9). Все записи — ai_draft.
+
+- id: plc.portchester
+  type: burh
+  names:
+    - { lang: ang, text: "Porceastra", src: src.burghal_hidage, reliability: A }
+    - { lang: ru, text: "Портчестер", modern: true }
+  county: cty.winchester
+  location_reliability: B
+  lonlat: ["-1.1135", "50.8375"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Porceastra" }
+        - { src: src.hill_rumble1996, locus: "gazetteer: Portchester" }
+      note: "Римская береговая крепость; бург росписи (500 гайд). Грамота 904 г. о передаче Портчестера королю — S 372 [проверить]. Как усадьба в 867 г. — [ИГРА]: свободное место для основания Туна"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.amesbury
+  type: settlement
+  names:
+    - { lang: ang, text: "Ambresbyrig", src: src.sawyer1968, reliability: A }
+    - { lang: ru, text: "Эймсбери", modern: true }
+  county: cty.wilton
+  location_reliability: A
+  lonlat: ["-1.7800", "51.1730"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+        - { src: src.keynes_lapidge1983, locus: "завещание Альфреда [проверить примечание]" }
+      note: "Королевская земля в завещании Альфреда (S 1507, 870-е — 880-е); в 867 г. — королевское поместье [B]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.shaftesbury
+  type: burh
+  names:
+    - { lang: ang, text: "Sceaftesburh", src: src.burghal_hidage, reliability: A }
+    - { lang: ru, text: "Шафтсбери", modern: true }
+  county: cty.dorchester
+  location_reliability: A
+  lonlat: ["-2.1950", "51.0050"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.asser, locus: "гл. 98" }
+        - { src: src.burghal_hidage, locus: "Sceaftesburh" }
+      note: "Женскую обитель основал Альфред (Ассер, гл. 98, ≈ 888); бург росписи (700 гайд). В 867 г. обители ещё нет: место — только Великая стройка [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.exminster
+  type: settlement
+  names:
+    - { lang: ang, text: "Exanmynster", src: src.sawyer1968, reliability: A }
+    - { lang: ru, text: "Эксминстер", modern: true }
+  county: cty.exeter
+  location_reliability: A
+  lonlat: ["-3.4940", "50.6800"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 1507" }
+      note: "Королевская земля в завещании Альфреда (S 1507); имя указывает на минстер на Эксе. Усадьба (Тун) в 867 г. — [B]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.crediton
+  type: monastery
+  names:
+    - { lang: ang, text: "Cridiantun", src: src.sawyer1968, reliability: A }
+    - { lang: ru, text: "Кредитон", modern: true }
+  county: cty.exeter
+  location_reliability: A
+  lonlat: ["-3.6530", "50.7910"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.sawyer1968, locus: "S 255" }
+        - { src: src.blair2005, locus: "[проверить страницу]" }
+      note: "Грамота 739 г. епископу Форхере на землю у Криди для минстера (S 255, подлинность спорна [B]); кафедра с 909 г."
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.lydford
+  type: burh
+  names:
+    - { lang: ang, text: "Hlidan", src: src.burghal_hidage, reliability: A }
+    - { lang: ru, text: "Лидфорд", modern: true }
+  county: cty.exeter
+  location_reliability: A
+  lonlat: ["-4.1080", "50.6430"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Hlidan" }
+        - { src: src.asc, locus: "s.a. 997" }
+      note: "Бург росписи (140 гайд); набег на Hlidaforda — ASC под 997 г. В 867 г. бурга нет: свободное место [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.wallingford
+  type: burh
+  names:
+    - { lang: ang, text: "Welingaford", src: src.burghal_hidage, reliability: A }
+    - { lang: ru, text: "Уоллингфорд", modern: true }
+  county: cty.reading
+  location_reliability: A
+  lonlat: ["-1.1250", "51.6000"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Welingaford" }
+        - { src: src.asc, locus: "s.a. 1006" }
+        - { src: src.hill_rumble1996, locus: "gazetteer: Wallingford" }
+      note: "Бург росписи (2 400 гайд) у брода через Темзу. Поселение в 867 г. — [C]: свободное место для основания Туна [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.selsey
+  type: monastery
+  names:
+    - { lang: ang, text: "Seolesig", src: src.bede, reliability: A }
+    - { lang: ru, text: "Селси", modern: true }
+  county: cty.chichester
+  location_reliability: A
+  lonlat: ["-0.7900", "50.7300"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "IV.13" }
+      note: "Обитель Вилфрида у южных саксов (Беда, HE IV.13); кафедра Сассекса. Существование общины в 867 г. — [B]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.lewes
+  type: burh
+  names:
+    - { lang: ang, text: "Læwe", src: src.burghal_hidage, reliability: A }
+    - { lang: ru, text: "Льюис", modern: true }
+  county: cty.chichester
+  location_reliability: A
+  lonlat: ["0.0090", "50.8730"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Læwe" }
+        - { src: src.hill_rumble1996, locus: "gazetteer: Lewes" }
+      note: "Бург росписи (1 300 гайд). В 867 г. — [C]: свободное место для основания Туна [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.southwark
+  type: burh
+  names:
+    - { lang: ang, text: "Suthringa geweorc", src: src.burghal_hidage, reliability: A }
+    - { lang: ru, text: "Сутвеорк (Саутуарк)", modern: true }
+  county: cty.chichester
+  location_reliability: A
+  lonlat: ["-0.0900", "51.5040"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.burghal_hidage, locus: "Suthringa geweorc" }
+        - { src: src.hill_rumble1996, locus: "gazetteer: Southwark" }
+      note: "Бург росписи (1 800 гайд) у лондонского моста; графство Суррей в игре входит в cty.chichester [ИГРА]. В 867 г. — [C]: свободное место для основания Города"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }
+
+- id: plc.bradwell
+  type: monastery
+  names:
+    - { lang: ang, text: "Ythancaestir", src: src.bede, reliability: A }
+    - { lang: ru, text: "Брэдуэлл (Ифанкастир)", modern: true }
+  county: cty.essex
+  location_reliability: A
+  lonlat: ["0.9390", "51.7350"]
+  claims:
+    - field: existence
+      reliability: B
+      sources:
+        - { src: src.bede, locus: "III.22" }
+      note: "Обитель Кедда в римском форте Othona (Беда, HE III.22); существование общины в 867 г. — [C]"
+  review: { state: ai_draft, authored_by: "agent:play-sim-build" }

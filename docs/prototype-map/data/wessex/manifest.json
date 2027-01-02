@@ -1,0 +1,153 @@
+{
+ "id": "map-wessex-867",
+ "format": 1,
+ "frame": {
+  "crs": "+proj=lcc +lat_1=30 +lat_2=60 +lat_0=42 +lon_0=40 +datum=WGS84 +units=m +no_defs",
+  "center_lcc_m": [
+   -2698134.5,
+   1756518.4
+  ],
+  "rotation_deg": 30.058186,
+  "formula": "xr=u-W/2; yr=H/2-v; x=CX+xr*cos(r)+yr*sin(r); y=CY-xr*sin(r)+yr*cos(r) (км; r=rotation_deg)",
+  "width_km": 700.0,
+  "height_km": 630.0
+ },
+ "units": "км пакета: u вправо, v вниз от левого верхнего угла кадра",
+ "base_px_per_km": 4.0,
+ "data_px_km": 0.4,
+ "seasons": [
+  "winter",
+  "spring",
+  "summer",
+  "autumn"
+ ],
+ "season_months": {
+  "winter": [
+   12,
+   1,
+   2
+  ],
+  "spring": [
+   3,
+   4,
+   5
+  ],
+  "summer": [
+   6,
+   7,
+   8
+  ],
+  "autumn": [
+   9,
+   10,
+   11
+  ]
+ },
+ "lod_px_per_km": [
+  1.2,
+  3.0,
+  7.0,
+  14.0
+ ],
+ "encodings": {
+  "heightmap16.png": "h_m = v / 10 - 1000",
+  "coast_sdf.png": "d_km = (v - 128) / 8; > 0 — море",
+  "watermask.png": "R море, G озёра, B болото, A весенний разлив",
+  "counties_id.png": "R = индекс в shires.json counties + 1; 0 — вне графств"
+ },
+ "counts": {
+  "hills": 8275,
+  "trees": 10561,
+  "reeds": 4354,
+  "rivers": 1337,
+  "sites": 97,
+  "eco": 15,
+  "routes": 29,
+  "counties": 29,
+  "fields": 1741,
+  "hamlets": 441,
+  "labels": 75
+ },
+ "files": {
+  "base_autumn.webp": {
+   "bytes": 412524,
+   "sha256": "c39b505669ea568f2d0c4097dd2bbe8c12a471eb9860910423dfc31fd29934f0"
+  },
+  "base_spring.webp": {
+   "bytes": 401274,
+   "sha256": "78cab509765cf7956b0e75ca202dd2431df487961fecb17f6a264201888f8b9c"
+  },
+  "base_summer.webp": {
+   "bytes": 402772,
+   "sha256": "030f516d79d049cf48513e8f933eef726200a477e671366a9c4562d80ea0faed"
+  },
+  "base_summer_low.webp": {
+   "bytes": 17886,
+   "sha256": "65157d355dc408feab2e3dea33f25895218bb46732c51a8f8033c897146cc733"
+  },
+  "base_winter.webp": {
+   "bytes": 388448,
+   "sha256": "5f570667774708d053235cebccb0ba91fdf6c7808f4cedd910770048988bc656"
+  },
+  "coast_sdf.png": {
+   "bytes": 199716,
+   "sha256": "5dfbd7e83c7fd56f7c16583ad2c5f1cf8667062e2d174a919de7390592db32d3"
+  },
+  "counties_id.png": {
+   "bytes": 26591,
+   "sha256": "2a968dc7167fc16d1659a27492cddc8aee0ed681cb43e8668607ffa7680efc6c"
+  },
+  "fields.json": {
+   "bytes": 105175,
+   "sha256": "57ce94a49f5e43062bd02f9172782709ece6d323d4f2000b74b9e80455c09e9f"
+  },
+  "heightmap16.png": {
+   "bytes": 2679471,
+   "sha256": "673885edff993135da9a7e50f22822da5e4f768bbb6a20819eece5e7d104c9a4"
+  },
+  "hillshade.png": {
+   "bytes": 862718,
+   "sha256": "3a48b8f3281d0611d32fe16d7221854cbb01ca87f8b8808c79abceae308999e8"
+  },
+  "labels.json": {
+   "bytes": 61804,
+   "sha256": "f0a8638e470a3123f9b5654705c208f434cbf3e4a7eea43f8a255f823816ed76"
+  },
+  "relief.json": {
+   "bytes": 849283,
+   "sha256": "5f49af23eb0bce588e24b07a971604306649793e46cd48b616c40c0567a04150"
+  },
+  "routes.json": {
+   "bytes": 55290,
+   "sha256": "f01d24fe52b7f09b1e89eb867b47c98419b87440a049f971cd95a8910ff9b257"
+  },
+  "sea.json": {
+   "bytes": 121764,
+   "sha256": "4e8b0948b51dfcb48b163c9ec8c1069acc5b6327a06d49969697acb394e4a152"
+  },
+  "shires.json": {
+   "bytes": 1565337,
+   "sha256": "0e890c60a58e5a5cfc546f2f2f6459e10ebd712d3c8277025d7937e52ff97690"
+  },
+  "sites.json": {
+   "bytes": 23602,
+   "sha256": "16231f1ef9b30a03d4086286aa55c689f37abb196369290d560750c18a0ec3c3"
+  },
+  "vegetation.json": {
+   "bytes": 464496,
+   "sha256": "ef56ed6d398bc2a4dd38665bcb1b8dad2bea5d6b80b3c995bf5442f6fb8ac71b"
+  },
+  "water.json": {
+   "bytes": 4888566,
+   "sha256": "b1a8ce5c52cce944b55f71f0a7709f914f006948467b7a1c8283415f7e9db993"
+  },
+  "watermask.png": {
+   "bytes": 36825,
+   "sha256": "89f6d5c8b7cbbdafd60205e2712fb3a03de01084c481066663f71e4318f69640"
+  }
+ },
+ "licences": "LICENSES/attribution.md",
+ "attribution": "Рельеф: Mapzen/Tilezen terrain tiles — SRTM, GMTED2010 © USGS; ETOPO1 © NOAA; EU-DEM © Copernicus (EU); UK terrain © Environment Agency 2015. Made with Natural Earth. Графства: ONS, OGL v3.0; contains OS data © Crown copyright and database right. Pleiades, CC BY 3.0.",
+ "generator": "tools/map-baker (python3 tools/map-baker/bake.py bake)",
+ "sources_lock_sha256": "dea6be93938a4949f2d5c429f1246c3745a124746f490fd803e4ad6407ff2157"
+}

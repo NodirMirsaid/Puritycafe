@@ -1,0 +1,308 @@
+# Уэльс на 1 сентября 1066 г., добавлено потоком s4/r1066 (12 §2.2.4): сыновья Грифида ап Лливелина, епископы и
+# учёные клирики. Не включены сыновья Бледдина (Мадог, Ририд, Кадуган и др.): их рождение до 1.9.1066 не засвидетельствовано
+# (12 §1.4.2 п. 2), а для «исторического рождения» неизвестны матери (VAL-C22). Все записи — ai_draft (агент r1066).
+
+- id: ch.maredudd_ag
+  names:
+    period: { lang: wlm, text: "Maredudd" }
+    ru: "Маредид ап Грифид"
+    en: "Maredudd ap Gruffudd"
+    epithet: "ap Gruffudd"
+  sex: m
+  birth: { edtf: "[..1064]", game: "1048-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1069..1070]", rule: interval_mid, is_assumption: true }
+  father: ch.gruffudd_ap_llywelyn
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.gwynedd
+      liege: null
+      court: null
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Maredudd ap Gruffudd"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1069 [проверить]" }
+        - { src: src.ac, locus: "s.a. 1069/1070 [проверить]" }
+    - field: birth
+      value: "[..1064]"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1063" }
+      note: "Отец убит 5.08.1063 → рождение не позже 1064 г.; взрослый воин в 1069 г.; игровая 1048 [ДОП]"
+    - field: death
+      value: "[1069..1070]"
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1069 [проверить]" }
+      note: "Битва при Мехайне против Бледдина и Ривалона: Маредид умер от холода во время бегства (Брут)"
+    - field: father
+      value: "ch.gruffudd_ap_llywelyn"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1069 [проверить]" }
+    - field: start_states
+      value: "сын покойного короля Грифида, претендент"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить стр.]" }
+      note: "Где жил в 1066 г., не известно; помещён в Гвинед [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.ithel_ag
+  names:
+    period: { lang: wlm, text: "Ithel" }
+    ru: "Итель ап Грифид"
+    en: "Ithel ap Gruffudd"
+    epithet: "ap Gruffudd"
+  sex: m
+  birth: { edtf: "[..1064]", game: "1050-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1069..1070]", rule: interval_mid, is_assumption: true }
+  father: ch.gruffudd_ap_llywelyn
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.gwynedd
+      liege: null
+      court: null
+  significance: { tier: S2 }  # ревью s4/r1066-rev: 12 §1.3 — названный в источниках родич S0–S1
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Ithel ap Gruffudd"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1069: «Maredudd ac Ithel, meibion Gruffudd» [проверить]" }
+        - { src: src.lloyd1911, locus: "[проверить стр.]" }
+      note: "Ревью s4/r1066-rev: в черновике было «Idwal»; Брут называет второго сына Ithel, Annales Cambriae — «filii Grifini» без имён"
+    - field: birth
+      value: "[..1064]"
+      reliability: A
+      sources:
+        - { src: src.asc, locus: "s.a. 1063" }
+      note: "Отец убит 5.08.1063 → рождение не позже 1064 г.; взрослый воин в 1069 г.; игровая 1050 [ДОП]"
+    - field: death
+      value: "[1069..1070]"
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1069 [проверить]" }
+      note: "Битва при Мехайне против Бледдина и Ривалона: Итель пал в бою (Брут)"
+    - field: father
+      value: "ch.gruffudd_ap_llywelyn"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1069 [проверить]" }
+    - field: start_states
+      value: "сын покойного короля Грифида, претендент"
+      reliability: B
+      sources:
+        - { src: src.maund1991, locus: "[проверить стр.]" }
+      note: "Где жил в 1066 г., не известно; помещён в Гвинед [ИГРА]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.herewald_llandaff
+  names:
+    period: { lang: la, text: "Herwaldus" }
+    ru: "Херевальд"
+    en: "Herewald, bishop of Llandaff"
+  sex: m
+  birth: { edtf: "XXXX", game: "1026-07-01", rule: inferred, is_assumption: true }
+  death: "1104-03-06"
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.glywysing
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin, ordained: "1056" }
+  reliability: B
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Herwaldus episcopus"
+      reliability: A
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+        - { src: src.hbc1986, locus: "Llandaff [проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Llandaff [проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая = посвящение 1056 − 30 [ДОП]"
+    - field: death
+      value: "1104-03-06"
+      reliability: B
+      sources:
+        - { src: src.hbc1986, locus: "Llandaff [проверить стр.]" }
+    - field: start_states
+      value: "епископ Лландава (Гливисинг/Морганнуг)"
+      reliability: B
+      sources:
+        - { src: src.llandaff, locus: "[проверить]" }
+        - { src: src.hbc1986, locus: "Llandaff [проверить стр.]" }
+      note: "Рукоположен в 1056 г. [проверить]"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.bleiddud_mynyw
+  names:
+    period: { lang: wlm, text: "Bleiddud" }
+    ru: "Блейддид"
+    en: "Bleiddud, bishop of St Davids"
+  sex: m
+  birth: { edtf: "XXXX", game: "1021-07-01", rule: inferred, is_assumption: true }
+  death: { edtf: "[1071..1073]", rule: interval_mid, is_assumption: true }
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.dyfed
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: bishop, rite: latin }
+  reliability: B
+  is_assumption: true
+  category: historical
+  claims:
+    - field: names
+      value: "Bleiddud"
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1071 [проверить]" }
+        - { src: src.lloyd1911, locus: "[проверить стр.]" }
+    - field: birth
+      value: "XXXX"
+      reliability: B
+      sources:
+        - { src: src.lloyd1911, locus: "[проверить стр.]" }
+      note: "Дата рождения неизвестна; игровая — 1021 (35+ для епископа, 12 §1.4.3) [ДОП]"
+    - field: death
+      value: "[1071..1073]"
+      reliability: C
+      sources:
+        - { src: src.byt, locus: "s.a. 1071 [проверить]" }
+      note: "Год по разным версиям хроник [проверить]"
+    - field: start_states
+      value: "епископ Мынуу (Сент-Дейвидс)"
+      reliability: B
+      sources:
+        - { src: src.lloyd1911, locus: "[проверить стр.]" }
+      note: "Преемник — Сулиен (1073)"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.sulien
+  names:
+    period: { lang: wlm, text: "Sulien" }
+    ru: "Сулиен"
+    en: "Sulien of Llanbadarn"
+  codex_epithets: [ "Мудрый" ]
+  sex: m
+  birth: "1011"
+  death: "1091"
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.seisyllwg
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  clergy: { order: priest, rite: latin, children_exception: true, note: "клирик клас Лланбадарна; дети засвидетельствованы" }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Sulien"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1091 [проверить]" }
+        - { src: src.lapidge1974, locus: "[проверить стр.]" }
+    - field: birth
+      value: "1011"
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1091: умер на 80-м году [проверить]" }
+    - field: death
+      value: "1091"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1091 [проверить]" }
+    - field: start_states
+      value: "учёный клирик, глава школы в Лланбадарне"
+      reliability: B
+      sources:
+        - { src: src.lapidge1974, locus: "[проверить стр.]" }
+      note: "Учился в Ирландии; епископ Сент-Дейвидса 1073–1078 и 1080–1085"
+  review: { state: ai_draft, authored_by: "agent:r1066" }
+
+- id: ch.rhygyfarch
+  names:
+    period: { lang: wlm, text: "Rhygyfarch" }
+    ru: "Ригиварх"
+    en: "Rhygyfarch ap Sulien"
+    epithet: "ap Sulien"
+  sex: m
+  birth: { edtf: "1056~", rule: approx_year, is_assumption: true }
+  death: "1099"
+  father: ch.sulien
+  culture: welsh
+  faith: chr_latin
+  start_states:
+    "1066":
+      alive: true
+      location: cty.seisyllwg
+      liege: null
+      court: null
+  significance: { tier: S3 }
+  reliability: A
+  is_assumption: false
+  category: historical
+  claims:
+    - field: names
+      value: "Rhygyfarch"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1099 [проверить]" }
+        - { src: src.lapidge1974, locus: "[проверить стр.]" }
+    - field: birth
+      value: "1056~"
+      reliability: B
+      sources:
+        - { src: src.byt, locus: "s.a. 1099: умер на 43-м году [проверить]" }
+    - field: death
+      value: "1099"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1099 [проверить]" }
+    - field: father
+      value: "ch.sulien"
+      reliability: A
+      sources:
+        - { src: src.byt, locus: "s.a. 1099 [проверить]" }
+        - { src: src.lapidge1974, locus: "[проверить стр.]" }
+    - field: start_states
+      value: "сын Сулиена, ребёнок"
+      reliability: A
+      sources:
+        - { src: src.lapidge1974, locus: "[проверить стр.]" }
+      note: "Позднее — автор «Жития св. Давида»"
+  review: { state: ai_draft, authored_by: "agent:r1066" }

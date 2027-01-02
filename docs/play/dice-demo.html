@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кости и лоток — все состояния (для разработчиков, в игре не показывается)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/components/bundle.css">
+<link rel="stylesheet" href="css/play.css">
+<link rel="stylesheet" href="css/war.css">
+<link rel="stylesheet" href="css/dice.css">
+<link rel="stylesheet" href="css/skin.css">
+<style>
+html, body { height: auto; overflow: auto; }
+body { margin: 0; background: radial-gradient(90% 420px at 50% 0, rgba(255, 180, 90, .28), transparent), linear-gradient(rgba(8, 20, 24, .35), rgba(8, 20, 24, .35)), url("art/dice/oak.webp") 0 0 / 420px fixed, #2A190F; color: var(--dice-text); }
+main { max-width: 390px; margin: 0 auto; padding: 12px 14px 40px; box-sizing: border-box; }
+h1 { font: 700 20px/26px var(--font-display); } h2 { font: 600 14px/20px var(--font-ui); margin: 26px 0 8px; color: #FFE3A8; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .only section.demo:not(.is-shown), .only h1, .only h2 { display: none; }
+</style>
+<!-- звук игры живёт в js/sfx.js и берёт уровень у страницы игры; здесь вместо неё — заглушка с включённым звуком -->
+<script type="importmap">{ "imports": { "./js/app.js": "data:text/javascript,export const S={ui:{},music:{director:{prefs:{music:true,vol:0.7}}}};export const UI_KEY='mk.dice.demo';" } }</script>
+</head>
+<body><main id="m"><h1>Кости и лоток: все состояния</h1></main>
+<script type="module">
+import './js/sfx.js';
+import { diceCheck, dieHtml, chanceHtml, bandHtml, luckHtml, flyDice, BANDS } from './js/dice.js';
+const main = document.getElementById('m'), only = new URLSearchParams(location.search).get('only');
+if (only) document.body.classList.add('only');
+const box = {}; window.demo = box;
+function demo(key, title, node) { const s = document.createElement('section'); s.className = 'demo' + (only === key ? ' is-shown' : ''); s.id = key; s.innerHTML = `<h2>${key} · ${title}</h2>`; if (typeof node === 'string') s.insertAdjacentHTML('beforeend', node); else s.append(node); main.append(s); return s; }
+
+const approaches = [
+  { id: 'fast', title: 'Спешно', line: 'Гнать людей от зари до темноты', cost: '30 монет', gives: ['Срок вдвое короче'], art: 'art/paint/pl-build.webp', pos: '35% 78%' },
+  { id: 'sure', title: 'Основательно', line: 'Дуб, а не ольха; сваи глубже', cost: '55 монет', gives: ['+3 к броску'], art: 'art/paint/pl-build.webp', pos: '80% 20%' },
+  { id: 'fyrd', title: 'Созвать фирд', line: 'Работать выйдет весь край', cost: 'Даром', off: true, why: 'Идёт жатва', art: 'art/paint/pl-harvest.webp', pos: '20% 62%' },
+];
+const base = { title: 'Поднять вал', sub: 'Стройка · Винчестер', target: 14, mods: [{ ru: 'Мастер-плотник', v: 2 }, { ru: 'Управление', v: 3 }, { ru: 'Распутица', v: -1 }], chance: { fail: 25, hard: 20, ok: 40, great: 15 }, luck: { have: 2, max: 3 } };
+const total = (d, m) => d + m.reduce((a, x) => a + x.v, 0);
+// Готовые «ответы ведущего». В игре их присылает симуляция: страница ничего не бросает.
+const R = {
+  fail: { die: 4, total: 8, target: 14, band: 'fail', text: 'Дожди размыли насыпь, лес уплыл по реке' },
+  hard: { die: 9, total: 13, target: 14, band: 'hard', text: 'Вал стоит, но ушло вдвое больше леса' },
+  ok: { die: 13, total: 17, target: 14, band: 'ok', text: 'Вал поднят к зиме' },
+  great: { die: 18, total: 22, target: 14, band: 'great', text: 'Вал поднят на месяц раньше срока' },
+  one: { die: 1, total: 5, target: 14, band: 'fail', text: 'Обрушился пролёт, работы стали' },
+  twenty: { die: 20, total: 24, target: 14, band: 'great', text: 'О такой работе будут рассказывать' },
+};
+const make = (over = {}) => diceCheck({ ...base, onRoll: async () => ({ ...R.ok }), onReroll: async () => ({ die: 18, total: 22, target: 14, band: 'great', text: R.great.text, luck: { have: 1, max: 3 } }), onDone: () => {}, ...over });
+
+box.ready3 = make({ approaches, picked: null, onPick: async (id) => (id === 'sure' ? { mods: [...base.mods, { ru: 'Основательно', v: 3 }], chance: { fail: 12, hard: 18, ok: 45, great: 25 } } : { mods: base.mods, chance: base.chance }) });
+demo('ready3', 'выбор подхода: три карты, одна закрыта', box.ready3.root);
+box.ready2 = make({ title: 'Собрать подать', sub: 'Хозяйство · Уилтшир', approaches: [{ ...approaches[0], title: 'Послать рива', line: 'По обычаю, без шума', cost: 'Даром', gives: [], art: 'art/paint/pl-harvest.webp', pos: '80% 60%' }, { ...approaches[1], title: 'Ехать самому', line: 'Король судит и считает на месте', cost: '10 дней', gives: ['+2 к броску'], art: 'art/paint/pl-867-05-witan.webp', pos: '50% 38%' }], picked: 'sure' });
+demo('ready2', 'две карты, одна взята', box.ready2.root);
+box.plain = make({ onRoll: async () => ({ ...R.twenty }) });
+demo('plain', 'без подходов: сразу бросок (выпадет 20)', box.plain.root);
+for (const k of ['fail', 'hard', 'ok', 'great', 'one', 'twenty']) { const b = make({ onRoll: async () => ({ ...R[k] }) }); b.show({ ...R[k] }); box[k] = b; demo(k, k === 'one' ? 'на кости единица' : k === 'twenty' ? 'на кости двадцать' : 'исход «' + BANDS[k].ru + '»', b.root); }
+box.reroll = make(); box.reroll.show({ ...R.fail, dice: [4, 18], kept: 1, total: 22, band: 'great', text: 'Удача дала вторую попытку: вал поднят', luck: { have: 1, max: 3 } });
+demo('reroll', 'переброс за Удачу: взята лучшая', box.reroll.root);
+box.noluck = make({ luck: { have: 0, max: 3 } }); box.noluck.show({ ...R.hard }); demo('noluck', 'Удачи нет', box.noluck.root);
+demo('dice', 'материалы кости и размеры', `<div class="row">${['bone', 'jet', 'brass', 'garnet'].map((t, i) => dieHtml([17, 9, 20, 6][i], { tone: t, size: 80 })).join('')}</div><div class="row" style="margin-top:12px">${dieHtml(null, { size: 64 })}${dieHtml(20, { size: 64, nat: 'glory' })}${dieHtml(1, { size: 64, nat: 'rout' })}${dieHtml(7, { size: 46, drop: true })}${dieHtml(14, { size: 32 })}${dieHtml(3, { size: 28, tone: 'jet' })}</div><div class="row" style="margin-top:12px">${luckHtml({ have: 2, max: 3 })}</div>`);
+demo('parts', 'полоса исходов и плашки отдельно', chanceHtml(base.chance, { hit: 'ok' }) + '<br>' + bandHtml('hard', 'Плашка без лотка'));
+const free = document.createElement('div'); free.className = 'dk__tray'; free.style.gridTemplateColumns = '1fr 1fr'; free.style.placeItems = 'center';
+free.innerHTML = `<span class="dk-slot">${dieHtml(17, { size: 96 })}</span><span class="dk-slot">${dieHtml(8, { tone: 'jet', size: 96 })}</span>`;
+demo('free', 'только полёт двух костей: коснитесь лотка', free);
+free.addEventListener('click', () => { const [a, b] = free.querySelectorAll('.dk-slot'); if (!free.querySelector('.dk-fly')) flyDice(free, [{ slot: a, value: 17, tone: 'bone', size: 96, from: 'bottom' }, { slot: b, value: 8, tone: 'jet', size: 96, from: 'top', delay: 60 }]); });
+window.demoReady = true;
+</script>
+</body>
+</html>

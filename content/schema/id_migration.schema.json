@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medieval-kingdoms.example/schema/id_migration.schema.json",
+  "title": "Миграции ID (id_migrations.yaml)",
+  "description": "Удалённые и переименованные ID относительно снимка .ids-snapshot (VAL-P01, 12 §4.3.4). to: null — сущность удалена.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/id_migration"
+  },
+  "$defs": {
+    "id_migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "to": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Версия пакета, в которой сделано изменение"
+        },
+        "note_ru": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "from",
+        "note_ru"
+      ]
+    }
+  }
+}
