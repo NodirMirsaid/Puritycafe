@@ -16,6 +16,8 @@ namespace MK.Sim.War
     {
         private readonly Dictionary<ulong, byte[]> _counties = new Dictionary<ulong, byte[]>();
         private readonly Dictionary<string, byte[]> _battles = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        private readonly Dictionary<ulong, byte[]> _countyWorks = new Dictionary<ulong, byte[]>();
+        private readonly Dictionary<string, byte[]> _battleWorks = new Dictionary<string, byte[]>(StringComparer.Ordinal);
 
         /// <summary>No hand-written fields: every field is derived from the terrain.</summary>
         public static WorldFields Empty { get; } = new WorldFields();
@@ -32,11 +34,13 @@ namespace MK.Sim.War
             for (int i = 0; i < fields.Counties.Count; i++)
             {
                 w._counties[Fnv1a64.Hash(fields.Counties[i].Id)] = Bytes(fields.Counties[i].Tiles);
+                w._countyWorks[Fnv1a64.Hash(fields.Counties[i].Id)] = WorkBytes(fields.Counties[i].Works);
             }
 
             for (int i = 0; i < fields.Battles.Count; i++)
             {
                 w._battles[GreatId(fields.Battles[i].Id)] = Bytes(fields.Battles[i].Tiles);
+                w._battleWorks[GreatId(fields.Battles[i].Id)] = WorkBytes(fields.Battles[i].Works);
             }
 
             return w;
@@ -47,6 +51,15 @@ namespace MK.Sim.War
 
         /// <summary>The field of the great battle <paramref name="greatId"/> of <c>attacks.yaml</c>; null — the field of the county.</summary>
         public byte[]? OfGreat(string greatId) => _battles.TryGetValue(greatId, out byte[]? t) ? t : null;
+
+        /// <summary>
+        /// The works the place itself gives to the field of the county (<see cref="LineField.NoWork"/> — none); null — the county
+        /// has no hand-written field.
+        /// </summary>
+        public byte[]? WorksOfCounty(ulong contentKey) => _countyWorks.TryGetValue(contentKey, out byte[]? w) ? w : null;
+
+        /// <summary>The works of the field of the great battle <paramref name="greatId"/>; null — the battle has no field of its own.</summary>
+        public byte[]? WorksOfGreat(string greatId) => _battleWorks.TryGetValue(greatId, out byte[]? w) ? w : null;
 
         // «gb.ashdown_871» of fields.yaml is the battle «ashdown» of attacks.yaml.
         private static string GreatId(string id)
@@ -80,6 +93,51 @@ namespace MK.Sim.War
 
             return b;
         }
+
+        private static byte[] WorkBytes(int[] works)
+        {
+            var b = new byte[LineRules.MaxColumns];
+            for (int i = 0; i < b.Length; i++)
+            {
+                b[i] = i < works.Length && works[i] >= 0 ? (byte)works[i] : LineField.NoWork;
+            }
+
+            return b;
+        }
+    }
+
+    /// <summary>Men not yet called, as a card of a supposed army (<see cref="LineSupposition"/>).</summary>
+    public readonly struct LineLevy
+    {
+        /// <summary>Creates a card.</summary>
+        public LineLevy(int kind, int men, CountyId origin)
+        {
+            Kind = kind;
+            Men = men;
+            Origin = origin;
+        }
+
+        /// <summary>Kind in the catalogue of units (<see cref="UnitCatalog.Kind(int)"/>).</summary>
+        public int Kind { get; }
+
+        /// <summary>Men.</summary>
+        public int Men { get; }
+
+        /// <summary>The county they come from.</summary>
+        public CountyId Origin { get; }
+    }
+
+    /// <summary>
+    /// What a forecast supposes beyond the world as it stands: men who would come to the call
+    /// (<c>FieldWorks.HomeChance</c>). Such a battle is never one of the great battles: its field is the field of the county.
+    /// </summary>
+    public sealed class LineSupposition
+    {
+        /// <summary>Cards of the attacker besides those of his armies.</summary>
+        public List<LineLevy> Attacker { get; } = new List<LineLevy>();
+
+        /// <summary>Cards of the defender besides those of his armies.</summary>
+        public List<LineLevy> Defender { get; } = new List<LineLevy>();
     }
 
     /// <summary>A person on the field (19 §5.8): the commander, a noble or the leader of a card, and the card he stands with.</summary>
@@ -401,9 +459,10 @@ namespace MK.Sim.War
         /// <summary>
         /// The battle of <paramref name="att"/> against <paramref name="def"/> in <paramref name="county"/> as the world stands.
         /// <paramref name="asOfDay"/> &gt; 0 — a forecast «at the meeting» (19 §5.10): cards on the road that come by that day
-        /// count as come. The world is only read.
+        /// count as come. <paramref name="suppose"/> — men and works that are not there yet (the forecast of a building or of a
+        /// малая работа). The world is only read.
         /// </summary>
-        public static LineSetup Build(World world, WarRules rules, WarId war, CountyId county, BattleSide att, BattleSide def, DiceKey key, int battleId, bool river, int asOfDay = 0)
+        public static LineSetup Build(World world, WarRules rules, WarId war, CountyId county, BattleSide att, BattleSide def, DiceKey key, int battleId, bool river, int asOfDay = 0, LineSupposition? suppose = null)
         {
             if (world is null || rules is null || att is null || def is null)
             {
@@ -437,11 +496,11 @@ namespace MK.Sim.War
                 }
             }
 
-            s.A = Side(world, rules, line, att, asOfDay);
-            s.D = Side(world, rules, line, def, asOfDay);
+            s.A = Side(world, rules, line, att, asOfDay, suppose?.Attacker);
+            s.D = Side(world, rules, line, def, asOfDay, suppose?.Defender);
             HostRow host = world.Wars.Ext.Attack.Host;
             s.Camp = host.Formed && host.Camp == county && s.D.Host;
-            s.Great = Great(world, rules, s);
+            s.Great = suppose != null ? null : Great(world, rules, s);
             if (s.Great != null)
             {
                 Grant(s.A, s.Great.Cards);
@@ -470,19 +529,22 @@ namespace MK.Sim.War
             s.Skirmish = LineBuild.IsSkirmish(line, s.A.Men, ca.Length, s.D.Men, cd.Length);
             var field = new byte[LineRules.MaxColumns];
             FieldOf(world, line, county, s.Great, field);
+            var built = new byte[LineRules.MaxColumns];
+            LineFieldFlags flags = MK.Sim.Works.FieldWorks.OnField(world, line.Ground, s, field, default, built);
             var tiles = new byte[LineRules.MaxColumns];
+            var works = new[] { LineField.NoWork, LineField.NoWork, LineField.NoWork };
             if (s.Skirmish)
             {
                 tiles[0] = field[1];
+                works[0] = built[1];
             }
             else
             {
                 Array.Copy(field, tiles, LineRules.MaxColumns);
+                Array.Copy(built, works, LineRules.MaxColumns);
             }
 
-            // No works of man in this package (22 §17: the walls and the field works come with package 4).
-            var works = new[] { LineField.NoWork, LineField.NoWork, LineField.NoWork };
-            LineFieldFlags flags = river && Rivers.IsBlockingSide(world, def) ? LineFieldFlags.RiverHeld : LineFieldFlags.None;
+            flags |= river && Rivers.IsBlockingSide(world, def) ? LineFieldFlags.RiverHeld : LineFieldFlags.None;
             s.State = LineState.Create(s.Skirmish ? 1 : LineRules.MaxColumns, tiles, works, flags, s.A.Side, s.D.Side, new byte[ca.Length], new byte[cd.Length], s.A.MoraleStart, s.D.MoraleStart);
             return s;
         }
@@ -527,10 +589,10 @@ namespace MK.Sim.War
         {
             var src = new BattleSide();
             Battles.AddArmy(world, src, army);
-            return Side(world, rules, RulesOf(rules), src, int.MaxValue);
+            return Side(world, rules, RulesOf(rules), src, int.MaxValue, null);
         }
 
-        private static LineSetupSide Side(World world, WarRules rules, LineRules line, BattleSide src, int asOfDay)
+        private static LineSetupSide Side(World world, WarRules rules, LineRules line, BattleSide src, int asOfDay, List<LineLevy>? levy)
         {
             var side = new LineSetupSide { Source = src, Men = src.Men };
             UnitCatalog cat = rules.Catalog;
@@ -612,6 +674,17 @@ namespace MK.Sim.War
 
                 side.Host |= host.Formed && (host.Army == id || (a.Owner == host.Leader && !host.Leader.IsNone));
                 side.Ruler |= a.Carries(a.Owner) && world.Characters.Contains(a.Owner) && (world.Characters.Get(a.Owner).Flags & CharacterFlags.Ruler) != 0;
+            }
+
+            for (int i = 0; levy != null && i < levy.Count; i++)
+            {
+                UnitKindDef? d = cat.Enabled ? cat.Kind(levy[i].Kind) : null;
+                cards.Add(d == null || d.LineSuit < 0 ? ClassCard(rules, line, 0, d?.Class ?? UnitClass.Levy, levy[i].Men) : LineBuild.Card(line, d, 0, levy[i].Men));
+                armies.Add(ArmyId.None);
+                kinds.Add(d);
+                classes.Add(d?.Class ?? UnitClass.Levy);
+                origins.Add(levy[i].Origin);
+                leaders.Add(CharacterId.None);
             }
 
             int n = cards.Count;

@@ -360,7 +360,7 @@ namespace MK.Sim.Deeds
             switch (d.Condition)
             {
                 case DeedCondition.CouncilTasks: return CouncilTasks(world, player);
-                case DeedCondition.WorksStarted: return Buildings(world, player, -1) + Construction.ActiveProjects(world, player);
+                case DeedCondition.WorksStarted: return Buildings(world, player, -1) + Construction.ActiveProjects(world, player) + SmallWorks(world, player);
                 case DeedCondition.Buildings: return Buildings(world, player, -1);
                 case DeedCondition.BuildingLine: return Buildings(world, player, d.Param);
                 case DeedCondition.TreatyAlliances: return Treaties(world, player);
@@ -470,6 +470,26 @@ namespace MK.Sim.Deeds
                     {
                         n++;
                     }
+                }
+            }
+
+            return n;
+        }
+
+        // The малые работы of the domain, under way and finished (24 §4.3: «Первая стройка» may be a ditch).
+        private static int SmallWorks(World world, CharacterId player)
+        {
+            int n = 0;
+            foreach (CountyId c in world.Counties)
+            {
+                if (Construction.CountyHolder(world, c) != player)
+                {
+                    continue;
+                }
+
+                for (int k = 0; k < CountyRow.FieldWorkSlots; k++)
+                {
+                    n += world.Counties.Get(c).GetFieldWork(k).IsEmpty ? 0 : 1;
                 }
             }
 

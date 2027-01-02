@@ -143,7 +143,7 @@ parts:                                    # строки Надбавки под
 order_texts:                              # Наказы (22 §4.7): название и одна строка
   - {id: none,    name_ru: "Без Наказа",           text_ru: "Колонны бьются как стоят", art: o-commander}
   - {id: unit,    name_ru: "Ввести отряд",         text_ru: "Карта из Запаса встаёт в Колонну до конца боя; в этом Круге — «Свежие силы»; снимает «Дрогнула»", art: s-reserve}
-  - {id: press,   name_ru: "Навалиться",           text_ru: "+2 этой Колонне, −1 двум другим", art: o-press}
+  - {id: press,   name_ru: "Навалиться",           text_ru: "+2 Колонне, −1 другим", art: o-press}
   - {id: brace,   name_ru: "Упереться",            text_ru: "Если Колонна проиграет бросок, исход мягче на ступень", art: o-brace}
   - {id: card,    name_ru: "Приём",                text_ru: "Карта из руки; играется один раз", art: s-leader}
   - {id: auto,    name_ru: "Пусть решает воевода", text_ru: "Наказ выберет воевода", art: o-commander}

@@ -14,6 +14,7 @@ const sealLabel = (b, mine) => {
   return t || (mine ? 'Битва' : 'Чужая битва');
 };
 import { portrait, faceForCanvas, paintReady } from './art.js';
+import { workSign } from './war/line/works.js';
 
 // Пока игрок на заставке, карта первого месяца (январь) пишется в воркере: к началу партии она готова.
 if (typeof window !== 'undefined') setTimeout(() => { warmMap('winter'); }, 250);
@@ -21,6 +22,7 @@ const LIGHT = typeof location !== 'undefined' ? new URLSearchParams(location.sea
 
 const SUPPLY = { green: '#4E7A3A', yellow: '#B8862B', red: '#A8321F' };
 const INK = '#3B2A1C';
+const word1 = (s) => String(s || '').split(' ')[0];
 const CINNABAR = '#B2472F';
 // Пигменты для держав, которых нет в пакете карты (ключ — титул или «ch.<id>» безземельного вождя).
 const PIGMENTS = ['#5B6E8C', '#7A5C3E', '#5E7F6A', '#8C5A6E', '#6B6B3A', '#3F6468', '#8A6A2E', '#6C4F7F', '#4F6B4A', '#7F4A3A'];
@@ -412,6 +414,20 @@ export class MapView {
       this.scaffold(g, 0, 0, w.total ? w.done / w.total : 0, w.mine, w.stall && w.stall !== 'None' && w.stall !== 'Waiting', sec);
       g.restore();
       if (w.mine && ppk >= 2) this.tag(g, p[0] + 18, p[1] + 10, (w.done === 0 && w.stall === 'Waiting' ? 'заказано, 0/' + w.total + ' мес.' : 'стройка ' + w.done + '/' + w.total + ' мес.'), '#3B2A1C', true);
+    }
+
+    // малые работы и вал: один щиток на край — с заступом и пунктиром, пока роют, с частоколом, когда заслон стоит (24 §4.3).
+    // Сила стен u — от ведущего: единица — вал или починенная стена, половина — старая стена, с которой начали.
+    // На общем плане — только знак, без подписи; месяцы подписаны вблизи, как у стройки. Свои края, чужие не раскрываем.
+    const forts = new Map();
+    for (const s of (st.works && st.works.sites) || []) if (Number(s.u) >= 1 && mineC.has(s.county)) forts.set(s.county, { done: true });
+    for (const w of (st.works && st.works.fieldWorks) || []) if (mineC.has(w.county) && (!w.ready || !forts.has(w.county))) forts.set(w.county, { done: !!w.ready, w });
+    for (const [id, f] of forts) {
+      const p = S(id); if (!p) continue;
+      // слева от места: справа леса стройки, под ним — имя; стоит войско — выше, рядом со стягом, чтобы его плашка знак не закрыла
+      const held = st.map.armies.some((a) => a.loc === id && !a.next), x = p[0] - (held ? 40 : 27) * os, y = p[1] - (held ? 27 : 7) * os;
+      workSign(g, x, y, 0.86 * os, f.done);
+      if (!f.done && ppk >= 2) this.tag(g, x, y - 22 * os, word1(f.w.nameRu) + ' ' + f.w.done + '/' + f.w.total + ' мес.', '#3B2A1C', true);
     }
 
     // осады: кольцо с долей хода, развилка пульсирует

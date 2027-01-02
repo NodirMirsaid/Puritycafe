@@ -26,7 +26,7 @@ namespace MK.Sim.Events
     /// <summary>
     /// The light events engine of the prototype (17 §6.2, §8 «Вести: ≈ 12 штук + движок триггеров»). On the 1st of every month it
     /// tests the «Вести» of <see cref="World.EventCatalog"/> for the player's character in content order: window, once / cooldown,
-    /// the budget of system «Вести» (<see cref="SystemGapMonths"/>), white-listed conditions, then a seeded chance roll
+    /// the budget of system «Вести» (<see cref="PaceRules.SystemGapMonths"/>), white-listed conditions, then a seeded chance roll
     /// (<see cref="StreamEvents"/>, keyed by the event and the day). A fired «Весть» waits as an <see cref="EventInstance"/> until the
     /// player answers with command 48 or the window closes, when its default option applies. Options apply white-listed effects;
     /// war, siege, levy and danegeld effects run the existing commands (validated, skipped when refused). The engine never runs
@@ -40,46 +40,36 @@ namespace MK.Sim.Events
         /// <summary>RNG stream of scope picks ("EVNTPICK").</summary>
         public const ulong StreamPick = 0x45564E54_5049434BUL;
 
-        /// <summary>
-        /// [ИГРА] Months between two system «Вести» (05 §3: «1 Весть на 1,2–2 года» with the historical nodes between). Was 9
-        /// before the pace review (docs/dev/event-pace.md: «играть не успеваешь»).
-        /// </summary>
-        public const int SystemGapMonths = 12;
+        // The numbers of the pace are balance/pace.yaml (PaceRules, 24 §2.6). A «Весть» is answered or expires within this many
+        // days after it fired, so the history (kept in the order of answers) is read back only that much further than a gap.
+        private const int LongestAnswerDays = 400;
 
-        /// <summary>
-        /// [ИГРА] Days between any two non-historical «Вести» of the player — a system one and a court one share this gap
-        /// (docs/dev/event-pace.md). Before, the two streams did not see each other and could open windows in the same month.
-        /// </summary>
-        public const int NonHistoricalGapDays = 150;
+        /// <summary>True in the quiet beginning of the game (24 §2.3): no court and no system «Весть», the historical ones keep their dates.</summary>
+        public static bool InQuietStart(World world, PaceRules pace, GameDate date)
+        {
+            if (world is null || pace is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(pace));
+            }
 
-        /// <summary>[ИГРА] Days after a historical «Весть» fired when no non-historical one opens (the turning point is heard alone).</summary>
-        public const int QuietAfterHistoricalDays = 60;
-
-        /// <summary>
-        /// [ИГРА] Days a historical personal episode (<see cref="EventDef.Episode"/>) keeps after any other «Весть» of the player
-        /// fired, while its own window allows (docs/dev/event-pace.md). The date stays inside the window the content gives
-        /// (<c>from</c>…<c>until</c>): when fewer days than this are left, it opens at once. Historical nodes keep their dates.
-        /// </summary>
-        public const int HistoricalSpacingDays = 90;
-
-        /// <summary>[ИГРА] An episode whose whole window is shorter than this never waits for <see cref="HistoricalSpacingDays"/>.</summary>
-        public const int ShortWindowDays = 150;
+            return date - world.StartDate < pace.QuietStartDays;
+        }
 
         /// <summary>
         /// True when a historical «Весть» <paramref name="d"/> may open now: always for a historical node; for a personal
-        /// episode when no «Весть» of the owner waits for an answer and the last one fired <see cref="HistoricalSpacingDays"/>
+        /// episode when no «Весть» of the owner waits for an answer and the last one fired <see cref="PaceRules.HistoricalSpacingDays"/>
         /// days ago — or when its window closes sooner than that.
         /// </summary>
-        public static bool HistoricalMayOpen(World world, EventDef d, CharacterId owner, GameDate date)
+        public static bool HistoricalMayOpen(World world, PaceRules pace, EventDef d, CharacterId owner, GameDate date)
         {
-            if (world is null || d is null)
+            if (world is null || pace is null || d is null)
             {
-                throw new ArgumentNullException(world is null ? nameof(world) : nameof(d));
+                throw new ArgumentNullException(world is null ? nameof(world) : pace is null ? nameof(pace) : nameof(d));
             }
 
             // A short window (the winter of Athelney) has no room to wait in: the spacing would eat most of its chances.
-            bool shortWindow = d.From != null && d.Until != null && d.Until.Value - d.From.Value < ShortWindowDays;
-            if (!d.Episode || shortWindow || (d.Until != null && d.Until.Value - date < HistoricalSpacingDays))
+            bool shortWindow = d.From != null && d.Until != null && d.Until.Value - d.From.Value < pace.ShortWindowDays;
+            if (!d.Episode || shortWindow || (d.Until != null && d.Until.Value - date < pace.HistoricalSpacingDays))
             {
                 return true;
             }
@@ -96,12 +86,12 @@ namespace MK.Sim.Events
             for (int i = s.History.Count - 1; i >= 0; i--)
             {
                 EventRecordRow h = s.History[i];
-                if (date - h.Fired >= HistoricalSpacingDays + 400)
+                if (date - h.Fired >= pace.HistoricalSpacingDays + LongestAnswerDays)
                 {
                     break; // the rows further back are older still (see QuietForNonHistorical)
                 }
 
-                if (h.Owner == owner && date - h.Fired < HistoricalSpacingDays)
+                if (h.Owner == owner && date - h.Fired < pace.HistoricalSpacingDays)
                 {
                     return false;
                 }
@@ -111,15 +101,15 @@ namespace MK.Sim.Events
         }
 
         /// <summary>
-        /// True when a non-historical «Весть» (system or court) may open for <paramref name="owner"/> now: none of the owner's
-        /// «Вести» is waiting for an answer, no historical one fired in the last <see cref="QuietAfterHistoricalDays"/> days and
-        /// the last system and court ones are <see cref="NonHistoricalGapDays"/> days behind. Historical «Вести» keep their dates.
+        /// True when a non-historical «Весть» (system or court) may open for <paramref name="owner"/> now: the quiet start is over, none of the owner's
+        /// «Вести» is waiting for an answer, no historical one fired in the last <see cref="PaceRules.QuietAfterHistoricalDays"/> days and
+        /// the last system and court ones are <see cref="PaceRules.NonHistoricalGapDays"/> days behind. Historical «Вести» keep their dates.
         /// </summary>
-        public static bool QuietForNonHistorical(World world, CharacterId owner, GameDate date)
+        public static bool QuietForNonHistorical(World world, PaceRules pace, CharacterId owner, GameDate date)
         {
-            if (world is null)
+            if (InQuietStart(world, pace, date))
             {
-                throw new ArgumentNullException(nameof(world));
+                return false;
             }
 
             EventState s = world.Events;
@@ -131,7 +121,7 @@ namespace MK.Sim.Events
                 }
             }
 
-            if (s.LastSystemFired.Days > 0 && date - s.LastSystemFired < NonHistoricalGapDays)
+            if (s.LastSystemFired.Days > 0 && date - s.LastSystemFired < pace.NonHistoricalGapDays)
             {
                 return false;
             }
@@ -139,7 +129,7 @@ namespace MK.Sim.Events
             if (world.RoleplayEnabled)
             {
                 GameDate court = world.Roleplay.Director.LastCourtEvent;
-                if (court.Days > 0 && date - court < NonHistoricalGapDays)
+                if (court.Days > 0 && date - court < pace.NonHistoricalGapDays)
                 {
                     return false;
                 }
@@ -148,12 +138,12 @@ namespace MK.Sim.Events
             for (int i = s.History.Count - 1; i >= 0; i--)
             {
                 EventRecordRow h = s.History[i];
-                if (date - h.Fired >= QuietAfterHistoricalDays + 400)
+                if (date - h.Fired >= pace.QuietAfterHistoricalDays + LongestAnswerDays)
                 {
                     break; // history is in the order of answers and a window is days long, so the rows further back are older still
                 }
 
-                if (h.Owner == owner && date - h.Fired < QuietAfterHistoricalDays && (world.EventCatalog.Find(h.Def)?.Historical ?? false))
+                if (h.Owner == owner && date - h.Fired < pace.QuietAfterHistoricalDays && (world.EventCatalog.Find(h.Def)?.Historical ?? false))
                 {
                     return false;
                 }
@@ -178,12 +168,13 @@ namespace MK.Sim.Events
             }
 
             EventState s = world.Events;
+            PaceRules pace = balance.Pace;
             bool systemFired = false;
             IReadOnlyList<EventDef> defs = world.EventCatalog.Defs;
             for (int i = 0; i < defs.Count; i++)
             {
                 EventDef d = defs[i];
-                if (!d.Historical && (systemFired || (s.LastSystemFired.Days > 0 && LifeRules.AddMonths(s.LastSystemFired, SystemGapMonths) > date)))
+                if (!d.Historical && (systemFired || (s.LastSystemFired.Days > 0 && LifeRules.AddMonths(s.LastSystemFired, pace.SystemGapMonths) > date)))
                 {
                     continue;
                 }
@@ -194,7 +185,7 @@ namespace MK.Sim.Events
                     continue;
                 }
 
-                if (d.Historical ? !HistoricalMayOpen(world, d, player, date) : !QuietForNonHistorical(world, player, date))
+                if (d.Historical ? !HistoricalMayOpen(world, pace, d, player, date) : !QuietForNonHistorical(world, pace, player, date))
                 {
                     continue;
                 }

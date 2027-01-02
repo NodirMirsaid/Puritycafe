@@ -14,6 +14,13 @@ namespace MK.Play
     /// <summary>How an autopause kind is shown (17 §3.3, 16 §2.6.5): pause, toast or off.</summary>
     internal sealed class AutopauseSettings
     {
+        /// <summary>
+        /// 24 §2.4: the host decides case by case whether the kind stops the clock (<c>enemy_near</c>: the first army of a war and an
+        /// army in our own land do, the next ones come from above). It is the default alone: «pause», «toast» and «off» are the
+        /// player's own choice, and it is stronger.
+        /// </summary>
+        public const string Auto = "auto";
+
         private readonly Dictionary<string, string> _modes = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             { "event", "pause" },          // АП1 (нельзя выключить)
@@ -21,7 +28,7 @@ namespace MK.Play
             { "ally_war", "toast" },       // 20 §5.3: на союзника напали — весть сверху, вступаться он не обязан
             { "battle_start", "pause" },   // АП5
             { "battle_phase", "toast" },   // play/fix P1-13: вторая и третья фазы — без паузы, карту выбирает полководец
-            { "plot_found", "pause" },     // АП7 «Раскрыт замысел против вас» (20 §6.4)
+            { "plot_found", "toast" },     // АП7 «Раскрыт замысел против вас» (20 §6.4); 24 §2.4: весть и знак на «Дворе», решение ждёт в «Замыслах»
             { "scheme_mid", "toast" },     // АП7 «решение на полпути»: по умолчанию весть сверху — решение ждёт до конца срока; настройка ставит паузу
             { "offer", "pause" },          // АП8
             { "built", "toast" },          // АП10
@@ -35,8 +42,8 @@ namespace MK.Play
             { "peace", "toast" },          // АП8 (мир заключён); темп: итог — весть и Летопись, решения не ждёт
             { "siege_fork", "pause" },     // АП9
             { "birth", "toast" },          // АП11
-            { "supply_red", "pause" },     // АП12
-            { "enemy_near", "pause" },     // АП13
+            { "supply_red", "toast" },     // АП12; 24 §2.4: весть с переходом к войску, одна на державу за срок
+            { "enemy_near", Auto },        // АП13; 24 §2.4: окно — первое войско войны, войско в нашем крае и набег; прочие — весть
             { "raid", "pause" },           // АП13 (набег на наши земли)
             { "occupied", "toast" },
             { "mustered", "toast" },
@@ -59,7 +66,7 @@ namespace MK.Play
                 return;
             }
 
-            if (mode == "pause" || mode == "toast" || mode == "off" || mode == "window")
+            if (mode == "pause" || mode == "toast" || mode == "off" || mode == "window" || (mode == Auto && kind == "enemy_near"))
             {
                 _modes[kind] = mode;
             }
@@ -124,10 +131,17 @@ namespace MK.Play
     public sealed partial class Session
     {
         private const int ChronicleCap = 600;
-        private readonly HashSet<ulong> _nearAlerted = new HashSet<ulong>();
+        private readonly Dictionary<ulong, NearMemo> _near = new Dictionary<ulong, NearMemo>();
+        private readonly HashSet<ulong> _nearWars = new HashSet<ulong>();
         private readonly HashSet<ulong> _raidAlerted = new HashSet<ulong>();
         private readonly HashSet<ulong> _supplyAlerted = new HashSet<ulong>();
+        private readonly HashSet<ulong> _supplyFed = new HashSet<ulong>();
+        private GameDate _supplyTold;
+        private readonly HashSet<ulong> _musterCalled = new HashSet<ulong>();
         private readonly HashSet<ulong> _musterAlerted = new HashSet<ulong>();
+        private readonly List<ArmyId> _musterReady = new List<ArmyId>();
+        private GameDate _musterFirst;
+        private GameDate _musterTold;
         private readonly HashSet<int> _forkAlerted = new HashSet<int>();
         private int _handoverSeen;
         private readonly List<CharacterId> _allies = new List<CharacterId>();
@@ -140,11 +154,19 @@ namespace MK.Play
         private Fx _yearGold;
         private int _yearStartChronicle;
 
-        private void Emit(StepEvents step, string kind, Action<JsonOut> body, bool forcePause = false, bool quiet = false)
+        // The mode of this very event: «auto» stops the clock for an alarm and tells the rest from above (24 §2.4).
+        private string ModeOf(string kind, bool alarm)
+        {
+            string mode = _settings.Mode(kind);
+            return mode != AutopauseSettings.Auto ? mode : alarm ? "pause" : "toast";
+        }
+
+        private void Emit(StepEvents step, string kind, Action<JsonOut> body, bool forcePause = false, bool quiet = false, bool alarm = false, bool feedOnly = false)
         {
             // quiet: what would stop the clock comes as a line from above instead (an «off» stays off).
-            string mode = forcePause ? "pause" : _settings.Mode(kind);
-            mode = quiet && mode == "pause" ? "toast" : mode;
+            // feedOnly (24 §2.5): the same news came a short while ago; the page writes it to «Последние вести» and shows no toast.
+            string mode = forcePause ? "pause" : ModeOf(kind, alarm);
+            mode = (quiet || feedOnly) && mode == "pause" ? "toast" : mode;
             if (mode == "off" || _replaying)
             {
                 return;
@@ -153,6 +175,11 @@ namespace MK.Play
             var o = new JsonOut();
             o.Obj().Prop("kind", kind).Prop("mode", mode).Prop("date", Ru.Date(World.Date)).Prop("day", World.Date.Days);
             body(o);
+            if (feedOnly)
+            {
+                o.Prop("feedOnly", true);
+            }
+
             o.End();
             step.Events.Add(o.ToString());
             if (mode == "pause")
@@ -261,7 +288,7 @@ namespace MK.Play
 
                 if (e.Status == CommandStatus.Rejected)
                 {
-                    string why = Ru.Reason(e.Reason);
+                    string why = e.Command is FieldWorkCommand ? FieldReasonRu(e.Reason ?? string.Empty) : Ru.Reason(e.Reason);
                     string type = e.Command.Type.ToString();
                     Emit(step, "command", o => o.Prop("title", "Приказ не исполнен").Prop("text", why).Prop("command", type).Prop("detail", e.Reason ?? string.Empty));
                 }
@@ -713,14 +740,7 @@ namespace MK.Play
                 if (a.Owner == Player)
                 {
                     // Mustered (army ready) and the red supply zone (АП12).
-                    if (a.State != ArmyState.Mustering && !_musterAlerted.Contains(id.Packed))
-                    {
-                        _musterAlerted.Add(id.Packed);
-                        string place = CountyName(a.Location);
-                        int men = a.Men;
-                        ulong pid = id.Packed;
-                        Emit(step, "mustered", o => o.Prop("title", "Войско собрано").Prop("text", place + ", " + Ru.Men(men) + ". Тап по знамени — приказы.").Prop("army", H(pid)));
-                    }
+                    NoteMustered(id, a);
 
                     // 23 §2.5 «свой припас»: no hunger, no window while the called men eat what they brought.
                     if (a.State != ArmyState.Mustering && Mobilization.OwnFoodDaysLeft(w, rules, id) <= 0)
@@ -729,11 +749,27 @@ namespace MK.Play
                         ulong key = id.Packed ^ ((ulong)(uint)a.Location.Index << 40);
                         if (Fx.FromInt(EatersIn(a.Location, Player)) > limit * Fx.FromRatio(3, 2))
                         {
-                            if (_supplyAlerted.Add(key))
+                            // 24 §2.5: one line for the realm in supply_days. Another army or another land meanwhile goes to the
+                            // feed, and if its men still starve when the days are over, the line comes. A stop the player asked
+                            // for himself is not held back.
+                            bool open = _settings.Mode("supply_red") == "pause" || _supplyTold.Days == 0 || w.Date - _supplyTold >= Balance.Pace.ToastSupplyDays;
+                            HashSet<ulong> told = open ? _supplyAlerted : _supplyFed;
+                            if (!_supplyAlerted.Contains(key) && !told.Contains(key))
                             {
+                                _supplyTold = open ? w.Date : _supplyTold;
+                                foreach (ArmyId other in w.Armies)
+                                {
+                                    // all the armies that starve in one land are one hunger
+                                    ArmyRow x = w.Armies.Get(other);
+                                    if (x.Owner == Player && x.Location == a.Location)
+                                    {
+                                        told.Add(other.Packed ^ ((ulong)(uint)a.Location.Index << 40));
+                                    }
+                                }
+
                                 string place = CountyName(a.Location);
                                 ulong pid = id.Packed;
-                                Emit(step, "supply_red", o => o.Prop("title", "Голод в войске").Prop("text", place + " не прокормит столько людей: войско тает от болезней и голода. Уведите часть или идите дальше.").Prop("army", H(pid)));
+                                Emit(step, "supply_red", o => o.Prop("title", "Голод в войске").Prop("text", place + " не прокормит столько людей: войско тает от болезней и голода. Уведите часть или идите дальше.").Prop("army", H(pid)), feedOnly: !open);
                             }
                         }
                     }
@@ -748,21 +784,185 @@ namespace MK.Play
                     continue;
                 }
 
-                if (enemy && NearMyLand(a) && _nearAlerted.Add(id.Packed))
+                if (enemy)
                 {
-                    string place = CountyName(a.Location);
-                    int men = a.Men;
-                    CharacterId owner = a.Owner;
-                    ulong pid = id.Packed;
-                    string key = CountyKey(a.Location);
-                    WarId war = WarQueries.EnemyWar(w, Player, owner);
-                    Emit(step, "enemy_near", o =>
-                    {
-                        o.Prop("title", "Враг у границы").Prop("text", "Войско " + Name(owner) + " (" + Ru.Men(men) + ") в " + place + ".").Prop("army", H(pid)).Prop("county", key);
-                        WriteMusterProp(o, "enemy_near", new MusterAsk { War = war, Army = id });
-                    });
+                    NoteNear(step, id, a);
                 }
             }
+
+            FlushMustered(step);
+        }
+
+        // ------------------------------------------------------------------ 24 §2.4–2.5: one line instead of many
+
+        /// <summary>What was told of an enemy army near our land.</summary>
+        private sealed class NearMemo
+        {
+            public WarId War;
+            public GameDate Told;
+            public bool Stopped; // a window was due for it: one for an army in a war
+            public bool Near;
+            public bool Inside;
+        }
+
+        /// <summary>
+        /// «Враг у границы» (24 §2.4): the first army of a war and any army that stands in our own land or a vassal's stop the clock, each
+        /// army at most once; every other one is told from above. The same army that came back, or crossed the border after its
+        /// window, is told again only when <c>enemy_near_days</c> are over — before that it is a line of the feed.
+        /// </summary>
+        private void NoteNear(StepEvents step, ArmyId id, in ArmyRow a)
+        {
+            _near.TryGetValue(id.Packed, out NearMemo? m);
+            if (!NearMyLand(a))
+            {
+                if (m != null)
+                {
+                    m.Near = false;
+                    m.Inside = false;
+                }
+
+                return;
+            }
+
+            bool inside = MyCounty(a.Location);
+            WarId war = WarQueries.EnemyWar(World, Player, a.Owner);
+            bool stop;
+            bool feedOnly = false;
+            if (m == null || m.War != war)
+            {
+                m = new NearMemo { War = war };
+                _near[id.Packed] = m;
+                stop = _nearWars.Add(war.Packed) || inside;
+            }
+            else if (!m.Near || (inside && !m.Inside))
+            {
+                stop = inside && !m.Stopped;
+                feedOnly = !stop && World.Date - m.Told < Balance.Pace.ToastEnemyNearDays;
+            }
+            else
+            {
+                m.Inside = inside;
+                return;
+            }
+
+            m.Near = true;
+            m.Inside = inside;
+            m.Stopped |= stop;
+            if (!feedOnly)
+            {
+                m.Told = World.Date;
+            }
+
+            string place = CountyName(a.Location);
+            int men = a.Men;
+            CharacterId owner = a.Owner;
+            string key = CountyKey(a.Location);
+            bool window = ModeOf("enemy_near", stop) == "pause";
+            Emit(step, "enemy_near", o =>
+            {
+                o.Prop("title", "Враг у границы").Prop("text", "Войско " + Name(owner) + " (" + Ru.Men(men) + ") в " + place + ".").Prop("army", H(id.Packed)).Prop("county", key);
+                if (!feedOnly)
+                {
+                    WriteMusterProp(o, window ? string.Empty : "enemy_near", new MusterAsk { War = war, Army = id });
+                }
+            }, alarm: stop, feedOnly: feedOnly);
+        }
+
+        /// <summary>
+        /// The player's army has come together: it waits for the others of the same days (<see cref="FlushMustered"/>). The standing
+        /// household was never called, and a part split off an army on the march is no news.
+        /// </summary>
+        private void NoteMustered(ArmyId id, in ArmyRow a)
+        {
+            if (a.State == ArmyState.Mustering)
+            {
+                _musterCalled.Add(id.Packed);
+                return;
+            }
+
+            if ((a.Flags & ArmyFlags.Household) != 0 || !_musterAlerted.Add(id.Packed) || (a.MusteredOn.Days <= 0 && !_musterCalled.Contains(id.Packed)))
+            {
+                return;
+            }
+
+            if (_musterReady.Count == 0)
+            {
+                _musterFirst = World.Date;
+            }
+
+            _musterReady.Add(id);
+        }
+
+        /// <summary>
+        /// «Войско собрано» (24 §2.5): one line when the last army of the call is ready, or <c>merge_days</c> after the first one. A
+        /// second one within <c>mustered_days</c> is a line of the feed.
+        /// </summary>
+        private void FlushMustered(StepEvents step)
+        {
+            if (_musterReady.Count == 0)
+            {
+                return;
+            }
+
+            World w = World;
+            if (w.Date - _musterFirst < Balance.Pace.ToastMergeDays)
+            {
+                foreach (ArmyId id in w.Armies)
+                {
+                    ArmyRow a = w.Armies.Get(id);
+                    if (a.Owner == Player && a.State == ArmyState.Mustering)
+                    {
+                        return;
+                    }
+                }
+            }
+
+            int men = 0;
+            ArmyId big = ArmyId.None;
+            var shires = new HashSet<CountyId>();
+            foreach (ArmyId id in _musterReady)
+            {
+                if (!w.Armies.Contains(id) || w.Armies.Get(id).Owner != Player || w.Armies.Get(id).Men <= 0)
+                {
+                    continue; // sent home, or joined another army that is told of by itself
+                }
+
+                int n = w.Armies.Get(id).Men;
+                men += n;
+                big = big.IsNone || n > w.Armies.Get(big).Men ? id : big;
+                foreach (ArmyUnitRow u in w.Wars.Units)
+                {
+                    if (u.Army == id && u.Arrived && !u.Origin.IsNone)
+                    {
+                        shires.Add(u.Origin);
+                    }
+                }
+            }
+
+            _musterReady.Clear();
+            if (big.IsNone)
+            {
+                return;
+            }
+
+            bool feedOnly = _musterTold.Days > 0 && w.Date - _musterTold < Balance.Pace.ToastMusteredDays;
+            if (!feedOnly)
+            {
+                _musterTold = w.Date;
+            }
+
+            string place = CountyName(w.Armies.Get(big).Location);
+            bool many = shires.Count > 1;
+            string people = Thousands(men) + Ru.Plural(men, "человек", "человека", "человек").Substring(Ru.Int(men).Length);
+            Emit(step, "mustered", o => o.Prop("title", many ? "Собралось " + people + " из " + Ru.Plural(shires.Count, "края", "краёв", "краёв") : "Войско собрано")
+                .Prop("text", many ? place + "." : place + ", " + Ru.Men(men) + ".").Prop("army", H(big.Packed)).Prop("men", men).Prop("counties", shires.Count), feedOnly: feedOnly);
+        }
+
+        /// <summary>The numbers the page merges and counts by (<c>balance/pace.yaml</c>, 24 §2.6): it has none of its own.</summary>
+        private void WritePace(JsonOut o)
+        {
+            MK.Sim.Balance.PaceRules p = Balance.Pace;
+            o.Obj().Prop("supplyDays", p.ToastSupplyDays).Prop("enemyNearDays", p.ToastEnemyNearDays).Prop("musteredDays", p.ToastMusteredDays).Prop("mergeDays", p.ToastMergeDays).End();
         }
 
         internal int TotalMenIn(CountyId county, CharacterId owner)
@@ -862,6 +1062,8 @@ namespace MK.Play
                 .Prop("season", Ru.SeasonKey(World.Date)).Prop("day", World.Date.Days).Prop("hash", Hex(World.ComputeHash()))
                 .Prop("paused", step.Pause).Prop("gameOver", GameOver).Prop("player", H(Player.Packed))
                 .Prop("cardBattles", World.Wars.Ext.Attack.CardMode(Player));
+            o.Key("pace");
+            WritePace(o);
             o.Key("events").Arr();
             foreach (string e in step.Events)
             {

@@ -93,6 +93,7 @@ export function reportView(b, r, { again = true } = {}) {
     <p class="ln-report__loss">${[me, foe].map((s) => { const L = loss(s); return L ? `${esc(s === me && own ? 'Мы' : S[s].nameRu)}: потери ${num(L.lossPct)} %, ${num(L.lost)} из ${num(L.before)}` : ''; }).filter(Boolean).join(' · ')}</p>
     ${r && r.lossRu ? `<p class="ln-report__loss">${esc(r.lossRu)}</p>` : ''}
     ${helped.length || hurt.length ? `<div class="ln-report__lists">${list(own ? 'Помогло' : 'Помогло: ' + esc(S[me].nameRu), helped, true)}${list('Помешало', hurt, false)}</div>` : ''}
+    ${r && (r.worksRu || []).length ? r.worksRu.map((w) => `<p class="ln-report__loss ln-report__work">${esc(w)}</p>`).join('') : ''}
     ${cols.length ? `<div class="ln-report__cols">${cols.map((c) => `<span><b>${esc(c.nameRu)}</b><i>${icon('ok', { size: 12, title: 'Бросков выиграно' })}${esc(c.wonRolls)}</i><i>${icon('bad', { size: 12, title: 'Бросков проиграно' })}${esc(c.lostRolls)}</i>${c.shakenAtEnd ? `<i>${icon('shaken', { size: 12 })}дрогнула</i>` : ''}</span>`).join('')}</div>` : ''}
     ${b.world ? worldPart(b, r) : r && r.pursuit && r.pursuit.textRu ? `<p class="ln-report__loss">${esc(r.pursuit.textRu)}</p>` : ''}
     ${r && r.tipRu ? `<p class="ln-report__tip"><b>Совет.</b> ${esc(r.tipRu)}</p>` : ''}`;
@@ -101,7 +102,7 @@ export function reportView(b, r, { again = true } = {}) {
       <div class="ln-report__title"><span class="ln-report__badge">${icon(won || !own ? 'glory' : 'shaken', { size: 18 })}${!own ? 'Чужой бой' : won ? 'Победа' : 'Поражение'}</span>${r && r.endRu ? `<b class="ln-report__end">${esc(r.endRu)}</b>` : ''}</div>
     </div>
     <div class="ln-report__sides" role="table" aria-label="Потери и Дух сторон">
-      <div class="ln-report__shead" role="row"><span role="columnheader"></span><em role="columnheader">Потери, воинов</em><em role="columnheader">Дух</em></div>
+      <div class="ln-report__shead" role="row"><span role="columnheader"></span><em role="columnheader">Потери</em><em role="columnheader">Дух</em></div>
       ${sideBox(me, own ? 'Мы' : S[me].shortRu || S[me].nameRu, (own ? 'Мы: ' : '') + S[me].nameRu)}${sideBox(foe, S[foe].shortRu || S[foe].nameRu, S[foe].nameRu)}
     </div>
     ${causes ? `<ul class="ln-causes">${causes}</ul>` : ''}

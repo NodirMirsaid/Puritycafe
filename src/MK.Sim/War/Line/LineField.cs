@@ -51,7 +51,7 @@ namespace MK.Sim.War
         public bool OnlyFromWater { get; set; }
     }
 
-    /// <summary>A work of man on a tile (22 §3.2). Data in this package: the orders, the walls and the costs are read by package 4.</summary>
+    /// <summary>A work of man on a tile (22 §3.2): the малые работы, the walls of the buildings, the old walls, the camp, the bridge.</summary>
     public sealed class LineWorkDef
     {
         /// <summary>Index in <see cref="LineGround.Works"/> (the value of <see cref="LineState.Works"/>).</summary>
@@ -107,6 +107,18 @@ namespace MK.Sim.War
 
         /// <summary>Level of the line.</summary>
         public int FromBuildingLevel { get; set; }
+
+        /// <summary>Index of <see cref="FromBuildingLine"/> in <c>buildings.csv</c> (−1 — none; set when the rules are attached to the balance).</summary>
+        public int FromLine { get; set; } = -1;
+
+        /// <summary>A second line that gives the work (Бург: the burh within the walls of a town; empty — none).</summary>
+        public string AlsoBuildingLine { get; set; } = string.Empty;
+
+        /// <summary>Level of <see cref="AlsoBuildingLine"/>.</summary>
+        public int AlsoBuildingLevel { get; set; }
+
+        /// <summary>Index of <see cref="AlsoBuildingLine"/> in <c>buildings.csv</c> (−1 — none).</summary>
+        public int AlsoLine { get; set; } = -1;
 
         /// <summary>Tag of a place that gives the work (<c>roman_walls</c>; empty — none).</summary>
         public string FromPlaceTag { get; set; } = string.Empty;
@@ -200,6 +212,67 @@ namespace MK.Sim.War
 
             return -1;
         }
+
+        /// <summary>Resolves the building lines of the works to the rows of <c>buildings.csv</c>; an unknown line is a clear error.</summary>
+        public void AttachBuildings(MK.Sim.Balance.BalanceTables balance)
+        {
+            if (balance is null)
+            {
+                throw new ArgumentNullException(nameof(balance));
+            }
+
+            for (int i = 0; i < Works.Count; i++)
+            {
+                Works[i].FromLine = Line(balance, Works[i], Works[i].FromBuildingLine);
+                Works[i].AlsoLine = Line(balance, Works[i], Works[i].AlsoBuildingLine);
+            }
+        }
+
+        private static int Line(MK.Sim.Balance.BalanceTables balance, LineWorkDef work, string id)
+        {
+            if (id.Length == 0)
+            {
+                return -1;
+            }
+
+            for (int i = 0; i < balance.Buildings.Count; i++)
+            {
+                if (string.Equals(balance.Buildings[i].Id, id, StringComparison.Ordinal))
+                {
+                    return i;
+                }
+            }
+
+            throw new MK.Sim.Balance.BalanceLoadException("ground.yaml:0: works: work '" + work.Id + "': unknown building line '" + id + "'");
+        }
+    }
+
+    /// <summary>
+    /// What man has put on the field of a county (22 §3.2), gathered from the world by <c>FieldWorks.Sources</c>: the input of
+    /// <see cref="LineField.Compose"/>, which is a pure function of it.
+    /// </summary>
+    public struct LineFieldSources
+    {
+        /// <summary>Bits of <see cref="LineGround.Works"/> given by buildings, by the place or by the camp.</summary>
+        public uint Given;
+
+        /// <summary>Column of the wall of the town (Старая, Залатанная); −1 — the rule: the centre, or a free wing.</summary>
+        public int WallCol;
+
+        /// <summary>First finished малая работа (−1 — none).</summary>
+        public int Work0;
+
+        /// <summary>Column of <see cref="Work0"/>.</summary>
+        public int Col0;
+
+        /// <summary>Second finished малая работа (−1 — none).</summary>
+        public int Work1;
+
+        /// <summary>Column of <see cref="Work1"/>.</summary>
+        public int Col1;
+
+        /// <summary>Nothing but nature.</summary>
+        public static LineFieldSources None => new LineFieldSources { WallCol = -1, Work0 = -1, Work1 = -1 };
     }
 
     /// <summary>A field written by hand in <c>content/&lt;pack&gt;/fields.yaml</c> (22 §3.3): of a county or of a great battle.</summary>
@@ -210,6 +283,9 @@ namespace MK.Sim.War
 
         /// <summary>Tiles: left wing, centre, right wing — from the side of the defence.</summary>
         public int[] Tiles { get; set; } = Array.Empty<int>();
+
+        /// <summary>Works given by the place itself, parallel to <see cref="Tiles"/> (−1 — none; empty — the record names none).</summary>
+        public int[] Works { get; set; } = Array.Empty<int>();
 
         /// <summary>The feature of the place (may be empty).</summary>
         public string NoteRu { get; set; } = string.Empty;
@@ -279,8 +355,9 @@ namespace MK.Sim.War
     }
 
     /// <summary>
-    /// The field of a battle (22 §3): three tiles and their works, pure functions of data. In package 1 the tiles come from
-    /// <c>fields.yaml</c> or from the terrain rule of <c>ground.yaml</c>; the works are put by the caller (the sandbox).
+    /// The field of a battle (22 §3): three tiles and their works, pure functions of data. The tiles come from
+    /// <c>fields.yaml</c> or from the terrain rule of <c>ground.yaml</c>; the works — from <see cref="Compose"/> (the world) or
+    /// from the caller (the sandbox).
     /// </summary>
     public static class LineField
     {
@@ -326,6 +403,206 @@ namespace MK.Sim.War
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// The works of man on the field of a county (22 §3.2, rules 1 and 4), a pure function of the tiles and of what was built.
+        /// At most <see cref="LineGround.WorksPerField"/> columns, one work in a column; who comes first:
+        /// <list type="number">
+        /// <item>Бург — the centre and the wing weaker by nature;</item>
+        /// <item>the wall of the town (Залатанная) in its column, Вал — in the centre, or, while there is room, in the weaker free
+        /// wing when a малая работа already stands in the centre;</item>
+        /// <item>the finished малые работы, the first slot first;</item>
+        /// <item>Старая стена, then Мост on the first free ford.</item>
+        /// </list>
+        /// A work that found no room is not on the field; nothing is taken from the county. Вал стана puts all but the bridge aside:
+        /// in its camp the host stands behind its own wall.
+        /// </summary>
+        public static void Compose(LineGround ground, byte[] tiles, in LineFieldSources from, byte[] works)
+        {
+            if (ground is null || tiles is null || works is null)
+            {
+                throw new ArgumentNullException(ground is null ? nameof(ground) : tiles is null ? nameof(tiles) : nameof(works));
+            }
+
+            for (int i = 0; i < works.Length; i++)
+            {
+                works[i] = NoWork;
+            }
+
+            const int Centre = LineRules.MaxColumns / 2;
+            int camp = -1;
+            int burh = -1;
+            int rampart = -1;
+            int patched = -1;
+            int old = -1;
+            int bridge = -1;
+            for (int i = 0; i < ground.Works.Count && i < 32; i++)
+            {
+                if ((from.Given & (1u << i)) == 0)
+                {
+                    continue;
+                }
+
+                LineWorkDef d = ground.Works[i];
+                if (d.FromCampDays > 0)
+                {
+                    camp = i;
+                }
+                else if (d.TileCount > 1)
+                {
+                    burh = i;
+                }
+                else if (d.Replaces.Length != 0)
+                {
+                    patched = i;
+                }
+                else if (d.FromPlaceTag.Length != 0)
+                {
+                    old = i;
+                }
+                else if (d.OwnerIgnoresFord || d.StrangerTightCap > 0)
+                {
+                    bridge = i;
+                }
+                else if (d.FromBuildingLine.Length != 0)
+                {
+                    rampart = i;
+                }
+            }
+
+            int left = ground.WorksPerField;
+            bool field0 = from.Work0 >= 0 && camp < 0;
+            bool field1 = from.Work1 >= 0 && camp < 0;
+            if (camp >= 0)
+            {
+                Put(ground, tiles, works, camp, Centre, true, ref left);
+            }
+            else if (burh >= 0)
+            {
+                Put(ground, tiles, works, burh, Centre, true, ref left);
+                for (int n = 1; n < ground.Works[burh].TileCount; n++)
+                {
+                    Put(ground, tiles, works, burh, -1, true, ref left);
+                }
+            }
+            else
+            {
+                if (patched >= 0)
+                {
+                    PutWall(ground, tiles, works, patched, from.WallCol, from, field0, field1, ref left);
+                }
+
+                if (rampart >= 0)
+                {
+                    PutWall(ground, tiles, works, rampart, -1, from, field0, field1, ref left);
+                }
+            }
+
+            if (field0)
+            {
+                Put(ground, tiles, works, from.Work0, from.Col0, false, ref left);
+            }
+
+            if (field1)
+            {
+                Put(ground, tiles, works, from.Work1, from.Col1, false, ref left);
+            }
+
+            if (camp < 0 && burh < 0 && patched < 0 && old >= 0)
+            {
+                Put(ground, tiles, works, old, from.WallCol < 0 ? Centre : from.WallCol, false, ref left);
+            }
+
+            for (int c = 0; bridge >= 0 && c < works.Length; c++)
+            {
+                if (Put(ground, tiles, works, bridge, c, false, ref left))
+                {
+                    break;
+                }
+            }
+        }
+
+        // A wall of a building: its own column; without one — the centre, unless a малая работа stands there and a wing is still
+        // free for the wall within the limit of the field.
+        private static void PutWall(LineGround ground, byte[] tiles, byte[] works, int work, int col, in LineFieldSources from, bool field0, bool field1, ref int left)
+        {
+            const int Centre = LineRules.MaxColumns / 2;
+            if (col < 0)
+            {
+                int mine = (field0 ? 1 : 0) + (field1 ? 1 : 0);
+                bool taken = (field0 && from.Col0 == Centre) || (field1 && from.Col1 == Centre);
+                if (taken && mine < left)
+                {
+                    int wing = WeakerWing(ground, tiles, works, work, field0 ? from.Col0 : -1, field1 ? from.Col1 : -1);
+                    if (wing >= 0)
+                    {
+                        Put(ground, tiles, works, work, wing, false, ref left);
+                        return;
+                    }
+                }
+
+                col = Centre;
+            }
+
+            Put(ground, tiles, works, work, col, true, ref left);
+        }
+
+        // Puts the work on the column; −1, or a column it may not stand on with `orWing` — on the weaker free wing.
+        private static bool Put(LineGround ground, byte[] tiles, byte[] works, int work, int col, bool orWing, ref int left)
+        {
+            if (left <= 0)
+            {
+                return false;
+            }
+
+            if (!Free(ground, tiles, works, work, col))
+            {
+                col = orWing ? WeakerWing(ground, tiles, works, work, -1, -1) : -1;
+                if (col < 0)
+                {
+                    return false;
+                }
+            }
+
+            works[col] = (byte)work;
+            left--;
+            return true;
+        }
+
+        private static bool Free(LineGround ground, byte[] tiles, byte[] works, int work, int col)
+        {
+            if (col < 0 || col >= works.Length || work < 0 || work >= ground.Works.Count || works[col] != NoWork || tiles[col] >= ground.Tiles.Count)
+            {
+                return false;
+            }
+
+            uint on = Rule(ground, ground.Works[work]).OnTiles;
+            return on == 0 || (on & (1u << tiles[col])) != 0;
+        }
+
+        // «То крыло, что слабее по природе» (22 §3.2 rule 4): less «Место», then no other help of the tile, then the left one.
+        private static int WeakerWing(LineGround ground, byte[] tiles, byte[] works, int work, int not0, int not1)
+        {
+            int best = -1;
+            int bestWorth = int.MaxValue;
+            for (int c = 0; c < works.Length; c += LineRules.MaxColumns - 1)
+            {
+                if (c == not0 || c == not1 || !Free(ground, tiles, works, work, c))
+                {
+                    continue;
+                }
+
+                LineTileDef t = ground.Tiles[tiles[c]];
+                int worth = (2 * t.Place) + (t.ExtraPlace > 0 || (t.AttackerBadSignRounds != 0 && !t.OnlyFromWater) ? 1 : 0);
+                if (worth < bestWorth)
+                {
+                    best = c;
+                    bestWorth = worth;
+                }
+            }
+
+            return best;
         }
 
         /// <summary>
@@ -489,6 +766,32 @@ namespace MK.Sim.Balance
                 }
             }
 
+            if (m.Has("works"))
+            {
+                string[] works = m.Strs("works");
+                if (works.Length != LineRules.MaxColumns)
+                {
+                    throw m.Error("works", "expected " + LineRules.MaxColumns + " works (left wing, centre, right wing), got " + works.Length);
+                }
+
+                rec.Works = new int[works.Length];
+                for (int i = 0; i < works.Length; i++)
+                {
+                    rec.Works[i] = works[i] == "none" ? -1 : ground.WorkIndex(works[i]);
+                    if (works[i] == "none")
+                    {
+                        continue;
+                    }
+
+                    // A county is given its old wall by the place; the rest of its works stand in the state of the world.
+                    LineWorkDef? w = rec.Works[i] < 0 ? null : ground.Works[rec.Works[i]];
+                    if (w == null || (w.FromPlaceTag.Length == 0 && (prefix != "gb." || w.FromCampDays == 0)))
+                    {
+                        throw m.Error("works", "'" + works[i] + "' is not a work a place can give here (" + GroundFile + ": from_place_tag" + (prefix == "gb." ? ", from_camp_days)" : ")"));
+                    }
+                }
+            }
+
             rec.NoteRu = m.Has("note_ru") ? m.Str("note_ru") : string.Empty;
             rec.Source = m.Str("source");
             if (!rec.Source.StartsWith("src.", StringComparison.Ordinal))
@@ -621,17 +924,35 @@ namespace MK.Sim.Balance
                     fb.Done();
                 }
 
+                if (w.Has("also_from"))
+                {
+                    Map fb = w.Sub("also_from");
+                    d.AlsoBuildingLine = fb.Str("line");
+                    d.AlsoBuildingLevel = fb.Int("level", 1, 4);
+                    fb.Done();
+                }
+
                 d.FromPlaceTag = w.Has("from_place_tag") ? w.Str("from_place_tag") : string.Empty;
+                if (d.FromPlaceTag.Length != 0 && d.FromPlaceTag != "roman_walls")
+                {
+                    throw w.Error("from_place_tag", "expected 'roman_walls'");
+                }
+
                 d.FromCampDays = w.Has("from_camp_days") ? w.Int("from_camp_days", 1, 3650) : 0;
                 d.OwnerIgnoresFord = w.Has("owner_ignores_ford") && w.Bool("owner_ignores_ford");
                 d.StrangerTightCap = w.Has("stranger_tight_cap") ? w.Int("stranger_tight_cap", 1, 20) : 0;
+                if (d.FieldWork && (d.Months < 1 || d.Months > 120))
+                {
+                    throw w.Error("months", "a field work takes 1…120 months");
+                }
+
                 w.Done();
                 g.Works.Add(d);
             }
 
-            if (g.Works.Count >= LineField.NoWork)
+            if (g.Works.Count > 32)
             {
-                throw root.Error("works", "too many works");
+                throw root.Error("works", "at most 32 works");
             }
 
             foreach (LineWorkDef d in g.Works)

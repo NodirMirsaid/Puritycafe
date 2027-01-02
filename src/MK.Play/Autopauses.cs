@@ -55,6 +55,7 @@ namespace MK.Play
             }
 
             o.End();
+            WriteFieldLayer(o);
             o.Key("sites").Arr();
             foreach (HoldingId h in w.Holdings)
             {
@@ -238,7 +239,7 @@ namespace MK.Play
                     {
                         o.Prop("keep", true).Prop("keepWhile", "levy"); // 23 §2.2: it lives while the rumour does
                     }
-                });
+                }, alarm: true); // a raid on our land is no «next army at the border»: its «Замечены» stops the clock (24 §2.4)
             }
 
             if (_ladder.Count > alive.Count)
@@ -260,6 +261,14 @@ namespace MK.Play
         }
 
         private void CollectBuilt(StepEvents step)
+        {
+            var news = new List<BuiltNews>();
+            CollectBuildings(news);
+            CollectFieldWorks(step, news);
+            TellBuilt(step, news);
+        }
+
+        private void CollectBuildings(List<BuiltNews> news)
         {
             World w = World;
             var now = new HashSet<int>();
@@ -306,9 +315,8 @@ namespace MK.Play
                 }
 
                 string place = CountyName(m.County);
-                string key = CountyKey(m.County);
                 AddChronicle(w.Date, "built", "Достроено: " + m.Name + " — " + place + ".", m.County);
-                Emit(step, "built", o => o.Prop("title", "Стройка завершена").Prop("text", m.Name + " — " + place + ".").Prop("county", key).Prop("holding", H(m.Holding.Packed)));
+                news.Add(new BuiltNews(m.Name, m.County, m.Holding, false));
             }
         }
 
@@ -330,7 +338,7 @@ namespace MK.Play
                 case CommandType.DisbandArmy: _view.MarkDone("A-14"); break;
             }
 
-            if (cmd.Type == CommandType.StartConstruction || cmd.Type == CommandType.FoundHolding)
+            if (cmd.Type == CommandType.StartConstruction || cmd.Type == CommandType.FoundHolding || (cmd is FieldWorkCommand work && !work.Cancel))
             {
                 _view.MarkDone("A-01");
             }

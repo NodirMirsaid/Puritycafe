@@ -105,7 +105,7 @@ namespace MK.Play
                 return;
             }
 
-            bool toast = kind.Length > 0 && _settings.Mode(kind) == "toast";
+            bool toast = kind.Length > 0 && ModeOf(kind, false) == "toast";
             if (toast && !Muster.Show)
             {
                 return;

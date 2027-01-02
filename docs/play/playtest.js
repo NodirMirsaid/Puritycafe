@@ -328,9 +328,9 @@ async function handleWindows(P, ctx = {}) {
         break;
       }
       case 'death': {
-        P.mark('AC-P-15', /Продолжить правление/.test(txt), 'S16: ' + txt.split('\n').slice(0, 2).join(' / '));
+        P.mark('AC-P-15', /Смерть правителя[\s\S]*Продолжить/.test(txt), 'S16: ' + txt.split('\n').slice(0, 2).join(' / '));
         if (/Новая летопись/.test(txt)) { P.facts.gameOver = s.date; ok = false; return; }
-        ok = await byText(/Продолжить правление/, 'S16: продолжить правление');
+        ok = await byText(/^Продолжить$/, 'S16: продолжить правление');
         if (!ok) ok = await W('[data-act=win-close]', 'смерть: дальше');
         break;
       }

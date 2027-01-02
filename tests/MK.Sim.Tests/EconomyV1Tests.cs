@@ -186,11 +186,11 @@ public class EconomyV1Tests
     [Fact]
     public void ConstructionCost_FollowsTheSpecFormula()
     {
-        // 11 §5.2: 80 × Индекс цен 1,10 × рельеф (равнина 1,0) × max(0,6; (1 − 0,005 × 10)(1 − 0)) = 83,6.
+        // 11 §5.2, 24 §4.2: 60 × Индекс цен 1,10 × рельеф (равнина 1,0) × max(0,6; (1 − 0,005 × 10)(1 − 0)) = 62,7.
         int plains = 0;
         Fx cost = EconomyMath.ConstructionCost(B, 1, Fx.Parse("1.1"), plains, 10, 0);
-        Assert.Equal(Fx.Parse("83.6").ToString(2), cost.ToString(2));
-        Assert.Equal(12, EconomyMath.ConstructionMonths(B.Economy, 1));
+        Assert.Equal(Fx.Parse("62.7").ToString(2), cost.ToString(2));
+        Assert.Equal(8, EconomyMath.ConstructionMonths(B.Economy, 1));
         Assert.Equal(36, EconomyMath.ConstructionMonths(B.Economy, 4));
     }
 

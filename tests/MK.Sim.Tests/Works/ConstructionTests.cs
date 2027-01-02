@@ -143,6 +143,22 @@ public class ConstructionTests
     }
 
     [Fact]
+    public void FirstLevel_60Gold_8Months()
+    {
+        // 24 §4.2: the first level of every line costs 60 and takes 8 months; the Roman wall of a town — three quarters of both.
+        Wessex x = Load();
+        x.W.Characters.Get(x.King).Stewardship = 0;
+        x.W.Rulers.Get(x.King).Treasurer = default;
+        HoldingId town = x.Holding("hld.winchester_town");
+        BuildQuote farms = Construction.QuoteBuild(x.W, B, x.King, town, Line("market"));
+        Assert.Equal((Fx.FromInt(60), Fx.FromInt(15), 8), (farms.Price, farms.Deposit, farms.Months));
+        BuildQuote wall = Construction.QuoteBuild(x.W, B, x.King, town, Line("town_walls"));
+        Assert.Equal((Fx.FromInt(45), 6), (wall.Price, wall.Months));
+        Assert.Equal(new[] { 160, 280, 450 }, new[] { 2, 3, 4 }.Select(l => EconomyMath.ConstructionCost(B, l, Fx.One, 0, 0, 0).RoundToInt()));
+        Assert.Equal(new[] { 18, 24, 36 }, new[] { 2, 3, 4 }.Select(l => EconomyMath.ConstructionMonths(B.Economy, l)));
+    }
+
+    [Fact]
     public void Project_StallsForLackOfGold_WithoutDebt()
     {
         // AC-16-B-02: a share the treasury cannot pay waits; it does not create debt.

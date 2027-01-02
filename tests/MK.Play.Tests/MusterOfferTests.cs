@@ -1071,13 +1071,16 @@ public class MusterOfferTests : IClassFixture<WorldBattleTests.War>
     [Fact]
     public void NoNewAutopause()
     {
-        string[] pauses = { "event", "war_declared", "battle_start", "plot_found", "offer", "death", "battle", "battle_report", "battle_round", "siege_fork", "supply_red", "enemy_near", "raid" };
+        string[] pauses = { "event", "war_declared", "battle_start", "offer", "death", "battle", "battle_report", "battle_round", "siege_fork", "raid" };
         JsonObject modes = P(SessionTests.NewGame().Query("settings", "{}")).AsObject();
         Assert.Equal(pauses.OrderBy(k => k, StringComparer.Ordinal), modes.Where(m => T(m.Value) == "pause").Select(m => m.Key).OrderBy(k => k, StringComparer.Ordinal));
         Assert.Equal(30, modes.Count);
+        Assert.Equal(new[] { "enemy_near" }, modes.Where(m => T(m.Value) == "auto").Select(m => m.Key)); // 24 §2.4: the first army of a war and our own land alone
+        Assert.Equal("toast", T(modes["supply_red"]));
+        Assert.Equal("toast", T(modes["plot_found"]));
 
         // The played war: the windows of war counted against the log of the sim.
-        Assert.All(_war.Steps.SelectMany(Events).Where(e => T(e["mode"]) == "pause"), e => Assert.Contains(T(e["kind"]), pauses));
+        Assert.All(_war.Steps.SelectMany(Events).Where(e => T(e["mode"]) == "pause"), e => Assert.Contains(T(e["kind"]), pauses.Append("enemy_near")));
         int told = 0, outside = 0, risings = 0;
         for (ulong seed = 867; seed < 870; seed++)
         {

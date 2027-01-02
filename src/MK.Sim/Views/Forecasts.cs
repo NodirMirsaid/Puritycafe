@@ -172,6 +172,8 @@ namespace MK.Sim.Views
                 v.EffectsRu.Add("Рост Обжитости +" + Ru(b.Buildings[line].DevelopmentGrowthPerLevel * q.Level, 2) + " в год");
             }
 
+            v.ArmyRu = ArmyRu(world, b, holding, line, q.Level);
+
             return v;
         }
 
@@ -275,6 +277,109 @@ namespace MK.Sim.Views
             {
                 lines.Add("Потери Обжитости от набега ×" + Ru(s.RaidDevLossMult, 2));
             }
+        }
+
+        private static readonly string[] FieldWhereRu = { "слева", "в Середине", "справа" };
+
+        /// <summary>«слева», «в Середине», «справа» — a column of the field (0–2) as part of a phrase.</summary>
+        public static string FieldWhere(int col) => FieldWhereRu[col];
+
+        /// <summary>
+        /// «Для войска» (24 §4.3): what the level gives the Колонны, by the rules that are really counted — the field of the county
+        /// (<see cref="FieldWorks.Field"/>) and the levy of the shire (<see cref="Fortifications.LevyPercent"/>). Null when it gives
+        /// them nothing: nothing is promised that no battle would show.
+        /// </summary>
+        public static string? ArmyRu(World world, BalanceTables b, HoldingId holding, int line, int level)
+        {
+            if (world is null || b is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(b));
+            }
+
+            if (!world.Holdings.Contains(holding) || line < 0 || line >= b.Buildings.Count || level < 1 || level > BuildingDef.MaxLevel)
+            {
+                return null;
+            }
+
+            HoldingRow h = world.Holdings.Get(holding);
+            var parts = new List<string>();
+            LineRules? rules = b.War?.Line;
+            if (rules != null && world.Counties.Contains(h.County))
+            {
+                var tiles = new byte[LineRules.MaxColumns];
+                var before = new byte[LineRules.MaxColumns];
+                var after = new byte[LineRules.MaxColumns];
+                FieldWorks.Field(world, rules, h.County, default, tiles, before);
+                FieldWorks.Field(world, rules, h.County, FieldPlan.OfBuilding(holding, line, level), tiles, after);
+                string field = FieldChangeRu(rules.Ground, tiles, before, after);
+                if (field.Length > 0)
+                {
+                    parts.Add(field);
+                }
+            }
+
+            int now = Construction.LevelOf(h, line);
+            Fx levy = (b.Works.Level(line, level)?.LevyPct ?? Fx.Zero) - (now > 0 ? b.Works.Level(line, now)?.LevyPct ?? Fx.Zero : Fx.Zero);
+            if (levy > Fx.Zero)
+            {
+                parts.Add("Ополчение края +" + (levy * 100).RoundToInt().ToString(System.Globalization.CultureInfo.InvariantCulture) + " %");
+            }
+
+            return parts.Count == 0 ? null : string.Join(". ", parts);
+        }
+
+        /// <summary>
+        /// The change of a field in words: «Вал в Середине: обороне +1, врагу тесно». Only what the defence gains is named; a cell
+        /// whose rule stays the same (a Вал that becomes a part of a Бург) is not. Empty — nothing is gained.
+        /// </summary>
+        public static string FieldChangeRu(LineGround ground, byte[] tiles, byte[] before, byte[] after)
+        {
+            if (ground is null || tiles is null || before is null || after is null)
+            {
+                throw new ArgumentNullException(ground is null ? nameof(ground) : tiles is null ? nameof(tiles) : before is null ? nameof(before) : nameof(after));
+            }
+
+            var parts = new List<string>();
+            for (int c = 0; c < tiles.Length; c++)
+            {
+                if (after[c] == LineField.NoWork || after[c] == before[c])
+                {
+                    continue;
+                }
+
+                LineTileDef tile = ground.Tiles[tiles[c]];
+                LineWorkDef work = ground.Works[after[c]];
+                LineWorkDef rule = LineField.Rule(ground, work);
+                LineWorkDef? old = before[c] == LineField.NoWork ? null : LineField.Rule(ground, ground.Works[before[c]]);
+                var gains = new List<string>();
+                int place = Math.Min(ground.PlaceCap, tile.Place + rule.Place) - Math.Min(ground.PlaceCap, tile.Place + (old?.Place ?? 0));
+                if (place > 0)
+                {
+                    gains.Add("обороне +" + place.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                }
+
+                if (rule.TightCap != 0 && (old?.TightCap ?? 0) == 0)
+                {
+                    gains.Add("врагу тесно");
+                }
+
+                if ((rule.DefenderGoodSignRounds & ~(old?.DefenderGoodSignRounds ?? 0)) != 0)
+                {
+                    gains.Add("обороне легче отбиться");
+                }
+
+                if (rule.OwnerIgnoresFord && !(old?.OwnerIgnoresFord ?? false))
+                {
+                    gains.Add("брод вам не помеха");
+                }
+
+                if (gains.Count > 0)
+                {
+                    parts.Add(work.NameRu + " " + FieldWhereRu[c] + ": " + string.Join(", ", gains));
+                }
+            }
+
+            return string.Join("; ", parts);
         }
 
         /// <summary>Siege of <paramref name="county"/> by <paramref name="men"/> (16 §2.3.2), the Marshal's «Укрепить рубеж» included.</summary>

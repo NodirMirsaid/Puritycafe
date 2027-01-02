@@ -530,3 +530,5 @@ body:has(#window:is([data-kind^="battle"], [data-kind="line_battle"]):not([hidde
   .win--muster .win__text { font-size: 16px; line-height: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { .wmust.is-pulse { animation: none; box-shadow: 0 0 0 1px #5E3D0A, 0 0 0 4px rgba(255, 233, 166, .6); } }
+/* На низком экране между подсказкой войны и карточкой войска вести места нет: пока весть видна, подсказка уступает */
+@media (max-height: 700px) { body.has-card:has(#toasts > .toast) .warhint { display: none; } body.has-card:has(#toasts > .toast):has(.warhint) #toasts { margin-top: 0; } }

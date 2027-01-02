@@ -66,6 +66,9 @@ namespace MK.Sim.Balance
         /// <summary>Numbers of the role-play layer (<c>roleplay.yaml</c>, 20 §6.4); the built-in defaults equal the file.</summary>
         public MK.Sim.Roleplay.RoleplayRules Roleplay { get; set; } = new MK.Sim.Roleplay.RoleplayRules();
 
+        /// <summary>The pace of «Вести» and of the lines from above (<c>pace.yaml</c>, 24 §2.6); no pace at all when the tables were built from text.</summary>
+        public PaceRules Pace { get; set; } = new PaceRules();
+
         /// <summary>Holding types (<c>holdings.csv</c>) in file order.</summary>
         public IReadOnlyList<HoldingTypeDef> Holdings { get; }
 

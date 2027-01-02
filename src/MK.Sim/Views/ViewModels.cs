@@ -126,6 +126,9 @@ namespace MK.Sim.Views
         /// <summary><see cref="BrokeOn"/> in Russian.</summary>
         public string? BrokeOnRu { get; set; }
 
+        /// <summary>«Для войска»: what the level gives the Колонны (<see cref="Forecasts.ArmyRu"/>); null when it gives them nothing.</summary>
+        public string? ArmyRu { get; set; }
+
         /// <summary>2–3 effect lines in Russian.</summary>
         public List<string> EffectsRu { get; set; } = new List<string>();
     }

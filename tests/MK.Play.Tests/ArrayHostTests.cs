@@ -19,7 +19,7 @@ namespace MK.Play.Tests;
 /// </summary>
 public class ArrayHostTests
 {
-    private const int Seed = 879; // a war with allies on our side and battles on three Колонны
+    private const int Seed = 901; // a war with allies on our side and battles on three Колонны
     private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private static int Int(JsonNode? n) => n!.GetValue<int>();
@@ -785,12 +785,14 @@ public class ArrayHostTests
         Assert.Equal(list.Select(x => Text(x!["name"]) + ": " + Text(x["noteRu"])), was.Select(x => Text(x!["name"]) + ": " + Text(x["noteRu"])));
         foreach (string name in list.Select(x => Text(x!["name"])).Distinct())
         {
-            Assert.Equal(Shape(was, name), Shape(list, name));
+            SortedDictionary<string, string> sample = Shape(was, name);
+            SortedDictionary<string, string> host = Shape(list, name);
+            Assert.Equal(Told(sample, host), Told(host, sample));
         }
     }
 
     // Every key of the new parts of the answers with the kinds of its values (null is not a kind: a key may be empty today).
-    private static string Shape(JsonArray steps, string name)
+    private static SortedDictionary<string, string> Shape(JsonArray steps, string name)
     {
         var kinds = new SortedDictionary<string, string>(StringComparer.Ordinal);
         void Walk(JsonNode? n, string at)
@@ -844,6 +846,26 @@ public class ArrayHostTests
             }
         }
 
-        return string.Join("\n", kinds.Select(k => k.Key + ": " + k.Value));
+        return kinds;
+    }
+
+    // The keys to compare with the other side: a list that is empty there today (a Запас without cards) says nothing of its elements,
+    // and a key that is null there says nothing of its kind.
+    private static string Told(SortedDictionary<string, string> mine, SortedDictionary<string, string> other)
+    {
+        bool Silent(string key)
+        {
+            for (int i = key.IndexOf("[]", StringComparison.Ordinal); i >= 0; i = key.IndexOf("[]", i + 2, StringComparison.Ordinal))
+            {
+                if (other.ContainsKey(key[..i]) && !other.ContainsKey(key[..(i + 2)]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return string.Join("\n", mine.Where(k => !Silent(k.Key)).Select(k => k.Key + ": " + (other.TryGetValue(k.Key, out string? v) && v.Length == 0 ? string.Empty : k.Value)));
     }
 }

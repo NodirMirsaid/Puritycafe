@@ -466,7 +466,7 @@ namespace MK.Play
             o.Prop("phase", b.Phase == LineSandboxPhase.Deploy ? "deploy" : done ? "done" : "order");
             o.Prop("round", round).Prop("roundNameRu", rules.RoundNamesRu[round]).Prop("roundEnds", b.RoundEnds);
             WriteChance(o, b, s);
-            WriteTiles(o.Key("tiles"), b.Rules, s);
+            WriteTiles(o.Key("tiles"), b.Rules, s, b);
             o.Key("sides").Arr();
             for (int side = 0; side < 2; side++)
             {
@@ -595,75 +595,113 @@ namespace MK.Play
             return decided ? (chance > 0 ? "Поле за нами" : "Поле за врагом") : (attacks ? "Возьмём поле в " : "Удержим поле в ") + N(chance) + cases;
         }
 
-        private static void WriteTiles(JsonOut o, LineRules rules, LineState s)
+        // With a board: what the chance would be without the work of the cell (24 §4.3), while the battle is not decided.
+        private static void WriteTiles(JsonOut o, LineRules rules, LineState s, LineBoard? b = null)
         {
-            LineGround ground = rules.Ground;
             o.Arr();
             for (int c = 0; c < s.Columns; c++)
             {
-                LineTileDef tile = ground.Tiles[s.Tiles[c]];
-                LineWorkDef? work = s.Works[c] == LineField.NoWork ? null : ground.Works[s.Works[c]];
-                LineWorkDef? rule = work == null ? null : LineField.Rule(ground, work);
-                o.Obj().Prop("col", c).Prop("id", tile.Id).Prop("nameRu", tile.NameRu).Prop("art", tile.Art).Key("work");
-                if (work == null)
+                o.Obj().Prop("col", c);
+                WriteTile(o, rules, s.Tiles[c], s.Works[c]);
+                if (b != null)
                 {
-                    o.Null();
-                }
-                else
-                {
-                    o.Obj().Prop("id", work.Id).Prop("nameRu", work.NameRu).Prop("art", work.Art).End();
+                    o.Prop("withoutRu", WithoutRu(b, s, c));
                 }
 
-                o.Prop("place", Math.Min(ground.PlaceCap, tile.Place + (rule?.Place ?? 0))).Key("notesRu").Arr();
-                if (tile.Place != 0)
+                o.End();
+            }
+
+            o.EndArr();
+        }
+
+        // «Без этой работы: 48 из 100, с ней 54»: the same lines on the same field less one work; null where there is nothing to tell.
+        private static string? WithoutRu(LineBoard b, LineState s, int col)
+        {
+            if (!b.Mine || s.Decided || s.Works[col] == LineField.NoWork)
+            {
+                return null;
+            }
+
+            LineState bare = s.Clone();
+            for (int c = 0; c < bare.Columns; c++)
+            {
+                bare.Works[c] = s.Works[c] == s.Works[col] ? LineField.NoWork : s.Works[c];
+            }
+
+            int without = ChanceOf(b, bare);
+            int with = ChanceOf(b, s);
+            return without == with ? null : "Без этой работы: " + N(without) + " из 100, с ней " + N(with);
+        }
+
+        // One cell of a field in words, for the table, the march and the sheet of a county: id, nameRu, art, work, place, notesRu.
+        private static void WriteTile(JsonOut o, LineRules rules, byte tileIndex, byte workIndex)
+        {
+            LineGround ground = rules.Ground;
+            LineTileDef tile = ground.Tiles[tileIndex];
+            LineWorkDef? work = workIndex == LineField.NoWork ? null : ground.Works[workIndex];
+            LineWorkDef? rule = work == null ? null : LineField.Rule(ground, work);
+            o.Prop("id", tile.Id).Prop("nameRu", tile.NameRu).Prop("art", tile.Art).Key("work");
+            if (work == null)
+            {
+                o.Null();
+            }
+            else
+            {
+                o.Obj().Prop("id", work.Id).Prop("nameRu", work.NameRu).Prop("art", work.Art).End();
+            }
+
+            o.Prop("place", Math.Min(ground.PlaceCap, tile.Place + (rule?.Place ?? 0))).Key("notesRu").Arr();
+            if (tile.Place != 0)
+            {
+                o.Str(tile.NameRu + ": обороне " + Signed(tile.Place));
+            }
+
+            if (tile.ExtraSuits != 0)
+            {
+                o.Str("Если впереди у врага " + SuitsRu(rules, tile.ExtraSuits, " или ") + ", обороне ещё " + Signed(tile.ExtraPlace));
+            }
+
+            if (tile.AttackerBadSignRounds != 0)
+            {
+                o.Str("Врагу труднее: Дурной знак, " + RoundMaskRu(rules, tile.AttackerBadSignRounds));
+            }
+
+            if (tile.Volley != 0)
+            {
+                o.Str("Обстрел здесь " + Signed(tile.Volley));
+            }
+
+            if (tile.NoArrowSuits != 0)
+            {
+                o.Str(NoArrowRu(rules, tile.NoArrowSuits, tile.NoArrowBoth));
+            }
+
+            if (work != null && rule != null)
+            {
+                if (rule.Place != 0)
                 {
-                    o.Str(tile.NameRu + ": обороне " + Signed(tile.Place));
+                    o.Str(work.NameRu + ": обороне " + Signed(rule.Place));
                 }
 
-                if (tile.ExtraSuits != 0)
+                if (rule.TightCap != 0)
                 {
-                    o.Str("Против нападающего с главной картой " + SuitsRu(rules, tile.ExtraSuits, " или ") + " обороне ещё " + Signed(tile.ExtraPlace));
+                    o.Str("Тесно: Числом у нападающего не больше " + Signed(rule.TightCap));
                 }
 
-                if (tile.AttackerBadSignRounds != 0)
+                if (rule.OwnerIgnoresFord)
                 {
-                    o.Str("Нападающий бросает с Дурным знаком: " + RoundMaskRu(rules, tile.AttackerBadSignRounds));
+                    o.Str(work.NameRu + ": хозяину края " + tile.NameRu.ToLowerInvariant() + " не помеха");
                 }
 
-                if (tile.Volley != 0)
+                if (rule.DefenderGoodSignRounds != 0)
                 {
-                    o.Str("Обстрел здесь " + Signed(tile.Volley));
+                    o.Str("Обороне легче отбиться: Благой знак, " + RoundMaskRu(rules, rule.DefenderGoodSignRounds));
                 }
 
-                if (tile.NoArrowSuits != 0)
+                if (rule.NoArrowSuits != 0 && rule.NoArrowSuits != tile.NoArrowSuits)
                 {
-                    o.Str(NoArrowRu(rules, tile.NoArrowSuits, tile.NoArrowBoth));
+                    o.Str(NoArrowRu(rules, rule.NoArrowSuits, rule.NoArrowBoth));
                 }
-
-                if (work != null && rule != null)
-                {
-                    if (rule.Place != 0)
-                    {
-                        o.Str(work.NameRu + ": обороне " + Signed(rule.Place));
-                    }
-
-                    if (rule.TightCap != 0)
-                    {
-                        o.Str("Тесно: Числом у нападающего не больше " + Signed(rule.TightCap));
-                    }
-
-                    if (rule.DefenderGoodSignRounds != 0)
-                    {
-                        o.Str("Оборона бросает с Благим знаком: " + RoundMaskRu(rules, rule.DefenderGoodSignRounds));
-                    }
-
-                    if (rule.NoArrowSuits != 0 && rule.NoArrowSuits != tile.NoArrowSuits)
-                    {
-                        o.Str(NoArrowRu(rules, rule.NoArrowSuits, rule.NoArrowBoth));
-                    }
-                }
-
-                o.EndArr().End();
             }
 
             o.EndArr();
@@ -1315,7 +1353,9 @@ namespace MK.Play
                 o.Obj().Prop("nameRu", b.Rules.ColumnNamesRu[Cell(s, c)]).Prop("wonRolls", wins).Prop("lostRolls", losses).Prop("shakenAtEnd", s.IsShaken(b.Player, c)).End();
             }
 
-            o.EndArr().Prop("tipRu", (string?)null).Key("pursuit");
+            o.EndArr().Prop("tipRu", (string?)null);
+            WriteWorksDid(o, b, s);
+            o.Key("pursuit");
             if (b.Past == null)
             {
                 o.Null().Key("fates").Null();
@@ -1324,6 +1364,53 @@ namespace MK.Play
             {
                 WritePast(o, b, b.Past);
             }
+        }
+
+        // worksRu[]: what each work of the field did in this battle, by the same dice — «Ров через дорогу в Середине: решено Бросков — 2».
+        private static void WriteWorksDid(JsonOut o, LineBoard b, LineState s)
+        {
+            LineRules rules = b.Rules;
+            o.Key("worksRu").Arr();
+            for (int c = 0; b.Mine && c < s.Columns; c++)
+            {
+                LineWorkDef? work = s.Works[c] == LineField.NoWork ? null : rules.Ground.Works[s.Works[c]];
+                if (work == null)
+                {
+                    continue;
+                }
+
+                int sign = LineField.Rule(rules.Ground, work).DefenderGoodSignRounds;
+
+                int turned = 0;
+                int softened = 0;
+                foreach (LineRoundRecord rec in b.Records)
+                {
+                    foreach (LineRoll r in rec.Rolls)
+                    {
+                        // Вешки: with one die instead of two the first would have stood.
+                        if (r.Col == c && r.Sign != 0 && (sign & (1 << rec.Round)) != 0 && r.Winner == LineState.Defender && LineRound.Wins(r.Need, r.First, out _))
+                        {
+                            turned++;
+                            continue;
+                        }
+
+                        int part = r.Col == c ? r.Parts.FindIndex(p => p.Kind == LinePartKind.Place && p.Note == work.NameRu) : -1;
+                        if (part < 0)
+                        {
+                            continue;
+                        }
+
+                        bool took = LineRound.Wins(LineBuild.Need(rules, r.Margin + Math.Abs(r.Parts[part].Value)), r.Kept, out int over);
+                        turned += took && r.Winner == LineState.Defender ? 1 : 0;
+                        softened += took && r.Winner == LineState.Attacker && rules.RungOf(over) > r.RungRolled ? 1 : 0;
+                    }
+                }
+
+                string where = s.Columns == 1 ? string.Empty : " " + WhereRu[c];
+                o.Str(work.NameRu + where + ": " + (turned > 0 ? "решено Бросков — " + N(turned) : softened > 0 ? "смягчено ударов — " + N(softened) : "Бросков не решено"));
+            }
+
+            o.EndArr();
         }
 
         // Why the battle ended so: a broken line, the Дух after the last round, an equal Дух, a retreat (22 §4.9–4.10).
@@ -1409,7 +1496,11 @@ namespace MK.Play
             LineRules rules = b.Rules;
             var seen = new HashSet<string>(StringComparer.Ordinal);
             o.Arr();
-            for (int pass = 0; b.Mine && pass < 2; pass++)
+            bool IsWork(LinePart part, LineRoll r)
+                => part.Kind == LinePartKind.Place && s.Works[r.Col] != LineField.NoWork && part.Note == rules.Ground.Works[s.Works[r.Col]].NameRu;
+
+            // First a work of the field that turned a roll — the player paid for it (24 §4.3); then the other turned rolls; then the softened.
+            for (int pass = 0; b.Mine && pass < 3; pass++)
             {
                 for (int i = 0; i < b.Records.Count; i++)
                 {
@@ -1421,7 +1512,7 @@ namespace MK.Play
                         {
                             LinePart part = r.Parts[p];
                             bool helps = (part.Side == side) == (part.Value > 0);
-                            if (!helps)
+                            if (!helps || (pass == 0 && !IsWork(part, r)))
                             {
                                 continue;
                             }
@@ -1429,7 +1520,7 @@ namespace MK.Play
                             int margin = r.Margin - (part.Side == LineState.Attacker ? part.Value : -part.Value);
                             bool attackerWins = LineRound.Wins(LineBuild.Need(rules, margin), r.Kept, out int over);
                             bool turned = attackerWins != (side == LineState.Attacker);
-                            if (pass == 0 ? !turned : turned || rules.RungOf(over) - (r.RungRolled - r.Rung) >= r.Rung || r.Rung == 0)
+                            if (pass < 2 ? !turned : turned || rules.RungOf(over) - (r.RungRolled - r.Rung) >= r.Rung || r.Rung == 0)
                             {
                                 continue;
                             }

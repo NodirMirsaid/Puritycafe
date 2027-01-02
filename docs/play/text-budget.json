@@ -31,5 +31,5 @@
     "t0": { "breaks": [16, 42, 80], "per_year": 13, "read_windows_per_year": 4.5, "close_pairs_share": 0.45, "read_minutes": 14 },
     "t1": { "breaks": [14, 35, 65], "per_year": 9, "read_windows_per_year": 3.5, "close_pairs_share": 0.35, "read_minutes": 10 }
   },
-  "page": { "toast_gap_sec": 10, "calm_gap_sec": 25, "threat_gap_sec": 4.5, "threat_show_sec": 7, "toast_stale_sec": 60, "feed_rows": 30, "supply_days": 30, "enemy_near_days": 60, "merge_days": 10 }
+  "page": { "calm_gap_sec": 30, "threat_gap_sec": 4.5, "threat_show_sec": 7, "toast_stale_sec": 60, "feed_rows": 30 }
 }

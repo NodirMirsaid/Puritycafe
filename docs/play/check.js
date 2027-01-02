@@ -535,7 +535,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       await e3(() => localStorage.removeItem('mk.hints'));
 
       // ── Первый день: пять меню за два касания, подсказки, числа ──
-      const MENUS = [['realm', 'works', /Стройки \d из \d/], ['realm', 'domain', /Удел \d+ из \d+/], ['realm', 'vassals', /Вассалы платят/], ['court', 'diplomacy', /союзов \d+/], ['court', 'schemes', /Защита двора/]];
+      const MENUS = [['realm', 'works', /построек \d из \d ·\s+малых работ \d из \d/], ['realm', 'domain', /Удел \d+ из \d+/], ['realm', 'vassals', /Вассалы платят/], ['court', 'diplomacy', /союзов \d+/], ['court', 'schemes', /Защита двора/]];
       const opened = [], hints = [];
       for (const [sheet, tab, sign] of MENUS) {
         await belt(sheet, tab);
@@ -648,7 +648,7 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
 
       // ── Стройки ──
       await openTab('realm', 'works');
-      const head = async () => Number((/Стройки (\d) из \d/.exec(await text('#sheet-body')) || [])[1]);
+      const head = async () => Number((/построек (\d) из \d/.exec(await text('#sheet-body')) || [])[1]);
       const inWhere = await e3(() => document.querySelectorAll('#sheet-body [data-sec=where] > .mfold').length);
       ok('W7', inWhere === D.direct.counties.length && W.counties.filter((c) => c.tenure === 'direct').map((c) => c.county).sort().join() === D.direct.counties.map((c) => c.id).sort().join(), inWhere);
       const h0 = await head();
@@ -834,13 +834,13 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
       const again = await why(btnT), cap = await why('#sheet-body [data-act=tenure][data-county="cty.winchester"]'); await lint('удел сверх предела');
       ok('O6', again && again[0] && /снова можно с \d+ [а-я]+ 868/.test(again[1]) && onSheet && onSheet[1] === again[1] && cap && cap[0] && cap[1] === 'Столицу не отдают', [again, onSheet, cap]);
 
-      // АП7: строки в «Когда останавливать время», окно «Раскрыт замысел», свой замысел на полпути — окном
+      // АП7 (раскрытый замысел — весть, окном — по выбору игрока; 24 §2.4): строки в «Когда останавливать время», окно «Раскрыт замысел», свой замысел на полпути — окном
       await openTab('settings', '');
       const mode = (k) => text(`#sheet-body [data-act=auto][data-k=${k}]`), m0 = [await mode('plot_found'), await mode('scheme_mid')];
       await e3(() => document.querySelector('#sheet-body [data-k=plot_found]').scrollIntoView({ block: 'center' })); await mshot('menu-settings-plots');
       await tapEl('#sheet-body [data-act=auto][data-k=scheme_mid]'); await tapEl('#sheet-body [data-act=auto][data-k=scheme_mid]'); // «только сообщить» → «молчать» → «остановить время»
       const set = await query('settings');
-      ok('ap7_settings', /Остановить время/.test(m0[0]) && /Только сообщить/.test(m0[1]) && set.scheme_mid === 'pause' && set.plot_found === 'pause', [m0, set.scheme_mid, set.plot_found]);
+      ok('ap7_settings', /Только сообщить/.test(m0[0]) && /Только сообщить/.test(m0[1]) && set.scheme_mid === 'pause' && set.plot_found === 'toast', [m0, set.scheme_mid, set.plot_found]);
       await clear();
       await e3((v) => { MK.applyState({ ...MK.st, rpToasts: [], events: [{ kind: 'plot_found', mode: 'pause', date: MK.st.dateText, title: 'Раскрыт замысел против вас', text: 'Подорвать доверие — ' + v.nameRu + '. Соглядатай узнал о нём раньше, чем замысел дошёл до половины.', who: v.id, whoRu: v.nameRu, byGuard: true }] }); }, V.vassals.find((v) => !v.free));
       await pause(500);
@@ -1030,7 +1030,8 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
           const stuck = ready3.filter((d) => all4.some((x) => x.id === d.id && x.claimable && (x.round || 0) === (d.round || 0))).map((d) => d.id);
           const a3 = await e3(() => ({ p: MK.st.hud.prestige, gold: MK.st.hud.gold, date: MK.st.date, claims: MK.claims || 0, left: MK.st.deeds.claimable, fx: (MK.lastCelebration || {}).deed }));
           const days = Math.round((Date.parse('1' + a3.date.slice(1)) - Date.parse('1' + b3.date.slice(1))) / 864e5);
-          ok('claim_all', g3.mode === 'claims' && /Наград ждёт: \d+/.test(g3.text) && !!inSheet && inSheet.h >= 44 && !stuck.length && a3.claims - b3.claims === ready3.length && a3.p - b3.p >= sum && a3.p - b3.p <= sum + 3 && a3.gold - b3.gold >= gold && days === 1 && a3.fx === 'all', [g3, inSheet, b3, a3, sum, gold, days, stuck]);
+          // сверху — не вдвое: в тот же день престиж может прийти и от мира (видели +15), поэтому взятое дважды ловят число приказов и удвоенная сумма
+          ok('claim_all', g3.mode === 'claims' && /Наград ждёт: \d+/.test(g3.text) && !!inSheet && inSheet.h >= 44 && !stuck.length && a3.claims - b3.claims === ready3.length && a3.p - b3.p >= sum && a3.p - b3.p < 2 * sum && a3.gold - b3.gold >= gold && days === 1 && a3.fx === 'all', [g3, inSheet, b3, a3, sum, gold, days, stuck]);
           await pause(1800);
         } else skip('claim_all', 'к смене главы наград накопилось меньше трёх: ' + ready3.length);
       } else skip('chapter_end', 'глава не сменилась за отведённое время');
@@ -1144,18 +1145,21 @@ const results = { steps: [], actions: {}, windows: {}, errors: [], shots: [] };
   const gold1 = await goldText();
   results.buildSeen = { gold0, gold1, ...seen };
   const okToast = seen.ts.find((t) => /Стройка заказана: .+ готово \d+ \S+ \d+/.test(t.text));
-  const pausedHint = seen.ts.find((t) => /Время стоит/.test(t.text) && /Пустить время/.test(t.text));
   act('build_seen_window_closed', !seen.win);
   act('build_seen_toast_on_top', !!okToast && okToast.onTop);
   act('build_seen_gold_drop', gold1 < gold0);
   act('build_seen_slot_status', /0\/\d+ мес\./.test(seen.slot) && /ждёт 1 \S+/.test(seen.slot) && /готово 1 \S+ \d+/.test(seen.line) && !/waiting|none/i.test(seen.slot + seen.line));
-  act('build_seen_paused_hint', !!pausedHint && seen.calling);
+  // поверх листа подсказки нет: её кнопка закрывала «Строить» и «Закрыть»; она приходит, как только лист закрыт
+  const early = seen.ts.some((t) => /Время стоит/.test(t.text));
   // занятое владение: у линии, которой здесь не построить, — своя причина, а не цена «на потом» (UAT BUILD-09)
   act('build_busy_rows_honest', await ev(() => [...document.querySelectorAll('#sheet-body .opt')].filter((o) => /Стрельбища/.test(o.textContent)).every((o) => !/зол\./.test(o.textContent))));
   // приказ при стоящих часах сразу записан в автосохранение (UAT V-01: после перезагрузки — тот же день)
   await page.waitForTimeout(400);
   act('autosave_on_paused_order', await ev(() => { try { return JSON.parse(localStorage.getItem('mk.play.save.v2')).date === MK.st.date; } catch (e) { return false; } }));
   await closeSheet();
+  await page.waitForTimeout(900);
+  const late = await ev(() => [...document.querySelectorAll('#toasts .toast')].some((t) => /Время стоит/.test(t.textContent) && /Пустить время/.test(t.textContent)));
+  act('build_seen_paused_hint', !early && late && seen.calling);
   await ev(() => MK.setRunning(true)); await page.waitForTimeout(1500); await ev(() => MK.setRunning(false));
   await settle();
   const building = await ev(() => MK.st.works.projects.some((p) => p.mine));

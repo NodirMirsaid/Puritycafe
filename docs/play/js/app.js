@@ -13,12 +13,13 @@ import { startHints } from './war/onboard.js';
 import { maybeTutorial, startTour } from './tutorial.js';
 import { MENU_ACT, menuBadges, resetBadges } from './menus/common.js';
 import { REALM_ACT, landBlock, countyToGive, newcomer } from './menus/realm.js';
+import { FIELD_ACT } from './menus/field.js';
 import { SAVES_ACT, anySaves, migrateSaves, openSaves, closeSaves } from './saves.js';
 import { COURT_ACT, courtHooks, openCourt } from './menus/court.js';
 import { CHAPTER_ACT, chaptersState, chapterEvent, resetChapters, initChapters } from './chapters.js';
 import { PROLOGUE_ACT, openPrologue, wantPrologue } from './prologue.js';
 import { SFX_ACT, sfx, initSfx } from './sfx.js';
-import { calmToast, calmWindow, calmTick, calmReset, calmChose } from './calm.js';
+import { calmToast, calmTick, calmReset, calmPassed } from './calm.js';
 import { MUSTER_ACT, musterTick, musterReset, showNote, eventPart, reportPart, afterChoice, forgetJoin, askDeclare, offerOf, canCall } from './war/muster.js';
 
 const PACK = 'bi-867';
@@ -30,7 +31,8 @@ export const isStalled = (stall) => { const s = String(stall || '').toLowerCase(
 const MAX_BATCH = 30;
 const SAVE_KEY = 'mk.play.save.v2';
 // ручные сохранения — три слота «Сохранения» (js/saves.js); прежнее одно «Сохранить сейчас» переезжает в слот 1
-const SET_KEY = 'mk.play.settings.v2';
+const SET_KEY = 'mk.play.settings.v3';
+const SET_KEY_OLD = 'mk.play.settings.v2';
 export const UI_KEY = 'mk.play.ui.v1';
 const SEASON = { winter: 'зима', spring: 'весна', summer: 'лето', autumn: 'осень' };
 const ALERT_ICON = { red: 'warning', orange: 'war', yellow: 'hourglass', purple: 'seal', green: 'check' };
@@ -139,6 +141,20 @@ function setLoading(on) {
   } else if (!on && el) el.remove();
 }
 
+// Настройки прежней версии: там «пауза» у этих трёх видов была умолчанием, а не выбором игрока, — такие строки не переносим
+// (24 §2.4: голод и замысел — весть, «враг у границы» — по обстановке). Паузу, которую игрок включил сам, помнил calmOwn.
+function savedSettings() {
+  const cur = localStorage.getItem(SET_KEY); if (cur) return cur;
+  const old = localStorage.getItem(SET_KEY_OLD); if (!old) return null;
+  let s; try { s = JSON.parse(old); } catch (e) { s = null; }
+  if (!s || typeof s !== 'object') { localStorage.removeItem(SET_KEY_OLD); return null; }
+  const own = (S.ui && S.ui.calmOwn) || {};
+  for (const k of ['supply_red', 'enemy_near', 'plot_found']) if (s[k] === 'pause' && own[k] !== 'pause') delete s[k];
+  const out = JSON.stringify(s);
+  try { localStorage.setItem(SET_KEY, out); localStorage.removeItem(SET_KEY_OLD); if (S.ui.calmOwn) { delete S.ui.calmOwn; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); } } catch (e) { /* приватный режим */ }
+  return out;
+}
+
 async function setup(r, fresh, pro) {
   S.static = r.static;
   resetChapters(); // указатель и данные дел прежней партии в новую не переходят
@@ -152,7 +168,7 @@ async function setup(r, fresh, pro) {
   S.winOpen = false; { const w = $('#window'); w.hidden = true; w.innerHTML = ''; $('#scrim').hidden = true; }
   if (S.order) exitOrder();
   if (S.sheet) closeSheet();
-  S.wasRunning = false; S.resumeAfter = false; S.fork = null; S.callPlay = false;
+  S.wasRunning = false; S.resumeAfter = false; S.fork = null; S.callPlay = false; S.timeHint = '';
   S.ruler = null; S.rulerId = null;
   resetBadges(); // «уже видел» прежней партии новой не касается
   closeSaves({ resume: false });
@@ -160,7 +176,7 @@ async function setup(r, fresh, pro) {
   $('#game').hidden = false;
   if (!S.map) S.map = await MapView.create($('#map'), { onTap, onDrag: dragHooks });
   await initWar(); // Ратная лента, карточка войска; стенд ?warfix=1 — фикстуры (19 §12)
-  const saved = localStorage.getItem(SET_KEY);
+  const saved = savedSettings();
   if (saved) { try { await S.host.configure(JSON.parse(saved)); } catch (e) { /* старые настройки — пропускаем */ } }
   applyState(r.state);
   // Какие бои игрок ведёт сам — правило партии в журнале приказов (st.cardBattles, лист «Войско»). Старая копия в
@@ -349,7 +365,7 @@ function applyState(st) {
     if (e.kind === 'death' && e.handover) { S.rulerId = null; }
     if (e.kind === 'war_declared') sfx('horn');
     if (e.mode === 'pause') held = pushWindow(e) || held;
-    else if (e.mode === 'toast') toast(e.title + (e.text ? ': ' + e.text : ''), e.kind === 'command' ? 'bad' : e.kind === 'built' ? 'good' : 'info', e);
+    else if (e.mode === 'toast') toast(e.title + (e.text ? ': ' + e.text : ''), e.kind === 'command' || e.razed ? 'bad' : e.kind === 'built' ? 'good' : 'info', e);
   }
   // Ролевые тосты: «X запомнит это», вехи Зарока, Поводы. Вести двора приходят обычным окном «event» (АП1) и
   // открываются как окно разговора S13R, поэтому rpEvents здесь не дублируются.
@@ -363,7 +379,7 @@ function applyState(st) {
     if ((st.rpToasts || []).length || (st.events || []).length) refreshRpHud(false);
   }
   musterTick(st);
-  calmTick(st);
+  calmTick();
   if (st.paused && (held || S.winOpen || S.windows.length || !(st.events || []).some((e) => e.mode === 'pause'))) setRunning(false);
   if ((st.events || []).some((e) => e.kind === 'year')) autosave(true);
   else if (S.running) autosave(false); // пока часы идут — не чаще раза в 30 с
@@ -552,7 +568,7 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
   else if (ev && ev.plots) el.dataset.act = 'court-plots';
   else if (ev && ev.person) { el.dataset.act = 'open'; el.dataset.sheet = 'character'; el.dataset.target = ev.person; }
   else if (ev && ev.kind === 'raid_rumor' && ev.army) { el.dataset.act = 'raid'; el.dataset.army = ev.army; }
-  else if (ev && ev.kind === 'built') { el.dataset.act = 'menu-go'; el.dataset.tab = 'works'; } // «Стройка завершена» → все стройки
+  else if (ev && ev.kind === 'built' && !ev.razed && (ev.holding || !ev.county || ev.count > 1)) { el.dataset.act = 'menu-go'; el.dataset.tab = 'works'; } // «Стройка завершена» → все стройки; малая работа — на поле своего края
   else if (ev && ev.county) { el.dataset.act = 'open'; el.dataset.sheet = 'county'; el.dataset.target = ev.county; }
   else if (ev && ev.army) { el.dataset.act = 'open'; el.dataset.sheet = 'army'; el.dataset.target = ev.army; }
   if (!el.dataset.act) el.addEventListener('click', (e) => { if (!e.target.closest('[data-act]')) el.remove(); });
@@ -569,7 +585,11 @@ export function toast(text, tone = 'info', ev = null, opt = {}) {
 // Весть не закрывает ни числа казны, ни заголовок листа: между верхней полосой и листом есть место — она там, нет — у нижнего края
 function placeToasts() {
   const top = $('#window').hidden ? $('#sheet') : $('#window').firstElementChild, hud = $('#hud').getBoundingClientRect().bottom;
-  const fits = !!top && !top.hidden && !S.rpOpen && top.getBoundingClientRect().top - hud >= 54;
+  // лист и окно въезжают движением: меряем место, где они встанут, а не где их застал кадр, — иначе весть, пришедшая
+  // вместе с листом, ложилась на его шапку
+  const tf = top ? getComputedStyle(top).transform : 'none', rest = top ? top.getBoundingClientRect().top - (tf && tf !== 'none' ? new DOMMatrixReadOnly(tf).m42 : 0) : 0;
+  const box = $('#toasts').firstElementChild, need = Math.max(44, box ? box.offsetHeight : 54) + 8;
+  const fits = !!top && !top.hidden && !S.rpOpen && rest - hud >= need;
   document.body.classList.toggle('toasts-top', fits);
   if (fits) document.body.style.setProperty('--toast-top', Math.round(hud + 5) + 'px');
 }
@@ -592,13 +612,13 @@ const CALM_GAP_MS = 20000;
 export function pushWindow(e) {
   // одна и та же тревога (враг у границы — по каждому отряду) не должна останавливать время окном за окном:
   // первое окно, остальные — вестью сверху (тап по ней открывает то же место)
-  if (calmWindow(e)) return false; // голод, повторный «враг у границы», раскрытый замысел — вестью (js/calm.js)
   const busy = S.winOpen || S.windows.length > 0;
   const calm = CALM_KINDS.has(e.kind) && !e.user && (busy || performance.now() - (S.winClosedAt || -1e9) < CALM_GAP_MS);
   if (calm || (MERGE_KINDS.has(e.kind) && ((S.winOpen && S.winCur && S.winCur.kind === e.kind) || S.windows.some((w) => w.kind === e.kind)))) {
     toast(e.title + (e.text ? ': ' + e.text : ''), 'info', e);
     return false;
   }
+  calmPassed(e);
   S.windows.push(e);
   if (!S.winOpen) showWindow();
   return true;
@@ -813,7 +833,7 @@ export async function submit(cmd, okText, opt = {}) {
     const willRun = S.running || S.resumeAfter;
     if (opt.needsTime && !willRun && !(S.st && S.st.gameOver)) {
       S.callPlay = true; renderClock();
-      toast(opt.needsTime, 'info', null, { action: { act: 'play-on', label: 'Пустить время ▶' }, ms: 9000, keep: true });
+      S.timeHint = opt.needsTime;
     }
     const text = typeof okText === 'function' ? okText(st) : okText;
     if (text) toast(text, 'good', null, { ms: document.body.classList.contains('has-overlay') || S.rpOpen ? 2500 : 7000, keep: true }); // поверх листа итог не задерживается
@@ -857,7 +877,16 @@ function exitOrder() {
 }
 
 // «Метка» тестировщика и прочее, что живёт поверх карты, знают, открыт ли лист, окно или ролевая страница
-function syncOverlay() { document.body.classList.toggle('has-overlay', !!(S.sheet || S.winOpen || S.rpOpen)); requestAnimationFrame(placeToasts); }
+function syncOverlay() { document.body.classList.toggle('has-overlay', !!(S.sheet || S.winOpen || S.rpOpen)); requestAnimationFrame(placeToasts); timeHint(); }
+/** «Время стоит… Пустить время ▶» — на карте, когда лист и окно закрыты: поверх листа она ложилась на «Закрыть» и «Строить». */
+function timeHint() {
+  // открыли лист или окно — плашка уходит с него: часы внизу и так зовут кнопкой
+  if (S.sheet || S.winOpen || S.rpOpen) { for (const t of document.querySelectorAll('#toasts .toast')) if (/^Время стоит/.test(t.dataset.text || '')) t.remove(); return; }
+  if (!S.timeHint) return;
+  const text = S.timeHint; S.timeHint = '';
+  if (S.running || S.resumeAfter || (S.st && S.st.gameOver)) return;
+  toast(text, 'info', null, { action: { act: 'play-on', label: 'Пустить время ▶' }, ms: 9000, keep: true });
+}
 
 function showHint(text) { const h = $('#hint'); h.textContent = text || ''; h.hidden = !text; }
 
@@ -978,14 +1007,14 @@ export const ACT = {
   async found(d) { await openWindow({ kind: 'confirm_found', site: Number(d.site), county: d.county, place: d.place, type: d.type, name: d.name }); },
   async 'build-go'(d) {
     const built = await submit({ kind: 'start_construction', holding: d.holding, line: Number(d.line) }, (st) => buildText(d, st),
-      { needsTime: 'Время стоит: пока часы не идут, стройка не движется. Первый месяц работ засчитают 1-го числа.' });
+      { needsTime: 'Время стоит: стройка пойдёт вместе с часами.' });
     if (built) sfx('coin'); // задаток уплачен
     closeWindow();
     await refreshSheet();
   },
   async 'found-go'(d) {
     await submit({ kind: 'found_holding', county: d.county, place: d.place, type: d.type }, 'Закладка нового поселения: ' + (d.name || '') + '. Деньги уплачены, работы — с 1-го числа.',
-      { needsTime: 'Время стоит: пока часы не идут, работы не движутся.' });
+      { needsTime: 'Время стоит: работы пойдут вместе с часами.' });
     closeWindow();
     await refreshSheet();
   },
@@ -1016,7 +1045,6 @@ export const ACT = {
   async auto(d) {
     if (d.k === 'resume') { S.ui.resume = d.m; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); refreshSheet(); return; }
     if (d.k === 'ap14') { S.ui.ap14 = d.m; localStorage.setItem(UI_KEY, JSON.stringify(S.ui)); refreshSheet(); return; }
-    calmChose(d.k, d.m);
     const s = await S.host.configure({ [d.k]: d.m });
     localStorage.setItem(SET_KEY, JSON.stringify(s));
     refreshSheet();
@@ -1075,7 +1103,7 @@ function autosave(force) {
   });
   return saveChain;
 }
-Object.assign(ACT, WAR_ACT, MUSTER_ACT, SAVES_ACT, MENU_ACT, REALM_ACT, COURT_ACT, CHAPTER_ACT, PROLOGUE_ACT, SFX_ACT);
+Object.assign(ACT, WAR_ACT, MUSTER_ACT, SAVES_ACT, MENU_ACT, REALM_ACT, FIELD_ACT, COURT_ACT, CHAPTER_ACT, PROLOGUE_ACT, SFX_ACT);
 S.continueSaved = continueSaved;
 S.ACT = ACT;
 S.applyNowWar = applyNow;

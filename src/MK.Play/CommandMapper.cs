@@ -19,7 +19,7 @@ namespace MK.Play
         {
             "set_tax_level", "grant_title", "declare_war", "raise_army", "move_army", "siege_decision", "offer_peace", "disband_army",
             "prepare_claim", "propose_alliance", "hire_mercenary", "start_raid", "pay_danegeld",
-            "start_construction", "cancel_construction", "found_holding", "set_burh_hides", "plan_construction", "set_build_automation",
+            "start_construction", "cancel_construction", "found_holding", "set_burh_hides", "plan_construction", "set_build_automation", "field_work",
             "raise_local_levy", "respond_peace", "block_river", "battle_card", "battle_deploy", "set_array", "battle_order", "set_battle_step", "set_auto_battle", "set_card_battles", "prisoner_decision", "set_raid_intent",
             "marry", "appoint_council", "set_council_task", "choose_event_option",
             "choose_vow", "abandon_vow", "interact", "start_scheme", "scheme_decision", "secret_decision", "set_guardian",
@@ -152,6 +152,24 @@ namespace MK.Play
                     return new SetBurhHidesCommand(me, Hold(v.Str("holding")), v.Int("hides"));
                 case "plan_construction":
                     return new PlanConstructionCommand(me, Hold(v.Str("holding")), v.Int("line"), v.Bool("remove"));
+                case "field_work":
+                    {
+                        // 24 §4.3: {county, work, col} — a малая работа (col 0 left, 1 centre, 2 right); {county, cancel: true} — stop the one under way.
+                        CountyId c = s.County(v.Str("county"));
+                        if (c.IsNone)
+                        {
+                            return Fail(ref error, "county");
+                        }
+
+                        if (v.Bool("cancel"))
+                        {
+                            return new FieldWorkCommand(me, c);
+                        }
+
+                        string? work = v.Str("work");
+                        return string.IsNullOrEmpty(work) || work == "-" ? Fail(ref error, "work") : v["col"].IsNull ? Fail(ref error, "col") : new FieldWorkCommand(me, c, work!, v.Int("col"));
+                    }
+
                 case "set_build_automation":
                     return new SetBuildAutomationCommand(me, s.County(v.Str("county")), v.Bool("on"));
                 case "raise_local_levy":

@@ -28,6 +28,7 @@ import { flyDice, burst, still } from '../../dice.js';
 import { paintReady } from '../../art.js';
 import { openLine } from './host.js';
 import { icon } from './icons.js';
+import { workArt, hasWorkArt } from './works.js';
 import { esc, num, menRu, artStyle, stackCard, reserveCard, handCard, backCard, sideFace, unitRow, beads } from './cards.js';
 import { needButton, needSheet, natOf, signText } from './need.js';
 import { deployView, layoutOf, moveCard, placeOf, sameLayout, formsOf, formOf, adviserOf, mineOf, hasArray, arrayPanel, arraySheet, draftOf, nameOf } from './deploy.js';
@@ -118,6 +119,9 @@ function render(T) {
   m.innerHTML = head(T) + foeBar(T) + field(T) + meBar(T) + (T.stage === 'reveal' ? revealPanel(T) : T.stage === 'wait' ? waitPanel(T) : handZone(T) + foot(T));
 }
 
+/** Шапка стола узкая: место без графства в скобках («Рединг»); полное имя — в листах и в подписи. */
+const shortPlace = (b) => String(b.titleShortRu || b.titleRu || '').replace(/\s*\([^)]*\)$/, '');
+
 function head(T, label, chip = true) {
   const b = V(T), rev = T.stage === 'reveal' && T.rev ? T.rev.round : null;
   const r = rev ? rev.n : (b.round || 0), name = label || (rev ? rev.nameRu : b.roundNameRu) || '';
@@ -127,7 +131,7 @@ function head(T, label, chip = true) {
   const when = T.stage === 'deploy' && b.tale && b.dateRu ? `<small>${esc(b.dateRu)}</small>` : '';
   return `<header class="ln-head">
     <button class="ln-headbtn" data-ln="leave" aria-label="Выйти из боя"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="ln-head__t" title="${esc((live(T) && T.stage !== 'done' && S.st && S.st.dateText) || b.dateRu || '')}"><b>${esc(b.titleShortRu || b.titleRu || '')}</b>${when}</div>
+    <div class="ln-head__t" title="${esc((live(T) && T.stage !== 'done' && S.st && S.st.dateText) || b.dateRu || '')}"><b aria-label="${esc(b.titleRu || b.titleShortRu || '')}">${esc(shortPlace(b))}</b>${when}</div>
     ${chip ? `<div class="ln-round" aria-label="${esc(name)}${label ? '' : ', Круг ' + (r + 1)}"><b>${esc(name)}</b>${label ? '' : `<span class="ln-round__pips">${pips}</span>`}</div>` : '<span></span>'}
     ${menuRows(T).length > 1 ? '<button class="ln-headbtn" data-ln="menu" aria-label="Ещё: доиграть воеводой, отступить, как играть"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg></button>'
     : `<button class="ln-headbtn" data-ln="help" aria-label="Как играть">${icon('help', { size: 22 })}</button>`}
@@ -233,11 +237,12 @@ function field(T) {
     if (si && !si.noCol) {
       const can = si.cols.includes(c.col), on = T.target === c.col;
       const why = 'Сюда это сыграть нельзя';
-      pick = `<button class="ln-pick${can ? '' : ' is-off'}${on ? ' is-on' : ''}" data-ln="target" data-col="${c.col}"${can ? '' : ` data-why="${esc(why)}"`} aria-label="${esc(si.name)}: ${esc(c.nameRu)}${can ? '' : '. ' + why}" aria-pressed="${on}"><span>${on ? icon('ok', { size: 12 }) + 'сюда' : can ? 'сюда?' : icon('bad', { size: 12 })}</span></button>`;
+      pick = `<button class="ln-pick${can ? '' : ' is-off'}${on ? ' is-on' : ''}" data-ln="target" data-col="${c.col}"${can ? '' : ` data-why="${esc(why)}"`} aria-label="${esc(si.name)}: ${esc(c.nameRu)}${can ? '' : '. ' + why}" aria-pressed="${on}"><span>${on ? icon('ok', { size: 12 }) + 'сюда' : can ? (T.target == null ? 'сюда?' : icon('fresh', { size: 14 })) : icon('bad', { size: 12 })}</span></button>`;
     }
     // имя Колонны — над ней: слова ведущего о Наказах и Бросках («в Правое крыло», «слева») ссылаются на него. Оно стоит
     // в учебном бою; в следующих боях Колонны узнаются по месту, имя — в листе Колонны (касание карты). Пока игрок
-    // выбирает, куда сыграть карту, на его месте стоит ответ Колонны — «сюда?»
+    // выбирает, куда сыграть карту, на его месте стоит ответ Колонны — «сюда?»; Колонна выбрана — слово только у неё, у
+    // прочих знак: их ещё можно коснуться
     return `<div class="ln-lane${roll ? ' is-rolled' : ''}${roll && landedAll ? (roll.winner === b.me ? ' is-won' : ' is-lost') : ''}" data-col="${c.col}" role="group" aria-label="${esc(c.nameRu)}"${artStyle(t.art)}>
       ${one || pick || !tch ? '' : `<span class="ln-lane__name">${esc(c.nameRu)}</span>`}
       ${stackCard(b, c, foe, face)}
@@ -246,7 +251,7 @@ function field(T) {
       ${roll && roll.sign && roll.signRu ? `<span class="ln-rolled" data-res="${c.col}" title="${esc(signText(roll))}">${icon(roll.sign > 0 ? 'good-sign' : 'bad-sign', { size: 12 })}${esc(roll.signRu)}</span>` : ''}
       <div class="ln-marks ln-marks--me">${res(b.me)}${marks(b.me)}</div>
       ${stackCard(b, c, b.me, face)}
-      ${notable(t) ? `<button class="ln-tile" data-ln="tile" data-col="${c.col}" aria-label="Местность: ${esc(t.nameRu || '')}${t.work ? ', ' + esc(t.work.nameRu) : ''}${t.place ? ', обороне +' + esc(t.place) : ''}"><b>${esc(t.nameRu || '')}${t.work ? ' · ' + esc(t.work.nameRu) : ''}</b>${t.place ? `<small>${icon('place', { size: 12 })}${tch || (dep && !strip) ? 'обороне ' : ''}+${esc(t.place)}</small>` : ''}</button>` : ''}
+      ${notable(t) ? `<button class="ln-tile" data-ln="tile" data-col="${c.col}" aria-label="Местность: ${esc(t.nameRu || '')}${t.work ? ', ' + esc(t.work.nameRu) : ''}${t.place ? ', обороне +' + esc(t.place) : ''}"><b>${esc(tileShort(t))}</b>${t.place ? `<small>${icon('place', { size: 12 })}${tch || (dep && !strip) ? 'обороне ' : ''}+${esc(t.place)}</small>` : ''}</button>` : ''}
       ${pick}
     </div>`;
   }).join('');
@@ -258,6 +263,10 @@ function field(T) {
  * Колонны. Кому Надбавка, плашка говорит словом («обороне +1») в учебном бою и на расстановке без ряда Готовых строёв; в
  * следующих боях — тем же знаком и числом, слово — в подписи и в листе места (касание).
  */
+/** Имя работы на плашке — одним словом («Ров», «Вешки», «Стена»): целиком оно в подписи и в листе места. */
+const workShort = (n) => { const w = String(n || '').split(' '), i = /ая$/.test(w[0]) && w[1] ? 1 : 0; return w[i][0].toUpperCase() + w[i].slice(1); };
+/** Плашка клетки: на ровном поле видна сама работа («Ров»), в ином месте — место и работа («Болото · Вешки»). */
+const tileShort = (t) => (!t.work ? t.nameRu || '' : (t.id === 'field' ? '' : (t.nameRu || '') + ' · ') + workShort(t.work.nameRu));
 const notable = (t) => !!(t && (t.place || t.work || (t.notesRu || []).length));
 
 function hintText(T) {
@@ -277,8 +286,9 @@ function hintText(T) {
   const when = live(T) ? timeHint(b) : '';
   // первый бой игрока, первый Круг: как ходить — словами ведущего из «Как играть»; дальше это живёт под «?»
   const how = T.first && !(b.rounds || []).length && !(b.world && b.world.orderGiven) ? helpOf(b, 'order') : null;
+  // в бою мира место призыва занимает срок Броска: карты и кнопки обведены ободком, а слов на столе не больше 60
   // первые бои (advice.open ведущего): на месте призыва — сам совет; выделит ход всё равно только касание кнопки
-  const call = !canPlay(b) || (b.world && b.world.orderGiven) ? '' : b.advice && b.advice.open && b.advice.kind !== 'none' ? adviceText(b.advice) : 'Коснитесь карты или кнопки.';
+  const call = !canPlay(b) || (b.world && b.world.orderGiven) ? '' : b.advice && b.advice.open && b.advice.kind !== 'none' ? adviceText(b.advice) : when ? '' : 'Коснитесь карты или кнопки.';
   return `${how ? how.textRu : call} ${when}`.trim();
 }
 /** Совет на Круг — одна строка слов ведущего: что сделать и что это даст; «почему» подробнее — в подписи строки. */
@@ -345,7 +355,7 @@ function foot(T) {
     row2 = `<button class="mk-btn mk-btn--primary ln-btn ln-btn--go" data-ln="wait" data-auto="1" title="${esc(b.world.roundEndsRu || '')}"><span>К Броску</span></button>`;
   } else {
     const pick = canPlay(b), none = orderOf(b, 'none');
-    const adv = pick && b.advice ? `<button class="mk-btn mk-btn--secondary ln-btn ln-btn--side ln-btn--adv" data-ln="advice" aria-pressed="${!!T.adv}">${icon('commander', { size: 16 })}<span>Совет воеводы</span></button>` : '';
+    const adv = pick && b.advice ? `<button class="mk-btn mk-btn--secondary ln-btn ln-btn--side ln-btn--adv" data-ln="advice" aria-label="Совет воеводы" aria-pressed="${!!T.adv}">${icon('commander', { size: 16 })}<span>Совет</span></button>` : '';
     row2 = adv + (pick ? `<button class="mk-btn mk-btn--secondary ln-btn ln-btn--roll" data-ln="roll"${none && none.textRu ? ` title="${esc(none.textRu)}"` : ''}><span>Бросить без Наказа</span></button>`
       : '<button class="mk-btn mk-btn--primary ln-btn ln-btn--go" data-ln="roll"><span>Бросить кости</span></button>');
   }
@@ -447,7 +457,8 @@ function tileSheet(T, colId) {
   const st = artStyle(t.art), ws = t.work ? artStyle(t.work.art) : '';
   return `<div class="ln-sheet__in" role="dialog" aria-label="Местность">
     <header class="ln-sheet__head"><div><b>${esc(t.nameRu || '')}${t.work ? ' · ' + esc(t.work.nameRu) : ''}</b><small>${esc(c.nameRu)}</small></div>${xBtn('Закрыть')}</header>
-    <div class="ln-tilepics"><span class="ln-tilepic${st ? '' : ' is-bare'}"${st}>${st ? '' : icon('place', { size: 28 })}</span>${t.work ? `<span class="ln-tilepic${ws ? '' : ' is-bare'}"${ws}>${ws ? '' : icon('brace', { size: 28 })}<small>${esc(t.work.nameRu)}</small></span>` : ''}</div>
+    <div class="ln-tilepics"><span class="ln-tilepic${st ? '' : ' is-bare'}"${st}>${st ? '' : icon('place', { size: 28 })}</span>${t.work ? `<span class="ln-tilepic${ws ? '' : ' is-bare'}"${ws}>${ws ? '' : hasWorkArt(t.work.art) ? workArt(t.work.art) : icon('brace', { size: 28 })}<small>${esc(t.work.nameRu)}</small></span>` : ''}</div>
+    ${t.withoutRu ? `<p class="ln-sheet__note ln-without">${esc(t.withoutRu)}</p>` : ''}
     <ul class="ln-notes">${(t.notesRu || []).map((n) => `<li>${icon('place', { size: 14 })}<span>${esc(n)}</span></li>`).join('') || '<li><span></span><span>Особых примет у этого места нет.</span></li>'}</ul>
   </div>`;
 }

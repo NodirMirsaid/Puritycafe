@@ -107,12 +107,12 @@ retinue:                                 # дружина, 11 §6.6.1, 05 §14.2
     heavy_cavalry: 150
     siege_engines: 100
 
-construction:                            # 11 §5.1: цена и время уровня, очередь
-  cost_level_1: 80                       # База 80 / 160 / 280 / 450 зол.
+construction:                            # 11 §5.1: цена и время уровня, очередь; первая ступень — 24 §4.2 (было 80 зол. и 12 мес.)
+  cost_level_1: 60                       # База 60 / 160 / 280 / 450 зол.: первое решение лёгкое, рост дорогой
   cost_level_2: 160
   cost_level_3: 280
   cost_level_4: 450
-  months_level_1: 12                     # время 1 / 1,5 / 2 / 3 года
+  months_level_1: 8                      # время 8 месяцев / 1,5 / 2 / 3 года
   months_level_2: 18
   months_level_3: 24
   months_level_4: 36

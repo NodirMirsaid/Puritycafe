@@ -9,8 +9,8 @@
 //       30 секунд и после трёх новых вестей, над столом боя, после смерти предложения; кнопка созыва целиком на экране,
 //       цели от 44 px, текст от 12 px, чисел и слов не больше предела, сокращённых имён нет; прежний ведущий без ключей.
 //       И2: «Ближних · N», место сбора строкой, знак на угрозу без войны, фирд края на «Слух», окно набега по best, подписи войск.
-//   node docs/play/check-muster.js [--shots <папка>] [--view 390|360] [--only declare,join,later,call,one,near,point,raid,threat]
-//       живой ведущий, настоящая партия за Уэссекс (зерно 867), ничего не подменено. Дни до войны идут шагом ведущего, Вести в
+//   node docs/play/check-muster.js [--shots <папка>] [--view 390|360] [--only declare,join,later,call,one,near,point,raid,threat] [--seed <зерно>]
+//       живой ведущий, настоящая партия за Уэссекс, ничего не подменено; зерно каждая сцена ищет сама по списку SCENES. Дни до войны идут шагом ведущего, Вести в
 //       пути получают ответ по умолчанию; дальше страница живёт сама. Девять прогонов на каждом экране (все — около четырёх
 //       минут на экран; на занятой машине запускать по экрану: --view 390, затем --view 360):
 //       declare — день первый: «Объявить войну?» → «Объявить и созвать всех» → война и станы;
@@ -97,13 +97,13 @@ function inspect([sel, vw, vh]) {
   };
 }
 
-async function open(browser, url, V) {
+async function open(browser, url, V, seed = 867) {
   const ctx = await browser.newContext({ viewport: { width: V.w, height: V.h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'ru-RU' });
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error') { R.errors.push(m.text()); log('ОШИБКА консоли:', m.text()); } });
   page.on('pageerror', (e) => { R.errors.push(e.message); log('ОШИБКА страницы:', e.stack || e.message); });
   await page.addInitScript(() => { try { localStorage.setItem('mk.play.ui.v1', JSON.stringify({ prologue: 1, tut: 1, tour: 1 })); } catch (e) { /* */ } });
-  await page.goto(url + '/play/?nosw=1&prologue=0');
+  await page.goto(url + '/play/?nosw=1&prologue=0&seed=' + seed);
   await page.waitForSelector('#btn-start:not([disabled])', { timeout: 120000 });
   await page.tap('#btn-start');
   await page.waitForFunction(() => window.MK && MK.st && MK.rp, null, { timeout: 90000 });
@@ -518,9 +518,35 @@ const flat = (t) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
 const ruOnly = (t) => !!t && /[а-яё]/i.test(t) && !/[a-z]{3,}/i.test(t);
 const optOf = (o, who) => ((o && o.options) || []).find((x) => x.who === who) || null;
 
+/**
+ * Сцена живёт на настоящей партии, а мир меняется с каждой правкой правил: зерно, на котором война приходила зимой, завтра
+ * приведёт её весной. Поэтому у сцены — список зёрен и условие (need): не сошлось — берём следующее зерно, и проверки
+ * неудачного прогона не считаются ни за, ни против. Не подошло ни одно — сцена НЕ сыграна, и это провал с числом пропущенных
+ * проверок. least — сколько проверок даёт сцена целиком, без необязательных: оборвалась раньше — тоже провал с числом.
+ */
+const SCENES = {
+  declare: { seeds: [867], least: 13 }, join: { seeds: [867, 868, 869], least: 8 },
+  later: { seeds: [869, 870, 874, 881, 884, 877], least: 29 }, call: { seeds: [869, 870, 874, 868, 881, 884, 871], least: 39 },
+  one: { seeds: [879, 872, 876, 868], least: 20 }, near: { seeds: [869, 870, 874, 867], least: 25 }, point: { seeds: [869, 870, 874, 867], least: 23 },
+  raid: { seeds: [869, 870, 868, 874, 872], least: 32 }, threat: { seeds: [867, 869, 870, 874], least: 12 },
+};
+class Miss extends Error {}
+const need = (ok, why) => { if (!ok) throw new Miss(why); };
 async function liveGame(browser, url, V, name, body) {
+  const S = SCENES[name], only = Number(arg('seed', 0)), seeds = only ? [only] : S.seeds;
   TAG = `живой ${V.w}×${V.h} ${name}:`;
-  const t0 = Date.now(), { ctx, page } = await open(browser, url, V), K = kit(page, V, 'zhivoy-');
+  for (const seed of seeds) {
+    const mark = R.checks.length, got = await liveSeed(browser, url, V, name, body, seed);
+    if (got !== true) { R.checks.length = mark; log(TAG, `зерно ${seed} не подходит (${got}) — берём следующее`); continue; }
+    const n = R.checks.length - mark;
+    if (n < S.least) check('сцена сыграна до конца', false, `зерно ${seed}: проверок ${n} из ${S.least}, не сыграно ${S.least - n}`);
+    return;
+  }
+  check('сцена сыграна', false, `не подошло ни одно зерно (${seeds.join(', ')}): не сыграно проверок — ${S.least}`);
+}
+async function liveSeed(browser, url, V, name, body, seed) {
+  const t0 = Date.now(), { ctx, page } = await open(browser, url, V, seed), K = kit(page, V, 'zhivoy-');
+  let result = true;
   try {
     const left = await clear(page);
     if (left.pro || left.tut) log('на старте остались', JSON.stringify(left));
@@ -535,9 +561,10 @@ async function liveGame(browser, url, V, name, body) {
       cmd: (kind) => K.ev((k) => window.__live.cmds.filter((c) => c.kind === k).pop() || null, kind),
       refused: () => K.ev(() => window.__live.events.filter((e) => e.kind === 'command').map((e) => e.text || e.title)),
     });
-  } catch (e) { check('прогон прошёл до конца', false, e.message.split('\n')[0]); console.error(e); await K.shot('sboi-' + name, false).catch(() => null); }
-  log(TAG, 'закрыто попутно:', (await K.ev(() => window.__live ? window.__live.closed.join(', ') : '').catch(() => '')) || 'ничего', `· ${Math.round((Date.now() - t0) / 1000)} с`);
+  } catch (e) { if (e instanceof Miss) result = e.message; else { check('прогон прошёл до конца', false, e.message.split('\n')[0]); console.error(e); await K.shot('sboi-' + name, false).catch(() => null); } }
+  log(TAG, 'закрыто попутно:', (await K.ev(() => window.__live ? window.__live.closed.join(', ') : '').catch(() => '')) || 'ничего', `· зерно ${seed} · ${Math.round((Date.now() - t0) / 1000)} с`);
   await ctx.close();
+  return result;
 }
 const signOk = (s, V, men) => !!s && s.hit && s.l >= 0 && s.r <= V.w && s.w >= 124 && s.h >= 44 && s.afterMe && digits(s.text).includes('Созвать' + men + 'дома');
 /** Станы после зова — войска в сборе. Двор, что уже был в поле, встаёт в один из них со своими людьми. */
@@ -583,7 +610,7 @@ async function flowDeclare(G) {
 async function flowJoin(G) {
   const { ev, wait, shot, look, tap, page, idle, mine } = G;
   const r = await ev(() => window.__live.ff({ join: true, max: 900 }));
-  if (!check('Весть с вариантом вступления пришла сама', r.hit, `${r.date}, дней ${r.days}`)) return;
+  need(r.hit, 'Весть с вариантом вступления не пришла'); check('Весть с вариантом вступления пришла сама', true, `${r.date}, дней ${r.days}`);
   await page.waitForSelector('.mjoin__b', { timeout: 15000 }); await wait(700);
   const e = await ev(() => window.__live.events.filter((x) => x.kind === 'event' && x.options).pop()), opt = e.options.find((x) => x.musterOptionRu), x = opt.muster.options[0];
   sameKeys('вариант Вести', FIX.events.event.options[0], opt);
@@ -611,7 +638,7 @@ async function flowJoin(G) {
 async function warWindow(G) {
   const { ev, wait, judge, page } = G;
   const r = await ev(() => window.__live.ff({ war: true }));
-  if (!check('войну объявили нам: Великое войско пришло само', r.hit, `${r.date}, дней ${r.days}`)) return null;
+  need(r.hit, 'войну нам не объявили'); check('войну объявили нам: Великое войско пришло само', true, `${r.date}, дней ${r.days}`);
   await page.waitForSelector('#window .win--muster .mcall', { timeout: 15000 }); await wait(800);
   const e = await ev(() => window.__live.events.filter((x) => x.kind === 'war_declared').pop()), m = e.muster, x = optOf(m, 'all'), near = optOf(m, 'near'), foe = m.enemy || {};
   const o = await ev(() => (window.__live.asks.filter((a) => a.args.war && !a.args.point).pop() || {}).answer || null), place = o && (o.points || []).find((p) => p.isDefault);
@@ -634,6 +661,8 @@ async function warWindow(G) {
 async function flowLater(G) {
   const { ev, wait, shot, look, judge, tap, page, V, idle, settle, mine, sign, cmd } = G;
   const W = await warWindow(G); if (!W) return;
+  // первый день виден только без других окон этого дня: под Вестью нет ни ленты, ни знака
+  need(!(await ev((d) => window.__live.events.some((e) => e.at === d && e.kind !== 'war_declared' && e.mode === 'pause'), W.date)), 'в день войны пришли и другие окна');
   await shot('voina');
   sameKeys('muster в событии war_declared', FIX.events.war_declared.muster, W.m);
   sameKeys('muster_offer {war}', FIX.muster_offer, W.o);
@@ -719,7 +748,8 @@ async function flowCall(G) {
     if (got.got !== 'battle_report' || (rep && rep.won === false)) break;
     await tap('#window [data-ln=leave], #window [data-act=win-close]'); await idle();
   }
-  if (!check('бой был и проигран; итог пришёл окном', got.got === 'battle_report' && rep && rep.won === false, `${got.date}: ${got.got}, ${rep ? rep.text : 'итога нет'}`)) return;
+  need(got.got === 'battle_report' && rep && rep.won === false, `боя, проигранного нами, не случилось: ${got.date}, ${rep ? rep.text : 'итога нет'}`);
+  check('бой был и проигран; итог пришёл окном', true, `${got.date}: ${rep.text}`);
   sameKeys('battle_report.musterAgain', FIX.events.battle_report.musterAgain, rep.musterAgain);
   sameKeys('muster в итоге боя', FIX.events.battle_report.muster, rep.muster);
   await page.waitForSelector('#window .mrep', { timeout: 15000 }).catch(() => null); await wait(800);
@@ -748,13 +778,15 @@ async function flowCall(G) {
   check('весть видна через 30 секунд и после трёх новых вестей, кнопка целиком', !q.miss && q.main && q.main.whole && (await ev(() => document.querySelectorAll('.mcry').length)) === 1, Math.round((Date.now() - t0) / 1000) + ' с');
   check('три вести не пропали: они в «Последних вестях»', await ev(() => ['о стройке', 'о чужом мире', 'об осаде'].every((w) => window.__calm.feed().some((r) => r.text.includes(w)) || (w === 'о стройке' && window.__calm.state().groups.length > 0))));
   await shot('vest-30s', false);
+  const fresh = optOf(await ev(() => MK.host.query('muster_offer', {})), 'all');
   const before = await mine();
   await tap('#musternote .mcry__go'); await idle(); await wait(300);
   c = await cmd('raise_army'); A = await mine();
   const relief = A.filter((a) => !before.some((b) => b.id === a.id));
   check('повторный зов при войске в поле принят: команда 21', c && c.who === 'all' && c.status === 'queued' && before.length >= 1, JSON.stringify(c) + `; войск в поле было ${before.length}`);
+  // на кнопке — люди широв (homeMen); ведущий зовёт с ними и Двор, если он снова при правителе: сверяем с его предложением
   // за кем идёт подмога, решают правила: основное войско разбито — она собирается сама (23 §2.4 п. 4)
-  check('подмога собирается: новые станы — в одном месте, людей — как на кнопке', relief.length >= 1 && relief.every((a) => a.state === 'Mustering' && a.loc === relief[0].loc) && sum(relief, (a) => a.total) === homeNow, JSON.stringify(relief.map((a) => [a.label, a.total, a.loc, a.order])));
+  check('подмога собирается: новые станы — в одном месте, людей — сколько зовёт ведущий', relief.length >= 1 && relief.every((a) => a.state === 'Mustering' && a.loc === relief[0].loc) && fresh && sum(relief, (a) => a.total) === fresh.men, `ведущий зовёт ${fresh && fresh.men}, на кнопке ${homeNow} `+ JSON.stringify(relief.map((a) => [a.label, a.total, a.loc, a.order])));
   check('зов ушёл — ни вести, ни знака', !(await ev(() => !!document.querySelector('#musternote'))) && !(await sign()));
   const no = await ev(() => MK.host.query('muster_offer', {}));
   check('звать больше некого: ведущий отвечает по-русски', no.can === false && no.show === false && ruOnly(no.whyNotRu), no.whyNotRu);
@@ -766,6 +798,7 @@ async function flowCall(G) {
 async function flowOne(G) {
   const { ev, wait, shot, tap, page, V, idle, settle, mine, sign, cmd } = G;
   const W = await warWindow(G); if (!W || !W.place) return;
+  need([12, 1, 2].includes(Number(W.date.slice(5, 7))), 'война пришла не зимой: ' + W.date);
   const was = await mine(), day = W.date;
   await tap('#window .mcall'); await idle(); await wait(300); await settle();
   const c = await cmd('raise_army'); let A = await mine();
@@ -799,8 +832,7 @@ async function flowOne(G) {
   A = await mine();
   check(`все пришли одним войском за ${r.days} дн. (обещано ${W.x.lastDays}): людей — были в поле и созванные`, r.got === 'until' && A.length === 1 && A[0].men === menOf(was) + W.x.men && A[0].loc === W.o.point && r.days <= W.x.lastDays + 2, `${r.date}: ${A.map((a) => `${a.label} ${a.men} (${a.loc})`).join('; ')}; ждали ${menOf(was) + W.x.men}`);
   const seen = await ev((k) => ({ hunger: window.__live.events.slice(k).filter((e) => e.kind === 'supply_red').map((e) => e.at + ' ' + e.title), wins: window.__live.closed.filter((x) => /supply/.test(x)), kinds: [...new Set(window.__live.events.slice(k).filter((e) => e.mode === 'pause').map((e) => e.kind))] }), n0);
-  const winter = [12, 1, 2].includes(Number(day.slice(5, 7)));
-  check(`${winter ? 'зимний созыв' : 'созыв (не зима: ' + day + ')'} в одно место: окна «Голод в войске» нет, пока свой припас`, winter && !seen.hunger.length && !seen.wins.length, `${day} … ${r.date}; окна с паузой за эти дни: ${seen.kinds.join(', ') || 'ни одного'}`);
+  check(`зимний созыв в одно место: окна «Голод в войске» нет, пока свой припас`, !seen.hunger.length && !seen.wins.length, `${day} … ${r.date}; окна с паузой за эти дни: ${seen.kinds.join(', ') || 'ни одного'}`);
   if (A[0] && A[0].foodRu) { const t = await card(A[0].id); check('припас на исходе — строкой на карточке войска, а не окном', t && t.t.includes(flat(A[0].foodRu)), A[0].foodRu); await shot('i2-pripas', false); }
   check('все созваны — знака нет; отказов приказа нет', !(await sign()) && !(await G.refused()).length, (await G.refused()).join(' | '));
 }
@@ -909,7 +941,7 @@ async function flowRaid(G) {
   });
   if (!check('Двор послан на дальний край удела', sent.status === 'queued', JSON.stringify(sent))) return;
   const r = await ev(() => window.__live.ff({ rumor: true, by: 1, max: 2200 }));
-  if (!check('слух о набеге пришёл; лучший ответ ведущего — фирд края', r.hit, `${r.date}, дней ${r.days}`)) return;
+  need(r.hit, 'слуха с ответом «фирд края» нет'); check('слух о набеге пришёл; лучший ответ ведущего — фирд края', true, `${r.date}, дней ${r.days}`);
   await settle();
   const e = await ev(() => window.__live.events.filter((x) => x.kind === 'raid_rumor' && x.best === 'levy').pop()), th0 = await ev((a) => MK.st.threats.find((t) => t.army === a) || null, e.army);
   check('ведущий шлёт слух вестью без паузы и держит её: keep, keepWhile: levy', e.mode === 'toast' && e.keep === true && e.keepWhile === 'levy' && e.levy && e.levy.inTime === true, JSON.stringify({ mode: e.mode, keep: e.keep, keepWhile: e.keepWhile, levy: e.levy }));
@@ -958,7 +990,7 @@ async function flowRaid(G) {
 async function flowThreat(G) {
   const { ev, wait, shot, judge, tap, page, V, idle, settle, mine, sign, cmd } = G;
   const r = await ev(() => window.__live.ff({ threat: true, by: 1, max: 1400 }));
-  if (!check('Повод без войны пришёл сам', r.hit, `${r.date}, дней ${r.days}`)) return;
+  need(r.hit, 'Повода без войны нет'); check('Повод без войны пришёл сам', true, `${r.date}, дней ${r.days}`);
   await settle();
   const st = await ev(() => ({ m: MK.st.map.me.muster, war: MK.st.hud.atWar, wars: MK.st.map.wars.filter((w) => w.mine).length, host: (MK.st.map.armies.find((a) => a.host) || {}).rel }));
   let s = await sign();

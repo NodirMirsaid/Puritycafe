@@ -62,7 +62,7 @@ namespace MK.Play
                 case "county_sheet":
                     {
                         CountyId c = County(args.Str("id"));
-                        return w.Counties.Contains(c) ? Dto(Sheets.County(w, Balance, Player, c)) : Err("no county");
+                        return w.Counties.Contains(c) ? CountySheet(c) : Err("no county");
                     }
 
                 case "holding":
@@ -111,8 +111,11 @@ namespace MK.Play
                 case "build_quote":
                     {
                         HoldingId h = HoldingId.FromPacked(ParseH(args.Str("holding")));
-                        return w.Holdings.Contains(h) ? Dto(WithIncome(Forecasts.BuildQuote(w, Balance, Player, h, args.Int("line")))) : Err("no holding");
+                        return w.Holdings.Contains(h) ? BuildQuoteJson(h, args.Int("line")) : Err("no holding");
                     }
+
+                case "field_work_quote":
+                    return FieldWorkQuote(County(args.Str("county")), args.Str("work"), args.Int("col", -1));
 
                 case "found_quote":
                     return Dto(WithIncome(Forecasts.FoundQuote(w, Balance, Player, args.Int("site"))));

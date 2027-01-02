@@ -3,6 +3,7 @@
 import { S, esc, num, signed, countyName, submit, closeWindow, openWindow, openSheet, refreshSheet, isStalled } from '../app.js';
 import { btn, win, close, dateRu, yearsRu, stallRu, firstWorkDay } from '../screens.js';
 import { buildArt, placeArt, thumb } from '../art.js';
+import { fieldRow, fieldBest, armyText } from './field.js';
 import { hero, artRow, menuQuery, menuForecast, errorNote, summary, section, fold, mrow, linkRow, bar, sortOf, sortChips, hint, hintSeen, setHint,
   gold, goldS, goldPair, pct, count, opBadge, faceHtml, fillFaces, lastTab, registerBadge, visit, tabBadge, badgeHtml } from './common.js';
 
@@ -104,6 +105,9 @@ const slotsHtml = (slots) => {
 const toggle = (on, act, data, title, sub) => `<button type="button" class="mswitch${on ? ' is-on' : ''}" role="switch" aria-checked="${!!on}" data-act="${act}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')} data-on="${on ? 0 : 1}"><span class="mswitch__t"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="mswitch__s">${on ? 'да' : 'нет'}</span></button>`;
 const payback = (y) => (y != null && y !== '' && Number(y) > 0 ? 'окупится примерно за ' + yearsRu(y) : 'доход не растёт — польза в другом');
 
+// польза словами ведущего («налог +0,36 зол./мес»); за сколько окупится — в подтверждении под «Подробнее»
+const gives = (o) => esc((o.effectsRu || [])[0] || payback(o.paybackYears));
+
 function projectRow(p) {
   const bad = isStalled(p.stall);
   const when = bad ? `<b class="bad">Стоит: ${esc(p.stallRu || stallRu(p.stall))}</b>`
@@ -111,40 +115,50 @@ function projectRow(p) {
   return mrow({ title: p.nameRu, tag: where(p.holdingRu, p.countyRu), tone: bad ? 'bad' : '', act: 'open', id: p.id,
     data: p.holding ? { sheet: 'holding', target: p.holding } : { sheet: 'county', target: p.county, tab: 'hold' }, // у закладки владения ещё нет
     lead: buildArt(p.line, bad ? 'is-bad' : ''),
-    lines: [`<span class="mprog">${bar(100 * p.done / (p.total || 1), `сделано ${p.done} из ${p.total} месяцев`)}<span>${num(p.done)} из ${num(p.total)} мес.</span></span>`, when, `${gold(p.monthly)} зол./мес · уплачено ${num(p.paid)}`],
+    lines: [`<span class="mprog">${bar(100 * p.done / (p.total || 1), `сделано ${p.done} из ${p.total} месяцев`)}<span>${num(p.done)} из ${num(p.total)} мес.</span></span>`, when, `платим ${gold(p.monthly)} зол./мес, уплачено ${num(p.paid)}`],
     foot: btn(`Остановить, вернём ${num(p.refund)} зол.`, 'cancel-build', { holding: p.holding, line: p.line, name: p.nameRu, refund: num(p.refund), paid: num(p.paid) }, 'danger') });
 }
+// «Что построить дальше» (24 §4.6): одно предложение ведущего — постройка или малая работа
 function bestBlock(q) {
-  const free = Math.max(0, q.queue.max - q.queue.active), b = q.best, o = b && b.quote;
-  const star = '<span class="mstar" aria-hidden="true">★</span>', open = b && { act: 'open', data: { sheet: 'holding', target: b.holding } }, note = { note: 'свободно мест: ' + num(free) };
-  if (o && o.allowed !== false) return section('Лучшее вложение', mrow({ title: o.nameRu, tag: where(b.holdingRu, b.countyRu), lead: buildArt(o.line) + star, ...open,
-    lines: [`${num(o.price)} зол., из них задаток ${num(o.deposit)}`, payback(o.paybackYears), incomeLine(o)],
-    foot: btn('Строить', 'build', { holding: b.holding, line: o.line }, o.brokeOn ? '' : 'primary') }), note);
+  const b = q.best, o = b && b.quote, title = 'Что построить дальше';
+  const star = '<span class="mstar" aria-hidden="true">★</span>', open = o && { act: 'open', data: { sheet: 'holding', target: b.holding } };
+  if (b && b.kind === 'field_work' && b.fieldWork) return section(title, fieldBest(b));
+  const army = o && armyText(b.armyRu || o.armyRu, o.field), forArmy = army ? `<b>Для войска:</b> ${esc(army)}` : '';
+  if (o && o.allowed !== false && !b.waitOn) return section(title, mrow({ title: o.nameRu, tag: where(b.holdingRu, b.countyRu), lead: buildArt(o.line) + star, ...open,
+    lines: [`${num(o.price)} зол., задаток ${num(o.deposit)}`, forArmy || gives(o), o.brokeOn ? incomeLine(o) : ''],
+    foot: btn('Строить', 'build', { holding: b.holding, line: o.line }, o.brokeOn ? '' : 'primary') }));
+  if (o && b.waitOn) return section(title, mrow({ title: o.nameRu, tag: where(b.holdingRu, b.countyRu), lead: buildArt(o.line) + star, ...open,
+    lines: [`после ${esc(b.waitOnRu || dateRu(b.waitOn))}: казна ещё платит за другую`, `${num(o.price)} зол. · ${gives(o)}`], foot: planBtn(o, b.holding) }));
   // не хватает только денег: та же лучшая стройка — с задатком и казной рядом, её можно положить в план
-  if (o && o.refusal === 'NoGold') return section('Лучшее вложение', mrow({ title: o.nameRu, tag: where(b.holdingRu, b.countyRu), lead: buildArt(o.line) + star, ...open,
-    lines: [`<span class="bad">задаток ${num(o.deposit)} зол. · в казне ${num(q.gold)}</span>`, `всего ${num(o.price)} зол. · ${payback(o.paybackYears)}`], foot: planBtn(o, b.holding) }), note);
-  if (!free) return section('Лучшее вложение', `<p class="note">Все места заняты: ${num(q.queue.active)} из ${num(q.queue.max)}. Следующую стройку можно положить в план: откройте поселение ниже.</p>`);
+  if (o && o.refusal === 'NoGold') return section(title, mrow({ title: o.nameRu, tag: where(b.holdingRu, b.countyRu), lead: buildArt(o.line) + star, ...open,
+    lines: [`<span class="bad">задаток ${num(o.deposit)} зол. · в казне ${num(q.gold)}</span>`, `всего ${num(o.price)} зол. · ${forArmy || gives(o)}`], foot: planBtn(o, b.holding) }));
+  if (q.queue.active >= q.queue.max) return section(title, '<p class="note">Места для построек заняты. Следующую можно положить в план: откройте поселение ниже.</p>');
   // лучшего нет: ближайшая по окупаемости — с ценой и казной рядом; причины по каждой линии — в листе владения
   const near = q.counties.flatMap((c) => c.holdings.filter((h) => h.best).map((h) => ({ c, h, b: h.best }))).sort((x, y) => (Number(x.b.paybackYears) || 1e9) - (Number(y.b.paybackYears) || 1e9))[0];
-  return section('Лучшее вложение', (o && o.refusalRu ? `<p class="note">Сейчас начать нельзя: ${esc(lower1(o.refusalRu))}.</p>` : '<p class="note">Сейчас начать нечего.</p>')
-    + (near ? mrow({ title: 'Ближайшая: ' + near.b.nameRu, tag: where(near.h.nameRu, near.c.nameRu), act: 'open', data: { sheet: 'holding', target: near.h.id }, lines: [`${num(near.b.price)} зол. · в казне ${num(q.gold)}`, payback(near.b.paybackYears)] }) : ''), { note: 'свободно мест: ' + num(free) });
+  return section(title, (o && o.refusalRu ? `<p class="note">Сейчас начать нельзя: ${esc(lower1(o.refusalRu))}.</p>` : '<p class="note">Сейчас начать нечего.</p>')
+    + (near ? mrow({ title: 'Ближайшая: ' + near.b.nameRu, tag: where(near.h.nameRu, near.c.nameRu), act: 'open', data: { sheet: 'holding', target: near.h.id }, lines: [`${num(near.b.price)} зол. · в казне ${num(q.gold)}`, payback(near.b.paybackYears)] }) : ''));
 }
+const digs = (c, q) => { const w = (q.fieldWorks || []).find((x) => x.county === c.county); return w ? `${esc(w.nameRu)}: ${num(w.done)} из ${num(w.total)} мес.` : ''; };
 function countyWorks(c, q) {
   const run = q.projects.filter((p) => p.county === c.county).length, opts = c.holdings.reduce((s, h) => s + (h.optionsAllowed || 0), 0);
   const auto = (q.autoBuild.counties || []).find((x) => x.county === c.county);
   const inner = c.holdings.map((h) => `<button type="button" class="mhold" data-act="open" data-sheet="holding" data-target="${esc(h.id)}">${placeArt(h.kind)}<span class="mhold__b"><b>${esc(h.nameRu)}</b><small>${[esc(kindOnce(h.nameRu, h.kindRu || KIND_RU[String(h.kind).toLowerCase()])), h.optionsAllowed ? 'можно строить: ' + num(h.optionsAllowed) : ''].filter(Boolean).join(' · ')}</small></span>${slotsHtml(h.slots)}<i aria-hidden="true">›</i></button>`).join('')
+    + `<button type="button" class="mhold mhold--field" data-act="open" data-sheet="county" data-target="${esc(c.county)}" data-tab="hold">${thumb(['g-field'])}<span class="mhold__b"><b>Поле края</b><small>${digs(c, q) || (c.fieldWorksAllowed ? 'можно малых работ: ' + num(c.fieldWorksAllowed) : 'ров, вешки, засека')}</small></span><i aria-hidden="true">›</i></button>`
     + (c.freeSites || []).map((f) => `<div class="opt"><div><div class="opt__name">＋ ${esc(f.nameRu)}</div><div class="opt__sub">новое поселение: ${esc(f.kindRu || KIND_RU[String(f.type).toLowerCase()] || '')} · ${num(f.price)} зол.</div></div>${btn('Основать', 'found-place', { county: c.county, site: f.site, place: f.place, type: f.type, name: f.nameRu }, '', f.allowed ? '' : f.reasonRu || 'Сейчас нельзя', !f.allowed)}</div>`).join('')
     + (q.autoBuild.realm ? '<p class="note">Управляющий строит сам по всей державе.</p>' : toggle(auto && auto.on, 'autobuild', { county: c.county }, 'Управляющий строит сам', 'только в этом графстве'));
-  return fold('works:' + c.county, `<span class="mfold__t"><b>${esc(shortName(c.nameRu))}${c.capital ? ' ★' : ''}</b><small>${c.capital ? 'столица · ' : ''}${count(c.holdings.length, 'поселение', 'поселения', 'поселений')}${run ? ' · строится ' + run : ''}${opts ? ' · можно: ' + opts : ''}</small></span>`, inner, { data: { county: c.county } });
+  return fold('works:' + c.county, `<span class="mfold__t"><b>${esc(shortName(c.nameRu))}${c.capital ? ' ★' : ''}</b><small>${c.capital ? 'столица · ' : ''}${count(c.holdings.length, 'поселение', 'поселения', 'поселений')}${run || digs(c, q) ? ' · строится ' + (run + (digs(c, q) ? 1 : 0)) : ''}${opts ? ' · можно: ' + opts : ''}</small></span>`, inner, { data: { county: c.county } });
 }
 async function worksTab(out) {
   const q = out.q = await Q.works();
   if (q.error) return errorNote('о стройках');
   const own = q.counties.filter((c) => c.tenure === 'direct'), other = q.counties.filter((c) => c.tenure !== 'direct');
-  let body = summary(`Стройки <b>${num(q.queue.active)} из ${num(q.queue.max)}</b> · в казне ${num(q.gold)} зол.`, `за месяц ${goldS(q.monthlyNet)} зол.`)
-    + hint('works', `Здесь все стройки державы, одновременно не больше ${num(q.queue.max)}. Задаток — четверть цены, остальное понемногу каждый месяц. На что не хватает денег — кладите в план: начнётся само.`);
-  body += q.projects.length ? section('Идут', q.projects.map(projectRow).join(''), { count: q.projects.length, id: 'run' }) : `<p class="note mempty">Ничего не строится. Свободно мест: ${num(q.queue.max - q.queue.active)}.</p>`;
-  body += bestBlock(q) + toggle(q.autoBuild.realm, 'auto-realm', {}, 'Управляющий строит сам: вся держава', 'каждый месяц начнёт лучшую стройку, если хватит денег и места');
+  const small = q.smallQueue || { active: 0, max: 0 }, field = q.fieldWorks || [], running = q.projects.length + field.length;
+  // первый экран — до 80 слов (24 §3.2): два счёта мест, что идёт и одно предложение; управляющий, план и список краёв — ниже
+  let body = summary(`<span class="nobr">Идёт построек <b>${num(q.queue.active)} из ${num(q.queue.max)}</b> ·</span> <span class="nobr">малых работ <b>${num(small.active)} из ${num(small.max)}</b></span>`, `В казне ${num(q.gold)}, за месяц ${goldS(q.monthlyNet)}`)
+    + hint('works', `Постройки растят доход и стены, малые работы — поле боя. Задаток постройки — четверть цены, остальное понемногу каждый месяц; малую работу платят сразу. На что не хватает денег — кладите в план: начнётся само.`);
+  body += bestBlock(q); // сначала — что делать, потом — что идёт
+  if (running) body += section('Идут', q.projects.map(projectRow).join('') + field.map(fieldRow).join(''), { count: running, id: 'run' });
+  body += toggle(q.autoBuild.realm, 'auto-realm', {}, 'Управляющий строит сам', 'по всей державе, лучшую стройку каждый месяц');
   if (q.plan.length) body += section('План', '<ol class="mplan">' + q.plan.map((p) => `<li><span><b>${esc(p.nameRu)}</b><small>${esc(where(p.holdingRu, p.countyRu))} · ${num(p.price)} зол.${p.waitRu ? '<br>' + esc(p.waitRu) : ''}</small></span><button type="button" class="mk-btn mk-btn--secondary" data-act="unplan-build" data-holding="${esc(p.holding)}" data-line="${esc(p.line)}" data-name="${esc(p.nameRu)}" aria-label="Убрать из плана: ${esc(p.nameRu)}">Убрать</button></li>`).join('') + '</ol>', { count: `${q.plan.length} из ${q.planSize}`, id: 'plan' });
   const gain = (c) => Math.min(1e9, ...c.holdings.map((h) => (h.best && Number(h.best.paybackYears)) || 1e9));
   own.sort(sortOf('works', 'gain') === 'name' ? byName : (a, b) => gain(a) - gain(b) || byName(a, b));

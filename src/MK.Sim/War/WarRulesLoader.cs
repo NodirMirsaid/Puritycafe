@@ -52,6 +52,7 @@ namespace MK.Sim.Balance
                 }
 
                 rules.Line.Ground.TerrainIds = ids;
+                rules.Line.Ground.AttachBuildings(balance);
             }
 
             balance.AttachWar(rules);

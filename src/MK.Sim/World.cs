@@ -40,8 +40,10 @@ namespace MK.Sim
         /// day of the call to every army (<c>ArmyRow.MusteredOn</c>, at the end of its row) and the days of the Great Army
         /// (<c>HostRow.MarchOn</c>, <c>ReturnsOn</c>, <c>CardStep</c>, at the end of its row). v18 (23, пакет И1б «Строй и Круг») adds
         /// the строй of the army outside a battle: <c>ArmyRow.Formation</c> and <c>ArmyUnitRow.March</c>, each at the end of its row.
+        /// v19 (24 «Темп, стройка, война», пакет Т2) adds the малые работы of the county and the day an enemy began to hold it
+        /// (<c>CountyRow.FieldWork0</c>, <c>FieldWork1</c>, <c>EnemyHoldsSince</c>, at the end of its row).
         /// </summary>
-        public const int HashLayoutVersion = 18;
+        public const int HashLayoutVersion = 19;
 
         /// <summary>Seed for <see cref="XxHash64"/> in <see cref="ComputeHash"/> ("MKWORLD1" in ASCII).</summary>
         public const ulong HashSeed = 0x4D4B574F524C4431UL;
@@ -51,6 +53,7 @@ namespace MK.Sim
         {
             Seed = seed;
             Date = date;
+            StartDate = date;
         }
 
         /// <summary>Game seed used as the first argument of every <see cref="MK.Core.Rng"/>.</summary>
@@ -58,6 +61,12 @@ namespace MK.Sim
 
         /// <summary>Current game date.</summary>
         public GameDate Date { get; set; }
+
+        /// <summary>
+        /// Day 0 of the game: the date the world was created with (the quiet start counts from it, 24 §2.3). Not hashed: it never
+        /// changes during play, and a save rebuilds the world from the same day 0.
+        /// </summary>
+        public GameDate StartDate { get; }
 
         /// <summary>Characters.</summary>
         public EntityTable<CharacterId, CharacterRow> Characters { get; } = new EntityTable<CharacterId, CharacterRow>(64);

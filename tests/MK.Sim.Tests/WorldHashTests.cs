@@ -119,8 +119,12 @@ public class WorldHashTests
     //   3414853093746144370 -> 16144435918385928863, fixture 7726413067384348699 -> 351615143425632180. Scenario goldens: synthetic
     //   final 0xDF9724258E101268 -> 0x235100F4562B72F0; bi-867 seed 42 day 0 0xE1648EF41270AFA2 -> 0x04EE3838F05F81F9, final
     //   0xAB12D05FBDDC0C4E -> 0x2E61DA0D0D40A7D5.
-    private const ulong EmptyGolden = 16144435918385928863UL;
-    private const ulong FixtureGolden = 351615143425632180UL;
+    // Layout v19 (24, пакет Т2 «Стройка каждый месяц»): CountyRow.FieldWork0, FieldWork1 and EnemyHoldsSince at the end of the
+    //   row. Empty world 16144435918385928863 -> 16743437874513797275, fixture 351615143425632180 -> 6122563846637274741. Scenario
+    //   goldens: the layout and the rules (balance/CHANGELOG.md, «Т2»): with the version 18, the three fields left out of the
+    //   hash, the first level at 80 gold and 12 months and no works on the fields every golden of v18 holds.
+    private const ulong EmptyGolden = 16743437874513797275UL;
+    private const ulong FixtureGolden = 6122563846637274741UL;
 
     [Fact]
     public void SeedAndDate_AffectHash()

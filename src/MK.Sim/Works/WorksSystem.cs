@@ -15,6 +15,7 @@ namespace MK.Sim.Works
     /// <item>Councils: AI rulers fill vacant seats every month; in January an AI Treasurer re-targets «Обустраивать».</item>
     /// <item>Plans (16 §1.7) and «Доверить стройки» (16 §1.9): a plan entry starts as soon as it passes the checks; automation starts the
     /// best payback building when the treasury after the deposit stays ≥ 3 МД12. At most one new project per ruler per month.</item>
+    /// <item>Малые работы (<see cref="FieldWorks"/>, 24 §4.3) go on by a month.</item>
     /// <item>Fortification of counties with walls is refreshed (the Marshal's task may have moved).</item>
     /// </list>
     /// Allocation-free after warm-up.
@@ -48,6 +49,7 @@ namespace MK.Sim.Works
             AdvanceInnovations(world, ctx.Date);
             RunCouncils(world, ctx.Date);
             RunPlansAndAutomation(world, ctx.Date);
+            FieldWorks.RunMonthly(world, _balance, ctx.Date);
             foreach (CountyId cid in world.Counties)
             {
                 Fortifications.SyncCounty(world, _balance, cid);

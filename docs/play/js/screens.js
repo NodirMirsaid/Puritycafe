@@ -7,11 +7,12 @@ import { rosterBody, raisePreview, musterDaysRu, gathered, face as warFace, mini
 import { normArmy } from './war/contract.js';
 import { realmSheet, countyTenure, countyVassal, countySub, countyLocked, tenureBtn, planBtn, domainLimitRu, indexSection, KIND_RU, kindOnce, incomeRow, incomeWarn, incomeAdvice, REALM_WINDOWS } from './menus/realm.js';
 import { courtSheet, COURT_WINDOWS } from './menus/court.js';
-import { menuQuery, stats } from './menus/common.js';
+import { fieldBlock, armyText, FIELD_WINDOWS } from './menus/field.js'; // «Поле края» и малые работы (24 §4)
+import { menuQuery, menuForecast, stats } from './menus/common.js';
 import { buildArt, placeArt } from './art.js';
 import { chaptersSheet, CHAPTER_WINDOWS } from './chapters.js';
 import { sfxSettingsHtml } from './sfx.js';
-import { feedHtml, calmMode } from './calm.js';
+import { feedHtml } from './calm.js';
 import { moreHtml } from './lead.js';
 import { warWindow, nearWindow, heirPart, callWindow, eventPart, sheetCall } from './war/muster.js';
 
@@ -131,6 +132,7 @@ export const SHEETS = {
       if (!cs) body += '<p class="note">Сведений о поселениях нет.</p>';
       else {
         if (tenure && tenure !== 'direct') body += countyLocked(q, tenure, vassal);
+        body += fieldBlock(cs.field, id);
         for (const h of cs.holdings || []) body += holdingBlock(h, tenure === 'direct');
         if (tenure === 'direct' && (cs.freeSites || []).length) {
           body += section('Свободные места', cs.freeSites.map((f) => {
@@ -142,6 +144,7 @@ export const SHEETS = {
         if (tenure === 'direct') body += `<div class="chips"><span class="note">Управляющий строит сам:</span><button class="chip${cs.autoBuild ? ' is-on' : ''}" data-act="autobuild" data-county="${esc(id)}" data-on="${cs.autoBuild ? 0 : 1}">${cs.autoBuild ? 'да' : 'нет'}</button></div>` + (q.tenureAction ? section('Чья рука', tenureBtn(id, q.tenureAction)) : '');
       }
     } else {
+      body += cs ? fieldBlock(cs.field, id) : ''; // поле, на котором здесь примут бой: своё — для обороны, чужое — куда идём
       if (mc.siege) body += section('Осада', meter(mc.siege.p || 0, mc.siege.mine ? 'наша осада' : 'осаждают') + btn('Открыть осаду', 'open', { sheet: 'siege', target: id }, mc.siege.fork ? 'primary' : ''));
       if (q.armies && q.armies.length) body += section('Войска здесь', '<ul class="list">' + q.armies.map((a) => `<li>${link((a.owner || a.ownerName || 'Войско') + ' — ' + num(a.men), 'army', a.id)}</li>`).join('') + '</ul>');
       if (q.mine) {
@@ -186,11 +189,16 @@ export const SHEETS = {
     const full = (h.options || []).find((o) => o.refusal === 'QueueFull');
     if (full) why += `<p class="note mwarn"><i class="mk-i mk-i--info"></i> <span>${esc(full.refusalRu || 'Все места для строек заняты')}. Стройку можно положить в план: начнётся сама, когда освободится место и хватит денег.</span></p>`;
     // первая польза — главное число строки, крупно; остальное и цена — мелкой строкой
-    const costs = (o) => { const [top, ...more] = o.effectsRu || []; return `${top ? `<b class="opt__gain">${esc(top)}</b>` : ''}<span class="opt__cost">${num(o.price)} зол. · ${num(o.months)} мес.</span>${more.length ? ' · ' + esc(more.join('; ')) : ''}`; };
+    // постройка, которая меняет поле или усиливает войско, говорит это одной строкой (24 §4.3); шанс дома — прогноз ведущего
+    const army = {};
+    await Promise.all((h.options || []).filter((o) => o.armyRu).map(async (o) => { const bq = await menuForecast('build_quote', { holding: id, line: o.line }); army[o.line] = armyText(o.armyRu, bq.field); }));
+    const forArmy = (o) => (army[o.line] ? `<span class="opt__army"><b>Для войска:</b> ${esc(army[o.line])}</span>` : '');
+    const costs = (o) => { const [top, ...rest] = o.effectsRu || [], more = rest.filter((m) => !(o.armyRu && m.split(' ')[0] === o.armyRu.split(' ')[0])); // ополчение названо строкой «Для войска»
+      return `${top ? `<b class="opt__gain">${esc(top)}</b>` : ''}<span class="opt__cost">${num(o.price)} зол. · ${num(o.months)} мес.</span>${more.length ? ' · ' + esc(more.join('; ')) : ''}`; };
     const optSub = (o) => (o.allowed || waitsBusy(o) || o.refusal === 'QueueFull' ? costs(o) : o.refusal === 'NoGold' ? `${costs(o)}<br><span class="bad">${esc(o.refusalRu || 'Не хватает денег')}</span>` : esc(o.refusalRu || 'Сейчас нельзя'));
     const buildingOf = (o) => (h.slots || []).find((s) => s.monthsTotal > 0 && s.line === o.line);
     body += '<div id="hold-build">' + why + section(busy ? 'Что построить потом' : 'Что построить', (h.options || []).map((o) => { const b = buildingOf(o); return `<div class="opt opt--art${b ? ' opt--building' : ''}${o.allowed || b ? '' : ' is-off'}">${buildArt(o.line)}<div><div class="opt__name">${withLevel(o.nameRu, o.level)}</div>
-      <div class="opt__sub">${b ? `<b class="good">Заказано · строится ${b.monthsDone}/${b.monthsTotal} мес.</b>` : optSub(o)}</div></div>
+      <div class="opt__sub">${b ? `<b class="good">Заказано · строится ${b.monthsDone}/${b.monthsTotal} мес.</b>` : optSub(o)}${b ? '' : forArmy(o)}</div></div>
       ${b ? '' : planBtn(o, id) || btn('Строить', 'build', { holding: id, line: o.line }, '', '', !o.allowed)}</div>`; }).join('') || '<p class="note">Строить нечего.</p>') + '</div>';
     const locks = (h.options || []).filter((o) => o.lockRu);
     if (locks.length) body += section('Закрыто до новшеств', locks.map((o) => `<div class="opt"><div><div class="opt__name"><span class="lock"><i class="mk-i mk-i--lock"></i>${esc(o.lockRu.split(':')[0])}</span></div><div class="opt__sub">${esc(o.lockRu.split(':').slice(1).join(':').trim())}</div></div>${btn('Закрыто', 'build', { holding: id, line: o.line }, '', '', true)}</div>`).join(''));
@@ -409,12 +417,12 @@ export const SHEETS = {
     const q = await S.host.query('settings', {});
     // play/fix (AC-P-23): одна кнопка на строку — тап переключает «Пауза → Весть → Нет» (было по три сегмента)
     const seg = (k, locked) => {
-      const cur = k === 'ap14' ? (S.ui.ap14 || 'off') : calmMode(k, q[k]); // совет и тихие виды молчат, пока игрок сам не включит
-      const order = k === 'ap14' ? ['toast', 'off'] : ['pause', 'toast', 'off'];
+      const cur = k === 'ap14' ? (S.ui.ap14 || 'off') : q[k]; // совет молчит, пока игрок сам не включит
+      const order = k === 'ap14' ? ['toast', 'off'] : k === 'enemy_near' ? ['auto', 'pause', 'toast', 'off'] : ['pause', 'toast', 'off'];
       const next = order[(order.indexOf(cur) + 1) % order.length];
-      const ru = { pause: 'Пауза', toast: 'Весть', off: 'Нет' };
       // на кнопке — то, что сейчас; тап меняет по кругу (подпись под словом говорит, что это переключатель)
-      const ruNow = { pause: 'Остановить время', toast: 'Только сообщить', off: 'Молчать' };
+      // «По обстановке» (24 §2.4): окно — первое войско войны и войско в нашем крае, о прочих — весть
+      const ruNow = { auto: 'По обстановке', pause: 'Остановить время', toast: 'Только сообщить', off: 'Молчать' };
       return `<button class="seg__b is-on seg__b--${esc(cur)}" data-act="auto" data-k="${k}" data-m="${next}"${locked ? ' disabled' : ''} aria-label="${esc(ruNow[cur] || cur)}: сменить">${esc(ruNow[cur] || cur)}<small>${locked ? 'всегда' : 'сменить'}</small></button>`;
     };
     // игроку — без служебных номеров АП
@@ -499,7 +507,7 @@ async function raidAnswers(e, th, eta, dg) {
 function musterWin(kicker, title, parts, tone) { const el = win(kicker, title, parts, tone); el.classList.add('win--muster'); return el; }
 
 export const WINDOWS = {
-  ...REALM_WINDOWS, ...COURT_WINDOWS, ...CHAPTER_WINDOWS,
+  ...REALM_WINDOWS, ...FIELD_WINDOWS, ...COURT_WINDOWS, ...CHAPTER_WINDOWS,
   async generic(e) {
     const tone = e.kind === 'death' || e.kind === 'supply_red' || e.kind === 'occupied' ? 'bad' : e.won ? 'good' : '';
     let actions = close();
@@ -561,10 +569,11 @@ export const WINDOWS = {
     const start = q.readyOn ? firstWorkDay(S.st.date) : '';
     const paused = !S.running && !S.resumeAfter;
     // 24 §3.2: до касания — всё, на что игрок соглашается и что получает: полная цена (сколько сразу и сколько потом),
-    // первая строка пользы, когда готово и за сколько окупится. Доход на время работ, прочие эффекты и оговорки — под «Подробнее».
+    // первая строка пользы, когда готово и какая малая работа пропадёт. За сколько окупится, доход на время работ, прочие эффекты и оговорки — под «Подробнее».
     const gives = (q.effectsRu || [])[0], restFx = (q.effectsRu || []).slice(1);
-    const html = q.error ? `<p class="note bad">${esc(q.error)}</p>` : `<dl class="kv">${row('Цена', `<b>${num(q.price)} зол.</b>: ${num(q.deposit)} сразу, ${dec(q.monthly, 2)} в месяц`)}${gives ? row('Даёт', esc(gives)) : ''}${row('Готово', esc(dateRu(q.readyOn)) + ' · ' + num(q.months) + ' мес.')}${q.paybackYears ? row('Окупится', 'за ' + yearsRu(q.paybackYears)) : ''}</dl>${incomeWarn(q, false)}`
-      + moreHtml(`<dl class="kv">${row('Задаток', num(q.deposit) + ' зол. спишут сразу, остальное — по ' + dec(q.monthly, 2) + ' зол. каждый месяц работ')}${start ? row('Работы', 'с ' + esc(start)) : ''}${incomeRow(q).map(([k, v]) => row(k, v)).join('')}</dl>${restFx.length ? `<ul class="factors">${effects(restFx)}</ul>` : ''}${incomeAdvice(q)}`
+    const forArmy = armyText(q.armyRu, q.field);
+    const html = q.error ? `<p class="note bad">${esc(q.error)}</p>` : `<dl class="kv">${row('Цена', `<b>${num(q.price)} зол.</b>: ${num(q.deposit)} сразу, ${dec(q.monthly, 2)} в месяц`)}${gives ? row('Даёт', esc(gives)) : ''}${forArmy ? row('Для войска', esc(forArmy)) : ''}${row('Готово', esc(dateRu(q.readyOn)) + ' · ' + num(q.months) + ' мес.')}</dl>${q.field && q.field.lostRu ? `<p class="note bad">${esc(q.field.lostRu)}: на поле края место двум работам</p>` : ''}${q.brokeOn ? incomeWarn(q, false) : ''}`
+      + moreHtml(`<dl class="kv">${row('Задаток', num(q.deposit) + ' зол. спишут сразу, остальное — по ' + dec(q.monthly, 2) + ' зол. каждый месяц работ')}${start ? row('Работы', 'с ' + esc(start)) : ''}${q.paybackYears ? row('Окупится', 'за ' + yearsRu(q.paybackYears)) : ''}${incomeRow(q).map(([k, v]) => row(k, v)).join('')}</dl>${q.brokeOn ? '' : incomeWarn(q, false)}${restFx.length ? `<ul class="factors">${effects(restFx)}</ul>` : ''}${incomeAdvice(q)}`
         + (q.allowed && paused ? '<p class="note">Время сейчас стоит: задаток спишут сразу, а работы пойдут, когда пустите часы ▶.</p>' : ''))
       + (q.allowed ? '' : `<p class="note bad">${esc(q.refusalRu)}</p>`);
     return win('Стройка', q.nameRu || 'Стройка', { html, actions: btn('Начать стройку', 'build-go', { holding: e.holding, line: e.line, name: q.nameRu || '', deposit: num(q.deposit) }, q.brokeOn ? '' : 'primary', q.allowed ? '' : q.refusalRu || 'Сейчас нельзя', !q.allowed) + close('Отмена', false, false) });
@@ -673,7 +682,7 @@ export const WINDOWS = {
     const html = acc && !acc.error ? `<dl class="kv">${row('Правил', yrs(acc.years))}${row('Наследник', esc(acc.newRulerName) + ', ' + yrs(acc.newRulerAge))}${row('Титулы', esc((acc.titles || []).join(', ')))}${row('Казна', num(acc.gold) + ' зол.')}${row('Войны', (acc.wars || []).length ? esc(acc.wars.join(', ')) : 'нет')}${(e.endedAlliances || []).length ? row('Союзы кончились', esc(e.endedAlliances.map((a) => `${a.nameRu} (${a.realmRu})`).join(', '))) : ''}</dl>${e.endedRu ? `<p class="note">${esc(e.endedRu)}</p>` : ''}${acc.adviceRu ? `<p class="note">${esc(acc.adviceRu)}</p>` : ''}` : '';
     const next = S.rp ? 'rp-succeed' : 'win-close';
     const war = heirPart(e, { next, target: e.heir || '' }); // война досталась наследнику (23 §2.2, строка 14)
-    const el = win(e.date || '', e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html: (war ? war.html : '') + (html ? moreHtml(html, { label: 'Наследство' }) : ''), actions: (war ? war.actions : '') + btn('Продолжить правление: ' + (e.heirName || heir.name), next, { target: e.heir || '', auto: 1 }, war && war.actions ? '' : 'primary') }, 'bad');
+    const el = win(e.date || '', e.title, { plate: { id: 'pl-867-08-burial', alt: 'Гравюра: погребение короля' }, text: e.text, html: (war ? war.html : '') + (html ? moreHtml(html, { label: 'Наследство' }) : ''), actions: (war ? war.actions : '') + btn('Продолжить', next, { target: e.heir || '', auto: 1 }, war && war.actions ? '' : 'primary') }, 'bad');
     if (war) el.classList.add('win--muster');
     el.insertAdjacentHTML('afterbegin', '');
     const face = document.createElement('div');

@@ -437,7 +437,8 @@ async function runArray(page, view) {
     await sleep(320); await tap('[data-ln=d-auto]'); await sleep(150); s = await st();
     check(`${what}: «Как советует воевода» ставит его строй`, same(s.lay, D.d.adviser));
     await sleep(320); await tap('[data-ln=d-about]'); await sleep(200);
-    check('строй сменён: строк о прежнем строе в листе уже нет', await page.evaluate(() => { const t = document.querySelector('#window .ln-sheet').innerText, d = window.__drv.battle.deploy; return !t.includes(d.worstRu) && (!d.mine.fixedRu || !t.includes(d.mine.fixedRu)); }));
+    // строй воеводы бывает тем же, что стоял у ведущего: тогда строки о нём на месте, иначе их быть не должно
+    check('строй сменён: строки листа — о строе, который на столе', await page.evaluate((stays) => { const t = document.querySelector('#window .ln-sheet').innerText, d = window.__drv.battle.deploy; return [d.worstRu, d.mine.fixedRu].filter(Boolean).every((x) => t.includes(x) === stays); }, same(D.d.adviser, D.d.mine)));
     await tap('.ln-x'); await sleep(320); await tap('[data-ln=d-edit]'); await sleep(320); await lint(`${what}: перестановка`); await shot(i ? 'stupen-0-perestanovka' : 'perestanovka');
     if (!i) check('союзная карта помечена значком и словом', await page.evaluate(() => [...document.querySelectorAll('#window .ln-drow__name em')].some((e) => /союзник/.test(e.textContent) && !!e.querySelector('svg'))));
     await close();
@@ -527,11 +528,11 @@ async function runView(browser, url, view) {
     });
     check('onboard: дата с ведущим нулём', ob.early && /^0867-0[1-3]/.test(ob.date) && ob.cases === 'true,true,false,false,false', `дата ведущего ${ob.date}; ${ob.cases}`);
     check('onboard: подсказки не длиннее 15 слов', ob.texts.every((x) => x.n > 0 && x.n <= 15), ob.texts.map((x) => x.n).join(', ') + ' — ' + (ob.texts.find((x) => x.n > 15) || { t: '' }).t);
-    // первая подсказка встаёт после трёх секунд свободного экрана; пока открыто окно или лист — молчит
+    // первая подсказка встаёт после трёх секунд свободного экрана и не раньше 30 секунд после окна или вести (24 §2.2); пока открыто окно или лист — молчит
     await page.evaluate(() => MK.openSheet('armies', '')); await page.waitForTimeout(3900);
     const held = await page.evaluate(() => { const h = document.querySelector('#warhint'); return !h || h.hidden; });
     await page.evaluate(() => MK.ACT['close-sheet']());
-    const shown = await page.waitForFunction(() => { const h = document.querySelector('#warhint'); return !!h && !h.hidden && h.querySelector('p').textContent; }, null, { timeout: 6000 }).then((h) => h.jsonValue(), () => '');
+    const shown = await page.waitForFunction(() => { const h = document.querySelector('#warhint'); return !!h && !h.hidden && h.querySelector('p').textContent; }, null, { timeout: 40000 }).then((h) => h.jsonValue(), () => '');
     check('onboard: первая подсказка ждёт свободного экрана и встаёт после него', held && /^Вы — /.test(shown), shown || 'подсказки нет');
     const hb = await page.evaluate(() => [...document.querySelectorAll('#warhint button')].map((b) => { const r = b.getBoundingClientRect(); return `${b.textContent.trim()} ${Math.round(r.width)}×${Math.round(r.height)}`; }));
     check('onboard: кнопки подсказки — от 44 px', hb.length === 2 && hb.every((x) => { const m = /(\d+)×(\d+)$/.exec(x); return +m[1] >= 44 && +m[2] >= 44; }), hb.join(' | '));

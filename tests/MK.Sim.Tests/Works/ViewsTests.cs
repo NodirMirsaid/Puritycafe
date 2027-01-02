@@ -1,6 +1,7 @@
 using System.Linq;
 using MK.Core;
 using MK.Core.Entities;
+using MK.Sim.Balance;
 using MK.Sim.Commands;
 using MK.Sim.State;
 using MK.Sim.Views;
@@ -192,5 +193,80 @@ public class ViewsTests
         Assert.True(samples > 50);
         Assert.Equal(90, Catalog.DismissDays("O-08"));
         Assert.Equal(Catalog.DismissYears * 365, Catalog.DismissDays("A-01"));
+    }
+
+    /// <summary>
+    /// 24 §4.1, §4.6: «Казначей без дела» does not cover the building. Refused once, it stays away for half a year, and the advice
+    /// to build («Лучшее вложение» or «Копим на…») is shown, above every other opportunity.
+    /// </summary>
+    [Fact]
+    public void Advice_BuildIsNotBlockedByTreasurer()
+    {
+        Assert.Equal(180, Catalog.DismissDays("A-04"));
+        Assert.Equal(new[] { "O-01", "O-06" }, Catalog.Entries.Where(e => e.Class == AdviceClass.Opportunity).Take(2).Select(e => e.Id));
+        Assert.Equal((2, 2), (Catalog.ArmyAfterIncome, Catalog.MinHomeGain));
+
+        MK.Sim.Loading.LoadedWorld lw = WorldLoaderTests.LoadBi867(867);
+        var sim = new Simulation(lw.World, TestPaths.Balance, new MK.Sim.Life.LifeSettings(TestPaths.Demography, new MK.Sim.Life.LifeOptions(), lw.Life));
+        World w = sim.World;
+        CharacterId player = MK.Sim.War.WarQueries.TopLiege(w, MK.Sim.War.WarQueries.CountyHolder(w, MK.Sim.War.Rivers.Resolve(w, "cty.winchester")));
+        MK.Sim.Life.PlayerControl.SetPlayer(w, player);
+        MK.Sim.Works.Council.AutoAppoint(w, TestPaths.Balance, player, false);
+        CouncilSeat idle = w.Rulers.Get(player).Treasurer;
+        idle.Task = CouncilTask.None;
+        w.Rulers.Get(player).SetSeat(CouncilSeatKind.Treasurer, idle);
+        var state = new ViewState { Paused = false };
+        state.MarkDone("A-01");
+        state.MarkDone("A-02");
+        state.MarkDone("A-03");
+        int shown = 0, samples = 0, refused = 0;
+        for (int d = 0; d < 180; d += 15)
+        {
+            sim.AdvanceTo(GameDate.FromYmd(867, 1, 1).AddDays(d + 1));
+            List<AdviceView> list = Advice.For(w, TestPaths.Balance, player, state, Catalog);
+            if (list.Exists(a => a.Id == "A-04"))
+            {
+                refused++;
+                state.DismissUntil("A-04", w.Date.AddDays(Catalog.DismissDays("A-04")));
+                list = Advice.For(w, TestPaths.Balance, player, state, Catalog);
+            }
+
+            samples++;
+            int build = list.FindIndex(a => a.Id is "O-01" or "O-06");
+            shown += build >= 0 ? 1 : 0;
+            Assert.DoesNotContain(list.Take(Math.Max(0, build)), a => a.Priority == (int)AdviceClass.Opportunity);
+        }
+
+        Assert.Equal(1, refused);
+        Assert.Equal(samples, shown);
+    }
+
+    /// <summary>24 §4.3: «Для войска» is counted, not written by hand: the field and the levy; a building that gives the Колонны nothing says nothing.</summary>
+    [Fact]
+    public void ArmyRu_IsWhatTheRulesCount()
+    {
+        MK.Sim.Loading.LoadedWorld lw = WorldLoaderTests.LoadBi867(867);
+        World w = lw.World;
+        BalanceTables b = TestPaths.Balance;
+        int fields = 0, levies = 0, silent = 0;
+        foreach (HoldingId h in w.Holdings)
+        {
+            for (int line = 0; line < b.Buildings.Count; line++)
+            {
+                for (int level = 1; level <= 2; level++)
+                {
+                    string? army = Forecasts.ArmyRu(w, b, h, line, level);
+                    bool levy = army != null && army.Contains("Ополчение края +", StringComparison.Ordinal);
+                    int has = MK.Sim.Works.Construction.LevelOf(w.Holdings.Get(h), line);
+                    Fx more = (b.Works.Level(line, level)?.LevyPct ?? Fx.Zero) - (has > 0 ? b.Works.Level(line, has)?.LevyPct ?? Fx.Zero : Fx.Zero);
+                    Assert.Equal(more > Fx.Zero, levy);
+                    levies += levy ? 1 : 0;
+                    fields += army != null && army.Contains("врагу тесно", StringComparison.Ordinal) ? 1 : 0;
+                    silent += army == null ? 1 : 0;
+                }
+            }
+        }
+
+        Assert.True(fields > 0 && levies > 0 && silent > 0);
     }
 }

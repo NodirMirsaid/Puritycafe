@@ -3,6 +3,7 @@
 // Темп (24 §3.3): подсказка — не длиннее 15 слов и не поверх другого обучения: первая («Вы — …») ждёт, пока уйдут пролог,
 // титульный лист, окна и строка обучения у места.
 import { S, esc } from '../app.js';
+import { sinceBreak, noteBreak, CALM_MS } from '../calm.js';
 
 const KEY = 'mk.play.war.hints.v1';
 let seen = null;
@@ -43,7 +44,7 @@ function show(text) {
     });
   }
   el.innerHTML = `<p>${esc(text)}</p><div class="warhint__acts"><button class="mk-btn mk-btn--secondary" data-wh="ok">Понятно</button><button class="mk-btn mk-btn--tertiary" data-wh="off">Я знаю войну</button></div>`;
-  el.hidden = false;
+  el.hidden = false; noteBreak();
   document.documentElement.style.setProperty('--warhint-h', el.offsetHeight + 10 + 'px');
   clearTimeout(show.t); show.t = setTimeout(() => { el.hidden = true; }, 14000);
 }
@@ -61,7 +62,7 @@ export function startHints() {
     if (load().off || load().start || now - t0 > GIVE_UP_MS) { clearInterval(waitTimer); waitTimer = 0; return; }
     if (busyScreen()) { quietAt = 0; return; }
     if (!quietAt) quietAt = now;
-    if (now - quietAt < QUIET_MS) return;
+    if (now - quietAt < QUIET_MS || sinceBreak() < CALM_MS) return; // и не следом за вестью, окном или строкой обучения (24 §2.2)
     clearInterval(waitTimer); waitTimer = 0;
     hint('start');
   }, TICK_MS);

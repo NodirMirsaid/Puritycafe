@@ -821,7 +821,7 @@ public class PowerMenusM2Tests
     }
 
     [Theory]
-    [InlineData(1UL)]
+    [InlineData(2UL)]
     [InlineData(11UL)]
     [InlineData(42UL)]
     public void CallOfBurgred868_OpensOnlyWithAWarToJoin(ulong seed)

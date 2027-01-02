@@ -146,6 +146,12 @@ namespace MK.Sim.Works
     /// </summary>
     public sealed class WorksState
     {
+        /// <summary>
+        /// Journal of the малые работы (ordered, finished, cancelled, razed), oldest first. Not hashed: a record for the host and
+        /// the reports, no rule reads it.
+        /// </summary>
+        public List<FieldWorkEvent> FieldLog { get; } = new List<FieldWorkEvent>();
+
         private Fx[] _progress = Array.Empty<Fx>();
         private GameDate[] _discovered = Array.Empty<GameDate>();
         private ushort[] _cultures = Array.Empty<ushort>();

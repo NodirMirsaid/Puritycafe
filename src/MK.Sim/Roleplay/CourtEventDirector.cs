@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MK.Core;
 using MK.Core.Entities;
+using MK.Sim.Balance;
 using MK.Sim.Events;
 using MK.Sim.War;
 
@@ -24,32 +25,15 @@ namespace MK.Sim.Roleplay
     }
 
     /// <summary>
-    /// The court director (18 §8.5, R8): a gap gate by the stage of the reign and war (<c>RPGATE</c>), eligibility (no repeat in a
-    /// reign, not in the last 12 years, a new category, chain order, conditions, war_ok), integer weights by nature, bonds, memory,
+    /// The court director (18 §8.5, R8): a gap gate by the stage of the reign and war (<c>RPGATE</c>,
+    /// the numbers are <c>balance/pace.yaml</c>, 24 §2.6), eligibility (no repeat in a
+    /// reign, not again for years, a new category, chain order, conditions, war_ok), integer weights by nature, bonds, memory,
     /// novelty, chains, echoes and petitions, a pick over templates sorted by key (<c>RPPICK</c>).
     /// </summary>
     public static class CourtEventDirector
     {
-        /// <summary>[ИГРА] Least days between two court «Вести» of a reign at peace after its first two years.</summary>
-        public const int MinGap = 180;
-
-        /// <summary>[ИГРА] Days by which the gate opens for sure (peace, after the first two years).</summary>
-        public const int TargetGap = 330;
-
-        /// <summary>[ИГРА] Least days in the first two years of a reign (the new ruler meets his court).</summary>
-        public const int MinGapEarly = 150;
-
-        /// <summary>[ИГРА] Days by which the gate opens for sure in the first two years.</summary>
-        public const int TargetGapEarly = 270;
-
-        /// <summary>[ИГРА] Least days while war is at the gates.</summary>
-        public const int MinGapWar = 240;
-
-        /// <summary>[ИГРА] Days by which the gate opens for sure while war is at the gates.</summary>
-        public const int TargetGapWar = 450;
-
         /// <summary>R8 monthly.</summary>
-        public static void Monthly(World w, MK.Sim.Balance.BalanceTables balance)
+        public static void Monthly(World w, BalanceTables balance)
         {
             CharacterId ruler = Rp.Ruler(w);
             w.Roleplay.Petitions.RemoveAll(p => p.Until < w.Date || !Rp.Living(w, p.Who));
@@ -62,26 +46,24 @@ namespace MK.Sim.Roleplay
             bool war = WarAtTheGates(w, ruler);
             GameDate last = dir.LastCourtEvent.Days == 0 ? w.Roleplay.Reign.Start : dir.LastCourtEvent;
             int gap = w.Date - last;
-            bool early = w.Date - w.Roleplay.Reign.Start < 730;
-            // [ИГРА] The pace review (docs/dev/event-pace.md, «играть не успеваешь») lengthened all three gaps
-            // (was min 150 / 60 / 120 and target 300 / 120 / 210 days: war / first two years of a reign / later).
-            int min = war ? MinGapWar : early ? MinGapEarly : MinGap;
-            int target = war ? TargetGapWar : early ? TargetGapEarly : TargetGap;
-            if (gap < min)
+            PaceRules pace = balance.Pace;
+            bool early = w.Date - w.Roleplay.Reign.Start < pace.CourtEarlyDays;
+            CourtGap g = pace.CourtGapOf(war, early);
+            if (gap < g.Min)
             {
                 return;
             }
 
             // Any open «Весть» of the ruler waits for its answer first, a historical one is heard alone and a system one
-            // keeps its distance (EventEngine.QuietForNonHistorical); the days of waiting are not silence (AC-RP-06).
-            if (!EventEngine.QuietForNonHistorical(w, ruler, w.Date))
+            // keeps its distance, and the game begins in quiet (EventEngine.QuietForNonHistorical); the days of waiting are not silence (AC-RP-06).
+            if (!EventEngine.QuietForNonHistorical(w, pace, ruler, w.Date))
             {
                 return;
             }
 
             // AC-RP-06 counts the months where the gap reached its minimum; a gate roll that waits is not silence.
             w.RpLog.Metrics.DirectorMonths++;
-            int p = RpMath.Clamp((gap - min) * 100 / Math.Max(1, target - min), 25, 100);
+            int p = RpMath.Clamp((gap - g.Min) * 100 / Math.Max(1, g.Target - g.Min), pace.CourtGateMinPct, 100);
             Rng gate = Rng.For(w.Seed, Rp.StreamGate, (ulong)w.Date.Days);
             if (gate.NextInt(100) >= p)
             {
@@ -240,7 +222,7 @@ namespace MK.Sim.Roleplay
         }
 
         /// <summary>The eligible set E with weights, sorted by template key (18 §8.5).</summary>
-        public static List<DirectorCandidate> Eligible(World w, MK.Sim.Balance.BalanceTables balance, CharacterId ruler, bool war)
+        public static List<DirectorCandidate> Eligible(World w, BalanceTables balance, CharacterId ruler, bool war)
         {
             var list = new List<DirectorCandidate>();
             DirectorState dir = w.Roleplay.Director;
@@ -265,7 +247,7 @@ namespace MK.Sim.Roleplay
                 }
 
                 CourtSeenRow? seen = SeenOf(w, d.Key);
-                if (seen != null && (seen.Reign == reign || seen.Last.AddYears(12) > w.Date))
+                if (seen != null && (seen.Reign == reign || seen.Last.AddYears(balance.Pace.CourtRepeatYears) > w.Date))
                 {
                     continue;
                 }
@@ -295,7 +277,7 @@ namespace MK.Sim.Roleplay
                     continue;
                 }
 
-                if (!actors[0].IsNone && RecentMain(dir, actors[0], w.Date))
+                if (!actors[0].IsNone && RecentMain(dir, actors[0], w.Date, balance.Pace.CourtMainActorDays))
                 {
                     continue;
                 }
@@ -313,11 +295,11 @@ namespace MK.Sim.Roleplay
             return list;
         }
 
-        private static bool RecentMain(DirectorState dir, CharacterId c, GameDate date)
+        private static bool RecentMain(DirectorState dir, CharacterId c, GameDate date, int days)
         {
             foreach (KeyValuePair<CharacterId, GameDate> kv in dir.LastMainActors)
             {
-                if (kv.Key == c && kv.Value.AddDays(182) > date)
+                if (kv.Key == c && kv.Value.AddDays(days) > date)
                 {
                     return true;
                 }

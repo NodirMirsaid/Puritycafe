@@ -4,6 +4,7 @@
 // Темп (24 §3.3): новичку показ сам больше не открывается. Вместо восьми карточек — три строки у места, каждая один
 // раз, без затемнения и без паузы: где первое дело, как пустить время, где забрать награду. Полный показ — по кнопке.
 import { S, esc } from './app.js';
+import { sinceBreak, noteBreak, CALM_MS } from './calm.js';
 import { nextBuildReady, nextBuildOffer } from './nextbuild.js';
 
 const KEY = 'mk.play.tutorial.v1';
@@ -37,7 +38,7 @@ export function maybeTutorial() { if (!robot() && !st().tour) startCoach(); }
 const COACH = [
   { id: 'goal', t: () => (nextBuildOffer() ? '#nextbuild' : '#goal'), text: () => (nextBuildOffer() ? 'Начните с постройки. Коснитесь «Строить»' : 'Ваше первое дело — здесь. Коснитесь «Вести меня»'), when: () => nextBuildReady() },
   { id: 'clock', t: '#clock', text: 'Приказ отдан. Пустите время: ▶', when: () => (S.orders || 0) > 0 && !S.running },
-  { id: 'claim', t: '#goal', text: 'Дело сделано. Заберите награду здесь', when: () => !!(S.st && S.st.deeds && S.st.deeds.claimable > 0) },
+  { id: 'claim', t: '#goal', text: 'Дело сделано. Заберите награду здесь', when: () => !!(S.st && S.st.deeds && S.st.deeds.claimable > 0) && sinceBreak() >= CALM_MS }, // не следом за вестью или окном (24 §2.2)
 ];
 const COACH_MS = 12000;
 let coachTimer = 0, line = null, lineAt = 0;
@@ -58,7 +59,7 @@ function startCoach() {
     line.setAttribute('aria-label', text + '. Коснитесь, чтобы убрать');
     line.innerHTML = `<span class="coach__t">${esc(text)}</span>`;
     line.addEventListener('click', dropLine);
-    document.body.append(line); lineAt = performance.now(); place();
+    document.body.append(line); lineAt = performance.now(); noteBreak(); place();
     // касание самого места убирает строку: дальше игрок идёт сам
     const el = spot(c); if (el) el.addEventListener('pointerdown', dropLine, { once: true, capture: true });
   }, 700);

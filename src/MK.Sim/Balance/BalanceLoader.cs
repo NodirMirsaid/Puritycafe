@@ -62,6 +62,7 @@ namespace MK.Sim.Balance
 
             LoadWorks(directory, tables); // construction.yaml, innovations_867.yaml (play/sim-build); defaults when absent
             LoadRoleplay(directory, tables); // roleplay.yaml (20 §6.4); defaults when absent
+            LoadPace(directory, tables); // pace.yaml (24 §2.6); required
             return tables;
         }
 

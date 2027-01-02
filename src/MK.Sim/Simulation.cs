@@ -109,6 +109,12 @@ namespace MK.Sim
                 World.Wars.FortU = (w, c) => Fx.Max(MK.Sim.Works.Fortifications.CountyU(w, balance, c), Fx.FromInt(MK.Sim.War.WarQueries.FortLevel(w, warRules, c)));
                 World.Wars.ChronicleMode = life != null && life.Options.Mode == MK.Sim.Life.HistoryMode.Chronicle;
                 Daily.Add(Warfare);
+                if (warRules.Line != null)
+                {
+                    // 22 §3.2: an enemy who holds a county for long razes its малые работы.
+                    Daily.Add(new MK.Sim.Works.FieldWorks.DailySystem(warRules.Line.Ground));
+                }
+
                 LateDaily.Add(Warfare.Cleanup);
                 if (life != null)
                 {

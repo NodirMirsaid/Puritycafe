@@ -75,6 +75,13 @@ namespace MK.Sim.Balance
             rules.SiegeStalls = string.Equals(stalls.Str("siege"), "true", StringComparison.Ordinal);
             stalls.Done();
 
+            Map small = root.Sub("small_works");
+            rules.SmallWorksQueue = small.Int("queue", 0, 20);
+            rules.SmallWorksAiReserveMd12 = small.NonNegative("ai_reserve_md12");
+            rules.SmallWorksAiMaxPerMonth = small.Int("ai_max_new_per_month", 0, 10);
+            rules.SmallWorksAiFear = small.NonNegative("ai_fear");
+            small.Done();
+
             Map slots = root.Sub("slots");
             rules.MinSlots = slots.Int("min_slots", 1, CountyRow.HoldingSlots);
             rules.Slot4Development = slots.Int("slot_4_development", 0, 100);

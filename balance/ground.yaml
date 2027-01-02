@@ -1,6 +1,11 @@
 # Клетки поля и работы человека (22 §3.1–3.2; формат — 22 §10.3). Числа — [ИГРА]/[модель].
-# Клетка помогает обороне. Пакет 1 читает клетки природы и работы как данные; заказ работ, стены от построек
-# и поле по рельефу края в мире — пакет 4.
+# Клетка помогает обороне. Поле края — чистая функция рельефа, построек и готовых малых работ (War/Line/LineField.cs →
+# Compose): в состоянии мира лежат только сами малые работы. Кто что ставит:
+#   kind: field_work — малая работа (команда 67): цена в золоте (× Индекс цен) и срок в месяцах — здесь;
+#   from_building, also_from — уровень линейки в любом владении края; from_place_tag — римская стена места;
+#   from_camp_days — Великое войско простояло в своём стане столько дней.
+# Не больше двух работ на поле. Первыми стоят стены построек (Бург, Вал, Залатанная стена), потом малые работы, потом
+# Старая стена и Мост; кто не поместился — в бой не идёт, но и не пропадает.
 # Сверх образца 22 §10.3: у Кручи тоже opens_card: slope (22 §4.8: «Благой знак на клетке Холм или Круча»),
 # у Вала — no_arrow_for: [riders] (22 §2.3: «Конные не получают стрелки на клетках Лес и Вал»).
 schema: mk.balance.ground/1
@@ -21,7 +26,7 @@ works:
   - {id: stakes,  name_ru: "Вешки через топь", on: [marsh], defender_good_sign_rounds: [clash], cost: 15, months: 2, kind: field_work, art: w-stakes}
   - {id: abatis,  name_ru: "Засека",           on: [wood], place: 1, cost: 15, months: 2, kind: field_work, art: w-abatis}
   - {id: rampart, name_ru: "Вал",              on: [field, hill, wood, marsh, ford, shore], place: 1, tight_cap: 1, no_arrow_for: [riders], no_arrow_side: both, from_building: {line: walls, level: 1}, art: w-rampart}
-  - {id: burh,    name_ru: "Бург",             tiles: 2, same_as: rampart, from_building: {line: walls, level: 2}, art: w-burh}
+  - {id: burh,    name_ru: "Бург",             tiles: 2, same_as: rampart, from_building: {line: walls, level: 2}, also_from: {line: town_walls, level: 2}, art: w-burh}
   - {id: old_wall, name_ru: "Старая стена",    place: 1, from_place_tag: roman_walls, art: w-old-wall}
   - {id: patched_wall, name_ru: "Залатанная стена", same_as: rampart, replaces: old_wall, from_building: {line: town_walls, level: 1}, art: w-patched-wall}
   - {id: camp,    name_ru: "Вал стана",        same_as: rampart, from_camp_days: 10, art: w-camp}

@@ -122,6 +122,10 @@ public class EconomyVectorTests
             {
                 failures.Add($"{id} {level}: actual {actual.ToString(3)}/year, expected {expected}");
             }
+
+            Fx cost = EconomyMath.ConstructionCost(b, level, b.Economy.PriceIndexAt(1066), b.TerrainIndex("plains"), 0, 0);
+            Assert.Equal(Fx.Parse(Scalar(cs, "cost")), Fx.FromInt(cost.RoundToInt()));
+            Assert.InRange(cost / expected, Fx.Parse(Scalar(cs, "payback_years")) - Fx.FromRatio(1, 10), Fx.Parse(Scalar(cs, "payback_years")) + Fx.FromRatio(1, 10));
         }
 
         Assert.True(failures.Count == 0, string.Join("\n", failures));

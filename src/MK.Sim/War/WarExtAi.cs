@@ -96,6 +96,56 @@ namespace MK.Sim.War
             {
                 AiRevolts(world);
             }
+
+            AiFieldWorks(world);
+        }
+
+        // 22 §6.7, 24 §4.2: a ruler in danger — at war, with the Great Army near or a strong foreign neighbour at the border — digs
+        // малые работы, the capital first, by the orders and the prices of the player.
+        private void AiFieldWorks(World world)
+        {
+            MK.Sim.Works.WorksRules w = Bal.Works;
+            if (_rules.Line == null || world.Adjacency == null || w.SmallWorksAiMaxPerMonth <= 0)
+            {
+                return;
+            }
+
+            Leaders(world);
+            for (int i = 0; i < _leaders.Count; i++)
+            {
+                CharacterId r = _leaders[i];
+                if ((world.Characters.Get(r).Flags & CharacterFlags.Player) != 0 || IsHostLeader(world, r) || !world.Rulers.Contains(r)
+                    || world.Rulers.Get(r).Gold <= w.SmallWorksAiReserveMd12 * Fx.Max(Fx.Zero, world.Rulers.Get(r).Md12)
+                    || MK.Sim.Works.FieldWorks.UnderWay(world, r) >= w.SmallWorksQueue || !InDanger(world, r, w.SmallWorksAiFear))
+                {
+                    continue;
+                }
+
+                for (int n = 0; n < w.SmallWorksAiMaxPerMonth && MK.Sim.Works.FieldWorks.AiOrder(world, Bal, r); n++)
+                {
+                }
+            }
+        }
+
+        private bool InDanger(World world, CharacterId r, Fx fear)
+        {
+            if (Mobilization.Cause(world, _rules, r) != MusterCause.None)
+            {
+                return true;
+            }
+
+            Fx mine = Fx.FromInt(Mobilization.FullStrength(world, Bal, _rules, r)) * fear;
+            for (int i = 0; i < _leaders.Count; i++)
+            {
+                CharacterId d = _leaders[i];
+                if (d != r && !AreAllied(world, r, d) && WarDiplomacy.BordersRealms(world, r, d)
+                    && Fx.FromInt(Mobilization.FullStrength(world, Bal, _rules, d)) >= mine)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // Free vassals choose their wars like the rulers without a liege (20 §9.5); the peace with the liege is kept by CheckDeclare.

@@ -408,21 +408,11 @@ namespace MK.Play
             WritePlan(o);
             o.Prop("planSize", Balance.Works.PlanSize);
 
-            bool canStart = false;
-            o.Key("best");
-            if (Sheets.BestInvestment(w, Balance, Player, out HoldingId best, out int line))
-            {
-                BuildQuoteView q = WithIncome(Forecasts.BuildQuote(w, Balance, Player, best, line));
-                canStart = q.Allowed && active < max;
-                o.Obj().Prop("holding", H(best.Packed)).Prop("holdingRu", HoldingRu(best)).Prop("county", CountyKey(w.Holdings.Get(best).County))
-                    .Prop("countyRu", ShortName(CountyName(w.Holdings.Get(best).County))).Key("quote");
-                WriteDto(o, q);
-                o.End();
-            }
-            else
-            {
-                o.Null();
-            }
+            WriteSmallQueue(o);
+            WriteFieldWorks(o);
+            NextWork? next = NextWorkOf();
+            bool canStart = next != null && (next.Small != null ? next.Startable : next.Quote!.Allowed);
+            WriteNextWork(o, next);
 
             o.Key("counties").Arr();
             foreach (string tenure in new[] { "direct", "abstract", "vassal" })
@@ -562,6 +552,7 @@ namespace MK.Play
             }
 
             o.End();
+            o.Prop("fieldWorksAllowed", own ? FieldWorksAllowed(c) : 0);
             CharacterId holder = WarQueries.CountyHolder(w, c);
             bool female = w.Characters.Contains(holder) && (w.Characters.Get(holder).Flags & CharacterFlags.Female) != 0;
             o.Prop("lockedRu", own ? null : tenure == "abstract" ? "под элдорменом — строить нельзя, пока не в уделе" : VassalContracts.IsFree(w, holder) ? "вольный вассал " + Name(holder) + " — на его земле вы не строите" : "у вассала " + Name(holder) + " — строит " + (female ? "она сама" : "он сам")).End();

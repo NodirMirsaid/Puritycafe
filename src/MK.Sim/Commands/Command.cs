@@ -159,6 +159,9 @@ namespace MK.Sim.Commands
         /// <summary><see cref="SetBattleStepCommand"/> (22 §11.2): the battle step 0…4.</summary>
         SetBattleStep = 71,
 
+        /// <summary>«Малая работа» (22 §11.2, 24 §4.3): orders a ditch, stakes or an abatis in a county, or cancels the one under way.</summary>
+        FieldWork = 67,
+
         /// <summary><see cref="SetArrayCommand"/> (23 §7.2): the строй of an army outside a battle.</summary>
         SetArray = 72,
     }

@@ -171,7 +171,11 @@ function activeInstall() {
     };
     const adv = (await q('advice', { paused: false }))[0];
     if (adv && adv.screen === 'S4' && adv.targetKind === 'holding' && adv.line >= 0) { if (await go(adv.targetId, adv.line, 'совет', adv.textRu)) return; }
+    // «после стройки»: за одну уже платим — строка «Что построить дальше» просит подождать, и игрок ждёт
+    if (w.best && w.best.waitOn) { d.block = 'ждём: платим за другую'; return; }
     if (w.best && w.best.quote && w.best.quote.allowed) { if (await go(w.best.holding, w.best.quote.line, 'лучшее вложение', w.best.quote.nameRu)) return; }
+    // строка «Что построить дальше» зовёт копить на малую работу — игрок копит, а не тратит те же деньги на первую попавшуюся стройку
+    if (w.best && w.best.kind === 'field_work') { const f = w.best.fieldWork; if (f && !f.ok && f.cost > w.gold) { d.block = 'копим на малую работу'; return; } if (f && f.ok) return; }
     const opts = own.reduce((s, c) => s + c.holdings.reduce((a, h) => a + (h.optionsAllowed || 0), 0), 0);
     const sites = own.flatMap((c) => (c.freeSites || []).map((f) => ({ ...f, county: c.county })));
     if (opts > 0 || B.step % 5 === 0) {
@@ -186,6 +190,35 @@ function activeInstall() {
     if (site) { if (await order({ kind: 'found_holding', county: site.county, place: site.place, type: String(site.type)[0].toUpperCase() + String(site.type).slice(1) })) { d.ordered = 1; d.block = null; B.orders.push({ day: day(), date: S.st.date, how: 'основать', name: site.nameRu, gold: w.gold }); item('action', 'build', '', { pause: 8 }); return; } }
     if (!d.block) d.block = d.why ? 'прочее' : (opts === 0 ? 'нет вариантов (не проверено)' : 'прочее');
     if (!d.why && opts === 0) { const prev = [...B.days].reverse().find((x) => x.why); if (prev) d.block = prev.why.NoGold ? 'золото' : prev.block; }
+  }
+
+  // ── малые работы (24 §4.1): свой счёт мест, свой приказ. Сначала совет «Что построить дальше», затем свои края по порядку:
+  // работа с лучшей прибавкой к шансу дома. Игрок, как и страница, видит только цену, срок и шанс из прогноза ведущего.
+  let digRead = 0;
+  async function readField(county, col, work) { const sc = await import('./js/screens.js'); try { return await textOf(await sc.WINDOWS.field({ kind: 'field', county, col, work })); } catch (e) { return ''; } }
+  async function dig() {
+    const w = await q('realm_works');
+    if (!w || w.error || !w.smallQueue || w.smallQueue.active >= w.smallQueue.max) return;
+    const go = async (county, work, col, how, name) => {
+      const txt = digRead < 3 ? await readField(county, col, work) : '';
+      if (!(await order({ kind: 'field_work', county, work, col }))) return false;
+      B.orders.push({ day: day(), date: S.st.date, how: 'малая работа · ' + how, name, gold: w.gold, field: { county, work, col } });
+      item('action', 'build', txt, { pause: digRead++ < 3 ? 6 + words(txt) * 0.375 : 8 });
+      return true;
+    };
+    const b = w.best && w.best.kind === 'field_work' ? w.best.fieldWork : null;
+    if (b && b.ok) { await go(b.county, b.work, b.col, 'лучшее вложение', b.nameRu); return; }
+    if (B.step % 5) return; // совета нет — свои края обходим раз в пять шагов: на день это не влияет, а прогон короче
+    let top = null;
+    for (const c of w.counties.filter((x) => x.tenure === 'direct')) {
+      const cs = await q('county_sheet', { id: c.county });
+      for (const o of ((cs && cs.field && cs.field.options) || []).filter((x) => x.ok)) {
+        const f = await S.host.forecast('field_work_quote', { county: c.county, work: o.work, col: o.col });
+        const gain = f && f.chance ? f.chance.after - f.chance.before : 0;
+        if (gain > 0 && (!top || gain > top.gain)) top = { gain, county: c.county, work: o.work, col: o.col, name: o.nameRu };
+      }
+    }
+    if (top) await go(top.county, top.work, top.col, 'поле края', top.name);
   }
 
   // ── война: знамёна при угрозе и войне, фирд против набега, атака/перехват/осада ──
@@ -224,7 +257,7 @@ function activeInstall() {
   let lastGoal = '';
   const own = { sieges: {} };
   S.host.advance = async (days) => {
-    try { B.step++; window.__vt += 600 * days; await build(); await war(); await chores(); } catch (e) { B.errors.push('bot: ' + e.message); }
+    try { B.step++; window.__vt += 600 * days; const had = B.orders.length; await build(); if (B.orders.length === had) await dig(); await war(); await chores(); } catch (e) { B.errors.push('bot: ' + e.message); }
     const st = await adv0(days);
     for (const e of st.events || []) B.war.push({ day: st.day, date: st.date, kind: 'ev:' + e.kind, title: e.title, mode: e.mode });
     for (const c of (st.map && st.map.counties) || []) { if (c.siege) { const k = c.id + (c.siege.mine ? ':наша' : ':чужая'); if (!(c.siege.mine || c.domain || c.mine)) continue; if (!own.sieges[k] || st.day - own.sieges[k] > 30) B.war.push({ day: st.day, date: st.date, kind: c.siege.mine ? 'осада наша' : 'осада на нас', title: c.id }); own.sieges[k] = st.day; } }
@@ -394,6 +427,8 @@ function activeAnalyze(d, minutes) {
   // по годам 867–870, без вступления
   const game = spec.filter((i) => !['prologue', 'tutorial', 'start'].includes(i.type) || i.kind === 'coach');
   const years = [867, 868, 869, 870].filter((y) => y < Number((d.endDate || '0873').slice(0, 4)));
+  // мирный год — по ведущему: война шла не больше десятой части своих дней (868-й на одном зерне мирный, на другом — нет)
+  R.peaceYears = years.map((y) => { const ds = (d.days || []).filter((x) => Number(x.date.slice(0, 4)) === y); return !ds.length || ds.filter((x) => x.atWar).length <= ds.length / 10; });
   R.perYear = years.map((y) => game.filter((i) => aYear(i) === y).length);
   R.readWindowsPerYear = years.map((y) => game.filter((i) => aYear(i) === y && (i.type === 'window' || i.type === 'rp') && reading(i)).length);
   R.plainVestiPerYear = years.map((y) => game.filter((i) => aYear(i) === y && /^окно: Весть (двора|системная)/.test(i.cls)).length);
@@ -416,7 +451,7 @@ function activeAnalyze(d, minutes) {
   R.sheets = d.sheets;
   // стройка и война — для строки «было → стало»
   const og = d.orders.map((o) => o.day);
-  R.build = { orders: d.orders.length, byYear: [867, 868, 869, 870, 871, 872].map((y) => d.orders.filter((o) => Number(o.date.slice(0, 4)) === y).length), medianGapDays: median(og.slice(1).map((x, k) => x - og[k])) };
+  R.build = { orders: d.orders.length, small: d.orders.filter((o) => o.field).length, byYear: [867, 868, 869, 870, 871, 872].map((y) => d.orders.filter((o) => Number(o.date.slice(0, 4)) === y).length), medianGapDays: median(og.slice(1).map((x, k) => x - og[k])) };
   const fb = it.find((i) => i.type === 'window' && (i.kind === 'battle_start' || i.kind === 'line_battle'));
   R.firstBattleMin = fb ? +(fb.t / 60).toFixed(1) : null;
   R.firstBattleKind = fb ? (fb.kind === 'line_battle' ? 'проба боя' : 'битва') : null;
@@ -431,7 +466,7 @@ function activeAnalyze(d, minutes) {
 
 async function activeMain() {
   if (!fs.existsSync(path.join(DOCS, 'play', '_framework', 'dotnet.js'))) { console.error('docs/play/_framework не собран: tools/mk-web/build.sh'); process.exit(2); }
-  const SEED = arg('seed', '867'), MINUTES = Number(arg('minutes', '60')), UNTIL = Number(arg('until', '873')), STAGE = arg('stage', 'p0');
+  const SEED = arg('seed', '867'), MINUTES = Number(arg('minutes', '60')), UNTIL = Number(arg('until', '873')), STAGE = arg('stage', 't1'); // пороги идущего пакета: прежние (p0, t0) — только для сравнения со старой сборкой
   const WORDS = process.argv.includes('--words'), RAW = arg('raw', '');
   const budget = JSON.parse(fs.readFileSync(path.join(__dirname, 'text-budget.json'), 'utf8'));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -505,7 +540,7 @@ async function activeMain() {
   log('окон чтения по годам:', R.readWindowsPerYear.join(', '), '· не-исторических Вестей:', R.plainVestiPerYear.join(', '));
   log('пар ближе 20 с хода часов:', R.closePairs, 'из', R.pairs, '(' + Math.round(R.closeShare * 100) + ' %), медиана промежутка', R.medianGapSec, 'с');
   log('до первого решения:', R.first.screens, 'экранов,', R.first.words, 'слов,', R.first.sec, 'с (' + R.first.what + ');', R.first.list.join(' · '));
-  log('стройка: заказов', R.build.orders, '(' + R.build.byYear.join('/') + '), медиана между ними', R.build.medianGapDays, 'дн.; строка «дальше» на виду:', R.nextBuildShare == null ? '—' : Math.round(R.nextBuildShare * 100) + ' % мирных дней');
+  log('стройка: заказов', R.build.orders, `(из них малых работ ${R.build.small})`, '(' + R.build.byYear.join('/') + '), медиана между ними', R.build.medianGapDays, 'дн.; строка «дальше» на виду:', R.nextBuildShare == null ? '—' : Math.round(R.nextBuildShare * 100) + ' % мирных дней');
   log('бои: первый стол на', R.firstBattleMin, 'мин (' + (R.firstBattleKind || '—') + '); столов по годам', R.battles.join('/'), R.trial ? '· проба боя: на ' + R.trial.min + ' мин, ' + R.trial.words + ' слов' : '· пробы боя не было');
   log(pad('вид перерыва', 34), pad('штук', 6), pad('медиана', 9), pad('90 %', 6), pad('макс', 6), 'слов');
   for (const c of R.byClass) log(pad(c.cls, 34), pad(c.n, 6), pad(c.median, 9), pad(c.p90, 6), pad(c.max, 6), c.sum);
@@ -519,7 +554,7 @@ async function activeMain() {
   if (R.first.words > F.words) fails.push(`слов до первого решения: ${R.first.words} > ${F.words}`);
   if (R.first.screens > F.screens) fails.push(`экранов до первого решения: ${R.first.screens} > ${F.screens}`);
   if (R.first.sec != null && R.first.sec > F.sec) fails.push(`секунд до первого решения: ${R.first.sec} > ${F.sec}`);
-  if (R.perYear.length === 4 && Math.max(...R.perYear.filter((_, k) => k !== 1 && k !== 3)) > P.per_year) warn.push(`перерывов в мирный год: ${R.perYear.join(', ')} > ${P.per_year}`);
+  if (R.perYear.some((n, k) => R.peaceYears[k] && n > P.per_year)) warn.push(`перерывов в мирный год: ${R.perYear.map((n, k) => n + (R.peaceYears[k] ? '' : ' (война)')).join(', ')} > ${P.per_year}`);
   // 24 §2.2: порог пакета; вне боёв — отдельной строкой, чтобы было видно, сколько близких пар даёт сама война
   if (R.closeShare > P.close_pairs_share) fails.push(`пар ближе 20 с: ${Math.round(R.closeShare * 100)} % > ${Math.round(P.close_pairs_share * 100)} %`);
   if (hourIdx >= 0 && R.readMin > P.read_minutes) warn.push(`минут чтения вне боя: ${R.readMin} > ${P.read_minutes}`);

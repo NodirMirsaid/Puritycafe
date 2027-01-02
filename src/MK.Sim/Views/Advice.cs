@@ -73,6 +73,14 @@ namespace MK.Sim.Views
         /// <summary>Years a dismissed advice stays hidden.</summary>
         public int DismissYears { get; set; } = 2;
 
+        /// <summary>
+        /// «Что построить дальше» (24 §4.6): after this many income buildings in a row the next advice is one of use to the army.
+        /// </summary>
+        public int ArmyAfterIncome { get; set; } = 2;
+
+        /// <summary>«Что построить дальше»: a work that adds fewer points to «шанс дома» is not advised (24 §4.6).</summary>
+        public int MinHomeGain { get; set; } = 1;
+
         /// <summary>Loads <c>advice_ru.yaml</c> from <paramref name="directory"/>.</summary>
         public static AdviceCatalog Load(string directory) => Parse(File.ReadAllText(Path.Combine(directory, FileName)), FileName);
 
@@ -102,6 +110,16 @@ namespace MK.Sim.Views
 
             root.Str("owner");
             var cat = new AdviceCatalog { DismissYears = root.Int("dismiss_years", 0, 100) };
+            if (root.Has("army_after_income"))
+            {
+                cat.ArmyAfterIncome = root.Int("army_after_income", 1, 20);
+            }
+
+            if (root.Has("min_home_gain"))
+            {
+                cat.MinHomeGain = root.Int("min_home_gain", 1, 50);
+            }
+
             var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (StrictYamlNode a in root.List("advice"))
             {

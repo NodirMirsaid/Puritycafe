@@ -17,7 +17,7 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
     private const int FoeIds = 1000000000;
 
     // A war with a closed enemy Запас, a battle led by an ally and a battle on three Колонны; found anew when the rules of war change.
-    private const int Seed = 879;
+    private const int Seed = 901;
     private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly War _war;
 
@@ -515,6 +515,38 @@ public class WorldBattleTests : IClassFixture<WorldBattleTests.War>
         Assert.Contains(reports, e => e["fates"]!.AsArray().Count > 0);
 
         Assert.NotNull(Q(_war.Session, "battle_log", "{\"from\":99999}")["error"]);
+    }
+
+    /// <summary>24 §4.3: the cell of a work tells the chance without it, and the report tells what the work did by the dice of the battle.</summary>
+    [Fact]
+    public void Work_IsWeighedAtTheTable_AndInTheReport()
+    {
+        Session s = SessionTests.NewGame(Seed);
+        JsonNode t = OnThree(s, Seed);
+        int id = Int(t["id"]);
+        PhasedBattleRow row = s.World.Wars.Ext.Attack.Battles.Single(b => b.Id == id);
+        Assert.All(t["tiles"]!.AsArray().Where(x => x!["work"] == null), x => Assert.Null(x!["withoutRu"]));
+        for (int c = 0; c < 3; c++)
+        {
+            row.Line.Works[c] = (byte)s.Balance.War!.Line!.Ground.WorkIndex("ditch");
+        }
+
+        row.Line.Works[1] = LineField.NoWork;
+        t = Q(s, "battles").AsArray().Single(b => Int(b!["id"]) == id)!;
+        Assert.Matches("^Без этой работы: \\d+ из 100, с ней " + Int(t["chance"]) + "$", Text(t["tiles"]![0]!["withoutRu"]));
+        Assert.Null(t["tiles"]![1]!["withoutRu"]);
+
+        Submit(s, new JsonObject { ["kind"] = "battle_deploy", ["battle"] = id, ["auto"] = true });
+        JsonNode? report = null;
+        for (int i = 0; i < 60 && report == null; i++)
+        {
+            report = Events(JsonNode.Parse(s.Advance(1))!).FirstOrDefault(e => Text(e["kind"]) == "battle_report" && e["battle"] != null && Int(e["battle"]) == id);
+        }
+
+        Assert.NotNull(report);
+        string[] did = report!["worksRu"]!.AsArray().Select(x => Text(x)).ToArray();
+        Assert.Equal(2, did.Length);
+        Assert.All(did, x => Assert.Matches("^Ров через дорогу (слева|справа): (решено Бросков — \\d+|смягчено ударов — \\d+|Бросков не решено)$", x));
     }
 
     /// <summary>The whole of a battle by hand: preview, the line, a Наказ that waits for its day, the refusals in Russian, the end.</summary>

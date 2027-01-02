@@ -566,7 +566,94 @@ namespace MK.Sim.Commands
         }
     }
 
-    /// <summary>Decoding of the construction and council commands (31–36, 46, 47).</summary>
+    /// <summary>
+    /// «Малая работа» (67; 22 §11.2, 24 §4.3): orders a ditch, stakes or an abatis on a column of the field of a county of the
+    /// author's own domain and pays for it at once, or — with <see cref="Cancel"/> — stops the one under way there for half of the
+    /// gold. Rejections are the codes of <see cref="FieldWorks.Code"/>.
+    /// </summary>
+    public sealed class FieldWorkCommand : Command
+    {
+        /// <summary>Orders <paramref name="work"/> (id of <c>ground.yaml</c>) on column <paramref name="col"/> (0 — left, 1 — centre, 2 — right).</summary>
+        public FieldWorkCommand(CharacterId author, CountyId county, string work, int col)
+            : base(author)
+        {
+            County = county;
+            Work = string.IsNullOrEmpty(work) ? "-" : work;
+            Col = col;
+        }
+
+        /// <summary>Cancels the малая работа under way in the county.</summary>
+        public FieldWorkCommand(CharacterId author, CountyId county)
+            : this(author, county, "-", 0)
+        {
+        }
+
+        /// <summary>The county.</summary>
+        public CountyId County { get; }
+
+        /// <summary>Id of the work (<c>ditch</c>, <c>stakes</c>, <c>abatis</c>); «-» — cancel.</summary>
+        public string Work { get; }
+
+        /// <summary>The column.</summary>
+        public int Col { get; }
+
+        /// <summary>The command stops the work under way.</summary>
+        public bool Cancel => Work == "-";
+
+        /// <inheritdoc/>
+        public override CommandType Type => CommandType.FieldWork;
+
+        /// <inheritdoc/>
+        public override string? Validate(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            if (!WorksCommandCodec.IsRuler(world, Author))
+            {
+                return "NotRuler";
+            }
+
+            return FieldWorks.Code(Cancel ? FieldWorks.CheckCancel(world, Author, County) : FieldWorks.CheckOrder(world, balance, Author, County, IndexIn(balance), Col, out _));
+        }
+
+        /// <inheritdoc/>
+        public override void Apply(World world, BalanceTables balance)
+        {
+            if (world is null || balance is null)
+            {
+                throw new ArgumentNullException(world is null ? nameof(world) : nameof(balance));
+            }
+
+            if (Cancel)
+            {
+                FieldWorks.Cancel(world, balance, Author, County);
+            }
+            else
+            {
+                FieldWorks.Order(world, balance, Author, County, IndexIn(balance), Col);
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void WriteArgs(List<KeyValuePair<string, string>> args)
+        {
+            if (args is null)
+            {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            args.Add(new KeyValuePair<string, string>("county", H(County.Packed)));
+            args.Add(new KeyValuePair<string, string>("work", Work));
+            args.Add(new KeyValuePair<string, string>("col", Col.ToString(CultureInfo.InvariantCulture)));
+        }
+
+        private int IndexIn(BalanceTables balance) => FieldWorks.Ground(balance)?.WorkIndex(Work) ?? -1;
+    }
+
+    /// <summary>Decoding of the construction and council commands (31–36, 46, 47, 67).</summary>
     internal static class WorksCommandCodec
     {
         public static Command? Decode(CharacterId author, string type, Dictionary<string, string> args, string line)
@@ -589,6 +676,8 @@ namespace MK.Sim.Commands
                     return new AppointCouncilCommand(author, Enum<CouncilSeatKind>(args, "seat", line), CharacterId.FromPacked(WarCommandChecks.U(args, "character", line)));
                 case nameof(CommandType.SetCouncilTask):
                     return new SetCouncilTaskCommand(author, Enum<CouncilSeatKind>(args, "seat", line), Enum<CouncilTask>(args, "task", line), CountyId.FromPacked(WarCommandChecks.U(args, "target", line)));
+                case nameof(CommandType.FieldWork):
+                    return new FieldWorkCommand(author, CountyId.FromPacked(WarCommandChecks.U(args, "county", line)), Str(args, "work", line), (int)WarCommandChecks.U(args, "col", line));
                 default:
                     return null;
             }

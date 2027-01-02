@@ -93,10 +93,14 @@ public class RoleplayVoiceTests
     public void MemoriesSpeakInTheirOwnWordsAndAnnalsReadInOrder()
     {
         Session s = SessionTests.NewGame();
-        // «Второй после короля» opens at once; the first option names Alfred «вторым» and Alfred remembers it in his own words.
-        s.Advance(60);
-        string open = s.Query("events", "{}");
-        Match first = Regex.Match(open, "\"instance\":(\\d+),\"eventId\":\"ev\\.p_secundarius_867\"");
+        // «Второй после короля» opens in the autumn (24 §2.3); the first option names Alfred «вторым» and Alfred remembers it in his own words.
+        Match first = Match.Empty;
+        for (int month = 0; month < 14 && !first.Success; month++)
+        {
+            s.Advance(30);
+            first = Regex.Match(s.Query("events", "{}"), "\"instance\":(\\d+),\"eventId\":\"ev\\.p_secundarius_867\"");
+        }
+
         Assert.True(first.Success, "the opening Весть is open");
         Assert.Contains("queued", s.Submit("{\"kind\":\"choose_event_option\",\"instance\":" + first.Groups[1].Value + ",\"option\":0}"));
         s.Advance(30);

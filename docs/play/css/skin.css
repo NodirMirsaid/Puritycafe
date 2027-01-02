@@ -825,7 +825,7 @@ body:not(.has-rp) #hud .hud__stats { grid-column: auto; grid-row: auto; }
 .mhold .bart { width: 44px; height: 44px; margin-left: 3px; }
 /* «Когда останавливать время»: золотом — только то, что останавливает; «сообщить» — стекло с золотым краем, «молча» — пустая */
 #sheet .tbl .seg__b { min-width: 104px; padding: 7px 10px; gap: 2px; border-radius: 10px; line-height: 17px; }
-#sheet .tbl .seg__b.seg__b--toast { background: rgba(255, 233, 166, .07); color: var(--sk-gold-hi); box-shadow: inset 0 0 0 1.5px var(--sk-line-2); } #sheet .tbl .seg__b.seg__b--toast small { color: var(--sk-muted); }
+#sheet .tbl .seg__b:is(.seg__b--toast, .seg__b--auto) { background: rgba(255, 233, 166, .07); color: var(--sk-gold-hi); box-shadow: inset 0 0 0 1.5px var(--sk-line-2); } #sheet .tbl .seg__b:is(.seg__b--toast, .seg__b--auto) small { color: var(--sk-muted); }
 #sheet .tbl .seg__b small { font: 500 12px/14px var(--font-ui); }
 
 /* Вести-строки: под верхней полосой, если до листа есть место, иначе — у нижнего края. Числа казны и заголовки открыты всегда. */

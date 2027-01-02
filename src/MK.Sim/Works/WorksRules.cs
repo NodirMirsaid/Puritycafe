@@ -256,6 +256,18 @@ namespace MK.Sim.Works
         /// <summary>Constructions stand in a besieged or occupied county.</summary>
         public bool SiegeStalls { get; set; } = true;
 
+        /// <summary>Малые работы a realm may have under way at once (24 §4.2), apart from the places of the buildings.</summary>
+        public int SmallWorksQueue { get; set; } = 2;
+
+        /// <summary>Малые работы of the computer: the treasury after the order is at least this × МД12.</summary>
+        public Fx SmallWorksAiReserveMd12 { get; set; } = Fx.FromInt(2);
+
+        /// <summary>Малые работы the computer orders per ruler and month.</summary>
+        public int SmallWorksAiMaxPerMonth { get; set; } = 1;
+
+        /// <summary>A foreign neighbour is a danger to the computer when his full strength is at least this share of its own.</summary>
+        public Fx SmallWorksAiFear { get; set; } = Fx.One;
+
         /// <summary>Holding slots of a county: max(start holdings, this).</summary>
         public int MinSlots { get; set; } = 3;
 

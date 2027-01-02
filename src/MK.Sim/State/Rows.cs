@@ -257,9 +257,55 @@ namespace MK.Sim.State
         }
     }
 
+    /// <summary>A малая работа of a county (22 §3.2, 24 §4.3): a ditch, stakes or an abatis, under way or finished.</summary>
+    public struct FieldWorkRow
+    {
+        /// <summary>Index in <see cref="MK.Sim.War.LineGround.Works"/> + 1; 0 — the slot is empty.</summary>
+        public byte Work;
+
+        /// <summary>Column: 0 — the left wing, 1 — the centre, 2 — the right wing, from the side of the defence.</summary>
+        public byte Col;
+
+        /// <summary>Months still to go; 0 — finished.</summary>
+        public byte MonthsLeft;
+
+        /// <summary>Months of the whole work.</summary>
+        public byte MonthsTotal;
+
+        /// <summary>Why it stood at the last pulse (a work under way only).</summary>
+        public MK.Sim.Works.StallReason Stall;
+
+        /// <summary>Gold paid at the order.</summary>
+        public int Paid;
+
+        /// <summary>The day of the order.</summary>
+        public MK.Core.GameDate StartedOn;
+
+        /// <summary>No work in the slot.</summary>
+        public readonly bool IsEmpty => Work == 0;
+
+        /// <summary>The work stands on the field.</summary>
+        public readonly bool IsDone => Work != 0 && MonthsLeft == 0;
+
+        /// <summary>Appends the row to a hash.</summary>
+        public readonly void AppendTo(XxHash64 hash)
+        {
+            hash.Append(Work);
+            hash.Append(Col);
+            hash.Append(MonthsLeft);
+            hash.Append(MonthsTotal);
+            hash.Append((byte)Stall);
+            hash.Append(Paid);
+            hash.Append(StartedOn);
+        }
+    }
+
     /// <summary>County (07 §5.2.5). Holdings are referenced by up to five fixed slots.</summary>
     public struct CountyRow : IHashableRow
     {
+        /// <summary>Number of малые работы of a county.</summary>
+        public const int FieldWorkSlots = 2;
+
         /// <summary>Number of holding slots.</summary>
         public const int HoldingSlots = 5;
 
@@ -327,6 +373,30 @@ namespace MK.Sim.State
         /// </summary>
         public MK.Core.GameDate TenureChangedOn;
 
+        /// <summary>First малая работа (22 §11.1); the field of the county itself is not stored.</summary>
+        public FieldWorkRow FieldWork0;
+
+        /// <summary>Second малая работа.</summary>
+        public FieldWorkRow FieldWork1;
+
+        /// <summary>The day an enemy began to hold the county without a break; <c>default</c> — nobody does (22 §3.2 rules 2, 3).</summary>
+        public MK.Core.GameDate EnemyHoldsSince;
+
+        /// <summary>The малая работа in slot <paramref name="slot"/> (0, 1).</summary>
+        public readonly FieldWorkRow GetFieldWork(int slot)
+            => slot == 0 ? FieldWork0 : slot == 1 ? FieldWork1 : throw new System.ArgumentOutOfRangeException(nameof(slot));
+
+        /// <summary>Sets the малая работа in slot <paramref name="slot"/> (0, 1).</summary>
+        public void SetFieldWork(int slot, in FieldWorkRow work)
+        {
+            switch (slot)
+            {
+                case 0: FieldWork0 = work; break;
+                case 1: FieldWork1 = work; break;
+                default: throw new System.ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
+
         /// <summary>Holding in slot <paramref name="slot"/> (0..4).</summary>
         public readonly HoldingId GetHolding(int slot)
         {
@@ -377,6 +447,9 @@ namespace MK.Sim.State
             hash.Append((byte)Region);
             hash.Append(AutoBuild);
             hash.Append(TenureChangedOn);
+            FieldWork0.AppendTo(hash);
+            FieldWork1.AppendTo(hash);
+            hash.Append(EnemyHoldsSince);
         }
     }
 

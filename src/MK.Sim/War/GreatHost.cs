@@ -642,6 +642,27 @@ namespace MK.Sim.War
             return true;
         }
 
+        /// <summary>
+        /// Вал стана (22 §3.2): the Great Army has stood in its camp in <paramref name="county"/> for <paramref name="days"/> days and
+        /// more, without leaving it. The ground of the camp is its own: nobody else fights behind this wall.
+        /// </summary>
+        public static bool CampWalled(World world, CountyId county, int days)
+        {
+            if (world is null)
+            {
+                throw new ArgumentNullException(nameof(world));
+            }
+
+            HostRow h = world.Wars.Ext.Attack.Host;
+            if (!h.Formed || h.Camp != county || !world.Armies.Contains(h.Army))
+            {
+                return false;
+            }
+
+            ArmyRow a = world.Armies.Get(h.Army);
+            return a.Location == county && a.ArrivedOn.Days > 0 && world.Date - a.ArrivedOn >= days;
+        }
+
         // The host marches on its camp county and besieges it; once taken it winters there.
         private void DriveHost(World world)
         {

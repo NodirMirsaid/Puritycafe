@@ -513,7 +513,10 @@ namespace MK.Sim.Works
         }
 
         /// <summary>True when the county was raided in the last <see cref="WorksRules.RaidStallDays"/> days.</summary>
-        public static bool RaidedRecently(World world, BalanceTables b, CountyId county)
+        public static bool RaidedRecently(World world, BalanceTables b, CountyId county) => RaidedRecently(world, b, county, b.Works.RaidStallDays);
+
+        /// <summary>True when the county was raided in the last <paramref name="days"/> days.</summary>
+        public static bool RaidedRecently(World world, BalanceTables b, CountyId county, int days)
         {
             int years = b.War?.Ext.RaidRepeatYears ?? 0;
             var mods = world.Wars.Ext.RaidedLately;
@@ -523,7 +526,7 @@ namespace MK.Sim.Works
                 {
                     GameDate raided = mods[i].Until.AddYears(-years);
                     int ago = world.Date - raided;
-                    if (ago >= 0 && ago < b.Works.RaidStallDays)
+                    if (ago >= 0 && ago < days)
                     {
                         return true;
                     }

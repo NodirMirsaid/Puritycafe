@@ -89,8 +89,8 @@ public class SaveCompatTests
 
         SessionTests.AdvanceThrough(loaded, 30);
         string now = loaded.Save();
-        Assert.Contains("\"version\":9", now);
-        Assert.Contains("\"warLayout\":16", now);
+        Assert.Contains("\"version\":10", now);
+        Assert.Contains("\"warLayout\":17", now);
         Session again = Load(now, out bool okNow);
         Assert.True(okNow);
         Assert.False(again.LoadedOldRules);
@@ -123,8 +123,8 @@ public class SaveCompatTests
 
         SessionTests.AdvanceThrough(loaded, 30);
         string now = loaded.Save();
-        Assert.Contains("\"version\":9", now);
-        Assert.Contains("\"warLayout\":16", now);
+        Assert.Contains("\"version\":10", now);
+        Assert.Contains("\"warLayout\":17", now);
         Session again = Load(now, out bool okNow);
         Assert.True(okNow);
         Assert.False(again.LoadedOldRules);
@@ -154,8 +154,8 @@ public class SaveCompatTests
 
         SessionTests.AdvanceThrough(loaded, 30);
         string now = loaded.Save();
-        Assert.Contains("\"version\":9", now);
-        Assert.Contains("\"warLayout\":16", now);
+        Assert.Contains("\"version\":10", now);
+        Assert.Contains("\"warLayout\":17", now);
         Session again = Load(now, out bool okNow);
         Assert.True(okNow);
         Assert.False(again.LoadedOldRules);
@@ -187,9 +187,46 @@ public class SaveCompatTests
 
         SessionTests.AdvanceThrough(loaded, 30);
         string now = loaded.Save();
-        Assert.Contains("\"version\":9", now);
-        Assert.Contains("\"hashLayout\":18", now);
-        Assert.Contains("\"warLayout\":16", now);
+        Assert.Contains("\"version\":10", now);
+        Assert.Contains("\"hashLayout\":19", now);
+        Assert.Contains("\"warLayout\":17", now);
+        Session again = Load(now, out bool okNow);
+        Assert.True(okNow);
+        Assert.False(again.LoadedOldRules);
+        Assert.Equal(string.Empty, again.LoadedOldRulesWarning);
+    }
+
+    /// <summary>
+    /// 24 §7: a real save of version 9 with two buildings begun at the old price and term (78 gold, 12 months). It opens with one
+    /// line of notice: the same orders are replayed at the new price, the same world twice, and the buildings are finished.
+    /// </summary>
+    [Fact]
+    public void V9Save_WithABuildingOfTheOldPrice_Replays()
+    {
+        string v9 = File.ReadAllText(Path.Combine(SessionTests.RepoRoot, "tests", "MK.Play.Tests", "Fixtures", "save_v9_867_building.json"));
+        Assert.Contains("\"version\":9", v9);
+        Assert.Contains("\"warLayout\":16", v9);
+        Assert.Equal(2, Regex.Matches(v9, "\"cmd\":\\{\"kind\":\"start_construction\"").Count);
+
+        Session loaded = Load(v9, out bool ok);
+        Assert.False(ok);
+        Assert.True(loaded.LoadedOldRules);
+        Assert.Equal(Session.OldWorksWarning, loaded.LoadedOldRulesWarning);
+        Assert.Contains("летопись пересчитана", Session.OldWorksWarning);
+        Assert.DoesNotContain('\n', loaded.LoadedOldRulesWarning);
+        Assert.Equal(Field(v9, "date"), Field(loaded.State(), "date"));
+        Assert.Equal(Field(loaded.State(), "hash"), Field(Load(v9, out _).State(), "hash"));
+
+        // Both are under way by the rules of today: eight months, not twelve.
+        string works = loaded.Query("realm_works", "{}");
+        Assert.Equal(2, loaded.World.Works.Projects.Count(p => MK.Sim.Works.Construction.PayerOf(loaded.World, p) == loaded.Player && p.MonthsTotal == 8));
+        Assert.Contains("\"total\":8", works);
+        SessionTests.AdvanceThrough(loaded, 120);
+        Assert.Contains("\"active\":0", loaded.Query("realm_works", "{}"));
+
+        string now = loaded.Save();
+        Assert.Contains("\"version\":10", now);
+        Assert.Contains("\"warLayout\":17", now);
         Session again = Load(now, out bool okNow);
         Assert.True(okNow);
         Assert.False(again.LoadedOldRules);

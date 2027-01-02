@@ -452,7 +452,7 @@ const STATE_MARK = { open: '<span class="deed__ring"></span>', done: '<span clas
 function deedCard(d, isNext) {
   const state = d.claimable && D.claiming.has(d.id) ? 'claimed' : d.state;
   const acts = state === 'done' ? `<button type="button" class="mk-btn mk-btn--primary mk-btn--block" data-act="deed-claim" data-deed="${esc(d.id)}"><span class="btn__label">Забрать награду<span class="mk-btn__reason">${esc(d.reward.textRu)}</span></span></button>`
-    : state === 'open' ? `<button type="button" class="mk-btn mk-btn--secondary mk-btn--block" data-act="deed-lead" data-deed="${esc(d.id)}"><span class="btn__label">Вести меня${isNext ? '<span class="mk-btn__reason">откроется место, где это делается</span>' : ''}</span></button>` : '';
+    : state === 'open' ? `<button type="button" class="mk-btn mk-btn--secondary mk-btn--block" data-act="deed-lead" data-deed="${esc(d.id)}"><span class="btn__label">Вести меня</span></button>` : '';
   const stateRu = state === 'claimed' && d.state !== 'claimed' ? 'Награда получена' : d.stateRu;
   const tail = state === 'claimed' && d.evergreen ? '' : d.doneRu && state !== 'open' ? ` · ${esc(d.doneRu)}` : '';
   return `<article class="deed deed--${esc(state)}${d.capstone ? ' deed--cap' : ''}${isNext ? ' is-next' : ''}" data-deed="${esc(d.id)}">
